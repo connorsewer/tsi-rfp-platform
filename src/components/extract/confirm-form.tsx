@@ -7,13 +7,18 @@ import { useKeys } from "@/components/shell/keymap";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
-import { FieldValueInput, fieldKind, pickable } from "./field-value-input";
+import { FieldValueInput, confirmedValue, fieldKind, pickClock, pickableOn } from "./field-value-input";
+import { useZone } from "@/components/shell/zone";
+import { formatDeadlineTime } from "@/lib/rfp/dates";
+import { isoOrNull } from "@/lib/extract/iso";
+import { validZone } from "@/lib/time/zone";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { FormError } from "@/components/tsi/form-error";
 
 /**
  * package.md Fields sheet, in the HumanActForm shape: the suggested value sits beside an
- * empty input (never prefilled), "Use suggested value" fills it, and the act names the actor.
+ * empty input (never prefilled), "Use this" fills it, and the act names the actor. A date is
+ * picked on one clock, named under the picker (D-259): the RFP's zone, else the viewer's.
  */
 export function ConfirmForm({
   rfpId,
@@ -21,6 +26,7 @@ export function ConfirmForm({
   name,
   fieldName,
   suggested,
+  rfpZone = null,
   actorId,
   actorName = "Nikki Parker",
   confirm,
@@ -31,7 +37,10 @@ export function ConfirmForm({
   /** The extracted field name, which picks the control. */
   name: string;
   fieldName: string;
+  /** What the read found; for a date, its wall time as the package gave it. */
   suggested: string;
+  /** The RFP's own time zone, when set. */
+  rfpZone?: string | null;
   actorId: string;
   actorName?: string;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
@@ -44,15 +53,19 @@ export function ConfirmForm({
   const router = useRouter();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const usable = pickable(name, suggested);
   const kind = fieldKind(name);
+  const clock = pickClock(rfpZone, useZone());
+  const usable = pickableOn(name, suggested, rfpZone, clock.zone);
+  // A date reads as the instant it means, on the picker's clock.
+  const suggestedIso = kind === "datetime" && suggested ? isoOrNull(suggested, validZone(rfpZone)) : null;
+  const suggestedText = suggestedIso ? formatDeadlineTime(suggestedIso, clock.zone) : suggested;
 
   const submit = () => {
     if (!value.trim() || pending) return;
     const formData = new FormData();
     formData.set("extracted_field_id", fieldId);
     formData.set("confirmed_by", actorId);
-    formData.set("human_value", value.trim());
+    formData.set("human_value", confirmedValue(name, value, clock.zone));
     setError(null);
     start(async () => {
       const r = await confirm(rfpId, formData);
@@ -93,13 +106,14 @@ export function ConfirmForm({
               inputRef.current?.focus();
             }}
           >
-            Use suggested value
+            Use this
           </Button>
         )}
       </div>
+      {kind === "datetime" && <p className="text-meta text-muted-foreground">{clock.label} time{clock.own ? ", the RFP's clock" : ", your clock: no time zone is confirmed for this RFP yet"}</p>}
       {suggested ? (
         <p className="text-meta text-muted-foreground">
-          Suggested: <span className="font-mono text-foreground">{suggested}</span>
+          Suggested: <span className={kind === "datetime" ? "text-foreground" : "font-mono text-foreground"}>{suggestedText}</span>
           {!usable && kind !== "text" && " · pick it above"}
         </p>
       ) : (

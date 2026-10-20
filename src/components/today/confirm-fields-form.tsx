@@ -11,7 +11,8 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Tag } from "@/components/tsi/state-pill";
-import { FieldValueInput, fieldKind, pickable } from "@/components/extract/field-value-input";
+import { FieldValueInput, confirmedValue, fieldKind, pickClock, pickableOn } from "@/components/extract/field-value-input";
+import { useZone } from "@/components/shell/zone";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { OpenField } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
@@ -29,7 +30,7 @@ export function ConfirmFieldsForm({
   actorId,
   actorName,
   fields,
-  clock,
+  rfpZone,
   settledLine,
   fieldsHref,
   nextHref,
@@ -40,8 +41,8 @@ export function ConfirmFieldsForm({
   actorId: string;
   actorName: string;
   fields: OpenField[];
-  /** D-052: the clock dates and times here are read on. */
-  clock: { label: string; confirmed: boolean };
+  /** The RFP's own time zone, when set: dates are picked on it, else on the viewer's clock (D-259). */
+  rfpZone: string | null;
   settledLine: string | null;
   fieldsHref: string;
   nextHref: string;
@@ -50,9 +51,10 @@ export function ConfirmFieldsForm({
 }) {
   // A date the read found starts in its control when it fits there; the person's press is still what confirms it,
   // so each such row is marked, and clearing it leaves the field open.
+  const clock = pickClock(rfpZone, useZone());
   const [prefill] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.flatMap((f) => {
-      const v = f.status === "found" && f.suggested ? pickable(f.name, f.suggested) : null;
+      const v = f.status === "found" && f.suggested ? pickableOn(f.name, f.suggested, rfpZone, clock.zone) : null;
       return v ? [[f.id, v]] : [];
     })),
   );
@@ -73,7 +75,7 @@ export function ConfirmFieldsForm({
       for (const f of filled) {
         const fd = new FormData();
         fd.set("extracted_field_id", f.id);
-        fd.set("human_value", values[f.id].trim());
+        fd.set("human_value", confirmedValue(f.name, values[f.id], clock.zone));
         fd.set("confirmed_by", actorId);
         const result = await confirm(rfpId, fd);
         if (result.ok) done += 1;
@@ -121,9 +123,9 @@ export function ConfirmFieldsForm({
         </div>
         {fields.some((f) => fieldKind(f.name) === "datetime") && (
           <p className="mb-2 text-pretty text-meta text-muted-foreground">
-            {clock.confirmed
+            {clock.own
               ? `Times are on the RFP's clock: ${clock.label} time.`
-              : `No time zone is confirmed for this RFP yet, so times are read as ${clock.label} time until someone picks one.`}
+              : `No time zone is confirmed for this RFP yet, so times here are on your clock: ${clock.label} time.`}
           </p>
         )}
         <Table frameClassName="border-y border-border" aria-label={missingOnly ? "Missing fields" : "Open fields"}>

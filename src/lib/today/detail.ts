@@ -22,7 +22,6 @@ import { checkingIds } from "@/lib/draft/check-answer";
 import { byWeight, scoringWeights } from "@/lib/draft/bid-context";
 import { REVIEWED } from "@/lib/library/review-progress";
 import { CRITICAL_FIELDS, dateToConfirm, fieldLabel } from "./fields";
-import { validZone, zoneLabel, zoneOr } from "@/lib/time/zone";
 import { peopleNames } from "@/lib/people/roster";
 
 /** Read-only loaders for the forms the Today detail pane renders inline (WO-UI-06). */
@@ -43,8 +42,8 @@ export interface FieldsDetail {
   open: OpenField[];
   settled: number;
   confirmedBy: Map<string, number>;
-  /** The clock a date and time typed here is read on (D-052): the RFP's zone, else TSI's until one is confirmed. */
-  clock: { label: string; confirmed: boolean };
+  /** The RFP's own time zone, when one is set: the clock its dates are picked on (D-259). */
+  rfpZone: string | null;
 }
 
 /** The latest row per field; open ones in extraction order, plus how many are already settled and by whom. */
@@ -63,8 +62,7 @@ export function confirmFieldsDetail(db: Db, rfpId: string): FieldsDetail {
       if (r.confirmed_by) confirmedBy.set(r.confirmed_by, (confirmedBy.get(r.confirmed_by) ?? 0) + 1);
     }
   }
-  const zone = validZone((rfp as { submission_timezone?: string | null }).submission_timezone);
-  return { open, settled, confirmedBy, clock: { label: zoneLabel(zoneOr(zone)), confirmed: !!zone } };
+  return { open, settled, confirmedBy, rfpZone: (rfp as { submission_timezone?: string | null }).submission_timezone ?? null };
 }
 
 export interface IntakeQueueItem extends IntakeDecisionItem {
