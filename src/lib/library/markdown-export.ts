@@ -4,6 +4,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { filterClauses } from "@/lib/retrieve/search";
 import { plainText } from "@/lib/text/rich";
 import { restrictedOf, restrictedWords } from "./restricted";
+import { sentSinceCached, usedOf } from "./used";
 
 /**
  * D-153 (knowledge base plan step 6). The Library as plain Markdown files, one per usable entry,
@@ -130,6 +131,13 @@ export async function libraryMarkdownZip(db: Db, opts: { includeRestricted?: boo
        FROM content_items c WHERE ${where.join(" AND ")} ORDER BY c.title`,
     )
     .all(...params) as Row[];
+  // D-256: times_used is Responsive's count plus each bid sent since, the Library's Used.
+  const sent = sentSinceCached(db);
+  for (const r of rows) {
+    const use = usedOf(r, sent.get(r.id));
+    r.usage_count = use.total || r.usage_count;
+    r.last_used_at = use.last;
+  }
   const names = new Map((client.prepare("SELECT person_id AS id, name FROM people").all() as Array<{ id: string; name: string }>).map((p) => [p.id, p.name]));
 
   const zip = new JSZip();

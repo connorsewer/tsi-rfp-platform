@@ -27,6 +27,7 @@ import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 import { PageEvidenceView } from "@/components/extract/source-pane";
 import { ExhibitPreview } from "@/components/exhibits/exhibit-preview";
+import { countGrouped } from "@/lib/format/count";
 
 const cache = new Map<string, Evidence>();
 // Bumped by clearEvidenceCache so an open panel refetches after a write.
@@ -491,7 +492,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
                     : ([
                         ["LOB", lobText(i.line_of_business_tags)],
                         ["Owner", i.owner_name ?? "No owner yet"],
-                        ["Used", i.usage_count ? (i.usage_count === 1 ? "Once before this RFP" : `${i.usage_count} times before this RFP`) : "Not used before"],
+                        ["Used", i.usage_count ? countGrouped(i.usage_count, "time") : "Not yet"],
                       ] as Array<[string, string]>)),
                   ["Read when drafting", a.frozen_hash ? "Yes, this version" : "No"],
                   ...(i.restricted ? ([["Restricted", `Yes, ${i.restricted}`]] as Array<[string, string]>) : []),

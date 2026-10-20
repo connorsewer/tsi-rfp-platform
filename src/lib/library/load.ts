@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, isNotNull, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNotNull, notInArray, or, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST, neverUsed } from "./cleanup";
@@ -7,6 +7,7 @@ import { openCleanupFlags } from "./cleanup-record";
 import { EXPIRING_DAYS, type LibraryRow } from "./facets";
 import { libraryListFingerprint } from "./fingerprint";
 import { shelfOf } from "./shelves";
+import { sentSinceCached, usedOf } from "./used";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { OPENING_READ, openingOf } from "./reading";
 
@@ -33,6 +34,7 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
 }
 
 function readLibraryRows(db: Db): LibraryRow[] {
+  const sent = sentSinceCached(db);
   return db
     .select({
       id: content_items.content_item_id,
@@ -76,7 +78,10 @@ function readLibraryRows(db: Db): LibraryRow[] {
     })
     .from(content_items)
     .all()
-    .map(({ storedShelf, flagsJson, content_hash, ...r }) => {
+    .map(({ storedShelf, flagsJson, content_hash, ...read }) => {
+      // D-256: Used is Responsive's count plus each bid sent since, and Last used the later of the two.
+      const use = usedOf({ usage_count: read.used, last_used_at: read.lastUsed }, sent.get(read.id));
+      const r = { ...read, used: use.total || read.used, lastUsed: use.last };
       const m = JSON.parse(flagsJson) as {
         refine: Record<string, unknown>;
         enrichment: Record<string, unknown>;
@@ -162,7 +167,13 @@ export function libraryHealth(db: Db, now = new Date()): LibraryHealth {
   const lastImport = db
     .select({ at: workflow_events.event_at })
     .from(workflow_events)
-    .where(eq(workflow_events.event_type, "content.import_completed"))
+    // D-256: an import brings entries or proposals in. A refine or tagging run reports with the same event but brings nothing.
+    .where(
+      or(
+        and(eq(workflow_events.event_type, "content.import_completed"), notInArray(workflow_events.actor_id, ["retrieve.refineLibrary", "retrieve.enrichLibrary"])),
+        eq(workflow_events.event_type, "content.shipped_imported"),
+      ),
+    )
     .orderBy(desc(workflow_events.sequence))
     .limit(1)
     .get();

@@ -52,7 +52,8 @@ export interface ShippedEvidence {
   last_shipped: string | null;
 }
 
-export function shippedEvidence(db: Db): Map<string, ShippedEvidence> {
+/** Per entry, each distinct bid it went out in: when it went, and whether TSI won it. */
+export function bidsByEntry(db: Db): Map<string, Map<string, { at: string; won: boolean }>> {
   const won = new Set(
     db
       .select({ rfp_id: outcome_records.rfp_id })
@@ -91,8 +92,12 @@ export function shippedEvidence(db: Db): Map<string, ShippedEvidence> {
     for (const item of r.sources ?? []) add(item, r.rfp, (r.due ?? r.created).slice(0, 10), won.has(r.rfp));
   }
 
+  return per;
+}
+
+export function shippedEvidence(db: Db): Map<string, ShippedEvidence> {
   const out = new Map<string, ShippedEvidence>();
-  for (const [item, bids] of per) {
+  for (const [item, bids] of bidsByEntry(db)) {
     const list = [...bids.values()];
     out.set(item, { bids: list.length, won: list.filter((b) => b.won).length, last_shipped: list.map((b) => b.at).sort().at(-1) ?? null });
   }

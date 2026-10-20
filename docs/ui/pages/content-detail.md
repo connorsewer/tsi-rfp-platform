@@ -47,6 +47,7 @@ The seven-question strip answers the library design's "one glance" test. Tabs ho
 | Usage tab | RFPs that used it | `DataTable` | custom | `retrieval_snapshots.source_set` containing the id, joined to `response_items` that cite it, plus `usage_count` from Responsive | Columns: RFP, requirement label, cited or frozen only, answer edited after (yes/no), date. Plus the historical Responsive count line: "Used 74 times before this tool" |
 | Reviews tab | Ledger | list | custom | `verification_ledger` rows for the item | from → to, actor, note, time, as solid named chips |
 | Side | Owner | `combobox` | shadcn | `content_items.owner_id`, `people` | Assign is a recorded act (actor, time) but not a trust change |
+| Side | Dates (D-257) | key-value | | Last used (D-256 `Used.last`), Created (Responsive `created_date`, else the day written in Signet; an import without one says "Not recorded" and when it was imported), Last reviewed (`last_reviewed_at`), Last updated (later of Responsive `responsive_updated` and the latest non-import version) | Missing dates say what is missing |
 | Side | Governance facts | key-value | | `review_cadence`, `next_review_due_at`, `origin`, `origin_ref`, `metadata` (Responsive fields), `version`, `content_hash` | Hash and ids in mono |
 
 ## States

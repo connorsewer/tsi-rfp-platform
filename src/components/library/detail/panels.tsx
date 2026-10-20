@@ -30,6 +30,8 @@ import { cn } from "@/lib/utils";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { ReqLabel } from "@/components/tsi/req-label";
+import { usedOf, usedWords, type Used } from "@/lib/library/used-count";
+import { sourceTags, type EntryDates } from "@/lib/library/entry-dates";
 
 export { TrustChip };
 
@@ -254,6 +256,10 @@ function withImages(text: string, item: Item): React.ReactNode[] {
 }
 
 /** Rendered only when there are sources; the page says "no sources" in its one empty line. */
+/** Who recorded the citation, in words: a draft or an accepted change writes these, not a person (names in UI, never ids). */
+const CAPTURED_BY: Record<string, string> = { "draft.draftResponse": "A draft", "changes.decideProposed": "An accepted change" };
+const capturedBy = (id: string) => CAPTURED_BY[id] ?? actorName(id);
+
 export function EvidenceList({ sources }: { sources: SourceRow[] }) {
   return (
     <ul className="divide-y divide-divider">
@@ -264,7 +270,7 @@ export function EvidenceList({ sources }: { sources: SourceRow[] }) {
               <span className="text-foreground">{label(s.locator_type)}</span>
               <span className="font-mono text-meta text-muted-foreground">{s.locator_value}</span>
               <span className="ml-auto text-meta text-tertiary">
-                {actorName(s.captured_by)} · {shortDate(s.captured_at)}
+                {capturedBy(s.captured_by)} · {shortDate(s.captured_at)}
               </span>
             </div>
             {s.evidence_text && <p className="mt-1 line-clamp-3 text-table text-muted-foreground">{s.evidence_text}</p>}
@@ -276,8 +282,8 @@ export function EvidenceList({ sources }: { sources: SourceRow[] }) {
 }
 
 /**
- * The RFPs in this tool that drew on the entry. Use before this tool (the Responsive count) is
- * said once, in the header and the side column.
+ * The drafts that looked at the entry, cited or not. Used (D-256: Responsive's count plus each
+ * bid sent since) is said once, in the side column.
  */
 export function UsagePanel({ usage }: { usage: UsageRow[] }) {
   return (
@@ -574,13 +580,16 @@ function fieldValue(k: string, v: unknown): React.ReactNode {
   return Array.isArray(v) ? v.join(", ") : String(v);
 }
 
+/** D-257: source fields the side column says in Tags and Dates instead. */
+const MOVED = new Set(["tags", "library_tags", "collections", "created_date", "responsive_updated"]);
+
 /** Source fields a person reads, in words: objects are the passes' bookkeeping and stay out. */
-function sourceFields(metadata: Record<string, unknown>): Array<[string, React.ReactNode]> {
+function sourceFields(metadata: Record<string, unknown>, skip?: Set<string>): Array<[string, React.ReactNode]> {
   const out: Array<[string, React.ReactNode]> = [];
   const labels = metadata.labels as Record<string, string> | undefined;
   if (labels && typeof labels === "object") for (const [k, v] of Object.entries(labels)) if (v) out.push([label(k), v]);
   for (const [k, v] of Object.entries(metadata)) {
-    if (HIDDEN.has(k) || v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length)) continue;
+    if (HIDDEN.has(k) || skip?.has(k) || v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length)) continue;
     if (typeof v === "object" && !(Array.isArray(v) && v.every((x) => typeof x !== "object"))) continue;
     out.push([FIELD_NAMES[k] ?? label(k), fieldValue(k, v)]);
   }
@@ -642,7 +651,7 @@ export function EntryNotices({
       )}
       {gone && (
         <p role="note" className="rounded-sm border border-border bg-surface-subtle px-3 py-2">
-          Not in the latest Responsive export{gone.at ? ` (${shortDate(gone.at)})` : ""}: it was deleted or replaced there. Check it before using it.
+          Not in the final Responsive export{gone.at ? ` (${shortDate(gone.at)})` : ""}: it was deleted or replaced there. Check it before using it.
         </p>
       )}
       {alert && (
@@ -659,12 +668,6 @@ export function EntryNotices({
   );
 }
 
-/** Where the use count comes from, said once: the header and the side column read the same. */
-function usageWords(item: { usage_count: number | null; origin: string }, lead = "Used "): string | null {
-  if (!item.usage_count) return null;
-  return `${lead}${countGrouped(item.usage_count, "time")}${item.origin === "responsive_export" ? " in Responsive" : ""}`;
-}
-
 export function SideFacts({
   item,
   roster,
@@ -678,6 +681,8 @@ export function SideFacts({
   alsoReview = [],
   restricted,
   oneClient,
+  use,
+  dates,
 }: {
   item: Item;
   roster: Map<string, string>;
@@ -697,13 +702,20 @@ export function SideFacts({
   restricted?: React.ReactNode;
   /** D-213: the in-place editor for whether it was written for one client. */
   oneClient?: React.ReactNode;
+  /** D-256: Responsive's count plus each bid sent since. Without it, Responsive's count alone. */
+  use?: Used;
+  /** D-257: last used, created, last reviewed and last updated, said once here. */
+  dates?: EntryDates;
 }) {
   // A SharePoint document's fields are on its document card.
-  const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>);
   const enrichment = (item.metadata as { enrichment?: EnrichmentMeta } | null)?.enrichment;
   const heavy = (item.metadata as { heavy_use?: { since?: string; min_uses?: number } } | null)?.heavy_use;
-  const used = usageWords(item, "");
+  const counted = use ?? usedOf(item, undefined);
+  const used = usedWords(counted, item.origin);
   const mark = restrictedOf(item.metadata);
+  // Responsive's own tags sit under Signet's, once; Dates owns the export's Created and Last updated.
+  const responsiveTags = tags && item.origin !== "document_library" ? sourceTags(item.metadata as Record<string, unknown> | null) : [];
+  const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>, dates ? MOVED : undefined);
   return (
     <div className="flex flex-col gap-5 text-table">
       <section aria-labelledby="owner-h">
@@ -718,6 +730,39 @@ export function SideFacts({
             Tags
           </h2>
           {tags}
+          {responsiveTags.length > 0 && (
+            <dl className="mt-1.5 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 text-muted-foreground">
+              <Fact k="Responsive tags">
+                <span className="text-pretty">{responsiveTags.join(", ")}</span>
+              </Fact>
+            </dl>
+          )}
+        </section>
+      )}
+      {dates && (
+        <section aria-labelledby="dates-h">
+          <h2 id="dates-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
+            Dates
+          </h2>
+          <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+            <Fact k="Last used">{dates.used ? `${shortDate(dates.used)}${dates.usedInResponsive ? ", in Responsive" : ""}` : missing("No use recorded")}</Fact>
+            <Fact k="Created">
+              {shortDate(dates.created) ?? missing("Not recorded")}
+              {dates.added ? <span className="block text-muted-foreground">{`Imported ${shortDate(dates.added)}`}</span> : null}
+            </Fact>
+            <Fact k="Last reviewed">
+              {/* The header's trust chip and Reviews say what Signet decided; a Responsive date is said as Responsive's. */}
+              {dates.reviewedInResponsive ? (
+                <>
+                  {missing("Not reviewed in Signet")}
+                  <span className="block text-muted-foreground">{`${shortDate(dates.reviewed)}, in Responsive`}</span>
+                </>
+              ) : (
+                (shortDate(dates.reviewed) ?? missing("Not reviewed yet"))
+              )}
+            </Fact>
+            <Fact k="Last updated">{shortDate(dates.updated) ?? missing("No change recorded")}</Fact>
+          </dl>
         </section>
       )}
       <section aria-labelledby="governance-h">
@@ -756,7 +801,8 @@ export function SideFacts({
                     <Fact k="From">{(item.metadata as { uploaded?: unknown } | null)?.uploaded ? "Added in the app" : originLabel(item.origin)}</Fact>
           <Fact k="Used">
             {used ?? missing("No use recorded")}
-            {used && item.last_used_at ? `, last ${shortDate(item.last_used_at)}` : ""}
+            {/* With Dates on the page, the last use is said there (D-257). */}
+            {used && !dates && counted.last ? `, last ${shortDate(counted.last)}` : ""}
             {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
           </Fact>
           {alsoReview.length > 0 && <Fact k="Also reviewed by">{alsoReview.join(", ")}</Fact>}

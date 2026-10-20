@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { beforeApproveMany, type BeforeApprove } from "@/lib/library/before-approve";
 import { content_items, extracted_fields, intake_events, requirements, response_items } from "@/lib/domain/schema";
@@ -11,12 +11,16 @@ import { ROUTE_ANSWER_OUTCOME, routeStatus, type RouteStatus } from "@/lib/intak
 import { loadFitHistory } from "@/lib/radar/history";
 import { actorName } from "@/lib/shell/people";
 import { rechecksDue } from "@/lib/library/review-cadence";
+import { loadLibraryRows } from "@/lib/library/load";
+import { topUsedRows } from "@/lib/library/review-queue";
+import { sentSinceCached, usedOf } from "@/lib/library/used";
+import { countGrouped } from "@/lib/format/count";
 import { committingTsi } from "@/lib/review/triage";
 import { byRisk, hasNewText, type RiskInput } from "@/lib/review/risk-order";
 import { checkedVersions } from "@/lib/governance/run";
 import { checkingIds } from "@/lib/draft/check-answer";
 import { byWeight, scoringWeights } from "@/lib/draft/bid-context";
-import { REVIEWED, TOP100_POOL } from "@/lib/library/review-progress";
+import { REVIEWED } from "@/lib/library/review-progress";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 import { peopleNames } from "@/lib/people/roster";
 
@@ -125,6 +129,18 @@ export function gatesToDecide(db: Db, rfpId: string): Array<RequirementView & { 
     .map(({ r }) => r);
 }
 
+/** The entries with these ids, in this order. */
+function inOrder(db: Db, ids: string[]) {
+  if (!ids.length) return [];
+  const order = new Map(ids.map((id, k) => [id, k] as const));
+  return db
+    .select()
+    .from(content_items)
+    .where(inArray(content_items.content_item_id, ids))
+    .all()
+    .sort((a, b) => order.get(a.content_item_id)! - order.get(b.content_item_id)!);
+}
+
 export interface LibraryReviewItem {
   id: string;
   title: string;
@@ -143,6 +159,9 @@ const LIBRARY_BATCH = 5;
  * items not yet reviewed; an owner's act is the review_needed items they own.
  */
 export function libraryReviewQueue(db: Db, actId: string, actorId: string): { items: LibraryReviewItem[]; total: number } {
+  // D-256: Used is Responsive's count plus each bid sent since, as on the Library.
+  const sent = sentSinceCached(db);
+  const use = (r: { content_item_id: string; usage_count: number | null; last_used_at: string | null }) => usedOf(r, sent.get(r.content_item_id));
   const top100 = actId === "library_review:top100";
   // D-023: the recheck act walks the due answers in due order.
   const recheck = actId.startsWith("recheck_library:")
@@ -150,31 +169,16 @@ export function libraryReviewQueue(db: Db, actId: string, actorId: string): { it
     : null;
   const dueById = new Map((recheck ?? []).map((i) => [i.content_item_id, i.due] as const));
   const whyById = new Map((recheck ?? []).filter((i) => i.why).map((i) => [i.content_item_id, i.why!] as const));
-  const order = new Map((recheck ?? []).map((i, k) => [i.content_item_id, k] as const));
   const rows = recheck
-    ? recheck.length
-      ? db
-          .select()
-          .from(content_items)
-          .where(inArray(content_items.content_item_id, recheck.map((i) => i.content_item_id)))
-          .all()
-          .sort((a, b) => order.get(a.content_item_id)! - order.get(b.content_item_id)!)
-      : []
+    ? inOrder(db, recheck.map((i) => i.content_item_id))
     : top100
-    ? db
-        .select()
-        .from(content_items)
-        .where(TOP100_POOL)
-        .orderBy(sql`coalesce(${content_items.usage_count}, 0) desc`)
-        .limit(100)
-        .all()
-        .filter((r) => !REVIEWED.includes(r.trust_status))
+    ? inOrder(db, topUsedRows(loadLibraryRows(db)).filter((r) => !REVIEWED.includes(r.trust)).map((r) => r.id))
     : db
         .select()
         .from(content_items)
         .where(and(eq(content_items.trust_status, "review_needed"), eq(content_items.owner_id, actorId)))
-        .orderBy(sql`coalesce(${content_items.usage_count}, 0) desc`)
-        .all();
+        .all()
+        .sort((a, b) => use(b).total - use(a).total);
   const roster = peopleNames(db);
   const batch = rows.slice(0, LIBRARY_BATCH);
   const checks = beforeApproveMany(db, batch);
@@ -189,7 +193,7 @@ export function libraryReviewQueue(db: Db, actId: string, actorId: string): { it
       facts: [
         ...(whyById.has(r.content_item_id) ? [["Why now", whyById.get(r.content_item_id)!] as [string, string]] : []),
         ...(dueById.has(r.content_item_id) && !whyById.has(r.content_item_id) ? [["Recheck due", new Date(dueById.get(r.content_item_id)!).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })] as [string, string]] : []),
-        ["Used", r.usage_count ? `${r.usage_count} ${r.usage_count === 1 ? "time" : "times"}` : "Not yet"],
+        ["Used", use(r).total ? countGrouped(use(r).total, "time") : "Not yet"],
         ["Type", typeLabel(r.content_type)],
         ["Topic", r.domain_tags.length ? r.domain_tags.map(topicLabel).join(", ") : "Not tagged"],
         ["Line of business", lobText(r.line_of_business_tags)],

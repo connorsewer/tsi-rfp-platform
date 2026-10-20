@@ -20,7 +20,7 @@ export const CLEANUP_LABELS: Record<CleanupFlag, string> = {
   out_of_date: "Likely out of date",
   one_client: "One client only",
   variant: "Version of another answer",
-  not_in_export: "Not in last export",
+  not_in_export: "Not in final Responsive export",
   image_dependent: "Needs its pictures",
   never_used: "No recorded use",
 };
@@ -28,6 +28,7 @@ export const CLEANUP_LABELS: Record<CleanupFlag, string> = {
 /**
  * About half the imported answers show no use in Responsive's history. The list names
  * them so a reviewer can retire the ones nobody needs (bulk Retire); it never holds one back.
+ * `used` and `lastUsed` are the Library's Used (D-256), so a bid sent since clears it.
  * Only imported answers count: an entry written here has no Responsive history to read.
  */
 const USE_HISTORY_ORIGINS = new Set(["responsive_export", "library_doc"]);

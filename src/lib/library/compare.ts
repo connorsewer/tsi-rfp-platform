@@ -8,6 +8,7 @@ import { editContentItem } from "./edit";
 import { replaceEntry, type ActResult } from "./entry-acts";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
+import { sentSinceCached, usedOf } from "./used";
 
 /**
  * D-072. Two library entries side by side, the words that differ marked, and the
@@ -121,12 +122,14 @@ export function comparePair(db: Db, a_id: string, b_id: string): Comparison | nu
   const ta = plainText(a.content_text_or_reference ?? "");
   const tb = plainText(b.content_text_or_reference ?? "");
   const d = wordDiff(ta, tb);
+  const sent = sentSinceCached(db);
   const side = (r: typeof a, text: string, segments: Segment[]): CompareSide => ({
     id: r.content_item_id,
     title: r.title,
     trust_status: r.trust_status,
     version: r.version,
-    usage_count: r.usage_count,
+    // D-256: Responsive's count plus each bid sent since, the Library's Used.
+    usage_count: usedOf(r, sent.get(r.content_item_id)).total || r.usage_count,
     updated: metaOf(r).edited_in_app?.at ?? metaOf(r).responsive_updated ?? null,
     owner_id: r.owner_id,
     raw: r.content_text_or_reference ?? "",
