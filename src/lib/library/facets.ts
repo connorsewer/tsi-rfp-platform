@@ -36,6 +36,8 @@ export interface LibraryRow {
   shelf: string;
   /** One line from the tagging pass (D-020), when it has run. */
   summary: string | null;
+  /** D-258: the answer's first words on one line, for the reading list (reading.ts openingOf). */
+  opening?: string | null;
   /** D-049: what the refine and tagging passes found (cleanup.ts). */
   cleanup: string[];
   /** On Responsive's used-three-times list (D-039). */

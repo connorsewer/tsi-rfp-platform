@@ -95,6 +95,8 @@ describe("type scale", () => {
       "app/rfps/[rfp_id]/package/page.tsx",
       "components/decide/plan-rows.tsx",
       "components/write/library-used.tsx",
+      // D-258: a reading row's question is its title, 500 like a QueueRow's; Used is the row's one figure.
+      "components/library/reading-list.tsx",
     ]);
     const src = join(process.cwd(), "src");
     const offenders = sources(src)

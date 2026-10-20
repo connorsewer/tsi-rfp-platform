@@ -119,11 +119,11 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Tab row, then title row: tile, Entries, one facts line ("78 entries · last import Sep 21"), Add menu, Export menu.
   - Count line, once ("1 approved · 72 unreviewed · 1 stale").
-  - Facet sidebar (Cleanup list first, so a person's own cleanup is one tick; then Trust, Line of business, Topic) and one toolbar row (search, Sort, Columns, Find and replace).
-  - Full-bleed table: Title, Trust, Topic, Line of business, Used.
+  - Facet sidebar (Cleanup list first, so a person's own cleanup is one tick; then Trust, Line of business, Topic) and one toolbar row (search, Sort, View, Find and replace; Columns with the table).
+  - Full-bleed reading list (D-258, DESIGN.md Reading list): each entry's question, the answer's first two lines, one meta line and Used; flat in Most used, Recently used and search, grouped under trust headings in the other sorts. View › Table shows the table instead: Title, Trust, Topic, Line of business, Used.
   - Preview (a row picked): trust, the entry's facts, its Library cleanup flags (open, or settled with who and when), then the answer.
 - **Not here:** Facts to check are on Library › Facts. Review progress is the shared Library count. "Run cleanup" and "Add a submitted proposal" are in the Add menu; what a proposal offers is decided on From RFPs. "Draft an answer" is a button beside Add (D-251), not a tab.
-- **Budget at 1280:** One facts line and one count line above the toolbar, never "78" more than once. Five columns; Topic and Line of business drop before Title truncates. Trust is a quiet word for the majority, a chip for exceptions.
+- **Budget at 1280:** One facts line and one count line above the toolbar, never "78" more than once. A reading row is five lines at most: question two, answer two, meta one; the trust heading says the verdict once for its rows. In the table, five columns; Topic and Line of business drop before Title truncates. Trust is a quiet word for the majority, a chip for exceptions.
 
 ### Library entry · `/content/[id]`
 - **Job:** Read one entry and record its trust decision, owner and tags.
