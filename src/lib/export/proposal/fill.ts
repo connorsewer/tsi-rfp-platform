@@ -130,6 +130,7 @@ const SEP: Array<[string, string]> = [
   ["[email] | [phone]", " | "],
   ["[email] · [phone]", " · "],
   ["[email | phone]", " | "],
+  ["[email]  ·  [phone]", "  ·  "],
 ];
 
 /** The optional letter lines dropped, not left as brackets, when nobody gave them. */
@@ -140,7 +141,9 @@ const letter = (i: number) => (i < 26 ? String.fromCharCode(65 + i) : `${String.
 
 /** The placeholder fills, longest and most specific first. A blank value leaves the placeholder. */
 function fills(f: ProposalFields): Array<[string | RegExp, string]> {
-  const contact = f.contact_name.trim() ? joined([f.contact_name, f.contact_title], ", ") : "";
+  // With no TSI contact both of its lines keep one bracket that names them, so the buyer's own
+  // "[Contact name]" and "[Title]" fills below never put the buyer on TSI's lines.
+  const contact = f.contact_name.trim() ? joined([f.contact_name, f.contact_title], ", ") : "[Authorized contact name]";
   return [
     ["[Authorized contact name], [Title]", contact],
     ["[Contact name], [Title]", contact],
@@ -175,8 +178,8 @@ export function solicitationWord(rfx: string | null | undefined): string {
 }
 
 function fillParagraph(xml: string, f: ProposalFields, word = "RFP"): string {
-  // No RFP number: "RFP No. [00000] | " goes from the running header rather than reading "RFP No. [00000]".
-  if (!f.rfp_number.trim()) xml = replaceInParagraph(xml, /RFP No\. \[00000\]\s*\|\s*/, () => "");
+  // No RFP number: "RFP No. [00000] | " (or " · ") goes from the running header rather than reading "RFP No. [00000]".
+  if (!f.rfp_number.trim()) xml = replaceInParagraph(xml, /RFP No\. \[00000\]\s*[|·]\s*/, () => "");
   for (const [find, value] of fills(f)) {
     if (!value.trim()) continue;
     xml = replaceInParagraph(xml, find, () => xmlChars(value.trim()));

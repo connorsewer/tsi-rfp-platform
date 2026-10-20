@@ -30,6 +30,7 @@ Today's cases:
 | `regina-41` | Made-up RFP in one Word file, the one `testing/ai-test-guide.md` walks through |
 | `sgi-26-26` | SGI's 84 Appendix E rows, rebuilt from the demo snapshot into a workbook. Rows over 300 characters were cut there |
 | `fau-itn-0008` | FAU's 14-page Bonfire ITN as a PDF, labeled from Nikki's marked-up copy: 30 numbered conditions that are instructions, each acknowledged by one Yes/No question, uploads, and scope lines |
+| `rihca-rhtp-002` | RIHCA's 5-page RFP, printed with Microsoft: Print To PDF, which hides which fonts are bold (D-260): 9 numbered section headings and A to E subheadings on rows of their own, and the A to E bullets as the questions |
 
 **Stored outputs.** A model's output for each extraction window is saved under the case's `replays/`, named by the prompt's hash. Every later run reads it back for free. When the prompt or the files change, the hash changes. The eval then lists that window as not stored and gives an estimate, and it doesn't score the case. To fill the missing windows:
 

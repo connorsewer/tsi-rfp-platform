@@ -4,6 +4,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { chainStatus } from "@/lib/chain/status";
 import { packageRead } from "@/lib/chain/status-words";
 import { getDb } from "@/lib/domain/db";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { eq } from "drizzle-orm";
 import { fieldsView } from "@/lib/extract/fields-view";
 import { me } from "@/lib/shell/me";
 import { confirmExtractedField } from "./actions";
@@ -19,6 +21,7 @@ export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const { rfp_id } = await params;
   const db = getDb();
   const fields = fieldsView(db, rfp_id);
+  const rfpZone = db.select({ zone: rfp_opportunities.submission_timezone }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.zone ?? null;
   // The read's status is the stage bar line's, so the two can't disagree. The fields
   // are read with the files, and read again with "Read the RFP again"; no button of its own here.
   const read = packageRead(chainStatus(db, rfp_id, signed.actorId, new Date(), []));
@@ -38,7 +41,7 @@ export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/e
   return (
     <>
       <AutoRefresh active={running} />
-      <FieldsView rfpId={rfp_id} fields={fields} actorId={signed.actorId} confirm={confirmExtractedField} toolbar={toolbar} />
+      <FieldsView rfpId={rfp_id} rfpZone={rfpZone} fields={fields} actorId={signed.actorId} confirm={confirmExtractedField} toolbar={toolbar} />
     </>
   );
 }

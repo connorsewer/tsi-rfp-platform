@@ -186,6 +186,8 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   questions_deadline: text(),
   q_and_a_release_datetime: text(),
   pre_bid_datetime: text(),
+  /** D-259. When the buyer says it will announce the award; shown with the key dates, never reminded. */
+  award_expected_datetime: text(),
   /** Normalized ISO. BR-021: the source text and timezone are kept in extracted_fields. */
   submission_deadline: text(),
   submission_timezone: text(),

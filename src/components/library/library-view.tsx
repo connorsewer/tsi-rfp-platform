@@ -30,7 +30,8 @@ import { FindReplaceSheet } from "./find-replace";
 import { ColumnsMenu, LIBRARY_LAYOUTS, LayoutMenu, SortMenu, type LibraryLayout } from "./table-menus";
 import { PREF_COOKIES, setPref } from "@/lib/shell/prefs";
 import { ReadingList } from "./reading-list";
-import { entryHref, groupByTrust, groupsUnder, titleParts } from "@/lib/library/reading";
+import { entryHref, groupsUnder, inViewOrder, titleParts } from "@/lib/library/reading";
+import { setListFrom } from "@/lib/library/list-from";
 import { useKeys } from "@/components/shell/keymap";
 import { useCanWrite } from "@/components/shell/who-can";
 import { typingIn } from "./keys";
@@ -165,7 +166,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
     const sorted = sort === "match" ? (hitMap ? [...filtered].sort((a, b) => hitMap.get(a.id)!.rank - hitMap.get(b.id)!.rank) : sortRows(filtered, baseSort)) : sortRows(filtered, sort);
     if (hitMap) return sorted.map((r) => ({ ...r, near: hitMap.get(r.id)?.near, snippet: hitMap.get(r.id)?.snippet ?? (more.q === search?.q ? more.map[r.id] : undefined) }));
     // The reading list groups by trust, so the rows run in group order (j and k, and a shift-click range, follow it).
-    return grouped ? groupByTrust(sorted).flatMap((g) => g.rows) : sorted;
+    return inViewOrder(sorted, grouped);
   }, [base, filters, now, sort, hitMap, baseSort, more, search?.q, grouped]);
 
   // Every match comes back, snippets only for the first rows. The rest are fetched as they scroll into view.
@@ -224,7 +225,20 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
     setAdvanced(`Next: ${titleParts(view[next].title).question}`);
     tableRef.current?.reveal(next);
   }, [selectedId, selectedAt, rows, view, setEv, inList]);
-  const open = useCallback((id: string) => router.push(entryHref(id, words)), [router, words]);
+  // A cleanup list on its own (no search, queue, other filter or retired rows): the entry page can
+  // step through it, in the order shown here, so the link carries the sort and the trust grouping.
+  const from = useMemo(() => (onlyList && p.list.length === 1 && !p.all ? { list: p.list[0], sort, grouped } : null), [onlyList, p.list, p.all, sort, grouped]);
+  useEffect(() => {
+    setListFrom(from ? { from, ids: view.map((r) => r.id) } : null);
+    return () => setListFrom(null);
+  }, [from, view]);
+  const open = useCallback(
+    (id: string) => {
+      const at = view.findIndex((r) => r.id === id);
+      router.push(entryHref(id, words, from && at >= 0 ? { ...from, at, next: view[at + 1]?.id } : null));
+    },
+    [router, words, from, view],
+  );
 
   // Picking for a bulk change (D-048)
   // Picks survive a new search or filter, so a person can gather entries from several.
@@ -624,6 +638,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                 onOpen={open}
                 roster={roster}
                 words={words}
+                from={from}
                 grouped={grouped}
                 previewing={!!selectedId}
                 reasons={p.list.length > 0}
@@ -643,6 +658,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                 onOpen={open}
                 roster={roster}
                 words={words}
+                from={from}
                 stacked={!!hitMap}
                 picked={canWrite ? picked : undefined}
                 onPick={canWrite ? pick : undefined}

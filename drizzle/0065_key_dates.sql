@@ -1,0 +1,1 @@
+ALTER TABLE `rfp_opportunities` ADD `award_expected_datetime` text;

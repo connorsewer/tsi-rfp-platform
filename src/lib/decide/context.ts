@@ -1,3 +1,4 @@
+import { dayInZone, timeInZone, zoneOr } from "@/lib/time/zone";
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
@@ -165,6 +166,13 @@ export interface DecisionInputs {
   source_reference_ids: string[];
 }
 
+/** D-259: a date confirmed as an exact instant ("…Z") reads to the model as the RFP's wall time, as the read gave it. */
+function onRfpClock(value: string | null, zone: string | null): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z$/.test(value)) return value;
+  const at = new Date(value);
+  return Number.isNaN(at.getTime()) ? value : `${dayInZone(at, zoneOr(zone))}T${timeInZone(at, zoneOr(zone))}`;
+}
+
 /**
  * The decide module's input, all of it from the extract module's tables.
  * A confirmed field beats the model's read (`human_value` wins), which is the
@@ -181,7 +189,7 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
     .map((f) => ({
       field_name: f.field_name,
       source_reference_ids: f.source_reference_ids as string[],
-      value: f.human_value ?? f.normalized_value ?? f.extracted_value,
+      value: onRfpClock(f.human_value ?? f.normalized_value ?? f.extracted_value, rfp.submission_timezone),
       status: f.confirmed_at ? "confirmed" : f.status,
       confidence: f.confidence,
       confirmed_by: f.confirmed_by,

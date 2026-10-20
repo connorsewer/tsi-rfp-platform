@@ -11,7 +11,8 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Tag } from "@/components/tsi/state-pill";
-import { FieldValueInput, fieldKind } from "@/components/extract/field-value-input";
+import { FieldValueInput, confirmedValue, fieldKind, pickClock, pickableOn } from "@/components/extract/field-value-input";
+import { useZone } from "@/components/shell/zone";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { OpenField } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
@@ -29,6 +30,7 @@ export function ConfirmFieldsForm({
   actorId,
   actorName,
   fields,
+  rfpZone,
   settledLine,
   fieldsHref,
   nextHref,
@@ -39,13 +41,24 @@ export function ConfirmFieldsForm({
   actorId: string;
   actorName: string;
   fields: OpenField[];
+  /** The RFP's own time zone, when set: dates are picked on it, else on the viewer's clock (D-259). */
+  rfpZone: string | null;
   settledLine: string | null;
   fieldsHref: string;
   nextHref: string;
   head: React.ReactNode;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
 }) {
-  const [values, setValues] = useState<Record<string, string>>({});
+  // A date the read found starts in its control when it fits there; the person's press is still what confirms it,
+  // so each such row is marked, and clearing it leaves the field open.
+  const clock = pickClock(rfpZone, useZone());
+  const [prefill] = useState<Record<string, string>>(() =>
+    Object.fromEntries(fields.flatMap((f) => {
+      const v = f.status === "found" && f.suggested ? pickableOn(f.name, f.suggested, rfpZone, clock.zone) : null;
+      return v ? [[f.id, v]] : [];
+    })),
+  );
+  const [values, setValues] = useState<Record<string, string>>(prefill);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -62,7 +75,7 @@ export function ConfirmFieldsForm({
       for (const f of filled) {
         const fd = new FormData();
         fd.set("extracted_field_id", f.id);
-        fd.set("human_value", values[f.id].trim());
+        fd.set("human_value", confirmedValue(f.name, values[f.id], clock.zone));
         fd.set("confirmed_by", actorId);
         const result = await confirm(rfpId, fd);
         if (result.ok) done += 1;
@@ -108,6 +121,13 @@ export function ConfirmFieldsForm({
           <span className="text-table font-semibold text-foreground">{missingOnly ? "Missing" : "Open"}</span>
           {fields.length} {fields.length === 1 ? "field" : "fields"}
         </div>
+        {fields.some((f) => fieldKind(f.name) === "datetime") && (
+          <p className="mb-2 text-pretty text-meta text-muted-foreground">
+            {clock.own
+              ? `Times are on the RFP's clock: ${clock.label} time.`
+              : `No time zone is confirmed for this RFP yet, so times here are on your clock: ${clock.label} time.`}
+          </p>
+        )}
         <Table frameClassName="border-y border-border" aria-label={missingOnly ? "Missing fields" : "Open fields"}>
           <TableHeader>
             <TableRow>
@@ -130,6 +150,7 @@ export function ConfirmFieldsForm({
                     <label htmlFor={id} className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
                       {f.label}
                       {f.critical && <Tag>Critical date</Tag>}
+                      {prefill[f.id] && values[f.id] === prefill[f.id] && <Tag>Filled from the package</Tag>}
                     </label>
                   </TableCell>
                   {!uniform && (
@@ -148,7 +169,11 @@ export function ConfirmFieldsForm({
                       aria-invalid={errors[f.id] ? true : undefined}
                       aria-describedby={errors[f.id] ? `${id}_error` : undefined}
                     />
-                    {fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>}
+                    {fieldKind(f.name) === "datetime" ? (
+                      <p className="mt-1 truncate text-meta text-muted-foreground">{clock.label} time{f.extracted && !prefill[f.id] ? ` · read as “${f.extracted}”` : ""}</p>
+                    ) : (
+                      fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>
+                    )}
                     {errors[f.id] && (
                       <FormError id={`${id}_error`} className="mt-1 text-meta">
                         {errors[f.id]}

@@ -12,7 +12,7 @@ import { mapLimit } from "@/lib/concurrency";
 import { bestPassage, contentWords } from "@/lib/draft/sentences";
 import { sendBack } from "@/lib/review/states";
 import { parseLooseDate } from "@/lib/retrieve/import/document-classify";
-import { dayInZone, timeInZone, zonedWallToUtc, zoneOr } from "@/lib/time/zone";
+import { dayInZone, timeInZone, validZone, zonedWallToUtc, zoneOr } from "@/lib/time/zone";
 import { addFromAddendum, addendumAdditions, type ProposedRequirement } from "./addendum-requirements";
 
 /**
@@ -33,11 +33,16 @@ export interface AddendumMention {
   by?: "label" | "jev";
 }
 
+export { ADDENDUM_DATE_FIELDS, ADDENDUM_DATE_WORDS } from "./addendum-dates";
+import type { ADDENDUM_DATE_WORDS } from "./addendum-dates";
+
 export interface AddendumDate {
-  field: "submission_deadline" | "questions_deadline";
+  field: keyof typeof ADDENDUM_DATE_WORDS;
   current: string | null;
   /** YYYY-MM-DD the addendum states. */
   proposed: string;
+  /** HH:MM:00 when the addendum states a time of day right after the date ("at 10:00 AM"). */
+  time: string | null;
   excerpt: string;
 }
 
@@ -99,6 +104,36 @@ const DUE_RE = new RegExp(
   "gi",
 );
 const QUESTIONS_RE = new RegExp(String.raw`questions?[^.]{0,60}?(?:deadline|due|no\s+later\s+than|by)[^.]{0,40}?(${MONTH_DATE})`, "gi");
+const PRE_BID_RE = new RegExp(String.raw`pre-?\s?(?:bid|proposal)\s+(?:conference|meeting)[^.]{0,80}?(${MONTH_DATE})`, "gi");
+const ANSWERS_RE = new RegExp(String.raw`(?:answers?|responses?)\b[^.]{0,40}?\b(?:posted|published|released)[^.]{0,60}?(${MONTH_DATE})`, "gi");
+/**
+ * A sentence about when answers come out, which the questions pattern would otherwise read as the
+ * questions deadline. "Posted" alone isn't enough: "Questions regarding the posted RFP are due" is the deadline.
+ */
+const ABOUT_ANSWERS = /\b(?:answers?|responses?)\b[^.]{0,40}?\b(?:posted|published|released)\b|\b(?:posted|published|released)\b[^.]{0,20}?\b(?:answers?|responses?)\b/i;
+/** A time of day right after a date: "at 10:00 AM", ", 2 p.m.", "@ 14:30". */
+const TIME_AFTER = /^\s*(?:,\s*)?(?:at|@|from|beginning\s+at)?\s*(\d{1,2})(?::(\d{2}))?\s*(?:([ap])\.?\s*m\b\.?)?/i;
+/** A zone named after the time ("CST", "CT", "Central"): its clock may not be the RFP's (D-052), so the time isn't read. */
+const ZONE_AFTER = /^\s*\(?\s*(?:[A-Z]{1,2}[SD]?T\b|(?:central|eastern|pacific|mountain|atlantic|alaska|hawaii|newfoundland)\b|(?:utc|gmt)\b)/i;
+
+/**
+ * The time of day stated right after a date, as HH:MM:00 on the RFP's clock, or null. A bare "10" with
+ * no a.m./p.m. or minutes isn't read, nor a time with a zone named after it.
+ */
+export function timeAfter(rest: string): string | null {
+  const head = rest.slice(0, 60);
+  const m = TIME_AFTER.exec(head);
+  if (!m || (!m[2] && !m[3])) return null;
+  if (ZONE_AFTER.test(head.slice(m[0].length))) return null;
+  let h = Number(m[1]);
+  const min = Number(m[2] ?? "0");
+  if (m[3]) {
+    if (h < 1 || h > 12) return null;
+    h = (h % 12) + (m[3].toLowerCase() === "p" ? 12 : 0);
+  } else if (h > 23) return null;
+  if (min > 59) return null;
+  return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}:00`;
+}
 
 function fileText(db: Db, package_item_id: string): string {
   return db
@@ -250,18 +285,27 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
   const dates: AddendumDate[] = [];
   // D-052: "the same day" is the RFP's calendar day, not UTC's (11:59 PM Eastern is the next day in UTC).
   const zone = zoneOr(rfp.submission_timezone);
+  const ownZone = validZone(rfp.submission_timezone);
   const found = (re: RegExp, field: AddendumDate["field"], current: string | null) => {
     for (const m of text.matchAll(re)) {
       // "The questions deadline is..." is not the submission date.
       if (field === "submission_deadline" && /questions?\b[^.]*$/i.test(text.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0) + m[0].slice(0, m[0].length - m[1].length))) continue;
+      if (field === "questions_deadline" && ABOUT_ANSWERS.test(text.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0) + m[0])) continue;
       const day = parseLooseDate(m[1]);
       if (!day || (current && sameDay(current, day, zone))) continue;
       if (dates.some((d) => d.field === field)) break;
-      dates.push({ field, current, proposed: day, excerpt: excerptAt(text, m.index ?? 0, m[0].length) });
+      // A stated time is read only on a clock the RFP names: with none, "2:00 PM" could be anyone's (D-052).
+      const time = ownZone ? timeAfter(text.slice((m.index ?? 0) + m[0].length)) : null;
+      // A meeting the RFP had no time for, and the addendum states none: the default 5 PM would be a wrong
+      // reminder, so the date is left to Fields, where a person types the time (D-259).
+      if (field === "pre_bid_datetime" && !current && !time) continue;
+      dates.push({ field, current, proposed: day, time, excerpt: excerptAt(text, m.index ?? 0, m[0].length) });
     }
   };
   found(QUESTIONS_RE, "questions_deadline", rfp.questions_deadline);
   found(DUE_RE, "submission_deadline", rfp.submission_deadline);
+  found(PRE_BID_RE, "pre_bid_datetime", rfp.pre_bid_datetime);
+  found(ANSWERS_RE, "q_and_a_release_datetime", rfp.q_and_a_release_datetime);
 
   return {
     package_item_id,
@@ -345,10 +389,11 @@ export function checkAddendum(
   const moved: Array<{ field: string; from: string | null; to: string }> = [];
   for (const d of impact.dates.filter((x) => input.apply_dates.includes(x.field))) {
     const current = rfp[d.field];
-    // Keep the time of day the RFP already had, on its own clock (D-052); a new date alone moves the day.
+    // The time the addendum states wins; else keep the time of day the RFP already had, on its own
+    // clock (D-052), so a new date alone moves the day.
     const zone = zoneOr(rfp.submission_timezone);
     const at = current ? new Date(current) : null;
-    const time = at && !Number.isNaN(at.getTime()) ? timeInZone(at, zone) : "17:00:00";
+    const time = d.time ?? (at && !Number.isNaN(at.getTime()) ? timeInZone(at, zone) : "17:00:00");
     const to = zonedWallToUtc(d.proposed, time, zone).toISOString();
     db.update(rfp_opportunities).set({ [d.field]: to, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
     moved.push({ field: d.field, from: current, to });

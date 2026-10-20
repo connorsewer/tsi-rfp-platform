@@ -9,8 +9,9 @@ export const FIELD_LABEL: Record<string, string> = {
   solicitation_number: "Solicitation number",
   release_datetime: "Release date",
   questions_deadline: "Questions deadline",
-  q_and_a_release_datetime: "Q&A release",
+  q_and_a_release_datetime: "Answers posted",
   pre_bid_datetime: "Pre-bid meeting",
+  award_expected_datetime: "Award expected",
   submission_deadline: "Submission deadline",
   submission_timezone: "Submission timezone",
   submission_method: "Submission method",
@@ -36,6 +37,17 @@ export const FIELD_LABEL: Record<string, string> = {
 
 /** Dates the plan is built on. A missing one is a deadline risk, not just a gap. */
 export const CRITICAL_FIELDS = new Set(["questions_deadline", "submission_deadline", "submission_timezone"]);
+
+/**
+ * D-259. The buyer's dates Plan lists as Key dates. One the read found counts only once a person
+ * confirms it (Today reminds of the first three then), so until then it is asked for with the open fields.
+ */
+export const KEY_DATE_FIELDS: readonly string[] = ["questions_deadline", "pre_bid_datetime", "q_and_a_release_datetime", "award_expected_datetime"];
+
+/** A key date the read found that isn't on the RFP yet: the column is named as the field is. */
+export function dateToConfirm(field: { field_name: string; status: string }, rfp: object): boolean {
+  return field.status === "found" && KEY_DATE_FIELDS.includes(field.field_name) && !(rfp as Record<string, unknown>)[field.field_name];
+}
 
 export function fieldLabel(name: string): string {
   if (FIELD_LABEL[name]) return FIELD_LABEL[name];

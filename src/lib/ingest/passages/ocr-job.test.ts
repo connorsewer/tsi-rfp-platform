@@ -13,7 +13,7 @@ import { rereadRefusal } from "@/lib/extract/reread";
 import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 import { textOpenRows } from "@/lib/extract/text-check";
 import { OCR_KIND, scanReadWaiting } from "./ocr-job";
-import { layoutReaderOf, passagesOf, readPassages } from "./store";
+import { idReaderOf, layoutReaderOf, passagesOf, readPassages } from "./store";
 import { buildPdf, renderPdfPage, SCAN_PROFILE } from "./scan-fixtures";
 
 // The engine's answer for the same bytes and pages is the same, so a file read again by a later test reuses the first run's words (scan.test.ts runs the real engine on every path).
@@ -119,6 +119,9 @@ describe("what the scanned pages' words open (parsing step 4)", () => {
     expect(layoutReaderOf("pdfjs-layout@1+tesseract-7.0.0-eng-best")).toBe("pdfjs-layout@1");
     expect(layoutReaderOf("pdfjs-layout@1")).toBe("pdfjs-layout@1");
     expect(layoutReaderOf(null)).toBe("");
+    // A later version of the PDF rules hashes ids under the first one's name (D-260).
+    expect(idReaderOf("pdfjs-layout@2+tesseract-7.0.0-eng-best")).toBe("pdfjs-layout@1");
+    expect(idReaderOf("text-lines@1")).toBe("text-lines@1");
   });
 
   it("makes the RFP's reads wait for the pages, then reads the file: rows from the scanned pages exist, marked, and wait for a words check", async () => {

@@ -192,10 +192,6 @@ export function sourceLabel(fact: Pick<FactRow, "source" | "fact_id" | "governan
 
 const NONE_OF_THESE = "none of these";
 
-/** `reject` is not implemented. Throwing keeps anyone from flipping it quietly (AGENTS.md rule 5). */
-export function assertFlagMode(mode: "flag" | "reject" = policy.governance.number_check_mode.value): void {
-  if (mode !== "flag") throw new Error(`numberCheck: mode "${mode}" is not implemented. The number check only flags.`);
-}
 
 export interface NumberCheckResult {
   flags: GovernanceFlag[];
@@ -247,7 +243,8 @@ export async function numberCheck(
   rfp_id: string | null = null,
   feature: JudgeFeature = "number_check",
 ): Promise<NumberCheckResult> {
-  assertFlagMode();
+  // The check only flags (AGENTS.md rule 5): `reject` was never built and, since D-255, can't be
+  // picked. A "reject" saved before then is read as flag, so number checks never stop on it.
   const facts = factsForRfp(db, rfp_id);
   const result: NumberCheckResult = { flags: [], calls: 0, fallback: false, cost_usd: 0, input_tokens: 0, output_tokens: 0 };
 
