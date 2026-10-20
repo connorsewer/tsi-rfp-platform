@@ -132,7 +132,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Tab row kept, Entries lit; title row with the question (up to three lines at 400) and a facts line with trust only.
   - Answer card: Edit, Copy answer and Record trust decision in the band; the answer below.
-  - Evidence, Used in this tool and Reviews cards, each keeping its band when empty and saying so in one sentence inside.
+  - Cited in drafts, Drafts that looked at it and Reviews cards (D-256 names them for what they hold), each keeping its band when empty and saying so in one sentence inside.
   - Side card "About this entry": Owner, Tags, Line of business, Recheck, then Library cleanup: every cleanup flag the entry carries, by its filter name, open or settled with who settled it and when, above what the cleanup pass found.
 - **Not here:** The owner is stated once, in the side card. One client is a Library cleanup line, not a row of its own. Restricted shows only when set; their two acts share one quiet line in the side card (moving them into More needs the restricted form as a sheet). The trust form is Library › To review's ([app-map](app-map.md#journey-d-library-upkeep)).
 - **Budget at 1280:** Main column plus one side card. Three acts in the band at most, one primary. Side card rows each have at most one quiet link.

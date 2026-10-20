@@ -9,6 +9,7 @@ import { recheckDue } from "@/lib/library/review-cadence";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
 import { dayInZone, startOfDayIn, teamZone } from "@/lib/time/zone";
 import { libraryGaps, type GapGroup } from "./gaps";
+import { sentSinceCached, usedOf } from "@/lib/library/used";
 
 /**
  * Insights › Library. How much of the library is safe to use as is, what comes due for
@@ -53,6 +54,8 @@ export interface LibraryInsights {
   health: LibraryHealth;
   /** Approved items whose review date has passed. */
   overdue: number;
+  /** Approved items with a review date, stored or from the policy's cadence: the ones `overdue` and `due` count. */
+  with_due: number;
   topics: TopicTrust[];
   due: MonthDue[];
   most_used: UsedAnswer[];
@@ -137,16 +140,19 @@ export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
 
   const signals = outcomeSignals(db);
   const none: OutcomeSignal = { won: 0, lost: 0, reuse: 0, rework: 0 };
+  // D-256: Used is Responsive's count plus each bid sent since, the number the Library sorts on.
+  const sent = sentSinceCached(db);
   const most_used = items
-    .filter((i) => (i.usage ?? 0) > 0)
-    .sort((a, b) => (b.usage ?? 0) - (a.usage ?? 0) || a.title.localeCompare(b.title))
+    .map((i) => ({ ...i, used: usedOf({ usage_count: i.usage, last_used_at: null }, sent.get(i.id)).total }))
+    .filter((i) => i.used > 0)
+    .sort((a, b) => b.used - a.used || a.title.localeCompare(b.title))
     .slice(0, 6)
     .map((i) => ({
       content_item_id: i.id,
       title: i.title,
       topic: i.topics[0] ?? null,
       trust_status: i.trust,
-      usage_count: i.usage ?? 0,
+      usage_count: i.used,
       signal: signals.get(i.id) ?? none,
     }));
 
@@ -157,5 +163,5 @@ export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
   const reviewed = { done: decided.length, total: items.length, this_week: decided.filter((i) => i.last_reviewed && new Date(i.last_reviewed).getTime() >= monday).length };
 
   const health = { ...libraryHealth(db, now), suggestedOwners: ownerSuggestions(db, now).suggested };
-  return { health, overdue: months[0].count, topics, due: months, most_used, gaps: libraryGaps(db, now), reviewed };
+  return { health, overdue: months[0].count, with_due: approved.length, topics, due: months, most_used, gaps: libraryGaps(db, now), reviewed };
 }

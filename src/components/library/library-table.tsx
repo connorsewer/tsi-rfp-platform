@@ -177,7 +177,12 @@ function useColumns(roster: Record<string, string>, words: string[]) {
           },
         }),
         helper.accessor("used", {
-          header: "Used",
+          // D-256: what the number adds up.
+          header: () => (
+            <Tip text="Uses in Responsive, plus each bid sent since July" plain describes>
+              <span>Used</span>
+            </Tip>
+          ),
           cell: (c) => (c.getValue() === null ? <span className="text-tertiary">0</span> : fmt(c.getValue()!)),
         }),
         helper.accessor("owner", {

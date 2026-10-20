@@ -284,6 +284,13 @@ export function seedUiFixture(db: Db): UiFixture {
   db.insert(S.response_items)
     .values({ response_item_id: v2, rfp_id: SGI, requirement_id: req401, version: 2, response_text: A.text, status: "approved", source_content_item_ids: cited, claims: A.claims, confidence_profile: A.confidence, governance_flags: A.flags, risk_score: A.risk, retrieval_snapshot_id: snapId, ai_run_id: draftRun, edited_by: NIKKI, edited_at: "2026-09-22T04:53:00.000Z", owner_approved_by: A.approved_by, owner_approved_at: A.approved_at, created_at: "2026-09-22T04:53:00.000Z" })
     .run();
+  // The draft records a source reference for each entry it cites, as draft.draftResponse does, so the entry's
+  // "Cited in drafts" card agrees with "Drafts that looked at it" (D-256).
+  const titles = new Map((A.sources as Array<Json>).map((s) => [s.content_item_id as string, s] as const));
+  for (const id of cited.filter((c) => titles.has(c)))
+    db.insert(S.source_references)
+      .values({ source_object_type: "content_item", source_object_id: id, locator_type: "whole_document", locator_value: titles.get(id)!.title as string, checksum: (titles.get(id)!.content_hash as string) ?? null, evidence_text: null, captured_at: "2026-09-22T04:50:00.000Z", captured_by: "draft.draftResponse" } as never)
+      .run();
 
   db.insert(S.sme_questions)
     .values({ rfp_id: SGI, requirement_id: req401, response_item_id: v2, domain: "information_security", sme_person_id: dani, subject: D.sme[0].subject, body: "Please confirm MFA coverage for all administrative access and list any service-account exceptions.", status: "awaiting_response", dispatch_approved_by: NIKKI, dispatch_approved_at: "2026-09-22T04:54:40.000Z", due_at: D.sme[0].due_at })

@@ -49,10 +49,10 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
         />
         <Tile
           label="Review overdue"
-          value={h.withReviewDates ? d.overdue : null}
-          href={h.withReviewDates ? "/content?queue=expiring" : undefined}
+          value={d.with_due ? d.overdue : null}
+          href={d.with_due ? "/content?queue=expiring" : undefined}
           sub={
-            !h.withReviewDates ? (
+            !d.with_due ? (
               "No entry has a review date yet"
             ) : d.overdue > 0 ? (
               <span className="inline-flex items-center gap-1 font-semibold text-foreground">
@@ -91,12 +91,12 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
         >
           <TopicBars topics={d.topics} />
         </ChartCard>
-        <ChartCard title="Reviews coming due" note="Approved entries by the month their review date falls in" empty={h.withReviewDates === 0 && "No review dates yet"}>
+        <ChartCard title="Reviews coming due" note="Approved entries by the month their review date falls in" empty={d.with_due === 0 && "No review dates yet"}>
           <DueColumns months={d.due} />
         </ChartCard>
       </div>
 
-      <ChartCard title="Most used answers" note="How often each entry has gone into a response, and how those bids turned out" table empty={d.most_used.length === 0 && "None used yet"}>
+      <ChartCard title="Most used answers" note="How often each entry has gone out, in Responsive and in bids sent since, and how those bids turned out" table empty={d.most_used.length === 0 && "None used yet"}>
         <UsedTable rows={d.most_used} />
       </ChartCard>
 

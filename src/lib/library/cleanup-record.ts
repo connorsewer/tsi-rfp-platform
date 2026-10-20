@@ -6,6 +6,7 @@ import { CLEANUP_LABELS, cleanupFlags, neverUsed, type CleanupFlag, type Cleanup
 import { keptFlags } from "./facts-flags";
 import { oneClientMark } from "./one-client-read";
 import { stalenessOf } from "./staleness";
+import { sentSinceCached, usedOf } from "./used";
 
 /**
  * Every cleanup flag an entry carries, and who settled each and when, read from what the app
@@ -143,7 +144,8 @@ function replacedHere(db: Db, item: Item, name: (id: string) => string): Cleanup
 export function entryCleanup(db: Db, item: Item, roster?: Map<string, string>): CleanupLine[] {
   const name = (id: string) => actorName(id, roster);
   const source = { metadata: item.metadata as Record<string, unknown> | null, last_reviewed_at: item.last_reviewed_at, content_hash: item.content_hash };
-  const open: CleanupLine[] = [...openCleanupFlags(source), ...(neverUsed({ origin: item.origin, used: item.usage_count, lastUsed: item.last_used_at }) ? (["never_used"] as const) : [])].map((flag) => ({
+  const use = usedOf(item, sentSinceCached(db).get(item.content_item_id));
+  const open: CleanupLine[] = [...openCleanupFlags(source), ...(neverUsed({ origin: item.origin, used: use.total, lastUsed: use.last }) ? (["never_used"] as const) : [])].map((flag) => ({
     flag,
     label: CLEANUP_LABELS[flag],
     settled: null,

@@ -2,16 +2,12 @@ import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { APPROVED_TRUST, RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import type { LibraryReviewProgress } from "./progress";
+import { loadLibraryRows } from "./load";
+import { topUsedRows } from "./review-queue";
 import { SHELVES } from "./shelves";
 
 /** Trust states that count as reviewed for the top-100 review: a person has decided it, one way or another. */
 export const REVIEWED = ["approved_trusted", "approved_with_conditions", "reference_only", "opportunity_specific", "superseded", "archived", "rejected"];
-
-/**
- * The top-100 review's pool: the most-used entries still in use. Archived, rejected and superseded
- * entries and folded duplicates are out of circulation, so they neither fill a slot nor count as done.
- */
-export const TOP100_POOL = sql`trust_status not in ('archived', 'rejected', 'superseded') and json_extract(metadata, '$.refine.duplicate_of') is null`;
 
 const list = (values: readonly string[]) => sql.join(values.map((v) => sql`${v}`), sql`, `);
 
@@ -31,8 +27,8 @@ const FIRST_REVIEW = sql`trust_status = 'imported_unreviewed'
  * count line all render from this; the words are `REVIEW_COUNT_WORDS` (progress.ts, GLOSSARY.md).
  *
  * `toReview` is the review queue's own rule (review-queue.ts): every entry sent back or stale, then
- * every usable answer nobody has reviewed. One aggregate query plus the top-100 pool, so the rail
- * can read it on every poll.
+ * every usable answer nobody has reviewed. One aggregate query plus the top-100 pool (the review
+ * queue's `topUsedRows`, read from the cached Library list), so the rail can read it on every poll.
  */
 export function libraryReviewProgress(db: Db): LibraryReviewProgress {
   const tally = (cond: ReturnType<typeof sql>) => sql`coalesce(sum(case when ${cond} then 1 else 0 end), 0)`;
@@ -43,8 +39,9 @@ export function libraryReviewProgress(db: Db): LibraryReviewProgress {
     ${tally(sql`trust_status = 'stale' and ${IN_CIRCULATION}`)} as stale,
     ${tally(sql`trust_status in (${list(APPROVED_TRUST)}) and ${IN_CIRCULATION}`)} as approved
     from content_items`);
-  const top = db.get<{ size: number; reviewed: number }>(sql`select count(*) as size, coalesce(sum(case when trust_status in (${list(REVIEWED)}) then 1 else 0 end), 0) as reviewed
-    from (select trust_status from content_items where ${TOP100_POOL} order by coalesce(usage_count, 0) desc limit 100)`);
+  // D-256: the review queue's own most-used pool, sorted on Used (Responsive's count plus each bid sent since).
+  const pool = topUsedRows(loadLibraryRows(db));
+  const top = { size: pool.length, reviewed: pool.filter((p) => REVIEWED.includes(p.trust)).length };
   return {
     toReview: Number(r?.toReview ?? 0),
     inReview: Number(r?.inReview ?? 0),

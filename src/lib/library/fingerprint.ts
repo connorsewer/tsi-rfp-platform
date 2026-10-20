@@ -21,7 +21,7 @@ export function libraryStamp(db: Db): string {
 /**
  * The fingerprint the Library list is cached under: the library's shape (entries, versions,
  * ledger) plus the connection's write counters. Counts alone miss writes that change what a list row
- * shows without a new entry or version: a draft's use count, the facts check's flags, a stale read, a
+ * shows without a new entry or version: a bid sent (Used, D-256), the facts check's flags, a stale read, a
  * family's probability, an expert's verdict. So any write since the last read (this connection's
  * `total_changes()`, another connection's through `data_version`) counts as a change; a read-only
  * stretch, which is most page loads, reuses the list. The Inbox stamp's last-library-event term is
