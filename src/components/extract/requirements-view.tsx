@@ -461,8 +461,9 @@ export function RequirementsView({
         <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Requirements">
           <TableHeader sticky>
             <TableRow className="group/head">
+              {/* The page inset pads this first column 28 px from 36rem up, so the column widens with it or the box clips. */}
               {edit && (
-                <TableHead className="w-8 pl-3">
+                <TableHead className="w-8 pl-3 @xl:w-12">
                   <Checkbox
                     aria-label={pickedShown === matches.length ? "Unpick every requirement shown" : `Pick all ${matches.length} requirements shown`}
                     checked={pickedShown === matches.length}
@@ -519,7 +520,7 @@ export function RequirementsView({
                 >
                   {edit && (
                     <TableCell
-                      className="w-8 cursor-pointer pl-3"
+                      className="w-8 cursor-pointer pl-3 @xl:w-12"
                       // The whole cell picks, not just the 14 px box, and never opens the row.
                       onClick={(e) => {
                         e.stopPropagation();
