@@ -19,7 +19,7 @@ import { sameKey, withoutLabel } from "./requirements";
  * and Draft, and the questions under it print under the heading above.
  *
  * A heading takes, in order: what a person set on it; what a person set on the same words on another RFP
- * (as Triage calls carry, D-252); Not printed when it reads as the buyer's own context (About the buyer,
+ * (as Triage calls carry, D-252); Not printed when it reads as the buyer's own context and no question sits under it (About the buyer,
  * Background, Purpose, Instructions, Evaluation, Terms, Reservation of Rights), which TSI's proposals
  * leave out (Nikki, 2026-10-20); else the table of contents. Only the first is stored. A heading with no
  * question under it never prints in any case (`headingsToWrite`).
@@ -75,8 +75,12 @@ type Row = typeof requirements.$inferSelect;
 const DEFAULT_REASON = "The RFP's headings go in the table of contents.";
 const CONTEXT_REASON = "It reads as the buyer's own background or instructions, which TSI's proposals leave out.";
 
-function suggestion(r: Row): { value: HeadingPrint; reason: string } {
-  return readsAsContext(r.requirement_text, r.source_label) ? { value: "hidden", reason: CONTEXT_REASON } : { value: "contents", reason: DEFAULT_REASON };
+const ANSWERED_REASON = "It reads as the buyer's own context, but questions sit under it, so it's a section TSI answers.";
+
+/** A context heading with questions under it is a section TSI answers, so it stays in the table of contents (Connor, 20 Oct). */
+function suggestion(r: Row, empty: boolean): { value: HeadingPrint; reason: string } {
+  if (!readsAsContext(r.requirement_text, r.source_label)) return { value: "contents", reason: DEFAULT_REASON };
+  return empty ? { value: "hidden", reason: CONTEXT_REASON } : { value: "contents", reason: ANSWERED_REASON };
 }
 
 /** Who last set each heading, from its own events: the column holds only the value. */
@@ -104,8 +108,9 @@ export function headingPrints(db: Db, rfp_id: string, opts: { rows?: Row[]; rost
   const lessons = printLessons(db, rfp_id);
   const who = headings.some((h) => h.heading_print) ? setters(db, rfp_id) : new Map<string, { by: string; at: string }>();
   for (const h of headings) {
-    const s = suggestion(h);
-    const base = { suggested: s.value, reason: s.reason, by: null, at: null, rfp_name: null, empty: !holds.has(h.requirement_id) };
+    const empty = !holds.has(h.requirement_id);
+    const s = suggestion(h, empty);
+    const base = { suggested: s.value, reason: s.reason, by: null, at: null, rfp_name: null, empty };
     if (h.heading_print) {
       const w = who.get(h.requirement_id);
       out.set(h.requirement_id, { ...base, value: h.heading_print, from: "own", by: w ? actorName(w.by, opts.roster) : null, at: w?.at ?? null });

@@ -60,16 +60,18 @@ describe("D-261: how a heading prints", () => {
     expect(readsAsContext("About the Proposer: describe your organization")).toBe(false);
   });
 
-  it("suggests Not printed for context headings and the table of contents for the rest", () => {
+  it("suggests Not printed for context headings with no question under them, and the table of contents for the rest", () => {
     const { db, rfp_id, about, scope, evaluation } = setup();
     const p = headingPrints(db, rfp_id);
     expect(p.get(about.requirement_id)).toMatchObject({ value: "hidden", from: "suggested", empty: true });
     expect(p.get(scope.requirement_id)).toMatchObject({ value: "contents", from: "suggested", empty: false });
-    expect(p.get(evaluation.requirement_id)).toMatchObject({ value: "hidden", from: "suggested" });
+    // Questions sit under it, so it is a section TSI answers.
+    expect(p.get(evaluation.requirement_id)).toMatchObject({ value: "contents", from: "suggested", empty: false });
   });
 
   it("leaves a heading that doesn't print out of the proposal, its questions under the heading above", () => {
-    const { db, rfp_id } = setup();
+    const { db, rfp_id, evaluation } = setup();
+    setHeadingPrint(db, NIKKI, { rfp_id, requirement_id: evaluation.requirement_id, print: "hidden" });
     const body = proposalBody(db, rfp_id, "latest");
     expect(body.filter((b) => b.kind === "heading").map((b) => b.kind === "heading" && b.text)).toEqual(["2 Scope of Services", "Coding audits"]);
     const texts = body.map((b) => (b.kind === "question" ? b.text : b.kind === "heading" ? `# ${b.text}` : ""));
@@ -83,6 +85,7 @@ describe("D-261: how a heading prints", () => {
     expect(h).toEqual([
       { kind: "heading", level: 1, text: "2 Scope of Services" },
       { kind: "heading", level: 2, text: "Coding audits", inside: 1 },
+      { kind: "heading", level: 1, text: "6 Evaluation Criteria Proposals will be evaluated using the following criteria:" },
     ]);
   });
 
@@ -141,8 +144,9 @@ describe("D-261: how a heading prints", () => {
   });
 
   it("shows in Draft: a heading that doesn't print says so, and As it prints leaves it out", () => {
-    const { db, rfp_id, scope, sub } = setup();
+    const { db, rfp_id, scope, sub, evaluation } = setup();
     setHeadingPrint(db, NIKKI, { rfp_id, requirement_id: sub.requirement_id, print: "inside" });
+    setHeadingPrint(db, NIKKI, { rfp_id, requirement_id: evaluation.requirement_id, print: "hidden" });
     const sections = documentOf(db, rfp_id, []).sections;
     expect(sections.map((s) => [s.title?.slice(0, 20), s.print])).toEqual([
       ["Scope of Services", "contents"],
