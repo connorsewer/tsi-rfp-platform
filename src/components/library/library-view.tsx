@@ -544,10 +544,10 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
               <LayoutMenu value={layout} onChange={chooseLayout} />
               {asTable && <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />}
-              {/* With nothing listed there is nothing to replace in, so it isn't offered (never a dead button). On a phone it waits in the picked bar's Change menu, so the toolbar stays two rows. */}
+              {/* With nothing listed there is nothing to replace in, so it isn't offered (never a dead button). */}
               {canWrite && view.length > 0 && (
                 <Tip text="Find and replace">
-                  <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} aria-label="Find and replace" className="@max-3xl:px-1.5 @max-xl:hidden">
+                  <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} aria-label="Find and replace" className="@max-3xl:px-1.5">
                     <Replace aria-hidden />
                     <span className="@max-3xl:hidden">Find and replace</span>
                   </Button>
