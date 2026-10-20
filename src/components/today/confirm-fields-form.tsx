@@ -29,6 +29,7 @@ export function ConfirmFieldsForm({
   actorId,
   actorName,
   fields,
+  clock,
   settledLine,
   fieldsHref,
   nextHref,
@@ -39,6 +40,8 @@ export function ConfirmFieldsForm({
   actorId: string;
   actorName: string;
   fields: OpenField[];
+  /** D-052: the clock dates and times here are read on. */
+  clock: { label: string; confirmed: boolean };
   settledLine: string | null;
   fieldsHref: string;
   nextHref: string;
@@ -116,6 +119,13 @@ export function ConfirmFieldsForm({
           <span className="text-table font-semibold text-foreground">{missingOnly ? "Missing" : "Open"}</span>
           {fields.length} {fields.length === 1 ? "field" : "fields"}
         </div>
+        {fields.some((f) => fieldKind(f.name) === "datetime") && (
+          <p className="mb-2 text-pretty text-meta text-muted-foreground">
+            {clock.confirmed
+              ? `Times are on the RFP's clock: ${clock.label} time.`
+              : `No time zone is confirmed for this RFP yet, so times are read as ${clock.label} time until someone picks one.`}
+          </p>
+        )}
         <Table frameClassName="border-y border-border" aria-label={missingOnly ? "Missing fields" : "Open fields"}>
           <TableHeader>
             <TableRow>
@@ -157,7 +167,11 @@ export function ConfirmFieldsForm({
                       aria-invalid={errors[f.id] ? true : undefined}
                       aria-describedby={errors[f.id] ? `${id}_error` : undefined}
                     />
-                    {fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>}
+                    {fieldKind(f.name) === "datetime" ? (
+                      <p className="mt-1 truncate text-meta text-muted-foreground">{clock.label} time{f.extracted && !prefill[f.id] ? ` · read as “${f.extracted}”` : ""}</p>
+                    ) : (
+                      fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>
+                    )}
                     {errors[f.id] && (
                       <FormError id={`${id}_error`} className="mt-1 text-meta">
                         {errors[f.id]}

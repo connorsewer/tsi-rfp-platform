@@ -68,8 +68,17 @@ describe("key date reminders on Today (D-259)", () => {
     const all = acts();
     expect(all.some((a) => a.kind === "pre_bid_meeting")).toBe(true);
     expect(chainStatus(db, rfp.rfp_id, NIKKI, NOW, all).waiting?.title).not.toBe("Pre-bid meeting");
+    // The header line every RFP page shows (Fields, Submit, ...) reads chainStatus, which also reads the acts itself.
+    expect(chainStatus(db, rfp.rfp_id, NIKKI, NOW).waiting?.title).not.toBe("Pre-bid meeting");
     const landing = await rfpLanding(rfp.rfp_id, { state: "planning" } as never, "proposal_manager", () => all);
     expect(landing).not.toContain("/plan");
+  });
+
+  it("keeps the questions-close-soon reminder off Waiting on you, and shows its own date in the detail", () => {
+    const { db, rfp, acts } = seed({ questions_deadline: inDays(2) });
+    const soon = acts().find((a) => a.kind === "send_buyer_questions")!;
+    expect(soon.reminder).toEqual({ what: "Questions due", at: inDays(2), zone: "America/New_York" });
+    expect(chainStatus(db, rfp.rfp_id, NIKKI, NOW).waiting?.title).not.toBe(soon.title);
   });
 
   it("counts the award date among the dates to confirm, as Plan does", () => {

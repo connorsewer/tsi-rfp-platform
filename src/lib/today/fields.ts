@@ -9,7 +9,7 @@ export const FIELD_LABEL: Record<string, string> = {
   solicitation_number: "Solicitation number",
   release_datetime: "Release date",
   questions_deadline: "Questions deadline",
-  q_and_a_release_datetime: "Q&A release",
+  q_and_a_release_datetime: "Answers posted",
   pre_bid_datetime: "Pre-bid meeting",
   award_expected_datetime: "Award expected",
   submission_deadline: "Submission deadline",

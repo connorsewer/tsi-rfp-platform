@@ -86,8 +86,8 @@ export const ACT_KINDS = [
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
-/** D-259: reminders of the buyer's events. They live on Today only: never "Waiting on you" nor where an RFP lands. */
-export const REMINDER_KINDS: ReadonlySet<ActKind> = new Set<ActKind>(["pre_bid_meeting", "buyer_answers_posted"]);
+/** D-259: a reminder of the buyer's date lives on Today only: never "Waiting on you" nor where an RFP lands. */
+export const isReminder = (a: Pick<Act, "reminder">): boolean => !!a.reminder;
 
 export type ActGroup = "overdue" | "due_today" | "this_week" | "later" | "anytime" | "waiting";
 
@@ -164,6 +164,11 @@ export interface Act {
    * are a keeper.
    */
   mine?: boolean;
+  /**
+   * D-259: a reminder of the buyer's date, not an act: nothing is recorded from it. The detail shows this
+   * date in place of the submission's, and it never stands on "Waiting on you" nor decides where an RFP lands.
+   */
+  reminder?: { what: string; at: string; zone: string | null };
 }
 
 export interface DoneAct {
@@ -781,6 +786,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         kind: "send_buyer_questions",
         title: "Questions to the buyer close soon",
         objectLabel: `${short} · questions due ${monthDay(due)}`,
+        reminder: { what: "Questions due", at: due, zone: rfp.submission_timezone },
         dueAt: due,
         dueLabel: null,
         evidenceSummary:
@@ -800,6 +806,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         id: `pre_bid_meeting:${rfp.rfp_id}`,
         kind: "pre_bid_meeting",
         title: "Pre-bid meeting",
+        reminder: { what: "Meeting", at: preBid, zone: rfp.submission_timezone },
         objectLabel: `${short} · ${formatDeadlineTime(preBid, rfp.submission_timezone)}`,
         dueAt: preBid,
         dueLabel: null,
@@ -850,6 +857,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           kind: "buyer_answers_posted",
           title: postedPassed ? "Look for the buyer's posted answers" : `Buyer's answers are posted ${weekdayDate(posted!)}`,
           objectLabel: `${short} · answers posted ${monthDay(posted!)}`,
+          reminder: { what: "Answers posted", at: posted!, zone: rfp.submission_timezone },
           dueAt: posted,
           dueLabel: null,
           evidenceSummary: "The buyer posts its answers to bidders' questions then, usually as an addendum. Download it from the portal and add it on Files and checks, so the addendum check reads what changed.",

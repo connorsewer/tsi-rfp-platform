@@ -5,7 +5,7 @@ import { isJobLive, withExpiry } from "@/lib/extract/jobs";
 import { latestDraftingJob } from "@/lib/draft/batch";
 import { CHECKS_KIND } from "@/lib/draft/check-answer";
 import { count } from "@/lib/format/count";
-import { compareActs, openActs, REMINDER_KINDS, type Act, type Viewer } from "@/lib/today/acts";
+import { compareActs, openActs, isReminder, type Act, type Viewer } from "@/lib/today/acts";
 import { STEP_NAME, STEP_PATH, STEP_WORKING, stepJobs, type StepKind } from "./steps";
 
 /**
@@ -74,7 +74,7 @@ export function chainStatus(db: Db, rfp_id: string, actor_id: string | Viewer, n
   const drafting = draftingLine(db, rfp_id);
   const checking = checkingCount(db, rfp_id);
   const busy = !!running || !!drafting || checking > 0;
-  const act = busy ? null : (acts ?? openActs(db, actor_id, now)).filter((a) => a.rfpId === rfp_id && !REMINDER_KINDS.has(a.kind)).sort(compareActs)[0];
+  const act = busy ? null : (acts ?? openActs(db, actor_id, now)).filter((a) => a.rfpId === rfp_id && !isReminder(a)).sort(compareActs)[0];
   return { running, drafting, checking, failed, waiting: act ? { title: act.title, href: act.href } : null, jobs };
 }
 

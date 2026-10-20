@@ -12,7 +12,7 @@ import { mapLimit } from "@/lib/concurrency";
 import { bestPassage, contentWords } from "@/lib/draft/sentences";
 import { sendBack } from "@/lib/review/states";
 import { parseLooseDate } from "@/lib/retrieve/import/document-classify";
-import { dayInZone, timeInZone, zonedWallToUtc, zoneOr } from "@/lib/time/zone";
+import { dayInZone, timeInZone, validZone, zonedWallToUtc, zoneOr } from "@/lib/time/zone";
 import { addFromAddendum, addendumAdditions, type ProposedRequirement } from "./addendum-requirements";
 
 /**
@@ -285,6 +285,7 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
   const dates: AddendumDate[] = [];
   // D-052: "the same day" is the RFP's calendar day, not UTC's (11:59 PM Eastern is the next day in UTC).
   const zone = zoneOr(rfp.submission_timezone);
+  const ownZone = validZone(rfp.submission_timezone);
   const found = (re: RegExp, field: AddendumDate["field"], current: string | null) => {
     for (const m of text.matchAll(re)) {
       // "The questions deadline is..." is not the submission date.
@@ -293,7 +294,8 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
       const day = parseLooseDate(m[1]);
       if (!day || (current && sameDay(current, day, zone))) continue;
       if (dates.some((d) => d.field === field)) break;
-      const time = timeAfter(text.slice((m.index ?? 0) + m[0].length));
+      // A stated time is read only on a clock the RFP names: with none, "2:00 PM" could be anyone's (D-052).
+      const time = ownZone ? timeAfter(text.slice((m.index ?? 0) + m[0].length)) : null;
       // A meeting the RFP had no time for, and the addendum states none: the default 5 PM would be a wrong
       // reminder, so the date is left to Fields, where a person types the time (D-259).
       if (field === "pre_bid_datetime" && !current && !time) continue;
