@@ -202,7 +202,8 @@ export const policy = {
     /**
      * How long records are kept before the nightly purge (src/lib/retention/purge.ts)
      * removes them. Each one is only counted until it is approved here: nothing is removed under
-     * a pending value. The event record, people and the library are never purged.
+     * a pending value. The event record, people, the library and uploaded files are never purged
+     * (Intake files are kept forever, D-255).
      */
     sessions_days: pending(30, "Connor Laughlin", "Signed-out and expired browser sessions, this many days after they ended. They hold no work, only a hashed token."),
     review_links_days: pending(30, "Connor Laughlin", "Review links nobody answered, this many days after they expired. A link an expert answered is kept with its answer."),
@@ -210,7 +211,6 @@ export const policy = {
     ai_output_days: pending(365, "Connor Laughlin", "The text a model returned, this many days after the call. Who ran it, when, the model, the cost and the prompt's hash stay."),
     export_files_days: pending(180, "Connor Laughlin", "Exported Word and spreadsheet files, this many days after they were made. Exporting again makes a fresh one."),
     closed_rfp_text_days: pending(365, "Connor Laughlin", "The text read out of a closed RFP's files, this many days after it closed. The files themselves stay."),
-    intake_files_days: pending(180, "Connor Laughlin", "Files staged with an Intake notice that was closed, or whose RFP was deleted, this many days after the notice last changed. The notice and its history stay; no RFP's files are touched."),
   },
   ask: {
     /** D-181. A running Ask turn pauses when it has cost this much and asks whether to go on. */

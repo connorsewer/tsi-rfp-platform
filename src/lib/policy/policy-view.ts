@@ -105,7 +105,6 @@ const SETTING: Record<string, string> = {
   "retention.ai_output_days": "Keep AI output text",
   "retention.export_files_days": "Keep export files",
   "retention.closed_rfp_text_days": "Keep a closed RFP's file text",
-  "retention.intake_files_days": "Keep closed Intake notices' files",
 };
 
 /** Which stages read the value, so an approver can see the effect. From the code's readers. */
@@ -172,7 +171,6 @@ const USED_ON: Record<string, string[]> = {
   "retention.ai_output_days": ["Nightly purge"],
   "retention.export_files_days": ["Nightly purge"],
   "retention.closed_rfp_text_days": ["Nightly purge"],
-  "retention.intake_files_days": ["Nightly purge"],
 };
 
 const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };

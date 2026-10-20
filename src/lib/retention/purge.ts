@@ -6,7 +6,7 @@ import { policy, type PolicyValue } from "@/config/policy";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { ai_runs, document_chunks, document_passages, intake_events, jobs, prompts, review_requests, rfp_opportunities, sessions, settings } from "@/lib/domain/schema";
+import { ai_runs, document_chunks, document_passages, jobs, prompts, review_requests, rfp_opportunities, sessions, settings } from "@/lib/domain/schema";
 import { prune as pruneAsk } from "@/lib/ask/store";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
@@ -19,9 +19,9 @@ export { CATEGORIES, CATEGORY_WORDS, summary, type Category, type PurgeReport } 
 /**
  * One nightly purge of what the retention policy says is past keeping. Every category
  * counts what it would remove; only a category whose policy value a super admin has approved
- * on /policy removes anything. The event record, people, accounts and the library are never
- * purged here (erasure is G-11b, an always-human act). Ask's own 90 days runs here too, so it
- * does not wait for someone to start a turn.
+ * on /policy removes anything. The event record, people, accounts, the library and Intake files
+ * are never purged here (erasure is G-11b, an always-human act; Intake files are kept forever,
+ * D-255). Ask's own 90 days runs here too, so it does not wait for someone to start a turn.
  */
 
 const RETENTION_KIND = "retention_purge";
@@ -37,7 +37,6 @@ const VALUE: Record<Category, PolicyValue<number>> = {
   ai_output: policy.retention.ai_output_days,
   export_files: policy.retention.export_files_days,
   closed_rfp_text: policy.retention.closed_rfp_text_days,
-  intake_files: policy.retention.intake_files_days,
 };
 const VALUE_KEY: Record<Category, keyof typeof policy.retention> = {
   sessions: "sessions_days",
@@ -46,7 +45,6 @@ const VALUE_KEY: Record<Category, keyof typeof policy.retention> = {
   ai_output: "ai_output_days",
   export_files: "export_files_days",
   closed_rfp_text: "closed_rfp_text_days",
-  intake_files: "intake_files_days",
 };
 
 
@@ -56,7 +54,7 @@ const countOf = (db: Db, table: SQLiteTable, where: SQL | undefined): number => 
 const before = (now: Date, days: number) => iso(new Date(now.getTime() - days * DAY_MS));
 
 /** One category: how many rows (or files) are past keeping, and a way to remove them. */
-function category(db: Db, c: Category, cutoff: string, dirs: { exports: string; intake: string; cleared: string[] }): { count: () => number; remove: () => number } {
+function category(db: Db, c: Category, cutoff: string, dirs: { exports: string }): { count: () => number; remove: () => number } {
   switch (c) {
     case "sessions": {
       const where = or(lt(sessions.expires_at, cutoff), and(isNotNull(sessions.revoked_at), lt(sessions.revoked_at, cutoff)));
@@ -116,36 +114,6 @@ function category(db: Db, c: Category, cutoff: string, dirs: { exports: string; 
         },
       };
     }
-    case "intake_files": {
-      // Closing never removes them: a closed notice can be reviewed and converted again, so they wait
-      // out the policy's days. Only notices no RFP links: closed ones, and ones whose RFP was deleted
-      // (converted, or added to an RFP as an addendum).
-      const folders = () =>
-        db
-          .select({ id: intake_events.intake_event_id })
-          .from(intake_events)
-          .where(
-            and(
-              lt(intake_events.updated_at, cutoff),
-              isNull(intake_events.converted_rfp_id),
-              or(eq(intake_events.state, "closed_pre_zoho"), inArray(intake_events.review_outcome, ["converted_to_rfp_opportunity", "added_to_rfp"])),
-              sql`not exists (select 1 from ${rfp_opportunities} where ${rfp_opportunities.intake_event_id} = ${intake_events.intake_event_id})`,
-            ),
-          )
-          .all()
-          .map((r) => r.id)
-          .filter((id) => fs.existsSync(path.join(dirs.intake, id)));
-      return {
-        count: () => folders().length,
-        remove: () => {
-          const found = folders();
-          for (const id of found) fs.rmSync(path.join(dirs.intake, id), { recursive: true, force: true });
-          // The notice's page reads these to say its files were cleared, not missing from this copy.
-          dirs.cleared.push(...found);
-          return found.length;
-        },
-      };
-    }
   }
 }
 
@@ -159,8 +127,7 @@ function oldFiles(dir: string, beforeMs: number): string[] {
 }
 
 function dirsFor(dataDir = path.join(process.cwd(), "data")) {
-  // Intake stages under INTAKE_STAGE_DIR when it is set (lib/intake/intake.ts), else data/intake.
-  return { exports: path.join(dataDir, "exports"), intake: process.env.INTAKE_STAGE_DIR || path.join(dataDir, "intake"), cleared: [] as string[] };
+  return { exports: path.join(dataDir, "exports") };
 }
 
 /** The category a `retention.*` policy path keeps, or null for any other path. */
@@ -208,7 +175,7 @@ export function purge(db: Db, opts: { now?: Date; dataDir?: string } = {}): Purg
       actor_type: "system",
       actor_id: "retention",
       reason: summary(report),
-      metadata: { removed, waiting, ask, ...(dirs.cleared.length ? { intake_cleared: dirs.cleared } : {}) },
+      metadata: { removed, waiting, ask },
     });
   return report;
 }
