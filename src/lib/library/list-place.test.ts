@@ -50,6 +50,15 @@ describe("listPlace", () => {
     expect(listPlace(now2, "b", { list: "neil", at: 1 }, now)).toMatchObject({ at: null, total: 2, prev: null, next: { id: "c", at: 0 } });
   });
 
+  it("after a review re-sorts the settled entry, Next is still the row that was after it", () => {
+    // Least recently reviewed: the review that settles b dates it today, so it would sort last.
+    const four = [row("a", 1, "neil"), row("b", 1, "neil"), row("c", 1, "neil"), row("d", 1, "neil")].map((r, i) => ({ ...r, lastReviewed: `2026-0${i + 1}-01T00:00:00Z` }));
+    const opened = listPlace(four, "b", { list: "neil", sort: "reviewed" }, now)!;
+    expect(opened).toMatchObject({ at: 1, next: { id: "c", after: "d" } });
+    const reviewed = four.map((r) => (r.id === "b" ? { ...r, list: null, cleanup: [], lastReviewed: now.toISOString() } : r));
+    expect(listPlace(reviewed, "b", { list: "neil", sort: "reviewed", at: 1, next: "c" }, now)).toMatchObject({ at: null, total: 3, prev: { id: "a" }, next: { id: "c", at: 1 } });
+  });
+
   it("knows no list it doesn't have", () => {
     expect(listPlace(rows, "b", { list: "bob" }, now)).toBeNull();
     expect(listPlace(rows, "b", { list: null }, now)).toBeNull();

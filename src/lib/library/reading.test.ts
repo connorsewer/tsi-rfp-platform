@@ -93,5 +93,6 @@ describe("entryHref", () => {
     expect(entryHref("abc", [], { list: "neil", at: 2 })).toBe("/content/abc?list=neil&at=2");
     expect(entryHref("abc", ["pci"], { list: "joanna", at: 0, sort: "title" })).toBe("/content/abc?q=pci&list=joanna&at=0&sort=title");
     expect(entryHref("abc", [], { list: "neil", at: 1, sort: "title", grouped: true })).toBe("/content/abc?list=neil&at=1&sort=title&g=1");
+    expect(entryHref("abc", [], { list: "neil", at: 1, next: "def" })).toBe("/content/abc?list=neil&at=1&n=def");
   });
 });

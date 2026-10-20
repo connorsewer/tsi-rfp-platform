@@ -17,7 +17,7 @@ import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import { lobLabel } from "@/lib/library/labels";
 import { entryHref, titleParts } from "@/lib/library/reading";
-import { useListFrom } from "@/lib/library/list-from";
+import { useListContext } from "@/lib/library/list-from";
 import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
 import { CopyAnswerButton, PREVIEW_COPY_ID } from "@/components/library/copy-answer";
 import { CleanupFlags } from "@/components/library/cleanup-flags";
@@ -415,7 +415,7 @@ function ItemCard({ data }: { data: ItemEvidence }) {
   const q = sp.get("q");
   // Open entry carries what the Library shows: the search, to mark it, or the one cleanup list, to step through it.
   const library = pathname === "/content";
-  const from = useListFrom();
+  const from = useListContext(i.content_item_id);
   const open = entryHref(i.content_item_id, library ? searchWords(q) : [], library ? from : null);
   const pattern = useMemo(() => (pathname === "/content" ? searchPattern(searchWords(q)) : null), [pathname, q]);
   const leaf = useMemo<Leaf | undefined>(() => (pattern ? (t, key) => <Fragment key={key}>{markSearch(t, pattern, key)}</Fragment> : undefined), [pattern]);

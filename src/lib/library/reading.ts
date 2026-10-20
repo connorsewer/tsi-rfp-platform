@@ -134,14 +134,16 @@ export function inViewOrder<T extends { trust: string }>(sorted: T[], grouped: b
 }
 
 /**
- * Where in a cleanup list an entry was opened from (list-place.ts): the list, the row's place, and
- * the order the person saw it in (the sort, and whether the reading list grouped it by trust).
+ * Where in a cleanup list an entry was opened from (list-place.ts): the list, the row's place and the
+ * row after it, and the order the person saw it in (the sort, and whether the reading list grouped it by trust).
  */
 export interface ListContext {
   list: string;
   at?: number;
   sort?: string | null;
   grouped?: boolean;
+  /** The entry after it then: Next once a settle has moved this one (a review re-sorts it). */
+  next?: string | null;
 }
 
 /**
@@ -156,6 +158,7 @@ export function entryHref(id: string, words: readonly string[] = [], from?: List
     if (from.at !== undefined) qs.set("at", String(from.at));
     if (from.sort) qs.set("sort", from.sort);
     if (from.grouped) qs.set("g", "1");
+    if (from.next) qs.set("n", from.next);
   }
   const s = qs.toString().replace(/\+/g, "%20");
   return `/content/${id}${s ? `?${s}` : ""}`;

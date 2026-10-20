@@ -159,7 +159,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
   ].filter(Boolean);
 
   const heading = titleParts(item.title);
-  const place = typeof sp.list === "string" ? listPlace(loadLibraryRows(db), item.content_item_id, { list: sp.list, at, sort: typeof sp.sort === "string" ? sp.sort : null, grouped: sp.g === "1" }, new Date()) : null;
+  const place = typeof sp.list === "string" ? listPlace(loadLibraryRows(db), item.content_item_id, { list: sp.list, at, sort: typeof sp.sort === "string" ? sp.sort : null, grouped: sp.g === "1", next: typeof sp.n === "string" ? sp.n : null }, new Date()) : null;
   return (
     <PageFrame>
       <PageHeader

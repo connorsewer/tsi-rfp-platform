@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { encode } from "@/components/tsi/governance-map";
 import type { LibraryRow } from "@/lib/library/facets";
-import { entryHref } from "@/lib/library/reading";
+import { entryHref, type ListContext } from "@/lib/library/reading";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { LobTag } from "@/components/tsi/lob-tag";
@@ -198,7 +198,7 @@ export interface LibraryTableProps {
   roster: Record<string, string>;
   words: string[];
   /** The cleanup list showing, so a row's link lets the entry page step through it (list-place.ts). */
-  from?: { list: string; sort?: string | null } | null;
+  from?: ListContext | null;
   /**
    * Search results as stacked rows, title over the matching words, so the title isn't
    * squeezed between a match column and the fixed ones. The page hides those columns.
@@ -381,7 +381,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                   >
                     {cell.column.id === "title" ? (
                       <Link
-                        href={entryHref(row.id, words, from ? { ...from, at: row.index } : null)}
+                        href={entryHref(row.id, words, from ? { ...from, at: row.index, next: rows[row.index + 1]?.id } : null)}
                         title={row.original.title}
                         className={cn("block w-fit max-w-full truncate text-foreground outline-none hover:underline @max-xl:line-clamp-2 @max-xl:whitespace-normal", stacked && "line-clamp-2 whitespace-normal")}
                         // Tab reaches each row through its title, and focus selects it like a click does.

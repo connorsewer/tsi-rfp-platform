@@ -9,7 +9,7 @@ import { LobTag } from "@/components/tsi/lob-tag";
 import { Tip } from "@/components/tsi/tip";
 import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
 import { listFlag } from "@/lib/library/cleanup-reason";
-import { TRUST_GROUP_LABELS, entryHref, groupByTrust, titleParts, trustGroup } from "@/lib/library/reading";
+import { TRUST_GROUP_LABELS, entryHref, groupByTrust, titleParts, trustGroup, type ListContext } from "@/lib/library/reading";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { Highlight } from "./highlight";
@@ -42,7 +42,7 @@ export interface ReadingListProps {
   roster: Record<string, string>;
   words: string[];
   /** The cleanup list showing, so a row's link lets the entry page step through it (list-place.ts). */
-  from?: { list: string; sort?: string | null } | null;
+  from?: ListContext | null;
 
   /** Group under trust headings (Approved, In review, Unreviewed…); the page says when (reading.ts groupsUnder). */
   grouped: boolean;
@@ -191,6 +191,7 @@ export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(func
               names={names}
               words={words}
               from={from}
+              nextId={rows[it.index + 1]?.id}
               grouped={grouped}
               previewing={!!previewing}
               reason={reasons ? it.row.reason : null}
@@ -231,7 +232,9 @@ interface ReadingRowProps {
   measure?: (el: Element | null) => void;
   names: Map<string, string>;
   words: string[];
-  from?: { list: string; sort?: string | null } | null;
+  from?: ListContext | null;
+  /** The row after it in the list, for the entry page's Next once this one is settled. */
+  nextId?: string;
   grouped: boolean;
   previewing: boolean;
   /** Why the row is on the cleanup list showing; null outside one. */
@@ -245,7 +248,7 @@ interface ReadingRowProps {
   onPick?: (id: string, index: number, range: boolean) => void;
 }
 
-function ReadingRow({ row, index, total, itemIndex, measure, names, words, from, grouped, previewing, reason, selected, picked, quiet, onSelect, onOpen, onPick }: ReadingRowProps) {
+function ReadingRow({ row, index, total, itemIndex, measure, names, words, from, nextId, grouped, previewing, reason, selected, picked, quiet, onSelect, onOpen, onPick }: ReadingRowProps) {
   const { prefix, question } = titleParts(row.title);
   const flags = row.cleanup.filter((f) => !QUIET_FLAGS.has(f));
   // On a cleanup list the flag that put the row there gets its own line with what the pass found.
@@ -257,7 +260,7 @@ function ReadingRow({ row, index, total, itemIndex, measure, names, words, from,
   const showTrust = !grouped && row.trust !== "imported_unreviewed";
   const link = (
     <Link
-      href={entryHref(row.id, words, from ? { ...from, at: index } : null)}
+      href={entryHref(row.id, words, from ? { ...from, at: index, next: nextId } : null)}
       className="line-clamp-2 text-body font-medium text-pretty text-foreground outline-none hover:underline focus-visible:outline-none"
       // The row draws the focus ring (has-[a:focus-visible]); focus selects it like a click does.
       onFocus={() => {

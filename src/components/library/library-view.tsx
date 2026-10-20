@@ -229,13 +229,13 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   // step through it, in the order shown here, so the link carries the sort and the trust grouping.
   const from = useMemo(() => (onlyList && p.list.length === 1 && !p.all ? { list: p.list[0], sort, grouped } : null), [onlyList, p.list, p.all, sort, grouped]);
   useEffect(() => {
-    setListFrom(from);
+    setListFrom(from ? { from, ids: view.map((r) => r.id) } : null);
     return () => setListFrom(null);
-  }, [from]);
+  }, [from, view]);
   const open = useCallback(
     (id: string) => {
       const at = view.findIndex((r) => r.id === id);
-      router.push(entryHref(id, words, from && at >= 0 ? { ...from, at } : null));
+      router.push(entryHref(id, words, from && at >= 0 ? { ...from, at, next: view[at + 1]?.id } : null));
     },
     [router, words, from, view],
   );
