@@ -1,0 +1,412 @@
+{
+  "task_id": "AI-TASK-037",
+  "task_version": "1.0.0",
+  "prompt_hash": "06ff76775c98b7e7c7e7af1d9de4df4dcbded132c041e4e4ad47066b078226df",
+  "provider": "openai",
+  "recorded_at": "2026-10-20T18:20:02.240Z",
+  "cost_usd": 0.001567675,
+  "output": {
+    "status": "ok",
+    "result": {
+      "passages": [
+        {
+          "id": "P2",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P3",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P4",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P5",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P6",
+          "kind": "instruction"
+        },
+        {
+          "id": "P7",
+          "kind": "instruction"
+        },
+        {
+          "id": "P8",
+          "kind": "instruction"
+        },
+        {
+          "id": "P9",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P10",
+          "kind": "instruction"
+        },
+        {
+          "id": "P11",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P12",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P13",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P14",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P15",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P16",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P17",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P18",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P20",
+          "kind": "question"
+        },
+        {
+          "id": "P21",
+          "kind": "question"
+        },
+        {
+          "id": "P22",
+          "kind": "question"
+        },
+        {
+          "id": "P23",
+          "kind": "question"
+        },
+        {
+          "id": "P24",
+          "kind": "question"
+        },
+        {
+          "id": "P25",
+          "kind": "question"
+        },
+        {
+          "id": "P26",
+          "kind": "question"
+        },
+        {
+          "id": "P27",
+          "kind": "question"
+        },
+        {
+          "id": "P28",
+          "kind": "question"
+        },
+        {
+          "id": "P29",
+          "kind": "question"
+        },
+        {
+          "id": "P30",
+          "kind": "question"
+        },
+        {
+          "id": "P31",
+          "kind": "question"
+        },
+        {
+          "id": "P32",
+          "kind": "question"
+        },
+        {
+          "id": "P33",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P34",
+          "kind": "instruction"
+        },
+        {
+          "id": "P35",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P36",
+          "kind": "question"
+        },
+        {
+          "id": "P37",
+          "kind": "question"
+        },
+        {
+          "id": "P38",
+          "kind": "question"
+        },
+        {
+          "id": "P39",
+          "kind": "question"
+        },
+        {
+          "id": "P40",
+          "kind": "question"
+        },
+        {
+          "id": "P41",
+          "kind": "question"
+        },
+        {
+          "id": "P42",
+          "kind": "question"
+        },
+        {
+          "id": "P43",
+          "kind": "question"
+        },
+        {
+          "id": "P44",
+          "kind": "question"
+        },
+        {
+          "id": "P45",
+          "kind": "question"
+        },
+        {
+          "id": "P47",
+          "kind": "question"
+        },
+        {
+          "id": "P48",
+          "kind": "question"
+        },
+        {
+          "id": "P49",
+          "kind": "question"
+        },
+        {
+          "id": "P50",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P51",
+          "kind": "question"
+        },
+        {
+          "id": "P52",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P53",
+          "kind": "question"
+        },
+        {
+          "id": "P54",
+          "kind": "question"
+        },
+        {
+          "id": "P55",
+          "kind": "question"
+        },
+        {
+          "id": "P56",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P57",
+          "kind": "question"
+        },
+        {
+          "id": "P58",
+          "kind": "question"
+        },
+        {
+          "id": "P59",
+          "kind": "question"
+        },
+        {
+          "id": "P60",
+          "kind": "question"
+        },
+        {
+          "id": "P61",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P62",
+          "kind": "question"
+        },
+        {
+          "id": "P63",
+          "kind": "question"
+        },
+        {
+          "id": "P64",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P65",
+          "kind": "question"
+        },
+        {
+          "id": "P66",
+          "kind": "question"
+        },
+        {
+          "id": "P67",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P68",
+          "kind": "question"
+        },
+        {
+          "id": "P69",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P70",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P72",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P73",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P74",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P75",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P76",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P77",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P78",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P79",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P80",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P81",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P82",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P83",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P84",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P85",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P86",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P87",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P88",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P90",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P91",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P92",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P93",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P94",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P95",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P96",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P97",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P98",
+          "kind": "boilerplate"
+        },
+        {
+          "id": "P99",
+          "kind": "instruction"
+        },
+        {
+          "id": "P100",
+          "kind": "instruction"
+        },
+        {
+          "id": "P101",
+          "kind": "instruction"
+        },
+        {
+          "id": "P102",
+          "kind": "instruction"
+        },
+        {
+          "id": "P103",
+          "kind": "instruction"
+        },
+        {
+          "id": "P104",
+          "kind": "instruction"
+        }
+      ]
+    },
+    "failure": null
+  }
+}
