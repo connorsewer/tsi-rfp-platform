@@ -461,8 +461,9 @@ export function RequirementsView({
         <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Requirements">
           <TableHeader sticky>
             <TableRow className="group/head">
+              {/* The page inset pads this first column 28 px from 36rem up, so the column widens with it or the box clips. */}
               {edit && (
-                <TableHead className="w-8 pl-3">
+                <TableHead className="w-8 pl-3 @xl:w-12">
                   <Checkbox
                     aria-label={pickedShown === matches.length ? "Unpick every requirement shown" : `Pick all ${matches.length} requirements shown`}
                     checked={pickedShown === matches.length}
@@ -519,7 +520,7 @@ export function RequirementsView({
                 >
                   {edit && (
                     <TableCell
-                      className="w-8 cursor-pointer pl-3"
+                      className="w-8 cursor-pointer pl-3 @xl:w-12"
                       // The whole cell picks, not just the 14 px box, and never opens the row.
                       onClick={(e) => {
                         e.stopPropagation();
@@ -590,7 +591,7 @@ export function RequirementsView({
       )}
 
       {open && p.filter !== "artifacts" && (
-        <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} picking={picked.size > 0} />
+        <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} picked={picked.size} />
       )}
       </div>
       {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} />}
@@ -612,7 +613,7 @@ function Detail({
   rows,
   confirmWords,
   people,
-  picking,
+  picked,
 }: {
   row: RequirementView;
   /** The row under this one in the list, for Join. */
@@ -628,8 +629,8 @@ function Detail({
   rows: RequirementView[];
   confirmWords?: Act;
   people: OwnerPerson[];
-  /** Rows are picked, so Make a gate lives on the bar and aims at them, never at this open row. */
-  picking: boolean;
+  /** How many rows are picked. Then Make a gate lives on the bar and aims at them, never at this open row, and Edit says it changes this row only. */
+  picked: number;
 }) {
   const zone = useZone();
   const g = row.gate;
@@ -695,6 +696,7 @@ function Detail({
                 rfpId={rfpId}
                 save={edit.save}
                 requirementId={row.id}
+                picked={picked}
                 values={{
                   text: row.text,
                   label: row.source_label ?? "",
@@ -713,7 +715,7 @@ function Detail({
                 }}
               />
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
-              {canGate(row) && edit.markGate && !picking && GATEABLE.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} />}
+              {canGate(row) && edit.markGate && picked === 0 && GATEABLE.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} />}
               {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
             </div>
