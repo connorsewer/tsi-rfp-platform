@@ -1,0 +1,73 @@
+{
+ "key": "e44833e53d9a9457eaaa0e1936141ed6",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0348edf4cd477df5006ad6cbfe377c87d2bb463067a6919c65",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0348edf4cd477df5006ad6cbfe377c87d2bb463067a6919c65",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0348edf4cd477df5006ad6cbfe377c87d2bb463067a6919c65",
+   "delta": "There’s no personal time-zone setting shown. Workspace lists the **team time zone** as America/Chicago; a super admin changes workspace settings there. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0348edf4cd477df5006ad6cbfe377c87d2bb463067a6919c65",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0348edf4cd477df5006ad6cbfe377c87d2bb463067a6919c65",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7266,
+     "noCache": 3,
+     "cacheRead": 7031,
+     "cacheWrite": 232
+    },
+    "outputTokens": {
+     "total": 38,
+     "text": 38,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7266,
+     "input_tokens_details": {
+      "cache_write_tokens": 232,
+      "cached_tokens": 7031
+     },
+     "output_tokens": 38,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7304
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0348edf4cd477df5006ad6cbfd940087d2907333655e0c2601",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
