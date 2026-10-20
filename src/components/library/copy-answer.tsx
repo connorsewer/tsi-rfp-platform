@@ -5,12 +5,25 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { copyAnswer } from "@/lib/library/copy-answer";
 
+/** The id of the entry preview's Copy button, so the Library's C key copies what the preview shows. */
+export const PREVIEW_COPY_ID = "preview-copy";
+
 /** Copies an entry's words, and says whether they can be used and what to fill in. */
-export function CopyAnswerButton({ body, trustStatus, conditions, label = "Copy answer" }: { body: string; trustStatus: string; conditions: string | null; label?: string }) {
+export function CopyAnswerButton({
+  body,
+  trustStatus,
+  conditions,
+  label = "Copy answer",
+  id,
+  variant = "outline",
+  ...rest
+}: { body: string; trustStatus: string; conditions: string | null; label?: string; id?: string; variant?: "outline" | "default" } & Omit<React.ComponentProps<typeof Button>, "onClick" | "variant">) {
   return (
     <Button
+      {...rest}
+      id={id}
       type="button"
-      variant="outline"
+      variant={variant}
       size="sm"
       onClick={() => {
         const c = copyAnswer({ body, trust_status: trustStatus, conditions });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OPENING_MAX, groupByTrust, groupsUnder, openingOf, titleParts, trustGroup } from "./reading";
+import { OPENING_MAX, entryHref, groupByTrust, groupsUnder, openingOf, titleParts, trustGroup } from "./reading";
 
 describe("titleParts", () => {
   it("splits a Responsive area prefix off the question", () => {
@@ -83,5 +83,12 @@ describe("groupsUnder", () => {
     expect(groupsUnder("used", false)).toBe(false);
     expect(groupsUnder("recent", false)).toBe(false);
     expect(groupsUnder("priority", true)).toBe(false);
+  });
+});
+
+describe("entryHref", () => {
+  it("carries the search to the entry page so it marks the words", () => {
+    expect(entryHref("abc")).toBe("/content/abc");
+    expect(entryHref("abc", ["disaster", "recovery"])).toBe("/content/abc?q=disaster%20recovery");
   });
 });

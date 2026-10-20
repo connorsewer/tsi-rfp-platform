@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { titleParts } from "@/lib/library/reading";
 import { DetailPage } from "@/components/library/detail/detail-page";
 import { ContentPanel, EntryNotices, EvidenceList, ReviewsPanel, SideFacts, TrustChip, UsagePanel } from "@/components/library/detail/panels";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
@@ -110,10 +111,13 @@ function shippedFact(e: ShippedEvidence): string {
 const none = (words: string) => <p className="text-table text-muted-foreground">{words}</p>;
 
 /** WO-UI-11, docs/ui/pages/content-detail.md; one scrolling page. */
-export default async function ContentDetailPage({ params }: PageProps<"/content/[id]">) {
+export default async function ContentDetailPage({ params, searchParams }: PageProps<"/content/[id]">) {
   await showViewerTimes();
   const signed = await me();
   const { id } = await params;
+  // Opened from a Library search: the answer marks its words.
+  const sp = await searchParams;
+  const search = typeof sp.q === "string" ? sp.q.slice(0, 200) : null;
   const db = getDb();
   const page = entryPage(db, id);
   if (!page) notFound();
@@ -137,12 +141,15 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
     shipped ? shippedFact(shipped) : null,
   ].filter(Boolean);
 
+  const heading = titleParts(item.title);
   return (
     <PageFrame>
       <PageHeader
         title={
           <span className="line-clamp-3 @2xl:line-clamp-2" title={item.title}>
-            {item.title}
+            {/* The area prefix quiet, as in the list and the preview (D-258). */}
+            {heading.prefix && <span className="font-normal text-tertiary">{heading.prefix} · </span>}
+            {heading.question}
           </span>
         }
         meta={
@@ -189,7 +196,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
                 )
               }
             >
-              <ContentPanel item={item} replace={canWrite ? replaceFile(item) : undefined} correct={canWrite ? correctDocument(item) : undefined} />
+              <ContentPanel item={item} search={search} replace={canWrite ? replaceFile(item) : undefined} correct={canWrite ? correctDocument(item) : undefined} />
             </ContentEditor>
         }
         sections={[
