@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { loadContentDetail, mustAlsoReview } from "./detail";
+import { reviewTeams } from "./labels";
 import { TRUST_CHOICES, TRUST_CHOICE_SPEC, conditionsFromNote, type TrustChoice } from "./trust-decision";
 import { recordTrustDecisionCore } from "./trust-decision-record";
 
@@ -118,5 +119,7 @@ describe("loadContentDetail", () => {
   it("names the domains a controlled topic must also pass", () => {
     expect(mustAlsoReview(["information_security", "compliance", "attachments_and_certifications"])).toEqual(["Info security", "Compliance"]);
     expect(mustAlsoReview(["company_information"])).toEqual([]);
+    // Said on a page as teams, so "Info security" doesn't read as the topic of that name.
+    expect(reviewTeams(mustAlsoReview(["information_security"]))).toEqual(["Info security team"]);
   });
 });
