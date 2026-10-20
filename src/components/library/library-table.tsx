@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { LobTag } from "@/components/tsi/lob-tag";
 import { fmt, lobText, originLabel, shortDate, topicLabel, typeLabel } from "./labels";
 import { Tip } from "@/components/tsi/tip";
+import { Highlight } from "./highlight";
 
 /** Past this many rows the body renders only what's on screen (components.md: virtualize past about 200). */
 const VIRTUALIZE_AFTER = 200;
@@ -62,29 +63,6 @@ const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?:
   type: { w: "w-[112px]", hide: "7xl" },
   length: { w: "w-[76px]", hide: "6xl", numeric: true },
 };
-
-/**
- * The snippet's matched words. FTS marks them (\u0002…\u0003), stemmed forms and a
- * half-typed last word included; typed words are the fallback for an unmarked snippet.
- */
-function Highlight({ text, words }: { text: string; words: string[] }) {
-  const marked = text.includes("\u0002");
-  if (!marked && !words.length) return <>{text}</>;
-  const parts = marked ? text.split(/\u0002|\u0003/) : text.split(new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi"));
-  return (
-    <>
-      {parts.map((part, i) =>
-        i % 2 ? (
-          <span key={i} className="font-semibold text-foreground">
-            {part}
-          </span>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
-}
 
 const plainSnippet = (s: string) => s.replace(/[\u0002\u0003]/g, "");
 
@@ -177,7 +155,12 @@ function useColumns(roster: Record<string, string>, words: string[]) {
           },
         }),
         helper.accessor("used", {
-          header: "Used",
+          // D-256: what the number adds up.
+          header: () => (
+            <Tip text="Uses in Responsive, plus each bid sent since July" plain describes>
+              <span>Used</span>
+            </Tip>
+          ),
           cell: (c) => (c.getValue() === null ? <span className="text-tertiary">0</span> : fmt(c.getValue()!)),
         }),
         helper.accessor("owner", {
@@ -308,7 +291,8 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
 
   return (
     <Table scroll="page" fixed aria-label="Library entries" aria-rowcount={rowModel.length + 1}>
-      <TableHeader sticky>
+      {/* Under the page's sticky toolbar (44 px) from a tablet's width up. */}
+      <TableHeader sticky className="@xl:[&_th]:top-11">
         {table.getHeaderGroups().map((group) => (
           <TableRow key={group.id} className="group/head">
             {pickable && (

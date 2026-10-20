@@ -11,6 +11,9 @@ import { entryVerdict } from "@/lib/library/trust-lead";
 import { entryCleanup } from "@/lib/library/cleanup-record";
 import { cadenceMonths, recheckDue } from "@/lib/library/review-cadence";
 import { shippedEvidence } from "@/lib/library/shipped";
+import { sentSinceCached, usedOf } from "@/lib/library/used";
+import { contentVersions } from "@/lib/library/edit";
+import { entryDates } from "@/lib/library/entry-dates";
 import { outcomeSignals } from "@/lib/outcomes/outcomes";
 
 /**
@@ -23,6 +26,8 @@ export function entryPage(db: Db, id: string) {
   const { item } = detail;
   const outcomes = outcomeSignals(db).get(id);
   const shipped = shippedEvidence(db).get(id);
+  const use = usedOf(item, sentSinceCached(db).get(id));
+  const dates = entryDates(item, contentVersions(db, id), use);
   const decided = item.trust_status !== "imported_unreviewed" && item.approver_id;
   const approved = item.trust_status === "approved_trusted" || item.trust_status === "approved_with_conditions";
   const retired = isRetired(item.trust_status);
@@ -39,7 +44,7 @@ export function entryPage(db: Db, id: string) {
   const open = openSuggestions(item);
   const alsoReview = mustAlsoReview(item.domain_tags);
   const cleanup = entryCleanup(db, item, detail.roster);
-  return { detail, cleanup, outcomes, shipped, decided, approved, retired, replacedBy, verdicts, waiting, verdict, cadence, open, alsoReview };
+  return { detail, cleanup, outcomes, shipped, use, dates, decided, approved, retired, replacedBy, verdicts, waiting, verdict, cadence, open, alsoReview };
 }
 
 export type EntryPage = NonNullable<ReturnType<typeof entryPage>>;

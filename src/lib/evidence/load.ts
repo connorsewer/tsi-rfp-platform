@@ -15,6 +15,7 @@ import { entryCleanup, type CleanupLine } from "@/lib/library/cleanup-record";
 import { factStewardship, type Stewardship } from "@/lib/facts/stewardship";
 import { APP_SOURCE } from "@/lib/facts/terms";
 import { peopleWhoLeft } from "@/lib/people/directory";
+import { sentSinceCached, usedOf } from "@/lib/library/used";
 import {
   ai_runs,
   content_items,
@@ -379,12 +380,14 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
     : db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
   if (!c) return missing(isExpertReplyId(content_item_id) ? "This expert reply was changed or removed." : "No library item with this id.");
   const mark = reply ? null : restrictedOf(c.metadata);
+  // D-256: Responsive's count plus each bid sent since, the Library's Used.
+  const use = usedOf(c, reply ? undefined : sentSinceCached(db).get(c.content_item_id));
   const out: ItemEvidence = {
     kind: "item",
     item: {
       content_item_id: c.content_item_id, title: c.title, content_type: c.content_type, trust_status: c.trust_status,
       line_of_business_tags: c.line_of_business_tags, domain_tags: c.domain_tags, origin: c.origin, origin_ref: c.origin_ref,
-      usage_count: c.usage_count, last_used_at: c.last_used_at, owner_id: c.owner_id,
+      usage_count: use.total || c.usage_count, last_used_at: use.last, owner_id: c.owner_id,
       owner_name: reply ? reply.expert : c.owner_id ? (db.select({ name: people.name }).from(people).where(eq(people.person_id, c.owner_id)).get()?.name ?? actorName(c.owner_id)) : null,
       last_reviewed_at: c.last_reviewed_at,
       content_hash: c.content_hash, body: clipAtWord(c.content_text_or_reference, BODY_LIMIT), length: c.content_text_or_reference.length,

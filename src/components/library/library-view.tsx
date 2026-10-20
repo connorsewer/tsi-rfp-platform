@@ -12,6 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cleanupListWords } from "@/lib/library/cleanup-lists";
 import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
@@ -25,11 +26,15 @@ import { fmt, shortDate } from "./labels";
 import { LibraryTable, OPTIONAL_COLUMNS, type LibraryTableHandle, type LibraryTableRow, type OptionalColumn } from "./library-table";
 import { BulkSheet, type BulkMode } from "./bulk-sheet";
 import { FindReplaceSheet } from "./find-replace";
-import { ColumnsMenu, SortMenu } from "./table-menus";
+import { ColumnsMenu, LIBRARY_LAYOUTS, LayoutMenu, SortMenu, type LibraryLayout } from "./table-menus";
+import { PREF_COOKIES, setPref } from "@/lib/shell/prefs";
+import { ReadingList } from "./reading-list";
+import { groupByTrust, groupsUnder } from "@/lib/library/reading";
 import { useKeys } from "@/components/shell/keymap";
 import { useCanWrite } from "@/components/shell/who-can";
 import { typingIn } from "./keys";
 import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
+import { Tip } from "@/components/tsi/tip";
 
 /** The server builds this many snippets per ask (SNIPPET_BATCH in lib/library/search.ts). */
 const SNIPPET_BATCH = 200;
@@ -51,6 +56,8 @@ const PARAMS = {
   sort: parseAsStringLiteral([...SORTS, "match"] as const),
   cols: parseAsArrayOf(parseAsStringLiteral(OPTIONAL_COLUMNS)).withDefault([]),
   all: parseAsStringLiteral(["1"] as const),
+  // D-258: the reading list or the table; with no `view`, the one this person last chose (a cookie).
+  view: parseAsStringLiteral(LIBRARY_LAYOUTS),
 };
 
 const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "never reviewed", expiring: "review due in 30 days" };
@@ -69,10 +76,12 @@ export interface LibraryViewProps {
   pendingChanges?: { href: string; count: number } | null;
   /** D-070: the AI cleanup line under the health figures. */
   cleanup?: React.ReactNode;
+  /** D-258: the layout this person last chose (cookie), for the first paint. */
+  initialLayout?: LibraryLayout;
 }
 
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
-export function LibraryView({ rows, health, progress, roster, nowIso, initialSearch, adds, pendingChanges, cleanup }: LibraryViewProps) {
+export function LibraryView({ rows, health, progress, roster, nowIso, initialSearch, adds, pendingChanges, cleanup, initialLayout = "list" }: LibraryViewProps) {
   const router = useRouter();
   const addActs = useAddActs(adds);
   // A viewer searches and reads; picking, bulk changes and find and replace are a writer's.
@@ -139,12 +148,24 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   const base = useMemo(() => (hitMap ? rows.filter((r) => hitMap.has(r.id)) : rows), [rows, hitMap]);
   const counts = useMemo(() => facetCounts(base, filters, now), [base, filters, now]);
   const baseSort = defaultSort(p.queue);
+  const [chosen, setChosen] = useState<LibraryLayout>(initialLayout);
+  const layout = p.view ?? chosen;
+  const asTable = layout === "table";
+  const chooseLayout = (next: LibraryLayout) => {
+    setChosen(next);
+    setPref(PREF_COOKIES.libraryLayout, next);
+    void setP({ view: null });
+  };
+  // Trust headings only where they help: not while searching, and not under the usage sorts.
+  const grouped = !asTable && groupsUnder(p.sort ?? (p.q ? "match" : baseSort), !!(search && p.q));
   const sort = p.sort ?? (hitMap ? "match" : baseSort);
   const view: LibraryTableRow[] = useMemo(() => {
     const filtered = filterRows(base, filters, now);
     const sorted = sort === "match" ? (hitMap ? [...filtered].sort((a, b) => hitMap.get(a.id)!.rank - hitMap.get(b.id)!.rank) : sortRows(filtered, baseSort)) : sortRows(filtered, sort);
-    return hitMap ? sorted.map((r) => ({ ...r, near: hitMap.get(r.id)?.near, snippet: hitMap.get(r.id)?.snippet ?? (more.q === search?.q ? more.map[r.id] : undefined) })) : sorted;
-  }, [base, filters, now, sort, hitMap, baseSort, more, search?.q]);
+    if (hitMap) return sorted.map((r) => ({ ...r, near: hitMap.get(r.id)?.near, snippet: hitMap.get(r.id)?.snippet ?? (more.q === search?.q ? more.map[r.id] : undefined) }));
+    // The reading list groups by trust, so the rows run in group order (j and k, and a shift-click range, follow it).
+    return grouped ? groupByTrust(sorted).flatMap((g) => g.rows) : sorted;
+  }, [base, filters, now, sort, hitMap, baseSort, more, search?.q, grouped]);
 
   // Every match comes back, snippets only for the first rows. The rest are fetched as they scroll into view.
   const [range, setRange] = useState<[number, number]>([0, 60]);
@@ -310,7 +331,25 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
 
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
-  const shownCount = searching && !search ? "Searching" : hitMap ? `${countGrouped(view.length, "match", "matches")} for “${p.q}”` : countGrouped(view.length, "entry", "entries");
+  // The search box shows the words, so the count doesn't repeat them (and isn't cut short beside it).
+  const shownCount = searching && !search ? "Searching" : hitMap ? countGrouped(view.length, "match", "matches") : countGrouped(view.length, "entry", "entries");
+
+  // The reading list has no header row, so its pick-all box starts both toolbars (the table keeps its own),
+  // and it reads as the table's does: ticked when every entry shown is picked, a dash when some are.
+  const pickedShown = useMemo(() => view.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0), [view, picked]);
+  const allShown = view.length > 0 && pickedShown === view.length;
+  const pickAllBox =
+    canWrite && !asTable && view.length > 0 ? (
+      <Tip text={allShown ? "Unpick all (Shift X)" : `Pick all ${fmt(view.length)} shown (Shift X)`}>
+        <Checkbox
+          aria-label={allShown ? "Unpick every entry shown" : `Pick all ${fmt(view.length)} entries shown`}
+          checked={allShown}
+          indeterminate={pickedShown > 0 && !allShown}
+          onCheckedChange={() => pickAll()}
+          className="size-3.5 shrink-0 cursor-pointer after:hidden [&_svg]:size-3 @max-xl:hidden"
+        />
+      </Tip>
+    ) : null;
 
   const searchBox = (hideNarrow: boolean) => (
     <div role="search" className={cn("relative w-72 min-w-36 shrink @max-xl:w-auto @max-xl:basis-full", hideNarrow && "@max-xl:hidden")}>
@@ -398,7 +437,8 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
           <FacetColumn counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} />
           <div className="@container min-w-0 @2xl/library:border-l @2xl/library:border-border">
             {picked.size > 0 ? (
-              <div role="toolbar" aria-label="Change the picked entries" className="flex h-11 items-center gap-2 border-b border-border bg-selection/40 px-3 text-table">
+              <div role="toolbar" aria-label="Change the picked entries" className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface bg-linear-to-r from-selection/40 to-selection/40 px-3 text-table @xl:sticky @xl:top-0">
+                {pickAllBox}
                 {searchBox(true)}
                 <span aria-live="polite" className="truncate font-semibold">
                   {countGrouped(picked.size, "entry", "entries")} picked
@@ -446,11 +486,13 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               </div>
             ) : (
             // On a narrow table the search takes the toolbar's first row and the rest wraps under it.
-            <div className="flex h-11 items-center gap-2 border-b border-border px-3 text-table text-muted-foreground @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
+            // From a tablet's width up the toolbar stays put while the list scrolls, so Search is always one move away.
+            <div className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface px-3 text-table text-muted-foreground @xl:sticky @xl:top-0 @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
+              {pickAllBox}
               {searchBox(false)}
               {/* The total is in the title row; the toolbar counts only what a search or filter narrowed it to. */}
               {(failed || hitMap || searching || anyFilter || view.length !== total) && (
-              <span aria-live="polite" className={cn("truncate", p.list.length > 0 && "shrink-0")} title={failed ? undefined : `${shownCount}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
+              <span aria-live="polite" className={cn("truncate", (p.list.length > 0 || hitMap) && "shrink-0")} title={failed ? undefined : `${shownCount}${hitMap ? ` for “${p.q}”` : ""}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
                 {failed ? (
                   <>
                     Search didn&rsquo;t load.{" "}
@@ -471,7 +513,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               {/* Ask folded into search. The draft page reads the closest entries by meaning. Not offered on zero matches. */}
               {hitMap && p.q.trim() && view.length > 0 && (
                 <TextLink href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1">
-                  Draft an answer from these
+                  Draft<span className="@max-3xl:hidden"> an answer</span> from these
                 </TextLink>
               )}
               {anyFilter && (
@@ -492,13 +534,16 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               <span className="ml-auto" />
               <FacetSheet counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} shown={view.length} />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
-              <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />
+              <LayoutMenu value={layout} onChange={chooseLayout} />
+              {asTable && <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />}
               {/* With nothing listed there is nothing to replace in, so it isn't offered (never a dead button). */}
               {canWrite && view.length > 0 && (
-                <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} aria-label="Find and replace" className="@max-xl:px-1.5">
-                  <Replace aria-hidden />
-                  <span className="@max-xl:hidden">Find and replace</span>
-                </Button>
+                <Tip text="Find and replace">
+                  <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} aria-label="Find and replace" className="@max-3xl:px-1.5">
+                    <Replace aria-hidden />
+                    <span className="@max-3xl:hidden">Find and replace</span>
+                  </Button>
+                </Tip>
               )}
             </div>
             )}
@@ -526,6 +571,21 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                     )}
                   </span>
                 }
+              />
+            ) : !asTable ? (
+              <ReadingList
+                ref={tableRef}
+                rows={view}
+                selectedId={selectedId}
+                onSelect={select}
+                onOpen={open}
+                roster={roster}
+                words={words}
+                grouped={grouped}
+                previewing={!!selectedId}
+                picked={canWrite ? picked : undefined}
+                onPick={canWrite ? pick : undefined}
+                onRangeChange={onRangeChange}
               />
             ) : (
               <LibraryTable

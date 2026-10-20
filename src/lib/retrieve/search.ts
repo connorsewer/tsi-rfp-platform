@@ -4,6 +4,7 @@ import { outcomePrior, outcomeSignals, type OutcomeSignal } from "@/lib/outcomes
 import { BM25, allTermsQuery, ensureFts, rawClient, toFtsQuery } from "./fts";
 import { snippetText } from "@/lib/text/rich";
 import { oneClientSql } from "@/lib/library/one-client-read";
+import { sentSinceCached, type SentSince } from "@/lib/library/used";
 
 /**
  * Lexical search over `content_items` (WO-retrieve item 8). Plan §5: FTS5,
@@ -94,6 +95,8 @@ export interface SearchOptions {
   mode?: "retrieve" | "library";
   /** Outcome signals already read for this request, so a caller searching many times reads them once. */
   signals?: Map<string, OutcomeSignal>;
+  /** D-256: bids each entry went out in since Responsive stopped counting (library/used.ts). */
+  sent?: Map<string, SentSince>;
 }
 
 interface Row {
@@ -102,6 +105,7 @@ interface Row {
   content_hash: string;
   trust_status: string;
   usage_count: number | null;
+  last_used_at: string | null;
   origin: string;
   line_of_business_tags: string | null;
   domain_tags: string | null;
@@ -173,6 +177,16 @@ export function allowedIds(db: Db, opts: SearchFilters): Set<string> {
   return new Set(rows.map((r) => r.id));
 }
 
+/**
+ * D-256: Used is Responsive's count plus each bid sent since, so a bid sent lifts the usage prior,
+ * and one in the last 18 months earns the recent-use standing the SQL gave only to Responsive's date.
+ */
+function withSent(r: Row, sent: SentSince | undefined, recentSince: string): Row {
+  if (!sent) return r;
+  const recentBefore = (r.last_used_at ?? "").slice(0, 10) >= recentSince;
+  return { ...r, usage_count: (r.usage_count ?? 0) + sent.bids, standing: r.standing + (!recentBefore && sent.last >= recentSince ? 0.5 : 0) };
+}
+
 export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
   ensureFts(db);
   const library = opts.mode === "library";
@@ -189,7 +203,7 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
       + CASE WHEN json_extract(c.metadata, '$.heavy_use') IS NOT NULL THEN 0.5 ELSE 0 END
       - CASE WHEN ${oneClientSql("c")} THEN 0.5 ELSE 0 END)`;
   const sql = `
-    SELECT c.content_item_id, c.title, c.content_hash, c.trust_status, c.usage_count, c.origin,
+    SELECT c.content_item_id, c.title, c.content_hash, c.trust_status, c.usage_count, c.last_used_at, c.origin,
            c.line_of_business_tags, c.domain_tags,
            ${BM25} AS bm25,
            ${standing} AS standing,
@@ -204,11 +218,11 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
   // Library mode reorders by "every word" after the fetch, so a short list reads deeper first.
   const keep = library ? Math.max(limit * 5, 100) : limit;
   const signals = opts.signals ?? outcomeSignals(db);
-  // With outcomes on record, over-fetch and re-blend so a nudged item from just past the cut can surface.
-  let rows = rawClient(db)
-    .prepare(sql)
-    .all(recentSince, match, ...params, signals.size ? keep * 3 : keep) as Row[];
-  if (signals.size) {
+  const sent = opts.sent ?? sentSinceCached(db);
+  // With outcomes or bids sent since Responsive on record, over-fetch and re-blend so a nudged item from just past the cut can surface.
+  const reblend = signals.size > 0 || sent.size > 0;
+  let rows = (rawClient(db).prepare(sql).all(recentSince, match, ...params, reblend ? keep * 3 : keep) as Row[]).map((r) => withSent(r, sent.get(r.content_item_id), recentSince));
+  if (reblend) {
     const blend = (r: Row) =>
       r.bm25 - USAGE_PRIOR_WEIGHT * Math.log((r.usage_count ?? 0) + 1) - STANDING_WEIGHT * r.standing - OUTCOME_PRIOR_WEIGHT * outcomePrior(signals.get(r.content_item_id));
     rows = rows

@@ -26,6 +26,7 @@ import { askOwner } from "@/lib/library/owner-suggest";
 import { recordReview } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
+import { sentSinceCached, usedOf } from "@/lib/library/used";
 
 export const metadata = { title: "Review · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -53,12 +54,13 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
 
   // One line of facts, and only the ones that aren't at their default. The entry's
   // own page keeps the full grid; here "Approved by: Nobody yet" on every entry is only noise.
+  const used = item ? usedOf(item, sentSinceCached(db).get(item.content_item_id)).total : 0;
   const facts = item
     ? [
         typeLabel(item.content_type),
         item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : null,
         item.line_of_business_tags.some((l) => l !== "OTHER") ? `${lobText(item.line_of_business_tags)} LOB` : null,
-        item.usage_count ? `Used ${countGrouped(item.usage_count, "time")}` : null,
+        used ? `Used ${countGrouped(used, "time")}` : null,
         sentLine(queue.evidence.get(item.content_item_id)),
         detail!.sources.length ? countGrouped(detail!.sources.length, "source") : null,
         item.last_reviewed_at ? `Checked ${shortDate(item.last_reviewed_at)}${item.approver_id ? ` by ${actorName(item.approver_id, detail!.roster)}` : ""}` : null,

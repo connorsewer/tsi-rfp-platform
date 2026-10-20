@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { LibraryView } from "@/components/library/library-view";
 import { documentImportsFor } from "@/lib/export/upload";
 import { addDocument, addProposal, createEntry, runLibraryCleanup, uploadLibraryCopy } from "./actions";
@@ -9,6 +10,7 @@ import { parseLibraryParams } from "@/lib/library/facets";
 import { libraryHealth, loadLibraryRows } from "@/lib/library/load";
 import { librarySearch } from "@/lib/library/search";
 import { libraryReviewProgress } from "@/lib/library/review-progress";
+import { PREF_COOKIES } from "@/lib/shell/prefs";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { notPractice } from "@/lib/tour/practice-scope";
@@ -31,6 +33,8 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
   const pending = documentImportsFor(db, null).filter((u) => u.pending > 0);
   const cleanup = await cleanupStatus(db);
   const buyers = canWrite ? [...new Set(db.selectDistinct({ name: rfp_opportunities.issuer_name }).from(rfp_opportunities).where(notPractice(rfp_opportunities.rfp_id)).all().map((r) => r.name.trim()).filter(Boolean))].sort() : [];
+  // D-258: the layout this person last chose, so the first paint is the right one.
+  const layout = (await cookies()).get(PREF_COOKIES.libraryLayout)?.value === "table" ? "table" : "list";
   const roster = Object.fromEntries(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]));
   return (
     <LibraryView
@@ -39,6 +43,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       progress={libraryReviewProgress(db)}
       roster={roster}
       nowIso={now.toISOString()}
+      initialLayout={layout}
       initialSearch={q ? librarySearch(db, q) : null}
       // A server-made element passed as a prop and rendered beside siblings needs its own key, or React warns in dev.
       cleanup={<CleanupLine key="cleanup" status={cleanup} run={canWrite ? runLibraryCleanup : undefined} />}

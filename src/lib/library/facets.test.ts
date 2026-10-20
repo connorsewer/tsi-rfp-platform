@@ -23,11 +23,11 @@ function seed() {
 }
 
 describe("loadLibraryRows", () => {
-  it("returns every item as a lean row with tags and body length, no body", () => {
+  it("returns every item as a lean row with tags, body length and the answer's first words, no body", () => {
     const rows = loadLibraryRows(seed());
     expect(rows).toHaveLength(5);
     const mfa = rows.find((r) => r.title === "MFA")!;
-    expect(mfa).toMatchObject({ trust: "imported_unreviewed", lob: ["ARM"], topic: ["information_security"], used: 50, length: 9, origin: "responsive_export" });
+    expect(mfa).toMatchObject({ trust: "imported_unreviewed", lob: ["ARM"], topic: ["information_security"], used: 50, length: 9, origin: "responsive_export", opening: "Body text" });
     expect(Object.keys(mfa)).not.toContain("content_text_or_reference");
   });
 });
