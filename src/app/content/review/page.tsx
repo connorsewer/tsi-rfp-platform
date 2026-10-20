@@ -3,7 +3,7 @@ import { ContentEditor } from "@/components/library/detail/content-editor";
 import { ContentPanel, TrustChip } from "@/components/library/detail/panels";
 import { isEditable, versionLines } from "@/components/library/detail/version-lines";
 import { countGrouped } from "@/lib/format/count";
-import { fmt, lobText, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
+import { fmt, lobText, reviewTeams, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
 import { ReviewViews } from "@/components/library/review-views";
 import { ReviewCard, ReviewKeys } from "@/components/library/review-card";
 import { getDb } from "@/lib/domain/db";
@@ -66,7 +66,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         item.last_reviewed_at ? `Checked ${shortDate(item.last_reviewed_at)}${item.approver_id ? ` by ${actorName(item.approver_id, detail!.roster)}` : ""}` : null,
         detail!.conditions ? "Conditions apply" : null,
         item.metadata?.superseded_by || item.trust_status === "superseded" ? "Replaced by a newer version" : detail!.refine?.duplicate_of ? "Another entry says the same" : null,
-        alsoReview.length ? `${alsoReview.join(", ")} also review this topic` : null,
+        alsoReview.length ? `${new Intl.ListFormat("en", { type: "conjunction" }).format(reviewTeams(alsoReview))} also ${alsoReview.length === 1 ? "reviews" : "review"} this topic` : null,
       ].filter(Boolean)
     : [];
 
