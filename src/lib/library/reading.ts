@@ -125,11 +125,23 @@ export function groupByTrust<T extends { trust: string }>(rows: readonly T[]): {
   return TRUST_GROUPS.filter((g) => by.has(g)).map((g) => ({ group: g, rows: by.get(g)! }));
 }
 
-/** Where in a cleanup list an entry was opened from (list-place.ts): the list, the row's place, and a sort that isn't the list's own. */
+/**
+ * The Library's row order (D-258): sorted rows as they are, or in trust-group order when the reading
+ * list groups them. The list, j and k, and the entry page's Previous and Next all follow it.
+ */
+export function inViewOrder<T extends { trust: string }>(sorted: T[], grouped: boolean): T[] {
+  return grouped ? groupByTrust(sorted).flatMap((g) => g.rows) : sorted;
+}
+
+/**
+ * Where in a cleanup list an entry was opened from (list-place.ts): the list, the row's place, and
+ * the order the person saw it in (the sort, and whether the reading list grouped it by trust).
+ */
 export interface ListContext {
   list: string;
   at?: number;
   sort?: string | null;
+  grouped?: boolean;
 }
 
 /**
@@ -143,6 +155,7 @@ export function entryHref(id: string, words: readonly string[] = [], from?: List
     qs.set("list", from.list);
     if (from.at !== undefined) qs.set("at", String(from.at));
     if (from.sort) qs.set("sort", from.sort);
+    if (from.grouped) qs.set("g", "1");
   }
   const s = qs.toString().replace(/\+/g, "%20");
   return `/content/${id}${s ? `?${s}` : ""}`;

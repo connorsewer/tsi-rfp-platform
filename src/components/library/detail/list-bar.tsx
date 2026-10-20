@@ -13,7 +13,7 @@ import { fmt } from "@/lib/library/labels";
  * settled it says so, and Next opens the entry that took its place.
  */
 export function ListBar({ place }: { place: ListPlace }) {
-  const href = (s: { id: string; at: number }) => entryHref(s.id, [], { list: place.list, at: s.at, sort: place.sort });
+  const href = (s: { id: string; at: number }) => entryHref(s.id, [], { list: place.list, at: s.at, sort: place.sort, grouped: place.grouped });
   const back = `/content?list=${encodeURIComponent(place.list)}${place.sort ? `&sort=${place.sort}` : ""}`;
   return (
     <nav aria-label="Cleanup list" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-border bg-surface-subtle px-4 py-2 text-table">

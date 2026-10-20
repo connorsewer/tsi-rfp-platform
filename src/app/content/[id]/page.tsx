@@ -159,7 +159,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
   ].filter(Boolean);
 
   const heading = titleParts(item.title);
-  const place = typeof sp.list === "string" ? listPlace(loadLibraryRows(db), item.content_item_id, { list: sp.list, at, sort: typeof sp.sort === "string" ? sp.sort : null }, new Date()) : null;
+  const place = typeof sp.list === "string" ? listPlace(loadLibraryRows(db), item.content_item_id, { list: sp.list, at, sort: typeof sp.sort === "string" ? sp.sort : null, grouped: sp.g === "1" }, new Date()) : null;
   return (
     <PageFrame>
       <PageHeader
@@ -210,6 +210,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
                     replace={retired ? undefined : replaceWith.bind(null, item.content_item_id)}
                     find={retired ? undefined : findEntries.bind(null, item.content_item_id)}
                     suggested={lead.suggested}
+                    quiet={place?.at === null}
                   />
                 </>
                 )

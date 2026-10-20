@@ -766,8 +766,8 @@ export function SideFacts({
           <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
             <Fact k="Last used">{dates.used ? `${shortDate(dates.used)}${dates.usedInResponsive ? ", in Responsive" : ""}` : missing("No use recorded")}</Fact>
             <Fact k="Created">
-              {shortDate(dates.created) ?? missing("Not recorded")}
-              {dates.added ? <span className="block text-muted-foreground">{`Imported ${shortDate(dates.added)}`}</span> : null}
+              {/* One line: the source's date, else when it came in. */}
+              {shortDate(dates.created) ? `${shortDate(dates.created)}${dates.added ? `, imported ${shortDate(dates.added)}` : ""}` : dates.added ? `Imported ${shortDate(dates.added)}` : missing("Not recorded")}
             </Fact>
             <Fact k="Last reviewed">
               {/* The header's trust chip and Reviews say what Signet decided; a Responsive date is said as Responsive's. */}
