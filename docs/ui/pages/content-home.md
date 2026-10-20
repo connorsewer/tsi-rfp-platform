@@ -4,7 +4,7 @@
 
 Prototype: [`../prototypes/library.html`](../prototypes/library.html) · screenshot [`library.png`](../prototypes/library.png)
 
-**D-258 (19 Oct 2026):** the list below now opens as a reading list (the question, the answer's first two lines, one meta line and Used; flat in Most used, Recently used and search, grouped by trust in the other sorts; DESIGN.md Reading list). The table drawn here is View › Table. The facet column stays until the filters move into toolbar menus (plan: `/mnt/project-files/library-redesign/plan.md`, batch 2).
+**D-258 (19 Oct 2026):** the list below now opens as a reading list (the question, the answer's first two lines, one meta line and Used; flat in Most used, Recently used and search, grouped by trust in the other sorts; DESIGN.md Reading list). The table drawn here is Show as › Table. Part 2: the facet column drawn here is gone; its facets are the toolbar's Filter menu (counts in each submenu, chips under the toolbar for what's on) and the cleanup lists are the View menu (charters.md Entries).
 
 ## Job
 Find any of the 3,520 items in seconds, see its trust and state at a glance, and see how healthy the library is.
@@ -72,7 +72,7 @@ Nikki and writers (daily, looking up answers), custodians (Nikki, Connor, Joanna
 | Shift X | Pick every row shown, or unpick them |
 | Esc | Clear the picks |
 | ⌘\ | Toggle the preview panel |
-| F | Focus the facet column |
+| F | Open the Filter menu |
 
 ## Always-human rule
 Content promotion to trusted (rule 12) is always a named person's act. D-048 lets that person record one decision over picked entries, with the same form as the detail page (no default choice, the note rules, the actor line), writing one ledger row per entry; entries a check flagged are left for their own page, and `policy.library.bulk_approve_max` set to 0 turns bulk approval off. Imported items read "Unreviewed" until a named reviewer acts.

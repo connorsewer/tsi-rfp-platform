@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Columns3, LayoutList, Table2 } from "lucide-react";
+import { ArrowDownUp, ChevronDown, Columns3, LayoutList, Table2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Tip } from "@/components/tsi/tip";
 import {
@@ -26,7 +26,9 @@ export function SortMenu({ value, searching, onChange }: { value: LibrarySort | 
     <DropdownMenu>
       <DropdownMenuTrigger aria-label={`Sort: ${labelFor(value)}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}>
         <span className="font-normal text-muted-foreground @max-3xl:sr-only">Sort</span>
-        {labelFor(value)}
+        {/* On a phone the sort is its icon, so the toolbar stays two rows (rule 16); its name is in the label. */}
+        <ArrowDownUp aria-hidden className="text-muted-foreground @xl:hidden" />
+        <span className="@max-xl:sr-only">{labelFor(value)}</span>
         <ChevronDown aria-hidden className="text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={CONTENT}>
@@ -46,15 +48,15 @@ export const LIBRARY_LAYOUTS = ["list", "table"] as const;
 export type LibraryLayout = (typeof LIBRARY_LAYOUTS)[number];
 const LAYOUT_LABELS: Record<LibraryLayout, string> = { list: "Reading list", table: "Table" };
 
-/** D-258: Entries read as a list by default; the table is for comparing and bulk work. */
+/** D-258: Entries read as a list by default; the table is for comparing and bulk work. "Show as", so "View" is the saved views' word. */
 export function LayoutMenu({ value, onChange }: { value: LibraryLayout; onChange: (next: LibraryLayout) => void }) {
   const Icon = value === "table" ? Table2 : LayoutList;
   return (
     <DropdownMenu>
-      <Tip text={`View: ${LAYOUT_LABELS[value]}`}>
-        <DropdownMenuTrigger aria-label={`View: ${LAYOUT_LABELS[value]}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}>
+      <Tip text={`Show as: ${LAYOUT_LABELS[value]}`}>
+        <DropdownMenuTrigger aria-label={`Show as: ${LAYOUT_LABELS[value]}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}>
           <Icon aria-hidden className="text-muted-foreground" />
-          <span className="@max-xl:sr-only">{value === "table" ? "Table" : "List"}</span>
+          <span className="@max-3xl:sr-only">{value === "table" ? "Table" : "List"}</span>
           <ChevronDown aria-hidden className="text-muted-foreground" />
         </DropdownMenuTrigger>
       </Tip>

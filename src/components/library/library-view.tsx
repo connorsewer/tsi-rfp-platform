@@ -18,7 +18,7 @@ import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterR
 import type { LibraryHealth } from "@/lib/library/load";
 import type { LibraryReviewProgress } from "@/lib/library/progress";
 import type { LibrarySearch } from "@/lib/library/search";
-import { FacetColumn, FacetSheet } from "./facet-column";
+import { FILTER_TRIGGER_ID, FilterChips, FilterMenu, ViewMenu } from "./filter-menus";
 import { cn } from "@/lib/utils";
 import { HealthStrip } from "./health-strip";
 import { countGrouped } from "@/lib/format/count";
@@ -202,6 +202,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   };
 
   const selectedId = ev?.startsWith("item:") ? ev.split(":")[1] : null;
+  const selectedAt = useMemo(() => (selectedId ? view.findIndex((r) => r.id === selectedId) : -1), [selectedId, view]);
   const select = useCallback((id: string) => void setEv(`item:${id}`, { history: ev ? "replace" : "push" }), [ev, setEv]);
   const open = useCallback((id: string) => router.push(`/content/${id}`), [router]);
 
@@ -297,7 +298,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
           searchRef.current?.select();
         },
       },
-      { keys: "f", label: "Filter by facet", run: () => void document.querySelector<HTMLInputElement>("#library-facets [data-facet-input]")?.focus() },
+      { keys: "f", label: "Filter", run: () => void document.getElementById(FILTER_TRIGGER_ID)?.click() },
     ],
     { group: "Library" },
   );
@@ -352,7 +353,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
     ) : null;
 
   const searchBox = (hideNarrow: boolean) => (
-    <div role="search" className={cn("relative w-72 min-w-36 shrink @max-xl:w-auto @max-xl:basis-full", hideNarrow && "@max-xl:hidden")}>
+    <div role="search" className={cn("relative w-72 min-w-28 shrink @max-xl:order-first @max-xl:w-auto @max-xl:basis-full", hideNarrow && "@max-xl:hidden")}>
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tertiary" />
       <Input
         ref={searchRef}
@@ -433,9 +434,8 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
           <EmptyState icon={BookOpen} hue="orchid" variant="panel" title="The library is empty" body="In More above, Upload from Word brings in the answer library and New entry adds one answer at a time." />
         </div>
       ) : (
-        <div className="grid flex-1 border-t border-border @2xl/library:grid-cols-[184px_minmax(0,1fr)]">
-          <FacetColumn counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} />
-          <div className="@container min-w-0 @2xl/library:border-l @2xl/library:border-border">
+        <div className="flex-1 border-t border-border">
+          <div className="@container min-w-0">
             {picked.size > 0 ? (
               <div role="toolbar" aria-label="Change the picked entries" className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface bg-linear-to-r from-selection/40 to-selection/40 px-3 text-table @xl:sticky @xl:top-0">
                 {pickAllBox}
@@ -448,6 +448,12 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                   Clear
                 </button>
                 <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                  {/* Two picked: the side-by-side view that settles a pair (D-072) is one click away. */}
+                  {picked.size === 2 && (
+                    <a href={`/content/${[...picked][0]}/compare/${[...picked][1]}`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                      Compare
+                    </a>
+                  )}
                   <DropdownMenu>
                     <DropdownMenuTrigger className={buttonVariants({ variant: "outline", size: "sm" })}>
                       Change
@@ -487,12 +493,13 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
             ) : (
             // On a narrow table the search takes the toolbar's first row and the rest wraps under it.
             // From a tablet's width up the toolbar stays put while the list scrolls, so Search is always one move away.
-            <div className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface px-3 text-table text-muted-foreground @xl:sticky @xl:top-0 @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
+            <div className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface px-3 text-table text-muted-foreground @xl:sticky @xl:top-0 @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-x-1 @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
               {pickAllBox}
+              <ViewMenu list={p.list} counts={counts.list} total={total} onChange={(l) => void setP({ list: l ? [l] : null })} />
               {searchBox(false)}
               {/* The total is in the title row; the toolbar counts only what a search or filter narrowed it to. */}
               {(failed || hitMap || searching || anyFilter || view.length !== total) && (
-              <span aria-live="polite" className={cn("truncate", (p.list.length > 0 || hitMap) && "shrink-0")} title={failed ? undefined : `${shownCount}${hitMap ? ` for “${p.q}”` : ""}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
+              <span aria-live="polite" className="shrink-0 truncate" title={failed ? undefined : `${shownCount}${hitMap ? ` for “${p.q}”` : ""}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
                 {failed ? (
                   <>
                     Search didn&rsquo;t load.{" "}
@@ -505,20 +512,21 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                 )}
                 {/* The Queues control is gone (the trust facets and the To review tab cover it); a link that opens a queue still names it here. */}
                 {p.queue && !failed && ` · ${QUEUE_WORDS[p.queue]}`}
+                {/* In a cleanup list, where the selected entry sits in it: "Entry 3 of 41". */}
+                {p.list.length > 0 && !failed && selectedAt >= 0 && ` · entry ${fmt(selectedAt + 1)} of ${fmt(view.length)}`}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
               )}
-              {/* A shared cleanup link says whose list it opens, whole: with it, the search box gives up the room. */}
-              {p.list.length > 0 && !failed && <span className="-ml-1 shrink-0">· {cleanupListWords(p.list)}</span>}
               {/* Ask folded into search. The draft page reads the closest entries by meaning. Not offered on zero matches. */}
               {hitMap && p.q.trim() && view.length > 0 && (
                 <TextLink href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1">
                   Draft<span className="@max-3xl:hidden"> an answer</span> from these
                 </TextLink>
               )}
-              {anyFilter && (
-                <button type="button" onClick={clearFilters} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1")}>
-                  Clear filters
+              {/* A queue from a link has no chip, so it keeps its own way out. */}
+              {p.queue && (
+                <button type="button" onClick={() => void setP({ queue: null })} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1")}>
+                  Show all
                 </button>
               )}
               {(retiredHidden > 0 || filters.all) && (
@@ -532,7 +540,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                 </button>
               )}
               <span className="ml-auto" />
-              <FacetSheet counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} shown={view.length} />
+              <FilterMenu counts={counts} names={roster} selected={filters} onToggle={toggleFacet} />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
               <LayoutMenu value={layout} onChange={chooseLayout} />
               {asTable && <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />}
@@ -547,6 +555,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               )}
             </div>
             )}
+            <FilterChips counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={() => void setP({ shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null })} />
             {view.length === 0 ? (
               <EmptyState icon={Search} hue="orchid"
                 className="px-4 py-6"
