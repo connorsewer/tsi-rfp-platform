@@ -2,9 +2,11 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
-import { content_items, facts_registry, requirements, response_items, rfp_opportunities, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { content_items, facts_registry, policy_values, requirements, response_items, rfp_opportunities, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
-import { assertFlagMode, extractNumbers, numberCheck } from "./numbers";
+import { policy } from "@/config/policy";
+import { applyPolicyValues, resetPolicy } from "@/lib/policy/values";
+import { extractNumbers, numberCheck } from "./numbers";
 import { certificationCheck, versionCheck } from "./certifications";
 import { trustFlags } from "./trust";
 import { promiseCheck } from "./promises";
@@ -161,9 +163,18 @@ describe("numberCheck", () => {
     expect(flags[0].detail).toContain("no judge was available");
   });
 
-  it("throws rather than pretend to reject", () => {
-    expect(() => assertFlagMode("reject")).toThrow(/not implemented/);
-    expect(() => assertFlagMode("flag")).not.toThrow();
+  it("only flags, even when a \"reject\" was saved before it stopped being offered (D-255)", async () => {
+    const { db } = seed();
+    // A row saved before D-255, laid over the policy as the app does when it opens its database.
+    db.insert(policy_values).values({ path: "governance.number_check_mode", value_json: "reject", approved_by: "connor.laughlin" }).run();
+    applyPolicyValues(db);
+    try {
+      expect(policy.governance.number_check_mode.value).toBe("reject");
+      const { flags } = await numberCheck(db, stubGateway({ throws: true }), "TSI employs 4,900 employees.", "test");
+      expect(flags[0].verdict).toBe("red");
+    } finally {
+      resetPolicy(db, { path: "governance.number_check_mode", actor_id: "connor.laughlin" });
+    }
   });
 });
 

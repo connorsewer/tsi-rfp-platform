@@ -32,6 +32,7 @@ import {
   LockKeyhole,
   Undo2,
   type LucideIcon,
+  FileDown,
 } from "lucide-react";
 import { ActStack, RecordsAs } from "@/components/tsi/human-act";
 import type { ActKind } from "@/lib/today/acts";
@@ -55,6 +56,8 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   stage_checks: ListChecks,
   addendum_review: FileSearch,
   send_buyer_questions: MessageSquareShare,
+  pre_bid_meeting: CalendarClock,
+  buyer_answers_posted: FileDown,
   classify_intake: Inbox,
   routed_intake: Inbox,
   start_final_qa: ClipboardList,

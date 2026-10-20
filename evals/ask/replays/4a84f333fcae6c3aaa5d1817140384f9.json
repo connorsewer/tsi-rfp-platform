@@ -1,0 +1,73 @@
+{
+ "key": "4a84f333fcae6c3aaa5d1817140384f9",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f070f1cb765f327006ad7ef08b05887d2910524ea4ba89e71",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f070f1cb765f327006ad7ef08b05887d2910524ea4ba89e71",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f070f1cb765f327006ad7ef08b05887d2910524ea4ba89e71",
+   "delta": "The card lets you enter where the response meets portal instruction #41. Pressing it will record your confirmation under your name; #41 remains open until then. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f070f1cb765f327006ad7ef08b05887d2910524ea4ba89e71",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f070f1cb765f327006ad7ef08b05887d2910524ea4ba89e71",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7812,
+     "noCache": 3,
+     "cacheRead": 7554,
+     "cacheWrite": 255
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7812,
+     "input_tokens_details": {
+      "cache_write_tokens": 255,
+      "cached_tokens": 7554
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7871
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f070f1cb765f327006ad7ef07f21487d28983dfbcf7e445c5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

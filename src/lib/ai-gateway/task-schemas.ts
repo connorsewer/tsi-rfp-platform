@@ -117,6 +117,7 @@ export const METADATA_FIELD_NAMES = [
   "questions_deadline",
   "q_and_a_release_datetime",
   "pre_bid_datetime",
+  "award_expected_datetime",
   "submission_deadline",
   "submission_timezone",
   "submission_method",

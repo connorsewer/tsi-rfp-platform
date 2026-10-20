@@ -3,9 +3,11 @@
 import { Input } from "@/components/ui/input";
 import { TIMEZONES, isTimezone } from "@/components/rfp/timezones";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { isoOrNull } from "@/lib/extract/iso";
+import { dayInZone, timeInZone, validZone, zonedWallToUtc, zoneLabel } from "@/lib/time/zone";
 
 /** Extracted fields that hold a date and time. Stored as the package's wall time, beside the submission time zone. */
-const DATETIME_FIELDS = new Set(["release_datetime", "questions_deadline", "q_and_a_release_datetime", "pre_bid_datetime", "submission_deadline"]);
+const DATETIME_FIELDS = new Set(["release_datetime", "questions_deadline", "q_and_a_release_datetime", "pre_bid_datetime", "award_expected_datetime", "submission_deadline"]);
 
 export type FieldKind = "datetime" | "timezone" | "text";
 
@@ -16,7 +18,7 @@ export function fieldKind(name: string): FieldKind {
 }
 
 /**
- * What "Use suggested value" can put in the control, or null when the reading doesn't fit
+ * What "Use this" can put in the control, or null when the reading doesn't fit
  * it (a date with no time, a zone written as words). The person then picks it by hand.
  */
 export function pickable(name: string, suggested: string): string | null {
@@ -33,6 +35,35 @@ export function pickable(name: string, suggested: string): string | null {
     default:
       return s;
   }
+}
+
+/**
+ * D-259. The clock a date and time is picked on: the RFP's zone once one is confirmed, else the
+ * viewer's own (the one every other time on the page is shown in). Stored values don't move: a
+ * picked time goes to the server as the exact instant it means on this clock.
+ */
+export function pickClock(rfpZone: string | null | undefined, viewerZone: string): { zone: string; label: string; own: boolean } {
+  const own = validZone(rfpZone);
+  return { zone: own ?? viewerZone, label: zoneLabel(own ?? viewerZone), own: !!own };
+}
+
+/**
+ * What "Use this" puts in the control, on the picker's clock. A date the read found means the instant
+ * it reads as on the RFP's clock (TSI's when it names none, D-052), shown on the picker's.
+ */
+export function pickableOn(name: string, suggested: string, rfpZone: string | null | undefined, pickZone: string): string | null {
+  if (fieldKind(name) !== "datetime") return pickable(name, suggested);
+  const iso = suggested.trim() ? isoOrNull(suggested.trim(), validZone(rfpZone)) : null;
+  if (!iso) return null;
+  const at = new Date(iso);
+  return `${dayInZone(at, pickZone)}T${timeInZone(at, pickZone).slice(0, 5)}`;
+}
+
+/** The value to confirm: a picked date and time as the instant it means on the picker's clock; anything else as typed. */
+export function confirmedValue(name: string, value: string, pickZone: string): string {
+  const v = value.trim();
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(v);
+  return fieldKind(name) === "datetime" && m ? zonedWallToUtc(m[1], m[2], pickZone).toISOString() : v;
 }
 
 /** The control for one extracted field: a date-and-time picker, a time zone list, or text. */

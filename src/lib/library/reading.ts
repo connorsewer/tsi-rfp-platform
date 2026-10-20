@@ -125,5 +125,41 @@ export function groupByTrust<T extends { trust: string }>(rows: readonly T[]): {
   return TRUST_GROUPS.filter((g) => by.has(g)).map((g) => ({ group: g, rows: by.get(g)! }));
 }
 
-/** An entry's page, carrying the Library search it was opened from so the page marks those words. */
-export const entryHref = (id: string, words: readonly string[] = []) => `/content/${id}${words.length ? `?q=${encodeURIComponent(words.join(" "))}` : ""}`;
+/**
+ * The Library's row order (D-258): sorted rows as they are, or in trust-group order when the reading
+ * list groups them. The list, j and k, and the entry page's Previous and Next all follow it.
+ */
+export function inViewOrder<T extends { trust: string }>(sorted: T[], grouped: boolean): T[] {
+  return grouped ? groupByTrust(sorted).flatMap((g) => g.rows) : sorted;
+}
+
+/**
+ * Where in a cleanup list an entry was opened from (list-place.ts): the list, the row's place and the
+ * row after it, and the order the person saw it in (the sort, and whether the reading list grouped it by trust).
+ */
+export interface ListContext {
+  list: string;
+  at?: number;
+  sort?: string | null;
+  grouped?: boolean;
+  /** The entry after it then: Next once a settle has moved this one (a review re-sorts it). */
+  next?: string | null;
+}
+
+/**
+ * An entry's page, carrying the Library search it was opened from so the page marks those words,
+ * and the cleanup list, so the page can step to the next entry on it.
+ */
+export function entryHref(id: string, words: readonly string[] = [], from?: ListContext | null): string {
+  const qs = new URLSearchParams();
+  if (words.length) qs.set("q", words.join(" "));
+  if (from) {
+    qs.set("list", from.list);
+    if (from.at !== undefined) qs.set("at", String(from.at));
+    if (from.sort) qs.set("sort", from.sort);
+    if (from.grouped) qs.set("g", "1");
+    if (from.next) qs.set("n", from.next);
+  }
+  const s = qs.toString().replace(/\+/g, "%20");
+  return `/content/${id}${s ? `?${s}` : ""}`;
+}

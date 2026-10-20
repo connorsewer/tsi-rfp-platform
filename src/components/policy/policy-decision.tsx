@@ -126,8 +126,8 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
     return Object.fromEntries(editor.keys.map((k) => [k, (draft[k] ?? "").trim() === "" ? NaN : Number(draft[k])]));
   };
 
-  // A sentence is read in the row above; the button doesn't repeat it.
-  const approveLabel = editor?.kind === "text" ? "Approve" : `Approve ${row.value}`;
+  // The value is read just above; the button doesn't repeat it (it wrapped at 400, D-255).
+  const approveLabel = "Approve";
 
   if (editing && editor) {
     const number = (key: string, name: string) => (
@@ -274,7 +274,7 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      {!editor && <span className="text-meta text-tertiary">Lists change in code.</span>}
+      {!editor && <span className="text-meta text-tertiary">This one changes in code.</span>}
       {confirm.dialog}
     </div>
   );

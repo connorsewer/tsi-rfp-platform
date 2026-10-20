@@ -106,7 +106,12 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
         meta={
           <>
             {rfp ? <span className="min-w-0">{rfp.rfp_name}</span> : <span>{act.stage}</span>}
-            {rfp?.submission_deadline && (
+            {act.reminder ? (
+              // A reminder's own date is the one that matters here, not the submission's.
+              <span className="tabular-nums">
+                {act.reminder.what} <span className="font-semibold text-foreground">{formatDeadlineTime(act.reminder.at, act.reminder.zone)}</span>
+              </span>
+            ) : rfp?.submission_deadline && (
               <span className="tabular-nums">
                 Submission <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource)}</span>
                 {tsiAt && ` (${tsiAt})`}
@@ -122,7 +127,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
         }
         // An intake item's own "Open in Intake" sits in its form; one link, not two (P-12).
         aside={
-          act.href && act.formKind !== "classify_intake" ? (
+          act.href && act.formKind !== "classify_intake" && !act.reminder ? (
             <Button variant="ghost" size="sm" render={<Link href={act.href} />} nativeButton={false}>
               <ArrowUpRight aria-hidden />
               Open {act.stage}
@@ -173,6 +178,7 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
         actorId={actorId}
         actorName={actor}
         fields={detail.open}
+        rfpZone={detail.rfpZone}
         settledLine={settledLine}
         fieldsHref={act.href}
         nextHref={nextHref}
@@ -365,6 +371,21 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
             </>
           }
         />
+      </>
+    );
+  }
+  if (act.reminder) {
+    // D-259: nothing is recorded from a reminder; the bar says so and opens the page it's about.
+    return (
+      <>
+        <DetailScroll>{head}</DetailScroll>
+        <ActBar actor={actor} note="A reminder. Nothing is recorded here.">
+          <Tip text={`Open ${act.stage} · O`}>
+            <Button data-primary-act variant="secondary" render={<Link href={act.href} />} nativeButton={false}>
+              Open {act.stage}
+            </Button>
+          </Tip>
+        </ActBar>
       </>
     );
   }
