@@ -511,3 +511,12 @@ describe("a call whose step and row were both lost", () => {
     expect(lost("no_such_act", [wrote({})])).toBeNull();
   });
 });
+
+// D-262: an act left out of Ask's "Who does it" as a toast's own Undo is never one of Ask's tools either.
+describe("toastOnly", () => {
+  it("is set only on line acts that are no Ask tool", () => {
+    const toast = definitions().filter((d) => d.toastOnly);
+    expect(toast.map((d) => d.name)).toContain("requirement_split_undo");
+    expect(toast.filter((d) => d.class !== "line" || actWay(d) !== null).map((d) => d.name)).toEqual([]);
+  });
+});
