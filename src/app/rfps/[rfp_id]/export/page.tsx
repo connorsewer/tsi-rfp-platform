@@ -184,7 +184,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                     proposalNow ? (
                       proposalLeft.length > 0 ? (
                         <p className="text-meta text-pretty">
-                          {countLocale(proposalLeft.length, "field")} still a [bracket] in the file.{" "}
+                          {countLocale(proposalLeft.length, "field")} {proposalLeft.length === 1 ? "is still a [bracket]" : "are still [brackets]"} in the file.{" "}
                           <TextLink href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
                         </p>
                       ) : (
