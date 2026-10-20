@@ -352,27 +352,46 @@ function wordsOf(text: string): Array<{ at: number; word: string }> {
  * joined to the paragraph under it, say. Each part gets a kind. The server keeps the row's
  * drafts, owner and gate on the part that is a question, and says so, or refuses in a sentence.
  */
-export function SplitRow({ rfpId, row, split }: { rfpId: string; row: { id: string; name: string; text: string; kind: string; heading_level: number | null }; split: Act }) {
+export function SplitRow({ rfpId, row, split, unsplit }: { rfpId: string; row: { id: string; name: string; text: string; kind: string; heading_level: number | null }; split: Act; unsplit?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }> }) {
   const words = wordsOf(row.text);
   const own = row.kind === "heading" ? `heading:${row.heading_level ?? 1}` : row.kind;
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState<number | null>(null);
   const [first, setFirst] = useState(own);
   const [second, setSecond] = useState(own);
-  const { pending, error, setError, run } = useAct(rfpId);
+  const [suggest, setSuggest] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  const { offer } = useUndo();
   const pick = (i: number) => {
     const head = row.text.slice(0, i).trim();
     setAt(i);
-    // A short first part with no closing punctuation reads as a title: it defaults to a heading, and the rest keeps the row's kind.
-    const title = head.split(/\s+/).length <= 12 && !/[.:;?!]$/.test(head);
-    setFirst(title ? (row.kind === "heading" ? own : "heading:2") : own);
+    // A short first part with no closing punctuation, or in capitals ("MISTAKES:"), reads as a title: it is suggested as a
+    // heading, and the rest keeps the row's kind.
+    const title = head.split(/\s+/).length <= 12 && (!/[.:;?!]$/.test(head) || (/\p{Lu}/u.test(head) && head === head.toUpperCase()));
+    const suggested = title ? (row.kind === "heading" ? own : "heading:2") : own;
+    setSuggest(title ? suggested : null);
+    setFirst(suggested);
     setSecond(row.kind === "heading" ? "boilerplate" : own);
   };
   const go = () => {
     if (at === null) return setError("Pick the word the second row starts with.");
     const a = partKind(first);
     const b = partKind(second);
-    run(split, { requirement_id: row.id, at: String(at), first_kind: a.kind, first_level: a.level, second_kind: b.kind, second_level: b.level }, () => setOpen(false));
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ requirement_id: row.id, at: String(at), first_kind: a.kind, first_level: a.level, second_kind: b.kind, second_level: b.level })) fd.set(k, v);
+    setError(null);
+    start(async () => {
+      const r: { ok: boolean; message: string; batch?: string } = await split(rfpId, fd);
+      if (!r.ok) return setError(r.message);
+      const batch = r.batch;
+      // Rule 9: the toast takes it back, while nobody has worked on either row since.
+      if (unsplit && batch) offer({ message: r.message, undo: async () => { const u = await unsplit(rfpId, batch); router.refresh(); return u; } });
+      else toast(r.message);
+      setOpen(false);
+      router.refresh();
+    });
   };
   return (
     <>
@@ -410,7 +429,7 @@ export function SplitRow({ rfpId, row, split }: { rfpId: string; row: { id: stri
           </div>
           {at !== null && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label="First row is">
+              <FormField label="First row is" hint={suggest && first === suggest ? "Suggested: it reads as a title." : undefined}>
                 <ChoiceSelect value={first} onValueChange={setFirst} options={PART_OPTIONS} />
               </FormField>
               <FormField label="Second row is">

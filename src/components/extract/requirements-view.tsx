@@ -67,6 +67,7 @@ export interface EditActs {
   join: Act;
   /** D-262: one row cut in two at a word, in its own words. */
   split?: Act;
+  unsplit?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
   /** D-194 3e: a fact proposed on a gate unmet for lack of TSI evidence. */
   propose?: Act;
   /** Read the requirements again, replacing the rows nobody has worked on. */
@@ -719,7 +720,7 @@ function Detail({
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
               {canGate(row) && edit.markGate && picked === 0 && GATEABLE.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} />}
               {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} />}
-              {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} />}
+              {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
             </div>
           )}

@@ -111,6 +111,9 @@ export const splitRowAction = serverAction("requirement_split", (rfp_id: string,
   second_level: Number(formData.get("second_level")) || null,
 }));
 
+/** D-262: the split taken back from its toast. */
+export const unsplitRowAction = serverAction("requirement_split_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
 /** A form or attachment the instructions name that extraction missed. */
 export const addArtifactAction = serverAction("artifact_add", (rfp_id: string, formData: FormData) => ({ rfp_id, name: field(formData, "name") }));
 

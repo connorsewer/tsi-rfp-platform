@@ -23,6 +23,7 @@ export const ACT_PAGE: Record<string, string> = {
   answer_revise_version: "/rfps/[rfp_id]/drafting",
   owner_undo_batch: "/rfps/[rfp_id]/drafting",
   destinations_read_undo: "/rfps/[rfp_id]/requirements",
+  requirement_split_undo: "/rfps/[rfp_id]/requirements",
   destinations_confirm_undo: "/rfps/[rfp_id]/requirements",
   change_accept_approve: "/rfps/[rfp_id]/drafting/changes",
   change_decide: "/rfps/[rfp_id]/drafting/changes",

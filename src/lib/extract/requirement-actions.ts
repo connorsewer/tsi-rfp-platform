@@ -12,6 +12,7 @@ import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
+import { unsplitRow } from "./requirement-undo";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
@@ -503,6 +504,20 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => splitRow(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-262: a split taken back from its toast on the page: the two rows are one again. */
+  requirement_split_undo: defineAction({
+    name: "requirement_split_undo",
+    title: "Undo a split",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unsplitRow(db, principal, i),
   }),
 
   /** A form or attachment the instructions name that extraction missed. */

@@ -33,6 +33,8 @@ export interface EditResult {
   ok: boolean;
   message: string;
   requirement_id?: string;
+  /** The change's correlation id, for a page's Undo (a split). */
+  batch?: string;
 }
 
 export interface RequirementInput {
@@ -491,6 +493,10 @@ export function planSplit(db: Db, input: SplitInput): SplitPlan | string {
  * the other part is a new row just above or below it. The buyer's number stays with the first
  * part. One correlation id holds the edit and the add, so Undo this turn takes both back.
  */
+/** A part as a toast names it: "a Heading 2", "a question", "boilerplate". */
+const partWord = (p: SplitPart) =>
+  p.kind === "heading" ? `a Heading ${p.heading_level ?? 1}` : ({ question: "a question", instruction: "an instruction", lead_in: "a lead-in", boilerplate: "boilerplate" } as Record<string, string>)[p.kind] ?? "an item";
+
 export function splitRow(db: Db, input: SplitInput & { actor_id: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Splitting needs a named person." };
   const plan = planSplit(db, input);
@@ -507,8 +513,9 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
     heading_level: p.heading_level,
     mandatory_level: (p.kind === "heading" || p.kind === "boilerplate" ? "informational" : r.mandatory_level) as MandatoryLevel,
   });
-  const keptNext = fields(kept, keeps === "first" ? r.source_label : null);
-  const before = { requirement_text: r.requirement_text, normalized_requirement: r.normalized_requirement, source_label: r.source_label, kind: r.kind, heading_level: r.heading_level, mandatory_level: r.mandatory_level };
+  // The second read's kind no longer applies to either part, so it clears, and Undo puts it back.
+  const keptNext = { ...fields(kept, keeps === "first" ? r.source_label : null), second_read_kind: null };
+  const before = { requirement_text: r.requirement_text, normalized_requirement: r.normalized_requirement, source_label: r.source_label, kind: r.kind, heading_level: r.heading_level, mandatory_level: r.mandatory_level, second_read_kind: r.second_read_kind };
   const ordinal = r.ordinal;
   const rowid = sql`(select rowid from ${requirements} where ${requirements.requirement_id} = ${r.requirement_id})`;
   let added!: typeof requirements.$inferSelect;
@@ -529,7 +536,7 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
         .where(and(eq(requirements.rfp_id, r.rfp_id), sql`(${requirements.ordinal} > ${ordinal} or (${requirements.ordinal} = ${ordinal} and rowid ${keeps === "second" ? sql`>=` : sql`>`} ${rowid}))`))
         .run();
     }
-    tx.update(requirements).set({ ...keptNext, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    tx.update(requirements).set(keptNext).where(eq(requirements.requirement_id, r.requirement_id)).run();
     added = tx
       .insert(requirements)
       .values({
@@ -572,5 +579,5 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
     metadata: { text: added.requirement_text, label: added.source_label, mandatory_level: added.mandatory_level, kind: added.kind, heading_level: added.heading_level, split_from: r.requirement_id, shifted_from, row: added },
   });
   const name = r.source_label ?? `#${r.ordinal + 1}`;
-  return { ok: true, message: `${name} split in two: ${itemWord(first.kind, first.heading_level)}, then ${itemWord(second.kind, second.heading_level).toLowerCase()}.`, requirement_id: r.requirement_id };
+  return { ok: true, message: `${name} split in two: ${partWord(first)}, then ${partWord(second)}.`, requirement_id: r.requirement_id, batch: correlation_id };
 }

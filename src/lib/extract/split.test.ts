@@ -1,9 +1,12 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { addRequirement, splitRow } from "./edit";
 import { inDocumentOrder } from "./outline";
 import { touchedRequirementIds } from "./reread";
+import { unsplitRow } from "./requirement-undo";
+import type { Principal } from "@/lib/actions/principal";
 
 /** D-262 on RIHCA's rows as the reader joined them before D-260. Undo this turn is held in `ask/undo.test.ts`. */
 function setup() {
@@ -61,5 +64,24 @@ describe("splitRow", () => {
     expect(at({ at: 3, second_kind: "question" })).toBe("Pick the word the second row starts with.");
     expect(splitRow(db, { rfp_id, requirement_id: summary.requirement_id, second_starts: "Summary", first_kind: "heading", first_level: 1, second_kind: "question", actor_id: "x" }).ok).toBe(false);
     expect(db.select().from(workflow_events).all()).toHaveLength(0);
+  });
+
+  it("is taken back from the page's toast: one row again, in its place, until someone works on the new row", () => {
+    const nikki: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "c-page" };
+    const { db, rfp_id, overview } = setup();
+    db.update(requirements).set({ second_read_kind: "instruction" }).where(eq(requirements.requirement_id, overview.requirement_id)).run();
+    const before = order(db, rfp_id);
+    const r = splitRow(db, { rfp_id, requirement_id: overview.requirement_id, second_starts: "Description of", first_kind: "heading", first_level: 2, second_kind: "question", actor_id: "nikki.parker" });
+    expect(r.message).toBe("A split in two: a Heading 2, then a question.");
+    expect(unsplitRow(db, nikki, { rfp_id, batch: r.batch! })).toEqual({ ok: true, message: "A is one row again." });
+    expect(order(db, rfp_id)).toEqual(before);
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, overview.requirement_id)).get()?.second_read_kind).toBe("instruction");
+    expect(unsplitRow(db, nikki, { rfp_id, batch: r.batch! }).message).toBe("That split is already undone.");
+
+    const again = splitRow(db, { rfp_id, requirement_id: overview.requirement_id, second_starts: "Description of", first_kind: "heading", first_level: 2, second_kind: "question", actor_id: "nikki.parker" });
+    const heading = inDocumentOrder(db, rfp_id)[1];
+    db.update(requirements).set({ requirement_text: "Organizational Overview." }).where(eq(requirements.requirement_id, heading.requirement_id)).run();
+    expect(unsplitRow(db, nikki, { rfp_id, batch: again.batch! })).toEqual({ ok: false, message: "A has changed since, so it stays as it is now." });
+    expect(inDocumentOrder(db, rfp_id)).toHaveLength(4);
   });
 });

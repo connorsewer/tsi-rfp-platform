@@ -155,6 +155,11 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   readonly who: Who;
   /** Only reopen, debrief and outcome work on a closed RFP (D-181). */
   readonly closedOk?: true;
+  /**
+   * A line act that is only the Undo on one press's toast (D-262): Ask's "Who does it" leaves it out,
+   * since nobody asks for it by name and Ask's own Undo this turn covers the act it takes back.
+   */
+  readonly toastOnly?: true;
   readonly undo: UndoKind;
   readonly input: S;
   /** The RFP the act changes, for the closed check. Left out for an act that belongs to no one RFP. */
