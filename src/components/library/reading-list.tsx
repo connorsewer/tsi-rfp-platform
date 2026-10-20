@@ -41,6 +41,9 @@ export interface ReadingListProps {
   onOpen: (id: string) => void;
   roster: Record<string, string>;
   words: string[];
+  /** The cleanup list showing, so a row's link lets the entry page step through it (list-place.ts). */
+  from?: { list: string; sort?: string | null } | null;
+
   /** Group under trust headings (Approved, In review, Unreviewed…); the page says when (reading.ts groupsUnder). */
   grouped: boolean;
   /** The preview is open beside the list, so each opening shortens to one line. */
@@ -59,7 +62,7 @@ export interface ReadingListProps {
  * the question is the link that opens the entry, the box picks. The table is one click away.
  */
 export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(function ReadingList(
-  { rows, selectedId, onSelect, onOpen, roster, words, grouped, previewing, reasons, scrollerId = "main", picked, onPick, onRangeChange },
+  { rows, selectedId, onSelect, onOpen, roster, words, from, grouped, previewing, reasons, scrollerId = "main", picked, onPick, onRangeChange },
   ref,
 ) {
   const names = useMemo(() => new Map(Object.entries(roster)), [roster]);
@@ -187,6 +190,7 @@ export const ReadingList = forwardRef<LibraryTableHandle, ReadingListProps>(func
               total={rows.length}
               names={names}
               words={words}
+              from={from}
               grouped={grouped}
               previewing={!!previewing}
               reason={reasons ? it.row.reason : null}
@@ -227,6 +231,7 @@ interface ReadingRowProps {
   measure?: (el: Element | null) => void;
   names: Map<string, string>;
   words: string[];
+  from?: { list: string; sort?: string | null } | null;
   grouped: boolean;
   previewing: boolean;
   /** Why the row is on the cleanup list showing; null outside one. */
@@ -240,7 +245,7 @@ interface ReadingRowProps {
   onPick?: (id: string, index: number, range: boolean) => void;
 }
 
-function ReadingRow({ row, index, total, itemIndex, measure, names, words, grouped, previewing, reason, selected, picked, quiet, onSelect, onOpen, onPick }: ReadingRowProps) {
+function ReadingRow({ row, index, total, itemIndex, measure, names, words, from, grouped, previewing, reason, selected, picked, quiet, onSelect, onOpen, onPick }: ReadingRowProps) {
   const { prefix, question } = titleParts(row.title);
   const flags = row.cleanup.filter((f) => !QUIET_FLAGS.has(f));
   // On a cleanup list the flag that put the row there gets its own line with what the pass found.
@@ -252,7 +257,7 @@ function ReadingRow({ row, index, total, itemIndex, measure, names, words, group
   const showTrust = !grouped && row.trust !== "imported_unreviewed";
   const link = (
     <Link
-      href={entryHref(row.id, words)}
+      href={entryHref(row.id, words, from ? { ...from, at: index } : null)}
       className="line-clamp-2 text-body font-medium text-pretty text-foreground outline-none hover:underline focus-visible:outline-none"
       // The row draws the focus ring (has-[a:focus-visible]); focus selects it like a click does.
       onFocus={() => {

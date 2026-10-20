@@ -125,5 +125,25 @@ export function groupByTrust<T extends { trust: string }>(rows: readonly T[]): {
   return TRUST_GROUPS.filter((g) => by.has(g)).map((g) => ({ group: g, rows: by.get(g)! }));
 }
 
-/** An entry's page, carrying the Library search it was opened from so the page marks those words. */
-export const entryHref = (id: string, words: readonly string[] = []) => `/content/${id}${words.length ? `?q=${encodeURIComponent(words.join(" "))}` : ""}`;
+/** Where in a cleanup list an entry was opened from (list-place.ts): the list, the row's place, and a sort that isn't the list's own. */
+export interface ListContext {
+  list: string;
+  at?: number;
+  sort?: string | null;
+}
+
+/**
+ * An entry's page, carrying the Library search it was opened from so the page marks those words,
+ * and the cleanup list, so the page can step to the next entry on it.
+ */
+export function entryHref(id: string, words: readonly string[] = [], from?: ListContext | null): string {
+  const qs = new URLSearchParams();
+  if (words.length) qs.set("q", words.join(" "));
+  if (from) {
+    qs.set("list", from.list);
+    if (from.at !== undefined) qs.set("at", String(from.at));
+    if (from.sort) qs.set("sort", from.sort);
+  }
+  const s = qs.toString().replace(/\+/g, "%20");
+  return `/content/${id}${s ? `?${s}` : ""}`;
+}

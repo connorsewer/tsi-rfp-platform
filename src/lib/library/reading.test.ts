@@ -90,5 +90,7 @@ describe("entryHref", () => {
   it("carries the search to the entry page so it marks the words", () => {
     expect(entryHref("abc")).toBe("/content/abc");
     expect(entryHref("abc", ["disaster", "recovery"])).toBe("/content/abc?q=disaster%20recovery");
+    expect(entryHref("abc", [], { list: "neil", at: 2 })).toBe("/content/abc?list=neil&at=2");
+    expect(entryHref("abc", ["pci"], { list: "joanna", at: 0, sort: "title" })).toBe("/content/abc?q=pci&list=joanna&at=0&sort=title");
   });
 });

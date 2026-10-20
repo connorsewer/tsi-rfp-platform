@@ -1,4 +1,8 @@
 import { notFound } from "next/navigation";
+import { countGrouped, groupedNumber } from "@/lib/format/count";
+import { ListBar } from "@/components/library/detail/list-bar";
+import { listPlace } from "@/lib/library/list-place";
+import { loadLibraryRows } from "@/lib/library/load";
 import { titleParts } from "@/lib/library/reading";
 import { DetailPage } from "@/components/library/detail/detail-page";
 import { ContentPanel, EntryNotices, EvidenceList, ReviewsPanel, SideFacts, TrustChip, UsagePanel } from "@/components/library/detail/panels";
@@ -108,6 +112,17 @@ function shippedFact(e: ShippedEvidence): string {
 }
 
 /** An empty section keeps its card and band and says so inside (rule 14), instead of a loose line under the answer. */
+/** The History band, so a closed card still says what it holds: "Cited in 2 drafts · 5 looked at it · 1 review". */
+function historyWords(cited: number, looked: number, reviews: number): string {
+  return [
+    cited ? `Cited in ${countGrouped(cited, "draft")}` : "Not cited yet",
+    looked ? `${groupedNumber(looked)} looked at it` : null,
+    reviews ? countGrouped(reviews, "review") : "No reviews",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 const none = (words: string) => <p className="text-table text-muted-foreground">{words}</p>;
 
 /** WO-UI-11, docs/ui/pages/content-detail.md; one scrolling page. */
@@ -118,6 +133,8 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
   // Opened from a Library search: the answer marks its words.
   const sp = await searchParams;
   const search = typeof sp.q === "string" ? sp.q.slice(0, 200) : null;
+  // Opened from a cleanup list: where it sits, to step to the next (D-258 part 4).
+  const at = typeof sp.at === "string" && /^\d{1,6}$/.test(sp.at) ? Number(sp.at) : null;
   const db = getDb();
   const page = entryPage(db, id);
   if (!page) notFound();
@@ -142,6 +159,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
   ].filter(Boolean);
 
   const heading = titleParts(item.title);
+  const place = typeof sp.list === "string" ? listPlace(loadLibraryRows(db), item.content_item_id, { list: sp.list, at, sort: typeof sp.sort === "string" ? sp.sort : null }, new Date()) : null;
   return (
     <PageFrame>
       <PageHeader
@@ -159,6 +177,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
           </span>
         }
       />
+      {place && <ListBar place={place} />}
       <EntryNotices item={item} conditions={detail.conditions} replacedBy={replacedBy} verdict={verdict} />
       <DetailPage
         content={
@@ -199,13 +218,14 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
               <ContentPanel item={item} search={search} replace={canWrite ? replaceFile(item) : undefined} correct={canWrite ? correctDocument(item) : undefined} />
             </ContentEditor>
         }
-        sections={[
-          waiting.length ? { id: "changes", title: "Proposed changes", count: waiting.length, body: <ChangesReview rows={waiting} decide={decideLibraryChange} framed={false} /> } : null,
+        sections={waiting.length ? [{ id: "changes", title: "Proposed changes", count: waiting.length, body: <ChangesReview rows={waiting} decide={decideLibraryChange} framed={false} /> }] : []}
+        historyMeta={historyWords(sources.length, usage.length, ledger.length + verdicts.length)}
+        history={[
           // D-256: what these cards hold, so neither reads as Used. Drafts write a source reference for each entry they cite.
           sources.length ? { id: "evidence", title: "Cited in drafts", count: sources.length, body: <EvidenceList sources={sources} />, flush: true } : { id: "evidence", title: "Cited in drafts", body: none(page.use.sent ? "No draft has cited it yet. Bids sent from outside Signet don't show here." : "No draft has cited it yet.") },
           usage.length ? { id: "usage", title: "Drafts that looked at it", count: usage.length, body: <UsagePanel usage={usage} />, flush: true } : { id: "usage", title: "Drafts that looked at it", body: none("No draft has looked at it yet.") },
           ledger.length || verdicts.length ? { id: "reviews", title: "Reviews", count: ledger.length + verdicts.length, body: <ReviewsPanel ledger={ledger} roster={roster} verdicts={verdicts} />, flush: true } : { id: "reviews", title: "Reviews", body: none("No trust decisions recorded yet.") },
-        ].filter((s) => s !== null)}
+        ]}
         side={
           <>
           <SideFacts

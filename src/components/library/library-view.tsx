@@ -224,7 +224,15 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
     setAdvanced(`Next: ${titleParts(view[next].title).question}`);
     tableRef.current?.reveal(next);
   }, [selectedId, selectedAt, rows, view, setEv, inList]);
-  const open = useCallback((id: string) => router.push(entryHref(id, words)), [router, words]);
+  // A cleanup list on its own, unsearched: the entry page can step through it in this order.
+  const from = useMemo(() => (p.list.length === 1 && !p.q ? { list: p.list[0], sort: p.sort } : null), [p.list, p.q, p.sort]);
+  const open = useCallback(
+    (id: string) => {
+      const at = view.findIndex((r) => r.id === id);
+      router.push(entryHref(id, words, from && at >= 0 ? { ...from, at } : null));
+    },
+    [router, words, from, view],
+  );
 
   // Picking for a bulk change (D-048)
   // Picks survive a new search or filter, so a person can gather entries from several.
@@ -624,6 +632,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                 onOpen={open}
                 roster={roster}
                 words={words}
+                from={from}
                 grouped={grouped}
                 previewing={!!selectedId}
                 reasons={p.list.length > 0}
@@ -643,6 +652,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                 onOpen={open}
                 roster={roster}
                 words={words}
+                from={from}
                 stacked={!!hitMap}
                 picked={canWrite ? picked : undefined}
                 onPick={canWrite ? pick : undefined}
