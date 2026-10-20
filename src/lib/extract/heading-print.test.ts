@@ -5,6 +5,8 @@ import { openDb } from "@/lib/domain/db";
 import { requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { proposalBody } from "@/lib/export/proposal/build";
 import { documentOf } from "@/lib/write/document";
+import { readySections } from "@/lib/write/sections";
+import { recordEvent } from "@/lib/domain/events";
 import { HEADING_PRINT_REVERSERS, headingPrints, readsAsContext, setHeadingPrint } from "./heading-print";
 import { headingPrintPreview } from "./requirement-previews";
 import { inDocumentOrder, printedOutline } from "./outline";
@@ -148,5 +150,18 @@ describe("D-261: how a heading prints", () => {
     ]);
     expect(sections[0].requirement_id).toBe(scope.requirement_id);
     expect(sections[0].blocks.find((b) => b.kind === "heading")).toMatchObject({ text: "Coding audits", print: "inside" });
+  });
+
+  it("keeps a section marked ready under the heading that held it before Draft walked every row", () => {
+    const { db, rfp_id, about, scope, q1, q2 } = setup();
+    // The mark as the old outline made it: on "About RIHCA", which held Scope's questions.
+    const mark = (event_type: "section.marked_ready" | "section.reopened", metadata: Record<string, unknown>) =>
+      recordEvent(db, { correlation_id: "c", rfp_id, event_type, actor_type: "user", actor_id: "neil.brooks", previous_state: null, new_state: null, related_object_type: "section", related_object_id: about.requirement_id, metadata });
+    mark("section.marked_ready", { versions: { [q1.requirement_id]: 1, [q2.requirement_id]: 2 } });
+    const ready = readySections(db, rfp_id);
+    expect([...ready.keys()]).toEqual([scope.requirement_id]);
+    expect(ready.get(scope.requirement_id)?.versions).toEqual({ [q1.requirement_id]: 1, [q2.requirement_id]: 2 });
+    mark("section.reopened", {});
+    expect(readySections(db, rfp_id).size).toBe(0);
   });
 });
