@@ -470,5 +470,5 @@ function useReadingPlace() {
 /** D-261: a heading that won't print as the others do says so beside its words; As it prints leaves it out or sets it as TSI Heading. */
 function PrintTag({ print }: { print: DocumentHeading["print"] }) {
   if (print === "contents") return null;
-  return <span className="ml-2 align-baseline font-sans text-meta font-normal text-tertiary">{print === "hidden" ? "Not printed" : "Not in the table of contents"}</span>;
+  return <span className="ml-2 align-baseline font-sans text-meta font-normal text-tertiary">{print === "hidden" ? "Not printed" : "Not in contents"}</span>;
 }

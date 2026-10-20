@@ -20,12 +20,13 @@ import { cn } from "@/lib/utils";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
 
-/** The row's marker on the list: the table of contents is where a heading prints by default, so only another way says so. */
+/** The row's marker on the list: the table of contents is where a heading prints by default, so only another way says so; one nobody set here says it is a suggestion. */
 export function PrintMark({ prints }: { prints: RequirementView["prints"] }) {
   if (!prints || prints.value === "contents") return null;
   return (
     <span className={cn("shrink-0 text-meta @max-2xl:order-last @max-2xl:basis-full", prints.from === "own" ? "text-muted-foreground" : "text-tertiary")}>
-      {prints.value === "hidden" ? "Not printed" : "Not in contents"}
+      {prints.from === "own" ? "" : "Suggested: "}
+      {prints.value === "hidden" ? (prints.from === "own" ? "Not printed" : "not printed") : prints.from === "own" ? "Not in contents" : "not in contents"}
     </span>
   );
 }

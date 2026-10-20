@@ -31,6 +31,6 @@ export function printLine(p: HeadingPrintView, zone: string): string {
   const empty = p.empty && p.value !== "hidden" ? " No question sits under it yet, so it won't print until one does." : "";
   if (p.from === "own") return `Set by ${p.by ?? "a person"}${when(p.at)}.${empty}`;
   if (p.from === "carried") return `${p.by ?? "A person"} set the same heading that way on ${p.rfp_name ?? "another RFP"}${when(p.at)}.${empty}`;
-  return `${p.reason}${empty}`;
+  return `Suggested: ${p.reason.charAt(0).toLowerCase()}${p.reason.slice(1)}${empty}`;
 }
 

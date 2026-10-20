@@ -579,8 +579,8 @@
   /* Draft › Document "As it prints": the page as the brand template sets it, on paper in either theme. */
   .paper {
     --paper-ink: oklch(0.24 0.08 258);
-    /* The templates' TSI Heading blue, for headings that print inside the response only (D-261). */
-    --paper-accent: oklch(0.66 0.16 256);
+    /* The templates' TSI Heading blue, deepened to 4.9:1 on the white paper, for headings that print inside the response only (D-261). */
+    --paper-accent: oklch(0.55 0.16 256);
     background: oklch(1 0 0);
     color: oklch(0.21 0.04 257);
     font-family: var(--font-print), var(--font-sans);
