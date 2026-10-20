@@ -268,9 +268,13 @@ export function formatPolicyValue(path: string, value: unknown): { value: string
     if (key.endsWith("_hours")) return { value: `${value} ${value === 1 ? "hour" : "hours"}`, items: null };
     if (key.endsWith("_days")) return { value: `${value} ${value === 1 ? "day" : "days"}`, items: null };
     if (key.endsWith("_usd")) return { value: usdGrouped(value), items: null };
+    // A share of a pool reads as a percent (D-255).
+    if (/_(share|reserve)$/.test(key)) return { value: `${Math.round(value * 100)}%`, items: null };
     if (value >= 0 && value <= 1 && !Number.isInteger(value)) return { value: value.toFixed(2), items: null };
     return { value: value.toLocaleString("en-US"), items: null };
   }
+  // The number check only flags: a "reject" saved before D-255 reads as what it does.
+  if (key === "number_check_mode") return { value: "Flag", items: null };
   if (typeof value === "string") return { value: CHOICE_WORDS[value] ?? words(value), items: null };
   if (typeof value === "boolean") return { value: value ? "On" : "Off", items: null };
   return { value: String(value), items: null };

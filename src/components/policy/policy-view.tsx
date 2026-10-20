@@ -212,8 +212,8 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                             {/* D-255: what moves when the value moves, always in view. */}
                             {r.effect && <span className="mt-0.5 block pl-[1.125rem] text-meta font-normal text-pretty text-muted-foreground">{r.effect}</span>}
                           </TableRowHead>
-                          <TableCell top className="max-w-0 tabular-nums">
-                            <span className="block truncate" title={r.value}>{r.value}</span>
+                          <TableCell top className="max-w-0 whitespace-normal tabular-nums">
+                            <span className="block text-pretty break-words">{r.value}</span>
                             {r.proposed && <span className="block text-meta text-muted-foreground">Proposed {r.proposed}</span>}
                             {/* A value waiting on approval shows Approve and Change without opening the row. */}
                             {edit && !r.approved && <PolicyDecision row={r} acts={edit} />}

@@ -24,6 +24,8 @@ describe("policy view", () => {
     expect(formatPolicyValue("drafting.source_support_min", 0.8).value).toBe("0.80");
     expect(formatPolicyValue("sme.review_link_expiry_days", 14).value).toBe("14 days");
     expect(formatPolicyValue("governance.number_check_mode", "flag").value).toBe("Flag");
+    expect(formatPolicyValue("governance.number_check_mode", "reject").value).toBe("Flag");
+    expect(formatPolicyValue("spend.system_reserve_share", 0.25).value).toBe("25%");
     const claims = formatPolicyValue("governance.blocked_certification_claims", ["HITRUST certified", "ISO 27001 certified"]);
     expect(claims).toEqual({ value: "2 claims", items: ["HITRUST certified", "ISO 27001 certified"] });
     expect(formatPolicyValue("decision.dimension_weights", { eligibility: 1, attractiveness: 1 })).toEqual({ value: "2 weights", items: ["Eligibility: 1.00", "Attractiveness: 1.00"] });
