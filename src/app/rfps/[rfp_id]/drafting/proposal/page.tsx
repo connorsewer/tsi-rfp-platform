@@ -72,7 +72,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         clientShort={rfp.client_short_name}
         summaryFrom={summaryQuestion(db, rfp_id)}
         rfxWord={solicitationWord(rfp.rfx_type)}
-        people={db.select({ name: people.name, title: people.title, email: people.email, phone: people.phone }).from(people).orderBy(asc(people.name)).all()}
+        people={db.select({ name: people.name, title: people.title, email: people.email }).from(people).orderBy(asc(people.name)).all()}
       />
     </PageFrame>
   );

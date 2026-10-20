@@ -118,6 +118,25 @@ export function rfpNumber(solicitation: string | null): string {
   return /\d/.test(bare) ? bare : s;
 }
 
+/**
+ * D-263, Nikki: the RFP title without the client's name the CRM puts in front of it, "Rhode Island
+ * Health Center Association - Coding Consultant Services" reads "Coding Consultant Services". Only a
+ * leading client name goes; a title that starts with anything else is kept whole.
+ */
+export function proposalTitle(name: string, clients: Array<string | null | undefined>): string {
+  const title = name.trim();
+  for (const c of clients) {
+    const client = (c ?? "").trim();
+    if (!client || title.length <= client.length || title.slice(0, client.length).toLowerCase() !== client.toLowerCase()) continue;
+    const rest = title.slice(client.length).replace(/^\s*[-\u2013\u2014:]\s*/, "");
+    if (rest !== title.slice(client.length) && rest.trim()) return rest.trim();
+  }
+  return title;
+}
+
+/** D-263, Nikki: with no named person the letter opens "Dear Evaluation Committee". */
+export const NO_PERSON_SALUTATION = "Evaluation Committee";
+
 /** "October 19, 2026", the date in the RFP's own zone. */
 export function proposalDate(deadline: string | null, zone: string | null): string {
   if (!deadline) return "";
@@ -192,20 +211,21 @@ function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
     response_title: "",
     client: rfp.issuer_name,
     rfp_number: rfpNumber(rfp.solicitation_number),
-    rfp_title: rfp.rfp_name,
+    rfp_title: proposalTitle(rfp.rfp_name, [rfp.issuer_name, rfp.client_short_name]),
     submitted_on: proposalDate(rfp.submission_deadline, rfp.submission_timezone),
     buyer_name: buyer.name,
     buyer_title: buyer.title,
     buyer_org: rfp.issuer_name,
     buyer_address: buyer.address,
     buyer_city: buyer.city,
-    salutation: "",
+    salutation: buyer.name ? "" : NO_PERSON_SALUTATION,
     outcome: "",
     goal: "",
     contact_name: contact.name,
     contact_title: contact.title,
     contact_email: contact.email,
-    contact_phone: contact.phone,
+    // D-263, Nikki: the proposal doesn't give a phone for now.
+    contact_phone: "",
     lead: "",
     summary: summaryAnswer(db, rfp.rfp_id),
     closing_line: "",
@@ -374,7 +394,8 @@ function proposalInput(db: Db, rfp_id: string, settings: ProposalSettings): Prop
     cover: settings.cover,
     lockup,
     lockupPng: lockup === "tsi" ? undefined : fs.readFileSync(lockupPath(lockup)),
-    fields: settings.fields,
+    // D-263: no phone, even one saved before the field went.
+    fields: { ...settings.fields, contact_phone: "" },
     body: proposalBody(db, rfp_id, settings.answers),
     appendices: proposalAppendices(db, rfp_id),
   };
@@ -452,6 +473,7 @@ export function placeholderField(placeholder: string): { field: FieldKey | null;
     [/^\[(authorized contact name|title)\]$/, "contact_name", "TSI contact (letter and closing page)"],
     [/^\[(email|phone|email \| phone)\]$/, "contact_email", "TSI contact email and phone"],
     [/^\[one or two sentences/, "lead", "Lead sentence (executive summary)"],
+    [/^\[replace this section/, "summary", "Executive summary (the template's guidance is still in the file)"],
     [/^\[one closing line/, "closing_line", "Closing line"],
     [/^\[closing headline\]$/, "closing_headline", "Closing headline"],
     [/^\[(metric|add a uas proof point)\]$/, null, "UAS third proof point (in the template itself)"],

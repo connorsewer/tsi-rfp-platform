@@ -23,7 +23,7 @@ import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
 import { uploadEditedCopy } from "./actions";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
-import { proposalClosed, proposalOpen } from "@/lib/export/proposal/build";
+import { buildProposal, placeholderField, proposalClosed, proposalOpen } from "@/lib/export/proposal/build";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { stageOfState } from "@/lib/rfp/stages";
@@ -109,6 +109,8 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   // D-251: the branded proposal's file is here with the others; its look and fields stay on Draft › Proposal. A super admin can take it early, marked as a draft (D-225).
   const proposalNow = !!frame && proposalOpen(frame.rfp.lifecycle_state);
   const proposalEarly = !proposalNow && (await seesSuperAdminEdits());
+  // D-263: the download stays open, and says in words which [brackets] the file would still show.
+  const proposalLeft = proposalNow && !closed ? [...new Set((await buildProposal(db, rfp_id)).unfilled.map((p) => placeholderField(p).label))] : [];
   const openHref = undrafted > 0 ? `/rfps/${rfp_id}/drafting?filter=todraft` : `/rfps/${rfp_id}/review/approve`;
 
   const rail = (
@@ -179,7 +181,14 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                   tip={proposalNow ? "Set the template, cover and fields on Draft › Proposal; the file here is built from them." : undefined}
                   line={
                     proposalNow ? (
-                      <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
+                      proposalLeft.length > 0 ? (
+                        <p className="text-meta text-pretty">
+                          Still a [bracket] in the file: {proposalLeft.join("; ")}.{" "}
+                          <TextLink href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
+                        </p>
+                      ) : (
+                        <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
+                      )
                     ) : (
                       // The step that opens the proposal (proposalClosed): before pursue it is Decision's; after it, Plan's tier or confirm card.
                       !closed &&

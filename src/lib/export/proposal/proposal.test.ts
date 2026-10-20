@@ -6,7 +6,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { importEditedDocument, readTaggedDocx } from "../upload";
 import { PLACEHOLDER, parseTag } from "../word-tags";
-import { EARLY_DRAFT_NOTE, buildProposal, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalOpen, proposalSettings, proposalTakeable, recordProposalDownload, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
+import { EARLY_DRAFT_NOTE, NO_PERSON_SALUTATION, buildProposal, proposalTitle, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalOpen, proposalSettings, proposalTakeable, recordProposalDownload, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
 import { answerParagraphs, fillProposal, type ProposalFields, type ProposalInput } from "./fill";
 import { TEMPLATES, TEMPLATE_IDS, defaultLockup, signersFor, defaultTemplate, lockupPath, templatePath } from "./templates";
 
@@ -192,11 +192,41 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(text).toContain(full.contact_phone);
   });
 
+  it("leaves out the To line and TSI's phone when nobody gave them (D-263)", async () => {
+    for (const id of TEMPLATE_IDS) {
+      const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(id)), input(id, { fields: { ...full, buyer_name: "", buyer_title: "", contact_phone: "", salutation: NO_PERSON_SALUTATION } }));
+      const text = (await docOf(buffer)).xml.replace(/<[^>]+>/g, "");
+      expect(text, id).not.toContain("[Contact name]");
+      expect(text, id).not.toContain("[phone]");
+      expect(text, id).toContain("Dear Evaluation Committee");
+      expect(text, id).toContain(full.contact_email);
+      expect(unfilled, id).toEqual(unfilled.filter((u) => u.startsWith("[Appendix content")));
+    }
+  });
+
+  it("lists the executive summary's guidance as still to fill when the summary is blank (D-263)", async () => {
+    const { unfilled } = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields: { ...full, summary: "" } }));
+    const left = unfilled.find((u) => u.startsWith("[Replace this section"));
+    expect(left).toBeDefined();
+    expect(placeholderField(left!)).toMatchObject({ field: "summary" });
+  });
+
   it("names every placeholder the templates can leave for a person in words", async () => {
     for (const id of TEMPLATE_IDS) {
       const { unfilled } = await fillProposal(fs.readFileSync(templatePath(id)), input(id, { fields: empty }));
       for (const u of unfilled) expect(placeholderField(u).label, u).not.toBe(u);
     }
+  });
+});
+
+describe("the RFP title on the proposal (D-263)", () => {
+  it("drops the client's name the CRM puts in front, and keeps any other title whole", () => {
+    const client = "Rhode Island Health Center Association";
+    expect(proposalTitle(`${client} - Coding Consultant Services - Rural Health Transformation Program`, [client])).toBe("Coding Consultant Services - Rural Health Transformation Program");
+    expect(proposalTitle("rihca – Coding Consultant Services", [client, "RIHCA"])).toBe("Coding Consultant Services");
+    expect(proposalTitle("Coding Consultant Services - Phase 2", [client])).toBe("Coding Consultant Services - Phase 2");
+    expect(proposalTitle(client, [client])).toBe(client);
+    expect(proposalTitle("Rhode Island Health Center Associations Survey", [client])).toBe("Rhode Island Health Center Associations Survey");
   });
 });
 
@@ -280,13 +310,13 @@ describe("an RFP's proposal", () => {
     });
   });
 
-  it("takes TSI's contact from the CRM's deal owner, with their details from People", () => {
+  it("takes TSI's contact from the CRM's deal owner, with their title and email from People, never a phone (D-263)", () => {
     const { db, rfp_id } = seed();
     db.insert(S.people).values({ name: "Justine Mathews", title: "Vice President, Sales", email: "justine@example.com", phone: "678.555.0100" }).run();
     const crm = (owner: string) =>
       db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z1", rfp_id, row: { "Deal Owner": owner } }).onConflictDoUpdate({ target: S.zoho_rfp_records.zoho_record_id, set: { row: { "Deal Owner": owner } } }).run();
     crm("Justine Mathews, Michael Orefice");
-    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ contact_name: "Justine Mathews", contact_title: "Vice President, Sales", contact_email: "justine@example.com", contact_phone: "678.555.0100" });
+    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ contact_name: "Justine Mathews", contact_title: "Vice President, Sales", contact_email: "justine@example.com", contact_phone: "" });
     // Someone People doesn't have yet: the name, and the rest for a person to fill.
     crm("Barb Lucas");
     expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ contact_name: "Barb Lucas", contact_title: "", contact_email: "", contact_phone: "" });
@@ -299,9 +329,10 @@ describe("an RFP's proposal", () => {
     const { db, rfp_id } = seed();
     const blank = { buyer_name: "", buyer_title: "", buyer_address: "", buyer_city: "" };
     db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z1", rfp_id, row: { "RFP Contact": "Generic Contact" } }).run();
-    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject(blank);
+    // D-263, Nikki: no named person, so the letter opens "Dear Evaluation Committee"; a named one is for a person to greet.
+    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ ...blank, salutation: "Evaluation Committee" });
     db.update(S.zoho_rfp_records).set({ row: { "RFP Contact": "Nikki Bradshaw" } }).run();
-    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ ...blank, buyer_name: "Nikki Bradshaw" });
+    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ ...blank, buyer_name: "Nikki Bradshaw", salutation: "" });
     const read = (field_name: string, value: string, status: "found" | "missing" = "found") =>
       db.insert(S.extracted_fields).values({ rfp_id, field_name, extracted_value: value, normalized_value: value, confidence: 0.9, status }).run();
     read("buyer_contact_name", "Dana Ortiz");

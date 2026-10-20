@@ -353,14 +353,14 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** Four columns; at 400 Used in outlasts Source, so the verdict is never dropped.
 
 ### Proposal · `/rfps/[rfp_id]/drafting/proposal`
-- **Job:** Fill in the cover, letter, contact and executive summary for the proposal.
+- **Job:** Fill in the cover, letter, contact, executive summary and closing page for the proposal.
 - **Who, how often:** The lead, once, near the end of drafting.
 - **Primary act:** Save. "Continue to Export" is the secondary, beside it in the side card: the file itself is on Submit › Export (D-251). Continue with unsaved edits saves them first, and the card says so.
 - **Regions, in order:**
-  - Five numbered form cards: Template and look, Cover, Letter, TSI contact, Executive summary and close. Optional fields say "(optional)".
+  - Six numbered form cards: Template and look, Cover, Letter, TSI contact, Executive summary, Closing page (D-263). Optional fields say "(optional)".
   - Side card: what is in the proposal, what is still to fill (a count with one jump link past eight), then Save and Continue to Export together.
 - **Not here:** Every other file that leaves the app is on Submit › Export. The drafted count is the stage bar's.
-- **Budget at 1280:** Five cards in the main column, one side card. One primary, one secondary. The side card's "Still to fill" list names each field once as a jump link; at more than eight it becomes a count and one link.
+- **Budget at 1280:** Six cards in the main column, one side card. One primary, one secondary. The side card's "Still to fill" list names each field once as a jump link; at more than eight it becomes a count and one link.
 
 ## Inside an RFP: Review
 

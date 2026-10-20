@@ -48,8 +48,8 @@ export interface ProposalFormProps {
   summaryFrom?: { requirement_id: string; label: string | null; page_limit: number | null } | null;
   /** D-241. What the template's "RFP No." reads for this RFP's type: "RFQ", "ITB", "Solicitation". */
   rfxWord?: string;
-  /** People, so picking a contact's name fills their title, email and phone. */
-  people?: Array<{ name: string; title: string | null; email: string | null; phone: string | null }>;
+  /** People, so picking a contact's name fills their title and email. */
+  people?: Array<{ name: string; title: string | null; email: string | null }>;
 }
 
 const FIELD_ID = (k: string) => `proposal-${k.replace(/_/g, "-")}`;
@@ -105,14 +105,14 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const short = clientShort?.trim();
   const details = <TextLink href={`/rfps/${rfpId}`}>the RFP&apos;s details</TextLink>;
   const peopleList = useId();
-  // A name that is someone in People brings their title, email and phone with it, into each field
+  // A name that is someone in People brings their title and email with it (no phone, D-263), into each field
   // that is empty or still shows the person named before; what someone typed there stays.
   const person = (name: string | undefined) => people.find((x) => x.name.trim().toLowerCase() === (name ?? "").trim().toLowerCase());
   const setContact = (k: string, v: string) => {
     const p = person(v);
     if (!p) return set(k, v);
     const before = person(s.fields.contact_name);
-    const fill = (key: "contact_title" | "contact_email" | "contact_phone", was: string | null | undefined, to: string | null) => {
+    const fill = (key: "contact_title" | "contact_email", was: string | null | undefined, to: string | null) => {
       const now = (s.fields[key] ?? "").trim();
       return !now || now === (was ?? "").trim() ? (to ?? "") : s.fields[key];
     };
@@ -123,7 +123,6 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
         contact_name: v,
         contact_title: fill("contact_title", before?.title, p.title),
         contact_email: fill("contact_email", before?.email, p.email),
-        contact_phone: fill("contact_phone", before?.phone, p.phone),
       },
     });
   };
@@ -296,7 +295,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               {...field}
             />
             <div className="grid gap-3 @lg:grid-cols-2">
-              <Text k="rfp_number" label="RFP number" hint={`Without “${rfxWord} No.”: the template writes that.`} {...field} />
+              <Text k="rfp_number" label="RFP number" optional hint={`Without “${rfxWord} No.”: the template writes that. Left blank, the number line goes.`} {...field} />
               <Text k="submitted_on" label="Date" hint="As it should read, like January 5, 2027." {...field} />
             </div>
             <Text k="rfp_title" label="RFP title" {...field} />
@@ -304,7 +303,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
 
           <Section n={3} id="proposal-letter" title="Letter">
             <div className="grid gap-3 @lg:grid-cols-2">
-              <Text k="buyer_name" label="To" hint="The contact the RFP names, else the CRM's RFP contact. A CRM “Generic Contact” is left blank." {...field} />
+              <Text k="buyer_name" label="To" optional hint="The contact the RFP names, else the CRM's RFP contact. Left blank, the letter has no To line." {...field} />
               <Text k="buyer_title" label="Their title" optional {...field} />
             </div>
             <Text k="buyer_org" label="Organization" {...field} />
@@ -312,7 +311,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               <Text k="buyer_address" label="Street address" optional {...field} />
               <Text k="buyer_city" label="City, state and ZIP" optional {...field} />
             </div>
-            <Text k="salutation" label="Dear" hint="“Ms. Rivera”." {...field} />
+            <Text k="salutation" label="Dear" hint="“Ms. Rivera” or “Dr. Rivera”. With no named person, “Evaluation Committee”." {...field} />
             <Text
               k="outcome"
               label="What the client is buying"
@@ -343,7 +342,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           </Section>
 
           <Section n={4} id="proposal-contact" title="TSI contact">
-            <p className="text-table text-pretty text-muted-foreground">On the letter and the closing page. The CRM&rsquo;s deal owner, or the RFP lead when the CRM names none. Pick a name from People and their title, email and phone are filled in.</p>
+            <p className="text-table text-pretty text-muted-foreground">On the letter and the closing page. The CRM&rsquo;s deal owner, or the RFP lead when the CRM names none. Pick a name from People and their title and email are filled in.</p>
             <div className="grid gap-3 @lg:grid-cols-2">
               <Text k="contact_name" label="Name" {...field} set={setContact} list={people.length > 0 ? peopleList : undefined} />
               {people.length > 0 && (
@@ -353,13 +352,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                   ))}
                 </datalist>
               )}
-              <Text k="contact_title" label="Title" {...field} />
+              <Text k="contact_title" label="Title" optional {...field} />
               <Text k="contact_email" label="Email" {...field} />
-              <Text k="contact_phone" label="Phone" {...field} />
             </div>
           </Section>
 
-          <Section n={5} id="proposal-summary" title="Executive summary and close">
+          <Section n={5} id="proposal-summary" title="Executive summary">
             <Text k="lead" label="Lead sentence" hint="The single most important reason this team is the right partner. It opens the executive summary." area rows={2} {...field} />
             <Text
               k="summary"
@@ -385,8 +383,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               rows={10}
               {...field}
             />
+          </Section>
+
+          {/* D-263, Nikki: the closing page is its own card, so its line is easy to find and write for each RFP. */}
+          <Section n={6} id="proposal-closing" title="Closing page">
             {tpl.closingHeadline && <Text k="closing_headline" label="Closing headline" {...field} />}
-            <Text k="closing_line" label="Closing line" hint="One line that points to the next step." area rows={2} {...field} />
+            <Text k="closing_line" label="Closing line" hint="The last page's one line, written for this RFP, pointing to the next step: “We'd welcome a conversation about the transition plan.”" area rows={2} {...field} />
           </Section>
         </div>
         {/* The rail holds Save at 56rem and up; below that it sits above the form, so Save repeats at the end. */}
