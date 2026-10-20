@@ -6,7 +6,6 @@ import { useId, useRef, useState, useTransition } from "react";
 import { useKeys } from "@/components/shell/keymap";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
-import { Button } from "@/components/ui/button";
 import { FieldValueInput, confirmedValue, fieldKind, pickClock, pickableOn } from "./field-value-input";
 import { useZone } from "@/components/shell/zone";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
@@ -14,6 +13,7 @@ import { isoOrNull } from "@/lib/extract/iso";
 import { validZone } from "@/lib/time/zone";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 
 /**
  * package.md Fields sheet, in the HumanActForm shape: the suggested value sits beside an
@@ -96,25 +96,28 @@ export function ConfirmForm({
       </label>
       <div className="flex flex-wrap items-center gap-2">
         <FieldValueInput name={name} inputRef={inputRef} id={inputId} value={value} onChange={setValue} className="h-8 max-w-sm min-w-0 flex-1" />
-        {usable && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setValue(usable);
-              inputRef.current?.focus();
-            }}
-          >
-            Use this
-          </Button>
-        )}
       </div>
       {kind === "datetime" && <p className="text-meta text-muted-foreground">{clock.label} time{clock.own ? ", the RFP's clock" : ", your clock: no time zone is confirmed for this RFP yet"}</p>}
       {suggested ? (
         <p className="text-meta text-muted-foreground">
           Suggested: <span className={kind === "datetime" ? "text-foreground" : "font-mono text-foreground"}>{suggestedText}</span>
-          {!usable && kind !== "text" && " · pick it above"}
+          {usable ? (
+            <>
+              {" · "}
+              <button
+                type="button"
+                className={LINK_ALONE}
+                onClick={() => {
+                  setValue(usable);
+                  inputRef.current?.focus();
+                }}
+              >
+                Use this
+              </button>
+            </>
+          ) : (
+            kind !== "text" && " · pick it above"
+          )}
         </p>
       ) : (
         <p className="text-meta text-muted-foreground">Nothing was read for this field. Enter what the package says, or what you know.</p>

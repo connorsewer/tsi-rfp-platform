@@ -6,6 +6,8 @@ import { confirmField } from "@/lib/extract/confirm";
 import { updateRfpDetails } from "./details";
 import { keyDates } from "./key-dates";
 import { deadlineConfirmation } from "./deadline-confirmed";
+import { rfpBrief } from "./brief";
+import { decisionInputs } from "@/lib/decide/context";
 
 const NIKKI = "nikki.parker";
 const DUE = "2026-11-03T22:00:00.000Z";
@@ -43,6 +45,15 @@ describe("key dates (D-259)", () => {
     const r = updateRfpDetails(db, { ...detailsOf(reload()), submission_deadline: "2026-11-05T17:00", actor_id: "joanna.neal" });
     expect(r.ok).toBe(true);
     expect(deadlineConfirmation(db, reload())).toMatchObject({ by: "joanna.neal" });
+  });
+  it("reads a date confirmed as an exact instant on the RFP's clock in the brief and the model's context", () => {
+    const { db, rfp, field } = seed();
+    const pre = field("pre_bid_datetime", "2026-10-01 14:00");
+    // The pickers send the instant a picked time means (D-259): 2 PM Eastern.
+    confirmField(db, { extracted_field_id: pre.extracted_field_id, human_value: "2026-10-01T18:00:00.000Z", confirmed_by: NIKKI });
+    const shown = rfpBrief(db, rfp.rfp_id, []).fields.find((f) => f.label === "Pre-bid meeting")!.value;
+    expect(shown).toBe("Oct 1, 2:00 PM EDT");
+    expect(decisionInputs(db, rfp.rfp_id).fields.find((f) => f.field_name === "pre_bid_datetime")!.value).toBe("2026-10-01T14:00:00");
   });
 });
 
