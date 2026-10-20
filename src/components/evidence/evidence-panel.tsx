@@ -4,17 +4,21 @@ import { monthDayTime, monthDayYear } from "@/lib/format/date";
 import { clipAtWord } from "@/lib/text/clip";
 import { Check, ExternalLink, PanelRight, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type RefObject } from "react";
 import { TrustChip } from "@/components/library/trust-chip";
+import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
-import { RichBlocks } from "@/components/tsi/rich-text";
+import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
+import { markSearch } from "@/components/tsi/search-marks";
+import { searchPattern, searchWords } from "@/lib/text/search-words";
 import { passageLeaf, useCitedPassage, useScrollToPassage } from "./cited-passage";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import { lobLabel } from "@/lib/library/labels";
+import { titleParts } from "@/lib/library/reading";
 import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
-import { CopyAnswerButton } from "@/components/library/copy-answer";
+import { CopyAnswerButton, PREVIEW_COPY_ID } from "@/components/library/copy-answer";
 import { CleanupFlags } from "@/components/library/cleanup-flags";
 import { FactSteward } from "@/components/write/fact-steward";
 import { usd } from "@/lib/format/money";
@@ -396,48 +400,76 @@ function RunCard({ data }: { data: RunEvidence }) {
   );
 }
 
+/**
+ * D-258 part 3. An entry's preview leads with its answer: the verdict and the question, the words,
+ * then Copy and Open; the facts about the entry fold under "About this entry". Open cleanup flags
+ * stay in view, since they are why someone working a cleanup list is here.
+ */
 function ItemCard({ data }: { data: ItemEvidence }) {
   const i = data.item;
+  const { prefix, question } = titleParts(i.title);
+  // Opened from a Library search: the searched-for words are marked in the answer (Nikki, 20 Oct).
+  const pathname = usePathname();
+  const q = useSearchParams().get("q");
+  const pattern = useMemo(() => (pathname === "/content" ? searchPattern(searchWords(q)) : null), [pathname, q]);
+  const leaf = useMemo<Leaf | undefined>(() => (pattern ? (t, key) => <Fragment key={key}>{markSearch(t, pattern, key)}</Fragment> : undefined), [pattern]);
+  // Only the whole answer copies; a preview cut short sends a person to the entry.
+  const whole = i.length <= i.body.length;
   return (
-    <div className="flex flex-col">
-      <div className="flex flex-col gap-3 p-4">
+    <div className="flex min-h-full flex-col">
+      <div className="flex flex-col gap-2 px-4 pt-4 pb-3">
         <div>
           <TrustChip status={i.trust_status} />
         </div>
-        <p className="text-title-sm font-semibold break-words">{i.title}</p>
-        <Facts
-          rows={[
-            ["Type", label(i.content_type)],
-            ["Line of business", lobText(i.line_of_business_tags)],
-            ["Topic", i.domain_tags.length ? i.domain_tags.map(label).join(", ") : "No topic"],
-            ["Owner", i.owner_name ?? "No owner yet"],
-            ["Used", i.usage_count ? `${i.usage_count} times${i.last_used_at ? ` · last ${date(i.last_used_at)}` : ""}` : "Not used yet"],
-            // An entry in review hasn't had one yet; "Never" beside its In review chip read as a contradiction.
-            ["Reviewed", date(i.last_reviewed_at) ?? "Not yet"],
-            ["Origin", label(i.origin)],
-            ["Length", `${i.length.toLocaleString()} characters`],
-          ]}
-        />
-        {i.cleanup.length > 0 && (
-          <section aria-labelledby="preview-cleanup-h" className="border-t border-border pt-3">
-            <h3 id="preview-cleanup-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
-              Library cleanup
-            </h3>
-            <CleanupFlags lines={i.cleanup} />
-          </section>
-        )}
+        <h2 className="text-title-sm font-semibold text-pretty break-words">
+          {prefix && <span className="font-normal text-tertiary">{prefix} · </span>}
+          {question}
+        </h2>
       </div>
-      <div className="border-t border-border p-4">
+      <div className="px-4 pb-4">
         <div className="reading text-body leading-6">
-          <RichBlocks text={i.length > i.body.length ? `${i.body}…` : i.body} blockClassName="mb-3 last:mb-0" />
+          <RichBlocks text={whole ? i.body : `${i.body}…`} leaf={leaf} blockClassName="mb-3 last:mb-0" />
         </div>
       </div>
-      <div className="sticky bottom-0 mt-auto flex gap-2 border-t border-border bg-surface p-3">
-        <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-primary px-2.5 text-table font-medium text-primary-foreground hover:bg-ink-hover focus-visible:focus-ring">
-          Open item
+      <div className="sticky bottom-0 z-[1] flex gap-2 border-y border-border bg-surface p-3">
+        {whole && (
+          <Tip text="Copy answer (C)">
+            <CopyAnswerButton id={PREVIEW_COPY_ID} variant="default" body={i.body} trustStatus={i.trust_status} conditions={i.conditions} />
+          </Tip>
+        )}
+        <Link
+          href={`/content/${i.content_item_id}`}
+          className={buttonVariants({ variant: whole ? "secondary" : "default", size: "sm" })}
+        >
+          {whole ? "Open entry" : "Open entry to read it all"}
         </Link>
-        {i.length <= i.body.length && <CopyAnswerButton body={i.body} trustStatus={i.trust_status} conditions={i.conditions} />}
       </div>
+      {i.cleanup.length > 0 && (
+        <section aria-labelledby="preview-cleanup-h" className="border-b border-border p-4">
+          <h3 id="preview-cleanup-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
+            Library cleanup
+          </h3>
+          <CleanupFlags lines={i.cleanup} found={i.found} />
+        </section>
+      )}
+      <details className="p-4 text-table">
+        <summary className="w-fit cursor-default rounded-xs text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">About this entry</summary>
+        <div className="mt-2">
+          <Facts
+            rows={[
+              ["Type", label(i.content_type)],
+              ["Line of business", lobText(i.line_of_business_tags)],
+              ["Topic", i.domain_tags.length ? i.domain_tags.map(label).join(", ") : "No topic"],
+              ["Owner", i.owner_name ?? "No owner yet"],
+              ["Used", i.usage_count ? `${i.usage_count} times${i.last_used_at ? ` · last ${date(i.last_used_at)}` : ""}` : "Not used yet"],
+              // An entry in review hasn't had one yet; "Never" beside its In review chip read as a contradiction.
+              ["Reviewed", date(i.last_reviewed_at) ?? "Not yet"],
+              ["Origin", label(i.origin)],
+              ["Length", `${i.length.toLocaleString()} characters`],
+            ]}
+          />
+        </div>
+      </details>
     </div>
   );
 }

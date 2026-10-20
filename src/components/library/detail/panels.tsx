@@ -8,6 +8,9 @@ import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
 import { TextLink } from "@/components/tsi/text-link";
 import { RichBlocks, RichInline, type Leaf } from "@/components/tsi/rich-text";
+import { markSearch } from "@/components/tsi/search-marks";
+import { searchPattern, searchWords, splitMarks } from "@/lib/text/search-words";
+import { plainText } from "@/lib/text/rich";
 import type { ContentDetail, LedgerRow, RefineNotes, SourceRow, UsageRow } from "@/lib/library/detail";
 import { withTables } from "@/lib/library/answer-tables";
 import { splitFillIns } from "@/lib/library/copy-answer";
@@ -25,6 +28,7 @@ type Item = ContentDetail["item"];
 import { TrustChip } from "../trust-chip";
 import { CleanupFlags } from "../cleanup-flags";
 import type { CleanupLine } from "@/lib/library/cleanup-record";
+import { QUALITY_WORDS } from "@/lib/library/cleanup-reason";
 import type { CleanupFlag } from "@/lib/library/cleanup";
 import { cn } from "@/lib/utils";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
@@ -178,13 +182,22 @@ function DocumentCard({ item, now = new Date(), replace, correct }: { item: Item
   );
 }
 
-export function ContentPanel({ item, replace, correct }: { item: Item; replace?: React.ReactNode; correct?: React.ReactNode }) {
+/** `search` is the Library search the entry was opened from: its words are marked in the answer (Nikki, 20 Oct). */
+export function ContentPanel({ item, replace, correct, search }: { item: Item; replace?: React.ReactNode; correct?: React.ReactNode; search?: string | null }) {
   const body = item.content_text_or_reference;
-  const images: Leaf = (t, key) => <Fragment key={key}>{withImages(t, item).map((part, i) => (typeof part === "string" ? <Fragment key={i}>{markFillIns(part)}</Fragment> : part))}</Fragment>;
+  const pattern = searchPattern(searchWords(search));
+  const images: Leaf = (t, key) => <Fragment key={key}>{withImages(t, item).map((part, i) => (typeof part === "string" ? <Fragment key={i}>{markFillIns(part, pattern)}</Fragment> : part))}</Fragment>;
   return (
     <div className="reading">
       <DocumentCard item={item} replace={replace} correct={correct} />
       {item.origin === "document_library" && body.trim() && <h2 className="mb-2 text-meta font-semibold text-muted-foreground">Text from the file</h2>}
+      {/* The words the page shows, so a match inside a picture's id doesn't count. */}
+      {pattern && splitMarks(plainText(body), pattern).length > 1 && (
+        <p className="mb-3 flex items-center gap-2 font-sans text-meta text-muted-foreground">
+          <span aria-hidden className="h-3 w-4 shrink-0 rounded-[2px] bg-selection shadow-[inset_0_-1px_0_var(--activity)]" />
+          Marked: the words you searched for. <TextLink href={`/content/${item.content_item_id}`}>Clear marks</TextLink>
+        </p>
+      )}
       {/* D-060: bold, italic and lists read as formatting; tables and pictures as before. */}
       <RichBlocks
         text={body}
@@ -228,10 +241,10 @@ export function ContentPanel({ item, replace, correct }: { item: Item; replace?:
 }
 
 /** Merge fields and blanks read as places to fill in. */
-function markFillIns(text: string) {
+function markFillIns(text: string, search: RegExp | null = null) {
   return splitFillIns(text).map((p, i) =>
     typeof p === "string" ? (
-      p
+      <Fragment key={i}>{markSearch(p, search, String(i))}</Fragment>
     ) : (
       <Tip key={i} plain text={"Fill this in before the answer goes out"}><mark className="rounded-xs bg-surface-subtle px-0.5 text-inherit underline decoration-dashed underline-offset-2">
         {p.fill}
@@ -438,10 +451,6 @@ function EnrichmentFacts({ e }: { e?: EnrichmentMeta }) {
   );
 }
 
-const QUALITY_WORDS: Record<string, string> = {
-  empty: "No answer text. Drafting skips it.",
-  pointer_only: "Only points elsewhere (\u201csee attached\u201d). Drafting skips it.",
-};
 
 /**
  * D-027 refine pass: every cleanup flag on the entry, open or settled with who and when, and under

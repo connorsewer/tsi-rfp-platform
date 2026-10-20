@@ -1,7 +1,8 @@
 import { and, count, desc, eq, inArray, isNotNull, notInArray, or, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
-import { RETIRED_TRUST, neverUsed } from "./cleanup";
+import { RETIRED_TRUST, neverUsed, type CleanupFlag } from "./cleanup";
+import { cleanupReason, listFlag } from "./cleanup-reason";
 import { cleanupListOf } from "./cleanup-lists";
 import { openCleanupFlags } from "./cleanup-record";
 import { EXPIRING_DAYS, type LibraryRow } from "./facets";
@@ -35,7 +36,9 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
 
 function readLibraryRows(db: Db): LibraryRow[] {
   const sent = sentSinceCached(db);
-  return db
+  // A reason line names the other entry of a pair, so it waits until every title is read.
+  const reasons: Array<{ row: LibraryRow; flag: CleanupFlag; metadata: unknown }> = [];
+  const rows = db
     .select({
       id: content_items.content_item_id,
       title: sql<string>`substr(${content_items.title}, 1, ${TITLE_MAX})`,
@@ -96,7 +99,7 @@ function readLibraryRows(db: Db): LibraryRow[] {
       };
       const metadata = { refine: m.refine, enrichment: m.enrichment, stale_read: m.stale_read ?? undefined, ...(m.one_client ? { one_client: m.one_client } : {}), facts_check: m.facts_check, family: m.family, refine_keep_separate: m.refine_keep_separate, ...(m.not_in_export ? { not_in_export: true } : {}), ...(m.image_dependent ? { image_dependent: true } : {}) };
       const open = openCleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash });
-      return {
+      const row: LibraryRow = {
         ...r,
         opening: openingOf(r.opening, r.title),
         lob: r.lob ?? [],
@@ -106,7 +109,13 @@ function readLibraryRows(db: Db): LibraryRow[] {
         heavy: !!m.heavy_use,
         list: cleanupListOf(open),
       };
+      const flag = listFlag(row.list, open);
+      if (flag) reasons.push({ row, flag, metadata });
+      return row;
     });
+  const titles = new Map(rows.map((r) => [r.id, r.title]));
+  for (const { row, flag, metadata } of reasons) row.reason = cleanupReason(flag, metadata, (id) => titles.get(id));
+  return rows;
 }
 
 export interface LibraryHealth {
