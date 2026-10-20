@@ -512,8 +512,8 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                 )}
                 {/* The Queues control is gone (the trust facets and the To review tab cover it); a link that opens a queue still names it here. */}
                 {p.queue && !failed && ` · ${QUEUE_WORDS[p.queue]}`}
-                {/* In a cleanup list, where the selected entry sits in it: "3 of 41". */}
-                {p.list.length > 0 && !failed && selectedAt >= 0 && ` · ${fmt(selectedAt + 1)} of ${fmt(view.length)}`}
+                {/* In a cleanup list, where the selected entry sits in it: "Entry 3 of 41". */}
+                {p.list.length > 0 && !failed && selectedAt >= 0 && ` · entry ${fmt(selectedAt + 1)} of ${fmt(view.length)}`}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
               )}
