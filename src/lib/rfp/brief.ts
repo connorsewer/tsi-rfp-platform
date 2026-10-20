@@ -33,13 +33,13 @@ export interface RfpBrief {
   crm: CrmFact[];
 }
 
+const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
 /**
  * The package, its fields and its requirements as one thing a
  * person opens from any stage. The AI reads them unasked, so the brief leads with what needs a
  * person and keeps the rest to a glance; the full views stay one click away.
  */
-const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
-
 export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
   const rfp = db.select({ questions_deadline: rfp_opportunities.questions_deadline, zone: rfp_opportunities.submission_timezone }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const rows = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).all();

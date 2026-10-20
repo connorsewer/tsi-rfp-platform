@@ -166,11 +166,6 @@ export interface DecisionInputs {
   source_reference_ids: string[];
 }
 
-/**
- * The decide module's input, all of it from the extract module's tables.
- * A confirmed field beats the model's read (`human_value` wins), which is the
- * whole point of the confirm step.
- */
 /** D-259: a date confirmed as an exact instant ("…Z") reads to the model as the RFP's wall time, as the read gave it. */
 function onRfpClock(value: string | null, zone: string | null): string | null {
   if (!value || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z$/.test(value)) return value;
@@ -178,6 +173,11 @@ function onRfpClock(value: string | null, zone: string | null): string | null {
   return Number.isNaN(at.getTime()) ? value : `${dayInZone(at, zoneOr(zone))}T${timeInZone(at, zoneOr(zone))}`;
 }
 
+/**
+ * The decide module's input, all of it from the extract module's tables.
+ * A confirmed field beats the model's read (`human_value` wins), which is the
+ * whole point of the confirm step.
+ */
 export function decisionInputs(db: Db, rfp_id: string, now = new Date()): DecisionInputs {
   const rfp = loadRfp(db, rfp_id);
 
