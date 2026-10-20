@@ -1,0 +1,73 @@
+{
+ "key": "19f97c46cbfc98adf4e1faf3d62a3f9f",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c7f9eb8a0eabba6006ad7ef11576c87d2a23e5b7e28f9db81",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c7f9eb8a0eabba6006ad7ef11576c87d2a23e5b7e28f9db81",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c7f9eb8a0eabba6006ad7ef11576c87d2a23e5b7e28f9db81",
+   "delta": "Cedar Plains is **not ready to submit**. The Checklist has five blocking checks unmet, including 16 of 20 questions without approved answers, Final QA not signed off, and missing pricing and signed submission forms. No package files have been exported. [[/rfps/⟨id:1⟩/submission]]\n\nClear the blockers on **Checklist** first. You authorize the submission and record its receipt there; submitting the files to Cedar Plains is your own action. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c7f9eb8a0eabba6006ad7ef11576c87d2a23e5b7e28f9db81",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c7f9eb8a0eabba6006ad7ef11576c87d2a23e5b7e28f9db81",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15574,
+     "noCache": 3,
+     "cacheRead": 15376,
+     "cacheWrite": 195
+    },
+    "outputTokens": {
+     "total": 153,
+     "text": 153,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15574,
+     "input_tokens_details": {
+      "cache_write_tokens": 195,
+      "cached_tokens": 15376
+     },
+     "output_tokens": 153,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15727
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c7f9eb8a0eabba6006ad7ef0f858887d2a86004165bd878a8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
