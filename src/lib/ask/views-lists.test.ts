@@ -132,7 +132,7 @@ describe("the policy view", () => {
     expect(all.title).toBe("Policy");
     const data = all.data as { of: number; values: Array<{ path: string; group: string }> };
     expect(data.values.length).toBe(data.of);
-    expect(data.values.find((v) => v.path === "decision.decision_sla_hours")).toMatchObject({ group: "Decision", setting: "Decision SLA", value: expect.stringMatching(/hours?$/) });
+    expect(data.values.find((v) => v.path === "decision.decision_sla_hours")).toMatchObject({ group: "Decision", setting: "Time to make a bid decision", effect: expect.stringMatching(/due/), value: expect.stringMatching(/hours?$/) });
     expect(sourcesIn(all.data)).toEqual([]);
 
     const spend = await read(db, "/policy?group=spend", { ...nikki, role: "viewer" });
