@@ -75,7 +75,7 @@ describe("reading a scanned page off its picture", () => {
 
   it("gets the words, with the engine's sureness on every passage and the doubtful words named", () => {
     expect(scan.scans).toMatchObject({ picture: [1], pending: [], not_read: [], engine: "tesseract-7.0.0-eng-best" });
-    expect(scan.reader).toBe("pdfjs-layout@1+tesseract-7.0.0-eng-best");
+    expect(scan.reader).toBe("pdfjs-layout@2+tesseract-7.0.0-eng-best");
     expect(scan.scans!.confidence).toBeGreaterThan(85);
     for (const p of scan.passages) {
       expect(p.style.ocr, p.text).toMatchObject({ source: "picture" });
