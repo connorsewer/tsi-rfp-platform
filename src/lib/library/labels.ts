@@ -120,3 +120,6 @@ export const LOB_WORDS: Record<string, string> = {
   TSI_CANADA: "TSI Canada",
   OTHER: "TSI as a company, not one line of business",
 };
+
+/** `mustAlsoReview`'s names said as the teams they are, so "Info security" never reads as the topic of that name. */
+export const reviewTeams = (names: string[]) => names.map((n) => `${n} team`);

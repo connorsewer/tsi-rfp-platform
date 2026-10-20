@@ -115,3 +115,19 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   await expect(page.getByRole("button", { name: "Draft this answer" })).toBeVisible();
   await expect(page.getByText("Drafting waits on the requirements list.")).toHaveCount(0);
 });
+
+test("with rows picked, Edit says it changes the open row only and points to Mark as", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
+  const boxes = page.locator("tbody tr").getByRole("checkbox");
+  await boxes.nth(1).check();
+  await boxes.nth(2).check();
+  await expect(page.getByRole("toolbar", { name: "Change the picked requirements" }).getByRole("button", { name: "Mark as" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText(/^Saving changes this (question|heading) only\. For the 2 rows picked in the list, close this and use Mark as on the bar above the list\.$/)).toBeVisible();
+  // Under Kind too, since that is the field a person goes to.
+  await expect(dialog.getByText("This row only. To change Kind on the 2 picked rows, use Mark as.", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+});

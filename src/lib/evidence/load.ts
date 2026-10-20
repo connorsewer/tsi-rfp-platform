@@ -12,6 +12,8 @@ import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { actorName } from "@/lib/shell/people";
 import { conditionsForUse } from "@/lib/library/entry-acts";
 import { entryCleanup, type CleanupLine } from "@/lib/library/cleanup-record";
+import type { CleanupFlag } from "@/lib/library/cleanup";
+import { cleanupReason } from "@/lib/library/cleanup-reason";
 import { factStewardship, type Stewardship } from "@/lib/facts/stewardship";
 import { APP_SOURCE } from "@/lib/facts/terms";
 import { peopleWhoLeft } from "@/lib/people/directory";
@@ -97,6 +99,8 @@ export interface ItemEvidence {
     restricted: string | null;
     /** Its cleanup flags, open and settled, with names (none on an expert reply). */
     cleanup: CleanupLine[];
+    /** What the pass found under each open flag, in one line (cleanup-reason.ts); absent where the name says it all. */
+    found: Partial<Record<CleanupFlag, string>>;
   };
   /** Present when the reference carried an answer: the frame the item was cited in. */
   answer?: {
@@ -394,8 +398,15 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
       conditions: reply ? null : conditionsForUse(db, c as typeof content_items.$inferSelect),
       restricted: mark ? restrictedWords(mark) : null,
       cleanup: reply ? [] : entryCleanup(db, c as typeof content_items.$inferSelect, new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]))),
+      found: {},
     },
   };
+  // D-258 part 3: under each open flag, what the pass found, in the words of the list's reason line.
+  for (const l of out.item.cleanup) {
+    if (!l.flag || l.settled) continue;
+    const why = cleanupReason(l.flag, c.metadata, (id) => db.select({ t: content_items.title }).from(content_items).where(eq(content_items.content_item_id, id)).get()?.t);
+    if (why) out.item.found[l.flag] = why;
+  }
   if (!response_item_id) return out;
   const ri = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
   if (!ri) return out;

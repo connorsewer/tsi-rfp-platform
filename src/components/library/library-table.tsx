@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { encode } from "@/components/tsi/governance-map";
 import type { LibraryRow } from "@/lib/library/facets";
+import { entryHref } from "@/lib/library/reading";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { LobTag } from "@/components/tsi/lob-tag";
@@ -378,7 +379,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                   >
                     {cell.column.id === "title" ? (
                       <Link
-                        href={`/content/${row.id}`}
+                        href={entryHref(row.id, words)}
                         title={row.original.title}
                         className={cn("block w-fit max-w-full truncate text-foreground outline-none hover:underline @max-xl:line-clamp-2 @max-xl:whitespace-normal", stacked && "line-clamp-2 whitespace-normal")}
                         // Tab reaches each row through its title, and focus selects it like a click does.

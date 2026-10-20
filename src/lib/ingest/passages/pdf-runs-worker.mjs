@@ -6,6 +6,33 @@ import { readPdfInThread } from "../text/pdf-worker-guard.mjs";
 
 const BOLD = /bold|black|heavy|semibold|demibold|extrabold|ultrabold/i;
 
+// Calibri's "ti", "tf" and "tt" ligatures as "Microsoft: Print To PDF" maps them: to letters that look alike
+// ("documentaƟon", "plaƞorm", "seƩlement"), which no search finds. Only inside a word, so a real Ɵ stays.
+const LIGATURE_LOOKALIKES = { "\u019f": "ti", "\u019e": "tf", "\u01a9": "tt" };
+const LOOKALIKE = /(?<=\p{L})[\u019f\u019e\u01a9]|[\u019f\u019e\u01a9](?=\p{Ll})/gu;
+export const unligature = (s) => s.replace(LOOKALIKE, (c) => LIGATURE_LOOKALIKES[c]);
+
+// What the embedded font file says about its own weight. "Microsoft: Print To PDF" renames every font
+// "CIDFont+F5" and sets no bold flag, so the name hides a bold heading; the file's OS/2 weight (600 and up)
+// or its head table's bold bit still tells. `fontExtraProperties` keeps the bytes for this.
+function boldInFile(data) {
+  if (!data || data.length < 12) return false;
+  try {
+    const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    const tables = v.getUint16(4);
+    for (let k = 0; k < tables && 28 + 16 * k <= data.length; k++) {
+      const at = 12 + 16 * k;
+      const tag = String.fromCharCode(data[at], data[at + 1], data[at + 2], data[at + 3]);
+      const off = v.getUint32(at + 8);
+      if (tag === "OS/2" && off + 6 <= data.length && v.getUint16(off + 4) >= 600) return true;
+      if (tag === "head" && off + 46 <= data.length && (v.getUint16(off + 44) & 1) === 1) return true;
+    }
+  } catch {
+    // Not a font file this can read: the name decides.
+  }
+  return false;
+}
+
 const SHOW_TEXT = new Set([OPS.showText, OPS.showSpacedText, OPS.nextLineShowText, OPS.nextLineSetSpacingShowText]);
 const PAINT_IMAGE = new Set([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintImageMaskXObject, OPS.paintJpegXObject, OPS.paintImageXObjectRepeat, OPS.paintImageMaskXObjectRepeat].filter((op) => op !== undefined));
 const multiply = (m, n) => [
@@ -54,7 +81,7 @@ function signalsOf(ops, pageArea) {
 
 // Font names arrive with the page operators; `maxImageSize: 1` keeps pdf.js from decoding the page images
 // that come with them, which this reader never needs (a scanned 20 MB file would otherwise unpack here).
-await readPdfInThread({ maxImageSize: 1, verbosity: 0 }, async (doc, { maxPages, maxPageChars, maxTotalChars }) => {
+await readPdfInThread({ maxImageSize: 1, verbosity: 0, fontExtraProperties: true }, async (doc, { maxPages, maxPageChars, maxTotalChars }) => {
   const page_count = doc.numPages;
   let capped = page_count > maxPages;
   const pagesToRead = Math.min(page_count, maxPages);
@@ -77,7 +104,7 @@ await readPdfInThread({ maxImageSize: 1, verbosity: 0 }, async (doc, { maxPages,
           try {
             const f = page.commonObjs.get(name);
             real = String(f?.name ?? name).replace(/^[A-Z]{6}\+/, "");
-            bold = Boolean(f?.bold || f?.black) || BOLD.test(real);
+            bold = Boolean(f?.bold || f?.black) || BOLD.test(real) || boldInFile(f?.data);
           } catch {
             // Not loaded: keep the internal name and read it as regular.
           }
@@ -94,7 +121,7 @@ await readPdfInThread({ maxImageSize: 1, verbosity: 0 }, async (doc, { maxPages,
         const { font, bold } = fontOf(item.fontName);
         runs.push({
           i,
-          str: item.str,
+          str: unligature(item.str),
           font,
           bold,
           size: Math.max(Math.hypot(c, d), 1),

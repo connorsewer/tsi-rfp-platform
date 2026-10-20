@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { titleParts } from "@/lib/library/reading";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { locate } from "@/components/rfp/stages";
@@ -61,6 +62,12 @@ function settingsPlace(segments: string[]): Crumb[] | null {
 /** The pages under System: the labeling pages sit under Check accuracy, the rest under the Review group. */
 const SYSTEM_PAGES: Record<string, string> = { cases: "Label checks", labels: "Label checks", activity: "Activity", "ask-flags": "Flagged answers" };
 
+/** An entry's title as the Library list shows it: "ARM · Describe…", with "General" left off (D-258). */
+function crumbTitle(title: string): string {
+  const { prefix, question } = titleParts(title);
+  return prefix ? `${prefix} · ${question}` : question;
+}
+
 export function Breadcrumb() {
   const pathname = useAddress();
   const search = useSearchParams().toString();
@@ -78,8 +85,8 @@ export function Breadcrumb() {
         ? shell.rfpName
         : null
       : isItemId
-        ? shell.itemId === segment
-          ? shell.itemTitle
+        ? shell.itemId === segment && shell.itemTitle
+          ? crumbTitle(shell.itemTitle)
           : null
         : ((inContent && i > 0 ? CONTENT_SEGMENT_LABELS[segment] : undefined) ?? SEGMENT_LABELS[segment]);
     if (!label) return [];
