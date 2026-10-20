@@ -109,7 +109,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   // D-251: the branded proposal's file is here with the others; its look and fields stay on Draft › Proposal. A super admin can take it early, marked as a draft (D-225).
   const proposalNow = !!frame && proposalOpen(frame.rfp.lifecycle_state);
   const proposalEarly = !proposalNow && (await seesSuperAdminEdits());
-  // D-263: the download stays open, and says in words which [brackets] the file would still show.
+  // D-263: the download stays open, and says how many fields the file would still show as a [bracket]; Draft › Proposal names them.
   // A proposal that can't be filled (a template error) leaves the line as it was rather than break Export; its download says why.
   const proposalLeft = proposalNow && !closed ? await buildProposal(db, rfp_id).then((b) => [...new Set(b.unfilled.map((p) => placeholderField(p).label))], () => []) : [];
   const openHref = undrafted > 0 ? `/rfps/${rfp_id}/drafting?filter=todraft` : `/rfps/${rfp_id}/review/approve`;
@@ -184,7 +184,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                     proposalNow ? (
                       proposalLeft.length > 0 ? (
                         <p className="text-meta text-pretty">
-                          Still a [bracket] in the file: {proposalLeft.join("; ")}.{" "}
+                          {countLocale(proposalLeft.length, "field")} still a [bracket] in the file.{" "}
                           <TextLink href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
                         </p>
                       ) : (

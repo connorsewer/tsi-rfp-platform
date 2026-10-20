@@ -1297,6 +1297,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - `src/lib/export/proposal/{fill,build,templates,clause}.ts`, `src/components/write/proposal-form.tsx`, `src/app/rfps/[rfp_id]/drafting/proposal/page.tsx`, `src/lib/draft/draft.ts`, `src/lib/ai-gateway/tasks/content-retrieval-and-response-draft.ts`.
 
 ## D-242 · 2026-10-16 · The proposal letter's TSI contact is the CRM's deal owner, details from People
+- **Amended by D-263:** the phone no longer fills, shows or prints; title and email still come from People.
 - **Why.** Nikki asked: Draft › Proposal filled the TSI contact with the RFP lead (her), so she retyped the salesperson's name, title, email and phone on every bid. Past proposals list sales as the buyer's primary contact.
 - **What fills.** The CRM record's Deal Owner (the first one when it lists several), matched to People the way the CRM import matches leads, with their title, email and phone. A deal owner People doesn't have still gives the name. No deal owner in the CRM: the RFP lead, as before.
 - **On the form.** The Name field lists People; a name that is someone in People fills their title, email and phone. A contact a person saved stays theirs (only differences from the defaults are kept); a proposal left on the default now shows the deal owner.
@@ -1460,7 +1461,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **RFP title.** It starts as the RFP's name without a leading client name (the full name or the short one) and its dash (`proposalTitle`). A title that doesn't start with the client is kept whole.
 - **No phone.** The phone field is gone from the page, the People pick no longer brings it, and the file never prints one, even one saved earlier. The closing page's phone line drops, and the letter's email stands alone. Ask's Save card still accepts the key, but nothing prints it.
 - **Closing page.** Its headline (DebtNext) and closing line are their own sixth card, "Closing page". The closing line is written for each RFP and fills on export, as before.
-- **Warn, never block.** Nothing stops the Word download. Still to fill now also counts the executive summary's grey guidance when the summary is blank. Submit › Export says in words which [brackets] the branded proposal would still show, beside its download, with a link to Draft › Proposal.
+- **Warn, never block.** Nothing stops the Word download. Still to fill now also counts the executive summary's grey guidance when the summary is blank. Submit › Export says, beside the branded download, how many fields the file would still show as a [bracket], with a link to Draft › Proposal, which names them.
 - **Submit checklist.** It gets an advisory (non-blocking) line for the branded proposal in a later change, once D-259's checklist work has merged. It is advisory because the team finishes the letter in Word.
 - No migration, no new event type, no schema change.
 

@@ -174,7 +174,7 @@ type Contact = { name: string; title: string; email: string; phone: string };
 
 /**
  * D-242. The letter's TSI contact. Nikki's ask: the CRM record's deal owner (the salesperson the buyer
- * deals with), with their title, email and phone from People. A deal owner People doesn't have
+ * deals with), with their title and email from People (no phone, D-263). A deal owner People doesn't have
  * still gives the name. No deal owner in the CRM: the RFP lead, as before.
  */
 export function tsiContact(db: Db, rfp: Pick<Rfp, "rfp_id" | "rfp_lead_id">): Contact {
@@ -472,9 +472,9 @@ export function placeholderField(placeholder: string): { field: FieldKey | null;
     [/^\[state the core outcome/, "outcome", "What the client is buying (letter)"],
     [/^\[reference the client/, "goal", "The client's goal (letter)"],
     [/^\[(authorized contact name|title)\]$/, "contact_name", "TSI contact (letter and closing page)"],
-    [/^\[(email|phone|email \| phone)\]$/, "contact_email", "TSI contact email and phone"],
+    [/^\[(email|phone|email \| phone)\]$/, "contact_email", "TSI contact email"],
     [/^\[one or two sentences/, "lead", "Lead sentence (executive summary)"],
-    [/^\[replace this section/, "summary", "Executive summary (the template's guidance is still in the file)"],
+    [/^\[replace this section/, "summary", "Executive summary (the template's guidance)"],
     [/^\[one closing line/, "closing_line", "Closing line"],
     [/^\[closing headline\]$/, "closing_headline", "Closing headline"],
     [/^\[(metric|add a uas proof point)\]$/, null, "UAS third proof point (in the template itself)"],
