@@ -18,6 +18,7 @@ import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterR
 import type { LibraryHealth } from "@/lib/library/load";
 import type { LibraryReviewProgress } from "@/lib/library/progress";
 import type { LibrarySearch } from "@/lib/library/search";
+import { PREVIEW_COPY_ID } from "./copy-answer";
 import { FILTER_TRIGGER_ID, FilterChips, FilterMenu, ViewMenu } from "./filter-menus";
 import { cn } from "@/lib/utils";
 import { HealthStrip } from "./health-strip";
@@ -29,7 +30,7 @@ import { FindReplaceSheet } from "./find-replace";
 import { ColumnsMenu, LIBRARY_LAYOUTS, LayoutMenu, SortMenu, type LibraryLayout } from "./table-menus";
 import { PREF_COOKIES, setPref } from "@/lib/shell/prefs";
 import { ReadingList } from "./reading-list";
-import { groupByTrust, groupsUnder } from "@/lib/library/reading";
+import { entryHref, groupByTrust, groupsUnder, titleParts } from "@/lib/library/reading";
 import { useKeys } from "@/components/shell/keymap";
 import { useCanWrite } from "@/components/shell/who-can";
 import { typingIn } from "./keys";
@@ -204,7 +205,26 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   const selectedId = ev?.startsWith("item:") ? ev.split(":")[1] : null;
   const selectedAt = useMemo(() => (selectedId ? view.findIndex((r) => r.id === selectedId) : -1), [selectedId, view]);
   const select = useCallback((id: string) => void setEv(`item:${id}`, { history: ev ? "replace" : "push" }), [ev, setEv]);
-  const open = useCallback((id: string) => router.push(`/content/${id}`), [router]);
+  // In a cleanup list, when fresh rows drop the entry being previewed (its flag settled, a review, a
+  // retire), the one that took its place opens, so the list is worked down in place. A filter or a
+  // search never moves it: the rows themselves must change.
+  const lastSeen = useRef<{ id: string; at: number; rows: LibraryRow[] } | null>(null);
+  const [advanced, setAdvanced] = useState("");
+  const inList = p.list.length > 0;
+  useEffect(() => {
+    if (!selectedId) return;
+    if (selectedAt >= 0) {
+      lastSeen.current = { id: selectedId, at: selectedAt, rows };
+      return;
+    }
+    const seen = lastSeen.current;
+    if (!inList || !seen || seen.id !== selectedId || seen.rows === rows || !view.length) return;
+    const next = Math.min(seen.at, view.length - 1);
+    void setEv(`item:${view[next].id}`, { history: "replace" });
+    setAdvanced(`Next: ${titleParts(view[next].title).question}`);
+    tableRef.current?.reveal(next);
+  }, [selectedId, selectedAt, rows, view, setEv, inList]);
+  const open = useCallback((id: string) => router.push(entryHref(id, words)), [router, words]);
 
   // Picking for a bulk change (D-048)
   // Picks survive a new search or filter, so a person can gather entries from several.
@@ -299,6 +319,16 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
         },
       },
       { keys: "f", label: "Filter", run: () => void document.getElementById(FILTER_TRIGGER_ID)?.click() },
+      {
+        keys: "c",
+        label: "Copy the selected entry's answer",
+        // The preview's own button, so the copy says the same thing (copy-answer.ts); none when the preview is cut short.
+        run: () => {
+          const b = document.getElementById(PREVIEW_COPY_ID);
+          if (!selectedId || !b) return false;
+          b.click();
+        },
+      },
     ],
     { group: "Library" },
   );
@@ -498,6 +528,10 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               <ViewMenu list={p.list} counts={counts.list} total={total} onChange={(l) => void setP({ list: l ? [l] : null })} />
               {searchBox(false)}
               {/* The total is in the title row; the toolbar counts only what a search or filter narrowed it to. */}
+              {/* Says which entry opened after a settle moved the preview on. */}
+              <span role="status" className="sr-only">
+                {advanced}
+              </span>
               {(failed || hitMap || searching || anyFilter || view.length !== total) && (
               <span aria-live="polite" className="shrink-0 truncate" title={failed ? undefined : `${shownCount}${hitMap ? ` for “${p.q}”` : ""}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
                 {failed ? (
@@ -592,6 +626,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                 words={words}
                 grouped={grouped}
                 previewing={!!selectedId}
+                reasons={p.list.length > 0}
                 picked={canWrite ? picked : undefined}
                 onPick={canWrite ? pick : undefined}
                 onRangeChange={onRangeChange}
