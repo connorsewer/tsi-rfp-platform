@@ -167,7 +167,7 @@ const USED_ON: Record<string, string[]> = {
   "drafting.addendum_change_accept": ["Answers"],
   "drafting.promise_red_below": ["Answers"],
   "library.carry_rfp_approvals": ["Library", "Answers"],
-  "library.fold_accept": ["Library", "Inbox"],
+  "library.fold_accept": ["Library", "From RFPs"],
   "library.conflict_accept": ["Library"],
   "library.family_accept": ["Library"],
   "library.topic_accept": ["Library"],
@@ -201,7 +201,7 @@ const USED_ON_HREF: Record<string, string> = {
   Library: "/content",
   "Library used": "/content",
   "Library search": "/content/search",
-  Inbox: "/content/inbox",
+  "From RFPs": "/content/inbox",
   "Facts registry": "/content/facts",
   Insights: "/insights",
   Settings: "/settings/system",
@@ -253,7 +253,14 @@ export function formatPolicyValue(path: string, value: unknown): { value: string
   if (value && typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>);
     if (key.endsWith("_usd")) return { value: entries.map(([k, v]) => `${PROVIDER[k] ?? words(k)} ${usdGrouped(Number(v))}`).join(" · "), items: null };
-    const noun = key.includes("weights") ? "weights" : key.endsWith("_months") ? "subject areas" : "values";
+    const months = key.endsWith("_months") ? entries.map(([, v]) => Number(v)).filter(Number.isFinite) : [];
+    // "6 to 12 months, by subject", not a count of the subjects (D-255).
+    if (months.length) {
+      const lo = Math.min(...months), hi = Math.max(...months);
+      const items = entries.map(([k, v]) => `${words(k)}: ${v} ${v === 1 ? "month" : "months"}`);
+      return { value: `${lo === hi ? lo : `${lo} to ${hi}`} ${hi === 1 ? "month" : "months"}, by subject`, items };
+    }
+    const noun = key.includes("weights") ? "weights" : "values";
     const show = (v: unknown) => (typeof v !== "number" ? String(v) : key.endsWith("_months") ? `${v} ${v === 1 ? "month" : "months"}` : v.toFixed(2));
     return { value: `${entries.length} ${noun}`, items: entries.map(([k, v]) => `${words(k)}: ${show(v)}`) };
   }

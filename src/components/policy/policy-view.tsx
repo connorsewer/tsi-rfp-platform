@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableFullRow, TableGroupRow, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { GROUP_LABEL, type PolicyViewRow } from "@/lib/policy/policy-view";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
+import { TextLink } from "@/components/tsi/text-link";
 
 
 /**
@@ -247,14 +247,12 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                                     ))}
                                   </ul>
                                 )}
-                                <p className="text-meta text-muted-foreground">
-                                  Approver: {r.approvers.join(" and ")}.{" "}
-                                  {r.used_on.length > 0 && (
-                                    <span className="@4xl:hidden">
-                                      Used on <UsedOn row={r} />.
-                                    </span>
-                                  )}
-                                </p>
+                                {/* The Used on column drops at narrow widths; the open row says it instead. */}
+                                {r.used_on.length > 0 && (
+                                  <p className="text-meta text-muted-foreground @4xl:hidden">
+                                    Used on <UsedOn row={r} inline />.
+                                  </p>
+                                )}
                                 {/* D-255: how the value was set, and where it is kept, for super admins only. */}
                                 {edit && (
                                   <details className="group text-meta text-muted-foreground">
@@ -285,16 +283,16 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
 }
 
 /** The pages a value is used on, each one that is a page of its own as a link. */
-function UsedOn({ row }: { row: PolicyViewRow }) {
+function UsedOn({ row, inline }: { row: PolicyViewRow; inline?: boolean }) {
   return (
     <>
       {row.used_on.map((u, i) => (
         <Fragment key={u}>
           {i > 0 && ", "}
           {row.used_on_links[u] ? (
-            <Link href={row.used_on_links[u]} className="rounded-xs underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:focus-ring">
+            <TextLink href={row.used_on_links[u]} inline={inline}>
               {u}
-            </Link>
+            </TextLink>
           ) : (
             u
           )}

@@ -35,7 +35,8 @@ describe("policy values (D-090)", () => {
   it("refuses values out of range, wrong shapes and lists", () => {
     expect(policyProblem("drafting.binding_accept", 1.4)).toMatch(/between 0 and 1/);
     expect(policyProblem("sme.default_question_due_days", 2.5)).toMatch(/whole number/);
-    expect(policyProblem("governance.number_check_mode", "block")).toMatch(/flag or reject/);
+    expect(policyProblem("governance.number_check_mode", "reject")).toMatch(/changes in code/);
+    expect(editorFor("governance.number_check_mode")).toBeNull();
     expect(policyProblem("spend.ceilings_usd", { openai: 10 })).toMatch(/Anthropic has to be a number/);
     expect(editorFor("governance.blocked_certification_claims")).toBeNull();
     expect(changePolicy(db, { path: "governance.blocked_certification_claims", value: [], actor_id: "x" }).ok).toBe(false);
