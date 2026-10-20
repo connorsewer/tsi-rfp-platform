@@ -24,4 +24,9 @@ describe("search marks", () => {
   it("treats the box's punctuation as plain text", () => {
     expect(marks("Our SOC 2 (Type II) report", "soc (type")).toEqual(["SOC", "Type"]);
   });
+
+  it("keeps to the word's own forms", () => {
+    expect(marks("Our policy and policies; police reports.", "policy")).toEqual(["policy", "policies"]);
+    expect(marks("Pass the test, past results.", "pass")).toEqual(["Pass"]);
+  });
 });

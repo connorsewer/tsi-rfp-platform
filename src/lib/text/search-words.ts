@@ -8,13 +8,19 @@
 /** Joining words that would mark every line. */
 const SKIP = new Set(["a", "an", "the", "of", "to", "and", "or", "for", "in", "on", "at", "by", "as", "is", "are", "be", "with", "not"]);
 
-/** The common endings come off, so the start every form shares is what matches. */
-const stem = (w: string) => {
-  const s = w.replace(/(?:ations?|ions?|ing|ied|ies|ed|es|s|y)$/, "");
-  return s.length >= 3 ? s : w;
-};
-
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The start every form of a word shares, as a pattern. The common endings come off; a final y or
+ * ies stays a y-or-i, so "policy" marks "policies" but never "police", and a bare s comes off only
+ * after another letter than s, so "pass" never marks "past".
+ */
+const stem = (w: string) => {
+  const y = /^(.{3,}?)(?:ies|ied|y)$/.exec(w);
+  if (y) return `${escape(y[1])}[yi]`;
+  const s = w.replace(/(?:ations?|ions?|ing|ed|es|(?<=[^s])s)$/, "");
+  return escape(s.length >= 3 ? s : w);
+};
 
 /** The words of a search box's text worth marking, longest first, or none. */
 export function searchWords(q: string | null | undefined): string[] {
@@ -30,7 +36,7 @@ export function searchWords(q: string | null | undefined): string[] {
 /** One pattern for every word: a form of it at a word's start, through the rest of that word. */
 export function searchPattern(words: readonly string[]): RegExp | null {
   if (!words.length) return null;
-  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.map((w) => escape(stem(w))).join("|")})[\\p{L}\\p{N}]*`, "giu");
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.map(stem).join("|")})[\\p{L}\\p{N}]*`, "giu");
 }
 
 /** The text cut into plain runs and marked runs, in order; odd places are marks. */

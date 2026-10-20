@@ -10,6 +10,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { RichBlocks, RichInline, type Leaf } from "@/components/tsi/rich-text";
 import { markSearch } from "@/components/tsi/search-marks";
 import { searchPattern, searchWords, splitMarks } from "@/lib/text/search-words";
+import { plainText } from "@/lib/text/rich";
 import type { ContentDetail, LedgerRow, RefineNotes, SourceRow, UsageRow } from "@/lib/library/detail";
 import { withTables } from "@/lib/library/answer-tables";
 import { splitFillIns } from "@/lib/library/copy-answer";
@@ -190,9 +191,10 @@ export function ContentPanel({ item, replace, correct, search }: { item: Item; r
     <div className="reading">
       <DocumentCard item={item} replace={replace} correct={correct} />
       {item.origin === "document_library" && body.trim() && <h2 className="mb-2 text-meta font-semibold text-muted-foreground">Text from the file</h2>}
-      {pattern && splitMarks(body, pattern).length > 1 && (
+      {/* The words the page shows, so a match inside a picture's id doesn't count. */}
+      {pattern && splitMarks(plainText(body), pattern).length > 1 && (
         <p className="mb-3 flex items-center gap-2 font-sans text-meta text-muted-foreground">
-          <span aria-hidden className="h-3 w-4 shrink-0 rounded-[2px] bg-selection" />
+          <span aria-hidden className="h-3 w-4 shrink-0 rounded-[2px] bg-selection shadow-[inset_0_-1px_0_var(--activity)]" />
           Marked: the words you searched for. <TextLink href={`/content/${item.content_item_id}`}>Clear marks</TextLink>
         </p>
       )}

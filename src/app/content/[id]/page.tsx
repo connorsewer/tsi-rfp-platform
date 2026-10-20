@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { titleParts } from "@/lib/library/reading";
 import { DetailPage } from "@/components/library/detail/detail-page";
 import { ContentPanel, EntryNotices, EvidenceList, ReviewsPanel, SideFacts, TrustChip, UsagePanel } from "@/components/library/detail/panels";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
@@ -140,12 +141,15 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
     shipped ? shippedFact(shipped) : null,
   ].filter(Boolean);
 
+  const heading = titleParts(item.title);
   return (
     <PageFrame>
       <PageHeader
         title={
           <span className="line-clamp-3 @2xl:line-clamp-2" title={item.title}>
-            {item.title}
+            {/* The area prefix quiet, as in the list and the preview (D-258). */}
+            {heading.prefix && <span className="font-normal text-tertiary">{heading.prefix} · </span>}
+            {heading.question}
           </span>
         }
         meta={
