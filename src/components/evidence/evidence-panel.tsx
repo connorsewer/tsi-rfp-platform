@@ -16,7 +16,8 @@ import { passageLeaf, useCitedPassage, useScrollToPassage } from "./cited-passag
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import { lobLabel } from "@/lib/library/labels";
-import { titleParts } from "@/lib/library/reading";
+import { entryHref, titleParts } from "@/lib/library/reading";
+import { useListContext } from "@/lib/library/list-from";
 import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
 import { CopyAnswerButton, PREVIEW_COPY_ID } from "@/components/library/copy-answer";
 import { CleanupFlags } from "@/components/library/cleanup-flags";
@@ -410,7 +411,12 @@ function ItemCard({ data }: { data: ItemEvidence }) {
   const { prefix, question } = titleParts(i.title);
   // Opened from a Library search: the searched-for words are marked in the answer (Nikki, 20 Oct).
   const pathname = usePathname();
-  const q = useSearchParams().get("q");
+  const sp = useSearchParams();
+  const q = sp.get("q");
+  // Open entry carries what the Library shows: the search, to mark it, or the one cleanup list, to step through it.
+  const library = pathname === "/content";
+  const from = useListContext(i.content_item_id);
+  const open = entryHref(i.content_item_id, library ? searchWords(q) : [], library ? from : null);
   const pattern = useMemo(() => (pathname === "/content" ? searchPattern(searchWords(q)) : null), [pathname, q]);
   const leaf = useMemo<Leaf | undefined>(() => (pattern ? (t, key) => <Fragment key={key}>{markSearch(t, pattern, key)}</Fragment> : undefined), [pattern]);
   // Only the whole answer copies; a preview cut short sends a person to the entry.
@@ -438,7 +444,7 @@ function ItemCard({ data }: { data: ItemEvidence }) {
           </Tip>
         )}
         <Link
-          href={`/content/${i.content_item_id}`}
+          href={open}
           className={buttonVariants({ variant: whole ? "secondary" : "default", size: "sm" })}
         >
           {whole ? "Open entry" : "Open entry to read it all"}

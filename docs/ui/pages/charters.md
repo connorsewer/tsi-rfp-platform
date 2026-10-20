@@ -134,8 +134,9 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Tab row kept, Entries lit; title row with the question (up to three lines at 400) and a facts line with trust only.
   - Answer card: Edit, Copy answer and Record trust decision in the band; the answer below.
-  - Cited in drafts, Drafts that looked at it and Reviews cards (D-256 names them for what they hold), each keeping its band when empty and saying so in one sentence inside.
-  - Side card "About this entry": Owner, Tags, Line of business, Recheck, then Library cleanup: every cleanup flag the entry carries, by its filter name, open or settled with who settled it and when, above what the cleanup pass found.
+  - Opened from a cleanup list (D-258 part 4): a bar under the title with the list's name (back to it), where the entry sits ("entry 2 of 5", or "Settled, off the list · 4 left" once its flag is settled) and Previous and Next. Next is the primary only once the entry is settled.
+  - One History section, closed, its band saying what it holds ("Cited in 2 drafts · 1 review"); open, it lists Cited in drafts, Drafts that looked at it and Reviews (D-256 names them for what they hold), each saying so in one sentence when empty.
+  - Side card "About this entry": Details (Owner, Topic, Line of business, Type), Use (Used, From), Dates, Review (Recheck, who else reviews), then Library cleanup: every cleanup flag the entry carries, by its filter name, open or settled with who settled it and when, above what the cleanup pass found.
 - **Not here:** The owner is stated once, in the side card. One client is a Library cleanup line, not a row of its own. Restricted shows only when set; their two acts share one quiet line in the side card (moving them into More needs the restricted form as a sheet). The trust form is Library › To review's ([app-map](app-map.md#journey-d-library-upkeep)).
 - **Budget at 1280:** Main column plus one side card. Three acts in the band at most, one primary. Side card rows each have at most one quiet link.
 
