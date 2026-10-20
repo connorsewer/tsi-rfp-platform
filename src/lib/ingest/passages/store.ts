@@ -44,6 +44,15 @@ const BATCH = 500;
  */
 /** The layout reader alone: "pdfjs-layout@1+tesseract-…" is the same passages as "pdfjs-layout@1" once the engine has read the scanned pages, so reading them never renames every id. */
 export const layoutReaderOf = (reader: string | null | undefined): string => (reader ?? "").split("+")[0];
+/**
+ * The reader name a passage id hashes. A new version of the PDF cutting rules (D-260) keeps the first
+ * version's name here, so a passage whose words didn't change keeps its id and the rows people worked on
+ * still find it on Read again; only a passage the new rules cut differently gets a new id.
+ */
+export const idReaderOf = (reader: string | null | undefined): string => {
+  const layout = layoutReaderOf(reader);
+  return layout.startsWith("pdfjs-layout@") ? "pdfjs-layout@1" : layout;
+};
 
 function passageId(package_item_id: string, reader: string, text: string, nth: number): string {
   const h = sha256Hex(`${package_item_id}\u0000${reader}\u0000${nth}\u0000${text}`);
@@ -130,7 +139,7 @@ export async function readPassages(db: Db, package_item_id: string, opts: { read
     const nth = seen.get(p.text) ?? 0;
     seen.set(p.text, nth + 1);
     return {
-      passage_id: passageId(package_item_id, layoutReaderOf(row.reader), p.text, nth),
+      passage_id: passageId(package_item_id, idReaderOf(row.reader), p.text, nth),
       package_item_id,
       rfp_id: item.rfp_id,
       ordinal,
