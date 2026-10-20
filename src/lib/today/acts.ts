@@ -415,7 +415,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         evidenceSummary:
           `${read} ${missing === open.length ? `These ${count(open.length, "field")} weren't stated there.` : `${parts.join(", ")} after reading it.`}` +
           (critical.length ? ` ${critical.map((f, i) => (i ? lowerFirst(fieldLabel(f.field_name)) : fieldLabel(f.field_name))).join(" and ")} ${critical.length === 1 ? "is a date" : "are dates"} the plan depends on.` : "") +
-          (found ? " Today reminds you of a date once someone confirms it." : "") +
+          (found ? " Dates found in the package are filled in for you to check; Today reminds you of a date once someone confirms it." : "") +
           " Leave a field empty to keep it open.",
         href: `${root}/extraction`,
         stage: "Triage › Fields",

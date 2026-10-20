@@ -45,13 +45,15 @@ export function ConfirmFieldsForm({
   head: React.ReactNode;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
 }) {
-  // A date the read found starts in its control when it fits there; the person's press is still what confirms it.
-  const [values, setValues] = useState<Record<string, string>>(() =>
+  // A date the read found starts in its control when it fits there; the person's press is still what confirms it,
+  // so each such row is marked, and clearing it leaves the field open.
+  const [prefill] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.flatMap((f) => {
       const v = f.status === "found" && f.suggested ? pickable(f.name, f.suggested) : null;
       return v ? [[f.id, v]] : [];
     })),
   );
+  const [values, setValues] = useState<Record<string, string>>(prefill);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -136,6 +138,7 @@ export function ConfirmFieldsForm({
                     <label htmlFor={id} className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
                       {f.label}
                       {f.critical && <Tag>Critical date</Tag>}
+                      {prefill[f.id] && values[f.id] === prefill[f.id] && <Tag>Filled from the package</Tag>}
                     </label>
                   </TableCell>
                   {!uniform && (
