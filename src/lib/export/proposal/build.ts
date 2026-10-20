@@ -128,7 +128,8 @@ export function proposalTitle(name: string, clients: Array<string | null | undef
   for (const c of clients) {
     const client = (c ?? "").trim();
     if (!client || title.length <= client.length || title.slice(0, client.length).toLowerCase() !== client.toLowerCase()) continue;
-    const rest = title.slice(client.length).replace(/^\s*[-\u2013\u2014:]\s*/, "");
+    // A spaced dash or a colon only: "Smith-Jones Hospital" and "NYC-DOT Traffic" are names, not a prefix.
+    const rest = title.slice(client.length).replace(/^(\s+[-\u2013\u2014]\s+|\s*:\s+)/, "");
     if (rest !== title.slice(client.length) && rest.trim()) return rest.trim();
   }
   return title;

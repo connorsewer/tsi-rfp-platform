@@ -227,6 +227,9 @@ describe("the RFP title on the proposal (D-263)", () => {
     expect(proposalTitle("Coding Consultant Services - Phase 2", [client])).toBe("Coding Consultant Services - Phase 2");
     expect(proposalTitle(client, [client])).toBe(client);
     expect(proposalTitle("Rhode Island Health Center Associations Survey", [client])).toBe("Rhode Island Health Center Associations Survey");
+    expect(proposalTitle("Smith-Jones Hospital Billing Services", ["Smith"])).toBe("Smith-Jones Hospital Billing Services");
+    expect(proposalTitle("NYC-DOT Traffic Collections", ["NYC"])).toBe("NYC-DOT Traffic Collections");
+    expect(proposalTitle("NYC: Traffic Collections", ["NYC"])).toBe("Traffic Collections");
   });
 });
 

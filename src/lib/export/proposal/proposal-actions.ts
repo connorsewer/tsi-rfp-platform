@@ -56,9 +56,12 @@ const ANSWER_WORDS: Record<(typeof ANSWER_SOURCES)[number], string> = { latest: 
 
 const PROSE: ReadonlySet<string> = new Set(PROSE_FIELDS);
 
+/** The fields Ask may set: every one but the phone, which the proposal doesn't give (D-263). */
+const ASK_FIELDS = FIELD_KEYS.filter((k) => k !== "contact_phone");
+
 /** Every field, each left out or null to keep what it says now. */
 const fields = z
-  .object(Object.fromEntries(FIELD_KEYS.map((k) => [k, z.string().nullish()])) as Record<FieldKey, z.ZodOptional<z.ZodNullable<z.ZodString>>>)
+  .object(Object.fromEntries(ASK_FIELDS.map((k) => [k, z.string().nullish()])) as Record<Exclude<FieldKey, "contact_phone">, z.ZodOptional<z.ZodNullable<z.ZodString>>>)
   .nullish()
   .describe(
     `The fields to change, by key, each with its new text: an empty string clears it. Only the short factual ones (names, titles, the address, the date, the contact, the signer); ${PROSE_FIELDS.join(", ")} are the proposal's own sentences, typed by a person on the page. Or null to change no field.`,

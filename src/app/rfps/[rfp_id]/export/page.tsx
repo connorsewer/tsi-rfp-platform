@@ -110,7 +110,8 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const proposalNow = !!frame && proposalOpen(frame.rfp.lifecycle_state);
   const proposalEarly = !proposalNow && (await seesSuperAdminEdits());
   // D-263: the download stays open, and says in words which [brackets] the file would still show.
-  const proposalLeft = proposalNow && !closed ? [...new Set((await buildProposal(db, rfp_id)).unfilled.map((p) => placeholderField(p).label))] : [];
+  // A proposal that can't be filled (a template error) leaves the line as it was rather than break Export; its download says why.
+  const proposalLeft = proposalNow && !closed ? await buildProposal(db, rfp_id).then((b) => [...new Set(b.unfilled.map((p) => placeholderField(p).label))], () => []) : [];
   const openHref = undrafted > 0 ? `/rfps/${rfp_id}/drafting?filter=todraft` : `/rfps/${rfp_id}/review/approve`;
 
   const rail = (
