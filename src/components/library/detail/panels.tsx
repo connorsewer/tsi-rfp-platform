@@ -31,6 +31,7 @@ import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { ReqLabel } from "@/components/tsi/req-label";
 import { usedOf, usedWords, type Used } from "@/lib/library/used-count";
+import { sourceTags, type EntryDates } from "@/lib/library/entry-dates";
 
 export { TrustChip };
 
@@ -579,13 +580,16 @@ function fieldValue(k: string, v: unknown): React.ReactNode {
   return Array.isArray(v) ? v.join(", ") : String(v);
 }
 
+/** D-257: source fields the side column says in Tags and Dates instead. */
+const MOVED = new Set(["tags", "library_tags", "collections", "created_date", "responsive_updated"]);
+
 /** Source fields a person reads, in words: objects are the passes' bookkeeping and stay out. */
-function sourceFields(metadata: Record<string, unknown>): Array<[string, React.ReactNode]> {
+function sourceFields(metadata: Record<string, unknown>, skip?: Set<string>): Array<[string, React.ReactNode]> {
   const out: Array<[string, React.ReactNode]> = [];
   const labels = metadata.labels as Record<string, string> | undefined;
   if (labels && typeof labels === "object") for (const [k, v] of Object.entries(labels)) if (v) out.push([label(k), v]);
   for (const [k, v] of Object.entries(metadata)) {
-    if (HIDDEN.has(k) || v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length)) continue;
+    if (HIDDEN.has(k) || skip?.has(k) || v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length)) continue;
     if (typeof v === "object" && !(Array.isArray(v) && v.every((x) => typeof x !== "object"))) continue;
     out.push([FIELD_NAMES[k] ?? label(k), fieldValue(k, v)]);
   }
@@ -678,7 +682,7 @@ export function SideFacts({
   restricted,
   oneClient,
   use,
-  shippedLast,
+  dates,
 }: {
   item: Item;
   roster: Map<string, string>;
@@ -700,16 +704,18 @@ export function SideFacts({
   oneClient?: React.ReactNode;
   /** D-256: Responsive's count plus each bid sent since. Without it, Responsive's count alone. */
   use?: Used;
-  /** The header's "Sent in N bids, last …" date, so the same last use isn't said twice. */
-  shippedLast?: string | null;
+  /** D-257: last used, created, last reviewed and last updated, said once here. */
+  dates?: EntryDates;
 }) {
   // A SharePoint document's fields are on its document card.
-  const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>);
   const enrichment = (item.metadata as { enrichment?: EnrichmentMeta } | null)?.enrichment;
   const heavy = (item.metadata as { heavy_use?: { since?: string; min_uses?: number } } | null)?.heavy_use;
   const counted = use ?? usedOf(item, undefined);
   const used = usedWords(counted, item.origin);
   const mark = restrictedOf(item.metadata);
+  // Responsive's own tags sit under Signet's, once; Dates owns the export's Created and Last updated.
+  const responsiveTags = tags && item.origin !== "document_library" ? sourceTags(item.metadata as Record<string, unknown> | null) : [];
+  const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>, dates ? MOVED : undefined);
   return (
     <div className="flex flex-col gap-5 text-table">
       <section aria-labelledby="owner-h">
@@ -724,6 +730,39 @@ export function SideFacts({
             Tags
           </h2>
           {tags}
+          {responsiveTags.length > 0 && (
+            <dl className="mt-1.5 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 text-muted-foreground">
+              <Fact k="Responsive tags">
+                <span className="text-pretty">{responsiveTags.join(", ")}</span>
+              </Fact>
+            </dl>
+          )}
+        </section>
+      )}
+      {dates && (
+        <section aria-labelledby="dates-h">
+          <h2 id="dates-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
+            Dates
+          </h2>
+          <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+            <Fact k="Last used">{dates.used ? `${shortDate(dates.used)}${dates.usedInResponsive ? ", in Responsive" : ""}` : missing("No use recorded")}</Fact>
+            <Fact k="Created">
+              {shortDate(dates.created) ?? missing("Not recorded")}
+              {dates.added ? <span className="block text-muted-foreground">{`Imported ${shortDate(dates.added)}`}</span> : null}
+            </Fact>
+            <Fact k="Last reviewed">
+              {/* The header's trust chip and Reviews say what Signet decided; a Responsive date is said as Responsive's. */}
+              {dates.reviewedInResponsive ? (
+                <>
+                  {missing("Not reviewed in Signet")}
+                  <span className="block text-muted-foreground">{`${shortDate(dates.reviewed)}, in Responsive`}</span>
+                </>
+              ) : (
+                (shortDate(dates.reviewed) ?? missing("Not reviewed yet"))
+              )}
+            </Fact>
+            <Fact k="Last updated">{shortDate(dates.updated) ?? missing("No change recorded")}</Fact>
+          </dl>
         </section>
       )}
       <section aria-labelledby="governance-h">
@@ -762,7 +801,8 @@ export function SideFacts({
                     <Fact k="From">{(item.metadata as { uploaded?: unknown } | null)?.uploaded ? "Added in the app" : originLabel(item.origin)}</Fact>
           <Fact k="Used">
             {used ?? missing("No use recorded")}
-            {used && counted.last && counted.last.slice(0, 10) !== shippedLast?.slice(0, 10) ? `, last ${shortDate(counted.last)}` : ""}
+            {/* With Dates on the page, the last use is said there (D-257). */}
+            {used && !dates && counted.last ? `, last ${shortDate(counted.last)}` : ""}
             {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
           </Fact>
           {alsoReview.length > 0 && <Fact k="Also reviewed by">{alsoReview.join(", ")}</Fact>}
