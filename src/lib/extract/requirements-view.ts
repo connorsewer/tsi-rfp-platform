@@ -424,7 +424,6 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   };
 }
 
-/** Each row read from a scanned page: how, how clearly, the doubtful words, and whether its words still wait on a person. */
 /** The rows whose passages are all gone from their file's current read (a kept row after Read again cut it differently). */
 export function passagesGone(db: Db, reqs: ReadonlyArray<{ requirement_id: string; passage_ids?: string[] | null }>): Set<string> {
   const ids = [...new Set(reqs.flatMap((r) => r.passage_ids ?? []))];
@@ -434,6 +433,7 @@ export function passagesGone(db: Db, reqs: ReadonlyArray<{ requirement_id: strin
   return new Set(reqs.filter((r) => (r.passage_ids ?? []).length > 0 && !(r.passage_ids ?? []).some((id) => found.has(id))).map((r) => r.requirement_id));
 }
 
+/** Each row read from a scanned page: how, how clearly, the doubtful words, and whether its words still wait on a person. */
 function scansOfRows(db: Db, reqs: Array<{ requirement_id: string; passage_ids?: string[] | null }>, open: ReadonlyMap<string, string | null>): Map<string, NonNullable<RequirementView["scan"]>> {
   const ids = [...new Set(reqs.flatMap((r) => r.passage_ids ?? []))];
   const style = new Map<string, NonNullable<(typeof document_passages.$inferSelect)["style"]["ocr"]>>();
