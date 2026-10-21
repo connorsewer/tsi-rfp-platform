@@ -1277,6 +1277,9 @@ export const expert_documents = sqliteTable(
     /** When the expert said they were done, and anything they added for the sender; answers can still change after. */
     finished_at: text(),
     finished_note: text(),
+    /** When the sender closed the review: the expert's page turns read only. */
+    closed_at: text(),
+    closed_by: text(),
   },
   (t) => [index("expert_documents_rfp_person_idx").on(t.rfp_id, t.person_id)],
 );

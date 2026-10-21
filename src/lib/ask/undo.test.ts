@@ -280,6 +280,11 @@ const CASES: Record<
     pages: (s) => [`/rfps/${s.rfp_id}/review`],
   },
   // D-210: Neil's expert question gets its earlier words back.
+  // D-270: a document sent to Neil, closed while his question waits; reopening puts the question and its link back.
+  expert_document_close: {
+    before: async (s) => expertDocument(s),
+    input: (s) => ({ rfp_id: s.rfp_id, expert_document_id: DOC }),
+  },
   sme_question_edit: {
     before: async (s) => expertQuestion(s),
     input: (s) => ({ rfp_id: s.rfp_id, sme_question_id: SMEQ, subject: "Claims volumes", body: "How many claims a month did the 2025 pilot handle?" }),
@@ -427,6 +432,15 @@ function expertQuestion(s: Setup) {
     .run();
   const link = createReviewRequest(s.db, { target_type: "sme_question", target_id: SMEQ, reviewer_person_id: "p-neil", requested_by: "nikki.parker", requested_action: "Three references", due_at: "2027-03-01T05:59:59.999Z" });
   expect(link).toMatchObject({ ok: true });
+}
+
+const DOC = "doc-references";
+
+/** Neil's question about 4.2, sent on a document of its own (D-270). */
+function expertDocument(s: Setup) {
+  expertQuestion(s);
+  s.db.insert(S.expert_documents).values({ expert_document_id: DOC, rfp_id: s.rfp_id, person_id: "p-neil", title: "References", mode: "items", created_by: "nikki.parker" }).run();
+  s.db.update(S.sme_questions).set({ expert_document_id: DOC }).where(eq(S.sme_questions.sme_question_id, SMEQ)).run();
 }
 
 /** A question for the buyer Neil drafted by hand, about 4.2, waiting to send. */

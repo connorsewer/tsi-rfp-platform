@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS `expert_documents` (
 	`created_at` text NOT NULL,
 	`finished_at` text,
 	`finished_note` text,
+	`closed_at` text,
+	`closed_by` text,
 	FOREIGN KEY (`person_id`) REFERENCES `people`(`person_id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint

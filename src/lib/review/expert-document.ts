@@ -255,6 +255,19 @@ export function sendDocument(db: Db, input: { rfp_id: string; target: DocumentTa
         path ??= link.path;
         replaced ||= link.replaced;
       }
+      recordEvent(db, {
+        correlation_id: document.expert_document_id,
+        rfp_id: input.rfp_id,
+        event_type: "expert_document.sent",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        previous_state: null,
+        new_state: "sent",
+        reason: null,
+        related_object_type: "expert_document",
+        related_object_id: document.expert_document_id,
+        metadata: { person_id: plan.person.person_id, recipient_name: plan.person.name, title: plan.title, mode: plan.mode, items: items.length, joined: plan.already.length, moved: moving.length, package_item_id: plan.package_item_id, heading_requirement_id: plan.heading_requirement_id },
+      });
       // Questions already out to them join the document as they are: same words, same link.
       const joining = plan.already.map((a) => a.requirement.requirement_id);
       if (joining.length)

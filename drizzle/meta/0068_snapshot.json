@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "a60dc414-80e0-46cb-abe9-d0b1dac4df6f",
+  "id": "7faca87c-0e62-4893-83ba-3ec2f224db2a",
   "prevId": "0f718f6b-0e9c-47f8-a7e7-e7b8b6a1c848",
   "tables": {
     "accounts": {
@@ -3848,6 +3848,20 @@
         },
         "finished_note": {
           "name": "finished_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "closed_by": {
+          "name": "closed_by",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
