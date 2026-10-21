@@ -123,18 +123,18 @@ describe("a turn's page reads", () => {
 
     const turn = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t1" });
     expect(await asks(turn)).toBe(0);
-    expect(await stillToFill(turn)).toContain("Buyer's contact name (letter)");
+    expect(await stillToFill(turn)).toContain("Cover title");
 
-    // While the turn runs, an agent files an ask on the team's queue (sign-in is off) and a writer names the buyer's contact.
+    // While the turn runs, an agent files an ask on the team's queue (sign-in is off) and a writer gives the cover title.
     // The turn keeps reading what it first read.
     expect(fileRequest(db, { agent_name: "scout", on_behalf_of: "nikki.parker", kind: "other", rfp_id: rfp.rfp_id, summary: "Check the pricing form.", rationale: "The buyer changed it." })).toMatchObject({ ok: true });
-    expect(saveProposalSettings(db, { rfp_id: rfp.rfp_id, actor_id: "wendy.one", choices: { fields: { buyer_name: "Jane Roe" } } })).toMatchObject({ ok: true });
+    expect(saveProposalSettings(db, { rfp_id: rfp.rfp_id, actor_id: "wendy.one", choices: { fields: { response_title: "Harbor's recovery plan" } } })).toMatchObject({ ok: true });
     expect(await asks(turn)).toBe(0);
-    expect(await stillToFill(turn)).toContain("Buyer's contact name (letter)");
+    expect(await stillToFill(turn)).toContain("Cover title");
 
     const next = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t2" });
     expect(await asks(next)).toBe(1);
-    expect(await stillToFill(next)).not.toContain("Buyer's contact name (letter)");
+    expect(await stillToFill(next)).not.toContain("Cover title");
   });
 });
 
