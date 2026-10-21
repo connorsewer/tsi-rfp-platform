@@ -4,7 +4,9 @@ import { PageFrame } from "@/components/tsi/page-header";
 import { ProposalForm } from "@/components/write/proposal-form";
 import { getDb } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { buildProposal, placeholderField, proposalClosed, proposalOpen, proposalSettings, summaryQuestion } from "@/lib/export/proposal/build";
+import { buildProposal, placeholderField, proposalClosed, proposalOpen, proposalSettings, summaryQuestion, summaryRead, summarySaidBy } from "@/lib/export/proposal/build";
+import { actorName } from "@/lib/shell/people";
+import { peopleNames } from "@/lib/people/roster";
 import { solicitationWord } from "@/lib/export/proposal/fill";
 import { LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES, signersFor } from "@/lib/export/proposal/templates";
 import { takesWord } from "@/lib/export/takes-word";
@@ -56,6 +58,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
   }
   const { settings } = proposalSettings(db, rfp_id);
   const built = await buildProposal(db, rfp_id);
+  const said = summarySaidBy(db, rfp_id);
   const unfilled = [...new Map(built.unfilled.map((p) => placeholderField(p)).map((u) => [u.label, u] as const)).values()];
   return (
     <PageFrame width="full">
@@ -71,6 +74,8 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         canDownload={takesWord((await me()).role)}
         clientShort={rfp.client_short_name}
         summaryFrom={summaryQuestion(db, rfp_id)}
+        summaryRead={summaryRead(db, rfp_id)}
+        summarySaidBy={said ? actorName(said.actor_id, peopleNames(db)) : null}
         rfxWord={solicitationWord(rfp.rfx_type)}
         people={db.select({ name: people.name, title: people.title, email: people.email, phone: people.phone }).from(people).orderBy(asc(people.name)).all()}
       />

@@ -201,6 +201,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/extraction/actions.ts": {
     confirmExtractedField: ["writer"],
+    saveSummaryChoice: ["writer"],
   },
   "app/rfps/[rfp_id]/exhibits/actions.ts": {
     addExhibitsFromLibrary: ["writer"],

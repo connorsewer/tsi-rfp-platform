@@ -1,0 +1,73 @@
+{
+ "key": "39212674a3ed10aa6cbc01c0650c6069",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bf7392d799cadc9006ad8d236454487d297f145d88239219b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bf7392d799cadc9006ad8d236454487d297f145d88239219b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bf7392d799cadc9006ad8d236454487d297f145d88239219b",
+   "delta": "You write the executive summary on **Proposal**. Its summary field is blank, and the proposal details action does not save that text for you. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bf7392d799cadc9006ad8d236454487d297f145d88239219b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bf7392d799cadc9006ad8d236454487d297f145d88239219b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8358,
+     "noCache": 3,
+     "cacheRead": 8056,
+     "cacheWrite": 299
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8358,
+     "input_tokens_details": {
+      "cache_write_tokens": 299,
+      "cached_tokens": 8056
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8427
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bf7392d799cadc9006ad8d2355d2487d2bd3d79dd493a16fb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

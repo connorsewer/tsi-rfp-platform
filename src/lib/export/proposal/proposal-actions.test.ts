@@ -93,3 +93,22 @@ describe("the short fields on a card", () => {
     expect(await mintCard(shut.db, SAVE, ASK, { rfp_id: shut.rfp_id, cover: "full_bleed" })).toMatchObject({ ok: false, message: "The proposal opens once the support tier is set on Plan & assign." });
   });
 });
+
+describe("the executive summary choice (D-265)", () => {
+  it("can be said alone before the proposal opens, by the button or by Ask on a card", async () => {
+    const { db, rfp_id } = setup("triage");
+    expect(await runAction(SAVE, BUTTON, { rfp_id, summary_on: true, summary_pages: 2 }, { db })).toMatchObject({ ok: true });
+    expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: true, pages: 2 });
+    // 0 is no limit.
+    expect(await runAction(SAVE, BUTTON, { rfp_id, summary_pages: 0 }, { db })).toMatchObject({ ok: true });
+    expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: true, pages: null });
+    const card = await mintCard(db, SAVE, ASK, { rfp_id, summary_on: false });
+    expect(card).toMatchObject({ ok: true });
+  });
+
+  it("doesn't open the rest of the proposal before Plan & assign is done", async () => {
+    const { db, rfp_id } = setup("triage");
+    expect(await runAction(SAVE, BUTTON, { rfp_id, summary_on: true, fields: { response_title: "Recovery" } }, { db })).toMatchObject({ ok: false });
+    expect(proposalSettings(db, rfp_id).settings.summary).toBeUndefined();
+  });
+});

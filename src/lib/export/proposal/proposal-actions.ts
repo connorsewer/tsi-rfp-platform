@@ -6,7 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { ANSWER_SOURCES, FIELD_KEYS, proposalClosed, proposalOpen, proposalSettings, saveProposalSettings, type FieldKey, type ProposalSettings, type SavedChoices } from "./build";
+import { ANSWER_SOURCES, FIELD_KEYS, SUMMARY_MAX_PAGES, proposalClosed, proposalOpen, proposalSettings, saveProposalSettings, saveSummaryChoice, summaryOf, summaryRead, type FieldKey, type ProposalSettings, type SavedChoices, type SummaryChoice } from "./build";
 import { COVERS, LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES } from "./templates";
 
 /**
@@ -71,14 +71,30 @@ const Input = z.object({
   lockup: z.enum(LOCKUPS).nullish().describe("The logo lockup, for the TSI template, or null to keep it."),
   answers: z.enum(ANSWER_SOURCES).nullish().describe("latest for each question's newest answer, approved for approved answers only, or null to keep it."),
   fields,
+  summary_on: z.boolean().nullish().describe("D-265. Whether the proposal has an executive summary page (it does unless a person says no), or null to keep it. Can be set before the proposal opens."),
+  summary_pages: z.number().int().min(0).max(SUMMARY_MAX_PAGES).nullish().describe("The executive summary's page limit as a person confirmed it, 0 for no limit, or null to keep it. Can be set before the proposal opens."),
 });
 type Input = z.output<typeof Input>;
 
-/** The details after the change: what the input names, over the details as they stand. The page's button names every one. */
-function nextOf(now: ProposalSettings, i: Input): SavedChoices {
-  const named = Object.fromEntries(Object.entries(i.fields ?? {}).filter(([, v]) => v != null)) as Partial<Record<FieldKey, string>>;
-  return { template: i.template ?? now.template, cover: i.cover ?? now.cover, lockup: i.lockup ?? now.lockup, answers: i.answers ?? now.answers, fields: { ...now.fields, ...named } };
+/** D-265. The summary choice after the change, or undefined while nobody has said it. */
+function summaryNext(db: Db, now: ProposalSettings, i: Input): SummaryChoice | undefined {
+  if (i.summary_on == null && i.summary_pages == null) return now.summary;
+  const was = summaryOf(now, summaryRead(db, i.rfp_id));
+  return { on: i.summary_on ?? was.on, pages: i.summary_pages == null ? was.pages : i.summary_pages || null };
 }
+
+/** Only the summary named: it can be said before the proposal opens (Triage › Fields). */
+const summaryOnly = (i: Input) =>
+  (i.summary_on != null || i.summary_pages != null) && i.template == null && i.cover == null && i.lockup == null && i.answers == null && !Object.values(i.fields ?? {}).some((v) => v != null);
+
+/** The details after the change: what the input names, over the details as they stand. The page's button names every one. */
+function nextOf(db: Db, now: ProposalSettings, i: Input): SavedChoices {
+  const named = Object.fromEntries(Object.entries(i.fields ?? {}).filter(([, v]) => v != null)) as Partial<Record<FieldKey, string>>;
+  const summary = summaryNext(db, now, i);
+  return { template: i.template ?? now.template, cover: i.cover ?? now.cover, lockup: i.lockup ?? now.lockup, answers: i.answers ?? now.answers, fields: { ...now.fields, ...named }, ...(summary ? { summary } : {}) };
+}
+
+const summaryWords = (c: SummaryChoice) => (c.on ? `yes, ${c.pages ? `${c.pages}-page limit` : "no page limit"}` : "no");
 
 const rfpState = (db: Db, rfp_id: string) => db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.state;
 const quoted = (text: string) => `“${text}”`;
@@ -90,6 +106,10 @@ function changesOf(now: ProposalSettings, next: SavedChoices) {
   if (next.cover !== now.cover) out.push({ what: "the cover", from: COVER_WORDS[now.cover], to: COVER_WORDS[next.cover!], says: `the ${COVER_WORDS[next.cover!]} cover` });
   if (next.lockup !== now.lockup) out.push({ what: "the lockup", from: LOCKUP_LABEL[now.lockup], to: LOCKUP_LABEL[next.lockup!], says: `the ${LOCKUP_LABEL[next.lockup!]} lockup` });
   if (next.answers !== now.answers) out.push({ what: "the answers", from: ANSWER_WORDS[now.answers], to: ANSWER_WORDS[next.answers!], says: ANSWER_WORDS[next.answers!] });
+  if (next.summary && JSON.stringify(next.summary) !== JSON.stringify(now.summary ?? null)) {
+    const from = now.summary ? summaryWords(now.summary) : "not said yet";
+    out.push({ what: "the executive summary", from, to: summaryWords(next.summary), says: `the executive summary ${next.summary.on ? "in" : "left out"}${next.summary.on ? `, ${next.summary.pages ? `${next.summary.pages}-page limit` : "no page limit"}` : ""}` });
+  }
   for (const k of FIELD_KEYS) {
     const to = (next.fields?.[k] ?? "").trim();
     if (to === now.fields[k].trim()) continue;
@@ -101,9 +121,9 @@ function changesOf(now: ProposalSettings, next: SavedChoices) {
 function savePreview(db: Db, i: Input): ActionPreview | ActionRefusal {
   const state = rfpState(db, i.rfp_id);
   if (state === undefined) return refuse("invalid_input", "No such RFP.");
-  if (!proposalOpen(state)) return refuse("invalid_input", proposalClosed(state));
+  if (!proposalOpen(state) && !summaryOnly(i)) return refuse("invalid_input", proposalClosed(state));
   const { settings } = proposalSettings(db, i.rfp_id);
-  const changes = changesOf(settings, nextOf(settings, i));
+  const changes = changesOf(settings, nextOf(db, settings, i));
   if (!changes.length) return refuse("invalid_input", "Those are the proposal's details already.");
   return {
     says: `Save the branded proposal with ${changes.map((c) => c.says).join(", ")}`,
@@ -116,19 +136,23 @@ export const PROPOSAL_ACTIONS = {
   proposal_save_choices: defineAction({
     name: "proposal_save_choices",
     title: "Save the branded proposal's details",
-    describe: "Saves the branded proposal's template, cover, lockup, which answers go in, and its short factual fields; the next download uses them.",
+    describe: "Saves the branded proposal's look, which answers go in, its executive summary choice and its short factual fields; the next download uses them.",
     class: "show",
     who: "writer",
     undo: "reversed",
     input: Input,
     rfp: (i) => i.rfp_id,
-    refresh: (i) => [`/rfps/${i.rfp_id}/drafting/proposal`],
+    refresh: (i) => [`/rfps/${i.rfp_id}/drafting/proposal`, `/rfps/${i.rfp_id}/extraction`],
     buttonOnly: (i) => (Object.entries(i.fields ?? {}).some(([k, v]) => v != null && PROSE.has(k)) ? refusal("proposal_prose") : undefined),
     preview: (i, { db }) => savePreview(db, i),
     run: (i, { db, principal }): { ok: boolean; message: string } => {
-      if (rfpState(db, i.rfp_id) === undefined) return { ok: false, message: "No such RFP." };
+      const state = rfpState(db, i.rfp_id);
+      if (state === undefined) return { ok: false, message: "No such RFP." };
       const { settings } = proposalSettings(db, i.rfp_id);
-      return saveProposalSettings(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id, choices: nextOf(settings, i) });
+      const next = nextOf(db, settings, i);
+      // D-265: the summary alone can be said at any stage; everything else waits for the proposal to open.
+      if (!proposalOpen(state) && summaryOnly(i) && next.summary) return saveSummaryChoice(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id, summary: next.summary });
+      return saveProposalSettings(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id, choices: next });
     },
   }),
 };

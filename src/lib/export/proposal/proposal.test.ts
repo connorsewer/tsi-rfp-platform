@@ -6,7 +6,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { importEditedDocument, readTaggedDocx } from "../upload";
 import { PLACEHOLDER, parseTag } from "../word-tags";
-import { EARLY_DRAFT_NOTE, NO_PERSON_SALUTATION, buildProposal, proposalTitle, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalOpen, proposalSettings, proposalTakeable, recordProposalDownload, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
+import { EARLY_DRAFT_NOTE, NO_PERSON_SALUTATION, saveSummaryChoice, summaryOf, summaryPagesIn, summaryRead, summarySaidBy, buildProposal, proposalTitle, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalOpen, proposalSettings, proposalTakeable, recordProposalDownload, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
 import { answerParagraphs, fillProposal, type ProposalFields, type ProposalInput } from "./fill";
 import { TEMPLATES, TEMPLATE_IDS, defaultLockup, signersFor, defaultTemplate, lockupPath, templatePath } from "./templates";
 
@@ -382,9 +382,10 @@ describe("an RFP's proposal", () => {
       return /<w:pStyle w:val="([^"]+)"\/>/.exec(xml.slice(Math.max(xml.lastIndexOf("<w:p>", at), xml.lastIndexOf("<w:p ", at)), at))?.[1];
     };
     expect(styleOf(">Company<")).toBe("Heading1");
-    // The first one sits under "Proposal response" on its page; the next Heading 1 starts its own.
+    // D-265: no "Proposal response" heading; the first Heading 1 starts the response's page by its style, as the next one does.
+    expect(xml).not.toMatch(/>Proposal response</i);
     const pPrOf = (words: string) => xml.slice(Math.max(xml.lastIndexOf("<w:p>", xml.indexOf(words)), xml.lastIndexOf("<w:p ", xml.indexOf(words))), xml.indexOf(words));
-    expect(pPrOf(">Company<")).toContain('<w:pageBreakBefore w:val="0"/>');
+    expect(pPrOf(">Company<")).not.toContain("pageBreakBefore");
     expect(pPrOf(">Pricing<")).not.toContain("pageBreakBefore");
     expect(styleOf("3 Provider Credentialing")).toBe("Heading4");
     expect(styleOf("3.1 Initial Credentialing")).toBe("Heading5");
@@ -466,5 +467,89 @@ describe("an RFP's proposal", () => {
     const open = await buildProposal(db, rfp_id);
     expect(open.draft).toBe(false);
     expect((await docOf(open.buffer)).xml).not.toContain("DRAFT.");
+  });
+});
+
+describe("the executive summary on every proposal (D-265)", () => {
+  it("leaves the template's Proposal response heading out, so the RFP's first section opens the response on a page of its own", async () => {
+    for (const id of TEMPLATE_IDS) {
+      const { xml } = await docOf((await fillProposal(fs.readFileSync(templatePath(id)), input(id))).buffer);
+      expect(xml).not.toMatch(/>Proposal response</i);
+      expect(xml).toContain("Company background");
+      // The template's own guidance for the response goes with it.
+      expect(xml).not.toContain("[Section name]");
+    }
+    // A response that opens with a question, not a heading, still starts a page.
+    const { xml } = await docOf((await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { body: input("tsi").body.slice(1) }))).buffer);
+    const at = xml.indexOf("Describe your history.");
+    expect(xml.slice(xml.lastIndexOf("<w:p>", at), at)).toMatch(/<w:pStyle w:val="[^"]+"\/><w:pageBreakBefore\/>/);
+  });
+
+  it("drops the summary page, proof points and all, when a person says no, and keeps it by default", async () => {
+    for (const id of TEMPLATE_IDS) {
+      const kept = (await docOf((await fillProposal(fs.readFileSync(templatePath(id)), input(id))).buffer)).xml;
+      expect(kept).toMatch(/>Executive summary</);
+      expect(kept).toContain("PROOF AT A GLANCE");
+      const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(id)), input(id, { fields: { ...full, lead: "", summary: "" }, no_summary: true }));
+      const { xml } = await docOf(buffer);
+      expect(xml).not.toMatch(/>Executive summary</);
+      expect(xml).not.toContain("PROOF AT A GLANCE");
+      // Nothing of the summary is left to fill.
+      expect(unfilled.filter((u) => /replace this section|one or two sentences/i.test(u))).toEqual([]);
+      expect(xml).toContain("Company background");
+    }
+  });
+
+  it("reads a page limit the RFP's words give the summary, and nothing else", () => {
+    expect(summaryPagesIn("Executive Summary (not to exceed two (2) pages)")).toBe(2);
+    expect(summaryPagesIn("Provide a one-page executive summary of your approach.")).toBe(1);
+    expect(summaryPagesIn("The Executive Summary shall be limited to 3 pages.")).toBe(3);
+    expect(summaryPagesIn("Proposals may not exceed 40 pages.")).toBeNull();
+    expect(summaryPagesIn("Include an executive summary.")).toBeNull();
+  });
+
+  it("suggests the summary question's limit, else an instruction's, until a person says it; saying it is kept at any stage", () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "Acme", line_of_business: "ARM", lifecycle_state: "triage" as never }).returning().get().rfp_id;
+    const row = (ordinal: number, values: Partial<typeof S.requirements.$inferInsert>) => db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: "", normalized_requirement: "", category: "general", ...values }).returning().get().requirement_id;
+    expect(summaryRead(db, rfp_id)).toBeNull();
+    const instruction = row(1, { kind: "instruction", requirement_text: "The Executive Summary must not exceed two pages.", source_label: "2.4" });
+    expect(summaryRead(db, rfp_id)).toEqual({ pages: 2, requirement_id: instruction, label: "2.4" });
+    const question = row(2, { kind: "question", requirement_text: "Provide an executive summary.", source_label: "3.1", page_limit: 1 });
+    expect(summaryRead(db, rfp_id)).toMatchObject({ pages: 1, requirement_id: question });
+    // Until a person says it: on, with the limit read, and nobody named.
+    const settings = proposalSettings(db, rfp_id).settings;
+    expect(settings.summary).toBeUndefined();
+    expect(summaryOf(settings, summaryRead(db, rfp_id))).toEqual({ on: true, pages: 1 });
+    expect(summarySaidBy(db, rfp_id)).toBeNull();
+    // Said at triage, before the proposal opens.
+    expect(saveSummaryChoice(db, { rfp_id, actor_id: "nikki.parker", summary: { on: true, pages: 2 } })).toEqual({ ok: true, message: "Saved." });
+    expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: true, pages: 2 });
+    expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("nikki.parker");
+    // The proposal's other details stay closed until Plan & assign is done.
+    expect(saveProposalSettings(db, { rfp_id, actor_id: "nikki.parker", choices: { fields: { response_title: "x" } } }).ok).toBe(false);
+    // A later save of the other details keeps the person's word, and doesn't name a new one for it.
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" as never }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
+    const now = proposalSettings(db, rfp_id).settings;
+    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, response_title: "Recovery for Acme" } } });
+    expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: true, pages: 2 });
+    expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("nikki.parker");
+    // Confirming the suggestion as it stands is kept: that is what confirms it.
+    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...proposalSettings(db, rfp_id).settings, summary: { on: false, pages: null } } });
+    expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: false, pages: null });
+    expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("joanna.neal");
+    expect(cleanChoices({ summary: { on: "yes", pages: 2 } }).summary).toBeUndefined();
+    expect(cleanChoices({ summary: { on: true, pages: 500 } }).summary).toEqual({ on: true, pages: null });
+  });
+
+  it("builds the file without the summary page once a person said no", async () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "Acme", line_of_business: "ARM", lifecycle_state: "drafting" as never }).returning().get().rfp_id;
+    db.insert(S.requirements).values({ rfp_id, ordinal: 1, requirement_text: "Describe your history.", normalized_requirement: "", category: "general", kind: "question", source_label: "3.1" }).run();
+    expect((await docOf((await buildProposal(db, rfp_id)).buffer)).xml).toMatch(/>Executive summary</);
+    saveSummaryChoice(db, { rfp_id, actor_id: "nikki.parker", summary: { on: false, pages: null } });
+    const built = await buildProposal(db, rfp_id);
+    expect((await docOf(built.buffer)).xml).not.toMatch(/>Executive summary</);
+    expect(built.unfilled.filter((u) => /replace this section/i.test(u))).toEqual([]);
   });
 });

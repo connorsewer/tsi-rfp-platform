@@ -24,6 +24,7 @@ import { useZone } from "@/components/shell/zone";
 import { fieldKind, pickClock } from "./field-value-input";
 import { isoOrNull } from "@/lib/extract/iso";
 import { validZone } from "@/lib/time/zone";
+import { SUMMARY_FIELD_ID, SummaryDock, summaryRow, type SummaryField } from "./summary-field";
 
 function StatusChip({ f }: { f: FieldView }) {
   const e = encode("extracted_field", f.status);
@@ -62,6 +63,8 @@ export function FieldsView({
   actorId,
   confirm,
   toolbar,
+  summary,
+  saveSummary,
 }: {
   rfpId: string;
   /** The RFP's own time zone, when set (D-259). */
@@ -71,9 +74,14 @@ export function FieldsView({
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
   /** The read's status, drawn on the server from the stage bar's line. */
   toolbar: React.ReactNode;
+  /** D-265. Whether the proposal has an executive summary, and its limit: a row of its own, first. */
+  summary?: SummaryField;
+  saveSummary?: (rfp_id: string, on: boolean, pages: number) => Promise<{ ok: boolean; message: string }>;
 }) {
   const zone = useZone();
-  const fields = [...given].sort((a, b) => (ORDER[a.status] ?? 2) - (ORDER[b.status] ?? 2));
+  const read = [...given].sort((a, b) => (ORDER[a.status] ?? 2) - (ORDER[b.status] ?? 2));
+  // The summary row is listed only once the RFP has been read, and is left out of the read's counts.
+  const fields = summary && read.length ? [summaryRow(summary), ...read] : read;
   const [p, setP] = useQueryStates({ field: parseAsString, ev: parseAsString }, { history: "replace" });
   const [cursor, setCursor] = useState<string | null>(p.field);
   const [editing, setEditing] = useState(false);
@@ -117,9 +125,9 @@ export function FieldsView({
     { group: "Extracted fields" },
   );
 
-  const missing = fields.filter((f) => f.status === "missing").length;
-  const confirmed = fields.filter((f) => f.status === "human_confirmed").length;
-  const needs = fields.filter((f) => ["conflicting", "ambiguous", "missing"].includes(f.status)).length;
+  const missing = read.filter((f) => f.status === "missing").length;
+  const confirmed = read.filter((f) => f.status === "human_confirmed").length;
+  const needs = read.filter((f) => ["conflicting", "ambiguous", "missing"].includes(f.status)).length;
   // Exceptions only: a column with nothing in any row is left out.
   const showSource = fields.some((f) => f.citations.length > 0);
   const missingOpen = showMissing || open?.status === "missing";
@@ -130,8 +138,8 @@ export function FieldsView({
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4 pb-3 @xl:px-7">
         <p className="text-table text-muted-foreground tabular-nums">
-          {fields.length
-            ? `${fields.length - missing} of ${fields.length} found · ${confirmed} confirmed${needs > missing ? ` · ${needs - missing} to settle` : ""}`
+          {read.length
+            ? `${read.length - missing} of ${read.length} found · ${confirmed} confirmed${needs > missing ? ` · ${needs - missing} to settle` : ""}`
             : "Only a found field above the confidence bar reaches the RFP on its own."}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 @2xl:ml-auto">
@@ -211,13 +219,13 @@ export function FieldsView({
                       {f.status !== "missing" && (
                         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 @2xl:hidden">
                           <StatusChip f={f} />
-                          {f.status !== "human_confirmed" && <ConfidenceMeter value={f.confidence} score={false} />}
+                          {f.status !== "human_confirmed" && f.id !== SUMMARY_FIELD_ID && <ConfidenceMeter value={f.confidence} score={false} />}
                         </span>
                       )}
                     </TableCell>
                     <TableCell hide="3xl" className="whitespace-nowrap">
                       {/* Once a person confirmed the value, the model's confidence says nothing more. */}
-                      {f.status === "missing" || f.status === "human_confirmed" ? null : <ConfidenceMeter value={f.confidence} score={false} />}
+                      {f.status === "missing" || f.status === "human_confirmed" || f.id === SUMMARY_FIELD_ID ? null : <ConfidenceMeter value={f.confidence} score={false} />}
                     </TableCell>
                     <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
                       {/* The value cell already says "Not in the package"; the status column carries only real states. */}
@@ -233,7 +241,7 @@ export function FieldsView({
                             {f.citations.length > 1 && <span className="text-meta text-muted-foreground"> +{f.citations.length - 1}</span>}
                           </>
                         ) : (
-                          f.status !== "missing" && <span className="text-tertiary">Not cited</span>
+                          f.status !== "missing" && f.id !== SUMMARY_FIELD_ID && <span className="text-tertiary">Not cited</span>
                         )}
                       </TableCell>
                     )}
@@ -245,7 +253,14 @@ export function FieldsView({
         </Table>
       )}
 
-      {open && (
+      {open && open.id === SUMMARY_FIELD_ID && summary && saveSummary && (
+        <Dock label="Executive summary detail" title="Executive summary" rowId={open.id} onClose={() => openRow(null)}>
+          <div className="px-4 py-4 @xl:px-7">
+            <SummaryDock key={`${summary.on}-${summary.pages}-${summary.said?.at}`} rfpId={rfpId} summary={summary} save={saveSummary} />
+          </div>
+        </Dock>
+      )}
+      {open && open.id !== SUMMARY_FIELD_ID && (
         <Dock label={`${fieldLabel(open.name)} detail`} title={fieldLabel(open.name)} rowId={open.id} onClose={() => openRow(null)}>
           <div className="grid gap-5 px-4 py-4 @xl:px-7 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-3">
