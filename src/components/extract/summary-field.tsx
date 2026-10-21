@@ -71,6 +71,8 @@ export function SummaryDock({ rfpId, summary, save }: { rfpId: string; summary: 
       </p>
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-table">Include an executive summary?</legend>
+        {/* Its own row, so the pill measures against its own width, not the legend's. */}
+        <div>
         <Segmented
           label="Include an executive summary?"
           value={on ? "yes" : "no"}
@@ -80,6 +82,7 @@ export function SummaryDock({ rfpId, summary, save }: { rfpId: string; summary: 
             { value: "no", label: "No" },
           ]}
         />
+        </div>
       </fieldset>
       {on && (
         <div className="flex flex-col gap-1.5">

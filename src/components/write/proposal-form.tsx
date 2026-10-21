@@ -246,10 +246,15 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     });
   };
 
-  const persist = async () => {
+  const persist = async (auto = false) => {
     const at = edits.current;
-    const r = await save(s);
-    setMessage(r);
+    let r: { ok: boolean; message: string };
+    try {
+      r = await save(s);
+    } catch {
+      r = { ok: false, message: "Check your connection and press Save." };
+    }
+    setMessage(r.ok ? { ok: true, message: auto ? "Saved automatically." : "Saved." } : { ok: false, message: `Not saved. ${r.message}` });
     // A change made while this one was saving is still to save.
     if (r.ok && edits.current === at) {
       setDirty(false);
@@ -261,14 +266,18 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   // D-265: the page saves on its own once typing stops, so nothing typed waits on a Save nobody pressed.
   useEffect(() => {
     if (!dirty) return;
-    const t = setTimeout(() => startSave(async () => void (await persist())), AUTOSAVE_MS);
+    const t = setTimeout(() => startSave(async () => void (await persist(true))), AUTOSAVE_MS);
     return () => clearTimeout(t);
     // persist reads `s`, which is a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s, dirty]);
-  useSaveBeforeLeaving(dirty, persist, (href) => router.push(href));
+  useSaveBeforeLeaving(dirty, () => persist(true), (href) => router.push(href));
 
-  const saved =
+  const saved = saving ? (
+    <p role="status" className="text-table text-muted-foreground">
+      Saving…
+    </p>
+  ) : (
     message &&
     (message.ok ? (
       <p role="status" className="text-table">
@@ -276,7 +285,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
       </p>
     ) : (
       <FormError>{message.message}</FormError>
-    ));
+    ))
+  );
 
   const rail = (
     <>
@@ -492,6 +502,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           <Section n={5} id="proposal-summary" title="Executive summary">
             <fieldset className="flex flex-col gap-1.5">
               <legend className="mb-1.5 text-table">Include an executive summary?</legend>
+              {/* Its own row, so the pill measures against its own width, not the legend's. */}
+              <div>
               <Segmented
                 label="Include an executive summary?"
                 value={summary.on ? "yes" : "no"}
@@ -501,6 +513,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                   { value: "no", label: "No" },
                 ]}
               />
+              </div>
               {!summary.on && <p className="text-meta text-pretty text-muted-foreground">The file leaves out the executive summary page, its proof points with it.</p>}
             </fieldset>
             {summary.on && (
