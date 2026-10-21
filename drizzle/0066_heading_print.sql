@@ -1,0 +1,1 @@
+ALTER TABLE `requirements` ADD `heading_print` text;

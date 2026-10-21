@@ -18,7 +18,8 @@ import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
 import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, undoPlacesRead } from "./destinations";
-import { ANSWER_DESTINATION } from "@/lib/domain/enums";
+import { ANSWER_DESTINATION, HEADING_PRINT } from "@/lib/domain/enums";
+import { PRINT_WORDS, setHeadingPrint } from "./heading-print";
 import { confirmWords } from "./text-check";
 import * as P from "./requirement-previews";
 
@@ -163,6 +164,27 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.destinationPreview(db, i),
     rfp: onRfp,
     run: (i, { db, principal }): Said => setDestination(db, principal, i),
+  }),
+
+  /** D-261: how a heading prints in the Word response; null hands it back to the suggestion. */
+  heading_print_set: defineAction({
+    name: "heading_print_set",
+    title: "Set how a heading prints",
+    describe: "Sets whether one of the RFP's headings prints in the table of contents, inside the Word response only, or not at all.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_id: z.string().min(1).describe("The heading's id, from the RFP's Requirements page."),
+      print: z
+        .string()
+        .nullable()
+        .describe(`One of ${HEADING_PRINT.map((p) => `${p} (${PRINT_WORDS[p]})`).join(", ")}; null hands the heading back to the suggestion.`),
+    }),
+    preview: (i, { db }) => P.headingPrintPreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => setHeadingPrint(db, principal, i),
   }),
 
   /** D-243: a person's word that the suggested places stand, for the rows picked (a heading takes its section) or every row. */

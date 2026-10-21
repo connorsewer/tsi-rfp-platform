@@ -513,9 +513,12 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
     heading_level: p.heading_level,
     mandatory_level: (p.kind === "heading" || p.kind === "boilerplate" ? "informational" : r.mandatory_level) as MandatoryLevel,
   });
-  // The second read's kind no longer applies to either part, so it clears, and Undo puts it back.
-  const keptNext = { ...fields(kept, keeps === "first" ? r.source_label : null), second_read_kind: null };
-  const before = { requirement_text: r.requirement_text, normalized_requirement: r.normalized_requirement, source_label: r.source_label, kind: r.kind, heading_level: r.heading_level, mandatory_level: r.mandatory_level, second_read_kind: r.second_read_kind };
+  // A heading's print setting (D-261) goes with its heading part, the first if both are; a part that isn't
+  // a heading has none. The second read's kind no longer applies to either part. Undo puts both back.
+  const printed = r.kind === "heading" ? r.heading_print : null;
+  const headingPart = first.kind === "heading" ? "first" : second.kind === "heading" ? "second" : null;
+  const keptNext = { ...fields(kept, keeps === "first" ? r.source_label : null), second_read_kind: null, heading_print: headingPart === keeps ? printed : null };
+  const before = { requirement_text: r.requirement_text, normalized_requirement: r.normalized_requirement, source_label: r.source_label, kind: r.kind, heading_level: r.heading_level, mandatory_level: r.mandatory_level, second_read_kind: r.second_read_kind, heading_print: r.heading_print };
   const ordinal = r.ordinal;
   const rowid = sql`(select rowid from ${requirements} where ${requirements.requirement_id} = ${r.requirement_id})`;
   let added!: typeof requirements.$inferSelect;
@@ -546,6 +549,7 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
         category: r.category,
         source_reference_ids: r.source_reference_ids,
         parent_requirement_id: r.parent_requirement_id,
+        heading_print: headingPart && headingPart !== keeps ? printed : null,
         // A person cut it from the row, so it starts confirmed, as a row a person adds does.
         status: "confirmed",
       })

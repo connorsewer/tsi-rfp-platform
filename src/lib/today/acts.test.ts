@@ -172,6 +172,8 @@ describe("openActs", () => {
       { rfp_id: sgiId, question_text: "Is a bid bond required?", asked_by: NIKKI },
       { rfp_id: sgiId, question_text: "Is MFA required for service accounts?", asked_by: NIKKI, status: "sent", sent_by: NIKKI, sent_at: "2026-09-10T00:00:00.000Z" },
     ]).run();
+    // pre_bid_meeting needs a pre-bid meeting this week (D-259).
+    db.update(S.rfp_opportunities).set({ pre_bid_datetime: at(2) }).where(eq(S.rfp_opportunities.rfp_id, live.rfp_id)).run();
     // confirm_sent needs an open RFP whose deadline passed (D-088).
     const overdue = db.insert(S.rfp_opportunities).values({ rfp_name: "Overdue bid", issuer_name: "Issuer", opportunity_owner_id: "someone", lifecycle_state: "drafting", submission_deadline: at(-2) }).returning().get();
     // crm_match needs a CRM record the sync held back as looking like an RFP here (D-148).
@@ -183,7 +185,8 @@ describe("openActs", () => {
     const routed = db.insert(S.intake_events).values({ source_channel: "shared_mailbox", received_datetime: at(-1) }).returning().get();
     reviewIntake(db, { intake_event_id: routed.intake_event_id, review_outcome: "routed", reviewed_by: "joana.neal", routed_to: NIKKI });
     // crm_create needs an RFP Nikki converted from Intake with no CRM record, and a CRM connection (D-180).
-    const conv = db.insert(S.rfp_opportunities).values({ rfp_name: "Converted bid", issuer_name: "Buyer", lifecycle_state: "decision_pending" }).returning().get();
+    // buyer_answers_posted needs answers posted tomorrow on an RFP that asked nothing and has no file since (D-259).
+    const conv = db.insert(S.rfp_opportunities).values({ rfp_name: "Converted bid", issuer_name: "Buyer", lifecycle_state: "decision_pending", q_and_a_release_datetime: at(1) }).returning().get();
     db.insert(S.intake_events).values({ source_channel: "shared_mailbox", received_datetime: at(-1), review_outcome: "converted_to_rfp_opportunity", reviewed_by: NIKKI, converted_rfp_id: conv.rfp_id }).run();
     // sign_in_locked needs an account ten wrong passwords locked.
     const locked = db.insert(S.people).values({ name: "Mo Lee" }).returning().get();

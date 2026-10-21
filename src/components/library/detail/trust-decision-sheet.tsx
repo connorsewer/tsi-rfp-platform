@@ -19,6 +19,8 @@ import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 
 export interface TrustDecisionSheetProps {
+  /** D-258 part 4: the entry is settled off the cleanup list it was opened from, so Next leads and this steps back. */
+  quiet?: boolean;
   contentItemId: string;
   title: string;
   trustStatus: string;
@@ -41,7 +43,7 @@ const REPLACE_SPEC = { label: "Replaced by a newer entry", hint: "Retires this o
  * from TRUST_CHOICE_SPEC, the actor line above the submit, and a button that names the act.
  * T opens it; ⌘↵ submits; Esc asks before throwing away text.
  */
-export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorName, historyCount, checks, action, replace, find, suggested }: TrustDecisionSheetProps) {
+export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorName, historyCount, checks, action, replace, find, suggested, quiet }: TrustDecisionSheetProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   // DESIGN.md Motion: T opens the sheet at once; the button's click slides it in.
@@ -125,7 +127,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
     <>
       {dialog}
       {/* The entry's primary act, named for what it records; the sheet holds approve, retire or replace. */}
-      <Tip text="Approve, retire or replace this entry · T"><Button size="sm" onClick={() => (setByKey(false), setOpen(true))}>
+      <Tip text="Approve, retire or replace this entry · T"><Button size="sm" variant={quiet ? "secondary" : "default"} onClick={() => (setByKey(false), setOpen(true))}>
         Record trust decision
       </Button></Tip>
       <Sheet open={sheetOpen} onOpenChange={onOpenChange}>

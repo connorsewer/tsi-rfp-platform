@@ -6,6 +6,8 @@ import { latestStepJob } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import { content_items, package_items, required_artifacts, requirement_gates, requirements } from "@/lib/domain/schema";
 import { isJobLive } from "@/lib/extract/jobs";
+import { HEADING_PRINT } from "@/lib/domain/enums";
+import { isHeadingPrint, PRINT_WORDS } from "./heading-print-words";
 import { count, plural } from "@/lib/format/count";
 import { docState, libraryDocuments } from "@/lib/library/artifact-match";
 import { latestCoverage } from "@/lib/library/coverage";
@@ -442,6 +444,22 @@ export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: 
     says: after ? `Send ${named(r)}${r.kind === "heading" ? " and the questions under it" : ""} to ${placeInSentence(after)}` : `Give ${named(r)} back its heading's place`,
     shows: { requirement: named(r), before: r.destination ? DESTINATION_WORDS[r.destination] : null, after: after ? DESTINATION_WORDS[after] : null },
     versions: { [`requirements:${r.requirement_id}`]: digest(r.destination, r.kind, r.response_type, r.status) },
+    from: "buyer_file",
+  };
+}
+
+/** D-261: how one heading prints in the Word response, or back to the suggestion. */
+export function headingPrintPreview(db: Db, i: { rfp_id: string; requirement_id: string; print: string | null }): Preview {
+  const r = rowOf(db, i.rfp_id, i.requirement_id);
+  if (!r) return nope(NO_ROW);
+  if (r.kind !== "heading") return nope("Only a heading has a way it prints. Mark the row a heading first.");
+  const after = i.print || null;
+  if (after !== null && !isHeadingPrint(after)) return nope(`Pick how it prints: ${HEADING_PRINT.map((p) => PRINT_WORDS[p]).join(", ")}.`);
+  if (after === r.heading_print) return nope(after ? `Nothing changed: it's already ${PRINT_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set how it prints.");
+  return {
+    says: after ? `Print ${named(r)} ${after === "hidden" ? "nowhere in the proposal" : PRINT_WORDS[after].toLowerCase()}` : `Give ${named(r)} back its suggested way to print`,
+    shows: { requirement: named(r), before: r.heading_print ? PRINT_WORDS[r.heading_print] : null, after: after ? PRINT_WORDS[after] : null },
+    versions: { [`requirements:${r.requirement_id}`]: digest(r.heading_print, r.kind, r.status) },
     from: "buyer_file",
   };
 }

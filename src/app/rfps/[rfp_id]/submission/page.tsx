@@ -131,7 +131,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                     ? `${qa.started_by ? `Started by ${who(qa.started_by)}. ` : ""}It needs a sign-off.`
                     : item.key === "receipt" && receipt
                       ? `${label(receipt.confirmation_type)} captured by ${who(receipt.submitted_by)}.`
-                      : item.confirmed
+                      : item.key === "required_artifacts" && item.confirmed
                         ? `${who(item.confirmed.by)} checked the solicitation on ${formatDateTime(item.confirmed.at)}: none are required.${item.confirmed.note ? ` “${item.confirmed.note}”` : ""}`
                         : item.detail}
             </span>
@@ -149,6 +149,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {!closed && item.key === "package_files" && !item.ok && (
             <span className="mt-1 block">
               <TextLink href={`/rfps/${rfp_id}/export`}>Submit › Export</TextLink>
+            </span>
+          )}
+          {!closed && item.key === "deadline_confirmed" && item.unchecked && (
+            <span className="mt-1 block">
+              <TextLink href={`/rfps/${rfp_id}/extraction`}>Confirm on Fields</TextLink>
             </span>
           )}
           {canWrite && item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}

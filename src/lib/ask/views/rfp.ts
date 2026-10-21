@@ -58,6 +58,10 @@ export const rfpView = defineView({
         due: rfp.submission_deadline,
         submission_time_zone: rfp.submission_timezone,
         questions_due: rfp.questions_deadline,
+        // D-259: the buyer's other dates, only when the RFP has them. One the read found and nobody confirmed is on Fields, not here.
+        ...(rfp.pre_bid_datetime ? { pre_bid_meeting: rfp.pre_bid_datetime } : {}),
+        ...(rfp.q_and_a_release_datetime ? { answers_posted: rfp.q_and_a_release_datetime } : {}),
+        ...(rfp.award_expected_datetime ? { award_expected: rfp.award_expected_datetime } : {}),
       },
       owner: name(rfp.opportunity_owner_id),
       lead: name(rfp.rfp_lead_id),

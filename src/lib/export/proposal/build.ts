@@ -7,7 +7,8 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { document_passages, people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
 import { summaryKind } from "@/lib/draft/summary";
-import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
+import { headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
+import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { destinations, leavesWord } from "@/lib/extract/destinations";
 import { uploadedExhibits } from "@/lib/exhibits/exhibit-place";
 import { labelFixer } from "@/lib/rfp/source-label";
@@ -118,6 +119,26 @@ export function rfpNumber(solicitation: string | null): string {
   return /\d/.test(bare) ? bare : s;
 }
 
+/**
+ * D-263, Nikki: the RFP title without the client's name the CRM puts in front of it, "Rhode Island
+ * Health Center Association - Coding Consultant Services" reads "Coding Consultant Services". Only a
+ * leading client name goes; a title that starts with anything else is kept whole.
+ */
+export function proposalTitle(name: string, clients: Array<string | null | undefined>): string {
+  const title = name.trim();
+  for (const c of clients) {
+    const client = (c ?? "").trim();
+    if (!client || title.length <= client.length || title.slice(0, client.length).toLowerCase() !== client.toLowerCase()) continue;
+    // A spaced dash or a colon only: "Smith-Jones Hospital" and "NYC-DOT Traffic" are names, not a prefix.
+    const rest = title.slice(client.length).replace(/^(\s+[-\u2013\u2014]\s+|\s*:\s+)/, "");
+    if (rest !== title.slice(client.length) && rest.trim()) return rest.trim();
+  }
+  return title;
+}
+
+/** D-263, Nikki: with no named person the letter opens "Dear Evaluation Committee". */
+export const NO_PERSON_SALUTATION = "Evaluation Committee";
+
 /** "October 19, 2026", the date in the RFP's own zone. */
 export function proposalDate(deadline: string | null, zone: string | null): string {
   if (!deadline) return "";
@@ -192,14 +213,14 @@ function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
     response_title: "",
     client: rfp.issuer_name,
     rfp_number: rfpNumber(rfp.solicitation_number),
-    rfp_title: rfp.rfp_name,
+    rfp_title: proposalTitle(rfp.rfp_name, [rfp.issuer_name, rfp.client_short_name]),
     submitted_on: proposalDate(rfp.submission_deadline, rfp.submission_timezone),
     buyer_name: buyer.name,
     buyer_title: buyer.title,
     buyer_org: rfp.issuer_name,
     buyer_address: buyer.address,
     buyer_city: buyer.city,
-    salutation: "",
+    salutation: buyer.name ? "" : NO_PERSON_SALUTATION,
     outcome: "",
     goal: "",
     contact_name: contact.name,
@@ -308,8 +329,8 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   const rows = inDocumentOrder(db, rfp_id);
   const latest = latestResponses(db, rfp_id);
   const fix = labelFixer(db, rfp_id);
-  const paths = headingPaths(rows);
-  const levels = headingLevels(rows);
+  // D-261: a heading that doesn't print is left out, and one inside the response only takes a TSI Heading.
+  const { paths, levels, inside } = printedOutline(rows, printOf(headingPrints(db, rfp_id, { rows })));
   const bullets = bulletRows(db, rows);
   const written = new Set<string>();
   const leads = leadIns(rows, fix);
@@ -320,7 +341,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   for (const q of rows) {
     if (isHeading(q) || q.kind !== "question") continue;
     if (leavesWord(places.get(q.requirement_id))) continue;
-    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, fix) });
+    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, fix), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) body.push({ kind: "lead_in", label: lead.label, text: lead.text });
     const found = latest.get(q.requirement_id);
@@ -450,8 +471,9 @@ export function placeholderField(placeholder: string): { field: FieldKey | null;
     [/^\[state the core outcome/, "outcome", "What the client is buying (letter)"],
     [/^\[reference the client/, "goal", "The client's goal (letter)"],
     [/^\[(authorized contact name|title)\]$/, "contact_name", "TSI contact (letter and closing page)"],
-    [/^\[(email|phone|email \| phone)\]$/, "contact_email", "TSI contact email and phone"],
+    [/^\[(email|phone|email \| phone)\]$/, "contact_email", "TSI contact email"],
     [/^\[one or two sentences/, "lead", "Lead sentence (executive summary)"],
+    [/^\[replace this section/, "summary", "Executive summary (the template's guidance)"],
     [/^\[one closing line/, "closing_line", "Closing line"],
     [/^\[closing headline\]$/, "closing_headline", "Closing headline"],
     [/^\[(metric|add a uas proof point)\]$/, null, "UAS third proof point (in the template itself)"],

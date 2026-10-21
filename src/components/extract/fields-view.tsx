@@ -21,6 +21,9 @@ import type { FieldView } from "@/lib/extract/fields-view";
 import { cn } from "@/lib/utils";
 import { ConfirmForm } from "./confirm-form";
 import { useZone } from "@/components/shell/zone";
+import { fieldKind, pickClock } from "./field-value-input";
+import { isoOrNull } from "@/lib/extract/iso";
+import { validZone } from "@/lib/time/zone";
 
 function StatusChip({ f }: { f: FieldView }) {
   const e = encode("extracted_field", f.status);
@@ -35,10 +38,17 @@ function StatusChip({ f }: { f: FieldView }) {
   return <GovernanceChip {...e} />;
 }
 
-/** The value as it reads; a date-time a source gave with its offset reads as a date with that offset. */
-const shown = (f: FieldView, zone: string) => {
+/**
+ * The value as it reads; a date-time a source gave with its offset reads as a date with that offset. One
+ * with none means the time on the RFP's clock (TSI's when it names none, D-052), shown on the picker's (D-259).
+ */
+const shown = (f: FieldView, rfpZone: string | null, zone: string) => {
   const v = f.confirmed ?? f.normalized ?? f.extracted;
-  return v && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v) ? formatDeadlineTime(v, null, v, zone) : v;
+  if (!v || !/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v)) return v;
+  // A source's own offset ("…-06:00") keeps reading on that offset, as the header does.
+  if (/[+-]\d{2}:?\d{2}$/.test(v)) return formatDeadlineTime(v, null, v, zone);
+  const iso = isoOrNull(v, validZone(rfpZone));
+  return iso ? formatDeadlineTime(iso, pickClock(rfpZone, zone).zone, v, zone) : formatDeadlineTime(v, null, v, zone);
 };
 
 /** package.md Fields. One row per field; the open row docks its citations and the confirm form under the table. */
@@ -47,12 +57,15 @@ const ORDER: Record<string, number> = { conflicting: 0, ambiguous: 1, found: 2, 
 
 export function FieldsView({
   rfpId,
+  rfpZone,
   fields: given,
   actorId,
   confirm,
   toolbar,
 }: {
   rfpId: string;
+  /** The RFP's own time zone, when set (D-259). */
+  rfpZone: string | null;
   fields: FieldView[];
   actorId: string;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
@@ -159,7 +172,7 @@ export function FieldsView({
           <TableBody>
             {listed.map((f, i) => {
               const on = f.id === active;
-              const value = shown(f, zone);
+              const value = shown(f, rfpZone, zone);
               const firstMissing = f.status === "missing" && listed[i - 1]?.status !== "missing";
               return (
                 <Fragment key={f.id}>
@@ -243,7 +256,8 @@ export function FieldsView({
               <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 text-table">
                 <dt className="text-muted-foreground">In the package</dt>
                 <dd className="break-words">{open.extracted ?? <span className="text-tertiary">Not found</span>}</dd>
-                {open.normalized && open.normalized !== open.extracted && (
+                {/* A date's machine form isn't shown: the picker beside it offers it on the clock it's picked on. */}
+                {open.normalized && open.normalized !== open.extracted && fieldKind(open.name) !== "datetime" && (
                   <>
                     <dt className="text-muted-foreground">Normalized</dt>
                     <dd className="font-mono break-words">{open.normalized}</dd>
@@ -279,7 +293,7 @@ export function FieldsView({
                   </Button>
                 </div>
               ) : (
-                <ConfirmForm key={open.id} rfpId={rfpId} fieldId={open.id} name={open.name} fieldName={fieldLabel(open.name)} suggested={shown(open, zone) ?? ""} actorId={actorId} confirm={confirm} keys />
+                <ConfirmForm key={open.id} rfpId={rfpId} fieldId={open.id} name={open.name} fieldName={fieldLabel(open.name)} suggested={(fieldKind(open.name) === "datetime" ? open.normalized ?? open.extracted : shown(open, rfpZone, zone)) ?? ""} rfpZone={rfpZone} actorId={actorId} confirm={confirm} keys />
               )}
             </div>
           </div>

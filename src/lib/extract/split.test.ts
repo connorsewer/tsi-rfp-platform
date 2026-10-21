@@ -42,8 +42,9 @@ describe("splitRow", () => {
     for (const x of inDocumentOrder(db, rfp_id).slice(1, 3)) expect(touched.has(x.requirement_id)).toBe(true);
   });
 
-  it("splits a heading's paragraph off below it, after a row someone added under it", () => {
+  it("splits a heading's paragraph off below it, after a row someone added under it, and the heading keeps how it prints", () => {
     const { db, rfp_id, lead } = setup();
+    db.update(requirements).set({ heading_print: "inside" }).where(eq(requirements.requirement_id, lead.requirement_id)).run();
     addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "A row added below.", mandatory_level: "informational", kind: "boilerplate", after: lead.requirement_id });
     const r = splitRow(db, { rfp_id, requirement_id: lead.requirement_id, at: "Proposal Requirements ".length, first_kind: "heading", first_level: 1, second_kind: "instruction", actor_id: "nikki.parker" });
     expect(r.ok).toBe(true);
@@ -53,6 +54,8 @@ describe("splitRow", () => {
       [null, "boilerplate", null, "A row added below."],
       ["A", "question", null, "Organizational Overview Description of t"],
     ]);
+    const rows = inDocumentOrder(db, rfp_id);
+    expect([rows[0].heading_print, rows[1].heading_print]).toEqual(["inside", null]);
   });
 
   it("refuses a split that would leave a drafted question with no question part, or no words, or an unclear place", () => {

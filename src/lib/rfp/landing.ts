@@ -1,5 +1,5 @@
 import { currentStage, lensFor, locate, OVERVIEW_PATH, type StageFacts } from "@/lib/rfp/stages";
-import { compareActs, type Act } from "@/lib/today/acts";
+import { compareActs, isReminder, type Act } from "@/lib/today/acts";
 
 /**
  * WO-UI-04: where `/rfps/[id]` lands, the page that redirects there and Ask's view
@@ -18,7 +18,7 @@ export async function rfpLanding(rfp_id: string, facts: StageFacts, role: string
   if (lens.landing) return `${root}${lens.landing.replace("#", `${qs}#`)}`;
   const stage = currentStage(facts);
   const act = (await acts())
-    .filter((a) => a.rfpId === rfp_id && !a.running && a.group !== "waiting" && a.href.startsWith(root) && a.href.length > root.length)
+    .filter((a) => a.rfpId === rfp_id && !a.running && a.group !== "waiting" && !isReminder(a) && a.href.startsWith(root) && a.href.length > root.length)
     .sort(compareActs)
     .find((a) => {
       const [path, search = ""] = a.href.slice(root.length).split("#")[0].split("?");
