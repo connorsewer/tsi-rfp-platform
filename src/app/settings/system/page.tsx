@@ -122,7 +122,7 @@ export default async function SystemSettingsPage() {
     // The working provider's spend is the meter in the header; the row names only what is not there.
     spend: [
       ...view.spend.filter((x) => x.reached).map((x) => `${label(x.provider)} ceiling reached`),
-      `Fact checks ${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} today`,
+      `Fact checks today: ${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()}`,
     ].join(" · "),
   };
   // A group that needs someone to act opens on its own.
