@@ -14,7 +14,9 @@ import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cleanupListWords } from "@/lib/library/cleanup-lists";
-import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
+import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, hasFilters, parseLibraryParams, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type LibrarySort, type Queue } from "@/lib/library/facets";
+import { sameParams, type SavedView } from "@/lib/library/view-params";
+import { ViewDialog, mayChange, paramsOf, type SavedViewsProps, type ViewDialogMode } from "./saved-views";
 import type { LibraryHealth } from "@/lib/library/load";
 import type { LibraryReviewProgress } from "@/lib/library/progress";
 import type { LibrarySearch } from "@/lib/library/search";
@@ -80,10 +82,12 @@ export interface LibraryViewProps {
   cleanup?: React.ReactNode;
   /** D-258: the layout this person last chose (cookie), for the first paint. */
   initialLayout?: LibraryLayout;
+  /** D-264: the saved views, who is looking, and the acts that change them (null for a viewer). */
+  views?: SavedViewsProps;
 }
 
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
-export function LibraryView({ rows, health, progress, roster, nowIso, initialSearch, adds, pendingChanges, cleanup, initialLayout = "list" }: LibraryViewProps) {
+export function LibraryView({ rows, health, progress, roster, nowIso, initialSearch, adds, pendingChanges, cleanup, initialLayout = "list", views }: LibraryViewProps) {
   const router = useRouter();
   const addActs = useAddActs(adds);
   // A viewer searches and reads; picking, bulk changes and find and replace are a writer's.
@@ -197,6 +201,25 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   const anyFilter = FACET_KEYS.some((k) => filters[k]?.length) || !!p.queue;
   // A cleanup list on its own: its empty state says the list is done, not that filters missed.
   const onlyList = p.list.length > 0 && !p.q && !p.queue && FACET_KEYS.every((k) => k === "list" || !filters[k]?.length);
+  // D-264: a saved view is on when the URL holds exactly its params; picking one sets them and nothing else.
+  const [viewDialog, setViewDialog] = useState<ViewDialogMode | null>(null);
+  const nowParams = useMemo(
+    () => paramsOf({ list: p.list, shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, sort: p.sort, all: p.all }),
+    [p.list, p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.sort, p.all],
+  );
+  const savedViews = useMemo(() => (views?.all ?? []).map((v) => ({ ...v, count: filterRows(rows, parseLibraryParams(v.params).filters, now).length })), [views?.all, rows, now]);
+  const activeView = savedViews.find((v) => sameParams(v.params, nowParams)) ?? null;
+  const viewCleared = { ...(Object.fromEntries(FACET_KEYS.map((k) => [k, null])) as Record<FacetKey, null>), queue: null, sort: null, all: null };
+  const pickView = (v: SavedView) =>
+    void setP({
+      ...viewCleared,
+      ...(Object.fromEntries(FACET_KEYS.flatMap((k) => (v.params[k] ? [[k, v.params[k].split(",")]] : []))) as Partial<Record<FacetKey, string[]>>),
+      queue: (v.params.queue as Queue | undefined) ?? null,
+      sort: (v.params.sort as LibrarySort | undefined) ?? null,
+      all: v.params.all === "1" ? "1" : null,
+    });
+  // From a saved view, All entries or a cleanup list starts clean rather than mixing the view's filters in.
+  const pickList = (l: string | null) => void setP(activeView ? { ...viewCleared, list: l ? [l] : null } : { list: l ? [l] : null });
   const clearFilters = () => void setP({ list: null, shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
   const toggleFacet = (k: FacetKey, v: string) => {
     const cur = p[k];
@@ -539,7 +562,27 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
             // From a tablet's width up the toolbar stays put while the list scrolls, so Search is always one move away.
             <div className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface px-3 text-table text-muted-foreground @xl:sticky @xl:top-0 @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-x-1 @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
               {pickAllBox}
-              <ViewMenu list={p.list} counts={counts.list} total={total} onChange={(l) => void setP({ list: l ? [l] : null })} />
+              <ViewMenu
+                list={p.list}
+                counts={counts.list}
+                total={total}
+                onChange={pickList}
+                saved={
+                  views && {
+                    views: savedViews,
+                    active: activeView,
+                    me: views.me.personId,
+                    superAdmin: views.me.role === "super_admin",
+                    canSave: !!views.acts && !activeView && hasFilters(filters),
+                    mayChange: (v) => !!views.acts && mayChange(v, views.me),
+                    onPick: pickView,
+                    onSave: () => setViewDialog({ kind: "save", params: nowParams }),
+                    onAssign: (v) => setViewDialog({ kind: "assign", view: v }),
+                    onArchive: (v) => setViewDialog({ kind: "archive", view: v }),
+                  }
+                }
+              />
+              {views && <ViewDialog mode={viewDialog} views={views} names={roster} onClose={() => setViewDialog(null)} />}
               {searchBox(false)}
               {/* The total is in the title row; the toolbar counts only what a search or filter narrowed it to. */}
               {/* Says which entry opened after a settle moved the preview on. */}
