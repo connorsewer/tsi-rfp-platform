@@ -260,7 +260,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
             detail:
               proposalLeft.length === 0
                 ? `Every field is filled in the last one downloaded, by ${actorName(proposal.actor_id)}.`
-                : `The last one downloaded, by ${actorName(proposal.actor_id)}, still shows ${proposalLeft.length === 1 ? "a [bracket]" : `${proposalLeft.length} [brackets]`}: ${refList(proposalLeft)}. Fill ${proposalLeft.length === 1 ? "it" : "them"} on Draft › Proposal and download it again, or in Word.`,
+                : `The last one downloaded, by ${actorName(proposal.actor_id)}, still shows ${proposalLeft.length === 1 ? "a [bracket]" : `${proposalLeft.length} [brackets]`}: ${refList(proposalLeft)}. Fill ${proposalLeft.length === 1 ? "it" : "them"} in and download it again, or finish ${proposalLeft.length === 1 ? "it" : "them"} in Word.`,
           },
         ]
       : []),
