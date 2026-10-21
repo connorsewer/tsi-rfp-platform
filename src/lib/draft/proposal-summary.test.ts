@@ -5,7 +5,7 @@ import { stubRun } from "@/lib/ai-gateway/stub-run";
 import { drain } from "@/lib/chain/queue";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { proposalSettings, saveProposalSettings, saveSummaryChoice, summarySaidBy, summaryWriter, SUMMARY_DRAFTER } from "@/lib/export/proposal/build";
+import { confirmSummaryWords, proposalSettings, saveProposalSettings, saveSummaryChoice, summarySaidBy, summaryWriter, SUMMARY_DRAFTER } from "@/lib/export/proposal/build";
 import { afterDrafting, draftProposalSummary, keepAnswersFigures, startSummaryDraft, summaryDraftPlan } from "./proposal-summary";
 
 // D-265: with no summary question in the RFP, Signet writes the proposal's summary page from the answers.
@@ -71,6 +71,16 @@ describe("the proposal's executive summary, drafted from the answers (D-265)", (
     const later = proposalSettings(db, rfp_id).settings;
     saveProposalSettings(db, { rfp_id, actor_id: "neil.carter", choices: { ...later, fields: { ...later.fields, response_title: "Recovery" } } });
     expect(summaryWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "joanna.neal" });
+  });
+
+  it("is a person's once they confirm its words as they stand, which only a draft of Signet's takes", async () => {
+    const { db, rfp_id } = seed();
+    expect(confirmSummaryWords(db, { rfp_id, actor_id: "joanna.neal" }).ok).toBe(false);
+    await draftProposalSummary(db, gatewayOf(ok()), { rfp_id, correlation_id: "c1" });
+    expect(confirmSummaryWords(db, { rfp_id, actor_id: "joanna.neal" })).toEqual({ ok: true, message: "Confirmed. The summary's words are yours now." });
+    expect(summaryWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "joanna.neal" });
+    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ lead: SUMMARY.lead, summary: SUMMARY.summary });
+    expect(summaryDraftPlan(db, rfp_id).why).toMatch(/A person wrote the summary/);
   });
 
   it("keeps words a person saved while it was writing", async () => {

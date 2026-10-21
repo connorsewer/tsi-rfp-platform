@@ -434,6 +434,25 @@ export function saveDraftedSummary(db: Db, input: { rfp_id: string; lead: string
 }
 
 /**
+ * D-265. A person read Signet's draft and keeps its words as they stand: from now on they are the
+ * person's (`summaryWriter`), so Signet leaves them and the page stops calling them a draft. Only
+ * while they are still Signet's; the words themselves don't change.
+ */
+export function confirmSummaryWords(db: Db, input: { rfp_id: string; actor_id: string }): { ok: boolean; message: string } {
+  if (summaryWriter(db, input.rfp_id)?.by !== "signet") return { ok: false, message: "The summary isn't Signet's draft now, so there is nothing to confirm." };
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "proposal.settings_saved",
+    actor_id: input.actor_id,
+    actor_type: "user",
+    correlation_id: `proposal-${input.rfp_id}`,
+    related_object_type: "proposal",
+    metadata: { choices: savedChoices(db, input.rfp_id), changed: ["lead", "summary"], confirmed_words: true },
+  });
+  return { ok: true, message: "Confirmed. The summary's words are yours now." };
+}
+
+/**
  * D-265. Who last wrote the summary page's words: Signet (its draft, which a person hasn't read for
  * them) or a person, from the newest save that changed the lead or the summary. Null while nobody has.
  */

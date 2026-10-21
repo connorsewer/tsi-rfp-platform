@@ -63,6 +63,8 @@ export interface ProposalFormProps {
   summaryDraft?: SummaryDraftView | null;
   /** D-265. Drafts the summary page from the answers, charged to the person; absent for someone who can't. */
   redraft?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
+  /** D-265. Keeps Signet's draft as the person's own words; absent for someone who can't. */
+  confirmWords?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
   /** D-241. What the template's "RFP No." reads for this RFP's type: "RFQ", "ITB", "Solicitation". */
   rfxWord?: string;
   /** People, so picking a contact's name fills their title, email and phone. */
@@ -215,7 +217,7 @@ function SummaryLimit({
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, rfxWord = "RFP", people = [] }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, rfxWord = "RFP", people = [] }: ProposalFormProps) {
   const router = useRouter();
   const [s, setS] = useState(settings);
   // D-265: until a person says it, the proposal has a summary with the limit Signet read; saving the page doesn't say it for them.
@@ -235,9 +237,11 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   }
   const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
   const [drafting, startDrafting] = useTransition();
+  const [confirming, startConfirming] = useTransition();
   const [draftError, setDraftError] = useState<string | null>(null);
-  // D-265: Signet's draft reads as a suggestion until someone changes its words.
-  const signets = summaryDraft?.writer === "signet" && s.fields.lead === base.fields.lead && s.fields.summary === base.fields.summary;
+  // D-265: Signet's draft reads as a suggestion until someone changes its words or confirms them.
+  const untouched = s.fields.lead === base.fields.lead && s.fields.summary === base.fields.summary;
+  const signets = summaryDraft?.writer === "signet" && untouched;
   // While Signet drafts the summary, the page looks again every few seconds; a change still to save keeps its words.
   useEffect(() => {
     if (!summaryDraft?.running) return;
@@ -596,7 +600,28 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                       {summaryFrom.page_limit ? `, drafted to its ${summaryFrom.page_limit.toLocaleString()}-page limit` : ""}.{" "}
                     </>
                   ) : summaryDraft?.writer === "signet" ? (
-                    <>Signet&apos;s draft, from {summaryDraft.answers.toLocaleString()} of this RFP&apos;s answers. Read it before it goes out; once you change it, it&apos;s yours and Signet leaves it.{" "}</>
+                    <>
+                      Signet&apos;s draft, from {summaryDraft.answers.toLocaleString()} of this RFP&apos;s answers. Read it before it goes out; once you change it or confirm it, it&apos;s yours and Signet leaves it.{" "}
+                      {confirmWords && signets && (
+                        <>
+                          <button
+                            type="button"
+                            className={LINK_ALONE}
+                            disabled={confirming}
+                            onClick={() =>
+                              startConfirming(async () => {
+                                const r = await confirmWords(rfpId);
+                                setDraftError(r.ok ? null : r.message);
+                                if (r.ok) router.refresh();
+                              })
+                            }
+                          >
+                            Confirm words
+                          </button>
+                          .{" "}
+                        </>
+                      )}
+                    </>
                   ) : summaryDraft?.writer === "person" ? (
                     <>This RFP asks for no executive summary of its own. A person wrote this one, so Signet leaves it.{" "}</>
                   ) : (
@@ -610,7 +635,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               rows={10}
               {...field}
             />
-            {!summaryFrom && redraft && summaryDraft && summaryDraft.writer !== "person" && (
+            {/* Once a person has changed the words, here or saved, Signet leaves them: no Redraft over them. */}
+            {!summaryFrom && redraft && summaryDraft && summaryDraft.writer !== "person" && (untouched || summaryDraft.running) && (
               <div className="flex flex-col items-start gap-1.5">
                 <Button
                   type="button"

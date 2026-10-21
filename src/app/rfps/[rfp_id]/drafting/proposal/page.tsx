@@ -13,7 +13,7 @@ import { LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES, signersFor } from "@/li
 import { takesWord } from "@/lib/export/takes-word";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
-import { redraftSummaryAct, saveProposalAct } from "./actions";
+import { confirmSummaryWordsAction, redraftSummaryAct, saveProposalAct } from "./actions";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
 
@@ -82,6 +82,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         summarySaidBy={said ? actorName(said.actor_id, peopleNames(db)) : null}
         summaryDraft={{ writer: writer?.by ?? null, at: writer?.by === "signet" ? writer.at : null, answers: writer?.by === "signet" ? writer.drafted.answers : plan.answers, why: plan.why, running: plan.running, last: lastSummaryDraft(db, rfp_id) }}
         redraft={canDraft ? (redraftSummaryAct as never) : undefined}
+        confirmWords={canDraft ? confirmSummaryWordsAction : undefined}
         rfxWord={solicitationWord(rfp.rfx_type)}
         people={db.select({ name: people.name, title: people.title, email: people.email, phone: people.phone }).from(people).orderBy(asc(people.name)).all()}
       />
