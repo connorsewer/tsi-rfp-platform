@@ -35,17 +35,13 @@ export function DraftSmeSheet({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button type="button" variant="outline" size="sm">
-            Ask an expert
-            <ChevronDown aria-hidden />
-          </Button>
+        <DropdownMenuTrigger render={<Button type="button" variant="outline" size="sm" />}>
+          Ask an expert
+          <ChevronDown aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => setAsking({})}>Ask a question</DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href={`/rfps/${rfpId}/requirements?send=pick`}>Send a document…</Link>
-          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setAsking({})}>Ask a question</DropdownMenuItem>
+          <DropdownMenuItem render={<Link href={`/rfps/${rfpId}/requirements?send=pick`} />}>Send a document…</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={() => setAsking(null)} domains={domains} askTo={askTo} fields={{}} requirements={requirements} action={draft} link={link} />
