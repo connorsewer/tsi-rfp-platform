@@ -153,6 +153,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
       );
       if (reviewers.length === 0) return <div data-page-bleed className="@container/bench flex h-full min-h-0 flex-col">{detail}</div>;
       return (
+        <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
         <Workbench
           narrow="stack"
           listLabel="Reviewers"
@@ -175,6 +176,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         >
           {detail}
         </Workbench>
+        </div>
       );
     })()}
     </FiguresProvider>
