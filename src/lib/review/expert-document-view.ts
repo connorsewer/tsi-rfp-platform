@@ -60,6 +60,8 @@ export interface DocPage {
   next: { id: string; label: string | null } | null;
   closed: boolean;
   file: boolean;
+  /** A person asked only to confirm answers this one item for the whole range; every row is context. */
+  confirm: DocItem | null;
 }
 
 /** The documents sent to the person on the link's RFP, newest first. */
@@ -79,6 +81,9 @@ export function senderOf(db: Db, actor_id: string): { name: string; email: strin
 }
 
 const ANSWERABLE = new Set(["awaiting_response", "overdue", "answered", "approved_for_dispatch"]);
+
+/** The key of a confirm-only item on a whole file, which sits on no row. */
+const WHOLE = "whole";
 
 /** The items of a document on the person's link, by requirement. */
 function itemsOf(db: Db, doc: ExpertDocumentRow, token: string): Map<string, DocItem> {
@@ -104,12 +109,13 @@ function itemsOf(db: Db, doc: ExpertDocumentRow, token: string): Map<string, Doc
   for (const q of qs) {
     const r = reviews.get(q.sme_question_id);
     // A question passed to someone else leaves this person's document.
-    if (!r || !q.requirement_id || q.sme_person_id !== doc.person_id) continue;
-    out.set(q.requirement_id, {
+    if (!r || q.sme_person_id !== doc.person_id) continue;
+    if (!q.requirement_id && doc.ask_kind !== "confirm_only") continue;
+    out.set(q.requirement_id ?? WHOLE, {
       sme_question_id: q.sme_question_id,
       review_id: r.review_id,
       entry: entryRef(token, r.review_id),
-      kind: gates.has(q.requirement_id) ? "gate" : "question",
+      kind: doc.ask_kind === "confirm_only" || (q.requirement_id && gates.has(q.requirement_id)) ? "gate" : "question",
       answer: q.answer_text,
       answered_at: q.answered_at,
       open: ANSWERABLE.has(q.status) && r.status !== "revoked" && !doc.closed_at,
@@ -122,7 +128,10 @@ function itemsOf(db: Db, doc: ExpertDocumentRow, token: string): Map<string, Doc
 export function documentPage(db: Db, desk: DeskRow, token: string, expert_document_id: string): DocPage | null {
   const doc = db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, expert_document_id)).get();
   if (!doc || doc.rfp_id !== desk.rfp_id || doc.person_id !== desk.person_id) return null;
-  const items = itemsOf(db, doc, token);
+  const found = itemsOf(db, doc, token);
+  // Confirm only: the one item stands above the range, and its rows are there to read.
+  const confirm = doc.ask_kind === "confirm_only" ? ([...found.values()][0] ?? null) : null;
+  const items = confirm ? new Map<string, DocItem>() : found;
   const all = inDocumentOrder(db, doc.rfp_id);
   const fix = labelFixer(db, doc.rfp_id);
   let rows: typeof all;
@@ -157,7 +166,9 @@ export function documentPage(db: Db, desk: DeskRow, token: string, expert_docume
     } else if (r.kind === "heading") cur.rows.push({ type: "section", id: r.requirement_id, label, text: r.requirement_text, level: r.heading_level ?? 1 });
     else cur.rows.push({ type: "context", id: r.requirement_id, label, text: r.requirement_text });
   }
-  const flat = sections.flatMap((s) => s.rows).filter((x): x is Extract<DocRow, { type: "item" }> => x.type === "item");
+  const flat = confirm
+    ? [{ type: "item" as const, id: confirm.sme_question_id, label: null, text: doc.title, item: confirm }]
+    : sections.flatMap((s) => s.rows).filter((x): x is Extract<DocRow, { type: "item" }> => x.type === "item");
   const waiting = flat.find((x) => x.item.open && !x.item.answer?.trim());
   const rfp = db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, doc.rfp_id)).get();
   const person = db.select({ name: people.name }).from(people).where(eq(people.person_id, doc.person_id)).get();
@@ -174,6 +185,7 @@ export function documentPage(db: Db, desk: DeskRow, token: string, expert_docume
     next: waiting ? { id: waiting.id, label: waiting.label } : null,
     closed: !!doc.closed_at,
     file: !!doc.package_item_id,
+    confirm,
   };
 }
 
