@@ -1272,6 +1272,13 @@ export const expert_documents = sqliteTable(
     heading_requirement_id: text(),
     title: text().notNull(),
     mode: text({ enum: ["items", "whole_file"] }).notNull(),
+    /**
+     * What this person is asked. answer_and_confirm: the range's questions to answer and its gates to
+     * confirm, row by row. confirm_only: one "can TSI meet everything in this section?" for the whole
+     * range, with the rows shown for context; their answer counts on every gate inside it (D-271).
+     * Several people can hold the same file or section, one row each.
+     */
+    ask_kind: text({ enum: ["answer_and_confirm", "confirm_only"] }).notNull().default("answer_and_confirm"),
     created_by: text().notNull(),
     created_at: now().notNull(),
     /** When the expert said they were done, and anything they added for the sender; answers can still change after. */

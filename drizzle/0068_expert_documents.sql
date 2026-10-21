@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS `expert_documents` (
 	`heading_requirement_id` text,
 	`title` text NOT NULL,
 	`mode` text NOT NULL,
+	`ask_kind` text DEFAULT 'answer_and_confirm' NOT NULL,
 	`created_by` text NOT NULL,
 	`created_at` text NOT NULL,
 	`finished_at` text,

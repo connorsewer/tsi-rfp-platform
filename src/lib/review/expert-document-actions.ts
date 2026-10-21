@@ -9,7 +9,7 @@ import { emailLink, linkNote } from "@/lib/email/send";
 import { emailOn } from "@/lib/email/setting";
 import { monthDay } from "@/lib/format/date";
 import { makeExpertRequest } from "./expert-desk";
-import { planDocumentSend, sendDocument, type DocumentPlan, type DocumentTarget } from "./expert-document";
+import { planDocumentSend, sendDocument, type AskKind, type DocumentPlan, type DocumentTarget, type OthersRows } from "./expert-document";
 import { closeDocument } from "./expert-document-view";
 
 /**
@@ -25,7 +25,8 @@ const SendInput = z.object({
   package_item_id: z.string().min(1).nullish().describe("The file to send whole, from the RFP's Files page. Null when sending a heading's section."),
   heading_requirement_id: z.string().min(1).nullish().describe("A heading's requirement id, to send only its section. Null when sending a whole file."),
   sme_person_id: z.string().min(1).describe("The person on People who reviews it."),
-  move: z.boolean().nullish().describe("True to move rows someone else owns to this person too; false or null leaves them with their owner."),
+  others: z.enum(["add", "move"]).nullish().describe("Rows someone else owns: add puts them on this person's link too and keeps their owner (the default); move makes this person their owner."),
+  ask_kind: z.enum(["answer_and_confirm", "confirm_only"]).nullish().describe("answer_and_confirm (the default): questions to answer and gates to confirm, row by row; confirm_only: one confirm for the whole range, nothing to answer."),
 });
 type SendInput = z.output<typeof SendInput>;
 
@@ -38,20 +39,26 @@ function targetOf(i: SendInput): DocumentTarget | null {
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** What the send would put on the person's link, in the words the dialog and the card share. */
-export function sendSummary(plan: DocumentPlan, move: boolean): { total: number; gates: number; questions: number; says: string } {
-  const moving = move ? plan.owned_elsewhere : [];
+export function sendSummary(plan: DocumentPlan, others: OthersRows, ask_kind: AskKind = "answer_and_confirm"): { total: number; gates: number; questions: number; says: string } {
+  const first = plan.person.name.split(" ")[0];
+  if (ask_kind === "confirm_only" && plan.mode === "items") {
+    const open = plan.items.length + plan.owned_elsewhere.length + plan.already.length;
+    return { total: open ? 1 : 0, gates: open ? 1 : 0, questions: 0, says: `Ask ${plan.person.name} one thing on their link for this RFP: can TSI meet everything in ${plan.title}? ${first} sees its rows for context and answers nothing else; no row changes owner.` };
+  }
+  const moving = others !== "leave" ? plan.owned_elsewhere : [];
   const gates = plan.items.filter((i) => i.kind === "gate").length + moving.filter((o) => o.requirement.kind !== "question").length + (plan.mode === "whole_file" ? 1 : 0);
   const questions = plan.items.filter((i) => i.kind === "question").length + moving.filter((o) => o.requirement.kind === "question").length;
   const total = gates + questions + plan.already.length;
-  const first = plan.person.name.split(" ")[0];
   const parts = [gates ? `${plural(gates, "gate")} (${first} sees "Can TSI meet this?")` : null, questions ? plural(questions, "question") : null, plan.already.length ? `${plural(plan.already.length, "item")} already on their link` : null].filter(Boolean).join(", ");
   const says =
     plan.mode === "whole_file"
       ? `Add one gate row, "Accept ${plan.title} as written", owned by ${plan.person.name}, and put it on their link for this RFP with the file to open beside it.`
       : `Put ${plural(total, "thing")} from ${plan.title} on ${plan.person.name}'s link for this RFP, in the document's order: ${parts}.`;
-  const left = !move && plan.owned_elsewhere.length ? ` ${plural(plan.owned_elsewhere.length, "row")} that belong to someone else stay with them.` : "";
-  const moved = move && plan.owned_elsewhere.length ? ` ${plural(plan.owned_elsewhere.length, "row")} move from their owners, whose links lose them.` : "";
-  return { total, gates, questions, says: `${says}${left}${moved}` };
+  const owners = [...new Set(plan.owned_elsewhere.map((o) => o.owner))].join(" and ");
+  const left = others === "leave" && plan.owned_elsewhere.length ? ` ${plural(plan.owned_elsewhere.length, "row")} that belong to someone else stay with them.` : "";
+  const added = others === "add" && plan.owned_elsewhere.length ? ` ${plural(plan.owned_elsewhere.length, "row")} ${owners} has stay with ${owners} too.` : "";
+  const moved = others === "move" && plan.owned_elsewhere.length ? ` ${plural(plan.owned_elsewhere.length, "row")} become ${plan.person.name.split(" ")[0]}'s, moved from their owners.` : "";
+  return { total, gates, questions, says: `${says}${left}${added}${moved}` };
 }
 
 export const EXPERT_DOCUMENT_ACTIONS = {
@@ -69,7 +76,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
       if (!target) return refuse("invalid_input", "Pick a file or a heading, not both.");
       const planned = planDocumentSend(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id });
       if (!planned.ok) return refuse("invalid_input", planned.message);
-      const s = sendSummary(planned.plan, !!i.move);
+      const s = sendSummary(planned.plan, i.others ?? "add", i.ask_kind ?? "answer_and_confirm");
       if (!s.total) return refuse("invalid_input", "Nothing there is open to send.");
       const how = emailOn(db) ? "emailed" : "shown once to send yourself";
       return {
@@ -83,7 +90,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
     run: async (i, { db, principal }) => {
       const target = targetOf(i);
       if (!target) return { ok: false, message: "Pick a file or a heading, not both." };
-      const sent = sendDocument(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id, actor_id: principal.actor_id, move: !!i.move });
+      const sent = sendDocument(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id, actor_id: principal.actor_id, others: i.others ?? "add", ask_kind: i.ask_kind ?? "answer_and_confirm" });
       if (!sent.ok) return { ok: false, message: sent.message };
       const r = sent.result;
       const first = r.person.name.split(" ")[0];

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "7faca87c-0e62-4893-83ba-3ec2f224db2a",
+  "id": "6162533b-1912-47e9-8b48-707c00737444",
   "prevId": "0f718f6b-0e9c-47f8-a7e7-e7b8b6a1c848",
   "tables": {
     "accounts": {
@@ -3824,6 +3824,14 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "ask_kind": {
+          "name": "ask_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'answer_and_confirm'"
         },
         "created_by": {
           "name": "created_by",

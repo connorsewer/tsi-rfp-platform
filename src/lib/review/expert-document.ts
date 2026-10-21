@@ -1,6 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { expert_documents, package_items, people, requirement_gates, requirements, review_requests, sme_questions } from "@/lib/domain/schema";
+import { expert_documents, package_items, people, requirement_gates, requirements, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { addRequirement } from "@/lib/extract/edit";
@@ -24,6 +24,11 @@ import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme"
  * row only groups them, so the link can show them together in the document's order. A file not read
  * for requirements has no rows: it goes as one gate row the sender adds ("Accept <file> as written"),
  * which the compliance matrix holds open until someone decides it, with the file to open beside it.
+ *
+ * Several people can hold the same file or section, one `expert_documents` row each (Nikki: UCLA's
+ * Article 8 goes to IT and to Compliance). A row someone else owns stays theirs unless the sender
+ * moves it; `others: "add"` puts it on this person's link too, without taking it from its owner.
+ * A person asked only to confirm (`confirm_only`) gets one item for the whole range, and owns nothing.
  */
 
 export type DocumentTarget = { package_item_id: string; heading_requirement_id?: undefined } | { heading_requirement_id: string; package_item_id?: undefined };
@@ -31,6 +36,9 @@ export type DocumentTarget = { package_item_id: string; heading_requirement_id?:
 type Row = typeof requirements.$inferSelect;
 type Person = typeof people.$inferSelect;
 export type ExpertDocumentRow = typeof expert_documents.$inferSelect;
+export type AskKind = ExpertDocumentRow["ask_kind"];
+/** What happens to rows someone else owns: they stay with them, this person gets them too, or they move. */
+export type OthersRows = "leave" | "add" | "move";
 
 export interface DocumentItem {
   requirement: Row;
@@ -76,6 +84,14 @@ export function wholeFileQuestion(title: string): { subject: string; body: strin
   };
 }
 
+/** What a person asked only to confirm reads: one item for the whole range, the rows beside it. */
+export function confirmOnlyQuestion(title: string): { subject: string; body: string } {
+  return {
+    subject: `${title}: can TSI meet everything in this section?`.slice(0, QUESTION_SUBJECT_MAX),
+    body: `Read the section through; the RFP's words are below the question. Can TSI meet everything it asks, as written? If not, say which part and what it would take.`,
+  };
+}
+
 /** The row a whole file goes as, when it wasn't read for requirements. */
 export const wholeFileText = (title: string) => `Accept "${title}" as written.`;
 
@@ -111,6 +127,13 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
   if (!person) return { ok: false, message: "That person isn't on People." };
   const range = rangeOf(db, input.rfp_id, input.target);
   if (!range.ok) return range;
+  const held = db
+    .select()
+    .from(expert_documents)
+    .where(and(eq(expert_documents.rfp_id, input.rfp_id), eq(expert_documents.person_id, person.person_id)))
+    .all()
+    .find((d) => !d.closed_at && (range.heading ? d.heading_requirement_id === range.heading.requirement_id : !d.heading_requirement_id && d.package_item_id === range.package_item_id));
+  if (held) return { ok: false, message: `${range.title} is already on ${person.name}'s link. Close that review first to send it again.` };
   const base = { title: range.title, package_item_id: range.package_item_id, heading_requirement_id: range.heading?.requirement_id ?? null, person, rows: range.rows };
   const ownable = range.rows.filter((r) => OWNABLE_KINDS.includes(r.kind));
   if (!ownable.length) {
@@ -140,11 +163,15 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
       plan.decided.push(label);
       continue;
     }
+    if (out.has(r.requirement_id)) {
+      plan.already.push({ requirement: r, label, kind });
+      continue;
+    }
     if (r.proposed_domain_owner_id && r.proposed_domain_owner_id !== person.person_id) {
       plan.owned_elsewhere.push({ requirement: r, label, owner_id: r.proposed_domain_owner_id, owner: names.get(r.proposed_domain_owner_id) ?? "someone else" });
       continue;
     }
-    (out.has(r.requirement_id) ? plan.already : plan.items).push({ requirement: r, label, kind });
+    plan.items.push({ requirement: r, label, kind });
   }
   return { ok: true, plan };
 }
@@ -170,28 +197,42 @@ export type DocumentSendResult = { ok: true; result: DocumentSent } | { ok: fals
  * Sends the target to the person. `move` takes rows someone else owns to them too; without it those
  * stay with their owner and off the document. A target with nothing left to send refuses.
  */
-export function sendDocument(db: Db, input: { rfp_id: string; target: DocumentTarget; person_id: string; actor_id: string; move?: boolean; now?: Date }): DocumentSendResult {
+export function sendDocument(
+  db: Db,
+  input: { rfp_id: string; target: DocumentTarget; person_id: string; actor_id: string; others?: OthersRows; ask_kind?: AskKind; now?: Date },
+): DocumentSendResult {
   if (!input.actor_id) return { ok: false, message: "Sending to an expert needs a named person." };
   const closed = closedRefusal(db, input.rfp_id, "changed");
   if (closed) return { ok: false, message: closed };
   const planned = planDocumentSend(db, input);
   if (!planned.ok) return planned;
   const plan = planned.plan;
-  const moving = input.move ? plan.owned_elsewhere.map((o) => ({ requirement: o.requirement, label: o.label, kind: (o.requirement.kind === "question" ? "question" : "gate") as DocumentItem["kind"] })) : [];
-  if (plan.mode === "items" && !plan.items.length && !moving.length && !plan.already.length) {
+  const others = input.others ?? "add";
+  const ask_kind: AskKind = input.ask_kind ?? "answer_and_confirm";
+  const confirming = ask_kind === "confirm_only" && plan.mode === "items";
+  const moving = others !== "leave" ? plan.owned_elsewhere.map((o) => ({ requirement: o.requirement, label: o.label, kind: (o.requirement.kind === "question" ? "question" : "gate") as DocumentItem["kind"] })) : [];
+  if (confirming && !plan.items.length && !plan.owned_elsewhere.length && !plan.already.length) return { ok: false, message: "Nothing there is open to confirm: every gate is decided." };
+  if (plan.mode === "items" && !confirming && !plan.items.length && !moving.length && !plan.already.length) {
     return { ok: false, message: plan.owned_elsewhere.length ? "Every row there belongs to someone else. Move them to send it." : "Nothing there is open to send: every gate is decided." };
   }
+  const whole_row = plan.mode === "whole_file" && plan.package_item_id ? wholeFileRow(db, input.rfp_id, plan.package_item_id) : null;
   try {
     const result = db.transaction((): DocumentSent => {
       let items = [...plan.items, ...moving];
-      if (plan.mode === "whole_file") {
+      if (whole_row) {
+        // Someone else has this file already: the same row goes on this person's link too.
+        items = [{ requirement: whole_row, label: "Whole document", kind: "gate" }];
+      } else if (plan.mode === "whole_file") {
         const added = addRequirement(db, { rfp_id: input.rfp_id, actor_id: input.actor_id, text: wholeFileText(plan.title), label: null, mandatory_level: "mandatory", kind: "instruction" });
         if (!added.ok || !added.requirement_id) throw new Error(added.ok ? "The row wasn't added." : added.message);
         const row = db.select().from(requirements).where(eq(requirements.requirement_id, added.requirement_id)).get()!;
         items = [{ requirement: row, label: "Whole document", kind: "gate" }];
       }
-      // The owner first: an instruction routed to someone becomes the gate they confirm (D-209).
-      const owning = items.filter((i) => i.requirement.proposed_domain_owner_id !== plan.person.person_id).map((i) => i.requirement.requirement_id);
+      // The owner first: an instruction routed to someone becomes the gate they confirm (D-209). A row
+      // with an owner keeps them unless it moves; a person asked only to confirm owns nothing.
+      const owning = confirming
+        ? []
+        : items.filter((i) => (others === "move" || !i.requirement.proposed_domain_owner_id) && i.requirement.proposed_domain_owner_id !== plan.person.person_id).map((i) => i.requirement.requirement_id);
       if (owning.length) {
         const owned = assignQuestionOwners(db, { rfp_id: input.rfp_id, scope: { kind: "rows", requirement_ids: owning }, owner_id: plan.person.person_id, actor_id: input.actor_id, reason: `Sent to ${plan.person.name} with ${plan.title}` });
         if (!owned.ok) throw new Error(owned.error);
@@ -205,6 +246,7 @@ export function sendDocument(db: Db, input: { rfp_id: string; target: DocumentTa
           heading_requirement_id: plan.heading_requirement_id,
           title: plan.title,
           mode: plan.mode,
+          ask_kind,
           created_by: input.actor_id,
           created_at: (input.now ?? new Date()).toISOString(),
         })
@@ -223,13 +265,21 @@ export function sendDocument(db: Db, input: { rfp_id: string; target: DocumentTa
       let replaced = false;
       let due_at: string | null = null;
       const review_ids: string[] = [];
-      for (const it of items) {
-        const r = it.requirement;
-        const gate = gates.get(r.requirement_id);
-        const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : it.kind === "gate" ? gateQuestion(it.label, r.requirement_text) : documentQuestion(it.label, r.requirement_text);
+      // A person asked only to confirm gets one item for the range, on its heading when it has one.
+      const asks: Array<{ requirement: Row | null; words: { subject: string; body: string }; domain: string; gate_id: string | null }> = confirming
+        ? [{ requirement: plan.heading_requirement_id ? (plan.rows.find((r) => r.requirement_id === plan.heading_requirement_id) ?? null) : null, words: confirmOnlyQuestion(plan.title), domain: items[0]?.requirement.category ?? plan.rows[0]?.category ?? "general", gate_id: null }]
+        : items.map((it) => {
+            const r = it.requirement;
+            const gate = gates.get(r.requirement_id);
+            const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : it.kind === "gate" ? gateQuestion(it.label, r.requirement_text) : documentQuestion(it.label, r.requirement_text);
+            return { requirement: r, words, domain: gate?.gate_category ?? r.category, gate_id: gate?.gate_id ?? null };
+          });
+      for (const a of asks) {
+        const r = a.requirement;
+        const words = a.words;
         const drafted = db
           .insert(sme_questions)
-          .values({ rfp_id: input.rfp_id, requirement_id: r.requirement_id, response_item_id: null, domain: gate?.gate_category ?? r.category, sme_person_id: plan.person.person_id, subject: words.subject, body: words.body, status: "pending_dispatch_approval", expert_document_id: document.expert_document_id })
+          .values({ rfp_id: input.rfp_id, requirement_id: r?.requirement_id ?? null, response_item_id: null, domain: a.domain, sme_person_id: plan.person.person_id, subject: words.subject, body: words.body, status: "pending_dispatch_approval", expert_document_id: document.expert_document_id })
           .returning()
           .get();
         recordEvent(db, {
@@ -242,7 +292,7 @@ export function sendDocument(db: Db, input: { rfp_id: string; target: DocumentTa
           new_state: "pending_dispatch_approval",
           related_object_type: "sme_question",
           related_object_id: drafted.sme_question_id,
-          metadata: { domain: drafted.domain, routing: "picked", recipient_name: plan.person.name, requirement_id: r.requirement_id, ...(gate ? { gate_id: gate.gate_id } : {}), from: "document", expert_document_id: document.expert_document_id },
+          metadata: { domain: drafted.domain, routing: "picked", recipient_name: plan.person.name, requirement_id: r?.requirement_id ?? null, ...(a.gate_id ? { gate_id: a.gate_id } : {}), from: "document", expert_document_id: document.expert_document_id },
         });
         const approved = approveDispatch(db, { sme_question_id: drafted.sme_question_id, approved_by: input.actor_id });
         if (!approved.ok) throw new Error(approved.error);
@@ -266,10 +316,10 @@ export function sendDocument(db: Db, input: { rfp_id: string; target: DocumentTa
         reason: null,
         related_object_type: "expert_document",
         related_object_id: document.expert_document_id,
-        metadata: { person_id: plan.person.person_id, recipient_name: plan.person.name, title: plan.title, mode: plan.mode, items: items.length, joined: plan.already.length, moved: moving.length, package_item_id: plan.package_item_id, heading_requirement_id: plan.heading_requirement_id },
+        metadata: { person_id: plan.person.person_id, recipient_name: plan.person.name, title: plan.title, mode: plan.mode, ask_kind, items: asks.length, joined: confirming ? 0 : plan.already.length, others, moved: others === "move" ? moving.length : 0, added: others === "add" ? moving.length : 0, package_item_id: plan.package_item_id, heading_requirement_id: plan.heading_requirement_id },
       });
       // Questions already out to them join the document as they are: same words, same link.
-      const joining = plan.already.map((a) => a.requirement.requirement_id);
+      const joining = confirming ? [] : plan.already.map((a) => a.requirement.requirement_id);
       if (joining.length)
         db.update(sme_questions)
           .set({ expert_document_id: document.expert_document_id })
@@ -280,10 +330,23 @@ export function sendDocument(db: Db, input: { rfp_id: string; target: DocumentTa
         desk = openDeskFor(db, input.rfp_id, plan.person.person_id);
         if (!desk) throw new Error(`${plan.person.name} has no open link for this RFP. Send one of the questions again to make one.`);
       }
-      return { document, person: plan.person, sent: items.length, joined: joining.length, left: input.move ? [] : plan.owned_elsewhere.map((o) => o.label), path, desk, replaced, review_ids, due_at };
+      return { document, person: plan.person, sent: asks.length, joined: joining.length, left: others === "leave" && !confirming ? plan.owned_elsewhere.map((o) => o.label) : [], path, desk, replaced, review_ids, due_at };
     });
     return { ok: true, result };
   } catch (err) {
     return { ok: false, message: err instanceof Error ? err.message : "It wasn't sent. Try again." };
   }
+}
+
+/** The "Accept <file> as written" row an earlier whole-file send added for this file, if any. */
+function wholeFileRow(db: Db, rfp_id: string, package_item_id: string): Row | null {
+  const docs = db
+    .select({ id: expert_documents.expert_document_id })
+    .from(expert_documents)
+    .where(and(eq(expert_documents.rfp_id, rfp_id), eq(expert_documents.package_item_id, package_item_id), eq(expert_documents.mode, "whole_file")))
+    .all()
+    .map((d) => d.id);
+  if (!docs.length) return null;
+  const q = db.select({ requirement_id: sme_questions.requirement_id }).from(sme_questions).where(inArray(sme_questions.expert_document_id, docs)).all().find((x) => x.requirement_id);
+  return q?.requirement_id ? (db.select().from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get() ?? null) : null;
 }
