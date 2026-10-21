@@ -24,6 +24,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { isClosed } from "@/lib/rfp/lifecycle";
+import { count } from "@/lib/format/count";
 
 export const metadata = { title: "Checklist · Signet" };
 export const dynamic = "force-dynamic";
@@ -69,7 +70,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const canWrite = await seesRfpEdits(db, rfp_id);
   const page = submissionPage(db, rfp_id);
   if (!page) notFound();
-  const { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, names, counted, met } = page;
+  const { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, names, counted, met, added } = page;
   const closed = isClosed(rfp.lifecycle_state);
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
@@ -265,7 +266,14 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               ]}
             />
           )}
-          {!authorization && !receipt && <Quiet>Opens once the submission is authorized.</Quiet>}
+          {/* A bid sent outside Signet has no authorization; the final proposal added from the Library is its record of what went. */}
+          {added.map((x) => (
+            <Quiet key={`${x.sent_on}:${x.file}`}>
+              Final proposal added from the Library: <span className="break-all text-foreground">{x.file}</span>, sent {x.sent_label}
+              {x.added_by ? `, added by ${who(x.added_by)}` : ""}. {count(x.answers, "answer")} read from it.
+            </Quiet>
+          ))}
+          {!authorization && !receipt && added.length === 0 && <Quiet>Opens once the submission is authorized.</Quiet>}
           {canWrite ? (
             <Later open={!!authorization && !receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
               <ReceiptForm rfpId={rfp_id} primary={!!authorization && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
