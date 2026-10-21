@@ -72,7 +72,7 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
         />
       </Tiles>
 
-      <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
+      <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
         <ChartCard
           title="Trust by topic"
           note="Usable entries per topic. Stale and set-aside entries are left out."

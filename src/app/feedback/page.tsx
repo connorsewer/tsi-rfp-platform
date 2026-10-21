@@ -1,5 +1,6 @@
 import { MessageSquareText } from "lucide-react";
 import { FeedbackReply } from "@/components/feedback/feedback-reply";
+import { SendFeedbackButton } from "@/components/feedback/send-feedback-button";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
@@ -9,6 +10,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { FEEDBACK_STATUS } from "@/lib/domain/enums";
 import { allFeedback, answersFeedback, KIND_WORDS, markFeedbackSeen, myFeedback, OPEN_STATUSES, STATUS_WORDS, type FeedbackView } from "@/lib/feedback/notes";
+import { countGrouped } from "@/lib/format/count";
 import { monthDayTime } from "@/lib/format/date";
 import { shownMe } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -17,7 +19,7 @@ import { cn } from "@/lib/utils";
 export async function generateMetadata(props: PageProps<"/feedback">) {
   const person = await shownMe();
   const everyone = (await props.searchParams).view === "all" && person.role === "super_admin" && answersFeedback(getDb(), person.actorId);
-  return { title: everyone ? "Everyone's feedback · Signet" : "My feedback · Signet" };
+  return { title: everyone ? "Everyone's feedback · Signet" : "Feedback · Signet" };
 }
 export const dynamic = "force-dynamic";
 
@@ -106,13 +108,13 @@ export default async function FeedbackPage(props: PageProps<"/feedback">) {
   return (
     <PageFrame width="reading">
       <PageHeader
-        title={everyone ? "Everyone's feedback" : "My feedback"}
-        meta={notes.length ? (open ? `${open} open of ${notes.length}` : "None open") : undefined}
+        // P-1, the charter: one title; the tabs say whose notes, and the facts line counts what the view holds.
+        title="Feedback"
+        meta={`${everyone ? countGrouped(notes.length, "note") : `${notes.length.toLocaleString()} sent by you`}${open ? ` · ${open.toLocaleString()} open` : ""}`}
         nav={
           answers ? (
             <SubNav
               label="Whose feedback"
-              variant="segmented"
               items={[
                 { href: "/feedback", label: "Mine", active: !everyone },
                 { href: "/feedback?view=all", label: "Everyone's", active: everyone },
@@ -124,7 +126,9 @@ export default async function FeedbackPage(props: PageProps<"/feedback">) {
       {notes.length === 0 ? (
         <EmptyState icon={MessageSquareText}
           variant="panel"
-          title={everyone ? "Nobody has sent feedback yet." : "You haven't sent feedback yet. Press Feedback at the top of any page to tell the team something's broken, or what you'd like."}
+          className="max-w-measure"
+          title={everyone ? "Nobody has sent feedback yet." : "You haven't sent feedback yet."}
+          action={everyone ? undefined : <SendFeedbackButton />}
         />
       ) : (
         notes.map((n) => <Note key={n.note_id} n={n} answers={answers} showSender={everyone} />)

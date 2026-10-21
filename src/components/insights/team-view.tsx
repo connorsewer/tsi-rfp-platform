@@ -68,7 +68,7 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
         </ChartCard>
       )}
 
-      <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
+      <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
         <ChartCard title="Open work by function" note="Tasks, expert questions and reviews waiting, and who holds them" empty={d.work.length === 0 && "Nothing waiting"}>
           <WorkBars work={d.work} />
         </ChartCard>

@@ -254,10 +254,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Fields · `/rfps/[rfp_id]/extraction`
 - **Job:** Check the fields the system extracted and confirm them.
 - **Who, how often:** The triager, once per RFP.
-- **Primary act:** Confirm fields. "Fill the missing ones" is the secondary and a button in the toolbar. If nothing can be confirmed the press says why.
+- **Primary act:** Confirm a field, in its own row's dock: a person looks at each value and its source before standing behind it, so there is no batch confirm (the dates and the deadline feed Plan, Today and the checklist). "Fill the missing ones" is the toolbar's one button while any field is missing.
 - **Regions, in order:**
   - Count line ("8 of 19 found · 1 confirmed"); the "11 missing" count stays in the tab badge only.
-  - Toolbar: Confirm fields, Fill the missing ones.
+  - Toolbar: Fill the missing ones, while any field is missing.
   - Full-bleed table: Field, Value, Confidence, Status. A row's detail opens in the dock (D-105).
 - **Not here:** The submission deadline is the header's. The files the fields came from are on Files and checks.
 - **Budget at 1280:** Four columns. Only confirmed rows are marked; "Not confirmed" is the quiet majority. At 400, Confidence and Status go to a second line under the value.
