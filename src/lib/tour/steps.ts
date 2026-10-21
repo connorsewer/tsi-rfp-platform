@@ -286,10 +286,10 @@ const INTAKE: TourStep[] = [
   {
     path: "/intake",
     title: "Pick an outcome",
-    body: "Open an item and choose: convert it to an RFP, add it to one on file, route it to an owner, park it, or close it. The AI's pick is marked suggested; a person decides.",
+    body: "Open an item and pick its Outcome: Convert to an RFP, Add to an RFP on file, Route to an owner or Park. The AI's pick is marked suggested; a person decides.",
     anchor: "table[aria-label='Intake queue'], ul[aria-label='Intake queue']",
     next: "Create the RFP, Add to the RFP or Record outcome",
-    names: ["Create the RFP", "Add to the RFP", "Record outcome"],
+    names: ["Convert to an RFP", "Add to an RFP on file", "Route to an owner", "Park", "Create the RFP", "Add to the RFP", "Record outcome"],
   },
   {
     path: "/intake",
