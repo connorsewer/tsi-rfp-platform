@@ -590,7 +590,6 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <Text
               k="summary"
               label="Executive summary"
-              optional
               suggested={signets}
               hint={
                 <>
