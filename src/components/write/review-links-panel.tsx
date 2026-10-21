@@ -29,7 +29,7 @@ export function ReviewLinksPanel({ rows, withdraw }: { rows: ReviewLinkRow[]; wi
     // With none yet the body says so; the first link comes from asking an expert on an answer.
     <Card id="links-h" title="Review links" meta={rows.length || undefined}>
       {rows.length === 0 ? (
-        <EmptyState icon={Link2} className="px-4" title="No review links yet. Ask an expert from an answer to make one." />
+        <EmptyState icon={Link2} className="px-4" title="No review links yet. Ask an expert to make one." />
       ) : (
         <Table inset="card">
           <TableHeader>
