@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { asClause } from "@/lib/export/proposal/clause";
+import { changedSince, nothingChanged, type ChangedChoices } from "@/lib/export/proposal/changed";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 
 /**
@@ -46,7 +47,8 @@ export interface ProposalFormProps {
   unfilled: Array<{ field: string | null; label: string }>;
   counts: { questions: number; answered: number; appendices: number };
   fileName: string;
-  save: (choices: ProposalFormSettings) => Promise<{ ok: boolean; message: string }>;
+  /** Takes only what the page changed; the save keeps the rest. */
+  save: (choices: ChangedChoices) => Promise<{ ok: boolean; message: string }>;
   /** The file is a writer's or a super admin's to take (`takesWord`); anyone else reads the page. */
   canDownload?: boolean;
   /** The client's short name from the RFP's details: what the proposal says after the first mention. */
@@ -202,6 +204,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const summary = s.summary ?? { on: true, pages: summaryRead?.pages ?? null };
   const [dirty, setDirty] = useState(false);
   const edits = useRef(0);
+  // What the page last loaded or saved: a save sends only what differs from it.
+  const base = useRef(settings);
   const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
   const [saving, startSave] = useTransition();
   const [continuing, startContinue] = useTransition();
@@ -248,9 +252,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
 
   const persist = async (auto = false) => {
     const at = edits.current;
+    const sent = s;
+    const changed = changedSince(base.current, sent);
     let r: { ok: boolean; message: string };
     try {
-      r = await save(s);
+      r = nothingChanged(changed) ? { ok: true, message: "" } : await save(changed);
+      if (r.ok) base.current = sent;
     } catch {
       r = { ok: false, message: "Check your connection and press Save." };
     }
