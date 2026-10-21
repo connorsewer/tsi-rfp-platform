@@ -1,0 +1,73 @@
+{
+ "key": "7207c5e6875dc83c17f244e5ef2814d5",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0acce872dfc9b881006ad9350542c887d2ba41f489f69807f4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0acce872dfc9b881006ad9350542c887d2ba41f489f69807f4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0acce872dfc9b881006ad9350542c887d2ba41f489f69807f4",
+   "delta": "The card below is for 1.01’s experience gate, which is still unresolved. [[⟨id:4⟩]] Choose the disposition, write your rationale, and press the card to record it under your name."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0acce872dfc9b881006ad9350542c887d2ba41f489f69807f4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0acce872dfc9b881006ad9350542c887d2ba41f489f69807f4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17325,
+     "noCache": 3,
+     "cacheRead": 17112,
+     "cacheWrite": 210
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17325,
+     "input_tokens_details": {
+      "cache_write_tokens": 210,
+      "cached_tokens": 17112
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17389
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0acce872dfc9b881006ad935042fa487d2b73883dbe5886d4f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

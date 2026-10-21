@@ -427,11 +427,6 @@ export function RequirementsView({
                 <RequirementDialog rfpId={rfpId} save={edit.add} />
                 {/* D-243: places nobody has confirmed that send an answer somewhere other than Word; any writer confirms them all at once, or reads the RFP's instructions for them (D-248). */}
                 {edit.confirmPlaces && edit.place && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} said={f.places_said} instructions={f.instructions} confirm={edit.confirmPlaces} place={edit.place} read={edit.readPlaces} unread={edit.unreadPlaces} unconfirm={edit.unconfirmPlaces} />}
-                {experts?.send && experts.targets && (
-                  <Button type="button" size="sm" variant="outline" onClick={() => void setP({ send: "pick" })}>
-                    Send to an expert…
-                  </Button>
-                )}
                 <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />
                 {f.questions > 0 && <CheckCoverageInMore rfpId={rfpId} coverage={data.coverage} read={readCoverage} />}
               </>
