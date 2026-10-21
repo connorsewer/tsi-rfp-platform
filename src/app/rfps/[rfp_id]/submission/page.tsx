@@ -23,7 +23,7 @@ import { confirmInstructionAction, suggestPlacementsAction, submitAuthorization,
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
-import { isClosed } from "@/lib/rfp/lifecycle";
+import { isClosed, isDone } from "@/lib/rfp/lifecycle";
 import { count } from "@/lib/format/count";
 
 export const metadata = { title: "Checklist · Signet" };
@@ -72,6 +72,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   if (!page) notFound();
   const { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, names, counted, met, added } = page;
   const closed = isClosed(rfp.lifecycle_state);
+  // Submitted or closed (often by the CRM, for a bid sent outside Signet): authorizing is refused from here on, so no form offers it.
+  const pastSubmission = isDone(rfp.lifecycle_state);
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
 
@@ -99,7 +101,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const blockingCount = unmet.length;
   const foldedRows = closed ? [] : checklist.filter((i) => !open(i));
   const shownRows = closed ? checklist : checklist.filter(open);
-  const authorizeN = canWrite && submitCard && !authorization ? 3 : 2;
+  const showSubmitChecks = canWrite && !!submitCard && !authorization && !pastSubmission;
+  const authorizeN = showSubmitChecks ? 3 : 2;
   const row = (item: (typeof checklist)[number]) => {
     const isOpen = open(item);
     const blocking = item.blocking && !item.ok && !item.unchecked;
@@ -163,7 +166,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             </span>
           )}
           {canWrite && item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
-          {canWrite && item.key === "submit_checks" && !item.ok && submitCard && !authorization && (
+          {showSubmitChecks && item.key === "submit_checks" && !item.ok && (
             <span className="mt-1 block">
               <TextLink href="#s-checks">Confirm them under Submit checks</TextLink>
             </span>
@@ -200,9 +203,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   return (
     <PageFrame width="full">
       <SectionKeys
-        acts={[
-          { key: "a", label: "Authorize the submission", target: "#authorize-form" },
-        ]}
+        acts={pastSubmission ? [] : [{ key: "a", label: "Authorize the submission", target: "#authorize-form" }]}
       />
       <StageColumns rail={rail} railLabel="Readiness and the next act">
         <div className="flex flex-col gap-card-gap">
@@ -226,7 +227,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           <ComplianceMatrix rfpId={rfp_id} rows={matrix.rows} met={matrix.met} downloadHref={`/rfps/${rfp_id}/submission/matrix`} confirm={confirmInstructionAction} placements={placements} suggest={suggestPlacementsAction} />
         </Section>
 
-        {canWrite && submitCard && !authorization && (
+        {showSubmitChecks && submitCard && (
           <Section n={2} id="s-checks" title="Submit checks">
             <StageChecks rfpId={rfp_id} {...submitCard} confirm={confirmChecks} setMethod={setMethodAction} quiet />
           </Section>
@@ -244,7 +245,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               ]}
             />
           )}
-          {!canWrite ? (
+          {pastSubmission ? (
+            !authorization && <Quiet>Already submitted or closed, so there&rsquo;s nothing to authorize here.</Quiet>
+          ) : !canWrite ? (
             !authorization && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitAuthorization" act="record the authorization" />
           ) : authorization ? (
             <Later open={false} summary="Authorize again (a new record; this one is kept)">
@@ -269,12 +272,13 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {/* A bid sent outside Signet has no authorization; the final proposal added from the Library is its record of what went. */}
           {added.map((x) => (
             <Quiet key={`${x.sent_on}:${x.file}`}>
-              Final proposal added from the Library: <span className="break-all text-foreground">{x.file}</span>, sent {x.sent_label}
+              Final proposal added from the Library: <span className="break-all text-foreground">{x.file}</span>, sent to the buyer {x.sent_label}
               {x.added_by ? `, added by ${who(x.added_by)}` : ""}. {count(x.answers, "answer")} read from it.
             </Quiet>
           ))}
-          {!authorization && !receipt && added.length === 0 && <Quiet>Opens once the submission is authorized.</Quiet>}
-          {canWrite ? (
+          {!authorization && !receipt && !pastSubmission && <Quiet>{added.length ? "Record receipt opens once the submission is authorized." : "Opens once the submission is authorized."}</Quiet>}
+          {/* A receipt points at an authorization, so with none past submission there is nothing to record it against. */}
+          {pastSubmission && !authorization ? null : canWrite ? (
             <Later open={!!authorization && !receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
               <ReceiptForm rfpId={rfp_id} primary={!!authorization && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
             </Later>
