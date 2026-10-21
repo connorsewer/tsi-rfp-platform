@@ -83,7 +83,7 @@ export function SubNav({
       nav.removeEventListener("scroll", check);
     };
   }, [tabs, activeHref]);
-  const mask = fade.end && !fade.start ? "[mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)]" : fade.start && !fade.end ? "[mask-image:linear-gradient(to_left,black_calc(100%-24px),transparent)]" : fade.start && fade.end ? "[mask-image:linear-gradient(to_right,transparent,black_24px,black_calc(100%-24px),transparent)]" : "";
+  const mask = fade.end && !fade.start ? "[mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)]" : fade.start && !fade.end ? "[mask-image:linear-gradient(to_left,black_calc(100%-40px),transparent)]" : fade.start && fade.end ? "[mask-image:linear-gradient(to_right,transparent,black_40px,black_calc(100%-40px),transparent)]" : "";
   return (
     <nav ref={ref} aria-label={label} className={cn(tabs ? cn(TABS, rule && RULE, mask) : TRACK, className)}>
       {items.map((it) => (
