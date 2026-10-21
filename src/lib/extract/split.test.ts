@@ -26,6 +26,7 @@ const order = (db: Db, rfp_id: string) => inDocumentOrder(db, rfp_id).map((r) =>
 describe("splitRow", () => {
   it("splits a heading off a question with a draft: the question keeps its row, draft and owner, the heading goes above with the buyer's number", () => {
     const { db, rfp_id, overview } = setup();
+    db.update(requirements).set({ passage_ids: ["p-overview"] }).where(eq(requirements.requirement_id, overview.requirement_id)).run();
     const r = splitRow(db, { rfp_id, requirement_id: overview.requirement_id, second_starts: "Description of", first_kind: "heading", first_level: 2, second_kind: "question", actor_id: "nikki.parker" });
     expect(r).toMatchObject({ ok: true, requirement_id: overview.requirement_id });
     expect(order(db, rfp_id)).toEqual([
@@ -36,6 +37,7 @@ describe("splitRow", () => {
     ]);
     const kept = db.select().from(requirements).all().find((x) => x.requirement_id === overview.requirement_id)!;
     expect(kept).toMatchObject({ kind: "question", proposed_domain_owner_id: "p-aa", source_label: null });
+    expect([inDocumentOrder(db, rfp_id)[1].passage_ids, kept.passage_ids]).toEqual([["p-overview"], ["p-overview"]]);
     expect(db.select().from(response_items).all()[0].requirement_id).toBe(overview.requirement_id);
     // Both rows are a person's, so Read again keeps them.
     const touched = touchedRequirementIds(db, rfp_id);

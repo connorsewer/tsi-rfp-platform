@@ -9,6 +9,7 @@ import { readPassages } from "@/lib/ingest/passages/store";
 import type { LayoutReader } from "@/lib/ingest/passages/types";
 import { decomposeRequirements } from "./requirements";
 import { rereadRequirements } from "./reread";
+import { passagesGone } from "./requirements-view";
 import { createExtractStubGateway } from "./stub-gateway";
 
 /**
@@ -47,5 +48,11 @@ describe("Read again after the PDF reader's version went up", () => {
     expect(reads).toEqual(idsBefore);
     const textsAfter = db.select({ t: requirements.requirement_text }).from(requirements).all().map((r) => r.t).sort();
     expect(textsAfter).toEqual(textsBefore);
+    // So no worked row is marked as cut differently; one whose passage the read no longer has is.
+    const rows = db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all();
+    expect(passagesGone(db, rows).size).toBe(0);
+    const [first] = worked;
+    db.update(requirements).set({ passage_ids: ["a-passage-the-new-read-cut-differently"] }).where(eq(requirements.requirement_id, first.requirement_id)).run();
+    expect([...passagesGone(db, db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all())]).toEqual([first.requirement_id]);
   }, 120_000);
 });
