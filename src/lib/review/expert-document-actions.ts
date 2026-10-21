@@ -25,8 +25,8 @@ const SendInput = z.object({
   package_item_id: z.string().min(1).nullish().describe("The file to send whole, from the RFP's Files page. Null when sending a heading's section."),
   heading_requirement_id: z.string().min(1).nullish().describe("A heading's requirement id, to send only its section. Null when sending a whole file."),
   sme_person_id: z.string().min(1).describe("The person on People who reviews it."),
-  others: z.enum(["add", "move"]).nullish().describe("Rows someone else owns: add puts them on this person's link too and keeps their owner (the default); move makes this person their owner."),
-  ask_kind: z.enum(["answer_and_confirm", "confirm_only"]).nullish().describe("answer_and_confirm (the default): questions to answer and gates to confirm, row by row; confirm_only: one confirm for the whole range, nothing to answer."),
+  others: z.enum(["add", "move"]).nullish().describe("Rows someone else owns: add puts them on this person's link too and keeps their owner; move makes this person their owner; or null for add."),
+  ask_kind: z.enum(["answer_and_confirm", "confirm_only"]).nullish().describe("answer_and_confirm (the default): questions to answer and gates to confirm, row by row; confirm_only: one confirm for the whole range, nothing to answer; or null for answer_and_confirm."),
 });
 type SendInput = z.output<typeof SendInput>;
 
@@ -124,7 +124,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "reversed",
-    input: z.object({ rfp_id, expert_document_id: z.string().min(1).describe("The document's id, from the RFP's Requirements page (documents[].id).") }),
+    input: z.object({ rfp_id, expert_document_id: z.string().min(1).describe("The document's id, from the RFP's Requirements page (sent_to_experts[].id).") }),
     preview: (i, { db }) => {
       const doc = docOn(db, i);
       if (!doc) return refuse("invalid_input", NO_DOCUMENT);
@@ -151,7 +151,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, expert_document_id: z.string().min(1).describe("The document's id, from the RFP's Requirements page (documents[].id).") }),
+    input: z.object({ rfp_id, expert_document_id: z.string().min(1).describe("The document's id, from the RFP's Requirements page (sent_to_experts[].id).") }),
     person: [],
     preview: (i, { db }) => {
       const doc = docOn(db, i);

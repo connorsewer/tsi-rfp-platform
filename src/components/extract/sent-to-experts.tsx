@@ -1,0 +1,157 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Avatar } from "@/components/tsi/avatar";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { LinkBox } from "@/components/write/link-box";
+import { monthDay } from "@/lib/format/date";
+import { cn } from "@/lib/utils";
+import type { GateAskPacket } from "./gate-ask";
+import type { SendAct } from "./send-to-expert";
+
+/** One document sent to an expert, as the Requirements page lists it. */
+export interface SentDocument {
+  id: string;
+  title: string;
+  person: { id: string; name: string };
+  confirm_only: boolean;
+  answered: number;
+  total: number;
+  open: number;
+  due_at: string | null;
+  finished_at: string | null;
+  finished_note: string | null;
+  closed_at: string | null;
+}
+
+type DocAct = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; packets?: GateAskPacket[] }>;
+
+const first = (name: string) => name.split(" ")[0];
+
+/**
+ * D-270: the files and sections sent whole to experts on this RFP, newest first, each on one line: who has it, how far
+ * they are, and whether they said they're done. Close review turns their page read only; New link replaces a lost link.
+ */
+export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; docs: SentDocument[]; close?: DocAct; newLink?: SendAct }) {
+  const [pending, start] = useTransition();
+  const [link, setLink] = useState<{ message: string; packets: GateAskPacket[] } | null>(null);
+  const [asking, setAsking] = useState<SentDocument | null>(null);
+  const router = useRouter();
+  if (!docs.length) return null;
+  const run = (act: DocAct, id: string, onLink: boolean) => {
+    const fd = new FormData();
+    fd.set("expert_document_id", id);
+    start(async () => {
+      const r = await act(rfpId, fd);
+      router.refresh();
+      if (!r.ok) {
+        if (onLink) setLink({ message: r.message, packets: [] });
+        else toast.error(r.message);
+        return;
+      }
+      if (onLink && r.packets?.length) {
+        setLink({ message: r.message, packets: r.packets });
+        return;
+      }
+      toast(r.message);
+    });
+  };
+  return (
+    <section aria-labelledby="sent-to-experts" className="flex flex-col gap-1.5">
+      <h2 id="sent-to-experts" className="text-meta font-semibold text-muted-foreground">
+        Sent to experts
+      </h2>
+      <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
+        {docs.map((d) => {
+          const state = d.closed_at ? "Closed" : d.finished_at ? `${first(d.person.name)} is done` : d.confirm_only ? (d.answered ? "Answered" : "Waiting") : `${d.answered} of ${d.total} answered`;
+          return (
+            <li key={d.id} data-row={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-table">
+              <Avatar name={d.person.name} id={d.person.id} size="xs" decorative />
+              <span className="min-w-0 flex-1">
+                <b className="font-semibold">{d.title}</b>
+                <span className="text-muted-foreground">
+                  {" · "}
+                  {d.person.name}
+                  {d.confirm_only ? ", only to confirm" : ""}
+                </span>
+                {d.finished_note && !d.closed_at && <span className="block text-meta text-pretty text-muted-foreground">&ldquo;{d.finished_note}&rdquo;</span>}
+              </span>
+              <span className={cn("shrink-0 tabular-nums", d.finished_at && !d.closed_at ? "font-semibold" : "text-muted-foreground")}>
+                {state}
+                {!d.closed_at && !d.finished_at && d.due_at ? ` · due ${monthDay(d.due_at)}` : ""}
+              </span>
+              {!d.closed_at && (close || newLink) && (
+                <span className="flex shrink-0 gap-1">
+                  {newLink && d.open > 0 && (
+                    <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => setAsking(d)}>
+                      New link
+                    </Button>
+                  )}
+                  {close && (
+                    <Button type="button" size="sm" variant={d.finished_at ? "outline" : "ghost"} disabled={pending} onClick={() => run(close, d.id, false)}>
+                      Close review
+                    </Button>
+                  )}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <Dialog
+        open={!!asking || !!link}
+        onOpenChange={(o) => {
+          if (o) return;
+          setAsking(null);
+          setLink(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          {link ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>{link.packets.length ? "New link made" : "No new link"}</DialogTitle>
+                <DialogDescription className="text-pretty">{link.message}</DialogDescription>
+              </DialogHeader>
+              {link.packets.map((p) => (
+                <LinkBox key={p.path} path={p.path} expiresAt={p.expires_at} who={p.reviewer} emailedTo={p.emailed_to} desk />
+              ))}
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setAsking(null);
+                    setLink(null);
+                  }}
+                >
+                  Done
+                </Button>
+              </DialogFooter>
+            </>
+          ) : asking ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>A new link for {asking.person.name}?</DialogTitle>
+                <DialogDescription className="text-pretty">
+                  For when {first(asking.person.name)} lost theirs. Their earlier link for this RFP stops working, for everything on it; the new one opens all of it, answers kept.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setAsking(null)}>
+                  Cancel
+                </Button>
+                <Button type="button" disabled={pending} onClick={() => newLink && run(newLink, asking.id, true)}>
+                  Make a new link
+                </Button>
+              </DialogFooter>
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}

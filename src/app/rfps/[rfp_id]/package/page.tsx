@@ -231,6 +231,12 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                           {canEdit && (
                             <span className="flex items-center gap-1">
                               {readKind && <ReadThisFile rfpId={rfp_id} packageItemId={item.package_item_id} name={name} kind={readKind} read={readFileAction} />}
+                              {/* D-270: the file sent whole to an expert, read for requirements or not; the dialog lives on Requirements. */}
+                              {!superseded && (
+                                <TextLink href={`/rfps/${rfp_id}/requirements?send=file:${item.package_item_id}`} className="px-1 text-meta whitespace-nowrap">
+                                  Send to an expert…
+                                </TextLink>
+                              )}
                               <FileCorrection
                                 rfpId={rfp_id}
                                 save={correctFile}
