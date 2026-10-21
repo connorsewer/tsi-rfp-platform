@@ -378,7 +378,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <a href="#proposal-summary" className="underline-offset-2 hover:underline focus-visible:focus-ring">
               Executive summary
             </a>{" "}
-            is Signet&apos;s draft, not read by a person yet.
+            is Signet&apos;s draft, not confirmed yet.
           </p>
         )}
         <p className="text-meta text-pretty text-muted-foreground">Anything left shows in the file as its [bracket], exactly as the template wrote it, so nothing is guessed.</p>
@@ -599,30 +599,9 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                       From the answer to <TextLink href={`/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(summaryFrom.requirement_id)}`}>{summaryFrom.label ? `question ${summaryFrom.label}` : "the RFP's executive summary question"}</TextLink>
                       {summaryFrom.page_limit ? `, drafted to its ${summaryFrom.page_limit.toLocaleString()}-page limit` : ""}.{" "}
                     </>
-                  ) : summaryDraft?.writer === "signet" ? (
-                    <>
-                      Signet&apos;s draft, from {summaryDraft.answers.toLocaleString()} of this RFP&apos;s answers. Read it before it goes out; once you change it or confirm it, it&apos;s yours and Signet leaves it.{" "}
-                      {confirmWords && signets && (
-                        <>
-                          <button
-                            type="button"
-                            className={LINK_ALONE}
-                            disabled={confirming}
-                            onClick={() =>
-                              startConfirming(async () => {
-                                const r = await confirmWords(rfpId);
-                                setDraftError(r.ok ? null : r.message);
-                                if (r.ok) router.refresh();
-                              })
-                            }
-                          >
-                            Confirm words
-                          </button>
-                          .{" "}
-                        </>
-                      )}
-                    </>
-                  ) : summaryDraft?.writer === "person" ? (
+                  ) : signets ? (
+                    <>Signet&apos;s draft, from {summaryDraft!.answers.toLocaleString()} of this RFP&apos;s answers. Read it before it goes out; once you change it or confirm it, it&apos;s yours and Signet leaves it.{" "}</>
+                  ) : summaryDraft?.writer === "person" || summaryDraft?.writer === "signet" ? (
                     <>This RFP asks for no executive summary of its own. A person wrote this one, so Signet leaves it.{" "}</>
                   ) : (
                     <>This RFP asks for no executive summary of its own, so Signet drafts one from the answers when a drafting run ends.{" "}</>
@@ -638,6 +617,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             {/* Once a person has changed the words, here or saved, Signet leaves them: no Redraft over them. */}
             {!summaryFrom && redraft && summaryDraft && summaryDraft.writer !== "person" && (untouched || summaryDraft.running) && (
               <div className="flex flex-col items-start gap-1.5">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Button
                   type="button"
                   variant="secondary"
@@ -654,6 +634,24 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                 >
                   {summaryDraft.running ? "Drafting…" : summaryDraft.writer === "signet" ? "Redraft from the answers" : "Draft from the answers"}
                 </Button>
+                {/* The person's other choice about Signet's draft: keep its words as theirs. */}
+                {confirmWords && signets && !summaryDraft.running && (
+                  <button
+                    type="button"
+                    className={LINK_ALONE}
+                    disabled={confirming || dirty}
+                    onClick={() =>
+                      startConfirming(async () => {
+                        const r = await confirmWords(rfpId);
+                        setDraftError(r.ok ? null : r.message);
+                        if (r.ok) router.refresh();
+                      })
+                    }
+                  >
+                    Confirm words
+                  </button>
+                )}
+                </div>
                 <p className="text-meta text-pretty text-muted-foreground">
                   {summaryDraft.running
                     ? "Signet is drafting the summary from the answers. It shows above when it's done."

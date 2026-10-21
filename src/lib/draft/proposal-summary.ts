@@ -35,6 +35,13 @@ export interface SummaryDraftPlan {
 
 const latestJob = (db: Db, rfp_id: string) => withExpiry(db.select().from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, PROPOSAL_SUMMARY_KIND))).orderBy(desc(jobs.created_at)).get());
 
+/** A person's words hold the summary page: the newest to write it was a person, and it isn't empty. Cleared, it is Signet's to draft again. */
+export function personHolds(db: Db, rfp_id: string): boolean {
+  if (summaryWriter(db, rfp_id)?.by !== "person") return false;
+  const { lead, summary } = proposalSettings(db, rfp_id).settings.fields;
+  return !!(lead.trim() || summary.trim());
+}
+
 export function summaryDraftPlan(db: Db, rfp_id: string): SummaryDraftPlan {
   const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const running = isJobLive(latestJob(db, rfp_id));
@@ -46,7 +53,7 @@ export function summaryDraftPlan(db: Db, rfp_id: string): SummaryDraftPlan {
     if (!proposalOpen(rfp.state)) return "The proposal opens once the support tier is set on Plan & assign.";
     if (proposalSettings(db, rfp_id).settings.summary?.on === false) return "A person said the proposal has no executive summary.";
     if (summaryQuestion(db, rfp_id)) return "The RFP asks for its own executive summary, so it is drafted as that question's answer.";
-    if (summaryWriter(db, rfp_id)?.by === "person") return "A person wrote the summary, so Signet leaves it as it is. Clear both boxes to have Signet draft it again.";
+    if (personHolds(db, rfp_id)) return "A person wrote the summary, so Signet leaves it as it is. Clear both boxes to have Signet draft it again.";
     if (!bid) return `The summary is written from this RFP's answers. Draft at least ${SUMMARY_MIN_ANSWERS} of them first.`;
     return null;
   })();
@@ -55,15 +62,25 @@ export function summaryDraftPlan(db: Db, rfp_id: string): SummaryDraftPlan {
 
 const NUMBER = /\d[\d,.]*\d%?|\d%?/g;
 const bare = (n: string) => n.replace(/[,%]/g, "").replace(/\.$/, "");
+/** A capitalized word: a name, a place, a product, a certification, or a sentence's first word. */
+const NAME = /\b[A-Z][A-Za-z'’&-]*\b/g;
+/** Words that open a sentence without naming anyone. */
+const OPENERS = new Set(["a", "an", "the", "this", "that", "these", "those", "we", "our", "us", "it", "its", "each", "every", "with", "in", "on", "as", "for", "by", "from", "to", "and", "but", "so", "when", "while", "where", "today", "together", "through", "across", "over", "since", "beyond", "all", "both", "no", "your", "you", "i"]);
 
-/** Sentences carrying a figure no answer has are dropped: the page says only what the answers say. */
-export function keepAnswersFigures(text: string, answers: string): string {
-  const known = new Set((answers.match(NUMBER) ?? []).map(bare));
+/**
+ * Sentences carrying a figure or a name that the answers (or the RFP's own record) don't have are
+ * dropped: the page says only what the bid already says, to a buyer who reads it first.
+ */
+export function keepAnswersWords(text: string, known: string): string {
+  const figures = new Set((known.match(NUMBER) ?? []).map(bare));
+  const words = new Set((known.match(/[A-Za-z][A-Za-z'’&-]*/g) ?? []).map((w) => w.toLowerCase()));
+  const said = (sentence: string) =>
+    (sentence.match(NUMBER) ?? []).every((n) => figures.has(bare(n))) && (sentence.match(NAME) ?? []).every((w) => words.has(w.toLowerCase()) || OPENERS.has(w.toLowerCase()));
   return text
     .split(/\n\s*\n/)
     .map((para) =>
       (para.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g) ?? [para])
-        .filter((sentence) => (sentence.match(NUMBER) ?? []).every((n) => known.has(bare(n))))
+        .filter(said)
         .join("")
         .trim(),
     )
@@ -94,12 +111,14 @@ export async function draftProposalSummary(db: Db, gateway: AiGateway, input: { 
     { rfp_id: input.rfp_id, correlation_id: input.correlation_id },
   );
   if (run.output.status !== "ok" || !run.output.result) return { ok: false, message: run.output.failure?.summary ?? "The summary couldn't be written safely from the answers." };
-  const said = bid.answers.map((a) => a.text).join("\n");
-  const lead = keepAnswersFigures(run.output.result.lead, said);
-  const summary = keepAnswersFigures(run.output.result.summary, said);
+  // What the bid already says: its answers, and the RFP's own record of the buyer and the bid.
+  const known = [...bid.answers.map((a) => a.text), rfp.issuer_name, rfp.client_short_name ?? "", rfp.rfp_name, settings.fields.rfp_title, settings.fields.client, rfp.entity ? COMPANY[rfp.entity] : COMPANY.TSI, rfp.drafting_notes ?? ""].join("\n");
+  const lead = keepAnswersWords(run.output.result.lead, known);
+  const summary = keepAnswersWords(run.output.result.summary, known);
   if (!summary) return { ok: false, message: "The summary couldn't be written from the answers alone." };
-  // Read again after the call: a person who wrote the summary meanwhile keeps their words.
-  if (summaryWriter(db, input.rfp_id)?.by === "person") return { ok: false, message: "A person wrote the summary meanwhile, so it stays as they wrote it." };
+  // Read again after the call: a person who wrote the summary meanwhile, a No, a new summary question or a closed RFP each stop it.
+  const after = summaryDraftPlan(db, input.rfp_id).blocked;
+  if (after) return { ok: false, message: after };
   saveDraftedSummary(db, { rfp_id: input.rfp_id, lead, summary, drafted: { for: currentCharge().owner, answers: bid.answers.length, ai_run_id: run.ai_run_id } });
   return { ok: true, message: `Drafted the executive summary from ${bid.answers.length} answers.` };
 }

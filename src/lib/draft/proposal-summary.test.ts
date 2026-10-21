@@ -6,7 +6,8 @@ import { drain } from "@/lib/chain/queue";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { confirmSummaryWords, proposalSettings, saveProposalSettings, saveSummaryChoice, summarySaidBy, summaryWriter, SUMMARY_DRAFTER } from "@/lib/export/proposal/build";
-import { afterDrafting, draftProposalSummary, keepAnswersFigures, startSummaryDraft, summaryDraftPlan } from "./proposal-summary";
+import { chargeTo, currentCharge } from "@/lib/domain/charge";
+import { afterDrafting, draftProposalSummary, keepAnswersWords, startSummaryDraft, summaryDraftPlan } from "./proposal-summary";
 
 // D-265: with no summary question in the RFP, Signet writes the proposal's summary page from the answers.
 
@@ -55,6 +56,35 @@ describe("the proposal's executive summary, drafted from the answers (D-265)", (
     await draftProposalSummary(db, gw, { rfp_id, correlation_id: "c2" });
     expect(gw.calls[1]).toMatchObject({ buyer: "Cedar Plains", max_words: 900 });
     expect(summaryWriter(db, rfp_id)?.by).toBe("signet");
+  });
+
+  it("drafts again once a person clears both boxes", async () => {
+    const { db, rfp_id } = seed();
+    await draftProposalSummary(db, gatewayOf(ok()), { rfp_id, correlation_id: "c1" });
+    const now = proposalSettings(db, rfp_id).settings;
+    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, lead: "", summary: "" } } });
+    expect(summaryWriter(db, rfp_id)?.by).toBe("person");
+    expect(summaryDraftPlan(db, rfp_id).why).toBeNull();
+    expect(await draftProposalSummary(db, gatewayOf(ok()), { rfp_id, correlation_id: "c2" })).toMatchObject({ ok: true });
+    expect(summaryWriter(db, rfp_id)?.by).toBe("signet");
+  });
+
+  it("stops after the call when a person said No meanwhile", async () => {
+    const { db, rfp_id } = seed();
+    const gw = gatewayOf(ok(), () => saveSummaryChoice(db, { rfp_id, actor_id: "nikki.parker", summary: { on: false, pages: null } }));
+    expect(await draftProposalSummary(db, gw, { rfp_id, correlation_id: "c1" })).toMatchObject({ ok: false, message: expect.stringMatching(/no executive summary/) });
+    expect(summaryWriter(db, rfp_id)).toBeNull();
+  });
+
+  it("charges the call to whoever the run is for: the drafting run's starter, or Redraft's presser", async () => {
+    const owners: string[] = [];
+    const { db, rfp_id } = seed();
+    // The gateway names currentCharge() as the run's spend_owner when the call names none.
+    const gw = gatewayOf(ok(), () => owners.push(currentCharge().owner));
+    await chargeTo({ owner: "neil.carter", via: "button" }, () => afterDrafting(db, gw, { rfp_id, correlation_id: "c1", drafted: 2 }));
+    startSummaryDraft(db, gw, { rfp_id, actor_id: "joanna.neal" });
+    await drain(db);
+    expect(owners).toEqual(["neil.carter", "joanna.neal"]);
   });
 
   it("leaves a person's words alone, even ones written over Signet's draft", async () => {
@@ -124,7 +154,9 @@ describe("the proposal's executive summary, drafted from the answers (D-265)", (
   });
 
   it("drops a sentence with a figure no answer gives", async () => {
-    expect(keepAnswersFigures("We recover 38% more. We cut costs by 25%. We serve 12 states.\n\nSince 1984 we have led.", "rate 38% above; 12 states")).toBe("We recover 38% more. We serve 12 states.");
+    expect(keepAnswersWords("We recover 38% more. We cut costs by 25%. We serve 12 states.\n\nSince 1984 we have led.", "we recover; rate 38% above; serve 12 states")).toBe("We recover 38% more. We serve 12 states.");
+    // A name no answer and no record of the RFP gives goes too.
+    expect(keepAnswersWords("We serve Acme Health. We serve Cedar Plains.", "we serve 12 states; Cedar Plains")).toBe("We serve Cedar Plains.");
     const { db, rfp_id } = seed();
     await draftProposalSummary(db, gatewayOf(ok({ lead: "Proven since 1984.", summary: "We recover 38% more than the state average. We will save you $2,000,000." })), { rfp_id, correlation_id: "c1" });
     expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ lead: "", summary: "We recover 38% more than the state average." });
