@@ -385,6 +385,21 @@ describe("submission", () => {
     expect(checklist.find((i) => i.key === "required_artifacts")!.detail).toContain("Certificate of insurance");
   });
 
+  it("names the brackets the last branded proposal still showed, once one is downloaded, without blocking (D-263)", () => {
+    const { db, rfp } = seed([{ text: "Approved." }]);
+    const items = () => submissionChecklist(db, rfp.rfp_id);
+    expect(items().find((i) => i.key === "branded_proposal")).toBeUndefined();
+    const download = (unfilled: string[]) =>
+      recordEvent(db, { correlation_id: "test", rfp_id: rfp.rfp_id, event_type: "proposal.downloaded", actor_type: "user", actor_id: "nikki.parker", related_object_type: "proposal", metadata: { file_name: "p.docx", unfilled } });
+    download(["[Response Title]", "[One closing line for this RFP]", "[Appendix content: add the exhibit]"]);
+    const left = items().find((i) => i.key === "branded_proposal")!;
+    expect(left).toMatchObject({ ok: false, blocking: false });
+    expect(left.detail).toContain("2 [brackets]: Cover title, Closing line");
+    expect(left.detail).not.toContain("Appendix");
+    download(["[Appendix content: add the exhibit]"]);
+    expect(items().find((i) => i.key === "branded_proposal")).toMatchObject({ ok: true, blocking: false });
+  });
+
   it("lists a gate left undecided after a pursue as a blocking condition", () => {
     const { db, rfp } = seed([{ text: "Approved." }]);
     const req = db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).get()!;

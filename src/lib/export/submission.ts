@@ -23,7 +23,8 @@ import { rfpIs } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
 import { deadlineConfirmation } from "@/lib/rfp/deadline-confirmed";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
-import { recordEvent } from "./paths";
+import { lastEvent, recordEvent } from "./paths";
+import { placeholderField } from "./proposal/build";
 import { packageExhibits } from "@/lib/exhibits/package";
 import { log } from "@/lib/log/logger";
 import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
@@ -113,6 +114,9 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const due = rfp?.submission_deadline ?? null;
   const dueBy = rfp ? deadlineConfirmation(db, rfp) : null;
   const dueWords = due ? formatDeadlineTime(due, rfp?.submission_timezone ?? null) : null;
+  // D-263 part 2: the branded file a person last downloaded, once there is one. Never blocking: the team finishes the letter in Word.
+  const proposal = lastEvent(db, rfp_id, "proposal.downloaded");
+  const proposalLeft = proposal ? brandedLeft(proposal.metadata.unfilled) : [];
 
   return [
     {
@@ -246,6 +250,20 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       blocking: true,
       detail: signed.length > 0 ? signed.map((s) => s.original_filename ?? s.normalized_display_name).join(", ") : "No package item is marked as a submission form.",
     },
+    ...(proposal
+      ? [
+          {
+            key: "branded_proposal",
+            label: "The branded proposal has nothing left to fill",
+            ok: proposalLeft.length === 0,
+            blocking: false,
+            detail:
+              proposalLeft.length === 0
+                ? `Every field is filled in the last one downloaded, by ${actorName(proposal.actor_id)}.`
+                : `The last one downloaded, by ${actorName(proposal.actor_id)}, still shows ${proposalLeft.length === 1 ? "a [bracket]" : `${proposalLeft.length} [brackets]`}: ${refList(proposalLeft)}. Fill ${proposalLeft.length === 1 ? "it" : "them"} on Draft › Proposal and download it again, or in Word.`,
+          },
+        ]
+      : []),
     {
       key: "package_files",
       label: "The package files are exported",
@@ -274,6 +292,12 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
 }
 
 /** The latest "the solicitation asks for no separate artifacts" from a person (S-01). */
+/** The page's own words for each [bracket] a downloaded file still shows. The template's own leftovers (an appendix's content, UAS's third proof point) are Word's to fill, not the page's. */
+function brandedLeft(unfilled: unknown): string[] {
+  const left = Array.isArray(unfilled) ? unfilled.filter((u): u is string => typeof u === "string") : [];
+  return [...new Set(left.map(placeholderField).filter((f) => f.field !== null).map((f) => f.label))];
+}
+
 export function noArtifactsConfirmation(db: Db, rfp_id: string) {
   return db
     .select()

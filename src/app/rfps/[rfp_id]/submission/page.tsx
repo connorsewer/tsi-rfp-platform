@@ -151,6 +151,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               <TextLink href={`/rfps/${rfp_id}/export`}>Submit › Export</TextLink>
             </span>
           )}
+          {!closed && item.key === "branded_proposal" && !item.ok && (
+            <span className="mt-1 block">
+              <TextLink href={`/rfps/${rfp_id}/drafting/proposal`}>Draft › Proposal</TextLink>
+            </span>
+          )}
           {!closed && item.key === "deadline_confirmed" && item.unchecked && (
             <span className="mt-1 block">
               <TextLink href={`/rfps/${rfp_id}/extraction`}>Confirm on Fields</TextLink>
