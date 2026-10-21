@@ -259,8 +259,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
             blocking: false,
             detail:
               proposalLeft.length === 0
-                ? `Every field is filled in the last one downloaded, by ${actorName(proposal.actor_id)}.`
-                : `The last one downloaded, by ${actorName(proposal.actor_id)}, still shows ${proposalLeft.length === 1 ? "a [bracket]" : `${proposalLeft.length} [brackets]`}: ${refList(proposalLeft)}. Fill ${proposalLeft.length === 1 ? "it" : "them"} in and download it again, or finish ${proposalLeft.length === 1 ? "it" : "them"} in Word.`,
+                ? `Every field is filled in the last branded file downloaded, by ${actorName(proposal.actor_id)}.`
+                : `The last branded file downloaded, by ${actorName(proposal.actor_id)}, still shows ${proposalLeft.length === 1 ? "a [bracket]" : `${proposalLeft.length} [brackets]`}: ${refList(proposalLeft)}. Fill ${proposalLeft.length === 1 ? "it" : "them"} in and download it again, or finish ${proposalLeft.length === 1 ? "it" : "them"} in Word.`,
           },
         ]
       : []),
@@ -291,13 +291,13 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   ];
 }
 
-/** The latest "the solicitation asks for no separate artifacts" from a person (S-01). */
 /** The page's own words for each [bracket] a downloaded file still shows. The template's own leftovers (an appendix's content, UAS's third proof point) are Word's to fill, not the page's. */
 function brandedLeft(unfilled: unknown): string[] {
   const left = Array.isArray(unfilled) ? unfilled.filter((u): u is string => typeof u === "string") : [];
   return [...new Set(left.map(placeholderField).filter((f) => f.field !== null).map((f) => f.label))];
 }
 
+/** The latest "the solicitation asks for no separate artifacts" from a person (S-01). */
 export function noArtifactsConfirmation(db: Db, rfp_id: string) {
   return db
     .select()
