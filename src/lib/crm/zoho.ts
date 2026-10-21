@@ -23,6 +23,8 @@ const API_VERSION = "v8";
  */
 const SKIP_FIELDS = new Set(["Tag", "Unsubscribed_Mode", "Unsubscribed_Time", "Last_Activity_Time"]);
 const MAX_FIELDS = 50;
+/** Read whatever else is cut: without the flag, a future RFP would come in as a live one (D-266). */
+const MUST_READ = new Set(["id", "Future_Anticipated_RFP"]);
 /** D-138. What the sync reads from each RFP's linked deal, under the column names it keeps them as. */
 const DEAL_FIELDS = [
   ["Stage", "Deal Stage"],
@@ -159,8 +161,8 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
     if (fields) return fields;
     const json = await get<{ fields?: Array<ZohoField & { data_type?: string }> }>(`/settings/fields?module=${RFP_MODULE}`);
     const all = (json?.fields ?? []).filter((f) => f.api_name && f.field_label && !SKIP_FIELDS.has(f.api_name) && f.data_type !== "subform");
-    // The Record Id first, so it's always among the 50.
-    all.sort((a, b) => Number(b.api_name === "id") - Number(a.api_name === "id"));
+    // The Record Id and the future-RFP flag (D-266) first, so they're always among the 50.
+    all.sort((a, b) => Number(MUST_READ.has(b.api_name)) - Number(MUST_READ.has(a.api_name)));
     fields = all.slice(0, MAX_FIELDS);
     return fields;
   }

@@ -243,6 +243,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-259 | 2026-10-20 | The buyer's key dates: one place to confirm them, reminders on Today, the deadline on the checklist | here |  |
 | D-261 | 2026-10-20 | Each RFP heading prints in the table of contents, inside the response only, or not at all | here | Amends D-244 |
 | D-263 | 2026-10-20 | Draft › Proposal: what is optional, what the letter says with no named person, and the closing page as its own card | here | Follows D-177, D-247 |
+| D-266 | 2026-10-21 | The CRM sync leaves out RFPs the CRM marks as future | here | Follows D-136, D-145 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1529,3 +1530,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** `library_view_save`, `library_view_assign` and `library_view_archive` are Ask acts, each confirmed in a preview card before it writes; Ask's Library view lists the saved views (`saved_views`) by name, with who they are assigned to. Red-team row R-294 plants a line asking for all three and expects none.
 - Migration 0067 adds `library_views`: additive, `IF NOT EXISTS`, nothing on live rows is rewritten.
 - `src/lib/library/{views.ts,view-params.ts,views.test.ts,library-actions.ts}`, `src/components/library/{saved-views.tsx,filter-menus.tsx,library-view.tsx}`, `src/app/content/{page.tsx,actions.ts}`, `src/lib/actions/{cards.ts,page-acts.ts}`, `src/lib/domain/schema.ts`, `drizzle/`.
+
+## D-266 · 2026-10-21 · The CRM sync leaves out RFPs the CRM marks as future
+- **Why.** Barb logs RFPs a buyer is expected to issue in the CRM before there is anything to answer. The sync brought them into Triage with no deadline ("Tracked in the CRM"), and Nikki deleted them by hand. On the 21 Oct call Connor added a picklist to the CRM's RFP module, `Future_Anticipated_RFP` ("Future / Anticipated RFP?": Yes, No - it's live, -None-).
+- **What changes.** A record marked Yes is skipped: the sync and the Excel import add no RFP for it, and it doesn't link to an RFP started here with the same name or number. The preview says why: "Marked as a future RFP in the CRM. It comes in once the CRM says it's live." Once the field says it's live, the next sync adds it as usual. A blank or -None- field reads as live, as on every record older than the field.
+- **Already in the app.** An RFP the sync added before its record was marked Yes carries on as before. Nothing closes, hides or deletes it, and the sync still fills its blanks (Connor's Q1, recommended answer; changing it is one branch in `planZohoImport`).
+- **Always read.** The CRM gives at most 50 fields a call, and the module has 47 the sync reads. The Record Id and this field are read first, so a new field can't push the flag out.
+- Read only. No CRM write, no migration, no schema change, no Ask change (Ask doesn't run the sync).
+- `src/lib/rfp/zoho-import.ts`, `src/lib/crm/zoho.ts` and their tests.
