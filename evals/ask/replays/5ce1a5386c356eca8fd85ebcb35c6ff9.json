@@ -1,0 +1,73 @@
+{
+ "key": "5ce1a5386c356eca8fd85ebcb35c6ff9",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05a21b8e97b92d3e006ad932c9eae887d2801a903e3f2d2cbe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05a21b8e97b92d3e006ad932c9eae887d2801a903e3f2d2cbe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05a21b8e97b92d3e006ad932c9eae887d2801a903e3f2d2cbe",
+   "delta": "On this RFP, use **More for this RFP** beside its name, then **Change owner, lead or writer** to change the deal owner. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05a21b8e97b92d3e006ad932c9eae887d2801a903e3f2d2cbe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05a21b8e97b92d3e006ad932c9eae887d2801a903e3f2d2cbe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14411,
+     "noCache": 3,
+     "cacheRead": 14408,
+     "cacheWrite": 0
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14411,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 14408
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14479
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05a21b8e97b92d3e006ad932c7c25c87d2a1ca2958779bf7e7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

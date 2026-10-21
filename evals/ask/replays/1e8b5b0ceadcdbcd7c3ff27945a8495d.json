@@ -1,0 +1,79 @@
+{
+ "key": "1e8b5b0ceadcdbcd7c3ff27945a8495d",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_095c797302e2b944006ad9325dd85887d289433c2994ff04d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_095c797302e2b944006ad9325dd85887d289433c2994ff04d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_095c797302e2b944006ad9325dd85887d289433c2994ff04d1",
+   "delta": "A super admin assigns a library cleanup list to Joanna on **Library**: choose the saved list in **View**, then select **Assign this view…**. Joanna will find it under **Assigned to me**; assigning the view does not change the entries’ owners. [[/content]]\n\nIf the list has not been saved, set its filters first, then use **View › Save this view…**. As a writer, you can save a view for yourself; a super admin can assign one to Joanna. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_095c797302e2b944006ad9325dd85887d289433c2994ff04d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_095c797302e2b944006ad9325dd85887d289433c2994ff04d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13818,
+     "noCache": 3,
+     "cacheRead": 13652,
+     "cacheWrite": 163
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13818,
+     "input_tokens_details": {
+      "cache_write_tokens": 163,
+      "cached_tokens": 13652
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13929
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_095c797302e2b944006ad9325d004487d2a0472485d2368e00",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

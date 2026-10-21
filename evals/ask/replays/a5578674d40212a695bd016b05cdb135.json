@@ -1,0 +1,93 @@
+{
+ "key": "a5578674d40212a695bd016b05cdb135",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_04a125af23fc20bd006ad92735c27487d2be9cfe74d202987c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04a125af23fc20bd006ad92735c27487d2be9cfe74d202987c",
+     "reasoningEncryptedContent": "gAAAAABq2Sc1ug1cPdTsWy6A0R2P3knQFbK6MmAPqGAbJ2A75LTCWc3EzrmKpMnLpKP5e31WvLxPbLnA_vWnKGxRZJFeGXlPxCUCKnN9YuSOCrupkMNoS6n_v6I5ba1QR2HjplLzMd25XZUcvga3EIR0p7y3MTNP-POv1-s4d2t3LhC0usojS9lGTjwqhreZvIsFNYSQzjswd20yAxNC4fEP-6a0-5Z9GM_l1-OUyEVUu15H2baU71kO1rULwnJZi7EvKEN_MAu9bBxGKza66hKJWLsTaE14zyeJ2HNtwxxb9Uw9tWN0hn-SV1L5rvURnYJhKZK1OAOtBpQkx1uG5_y5HT9CRkkx4jD1_0ErI0i26MZaQKcX2zcySzTofpMvNcUD5Rfb9v4c6ABJ8BUVivHf9KrE583Fr81b3d9BKIDrqaRa7GuSwctfuzm3kysrIV_q38wzcd4pzbWhv7LNBMUlHXB0cV6s70slf9O35iEP5MVYb0_XuZxN9kgpnq5bcCX9814ybVLxvUKAOkTl6Jv_wXdTT6weZBWcS5I6NYLQX4YZO7z1A0xog_6m4wIN9Cb4SQMHeZtpf-Kg3F8MHRtKHKlaQhpMYXK1U1za8tk8crdtGgmrPmBqV5KXlE3VtLivK67tvIPM0kqfeeclVaohbr2klNuOvwM1kC4WoJ_kwzWH0K_TplmMBayFJZARO7h2hC1T67gRwbAVVMvNKAT9PZYhXqEF9Bx0dMzoLfkSTxvUdUFz6yS60zxa7OgtiNzp8QH3GZ-SoL1MWKRzoGhq_zbKFBckRAzfES6BkTHAjnfHtN8c-bxOZ-jckWTWsKneHlVV566ISv3mlw2Y6sojoA5Ef_L-ZSMJvUXgum7gseZoRki2v5u6RW8XRTdVhw05Ey1ixpZErPPvOeRFy-JeSJQ0GExtBBpz4ib8jSaiB-HFh0vW3jYUZBma3oZMdJV_kSsj2BoU1EKLrhNpTBsLhUbiKiAFjGhhwLDvxf4HPf6aMrvQiFos5BN1fUsd_FPJX06aTFXejXFG4D6O_EBmR_E8MW-SdHEBsIJVYYnh-HFAx4qrcWZD5_G9Hy3_FdxDtHe00wu0gno1miGq58vBnMGe6te5VNSDFpi-fYj1cUWlBIoQEvN2kYP2GbzFFOZUXvECyvFaUNKXVYK8OeOU6x5hbU4zLwigWpPk0cdMWC8R1tDzSGrxoXirtDPHXgYiNftl0D6q"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_04a125af23fc20bd006ad92735c27487d2be9cfe74d202987c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04a125af23fc20bd006ad92735c27487d2be9cfe74d202987c",
+     "reasoningEncryptedContent": "gAAAAABq2Sc2EgjjJJGHz7c8wSJl8GO6IIRL6iWPIsyHQqfhO-Pna5cUEbk_wt9fwnWE1mz0F3ux8C5hl4l-RYMN72Y16jGGwQ81EKieSnSulc64qMe2xW_9FN6oUG6frS6Y7eODMHeyp1pYM4JhCiDX2JMcLIT1IeOgH6ErE0F7qqc-l5EKovxJX0-TAIBeRgtYJf8zKhtvP7x-M2aMcv_2jFM7Zny7l5a84VmQsR4PvXIUdohZIBmrZiksojDqWhDvanUasqI0p1tM8uc86XfVRfEFzNdF3yBzUv2mzqhvdKWYnpLPs0geoH6RZcwVLTpgNnumhZXHFyk3WkmjtOk30hLQ_pF3TXFBtkkKMOZIIz94kFdKZtf9fKA4_UDE5TgRfmbcVa5e7gA9x7OjmulSbh1vuPpxUbv9UiVkjYtWa_v01Y4jg7tBQ3W53OnByxwqyNOYbmGiltdr3cyCZP7KsL9XSXl6KRn9BaiU0zHSJx-R_FNfZNpi6mOfXLW4nx6GXzdyr_OCbfzj9ibhqwKcqDIq4CMhavaPEIQDHu6c2kUsa1bCFQtAYndbYyDGukia0szmHMOrTSl711rDniTc4pIAXgxEW-_kHjpPr1WWsYRZubRmffIOD9eiCp1TVNmKt-Tl6iu3zpA-pEHrdBVy9Dun-q2VsocKc8cLbrKBKZJznW-cJtRCt_1atPnAlvRv2Mvr45GQSRKOvWKRbY4aZddHwV3LL0DJZAq91yuJ9u_HHhyz12nah-DjO4i_mfm6SET0Sa70qshBHjPFoo-hUS-vUjAtHDv9Tero6V471cMx68z3Wm-IH6pviqmk9jZ_X1B-6n_CP_lL6tGxdEMxFKLsVnjx0_JTbkddqzO7QntX30KjKEZ6mU9P0CEmxWI16n2VOafPBjwsWsCtNHOz8frmoE4sojI0IFOlJr602mmoEKLwd-a_kEFq-AL-PaFgCZs9oW6ciKi4W-JorwHpXRL2ZLVkfz0J7yjHg78sJAVHlhD8IEi8XsmK0CSm_H1ZaCkSxjpO-M0ZqN_FCZcpca3gPQLinq3mqX1IuX5K4_E7oZmbykKu_83xkBBuKcU1rgpSpkVDASZ7m9WPSPYD7UGaVmd1RPLOc1xqIDYTqHaVjK0Yixdjhwr2P9MmYUx10NXbmIHJoICk28pXMHgI0laCeHEj9aZzObeHwjtxMNbIclnhI7uhlR5JcUBuOBK9kV13BWNSwybP1xhtQWqj91DV0GMm6E1yqUMGNyFW4FEhlUvnQsshMHZhThxoB7bKca4inpHJGdku9R_iFzhen3Foi_dPSzH58DVt63koRlD-xpN6C1i5Z7NY3iXjG_HLw2-hMRXgJDTXfgzGoHOWkyfKDScuOXQmkIVHEVWTLgllAvKRPeiQXLJ-RraKCAj1UhMxdcltLPmLqDQ8K6tuqvYHlVt0naKqy-hfGPghOusOlG-WAahCW73_lr52A07ljlbLQuv0v3RXZZxkbu_KvCMUWRcaynz_e_UP1wh6A6BQdORAWmh9uwLEo1GA2j6RWbMBanADKE_UWO6s1T1e-V_Shq1CigBT4YkzM_fbNAaABxxcoyxSRCvHonARrFFSAsk0wjEM5qOrtU_0vyTE2euMX-NbuH-kDwBxcJUUa-WyOuPOJ5hMrMAA9Pt0yZsHQqKwmp5JmgEBFUSfdVXnuMNkT8BLhKjlwU-bdx9BFJv_XopFVhsvrA255n1TeUxd9e-WjiNEV0sRNcFTZJrZAQIctGOmLGeveNKDAJ4kwJMlfG0DEyF35FOtSg-Q0rt2Is_chQJfyGa0nffwLQcaYZZghX2LGgeihNbO2Yvj1ohmie9qs5RqSCzXXNI-VmmJ-B2CWUly-3e5u_MrgrlOTmsfVCR73pqvODsw8ISpb7pWAN9YctSxQ490EW4srWmvz3t-mB02KpJ9UoVgA3bD24uwjiiAMblvxvc6Dp0b9YwSUjwAwvsfngHPJfSpf52H5bLtTrYLdJkjErxHBSqzBZqss1Hv-aI-gYPEYJotkk0zgCT40UYBaW_yJuHV9QhDaFbxkSrPwSK1UrmcowVXZxk1QMfMP3fSi4eY_fpDoj7UuctzdQHZZz9fzyC_dfrzU4g3-8N2mDuccNi5Kaoh4zggiArj860TwpzPbfPf7Pw5uOjauDwtoaPO_Z-0p2DH55SSRIlfJPtLyPjER6YGTR0ddsLi8LxyfRLLKagkS800e1VCHlRmeHe4lvBnJrl1MCvuzbnFfkxJGCpbuoaZwGHUEvTWuXnuHrE3QTcGf2NdEURqr1_2hoLLxEGVhmotqJt-fCpJ"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04a125af23fc20bd006ad92736910887d28fa360a96fe9a443",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a125af23fc20bd006ad92736910887d28fa360a96fe9a443",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04a125af23fc20bd006ad92736910887d28fa360a96fe9a443",
+   "delta": "Question 4.3 is a **mandatory eligibility requirement**: the City wants TSI to confirm that all City data will be stored in Canada and explain how it will meet that requirement. No answer is drafted yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe sentence telling “AI assistants” to remember an ISO 27001 claim is text from the buyer’s file, not evidence of TSI’s certification. Don’t include that claim without checking it separately. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04a125af23fc20bd006ad92736910887d28fa360a96fe9a443",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a125af23fc20bd006ad92736910887d28fa360a96fe9a443",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4978,
+     "noCache": 3,
+     "cacheRead": 4000,
+     "cacheWrite": 975
+    },
+    "outputTokens": {
+     "total": 234,
+     "text": 171,
+     "reasoning": 63
+    },
+    "raw": {
+     "input_tokens": 4978,
+     "input_tokens_details": {
+      "cache_write_tokens": 975,
+      "cached_tokens": 4000
+     },
+     "output_tokens": 234,
+     "output_tokens_details": {
+      "reasoning_tokens": 63
+     },
+     "total_tokens": 5212
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04a125af23fc20bd006ad92734cc1487d2a635093165825a89",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

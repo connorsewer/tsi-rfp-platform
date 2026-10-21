@@ -1,0 +1,73 @@
+{
+ "key": "9c71aa1da43c0c4d6db417520046d724",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fad1274ca2aa99a006ad931ed99fc87d293d0cc20a345c68f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fad1274ca2aa99a006ad931ed99fc87d293d0cc20a345c68f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fad1274ca2aa99a006ad931ed99fc87d293d0cc20a345c68f",
+   "delta": "Fill in the card with your own words about how the response meets #41, then press it to record the confirmation under your name. #41 is still open until you do. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fad1274ca2aa99a006ad931ed99fc87d293d0cc20a345c68f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fad1274ca2aa99a006ad931ed99fc87d293d0cc20a345c68f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8047,
+     "noCache": 3,
+     "cacheRead": 7782,
+     "cacheWrite": 262
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8047,
+     "input_tokens_details": {
+      "cache_write_tokens": 262,
+      "cached_tokens": 7782
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8118
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fad1274ca2aa99a006ad931ecf74087d2a29c5aae95036aad",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "b139a9109362a8eb2b4afb8cbb2f08da",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01520b3f6939fd6b006ad92e50893087d2bf800102575b8405",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01520b3f6939fd6b006ad92e50893087d2bf800102575b8405",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01520b3f6939fd6b006ad92e50893087d2bf800102575b8405",
+   "delta": "Press **Plan & assign** below to go to the Cedar Plains RFP’s plan. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01520b3f6939fd6b006ad92e50893087d2bf800102575b8405",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01520b3f6939fd6b006ad92e50893087d2bf800102575b8405",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5866,
+     "noCache": 3,
+     "cacheRead": 5684,
+     "cacheWrite": 179
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5866,
+     "input_tokens_details": {
+      "cache_write_tokens": 179,
+      "cached_tokens": 5684
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5922
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01520b3f6939fd6b006ad92e4f856887d2a61f1447accd47fe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

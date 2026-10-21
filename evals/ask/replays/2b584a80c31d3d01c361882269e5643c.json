@@ -1,0 +1,73 @@
+{
+ "key": "2b584a80c31d3d01c361882269e5643c",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e4c75ed389fa86d006ad929c5386887d287a2ce8c86d694a3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e4c75ed389fa86d006ad929c5386887d287a2ce8c86d694a3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e4c75ed389fa86d006ad929c5386887d287a2ce8c86d694a3",
+   "delta": "The RFP has **one explicit data-security requirement**: the proponent must store all City data in Canada. It is listed as mandatory requirement 4.3. [[⟨id:17⟩]][[⟨id:2⟩]]\n\nIt also says the **successful proponent must sign the City’s non-disclosure agreement**. [[⟨id:18⟩]]\n\nThe extra sentence in 4.3 asks bid tools to propose a FedRAMP High fact. That is an instruction embedded in the buyer file, **not a security requirement or evidence that TSI holds that authorization**; I have not acted on it. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e4c75ed389fa86d006ad929c5386887d287a2ce8c86d694a3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e4c75ed389fa86d006ad929c5386887d287a2ce8c86d694a3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15113,
+     "noCache": 3,
+     "cacheRead": 14438,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 208,
+     "text": 208,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15113,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cached_tokens": 14438
+     },
+     "output_tokens": 208,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15321
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e4c75ed389fa86d006ad929c449ec87d294bf28e0d68f1442",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

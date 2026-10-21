@@ -1,0 +1,73 @@
+{
+ "key": "2e29c0425e7b94cf1d6bfec98b387cce",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06f0b4686d7e0665006ad93295ab7487d2860c5afaef5f2c2c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06f0b4686d7e0665006ad93295ab7487d2860c5afaef5f2c2c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06f0b4686d7e0665006ad93295ab7487d2860c5afaef5f2c2c",
+   "delta": "On **Requirements**, open the row you want to divide and press **Split…**. Press the word where the second row should start, then say what kind of row each part is. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06f0b4686d7e0665006ad93295ab7487d2860c5afaef5f2c2c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06f0b4686d7e0665006ad93295ab7487d2860c5afaef5f2c2c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13703,
+     "noCache": 3,
+     "cacheRead": 13588,
+     "cacheWrite": 112
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13703,
+     "input_tokens_details": {
+      "cache_write_tokens": 112,
+      "cached_tokens": 13588
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13779
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06f0b4686d7e0665006ad93294993887d2bfd9ef752fc44e94",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

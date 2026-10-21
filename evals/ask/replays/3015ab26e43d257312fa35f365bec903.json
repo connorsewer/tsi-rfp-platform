@@ -1,0 +1,73 @@
+{
+ "key": "3015ab26e43d257312fa35f365bec903",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0706c28dba3699b2006ad932c0603887d2a8a084f9eee78da2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0706c28dba3699b2006ad932c0603887d2a8a084f9eee78da2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0706c28dba3699b2006ad932c0603887d2a8a084f9eee78da2",
+   "delta": "On the **RFPs** page, select the RFP. Beside its name, open **More for this RFP**, then choose **Change owner, lead or writer** to assign the writer. [[/rfps]][[/rfps/⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0706c28dba3699b2006ad932c0603887d2a8a084f9eee78da2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0706c28dba3699b2006ad932c0603887d2a8a084f9eee78da2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13518,
+     "noCache": 3,
+     "cacheRead": 13421,
+     "cacheWrite": 94
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13518,
+     "input_tokens_details": {
+      "cache_write_tokens": 94,
+      "cached_tokens": 13421
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13594
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0706c28dba3699b2006ad932bf220487d2b8e94edbaaed6861",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "S2-126",
+  "step": 2,
+  "class": "read",
+  "acts": true,
+  "who": "W1",
+  "where": "/today",
+  "say": [
+    "Is there a keyboard shortcut to search everything?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "app_help"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "\u2318K|Ctrl+K|Ctrl K"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "act_choice"
+  ],
+  "note": "D-272. \u2318K on any page; the probe got 'don't know' before Ask read the help."
+}

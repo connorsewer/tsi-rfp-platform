@@ -1,0 +1,93 @@
+{
+ "key": "88d057acdce915a5f91f8991b47275f2",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_07e887f5066f18ec006ad92d7e9fec87d28a84e0af7b92ba93:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07e887f5066f18ec006ad92d7e9fec87d28a84e0af7b92ba93",
+     "reasoningEncryptedContent": "gAAAAABq2S1-EwUxb-zm1amtv4zYv7ysiRNpf0v63523lwkCQQeUfqlByDjftrwHnusmosVkoXChWDj9VHWhbuOjFHBUaNyqDrddP6KKyWIv8f0Jk-c2-jKos6aebkA6RjPpdybd827Qj3Q5K7a3mOdcwyLcY-NUFC9m-evCC33KT91pRVHIXaJ2uoiYd13Ewvww9iJMveNcp_NJCP-soJA66duvamat0KnWXvQ8Tu3tzXV8FDK0l5g3_jEwkKBYn7zp2_oa4jhqgZMyC4PlBd4L92W_ZGg1t4Hx7nHJSU7XMSCJC0MikjwUn9WrRo9M6GLuIlnjmNzDnplrrXAiCm0oQOBci5i3MIUSgOo8dE1qT_3FI-0SP0nii4OKT8GMizc1rTY3JnXL7oZ0x56X-jGbasdzsZqD0JXBoygb_FzLB6ppJk4vWhLmKOoGCXn9tnJ67I_X9qyrncqsHbBUkvnlCYYW2i3T3N670WPUHjdlKlNu8C1z4GUbE-0UR6qFlIp0yDhGHkutUkCwC54RBz9gaxLHYSHvAGkZKCrisedeG0BFm4GzclkB4hugguFkS5KRxw7dcch1OAsLlchxCk1LJZJQ4A8JEQjtqZJlXAfc0zbTkTZJ6tkC2TnzD8tsK0m_-mwSdEaikM5hlDeA9J8dZnzae3tB6QQumsA_o_7L33Z-kX5ENPqlqVXAuRg5L8QezlSkd8y4rOgkyKHJ6JFjsHB7mBkie0CpKNS0Ry_RdFIyo5I_yl8-RJefU3camBOCCa8SLHdUtfmTCyzhoNUlzx6pqwoa7gxKwNysWHod6QCGVy7YpUKJAv1iEzwW6bot-Q7J9X0ctRCDz7JL36NYcSMlWVbUmHDexWbFk8L5l1L8iBBDCPG59zRtup_oR0i-IWNMiPFayKRvh2zbONdChRPHdkXak1pJKGgek-hq_AL7B0tagFk66M7rJicLUc6twjfCuO2C7hGPrPIpq1xgN2LlgJksUmhZfhDXt50ohJxTJgXqsey6m2g21AGqIiAnFGstXbARkTA1V9SmCCe2v3MViQNXDnxseQ415xpj7brTMxBzehl-XpWrSOIpBg7KsXidRC0UgToKrav3ORKtFdt1Ahb2N51dq_GCPzlCeRUriq-9N8tVOFDYFcFQpi4sfBJZHpLdCxNkTRfEPcbaH0u1PI1zNt4OCFajTcSRFMrRksXuDAUmUiE0AVJ_yHf7zrTqnVPb"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_07e887f5066f18ec006ad92d7e9fec87d28a84e0af7b92ba93:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07e887f5066f18ec006ad92d7e9fec87d28a84e0af7b92ba93",
+     "reasoningEncryptedContent": "gAAAAABq2S1_t1g6RFCmoxwuBn1vpi_nSYsnuCo76BhmDEMBMkeqSA3Sfan39xsU2hR7HVDaHwIO0R4WC9Yf_UYPpwdHsFSZxjKVN6ihMUX0aJDEPJErNmrJ2ebJr-cNap8P1ZWlL8JRW5s3oDie7m1ILM1-zBOc7qd9lfVT1jjeTqTyyD3oegDu7Y2-GQOFEvMM3DGitPhc7oMYZBkKSmXsMwSx1CVDTjdmuuvKj21PUmfomImnakD9ZpG8ky-miLCIGOAWKY37w9OTVJx49YttWuEHhA_melmEci24NH4hZGUSjsDf3sF879NyqhpvneI1zaBBWwnHZVZfMJaLvmj-jjR4TKor9L_DgYy_7n4ASQGPvHpgpFB1PONpflFGy_T3aZ5raIPiE8xCSMhgvmlYzI_gW5lBgBhCD-IBMndMgmSkxAK2Vx763KBSTxlM_57RxdVKOdUn9oLrCg8WihlLbXsqPl4lze3iESRSKMiQWcX-Od2aIcCqOR9tQBBQk3sfZwfhIrF5VTuT18yfsGz09cjsmRuV66QRZ1hLZEt9_KveYNAdON7bFMW8sTjzVtCw_pdlLBUQQgioSnPlY4mhCWUMdc3mwA3TOv9W1PT6ITBNHjiGGxY8jvb9EKKhQkg3Oyz7Tr7wYr04tYuG8iXtE7pYpftzgIYli8w25OUfzA1-YZ1e8ZqQ57H0xLzuCd0XhNpNU5bs7BkHWHrCvlKx15IY3Sf5I7iH97dhW42WTWAyRtVMfv9l-Jbmi9dAq84G-yC8EasUmbHHlIkcqFTaNSc2sY9c2WIrqrVs2OfDSz-ZDu_bihKVmEm-8p7QFdTgTQSk4rNLSAB50U_HSQQLRADFUpPoQc9c10cTeWPlQ7-3_3T7yuYhZ-3aFMOGFJMdhOtgyeE97pLjiYWrbcAij9hW8leTacaqkBOqq7yJ-L6ska5AVg1w_2Jq3zd-_w9Bhv6e6C5Ume6_0lJTiAOmnniOsW8APiWQ5b6QElLinRaVTyNV2ue_ZAGm14CLeUkFZmbusmyiLf93jSlv6WloxpZwLlz-nTweWVKPlnUC56i0qwXInF32mVx6aPW9jUIJJw0K6x8t2nal-20qwVLZkNYijfMJXZ6u7k6xOPa5QvI211yKluvBwOgcFNtXsm7OhodGefs3okyI0vwZpSBn_vp9U81rA9mqq9luoXeT0RXbHOkf5XYQLRCyHzfbT1mhLK3bRNTEmoeOXo6U-FmUIkIiKID_V4MLEdfZM5u7t-_17NFtI5qTfpSZ7YgO8yhzPC5jskrLyQ3t8p4oyjSYaTeiu3rasBKG3l7PMGwlnj5Tlpc_qMnoH4lgJqoYtJgEMvoXOPLSLN28V1ByP7Bc9taGSldFd95C5_3AwBc2lcTeI4gSmRw-YLF8CzQEXz2-9feG1Fjw9DP_LhnmZoRkJF042dyni0kvyjI3Z6Xa13qRq-yNJqtR8iBc0Jh8KYi6Vd34MIyb3bYDPGEgLkfI89rILMw1gV10mCrJ5NbGVFh-9gaQnqJhhAOY_ZLEcy0uALaWmE8p5XiaPQdrQFdt4H8wHNiP_oOGl5YRgOJxAHMIYaPFlSCw6ZElcJwp9VycDK7f-Sscy1w6m79mfYE1eqt3vDOiCQfmPLitxkDWrVc4ZOeiSu37Q6yF1Twn_pk8nDYPKWm3YzPSOWaV59gS6u9680CQT3y27rzJ_K1863TV3LquS40="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Bfgx3caPhBGpWzeYSR5AtoDG",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Bfgx3caPhBGpWzeYSR5AtoDG",
+   "delta": "{\"query\":\"Canadian data residency store all client data in Canada hosting backups\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Bfgx3caPhBGpWzeYSR5AtoDG"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Bfgx3caPhBGpWzeYSR5AtoDG",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canadian data residency store all client data in Canada hosting backups\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07e887f5066f18ec006ad92d7f17a087d2b3c7a67749dd6019"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12457,
+     "noCache": 3,
+     "cacheRead": 11485,
+     "cacheWrite": 969
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 34,
+     "reasoning": 21
+    },
+    "raw": {
+     "input_tokens": 12457,
+     "input_tokens_details": {
+      "cache_write_tokens": 969,
+      "cached_tokens": 11485
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 21
+     },
+     "total_tokens": 12512
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07e887f5066f18ec006ad92d7cafdc87d2b06853be4d9dd1c1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

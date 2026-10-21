@@ -574,7 +574,7 @@ export const LIBRARY_ACTIONS = {
   library_view_save: defineAction({
     name: "library_view_save",
     title: "Save a Library view",
-    describe: "Saves the Library's filters as a named view in its View menu, and can assign it to the person who works it.",
+    describe: "Saves the Library's filters as a named view in its View menu, for whoever works it (a writer may name only themselves).",
     class: "do",
     who: "writer",
     undo: "none",
@@ -602,7 +602,7 @@ export const LIBRARY_ACTIONS = {
   library_view_assign: defineAction({
     name: "library_view_assign",
     title: "Assign a Library view",
-    describe: "Gives a saved Library view to the person who works it, or to nobody, without changing the entries' owners.",
+    describe: "Gives a saved Library view to whoever works it, or nobody, keeping the entries' owners; a writer assigns only their own view, to themselves.",
     class: "do",
     who: "writer",
     undo: "none",

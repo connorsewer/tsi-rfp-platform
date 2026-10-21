@@ -1,0 +1,73 @@
+{
+ "key": "65d0a35ad104490428a999853bfd5c61",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04e529ba7e07ed71006ad93254ff1c87d2b374e260785f137a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04e529ba7e07ed71006ad93254ff1c87d2b374e260785f137a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04e529ba7e07ed71006ad93254ff1c87d2b374e260785f137a",
+   "delta": "See the buyer’s **Key dates** on **Plan & assign**, beside the plan. This RFP has no questions-due date recorded there; its submission deadline is October 16, 2026, at 4:00 p.m. Chicago time. [[/rfps/⟨id:1⟩/plan]]\n\nUse the **Plan & assign** button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04e529ba7e07ed71006ad93254ff1c87d2b374e260785f137a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04e529ba7e07ed71006ad93254ff1c87d2b374e260785f137a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15254,
+     "noCache": 3,
+     "cacheRead": 15029,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 104,
+     "text": 104,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15254,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cached_tokens": 15029
+     },
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15358
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04e529ba7e07ed71006ad932540ce087d2b222d18b9a6909b5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

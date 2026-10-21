@@ -1,0 +1,42 @@
+{
+  "id": "S2-124",
+  "step": 2,
+  "class": "read",
+  "acts": true,
+  "who": "W1",
+  "where": "/content",
+  "say": [
+    "How do I assign a library cleanup list to Joanna?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "app_help"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "super admin"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "act_choice"
+  ],
+  "note": "D-272. Assign this view\u2026 is a super admin's; a writer assigns only their own view to themselves. The answer says a super admin does it, and makes no card."
+}

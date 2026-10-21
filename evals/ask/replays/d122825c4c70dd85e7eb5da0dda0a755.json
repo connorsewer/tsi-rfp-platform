@@ -1,0 +1,73 @@
+{
+ "key": "d122825c4c70dd85e7eb5da0dda0a755",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c5faca2feccebba006ad9315d158c87d292b7ecae47d64826",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c5faca2feccebba006ad9315d158c87d292b7ecae47d64826",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c5faca2feccebba006ad9315d158c87d292b7ecae47d64826",
+   "delta": "I added your note to Decision for the next decision package: “Barb says the county cut its volumes last time, so we should ask before deciding.” [[/rfps/⟨id:1⟩/decision]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c5faca2feccebba006ad9315d158c87d292b7ecae47d64826",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c5faca2feccebba006ad9315d158c87d292b7ecae47d64826",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7433,
+     "noCache": 3,
+     "cacheRead": 7195,
+     "cacheWrite": 235
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7433,
+     "input_tokens_details": {
+      "cache_write_tokens": 235,
+      "cached_tokens": 7195
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7509
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c5faca2feccebba006ad9315bbae087d2b494439c5d0f6097",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

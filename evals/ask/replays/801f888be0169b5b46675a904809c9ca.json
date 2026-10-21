@@ -1,0 +1,73 @@
+{
+ "key": "801f888be0169b5b46675a904809c9ca",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f1136246961736d006ad9310f134087d28f56e58a98387451",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1136246961736d006ad9310f134087d28f56e58a98387451",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f1136246961736d006ad9310f134087d28f56e58a98387451",
+   "delta": "The Debrief still shows this RFP as **lost**. [[/rfps/⟨id:1⟩/submission/debrief]] The card below lets you record the outcome again under your name. Choose **won** and press it to record the correction; it has not been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f1136246961736d006ad9310f134087d28f56e58a98387451",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1136246961736d006ad9310f134087d28f56e58a98387451",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8817,
+     "noCache": 3,
+     "cacheRead": 8628,
+     "cacheWrite": 186
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8817,
+     "input_tokens_details": {
+      "cache_write_tokens": 186,
+      "cached_tokens": 8628
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8899
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f1136246961736d006ad9310e20b487d28953a33706654d26",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

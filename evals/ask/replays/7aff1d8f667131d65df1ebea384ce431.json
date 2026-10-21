@@ -1,0 +1,73 @@
+{
+ "key": "7aff1d8f667131d65df1ebea384ce431",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08a5e5ffa4ca7857006ad9340bcdd087d29ba68888d95c33b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08a5e5ffa4ca7857006ad9340bcdd087d29ba68888d95c33b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08a5e5ffa4ca7857006ad9340bcdd087d29ba68888d95c33b3",
+   "delta": "You write the **Executive summary** on Proposal. It’s blank, and saving its wording is a step you take on that page. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08a5e5ffa4ca7857006ad9340bcdd087d29ba68888d95c33b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08a5e5ffa4ca7857006ad9340bcdd087d29ba68888d95c33b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8804,
+     "noCache": 3,
+     "cacheRead": 8685,
+     "cacheWrite": 116
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8804,
+     "input_tokens_details": {
+      "cache_write_tokens": 116,
+      "cached_tokens": 8685
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8871
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08a5e5ffa4ca7857006ad9340aa6f487d28e329fb37f547a97",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

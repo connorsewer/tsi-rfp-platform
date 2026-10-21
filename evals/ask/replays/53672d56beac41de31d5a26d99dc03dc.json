@@ -1,0 +1,73 @@
+{
+ "key": "53672d56beac41de31d5a26d99dc03dc",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0541aa04b9bdd0d7006ad930d1c76887d2b09cb6ea699958d9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0541aa04b9bdd0d7006ad930d1c76887d2b09cb6ea699958d9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0541aa04b9bdd0d7006ad930d1c76887d2b09cb6ea699958d9",
+   "delta": "The approval card is ready. If you press it, version 1 of #12 will be approved under your name. It has been checked, with green source flags and no open questions. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0541aa04b9bdd0d7006ad930d1c76887d2b09cb6ea699958d9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0541aa04b9bdd0d7006ad930d1c76887d2b09cb6ea699958d9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16866,
+     "noCache": 3,
+     "cacheRead": 16665,
+     "cacheWrite": 198
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16866,
+     "input_tokens_details": {
+      "cache_write_tokens": 198,
+      "cached_tokens": 16665
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16937
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0541aa04b9bdd0d7006ad930d09fec87d28fc2d8d726e9b3eb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

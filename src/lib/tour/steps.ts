@@ -16,6 +16,8 @@ export interface TourStep {
   anchor: string;
   /** D-173: the act that moves the work on from here, named as the button names it. */
   next?: string;
+  /** D-272: the controls its words name, as they show, which `labels.test.ts` holds to the app. */
+  names?: string[];
   /** Practice only (D-132): the act the card asks for, ticked once it's done on the practice RFP. */
   task?: { key: PracticeTask; label: string };
 }
@@ -92,6 +94,7 @@ const BASICS: TourStep[] = [
     title: "Search and help",
     body: "Press ⌘K on any page to find an RFP or an answer, jump anywhere, or ask how to do something. Your name at the bottom of the rail opens every tour and How the app works.",
     anchor: "[data-tour='search']",
+    names: ["⌘K", "How the app works"],
   },
 ];
 
@@ -105,8 +108,9 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/decision",
     title: "Who's on it",
-    body: "The header shows when it's due in TSI's time, who owns it and what was decided. The More menu beside the name changes the opportunity owner, the RFP lead and the writer.",
+    body: "The header shows when it's due in TSI's time, who owns it and what was decided. More for this RFP, beside the name, changes the opportunity owner, the RFP lead and the writer.",
     anchor: "[data-tour='rfp-header']",
+    names: ["More for this RFP"],
   },
   {
     path: "/rfps/{rfp}/decision",
@@ -120,12 +124,14 @@ const FLOW: TourStep[] = [
     body: "The AI reads every file when the package arrives. Check the portal and the files against the list, and mark anything that looks missing. A pursue waits on these checks.",
     anchor: "#complete-h",
     next: "Confirm Triage checks",
+    names: ["Confirm Triage checks"],
   },
   {
     path: "/rfps/{rfp}/requirements",
     title: "Requirements",
     body: "Every line the AI pulled from the RFP: a question, an instruction, boilerplate or a heading at one of four levels. Only questions go to Draft, under their headings. Edit, Add below or Join a split question, or tick several and use Mark as.",
     anchor: "main table, main [role='table']",
+    names: ["Edit", "Add below", "Join", "Mark as"],
   },
   {
     path: "/rfps/{rfp}/extraction",
@@ -138,7 +144,8 @@ const FLOW: TourStep[] = [
     title: "Decision",
     body: "The decision package weighs fit, risk, effort and the gates that could rule TSI out, and suggests whether to pursue and at what tier. A person makes the call and says why.",
     anchor: "[data-stage='triage']",
-    next: "Record pursue moves it to Plan & assign",
+    next: "Record pursue decision moves it to Plan & assign",
+    names: ["Record pursue decision"],
   },
   {
     path: "/rfps/{rfp}/plan",
@@ -146,18 +153,20 @@ const FLOW: TourStep[] = [
     body: "Confirm the tier and the plan, and see who's on it, the kick-off questions, the gaps to fill, the forms and exhibits, and the timeline.",
     anchor: "[data-stage='plan']",
     next: "Confirm tier and plan moves it to Draft",
+    names: ["Confirm tier and plan"],
   },
   {
     path: "/rfps/{rfp}/drafting",
     title: "Draft",
     body: "Each answer is drafted from the library and cites its sources. Edit answer opens a formatting editor, Revise has the AI redraft from your note, and More holds Ask an expert.",
     anchor: "[data-stage='draft']",
-    next: "Approve answer, or Approve clean for all that pass",
+    next: "Approve answer, or approve every clean answer at once",
+    names: ["Edit answer", "Revise", "Ask an expert", "Approve answer"],
   },
   {
     path: "/rfps/{rfp}/review/approve",
     title: "Review",
-    body: "To approve holds drafts waiting for sign-off. Expert questions and reviewer packets track what experts owe, and Q&A holds what TSI asked the buyer and the addenda.",
+    body: "To approve holds drafts waiting for sign-off. Expert questions and reviewer packets track what experts owe. What TSI asked the buyer, and the addenda, stay on Buyer Q&A under Plan & assign.",
     anchor: "[data-stage='review']",
   },
   {
@@ -166,6 +175,7 @@ const FLOW: TourStep[] = [
     body: "The last read of the whole response, once every answer is approved and the Q&A, addenda and portal are checked.",
     anchor: "#s-final-qa",
     next: "Start final QA, then Sign off final QA",
+    names: ["Start final QA", "Sign off final QA"],
   },
   {
     path: "/rfps/{rfp}/submission",
@@ -173,6 +183,7 @@ const FLOW: TourStep[] = [
     body: "Readiness lists what's left. A person authorizes the submission and a person sends it; the AI never does. Export has the buyer's own format and a Word copy to edit.",
     anchor: "[data-stage='submit']",
     next: "Authorize submission, then Record receipt",
+    names: ["Authorize submission", "Record receipt"],
   },
   {
     path: "/rfps/{rfp}/submission/debrief",
@@ -180,6 +191,7 @@ const FLOW: TourStep[] = [
     body: "Record the outcome, what worked and which answers to reuse. The library learns from it, and with CRM writing on, the outcome goes back to the CRM.",
     anchor: "[data-stage='debrief']",
     next: "Record outcome closes the RFP",
+    names: ["Record outcome"],
   },
 ];
 
@@ -196,6 +208,7 @@ const PRACTICE: TourStep[] = [
     title: "Take the lead",
     body: "Someone leads every bid. Use Assign an owner and lead in Who's on it and make yourself the RFP lead.",
     anchor: "[data-tour='who']",
+    names: ["Assign an owner and lead", "Who's on it"],
     task: { key: "lead", label: "Make yourself the lead" },
   },
   {
@@ -210,13 +223,15 @@ const PRACTICE: TourStep[] = [
     title: "Ask an expert",
     body: "The licence question has no answer in the library. Open it and choose Ask an expert. Nothing is emailed from practice; the question just waits for a reply.",
     anchor: "[data-stage='draft']",
+    names: ["Ask an expert"],
     task: { key: "ask", label: "Ask an expert about the licence" },
   },
   {
     path: "/rfps/{rfp}/submission",
     title: "That's the loop",
-    body: "Submit gathers the export, authorization and receipt. You've done what a real bid asks of you. Start the practice over from your name menu whenever you like.",
+    body: "Submit gathers the export, authorization and receipt. You've done what a real bid asks of you. Start the practice over from ⌘K whenever you like.",
     anchor: "[data-stage='submit']",
+    names: ["Start the practice over"],
   },
 ];
 
@@ -232,6 +247,7 @@ const TODAY: TourStep[] = [
     title: "Needs me, Waiting, Done",
     body: "Needs me is your move. Waiting is what other people owe on your bids. Done today keeps what you recorded, with who and why.",
     anchor: "nav[aria-label='Show']",
+    names: ["Needs me", "Waiting", "Done today"],
   },
   {
     path: "/today",
@@ -250,6 +266,7 @@ const TODAY: TourStep[] = [
     title: "Undo and keys",
     body: "Each record waits a few seconds with Undo, or ⌘Z. J and K move through the list, ⌘↵ records, and ? shows every key on any page.",
     anchor: "[data-queue]",
+    names: ["Undo", "⌘Z"],
   },
 ];
 
@@ -272,6 +289,7 @@ const INTAKE: TourStep[] = [
     body: "Open an item and choose: convert it to an RFP, add it to one on file, route it to an owner, park it, or close it. The AI's pick is marked suggested; a person decides.",
     anchor: "table[aria-label='Intake queue'], ul[aria-label='Intake queue']",
     next: "Create the RFP, Add to the RFP or Record outcome",
+    names: ["Create the RFP", "Add to the RFP", "Record outcome"],
   },
   {
     path: "/intake",
@@ -284,6 +302,7 @@ const INTAKE: TourStep[] = [
     title: "Add one by hand",
     body: "Got an RFP some other way? New intake, or N, records it and it gets the same read. Intake items also show on Today when they're yours.",
     anchor: "#new-intake",
+    names: ["New intake"],
   },
 ];
 
@@ -299,6 +318,7 @@ const LIBRARY: TourStep[] = [
     title: "Find and edit",
     body: "Search or filter, then open an entry. Edit, or E, opens the editor with formatting. Saving an approved entry sends it for review or approves it, so every change is on record.",
     anchor: "[aria-label='Search the library']",
+    names: ["Edit"],
   },
   {
     path: "/content/review",
@@ -344,6 +364,7 @@ const PEOPLE: TourStep[] = [
     title: "Away",
     body: "Mark someone away until a date and their questions go to their backup until then. Back now ends it early.",
     anchor: "#people-h",
+    names: ["Back now"],
   },
 ];
 
@@ -387,6 +408,7 @@ const CRM: TourStep[] = [
     body: "When a CRM record looks like an RFP already here, Today asks whether they're the same, so nothing is tracked twice.",
     anchor: "[data-queue]",
     next: "Same RFP or Different RFPs",
+    names: ["Same RFP", "Different RFPs"],
   },
   {
     path: "/settings/crm",

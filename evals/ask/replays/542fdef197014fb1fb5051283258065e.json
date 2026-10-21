@@ -1,0 +1,73 @@
+{
+ "key": "542fdef197014fb1fb5051283258065e",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_038dd8774d4b70d1006ad92fee138887d2bd18ef85053e6b7f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_038dd8774d4b70d1006ad92fee138887d2bd18ef85053e6b7f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_038dd8774d4b70d1006ad92fee138887d2bd18ef85053e6b7f",
+   "delta": "Press the card to add both files to this RFP’s Files and checks, noted “Addendum 2.” It will then start the file inventory again."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_038dd8774d4b70d1006ad92fee138887d2bd18ef85053e6b7f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_038dd8774d4b70d1006ad92fee138887d2bd18ef85053e6b7f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9553,
+     "noCache": 3,
+     "cacheRead": 9290,
+     "cacheWrite": 260
+    },
+    "outputTokens": {
+     "total": 36,
+     "text": 36,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9553,
+     "input_tokens_details": {
+      "cache_write_tokens": 260,
+      "cached_tokens": 9290
+     },
+     "output_tokens": 36,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9589
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_038dd8774d4b70d1006ad92fece6d887d29eccbee3a7225a47",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
