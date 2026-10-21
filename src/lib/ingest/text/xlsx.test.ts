@@ -65,6 +65,32 @@ describe("header-aware layout on a filled questionnaire (Appendix E shape)", () 
   });
 });
 
+describe("a sheet with a mark beside the answer (UCLA Tab 2 shape)", () => {
+  const uclaPath = path.join(__dirname, "..", "__fixtures__", "ucla-tab2.xlsx");
+  beforeAll(async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("TAB 2 - Business Criteria");
+    ws.addRow(["TAB 2 - BUSINESS CRITERIA"]);
+    ws.addRow(["Instructions: Please provide a response to each comment listed. Lack of comments may render the proposal non-responsive."]);
+    ws.addRow(["Item No.", "Business Criteria and Other Information Requested", "Does Not Meet Qualification", "Meets Qualification", "Comment"]);
+    ws.addRow(["1.0", "Provide a brief overview of your organization, including ownership over the last 5 years and number of years in business."]);
+    ws.addRow(["2.0", "Please explain the general qualifications and overview of your organization."]);
+    ws.addRow(["3.0", "Describe your healthcare-focused legal practice."]);
+    await wb.xlsx.writeFile(uclaPath);
+  });
+  afterAll(() => fs.rmSync(uclaPath, { force: true }));
+
+  it("answers in Comment, reads Item No. as the number, and never writes the answer in a Meets column", async () => {
+    const [l] = await questionnaireLayoutForFile(uclaPath);
+    expect(l.header_row).toBe(3);
+    expect(l.id_column).toBe(1);
+    expect(l.question_column_letter).toBe("B");
+    expect(l.answer_column_letter).toBe("E");
+    expect(l.question_rows).toEqual([4, 5, 6]);
+  });
+});
+
 describe("cellText number formats (Write test pass: 1.10 read as 1.1)", () => {
   it("reads a number formatted with fixed decimals as the sheet shows it", async () => {
     const ExcelJS = (await import("exceljs")).default;
