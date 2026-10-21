@@ -76,8 +76,11 @@ export interface ProposalFields {
 }
 
 export type BodyItem =
-  /** Word's Heading 1 for the RFP's level 1, and so on down (Nikki, 2026-10-16). The text has the RFP's number. */
-  | { kind: "heading"; level: number; text: string }
+  /**
+   * Word's Heading 1 for the RFP's level 1, and so on down (Nikki, 2026-10-16). The text has the RFP's number.
+   * D-261: `inside`, the TSI Heading level of a heading that prints inside the response only.
+   */
+  | { kind: "heading"; level: number; text: string; inside?: number }
   | { kind: "lead_in"; label: string | null; text: string }
   /** `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. */
   | { kind: "question"; label: string | null; text: string; bullet?: boolean; answer: { tag: string; alias: string; text: string } };
@@ -402,7 +405,8 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
   for (const item of body) {
     if (item.kind === "heading") {
       // D-244: the RFP's Heading 1 is Word's Heading 1, and so on down; every template has Heading 1 to 9.
-      const style = `Heading${Math.min(Math.max(item.level, 1), 9)}`;
+      // D-261: TSI Heading 1-3 carry no outline level, so the templates' table of contents leaves them out.
+      const style = item.inside ? `TSIHeading${Math.min(Math.max(item.inside, 1), 3)}` : `Heading${Math.min(Math.max(item.level, 1), 9)}`;
       // TSI's Heading 1 starts a page; right under "Proposal response" that page would hold nothing else.
       const look = blocks.length ? styleProto(style) : { pPr: `<w:pPr><w:pStyle w:val="${style}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
       blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: xmlChars(item.text) }]) });

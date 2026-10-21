@@ -119,6 +119,36 @@ export function headingLevels<T extends OutlineRow>(rows: T[]): Map<string, numb
   return walk(rows).levels;
 }
 
+/** D-261: how a heading prints; a heading missing from the map prints as it always has, in the table of contents. */
+export type PrintOf = (id: string) => "contents" | "inside" | "hidden";
+
+/**
+ * D-261. The outline a response prints: each row's path with the headings that don't print taken out,
+ * and each printed heading's Word level, one up for every heading above it that doesn't print, so a
+ * response with no setting prints exactly as before. `inside` holds the headings that print inside the
+ * response only, with their TSI Heading level: one under the nearest one above, or 1 under a heading in the
+ * table of contents, at most 3.
+ */
+export function printedOutline<T extends OutlineRow>(rows: T[], print: PrintOf): { paths: Map<string, T[]>; levels: Map<string, number>; inside: Map<string, number> } {
+  const { paths: all, levels: base } = walk(rows);
+  const paths = new Map<string, T[]>();
+  const levels = new Map<string, number>();
+  const inside = new Map<string, number>();
+  for (const r of rows) {
+    const path = all.get(r.requirement_id) ?? [];
+    paths.set(r.requirement_id, path.filter((h) => print(h.requirement_id) !== "hidden"));
+    if (!isHeading(r) || print(r.requirement_id) === "hidden") continue;
+    const above = path.slice(0, -1);
+    const skipped = above.filter((h) => print(h.requirement_id) === "hidden").length;
+    levels.set(r.requirement_id, Math.max((base.get(r.requirement_id) ?? levelOf(r)) - skipped, 1));
+    if (print(r.requirement_id) === "inside") {
+      const parent = [...above].reverse().find((h) => print(h.requirement_id) !== "hidden");
+      inside.set(r.requirement_id, Math.min(parent ? (inside.get(parent.requirement_id) ?? 0) + 1 : 1, 3));
+    }
+  }
+  return { paths, levels, inside };
+}
+
 /**
  * The Word heading level a question takes: one below the heading it sits under. With no heading
  * above it, level 2, as every question was before headings existed. `levels` is `headingLevels`;

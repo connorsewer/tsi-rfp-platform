@@ -11,13 +11,15 @@ import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement } from "./edit";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
+import { unsplitRow } from "./requirement-undo";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
 import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, undoPlacesRead } from "./destinations";
-import { ANSWER_DESTINATION } from "@/lib/domain/enums";
+import { ANSWER_DESTINATION, HEADING_PRINT } from "@/lib/domain/enums";
+import { PRINT_WORDS, setHeadingPrint } from "./heading-print";
 import { confirmWords } from "./text-check";
 import * as P from "./requirement-previews";
 
@@ -162,6 +164,27 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.destinationPreview(db, i),
     rfp: onRfp,
     run: (i, { db, principal }): Said => setDestination(db, principal, i),
+  }),
+
+  /** D-261: how a heading prints in the Word response; null hands it back to the suggestion. */
+  heading_print_set: defineAction({
+    name: "heading_print_set",
+    title: "Set how a heading prints",
+    describe: "Sets whether one of the RFP's headings prints in the table of contents, inside the Word response only, or not at all.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_id: z.string().min(1).describe("The heading's id, from the RFP's Requirements page."),
+      print: z
+        .string()
+        .nullable()
+        .describe(`One of ${HEADING_PRINT.map((p) => `${p} (${PRINT_WORDS[p]})`).join(", ")}; null hands the heading back to the suggestion.`),
+    }),
+    preview: (i, { db }) => P.headingPrintPreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => setHeadingPrint(db, principal, i),
   }),
 
   /** D-243: a person's word that the suggested places stand, for the rows picked (a heading takes its section) or every row. */
@@ -479,6 +502,44 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => joinWithNext(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-262: one row the reader cut wrong, split in two in its own words; the question part keeps the row's work. */
+  requirement_split: defineAction({
+    name: "requirement_split",
+    title: "Split a requirement in two",
+    describe: "Cuts a row's own words in two at a word, such as a heading joined to its paragraph; the part that is a question keeps the row's drafts and owner.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_id,
+      second_starts: z.string().nullish().describe("The words the second part starts with, quoted from the row exactly; they must appear once in it, past its first word. Null only when at is given."),
+      at: z.number().int().nullish().describe("Where the second part starts, as a character offset into the row's words, which the page sends; null to go by second_starts."),
+      first_kind: z.string().describe(`The first part's kind: one of ${KINDS.join(", ")}.`),
+      first_level: z.number().int().nullish().describe("The first part's heading level, 1 to 4, when it is a heading, or null for any other kind."),
+      second_kind: z.string().describe(`The second part's kind: one of ${KINDS.join(", ")}.`),
+      second_level: z.number().int().nullish().describe("The second part's heading level, 1 to 4, when it is a heading, or null for any other kind."),
+    }),
+    preview: (i, { db }) => P.splitPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => splitRow(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-262: a split taken back from its toast on the page: the two rows are one again. */
+  requirement_split_undo: defineAction({
+    name: "requirement_split_undo",
+    title: "Undo a split",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unsplitRow(db, principal, i),
   }),
 
   /** A form or attachment the instructions name that extraction missed. */

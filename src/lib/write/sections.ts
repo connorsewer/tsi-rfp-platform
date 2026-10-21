@@ -47,8 +47,10 @@ export type SectionResult = { ok: true; message: string } | { ok: false; message
 
 /** Each top heading with the questions under it, in document order. Questions under no heading are left out. */
 export function outlineSections(db: Db, rfp_id: string): OutlineSection[] {
-  const rows = inDocumentOrder(db, rfp_id).filter((r) => isHeading(r) || r.kind === "question");
-  const paths = headingPaths(rows);
+  const all = inDocumentOrder(db, rfp_id);
+  const rows = all.filter((r) => isHeading(r) || r.kind === "question");
+  // Walked over every row, as Draft's list and the Word response walk it (D-244's "right before" counts boilerplate).
+  const paths = headingPaths(all);
   const fix = labelFixer(db, rfp_id);
   const sections = new Map<string, OutlineSection>();
   for (const q of rows) {
@@ -78,22 +80,41 @@ function standingSectionEvents(db: Db, rfp_id: string) {
   return events.filter((e) => !undone.has(e.event_id));
 }
 
-/** Where each marked section stands: its latest `section.*` event, by heading. A section never marked has none. */
+/**
+ * Where each marked section stands: its latest `section.*` event, by heading. A section never marked has none.
+ * D-261: a mark on a heading that is no longer a top heading (the outline once let a heading with only
+ * boilerplate under it hold the next one) counts for the sections now holding the questions it was marked
+ * on, read here, so no stored event changes.
+ */
 export function sectionStates(db: Db, rfp_id: string): Map<string, SectionState> {
   const states = new Map<string, SectionState>();
-  for (const e of standingSectionEvents(db, rfp_id)) {
+  const events = standingSectionEvents(db, rfp_id);
+  if (!events.length) return states;
+  const sections = outlineSections(db, rfp_id);
+  const current = new Set(sections.map((s) => s.section_id));
+  const sectionOf = new Map(sections.flatMap((s) => s.question_ids.map((q) => [q, s.section_id] as const)));
+  const moved = new Map<string, string[]>();
+  for (const e of events) {
     if (!e.related_object_id) continue;
     const marked = e.event_type === "section.marked_ready";
-    const before = states.get(e.related_object_id);
-    states.set(e.related_object_id, {
-      section_id: e.related_object_id,
-      state: marked ? "ready" : "reopened",
-      by: e.actor_id,
-      at: e.event_at,
-      reason: e.reason,
-      marked_by: marked ? e.actor_id : (before?.marked_by ?? null),
-      versions: marked ? ((e.metadata.versions as Record<string, number>) ?? {}) : {},
-    });
+    const versions = marked ? ((e.metadata.versions as Record<string, number>) ?? {}) : {};
+    let ids = [e.related_object_id];
+    if (!current.has(e.related_object_id)) {
+      if (marked) moved.set(e.related_object_id, [...new Set(Object.keys(versions).flatMap((q) => sectionOf.get(q) ?? []))]);
+      ids = moved.get(e.related_object_id) ?? [];
+    }
+    for (const id of ids) {
+      const before = states.get(id);
+      states.set(id, {
+        section_id: id,
+        state: marked ? "ready" : "reopened",
+        by: e.actor_id,
+        at: e.event_at,
+        reason: e.reason,
+        marked_by: marked ? e.actor_id : (before?.marked_by ?? null),
+        versions: Object.fromEntries(Object.entries(versions).filter(([q]) => id === e.related_object_id || sectionOf.get(q) === id)),
+      });
+    }
   }
   return states;
 }

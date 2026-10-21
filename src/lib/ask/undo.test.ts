@@ -219,6 +219,7 @@ const CASES: Record<
   requirement_set_kinds: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.pricing.requirement_id], kind: "heading", heading_level: 2 }) },
   requirement_remove: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.phones.requirement_id }) },
   requirement_join_next: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, next_id: s.phones.requirement_id }), changes: 2 },
+  requirement_split: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, second_starts: "three references.", first_kind: "heading", first_level: 2, second_kind: "question", second_level: null }), changes: 2 },
   artifact_add: { input: (s) => ({ rfp_id: s.rfp_id, name: "Signed addenda" }) },
   // The row comes back as it was, id and all.
   artifact_remove: { input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.w9.required_artifact_id }) },
@@ -312,6 +313,8 @@ const CASES: Record<
   // D-243: a place Ask set goes back to none; a confirm takes back each place it stored.
   destination_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, destination: "portal" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   destinations_confirm: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: null }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  // D-261: how a heading prints goes back to what it was.
+  heading_print_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.scope.requirement_id, print: "hidden" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   // D-248: a read of the instructions takes its suggestions back with it.
   destinations_read: {
     before: async (s) => {

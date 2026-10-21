@@ -100,6 +100,20 @@ export const removeRequirementAction = serverAction("requirement_remove", (rfp_i
 /** D-174: one question the extraction split in two, joined back into the row above. */
 export const joinWithNextAction = serverAction("requirement_join_next", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), next_id: field(formData, "next_id") }));
 
+/** D-262: one row cut in two at a word, in its own words; each part's kind as the dialog picked it. */
+export const splitRowAction = serverAction("requirement_split", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  requirement_id: field(formData, "requirement_id"),
+  at: Number(field(formData, "at")),
+  first_kind: field(formData, "first_kind"),
+  first_level: Number(formData.get("first_level")) || null,
+  second_kind: field(formData, "second_kind"),
+  second_level: Number(formData.get("second_level")) || null,
+}));
+
+/** D-262: the split taken back from its toast. */
+export const unsplitRowAction = serverAction("requirement_split_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
 /** A form or attachment the instructions name that extraction missed. */
 export const addArtifactAction = serverAction("artifact_add", (rfp_id: string, formData: FormData) => ({ rfp_id, name: field(formData, "name") }));
 
@@ -126,6 +140,9 @@ export const confirmWordsAction = serverAction("requirement_words_confirm", (rfp
 
 /** D-243: where a heading's questions, or one question's answer, go; an empty `destination` hands it back. */
 export const setDestinationAction = serverAction("destination_set", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), destination: field(formData, "destination") || null }));
+
+/** D-261: how a heading prints in the Word response; an empty `print` hands it back to the suggestion. */
+export const setHeadingPrintAction = serverAction("heading_print_set", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), print: field(formData, "print") || null }));
 
 /** D-243: the suggested places confirmed, for the rows in `requirement_ids` (comma-separated) or, when empty, every row. */
 export const confirmDestinationsAction = serverAction("destinations_confirm", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean) }));

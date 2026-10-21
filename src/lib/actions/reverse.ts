@@ -22,6 +22,8 @@ export interface Reversing {
   /** The person undoing, as Ask: their events say `via: "ask"` and carry no turn. */
   principal: Principal;
   undoes_turn: string;
+  /** The reason the reversing event carries, when it isn't Ask's Undo this turn (a page's Undo). */
+  reason?: string;
 }
 
 export type Reverser = ((db: Db, event: WorkflowEventRow, by: Reversing) => Reversal) & {

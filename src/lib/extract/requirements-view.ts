@@ -88,6 +88,8 @@ export interface RequirementView {
   slot: string | null;
   /** D-243: where a heading's or question's answer goes, and whether a person placed it; null on any other row. */
   goes: Destination | null;
+  /** D-261: on a heading, how it prints in the Word response; null on any other row. */
+  prints: HeadingPrintView | null;
   parent_label: string | null;
   citations: CitationRef[];
   gate: GateView | null;
@@ -220,6 +222,7 @@ export interface RequirementsData {
 const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
 import { destinations, saidCount, toConfirm, waitingCount, type Destination } from "./destinations";
+import { headingPrints, type HeadingPrintView } from "./heading-print";
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
@@ -309,6 +312,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const fileOf = fileOfRows(db, rfp_id, reqs);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
   const goes = destinations(db, rfp_id, roster);
+  const prints = headingPrints(db, rfp_id, { roster });
 
   const rows: RequirementView[] = reqs.map((r) => {
     const g = gateByReq.get(r.requirement_id);
@@ -328,6 +332,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       answer_slot: r.answer_slot ?? null,
       slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
       goes: goes.get(r.requirement_id) ?? null,
+      prints: prints.get(r.requirement_id) ?? null,
       parent_label: r.parent_requirement_id ? (labelById.get(r.parent_requirement_id) ?? null) : null,
       citations: cite(r.source_reference_ids),
       reads_differ: r.second_read_kind ?? null,

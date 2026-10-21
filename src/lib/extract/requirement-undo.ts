@@ -3,8 +3,10 @@ import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
 import { reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
+import { txDb } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
+import type { Principal } from "@/lib/actions/principal";
 import { answer_comments, answer_outcome_marks, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { DETAIL_FIELDS } from "./details";
@@ -68,7 +70,7 @@ const reverseAdded: Reverser = (db, e, by) => {
     rfp_id: e.rfp_id,
     event_type: "requirement.removed",
     previous_state: row.kind,
-    reason: UNDID,
+    reason: by.reason ?? UNDID,
     related_object_type: "requirement",
     related_object_id: id,
     metadata: { text: row.requirement_text, label: row.source_label, kind: row.kind, heading_level: row.heading_level, status: row.status, row, shifted_from: from, ...reverses(e, by) },
@@ -77,7 +79,7 @@ const reverseAdded: Reverser = (db, e, by) => {
 };
 
 /** The fields an edit, a change of kind or a join changes in place. */
-const EDITED = ["requirement_text", "normalized_requirement", "source_label", "mandatory_level", "kind", "heading_level", "source_reference_ids", "second_read_kind", ...DETAIL_FIELDS] as const;
+const EDITED = ["requirement_text", "normalized_requirement", "source_label", "mandatory_level", "kind", "heading_level", "source_reference_ids", "second_read_kind", "heading_print", ...DETAIL_FIELDS] as const;
 
 /** An edit goes back by an edit, before and after swapped, while every field it changed still holds what it left. */
 const reverseEdited: Reverser = (db, e, by) => {
@@ -98,7 +100,7 @@ const reverseEdited: Reverser = (db, e, by) => {
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
     event_type: "requirement.edited",
-    reason: UNDID,
+    reason: by.reason ?? UNDID,
     related_object_type: "requirement",
     related_object_id: id,
     metadata: {
@@ -237,3 +239,44 @@ export const REQUIREMENT_REVERSERS = {
   "required_artifact.provided": reverseProvision,
   "required_artifact.cleared": reverseProvision,
 } satisfies Partial<Record<WorkflowEventType, Reverser>>;
+
+/** The reason a split taken back on the page carries, which Activity shows beside it. */
+export const UNSPLIT = "Undo on Requirements put this back as one row.";
+
+/**
+ * D-262. A split taken back from its toast: the row added comes off and the kept row gets its words
+ * back, by the same reversers Undo this turn uses, both or neither. Each refuses, in a sentence, once
+ * someone has worked on its row since.
+ */
+export function unsplitRow(db: Db, principal: Principal, input: { rfp_id: string; batch: string }): { ok: boolean; message: string } {
+  const events = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.batch)))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  const added = events.find((e) => e.event_type === "requirement.added" && typeof meta(e).split_from === "string");
+  const edited = events.find((e) => e.event_type === "requirement.edited" && typeof meta(e).split_into === "string");
+  if (!added || !edited) return { ok: false, message: "There's no split to undo." };
+  const undone = db
+    .select({ id: workflow_events.event_id })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, input.rfp_id), sql`json_extract(${workflow_events.metadata}, '$.reverses') = ${added.event_id}`))
+    .get();
+  if (undone) return { ok: false, message: "That split is already undone." };
+  const by = { principal, undoes_turn: input.batch, reason: UNSPLIT };
+  // A reverse that stays throws, so the transaction takes back the one that ran before it.
+  class Stays extends Error {}
+  try {
+    db.transaction((tx) => {
+      for (const e of [added, edited]) {
+        const done = REQUIREMENT_REVERSERS[e.event_type as "requirement.added" | "requirement.edited"](txDb(tx), e, by);
+        if (!done.ok) throw new Stays(done.why);
+      }
+    });
+  } catch (err) {
+    if (err instanceof Stays) return { ok: false, message: err.message };
+    throw err;
+  }
+  return { ok: true, message: `${named(requirementRow(db, edited.related_object_id ?? ""))} is one row again.` };
+}

@@ -202,6 +202,12 @@ export const RESPONSE_TYPE = [
 /** D-243: where a question's answer goes, set on a heading for its section or on one question. A File upload question takes a file instead, whatever its section says. */
 export const ANSWER_DESTINATION = ["word", "spreadsheet", "spreadsheet_via_word", "buyer_form", "portal"] as const;
 export type AnswerDestination = (typeof ANSWER_DESTINATION)[number];
+/**
+ * D-261: how an RFP heading prints in the Word response: in the table of contents (Word's Heading 1-3),
+ * inside the response only (TSI Heading 1-3, which the templates' table of contents leaves out), or not at all.
+ */
+export const HEADING_PRINT = ["contents", "inside", "hidden"] as const;
+export type HeadingPrint = (typeof HEADING_PRINT)[number];
 /** D-250: where an exhibit goes out: an appendix of our Word response, or a file we upload to the buyer separately. */
 export const EXHIBIT_PLACE = ["appendix", "upload"] as const;
 export type ExhibitPlace = (typeof EXHIBIT_PLACE)[number];
@@ -427,7 +433,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.addendum_requirements_read", "package_item.addendum_answers_read", "package_item.text_extracted", "package_item.scan_read", "package.inventory_recorded",
   "portal_checklist.attested", "package.completeness_changed", "package.missing_handled", "package.missing_reopened",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
-  "requirement_gate.disposition_recorded", "requirement_gate.added", "requirement_gate.removed", "requirement_gate.category_changed", "requirement.destination_set", "requirement.owner_assigned", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
+  "requirement_gate.disposition_recorded", "requirement_gate.added", "requirement_gate.removed", "requirement_gate.category_changed", "requirement.destination_set", "requirement.heading_print_set", "requirement.owner_assigned", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
   "requirement.added", "requirement.edited", "requirement.removed", "requirement.text_confirmed", "requirements.reread", "requirements.confirmed", "requirements.places_read", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "required_artifact.sorted", "required_artifact.kind_changed", "required_artifact.edited", "required_artifact.unmerged", "exhibit.place_set", "package_item.corrected",
   "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden", "decision.team_note_added", "decision.team_note_withdrawn",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "kickoff.questions_changed", "task.owner_assigned", "task.status_changed",

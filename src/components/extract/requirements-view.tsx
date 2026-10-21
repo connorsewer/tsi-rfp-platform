@@ -35,10 +35,11 @@ import { CheckCoverageInMore, coverageWords, LibraryCoverage, LibraryMark, Libra
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
 import { gateFormProps } from "@/lib/extract/gate-choices";
-import { AddArtifact, AssignPickedTo, GateCategory, JoinWithNext, MakeGate, MarkPickedAs, RemoveRequirement, RequirementDialog, TakeOffGate } from "./requirement-edit";
+import { AddArtifact, AssignPickedTo, GateCategory, JoinWithNext, MakeGate, MarkPickedAs, RemoveRequirement, RequirementDialog, SplitRow, TakeOffGate } from "./requirement-edit";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
 import { ConfirmPlaces, PlaceLine, PlaceMark } from "./answer-place";
+import { PrintLine, PrintMark } from "./heading-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
@@ -65,6 +66,9 @@ export interface EditActs {
   kinds: Act;
   /** D-174: the row below joined into this one. */
   join: Act;
+  /** D-262: one row cut in two at a word, in its own words. */
+  split?: Act;
+  unsplit?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
   /** D-194 3e: a fact proposed on a gate unmet for lack of TSI evidence. */
   propose?: Act;
   /** Read the requirements again, replacing the rows nobody has worked on. */
@@ -84,6 +88,8 @@ export interface EditActs {
   readPlaces?: Act;
   unreadPlaces?: Act;
   unconfirmPlaces?: Act;
+  /** D-261: how a heading prints in the Word response. */
+  printHeading?: Act;
 }
 const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
@@ -557,6 +563,8 @@ export function RequirementsView({
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
                       {/* D-243: where the answer goes, only on a row going somewhere other than our Word response. */}
                       <PlaceMark goes={r.goes} />
+                      {/* D-261: a heading that won't go in the table of contents says so. */}
+                      <PrintMark prints={r.prints} />
                       <LibraryMark library={r.library} />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
                       {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Owner"}: ${r.owner.name}`} size="sm" className="self-center" />}
@@ -665,6 +673,7 @@ function Detail({
           ))}
           {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={people} assign={edit?.owner} />}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />
+          <PrintLine rfpId={rfpId} row={row} set={edit?.printHeading} />
           {row.reads_differ && (
             <div className="flex max-w-measure flex-col gap-2 border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
               {row.kind === "boilerplate" && row.kind_from ? (
@@ -717,6 +726,7 @@ function Detail({
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
               {canGate(row) && edit.markGate && picked === 0 && GATEABLE.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} />}
               {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} />}
+              {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
             </div>
           )}

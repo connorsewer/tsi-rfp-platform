@@ -4,7 +4,7 @@ import { requirementsView } from "@/lib/extract/requirements-view";
 import { emailOn } from "@/lib/email/setting";
 import { draftHolds } from "@/lib/extract/list-gate";
 import { me } from "@/lib/shell/me";
-import { confirmDestinationsAction, undoConfirmPlacesAction, readPlacesAction, undoReadPlacesAction, setDestinationAction, addArtifactAction, addRequirementAction, askGateExpertsAction, assignRowOwnersAction, changeKindsAction, confirmListAction, confirmWordsAction, editRequirementAction, gateCategoryAction, joinWithNextAction, markGateAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction, unmarkGateAction } from "./actions";
+import { confirmDestinationsAction, undoConfirmPlacesAction, readPlacesAction, undoReadPlacesAction, setDestinationAction, setHeadingPrintAction, addArtifactAction, addRequirementAction, askGateExpertsAction, assignRowOwnersAction, changeKindsAction, confirmListAction, confirmWordsAction, editRequirementAction, gateCategoryAction, joinWithNextAction, markGateAction, splitRowAction, unsplitRowAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction, unmarkGateAction } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { people } from "@/lib/domain/schema";
@@ -34,7 +34,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       gated={draftHolds(getDb(), rfp_id)}
       people={owners}
       // A viewer sees the list without the acts (the acts refuse a viewer anyway).
-      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, markGate: markGateAction, unmarkGate: unmarkGateAction, gateCategory: gateCategoryAction, askExperts: askGateExpertsAction, place: setDestinationAction, confirmPlaces: confirmDestinationsAction, readPlaces: readPlacesAction, unreadPlaces: undoReadPlacesAction, unconfirmPlaces: undoConfirmPlacesAction }}
+      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, split: splitRowAction, unsplit: unsplitRowAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, markGate: markGateAction, unmarkGate: unmarkGateAction, gateCategory: gateCategoryAction, askExperts: askGateExpertsAction, place: setDestinationAction, confirmPlaces: confirmDestinationsAction, readPlaces: readPlacesAction, unreadPlaces: undoReadPlacesAction, unconfirmPlaces: undoConfirmPlacesAction, printHeading: setHeadingPrintAction }}
       emailOn={canWrite && emailOn(getDb())}
     />
   );
