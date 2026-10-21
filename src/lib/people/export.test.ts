@@ -22,7 +22,7 @@ describe("people export", () => {
   it("lists each subject area with its owner, backup and their titles, and says when a seat is empty", () => {
     const rows = peopleSheetRows(seed());
     expect(rows).toEqual([
-      { group: "Compliance", subject: "Audits", line: "TSI Canada", owner: "Nobody", ownerTitle: "", backup: "Jo Backup", backupTitle: "" },
+      { group: "Compliance", subject: "Audits", line: "TSI Canada", owner: "No owner", ownerTitle: "", backup: "Jo Backup", backupTitle: "" },
       { group: "Pricing", subject: "Rate cards", line: "", owner: "Shivam Raykhere", ownerTitle: "Pricing Director", backup: "Jo Backup", backupTitle: "" },
     ]);
   });

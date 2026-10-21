@@ -21,11 +21,12 @@ export interface PeopleSheetRow {
   backupTitle: string;
 }
 
-/** An empty seat says so, naming who left it when nobody has taken their place. */
+/** An empty seat says which one, for a leader scanning the column, naming who left it when nobody has taken their place. */
 function seat(a: DirectoryArea, role: "owner" | "backup"): { name: string; title: string } {
   const c = a[role];
   if (c) return { name: c.name, title: c.title ?? "" };
-  return { name: a.left.length > 0 ? `Nobody (${a.left.join(" and ")} left)` : "Nobody", title: "" };
+  const none = role === "owner" ? "No owner" : "No backup";
+  return { name: a.left.length > 0 ? `${none} (${a.left.join(" and ")} left)` : none, title: "" };
 }
 
 /**
