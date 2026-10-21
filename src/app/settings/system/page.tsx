@@ -68,7 +68,7 @@ export const dynamic = "force-dynamic";
  * concern with its rule on the left and its controls on the right, spend as meters, and
  * only the exceptions called out (a ceiling from .env, a ceiling reached, no ceiling).
  */
-const CSP_MODE = { enforce: "Blocking", report: "Watching, not blocking", off: "Off" } as const;
+const CSP_MODE = { enforce: "Blocking scripts it doesn’t expect", report: "Watching page scripts, not blocking them", off: "Off" } as const;
 
 /** A platform group's one line for someone who isn't its operator. */
 const keptBy = (who: string) => `Kept by ${who}`;
