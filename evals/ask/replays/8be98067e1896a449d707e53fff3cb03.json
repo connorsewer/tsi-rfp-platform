@@ -1,0 +1,73 @@
+{
+ "key": "8be98067e1896a449d707e53fff3cb03",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b94d322e2e483cb006ad8d5dd611487d2976ba62eb8fd9a7a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b94d322e2e483cb006ad8d5dd611487d2976ba62eb8fd9a7a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b94d322e2e483cb006ad8d5dd611487d2976ba62eb8fd9a7a",
+   "delta": "Press the card to record, under your name, that this RFP asks for no separate forms or exhibits. Enter what you checked before confirming it. The Checklist currently says extraction found none, but that the solicitation still needs checking. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b94d322e2e483cb006ad8d5dd611487d2976ba62eb8fd9a7a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b94d322e2e483cb006ad8d5dd611487d2976ba62eb8fd9a7a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7526,
+     "noCache": 3,
+     "cacheRead": 7306,
+     "cacheWrite": 217
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7526,
+     "input_tokens_details": {
+      "cache_write_tokens": 217,
+      "cached_tokens": 7306
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7610
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b94d322e2e483cb006ad8d5dca34c87d2b68c67fc966ac370",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

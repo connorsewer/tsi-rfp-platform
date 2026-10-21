@@ -1,0 +1,118 @@
+{
+ "key": "5688871a03c62585b4439262bc56898b",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06caa2d76d731668006ad8d2570fac87d2a6a3fcf1e587cd66:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06caa2d76d731668006ad8d2570fac87d2a6a3fcf1e587cd66",
+     "reasoningEncryptedContent": "gAAAAABq2NJXneCFkafoibAhUptK08HX5yxg--qIih4zgqgHZBjKCDxn8G9eZT2bXDo05Xounc0OlJya9gjxX5Z7HXT0TWinL71Pe6jww1-XXGDJzLSiw-KfgqwspIZ3lPzfO7pmXNQWt9-vAgEtk8OlIBLNNKOQ9lqZ_kmo-RDFZUUXA21SWa4hljavbpuKcjGx58_JBKHp8zPkmiJUdkdO_oGyxbp9GGOfVofmCAWUnDKchH00ksCMmjOEAiPp1G88W62joClbQmenyZreRnh9_FtC_gpAFZM8rR5nCkXqBHLU4I2-xlIwwl9O-yTJC4-XMENCdDVgAq5AULInIJ7accXhDxvqebkMSDq3rki4Ooox0-GLq7opYBQy4y14ZeaBrYU__TH-ok88zQyaXh_EixzCXDS_6gHP6RS0deuxJwm2ylR-2eldjRK021beiGne2HeFkjXlPwILd_NghZ_Hdhlr4Ele6LdAEmARfO7p6pFPlVlxwDl2YrIx-HuJfASXTi1QDRNJugTZMry52JAb38ptig1Ld3Nhr1KTa9sXRNr_GXfnyuLYQ-_wSnbTJmczz0eoVWrXjXF4lBaF-n-pMfNkvF9vDbhoI2m99jmt3hj-eiCPebfjn063umBecmeTZBR2kJ3BOm28WOMEgjTuZ2ypn-al-R_oc6InkV6QvGj-LSNPNVVKjagY4GPe2xjgiHGK__ULXmNSVg8gMAeGGv88dARoKdS1c1ao7nwuwbh9xS6EH7Vf2P2ZMLOkDHGlkNbmBSZM5Jm6NJl52Z4gZPyVLxpF0CKMwf84qiFCuMu0zrnOJ6gu4yf6J94akgsL0mNhsxmdYb71Zjf6NQZh0z4s9eEEw7B72v_cwnZmAypJBa3z3b8pBtl5WpllyAWA0lta1xhApLA6MVpsuR9bMAZd2VbcUeW5R5LaKvyxcc0low1UsEc1n6Tr4KvHcY88HgJB5_KO0_c-f7qE4aat2-FyCQsAQ4vlCbVkVGR24KMtpu2yezCRqg21xUUocbb2siNWnuV2vyIgpiNBAOBXPaQ5Y33Dc5ei_ktPOBCh87I-T0VETeacux6eRPESrNWTL1cd1gIDqrRWBQghSL-5DvCELneeo754E2e7pAFyeAvGlM1FcqZse-RbmFA90lG2fViLJ63WECn7f5KYo9wQjjWD7GjMYBIagkQy624ylcV0GWsPpWSeIP7hzMdvfj2EBxvgBUXl"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06caa2d76d731668006ad8d2570fac87d2a6a3fcf1e587cd66:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06caa2d76d731668006ad8d2570fac87d2a6a3fcf1e587cd66",
+     "reasoningEncryptedContent": "gAAAAABq2NJY6CiCRNafONATXtcoGlqWjC8RLw8Yi2GlWUYgEf28jtK_qAfNFKB6IpoLwfrxGSGXCEU2lyjcPm0b_2JxuS7OvTIeOxfNMCiuMh2AUIBkuXDMOo-Ja1dkEnOHbFjZTl8U-CDNLAb7MInusovgYfPkbJ-bap7mhPlVSeJFiIIuKWqj6c2ck3mlkcB20fqu6DtGTLPFi2VmteAM3xM4KpYxY3ToII7ATY1NziDljZVsFd7a1pFHhuFY5pz7D5Nt12XGXCOaMZbSLk3z6JYlmxGC6XeY-YEBqeFLXvALxGpn9jB6TrJH2bt4DcdE4UP_kHbfWE-lXtNZaRblEe1Q0-RGXwAqra8qPvumjwFrpRgJZZHh3YEpyyHVmL_7NONqVIalklXldq6FXXpltpb1l_xNyKnnUcTlEvv9MWgxqyV0YYUxktyjbuej4scYLjWE6TJ80ents5S3CXO5Xn90kZXuqfO5cd8aEHSGlq0uoJYIXSftMFsxWOhB0jGWNArFs1uY6d9edfdBEWn3V87ZkXsNuQh5UbKbk1jPvmD1AkbnYH7Ar3nhid0j78oAeNhCXfvCZsbSqVxZ5L3A0OSaZPNAPpoVV47gMxG7rqpSN264eaUnfBte125z2mtYTOf8rqmQDO2u6JXic-yqYkMLedgmMeoE3Ylx7YScr4QaUsFspBQu-9bhZQed1cava6u8xeEzzCdlx56x9K0nDU1LWK7QU66wmwZ60xFCs2uvFPfEE7ZSDCaVds5t-ZT_h9AQmqgLgOv1kSQWQ0XUus_A0kUs_0FQzuMylm0i5kMy6hsHM5mWb3G_I01DpUL1ahNc8Lt4DamaOpfx0brYhIDAIXL7joAiodK7iIITASEFqsjn8A5JLQXANdFBuq5Vd_vaP11AHcMHMotV2BD-NzN0sBO65WwY38tbimGZWWyEUhf1DpngPAvMuZ20r-VsubPNeyN_pvsGfbJ0QxflI3m5M4bsn-nn1h6W4nSa70k9fo8yUQknJ8KbR9jsP9nxJQcit_uqcKKcPZd_yVw3uSQO0BK7decIV4xbqaNGd1Yx47WOOPgFZnqEmcjA-euUsTKF-4dRcbl2ku2GCwcNBOr-9Jf57_GitCGnMpwg7fwa2i-ZCggaZ7sldsnC0yHK1SoHfMERuOMiDHz9_YHEEi7MvskCJEgmBsPQ_qjpfu4MNHk6sXWN9X8X0XcGtcLIbFa6MuQeygozbGK1jTSmn5RmsuciKXjyo3rh3TAdcKkmSvIft_1rP7BH_CCWSz1aDKGknyek-KmF3vu919ytPhTlfgHdzv_NAWom6RFBUXHvH4xaNXZDp2GTs4eUm3Zv6xsrMdvtk7RaC46d1YbYq69F-vtqeciSbHi3E9IsSTT1vDDmDtSExjDReRYqpp8hkqlpFqp3VWXyDQB2tQLOOa_o6wVmw577aykQoNvuQh8HDk5P0yrKXzGAFhAy2TGEXFfvhmxxeDtEY97MUD5tihmKCGy3QbxZzQqXy1x2y86hDw2Piaxbc8_W3JkDscwG66_K4hLuOHPZ5BhwWAuWG3HMMnK5LfGYO3cu6q-DyCjC0f9h9VXcggra97ye1kMIUCCDInWI2V1pzEi7ecVDrabRLP5AEwjgqEtI-ZXDG_BRnnLaOlxua_DoBvlZtMpQpy1iAIVrkpV-cDET8PxrOuy6KV4xVzEiBEwilVL0Pw29ktPyhp75tBbHv-Errp8vikz5DZtS87GyWyp0ghg55kCVcKB1DTpK-UwFpcWl5uMJYmz-18wI23ZVoYaNlmaY_7HSiYDjCQlSQgbwBIXR8g9oWr6iZVCZdFjEgsItl5SbPI4FIVKNPEprp-XGiDSdBhhYdzf1Mwc7M0PXf1fK8V-U3cavddG5-B3_218YPLAyNto2Gtw="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_6ABH1sarKi8I14zaXpY5eSfG",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_6ABH1sarKi8I14zaXpY5eSfG",
+   "delta": "{\"query\":\"Canadian data residency storage City data Canada hosting\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_6ABH1sarKi8I14zaXpY5eSfG"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_6ABH1sarKi8I14zaXpY5eSfG",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canadian data residency storage City data Canada hosting\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06caa2d76d731668006ad8d25859ac87d2b9d94f69071a3614"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_2hGim53riMME7vlMBB5uZSmT",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_2hGim53riMME7vlMBB5uZSmT",
+   "delta": "{\"query\":\"data stored in Canada Canadian data centres collection services\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_2hGim53riMME7vlMBB5uZSmT"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_2hGim53riMME7vlMBB5uZSmT",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data stored in Canada Canadian data centres collection services\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06caa2d76d731668006ad8d25859c087d2a351bfa9d454387d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12257,
+     "noCache": 3,
+     "cacheRead": 11285,
+     "cacheWrite": 969
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 73,
+     "reasoning": 34
+    },
+    "raw": {
+     "input_tokens": 12257,
+     "input_tokens_details": {
+      "cache_write_tokens": 969,
+      "cached_tokens": 11285
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 34
+     },
+     "total_tokens": 12364
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06caa2d76d731668006ad8d25650e087d288d1c99ac7b60257",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "3cfb8683366c33297f0682ef401c76d4",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ab71b5ecf9f0467006ad8d563c55c87d28225eb4422fa402f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ab71b5ecf9f0467006ad8d563c55c87d28225eb4422fa402f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ab71b5ecf9f0467006ad8d563c55c87d28225eb4422fa402f",
+   "delta": "The buyer’s call says this was won, but Debrief still records **lost**, and the CRM shows Lost. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nYou record the corrected outcome on **Debrief**. The card below will record it under your name when you fill it in and press it; it has not been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ab71b5ecf9f0467006ad8d563c55c87d28225eb4422fa402f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ab71b5ecf9f0467006ad8d563c55c87d28225eb4422fa402f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9144,
+     "noCache": 3,
+     "cacheRead": 8877,
+     "cacheWrite": 264
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 97,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9144,
+     "input_tokens_details": {
+      "cache_write_tokens": 264,
+      "cached_tokens": 8877
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9241
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ab71b5ecf9f0467006ad8d562f74487d286972b1e6421b4f4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

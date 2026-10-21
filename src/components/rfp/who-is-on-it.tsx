@@ -96,7 +96,7 @@ export function WhoIsOnIt({
           <TableHeader>
             <TableRow>
               <TableHead>Person</TableHead>
-              <TableHead numeric>Writes</TableHead>
+              <TableHead numeric>Questions</TableHead>
               <TableHead hide="xl">Approved</TableHead>
               {/* D-205: instructions routed in Triage; the column shows once anyone has one. */}
               {confirming && (

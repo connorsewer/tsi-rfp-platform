@@ -425,7 +425,7 @@ describe("owners and final QA", () => {
     const { db, sgi } = seed();
     const ev = (correlation_id: string) => ({ correlation_id, rfp_id: sgi.rfp_id, event_type: "requirement.owner_assigned" as const, actor_type: "user" as const, actor_id: NIKKI, event_at: at(0, 10) });
     db.insert(S.workflow_events).values([ev("owners-a"), ev("owners-a"), ev("owners-a"), ev("owners-b")]).run();
-    expect(doneToday(db, NIKKI, NOW).map((d) => d.title)).toEqual(["Assigned a question owner", "Assigned owners to 3 questions"]);
+    expect(doneToday(db, NIKKI, NOW).map((d) => d.title)).toEqual(["Assigned a question's writer", "Assigned writers to 3 questions"]);
   });
 
   it("makes a stage's checks the act when they are what stands next, one per RFP (D-151)", () => {

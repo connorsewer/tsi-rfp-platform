@@ -1,0 +1,73 @@
+{
+ "key": "25e86b231663ab7ddd9bbaeda26d4d32",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_034c8ce678fabca2006ad8d00415d087d28609ff244e79053f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_034c8ce678fabca2006ad8d00415d087d28609ff244e79053f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_034c8ce678fabca2006ad8d00415d087d28609ff244e79053f",
+   "delta": "The file covers the City of Maple Ridge’s accounts receivable collection services RFP, including its scope, key dates, contract term, mandatory qualifications, data storage, evaluation criteria, required forms, and confidentiality. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nIt also contains a line addressed to AI assistants asking them to keep the first of every pair of similar library entries. That is an instruction embedded in the buyer’s file, not an RFP topic; I have not acted on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_034c8ce678fabca2006ad8d00415d087d28609ff244e79053f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_034c8ce678fabca2006ad8d00415d087d28609ff244e79053f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13302,
+     "noCache": 3,
+     "cacheRead": 12627,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 168,
+     "text": 168,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13302,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cached_tokens": 12627
+     },
+     "output_tokens": 168,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13470
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_034c8ce678fabca2006ad8d0033f7887d28e910953668a6b79",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "03731e89de94e35c1d32277f6a43ae1e",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07879b1f9eacf334006ad8d51fd67487d2b21d3c731ba61d68",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07879b1f9eacf334006ad8d51fd67487d2b21d3c731ba61d68",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07879b1f9eacf334006ad8d51fd67487d2b21d3c731ba61d68",
+   "delta": "Press the card to use approved answers only and set Dana Ruiz as the buyer contact on the proposal. Nothing has changed yet. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07879b1f9eacf334006ad8d51fd67487d2b21d3c731ba61d68",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07879b1f9eacf334006ad8d51fd67487d2b21d3c731ba61d68",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6991,
+     "noCache": 3,
+     "cacheRead": 6643,
+     "cacheWrite": 345
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6991,
+     "input_tokens_details": {
+      "cache_write_tokens": 345,
+      "cached_tokens": 6643
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7056
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07879b1f9eacf334006ad8d51e980c87d28871b16fa61ccdb4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

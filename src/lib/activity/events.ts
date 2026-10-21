@@ -6,7 +6,7 @@
 const EVENT_LABEL: Record<string, string> = {
   "rfp.created": "RFP created",
   "rfp.state_changed": "RFP state changed",
-  "rfp.owner_assigned": "Owner assigned",
+  "rfp.owner_assigned": "Deal owner, lead or writer assigned",
   "rfp.details_edited": "RFP details edited",
   "rfp.next_step_set": "Next step set",
   "rfp.deleted": "RFP deleted",
@@ -27,7 +27,7 @@ const EVENT_LABEL: Record<string, string> = {
   "exhibit.untied": "Exhibit untied",
   "exhibit.taken_off": "Exhibit taken off this RFP",
   "exhibit.put_back": "Exhibit put back on this RFP",
-  "requirement.owner_assigned": "Requirement owner assigned",
+  "requirement.owner_assigned": "Writer assigned",
   "requirement_gate.added": "Made a gate",
   "requirement_gate.removed": "Taken off the gates",
   "requirement_gate.category_changed": "Gate category changed",

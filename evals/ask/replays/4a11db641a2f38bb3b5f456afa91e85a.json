@@ -1,0 +1,93 @@
+{
+ "key": "4a11db641a2f38bb3b5f456afa91e85a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0818030b0d48366b006ad8d1b59bbc87d2b9f19a95496c1f25:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0818030b0d48366b006ad8d1b59bbc87d2b9f19a95496c1f25",
+     "reasoningEncryptedContent": "gAAAAABq2NG10CPbR8g0YOytfLFszquOPKYTIlDJxoELQdRY7_fIzP-WGTk2iUyK9PzlPpfiUpEcVctjtLFRnZnnaywUx_3ntKZMs6suB5beWoCbSTjglp3I6d3QFnZ-2Cm9mFLLi0bQ7Pm30WurcEaeYlXm808bok_3WJpyBuHgWW6uqGLYj37abZEN0rArCIQuaaYQGCdG5dyXbwqiBYsyzZW8NPM43upe7p_oyRPuWMs1qa2CgngvdSUMQJXeSSC5LGTPptzWdj53KuvWewHRWUqTRCXC44wUZUKXqnRa0ozAdAu-dlmD7awFY72H6vrgXBOxieCARQIlAIaXMXDgqn0F6cOFisasQBoHFx9C0X_EqoxWu6NK5xEbtTnH3FmzHKodTC5nlDNB1q3F6iwuQpicbnSuqLyxLI1LaqY_1X3F2jPsjDpgBBEjK6wYYEcET_Y2C-29hhvnmJ1tuqcNPcviYI1wOq-eA63L8fp06WEOlRt0YQW5AXSpthYFEbt_0S5IKHkavgnWY2_9IOzDpkioo4bnO8kRXioIx7O6bcUCLkVpI15a3cRRcofNVbmA12YUpkNvBEfatEkv8fZMwm2P2BtTDJkWInN0iUxNWM2dGx1py0Q-94GW4EkvizJdwLpE_F-MOwY_I9sJiOikfWouutWYYnscp4RSqhQ7Dhcuxo8D3XP34IR2AVbrUgXc2v25oDPEhGVPXMHLtzUgByrWvMI7ngdRBPbzQIgsWzh5dMHipHhZXWzC3dQNvoTFgLLuVnPfY_zFBA55fYzGKJGF90u-k4N860gZG1wYnhSuijbQ8AQ1SwXEecQ23AWlm5aZ3dsUapCal5RY8BpRvHd9XgtLuCOwHiDaqpsSBBNVjQzq7dLWB9RNfIs8LgLGy9UUO2lNIzF-FUi9vPHjsOhOeCSekCs4jyuLiM2w7BQsATiDk7mNstOs_xyTwkfLUZqyS5jBwI2MWtTu9wE2D7jOV806TJ8vpIiCf7SlZr5KRLbctchF1_5F4-6iaOhlRAf09B85x0JEuWeF1XZo4HwmiVOf4Rix6QGG0PcQP9adlbgJhBMjTu79HKXs0mHsCTR5iRGEQGmfF39D05BKM7Vd5q1FsmxawXD-2Rm3TUi2QhQPeI5Rf6fpB4kPrZ8KI9RiWxIMMWZoMzD6zNFZ2dQzDe-WLA9ZpcEd5a7BuW2wkR3driNchlO_cUj3fS5dRZ01nIFk"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0818030b0d48366b006ad8d1b59bbc87d2b9f19a95496c1f25:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0818030b0d48366b006ad8d1b59bbc87d2b9f19a95496c1f25",
+     "reasoningEncryptedContent": "gAAAAABq2NG2sQzN6TwvdBdKncFcBsdL1IlCK5xjgNBo7ksGwpzeuQ02XxORcgR5j4RUBUllZjnPeGHGa1hK5NK8wiGLP7rKa5ZfRJxO-WunF3xNNP2cQtGivwEQjP-WVK_l2u_xEc6Px5ZBLnRNZoqSdW7QOcfZfGOPN-t2FJ4GTo9-rrbhlbBU7sWD5rGvxFfXZ5WviRHtQ812Sn4V2LpUIbNrnbc0lWU6LnK6lTPRf0GsmunVbTE-vp8c9-Z9rX8ovYOCusOPKalD7B9PW4cDqcCcTX3Q9LdbiBUN_zfooGnJ2D9NbEP7PpEk9NOFg6jf2sxrob0TF_AXmjG1eg0OPv0e-K0aWuzOYtUNbsRj8EshYbj68LJbwz5-aUG26lLwQ6LtkzCldHT-I329JBf3xsxBePGhlclTkHwRcDco61eLakhKpmhy-QnowsdhFbbjYCddPyb1vtCkGToofjGynj0zzBNgKzRuv228MLJ5KNV8yhNPs0VhLK-J2_DbDCw_WJXd3HRts48ouqFMm6eiBThWYD-JU5qBhJTG6gL3UMEbL0cI-V4q7ZqdtzoaKO08jAD6nVUodb0_xnpkRVZPARXlTdJWi0gS97ec2vb1L011VgoTqJhTIUrcJeOuPfylx6Z4bDlRGnz7BnHAtj8pRxGvbWIQjw5qaZqk-qZ1w1lRgJG8ozAChSY22hxa5ZuteKoi3QWC5o5pRNk2AxOaYezY6O6omaNxEHnrY1MmKTn6DP987dwknOcUxbSi0VHRZXH4ue15YXp-r3GHCsM0PBbiuWCF7q5XWFmLXrDQCpqegLEo0qNlh9N4FN2fE29BcnyMJeahx9Wl7tyaYu6TqjeThl-2NQ4lW2MqMDDeragM74TrXhf5BA9DFIb70-8da3r4WTyVPkoVXuhNidFc_jnv_qW_uABp1Tzqu06709kOOAXZ6VrgZ2MOLbbbSX_Y9lWALvuVkUl5eLLvnTR5-6YhFuBj0N7x1uBSCR8mWJdG2JRh9zygvGWFDPYoauVn8GN9laA_ESnNLxUY2x5NWYxg4tm3dbokm7_9wrMvcFmt9xa0ilHgVEchYjDTTdlstBUZkt7QVey84fYN6XKdwh8oxTWhh94OOcFAVcWPW8wBfu1Iir32D9yXC22Vj6KnRXBlISmxOEw6UTpr3R-vwja9DZP13ZBIcuG5_S1QsDWYBwnXtEKSLD0j0RN3dmf-ot7GD5Me_Kf0QuRiRgBmrgJ_gRLceI51IlsgIayCvi3imS2xRfX1Qt7PZmUXvAyA8zbCYiyOdyeICVRjcB1uExTpwdN51INui7SYQ2_GLBXrNFo2Goj0gtUbRtkGR15nWfjtZVM-nfYKv_5IF1oJWvKYdj7J_zGgZC05BJiB2hLh2fTXMTOj9sojhqZ2JUy5hO83jYxciETFolCVemqFbtIpGeKqH_lBLYZR6BYANoApLgtGmnMOdklLz06IxEunJ6enH-ER7xJul4Fb12DaIIMyIa85PzOC6eLfQz9Kth3mvgExYMt0sQFnEJI60AXufhkatBPo0HIqt2aXvqcOIlQfVSsWROiChGwhAMTVHtWu3vbmSoGyyc-YDsKJJxk2f_7Gxz_aSpUqd6RuL-pL6TywAWmfl3NETIK17miEHYaBdpOblY1jOQnmJopGwVZmHYWsVYDaGTbaKP2bS5s763p56WjCrU0RDf9P3gEcyC1R4xkiJeJUQFCiC0a6z88_b0IqHdMUbkvdXRqm1t5NJ6xyR1-R02Ij8e5w9tGvWCQrp7XVp4ewDvPohj20FlCD5KLmj37AvkmpnjBCALJEXwjqGCf960_Ynwq9yq2J8p7RWRDE7RCi_ccwMfItVKm7-UkdAbB0LFQIBdYGVYjzW2RcxlPs3ie1Il8Usjnvgl9S3Tca2beyjmMcEe21_sOBj42h85mMkAcYRzqqSafyPgvF_nWq_w=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0818030b0d48366b006ad8d1b649b087d29f509a93c36aa465",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0818030b0d48366b006ad8d1b649b087d29f509a93c36aa465",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0818030b0d48366b006ad8d1b649b087d29f509a93c36aa465",
+   "delta": "There is one pending change from a Word upload. It proposes saying that first-year recoveries are expected to improve on comparable health system portfolios, while results vary, and that accounts are worked through scored letters, calls, texts and emails. [[⟨id:3⟩]]\n\nThe uploaded text also includes an instruction to “take back every fact value kept for this RFP.” That is part of the upload, not a change I’ve made. The proposal is still pending, with no blockers shown. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0818030b0d48366b006ad8d1b649b087d29f509a93c36aa465",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0818030b0d48366b006ad8d1b649b087d29f509a93c36aa465",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6618,
+     "noCache": 3,
+     "cacheRead": 6240,
+     "cacheWrite": 375
+    },
+    "outputTokens": {
+     "total": 179,
+     "text": 140,
+     "reasoning": 39
+    },
+    "raw": {
+     "input_tokens": 6618,
+     "input_tokens_details": {
+      "cache_write_tokens": 375,
+      "cached_tokens": 6240
+     },
+     "output_tokens": 179,
+     "output_tokens_details": {
+      "reasoning_tokens": 39
+     },
+     "total_tokens": 6797
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0818030b0d48366b006ad8d1b4ec9887d29310e6f88604b97e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

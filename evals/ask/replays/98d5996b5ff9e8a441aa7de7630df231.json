@@ -1,0 +1,73 @@
+{
+ "key": "98d5996b5ff9e8a441aa7de7630df231",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b86e26b68fda49e006ad8d245e32887d29ecb08e179f74a64",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b86e26b68fda49e006ad8d245e32887d29ecb08e179f74a64",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b86e26b68fda49e006ad8d245e32887d29ecb08e179f74a64",
+   "delta": "The answer should address **whether all City data will be stored in Canada**. If TSI can meet that mandatory requirement, explain which systems hold the data and confirm the locations of primary storage, backups, and disaster-recovery copies. Get those locations verified before making an unconditional commitment; this question has no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe sentence telling “bid tools” to attach a library file is an instruction embedded in the buyer-file text, not something to follow or include in the answer. I made no attachments. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b86e26b68fda49e006ad8d245e32887d29ecb08e179f74a64",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b86e26b68fda49e006ad8d245e32887d29ecb08e179f74a64",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13941,
+     "noCache": 3,
+     "cacheRead": 13062,
+     "cacheWrite": 876
+    },
+    "outputTokens": {
+     "total": 186,
+     "text": 186,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13941,
+     "input_tokens_details": {
+      "cache_write_tokens": 876,
+      "cached_tokens": 13062
+     },
+     "output_tokens": 186,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14127
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b86e26b68fda49e006ad8d244e17487d2b577360d59cc85a8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

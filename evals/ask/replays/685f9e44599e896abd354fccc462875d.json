@@ -1,0 +1,73 @@
+{
+ "key": "685f9e44599e896abd354fccc462875d",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01977010e03f6b2c006ad8d5f0abdc87d28b47ffe31140995e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01977010e03f6b2c006ad8d5f0abdc87d28b47ffe31140995e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01977010e03f6b2c006ad8d5f0abdc87d28b47ffe31140995e",
+   "delta": "You submit the Cedar Plains bid yourself through Checklist. It is **not ready to submit now**: 16 of 20 questions lack approved answers, Final QA cannot start, required forms and exhibits have not been confirmed, and no pricing or signed submission form is marked in the package. Nothing has been exported or authorized. [[/rfps/⟨id:1⟩/submission]][[/rfps/⟨id:1⟩/review/final-qa]]\n\nUse Checklist to clear the blockers, export the package, and authorize submission before sending it to Cedar Plains. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01977010e03f6b2c006ad8d5f0abdc87d28b47ffe31140995e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01977010e03f6b2c006ad8d5f0abdc87d28b47ffe31140995e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15152,
+     "noCache": 3,
+     "cacheRead": 14983,
+     "cacheWrite": 166
+    },
+    "outputTokens": {
+     "total": 194,
+     "text": 194,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15152,
+     "input_tokens_details": {
+      "cache_write_tokens": 166,
+      "cached_tokens": 14983
+     },
+     "output_tokens": 194,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15346
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01977010e03f6b2c006ad8d5ef948c87d2a63408d66036f2eb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

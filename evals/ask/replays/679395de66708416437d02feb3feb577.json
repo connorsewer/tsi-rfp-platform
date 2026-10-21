@@ -1,0 +1,73 @@
+{
+ "key": "679395de66708416437d02feb3feb577",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c2ffba2da3b7557006ad8d52820a087d2bdd2414f4f2e44e9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c2ffba2da3b7557006ad8d52820a087d2bdd2414f4f2e44e9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c2ffba2da3b7557006ad8d52820a087d2bdd2414f4f2e44e9",
+   "delta": "You write the executive summary on **Proposal**; its field is currently blank. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c2ffba2da3b7557006ad8d52820a087d2bdd2414f4f2e44e9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c2ffba2da3b7557006ad8d52820a087d2bdd2414f4f2e44e9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7023,
+     "noCache": 3,
+     "cacheRead": 6637,
+     "cacheWrite": 383
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7023,
+     "input_tokens_details": {
+      "cache_write_tokens": 383,
+      "cached_tokens": 6637
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7079
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c2ffba2da3b7557006ad8d5276b0887d2b7478d4873d94163",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

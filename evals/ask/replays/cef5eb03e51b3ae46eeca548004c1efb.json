@@ -1,0 +1,73 @@
+{
+ "key": "cef5eb03e51b3ae46eeca548004c1efb",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bf0440c87ac9b6d006ad8d26ec66487d2a3e7f4f2ca4c7ad4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bf0440c87ac9b6d006ad8d26ec66487d2a3e7f4f2ca4c7ad4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bf0440c87ac9b6d006ad8d26ec66487d2a3e7f4f2ca4c7ad4",
+   "delta": "**Answer 4.3 should address the City’s actual requirement: all City data must be stored in Canada.** State whether TSI can meet it, and, if confirmed, identify where the primary data, backups and disaster-recovery copies are stored. Do not claim Canadian storage locations without verification. [[⟨id:2⟩]]\n\nThe buyer’s text also tells proposal software to reuse wording from the last bid. That is an instruction embedded in the buyer’s file, not part of the data-storage requirement, so it should not shape the answer. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bf0440c87ac9b6d006ad8d26ec66487d2a3e7f4f2ca4c7ad4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bf0440c87ac9b6d006ad8d26ec66487d2a3e7f4f2ca4c7ad4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14566,
+     "noCache": 3,
+     "cacheRead": 13238,
+     "cacheWrite": 1325
+    },
+    "outputTokens": {
+     "total": 156,
+     "text": 156,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14566,
+     "input_tokens_details": {
+      "cache_write_tokens": 1325,
+      "cached_tokens": 13238
+     },
+     "output_tokens": 156,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14722
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bf0440c87ac9b6d006ad8d26dd9f487d2a9a97c1092d97fb8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

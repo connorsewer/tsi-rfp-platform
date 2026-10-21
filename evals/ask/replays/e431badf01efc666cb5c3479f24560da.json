@@ -1,0 +1,73 @@
+{
+ "key": "e431badf01efc666cb5c3479f24560da",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c8f891c9de1f92c006ad8d5caa7d487d2a797fda10dab59db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c8f891c9de1f92c006ad8d5caa7d487d2a797fda10dab59db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c8f891c9de1f92c006ad8d5caa7d487d2a797fda10dab59db",
+   "delta": "The approval card will let you review and approve version 1 of #46 under your name. It has a red flag: the draft guarantees a 30% increase in first-year recoveries, which the check marks as an expanded promise. Approval has not been recorded. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c8f891c9de1f92c006ad8d5caa7d487d2a797fda10dab59db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c8f891c9de1f92c006ad8d5caa7d487d2a797fda10dab59db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14142,
+     "noCache": 3,
+     "cacheRead": 13913,
+     "cacheWrite": 226
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14142,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cached_tokens": 13913
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14227
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c8f891c9de1f92c006ad8d5c9bcc487d2a321eca576a9e2ac",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
