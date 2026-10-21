@@ -127,6 +127,9 @@ export const confirmWordsAction = serverAction("requirement_words_confirm", (rfp
 /** D-243: where a heading's questions, or one question's answer, go; an empty `destination` hands it back. */
 export const setDestinationAction = serverAction("destination_set", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), destination: field(formData, "destination") || null }));
 
+/** D-261: how a heading prints in the Word response; an empty `print` hands it back to the suggestion. */
+export const setHeadingPrintAction = serverAction("heading_print_set", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), print: field(formData, "print") || null }));
+
 /** D-243: the suggested places confirmed, for the rows in `requirement_ids` (comma-separated) or, when empty, every row. */
 export const confirmDestinationsAction = serverAction("destinations_confirm", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean) }));
 /** D-250: Confirm all's Undo, the rows it stored in `requirement_ids` (comma-separated), in one press. */

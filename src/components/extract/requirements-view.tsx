@@ -39,6 +39,7 @@ import { AddArtifact, AssignPickedTo, GateCategory, JoinWithNext, MakeGate, Mark
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
 import { ConfirmPlaces, PlaceLine, PlaceMark } from "./answer-place";
+import { PrintLine, PrintMark } from "./heading-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
@@ -84,6 +85,8 @@ export interface EditActs {
   readPlaces?: Act;
   unreadPlaces?: Act;
   unconfirmPlaces?: Act;
+  /** D-261: how a heading prints in the Word response. */
+  printHeading?: Act;
 }
 const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
@@ -557,6 +560,8 @@ export function RequirementsView({
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
                       {/* D-243: where the answer goes, only on a row going somewhere other than our Word response. */}
                       <PlaceMark goes={r.goes} />
+                      {/* D-261: a heading that won't go in the table of contents says so. */}
+                      <PrintMark prints={r.prints} />
                       <LibraryMark library={r.library} />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
                       {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Owner"}: ${r.owner.name}`} size="sm" className="self-center" />}
@@ -665,6 +670,7 @@ function Detail({
           ))}
           {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={people} assign={edit?.owner} />}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />
+          <PrintLine rfpId={rfpId} row={row} set={edit?.printHeading} />
           {row.reads_differ && (
             <div className="flex max-w-measure flex-col gap-2 border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
               {row.kind === "boilerplate" && row.kind_from ? (

@@ -1,5 +1,5 @@
 {
- "key": "3599102be5b5e0f50dd5f03dc2a7c8b6",
+ "key": "26953d519fe89b367e7c2e18a827ad74",
  "pages": "895f5ed4441b038b",
  "chunks": [
   {
@@ -14,26 +14,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_3lAGe4sZxuxgOF9PCrAJ5n6F",
+   "id": "call_xbJKImtThNreNQrJQKXMSIBX",
    "toolName": "insights_keep_table"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_3lAGe4sZxuxgOF9PCrAJ5n6F",
-   "delta": "{\"call\":\"call_ZiLDc5PLWEjpy9BGEeAxmCZf\",\"turn_id\":null}"
+   "id": "call_xbJKImtThNreNQrJQKXMSIBX",
+   "delta": "{\"call\":\"call_xh4bOchLxRyr3CCfH0MRfOn0\",\"turn_id\":null}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_3lAGe4sZxuxgOF9PCrAJ5n6F"
+   "id": "call_xbJKImtThNreNQrJQKXMSIBX"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_3lAGe4sZxuxgOF9PCrAJ5n6F",
+   "toolCallId": "call_xbJKImtThNreNQrJQKXMSIBX",
    "toolName": "insights_keep_table",
-   "input": "{\"call\":\"call_ZiLDc5PLWEjpy9BGEeAxmCZf\",\"turn_id\":null}",
+   "input": "{\"call\":\"call_xh4bOchLxRyr3CCfH0MRfOn0\",\"turn_id\":null}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_094e88bb2d5dbeba006ad31eaf8a2487d2962336d8ca9a1685"
+     "itemId": "fc_0c170fa04ded0dd9006ad7b9f5116887d285f2bdfe126125c0"
     }
    }
   },
@@ -44,32 +44,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 17762,
+     "total": 17973,
      "noCache": 3,
-     "cacheRead": 17486,
+     "cacheRead": 17697,
      "cacheWrite": 273
     },
     "outputTokens": {
-     "total": 42,
-     "text": 42,
+     "total": 43,
+     "text": 43,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 17762,
+     "input_tokens": 17973,
      "input_tokens_details": {
       "cache_write_tokens": 273,
-      "cached_tokens": 17486
+      "cached_tokens": 17697
      },
-     "output_tokens": 42,
+     "output_tokens": 43,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 17804
+     "total_tokens": 18016
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_094e88bb2d5dbeba006ad31eae4bcc87d2bce40fa67e9e1c10",
+     "responseId": "resp_0c170fa04ded0dd9006ad7b9f3e67c87d2ac71facc353a273a",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

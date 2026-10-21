@@ -15,7 +15,7 @@ import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { SectionHandOff } from "@/components/write/section-hand-off";
 import { cn } from "@/lib/utils";
 import { citedIds, stripMarkers } from "@/lib/write/citations";
-import type { AboutNote, DocumentAnswer, DocumentNote, DocumentSection, NoteTone } from "@/lib/write/document";
+import type { AboutNote, DocumentAnswer, DocumentHeading, DocumentNote, DocumentSection, NoteTone } from "@/lib/write/document";
 import { firstOpen } from "@/lib/write/document-start";
 import type { WriterBrief } from "@/lib/write/brief";
 import { WriterBriefCard } from "@/components/write/writer-brief";
@@ -211,9 +211,12 @@ export function DocumentView({
         <Sheet ref={keepPlace} print={print}>
           {sections.map((s) => (
             <section key={anchor(s)} id={anchor(s)} aria-label={s.title ?? "Opening questions"} className="scroll-mt-4 [&+&]:mt-10">
-              {s.title && (
+              {s.title && !(print && s.print === "hidden") && (
                 <div data-row={print ? undefined : (s.requirement_id ?? undefined)} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                  <h2 className={cn("min-w-0 text-pretty", print ? "text-title-sm font-black text-[color:var(--paper-ink)]" : "font-reading text-figure font-semibold")}>{s.title}</h2>
+                  <h2 className={cn("min-w-0 text-pretty", print ? cn("text-title-sm font-black", s.print === "inside" ? "text-[color:var(--paper-accent)]" : "text-[color:var(--paper-ink)]") : "font-reading text-figure font-semibold")}>
+                    {s.title}
+                    {!print && <PrintTag print={s.print} />}
+                  </h2>
                   {!print && s.requirement_id && <SectionHandOff rfpId={rfpId} section={s} canWrite={canWrite} />}
                 </div>
               )}
@@ -228,9 +231,12 @@ export function DocumentView({
               <div className={cn("flex flex-col gap-6", (s.title || print) && "mt-4")}>
                 {s.blocks.map((b) =>
                   b.kind === "heading" ? (
-                    <h3 key={b.requirement_id} className={cn("mt-2", print ? "text-title-sm font-semibold text-[color:var(--paper-ink)]" : "font-reading text-title font-semibold")}>
-                      {b.text}
-                    </h3>
+                    print && b.print === "hidden" ? null : (
+                      <h3 key={b.requirement_id} className={cn("mt-2", print ? cn("text-title-sm font-semibold", b.print === "inside" ? "text-[color:var(--paper-accent)]" : "text-[color:var(--paper-ink)]") : "font-reading text-title font-semibold")}>
+                        {b.text}
+                        {!print && <PrintTag print={b.print} />}
+                      </h3>
+                    )
                   ) : b.kind === "lead_in" ? (
                     // D-221: the RFP's words, carried into the response as they are; nothing to answer.
                     <p key={b.requirement_id} data-row={print ? undefined : b.requirement_id} className={cn("text-pretty", print ? "text-table text-[color:var(--paper-ink)]" : "max-w-[68ch] font-reading text-body")}>
@@ -459,4 +465,10 @@ function useReadingPlace() {
     };
   }, []);
   return page;
+}
+
+/** D-261: a heading that won't print as the others do says so beside its words; As it prints leaves it out or sets it as TSI Heading. */
+function PrintTag({ print }: { print: DocumentHeading["print"] }) {
+  if (print === "contents") return null;
+  return <span className="ml-2 align-baseline font-sans text-meta font-normal text-tertiary">{print === "hidden" ? "Not printed" : "Not in contents"}</span>;
 }

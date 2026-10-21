@@ -7,7 +7,8 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { document_passages, people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
 import { summaryKind } from "@/lib/draft/summary";
-import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
+import { headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
+import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { destinations, leavesWord } from "@/lib/extract/destinations";
 import { uploadedExhibits } from "@/lib/exhibits/exhibit-place";
 import { labelFixer } from "@/lib/rfp/source-label";
@@ -328,8 +329,8 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   const rows = inDocumentOrder(db, rfp_id);
   const latest = latestResponses(db, rfp_id);
   const fix = labelFixer(db, rfp_id);
-  const paths = headingPaths(rows);
-  const levels = headingLevels(rows);
+  // D-261: a heading that doesn't print is left out, and one inside the response only takes a TSI Heading.
+  const { paths, levels, inside } = printedOutline(rows, printOf(headingPrints(db, rfp_id, { rows })));
   const bullets = bulletRows(db, rows);
   const written = new Set<string>();
   const leads = leadIns(rows, fix);
@@ -340,7 +341,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   for (const q of rows) {
     if (isHeading(q) || q.kind !== "question") continue;
     if (leavesWord(places.get(q.requirement_id))) continue;
-    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, fix) });
+    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, fix), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) body.push({ kind: "lead_in", label: lead.label, text: lead.text });
     const found = latest.get(q.requirement_id);

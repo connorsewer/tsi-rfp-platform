@@ -173,3 +173,36 @@ export function taughtLines(
   if (g && g.gate && row.gate?.system) out.push(`Suggested as a gate because ${name(g.by)} ${g.how === "made" ? "made the same words a gate" : "recorded a disposition on the same words"} ${on(g)}.`);
   return out;
 }
+
+export interface LearnedPrint extends Learned {
+  print: string;
+}
+
+/**
+ * D-261: how people said a heading prints on other RFPs, by its words: the latest call wins, and a
+ * change Undo took back, or a setting cleared, counts as never made.
+ */
+export function printLessons(db: Db, rfp_id: string): Map<string, LearnedPrint> {
+  const out = new Map<string, LearnedPrint>();
+  const sets = withoutReversed(events(db, rfp_id, ["requirement.heading_print_set"]));
+  if (!sets.length) return out;
+  const rfpIds = [...new Set(sets.map((e) => e.rfp_id).filter((x): x is string => !!x))];
+  const names = new Map(
+    db
+      .select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name })
+      .from(rfp_opportunities)
+      .where(inArray(rfp_opportunities.rfp_id, rfpIds))
+      .all()
+      .map((r) => [r.id, r.name] as const),
+  );
+  for (const e of sets) {
+    const name = e.rfp_id ? names.get(e.rfp_id) : undefined;
+    const text = typeof e.metadata.text === "string" ? e.metadata.text : null;
+    if (!e.rfp_id || !name || e.actor_type !== "user" || !e.by || !text) continue;
+    const key = sameKey(text);
+    if (!key) continue;
+    if (typeof e.metadata.after === "string") out.set(key, { rfp_id: e.rfp_id, rfp_name: name, by: e.by, at: e.at, print: e.metadata.after });
+    else out.delete(key);
+  }
+  return out;
+}

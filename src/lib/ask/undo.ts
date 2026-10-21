@@ -14,6 +14,7 @@ import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
 import { DESTINATION_REVERSERS } from "@/lib/extract/destinations";
+import { HEADING_PRINT_REVERSERS } from "@/lib/extract/heading-print";
 import { EXHIBIT_PLACE_REVERSERS } from "@/lib/exhibits/exhibit-place";
 import { FORM_REVERSERS } from "@/lib/extract/form-edit";
 import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
@@ -73,6 +74,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...REQUIREMENT_REVERSERS,
   ...GATE_REVERSERS,
   ...DESTINATION_REVERSERS,
+  ...HEADING_PRINT_REVERSERS,
   ...EXHIBIT_PLACE_REVERSERS,
   ...FORM_REVERSERS,
   ...DRAFTING_REVERSERS,
@@ -228,6 +230,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Took ${q} off the gates`;
     case "requirement_gate.category_changed":
       return `Changed the category of ${q}'s gate`;
+    case "requirement.heading_print_set":
+      return m.after ? `Changed how ${row} prints` : `Gave ${row} back its suggested way to print`;
     case "requirement.destination_set":
       return m.how === "confirmed" ? `Confirmed where ${row} goes` : m.after ? `Changed where ${row} goes` : `Gave ${row} back its heading's place`;
     case "required_artifact.added":

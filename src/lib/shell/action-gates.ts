@@ -273,6 +273,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     confirmDestinationsAction: ["writer"],
     undoConfirmPlacesAction: ["writer"],
     setDestinationAction: ["writer"],
+    setHeadingPrintAction: ["writer"],
     readPlacesAction: ["writer"],
     undoReadPlacesAction: ["writer"],
     editRequirementAction: ["writer"],
