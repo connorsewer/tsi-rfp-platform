@@ -114,6 +114,11 @@ export interface RequirementView {
   file: string | null;
   passages: string[];
   /**
+   * Set when the row names passages and none of them is in the file's current read: Read again cut the
+   * file differently and kept this row because someone worked on it, so its words show on no page.
+   */
+  passage_gone: boolean;
+  /**
    * Parsing step 4: set when the words came from a scanned page. `confidence` is the mean over the picture-read
    * passages (null for a scan's own hidden text layer, which says nothing about itself); `doubtful` the words
    * the engine was under 70% sure of; `open` while no person has checked the words against the page.
@@ -311,6 +316,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const experts = expertsByRow(db, rfp_id, roster);
   const fileOf = fileOfRows(db, rfp_id, reqs);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
+  const gone = passagesGone(db, reqs);
   const goes = destinations(db, rfp_id, roster);
   const prints = headingPrints(db, rfp_id, { roster });
 
@@ -341,6 +347,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       owner: r.proposed_domain_owner_id && OWNABLE_KINDS.includes(r.kind) ? { id: r.proposed_domain_owner_id, name: actorName(r.proposed_domain_owner_id, roster) } : null,
       file: fileOf.get(r.requirement_id) ?? null,
       passages: r.passage_ids ?? [],
+      passage_gone: gone.has(r.requirement_id),
       scan: scanOf.get(r.requirement_id) ?? null,
       library: (() => {
         const c = libraryByReq.get(r.requirement_id);
@@ -415,6 +422,15 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         ? { counts: read?.counts ?? { approved: 0, unreviewed_only: 0, partial: 0, none: 0 }, at: read?.at ?? null, running: isJobLive(coverageJob) }
         : null,
   };
+}
+
+/** The rows whose passages are all gone from their file's current read (a kept row after Read again cut it differently). */
+export function passagesGone(db: Db, reqs: ReadonlyArray<{ requirement_id: string; passage_ids?: string[] | null }>): Set<string> {
+  const ids = [...new Set(reqs.flatMap((r) => r.passage_ids ?? []))];
+  const found = new Set<string>();
+  for (let k = 0; k < ids.length; k += 500)
+    for (const p of db.select({ id: document_passages.passage_id }).from(document_passages).where(inArray(document_passages.passage_id, ids.slice(k, k + 500))).all()) found.add(p.id);
+  return new Set(reqs.filter((r) => (r.passage_ids ?? []).length > 0 && !(r.passage_ids ?? []).some((id) => found.has(id))).map((r) => r.requirement_id));
 }
 
 /** Each row read from a scanned page: how, how clearly, the doubtful words, and whether its words still wait on a person. */
