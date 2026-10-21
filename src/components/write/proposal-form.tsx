@@ -396,8 +396,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <Text k="closing_line" label="Closing line" hint="The last page's one line, written for this RFP, pointing to the next step: “We'd welcome a conversation about the transition plan.”" area rows={2} {...field} />
           </Section>
         </div>
-        {/* The rail holds Save at 56rem and up; below that it sits above the form, so Save repeats at the end. */}
-        <div className="flex flex-wrap items-center gap-3 @4xl:hidden">
+        {/* The rail holds Save at 56rem and up; below that it sits above the form, so Save rides at the foot of the screen while the form scrolls. */}
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border bg-surface py-3 @4xl:hidden">
           <Button type="submit" pending={saving}>
             Save
           </Button>

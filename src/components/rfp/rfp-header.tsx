@@ -177,6 +177,15 @@ export function RfpHeader({
               <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}</span>
               {tsiAt && <span className="text-muted-foreground @max-3xl:hidden"> ({tsiAt})</span>}
               {due && <span className="text-muted-foreground"> · {due}</span>}
+              {/* D-259: the same fact Fields and the submission checklist state, so the header never reads as settled when they don't. */}
+              {!frame.deadlineConfirmed && (
+                <>
+                  <span className="text-muted-foreground"> · </span>
+                  <a href={`/rfps/${rfp.rfp_id}/extraction`} className="text-muted-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
+                    not confirmed
+                  </a>
+                </>
+              )}
             </span>
           ) : (
             <a href={`/rfps/${rfp.rfp_id}/extraction`} className="text-muted-foreground underline-offset-2 hover:underline focus-visible:focus-ring">

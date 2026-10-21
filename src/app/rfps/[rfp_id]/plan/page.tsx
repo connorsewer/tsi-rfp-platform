@@ -90,6 +90,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const signed = await me();
   const { rfp_id } = await params;
   const db = getDb();
+  // Overdue marks read against one clock for the whole page.
+  const now = new Date().getTime();
   const page = planPage(db, rfp_id, signed, rfpFrameForPage);
   if (!page) notFound();
   const {
@@ -183,7 +185,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             return (
               <TaskRow
                 key={t.task_id}
-                task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t) }}
+                task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t), overdue: t.status !== "complete" && t.status !== "cancelled" && Date.parse(t.due_at) < now }}
                 canEdit={canEdit}
                 lastDay={lastDay}
                 edit={submitTaskEdit.bind(null, rfp_id)}
