@@ -10,7 +10,8 @@ import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./path
 import { DARK, GREY, brandedDocx, figureParagraph, heading, para, sectionHeading, taggedBody, text } from "./word";
 import { headingsToWrite, headingWords, inDocumentOrder, levelOf, printedOutline, questionLevel } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
-import { labelFixer } from "@/lib/rfp/source-label";
+import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
+import { printable } from "@/lib/text/printable";
 import { destinations, leavesWord } from "@/lib/extract/destinations";
 import { leadIns, leadInToWrite, LEAD_IN } from "@/lib/write/lead-in";
 import { untouchedAi } from "@/lib/draft/authorship";
@@ -82,6 +83,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
 
   const children: Paragraph[] = [];
   const fix = labelFixer(db, rfp_id);
+  const printed = printedLabels(db, rfp_id);
   // A heading is written once, above the first approved answer under it; one with nothing approved under it waits.
   const written = new Set<string>();
   // D-221: a row marked Lead-in goes in word for word, once, above the first approved answer it introduces.
@@ -90,10 +92,10 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   for (const { requirement, answer } of rows) {
     const label = fix(requirement.source_label) ?? `#${requirement.ordinal + 1}`;
     const path = paths.get(requirement.requirement_id) ?? [];
-    for (const h of headingsToWrite(path, written)) children.push(sectionHeading(headingWords(h, fix), levels.get(h.requirement_id) ?? levelOf(h)));
+    for (const h of headingsToWrite(path, written)) children.push(sectionHeading(headingWords(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, requirement.requirement_id, leadsWritten);
-    if (lead) children.push(para([lead.label, lead.text].filter(Boolean).join(" ")));
-    children.push(heading([fix(requirement.source_label), requirement.requirement_text].filter(Boolean).join(" · "), questionLevel(path, levels)));
+    if (lead) children.push(para([lead.label, printable(lead.text)].filter(Boolean).join(" ")));
+    children.push(heading([fix(requirement.source_label), printable(requirement.requirement_text)].filter(Boolean).join(" · "), questionLevel(path, levels)));
     children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text, [], figures).paragraphs);
 
     // D-238: the export alone says it; the answer's own words don't change.
@@ -147,7 +149,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
         : `${open.length} ${open.length === 1 ? "question is" : "questions are"} still open. They are listed so a reader can see what this draft does not yet cover.`,
       { size: 19, color: GREY, after: 180 },
     ),
-    ...open.map((r) => para(`${[fix(r.source_label), r.requirement_text].filter(Boolean).join(" · ")}`, { size: 19, after: 60 })),
+    ...open.map((r) => para(`${[fix(r.source_label), printable(r.requirement_text)].filter(Boolean).join(" · ")}`, { size: 19, after: 60 })),
   );
 
   const buffer = await brandedDocx(
