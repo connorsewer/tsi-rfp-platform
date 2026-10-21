@@ -93,6 +93,8 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["intake_events", "reviewed_by"],
   ["jev_cases", "labeled_by"],
   ["judge_labels", "labeled_by"],
+  ["library_views", "created_by"],
+  ["library_views", "archived_by"],
   ["onboarding", "actor_id"],
   ["outcome_records", "confirmed_by"],
   ["package_items", "captured_by"],

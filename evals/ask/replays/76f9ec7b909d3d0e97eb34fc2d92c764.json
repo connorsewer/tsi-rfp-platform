@@ -1,0 +1,73 @@
+{
+ "key": "76f9ec7b909d3d0e97eb34fc2d92c764",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f50af9a67076180006ad810ce0df487d2a0a611a3380941f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f50af9a67076180006ad810ce0df487d2a0a611a3380941f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f50af9a67076180006ad810ce0df487d2a0a611a3380941f1",
+   "delta": "Yes. **From RFPs has seven answers waiting for library consideration.** The newest is Xena Patel’s reply to Cedar Plains question #48, received today; the page offers it as a new entry. Her reply has not been approved as library content. [[/content/inbox]][[sme_question:⟨id:53⟩]]\n\nFor the **Payment plans for patients in hardship** entry you’re viewing, there are no proposed changes or reviews shown. It remains imported and unreviewed. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f50af9a67076180006ad810ce0df487d2a0a611a3380941f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f50af9a67076180006ad810ce0df487d2a0a611a3380941f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15893,
+     "noCache": 3,
+     "cacheRead": 15695,
+     "cacheWrite": 195
+    },
+    "outputTokens": {
+     "total": 148,
+     "text": 148,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15893,
+     "input_tokens_details": {
+      "cache_write_tokens": 195,
+      "cached_tokens": 15695
+     },
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16041
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f50af9a67076180006ad810cd3d9887d28ab3c874db462b06",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

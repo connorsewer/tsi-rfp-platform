@@ -128,6 +128,8 @@ const SOURCES: Record<string, Source[]> = {
   // D-217: a table the person kept, as Insights, Mine, lists it.
   table_id: [{ file: `${VIEW}/insights.ts`, returns: /tables: kept\.map\(\(t\) => \(\{ table_id: t\.table_id,/ }],
   // D-215: a note for Signet, as Settings lists the person's own and everyone's.
+  view_id: [{ file: `${VIEW}/library.ts`, returns: /saved_views: listViews\(db\)\.map\(\(v\) => \(\{ view_id: v\.id,/ }],
+  assignee_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   note_id: [{ file: `${VIEW}/settings.ts`, returns: /const line = \(\{ note_id, text \}: \{ note_id: string; text: string \}\) => \(\{ note_id, text \}\);/ }],
 };
 

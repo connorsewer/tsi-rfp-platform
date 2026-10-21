@@ -4,6 +4,7 @@ import { stewardCounts } from "@/lib/facts/stewardship";
 import { cleanupStatus } from "@/lib/library/cleanup-run";
 import { FACET_KEYS, NONE, defaultSort, facetCounts, filterRows, parseLibraryParams, sortRows } from "@/lib/library/facets";
 import { libraryHealth, loadLibraryRows } from "@/lib/library/load";
+import { listViews } from "@/lib/library/views";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
 import { MARK_CLOSE, MARK_OPEN, librarySnippets, searchLibrary } from "@/lib/library/search";
 import { actorName } from "@/lib/shell/people";
@@ -59,6 +60,8 @@ export const libraryView = defineView({
       search: q || null,
       filters: { ...Object.fromEntries(FACET_KEYS.filter((k) => filters[k]?.length).map((k) => [k, filters[k]])), queue: filters.queue ?? null, retired_shown: !!filters.all },
       sort: order,
+      // D-264: the View menu's saved views; a view's filters are the URL params above.
+      saved_views: listViews(db).map((v) => ({ view_id: v.id, name: v.name, filters: v.params, assigned_to: v.assigneeName, made_by: v.createdByName })),
       health: {
         entries: health.total,
         approved: health.approved,
