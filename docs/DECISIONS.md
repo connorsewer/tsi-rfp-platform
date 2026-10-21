@@ -243,6 +243,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-259 | 2026-10-20 | The buyer's key dates: one place to confirm them, reminders on Today, the deadline on the checklist | here |  |
 | D-261 | 2026-10-20 | Each RFP heading prints in the table of contents, inside the response only, or not at all | here | Amends D-244 |
 | D-263 | 2026-10-20 | Draft › Proposal: what is optional, what the letter says with no named person, and the closing page as its own card | here | Follows D-177, D-247 |
+| D-268 | 2026-10-21 | An RFP's owner is its deal owner; the person on a question is its writer | here | Words for D-149, D-205 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1521,3 +1522,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Submit checklist (part 2, 21 Oct).** Once a person has downloaded the branded proposal, the checklist gets one row: "The branded proposal has nothing left to fill". It reads the last download's own record (`proposal.downloaded`'s `unfilled`), names what that file still showed in the page's words, and links to Draft › Proposal. A template's own leftovers that only Word fills (an appendix's content, UAS's third proof point) don't count. It never blocks authorization, because the team finishes the letter in Word. Before any download there is no row. There is no Ask act by design: it is a read, and the checklist reaches agents through the stage view.
 - No migration, no new event type, no schema change.
 
+## D-268 · 2026-10-21 · An RFP's owner is its deal owner; the person on a question is its writer
+- **Why.** Connor (21 Oct): the owner is the deal owner, the salesperson who sourced or owns the deal the RFP is tied to; the writer is who Nikki assigns to write the response. The screens said "Owner" for both, so Nikki couldn't find where to assign a writer, and Ask sent her to a "Writers" section that doesn't exist.
+- **Words.** An RFP's `opportunity_owner_id` reads "Deal owner" everywhere it shows: the header, Who's on it and its dialog, the RFP list, Today's "Assign a deal owner and lead", the writer's brief. A question's person (`proposed_domain_owner_id`) reads "Writer" on Answers, in a Requirements row's pane and chip, and in Assign questions ("Question writers"); an instruction's stays "Who confirms we can comply". Requirements' filter is "Assigned to". A library entry's, a fact's and a subject area's owner keep the word (GLOSSARY.md).
+- **Change on Who's on it.** Once anyone is set, the card shows Change beside Assign questions; it opens the same dialog as the More menu's "Change deal owner, lead or writer".
+- **Ask.** The acts' titles and descriptions use the same words and name the control a person presses (`rfp_assign_owner`, `owner_assign`, `owner_assign_scope`, `owner_assign_rows`); the Plan and RFP reads name the field `deal_owner`. The help topic says where. Ask's replays are re-recorded.
+- No migration, no stored name changed, no change to what /api/mcp serves.
+- `src/components/{rfp/who-is-on-it,rfp/rfp-header,rfp/rfp-more-menu,rfp/portfolio/*,work/owner-form,write/owner-sheet,write/writer-brief,extract/requirements-view,library/detail/owner-picker,today/owner-inline-form}.tsx`, `src/lib/{write/owner-actions,rfp/work-actions,today/acts,tour/help,tour/steps,ask/items,ask/views/plan,ask/views/rfp}.ts`, `docs/GLOSSARY.md`.

@@ -55,7 +55,7 @@ function scopeOf(group: string): OwnerScope | null {
 const scopeWords = (scope: OwnerScope, n: number) =>
   scope.kind === "unassigned" ? `the ${count(n, "question")} without a writer` : scope.kind === "all" ? `all ${count(n, "question")}` : scope.kind === "section" ? `the ${count(n, "question")} in ${scope.section}` : count(n, scope.kind === "rows" ? "requirement" : "question");
 
-/** A question's person is its writer; Requirements' rows mix in instructions, whose person confirms TSI can comply. "Owner" on an RFP is the deal's. */
+/** A question's person is its writer; Requirements' rows mix in instructions, whose person confirms TSI can comply. "Owner" on an RFP is the deal's (D-268). */
 const roleOf = (scope: OwnerScope) => (scope.kind === "rows" ? "person" : "writer");
 
 /** What an assign would do, or why it can't, read the way `assignQuestionOwners` reads it. */

@@ -116,7 +116,7 @@ The salesperson who sourced or owns the deal an RFP is tied to, as the CRM names
 _Avoid_: owner, opportunity owner (on an RFP)
 
 **Writer**:
-The person who writes the response. On an RFP, the writer Nikki picks in Who's on it (questions no expert owns go to them); on a question, who writes its answer (stored as the question's owner, `proposed_domain_owner_id`). On an instruction the same person is "Who confirms we can comply" (D-205).
+The person who writes the response. On an RFP, the writer Nikki picks in Who's on it (questions no expert owns go to them); on a question, who writes its answer (stored as the question's owner, `proposed_domain_owner_id`). On an instruction the same person is "Who confirms we can comply" (D-205, D-268).
 _Avoid_: owner (for a question)
 
 **Owner**:
