@@ -368,7 +368,6 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             ))}
           </ul>
         )}
-        <p className="text-meta text-pretty text-muted-foreground">Anything left shows in the file as its [bracket], exactly as the template wrote it, so nothing is guessed.</p>
         {/* D-265: advisory; the download never waits on it. */}
         {summary.on && signets && (
           <p className="text-table text-pretty">
@@ -378,6 +377,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             is Signet&apos;s draft, not read by a person yet.
           </p>
         )}
+        <p className="text-meta text-pretty text-muted-foreground">Anything left shows in the file as its [bracket], exactly as the template wrote it, so nothing is guessed.</p>
       </RailBlock>
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         <div className="flex flex-wrap items-center gap-2">
