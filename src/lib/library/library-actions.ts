@@ -639,7 +639,6 @@ export const LIBRARY_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ view_id: z.string().min(1).describe("The view's id, from the Library's View menu.") }),
-    buttonOnly: () => nope("Archive a view from the Library's View menu."),
     refresh: () => ["/content"],
     preview: (i, { db }) => {
       const view = listViews(db).find((v) => v.id === i.view_id);
