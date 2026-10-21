@@ -70,10 +70,10 @@ export interface SummaryChoice {
   pages: number | null;
 }
 
-/** The longest page limit a person can set; a summary is a page or two. */
 /** D-265. How a saved event names a change to the summary choice in `changed`; "summary" is the field. */
 const SUMMARY_CHOICE = "summary_choice";
 
+/** The longest page limit a person can set; a summary is a page or two. */
 export const SUMMARY_MAX_PAGES = 50;
 
 export interface ProposalSettings {

@@ -284,9 +284,9 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     if (!dirty) return;
     const t = setTimeout(() => startSave(async () => void (await persist(true))), AUTOSAVE_MS);
     return () => clearTimeout(t);
-    // persist reads `s`, which is a dependency.
+    // persist reads `s` and `base`: a save landing mid-wait moves `base`, so the next save sends only what is still new.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s, dirty]);
+  }, [s, dirty, base]);
   useSaveBeforeLeaving(dirty, () => persist(true), (href) => router.push(href));
 
   const saved = saving ? (
