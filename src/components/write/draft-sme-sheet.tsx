@@ -13,7 +13,7 @@ type Act = (formData: FormData) => Promise<ReviewActionResult>;
 /**
  * write-sme.md header act: a question not tied to a drafter's open question. The same
  * Ask an expert sheet Answers opens, with the question picked here. Nothing sends until approved.
- * One act, two things to ask about: a question, or a whole document, which opens Requirements'
+ * One act, two ways in: ask a question, or send a document, which opens Requirements'
  * Send to an expert picker over the RFP's files and headings.
  */
 export function DraftSmeSheet({
@@ -42,9 +42,9 @@ export function DraftSmeSheet({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => setAsking({})}>A question</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setAsking({})}>Ask a question</DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href={`/rfps/${rfpId}/requirements?send=pick`}>A whole document</Link>
+            <Link href={`/rfps/${rfpId}/requirements?send=pick`}>Send a document…</Link>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
