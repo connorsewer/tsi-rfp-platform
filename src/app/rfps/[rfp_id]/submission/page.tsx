@@ -234,7 +234,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           title="Readiness"
           aside={
             <span className="text-meta text-muted-foreground tabular-nums">
-              {checklist.length} checks{!record && blockingCount > 0 ? ` · ${blockingCount} blocking` : ""}
+              {record ? shownCounted : checklist.length} checks{!record && blockingCount > 0 ? ` · ${blockingCount} blocking` : ""}
             </span>
           }
         >
