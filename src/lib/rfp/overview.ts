@@ -39,6 +39,7 @@ import { clipAtWord } from "@/lib/text/clip";
 import { daysLeft, dayInZone, teamZone } from "@/lib/time/zone";
 import { compareActs, openActs, type Act, type ActGroup } from "@/lib/today/acts";
 import { peopleNames } from "@/lib/people/roster";
+import { keyDates } from "@/lib/rfp/key-dates";
 
 /**
  * D-193. The RFP Overview: the record read for someone walking in cold (leadership first), in the
@@ -327,6 +328,12 @@ function brief(db: Db, frame: RfpFrame): OverviewBrief {
       value: monthDay(rfp.submission_deadline),
       sub: closed || left === null ? null : left < 0 ? `${count(-left, "day")} ago` : left === 0 ? "today" : `${count(left, "day")} left`,
     });
+  }
+  // X-3: the buyer's dates people look for here, once a person stands behind them (D-259). Found-only ones are Plan's suggestions.
+  const closedRfp = CLOSED_STATES.has(rfp.lifecycle_state);
+  for (const d of keyDates(db, rfp)) {
+    if (closedRfp || !d.at || (d.field !== "questions_deadline" && d.field !== "pre_bid_datetime")) continue;
+    facts.push({ label: d.label, value: monthDay(d.at), sub: null });
   }
   const method = rfp.submission_method.length ? rfp.submission_method.map((m) => label(m)).join(", ") : fieldValue("submission_method");
   if (method) facts.push({ label: "Submit by", value: clipAtWord(method, 40), sub: null });

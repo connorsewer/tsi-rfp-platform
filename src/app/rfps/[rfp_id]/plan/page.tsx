@@ -302,6 +302,13 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         names={names}
         load={load}
         canChange={canEdit}
+        move={
+          canEdit && !closed && !rfp.opportunity_owner_id && !rfp.rfp_lead_id ? (
+            <Link href="?assign=1" scroll={false} className={buttonVariants({ variant: canSetTier && !tier ? "outline" : "default" })}>
+              Assign an owner and lead
+            </Link>
+          ) : undefined
+        }
         assign={
           canEdit ? (
             <AssignOwnersButton
@@ -314,7 +321,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               assignGroup={assignOwnerGroup}
               undoGroup={undoOwnerGroup}
               fill={fillOwnersFromDomains}
-              primary={!(canSetTier && !tier && !closed)}
+              primary={!(canSetTier && !tier && !closed) && !!(rfp.opportunity_owner_id || rfp.rfp_lead_id)}
             />
           ) : undefined
         }
@@ -352,21 +359,6 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           )
         }
       >
-      {/* Once there is nothing to confirm, where the plan stands is one line here. The tier is the header's, and changing it is Decision's (Support tier). */}
-      {milestones.length > 0 && !canConfirm && (
-        <p className="text-table text-pretty text-muted-foreground">
-          {approved ? "The plan is the plan of record." : "The tier and plan are confirmed once the RFP is pursued."}
-          {/* The first tier is set here; changing one on record is Decision's (D-220) until the package goes out, so the act's route points there from here. */}
-          {approved && tier && canSetTier && (
-            <>
-              {" "}
-              <TextLink inline href={`/rfps/${rfp_id}/decision#s-tier`}>
-                Change the tier on Decision
-              </TextLink>
-            </>
-          )}
-        </p>
-      )}
       {/* Client, deadline and tier are the header's; only what the plan itself rests on is here. */}
       <dl className="grid gap-x-8 gap-y-3 text-table @md:grid-cols-2">
         {/* D-259: the buyer's dates around the deadline. One found and not confirmed reads as a suggestion; Fields is where a person confirms it. */}
@@ -413,6 +405,21 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           </dd>
         </div>
       </dl>
+      {/* X-3: the dates come first, as the card's first row. Once there is nothing to confirm, where the plan stands is one line here. The tier is the header's, and changing it is Decision's (Support tier). */}
+      {milestones.length > 0 && !canConfirm && (
+        <p className="text-table text-pretty text-muted-foreground">
+          {approved ? "The plan is the plan of record." : "The tier and plan are confirmed once the RFP is pursued."}
+          {/* The first tier is set here; changing one on record is Decision's (D-220) until the package goes out, so the act's route points there from here. */}
+          {approved && tier && canSetTier && (
+            <>
+              {" "}
+              <TextLink inline href={`/rfps/${rfp_id}/decision#s-tier`}>
+                Change the tier on Decision
+              </TextLink>
+            </>
+          )}
+        </p>
+      )}
 
       {milestones.length === 0 ? (
         <EmptyState icon={ClipboardList}
