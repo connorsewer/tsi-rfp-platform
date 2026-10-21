@@ -107,6 +107,9 @@ The capability, named on the server, for the platform's own controls: AI models 
 A person at TSI who answers a question in their area, often through their expert link: one link per person per RFP that lists everything routed to them on it (D-212).
 _Avoid_: SME (on screen)
 
+**Document review**:
+A file, or one heading's section, sent whole to an expert (D-270). It shows on their expert link as one page in the document's order, with gates to confirm and questions to answer, or, for someone asked only to confirm, one "Can TSI meet everything in this section?". The sender closes the review when they're done. Experts never see the word "gate".
+
 **Feedback**:
 A note a person sends the team about Signet itself: something broken (a bug) or something they'd like (an idea), with the page they were on and a picture of it. Read and answered on My feedback (D-239).
 _Avoid_: ticket, issue, bug report (on screen)

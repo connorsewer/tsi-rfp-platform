@@ -1793,7 +1793,7 @@ function documentActs(db: Db, rfp_id: string, at: { base: { rfpId: string; rfpNa
         evidenceSummary: done
           ? `${who} said they're done with ${d.document.title}${d.open ? `, with ${d.open} left unanswered` : ""}. Read the answers, then close the review on Requirements.`
           : `${d.document.title} is on ${who}'s link: ${d.answered} of ${d.total} answered${d.due_at ? `, due ${shortDate(d.due_at)}` : ""}.`,
-        href: `${at.root}/requirements?doc=${d.document.expert_document_id}`,
+        href: `${at.root}/requirements`,
         stage: "Requirements › Sent to experts",
         formKind: "stage_form" as const,
         priority: "informational" as const,

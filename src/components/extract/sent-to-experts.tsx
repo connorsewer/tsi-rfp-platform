@@ -68,23 +68,23 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
         {docs.map((d) => {
           const state = d.closed_at ? "Closed" : d.finished_at ? `${first(d.person.name)} is done` : d.confirm_only ? (d.answered ? "Answered" : "Waiting") : `${d.answered} of ${d.total} answered`;
           return (
-            <li key={d.id} data-row={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-table">
-              <Avatar name={d.person.name} id={d.person.id} size="xs" decorative />
-              <span className="min-w-0 flex-1">
-                <b className="font-semibold">{d.title}</b>
-                <span className="text-muted-foreground">
-                  {" · "}
-                  {d.person.name}
-                  {d.confirm_only ? ", only to confirm" : ""}
+            <li key={d.id} data-row={d.id} className="flex flex-col gap-1 px-3 py-2 text-table sm:flex-row sm:items-center sm:gap-3">
+              <span className="flex min-w-0 flex-1 items-start gap-2">
+                <Avatar name={d.person.name} id={d.person.id} size="xs" decorative className="mt-0.5" />
+                <span className="min-w-0">
+                  <b className="line-clamp-2 font-semibold">{d.title}</b>
+                  <span className="block text-meta text-muted-foreground">
+                    {d.person.name}
+                    {d.confirm_only ? ", only to confirm" : ""}
+                    {" · "}
+                    <span className={cn(d.finished_at && !d.closed_at && "font-semibold text-foreground")}>{state}</span>
+                    {!d.closed_at && !d.finished_at && d.due_at ? ` · due ${monthDay(d.due_at)}` : ""}
+                  </span>
+                  {d.finished_note && !d.closed_at && <span className="block text-meta text-pretty text-muted-foreground">&ldquo;{d.finished_note}&rdquo;</span>}
                 </span>
-                {d.finished_note && !d.closed_at && <span className="block text-meta text-pretty text-muted-foreground">&ldquo;{d.finished_note}&rdquo;</span>}
-              </span>
-              <span className={cn("shrink-0 tabular-nums", d.finished_at && !d.closed_at ? "font-semibold" : "text-muted-foreground")}>
-                {state}
-                {!d.closed_at && !d.finished_at && d.due_at ? ` · due ${monthDay(d.due_at)}` : ""}
               </span>
               {!d.closed_at && (close || newLink) && (
-                <span className="flex shrink-0 gap-1">
+                <span className="flex shrink-0 gap-1 pl-6 sm:pl-0">
                   {newLink && d.open > 0 && (
                     <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => setAsking(d)}>
                       New link
