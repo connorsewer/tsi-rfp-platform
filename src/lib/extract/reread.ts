@@ -89,6 +89,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   add(personGatedRows(db, rfp_id).map((id) => ({ id })));
   // D-243: a row someone placed.
   add(placedRows(db, rfp_id).map((id) => ({ id })));
+  // D-261: a heading someone said how to print.
+  add(db.select({ id: requirements.requirement_id, p: requirements.heading_print }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.p));
   return ids;
 }
 

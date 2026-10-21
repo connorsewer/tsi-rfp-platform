@@ -312,6 +312,8 @@ const CASES: Record<
   // D-243: a place Ask set goes back to none; a confirm takes back each place it stored.
   destination_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, destination: "portal" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   destinations_confirm: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: null }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  // D-261: how a heading prints goes back to what it was.
+  heading_print_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.scope.requirement_id, print: "hidden" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   // D-248: a read of the instructions takes its suggestions back with it.
   destinations_read: {
     before: async (s) => {

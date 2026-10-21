@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { response_items } from "@/lib/domain/schema";
 import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } from "@/lib/extract/outline";
+import { headingPrints, printOf } from "@/lib/extract/heading-print";
+import type { HeadingPrint } from "@/lib/domain/enums";
 import { frozenSourcesForMany } from "@/lib/draft/sources";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
@@ -73,6 +75,8 @@ export interface DocumentHeading {
   requirement_id: string;
   level: number;
   text: string;
+  /** D-261: how it prints in the Word response. */
+  print: HeadingPrint;
 }
 
 /** D-221: a row marked Lead-in, the RFP's words as the response carries them, above the first question it introduces. */
@@ -90,6 +94,8 @@ export interface DocumentSection {
   /** The heading's number as the RFP prints it ("3.3"), when it has one. */
   label: string | null;
   title: string | null;
+  /** D-261: how its heading prints in the Word response; Draft still groups by it when it doesn't. */
+  print: HeadingPrint;
   /** Where its hand-off stands: marked ready, or reopened since. Null until someone marks it. */
   review: SectionReview | null;
   blocks: Array<DocumentHeading | DocumentLeadIn | DocumentAnswer>;
@@ -140,7 +146,10 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   const isMe = (id: string | null | undefined) => !!id && ids.includes(id);
   const inOrder = inDocumentOrder(db, rfpId);
   const rows = inOrder.filter((r) => isHeading(r) || r.kind === "question");
-  const paths = headingPaths(rows);
+  // The outline is walked over every row, as the Word response walks it: a heading with only boilerplate under it
+  // isn't "right before" the next, so it doesn't hold it (D-244) and become the section's title.
+  const paths = headingPaths(inOrder);
+  const printed = printOf(headingPrints(db, rfpId, { rows: inOrder }));
   const latest = new Map<string, typeof response_items.$inferSelect>();
   for (const d of db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).all()) {
     if ((latest.get(d.requirement_id)?.version ?? 0) < d.version) latest.set(d.requirement_id, d);
@@ -173,6 +182,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
         requirement_id: top?.requirement_id ?? null,
         label: top ? (fix(top.source_label) ?? null) : null,
         title: top?.requirement_text ?? null,
+        print: top ? printed(top.requirement_id) : "contents",
         review: state
           ? {
               state: state.state,
@@ -191,7 +201,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
       sections.push(section);
     }
     for (const h of headingsToWrite(path, written)) {
-      if (h !== top) section.blocks.push({ kind: "heading", requirement_id: h.requirement_id, level: levelOf(h), text: h.requirement_text });
+      if (h !== top) section.blocks.push({ kind: "heading", requirement_id: h.requirement_id, level: levelOf(h), text: h.requirement_text, print: printed(h.requirement_id) });
     }
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) section.blocks.push({ kind: "lead_in", requirement_id: lead.requirement_id, label: lead.label, text: lead.text });

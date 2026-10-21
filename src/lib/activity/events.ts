@@ -32,6 +32,7 @@ const EVENT_LABEL: Record<string, string> = {
   "requirement_gate.removed": "Taken off the gates",
   "requirement_gate.category_changed": "Gate category changed",
   "requirement.destination_set": "Where an answer goes set",
+  "requirement.heading_print_set": "How a heading prints set",
   "final_qa.started": "Final QA started",
   "final_qa.signed_off": "Final QA signed off",
   "final_qa.read": "Whole response read",

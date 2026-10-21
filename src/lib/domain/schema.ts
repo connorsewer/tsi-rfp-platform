@@ -515,6 +515,11 @@ export const requirements = sqliteTable(
      * that say so, copied from the instruction row. A suggestion only: a person's destination wins.
      */
     place_read: json<{ value: "word" | "spreadsheet" | "buyer_form" | "portal"; quote: string; from_requirement_id: string; ai_run_id: string } | null>(),
+    /**
+     * D-261: on a heading, how a person said it prints (`lib/extract/heading-print.ts`). Null: a call
+     * carried from the same words on another RFP, else the app's default, worked out each time.
+     */
+    heading_print: text({ enum: E.HEADING_PRINT }),
     proposed_domain_owner_id: text(),
     status: text({ enum: E.REQUIREMENT_STATUS }).notNull().default("unreviewed"),
     source_reference_ids: json<string[]>().notNull().default([]),
