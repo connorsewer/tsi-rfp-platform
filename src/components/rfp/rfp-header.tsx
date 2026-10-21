@@ -176,7 +176,8 @@ export function RfpHeader({
             <span className="tabular-nums">
               <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}</span>
               {tsiAt && <span className="text-muted-foreground @max-3xl:hidden"> ({tsiAt})</span>}
-              {due && <span className="text-muted-foreground"> · {due}</span>}
+              {/* Phones: "not confirmed" takes the countdown's place, so the line still fits with The RFP. */}
+              {due && <span className={cn("text-muted-foreground", !frame.deadlineConfirmed && "@max-xl:hidden")}> · {due}</span>}
               {/* D-259: the same fact Fields and the submission checklist state, so the header never reads as settled when they don't. */}
               {!frame.deadlineConfirmed && (
                 <>
