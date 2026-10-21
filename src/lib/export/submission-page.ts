@@ -31,7 +31,7 @@ export function submissionPage(db: Db, rfp_id: string) {
   const outcome = latestOutcome(db, rfp_id);
   const { checksum, files, names } = packageChecksum(db, rfp_id);
   // A check with nothing to check yet reads "Not yet" and stays out of the count.
-  const counted = checklist.filter((i) => !i.vacuous);
+  const counted = checklist.filter((i) => !i.vacuous && !i.advisory);
   const met = counted.filter((i) => i.ok).length;
   const next: SubmissionNext | null =
     qa.state === "ready"

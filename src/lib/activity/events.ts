@@ -138,6 +138,9 @@ const EVENT_LABEL: Record<string, string> = {
   "export.word_downloaded": "Word copy downloaded",
   "proposal.settings_saved": "Branded proposal details saved",
   "proposal.downloaded": "Branded proposal downloaded",
+  "proposal.asks_read": "What the RFP asks the letter and summary for, read",
+  "proposal.asks_checked": "Letter or summary checked against what the RFP asks",
+  "proposal.ask_marked": "What the RFP asks for: marked or edited",
   "go_no_go.summary_made": "Go/no-go summary made",
   "go_no_go.summary_exported": "Go/no-go summary downloaded",
   "proposed_change.proposed": "Changes proposed",
@@ -333,6 +336,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-038": "Reading a picture",
   "AI-TASK-039": "Reading where answers go",
   "AI-TASK-040": "Drafting the executive summary",
+  "AI-TASK-041": "Reading what the RFP asks the letter and summary for",
   JUDGE: "Checks and ranking",
 };
 

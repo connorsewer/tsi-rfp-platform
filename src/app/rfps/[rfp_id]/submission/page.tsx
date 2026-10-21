@@ -112,7 +112,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           <span className="sr-only">: {!isOpen ? "met" : item.vacuous ? "not yet" : item.unchecked ? "not checked" : item.blocking ? "not met, blocking" : "not yet"}</span>
           {isOpen && !(blocking && !closed) && (
             <span aria-hidden className="ml-2 inline-block whitespace-nowrap text-meta text-muted-foreground">
-              {closed ? (item.unchecked ? "Not checked" : "Not met") : item.unchecked ? "Not checked" : "Not yet"}
+              {closed ? (item.unchecked ? "Not checked" : "Not met") : item.advisory ? "Advisory" : item.unchecked ? "Not checked" : "Not yet"}
             </span>
           )}
           {/* The compliance matrix below lists the rows; this row says how many and points down to it. */}
@@ -149,6 +149,15 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {!closed && item.key === "package_files" && !item.ok && (
             <span className="mt-1 block">
               <TextLink href={`/rfps/${rfp_id}/export`}>Submit › Export</TextLink>
+            </span>
+          )}
+          {!closed && item.lines && !item.ok && (
+            <span className="mt-1 flex flex-col gap-0.5">
+              {item.lines.map((l) => (
+                <TextLink key={l.href} href={l.href}>
+                  {l.text}
+                </TextLink>
+              ))}
             </span>
           )}
           {!closed && item.key === "branded_proposal" && !item.ok && (

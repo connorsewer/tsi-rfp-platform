@@ -27,6 +27,15 @@ export function summaryKind(r: { requirement_text: string; source_label?: string
   return COVER.test(text) ? "cover_letter" : EXEC.test(text) ? "executive_summary" : null;
 }
 
+/**
+ * Whether a requirement's words ask for an executive summary at all, even beside a cover letter:
+ * "Submission Cover Letter & Executive Summary" is read as a cover letter by `summaryKind`, but it
+ * still gives the summary its asks and its page limit.
+ */
+export function namesSummary(r: { requirement_text: string; source_label?: string | null }): boolean {
+  return EXEC.test(`${r.source_label ?? ""} ${r.requirement_text}`);
+}
+
 /** A summary has little to say before the rest of the bid is drafted. */
 export const SUMMARY_MIN_ANSWERS = 3;
 const MAX_ANSWERS = 30;

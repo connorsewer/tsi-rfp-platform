@@ -10,6 +10,7 @@ import { isJobLive, withExpiry } from "@/lib/extract/jobs";
 import { log } from "@/lib/log/logger";
 import { COMPANY } from "@/lib/rfp/entity";
 import { isClosed } from "@/lib/rfp/lifecycle";
+import { summaryCovers } from "@/lib/export/proposal/asks";
 import { bidSoFar, SUMMARY_MIN_ANSWERS } from "./summary";
 
 /**
@@ -107,6 +108,7 @@ export async function draftProposalSummary(db: Db, gateway: AiGateway, input: { 
       max_words: pages ? pages * WORDS_PER_PAGE : null,
       drafting_notes: rfp.drafting_notes?.trim() ? { source_object_type: "drafting_notes", source_object_id: rfp.rfp_id, text: rfp.drafting_notes.trim() } : null,
       answers: bid.answers,
+      rfp_asks: summaryCovers(db, input.rfp_id),
     },
     { rfp_id: input.rfp_id, correlation_id: input.correlation_id },
   );

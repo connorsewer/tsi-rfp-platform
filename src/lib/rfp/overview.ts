@@ -95,6 +95,7 @@ const TASK_STAGE: Record<string, StageKey> = {
   "AI-TASK-029": "draft",
   "AI-TASK-034": "draft",
   "AI-TASK-040": "draft",
+  "AI-TASK-041": "draft",
   "AI-TASK-011": "review",
   "AI-TASK-016": "review",
   "AI-TASK-017": "review",
