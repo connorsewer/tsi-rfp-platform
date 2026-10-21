@@ -89,7 +89,7 @@ function RowMenu({ row, acts }: { row: PortfolioRow; acts: RowActs }) {
         </DropdownMenuItem>
         {acts.onOwner && (
           <DropdownMenuItem onClick={() => acts.onOwner?.(row.rfp_id)}>
-            Assign an owner and lead <DropdownMenuShortcut>A</DropdownMenuShortcut>
+            Assign a deal owner and lead <DropdownMenuShortcut>A</DropdownMenuShortcut>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => acts.onCopyLink(row.rfp_id)}>Copy link</DropdownMenuItem>
@@ -139,7 +139,7 @@ function useColumns(nowIso: string, acts: RowActs) {
       }),
       helper.accessor("owner_name", {
         id: "owner",
-        header: "Owner",
+        header: "Deal owner",
         cell: (c) => {
           // One Owner cell. The lead shows only when it's someone else.
           const r = c.row.original;

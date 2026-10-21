@@ -503,7 +503,7 @@ describe("doneToday", () => {
       { correlation_id: "c", rfp_id: sgi.rfp_id, event_type: "rfp.owner_assigned", actor_type: "user", actor_id: "someone.else", event_at: at(0, 11) },
     ]).run();
     const done = doneToday(db, NIKKI, NOW);
-    expect(done.map((d) => d.title)).toEqual(["Assigned an owner and lead", "Confirmed page limit"]);
+    expect(done.map((d) => d.title)).toEqual(["Assigned a deal owner and lead", "Confirmed page limit"]);
     expect(done[0].objectLabel).toBe("SGI RFP 26-26");
   });
 

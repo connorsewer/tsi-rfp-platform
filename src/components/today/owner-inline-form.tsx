@@ -54,7 +54,7 @@ export function OwnerInlineForm({
             const r = await assign(formData);
             return { ok: r.ok, message: r.ok ? "" : (r.error ?? "The owner wasn't recorded.") };
           },
-          { what: owner && lead ? "Owner and lead assigned" : owner ? "Owner assigned" : "Lead assigned", data: { owner, lead } },
+          { what: owner && lead ? "Deal owner and lead assigned" : owner ? "Deal owner assigned" : "Lead assigned", data: { owner, lead } },
         );
       }}
     >
@@ -95,7 +95,7 @@ export function OwnerInlineForm({
         )}
       </DetailScroll>
       <ActBar actor={actorName}>
-        <SubmitButton missing={ready ? null : "Choose an owner, a lead, or both."}>Assign</SubmitButton>
+        <SubmitButton missing={ready ? null : "Choose a deal owner, a lead, or both."}>Assign</SubmitButton>
       </ActBar>
     </form>
   );

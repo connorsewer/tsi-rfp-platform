@@ -222,7 +222,7 @@ export function RequirementsView({
   }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.q]);
   // D-235: the people who own a row on this RFP, A to Z, for the Owner filter.
   const owners = useMemo(() => [...new Map(data.rows.flatMap((r) => (r.owner ? [[r.owner.id, r.owner.name] as const] : []))).entries()].sort((a, b) => a[1].localeCompare(b[1])), [data.rows]);
-  const ownerName = (v: string) => (v === NO_OWNER ? "No owner" : (owners.find(([id]) => id === v)?.[1] ?? "Someone else"));
+  const ownerName = (v: string) => (v === NO_OWNER ? "Nobody" : (owners.find(([id]) => id === v)?.[1] ?? "Someone else"));
 
   // D-205: of the rows picked, the ones that take an owner.
   const pickedOwnable = data.rows.filter((r) => picked.has(r.id) && OWNABLE_KINDS.includes(r.kind)).map((r) => r.id);
@@ -391,7 +391,7 @@ export function RequirementsView({
                     {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
                     <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
                     <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
-                    {owners.length > 0 && <FacetMenu name="Owner" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
+                    {owners.length > 0 && <FacetMenu name="Assigned to" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
                     {data.coverage?.at && (
                       <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
                     )}
@@ -567,7 +567,7 @@ export function RequirementsView({
                       <PrintMark prints={r.prints} />
                       <LibraryMark library={r.library} />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
-                      {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Owner"}: ${r.owner.name}`} size="sm" className="self-center" />}
+                      {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Writer"}: ${r.owner.name}`} size="sm" className="self-center" />}
                     </span>
                   </TableCell>
                   {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}
@@ -829,7 +829,7 @@ function RowOwner({ rfpId, row, people, assign }: { rfpId: string; row: Requirem
   const name = row.owner ? (people.find((p) => p.id === row.owner!.id)?.name ?? row.owner.name) : null;
   return (
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-table">
-      <span className="shrink-0 text-muted-foreground">{row.kind === "instruction" ? "Who confirms we can comply" : "Owner"}</span>
+      <span className="shrink-0 text-muted-foreground">{row.kind === "instruction" ? "Who confirms we can comply" : "Writer"}</span>
       {assign ? (
         <OwnerPicker
           key={row.id}
@@ -837,6 +837,7 @@ function RowOwner({ rfpId, row, people, assign }: { rfpId: string; row: Requirem
           ownerId={row.owner?.id}
           people={people}
           openKey="o"
+          noun={row.kind === "instruction" ? "person" : "writer"}
           assign={(input) => {
             const fd = new FormData();
             fd.set("requirement_ids", row.id);
@@ -852,7 +853,7 @@ function RowOwner({ rfpId, row, people, assign }: { rfpId: string; row: Requirem
             {name}
           </span>
         ) : (
-          <span className="text-muted-foreground">No owner yet</span>
+          <span className="text-muted-foreground">{row.kind === "instruction" ? "Nobody yet" : "No writer yet"}</span>
         )
       )}
     </div>

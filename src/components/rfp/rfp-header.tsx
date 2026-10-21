@@ -186,7 +186,7 @@ export function RfpHeader({
         </Fact>
         )}
         {/* Phones keep one fact line; Plan's Who's on it and "Waiting on you" carry the owner. */}
-        <Fact term="Owner" className="@max-xl:hidden">
+        <Fact term="Deal owner" className="@max-xl:hidden">
           <span className={cn("min-w-0 truncate", owner ? "text-foreground" : "text-muted-foreground")}>{owner ?? "Unassigned"}</span>
         </Fact>
         {/* Phones keep the facts that ask something of you; the Decide tab carries the decision. */}

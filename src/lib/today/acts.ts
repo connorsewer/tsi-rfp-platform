@@ -382,7 +382,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         ...base,
         id: `assign_owner:${rfp.rfp_id}`,
         kind: "assign_owner",
-        title: "Assign an owner and lead",
+        title: "Assign a deal owner and lead",
         objectLabel: next ? `${short} · ${lowerFirst(next.title)} milestone is due ${when}` : `${short} · no owner yet`,
         dueAt: next?.planned_at ?? null,
         dueLabel: null,
@@ -1674,7 +1674,7 @@ function directoryGapsAct(db: Db): Draft | null {
 
 const DONE_TITLES: Partial<Record<string, string>> = {
   "rfp.created": "Created an RFP",
-  "rfp.owner_assigned": "Assigned an owner and lead",
+  "rfp.owner_assigned": "Assigned a deal owner and lead",
   "portal_checklist.attested": "Attested the package",
   "requirement_gate.disposition_recorded": "Decided a gate",
   "bid_decision.recorded": "Recorded the pursue decision",

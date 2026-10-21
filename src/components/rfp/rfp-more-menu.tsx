@@ -118,7 +118,7 @@ export function RfpMoreMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-auto min-w-44">
           {stageHref && <DropdownMenuItem render={<Link href={stageHref} />}>How this stage works</DropdownMenuItem>}
-          {assign && <DropdownMenuItem render={<Link href="?assign=1" scroll={false} />}>Change owner, lead or writer</DropdownMenuItem>}
+          {assign && <DropdownMenuItem render={<Link href="?assign=1" scroll={false} />}>Change deal owner, lead or writer</DropdownMenuItem>}
           {details && <DropdownMenuItem onClick={() => setEditing(true)}>Edit RFP details…</DropdownMenuItem>}
           {lifecycle && (stageHref || assign || details) && <DropdownMenuSeparator />}
           {canClose && (
