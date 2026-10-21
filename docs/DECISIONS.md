@@ -242,6 +242,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-255 | 2026-10-19 | Settings: a review step before a change that reaches everyone, and a warning before Retention deletes | here |  |
 | D-259 | 2026-10-20 | The buyer's key dates: one place to confirm them, reminders on Today, the deadline on the checklist | here |  |
 | D-261 | 2026-10-20 | Each RFP heading prints in the table of contents, inside the response only, or not at all | here | Amends D-244 |
+| D-263 | 2026-10-20 | Draft › Proposal: what is optional, what the letter says with no named person, and the closing page as its own card | here | Follows D-177, D-247 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1496,3 +1497,15 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** `heading_print_set` (writer, on a card the writer approves, Undo this turn): it is a writer's setting, not a gate, so nothing here approves or confirms anything; Ask's Requirements view says how a heading prints when it isn't the table of contents or a person set it.
 - **Not here.** Writers marking titles inside an answer as TSI Heading 1/2 (part 2, after Nikki says). A table of contents built from the RFP's response format ("Interested vendors must submit: A … E") instead of its chapters (her rule 2), a bigger step.
 - `src/lib/extract/{heading-print,heading-print-words,outline,learned,reread,requirement-actions,requirement-previews,requirements-view}.ts`, `src/lib/export/{docx,proposal/build,proposal/fill}.ts`, `src/lib/write/{document,sections}.ts`, `src/components/extract/heading-print.tsx`, `src/components/write/document-view.tsx`, `src/lib/ask/views/requirements.ts`.
+
+## D-263 · 2026-10-20 · Draft › Proposal: what is optional, what the letter says with no named person, and the closing page as its own card
+- **Why.** Nikki (20 Oct) asked which Proposal fields should be required. Connor approved the plan, and Nikki answered its six questions the same day: the team adjusts the letter in Word after downloading; with no named person the letter says "Dear Evaluation Committee", with one it says "Ms. Rivera" or "Dr. Rivera"; the closing line is customized each time; the RFP title drops the client name the CRM puts in front; the date is the due date; the RFP number, the contact's title and the phone are optional (Connor, 20 Oct: "not required").
+- **Needed and optional.** A field with no marker is needed (DESIGN.md Form fields). "(optional)" now also marks the RFP number, the To contact, TSI's contact title and phone. Each one blank leaves its line out of the file instead of a [bracket]. On the TSI letter, where To shares a line with the date, the date stays.
+- **No named person.** When neither the RFP nor the CRM names a buyer contact, "Dear" starts as "Evaluation Committee". With a named one it stays blank for a person to greet, and lists under Still to fill until they do.
+- **RFP title.** It starts as the RFP's name without a leading client name (the full name or the short one) and its dash (`proposalTitle`). A title that doesn't start with the client is kept whole.
+- **Phone optional.** The People pick still brings it. Left blank, the closing page's phone line drops and the letter's email stands alone.
+- **Closing page.** Its headline (DebtNext) and closing line are their own sixth card, "Closing page". The closing line is written for each RFP and fills on export, as before.
+- **Warn, never block.** Nothing stops the Word download. Still to fill now also counts the executive summary's grey guidance when the summary is blank. Submit › Export says, beside the branded download, how many fields the file would still show as a [bracket], with a link to Draft › Proposal, which names them.
+- **Submit checklist.** It gets an advisory (non-blocking) line for the branded proposal in a later change, once D-259's checklist work has merged. It is advisory because the team finishes the letter in Word.
+- No migration, no new event type, no schema change.
+
