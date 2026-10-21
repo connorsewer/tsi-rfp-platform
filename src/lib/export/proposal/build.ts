@@ -71,6 +71,9 @@ export interface SummaryChoice {
 }
 
 /** The longest page limit a person can set; a summary is a page or two. */
+/** D-265. How a saved event names a change to the summary choice in `changed`; "summary" is the field. */
+const SUMMARY_CHOICE = "summary_choice";
+
 export const SUMMARY_MAX_PAGES = 50;
 
 export interface ProposalSettings {
@@ -353,7 +356,7 @@ export function summarySaidBy(db: Db, rfp_id: string): { actor_id: string; at: s
     .all();
   const said = rows.find((e) => {
     const changed = (e.metadata as { changed?: unknown } | null)?.changed;
-    return Array.isArray(changed) && changed.includes("summary");
+    return Array.isArray(changed) && changed.includes(SUMMARY_CHOICE);
   });
   return said ? { actor_id: said.actor_id, at: said.at } : null;
 }
@@ -399,7 +402,8 @@ function recordChoices(db: Db, rfp_id: string, actor_id: string, kept: SavedChoi
     actor_type: "user",
     correlation_id: `proposal-${rfp_id}`,
     related_object_type: "proposal",
-    metadata: { choices: kept, changed: [...fields, ...(summaryChanged ? ["summary"] : [])] },
+    // The choice is named apart from the summary field's own words, which a person typing them doesn't confirm it.
+    metadata: { choices: kept, changed: [...fields, ...(summaryChanged ? [SUMMARY_CHOICE] : [])] },
   });
   return { ok: true, message: "Saved." };
 }

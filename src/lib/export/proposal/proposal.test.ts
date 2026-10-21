@@ -534,6 +534,10 @@ describe("the executive summary on every proposal (D-265)", () => {
     saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, response_title: "Recovery for Acme" } } });
     expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: true, pages: 2 });
     expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("nikki.parker");
+    // Typing the summary's own words doesn't say whether there is one.
+    const was = proposalSettings(db, rfp_id).settings;
+    saveProposalSettings(db, { rfp_id, actor_id: "neil.carter", choices: { ...was, fields: { ...was.fields, summary: "We recover more." } } });
+    expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("nikki.parker");
     // Confirming the suggestion as it stands is kept: that is what confirms it.
     saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...proposalSettings(db, rfp_id).settings, summary: { on: false, pages: null } } });
     expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: false, pages: null });

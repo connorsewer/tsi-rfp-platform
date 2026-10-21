@@ -205,7 +205,16 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const [dirty, setDirty] = useState(false);
   const edits = useRef(0);
   // What the page last loaded or saved: a save sends only what differs from it.
-  const base = useRef(settings);
+  const [base, setBase] = useState(settings);
+  // Fresh settings after a save (or anyone's, on refresh) show here unless a change is still to save.
+  const [loaded, setLoaded] = useState(settings);
+  if (settings !== loaded) {
+    setLoaded(settings);
+    if (!dirty) {
+      setS(settings);
+      setBase(settings);
+    }
+  }
   const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
   const [saving, startSave] = useTransition();
   const [continuing, startContinue] = useTransition();
@@ -253,11 +262,11 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const persist = async (auto = false) => {
     const at = edits.current;
     const sent = s;
-    const changed = changedSince(base.current, sent);
+    const changed = changedSince(base, sent);
     let r: { ok: boolean; message: string };
     try {
       r = nothingChanged(changed) ? { ok: true, message: "" } : await save(changed);
-      if (r.ok) base.current = sent;
+      if (r.ok) setBase(sent);
     } catch {
       r = { ok: false, message: "Check your connection and press Save." };
     }
