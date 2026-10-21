@@ -52,6 +52,8 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/r/[token]/actions.ts recordReviewAction": OUTSIDE_REVIEWER,
   "app/r/[token]/actions.ts recordRouteAnswerAction": OUTSIDE_REVIEWER,
   "app/r/[token]/actions.ts replyOnLinkAction": OUTSIDE_REVIEWER,
+  "app/r/[token]/actions.ts saveDocumentAnswerAction": OUTSIDE_REVIEWER,
+  "app/r/[token]/actions.ts finishDocumentAction": OUTSIDE_REVIEWER,
   "app/rfps/[rfp_id]/crm-actions.ts crmAccountContactsAction": READ,
   "app/rfps/[rfp_id]/crm-actions.ts previewCrmCreateAction": PREVIEW,
   "app/rfps/[rfp_id]/exhibits/actions.ts uploadExhibits": FILE("exhibit_add_from_ask_file"),

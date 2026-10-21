@@ -1,6 +1,9 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { Card } from "@/components/tsi/card";
+import { FormError } from "@/components/tsi/form-error";
+import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -91,13 +94,13 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
 
   if (thanks) {
     return (
-      <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
+      <Card bodyClassName="flex flex-col gap-3 p-5">
         <h1 className="text-title-sm font-semibold">Thanks, {me}. {sender} has been told.</h1>
         <p className="text-body text-pretty text-muted-foreground">You can still change any answer here until {sender} closes the review.{p.sender.email ? ` Questions? ${p.sender.name}, ${p.sender.email}.` : ""}</p>
         <Button type="button" variant="outline" className="w-fit" onClick={() => setThanks(false)}>
           Back to your answers
         </Button>
-      </section>
+      </Card>
     );
   }
 
@@ -117,13 +120,13 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
           </span>
           {p.due && <span className="text-muted-foreground">Due {p.due}</span>}
           {nextItem && (
-            <a href={`#item-${nextItem.item.sme_question_id}`} className="text-link underline-offset-4 hover:underline">
+            <a href={`#item-${nextItem.item.sme_question_id}`} className={LINK_ALONE}>
               Next to answer: {nextItem.label ?? "the next one"} ›
             </a>
           )}
-          <span aria-live="polite" className={cn("ml-auto", failed.length ? "font-semibold text-gov-contradicts" : "text-muted-foreground")}>
+          <span aria-live="polite" className={cn("ml-auto", failed.length ? "font-semibold text-destructive" : "text-muted-foreground")}>
             {failed.length ? (
-              <a href={`#item-${failed[0]}`} className="underline underline-offset-4">
+              <a href={`#item-${failed[0]}`} className={cn(LINK_INLINE, "rounded-xs")}>
                 {plural(failed.length, "answer")} not saved. Go to it
               </a>
             ) : saving ? (
@@ -161,7 +164,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
               Stuck on something? Ask {p.sender.name}
               {p.sender.email ? (
                 <>
-                  , <a href={`mailto:${p.sender.email}`} className="underline underline-offset-4">{p.sender.email}</a>
+                  , <a href={`mailto:${p.sender.email}`} className={cn(LINK_INLINE, "rounded-xs")}>{p.sender.email}</a>
                 </>
               ) : null}
               . No account needed, and nothing here goes to the buyer.
@@ -171,7 +174,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
         {doneButton}
         {!readOnly && <p className="text-meta text-muted-foreground">Pressing it tells {sender}. You can still change answers until the review is closed.</p>}
         {p.file && (
-          <a href={`/r/${p.token}/document/${p.documentId}`} target="_blank" rel="noopener noreferrer" className="w-fit text-table text-link underline underline-offset-4">
+          <a href={`/r/${p.token}/document/${p.documentId}`} target="_blank" rel="noopener noreferrer" className={cn(LINK_ALONE, "w-fit text-table")}>
             Open the document (PDF)
           </a>
         )}
@@ -198,7 +201,8 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
           const open = s.rows.filter((r) => r.type === "item" && openIds.includes(r.item.sme_question_id)).length;
           const firstOpen = p.sections.findIndex((x) => x.rows.some((r) => r.type === "item" && openIds.includes(r.item.sme_question_id)));
           return (
-            <details key={s.id} open={i === (firstOpen === -1 ? 0 : firstOpen)} className="group rounded-lg border border-border bg-surface">
+            <Card key={s.id} as="div">
+            <details open={i === (firstOpen === -1 ? 0 : firstOpen)} className="group">
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-2 text-body [&::-webkit-details-marker]:hidden">
                 <span aria-hidden className="text-muted-foreground transition-transform group-open:rotate-90">
                   ›
@@ -231,13 +235,14 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
                 ))}
               </ol>
             </details>
+            </Card>
           );
         })}
       </div>
 
       {!readOnly && (
         <section className="flex flex-col gap-2">
-          <label htmlFor="doc-note" className="text-body font-medium">
+          <label htmlFor="doc-note" className="text-body font-semibold">
             Anything else for {sender}? <span className="font-normal text-muted-foreground">Optional</span>
           </label>
           <Textarea id="doc-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={2000} />
@@ -259,7 +264,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
           ) : (
             doneButton
           )}
-          {finishError && <p className="text-table text-gov-contradicts">{finishError}</p>}
+          {finishError && <FormError>{finishError}</FormError>}
         </section>
       )}
     </div>
@@ -275,7 +280,7 @@ function Context({ label, text, heading }: { label: string | null; text: string;
       <p className="text-meta text-tertiary">{[label, heading ? null : "From the RFP, to read"].filter(Boolean).join(" · ")}</p>
       <p className={cn("font-reading text-table text-pretty text-muted-foreground", heading && "font-semibold", long && !all && "line-clamp-2")}>{text}</p>
       {long && (
-        <button type="button" className="w-fit text-meta text-link underline-offset-4 hover:underline" onClick={() => setAll((x) => !x)}>
+        <button type="button" className={cn(LINK_ALONE, "w-fit text-meta")} onClick={() => setAll((x) => !x)}>
           {all ? "Show less" : "Show the rest"}
         </button>
       )}
@@ -312,7 +317,7 @@ function ItemCard({
 }) {
   const id = `answer-${item.sme_question_id}`;
   return (
-    <div id={`item-${item.sme_question_id}`} className={cn("flex scroll-mt-16 flex-col gap-2", !bare && "rounded-lg border border-border bg-surface p-4")}>
+    <Body bare={bare} id={`item-${item.sme_question_id}`}>
       <label htmlFor={id} className="flex flex-wrap items-baseline gap-x-2 text-body">
         {label && <span className="font-mono text-meta text-muted-foreground">{label}</span>}
         <span className="font-semibold">{ask}</span>
@@ -323,11 +328,17 @@ function ItemCard({
       ) : (
         <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={placeholder} rows={3} aria-invalid={state === "failed" || undefined} />
       )}
-      {state === "failed" && (
-        <p role="alert" className="w-fit rounded-sm bg-gov-contradicts-bg px-2 py-0.5 text-meta text-gov-contradicts">
-          Not saved. {failure ?? "Try again."}
-        </p>
-      )}
-    </div>
+      {state === "failed" && <FormError inline>Not saved. {failure ?? "Try again."}</FormError>}
+    </Body>
+  );
+}
+
+/** An item on its own (the one confirm) sits in a card; an item among the rows doesn't. */
+function Body({ bare, id, children }: { bare: boolean; id: string; children: React.ReactNode }) {
+  if (bare) return <div id={id} className="flex scroll-mt-16 flex-col gap-2">{children}</div>;
+  return (
+    <Card attrs={{ id }} className="scroll-mt-16" bodyClassName="flex flex-col gap-2 p-4">
+      {children}
+    </Card>
   );
 }

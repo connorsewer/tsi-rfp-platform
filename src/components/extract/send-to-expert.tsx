@@ -266,7 +266,7 @@ export function SendToExpert({
             </div>
             {person && !whole && (
               <div className="grid gap-1.5">
-                <span className="text-table font-medium">What {who} does</span>
+                <span className="text-table font-semibold">What {who} does</span>
                 <RadioGroup value={ask} onValueChange={(v) => setAsk(v === "confirm_only" ? "confirm_only" : "answer_and_confirm")} className="gap-2">
                   <Label className="flex items-center gap-2 font-normal">
                     <RadioGroupItem value="answer_and_confirm" />
@@ -281,7 +281,7 @@ export function SendToExpert({
             )}
             {summary && !held && !nothing && (
               <div className="grid gap-1 rounded-md bg-muted/50 p-3">
-                <p className="text-table font-medium text-pretty">{summary.head}</p>
+                <p className="text-table font-semibold text-pretty">{summary.head}</p>
                 <p className="text-meta text-pretty text-muted-foreground">{summary.body}</p>
               </div>
             )}
