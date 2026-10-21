@@ -316,7 +316,7 @@ export function SendToExpert({
                 Cancel
               </Button>
               <SubmitButton missing={!target ? "Pick what to send." : !person ? "Pick who reviews it." : held || nothing ? "Nothing to send." : null} pending={pending} keys={null}>
-                {person ? `Send to ${who}` : "Send"}
+                {person ? `Make ${who}'s link` : "Make the link"}
               </SubmitButton>
             </DialogFooter>
           </form>

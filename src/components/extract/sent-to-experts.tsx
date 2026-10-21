@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Avatar } from "@/components/tsi/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useHeldKeys, useUndo } from "@/components/shell/undo";
 import { LinkBox } from "@/components/write/link-box";
 import { monthDay } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
@@ -40,7 +41,10 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
   const [link, setLink] = useState<{ message: string; packets: GateAskPacket[] } | null>(null);
   const [asking, setAsking] = useState<SentDocument | null>(null);
   const router = useRouter();
-  if (!docs.length) return null;
+  const { hold } = useUndo();
+  const held = useHeldKeys();
+  const shown = docs.filter((d) => !held.includes(`expert-document:${d.id}`));
+  if (!shown.length) return null;
   const run = (act: DocAct, id: string, onLink: boolean) => {
     const fd = new FormData();
     fd.set("expert_document_id", id);
@@ -59,13 +63,20 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
       toast(r.message);
     });
   };
+  // Rule 9: closing stops the expert's link, so it waits with Undo before anything is written.
+  const closeHeld = (d: SentDocument) => {
+    if (!close) return;
+    const fd = new FormData();
+    fd.set("expert_document_id", d.id);
+    hold({ key: `expert-document:${d.id}`, message: `Closed ${first(d.person.name)}'s review. Their link stops working for it; answers stay.`, commit: () => close(rfpId, fd) });
+  };
   return (
     <section aria-labelledby="sent-to-experts" className="flex flex-col gap-1.5">
       <h2 id="sent-to-experts" className="text-meta font-semibold text-muted-foreground">
         Sent to experts
       </h2>
       <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
-        {docs.map((d) => {
+        {shown.map((d) => {
           const state = d.closed_at ? "Closed" : d.finished_at ? `${first(d.person.name)} is done` : d.confirm_only ? (d.answered ? "Answered" : "Waiting") : `${d.answered} of ${d.total} answered`;
           return (
             <li key={d.id} data-row={d.id} className="flex flex-col gap-1 px-3 py-2 text-table sm:flex-row sm:items-center sm:gap-3">
@@ -91,7 +102,7 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
                     </Button>
                   )}
                   {close && (
-                    <Button type="button" size="sm" variant={d.finished_at ? "outline" : "ghost"} disabled={pending} onClick={() => run(close, d.id, false)}>
+                    <Button type="button" size="sm" variant={d.finished_at ? "outline" : "ghost"} disabled={pending} onClick={() => closeHeld(d)}>
                       Close review
                     </Button>
                   )}
