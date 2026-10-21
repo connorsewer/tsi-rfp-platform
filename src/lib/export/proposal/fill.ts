@@ -130,8 +130,14 @@ const SEP: Array<[string, string]> = [
   ["[email]  ·  [phone]", "  ·  "],
 ];
 
-/** The optional letter lines dropped, not left as brackets, when nobody gave them. */
-const OPTIONAL_LINES = new Set(["[Title]", "[Address]", "[City, State ZIP]"]);
+/** The optional lines dropped, not left as brackets, when nobody gave them: the buyer's To block, and TSI's phone, optional (D-263). */
+const OPTIONAL_LINES: Record<string, keyof ProposalFields> = {
+  "[Contact name]": "buyer_name",
+  "[Title]": "buyer_title",
+  "[Address]": "buyer_address",
+  "[City, State ZIP]": "buyer_city",
+  "[phone]": "contact_phone",
+};
 
 const joined = (parts: string[], sep: string) => parts.map((p) => p.trim()).filter(Boolean).join(sep);
 const letter = (i: number) => (i < 26 ? String.fromCharCode(65 + i) : `${String.fromCharCode(64 + Math.floor(i / 26))}${String.fromCharCode(65 + (i % 26))}`);
@@ -181,6 +187,8 @@ function fillParagraph(xml: string, f: ProposalFields, word = "RFP"): string {
     if (!value.trim()) continue;
     xml = replaceInParagraph(xml, find, () => xmlChars(value.trim()));
   }
+  // D-263: no named person, so the To line goes; on the TSI letter it shares a line with the date.
+  if (!f.buyer_name.trim()) xml = replaceInParagraph(xml, "[Contact name]", () => "");
   if (word !== "RFP") xml = replaceInParagraph(xml, /RFP No\./, () => xmlChars(`${word} No.`));
   return xml;
 }
@@ -553,6 +561,8 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   // The company's full name the first time the letter writes it, its short name after: "Transworld Systems Inc. (TSI)".
   const intro = tpl.introduces;
   let introduced = !intro;
+  // The executive summary's grey guidance, when it stays: it is in the file, so it is still to fill (D-263).
+  let guidance: string | null = null;
   for (const b of blocks) {
     if (b.kind !== "p") {
       out.push(b.kind === "tbl" ? { ...b, xml: b.xml.replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, f, word)) } : b);
@@ -561,13 +571,16 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
     const words = textOf(b.xml).trim();
     if (isInstruction(b)) {
       if (hasField(b.xml)) out.push({ ...b, xml: tocParagraph(b.xml, hasToc1) });
-      else if (/^\[Replace this section/.test(words) && !summary) out.push(b);
+      else if (/^\[Replace this section/.test(words) && !summary) {
+        out.push(b);
+        guidance = words;
+      }
       else if (b.xml.includes("<w:drawing") || b.xml.includes("<w:sectPr") || /client logo/i.test(words)) out.push({ ...b, xml: blanked(b.xml) });
       continue;
     }
     // The cover's "RFP No." line when the RFP has no number.
     if (!f.rfp_number.trim() && words === "RFP No. [00000]") continue;
-    if (OPTIONAL_LINES.has(words) && !(words === "[Title]" ? f.buyer_title : words === "[Address]" ? f.buyer_address : f.buyer_city).trim()) {
+    if (words in OPTIONAL_LINES && !f[OPTIONAL_LINES[words]].trim()) {
       // The block's last line keeps the space after it.
       const prev = out.at(-1);
       if (styleOf(b.xml) === "TSIBodyTextNoSpaceBefore" && prev && styleOf(prev.xml) === "TSIBodyTextNoSpaceBeforeAfter") out[out.length - 1] = { ...prev, xml: withStyle(prev.xml, "TSIBodyTextNoSpaceBefore") };
@@ -595,7 +608,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   zip.file("word/document.xml", documentXml);
 
   // Headers and footers carry the client, RFP number and title on every page.
-  const unfilled = leftovers(documentXml);
+  const unfilled = [...leftovers(documentXml), ...(guidance ? [guidance] : [])];
   const running = { ...f, client: input.draft ? `DRAFT · ${short}`.trim() : short };
   for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d+\.xml$/.test(n))) {
     const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, /^word\/header/.test(name) ? running : f, word));
