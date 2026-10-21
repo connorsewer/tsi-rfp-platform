@@ -6,6 +6,10 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { allowancePeriod } from "@/lib/ai-gateway/spend";
+import { allowanceUsedUp } from "@/lib/ask/spend";
+import { startSummaryDraft, summaryDraftPlan } from "@/lib/draft/proposal-summary";
 import { ANSWER_SOURCES, FIELD_KEYS, SUMMARY_MAX_PAGES, proposalClosed, proposalOpen, proposalSettings, saveProposalSettings, saveSummaryChoice, summaryOf, summaryRead, type FieldKey, type ProposalSettings, type SavedChoices, type SummaryChoice } from "./build";
 import { COVERS, LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES } from "./templates";
 
@@ -18,7 +22,9 @@ import { COVERS, LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES } from "./templa
  *
  * The proposal's own sentences (the lead, the summary, the closing lines, what the client is buying
  * and their goal) go to the buyer with no source or check behind them, so only a person types them:
- * the page's button saves them as it always has, and anyone else is refused (`buttonOnly`).
+ * the page's button saves them as it always has, and anyone else is refused (`buttonOnly`). D-265:
+ * Signet may draft the lead and summary from the bid's answers (`proposal_summary_redraft`), saved
+ * as Signet's draft for a person to read, never as anyone's typing.
  */
 
 /** The proposal's own sentences: a person types them on the page. */
@@ -132,6 +138,18 @@ function savePreview(db: Db, i: Input): ActionPreview | ActionRefusal {
   };
 }
 
+const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
+
+function redraftPreview(db: Db, i: { rfp_id: string }): ActionPreview | ActionRefusal {
+  const plan = summaryDraftPlan(db, i.rfp_id);
+  if (plan.why) return refuse("invalid_input", plan.why);
+  return {
+    says: `Draft the proposal's executive summary page from this RFP's ${plan.answers} answers, charged to you`,
+    shows: { answers: plan.answers },
+    versions: { [`proposal-summary:${i.rfp_id}`]: digest(plan.answers, proposalSettings(db, i.rfp_id).settings.fields.summary) },
+  };
+}
+
 export const PROPOSAL_ACTIONS = {
   proposal_save_choices: defineAction({
     name: "proposal_save_choices",
@@ -153,6 +171,24 @@ export const PROPOSAL_ACTIONS = {
       // D-265: the summary alone can be said at any stage; everything else waits for the proposal to open.
       if (!proposalOpen(state) && summaryOnly(i) && next.summary) return saveSummaryChoice(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id, summary: next.summary });
       return saveProposalSettings(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id, choices: next });
+    },
+  }),
+
+  /** D-265. The summary page's lead and summary, written again from the answers while they are still Signet's draft. */
+  proposal_summary_redraft: defineAction({
+    name: "proposal_summary_redraft",
+    title: "Redraft the executive summary",
+    describe: "Drafts the proposal's executive summary page from the RFP's answers in a background run charged to the person; a person reads it on Draft › Proposal.",
+    class: "show",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id.") }),
+    rfp: (i) => i.rfp_id,
+    refresh: (i) => [`/rfps/${i.rfp_id}/drafting/proposal`],
+    preview: (i, { db }) => redraftPreview(db, i),
+    run: async (i, { db, principal, gateway }): Promise<{ ok: boolean; message: string }> => {
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
+      return startSummaryDraft(db, await gatewayOf(gateway), { rfp_id: i.rfp_id, actor_id: principal.actor_id });
     },
   }),
 };

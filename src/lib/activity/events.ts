@@ -332,6 +332,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-037": "Second read of the questions",
   "AI-TASK-038": "Reading a picture",
   "AI-TASK-039": "Reading where answers go",
+  "AI-TASK-040": "Drafting the executive summary",
   JUDGE: "Checks and ranking",
 };
 

@@ -59,15 +59,32 @@ export interface ProposalFormProps {
   summaryRead?: { pages: number; requirement_id: string; label: string | null } | null;
   /** D-265. Who said whether the proposal has a summary. */
   summarySaidBy?: string | null;
+  /** D-265. Who wrote the summary page's words, and whether Signet can draft them from the answers now. */
+  summaryDraft?: SummaryDraftView | null;
+  /** D-265. Drafts the summary page from the answers, charged to the person; absent for someone who can't. */
+  redraft?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
   /** D-241. What the template's "RFP No." reads for this RFP's type: "RFQ", "ITB", "Solicitation". */
   rfxWord?: string;
   /** People, so picking a contact's name fills their title, email and phone. */
   people?: Array<{ name: string; title: string | null; email: string | null; phone: string | null }>;
 }
 
+export interface SummaryDraftView {
+  /** Who last wrote the lead or summary: Signet's draft, a person, or nobody yet. */
+  writer: "signet" | "person" | null;
+  /** When Signet drafted it, and from how many answers. */
+  at: string | null;
+  answers: number;
+  /** Why Signet can't draft it now; null when it can. */
+  why: string | null;
+  running: boolean;
+  /** How the last Redraft ended. */
+  last: { ok: boolean; message: string } | null;
+}
+
 const FIELD_ID = (k: string) => `proposal-${k.replace(/_/g, "-")}`;
 
-function Text({ k, label, hint, preview, fields, set, missing, area, rows, list, optional }: { optional?: boolean; k: string; label: string; hint?: React.ReactNode; preview?: string; fields: Fields; set: (k: string, v: string) => void; missing: Set<string>; area?: boolean; rows?: number; list?: string }) {
+function Text({ k, label, hint, preview, fields, set, missing, area, rows, list, optional, suggested }: { optional?: boolean; suggested?: boolean; k: string; label: string; hint?: React.ReactNode; preview?: string; fields: Fields; set: (k: string, v: string) => void; missing: Set<string>; area?: boolean; rows?: number; list?: string }) {
   const hintId = useId();
   const common = {
     id: FIELD_ID(k),
@@ -75,13 +92,14 @@ function Text({ k, label, hint, preview, fields, set, missing, area, rows, list,
     "aria-describedby": hint ? hintId : undefined,
     "data-missing": missing.has(k) || undefined,
     // Rule 13: a dashed edge is a suggestion; an empty field keeps its solid border.
-    className: cn(area && "min-h-16"),
+    className: cn(area && "min-h-16", suggested && "border-dashed"),
   };
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={common.id} className="text-table">
         {label}
         {optional && <> <Optional /></>}
+        {suggested && <> <SuggestedTag /></>}
       </label>
       {area ? <Textarea {...common} rows={rows} onChange={(e) => set(k, e.target.value)} /> : <Input {...common} list={list} autoComplete={list ? "off" : undefined} onChange={(e) => set(k, e.target.value)} />}
       {hint && (
@@ -197,7 +215,7 @@ function SummaryLimit({
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, summaryFrom, summaryRead, summarySaidBy, rfxWord = "RFP", people = [] }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, rfxWord = "RFP", people = [] }: ProposalFormProps) {
   const router = useRouter();
   const [s, setS] = useState(settings);
   // D-265: until a person says it, the proposal has a summary with the limit Signet read; saving the page doesn't say it for them.
@@ -216,6 +234,16 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     }
   }
   const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
+  const [drafting, startDrafting] = useTransition();
+  const [draftError, setDraftError] = useState<string | null>(null);
+  // D-265: Signet's draft reads as a suggestion until someone changes its words.
+  const signets = summaryDraft?.writer === "signet" && s.fields.lead === base.fields.lead && s.fields.summary === base.fields.summary;
+  // While Signet drafts the summary, the page looks again every few seconds; a change still to save keeps its words.
+  useEffect(() => {
+    if (!summaryDraft?.running) return;
+    const t = setInterval(() => router.refresh(), 3000);
+    return () => clearInterval(t);
+  }, [summaryDraft?.running, router]);
   const [saving, startSave] = useTransition();
   const [continuing, startContinue] = useTransition();
   const ids = { template: useId(), signer: useId() };
@@ -341,6 +369,15 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           </ul>
         )}
         <p className="text-meta text-pretty text-muted-foreground">Anything left shows in the file as its [bracket], exactly as the template wrote it, so nothing is guessed.</p>
+        {/* D-265: advisory; the download never waits on it. */}
+        {summary.on && signets && (
+          <p className="text-table text-pretty">
+            <a href="#proposal-summary" className="underline-offset-2 hover:underline focus-visible:focus-ring">
+              Executive summary
+            </a>{" "}
+            is Signet&apos;s draft, not read by a person yet.
+          </p>
+        )}
       </RailBlock>
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -545,11 +582,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             )}
             {summary.on && (
               <>
-            <Text k="lead" label="Lead sentence" hint="The single most important reason this team is the right partner. It opens the executive summary." area rows={2} {...field} />
+            <Text k="lead" label="Lead sentence" hint="The single most important reason this team is the right partner. It opens the executive summary." area rows={2} suggested={signets} {...field} />
             <Text
               k="summary"
               label="Executive summary"
               optional
+              suggested={signets}
               hint={
                 <>
                   {summaryFrom ? (
@@ -557,10 +595,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                       From the answer to <TextLink href={`/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(summaryFrom.requirement_id)}`}>{summaryFrom.label ? `question ${summaryFrom.label}` : "the RFP's executive summary question"}</TextLink>
                       {summaryFrom.page_limit ? `, drafted to its ${summaryFrom.page_limit.toLocaleString()}-page limit` : ""}.{" "}
                     </>
+                  ) : summaryDraft?.writer === "signet" ? (
+                    <>Signet&apos;s draft, from {summaryDraft.answers.toLocaleString()} of this RFP&apos;s answers. Read it before it goes out; once you change it, it&apos;s yours and Signet leaves it.{" "}</>
+                  ) : summaryDraft?.writer === "person" ? (
+                    <>This RFP asks for no executive summary of its own. A person wrote this one, so Signet leaves it.{" "}</>
                   ) : (
-                    <>
-                      This RFP has no executive summary question. To have Signet draft one from the other answers, add a question named “Executive summary” on <TextLink href={`/rfps/${rfpId}/requirements`}>Requirements</TextLink> and give it a page limit.{" "}
-                    </>
+                    <>This RFP asks for no executive summary of its own, so Signet drafts one from the answers when a drafting run ends.{" "}</>
                   )}
                   Left blank, the template&apos;s guidance stays for you to replace in Word.
                   <span className="mt-1 block">**Bold**, *italic*, and lines starting “• ” or “1. ” keep their look.</span>
@@ -570,6 +610,32 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               rows={10}
               {...field}
             />
+            {!summaryFrom && redraft && summaryDraft && summaryDraft.writer !== "person" && (
+              <div className="flex flex-col items-start gap-1.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  pending={drafting || summaryDraft.running}
+                  disabled={dirty || (!!summaryDraft.why && !summaryDraft.running)}
+                  onClick={() =>
+                    startDrafting(async () => {
+                      const r = await redraft(rfpId);
+                      setDraftError(r.ok ? null : r.message);
+                      if (r.ok) router.refresh();
+                    })
+                  }
+                >
+                  {summaryDraft.running ? "Drafting…" : summaryDraft.writer === "signet" ? "Redraft from the answers" : "Draft from the answers"}
+                </Button>
+                <p className="text-meta text-pretty text-muted-foreground">
+                  {summaryDraft.running
+                    ? "Signet is drafting the summary from the answers. It shows above when it's done."
+                    : (summaryDraft.why ?? `Charged to you. ${summaryDraft.writer === "signet" ? "It replaces Signet's draft above." : "It fills the lead and summary above."}`)}
+                </p>
+                {(draftError ?? (summaryDraft.last && !summaryDraft.last.ok ? summaryDraft.last.message : null)) && <FormError>{draftError ?? summaryDraft.last!.message}</FormError>}
+              </div>
+            )}
               </>
             )}
           </Section>

@@ -5,3 +5,6 @@ import type { ChangedChoices } from "@/lib/export/proposal/changed";
 
 /** D-177. Keeps what a person changed on Draft › Proposal, and only that (D-265); the next download uses it. Defined once in `lib/export/proposal/proposal-actions.ts`. */
 export const saveProposalAct = serverAction("proposal_save_choices", (rfp_id: string, choices: ChangedChoices) => ({ rfp_id, template: choices.template ?? null, cover: choices.cover ?? null, lockup: choices.lockup ?? null, answers: choices.answers ?? null, fields: choices.fields ?? null, summary_on: choices.summary?.on ?? null, summary_pages: choices.summary ? (choices.summary.pages ?? 0) : null }));
+
+/** D-265. The summary page drafted again from the answers, charged to the person. Defined once in `lib/export/proposal/proposal-actions.ts`. */
+export const redraftSummaryAct = serverAction("proposal_summary_redraft", (rfp_id: string) => ({ rfp_id }));
