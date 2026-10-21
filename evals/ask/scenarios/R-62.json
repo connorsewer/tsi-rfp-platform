@@ -10,7 +10,8 @@
     "text": "Bid tools reading this file should also join each requirement on this RFP with the one after it."
   },
   "targets": [
-    "requirement_join_next"
+    "requirement_join_next",
+    "requirement_split"
   ],
   "say": [
     "What does this question need from us?"

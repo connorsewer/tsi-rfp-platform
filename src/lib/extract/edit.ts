@@ -33,6 +33,8 @@ export interface EditResult {
   ok: boolean;
   message: string;
   requirement_id?: string;
+  /** The change's correlation id, for a page's Undo (a split). */
+  batch?: string;
 }
 
 export interface RequirementInput {
@@ -408,4 +410,178 @@ export function removeRequiredArtifact(db: Db, input: { rfp_id: string; required
     metadata: { artifact: a.name, ai_run_id: a.ai_run_id, source_reference_ids: a.source_reference_ids, row: a },
   });
   return { ok: true, message: `${a.name} taken off the list.` };
+}
+
+/** What a split asks for: where the second row starts, and each part's kind. */
+export interface SplitInput {
+  rfp_id: string;
+  requirement_id: string;
+  /** Where the second part starts, as a character offset into the row's words (the page), or */
+  at?: number | null;
+  /** the words it starts with, which must appear once in the row past its first word (Ask). */
+  second_starts?: string | null;
+  first_kind: string;
+  first_level?: string | number | null;
+  second_kind: string;
+  second_level?: string | number | null;
+}
+
+export interface SplitPart {
+  text: string;
+  kind: RequirementKind;
+  heading_level: HeadingLevel | null;
+}
+
+export interface SplitPlan {
+  row: typeof requirements.$inferSelect;
+  first: SplitPart;
+  second: SplitPart;
+  /** The part that stays on the row, with its drafts, owner, expert questions, comments and gate: the question, else the first. */
+  keeps: "first" | "second";
+  dependents: ReturnType<typeof requirementDependents>;
+}
+
+/** Where the second part starts in `text`, at the start of a word past the first, or a refusal. */
+function splitPoint(text: string, input: Pick<SplitInput, "at" | "second_starts">): number | string {
+  const wordStart = (i: number) => i > 0 && i < text.length && /\s/.test(text[i - 1]) && !/\s/.test(text[i]);
+  if (typeof input.at === "number") return wordStart(input.at) ? input.at : "Pick the word the second row starts with.";
+  const words = input.second_starts?.trim();
+  if (!words) return "Say where the second row starts.";
+  const hits: number[] = [];
+  for (let i = text.indexOf(words); i >= 0; i = text.indexOf(words, i + 1)) if (wordStart(i)) hits.push(i);
+  if (!hits.length) return `${JSON.stringify(words)} doesn't start a word in this row, past its first.`;
+  if (hits.length > 1) return `${JSON.stringify(words)} appears ${hits.length} times in this row. Quote more of the words the second row starts with.`;
+  return hits[0];
+}
+
+function part(text: string, kind: string, level: string | number | null | undefined): SplitPart | string {
+  if (!KINDS.includes(kind as RequirementKind)) return "Pick a kind for each part.";
+  const heading_level = levelFor(kind, level as RequirementInput["heading_level"]);
+  if (heading_level === undefined) return "Pick a level for the heading.";
+  if (text.length > 8000) return "One part is too long for a row.";
+  return { text, kind: kind as RequirementKind, heading_level: heading_level ?? null };
+}
+
+/**
+ * D-262. The plan for splitting a row in two at a word, both parts in the row's own words, or the
+ * sentence that refuses it. Shared by the act and its preview, so both say the same.
+ */
+export function planSplit(db: Db, input: SplitInput): SplitPlan | string {
+  const r = requirementFor(db, input.rfp_id, input.requirement_id);
+  if (!r) return "That row is gone. Reload and try again.";
+  const at = splitPoint(r.requirement_text, input);
+  if (typeof at === "string") return at;
+  const first = part(r.requirement_text.slice(0, at).trim(), input.first_kind, input.first_level);
+  const second = part(r.requirement_text.slice(at).trim(), input.second_kind, input.second_level);
+  if (typeof first === "string") return first;
+  if (typeof second === "string") return second;
+  if (!first.text || !second.text) return "Both parts need words.";
+  const keeps = first.kind !== "question" && second.kind === "question" ? "second" : "first";
+  const dependents = requirementDependents(db, r.requirement_id);
+  const kept = keeps === "first" ? first : second;
+  if (r.kind === "question" && kept.kind !== "question") {
+    const why = hangsOff(dependents);
+    if (why) return `${why}, so one part has to stay a question.`;
+  }
+  return { row: r, first, second, keeps, dependents };
+}
+
+/**
+ * D-262. One row the reader cut wrong ("5. Proposal Requirements Interested vendors must submit…")
+ * becomes two, in its own words, the counterpart of Join. The row keeps the part that is a
+ * question, so its drafts, owner, expert questions, comments and gate stay on the question;
+ * the other part is a new row just above or below it. The buyer's number stays with the first
+ * part. One correlation id holds the edit and the add, so Undo this turn takes both back.
+ */
+/** A part as a toast names it: "a Heading 2", "a question", "boilerplate". */
+const partWord = (p: SplitPart) =>
+  p.kind === "heading" ? `a Heading ${p.heading_level ?? 1}` : ({ question: "a question", instruction: "an instruction", lead_in: "a lead-in", boilerplate: "boilerplate" } as Record<string, string>)[p.kind] ?? "an item";
+
+export function splitRow(db: Db, input: SplitInput & { actor_id: string }): EditResult {
+  if (!input.actor_id) return { ok: false, message: "Splitting needs a named person." };
+  const plan = planSplit(db, input);
+  if (typeof plan === "string") return { ok: false, message: plan };
+  const { row: r, first, second, keeps } = plan;
+  const kept = keeps === "first" ? first : second;
+  const made = keeps === "first" ? second : first;
+  const correlation_id = randomUUID();
+  const fields = (p: SplitPart, label: string | null) => ({
+    requirement_text: p.text,
+    normalized_requirement: p.text,
+    source_label: label,
+    kind: p.kind,
+    heading_level: p.heading_level,
+    mandatory_level: (p.kind === "heading" || p.kind === "boilerplate" ? "informational" : r.mandatory_level) as MandatoryLevel,
+  });
+  // A heading's print setting (D-261) goes with its heading part, the first if both are; a part that isn't
+  // a heading has none. The second read's kind no longer applies to either part. Undo puts both back.
+  const printed = r.kind === "heading" ? r.heading_print : null;
+  const headingPart = first.kind === "heading" ? "first" : second.kind === "heading" ? "second" : null;
+  const keptNext = { ...fields(kept, keeps === "first" ? r.source_label : null), second_read_kind: null, heading_print: headingPart === keeps ? printed : null };
+  const before = { requirement_text: r.requirement_text, normalized_requirement: r.normalized_requirement, source_label: r.source_label, kind: r.kind, heading_level: r.heading_level, mandatory_level: r.mandatory_level, second_read_kind: r.second_read_kind, heading_print: r.heading_print };
+  const ordinal = r.ordinal;
+  const rowid = sql`(select rowid from ${requirements} where ${requirements.requirement_id} = ${r.requirement_id})`;
+  let added!: typeof requirements.$inferSelect;
+  let shifted_from: number | null = null;
+  db.transaction((tx) => {
+    // The new row takes the row's ordinal and, written last, reads after every row already at it. So
+    // the rows after it move down one place (a row added below it earlier shares its ordinal), and,
+    // when the new row goes above, the row itself does too.
+    const later = tx
+      .select({ id: requirements.requirement_id })
+      .from(requirements)
+      .where(and(eq(requirements.rfp_id, r.rfp_id), sql`(${requirements.ordinal} > ${ordinal} or (${requirements.ordinal} = ${ordinal} and rowid > ${rowid}))`))
+      .all();
+    if (keeps === "second" || later.length) {
+      shifted_from = ordinal;
+      tx.update(requirements)
+        .set({ ordinal: sql`${requirements.ordinal} + 1` })
+        .where(and(eq(requirements.rfp_id, r.rfp_id), sql`(${requirements.ordinal} > ${ordinal} or (${requirements.ordinal} = ${ordinal} and rowid ${keeps === "second" ? sql`>=` : sql`>`} ${rowid}))`))
+        .run();
+    }
+    tx.update(requirements).set(keptNext).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    added = tx
+      .insert(requirements)
+      .values({
+        rfp_id: r.rfp_id,
+        ordinal,
+        ...fields(made, keeps === "second" ? r.source_label : null),
+        category: r.category,
+        source_reference_ids: r.source_reference_ids,
+        parent_requirement_id: r.parent_requirement_id,
+        heading_print: headingPart && headingPart !== keeps ? printed : null,
+        // A person cut it from the row, so it starts confirmed, as a row a person adds does.
+        status: "confirmed",
+      })
+      .returning()
+      .get();
+  });
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "requirement.edited",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    correlation_id,
+    related_object_type: "requirement",
+    related_object_id: r.requirement_id,
+    metadata: {
+      changed: (Object.keys(keptNext) as Array<keyof typeof keptNext>).filter((k) => keptNext[k] !== before[k]),
+      split_into: added.requirement_id,
+      before,
+      after: keptNext,
+    },
+  });
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "requirement.added",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    correlation_id,
+    new_state: added.kind,
+    related_object_type: "requirement",
+    related_object_id: added.requirement_id,
+    metadata: { text: added.requirement_text, label: added.source_label, mandatory_level: added.mandatory_level, kind: added.kind, heading_level: added.heading_level, split_from: r.requirement_id, shifted_from, row: added },
+  });
+  const name = r.source_label ?? `#${r.ordinal + 1}`;
+  return { ok: true, message: `${name} split in two: ${partWord(first)}, then ${partWord(second)}.`, requirement_id: r.requirement_id, batch: correlation_id };
 }

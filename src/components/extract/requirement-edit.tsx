@@ -338,6 +338,120 @@ export function JoinWithNext({ rfpId, requirementId, name, next, join }: { rfpId
   );
 }
 
+/** Split's kind choices: the kinds, with a heading at each of its levels, as "heading:2". */
+const PART_OPTIONS = [...KIND_OPTIONS.filter((o) => o.value !== "heading"), ...HEADING_OPTIONS.map((o) => ({ value: `heading:${o.value}`, label: o.label }))];
+const partKind = (v: string) => ({ kind: v.split(":")[0], level: v.split(":")[1] ?? "" });
+
+/** Each word of a row's text, with where it starts, so a press gives the server a character offset. */
+function wordsOf(text: string): Array<{ at: number; word: string }> {
+  return [...text.matchAll(/\S+/g)].map((m) => ({ at: m.index ?? 0, word: m[0] }));
+}
+
+/**
+ * D-262. The row's own words, cut in two at the word the person presses: a heading the reading
+ * joined to the paragraph under it, say. Each part gets a kind. The server keeps the row's
+ * drafts, owner and gate on the part that is a question, and says so, or refuses in a sentence.
+ */
+export function SplitRow({ rfpId, row, split, unsplit }: { rfpId: string; row: { id: string; name: string; text: string; kind: string; heading_level: number | null }; split: Act; unsplit?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }> }) {
+  const words = wordsOf(row.text);
+  const own = row.kind === "heading" ? `heading:${row.heading_level ?? 1}` : row.kind;
+  const [open, setOpen] = useState(false);
+  const [at, setAt] = useState<number | null>(null);
+  const [first, setFirst] = useState(own);
+  const [second, setSecond] = useState(own);
+  const [suggest, setSuggest] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  const { offer } = useUndo();
+  const pick = (i: number) => {
+    const head = row.text.slice(0, i).trim();
+    setAt(i);
+    // A short first part with no closing punctuation, or in capitals ("MISTAKES:"), reads as a title: it is suggested as a
+    // heading, and the rest keeps the row's kind.
+    const title = head.split(/\s+/).length <= 12 && (!/[.:;?!]$/.test(head) || (/\p{Lu}/u.test(head) && head === head.toUpperCase()));
+    const suggested = title ? (row.kind === "heading" ? own : "heading:2") : own;
+    setSuggest(title ? suggested : null);
+    setFirst(suggested);
+    setSecond(row.kind === "heading" ? "boilerplate" : own);
+  };
+  const go = () => {
+    if (at === null) return setError("Pick the word the second row starts with.");
+    const a = partKind(first);
+    const b = partKind(second);
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ requirement_id: row.id, at: String(at), first_kind: a.kind, first_level: a.level, second_kind: b.kind, second_level: b.level })) fd.set(k, v);
+    setError(null);
+    start(async () => {
+      const r: { ok: boolean; message: string; batch?: string } = await split(rfpId, fd);
+      if (!r.ok) return setError(r.message);
+      const batch = r.batch;
+      // Rule 9: the toast takes it back, while nobody has worked on either row since.
+      if (unsplit && batch) offer({ message: r.message, undo: async () => { const u = await unsplit(rfpId, batch); router.refresh(); return u; } });
+      else toast(r.message);
+      setOpen(false);
+      router.refresh();
+    });
+  };
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        onClick={() => {
+          setError(null);
+          setAt(null);
+          setOpen(true);
+        }}
+      >
+        Split…
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Split {row.name} in two</DialogTitle>
+            <DialogDescription>Press the word the second row starts with. Both rows keep the RFP&apos;s own words. The part that is a question keeps any drafts, owner and gate. Recorded under your name.</DialogDescription>
+          </DialogHeader>
+          <div role="group" aria-label="The row's words" className="max-h-60 overflow-y-auto rounded-md border border-border p-3 font-reading text-reading text-pretty">
+            {words.map((w, i) =>
+              i === 0 ? (
+                <span key={w.at}>{w.word} </span>
+              ) : (
+                <span key={w.at}>
+                  {at === w.at && <span aria-hidden className="mr-1 inline-block h-[1.1em] w-0.5 translate-y-0.5 bg-primary" />}
+                  <button type="button" aria-pressed={at === w.at} onClick={() => pick(w.at)} className={`rounded-sm px-0.5 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring ${at === w.at ? "bg-muted underline underline-offset-4" : ""}`}>
+                    {w.word}
+                  </button>{" "}
+                </span>
+              ),
+            )}
+          </div>
+          {at !== null && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="First row is" hint={suggest && first === suggest ? "Suggested: it reads as a title." : undefined}>
+                <ChoiceSelect value={first} onValueChange={setFirst} options={PART_OPTIONS} />
+              </FormField>
+              <FormField label="Second row is">
+                <ChoiceSelect value={second} onValueChange={setSecond} options={PART_OPTIONS} />
+              </FormField>
+            </div>
+          )}
+          {error && <FormError>{error}</FormError>}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Keep it whole
+            </Button>
+            <Button type="button" pending={pending} onClick={go}>
+              Split
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
 /** A form or attachment the instructions name that extraction missed, added by name. */
 export function AddArtifact({ rfpId, add }: { rfpId: string; add: Act }) {
   const [name, setName] = useState("");

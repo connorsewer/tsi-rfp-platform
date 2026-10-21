@@ -108,7 +108,7 @@ export function whoDoesIt(role: Principal["role"], views: readonly View[] = VIEW
   const title = (route: string) => views.find((v) => v.route === route)?.title ?? "its page";
   const defined = definitions()
     // A super admin's act Ask runs for a super admin is theirs to ask for, so it isn't listed for them.
-    .filter((d) => !actWay(d) || (d.who === "super_admin" && role !== "super_admin"))
+    .filter((d) => !d.toastOnly && (!actWay(d) || (d.who === "super_admin" && role !== "super_admin")))
     .map((d) => ({ act: d.title, route: ACT_PAGE[d.name] ?? "", who: d.who }));
   const lines = new Map<string, { acts: string[]; route: string; who: Who }>();
   for (const a of [...defined, ...ALWAYS_HUMAN]) {
