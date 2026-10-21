@@ -218,8 +218,9 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
       sort: (v.params.sort as LibrarySort | undefined) ?? null,
       all: v.params.all === "1" ? "1" : null,
     });
-  // From a saved view, All entries or a cleanup list starts clean rather than mixing the view's filters in.
-  const pickList = (l: string | null) => void setP(activeView ? { ...viewCleared, list: l ? [l] : null } : { list: l ? [l] : null });
+  // A cleanup list is a view like the saved ones: All entries or a list starts clean, and the menu counts each with no other filter on.
+  const pickList = (l: string | null) => void setP({ ...viewCleared, list: l ? [l] : null });
+  const listCounts = useMemo(() => facetCounts(rows, {}, now).list, [rows, now]);
   const clearFilters = () => void setP({ list: null, shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
   const toggleFacet = (k: FacetKey, v: string) => {
     const cur = p[k];
@@ -564,7 +565,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               {pickAllBox}
               <ViewMenu
                 list={p.list}
-                counts={counts.list}
+                counts={listCounts}
                 total={total}
                 onChange={pickList}
                 saved={

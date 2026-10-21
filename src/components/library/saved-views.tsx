@@ -127,7 +127,7 @@ function ViewForm({ mode, views, acts, names, onClose }: { mode: ViewDialogMode;
         </FormField>
       )}
       {mode.kind !== "archive" && (
-        <FormField label="Assign to" hint={me.role === "super_admin" ? "They see it under Assigned to me." : "Only a super admin assigns a view to someone else."}>
+        <FormField label="Assign to" hint={me.role === "super_admin" ? "The person picked sees it under Assigned to me." : "Only a super admin assigns a view to someone else."}>
           <ChoiceSelect value={who} onValueChange={setWho} options={options} />
         </FormField>
       )}
