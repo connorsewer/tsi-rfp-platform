@@ -583,7 +583,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
                   }
                 }
               />
-              {views && <ViewDialog mode={viewDialog} views={views} names={roster} onClose={() => setViewDialog(null)} />}
+              {views && <ViewDialog mode={viewDialog} views={views} names={roster} counts={counts} onClose={() => setViewDialog(null)} />}
               {searchBox(false)}
               {/* The total is in the title row; the toolbar counts only what a search or filter narrowed it to. */}
               {/* Says which entry opened after a settle moved the preview on. */}

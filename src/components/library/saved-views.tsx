@@ -10,9 +10,9 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { FACET_KEYS } from "@/lib/library/facets";
+import { FACET_KEYS, type FacetKey, type FacetOption } from "@/lib/library/facets";
 import { cleanParams, type SavedView } from "@/lib/library/view-params";
-import { FACET_TITLES, facetLabel } from "./labels";
+import { FACET_TITLES, facetLabel, fmt } from "./labels";
 
 /**
  * D-264. Saved Library views with a person on them. The View menu lists them; this is the one dialog that
@@ -45,12 +45,19 @@ export function paramsOf(p: Partial<Record<string, string[] | string | null>>): 
   return cleanParams(raw);
 }
 
-/** "Trust: Needs review · LOB: ARM", what a view keeps, in the chips' words. */
-export function viewWords(params: Record<string, string>, names?: Record<string, string>): string {
-  const parts = FACET_KEYS.flatMap((k) => (params[k] ? params[k].split(",").map((v) => `${FACET_TITLES[k]}: ${facetLabel(k, v, names)}`) : []));
+/** What a view keeps, one part per value in the chips' words, with what each matches now like a chip ("Cleanup: Likely out of date · 0"). */
+export function viewParts(params: Record<string, string>, names?: Record<string, string>, counts?: Partial<Record<FacetKey, FacetOption[]>>): string[] {
+  const parts = FACET_KEYS.flatMap((k) =>
+    params[k]
+      ? params[k].split(",").map((v) => {
+          const n = counts?.[k]?.find((o) => o.value === v)?.count;
+          return `${FACET_TITLES[k]}: ${facetLabel(k, v, names)}${n === undefined ? "" : ` · ${fmt(n)}`}`;
+        })
+      : [],
+  );
   if (params.queue) parts.push(`Queue: ${params.queue === "review" ? "In review" : params.queue === "unreviewed" ? "Never reviewed" : "Review due in 30 days"}`);
   if (params.all) parts.push("Retired shown");
-  return parts.join(" · ");
+  return parts;
 }
 
 /** Whether this person may assign or archive the view: a super admin any, a writer the ones they made. */
@@ -62,15 +69,15 @@ export type ViewDialogMode = { kind: "save"; params: Record<string, string> } | 
 
 const NOBODY = "nobody";
 
-export function ViewDialog({ mode, views, names, onClose }: { mode: ViewDialogMode | null; views: SavedViewsProps; names?: Record<string, string>; onClose: () => void }) {
+export function ViewDialog({ mode, views, names, counts, onClose }: { mode: ViewDialogMode | null; views: SavedViewsProps; names?: Record<string, string>; counts?: Partial<Record<FacetKey, FacetOption[]>>; onClose: () => void }) {
   return (
     <Dialog open={!!mode} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">{mode && views.acts && <ViewForm key={mode.kind === "save" ? "save" : `${mode.kind}:${mode.view.id}`} mode={mode} views={views} acts={views.acts} names={names} onClose={onClose} />}</DialogContent>
+      <DialogContent className="sm:max-w-md">{mode && views.acts && <ViewForm key={mode.kind === "save" ? "save" : `${mode.kind}:${mode.view.id}`} mode={mode} views={views} acts={views.acts} names={names} counts={counts} onClose={onClose} />}</DialogContent>
     </Dialog>
   );
 }
 
-function ViewForm({ mode, views, acts, names, onClose }: { mode: ViewDialogMode; views: SavedViewsProps; acts: ViewActs; names?: Record<string, string>; onClose: () => void }) {
+function ViewForm({ mode, views, acts, names, counts, onClose }: { mode: ViewDialogMode; views: SavedViewsProps; acts: ViewActs; names?: Record<string, string>; counts?: Partial<Record<FacetKey, FacetOption[]>>; onClose: () => void }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -102,7 +109,11 @@ function ViewForm({ mode, views, acts, names, onClose }: { mode: ViewDialogMode;
     });
   };
 
-  const kept = viewWords(mode.kind === "save" ? mode.params : mode.view.params, names);
+  // The dialog opens on the filters showing now (a saved view is on only when the URL holds its params), so the counts are the chips'.
+  const kept = viewParts(mode.kind === "save" ? mode.params : mode.view.params, names, counts);
+  const pickedName = listed.find((p) => p.id === assignee)?.name;
+  // Where the view will sit in the View menu, following the Assign to field.
+  const place = !assignee ? "Listed under Not assigned." : assignee === me.personId ? "Listed under Assigned to me." : `${pickedName} finds it under Assigned to me.`;
   const title = mode.kind === "save" ? "Save this view" : mode.kind === "assign" ? `Assign “${mode.view.name}”` : `Archive “${mode.view.name}”?`;
   return (
     <form
@@ -116,18 +127,26 @@ function ViewForm({ mode, views, acts, names, onClose }: { mode: ViewDialogMode;
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription className="text-pretty">
           {mode.kind === "archive"
-            ? "It leaves the View menu for everyone. The entries and their owners don't change."
+            ? `It leaves the View menu for everyone${mode.view.assigneeName ? `, ${mode.view.assigneeName} included` : ""}. The entries and their owners stay as they are.`
             : "A view keeps filters, not entries: what matches comes in by itself and what is settled drops off. Owners don't change."}
         </DialogDescription>
       </DialogHeader>
-      {kept && <p className="text-table text-pretty text-muted-foreground">{kept}</p>}
+      {kept.length > 0 && (
+        <ul aria-label="Filters it keeps" className="flex flex-wrap gap-1.5 text-table">
+          {kept.map((k) => (
+            <li key={k} className="inline-flex h-6 items-center rounded-sm border border-border bg-surface-subtle px-2 whitespace-nowrap">
+              {k}
+            </li>
+          ))}
+        </ul>
+      )}
       {mode.kind === "save" && (
-        <FormField label="Name" hint="As the View menu lists it: “ARM facts to check”.">
+        <FormField label="Name">
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoFocus autoComplete="off" />
         </FormField>
       )}
       {mode.kind !== "archive" && (
-        <FormField label="Assign to" hint={me.role === "super_admin" ? "The person picked sees it under Assigned to me." : "Only a super admin assigns a view to someone else."}>
+        <FormField label="Assign to" hint={me.role === "super_admin" ? place : `${place} Only a super admin assigns a view to someone else.`}>
           <ChoiceSelect value={who} onValueChange={setWho} options={options} />
         </FormField>
       )}

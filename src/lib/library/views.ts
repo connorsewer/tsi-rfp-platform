@@ -126,26 +126,42 @@ export function saveView(db: Db, input: { name: string; params: unknown; assigne
   return { ok: true, message: who ? `View saved and assigned to ${who}.` : "View saved.", id };
 }
 
+/** Why a view can't go to this person now, or null: the same check the preview card and the press run. */
+export function checkAssign(db: Db, input: { view_id: string; assignee_id: string | null }, actor: ViewActor): string | null {
+  const view = activeView(db, input.view_id);
+  if (!view) return "That view is gone: someone archived it.";
+  const refused = mayAssign(actor, input.assignee_id);
+  if (refused) return refused;
+  if (actor.role === "writer" && view.created_by !== actor.actor_id) return "Only a super admin reassigns someone else's view.";
+  if (input.assignee_id && !assignableName(db, input.assignee_id)) return NOT_ASSIGNABLE;
+  if (view.assignee_id === input.assignee_id) return input.assignee_id ? "The view is assigned to them already." : "Nobody is assigned the view already.";
+  return null;
+}
+
 /** Gives a view to a person, or to nobody. A writer may only move their own views, and only to themselves or nobody. */
 export function assignView(db: Db, input: { view_id: string; assignee_id: string | null }, actor: ViewActor): Done {
-  const view = activeView(db, input.view_id);
-  if (!view) return no("That view is gone: someone archived it.");
-  const refused = mayAssign(actor, input.assignee_id);
+  const refused = checkAssign(db, input, actor);
   if (refused) return no(refused);
-  if (actor.role === "writer" && view.created_by !== actor.actor_id) return no("Only a super admin reassigns someone else's view.");
-  if (input.assignee_id && !assignableName(db, input.assignee_id)) return no(NOT_ASSIGNABLE);
-  if (view.assignee_id === input.assignee_id) return no(input.assignee_id ? "The view is assigned to them already." : "Nobody is assigned the view already.");
+  const view = activeView(db, input.view_id)!;
   db.update(library_views).set({ assignee_id: input.assignee_id, updated_at: new Date().toISOString() }).where(eq(library_views.view_id, view.view_id)).run();
   const who = input.assignee_id ? personName(db, input.assignee_id) : null;
   return { ok: true, message: who ? `“${view.name}” is assigned to ${who}.` : `Nobody is assigned “${view.name}” now.`, id: view.view_id };
 }
 
+/** Why this person can't archive the view now, or null: the same check the preview card and the press run. */
+export function checkArchive(db: Db, input: { view_id: string }, actor: ViewActor): string | null {
+  const view = activeView(db, input.view_id);
+  if (!view) return "That view is gone: someone archived it.";
+  if (actor.role === "viewer") return "A viewer can't change the Library's views.";
+  if (actor.role === "writer" && view.created_by !== actor.actor_id) return "Only a super admin archives someone else's view.";
+  return null;
+}
+
 /** Takes a view out of the View menu. It is kept, archived, so the record of who worked what stays. */
 export function archiveView(db: Db, input: { view_id: string }, actor: ViewActor): Done {
-  const view = activeView(db, input.view_id);
-  if (!view) return no("That view is gone: someone archived it.");
-  if (actor.role === "viewer") return no("A viewer can't change the Library's views.");
-  if (actor.role === "writer" && view.created_by !== actor.actor_id) return no("Only a super admin archives someone else's view.");
+  const refused = checkArchive(db, input, actor);
+  if (refused) return no(refused);
+  const view = activeView(db, input.view_id)!;
   const at = new Date().toISOString();
   db.update(library_views).set({ archived_at: at, archived_by: actor.actor_id, updated_at: at }).where(eq(library_views.view_id, view.view_id)).run();
   return { ok: true, message: `“${view.name}” is archived.`, id: view.view_id };

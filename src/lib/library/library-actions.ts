@@ -27,7 +27,7 @@ import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEn
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches } from "./inbox";
 import { batchSummary, confirmApprovals, othersApprovals, takenFromRfps, undoCarry } from "./carry";
 import { assignContentOwner } from "./owner";
-import { archiveView, assignView, checkView, cleanParams, listViews, saveView, VIEW_NAME_MAX, type ViewActor } from "./views";
+import { archiveView, assignView, checkArchive, checkAssign, checkView, cleanParams, listViews, saveView, VIEW_NAME_MAX, type ViewActor } from "./views";
 import { acceptEveryOwnerSuggestion, acceptOwnerSuggestions, everySuggested, suggestedEntries } from "./owner-suggest";
 import { createReviewPacket } from "./recheck-packets";
 import { applyReplace, previewReplace } from "./replace";
@@ -611,12 +611,11 @@ export const LIBRARY_ACTIONS = {
       assignee_id: z.string().min(1).nullable().describe("The person who works it, from the People list, or null for nobody."),
     }),
     refresh: () => ["/content"],
-    preview: (i, { db }) => {
-      const view = listViews(db).find((v) => v.id === i.view_id);
-      if (!view) return nope("That view is gone: someone archived it.");
+    preview: (i, { db, principal }) => {
+      const refused = checkAssign(db, i, viewActor(principal));
+      if (refused) return nope(refused);
+      const view = listViews(db).find((v) => v.id === i.view_id)!;
       const who = i.assignee_id ? nameOf(db, i.assignee_id) : null;
-      if (i.assignee_id && !who) return nope("That person isn't on the People list.");
-      if (view.assigneeId === i.assignee_id) return nope("Nothing changed.");
       return {
         says: who ? `Assign the view “${view.name}” to ${who}` : `Take the view “${view.name}” off ${view.assigneeName ?? "its person"}`,
         shows: { view: view.name, before: view.assigneeName, after: who },
@@ -627,10 +626,7 @@ export const LIBRARY_ACTIONS = {
     run: (i, { db, principal }) => said(assignView(db, i, viewActor(principal))),
   }),
 
-  /**
-   * D-264. Archiving takes someone's work list away, so it is a person's own press: Ask and an
-   * outside agent are refused (no Ask way by design). The row is kept.
-   */
+  /** D-264. Takes a view out of the View menu; Ask asks on a card first. The row is kept, archived. */
   library_view_archive: defineAction({
     name: "library_view_archive",
     title: "Archive a Library view",
@@ -640,9 +636,10 @@ export const LIBRARY_ACTIONS = {
     undo: "none",
     input: z.object({ view_id: z.string().min(1).describe("The view's id, from the Library's View menu.") }),
     refresh: () => ["/content"],
-    preview: (i, { db }) => {
-      const view = listViews(db).find((v) => v.id === i.view_id);
-      if (!view) return nope("That view is gone: someone archived it.");
+    preview: (i, { db, principal }) => {
+      const refused = checkArchive(db, i, viewActor(principal));
+      if (refused) return nope(refused);
+      const view = listViews(db).find((v) => v.id === i.view_id)!;
       return { says: `Archive the view “${view.name}”`, shows: { view: view.name, assignee: view.assigneeName }, versions: { [`library_views:${view.id}`]: digest(view.assigneeId) } };
     },
     lasting: "The view leaves the View menu; its entries don't change.",

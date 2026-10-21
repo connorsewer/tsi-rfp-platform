@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { accounts, people } from "@/lib/domain/schema";
 import { cleanParams, sameParams } from "./view-params";
-import { archiveView, assignView, assignablePeople, listViews, saveView, type ViewActor } from "./views";
+import { archiveView, assignView, assignablePeople, checkArchive, checkAssign, listViews, saveView, type ViewActor } from "./views";
 
 function person(db: Db, name: string, actor_id: string, role: ViewActor["role"] | null, off = false): ViewActor {
   const p = db.insert(people).values({ name }).returning().get();
@@ -58,6 +58,9 @@ describe("D-264 saved Library views", () => {
     expect(own.ok).toBe(true);
     const theirs = saveView(db, { name: "Nikki's", params: { lob: "HC" }, assignee_id: null }, nikki);
     if (!own.ok || !theirs.ok) throw new Error("setup");
+    // The preview card asks the same question the press does, so Ask never shows a card that refuses when pressed.
+    expect(checkAssign(db, { view_id: theirs.id, assignee_id: joanna.person_id }, joanna)).toBe("Only a super admin reassigns someone else's view.");
+    expect(checkArchive(db, { view_id: theirs.id }, joanna)).toBe("Only a super admin archives someone else's view.");
     expect(assignView(db, { view_id: theirs.id, assignee_id: joanna.person_id }, joanna)).toMatchObject({ ok: false });
     expect(archiveView(db, { view_id: theirs.id }, joanna)).toMatchObject({ ok: false, message: "Only a super admin archives someone else's view." });
     expect(assignView(db, { view_id: own.id, assignee_id: null }, joanna)).toMatchObject({ ok: true, message: "Nobody is assigned “Mine” now." });

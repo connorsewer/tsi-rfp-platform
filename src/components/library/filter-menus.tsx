@@ -114,6 +114,9 @@ export function FilterChips({ counts, selected, names, onToggle, onClear }: Face
   );
 }
 
+/** A view's count; one that matches nothing says so in words, so it doesn't read as broken. */
+const Count = ({ n }: { n: number }) => <span className="pl-4 text-meta whitespace-nowrap text-tertiary tabular-nums">{n ? fmt(n) : "none now"}</span>;
+
 /** One saved view as the View menu lists it, with what it matches now. */
 export type MenuView = SavedView & { count: number };
 
@@ -153,7 +156,7 @@ export function ViewMenu({ list, counts, total, onChange, saved }: { list: strin
   const item = (v: MenuView) => (
     <DropdownMenuRadioItem key={v.id} value={`view:${v.id}`} closeOnClick>
       <span className="min-w-0 flex-1 truncate">{v.name}</span>
-      <span className="pl-4 text-meta text-tertiary tabular-nums">{fmt(v.count)}</span>
+      <Count n={v.count} />
     </DropdownMenuRadioItem>
   );
   const changeable = active && saved?.mayChange(active);
@@ -188,14 +191,14 @@ export function ViewMenu({ list, counts, total, onChange, saved }: { list: strin
             {CLEANUP_LISTS.map((l) => (
               <DropdownMenuRadioItem key={l.key} value={l.key} closeOnClick>
                 <span className="flex-1">{cleanupListWords([l.key])}</span>
-                <span className="pl-4 text-meta text-tertiary tabular-nums">{fmt(counts.find((o) => o.value === l.key)?.count ?? 0)}</span>
+                <Count n={counts.find((o) => o.value === l.key)?.count ?? 0} />
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuGroup>
           {byPerson.map(([who, vs]) => (
             <DropdownMenuGroup key={who || "nobody"}>
               <DropdownMenuSeparator />
-              <DropdownMenuLabel>{who ? `${who}'s views` : saved?.superAdmin ? "Not assigned" : "Shared views"}</DropdownMenuLabel>
+              <DropdownMenuLabel>{who ? `Assigned to ${who}` : "Not assigned"}</DropdownMenuLabel>
               {vs.map(item)}
             </DropdownMenuGroup>
           ))}
