@@ -84,7 +84,8 @@ export interface SummaryDraftView {
   last: { ok: boolean; message: string } | null;
 }
 
-const FIELD_ID = (k: string) => `proposal-${k.replace(/_/g, "-")}`;
+// "summary" would share the Executive summary card's id, so its box takes its own.
+const FIELD_ID = (k: string) => (k === "summary" ? "proposal-summary-box" : `proposal-${k.replace(/_/g, "-")}`);
 
 function Text({ k, label, hint, preview, fields, set, missing, area, rows, list, optional, suggested }: { optional?: boolean; suggested?: boolean; k: string; label: string; hint?: React.ReactNode; preview?: string; fields: Fields; set: (k: string, v: string) => void; missing: Set<string>; area?: boolean; rows?: number; list?: string }) {
   const hintId = useId();
@@ -347,42 +348,45 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "Each answer as it stands now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "No exhibits, so no appendices."}
         </p>
       </RailBlock>
-      <RailBlock id="proposal-fill" label="Still to fill">
-        {dirty ? (
-          <p className="text-table text-muted-foreground">Save to check again.</p>
-        ) : unfilled.length === 0 ? (
-          <p className="text-table">Every placeholder is filled.</p>
-        ) : unfilled.length > 8 ? (
+      {/* With nothing blank the heading goes, so it never sits over a line that isn't something to fill. */}
+      {(dirty || unfilled.length > 0) && (
+        <RailBlock id="proposal-fill" label="Still to fill">
+          {dirty ? (
+            <p className="text-table text-muted-foreground">Save to check again.</p>
+          ) : unfilled.length > 8 ? (
+            <p className="text-table text-pretty">
+              {unfilled.length} fields still to fill.{" "}
+              {unfilled.find((u) => u.field) && <a href={`#${FIELD_ID(unfilled.find((u) => u.field)!.field!)}`} className={LINK_ALONE}>Go to the first</a>}
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {unfilled.map((u) => (
+                <li key={u.label} className="text-table text-pretty">
+                  {u.field ? (
+                    <a href={`#${FIELD_ID(u.field)}`} className="underline-offset-2 hover:underline focus-visible:focus-ring">
+                      {u.label}
+                    </a>
+                  ) : (
+                    <span className="text-muted-foreground">{u.label}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-meta text-pretty text-muted-foreground">Anything left shows in the file as its [bracket], exactly as the template wrote it, so nothing is guessed.</p>
+        </RailBlock>
+      )}
+      {/* D-265: the act is Confirm words, so Signet's draft has its own heading. Advisory; the download never waits on it. */}
+      {summary.on && signets && (
+        <RailBlock id="proposal-confirm" label="To confirm">
           <p className="text-table text-pretty">
-            {unfilled.length} fields still to fill.{" "}
-            {unfilled.find((u) => u.field) && <a href={`#${FIELD_ID(unfilled.find((u) => u.field)!.field!)}`} className={LINK_ALONE}>Go to the first</a>}
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-1">
-            {unfilled.map((u) => (
-              <li key={u.label} className="text-table text-pretty">
-                {u.field ? (
-                  <a href={`#${FIELD_ID(u.field)}`} className="underline-offset-2 hover:underline focus-visible:focus-ring">
-                    {u.label}
-                  </a>
-                ) : (
-                  <span className="text-muted-foreground">{u.label}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-        {/* D-265: advisory; the download never waits on it. */}
-        {summary.on && signets && (
-          <p className="text-table text-pretty">
-            <a href="#proposal-summary" className="underline-offset-2 hover:underline focus-visible:focus-ring">
+            <a href={`#${FIELD_ID("summary")}`} className="underline-offset-2 hover:underline focus-visible:focus-ring">
               Executive summary
             </a>{" "}
             is Signet&apos;s draft, not confirmed yet.
           </p>
-        )}
-        <p className="text-meta text-pretty text-muted-foreground">Anything left shows in the file as its [bracket], exactly as the template wrote it, so nothing is guessed.</p>
-      </RailBlock>
+        </RailBlock>
+      )}
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         <div className="flex flex-wrap items-center gap-2">
           {/* Below 56rem Save sits at the end of the form instead, so the page keeps one primary and one save line. */}
