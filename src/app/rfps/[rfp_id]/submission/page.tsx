@@ -74,6 +74,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const closed = isClosed(rfp.lifecycle_state);
   // Submitted or closed (often by the CRM, for a bid sent outside Signet): authorizing is refused from here on, so no form offers it.
   const pastSubmission = isDone(rfp.lifecycle_state);
+  const record = closed || pastSubmission;
+  // Sent outside Signet: no authorization or receipt will ever be on record here, so those rows don't apply and aren't counted.
+  const notApplicable = (item: { key: string }) => pastSubmission && ((item.key === "authorization" && !authorization) || (item.key === "receipt" && !receipt));
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
 
@@ -99,11 +102,29 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   // Rule 7: a met row is folded into the count; an open row says its own state only when it is not a blocker.
   const open = (item: (typeof checklist)[number]) => !item.ok || !!item.vacuous;
   const blockingCount = unmet.length;
-  const foldedRows = closed ? [] : checklist.filter((i) => !open(i));
-  const shownRows = closed ? checklist : checklist.filter(open);
+  const shownCounted = counted.filter((i) => !notApplicable(i)).length;
+  const shownMet = counted.filter((i) => i.ok && !notApplicable(i)).length;
+  const foldedRows = record ? [] : checklist.filter((i) => !open(i));
+  const shownRows = record ? checklist : checklist.filter(open);
   const showSubmitChecks = canWrite && !!submitCard && !authorization && !pastSubmission;
   const authorizeN = showSubmitChecks ? 3 : 2;
   const row = (item: (typeof checklist)[number]) => {
+    if (notApplicable(item))
+      return (
+        <li key={item.key} className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-baseline gap-x-2 border-t border-border py-2 text-table first:border-t-0">
+          <span aria-hidden className="self-start pt-0.5 text-tertiary">
+            <Minus className="size-3.5" />
+          </span>
+          <span className="min-w-0">
+            <span>{item.label}</span>
+            <span className="sr-only">: not applicable</span>
+            <span aria-hidden className="ml-2 inline-block whitespace-nowrap text-meta text-muted-foreground">
+              Not applicable
+            </span>
+            <span className="block text-pretty text-muted-foreground">Submitted outside Signet, so there&rsquo;s none on record here.</span>
+          </span>
+        </li>
+      );
     const isOpen = open(item);
     const blocking = item.blocking && !item.ok && !item.unchecked;
     return (
@@ -114,16 +135,16 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         <span className="min-w-0">
           <span className={cn(isOpen && "font-semibold")}>{item.label}</span>
           <span className="sr-only">: {!isOpen ? "met" : item.vacuous ? "not yet" : item.unchecked ? "not checked" : item.blocking ? "not met, blocking" : "not yet"}</span>
-          {isOpen && !(blocking && !closed) && (
+          {isOpen && !(blocking && !record) && (
             <span aria-hidden className="ml-2 inline-block whitespace-nowrap text-meta text-muted-foreground">
-              {closed ? (item.unchecked ? "Not checked" : "Not met") : item.unchecked ? "Not checked" : "Not yet"}
+              {record ? (item.unchecked ? "Not checked" : "Not met") : item.unchecked ? "Not checked" : "Not yet"}
             </span>
           )}
           {/* The compliance matrix below lists the rows; this row says how many and points down to it. */}
           {item.key === "compliance_matrix" && !item.ok ? (
             <span className="block text-pretty text-muted-foreground">
               {matrix.rows.length - matrix.met} still open in the compliance matrix.{" "}
-              {!closed && <TextLink inline href="#s-matrix">See the matrix</TextLink>}
+              {!record && <TextLink inline href="#s-matrix">See the matrix</TextLink>}
             </span>
           ) : (
             <span className="block text-pretty text-muted-foreground">
@@ -140,27 +161,27 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                         : item.detail}
             </span>
           )}
-          {!closed && item.key === "final_qa" && !item.ok && (
+          {!record && item.key === "final_qa" && !item.ok && (
             <span className="mt-1 block">
               <TextLink href={finalQaHref}>Review › Final QA</TextLink>
             </span>
           )}
-          {!closed && item.key === "open_gates" && !item.ok && (
+          {!record && item.key === "open_gates" && !item.ok && (
             <span className="mt-1 block">
               <TextLink href={`/rfps/${rfp_id}/requirements?filter=gates`}>Decide them on Triage › Requirements</TextLink>
             </span>
           )}
-          {!closed && item.key === "package_files" && !item.ok && (
+          {!record && item.key === "package_files" && !item.ok && (
             <span className="mt-1 block">
               <TextLink href={`/rfps/${rfp_id}/export`}>Submit › Export</TextLink>
             </span>
           )}
-          {!closed && item.key === "branded_proposal" && !item.ok && (
+          {!record && item.key === "branded_proposal" && !item.ok && (
             <span className="mt-1 block">
               <TextLink href={`/rfps/${rfp_id}/drafting/proposal`}>Draft › Proposal</TextLink>
             </span>
           )}
-          {!closed && item.key === "deadline_confirmed" && item.unchecked && (
+          {!record && item.key === "deadline_confirmed" && item.unchecked && (
             <span className="mt-1 block">
               <TextLink href={`/rfps/${rfp_id}/extraction`}>Confirm on Fields</TextLink>
             </span>
@@ -179,10 +200,10 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   // Rule 6: the rail holds the verdict once. What is on the record is the Authorization and Receipt rows' and cards' own.
   const rail = (
     <>
-      {/* A closed RFP's checklist is a record of where it stood, not progress toward a submission. */}
-      {closed ? (
-        <RailBlock id="ready-h" label="When it closed">
-          <p className="text-title-sm font-semibold">{`${met} of ${counted.length} checks met`}</p>
+      {/* A submitted or closed RFP's checklist is a record of where it stood, not progress toward a submission. */}
+      {record ? (
+        <RailBlock id="ready-h" label={closed ? "When it closed" : "When it went out"}>
+          <p className="text-title-sm font-semibold">{`${shownMet} of ${shownCounted} checks met`}</p>
         </RailBlock>
       ) : (
         <RailBlock id="ready-h" label="Before you submit">
@@ -194,7 +215,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       )}
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         {/* X-14: the page's one primary is Authorize submission in its card. The rail only routes (a link). */}
-        {next && canWrite && <TextLink href={next.href}>{next.label}</TextLink>}
+        {next && canWrite && (!pastSubmission || page.next === "record_outcome") && <TextLink href={next.href}>{next.label}</TextLink>}
         <p className="text-meta text-pretty text-muted-foreground">This app never submits. A person does, and this page is the record of it.</p>
       </div>
     </>
@@ -213,7 +234,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           title="Readiness"
           aside={
             <span className="text-meta text-muted-foreground tabular-nums">
-              {checklist.length} checks{!closed && blockingCount > 0 ? ` · ${blockingCount} blocking` : ""}
+              {checklist.length} checks{!record && blockingCount > 0 ? ` · ${blockingCount} blocking` : ""}
             </span>
           }
         >
