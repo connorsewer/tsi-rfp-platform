@@ -167,6 +167,12 @@ describe("Zoho CRM adapter (D-136)", () => {
     expect(headers).toContain("Record Id");
     expect(headers.filter((h) => h !== "Deal Stage" && !h.startsWith("Deal ")).length).toBeLessThanOrEqual(50);
     expect(rows.map((r) => r.cells["Future / Anticipated RFP?"] ?? null)).toEqual(["Yes", null]);
+
+    // A renamed label still reaches the import under the name it reads.
+    const renamed = fakeZoho({ fields: [...FIELDS, { ...flag, field_label: "Future RFP?" }], records: records as typeof RECORDS });
+    const again = await zohoAdapter({ env: ENV, fetch: renamed.fetch }).readRfps();
+    expect(again.headers).toContain("Future / Anticipated RFP?");
+    expect(again.rows[0].cells["Future / Anticipated RFP?"]).toBe("Yes");
   });
 });
 

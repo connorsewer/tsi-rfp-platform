@@ -1,5 +1,5 @@
 import { log } from "@/lib/log/logger";
-import type { ZohoRow } from "@/lib/rfp/zoho-import";
+import { FUTURE_COL, FUTURE_FIELD, type ZohoRow } from "@/lib/rfp/zoho-import";
 import type { CrmAdapter, CrmCheck, CrmModule, CrmNoteModule, CrmPick, CrmUpdate, CrmUpdateAnswer, CrmUser } from "./adapter";
 
 /**
@@ -24,7 +24,7 @@ const API_VERSION = "v8";
 const SKIP_FIELDS = new Set(["Tag", "Unsubscribed_Mode", "Unsubscribed_Time", "Last_Activity_Time"]);
 const MAX_FIELDS = 50;
 /** Read whatever else is cut: without the flag, a future RFP would come in as a live one (D-266). */
-const MUST_READ = new Set(["id", "Future_Anticipated_RFP"]);
+const MUST_READ = new Set(["id", FUTURE_FIELD]);
 /** D-138. What the sync reads from each RFP's linked deal, under the column names it keeps them as. */
 const DEAL_FIELDS = [
   ["Stage", "Deal Stage"],
@@ -254,9 +254,14 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
         const row = zohoRecordToRow(r, f, i + 1);
         const deal = deals.get(String((r.Deal as { id?: string } | null)?.id ?? ""));
         if (deal) Object.assign(row.cells, zohoRecordToRow(deal, DEAL_FIELDS.map(([api_name, field_label]) => ({ api_name, field_label })), 0).cells);
+        // D-266: the import reads the flag by its label; a renamed label still gives it the value.
+        const future = zohoText(r[FUTURE_FIELD]);
+        if (future) row.cells[FUTURE_COL] = future;
         return row;
       });
-      return { rows, headers: [...f.map((x) => x.field_label), ...(deals.size ? DEAL_FIELDS.map(([, label]) => label) : [])] };
+      const labels = f.map((x) => x.field_label);
+      if (f.some((x) => x.api_name === FUTURE_FIELD) && !labels.includes(FUTURE_COL)) labels.push(FUTURE_COL);
+      return { rows, headers: [...labels, ...(deals.size ? DEAL_FIELDS.map(([, label]) => label) : [])] };
     },
   };
 }

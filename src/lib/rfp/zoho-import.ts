@@ -105,6 +105,8 @@ export interface CrmImportPlanRow {
   moves_forward?: boolean;
   /** A Zoho-only copy an earlier import added for an RFP worked in the app; closed as a duplicate. */
   duplicate_rfp_id?: string | null;
+  /** D-266: skipped because the CRM marks it as a future RFP. */
+  future?: boolean;
   /** D-148: an RFP started in the app that looks like this record's bid; a person says whether it is. */
   maybe_same?: { rfp_id: string; rfp_name: string; copy_rfp_id: string | null; ask: boolean } | null;
   record: ZohoRecord | null;
@@ -165,6 +167,8 @@ const REQUIRED = [COL.record_id, COL.rfp_name] as const;
  * COL so an export from before the field doesn't list it as missing.
  */
 export const FUTURE_COL = "Future / Anticipated RFP?";
+/** Its api name, which the CRM adapter reads by in case the label is renamed. */
+export const FUTURE_FIELD = "Future_Anticipated_RFP";
 
 /** A record the CRM marks as a future RFP, not issued yet. */
 export function isFutureRfp(row: ZohoRow): boolean {
@@ -494,7 +498,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     seen.add(record.record_id);
     // D-266: a future RFP never adds one, nor links to one started here. One already in the app
     // (synced before the field was set) carries on as before: nothing closes or hides it.
-    if (isFutureRfp(row) && !byZoho.has(record.record_id)) return skip("Marked as a future RFP in the CRM. It comes in once the CRM says it's live");
+    if (isFutureRfp(row) && !byZoho.has(record.record_id)) return { ...skip("Marked as a future RFP in the CRM. It comes in once the CRM says it's live"), future: true };
     const placement = placeZohoRecord(record);
     if (!placement) return skip(`The CRM status "${record.status}" isn't one this import knows`);
 
