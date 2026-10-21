@@ -87,7 +87,7 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
                 <span className="flex shrink-0 gap-1 pl-6 sm:pl-0">
                   {newLink && d.open > 0 && (
                     <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => setAsking(d)}>
-                      New link
+                      New link…
                     </Button>
                   )}
                   {close && (
