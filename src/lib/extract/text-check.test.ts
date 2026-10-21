@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_passages, draft_gate_exempt, package_items, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_passages, draft_gate_exempt, source_references, package_items, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { eq } from "drizzle-orm";
 import { confirmList, confirmRefusal, listStates } from "./list-confirm";
 import { heldByList, listHold } from "./list-gate";
 import { confirmWords, textOpenRows } from "./text-check";
+import { splitRow } from "./edit";
+import { fileOfRows } from "./list-confirm";
 
 const NIKKI = "nikki.parker";
 
@@ -113,5 +115,23 @@ describe("Draft waits on a scan's words", () => {
     confirmWords(db, { rfp_id, requirement_ids: [f.rows[0], f.rows[1]], actor_id: NIKKI });
     expect(listHold(db, rfp_id, f.rows[0])).toBeNull();
     expect(heldByList(db, rfp_id).size).toBe(0);
+  });
+
+  it("keeps both rows of a split open, since a split cuts the scan's words without checking them (D-262)", () => {
+    const { db, rfp_id } = setup();
+    const f = readFile(db, rfp_id, "Scan.pdf", [{ text: "Submit three copies. Describe your approach.", scanned: true }]);
+    const r = splitRow(db, { rfp_id, requirement_id: f.rows[0], second_starts: "Describe", first_kind: "instruction", second_kind: "question", actor_id: NIKKI });
+    expect(r.ok).toBe(true);
+    const all = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+    expect(all).toHaveLength(2);
+    expect([...textOpenRows(db, rfp_id).keys()].sort()).toEqual(all.map((x) => x.requirement_id).sort());
+  });
+
+  it("finds a row's file by its citations when its passage is gone from the file's current read", () => {
+    const { db, rfp_id } = setup();
+    const f = readFile(db, rfp_id, "Typed.pdf", [{ text: "Typed.", scanned: false }]);
+    const ref = db.insert(source_references).values({ source_object_type: "package_item", source_object_id: f.file, locator_type: "page", locator_value: "page 1", evidence_text: "Typed.", captured_by: NIKKI }).returning().get();
+    db.update(requirements).set({ passage_ids: ["a-passage-the-new-read-cut-differently"], source_reference_ids: [ref.source_reference_id] }).where(eq(requirements.requirement_id, f.rows[0])).run();
+    expect(fileOfRows(db, rfp_id).get(f.rows[0])).toBe(f.file);
   });
 });

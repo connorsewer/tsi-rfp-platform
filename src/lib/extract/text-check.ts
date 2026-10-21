@@ -54,9 +54,10 @@ export function textOpenRows(db: Db, rfp_id: string): Map<string, string | null>
   const checked = new Set<string>();
   const edited = new Set<string>();
   for (const e of events) {
-    const m = e.metadata as { passage_ids?: string[]; changed?: string[] } | null;
+    const m = e.metadata as { passage_ids?: string[]; changed?: string[]; split_into?: string } | null;
     if (e.event_type === TEXT_CONFIRMED && m?.passage_ids) checked.add(key(m.passage_ids));
-    if (e.event_type === "requirement.edited" && e.related_object_id && m?.changed?.includes("requirement_text")) edited.add(e.related_object_id);
+    // A split (D-262) cuts the scan's words without checking them, so both its rows stay open, as the new one does.
+    if (e.event_type === "requirement.edited" && e.related_object_id && m?.changed?.includes("requirement_text") && !m.split_into) edited.add(e.related_object_id);
   }
   const files = fileOfRows(db, rfp_id, rows);
   for (const r of open) if (!edited.has(r.requirement_id) && !checked.has(key(r.passage_ids!))) out.set(r.requirement_id, files.get(r.requirement_id) ?? null);
