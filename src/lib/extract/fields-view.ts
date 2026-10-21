@@ -1,6 +1,7 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { extracted_fields, package_items, source_references } from "@/lib/domain/schema";
+import { extracted_fields, package_items, rfp_opportunities, source_references } from "@/lib/domain/schema";
+import { deadlineConfirmation } from "@/lib/rfp/deadline-confirmed";
 import { actorName } from "@/lib/shell/people";
 import type { CitationRef } from "./requirements-view";
 import { peopleNames } from "@/lib/people/roster";
@@ -35,8 +36,14 @@ export function fieldsView(db: Db, rfp_id: string): FieldView[] {
   );
   const refById = new Map(refs.map((r) => [r.source_reference_id, r] as const));
   const roster = peopleNames(db);
+  // D-259: whether a person stands behind the submission deadline is the checklist's question, so the
+  // deadline row answers it the same way. A confirmation the date has since moved away from no longer counts,
+  // and one made in the RFP's details or from an addendum counts here too.
+  const rfp = rows.some((f) => f.field_name === "submission_deadline") ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get() : undefined;
+  const due = rfp?.submission_deadline ? { value: rfp.submission_deadline, by: deadlineConfirmation(db, rfp) } : null;
 
   return rows
+    .map((row) => (row.field_name === "submission_deadline" && due ? deadlineRow(row, due) : row))
     .map((f) => ({
       id: f.extracted_field_id,
       name: f.field_name,
@@ -60,4 +67,13 @@ export function fieldsView(db: Db, rfp_id: string): FieldView[] {
         })),
     }))
     .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
+}
+
+type FieldRow = typeof extracted_fields.$inferSelect;
+
+/** The deadline row as the checklist reads it: confirmed by the person behind today's date, or found and waiting for one. */
+function deadlineRow(row: FieldRow, due: { value: string; by: { by: string; at: string } | null }): FieldRow {
+  if (due.by) return { ...row, status: "human_confirmed", human_value: due.value, confirmed_by: due.by.by, confirmed_at: due.by.at };
+  if (row.status !== "human_confirmed") return row;
+  return { ...row, status: "found", normalized_value: due.value, human_value: null, confirmed_by: null, confirmed_at: null, notes: row.notes ?? "The date changed after it was confirmed. Confirm it again." };
 }

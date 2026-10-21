@@ -55,11 +55,11 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, daily; others when the mailbox is busy.
 - **Primary act:** Decide the oldest waiting item (opens it). When nothing waits, the button is still there and the press says so. "New intake" is the secondary. The button reads "Decide the oldest of 4" when more than one waits. No Ask way by design (navigation only).
 - **Regions, in order:**
-  - Title row: Intake, count line ("4 from the shared mailbox · 3 not read"), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
+  - Title row: Intake, count line ("4 from the shared mailbox · 3 Signet hasn't read"), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
   - Toolbar on one row: To review and All, search.
   - Full-bleed table: Received, Subject, System read.
 - **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.
-- **Budget at 1280:** Four columns at most; Source is dropped when every row shares it and said once in the count line. Bold and a dot mark unread rows, which is how the count line's "3 not read" is found. System read is one word plus "suggested" and, for a read row, a small muted confidence and fit cue under it; unread rows leave it empty. One primary and one secondary in the title row, even at 400.
+- **Budget at 1280:** Four columns at most; Source is dropped when every row shares it and said once in the count line. Bold and a dot mark unread rows, which is how the count line's "3 Signet hasn't read" is found. System read is one word plus "suggested" and, for a read row, a small muted confidence and fit cue under it; unread rows leave it empty. One primary and one secondary in the title row, even at 400.
 
 ### Intake item · `/intake/[intake_event_id]`
 - **Job:** Decide what happens to one notice and record who decided and why.
@@ -118,7 +118,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Open an entry. "Add" is the title-row act; if the file is missing the press says so.
 - **Regions, in order:**
   - Tab row, then title row: tile, Entries, one facts line ("78 entries · last import Sep 21"), Add menu, Export menu.
-  - Count line, once ("1 approved · 72 unreviewed · 1 stale").
+  - Count line, once ("1 approved · 3 in review · 72 unreviewed · 1 stale", the same numbers Today and To review add up to "76 to review").
   - One toolbar row (D-258 part 2): View (All entries, Assigned to me, or a person's cleanup list, so their own cleanup is one choice; D-264 saved views, with Save this view… and, for the view that is on, Assign and Archive), search, the count, then Filter (a submenu per facet, each value with its count: Trust, Line of business, Topic, Owner, Cleanup, Type, Origin), Sort, Show as (List or Table), Find and replace; Columns with the table. In a cleanup list the count says where the selected entry sits ("entry 3 of 41"). Two picked offer Compare.
   - Filters on, as one row of neutral chips under the toolbar ("Trust: In review · 3", each removable) with Clear filters.
   - Full-bleed reading list (D-258, DESIGN.md Reading list): each entry's question, the answer's first two lines, one meta line and Used; flat in Most used, Recently used and search, grouped under trust headings in the other sorts. Show as › Table shows the table instead: Title, Trust, Topic, Line of business, Used.

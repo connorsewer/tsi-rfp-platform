@@ -53,7 +53,7 @@ export default async function IntakePage() {
               : sharedSource
                 ? `${open.length} from the ${sharedSource.replace(/^./, (c) => c.toLowerCase())}`
                 : `${open.length} waiting on a person`}
-            {unread > 0 ? ` · ${unread} not read yet` : ""}
+            {unread > 0 ? ` · ${unread} Signet hasn't read` : ""}
           </>
         }
         canWrite={canWrite}

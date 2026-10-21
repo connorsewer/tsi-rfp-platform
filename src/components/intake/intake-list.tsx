@@ -35,11 +35,14 @@ function State({ r }: { r: IntakeListRow }) {
       </TextLink>
     );
   if (r.review_outcome) return <StatePill done>{r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)}</StatePill>;
-  // Exceptions only (audit): "Needs a person" on every open row said nothing. The dot and weight
-  // on the subject carry it; the cell speaks only when the state is something else.
+  // Exceptions only (rule 7): "Needs a person" is every open row's state, said once in the count
+  // line ("4 waiting on a person"); the cell speaks only when the state is something else.
   if (r.mine) return null;
   return <span className="text-muted-foreground">{label(r.state)}</span>;
 }
+
+/** The rows the count line's "not read" counts: open, and the classifier hasn't read them. The dot and weight mark exactly these. */
+const notRead = (r: IntakeListRow) => r.open && r.classification === "unclassified" && !r.failed;
 
 const SHOW = ["open", "all"] as const;
 
@@ -146,7 +149,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                   href={href(r.id)}
                   selected={on}
                   className={cn(!on && r.id === cursor && "bg-surface-hover")}
-                  unread={r.mine}
+                  unread={notRead(r)}
                   title={r.subject}
                   titleAttr={r.subject}
                   trailing={<span className="tabular-nums">{day(r.received, zone)}</span>}
@@ -217,8 +220,8 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                 {day(r.received, zone)}
               </TableCell>
               <TableRowHead top className="max-w-0">
-                <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", r.mine && "font-semibold")}>
-                  {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
+                <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", notRead(r) && "font-semibold")}>
+                  {notRead(r) && <span aria-label="Signet hasn't read it" className="size-1.5 shrink-0 rounded-full bg-activity" />}
                   <span className="truncate" title={r.subject}>{r.subject}</span>
                 </Link>
                 {sharedSource && r.sender && <span className="block truncate text-meta font-normal text-muted-foreground" title={r.sender}>{r.sender}</span>}
