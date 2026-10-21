@@ -16,7 +16,7 @@ This describes the app as it should be under rule 6 across pages. Where the cros
 | The system's read on a decision, a trust state or a claim | The page that owns the act it informs | Always labelled as the system's and as a suggestion. |
 | Library review progress (to review, in review, unreviewed, stale, approved; the top-100's "x of y reviewed") | One shared count, `libraryReviewProgress()` (`src/lib/library/review-progress.ts`), drawn by Library › To review | Today's top-100 row, the To review tab and Entries' count line render the same count in the same words ("76 to review", [GLOSSARY](../../GLOSSARY.md)). "Waiting" is not a library count word. The rail's Library badge counts Library › From RFPs (D-171), not review progress. |
 | A person's queue | Today | The rail's badge counts the same queue. Overview links to it; it never lists the rows. |
-| Drafted count | Stage bar | Other Draft pages say what is left ("82 not written"), never "x of y" again. |
+| Drafted count | Stage bar | Other Draft pages say what is left ("82 not drafted"), never "x of y" again. |
 | AI runs and spend | Activity | Overview's tile and System's spend line call the same count. |
 | Support tier | Decision (the act), RFP header (the value) | Plan's "Confirm tier and plan" step, only until the plan is confirmed. |
 | Overdue mark | Today's rule (DESIGN rule 3) | One component everywhere: the filled chip for the person's own work, the 600 word otherwise. |

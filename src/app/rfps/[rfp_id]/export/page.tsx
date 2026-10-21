@@ -134,7 +134,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
               </p>
             )}
             {/* X-14: the primary is the buyer's file, in its row. While answers are open the route to approve is a link. */}
-            {!closed && open > 0 && <TextLink href={openHref}>{undrafted > 0 ? `Draft the ${undrafted.toLocaleString()} still open` : `Review the ${open.toLocaleString()} still to approve`}</TextLink>}
+            {!closed && open > 0 && <TextLink href={openHref}>{undrafted > 0 ? `Draft all ${undrafted.toLocaleString()}` : `Review the ${open.toLocaleString()} still to approve`}</TextLink>}
           </>
         )}
       </RailBlock>

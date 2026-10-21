@@ -4,6 +4,7 @@ import { content_items, requirements, response_items, retrieval_snapshots, revie
 import { inLossesOnly, outcomeSignals } from "@/lib/outcomes/signals";
 import { APPROVED_TRUST, type LibraryUsedRow } from "./library-used-rows";
 import { peopleNames } from "@/lib/people/roster";
+import { sentSinceCached, usedOf } from "@/lib/library/used";
 
 /**
  * write-library-used.md (WO-UI-25). Every library item the RFP's current answers cite,
@@ -60,6 +61,7 @@ export function libraryUsed(db: Db, rfp_id: string): LibraryUsed {
   );
 
   const signals = outcomeSignals(db);
+  const sent = sentSinceCached(db);
   const rows = items.map(
     (c): LibraryUsedRow => ({
       id: c.content_item_id,
@@ -71,7 +73,8 @@ export function libraryUsed(db: Db, rfp_id: string): LibraryUsed {
       owner: c.owner_id ? (names.get(c.owner_id) ?? c.owner_id) : null,
       owner_id: c.owner_id,
       last_reviewed_at: c.last_reviewed_at,
-      usage_count: c.usage_count,
+      // D-256, X-6: the same Used as Entries (Responsive's count plus each bid sent since), not Responsive's alone.
+      usage_count: usedOf(c, sent.get(c.content_item_id)).total || c.usage_count,
       cited_by: (citedBy.get(c.content_item_id) ?? []).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true })),
       changed_since_cited: pinned.has(c.content_item_id) && !pinned.get(c.content_item_id)!.has(c.content_hash),
       review: open.get(c.content_item_id) ?? null,

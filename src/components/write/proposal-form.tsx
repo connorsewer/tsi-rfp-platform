@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { asClause } from "@/lib/export/proposal/clause";
+import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
 
 /**
  * D-177. Draft › Proposal: the whole package in Nikki's branded template. What the app knows is
@@ -153,10 +154,10 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
 
   const rail = (
     <>
-      <RailBlock id="proposal-what" label="In the proposal">
+      <RailBlock id="proposal-what" label="This file">
         <p className="text-title-sm font-semibold tabular-nums">
           {/* Rule 6: the drafted count is the stage bar's; this card says only what is left. */}
-          {counts.answered < counts.questions ? `${(counts.questions - counts.answered).toLocaleString()} not written` : counts.questions > 0 ? "Every answer written" : "No questions to answer"}
+          {counts.answered < counts.questions ? notDrafted(counts.questions - counts.answered) : counts.questions > 0 ? EVERY_DRAFTED : "No questions to answer"}
         </p>
         <p className="text-table text-pretty text-muted-foreground">
           {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "Each answer as it stands now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "No exhibits, so no appendices."}
