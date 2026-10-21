@@ -221,7 +221,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
               </TableCell>
               <TableRowHead top className="max-w-0">
                 <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", notRead(r) && "font-semibold")}>
-                  {notRead(r) && <span aria-label="Signet hasn't read it" className="size-1.5 shrink-0 rounded-full bg-activity" />}
+                  {notRead(r) && <span aria-label="Not read by Signet yet" className="size-1.5 shrink-0 rounded-full bg-activity" />}
                   <span className="truncate" title={r.subject}>{r.subject}</span>
                 </Link>
                 {sharedSource && r.sender && <span className="block truncate text-meta font-normal text-muted-foreground" title={r.sender}>{r.sender}</span>}

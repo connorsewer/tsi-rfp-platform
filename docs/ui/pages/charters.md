@@ -55,11 +55,11 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, daily; others when the mailbox is busy.
 - **Primary act:** Decide the oldest waiting item (opens it). When nothing waits, the button is still there and the press says so. "New intake" is the secondary. The button reads "Decide the oldest of 4" when more than one waits. No Ask way by design (navigation only).
 - **Regions, in order:**
-  - Title row: Intake, count line ("4 from the shared mailbox · 3 Signet hasn't read"), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
+  - Title row: Intake, count line ("4 from the shared mailbox · 3 not read by Signet yet"), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
   - Toolbar on one row: To review and All, search.
   - Full-bleed table: Received, Subject, System read.
 - **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.
-- **Budget at 1280:** Four columns at most; Source is dropped when every row shares it and said once in the count line. Bold and a dot mark unread rows, which is how the count line's "3 Signet hasn't read" is found. System read is one word plus "suggested" and, for a read row, a small muted confidence and fit cue under it; unread rows leave it empty. One primary and one secondary in the title row, even at 400.
+- **Budget at 1280:** Four columns at most; Source is dropped when every row shares it and said once in the count line. Bold and a dot mark unread rows, which is how the count line's "3 not read by Signet yet" is found. System read is one word plus "suggested" and, for a read row, a small muted confidence and fit cue under it; unread rows leave it empty. One primary and one secondary in the title row, even at 400.
 
 ### Intake item · `/intake/[intake_event_id]`
 - **Job:** Decide what happens to one notice and record who decided and why.
