@@ -111,7 +111,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           <span className={cn(isOpen && "font-semibold")}>{item.label}</span>
           <span className="sr-only">: {!isOpen ? "met" : item.vacuous ? "not yet" : item.unchecked ? "not checked" : item.blocking ? "not met, blocking" : "not yet"}</span>
           {isOpen && !(blocking && !closed) && (
-            <span aria-hidden className="ml-2 text-meta text-muted-foreground">
+            <span aria-hidden className="ml-2 inline-block whitespace-nowrap text-meta text-muted-foreground">
               {closed ? (item.unchecked ? "Not checked" : "Not met") : item.unchecked ? "Not checked" : "Not yet"}
             </span>
           )}
@@ -149,6 +149,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {!closed && item.key === "package_files" && !item.ok && (
             <span className="mt-1 block">
               <TextLink href={`/rfps/${rfp_id}/export`}>Submit › Export</TextLink>
+            </span>
+          )}
+          {!closed && item.key === "branded_proposal" && !item.ok && (
+            <span className="mt-1 block">
+              <TextLink href={`/rfps/${rfp_id}/drafting/proposal`}>Draft › Proposal</TextLink>
             </span>
           )}
           {!closed && item.key === "deadline_confirmed" && item.unchecked && (
