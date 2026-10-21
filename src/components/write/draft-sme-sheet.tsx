@@ -39,7 +39,7 @@ export function DraftSmeSheet({
           Ask an expert
           <ChevronDown aria-hidden />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="w-max">
           <DropdownMenuItem onClick={() => setAsking({})}>Ask a question</DropdownMenuItem>
           <DropdownMenuItem render={<Link href={`/rfps/${rfpId}/requirements?send=pick`} />}>Send a document…</DropdownMenuItem>
         </DropdownMenuContent>
