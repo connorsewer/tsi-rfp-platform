@@ -1108,6 +1108,8 @@ export const sme_questions = sqliteTable(
     answer_text: text(),
     ai_run_id: text(),
     created_at: now().notNull(),
+    /** D-270: the document sent to an expert whole that this question is one item of; null for a question asked on its own. */
+    expert_document_id: text(),
   },
   (t) => [index("sme_questions_rfp_idx").on(t.rfp_id)],
 );
@@ -1250,6 +1252,33 @@ export const expert_desks = sqliteTable(
     revoked_at: text(),
   },
   (t) => [index("expert_desks_rfp_person_idx").on(t.rfp_id, t.person_id)],
+);
+
+/**
+ * D-270. A file, or a section of one, sent whole to one expert: its questions and gates go to them
+ * as expert questions (`sme_questions.expert_document_id`), each still its own item on the person's
+ * one link for the RFP (D-212), and the link shows them together in the document's order. A file not
+ * read for requirements goes as one gate row the sender adds, with the file to open beside it.
+ */
+export const expert_documents = sqliteTable(
+  "expert_documents",
+  {
+    expert_document_id: uuid().primaryKey(),
+    rfp_id: text().notNull(),
+    person_id: text().notNull().references(() => people.person_id),
+    /** The file the expert can open from the link; null for a section with no single file. */
+    package_item_id: text(),
+    /** The heading whose section was sent; null when the whole file was. */
+    heading_requirement_id: text(),
+    title: text().notNull(),
+    mode: text({ enum: ["items", "whole_file"] }).notNull(),
+    created_by: text().notNull(),
+    created_at: now().notNull(),
+    /** When the expert said they were done, and anything they added for the sender; answers can still change after. */
+    finished_at: text(),
+    finished_note: text(),
+  },
+  (t) => [index("expert_documents_rfp_person_idx").on(t.rfp_id, t.person_id)],
 );
 
 /**
