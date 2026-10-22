@@ -364,20 +364,21 @@ const NAVY = "001E41";
  */
 export function answerTable(t: TableBlock): string {
   const width = Math.max(1, ...t.rows.map((r) => r.length));
-  const col = Math.floor(TEXT_WIDTH / width);
   const labels = !t.header && width > 1;
-  const look = `<w:tblLook w:val="${t.header ? "04A0" : "0480"}" w:firstRow="${t.header ? 1 : 0}" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="${t.header ? 0 : 1}" w:noVBand="1"/>`;
+  // A label column takes a third of the width, the values the rest; otherwise the columns share it.
+  const cols = Array.from({ length: width }, (_, c) => (labels ? (c === 0 ? Math.round(TEXT_WIDTH * 0.35) : Math.floor((TEXT_WIDTH * 0.65) / (width - 1))) : Math.floor(TEXT_WIDTH / width)));
+  const look = `<w:tblLook w:val="${t.header ? "0420" : "0600"}" w:firstRow="${t.header ? 1 : 0}" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="${t.header ? 0 : 1}" w:noVBand="1"/>`;
   const rows = t.rows.map((r, i) => {
     const head = t.header && i === 0;
     const cells = Array.from({ length: width }, (_, c) => {
       const runs = runsOf(r[c] ?? "");
       const label = labels && c === 0;
       const proto = head ? styleProto("TSITableHeader") : label ? { ...styleProto("TSITableText"), rPr: `<w:rPr><w:b/><w:bCs/><w:color w:val="${NAVY}"/></w:rPr>` } : styleProto("TSITableText");
-      return `<w:tc><w:tcPr><w:tcW w:w="${col}" w:type="dxa"/></w:tcPr>${protoParagraph(proto, runs)}</w:tc>`;
+      return `<w:tc><w:tcPr><w:tcW w:w="${cols[c]}" w:type="dxa"/></w:tcPr>${protoParagraph(proto, runs)}</w:tc>`;
     });
     return `<w:tr>${head ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${cells.join("")}</w:tr>`;
   });
-  return `<w:tbl><w:tblPr><w:tblStyle w:val="TSITable"/><w:tblW w:w="5000" w:type="pct"/>${look}</w:tblPr><w:tblGrid>${`<w:gridCol w:w="${col}"/>`.repeat(width)}</w:tblGrid>${rows.join("")}</w:tbl>`;
+  return `<w:tbl><w:tblPr><w:tblStyle w:val="TSITable"/><w:tblW w:w="5000" w:type="pct"/>${look}</w:tblPr><w:tblGrid>${cols.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${rows.join("")}</w:tbl>`;
 }
 
 /**

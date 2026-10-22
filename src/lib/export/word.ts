@@ -210,7 +210,7 @@ function tableOf(t: TableBlock): Table {
           const color = head ? "FFFFFF" : strong ? DARK : INK;
           const lines = (r[c] ?? "").split("\n");
           return new TableCell({
-            width: { size: Math.floor(100 / width), type: WidthType.PERCENTAGE },
+            width: { size: labels ? (c === 0 ? 35 : Math.floor(65 / (width - 1))) : Math.floor(100 / width), type: WidthType.PERCENTAGE },
             verticalAlign: VerticalAlign.TOP,
             margins: { top: 60, bottom: 60, left: 100, right: 100 },
             ...(head ? { shading: { type: ShadingType.CLEAR, fill: DARK, color: "auto" } } : band ? { shading: { type: ShadingType.CLEAR, fill: "ECF4FE", color: "auto" } } : {}),
