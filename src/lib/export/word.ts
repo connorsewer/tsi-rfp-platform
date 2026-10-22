@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
-import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, CommentReference, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, TextRun, type ICommentOptions, type ParagraphChild } from "docx";
+import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, CommentReference, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, VerticalAlign, WidthType, type ICommentOptions, type ParagraphChild } from "docx";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { headingOf, headingStyle, parseInline, plainText } from "@/lib/text/rich";
+import { headingOf, headingStyle, leadOf, leadStyle, parseInline, plainText, tableAt, type TableBlock } from "@/lib/text/rich";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
@@ -26,6 +26,8 @@ import { figureAlt, figureFiles, shownSize, type FigureFile } from "@/lib/exhibi
  */
 export const DARK = "001E41", BRIGHT = "4396F6", GREY = "5A6472", INK = "1B2430", RULE = "D6DCE5";
 const FONT = "Calibri";
+/** What a document's body holds: paragraphs, and an answer's tables (D-278). */
+export type BodyPart = Paragraph | Table;
 const PAGE_W = 12240, PAGE_H = 15840, MARGIN = 1080;
 
 /** Intrinsic pixels from the PNG IHDR, so the second dimension is derived and never guessed. */
@@ -96,18 +98,23 @@ export interface WordRange {
  * comes back unedited matches its words exactly. D-204: each range whose words are inside one
  * paragraph carries its comments on those words; `placed` says which ones found their words.
  */
-function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures?: ReadonlyMap<string, FigureFile>): { paragraphs: Paragraph[]; placed: Set<number> } {
+function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures?: ReadonlyMap<string, FigureFile>): { paragraphs: BodyPart[]; placed: Set<number> } {
   const placed = new Set<number>();
   // D-233: a graphic's line is its picture, where the file has one; a graphic no longer on the RFP isn't written.
   const blocks = xmlSafe(body)
     .split(/\n{2,}/)
     .flatMap(headingsApart)
+    .flatMap(tablesApart)
     .filter((b) => b.trim())
     .filter((b) => !figureOf(b) || figures?.has(figureOf(b)!));
   if (!blocks.length) return { paragraphs: [new Paragraph({ spacing: { after: 120 }, children: [text("")] })], placed };
   const paragraphs = blocks.map((block) => {
     const figure = figureOf(block);
     if (figure) return figureParagraph(figures!.get(figure)!);
+    const table = wholeTable(block);
+    if (table) return tableOf(table);
+    const lead = leadOf(block);
+    if (lead) return new Paragraph({ style: leadStyle.word, children: parseInline(lead.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined })) });
     const head = headingOf(block);
     // D-276: TSI Heading 1 or 2, read back as the same "#" line (upload.ts). Its words take no comments.
     if (head) return new Paragraph({ style: headingStyle(head.level).word, children: parseInline(head.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined })) });
@@ -153,12 +160,80 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
   return { paragraphs, placed };
 }
 
+/** D-278: the block is one table, or null. */
+function wholeTable(block: string): TableBlock | null {
+  const lines = block.split("\n");
+  const t = tableAt(lines, 0);
+  return t && t.end === lines.length ? t.block : null;
+}
+
+/** D-278: a table is its own block, even with no blank line around it. */
+function tablesApart(block: string): string[] {
+  const lines = block.split("\n");
+  const out: string[] = [];
+  let run: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const t = tableAt(lines, i);
+    if (!t) {
+      run.push(lines[i]);
+      continue;
+    }
+    if (run.length) out.push(run.join("\n"));
+    out.push(lines.slice(i, t.end).join("\n"));
+    run = [];
+    i = t.end - 1;
+  }
+  if (run.length) out.push(run.join("\n"));
+  return out;
+}
+
+/**
+ * D-278: a table in the answer, drawn as the templates' TSI Table: a navy header row (repeated on a
+ * new page) and banded rows when it has a header, labels and values white with the label column bold.
+ * upload.ts reads it back as the same table lines; its words take no comments.
+ */
+function tableOf(t: TableBlock): Table {
+  const width = Math.max(1, ...t.rows.map((r) => r.length));
+  const labels = !t.header && width > 1;
+  const edge = { style: BorderStyle.SINGLE, size: 4, color: BRIGHT };
+  const inside = { style: BorderStyle.SINGLE, size: 4, color: RULE };
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    borders: { top: edge, bottom: edge, left: edge, right: edge, insideHorizontal: inside, insideVertical: inside },
+    rows: t.rows.map((r, i) => {
+      const head = t.header && i === 0;
+      const band = t.header && i > 0 && i % 2 === 0;
+      return new TableRow({
+        tableHeader: head || undefined,
+        children: Array.from({ length: width }, (_, c) => {
+          const strong = head || (labels && c === 0);
+          const color = head ? "FFFFFF" : strong ? DARK : INK;
+          const lines = (r[c] ?? "").split("\n");
+          return new TableCell({
+            width: { size: Math.floor(100 / width), type: WidthType.PERCENTAGE },
+            verticalAlign: VerticalAlign.TOP,
+            margins: { top: 60, bottom: 60, left: 100, right: 100 },
+            ...(head ? { shading: { type: ShadingType.CLEAR, fill: DARK, color: "auto" } } : band ? { shading: { type: ShadingType.CLEAR, fill: "ECF4FE", color: "auto" } } : {}),
+            children: [
+              new Paragraph({
+                children: lines.flatMap((line, k) =>
+                  parseInline(line).map((s, n) => new TextRun({ text: s.text, font: FONT, size: 18, color, bold: strong || s.bold || undefined, italics: s.italic || undefined, break: k > 0 && n === 0 ? 1 : undefined })),
+                ),
+              }),
+            ],
+          });
+        }),
+      });
+    }),
+  });
+}
+
 /** D-276: a heading line is its own paragraph, even with no blank line around it. */
 function headingsApart(block: string): string[] {
   const out: string[] = [];
   let run: string[] = [];
   for (const line of block.split("\n")) {
-    if (!headingOf(line)) {
+    if (!headingOf(line) && !leadOf(line)) {
       run.push(line);
       continue;
     }
@@ -185,7 +260,7 @@ export function taggedBody(
   words: string,
   ranges: readonly WordRange[] = [],
   figures?: ReadonlyMap<string, FigureFile>,
-): { paragraphs: Paragraph[]; placed: Set<number> } {
+): { paragraphs: BodyPart[]; placed: Set<number> } {
   const marker = (t: string) => new Paragraph({ children: [text(t)] });
   const { paragraphs, placed } = bodyParagraphs(textForMode(words, tag.mode), ranges, figures);
   return { paragraphs: [marker(START(formatTag(tag), alias)), ...paragraphs, marker(END)], placed };
@@ -194,13 +269,13 @@ export function taggedBody(
 /** Cover, body and the footer every TSI document carries, packed, with the controls wrapped. */
 export async function brandedDocx(
   cover: { title: string; subtitle: string; lines: string[] },
-  body: Paragraph[],
+  body: BodyPart[],
   comments: ICommentOptions[] = [],
   /** D-204: the paragraph id each comment carries, by its id in the file, so it is known when it comes back. */
   keys: ReadonlyMap<number, string> = new Map(),
 ): Promise<Buffer> {
   const logo = path.join(process.cwd(), "public", "brand", "TSI_Primary_White.png");
-  const children: Paragraph[] = [
+  const children: BodyPart[] = [
     // The primary logo is white, so it needs the dark blue behind it.
     new Paragraph({ alignment: AlignmentType.CENTER, shading: { type: ShadingType.CLEAR, fill: DARK, color: "auto" }, spacing: { before: 240, after: 480 }, children: [logoRun(logo, 190)] }),
     new Paragraph({ spacing: { after: 120 }, children: [text(cover.title, { size: 40, bold: true, color: DARK })] }),
@@ -215,6 +290,8 @@ export async function brandedDocx(
       paragraphStyles: [
         { id: headingStyle(1).word, name: headingStyle(1).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 26, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } },
         { id: headingStyle(2).word, name: headingStyle(2).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 22, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 200, after: 120 }, keepNext: true } },
+        // D-278: an answer's opening line, as the templates' TSI Lead.
+        { id: leadStyle.word, name: leadStyle.wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 24, color: DARK }, paragraph: { spacing: { after: 160 } } },
       ],
     },
     ...(comments.length ? { comments: { children: comments } } : {}),
@@ -282,7 +359,7 @@ export async function answersWorkingCopy(
   const questions = db.select().from(requirements).where(where).orderBy(asc(requirements.ordinal), sql`rowid`).all().filter((r) => !isHeading(r));
   if (!questions.length) throw new Error("No questions to export.");
 
-  const body: Paragraph[] = [];
+  const body: BodyPart[] = [];
   const fix = labelFixer(db, rfp_id);
   const printed = printedLabels(db, rfp_id);
   // D-174: the RFP's own headings go above the questions under them, each once.
@@ -378,7 +455,7 @@ export async function libraryWorkingCopy(db: Db, content_item_ids: string[]): Pr
   const editable = items.filter((i) => i.origin !== "document_library");
   if (!editable.length) throw new Error("Shelf documents are edited in their files, not here.");
 
-  const body: Paragraph[] = [];
+  const body: BodyPart[] = [];
   for (const item of editable) {
     body.push(heading(item.title));
     body.push(para(`Version ${item.version}, ${item.trust_status.replace(/_/g, " ")}`, { size: 17, color: GREY, italics: true, after: 80 }));
@@ -410,7 +487,7 @@ export async function portalAnswers(db: Db, rfp_id: string, requirement_ids: rea
   if (!questions.length) throw new Error("No answers go in the buyer's portal.");
   const latest = latestResponses(db, rfp_id);
   const fix = labelFixer(db, rfp_id);
-  const body: Paragraph[] = [];
+  const body: BodyPart[] = [];
   let approved = 0;
   for (const q of questions) {
     const answer = latest.get(q.requirement_id);

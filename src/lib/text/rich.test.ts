@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { docToMd, hasFormatting, headingOf, mdToDoc, parseBlocks, parseInline, plainText, snippetText, spansToMd } from "./rich";
+import { docToMd, hasFormatting, headingOf, leadOf, mdToDoc, parseBlocks, parseInline, plainText, snippetText, spansToMd, tableMd } from "./rich";
 
 const roundTrip = (md: string) => docToMd(mdToDoc(md));
 
@@ -42,7 +42,6 @@ describe("the editor round trip", () => {
       "Line one\nLine two\n\nNext paragraph.",
       "Intro\n• One\n  • One a\n• Two\nAfter the list",
       "1. First\n2. Second **bold** and *italic*",
-      "Tier | Price\nGold | $10\n\nSee [image 2] above.",
       "TSI is SOC 2 Type II certified [0b8c9d4e-1f2a-4b3c-9d8e-7f6a5b4c3d2e; 1b8c9d4e-1f2a-4b3c-9d8e-7f6a5b4c3d2e].",
       "***Both*** then **bold**.",
     ])
@@ -110,5 +109,59 @@ describe("headings inside an answer (D-276)", () => {
     expect(docToMd(doc)).toBe(md);
     expect(docToMd({ type: "doc", content: [{ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "One" }, { type: "hardBreak" }, { type: "text", text: "line" }] }] })).toBe("## One line");
     expect(plainText(md)).toBe("Qualifications and Expertise\n\nHealthcare Leadership Biographies\n\nAngela Armstrong\nTSI’s Angela Armstrong leads.");
+  });
+});
+
+describe("tables in an answer (D-278)", () => {
+  const ref = "| Client name | ChristianaCare |\n| Contact | Inez Tarrach; 302-623-7019 |\n| Years served | 7 years |";
+  const staff = "| Role | Named lead |\n|---|---|\n| Client success manager | **Jennifer** MacDonald [abc] |\n| Analyst | Line one<br>Line two, a \\| pipe |";
+
+  it("reads stored rows as a table, the rule line as its header row", () => {
+    expect(parseBlocks(`Intro.\n\n${ref}\n\nAfter.`)).toEqual([
+      { type: "p", text: "Intro." },
+      { type: "table", header: false, rows: [["Client name", "ChristianaCare"], ["Contact", "Inez Tarrach; 302-623-7019"], ["Years served", "7 years"]] },
+      { type: "p", text: "After." },
+    ]);
+    expect(parseBlocks(staff)).toEqual([
+      { type: "table", header: true, rows: [["Role", "Named lead"], ["Client success manager", "**Jennifer** MacDonald [abc]"], ["Analyst", "Line one\nLine two, a | pipe"]] },
+    ]);
+    // A table ends the paragraph above it even with no blank line between.
+    expect(parseBlocks(`Intro.\n${ref}`).map((b) => b.type)).toEqual(["p", "table"]);
+    expect(hasFormatting(ref)).toBe(true);
+  });
+
+  it("takes two lines or more: a stray pipe, one 'Label | value' line or one '| … |' line stays words", () => {
+    for (const md of ["Pick A | B as you like.", "Label | value", "| just one line |", "Yes | No\n\nMaybe | so"]) expect(parseBlocks(md).every((b) => b.type === "p")).toBe(true);
+  });
+
+  it("reads the library's own rows as a table: two columns are labels and values, wider ones have a header", () => {
+    const [two] = parseBlocks("Client Name | Toyota Financial Services\nAddress | 6565 Headquarters Drive");
+    expect(two).toEqual({ type: "table", header: false, rows: [["Client Name", "Toyota Financial Services"], ["Address", "6565 Headquarters Drive"]] });
+    const [three] = parseBlocks("Type | Limits | \nGL | Each | $1M");
+    expect(three).toEqual({ type: "table", header: true, rows: [["Type", "Limits", ""], ["GL", "Each", "$1M"]] });
+  });
+
+  it("goes through the editor and back as stored rows, a library row as the stored form", () => {
+    for (const md of [ref, staff, `Intro.\n\n${staff}\n\nAfter.`]) expect(roundTrip(md)).toBe(md);
+    expect(roundTrip("Facility | Address\nDallas | 4099 McEwen Road")).toBe("| Facility | Address |\n| Dallas | 4099 McEwen Road |");
+    const doc = mdToDoc(staff);
+    expect(doc.content?.[0].content?.[0].content?.map((c) => c.type)).toEqual(["tableHeader", "tableHeader"]);
+    expect(tableMd({ header: false, rows: [["a"], ["b", "c"]] })).toBe("| a |  |\n| b | c |");
+  });
+
+  it("gives the plain words without the table's marks", () => {
+    expect(plainText(staff)).toBe("Role | Named lead\nClient success manager | Jennifer MacDonald [abc]\nAnalyst | Line one Line two, a | pipe");
+    expect(plainText("Facility | Address\nDallas | Road")).toBe("Facility | Address\nDallas | Road");
+  });
+});
+
+describe("a Lead in an answer (D-278)", () => {
+  it("reads its line, goes through the editor and back, and the plain words drop the mark", () => {
+    const md = "[[style:lead]] TSI has served hospital systems for a decade.\n\nBody.";
+    expect(parseBlocks(md)[0]).toEqual({ type: "lead", text: "TSI has served hospital systems for a decade." });
+    expect(leadOf("[[style:lead]]")).toBeNull();
+    expect(mdToDoc(md).content?.[0].type).toBe("lead");
+    expect(roundTrip(md)).toBe(md);
+    expect(plainText(md)).toBe("TSI has served hospital systems for a decade.\n\nBody.");
   });
 });

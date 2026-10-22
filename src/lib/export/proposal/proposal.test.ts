@@ -137,6 +137,18 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(xml).not.toContain("#");
   });
 
+  it("writes an answer's table in TSI Table and its Lead in TSI Lead, without the marks (D-278)", () => {
+    const xml = answerParagraphs("[[style:lead]] Three clients will speak with you.\n\n| Client name | ChristianaCare |\n| Years served | 7 years |\n\n| Role | Lead |\n|---|---|\n| Manager | Jennifer |").join("");
+    expect(xml).toContain('<w:pStyle w:val="TSILead"/>');
+    expect(xml.match(/<w:tblStyle w:val="TSITable"\/>/g)).toHaveLength(2);
+    // Labels and values: no header row, no banding, the label bold navy; a header row repeats on each page.
+    expect(xml).toContain('w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="1"');
+    expect(xml).toContain('<w:color w:val="001E41"/>');
+    expect(xml).toContain("<w:tblHeader/>");
+    expect(xml).toContain('<w:pStyle w:val="TSITableHeader"/>');
+    expect(xml).not.toMatch(/\||\[\[style/);
+  });
+
   it("names TSI in full once, then by its short name, and the client in full on the letter, then by its short name", async () => {
     const fields = { ...full, client: "Florida Atlantic University College of Medicine", buyer_org: "Florida Atlantic University" };
     const filled = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields, client_short: "FAU College of Medicine" }));
@@ -436,6 +448,16 @@ describe("an RFP's proposal", () => {
     expect(xml).toContain(">5. Proposal Requirements<");
     expect(xml).toContain(">A. Organizational Overview<");
     expect(xml).not.toMatch(/[\ue000-\uf8ff]/);
+  });
+
+  it("brings an answer's tables and Lead back from Word unchanged (D-278)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    const text = "[[style:lead]] Three clients will speak with you.\n\n| Client name | ChristianaCare |\n| Years served | **7** years |\n\n| Role | Lead |\n|---|---|\n| Manager | Jennifer<br>MacDonald |";
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, status: "approved", response_text: text }).run();
+    const { buffer } = await buildProposal(db, rfp_id);
+    const { items } = await readTaggedDocx(buffer);
+    expect(items.find((i) => i.tag.target_id === q2.requirement_id)?.text).toBe(text);
+    expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki" })).toMatchObject({ ok: true, changed: 0 });
   });
 
   it("comes back from Word unchanged, lists and all, and an edit comes back as a change", async () => {

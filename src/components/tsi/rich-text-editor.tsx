@@ -2,13 +2,16 @@
 
 import { Node, mergeAttributes, textblockTypeInputRule } from "@tiptap/core";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
+import { BubbleMenu } from "@tiptap/react/menus";
+import { TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
 import { NodeSelection } from "@tiptap/pm/state";
-import { Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Undo2 } from "lucide-react";
+import { Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, Undo2 } from "lucide-react";
+import { toast } from "sonner";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { exhibitFileUrl, type FigureInfo } from "@/lib/exhibits/read";
-import { docToMd, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
+import { docToMd, hasMergedCells, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -122,6 +125,55 @@ const AnswerHeading = Node.create({
   },
 });
 
+/**
+ * D-278. An answer's opening line, stored as "[[style:lead]] " (lib/text/rich.ts) and printed in Word
+ * as TSI Lead: a step up from the body text.
+ */
+const AnswerLead = Node.create({
+  name: "lead",
+  group: "block",
+  content: "inline*",
+  defining: true,
+  parseHTML: () => [{ tag: "p[data-lead]", priority: 60 }],
+  renderHTML: ({ HTMLAttributes }) => ["p", mergeAttributes(HTMLAttributes, { "data-lead": "" }), 0],
+  addKeyboardShortcuts() {
+    return { "Mod-Alt-3": () => this.editor.commands.toggleNode("lead", "paragraph") };
+  },
+});
+
+/** The cell the cursor is in, as a depth on its path, or null outside a table. */
+function tableDepth(editor: Editor): number | null {
+  const { $from } = editor.state.selection;
+  for (let d = $from.depth; d > 0; d--) if ($from.node(d).type.name === "table") return d;
+  return null;
+}
+
+/** Out of the table the cursor is in, to the line after it (a new one when a block other than words follows). */
+function leaveTable(editor: Editor): boolean {
+  const d = tableDepth(editor);
+  if (d === null) return false;
+  const after = editor.state.selection.$from.after(d);
+  const next = editor.state.doc.nodeAt(after);
+  const chain = editor.chain().focus();
+  if (!next || next.type.name !== "paragraph") chain.insertContentAt(after, { type: "paragraph" });
+  return chain.setTextSelection(after + 1).scrollIntoView().run();
+}
+
+/**
+ * D-278. Tables in an answer: no column resizing (the stored form has no widths), and a cell holds
+ * lines of words, so a list or a table pasted into one comes in as its words. Tab moves to the next
+ * cell and adds a row from the last one; Esc leaves the table.
+ */
+const AnswerTables = [
+  TableKit.configure({ table: { resizable: false, allowTableNodeSelection: false }, tableCell: false, tableHeader: false }).extend({
+    addKeyboardShortcuts() {
+      return { Escape: () => leaveTable(this.editor as Editor) };
+    },
+  }),
+  TableCell.extend({ content: "paragraph+" }),
+  TableHeader.extend({ content: "paragraph+" }),
+];
+
 /** Shift+Enter is the line break; ⌘↵ belongs to the page (save, record). */
 const LineBreak = HardBreak.extend({
   addKeyboardShortcuts() {
@@ -175,6 +227,7 @@ function StyleMenu({ editor, current, alt }: { editor: Editor; current: Paragrap
     picked.current = true;
     const chain = editor.chain().focus();
     if (id === "body") chain.setParagraph().run();
+    else if (id === "lead") chain.setNode("lead").run();
     else chain.setNode("heading", { level: id === "h1" ? 1 : 2 }).run();
   };
   return (
@@ -196,7 +249,7 @@ function StyleMenu({ editor, current, alt }: { editor: Editor; current: Paragrap
           {PARAGRAPH_STYLES.map((p, i) => (
             <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick className="items-start py-1.5">
               <span className="flex flex-col">
-                <span className={cn(p.id === "h1" && "text-body font-semibold", p.id === "h2" && "font-semibold")}>{p.label}</span>
+                <span className={cn(p.id === "h1" && "text-body font-semibold", p.id === "h2" && "font-semibold", p.id === "lead" && "text-body")}>{p.label}</span>
                 <span className="text-meta text-muted-foreground">{p.wordName} in Word</span>
               </span>
               <DropdownMenuShortcut className="mr-5 self-center">{`${alt}${i}`}</DropdownMenuShortcut>
@@ -208,13 +261,77 @@ function StyleMenu({ editor, current, alt }: { editor: Editor; current: Paragrap
   );
 }
 
+function BarButton({ onRun, pressed, children }: { onRun: () => void; pressed?: boolean; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onRun}
+      className={cn("h-7 shrink-0 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring", pressed && "bg-selection")}
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
+ * D-278. What a table takes, shown just above it while the cursor is in it: rows and columns either
+ * side, the header row on or off, and deleting. Deleting the table says so and can be undone.
+ */
+function TableBar({ editor }: { editor: Editor }) {
+  const header = useEditorState({ editor, selector: ({ editor: e }) => {
+    const d = tableDepth(e);
+    const first = d === null ? null : e.state.selection.$from.node(d).firstChild;
+    return !!first?.childCount && Array.from({ length: first.childCount }, (_, i) => first.child(i).type.name).every((t) => t === "tableHeader");
+  } });
+  const chain = () => editor.chain().focus();
+  const anchor = () => {
+    const d = tableDepth(editor);
+    if (d === null) return null;
+    const dom = editor.view.nodeDOM(editor.state.selection.$from.before(d)) as HTMLElement | null;
+    const el = dom?.querySelector?.("table") ?? dom;
+    return el ? { getBoundingClientRect: () => el.getBoundingClientRect(), getClientRects: () => el.getClientRects() } : null;
+  };
+  const remove = () => {
+    chain().deleteTable().run();
+    toast("Table deleted.", { action: { label: "Undo", onClick: () => editor.chain().focus().undo().run() } });
+  };
+  return (
+    <BubbleMenu
+      editor={editor}
+      pluginKey="answerTable"
+      shouldShow={({ editor: e }) => e.isEditable && e.isActive("table")}
+      getReferencedVirtualElement={anchor}
+      options={{ placement: "top-start", offset: 6, flip: false }}
+      className="z-20"
+    >
+      <div role="toolbar" aria-label="Table" className="flex max-w-[calc(100vw-2rem)] items-center gap-0.5 overflow-x-auto rounded-sm border border-border bg-surface p-0.5 shadow-md">
+        <BarButton onRun={() => chain().addRowBefore().run()}>Row above</BarButton>
+        <BarButton onRun={() => chain().addRowAfter().run()}>Row below</BarButton>
+        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
+        <BarButton onRun={() => chain().addColumnBefore().run()}>Column left</BarButton>
+        <BarButton onRun={() => chain().addColumnAfter().run()}>Column right</BarButton>
+        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
+        <BarButton pressed={header} onRun={() => chain().toggleHeaderRow().run()}>Header row</BarButton>
+        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
+        <BarButton onRun={() => chain().deleteRow().run()}>Delete row</BarButton>
+        <BarButton onRun={() => chain().deleteColumn().run()}>Delete column</BarButton>
+        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
+        <BarButton onRun={remove}>Delete table</BarButton>
+      </div>
+    </BubbleMenu>
+  );
+}
+
 function Toolbar({ editor }: { editor: Editor }) {
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
       bold: e.isActive("bold"),
       italic: e.isActive("italic"),
-      style: (e.isActive("heading", { level: 1 }) ? "h1" : e.isActive("heading", { level: 2 }) ? "h2" : "body") as ParagraphStyleId,
+      style: (e.isActive("heading", { level: 1 }) ? "h1" : e.isActive("heading", { level: 2 }) ? "h2" : e.isActive("lead") ? "lead" : "body") as ParagraphStyleId,
+      table: e.isActive("table"),
       bullets: e.isActive("bulletList"),
       numbers: e.isActive("orderedList"),
       undo: e.can().undo(),
@@ -241,6 +358,15 @@ function Toolbar({ editor }: { editor: Editor }) {
       <Tool editor={editor} label="Numbered list" keys={`${mod}Shift+7`} active={s.numbers} onRun={() => chain().toggleOrderedList().run()}>
         <ListOrdered aria-hidden className="size-4" />
       </Tool>
+      <Tool
+        editor={editor}
+        label={s.table ? "Leave the table. Tab moves to the next cell" : "Table, two columns by three rows"}
+        keys={s.table ? "Esc" : "Tab between cells"}
+        active={s.table}
+        onRun={() => (s.table ? leaveTable(editor) : chain().insertTable({ rows: 3, cols: 2, withHeaderRow: false }).run())}
+      >
+        <Table2 aria-hidden className="size-4" />
+      </Tool>
       <span className="flex-1" />
       {(s.undo || s.redo) && (
         <>
@@ -257,7 +383,7 @@ function Toolbar({ editor }: { editor: Editor }) {
 }
 
 /**
- * The one editor for answer and library text: bold, italic, two heading sizes, bulleted and numbered lists,
+ * The one editor for answer and library text: bold, italic, two heading sizes, a Lead, bulleted and numbered lists, tables,
  * stored as plain text with light marks (lib/text/rich.ts). `onChange` only fires once a
  * person changes something, so opening and closing never writes a new version.
  */
@@ -295,9 +421,10 @@ export function RichTextEditor({
   // The editor is made once, so its graphics are the ones it opened with.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const figure = useMemo(() => (figures ? figureNode(figures) : null), []);
+  const pasted = useRef(false);
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [KIT, LineBreak, AnswerHeading, ...(atoms ? [Citation] : []), ...(figure ? [figure] : [])],
+    extensions: [KIT, LineBreak, AnswerHeading, AnswerLead, ...AnswerTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : [])],
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {
@@ -311,7 +438,20 @@ export function RichTextEditor({
         class: cn("px-3 py-2 font-reading text-base leading-6 outline-none pointer-fine:text-reading", contentClassName),
       },
     },
-    onUpdate: ({ editor: e }) => changed.current(docToMd(e.getJSON() as PMNode)),
+    onPaste: () => {
+      pasted.current = true;
+    },
+    onUpdate: ({ editor: e }) => {
+      const doc = e.getJSON() as PMNode;
+      const md = docToMd(doc);
+      // D-278: a table pasted with merged cells is redrawn as it is stored: split, the words in the first.
+      if (pasted.current && hasMergedCells(doc)) {
+        e.commands.setContent(mdToDoc(md, atoms, !!figure) as never, { emitUpdate: false });
+        toast("Pasted the table. Its merged cells were split, the words in the first of each.");
+      }
+      pasted.current = false;
+      changed.current(md);
+    },
   });
 
   return (
@@ -320,11 +460,15 @@ export function RichTextEditor({
       className={cn(
         "flex w-full flex-col rounded-sm border border-input bg-surface font-sans text-body transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
         "[&_.ProseMirror_p+p]:mt-3 [&_.ProseMirror_ol]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_li>p]:my-0 [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_strong]:font-semibold",
+        // D-278: tables as the pages draw them, a cell's selection in the selection colour.
+        "[&_.ProseMirror_table]:my-3 [&_.ProseMirror_table]:w-full [&_.ProseMirror_table]:border-collapse [&_.ProseMirror_table]:font-sans [&_.ProseMirror_table]:text-body [&_.ProseMirror_td]:border [&_.ProseMirror_td]:border-border [&_.ProseMirror_td]:px-2.5 [&_.ProseMirror_td]:py-1.5 [&_.ProseMirror_td]:align-top [&_.ProseMirror_th]:border [&_.ProseMirror_th]:border-border [&_.ProseMirror_th]:bg-surface-subtle [&_.ProseMirror_th]:px-2.5 [&_.ProseMirror_th]:py-1.5 [&_.ProseMirror_th]:text-left [&_.ProseMirror_th]:align-top [&_.ProseMirror_th]:font-semibold [&_.ProseMirror_.selectedCell]:bg-selection [&_.ProseMirror_.tableWrapper]:overflow-x-auto",
+        "[&_.ProseMirror_p[data-lead]]:text-title-sm [&_.ProseMirror_p[data-lead]]:font-sans",
         "[&_.ProseMirror_p[data-heading]]:font-sans [&_.ProseMirror_p[data-heading]]:text-foreground [&_.ProseMirror_p[data-heading='1']]:text-title [&_.ProseMirror_p[data-heading='1']]:font-semibold [&_.ProseMirror_p[data-heading='2']]:text-title-sm [&_.ProseMirror_p[data-heading='2']]:font-semibold",
         className,
       )}
     >
       {editor ? <Toolbar editor={editor} /> : <div aria-hidden className="h-9 border-b border-border" />}
+      {editor && <TableBar editor={editor} />}
       <EditorContent editor={editor} />
     </div>
   );

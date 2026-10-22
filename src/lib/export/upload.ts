@@ -9,7 +9,7 @@ import { content_item_versions, content_items, document_imports, proposed_change
 import { commentsFromWord, type FromWordCounts } from "@/lib/comments/word";
 import { batch, propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
 import { txDb } from "@/lib/domain/tx";
-import { headingStyle, parseBlocks, spansToMd, type Span } from "@/lib/text/rich";
+import { headingStyle, leadStyle, parseBlocks, spansToMd, tableMd, type Span } from "@/lib/text/rich";
 import { normalizeText, parseTag, restoreMarkers, textForMode, type Tag } from "./word-tags";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 import { recordEvent } from "@/lib/domain/events";
@@ -190,6 +190,45 @@ function headingLevel(p: XNode): 1 | 2 | null {
   return m ? (m[1] === "1" ? 1 : 2) : null;
 }
 
+/** A control's paragraphs and tables in order (D-278), looking inside anything else that holds them. */
+function parts(n: XNode, acc: XNode[] = []): XNode[] {
+  for (const c of children(n)) {
+    if (isW(c, "p") || isW(c, "tbl")) acc.push(c);
+    else if (c.nodeType === 1) parts(c, acc);
+  }
+  return acc;
+}
+
+/** D-278: a paragraph in TSI Lead. */
+const isLead = (p: XNode) => {
+  const pPr = children(p).find((c) => isW(c, "pPr"));
+  const styleNode = pPr && children(pPr).find((c) => isW(c, "pStyle"));
+  return !!styleNode && attr(styleNode, "val") === leadStyle.word;
+};
+
+/**
+ * D-278: a table in an answer as its stored lines. The first row is a header when Word repeats it on
+ * each page or its look marks a header row in TSI Table, as the exports write it. A header cell or a
+ * label (the first column of a table with no header) that is bold all through comes back without
+ * the marks: the export set that bold, not the writer.
+ */
+function tableText(tbl: XNode, authors: Set<string>): string {
+  const rows = children(tbl).filter((c) => isW(c, "tr"));
+  const tblPr = children(tbl).find((c) => isW(c, "tblPr"));
+  const style = tblPr && children(tblPr).find((c) => isW(c, "tblStyle"));
+  const look = tblPr && children(tblPr).find((c) => isW(c, "tblLook"));
+  const trPr = rows[0] && children(rows[0]).find((c) => isW(c, "trPr"));
+  const repeats = !!trPr && children(trPr).some((c) => isW(c, "tblHeader"));
+  const header = repeats || (!!style && attr(style, "val") === "TSITable" && !!look && attr(look, "firstRow") === "1");
+  const cells = rows.map((r) => children(r).filter((c) => isW(c, "tc")).map((tc) => paragraphs(tc).map((p) => paragraphText(p, authors)).join("\n").trim()));
+  const width = Math.max(1, ...cells.map((r) => r.length));
+  const plain = (cell: string) => {
+    const m = /^\*\*([^*]+)\*\*$/.exec(cell);
+    return m ? m[1] : cell;
+  };
+  return tableMd({ header, rows: cells.map((r, i) => r.map((cell, c) => ((header && i === 0) || (!header && width > 1 && c === 0) ? plain(cell) : cell))) });
+}
+
 /**
  * The words of a control's paragraphs: a blank line between paragraphs, one line break inside a
  * list. A top-level line of the other kind (numbers after bullets) starts a new list.
@@ -197,8 +236,20 @@ function headingLevel(p: XNode): 1 | 2 | null {
 function controlText(content: XNode, authors: Set<string>): string {
   let out = "";
   let run: boolean | null = null;
-  for (const p of paragraphs(content)) {
+  for (const p of parts(content)) {
+    if (isW(p, "tbl")) {
+      const table = tableText(p, authors);
+      if (table.replace(/[|\s-]/g, "")) out += `${out ? "\n\n" : ""}${table}`;
+      run = null;
+      continue;
+    }
     const words = paragraphText(p, authors);
+    if (words.trim() && isLead(p)) {
+      if (out) out += "\n\n";
+      out += `${leadStyle.mark}${words.replace(/\s*\n\s*/g, " ").trim()}`;
+      run = null;
+      continue;
+    }
     const level = words.trim() ? headingLevel(p) : null;
     if (level) {
       if (out) out += "\n\n";
