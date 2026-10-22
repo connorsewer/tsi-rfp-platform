@@ -105,6 +105,8 @@ export interface CrmImportPlanRow {
   moves_forward?: boolean;
   /** A Zoho-only copy an earlier import added for an RFP worked in the app; closed as a duplicate. */
   duplicate_rfp_id?: string | null;
+  /** D-266: skipped because the CRM marks it as a future RFP. */
+  future?: boolean;
   /** D-148: an RFP started in the app that looks like this record's bid; a person says whether it is. */
   maybe_same?: { rfp_id: string; rfp_name: string; copy_rfp_id: string | null; ask: boolean } | null;
   record: ZohoRecord | null;
@@ -157,6 +159,21 @@ const COL = {
 } as const;
 
 const REQUIRED = [COL.record_id, COL.rfp_name] as const;
+
+/**
+ * D-266: the CRM's "Future / Anticipated RFP?" picklist. Barb logs RFPs a buyer is expected to
+ * issue before there's anything to answer; "Yes" keeps such a record out of the app until it's
+ * live. Blank or "-None-" reads as live, as on every record older than the field. Kept out of
+ * COL so an export from before the field doesn't list it as missing.
+ */
+export const FUTURE_COL = "Future / Anticipated RFP?";
+/** Its api name, which the CRM adapter reads by in case the label is renamed. */
+export const FUTURE_FIELD = "Future_Anticipated_RFP";
+
+/** A record the CRM marks as a future RFP, not issued yet. */
+export function isFutureRfp(row: ZohoRow): boolean {
+  return row.cells[FUTURE_COL]?.trim().toLowerCase() === "yes";
+}
 
 /** Rows of the first sheet whose header has a Record Id column. Throws when none does. */
 export async function readZohoExport(data: ArrayBuffer | Buffer): Promise<{ rows: ZohoRow[]; headers: string[] }> {
@@ -479,6 +496,9 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     if (seen.has(record.record_id)) return skip("Same Record Id as an earlier row");
     if (deleted.has(record.record_id)) return skip("Its RFP was deleted in the app");
     seen.add(record.record_id);
+    // D-266: a future RFP never adds one, nor links to one started here. One already in the app
+    // (synced before the field was set) carries on as before: nothing closes or hides it.
+    if (isFutureRfp(row) && !byZoho.has(record.record_id)) return { ...skip("Marked as a future RFP in the CRM. It comes in once the CRM says it's live"), future: true };
     const placement = placeZohoRecord(record);
     if (!placement) return skip(`The CRM status "${record.status}" isn't one this import knows`);
 
@@ -560,7 +580,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     counts[r.action]++;
     if (r.placement && !r.app_owned) stages.set(r.placement.stage, (stages.get(r.placement.stage) ?? 0) + 1);
   }
-  const mapped = new Set<string>(Object.values(COL));
+  const mapped = new Set<string>([...Object.values(COL), FUTURE_COL]);
   return {
     rows: out,
     counts,
