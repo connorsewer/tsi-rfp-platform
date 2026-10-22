@@ -1,0 +1,73 @@
+{
+ "key": "e800fea252c6bdecc1bf13bd13adf20e",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09535d51a593f0ea006ad8bc5ce18887d2bb4d5c7e5f051d8e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09535d51a593f0ea006ad8bc5ce18887d2bb4d5c7e5f051d8e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09535d51a593f0ea006ad8bc5ce18887d2bb4d5c7e5f051d8e",
+   "delta": "I kept the Cedar Plains questions table on your Insights under Mine. Undo this turn reverses that change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09535d51a593f0ea006ad8bc5ce18887d2bb4d5c7e5f051d8e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09535d51a593f0ea006ad8bc5ce18887d2bb4d5c7e5f051d8e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18572,
+     "noCache": 3,
+     "cacheRead": 18383,
+     "cacheWrite": 186
+    },
+    "outputTokens": {
+     "total": 25,
+     "text": 25,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18572,
+     "input_tokens_details": {
+      "cache_write_tokens": 186,
+      "cached_tokens": 18383
+     },
+     "output_tokens": 25,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18597
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09535d51a593f0ea006ad8bc5bbda087d2b84341e8d1fb7d35",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

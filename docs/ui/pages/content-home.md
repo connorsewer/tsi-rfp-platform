@@ -4,7 +4,7 @@
 
 Prototype: [`../prototypes/library.html`](../prototypes/library.html) · screenshot [`library.png`](../prototypes/library.png)
 
-**D-258 (19 Oct 2026):** the list below now opens as a reading list (the question, the answer's first two lines, one meta line and Used; flat in Most used, Recently used and search, grouped by trust in the other sorts; DESIGN.md Reading list). The table drawn here is Show as › Table. Part 2: the facet column drawn here is gone; its facets are the toolbar's Filter menu (counts in each submenu, chips under the toolbar for what's on) and the cleanup lists are the View menu (charters.md Entries). Part 3: the preview drawn here leads with the answer, and a cleanup list's rows carry a reason line.
+**D-258 (19 Oct 2026):** the list below now opens as a reading list (the question, the answer's first two lines, one meta line and Used; flat in Most used, Recently used and search, grouped by trust in the other sorts; DESIGN.md Reading list). The table drawn here is Show as › Table. Part 2: the facet column drawn here is gone; its facets are the toolbar's Filter menu (counts in each submenu, chips under the toolbar for what's on) and the cleanup lists are the View menu (charters.md Entries). Part 3: the preview drawn here leads with the answer, and a cleanup list's rows carry a reason line. **D-264 (21 Oct 2026):** the View menu also holds saved views: Save this view… keeps the filters on now under a name and can assign it to a person, who finds it under Assigned to me.
 
 ## Job
 Find any of the 3,520 items in seconds, see its trust and state at a glance, and see how healthy the library is.

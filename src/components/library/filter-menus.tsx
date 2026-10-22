@@ -9,6 +9,7 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -20,6 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { CLEANUP_LISTS, cleanupListLabel, cleanupListWords } from "@/lib/library/cleanup-lists";
 import type { FacetKey, FacetOption } from "@/lib/library/facets";
+import type { SavedView } from "@/lib/library/view-params";
 import { cn } from "@/lib/utils";
 import { FACET_TITLES, facetLabel, fmt } from "./labels";
 
@@ -112,37 +114,107 @@ export function FilterChips({ counts, selected, names, onToggle, onClear }: Face
   );
 }
 
-/** The saved views: every entry, or one person's cleanup list (Nikki's owner rule, cleanup-lists.ts). */
-export function ViewMenu({ list, counts, total, onChange }: { list: string[]; counts: FacetOption[]; total: number; onChange: (list: string | null) => void }) {
-  const value = list.length === 1 ? list[0] : list.length ? "many" : "";
-  const name = value ? cleanupListWords(list) : "All entries";
+/** A view's count; one that matches nothing says so in words, so it doesn't read as broken. */
+const Count = ({ n }: { n: number }) => <span className="pl-4 text-meta whitespace-nowrap text-tertiary tabular-nums">{n ? fmt(n) : "none now"}</span>;
+
+/** One saved view as the View menu lists it, with what it matches now. */
+export type MenuView = SavedView & { count: number };
+
+export interface ViewMenuSaved {
+  views: MenuView[];
+  /** The saved view the Library is showing exactly, if any. */
+  active: SavedView | null;
+  me: string;
+  superAdmin: boolean;
+  /** Offered when filters are on that no view keeps yet, to a writer. */
+  canSave: boolean;
+  mayChange: (v: SavedView) => boolean;
+  onPick: (v: SavedView) => void;
+  onSave: () => void;
+  onAssign: (v: SavedView) => void;
+  onArchive: (v: SavedView) => void;
+}
+
+/**
+ * The saved views: every entry, the views assigned to this person first (D-264), one person's cleanup list
+ * (Nikki's owner rule, cleanup-lists.ts), and for a super admin everyone else's views by person.
+ */
+export function ViewMenu({ list, counts, total, onChange, saved }: { list: string[]; counts: FacetOption[]; total: number; onChange: (list: string | null) => void; saved?: ViewMenuSaved }) {
+  const active = saved?.active ?? null;
+  const value = active ? `view:${active.id}` : list.length === 1 ? list[0] : list.length ? "many" : "";
+  const name = active ? active.name : value ? cleanupListWords(list) : "All entries";
+  const views = saved?.views ?? [];
+  const mine = views.filter((v) => v.assigneeId === saved?.me);
+  // A writer sees their own and the views nobody is on; a super admin sees everyone's, by person.
+  const others = views.filter((v) => v.assigneeId !== saved?.me && (saved?.superAdmin || !v.assigneeId));
+  const byPerson = [...others.reduce((m, v) => m.set(v.assigneeName ?? "", [...(m.get(v.assigneeName ?? "") ?? []), v]), new Map<string, MenuView[]>())].sort(([a], [b]) => (!a ? 1 : !b ? -1 : a.localeCompare(b)));
+  const pick = (v: string) => {
+    const view = v.startsWith("view:") ? views.find((x) => `view:${x.id}` === v) : null;
+    if (view && saved) saved.onPick(view);
+    else onChange(v || null);
+  };
+  const item = (v: MenuView) => (
+    <DropdownMenuRadioItem key={v.id} value={`view:${v.id}`} closeOnClick>
+      <span className="min-w-0 flex-1 truncate">{v.name}</span>
+      <Count n={v.count} />
+    </DropdownMenuRadioItem>
+  );
+  const changeable = active && saved?.mayChange(active);
   return (
     <DropdownMenu>
       <Tip text={`View: ${name}`}>
         <DropdownMenuTrigger aria-label={`View: ${name}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "max-w-56 shrink-0 text-foreground" })}>
           <span className="truncate @max-3xl:hidden">{name}</span>
           {/* In a narrow pane the list's owner names it: "Neil's list". */}
-          <span className="truncate @3xl:hidden">{list.length === 1 ? `${cleanupListLabel(list[0])}'s list` : name}</span>
+          <span className="truncate @3xl:hidden">{!active && list.length === 1 ? `${cleanupListLabel(list[0])}'s list` : name}</span>
           <ChevronDown aria-hidden className="text-muted-foreground" />
         </DropdownMenuTrigger>
       </Tip>
-      <DropdownMenuContent align="start" className="w-auto min-w-56">
-        <DropdownMenuRadioGroup value={value} onValueChange={(v) => onChange((v as string) || null)}>
+      <DropdownMenuContent align="start" className="max-h-[min(520px,75dvh)] w-auto max-w-80 min-w-56 overflow-y-auto">
+        <DropdownMenuRadioGroup value={value} onValueChange={(v) => pick(v as string)}>
           <DropdownMenuRadioItem value="" closeOnClick>
             <span className="flex-1">All entries</span>
             <span className="pl-4 text-meta text-tertiary tabular-nums">{fmt(total)}</span>
           </DropdownMenuRadioItem>
+          {mine.length > 0 && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Assigned to me</DropdownMenuLabel>
+                {mine.map(item)}
+              </DropdownMenuGroup>
+            </>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuLabel>Cleanup lists</DropdownMenuLabel>
             {CLEANUP_LISTS.map((l) => (
               <DropdownMenuRadioItem key={l.key} value={l.key} closeOnClick>
                 <span className="flex-1">{cleanupListWords([l.key])}</span>
-                <span className="pl-4 text-meta text-tertiary tabular-nums">{fmt(counts.find((o) => o.value === l.key)?.count ?? 0)}</span>
+                <Count n={counts.find((o) => o.value === l.key)?.count ?? 0} />
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuGroup>
+          {byPerson.map(([who, vs]) => (
+            <DropdownMenuGroup key={who || "nobody"}>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>{who ? `Assigned to ${who}` : "Not assigned"}</DropdownMenuLabel>
+              {vs.map(item)}
+            </DropdownMenuGroup>
+          ))}
         </DropdownMenuRadioGroup>
+        {saved && (saved.canSave || changeable) && (
+          <>
+            <DropdownMenuSeparator />
+            {saved.canSave && <DropdownMenuItem onClick={saved.onSave}>Save this view…</DropdownMenuItem>}
+            {active && changeable && (
+              <>
+                <DropdownMenuItem onClick={() => saved.onAssign(active)}>Assign this view…</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => saved.onArchive(active)}>Archive this view…</DropdownMenuItem>
+              </>
+            )}
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

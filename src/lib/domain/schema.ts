@@ -2124,3 +2124,27 @@ export const request_counters = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.scope, t.key] }), index("request_counters_window_idx").on(t.window_start)],
 );
+
+/**
+ * D-264. A saved Library view: a name, the Library's filters as its URL carries them, and the person
+ * it is assigned to. It holds rules, not entries, so entries that match come in and settled ones drop
+ * off by themselves (lib/library/views.ts). Removing one archives it; rows are never deleted.
+ */
+export const library_views = sqliteTable(
+  "library_views",
+  {
+    view_id: uuid().primaryKey(),
+    name: text().notNull(),
+    /** JSON of the Library's params ({ "cleanup": "facts", "lob": "ARM", "sort": "used" }), read back through parseLibraryParams. */
+    filters: text().notNull(),
+    /** Who works it; null for a view nobody is assigned. */
+    assignee_id: text().references(() => people.person_id, { onDelete: "set null" }),
+    created_by: text().notNull(),
+    created_at: now().notNull(),
+    updated_at: now().notNull(),
+    archived_at: text(),
+    archived_by: text(),
+  },
+  (t) => [index("library_views_assignee_idx").on(t.assignee_id, t.archived_at)],
+);
+export type LibraryViewRow = typeof library_views.$inferSelect;
