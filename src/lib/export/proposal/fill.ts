@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { parseBlocks, parseInline, type ListBlock } from "@/lib/text/rich";
+import { headingStyle, parseBlocks, parseInline, type ListBlock } from "@/lib/text/rich";
 import { PLACEHOLDER } from "../word-tags";
 import { figureAlt, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
 import {
@@ -354,7 +354,7 @@ export class FigureParts {
 }
 
 /**
- * An answer's paragraphs in the template's looks. Bullets take the template's bullet sample (and
+ * An answer's paragraphs in the template's looks. Its headings take TSI Heading 1 and 2; bullets take the template's bullet sample (and
  * its second level), the last line of a list the sample's last line; a numbered line keeps its
  * typed number with a hanging indent, so numbering never runs on from one answer to the next.
  */
@@ -368,6 +368,11 @@ export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS, fi
     }
     if (block.type === "p") {
       out.push(protoParagraph(protos.body, runsOf(block.text)));
+      continue;
+    }
+    if (block.type === "heading") {
+      // D-276: every template has TSI Heading 1 and 2: on the page in the brand's headings, out of the table of contents.
+      out.push(protoParagraph(styleProto(headingStyle(block.level).word), runsOf(block.text)));
       continue;
     }
     const lines = listLines(block, 0);

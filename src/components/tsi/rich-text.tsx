@@ -55,7 +55,7 @@ function RichList({ list, leaf }: { list: ListBlock; leaf?: Leaf }) {
 }
 
 /**
- * Paragraphs, lists and the graphics placed in an answer (D-233). `paragraph` replaces the default
+ * Paragraphs, headings (D-276), lists and the graphics placed in an answer (D-233). `paragraph` replaces the default
  * `<p>` for pages that do more with a paragraph (the Library's tables); it gets the paragraph's text
  * and renders it itself. A graphic reads the RFP's graphics from the page (`FiguresProvider`).
  */
@@ -67,6 +67,11 @@ export function RichBlocks({ text, leaf, paragraph, blockClassName = "mb-4 last:
           <div key={i} className={blockClassName}>
             <AnswerFigure id={b.id} />
           </div>
+        ) : b.type === "heading" ? (
+          // D-276: a heading inside the text. A paragraph, not an <h1>, so the page's own headings keep their order.
+          <p key={i} data-heading={b.level} className={cn("font-sans font-semibold text-foreground", b.level === 1 ? "text-title" : "text-title-sm", blockClassName)}>
+            <RichInline text={b.text} leaf={leaf} />
+          </p>
         ) : b.type === "p" ? (
           paragraph ? (
             <Fragment key={i}>{paragraph(b.text, String(i))}</Fragment>

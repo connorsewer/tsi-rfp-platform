@@ -9,7 +9,7 @@ import { content_item_versions, content_items, document_imports, proposed_change
 import { commentsFromWord, type FromWordCounts } from "@/lib/comments/word";
 import { batch, propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
 import { txDb } from "@/lib/domain/tx";
-import { parseBlocks, spansToMd, type Span } from "@/lib/text/rich";
+import { headingStyle, parseBlocks, spansToMd, type Span } from "@/lib/text/rich";
 import { normalizeText, parseTag, restoreMarkers, textForMode, type Tag } from "./word-tags";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 import { recordEvent } from "@/lib/domain/events";
@@ -180,6 +180,17 @@ function listLine(p: XNode, text: string): { line: string; depth: number; ordere
 }
 
 /**
+ * D-276: a paragraph in TSI Heading 1 or 2, or in Word's own Heading 1 to 9, comes back as the
+ * answer's "# " or "## " line: a person may pick either in Word. Heading 3 and down read as "## ".
+ */
+function headingLevel(p: XNode): 1 | 2 | null {
+  const pPr = children(p).find((c) => isW(c, "pPr"));
+  const styleNode = pPr && children(pPr).find((c) => isW(c, "pStyle"));
+  const m = styleNode ? /^(?:TSI)?Heading([1-9])$/i.exec(attr(styleNode, "val")) : null;
+  return m ? (m[1] === "1" ? 1 : 2) : null;
+}
+
+/**
  * The words of a control's paragraphs: a blank line between paragraphs, one line break inside a
  * list. A top-level line of the other kind (numbers after bullets) starts a new list.
  */
@@ -188,6 +199,13 @@ function controlText(content: XNode, authors: Set<string>): string {
   let run: boolean | null = null;
   for (const p of paragraphs(content)) {
     const words = paragraphText(p, authors);
+    const level = words.trim() ? headingLevel(p) : null;
+    if (level) {
+      if (out) out += "\n\n";
+      out += `${headingStyle(level).mark}${words.replace(/\s*\n\s*/g, " ").trim()}`;
+      run = null;
+      continue;
+    }
     const list = words.trim() ? listLine(p, words) : null;
     const joins = list !== null && run !== null && (list.depth > 0 || list.ordered === run);
     if (out) out += joins ? "\n" : "\n\n";

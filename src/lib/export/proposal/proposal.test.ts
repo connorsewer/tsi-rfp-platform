@@ -129,6 +129,14 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(xml).not.toContain("• ");
   });
 
+  it("writes an answer's headings in TSI Heading 1 and 2, without the marks (D-276)", () => {
+    const xml = answerParagraphs("# Qualifications\n\n## Biographies\n\nWords.").join("");
+    expect(xml).toContain('<w:pStyle w:val="TSIHeading1"/>');
+    expect(xml).toContain('<w:pStyle w:val="TSIHeading2"/>');
+    expect(xml).toContain(">Qualifications<");
+    expect(xml).not.toContain("#");
+  });
+
   it("names TSI in full once, then by its short name, and the client in full on the letter, then by its short name", async () => {
     const fields = { ...full, client: "Florida Atlantic University College of Medicine", buyer_org: "Florida Atlantic University" };
     const filled = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields, client_short: "FAU College of Medicine" }));
