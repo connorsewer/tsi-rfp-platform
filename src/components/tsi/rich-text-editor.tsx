@@ -7,14 +7,14 @@ import { TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
 import { NodeSelection } from "@tiptap/pm/state";
-import { Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, Undo2 } from "lucide-react";
+import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { exhibitFileUrl, type FigureInfo } from "@/lib/exhibits/read";
 import { docToMd, hasMergedCells, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 /**
  * D-060. A citation marker in the Write editor: one pill that moves and deletes as a whole,
@@ -261,18 +261,20 @@ function StyleMenu({ editor, current, alt }: { editor: Editor; current: Paragrap
   );
 }
 
-function BarButton({ onRun, pressed, children }: { onRun: () => void; pressed?: boolean; children: React.ReactNode }) {
-  return (
+function BarButton({ onRun, pressed, label, children }: { onRun: () => void; pressed?: boolean; label?: string; children: React.ReactNode }) {
+  const button = (
     <button
       type="button"
       aria-pressed={pressed}
+      aria-label={label}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onRun}
-      className={cn("h-7 shrink-0 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring", pressed && "bg-selection")}
+      className={cn("h-7 shrink-0 rounded-xs text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring", label ? "grid w-7 place-items-center text-muted-foreground hover:text-foreground" : "px-2", pressed && "bg-selection")}
     >
       {children}
     </button>
   );
+  return label ? <Tip text={label}>{button}</Tip> : button;
 }
 
 /**
@@ -303,21 +305,35 @@ function TableBar({ editor }: { editor: Editor }) {
       pluginKey="answerTable"
       shouldShow={({ editor: e }) => e.isEditable && e.isActive("table")}
       getReferencedVirtualElement={anchor}
-      options={{ placement: "top-start", offset: 6, flip: false }}
+      options={{ placement: "top-start", offset: 6, flip: false, shift: { padding: 8 } }}
       className="z-20"
     >
       <div role="toolbar" aria-label="Table" className="flex max-w-[calc(100vw-2rem)] items-center gap-0.5 overflow-x-auto rounded-sm border border-border bg-surface p-0.5 shadow-overlay">
-        <BarButton onRun={() => chain().addRowBefore().run()}>Row above</BarButton>
-        <BarButton onRun={() => chain().addRowAfter().run()}>Row below</BarButton>
-        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
-        <BarButton onRun={() => chain().addColumnBefore().run()}>Column left</BarButton>
-        <BarButton onRun={() => chain().addColumnAfter().run()}>Column right</BarButton>
+        <BarButton label="Add a row above" onRun={() => chain().addRowBefore().run()}>
+          <BetweenHorizontalStart aria-hidden className="size-4" />
+        </BarButton>
+        <BarButton label="Add a row below" onRun={() => chain().addRowAfter().run()}>
+          <BetweenHorizontalEnd aria-hidden className="size-4" />
+        </BarButton>
+        <BarButton label="Add a column to the left" onRun={() => chain().addColumnBefore().run()}>
+          <BetweenVerticalStart aria-hidden className="size-4" />
+        </BarButton>
+        <BarButton label="Add a column to the right" onRun={() => chain().addColumnAfter().run()}>
+          <BetweenVerticalEnd aria-hidden className="size-4" />
+        </BarButton>
         <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
         <BarButton pressed={header} onRun={() => chain().toggleHeaderRow().run()}>Header row</BarButton>
         <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
-        <BarButton onRun={() => chain().deleteRow().run()}>Delete row</BarButton>
-        <BarButton onRun={() => chain().deleteColumn().run()}>Delete column</BarButton>
-        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
+        <DropdownMenu>
+          <DropdownMenuTrigger className="flex h-7 shrink-0 items-center gap-1 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring">
+            Delete
+            <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-auto min-w-44">
+            <DropdownMenuItem onClick={() => chain().deleteRow().run()}>Delete this row</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => chain().deleteColumn().run()}>Delete this column</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         <BarButton onRun={remove}>Delete table</BarButton>
       </div>
     </BubbleMenu>
@@ -461,7 +477,7 @@ export function RichTextEditor({
         "flex w-full flex-col rounded-sm border border-input bg-surface font-sans text-body transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
         "[&_.ProseMirror_p+p]:mt-3 [&_.ProseMirror_ol]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_li>p]:my-0 [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_strong]:font-semibold",
         // D-278: tables as the pages draw them, a cell's selection in the selection colour.
-        "[&_.ProseMirror_table]:my-3 [&_.ProseMirror_table]:w-full [&_.ProseMirror_table]:border-collapse [&_.ProseMirror_table]:font-sans [&_.ProseMirror_table]:text-body [&_.ProseMirror_td]:border [&_.ProseMirror_td]:border-border [&_.ProseMirror_td]:px-2.5 [&_.ProseMirror_td]:py-1.5 [&_.ProseMirror_td]:align-top [&_.ProseMirror_th]:border [&_.ProseMirror_th]:border-border [&_.ProseMirror_th]:bg-surface-subtle [&_.ProseMirror_th]:px-2.5 [&_.ProseMirror_th]:py-1.5 [&_.ProseMirror_th]:text-left [&_.ProseMirror_th]:align-top [&_.ProseMirror_th]:font-semibold [&_.ProseMirror_.selectedCell]:bg-selection [&_.ProseMirror_.tableWrapper]:overflow-x-auto",
+        "[&_.ProseMirror_table]:my-3 [&_.ProseMirror_table]:w-full [&_.ProseMirror_table]:border-collapse [&_.ProseMirror_table]:font-sans [&_.ProseMirror_table]:text-body [&_.ProseMirror_td]:border [&_.ProseMirror_td]:border-border [&_.ProseMirror_td]:px-2.5 [&_.ProseMirror_td]:py-1.5 [&_.ProseMirror_td]:align-top [&_.ProseMirror_th]:border [&_.ProseMirror_th]:border-border [&_.ProseMirror_th]:bg-surface-subtle [&_.ProseMirror_th]:px-2.5 [&_.ProseMirror_th]:py-1.5 [&_.ProseMirror_th]:text-left [&_.ProseMirror_th]:align-top [&_.ProseMirror_th]:font-semibold [&_.ProseMirror_.selectedCell]:bg-selection [&_.ProseMirror_.tableWrapper]:overflow-x-auto [&_.ProseMirror_table:not(:has(th))_td:first-child]:font-semibold",
         "[&_.ProseMirror_p[data-lead]]:text-title-sm [&_.ProseMirror_p[data-lead]]:font-sans",
         "[&_.ProseMirror_p[data-heading]]:font-sans [&_.ProseMirror_p[data-heading]]:text-foreground [&_.ProseMirror_p[data-heading='1']]:text-title [&_.ProseMirror_p[data-heading='1']]:font-semibold [&_.ProseMirror_p[data-heading='2']]:text-title-sm [&_.ProseMirror_p[data-heading='2']]:font-semibold",
         className,
