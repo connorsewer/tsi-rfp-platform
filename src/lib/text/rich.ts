@@ -59,8 +59,13 @@ export type Block = { type: "p"; text: string } | ListBlock | FigureBlock | Head
 const EMPHASIS =
   /\*\*\*(?=[^\s*])([^\n*]*?[^\s*])\*\*\*(?!\*)|\*\*(?=[^\s*])([^\n]*?[^\s*])\*\*(?!\*)|(?<![\p{L}\p{N}*\\])\*(?=[^\s*])([^\n*]*?[^\s*])\*(?![\p{L}\p{N}*])/gu;
 const LIST_LINE = /^( *)(?:([•-])|(\d{1,3})[.)])[ \t]+(.*)$/;
-/** "# " at the very start of a line, words after it. "#1" or "# " with nothing after isn't one. */
-const HEADING_LINE = /^(#{1,6})[ \t]+(\S.*?)[ \t#]*$/;
+/**
+ * "# " at the very start of a line, words after it: only a "#" first on its line, then a space.
+ * "#1 ranked", a bare "# " and a "#" mid-sentence ("staff: # of FTEs") stay words, and so does a
+ * line whose words start in lower case ("# of FTEs: 40") or with a bare figure ("# 40 staff"),
+ * where "#" means "number". A numbered title ("# 3. Staffing Plan") is a heading.
+ */
+const HEADING_LINE = /^(#{1,6})[ \t]+(?!\p{Ll}|\d[\d,.%]*(?:\s+\p{Ll}|\s*$))(\S.*?)[ \t#]*$/u;
 
 /**
  * D-276: the paragraph styles the editor's Style menu offers: the stored mark that starts the line,
