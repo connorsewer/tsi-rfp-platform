@@ -14,7 +14,7 @@ import { exhibitFileUrl, type FigureInfo } from "@/lib/exhibits/read";
 import { docToMd, hasMergedCells, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 /**
  * D-060. A citation marker in the Write editor: one pill that moves and deletes as a whole,
@@ -279,8 +279,9 @@ function BarButton({ onRun, pressed, label, children }: { onRun: () => void; pre
 }
 
 /**
- * D-278. What a table takes, shown just above it while the cursor is in it: rows and columns either
- * side, the header row on or off, and deleting. Deleting the table says so and can be undone.
+ * D-278. What a table takes, shown in the space kept above it while the cursor is in it: rows and
+ * columns either side, the header row on or off, and a Delete menu, the whole table last and apart.
+ * Deleting the table says so and can be undone.
  */
 function TableBar({ editor }: { editor: Editor }) {
   const header = useEditorState({ editor, selector: ({ editor: e }) => {
@@ -333,9 +334,10 @@ function TableBar({ editor }: { editor: Editor }) {
           <DropdownMenuContent align="start" className="w-auto min-w-44">
             <DropdownMenuItem onClick={() => chain().deleteRow().run()}>Delete this row</DropdownMenuItem>
             <DropdownMenuItem onClick={() => chain().deleteColumn().run()}>Delete this column</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={remove}>Delete the whole table</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <BarButton onRun={remove}>Delete table</BarButton>
       </div>
     </BubbleMenu>
   );
@@ -464,7 +466,7 @@ export function RichTextEditor({
       // D-278: a table pasted with merged cells is redrawn as it is stored: split, the words in the first.
       if (pasted.current && hasMergedCells(doc)) {
         e.commands.setContent(mdToDoc(md, atoms, !!figure) as never, { emitUpdate: false });
-        toast("Pasted the table. Its merged cells were split, the words in the first of each.");
+        toast("Pasted the table. Its merged cells were split, and the words stay in the first cell of each.");
       }
       pasted.current = false;
       changed.current(md);
@@ -477,9 +479,10 @@ export function RichTextEditor({
       className={cn(
         "flex w-full flex-col rounded-sm border border-input bg-surface font-sans text-body transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
         "[&_.ProseMirror_p+p]:mt-3 [&_.ProseMirror_ol]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_li>p]:my-0 [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_strong]:font-semibold",
-        // D-278: tables as the pages draw them, a cell's selection in the selection colour.
-        "[&_.ProseMirror_table]:my-3 [&_.ProseMirror_table]:w-full [&_.ProseMirror_table]:border-collapse [&_.ProseMirror_table]:font-sans [&_.ProseMirror_table]:text-body [&_.ProseMirror_td]:border [&_.ProseMirror_td]:border-border [&_.ProseMirror_td]:px-2.5 [&_.ProseMirror_td]:py-1.5 [&_.ProseMirror_td]:align-top [&_.ProseMirror_th]:border [&_.ProseMirror_th]:border-border [&_.ProseMirror_th]:bg-surface-subtle [&_.ProseMirror_th]:px-2.5 [&_.ProseMirror_th]:py-1.5 [&_.ProseMirror_th]:text-left [&_.ProseMirror_th]:align-top [&_.ProseMirror_th]:font-semibold [&_.ProseMirror_.selectedCell]:bg-selection [&_.ProseMirror_.tableWrapper]:overflow-x-auto [&_.ProseMirror_table:not(:has(th))_td:first-child]:font-semibold",
-        "[&_.ProseMirror_p[data-lead]]:text-title-sm [&_.ProseMirror_p[data-lead]]:font-sans",
+        // D-278: tables as the pages draw them, a cell's selection in the selection colour. The space above a table
+        // is the table bar's, so the bar never covers words.
+        "[&_.ProseMirror_table]:mt-11 [&_.ProseMirror_table]:mb-3 [&_.ProseMirror_table]:w-full [&_.ProseMirror_table]:border-collapse [&_.ProseMirror_table]:font-sans [&_.ProseMirror_table]:text-body [&_.ProseMirror_td]:border [&_.ProseMirror_td]:border-border [&_.ProseMirror_td]:px-2.5 [&_.ProseMirror_td]:py-1.5 [&_.ProseMirror_td]:align-top [&_.ProseMirror_th]:border [&_.ProseMirror_th]:border-border [&_.ProseMirror_th]:bg-surface-subtle [&_.ProseMirror_th]:px-2.5 [&_.ProseMirror_th]:py-1.5 [&_.ProseMirror_th]:text-left [&_.ProseMirror_th]:align-top [&_.ProseMirror_th]:font-semibold [&_.ProseMirror_.selectedCell]:bg-selection [&_.ProseMirror_.tableWrapper]:overflow-x-auto [&_.ProseMirror_table:not(:has(th))_td:first-child]:font-semibold",
+        "[&_.ProseMirror_p[data-lead]]:text-title [&_.ProseMirror_p[data-lead]]:font-sans [&_.ProseMirror_p[data-lead]]:text-foreground",
         "[&_.ProseMirror_p[data-heading]]:font-sans [&_.ProseMirror_p[data-heading]]:text-foreground [&_.ProseMirror_p[data-heading='1']]:text-title [&_.ProseMirror_p[data-heading='1']]:font-semibold [&_.ProseMirror_p[data-heading='2']]:text-title-sm [&_.ProseMirror_p[data-heading='2']]:font-semibold",
         className,
       )}

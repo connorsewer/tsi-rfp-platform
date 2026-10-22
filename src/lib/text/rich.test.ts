@@ -139,6 +139,8 @@ describe("tables in an answer (D-278)", () => {
 
   it("takes two lines or more: a stray pipe, one 'Label | value' line or one '| … |' line stays words", () => {
     for (const md of ["Pick A | B as you like.", "Label | value", "| just one line |", "Yes | No\n\nMaybe | so"]) expect(parseBlocks(md).every((b) => b.type === "p")).toBe(true);
+    // The library's own rows need the same cells line after line: prose with pipes rarely has that.
+    for (const md of ["Phone | 555-0100\nHours | 9 to 5 | weekdays", "Choose A | B or C.\nThen D | E | F."]) expect(parseBlocks(md).every((b) => b.type === "p")).toBe(true);
   });
 
   it("reads the library's own rows as a table: two columns are labels and values, wider ones have a header", () => {

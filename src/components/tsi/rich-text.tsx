@@ -61,7 +61,7 @@ function RichTable({ table, leaf, className }: { table: TableBlock; leaf?: Leaf;
   const rows = table.header ? table.rows.slice(1) : table.rows;
   const labels = !table.header && table.rows.some((r) => r.length > 1);
   return (
-    <Table frameClassName={className} className="text-body">
+    <Table frameClassName={className} className="font-sans text-body">
       {head && (
         <TableHeader>
           <TableRow>
@@ -105,7 +105,7 @@ export function RichBlocks({ text, leaf, paragraph, blockClassName = "mb-4 last:
           <RichTable key={i} table={b} leaf={leaf} className={blockClassName} />
         ) : b.type === "lead" ? (
           // D-278: an opening line, a step up from the body text.
-          <p key={i} data-lead="" className={cn("text-title-sm text-foreground", blockClassName)}>
+          <p key={i} data-lead="" className={cn("font-sans text-title text-foreground", blockClassName)}>
             <RichInline text={b.text} leaf={leaf} />
           </p>
         ) : b.type === "heading" ? (
