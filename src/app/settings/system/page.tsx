@@ -68,7 +68,7 @@ export const dynamic = "force-dynamic";
  * concern with its rule on the left and its controls on the right, spend as meters, and
  * only the exceptions called out (a ceiling from .env, a ceiling reached, no ceiling).
  */
-const CSP_MODE = { enforce: "Enforced", report: "Reports only", off: "Off" } as const;
+const CSP_MODE = { enforce: "Blocking scripts it doesn’t expect", report: "Watching page scripts, not blocking them", off: "Off" } as const;
 
 /** A platform group's one line for someone who isn't its operator. */
 const keptBy = (who: string) => `Kept by ${who}`;
@@ -105,10 +105,10 @@ export default async function SystemSettingsPage() {
   const summary = {
     // Provider names, never model ids: the ids are inside the row.
     models: tiers.fast.provider === tiers.reasoning.provider ? `${label(tiers.fast.provider)} runs both tiers` : MODEL_TIER.map((t) => `${label(t)}: ${label(tiers[t].provider)}`).join(" · "),
+    // D-255 step 2: closed rows read in plain words for everyone; the engine words stay inside the row.
     search: [
-      !meaningOn() ? "Meaning off" : meaning.current >= meaning.entries ? `Meaning on ${meaning.entries.toLocaleString()} entries` : `Meaning ${meaning.current.toLocaleString()} of ${meaning.entries.toLocaleString()}`,
-      problems.length === 0 ? "in step" : `${problems.length} ${problems.length === 1 ? "problem" : "problems"}`,
-      swept ? `swept ${monthDay(swept.at)}` : null,
+      !meaningOn() ? "Word match only" : meaning.current >= meaning.entries ? `Ready for all ${meaning.entries.toLocaleString()} entries` : `Ready for ${meaning.current.toLocaleString()} of ${meaning.entries.toLocaleString()} entries`,
+      problems.length === 0 ? null : `${problems.length} ${problems.length === 1 ? "problem" : "problems"}`,
     ]
       .filter(Boolean)
       .join(" · "),
@@ -122,7 +122,7 @@ export default async function SystemSettingsPage() {
     // The working provider's spend is the meter in the header; the row names only what is not there.
     spend: [
       ...view.spend.filter((x) => x.reached).map((x) => `${label(x.provider)} ceiling reached`),
-      `Jev ${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} today`,
+      `Fact checks today: ${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()}`,
     ].join(" · "),
   };
   // A group that needs someone to act opens on its own.

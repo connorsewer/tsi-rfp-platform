@@ -56,10 +56,15 @@ export function scrub(value: unknown, depth = 0): unknown {
 
 const json = () => process.env.NODE_ENV === "production" && process.env.LOG_FORMAT !== "text";
 
+// Railway reads these keys as the line's own, so a field by one of these names never shows in its
+// log search (the CRM sync's reason went missing that way): such a field is written as detail_<key>.
+const RESERVED = new Set(["t", "level", "scope", "msg", "message", "severity", "timestamp"]);
+const unreserved = (fields: Fields): Fields => Object.fromEntries(Object.entries(fields).map(([k, v]) => [RESERVED.has(k) ? `detail_${k}` : k, v]));
+
 /** One line, ready to print. Exported for tests; callers use log. */
 export function line(level: Level, scope: string, message: string, fields: Fields = {}, now = new Date()): string {
   const safe = scrub(fields) as Fields;
-  if (json()) return JSON.stringify({ t: now.toISOString(), level, scope, msg: redact(message), ...safe });
+  if (json()) return JSON.stringify({ t: now.toISOString(), level, scope, msg: redact(message), ...unreserved(safe) });
   const rest = Object.keys(safe).length ? ` ${JSON.stringify(safe)}` : "";
   return `[${scope}] ${redact(message)}${rest}`;
 }
