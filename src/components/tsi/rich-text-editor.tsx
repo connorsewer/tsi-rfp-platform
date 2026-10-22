@@ -122,10 +122,17 @@ const AnswerHeading = Node.create({
   },
 });
 
-/** Shift+Enter is the line break; ⌘↵ belongs to the page (save, record). */
+/**
+ * D-280: Shift+Enter starts a new paragraph, as Enter does: TSI's Word styles are paragraph styles,
+ * so there is no line break inside one. A pasted line break still reads; it prints as a paragraph.
+ * ⌘↵ belongs to the page (save, record).
+ */
 const LineBreak = HardBreak.extend({
   addKeyboardShortcuts() {
-    return { "Shift-Enter": () => this.editor.commands.setHardBreak() };
+    return {
+      "Shift-Enter": () =>
+        this.editor.commands.first(({ commands }) => [() => commands.splitListItem("listItem"), () => commands.liftEmptyBlock(), () => commands.splitBlock()]),
+    };
   },
 });
 

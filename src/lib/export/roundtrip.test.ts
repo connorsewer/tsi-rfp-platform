@@ -278,12 +278,17 @@ describe("Word round trip", () => {
     const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
     expect(xml).toContain("<w:b/>");
     expect(xml).not.toContain("**");
+    // D-280: each line is its own paragraph, never a line break (w:br). It reads back with a blank line after the
+    // paragraph, which is the same answer: an unedited upload changes nothing.
+    expect(xml).not.toContain("<w:br/>");
+    const sameBody = body.replace("payments.\n", "payments.\n\n");
     const { items } = await readTaggedDocx(buffer);
-    expect(items.find((i) => i.tag.target_id === entry.content_item_id)?.text).toBe(body);
+    expect(items.find((i) => i.tag.target_id === entry.content_item_id)?.text).toBe(sameBody);
+    expect(await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer, actor_id: "nikki.parker" })).toMatchObject({ ok: true, unchanged: 1, changed: 0 });
     // Someone bolds a word in Word: it comes back as marks.
     const edited = await editInWord(buffer, [["<w:t xml:space=\"preserve\">, </w:t>", "<w:t xml:space=\"preserve\">, </w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>now</w:t></w:r><w:r><w:t xml:space=\"preserve\"> </w:t>"]]);
     const back = (await readTaggedDocx(edited)).items.find((i) => i.tag.target_id === entry.content_item_id)?.text;
-    expect(back).toBe(body.replace("**mail**, ", "**mail**, **now** "));
+    expect(back).toBe(sameBody.replace("**mail**, ", "**mail**, **now** "));
   });
 
   it("refuses a file with no markers and one that isn't a .docx", async () => {
