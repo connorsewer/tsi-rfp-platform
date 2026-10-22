@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { LineOfBusiness } from "@/lib/domain/enums";
-import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { rfp_opportunities, shipped_answers, workflow_events } from "@/lib/domain/schema";
 import { count } from "@/lib/format/count";
 import { ZipTooLargeError } from "@/lib/ingest/zip-guard";
 import { brandOf, docxSavedOn, readProposalDoc, type ProposalPiece } from "@/lib/retrieve/import/proposals";
@@ -185,4 +185,50 @@ export function proposalLine(facts: Pick<ProposalFacts, "buyer">, r: ShippedImpo
   ].filter(Boolean);
   const waits = r.by_match.newer + r.by_match.new ? " New and reworded answers wait in From RFPs for a person to decide." : "";
   return `Read ${count(r.pieces, "answer")} from the proposal to ${facts.buyer}: ${parts.join(", ")}.${waits}`;
+}
+
+export interface AddedProposal {
+  file: string;
+  sent_on: string;
+  /** "Oct 23, 2026": the day as it was given, never moved by a clock. */
+  sent_label: string;
+  answers: number;
+  added_by: string | null;
+  added_at: string | null;
+}
+
+/**
+ * The submitted proposals added from the Library that matched this RFP, newest first. A bid worked
+ * outside Signet has no authorization or receipt, so this is what Submit › Checklist shows of what went.
+ */
+export function addedProposalsFor(db: Db, rfp_id: string): AddedProposal[] {
+  const bids = db
+    .select({ bid_key: shipped_answers.bid_key, file: shipped_answers.source_file, sent_on: shipped_answers.shipped_on, answers: sql<number>`count(*)` })
+    .from(shipped_answers)
+    .where(and(eq(shipped_answers.rfp_id, rfp_id), sql`substr(${shipped_answers.bid_key}, 1, ${ADDED_BID_PREFIX.length}) = ${ADDED_BID_PREFIX}`))
+    .groupBy(shipped_answers.bid_key, shipped_answers.source_file, shipped_answers.shipped_on)
+    .orderBy(desc(shipped_answers.shipped_on))
+    .all();
+  return bids.map((b) => {
+    const event = db
+      .select({ actor_id: workflow_events.actor_id, at: workflow_events.event_at })
+      .from(workflow_events)
+      .where(
+        and(
+          eq(workflow_events.event_type, "content.shipped_imported"),
+          sql`json_extract(${workflow_events.metadata}, '$.bid_key') = ${b.bid_key}`,
+          sql`json_extract(${workflow_events.metadata}, '$.file') = ${b.file}`,
+        ),
+      )
+      .orderBy(asc(workflow_events.sequence))
+      .get();
+    return {
+      file: b.file,
+      sent_on: b.sent_on,
+      sent_label: new Date(`${b.sent_on}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
+      answers: Number(b.answers),
+      added_by: event?.actor_id ?? null,
+      added_at: event?.at ?? null,
+    };
+  });
 }
