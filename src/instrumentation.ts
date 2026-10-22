@@ -113,7 +113,7 @@ async function scheduleCrmSync(getDb: () => import("@/lib/domain/db").Db) {
   if (!crm().configured()) return;
   const tick = async () => {
     const r = await autoCrmSync(getDb(), crm());
-    if (r && !r.ok) log.error("crm", "sync failed", { message: r.message });
+    if (r && !r.ok) log.error("crm", "sync failed", { reason: r.message });
     // D-162. A run that didn't start (not set up, already running) says nothing either way.
     if (r) recordBackgroundRun(getDb(), "crm_sync", r.ok, r.ok ? null : r.message);
   };

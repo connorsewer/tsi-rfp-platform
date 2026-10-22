@@ -20,7 +20,7 @@ const HEADERS = [
   "Record Status", "Zoho RFP Number", "RFP Record Owner", "Created Time", "Modified Time", "Record Id", "Client / Prospect Name", "Entity",
   "RFP Name", "RFP Number (Client ID)", "RFP Type", "Complexity", "Submission Method", "Account Type (New / Existing)", "Submission Date",
   "Disposition (Won / Lost)", "Status", "Due Date", "Questions Due Date", "TCV", "BU/Segment", "Reason for Pass", "RFx Release Date",
-  "Proposal Lead", "RFP Analyst", "Time Zone",
+  "Proposal Lead", "RFP Analyst", "Time Zone", "Future / Anticipated RFP?",
 ];
 
 type Row = Partial<Record<(typeof HEADERS)[number], string | number>>;
@@ -230,6 +230,37 @@ describe("Zoho import", () => {
     const next = await readZohoExport(await exportFile(newer));
     applyZohoImport(db, next.rows, "nikki.parker", next.headers);
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, coastal.rfp_id)).get()).toMatchObject({ lifecycle_state: "cancelled_closed" });
+  });
+
+  it("keeps a record the CRM marks as a future RFP out until it's live; one already here carries on (D-266)", async () => {
+    const future = { ...ROWS[5], "Future / Anticipated RFP?": "Yes" };
+    const live = { ...ROWS[4], "Future / Anticipated RFP?": "No - it's live" };
+    const blank = { ...ROWS[0], "Future / Anticipated RFP?": "-None-" };
+    const { db, file } = await imported([future, live, blank]);
+    expect(file.headers).toContain("Future / Anticipated RFP?");
+    const plan = planZohoImport(db, file.rows, file.headers);
+    expect(plan.rows.map((r) => r.action)).toEqual(["skip", "new", "new"]);
+    expect(plan.rows[0].note).toMatch(/future RFP in the CRM/);
+    expect(plan.kept_columns).not.toContain("Future / Anticipated RFP?");
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900006")).get()).toBeUndefined();
+
+    // Nor does a future record link to an RFP started here with the same name.
+    const mine = db.insert(rfp_opportunities).values({ rfp_name: "Coastal Water Billing", issuer_name: "Coastal Water" }).returning().get();
+    expect(planZohoImport(db, file.rows, file.headers).rows[0]).toMatchObject({ action: "skip", rfp_id: null });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, mine.rfp_id)).get()?.zoho_rfp_record_id).toBeNull();
+
+    // An RFP already in the app whose record is later marked future stays where it is.
+    const later = await readZohoExport(await exportFile([future, { ...live, "Future / Anticipated RFP?": "Yes" }, blank]));
+    expect(planZohoImport(db, later.rows, later.headers).rows[1]).toMatchObject({ action: "update", rfp_id: expect.any(String) });
+    applyZohoImport(db, later.rows, "nikki.parker", later.headers);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900005")).get()).toMatchObject({ lifecycle_state: "owner_review" });
+
+    // Once the CRM says it's live, it comes in.
+    db.delete(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, mine.rfp_id)).run();
+    const issued = await readZohoExport(await exportFile([{ ...future, "Future / Anticipated RFP?": "No - it's live" }]));
+    expect(applyZohoImport(db, issued.rows, "nikki.parker", issued.headers)).toMatchObject({ created: 1 });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900006")).get()).toMatchObject({ lifecycle_state: "decision_pending" });
   });
 
   it("matches an RFP already in the app by solicitation number instead of adding a second", async () => {
