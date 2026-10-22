@@ -77,7 +77,7 @@ function RichTable({ table, leaf, className }: { table: TableBlock; leaf?: Leaf;
         {rows.map((row, r) => (
           <TableRow key={r}>
             {row.map((cell, c) => (
-              <TableCell key={c} top className={cn("whitespace-pre-wrap", labels && c === 0 && "font-medium")}>
+              <TableCell key={c} top className={cn("whitespace-pre-wrap", labels && c === 0 && "font-semibold")}>
                 <RichInline text={cell} leaf={leaf} />
               </TableCell>
             ))}

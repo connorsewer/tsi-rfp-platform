@@ -306,7 +306,7 @@ function TableBar({ editor }: { editor: Editor }) {
       options={{ placement: "top-start", offset: 6, flip: false }}
       className="z-20"
     >
-      <div role="toolbar" aria-label="Table" className="flex max-w-[calc(100vw-2rem)] items-center gap-0.5 overflow-x-auto rounded-sm border border-border bg-surface p-0.5 shadow-md">
+      <div role="toolbar" aria-label="Table" className="flex max-w-[calc(100vw-2rem)] items-center gap-0.5 overflow-x-auto rounded-sm border border-border bg-surface p-0.5 shadow-overlay">
         <BarButton onRun={() => chain().addRowBefore().run()}>Row above</BarButton>
         <BarButton onRun={() => chain().addRowAfter().run()}>Row below</BarButton>
         <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
