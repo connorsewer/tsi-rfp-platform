@@ -245,6 +245,16 @@ describe("Word round trip", () => {
     expect(contentVersions(db, entry.content_item_id).at(-1)).toMatchObject({ via: "document_import", body: "Mail, phone, online and ACH.", related_object_id: r.document_import_id });
   });
 
+  it("exports a library entry's own rows as a table and reads an unchanged file back as no change (D-278)", async () => {
+    const { db } = seed();
+    const body = "TSI served ChristianaCare.\n\nClient Name | ChristianaCare\nYears Served | 7 years";
+    const legacy = db.insert(S.content_items).values({ title: "Reference", content_type: "atomic_answer", content_text_or_reference: body, content_hash: contentHash("Reference", body), origin: "responsive_export" }).returning().get();
+    const { buffer } = await libraryWorkingCopy(db, [legacy.content_item_id]);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    expect(xml).toContain("<w:tbl>");
+    expect(await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: 0 });
+  });
+
   it("says when a new answer came back with a picture, on the page and on Ask's card alike (D-236)", async () => {
     const { db, rfp_id, q3 } = seed();
     const { buffer } = await answersWorkingCopy(db, rfp_id);

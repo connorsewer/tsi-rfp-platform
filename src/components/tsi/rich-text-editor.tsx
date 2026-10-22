@@ -299,7 +299,7 @@ function TableBar({ editor }: { editor: Editor }) {
   };
   const remove = () => {
     chain().deleteTable().run();
-    toast("Table deleted.", { action: { label: "Undo", onClick: () => editor.chain().focus().undo().run() } });
+    toast("Table deleted.", { duration: 10_000, action: { label: "Undo", onClick: () => editor.chain().focus().undo().run() } });
   };
   return (
     <BubbleMenu

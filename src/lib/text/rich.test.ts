@@ -141,6 +141,9 @@ describe("tables in an answer (D-278)", () => {
     for (const md of ["Pick A | B as you like.", "Label | value", "| just one line |", "Yes | No\n\nMaybe | so"]) expect(parseBlocks(md).every((b) => b.type === "p")).toBe(true);
     // The library's own rows need the same cells line after line: prose with pipes rarely has that.
     for (const md of ["Phone | 555-0100\nHours | 9 to 5 | weekdays", "Choose A | B or C.\nThen D | E | F."]) expect(parseBlocks(md).every((b) => b.type === "p")).toBe(true);
+    // Deliberate (Design, 22 Oct): two short lines with the same cells are a table, as the library's own rows are,
+    // and the words after them stay words.
+    expect(parseBlocks("Name | Title\nJoel | President\nJoel signs every TSI proposal.").map((b) => b.type)).toEqual(["table", "p"]);
   });
 
   it("reads the library's own rows as a table: two columns are labels and values, wider ones have a header", () => {
