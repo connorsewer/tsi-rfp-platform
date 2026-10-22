@@ -56,6 +56,13 @@ describe("line", () => {
     expect(JSON.parse(out)).toMatchObject({ t: NOW.toISOString(), level: "error", scope: "queue", msg: "settle failed", job_id: "j1", err: { message: "boom" } });
   });
 
+  it("renames a field that would take one of the line's own keys, so Railway still shows it", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const out = JSON.parse(line("error", "crm", "sync failed", { message: "INVALID_DATA Status", level: "x" }, NOW));
+    expect(out).toMatchObject({ level: "error", msg: "sync failed", detail_message: "INVALID_DATA Status", detail_level: "x" });
+    expect(out).not.toHaveProperty("message");
+  });
+
   it("stays a readable line on a laptop", () => {
     vi.stubEnv("NODE_ENV", "development");
     expect(line("info", "email", "reminders sent", { sent: 2 }, NOW)).toBe('[email] reminders sent {"sent":2}');
