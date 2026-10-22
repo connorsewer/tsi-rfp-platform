@@ -42,7 +42,10 @@ export type Block = { type: "p"; text: string } | ListBlock | FigureBlock | Head
 const EMPHASIS =
   /\*\*\*(?=[^\s*])([^\n*]*?[^\s*])\*\*\*(?!\*)|\*\*(?=[^\s*])([^\n]*?[^\s*])\*\*(?!\*)|(?<![\p{L}\p{N}*\\])\*(?=[^\s*])([^\n*]*?[^\s*])\*(?![\p{L}\p{N}*])/gu;
 const LIST_LINE = /^( *)(?:([•-])|(\d{1,3})[.)])[ \t]+(.*)$/;
-/** "# " at the very start of a line, words after it. "#1" or "# " with nothing after isn't one. */
+/**
+ * "# " at the very start of a line, words after it: only a "#" first on its line, then a space.
+ * "#1 ranked", a bare "# " and a "#" mid-sentence ("staff: # of FTEs") stay words.
+ */
 const HEADING_LINE = /^(#{1,6})[ \t]+(\S.*?)[ \t#]*$/;
 
 /**

@@ -99,6 +99,8 @@ describe("headings inside an answer (D-276)", () => {
     expect(headingOf("#1 in the market")).toBeNull();
     expect(headingOf("# ")).toBeNull();
     expect(headingOf("Line with # inside")).toBeNull();
+    expect(headingOf("#1 ranked")).toBeNull();
+    expect(parseBlocks("Staff: # of FTEs is 40.").map((b) => b.type)).toEqual(["p"]);
     // A heading line ends the paragraph above it even with no blank line between.
     expect(parseBlocks("Intro.\n# Title\nBody.").map((b) => b.type)).toEqual(["p", "heading", "p"]);
     expect(hasFormatting("# Title")).toBe(true);

@@ -165,9 +165,10 @@ function Tool({ editor, label, keys, active, onRun, children }: { editor: Editor
 
 /**
  * D-276. The style of the paragraph the cursor is in, as Word names a style: Body text, Heading 1 or
- * Heading 2, each with the Word style it prints in. A list line is body text in a list.
+ * Heading 2, each with the Word style it prints in. A list line is body text in a list: inside a
+ * list the headings are offered but can't be picked, and say why.
  */
-function StyleMenu({ editor, current, alt }: { editor: Editor; current: ParagraphStyleId; alt: string }) {
+function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: ParagraphStyleId; inList: boolean; alt: string }) {
   const label = PARAGRAPH_STYLES.find((p) => p.id === current)!.label;
   // After a pick the cursor goes back into the words; Esc or a click away returns to the menu's button.
   const picked = useRef(false);
@@ -194,10 +195,10 @@ function StyleMenu({ editor, current, alt }: { editor: Editor; current: Paragrap
         }}>
         <DropdownMenuRadioGroup value={current} onValueChange={(v) => pick(String(v))}>
           {PARAGRAPH_STYLES.map((p, i) => (
-            <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick className="items-start py-1.5">
+            <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick disabled={inList && p.id !== "body"} className="items-start py-1.5">
               <span className="flex flex-col">
                 <span className={cn(p.id === "h1" && "text-body font-semibold", p.id === "h2" && "font-semibold")}>{p.label}</span>
-                <span className="text-meta text-muted-foreground">{p.wordName} in Word</span>
+                <span className="text-meta text-muted-foreground">{inList && p.id !== "body" ? "Not in a list: end the list first" : `${p.wordName} in Word`}</span>
               </span>
               <DropdownMenuShortcut className="mr-5 self-center">{`${alt}${i}`}</DropdownMenuShortcut>
             </DropdownMenuRadioItem>
@@ -226,7 +227,7 @@ function Toolbar({ editor }: { editor: Editor }) {
   const chain = () => editor.chain().focus();
   return (
     <div role="toolbar" aria-label="Formatting" className="flex items-center gap-0.5 border-b border-border px-1.5 py-1">
-      <StyleMenu editor={editor} current={s.style} alt={alt} />
+      <StyleMenu editor={editor} current={s.style} inList={s.bullets || s.numbers} alt={alt} />
       <span aria-hidden className="mx-1 h-4 w-px bg-border" />
       <Tool editor={editor} label="Bold" keys={`${mod}B`} active={s.bold} onRun={() => chain().toggleBold().run()}>
         <Bold aria-hidden className="size-3.5" strokeWidth={2.5} />
