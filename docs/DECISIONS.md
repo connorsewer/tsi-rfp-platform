@@ -1539,3 +1539,9 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Logged.** The timed sync logs how many records it left out as future (`crm` "records marked future left out") whenever that count changes. On 21 Oct, 3 of 203 records said Yes and the rest were blank.
 - Read only. No CRM write, no migration, no schema change, no Ask change (Ask doesn't run the sync).
 - `src/lib/rfp/zoho-import.ts`, `src/lib/crm/zoho.ts` and their tests.
+
+## D-267 · 2026-10-21 · Word files print the RFP's own label marks, and no glyph a PDF left without Unicode
+- **Why.** Nikki (RIHCA, 21 Oct): the proposal printed "5 Proposal Requirements" and "A Organizational Overview" where the RFP prints "5." and "A.". An empty box also followed each split heading A–E, because the PDF's Symbol-font bullet comes through as U+F0B7 and Poppins has no glyph for it.
+- **Labels.** The stored label stays the number as a person says it ("5", "A"). `printedLabels` reads the mark off the row's first passage (`text` up to `body_start`) and uses it only when it is that label plus a mark: "5.", "5)", "5:" or "(5)". Rows added or relabelled by hand print as stored. Headings print this way in all three Word files (proposal, working copy, approved export). Question lines print this way in the proposal. The working copy's and the approved export's "5 · …" question lines keep the bare label. `headingWords` doesn't double a "5." a person typed.
+- **Words.** `printable` cleans the words in the Word files only. A private-use glyph at either end is dropped. One between words prints as its mark ("•", "▪", "✓"…) or is dropped. Calibri's "ti"/"tf" ligatures that PDFs give as "Ɵ"/"ƞ" read back as letters. The stored words are unchanged; fixing them at ingest is separate.
+- No migration, no schema change. `src/lib/rfp/source-label.ts`, `src/lib/text/printable.ts`, `src/lib/extract/outline.ts`, `src/lib/export/{word.ts,docx.ts,word-extras.ts,proposal/build.ts}`.
