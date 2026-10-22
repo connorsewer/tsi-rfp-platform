@@ -39,12 +39,18 @@ function DialogOverlay({
   )
 }
 
+/**
+ * The rounded shell clips and never scrolls; the body inside it scrolls, so a long form fits the
+ * window with its footer pinned at the bottom edge. `bodyClassName` lays out that body.
+ */
 function DialogContent({
   className,
+  bodyClassName,
   children,
   showCloseButton = true,
   ...props
 }: DialogPrimitive.Popup.Props & {
+  bodyClassName?: string
   showCloseButton?: boolean
 }) {
   return (
@@ -53,19 +59,21 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] overflow-y-auto overscroll-contain [scrollbar-width:thin] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg bg-popover p-4 text-body text-popover-foreground shadow-overlay ring-1 ring-border duration-(--dur-3) data-closed:duration-(--dur-2) ease-out-ui outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.98] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.98]",
+          "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg bg-popover text-body text-popover-foreground shadow-overlay ring-1 ring-border duration-(--dur-3) data-closed:duration-(--dur-2) ease-out-ui outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.98] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.98]",
           className
         )}
         {...props}
       >
-        {children}
+        <div data-slot="dialog-body" className={cn("grid min-h-0 gap-4 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin] [&>*]:min-w-0", bodyClassName)}>
+          {children}
+        </div>
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2"
+                className="absolute top-2 right-2 z-20 bg-popover"
                 size="icon-sm"
               />
             }

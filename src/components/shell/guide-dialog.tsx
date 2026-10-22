@@ -27,7 +27,7 @@ export function GuideDialog() {
   const close = () => router.replace(withGuide(pathname, params.toString(), false), { scroll: false });
   return (
     <Dialog open={open} onOpenChange={(next) => !next && close()}>
-      <DialogContent className="flex max-h-[min(760px,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
+      <DialogContent className="max-h-[min(760px,calc(100dvh-2rem))] sm:max-w-3xl" bodyClassName="flex flex-col gap-0 overflow-hidden p-0">
         <header className="shrink-0 border-b border-border px-5 pt-5 pb-4 sm:px-6">
           <DialogTitle className="text-title">How the app works</DialogTitle>
           <DialogDescription className="mt-1 max-w-[60ch] text-table text-pretty text-muted-foreground">
