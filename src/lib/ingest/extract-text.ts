@@ -10,6 +10,7 @@ import type { ExtractedChunk } from "./text/types";
 import { recordEvent } from "@/lib/domain/events";
 import { queueScanRead } from "./passages/ocr-job";
 import { readPassages, type FileCoverage } from "./passages/store";
+import { unligature } from "@/lib/text/ligature-fix";
 
 export interface ExtractTextResult {
   chunk_count: number;
@@ -41,7 +42,12 @@ export async function extractText(
 
   if (item.mime_type === "application/pdf") {
     const r = await extractPdfText(item.storage_reference);
-    ({ chunks, page_count, capped } = r);
+    ({ page_count, capped } = r);
+    // D-281: Calibri's "ti", "tf" and "tt" as lookalike letters, cleaned as the passages are (D-260).
+    chunks = r.chunks.map((c) => {
+      const text = unligature(c.text);
+      return text === c.text ? c : { ...c, text, char_count: text.length };
+    });
   } else if (item.mime_type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || item.mime_type === "application/msword") {
     const r = await extractDocxText(item.storage_reference);
     chunks = r.chunks;

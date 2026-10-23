@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { headingStyle, parseBlocks, parseInline, type ListBlock } from "@/lib/text/rich";
+import { headingStyle, leadStyle, parseBlocks, parseInline, type ListBlock, type TableBlock } from "@/lib/text/rich";
 import { PLACEHOLDER } from "../word-tags";
 import { figureAlt, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
 import {
@@ -202,6 +202,15 @@ function runsOf(text: string): Run[] {
   return (spans.length ? spans : [{ text: "" }]).map((s) => ({ text: s.text, bold: s.bold, italic: s.italic }));
 }
 
+/** D-278: a table cell's runs. A line break inside a cell (stored "<br>") stays a w:br, as agreed for D-280. */
+function cellRuns(text: string): Run[] {
+  return text.split("\n").flatMap((line, i) => {
+    const runs = runsOf(line);
+    if (i > 0) runs[0] = { ...runs[0], br: true };
+    return runs;
+  });
+}
+
 interface Line {
   depth: number;
   ordered: boolean;
@@ -350,6 +359,34 @@ export class FigureParts {
   }
 }
 
+/** The text width of every TSI template's page, in twentieths of a point (6.5 inches). */
+const TEXT_WIDTH = 9360;
+const NAVY = "001E41";
+
+/**
+ * D-278. A table in an answer, in the template's TSI Table style: a navy header row and banded rows
+ * when it has a header; labels and values (a client reference) stay white, their label column bold
+ * navy, set on the words since TSI Table styles only a header row. The header row repeats on a new page.
+ */
+export function answerTable(t: TableBlock): string {
+  const width = Math.max(1, ...t.rows.map((r) => r.length));
+  const labels = !t.header && width > 1;
+  // A label column takes a third of the width, the values the rest; otherwise the columns share it.
+  const cols = Array.from({ length: width }, (_, c) => (labels ? (c === 0 ? Math.round(TEXT_WIDTH * 0.35) : Math.floor((TEXT_WIDTH * 0.65) / (width - 1))) : Math.floor(TEXT_WIDTH / width)));
+  const look = `<w:tblLook w:val="${t.header ? "0420" : "0600"}" w:firstRow="${t.header ? 1 : 0}" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="${t.header ? 0 : 1}" w:noVBand="1"/>`;
+  const rows = t.rows.map((r, i) => {
+    const head = t.header && i === 0;
+    const cells = Array.from({ length: width }, (_, c) => {
+      const runs = cellRuns(r[c] ?? "");
+      const label = labels && c === 0;
+      const proto = head ? styleProto("TSITableHeader") : label ? { ...styleProto("TSITableText"), rPr: `<w:rPr><w:b/><w:bCs/><w:color w:val="${NAVY}"/></w:rPr>` } : styleProto("TSITableText");
+      return `<w:tc><w:tcPr><w:tcW w:w="${cols[c]}" w:type="dxa"/></w:tcPr>${protoParagraph(proto, runs)}</w:tc>`;
+    });
+    return `<w:tr>${head ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${cells.join("")}</w:tr>`;
+  });
+  return `<w:tbl><w:tblPr><w:tblStyle w:val="TSITable"/><w:tblW w:w="5000" w:type="pct"/>${look}</w:tblPr><w:tblGrid>${cols.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${rows.join("")}</w:tbl>`;
+}
+
 /**
  * An answer's paragraphs in the template's looks. Its headings take TSI Heading 1 and 2; bullets take the template's bullet sample (and
  * its second level), the last line of a list the sample's last line; a numbered line keeps its
@@ -366,6 +403,14 @@ export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS, fi
     if (block.type === "p") {
       // D-280: an imported table's "a | b" rows share a block; each is its own paragraph here.
       for (const line of block.text.split("\n")) out.push(protoParagraph(protos.body, runsOf(line)));
+      continue;
+    }
+    if (block.type === "table") {
+      out.push(answerTable(block));
+      continue;
+    }
+    if (block.type === "lead") {
+      out.push(protoParagraph(styleProto(leadStyle.word), runsOf(block.text)));
       continue;
     }
     if (block.type === "heading") {
@@ -533,7 +578,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
     const instr = blocks.findIndex((b, i) => i > exec && isInstruction(b));
     const firstHeadingAfter = blocks.findIndex((b, i) => i > exec && b.kind === "p" && styleOf(b.xml) === "Heading1");
     if (instr > exec && (firstHeadingAfter < 0 || instr < firstHeadingAfter)) {
-      blocks.splice(instr, 1, ...answerParagraphs(summary, protos).map((xml): Block => ({ kind: "p", xml })));
+      blocks.splice(instr, 1, ...answerParagraphs(summary, protos).map((xml): Block => ({ kind: xml.startsWith("<w:tbl>") ? "tbl" : "p", xml })));
     }
   }
 

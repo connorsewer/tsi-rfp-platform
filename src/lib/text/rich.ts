@@ -36,7 +36,24 @@ export interface HeadingBlock {
   level: 1 | 2;
   text: string;
 }
-export type Block = { type: "p"; text: string } | ListBlock | FigureBlock | HeadingBlock;
+/** D-278: an opening line in TSI Lead, its own line: `[[style:lead]] Words`. */
+export interface LeadBlock {
+  type: "lead";
+  text: string;
+}
+/**
+ * D-278. A table: one stored line per row, `| a | b |`, cells holding bold, italic and citations, a
+ * line break inside a cell written `<br>` and a pipe `\|`. A `|---|---|` line under the first row
+ * makes it the header row; without one the table is labels and values (a client reference), and
+ * its first column reads bold. The library's own rows (`a | b`, no outer pipes, as the import
+ * writes a Word table) read as a table too when two or more in a row have the same cells.
+ */
+export interface TableBlock {
+  type: "table";
+  header: boolean;
+  rows: string[][];
+}
+export type Block = { type: "p"; text: string } | ListBlock | FigureBlock | HeadingBlock | LeadBlock | TableBlock;
 
 /** Bold, then italic. Marks never cross a line, need a letter next to them on the inside, and italic can't sit inside a word. */
 const EMPHASIS =
@@ -59,10 +76,79 @@ export const PARAGRAPH_STYLES = [
   { id: "body", label: "Body text", mark: "", word: "TSIBodyText", wordName: "TSI Body Text" },
   { id: "h1", label: "Heading 1", mark: "# ", word: "TSIHeading1", wordName: "TSI Heading 1" },
   { id: "h2", label: "Heading 2", mark: "## ", word: "TSIHeading2", wordName: "TSI Heading 2" },
+  { id: "lead", label: "Lead", mark: "[[style:lead]] ", word: "TSILead", wordName: "TSI Lead" },
 ] as const;
 export type ParagraphStyleId = (typeof PARAGRAPH_STYLES)[number]["id"];
 /** The Word style a heading level prints in. */
 export const headingStyle = (level: 1 | 2) => PARAGRAPH_STYLES[level];
+
+/** D-278: the Lead row of the Style menu. */
+export const leadStyle = PARAGRAPH_STYLES[3];
+const LEAD_LINE = /^\[\[style:lead\]\][ \t]*(\S.*?)[ \t]*$/;
+
+/** D-278: the line as a Lead, or null. */
+export function leadOf(line: string): LeadBlock | null {
+  const m = LEAD_LINE.exec(line);
+  return m ? { type: "lead", text: m[1] } : null;
+}
+
+const TABLE_RULE = /^\s*\|(?:\s*:?-{3,}:?\s*\|)+\s*$/;
+const isRowLine = (line: string) => /^\s*\|.*\|\s*$/.test(line) && !TABLE_RULE.test(line);
+
+/** D-278: a stored row's cells. */
+export function tableCells(line: string): string[] {
+  const inner = line.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "");
+  return inner.split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|").replace(/<br\s*\/?>/gi, "\n"));
+}
+
+/** The library import's row (library-doc.ts): cells split by " | ", a row whose last cell is empty ending in " |". */
+function libraryCells(line: string): string[] | null {
+  if (!line.includes(" | ") || isRowLine(line)) return null;
+  return (line.endsWith(" |") ? `${line} ` : line).split(" | ").map((c) => c.trim());
+}
+
+/** D-278: the table that starts at `lines[i]`, if one does, and the line after it. It takes two lines or more. */
+export function tableAt(lines: readonly string[], i: number): { block: TableBlock; end: number } | null {
+  if (isRowLine(lines[i])) {
+    const rows: string[][] = [];
+    let header = false;
+    let j = i;
+    for (; j < lines.length; j++) {
+      if (j === i + 1 && TABLE_RULE.test(lines[j])) header = true;
+      else if (isRowLine(lines[j])) rows.push(tableCells(lines[j]));
+      else break;
+    }
+    return j - i >= 2 ? { block: { type: "table", header, rows }, end: j } : null;
+  }
+  const first = libraryCells(lines[i]);
+  if (!first) return null;
+  let j = i + 1;
+  while (j < lines.length && libraryCells(lines[j])?.length === first.length) j++;
+  if (j - i < 2) return null;
+  // Two columns are labels and values; wider, the import's first row is the header.
+  return { block: { type: "table", header: first.length > 2, rows: lines.slice(i, j).map((l) => libraryCells(l)!) }, end: j };
+}
+
+const cellMd = (text: string) => text.trim().replace(/\|/g, "\\|").replace(/\n/g, "<br>");
+
+/** D-278: a table as stored lines, every row as wide as the widest. */
+export function tableMd(t: { header: boolean; rows: string[][] }): string {
+  const width = Math.max(1, ...t.rows.map((r) => r.length));
+  const lines = t.rows.map((r) => `| ${Array.from({ length: width }, (_, c) => cellMd(r[c] ?? "")).join(" | ")} |`);
+  if (t.header && lines.length) lines.splice(1, 0, `|${"---|".repeat(width)}`);
+  return lines.join("\n");
+}
+
+/**
+ * D-278: the words with no table marks, for a reader that wants plain text: a stored row reads as
+ * the library writes one ("a | b"), the header rule goes, a Lead loses its mark.
+ */
+function unmarkedLines(md: string): string[] {
+  return md
+    .split("\n")
+    .filter((line) => !TABLE_RULE.test(line))
+    .map((line) => (isRowLine(line) ? tableCells(line).map((c) => c.replace(/\n/g, " ")).join(" | ") : (leadOf(line)?.text ?? line)));
+}
 
 /** D-276: the line as a heading, or null. */
 export function headingOf(line: string): HeadingBlock | null {
@@ -94,7 +180,8 @@ export function parseInline(text: string, marks: Omit<Span, "text"> = {}): Span[
 export function plainText(md: string): string {
   return withoutFigures(md)
     .split("\n")
-    .map((line) => parseInline(headingOf(line)?.text ?? line).map((s) => s.text).join(""))
+    .flatMap((line) => unmarkedLines(headingOf(line)?.text ?? line))
+    .map((line) => parseInline(line).map((s) => s.text).join(""))
     .join("\n");
 }
 
@@ -116,12 +203,12 @@ export function snippetText(snippet: string): string {
     .trim();
 }
 
-export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || md.split("\n").some((l) => LIST_LINE.test(l) || HEADING_LINE.test(l));
+export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || md.split("\n").some((l) => LIST_LINE.test(l) || HEADING_LINE.test(l) || LEAD_LINE.test(l) || isRowLine(l));
 
 /**
  * Blocks for rendering: each line is its own paragraph (D-280); list lines become (nested) lists; a
- * figure line is a figure. Rows of an imported Word table ("a | b" lines, library-doc.ts) stay one
- * block, so the Library can draw them as a table again.
+ * figure line is a figure; a table (D-278, `tableAt`), the library's own "a | b" rows included, is
+ * taken first.
  */
 export function parseBlocks(md: string): Block[] {
   const blocks: Block[] = [];
@@ -131,7 +218,17 @@ export function parseBlocks(md: string): Block[] {
     if (para.length) blocks.push({ type: "p", text: para.join("\n") });
     para = [];
   };
-  for (const line of md.replace(/\r\n?/g, "\n").split("\n")) {
+  const lines = md.replace(/\r\n?/g, "\n").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const table = tableAt(lines, i);
+    if (table) {
+      flush();
+      stack = [];
+      blocks.push(table.block);
+      i = table.end - 1;
+      continue;
+    }
     const m = LIST_LINE.exec(line);
     const figure = line.includes("[[figure:") ? figureOf(line) : null;
     if (figure) {
@@ -140,7 +237,7 @@ export function parseBlocks(md: string): Block[] {
       blocks.push({ type: "figure", id: figure });
       continue;
     }
-    const heading = headingOf(line);
+    const heading = headingOf(line) ?? leadOf(line);
     if (heading) {
       flush();
       stack = [];
@@ -154,7 +251,7 @@ export function parseBlocks(md: string): Block[] {
     }
     if (!m) {
       stack = [];
-      if (!(line.includes(" | ") && para.at(-1)?.includes(" | "))) flush();
+      flush();
       para.push(line);
       continue;
     }
@@ -221,11 +318,27 @@ function listNode(list: ListBlock, atoms?: AtomSplit): PMNode {
  * The stored text as the editor's document. With `figures`, a graphic in an answer is a block that
  * moves but can't be typed into; without it (library text), the line stays words.
  */
+function tableNode(t: TableBlock, atoms?: AtomSplit): PMNode {
+  const width = Math.max(1, ...t.rows.map((r) => r.length));
+  return {
+    type: "table",
+    content: t.rows.map((r, i) => ({
+      type: "tableRow",
+      content: Array.from({ length: width }, (_, c) => ({
+        type: t.header && i === 0 ? "tableHeader" : "tableCell",
+        content: [{ type: "paragraph", content: inlineNodes(r[c] ?? "", atoms) }],
+      })),
+    })),
+  };
+}
+
 export function mdToDoc(md: string, atoms?: AtomSplit, figures = false): PMNode {
   const blocks = parseBlocks(md);
   const content = blocks.map((b): PMNode => {
     if (b.type === "p") return { type: "paragraph", content: inlineNodes(b.text, atoms) };
     if (b.type === "heading") return { type: "heading", attrs: { level: b.level }, content: inlineNodes(b.text, atoms) };
+    if (b.type === "lead") return { type: "lead", content: inlineNodes(b.text, atoms) };
+    if (b.type === "table") return tableNode(b, atoms);
     if (b.type === "figure") return figures ? { type: "figure", attrs: { id: b.id } } : { type: "paragraph", content: [{ type: "text", text: figureLine(b.id) }] };
     return listNode(b, atoms);
   });
@@ -287,10 +400,47 @@ function listToMd(list: PMNode, depth: number): string {
     .join("\n");
 }
 
+/** D-278: a Lead as its stored line, on one line; an empty one is an empty paragraph. */
+function leadLine(words: string): string {
+  const one = words.replace(/\s*\n\s*/g, " ").trim();
+  return one ? `${leadStyle.mark}${one}` : "";
+}
+
 /** D-276: a heading as its stored line, on one line; an empty one is an empty paragraph. */
 function headingLine(level: number, words: string): string {
   const one = words.replace(/\s*\n\s*/g, " ").trim();
   return one ? `${headingStyle(level === 1 ? 1 : 2).mark}${one}` : "";
+}
+
+/** A cell's words: its paragraphs (and any list lines pasted into it) one line each. */
+function cellToMd(cell: PMNode): string {
+  const lines: string[] = [];
+  const walk = (n: PMNode) => (n.type === "paragraph" ? lines.push(inlineToMd(n.content)) : (n.content ?? []).forEach(walk));
+  (cell.content ?? []).forEach(walk);
+  return lines.join("\n");
+}
+
+/** A merged cell (pasted from Word or a web page) is split: its words in its first place, the rest empty. */
+function tableToMd(table: PMNode): string {
+  const rows = (table.content ?? []).map((r) => r.content ?? []);
+  const header = !!rows[0]?.length && rows[0].every((c) => c.type === "tableHeader");
+  const grid: string[][] = rows.map(() => []);
+  rows.forEach((r, i) => {
+    let c = 0;
+    for (const cell of r) {
+      while (grid[i][c] !== undefined) c++;
+      const across = Math.max(1, Number(cell.attrs?.colspan ?? 1) || 1);
+      const down = Math.max(1, Number(cell.attrs?.rowspan ?? 1) || 1);
+      for (let dr = 0; dr < down && i + dr < grid.length; dr++) for (let dc = 0; dc < across; dc++) grid[i + dr][c + dc] = dr || dc ? "" : cellToMd(cell);
+      c += across;
+    }
+  });
+  return tableMd({ header, rows: grid.map((r) => Array.from(r, (cell) => cell ?? "")) });
+}
+
+/** D-278: whether the editor's document holds a merged cell, which the stored form splits. */
+export function hasMergedCells(doc: PMNode): boolean {
+  return (doc.content ?? []).some((n) => (n.type === "tableCell" || n.type === "tableHeader" ? Number(n.attrs?.colspan ?? 1) > 1 || Number(n.attrs?.rowspan ?? 1) > 1 : hasMergedCells(n)));
 }
 
 /** The editor's document as stored text. Lists sit one newline from their neighbours, paragraphs a blank line. */
@@ -300,15 +450,21 @@ export function docToMd(doc: PMNode): string {
   let prevFigure = false;
   for (const b of doc.content ?? []) {
     const isList = b.type === "bulletList" || b.type === "orderedList";
-    const isFigure = b.type === "figure";
+    // D-278: a table stands apart as a figure does.
+    const isFigure = b.type === "figure" || b.type === "table";
     const s = isList
       ? listToMd(b, 0)
-      : isFigure
-        ? figureLine(String(b.attrs?.id ?? ""))
-        : b.type === "heading"
-          ? headingLine(Number(b.attrs?.level), inlineToMd(b.content))
-          : inlineToMd(b.content);
-    if (isFigure && !b.attrs?.id) continue;
+      : b.type === "table"
+        ? tableToMd(b)
+        : isFigure
+          ? figureLine(String(b.attrs?.id ?? ""))
+          : b.type === "heading"
+            ? headingLine(Number(b.attrs?.level), inlineToMd(b.content))
+            : b.type === "lead"
+              ? leadLine(inlineToMd(b.content))
+              : inlineToMd(b.content);
+    if (b.type === "figure" && !b.attrs?.id) continue;
+    if (b.type === "table" && !s.replace(/[|\s-]/g, "")) continue;
     // A figure always stands a blank line from its neighbours.
     if (out) out += (isList || prevList) && !isFigure && !prevFigure ? "\n" : "\n\n";
     out += s;
