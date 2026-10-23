@@ -5,7 +5,7 @@ import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, Comment
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { parseInline, plainText } from "@/lib/text/rich";
+import { headingOf, headingStyle, parseInline, plainText } from "@/lib/text/rich";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
@@ -101,12 +101,16 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
   // D-233: a graphic's line is its picture, where the file has one; a graphic no longer on the RFP isn't written.
   const blocks = xmlSafe(body)
     .split(/\n{2,}/)
+    .flatMap(headingsApart)
     .filter((b) => b.trim())
     .filter((b) => !figureOf(b) || figures?.has(figureOf(b)!));
   if (!blocks.length) return { paragraphs: [new Paragraph({ spacing: { after: 120 }, children: [text("")] })], placed };
   const paragraphs = blocks.map((block) => {
     const figure = figureOf(block);
     if (figure) return figureParagraph(figures!.get(figure)!);
+    const head = headingOf(block);
+    // D-276: TSI Heading 1 or 2, read back as the same "#" line (upload.ts). Its words take no comments.
+    if (head) return new Paragraph({ style: headingStyle(head.level).word, children: parseInline(head.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined })) });
     const lines = block.split("\n").map((line) => {
       const spans = parseInline(line);
       return spans.length ? spans : [{ text: "" }];
@@ -149,6 +153,23 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
   return { paragraphs, placed };
 }
 
+/** D-276: a heading line is its own paragraph, even with no blank line around it. */
+function headingsApart(block: string): string[] {
+  const out: string[] = [];
+  let run: string[] = [];
+  for (const line of block.split("\n")) {
+    if (!headingOf(line)) {
+      run.push(line);
+      continue;
+    }
+    if (run.length) out.push(run.join("\n"));
+    out.push(line);
+    run = [];
+  }
+  if (run.length) out.push(run.join("\n"));
+  return out;
+}
+
 /** D-233: a graphic in an answer, its own paragraph, with alt text naming the exhibit so it is known when the file comes back. */
 export function figureParagraph(f: FigureFile): Paragraph {
   return new Paragraph({
@@ -188,7 +209,14 @@ export async function brandedDocx(
     ...body,
   ];
   const doc = new Document({
-    styles: { default: { document: { run: { font: FONT, size: 21 } } } },
+    styles: {
+      default: { document: { run: { font: FONT, size: 21 } } },
+      // D-276: the headings inside an answer, named as the proposal templates name them; no outline level, so no table of contents entry.
+      paragraphStyles: [
+        { id: headingStyle(1).word, name: headingStyle(1).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 26, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } },
+        { id: headingStyle(2).word, name: headingStyle(2).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 22, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 200, after: 120 }, keepNext: true } },
+      ],
+    },
     ...(comments.length ? { comments: { children: comments } } : {}),
     sections: [
       {
