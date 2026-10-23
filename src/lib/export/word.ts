@@ -5,7 +5,7 @@ import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, Comment
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { parseInline, plainText } from "@/lib/text/rich";
+import { headingOf, headingStyle, parseInline, plainText } from "@/lib/text/rich";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
@@ -90,7 +90,7 @@ export interface WordRange {
 }
 
 /**
- * One paragraph per blank-line block; a single newline inside a block is a line break.
+ * One paragraph per line (D-280): TSI's Word styles are paragraph styles, so never a line break inside one.
  * D-060: **bold** and *italic* become real bold and italic runs, and read back as the same
  * marks (upload.ts). Bullets and numbers stay as the typed "• " and "1. ", so a copy that
  * comes back unedited matches its words exactly. D-204: each range whose words are inside one
@@ -100,13 +100,16 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
   const placed = new Set<number>();
   // D-233: a graphic's line is its picture, where the file has one; a graphic no longer on the RFP isn't written.
   const blocks = xmlSafe(body)
-    .split(/\n{2,}/)
+    .split("\n")
     .filter((b) => b.trim())
     .filter((b) => !figureOf(b) || figures?.has(figureOf(b)!));
   if (!blocks.length) return { paragraphs: [new Paragraph({ spacing: { after: 120 }, children: [text("")] })], placed };
   const paragraphs = blocks.map((block) => {
     const figure = figureOf(block);
     if (figure) return figureParagraph(figures!.get(figure)!);
+    const head = headingOf(block);
+    // D-276: TSI Heading 1 or 2, read back as the same "#" line (upload.ts). Its words take no comments.
+    if (head) return new Paragraph({ style: headingStyle(head.level).word, children: parseInline(head.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined })) });
     const lines = block.split("\n").map((line) => {
       const spans = parseInline(line);
       return spans.length ? spans : [{ text: "" }];
@@ -188,7 +191,14 @@ export async function brandedDocx(
     ...body,
   ];
   const doc = new Document({
-    styles: { default: { document: { run: { font: FONT, size: 21 } } } },
+    styles: {
+      default: { document: { run: { font: FONT, size: 21 } } },
+      // D-276: the headings inside an answer, named as the proposal templates name them; no outline level, so no table of contents entry.
+      paragraphStyles: [
+        { id: headingStyle(1).word, name: headingStyle(1).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 26, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } },
+        { id: headingStyle(2).word, name: headingStyle(2).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 22, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 200, after: 120 }, keepNext: true } },
+      ],
+    },
     ...(comments.length ? { comments: { children: comments } } : {}),
     sections: [
       {
@@ -393,7 +403,8 @@ export async function portalAnswers(db: Db, rfp_id: string, requirement_ids: rea
     const limit = q.character_limit ? `${length.toLocaleString()} of ${q.character_limit.toLocaleString()} characters${length > q.character_limit ? ", over the limit" : ""}` : `${length.toLocaleString()} characters`;
     body.push(heading([fix(q.source_label), printable(q.requirement_text)].filter(Boolean).join(" · "), 2));
     body.push(para([!answer ? "No answer yet" : ok ? "Approved" : "Not approved yet", words ? limit : null].filter(Boolean).join(" · "), { size: 17, color: GREY, italics: true, after: 80 }));
-    for (const block of (words || " ").split(/\n{2,}/)) body.push(new Paragraph({ spacing: { after: 120 }, children: block.split("\n").map((line, i) => new TextRun({ text: xmlSafe(line), break: i > 0 ? 1 : undefined })) }));
+    const lines = words.split("\n").filter((l) => l.trim());
+    for (const line of lines.length ? lines : [" "]) body.push(new Paragraph({ spacing: { after: 120 }, children: [new TextRun(xmlSafe(line))] }));
   }
   const buffer = await brandedDocx(
     {

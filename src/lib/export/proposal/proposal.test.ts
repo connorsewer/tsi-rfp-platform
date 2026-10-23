@@ -129,6 +129,21 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(xml).not.toContain("• ");
   });
 
+  it("writes each line as its own paragraph in the answer's style, never a line break (D-280)", () => {
+    const paras = answerParagraphs("Litigation\nTSI keeps a network of **attorneys**.\nEach is vetted.");
+    expect(paras).toHaveLength(3);
+    expect(paras.join("")).not.toContain("<w:br");
+    expect(paras.every((p) => p.includes('<w:pStyle w:val="TSIBodyText"/>'))).toBe(true);
+  });
+
+  it("writes an answer's headings in TSI Heading 1 and 2, without the marks (D-276)", () => {
+    const xml = answerParagraphs("# Qualifications\n\n## Biographies\n\nWords.").join("");
+    expect(xml).toContain('<w:pStyle w:val="TSIHeading1"/>');
+    expect(xml).toContain('<w:pStyle w:val="TSIHeading2"/>');
+    expect(xml).toContain(">Qualifications<");
+    expect(xml).not.toContain("#");
+  });
+
   it("names TSI in full once, then by its short name, and the client in full on the letter, then by its short name", async () => {
     const fields = { ...full, client: "Florida Atlantic University College of Medicine", buyer_org: "Florida Atlantic University" };
     const filled = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields, client_short: "FAU College of Medicine" }));

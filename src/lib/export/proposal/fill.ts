@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { parseBlocks, parseInline, type ListBlock } from "@/lib/text/rich";
+import { headingStyle, parseBlocks, parseInline, type ListBlock } from "@/lib/text/rich";
 import { PLACEHOLDER } from "../word-tags";
 import { figureAlt, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
 import {
@@ -196,13 +196,10 @@ function fillParagraph(xml: string, f: ProposalFields, word = "RFP"): string {
   return xml;
 }
 
+/** A line's runs. D-280: never a line break (w:br); a line of its own is a paragraph of its own. */
 function runsOf(text: string): Run[] {
-  return text.split("\n").flatMap((line, i) => {
-    const spans = parseInline(line);
-    const runs: Run[] = (spans.length ? spans : [{ text: "" }]).map((s) => ({ text: s.text, bold: s.bold, italic: s.italic }));
-    if (i > 0) runs[0] = { ...runs[0], br: true };
-    return runs;
-  });
+  const spans = parseInline(text.replace(/\n/g, " "));
+  return (spans.length ? spans : [{ text: "" }]).map((s) => ({ text: s.text, bold: s.bold, italic: s.italic }));
 }
 
 interface Line {
@@ -354,7 +351,7 @@ export class FigureParts {
 }
 
 /**
- * An answer's paragraphs in the template's looks. Bullets take the template's bullet sample (and
+ * An answer's paragraphs in the template's looks. Its headings take TSI Heading 1 and 2; bullets take the template's bullet sample (and
  * its second level), the last line of a list the sample's last line; a numbered line keeps its
  * typed number with a hanging indent, so numbering never runs on from one answer to the next.
  */
@@ -367,7 +364,13 @@ export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS, fi
       continue;
     }
     if (block.type === "p") {
-      out.push(protoParagraph(protos.body, runsOf(block.text)));
+      // D-280: an imported table's "a | b" rows share a block; each is its own paragraph here.
+      for (const line of block.text.split("\n")) out.push(protoParagraph(protos.body, runsOf(line)));
+      continue;
+    }
+    if (block.type === "heading") {
+      // D-276: every template has TSI Heading 1 and 2: on the page in the brand's headings, out of the table of contents.
+      out.push(protoParagraph(styleProto(headingStyle(block.level).word), runsOf(block.text)));
       continue;
     }
     const lines = listLines(block, 0);

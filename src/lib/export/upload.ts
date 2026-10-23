@@ -9,7 +9,7 @@ import { content_item_versions, content_items, document_imports, proposed_change
 import { commentsFromWord, type FromWordCounts } from "@/lib/comments/word";
 import { batch, propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
 import { txDb } from "@/lib/domain/tx";
-import { parseBlocks, spansToMd, type Span } from "@/lib/text/rich";
+import { headingStyle, parseBlocks, spansToMd, type Block, type Span } from "@/lib/text/rich";
 import { normalizeText, parseTag, restoreMarkers, textForMode, type Tag } from "./word-tags";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 import { recordEvent } from "@/lib/domain/events";
@@ -179,6 +179,23 @@ function listLine(p: XNode, text: string): { line: string; depth: number; ordere
   return { line: `${"  ".repeat(depth)}${typed || /^[•-][ \t]/.test(text) ? text : `• ${text}`}`, depth, ordered: typed };
 }
 
+/** D-280: a bullet or number typed at the start of a plain paragraph, as the working copy prints each list line. */
+function typedListLine(text: string): { line: string; depth: number; ordered: boolean } | null {
+  const m = /^( *)(?:[•-]|(\d{1,3})[.)])[ \t]/.exec(text);
+  return m ? { line: text, depth: Math.floor(m[1].length / 2), ordered: m[2] !== undefined } : null;
+}
+
+/**
+ * D-276: a paragraph in TSI Heading 1 or 2, or in Word's own Heading 1 to 9, comes back as the
+ * answer's "# " or "## " line: a person may pick either in Word. Heading 3 and down read as "## ".
+ */
+function headingLevel(p: XNode): 1 | 2 | null {
+  const pPr = children(p).find((c) => isW(c, "pPr"));
+  const styleNode = pPr && children(pPr).find((c) => isW(c, "pStyle"));
+  const m = styleNode ? /^(?:TSI)?Heading([1-9])$/i.exec(attr(styleNode, "val")) : null;
+  return m ? (m[1] === "1" ? 1 : 2) : null;
+}
+
 /**
  * The words of a control's paragraphs: a blank line between paragraphs, one line break inside a
  * list. A top-level line of the other kind (numbers after bullets) starts a new list.
@@ -188,7 +205,14 @@ function controlText(content: XNode, authors: Set<string>): string {
   let run: boolean | null = null;
   for (const p of paragraphs(content)) {
     const words = paragraphText(p, authors);
-    const list = words.trim() ? listLine(p, words) : null;
+    const level = words.trim() ? headingLevel(p) : null;
+    if (level) {
+      if (out) out += "\n\n";
+      out += `${headingStyle(level).mark}${words.replace(/\s*\n\s*/g, " ").trim()}`;
+      run = null;
+      continue;
+    }
+    const list = words.trim() ? (listLine(p, words) ?? typedListLine(words)) : null;
     const joins = list !== null && run !== null && (list.depth > 0 || list.ordered === run);
     if (out) out += joins ? "\n" : "\n\n";
     out += list?.line ?? words;
@@ -197,11 +221,15 @@ function controlText(content: XNode, authors: Set<string>): string {
   return out;
 }
 
-/** D-177: the same answer whether lists sit after a blank line or a single one, "- " or "• ". */
+/**
+ * D-177: the same answer whether lists sit after a blank line or a single one, "- " or "• ".
+ * D-280: and whether lines sit after a blank line or a single one, since each prints as its own paragraph.
+ */
 function sameAnswer(uploaded: string, base: string): boolean {
   const a = normalizeText(uploaded);
   if (a === base) return true;
-  const shape = (t: string) => JSON.stringify(parseBlocks(t.replace(/^( *)-([ \t])/gm, "$1•$2")));
+  const shape = (t: string) =>
+    JSON.stringify(parseBlocks(t.replace(/^( *)-([ \t])/gm, "$1•$2")).flatMap((b): Block[] => (b.type === "p" ? b.text.split("\n").map((text) => ({ type: "p", text })) : [b])));
   return shape(a) === shape(base);
 }
 
