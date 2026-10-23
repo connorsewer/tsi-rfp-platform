@@ -181,9 +181,11 @@ test("picking passages on the page picks their rows in the list", async ({ page 
 
   // A box dragged from the margin picks every row it touches; Clear empties the bar.
   await bar.getByRole("button", { name: "Clear" }).click();
+  // From the page's left margin beside the first passage, which a run of the whole suite can leave scrolled to the pane's top edge.
+  await passages.first().scrollIntoViewIfNeeded();
   const canvas = (await pane.locator("canvas").first().boundingBox())!;
   const first = (await passages.first().boundingBox())!;
-  await page.mouse.move(canvas.x + 4, first.y - 4);
+  await page.mouse.move(canvas.x + 4, first.y + 2);
   await page.mouse.down();
   await page.mouse.move(canvas.x + canvas.width - 4, first.y + first.height + 2, { steps: 4 });
   await page.mouse.up();

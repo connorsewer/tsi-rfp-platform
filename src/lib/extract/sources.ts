@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { jobs, package_items, requirements, source_references, workflow_events } from "@/lib/domain/schema";
 import { isSpreadsheet } from "./context";
@@ -119,7 +119,10 @@ export function fileReadOf(db: Db, rfp_id: string, package_item_id: string, load
   return { refusal: "This file isn't read for requirements. Mark it Read first (the pencil on its row)." };
 }
 
-/** When requirements were last read for this RFP (a first read or Read the RFP again that finished), or null. */
+/**
+ * When requirements were last read for this RFP (a first read or Read the RFP again that finished), or null.
+ * A list with no finished read on record (made before reads were jobs, or loaded) dates from its first row.
+ */
 function lastRead(db: Db, rfp_id: string): string | null {
   const job = db
     .select({ at: jobs.finished_at })
@@ -127,7 +130,9 @@ function lastRead(db: Db, rfp_id: string): string | null {
     .where(and(eq(jobs.rfp_id, rfp_id), inArray(jobs.kind, ["extraction", "reread"]), eq(jobs.status, "succeeded")))
     .orderBy(desc(jobs.finished_at))
     .get();
-  return job?.at ?? null;
+  if (job?.at) return job.at;
+  const first = db.select({ at: requirements.created_at }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.created_at)).get();
+  return first?.at ?? null;
 }
 
 /**

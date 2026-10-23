@@ -24,7 +24,7 @@ import { LINK_INLINE, TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
 import { plainMissing } from "@/lib/ingest/missing";
-import { packagePage } from "@/lib/ingest/package-page";
+import { packagePage, whatSignetDid } from "@/lib/ingest/package-page";
 import { formatBytes } from "@/lib/ingest/upload-limits";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
@@ -36,7 +36,6 @@ import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { Tip } from "@/components/tsi/tip";
 import { backgroundKind, KEEP_UNREAD, kindLine } from "@/lib/ingest/file-roles";
-import { READABLE } from "@/lib/ingest/add-files";
 
 export const metadata = { title: "Files and checks · Signet" };
 export const dynamic = "force-dynamic";
@@ -196,13 +195,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   // Hidden, not greyed, while a read of the files runs: the act refuses a second one anyway.
                   const readKind = canEdit && !readingFiles ? fileReadOf(db, rfp_id, item.package_item_id, items).kind : undefined;
                   const fixNote = fix ? `Corrected by ${actorName(fix.by, roster)}` : undefined;
-                  // D-283: what Signet did with the file: read it for Ask and drafting, and listed its requirements or not.
-                  const did =
-                    item.document_type === KEEP_UNREAD ? "Kept without reading"
-                    : !item.text_extracted_at ? (READABLE.test(name) ? "Not read yet" : "Stored, no text")
-                    : !readsRequirements.has(item.package_item_id) ? "Read, not listed"
-                    : unread || markedSinceRead.includes(item.package_item_id) ? "Read, listing waits"
-                    : "Read and listed";
+                  const did = whatSignetDid(item, page);
                   return (
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
                       <TableCell className="max-w-0 font-medium @2xl:max-w-[320px]">

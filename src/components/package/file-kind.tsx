@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { ChoiceSelect, type ChoiceOption } from "@/components/tsi/choice-select";
 import { BACKGROUND_KINDS, KEEP_UNREAD, KIND_FIELD, KIND_WORDS, isKind } from "@/lib/ingest/file-roles";
 import { pickedKey } from "@/lib/ingest/picked-files";
 import { cn } from "@/lib/utils";
@@ -17,8 +17,12 @@ export const kindOf = (kinds: Kinds, file: File): string => kinds[pickedKey(file
 export const isBackgroundPick = (kinds: Kinds, file: File): boolean => isKind(kindOf(kinds, file));
 
 const PART_OF_RFP = "rfp";
-// D-283: the one choice that says what Signet does rather than what the file is.
-const OPTIONS = [{ value: PART_OF_RFP, label: "Part of this RFP" }, ...BACKGROUND_KINDS.map((k) => ({ value: k, label: k === KEEP_UNREAD ? "Keep without reading" : KIND_WORDS[k] }))];
+// D-283: one set saying how Signet uses the file: part of the RFP, background of a kind, or kept without reading.
+const OPTIONS: ChoiceOption[] = [
+  { value: PART_OF_RFP, label: "Part of this RFP" },
+  ...BACKGROUND_KINDS.filter((k) => k !== KEEP_UNREAD).map((k) => ({ value: k, label: `Background: ${(k === "background" ? "Other" : KIND_WORDS[k]).toLowerCase()}` })),
+  { value: KEEP_UNREAD, label: "Keep without reading", hint: "Stored, never read, so Ask and drafting never see it. Choose it now: a file read once can't be unread." },
+];
 
 export function KindPick({ file, kind, open, onChange }: { file: File; kind: string; open: boolean; onChange: (kind: string) => void }) {
   return (
@@ -30,7 +34,7 @@ export function KindPick({ file, kind, open, onChange }: { file: File; kind: str
           value={kind || PART_OF_RFP}
           onValueChange={(v) => onChange(v === PART_OF_RFP ? "" : v)}
           options={OPTIONS}
-          aria-label={`What ${file.name} is`}
+          aria-label={`How Signet uses ${file.name}`}
           className="h-7 w-full text-meta"
         />
         </div>
