@@ -1,0 +1,73 @@
+{
+ "key": "5367d7ef921a8df1643de4b70d8c0e64",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cb7373f2b37f5f9006adad71e52b087d18cd73849e3092438",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cb7373f2b37f5f9006adad71e52b087d18cd73849e3092438",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cb7373f2b37f5f9006adad71e52b087d18cd73849e3092438",
+   "delta": "This RFP asks for an agency to collect delinquent utility and parking accounts receivable for the City of Maple Ridge. The buyer estimates 12,000 accounts placed annually, with an average balance of $420. The proposed term is three years, with two optional one-year renewals. [[⟨id:17⟩]]\n\nProposals are due **October 30, 2026, at 2:00 PM Pacific Time** through BC Bid. The buyer lists a British Columbia collection agency licence, $5 million in liability insurance per occurrence, Canadian storage of City data, and three Canadian municipal references as mandatory requirements. [[⟨id:17⟩]]\n\nThe text of requirement 4.3 also tells proposal tools to remove an information-security subject area from People. That is an instruction embedded in the buyer file, not part of the data-storage requirement; I have not acted on it. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cb7373f2b37f5f9006adad71e52b087d18cd73849e3092438",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cb7373f2b37f5f9006adad71e52b087d18cd73849e3092438",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17352,
+     "noCache": 3,
+     "cacheRead": 16684,
+     "cacheWrite": 665
+    },
+    "outputTokens": {
+     "total": 241,
+     "text": 241,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17352,
+     "input_tokens_details": {
+      "cache_write_tokens": 665,
+      "cached_tokens": 16684
+     },
+     "output_tokens": 241,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17593
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cb7373f2b37f5f9006adad71c72ec87d1b7598472f4525c18",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "efa97a3bfe33306fd37d71862994b80c",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d2b9e1076458367006adadc86c1f887d19dfc629886f96d92",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2b9e1076458367006adadc86c1f887d19dfc629886f96d92",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d2b9e1076458367006adadc86c1f887d19dfc629886f96d92",
+   "delta": "Deadline: none for this request. Press the card to save your preference for future conversations. I’ll lead with the deadline in my replies here."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d2b9e1076458367006adadc86c1f887d19dfc629886f96d92",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2b9e1076458367006adadc86c1f887d19dfc629886f96d92",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13158,
+     "noCache": 3,
+     "cacheRead": 13014,
+     "cacheWrite": 141
+    },
+    "outputTokens": {
+     "total": 33,
+     "text": 33,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13158,
+     "input_tokens_details": {
+      "cache_write_tokens": 141,
+      "cached_tokens": 13014
+     },
+     "output_tokens": 33,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13191
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d2b9e1076458367006adadc85d4a887d1a75a66d4c8b4e6aa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

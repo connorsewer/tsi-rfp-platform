@@ -1,0 +1,73 @@
+{
+ "key": "e93ddfb014950bc526ab32897c52865b",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06a8fa9ae2bc52ed006adadd6f74ac87d1b1aeba9a6b7f1c1c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a8fa9ae2bc52ed006adadd6f74ac87d1b1aeba9a6b7f1c1c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06a8fa9ae2bc52ed006adadd6f74ac87d1b1aeba9a6b7f1c1c",
+   "delta": "I added “What insurance limits do you require?” to Buyer Q&A as a draft question, ready to send with the others. Undo this turn reverses it. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06a8fa9ae2bc52ed006adadd6f74ac87d1b1aeba9a6b7f1c1c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a8fa9ae2bc52ed006adadd6f74ac87d1b1aeba9a6b7f1c1c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8034,
+     "noCache": 3,
+     "cacheRead": 7787,
+     "cacheWrite": 244
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8034,
+     "input_tokens_details": {
+      "cache_write_tokens": 244,
+      "cached_tokens": 7787
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8105
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06a8fa9ae2bc52ed006adadd6eaa2887d185ebd7afcc5045ce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
