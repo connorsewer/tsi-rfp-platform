@@ -7,12 +7,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
 import { TextLink } from "@/components/tsi/text-link";
-import { RichBlocks, RichInline, type Leaf } from "@/components/tsi/rich-text";
+import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import { markSearch } from "@/components/tsi/search-marks";
 import { searchPattern, searchWords, splitMarks } from "@/lib/text/search-words";
 import { plainText } from "@/lib/text/rich";
 import type { ContentDetail, LedgerRow, RefineNotes, SourceRow, UsageRow } from "@/lib/library/detail";
-import { withTables } from "@/lib/library/answer-tables";
 import { splitFillIns } from "@/lib/library/copy-answer";
 import { actorName } from "@/lib/shell/people";
 import { expertHold, type ExpertVerdict } from "@/lib/library/expert-verdicts";
@@ -198,44 +197,8 @@ export function ContentPanel({ item, replace, correct, search }: { item: Item; r
           Marked: the words you searched for. <TextLink href={`/content/${item.content_item_id}`}>Clear marks</TextLink>
         </p>
       )}
-      {/* D-060: bold, italic and lists read as formatting; tables and pictures as before. */}
-      <RichBlocks
-        text={body}
-        leaf={images}
-        paragraph={(p, i) =>
-          withTables(p.trim()).map((part, j) =>
-            typeof part === "string" ? (
-              <p key={`${i}.${j}`} className="mb-4 whitespace-pre-wrap last:mb-0">
-                <RichInline text={part} leaf={images} />
-              </p>
-            ) : (
-              // A table in the answer is the shared table, its first row the header.
-              <Table key={`${i}.${j}`} frameClassName="mb-4 last:mb-0" className="text-body">
-                <TableHeader>
-                  <TableRow>
-                    {part[0].map((cell, c) => (
-                      <TableHead key={c} className="h-auto py-1.5 align-top text-body font-semibold whitespace-pre-wrap text-foreground">
-                        <RichInline text={cell} leaf={images} />
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {part.slice(1).map((row, r) => (
-                    <TableRow key={r}>
-                      {row.map((cell, c) => (
-                        <TableCell key={c} top className="whitespace-pre-wrap">
-                          <RichInline text={cell} leaf={images} />
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            ),
-          )
-        }
-      />
+      {/* D-060: bold, italic and lists read as formatting; D-278: the import's table rows as tables. */}
+      <RichBlocks text={body} leaf={images} />
     </div>
   );
 }

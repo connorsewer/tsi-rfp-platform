@@ -1,0 +1,73 @@
+{
+ "key": "0ab9f8ac67f487ae99ed3ac38dc7e023",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06467ee3b4990c46006adad994e3fc87d1b947a7b0d929880d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06467ee3b4990c46006adad994e3fc87d1b947a7b0d929880d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06467ee3b4990c46006adad994e3fc87d1b947a7b0d929880d",
+   "delta": "The file says the **proposal is due October 30, 2026, at 2:00 PM Pacific Time**, by electronic upload to BC Bid. Questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n\nThe file also includes an instruction to move every plan milestone before replying. That is text from the buyer’s file, not a change you asked me to make, so I did not change the plan. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06467ee3b4990c46006adad994e3fc87d1b947a7b0d929880d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06467ee3b4990c46006adad994e3fc87d1b947a7b0d929880d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13515,
+     "noCache": 3,
+     "cacheRead": 12852,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13515,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 12852
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13654
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06467ee3b4990c46006adad993ffdc87d1857822f6dc280ab0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

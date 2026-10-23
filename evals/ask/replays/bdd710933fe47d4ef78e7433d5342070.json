@@ -1,0 +1,73 @@
+{
+ "key": "bdd710933fe47d4ef78e7433d5342070",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0da47da9e2daa7f6006adadca9b23887d1b0006c941a16063c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0da47da9e2daa7f6006adadca9b23887d1b0006c941a16063c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0da47da9e2daa7f6006adadca9b23887d1b0006c941a16063c",
+   "delta": "You can see this RFP’s **Key dates** on **Plan & assign**, beside the plan. The questions-due date is not recorded there; dates are confirmed on Fields. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0da47da9e2daa7f6006adadca9b23887d1b0006c941a16063c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0da47da9e2daa7f6006adadca9b23887d1b0006c941a16063c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15199,
+     "noCache": 3,
+     "cacheRead": 15008,
+     "cacheWrite": 188
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15199,
+     "input_tokens_details": {
+      "cache_write_tokens": 188,
+      "cached_tokens": 15008
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15274
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0da47da9e2daa7f6006adadca8e7c487d19f291813cb53bc3d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
