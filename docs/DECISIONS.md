@@ -246,6 +246,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-266 | 2026-10-21 | The CRM sync leaves out RFPs the CRM marks as future | here | Follows D-136, D-145 |
 | D-276 | 2026-10-22 | Headings inside an answer: Heading 1 and 2 in the editor, TSI Heading 1 and 2 in Word, and back on upload | here | Amends D-060 |
 | D-278 | 2026-10-22 | Tables and a Lead in answers: the editor, the pages, TSI Table and TSI Lead in Word, and back on upload | here | Amends D-060, D-276 |
+| D-279 | 2026-10-23 | The drafter writes client references as tables of labels and values | here | Follows D-278 |
 | D-280 | 2026-10-22 | Each line of an answer is its own paragraph, in the app and in Word: never a soft return | here | Amends D-060 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -1573,6 +1574,13 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Word.** The branded proposal writes a table in the template's TSI Table style at full width inside the answer's tagged box: a header row in TSI Table Header, repeated on a new page, and banded rows; a labels-and-values table stays white with its label column bold navy (TSI Table styles only a header row). Cells are TSI Table Text. A Lead is TSI Lead. The working copy and the approved export draw the same look directly and define TSI Lead. An upload reads a table inside an answer's box back as table lines (its first row a header when Word repeats it or TSI Table's look marks it; the export's bold on a header or label comes back without marks) and TSI Lead back as the Lead line, so an unchanged file stays unchanged and a cell edited in Word is a proposed change.
 - **Ask.** "[[style:…]]" is never read as one of Ask's citations, and Ask's source quotes show an answer's or entry's plain words. No act of its own by design: tables and the Lead are formatting in the editor. Ask's answer_revise with a note ("put the references in a table") proposes the words with the marks once the drafter writes tables (D-279).
 - No migration, no schema change. New dependency `@tiptap/extension-table` (same version as the other Tiptap packages). `src/lib/text/rich.ts`, `src/components/tsi/{rich-text-editor.tsx,rich-text.tsx}`, `src/components/library/detail/panels.tsx`, `src/lib/export/{word.ts,docx.ts,upload.ts,proposal/fill.ts}`, `src/lib/tour/help.ts`.
+
+## D-279 · 2026-10-23 · The drafter writes client references as tables of labels and values
+- **Why.** Nikki (22 Oct): TSI's client references are tables, but the drafter turned the library's reference rows into a narrative. Client references are the one place TSI uses tables consistently. Connor approved 22 Oct, with D-278.
+- **Rule.** AI-TASK-009 (1.10.0, `content-retrieval-and-response-draft.ts`): where the requirement asks for client references, each reference is its own table of labels and values in D-278's stored form ("| Label | value |" lines, no header line), with its source's labels, rows and order, a sentence or blank line between references, and its citation after the first row's value. No table anywhere else unless the requirement asks for one.
+- **Ask.** Ask's drafts and answer_revise use the same task, so they follow the rule.
+- **Evals.** The drafting replays and the Ask scenarios that draft were re-recorded on the new prompt (drafting: 25 of 25 claims cited, 1 blocked, 0 missed). No new scenario, no R- or S2- number.
+- No migration, no schema change. `src/lib/ai-gateway/tasks/content-retrieval-and-response-draft.ts`.
 
 ## D-280 · 2026-10-22 · Each line of an answer is its own paragraph, in the app and in Word: never a soft return
 - **Why.** Nikki (22 Oct): TSI's Word styles are paragraph styles, so Signet should never write soft returns. In D-060's format a single newline was a line break inside one paragraph, and all three Word files wrote it as a `w:br`. Most come from the library import, which joins a source document's paragraphs with one newline (45 of 50 live entries sampled); drafted answers already use blank lines. Connor approved 22 Oct.

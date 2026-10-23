@@ -1,0 +1,57 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.10.0",
+  "prompt_hash": "41ebe1eabf65a8da438a0be54a4b50759bb566f4da886c41592a3dbba38b2892",
+  "provider": "openai",
+  "recorded_at": "2026-10-23T05:07:48.046Z",
+  "cost_usd": 0.015531999999999999,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "For SGI’s debt collection activities, TSI retains copies of debtor correspondence, financial transactions and other documentation pertinent to each account. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI Canada limits access to customer information to associates who need it and controls privileges to access, create, modify or remove data. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84] TSI maintains payment-transaction records for three years. [993272ea-1d07-4022-9ba1-a603e8142e79]",
+      "claims": [
+        {
+          "claim_text": "TSI retains copies of debtor correspondence, financial transactions and other account-related documentation.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada restricts access to customer information and controls data-access privileges.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI maintains payment-transaction records for three years.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.8,
+        "requirement_coverage": 0.35,
+        "freshness": 0.4,
+        "promise_risk": 0.2,
+        "overall": 0.43
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm Canadian applicability of the three-year payment-transaction retention statement.",
+        "Confirm court-evidence practices and SGI-specific retention and archiving requirements."
+      ],
+      "open_questions": [
+        "Which data elements must SGI provide, and which electronic data elements does TSI store for this program?",
+        "Can TSI store debtor contact information, and which contact fields?",
+        "What records can TSI produce as evidence for court, and what experience supports that capability?",
+        "What storage and archiving policies, including retention periods beyond payment transactions, apply to SGI data?",
+        "What additional capability was intended by the requirement’s unfinished phrase, “and ability”?"
+      ]
+    },
+    "failure": null
+  }
+}

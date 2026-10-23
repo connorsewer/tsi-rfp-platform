@@ -1,0 +1,53 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.10.0",
+  "prompt_hash": "8cb857ef6740351ecb405bebaea8990278317e7dd503c19cd7090319d29f5585",
+  "provider": "openai",
+  "recorded_at": "2026-10-23T05:08:19.235Z",
+  "cost_usd": 0.012962,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI’s collection procedures comply with applicable regulations and good business practices for administering and managing accounts. [993272ea-1d07-4022-9ba1-a603e8142e79] For Saskatchewan Government Insurance, TSI Canada develops an individual work plan and collection process based on your requirements and the details of your portfolio. [450ee2d1-5902-411d-857e-193a5c8ec52f] TSI retains copies of debtor correspondence, financial transactions and other pertinent account documentation. [993272ea-1d07-4022-9ba1-a603e8142e79]",
+      "claims": [
+        {
+          "claim_text": "TSI’s collection procedures comply with applicable regulations and good business practices for administering and managing accounts.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada develops individual client work plans and collection processes based on client requirements and portfolio details.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "normalized_source"
+        },
+        {
+          "claim_text": "TSI retains copies of debtor correspondence, financial transactions and other pertinent account documentation.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.75,
+        "requirement_coverage": 0.4,
+        "freshness": 0.4,
+        "promise_risk": 0.3,
+        "overall": 0.48
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Canadian collections compliance"
+      ],
+      "open_questions": [
+        "How does TSI Canada identify, implement and monitor applicable federal, provincial and local collection requirements and regulatory body decisions in each jurisdiction where it performs collections?",
+        "What jurisdiction-specific licensing or registration controls and employee training apply to the collection activities proposed for Saskatchewan Government Insurance?"
+      ]
+    },
+    "failure": null
+  }
+}

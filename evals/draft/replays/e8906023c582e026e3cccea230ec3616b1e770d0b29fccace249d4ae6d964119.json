@@ -1,0 +1,24 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.10.0",
+  "prompt_hash": "e8906023c582e026e3cccea230ec3616b1e770d0b29fccace249d4ae6d964119",
+  "provider": "openai",
+  "recorded_at": "2026-10-23T05:07:36.742Z",
+  "cost_usd": 0.008382,
+  "output": {
+    "status": "cannot_complete_safely",
+    "result": null,
+    "failure": {
+      "reason_code": "missing_source",
+      "summary": "The supplied sources do not establish TSI’s customer-support channels, hours, response times, access to a live representative, or available languages. A response to this requirement would require inventing TSI facts.",
+      "missing_inputs": [
+        "Supported contact channels for customers contacted about debt recovery",
+        "Customer-support hours and time zone",
+        "Response times by channel",
+        "Whether and when a live representative can be reached",
+        "Languages available for customer support"
+      ],
+      "required_human_action": "Confirm these details with TSI and provide a current, approved source before drafting the response."
+    }
+  }
+}

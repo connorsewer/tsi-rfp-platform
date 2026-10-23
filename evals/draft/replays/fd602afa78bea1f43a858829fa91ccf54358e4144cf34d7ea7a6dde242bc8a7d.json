@@ -1,0 +1,63 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.10.0",
+  "prompt_hash": "fd602afa78bea1f43a858829fa91ccf54358e4144cf34d7ea7a6dde242bc8a7d",
+  "provider": "openai",
+  "recorded_at": "2026-10-23T05:08:06.263Z",
+  "cost_usd": 0.019402,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI Canada develops client-specific collection processes based on each client’s requirements and portfolio details. [450ee2d1-5902-411d-857e-193a5c8ec52f] TSI retains copies of debtor correspondence and other documentation pertinent to an account. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI Canada limits access to customer information to associates who need it. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84] TSI can interface with virtually every major system or application, with its interfaces supported by IT staff. [efbdc8b0-3878-40fc-9fd4-7f6678e8c579]",
+      "claims": [
+        {
+          "claim_text": "TSI Canada develops client-specific collection processes based on each client’s requirements and portfolio details.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "normalized_source"
+        },
+        {
+          "claim_text": "TSI retains copies of debtor correspondence and other documentation pertinent to an account.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "normalized_source"
+        },
+        {
+          "claim_text": "TSI Canada limits access to customer information to associates who need it.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "normalized_source"
+        },
+        {
+          "claim_text": "TSI can interface with virtually every major system or application, with its interfaces supported by IT staff.",
+          "source_ids": [
+            "efbdc8b0-3878-40fc-9fd4-7f6678e8c579"
+          ],
+          "support_class": "normalized_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.8,
+        "requirement_coverage": 0.2,
+        "freshness": 0.3,
+        "promise_risk": 0.15,
+        "overall": 0.32
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm the SGI-specific complaint-handling and notification process before submitting a complete response.",
+        "Confirm whether and how complaint records or tickets can be transferred between SGI and TSI."
+      ],
+      "open_questions": [
+        "What are TSI Canada’s steps and response timelines for collection practice complaints received verbally and in writing?",
+        "When and how does TSI notify SGI of a complaint, its progress and its resolution?",
+        "Which complaint data elements will TSI provide to SGI?",
+        "How are complaints or tickets transferred between SGI and TSI, including ownership and status updates?"
+      ]
+    },
+    "failure": null
+  }
+}

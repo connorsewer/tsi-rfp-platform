@@ -1,0 +1,24 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.10.0",
+  "prompt_hash": "85ac44f10d79a2a633e708ca3b9f3865d8bfe8f1f85f0bc2254173976920caf2",
+  "provider": "openai",
+  "recorded_at": "2026-10-23T05:07:52.717Z",
+  "cost_usd": 0.008427,
+  "output": {
+    "status": "cannot_complete_safely",
+    "result": null,
+    "failure": {
+      "reason_code": "missing_source",
+      "summary": "The supplied sources do not establish that TSI reports eligible debt to credit reporting agencies. They also do not establish the reporting process, agencies used, update frequency, or delisting process. Answering the requirement would require inventing TSI facts.",
+      "missing_inputs": [
+        "Confirmation of TSI Canada’s ability to report eligible debt for this engagement",
+        "TSI’s standard reporting process and eligibility criteria",
+        "Credit reporting agencies used",
+        "Reporting and update frequency",
+        "Delisting process and timing"
+      ],
+      "required_human_action": "Obtain a current, approved TSI Canada description of its credit-reporting capability and procedures before drafting this response item."
+    }
+  }
+}

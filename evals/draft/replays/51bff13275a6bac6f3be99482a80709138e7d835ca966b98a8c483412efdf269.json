@@ -1,0 +1,38 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.10.0",
+  "prompt_hash": "51bff13275a6bac6f3be99482a80709138e7d835ca966b98a8c483412efdf269",
+  "provider": "openai",
+  "recorded_at": "2026-10-23T05:06:54.297Z",
+  "cost_usd": 0.009677000000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI Canada provides third-party debt collection and recovery services. [1a1ac97e-ec63-422f-86f6-83c9c024ea93]",
+      "claims": [
+        {
+          "claim_text": "TSI Canada provides third-party debt collection and recovery services.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.9,
+        "requirement_coverage": 0.1,
+        "freshness": 0.3,
+        "promise_risk": 0.1,
+        "overall": 0.2
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Canadian licensing and compliance review"
+      ],
+      "open_questions": [
+        "Confirm whether the proposing legal entity is licensed for debt collection in every Canadian jurisdiction where a licence is required, and provide current licence or registration evidence."
+      ]
+    },
+    "failure": null
+  }
+}
