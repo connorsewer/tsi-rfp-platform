@@ -159,7 +159,7 @@ export default async function WriteAnswersPage({
             icon={ClipboardCheck}
             className="px-0"
             title="Nothing waiting for approval."
-            body={todraft ? `${count(todraft, "question")} still ${todraft === 1 ? "needs" : "need"} a draft.` : undefined}
+            body={todraft ? `${notDrafted(todraft)}.` : undefined}
             action={todraft ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
           />
         )}
