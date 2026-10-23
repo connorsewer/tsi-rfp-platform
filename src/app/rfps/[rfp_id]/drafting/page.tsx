@@ -93,6 +93,7 @@ import { seesRfpEdits } from "@/lib/shell/who-can";
 import { libraryScopeLine } from "@/lib/draft/library-scope";
 import { leadInOf } from "@/lib/write/lead-in";
 import { LeadInNote } from "@/components/write/lead-in-note";
+import { notDrafted } from "@/lib/write/not-drafted";
 
 
 export const metadata = { title: "Answers · Signet" };
@@ -158,7 +159,7 @@ export default async function WriteAnswersPage({
             icon={ClipboardCheck}
             className="px-0"
             title="Nothing waiting for approval."
-            body={todraft ? `${count(todraft, "question")} still ${todraft === 1 ? "needs" : "need"} a draft.` : undefined}
+            body={todraft ? `${notDrafted(todraft)}.` : undefined}
             action={todraft ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
           />
         )}
@@ -189,7 +190,7 @@ export default async function WriteAnswersPage({
         ? held.count > 0
           ? `${held.count === 1 ? "1 question waits" : `${held.count} questions wait`} on ${held.words === held.count ? "scanned pages" : held.words > 0 ? "the requirements list or scanned pages" : "the requirements list"}${tail}`
           : `Every question the library can answer has a draft${tail}`
-        : `${remaining} without a draft${tail}`;
+        : `${notDrafted(remaining)}${tail}`;
 
   const r = detail.requirement;
   // D-222: the RFP's exhibits, split into the ones tied to this answer and the rest.
