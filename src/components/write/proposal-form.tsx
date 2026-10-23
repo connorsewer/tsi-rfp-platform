@@ -44,6 +44,8 @@ export interface ProposalFormProps {
   canDownload?: boolean;
   /** The client's short name from the RFP's details: what the proposal says after the first mention. */
   clientShort?: string | null;
+  /** Whether the header's Edit RFP details opens for this person (the RFP layout's rule, D-111); anyone else is told who can. */
+  canEditDetails?: boolean;
   /** D-241. The RFP's executive summary question the summary comes from, when it has one. */
   summaryFrom?: { requirement_id: string; label: string | null; page_limit: number | null } | null;
   /** D-241. What the template's "RFP No." reads for this RFP's type: "RFQ", "ITB", "Solicitation". */
@@ -86,7 +88,7 @@ function Text({ k, label, hint, preview, fields, set, missing, area, rows, list,
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, summaryFrom, rfxWord = "RFP", people = [] }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, rfxWord = "RFP", people = [] }: ProposalFormProps) {
   const router = useRouter();
   const [s, setS] = useState(settings);
   const [dirty, setDirty] = useState(false);
@@ -103,7 +105,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   // The letter's sentence as the file will read it, so a clause that doesn't finish it shows here first.
   const reads = (k: string, before: string) => (s.fields[k]?.trim() ? `“${before} ${asClause(s.fields[k])}.”` : undefined);
   const short = clientShort?.trim();
-  const details = <TextLink href={`/rfps/${rfpId}`}>the RFP&apos;s details</TextLink>;
+  // The header's More › Edit RFP details opens on ?details=true, so the link lands on the form itself.
+  const details = <TextLink href="?details=true">the RFP&apos;s details</TextLink>;
   const peopleList = useId();
   // A name that is someone in People brings their title, email and phone with it, into each field
   // that is empty or still shows the person named before; what someone typed there stays.
@@ -288,9 +291,9 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               label="Client name"
               hint={
                 short ? (
-                  <>Full on the cover and in the letter, then “{short}”. Change the short name in {details}.</>
+                  canEditDetails ? <>Full on the cover and in the letter, then “{short}”. Change the short name in {details}.</> : <>Full on the cover and in the letter, then “{short}”. A super admin changes the short name in the RFP&apos;s details.</>
                 ) : (
-                  <>Written in full each time. Set a short name in {details} to use it after the first mention.</>
+                  canEditDetails ? <>Written in full each time. Set a short name in {details} to use it after the first mention.</> : <>Written in full each time. A super admin can set a short name in the RFP&apos;s details to use after the first mention.</>
                 )
               }
               {...field}

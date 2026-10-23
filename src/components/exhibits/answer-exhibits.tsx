@@ -207,7 +207,7 @@ export function TieAnExhibit({ rfpId, req, others, questions }: { rfpId: string;
         Tie an exhibit
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg [&>*]:min-w-0">
+        <DialogContent className="max-h-[85vh] sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Tie an exhibit to {req.label}</DialogTitle>
             <DialogDescription>It goes in with this answer, numbered where the response first refers to it.</DialogDescription>

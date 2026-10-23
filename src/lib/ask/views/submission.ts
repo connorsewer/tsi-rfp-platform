@@ -49,6 +49,10 @@ export const submissionView = defineView({
         ? { by: name(r.submitted_by), at: r.submitted_at, method: r.submission_method, confirmation: r.confirmation_type, confirmation_id: r.confirmation_identifier, delivery: r.delivery_status, evidence: r.evidence_references }
         : null,
       outcome: outcome ? outcome.final_outcome : null,
+      // A bid sent outside Signet: the final Word response someone added from the Library, matched to this RFP.
+      ...(p.added.length
+        ? { final_proposals_added: p.added.map((x) => ({ file: outside("word_upload", x.file), sent_on: x.sent_on, answers: x.answers, added_by: name(x.added_by), added_at: x.added_at })) }
+        : {}),
       exported_files: p.files.map((f) => f.split("/").pop()!),
       next: p.next,
     };

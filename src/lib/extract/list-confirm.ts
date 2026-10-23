@@ -56,7 +56,8 @@ export function fileOfRows(db: Db, rfp_id: string, rows = inDocumentOrder(db, rf
       ? db.select({ id: document_passages.passage_id, file: document_passages.package_item_id }).from(document_passages).where(inArray(document_passages.passage_id, passageIds)).all().map((p) => [p.id, p.file] as const)
       : [],
   );
-  const refIds = [...new Set(rows.filter((r) => !firstPassage.has(r.requirement_id)).flatMap((r) => r.source_reference_ids))];
+  // A row whose passage the file's current read no longer has (Read again cut it differently) finds its file by its citations.
+  const refIds = [...new Set(rows.filter((r) => !passageFile.has(firstPassage.get(r.requirement_id) ?? "")).flatMap((r) => r.source_reference_ids))];
   const refFile = new Map(
     refIds.length
       ? db
@@ -70,8 +71,8 @@ export function fileOfRows(db: Db, rfp_id: string, rows = inDocumentOrder(db, rf
   );
   return new Map(
     rows.map((r) => {
-      const p = firstPassage.get(r.requirement_id);
-      if (p) return [r.requirement_id, passageFile.get(p) ?? null] as const;
+      const file = passageFile.get(firstPassage.get(r.requirement_id) ?? "");
+      if (file) return [r.requirement_id, file] as const;
       const files = new Set(r.source_reference_ids.map((id) => refFile.get(id)).filter((f) => f !== undefined));
       return [r.requirement_id, files.size === 1 ? [...files][0] : null] as const;
     }),

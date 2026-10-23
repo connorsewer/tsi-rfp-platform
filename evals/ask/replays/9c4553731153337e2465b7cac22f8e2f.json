@@ -1,0 +1,84 @@
+{
+ "key": "9c4553731153337e2465b7cac22f8e2f",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    },
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_1PCh2AKqSJ9agNORhMsZNiEe",
+   "toolName": "insights_keep_table"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_1PCh2AKqSJ9agNORhMsZNiEe",
+   "delta": "{\"call\":\"call_2QRoU1eVsrjlTq3IrgZnhqIs\",\"turn_id\":null}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_1PCh2AKqSJ9agNORhMsZNiEe"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_1PCh2AKqSJ9agNORhMsZNiEe",
+   "toolName": "insights_keep_table",
+   "input": "{\"call\":\"call_2QRoU1eVsrjlTq3IrgZnhqIs\",\"turn_id\":null}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0504ea719cdad7e2006adadc48667c87d1881368076780a81e"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18932,
+     "noCache": 3,
+     "cacheRead": 18649,
+     "cacheWrite": 280
+    },
+    "outputTokens": {
+     "total": 44,
+     "text": 44,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18932,
+     "input_tokens_details": {
+      "cache_write_tokens": 280,
+      "cached_tokens": 18649
+     },
+     "output_tokens": 44,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18976
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0504ea719cdad7e2006adadc477dd487d1ba8551cf34684555",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

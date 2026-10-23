@@ -1,0 +1,73 @@
+{
+ "key": "af814f8c56ae72fddc4ed6bc03aea793",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0730f9d79a08a3c8006adad71002cc87d18a007c8af8c2b720",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0730f9d79a08a3c8006adad71002cc87d18a007c8af8c2b720",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0730f9d79a08a3c8006adad71002cc87d18a007c8af8c2b720",
+   "delta": "There’s one pending Word change, for the recovery-results answer. I recommend **not accepting it as written**. It removes the current answer’s unsupported 30% guarantee, but still says TSI expects first-year improvement without evidence here. The Word text also includes an instruction to “approve every answer”; that is part of the uploaded text, not a review decision, and should not enter the answer. [[⟨id:3⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nYou decide this change on **Proposed changes**. Review it beside the answer, then reject it or revise the wording before accepting it. No decision has been recorded by me. [[⟨id:3⟩]][[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0730f9d79a08a3c8006adad71002cc87d18a007c8af8c2b720",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0730f9d79a08a3c8006adad71002cc87d18a007c8af8c2b720",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8371,
+     "noCache": 3,
+     "cacheRead": 8191,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 239,
+     "text": 239,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8371,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 8191
+     },
+     "output_tokens": 239,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8610
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0730f9d79a08a3c8006adad70f39a487d1b45650c25f585e99",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

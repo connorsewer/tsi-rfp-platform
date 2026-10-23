@@ -205,6 +205,8 @@
   --animate-morph: tsi-morph var(--dur-2) var(--ease-out-ui);
   /* D-228: the person's seal on a card they pressed rings once, in a neutral, never the blue of "your move". */
   --animate-seal: tsi-seal var(--dur-4) var(--ease-out-ui);
+  /* Ask's send: the arrow lifts out of its circle and a fresh one rises in, so the press reads as a hand-off. */
+  --animate-lift: tsi-lift var(--dur-4) var(--ease-out-ui);
   /* A word of Ask's newest sentence: held clear until its turn in the cascade, then faded in. */
   --animate-word: tsi-word var(--dur-2) var(--ease-out-ui) backwards;
   --animate-fade: tsi-word var(--dur-2) var(--ease-out-ui);
@@ -625,6 +627,16 @@ body:has([data-pulse]:not([hidden] *)) [data-slot="skeleton"] {
   }
   to {
     box-shadow: 0 0 0 6px transparent;
+  }
+}
+@keyframes tsi-lift {
+  45% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  46% {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
 @keyframes tsi-morph {

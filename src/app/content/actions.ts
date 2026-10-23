@@ -122,3 +122,8 @@ export const runLibraryCleanup = serverAction("library_cleanup_run", () => ({}))
 
 /** Jev reads the close matches word overlap can't settle (capped, stored reads reused). */
 export const readInboxWithJev = serverAction("library_inbox_read", () => ({}));
+
+// D-264: saved Library views, with the person who works each.
+export const saveLibraryView = serverAction("library_view_save", (input: { name: string; filters: Record<string, string>; assignee_id: string | null }) => ({ name: input.name, filters: input.filters, assignee_id: input.assignee_id }));
+export const assignLibraryView = serverAction("library_view_assign", (input: { view_id: string; assignee_id: string | null }) => ({ view_id: input.view_id, assignee_id: input.assignee_id }));
+export const archiveLibraryView = serverAction("library_view_archive", (input: { view_id: string }) => ({ view_id: input.view_id }));

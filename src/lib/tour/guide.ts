@@ -63,7 +63,7 @@ export const GUIDE_STAGES: GuideStage[] = [
     label: "Review",
     what: "Drafts are signed off, experts confirm what's theirs, the buyer's Q&A and addenda are checked, and one last read covers the whole response.",
     who: "The RFP lead and experts",
-    where: ["To approve", "Expert questions", "Reviewer packets", "Q&A", "Final QA"],
+    where: ["To approve", "Expert questions", "Reviewer packets", "Final QA"],
     next: "Sign off final QA",
     show: { chapter: "flow", step: 9 },
   },

@@ -88,6 +88,12 @@ describe("headingPaths", () => {
     expect(headingWords({ requirement_text: "1. Purpose", source_label: "1" })).toBe("1. Purpose");
     expect(headingWords({ requirement_text: "10-Year Plan", source_label: "1" })).toBe("1 10-Year Plan");
     expect(headingWords({ requirement_text: "3.10 Security", source_label: "3.1" })).toBe("3.1 3.10 Security");
+    // The RFP's own mark, from printedLabels; a "5." a person typed into the words isn't doubled.
+    const marked = (printed: string) => () => printed;
+    expect(headingWords({ requirement_text: "Proposal Requirements", source_label: "5" }, marked("5."))).toBe("5. Proposal Requirements");
+    expect(headingWords({ requirement_text: "5. Proposal Requirements", source_label: "5" }, marked("5."))).toBe("5. Proposal Requirements");
+    expect(headingWords({ requirement_text: "Qualifications", source_label: "b" }, marked("(b)"))).toBe("(b) Qualifications");
+    expect(headingWords({ requirement_text: "Organizational Overview \uf0b7", source_label: "A" }, marked("A."))).toBe("A. Organizational Overview");
   });
 
   it("writes each heading once, the first time a row under it is written", () => {

@@ -65,6 +65,7 @@ const EVENT_LABEL: Record<string, string> = {
   "requirement.text_confirmed": "Words checked against the scan",
   "requirement.removed": "Question removed",
   "requirements.reread": "Requirements read again",
+  "requirements.ligatures_fixed": "RFP words cleaned of lookalike letters",
   "requirements.confirmed": "Requirements list confirmed",
   "requirement.reworded_unlinked": "Questions marked as not the same",
   "required_artifact.added": "Required form or attachment added",

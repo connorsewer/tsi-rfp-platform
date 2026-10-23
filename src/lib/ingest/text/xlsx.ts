@@ -56,9 +56,11 @@ export interface QuestionnaireLayout {
 }
 
 const QUESTION_HEADER = /requirement|crit[ie]+r|question|capabilit|outcome|description|item/i;
-const ANSWER_HEADER = /substantiation|answer|response|vendor comment|proponent comment|explanation/i;
+const ANSWER_HEADER = /substantiation|answer|response|vendor comment|proponent comment|explanation|^comments?$/i;
 const YES_NO_HEADER = /yes\s*\/\s*no|\(y\/n\)|fully meets|compliance|comply/i;
-const ID_HEADER = /^(id|#|no\.?|ref|item\s*#?|number)$/i;
+const ID_HEADER = /^(id|#|no\.?|ref|item(\s*(#|no\.?|number))?|number)$/i;
+/** A mark the buyer asks for beside the answer (UCLA: "Does Not Meet Qualification" / "Meets Qualification"): never the answer's cell. */
+const MARK_HEADER = /\bmeets?\b|does not meet|qualif/i;
 
 /**
  * Per sheet: the header row, then the question, answer, yes/no and id columns.
@@ -114,18 +116,20 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
     const i = header.findIndex((h, idx) => h && re.test(h) && !exclude.includes(idx + 1));
     return i >= 0 ? i + 1 : null;
   };
-  let question_column = usingHeader ? findHeader(QUESTION_HEADER) : null;
+  const id_column = usingHeader ? findHeader(ID_HEADER) : null;
+  // "Item No." is the item's number, not its words: the question column is another one.
+  let question_column = usingHeader ? findHeader(QUESTION_HEADER, id_column ? [id_column] : []) : null;
   if (!question_column) {
     let best = -1;
     question_column = 1;
     for (let c = 1; c <= maxCol; c++) if (totalLen[c] > best) { best = totalLen[c]; question_column = c; }
   }
-  const id_column = usingHeader ? findHeader(ID_HEADER) : null;
   const yes_no_column = usingHeader ? findHeader(YES_NO_HEADER, [question_column]) : null;
   // Prefer the explicit "substantiation" column; a "Proponent Response (Yes/No)" header also matches ANSWER_HEADER, so exclude it.
   let answer_column: number | null = usingHeader ? (findHeader(/substantiation/i) ?? findHeader(ANSWER_HEADER, [question_column, ...(yes_no_column ? [yes_no_column] : [])])) : null;
   if (!answer_column) {
     for (let c = question_column + 1; c <= maxCol; c++) {
+      if (usingHeader && MARK_HEADER.test(header[c - 1] ?? "")) continue;
       if (dataRows > 0 && filledCount[c] / dataRows < 0.5) { answer_column = c; break; }
     }
   }

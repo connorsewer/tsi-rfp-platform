@@ -27,6 +27,7 @@ import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEn
 import { decideCandidate, inboxReadEstimate, libraryInbox, readInboxMatches } from "./inbox";
 import { batchSummary, confirmApprovals, othersApprovals, takenFromRfps, undoCarry } from "./carry";
 import { assignContentOwner } from "./owner";
+import { archiveView, assignView, checkArchive, checkAssign, checkView, cleanParams, listViews, saveView, VIEW_NAME_MAX, type ViewActor } from "./views";
 import { acceptEveryOwnerSuggestion, acceptOwnerSuggestions, everySuggested, suggestedEntries } from "./owner-suggest";
 import { createReviewPacket } from "./recheck-packets";
 import { applyReplace, previewReplace } from "./replace";
@@ -77,6 +78,7 @@ const entriesOf = (db: Db, ids: readonly string[]): Item[] => {
   for (let i = 0; i < unique.length; i += 500) out.push(...db.select().from(content_items).where(inArray(content_items.content_item_id, unique.slice(i, i + 500))).all());
   return out;
 };
+const viewActor = (p: { actor_id: string; person_id: string; role: ViewActor["role"] }): ViewActor => ({ actor_id: p.actor_id, person_id: p.person_id, role: p.role });
 const nameOf = (db: Db, id: string) => db.select({ name: people.name }).from(people).where(eq(people.person_id, id)).get()?.name;
 const MISSING = "No such library item.";
 
@@ -566,6 +568,82 @@ export const LIBRARY_ACTIONS = {
       const r = assignContentOwner(db, { content_item_id: i.content_item_id, owner_id: i.owner_id, actor_id: principal.actor_id, reason: i.reason ?? undefined });
       return r.ok ? ({ ok: true, message: r.owner_id ? "Owner saved." : "Owner cleared." } satisfies Said) : nope(r.message);
     },
+  }),
+
+  /** D-264. A Library view saved under a name, with the person who works it. */
+  library_view_save: defineAction({
+    name: "library_view_save",
+    title: "Save a Library view",
+    describe: "Saves the Library's filters as a named view in its View menu, for whoever works it (a writer may name only themselves).",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      name: z.string().min(1).max(VIEW_NAME_MAX).describe("What the view is called in the View menu: \"ARM facts to check\"."),
+      filters: z.record(z.string(), z.string()).describe("The Library's URL params the view keeps, as the Library page writes them: cleanup, trust, lob, topic, owner, type, origin, shelf, list, queue, sort."),
+      assignee_id: z.string().min(1).nullable().describe("The person who works it, from the People list, or null for a view nobody is assigned."),
+    }),
+    refresh: () => ["/content"],
+    preview: (i, { db, principal }) => {
+      const refused = checkView(db, { name: i.name, params: i.filters, assignee_id: i.assignee_id }, viewActor(principal));
+      if (refused) return nope(refused);
+      const who = i.assignee_id ? nameOf(db, i.assignee_id) : null;
+      return {
+        says: who ? `Save the view “${i.name.trim()}” and assign it to ${who}` : `Save the view “${i.name.trim()}”`,
+        shows: { name: i.name.trim(), filters: cleanParams(i.filters), assignee: who },
+        versions: { [`library_views:${i.name.trim().toLowerCase()}`]: digest(i.name.trim().toLowerCase()) },
+      };
+    },
+    lasting: "The view stays in the View menu until someone archives it.",
+    run: (i, { db, principal }) => said(saveView(db, { name: i.name, params: i.filters, assignee_id: i.assignee_id }, viewActor(principal))),
+  }),
+
+  /** D-264. Who works a saved view. */
+  library_view_assign: defineAction({
+    name: "library_view_assign",
+    title: "Assign a Library view",
+    describe: "Gives a saved Library view to whoever works it, or nobody, keeping the entries' owners; a writer assigns only their own view, to themselves.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      view_id: z.string().min(1).describe("The view's id, from the Library's View menu."),
+      assignee_id: z.string().min(1).nullable().describe("The person who works it, from the People list, or null for nobody."),
+    }),
+    refresh: () => ["/content"],
+    preview: (i, { db, principal }) => {
+      const refused = checkAssign(db, i, viewActor(principal));
+      if (refused) return nope(refused);
+      const view = listViews(db).find((v) => v.id === i.view_id)!;
+      const who = i.assignee_id ? nameOf(db, i.assignee_id) : null;
+      return {
+        says: who ? `Assign the view “${view.name}” to ${who}` : `Take the view “${view.name}” off ${view.assigneeName ?? "its person"}`,
+        shows: { view: view.name, before: view.assigneeName, after: who },
+        versions: { [`library_views:${view.id}`]: digest(view.assigneeId) },
+      };
+    },
+    lasting: "The view stays with that person until someone assigns it again.",
+    run: (i, { db, principal }) => said(assignView(db, i, viewActor(principal))),
+  }),
+
+  /** D-264. Takes a view out of the View menu; Ask asks on a card first. The row is kept, archived. */
+  library_view_archive: defineAction({
+    name: "library_view_archive",
+    title: "Archive a Library view",
+    describe: "Takes a saved view out of the Library's View menu; it is kept, archived.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({ view_id: z.string().min(1).describe("The view's id, from the Library's View menu.") }),
+    refresh: () => ["/content"],
+    preview: (i, { db, principal }) => {
+      const refused = checkArchive(db, i, viewActor(principal));
+      if (refused) return nope(refused);
+      const view = listViews(db).find((v) => v.id === i.view_id)!;
+      return { says: `Archive the view “${view.name}”`, shows: { view: view.name, assignee: view.assigneeName }, versions: { [`library_views:${view.id}`]: digest(view.assigneeId) } };
+    },
+    lasting: "The view leaves the View menu; its entries don't change.",
+    run: (i, { db, principal }) => said(archiveView(db, i, viewActor(principal))),
   }),
 
   library_entry_set_tags: defineAction({

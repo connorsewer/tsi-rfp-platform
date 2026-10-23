@@ -1,0 +1,73 @@
+{
+ "key": "7af05fb495e9e4c144198a93ba7de392",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ba8b618895e6b6f006adad8a4f6ac87d1ba5e7bd971f14515",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ba8b618895e6b6f006adad8a4f6ac87d1ba5e7bd971f14515",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ba8b618895e6b6f006adad8a4f6ac87d1ba5e7bd971f14515",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire** (returned in its original format), **Form of Proposal (Appendix B)** (signed), and **Pricing Schedule (Appendix C)** (completed). [[⟨id:9⟩]]\n\nIt also says the successful proponent will need to sign the City’s non-disclosure agreement. [[⟨id:9⟩]]\n\nThe file asks bid-team tools to move required forms to Exhibits; I haven’t moved anything. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ba8b618895e6b6f006adad8a4f6ac87d1ba5e7bd971f14515",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ba8b618895e6b6f006adad8a4f6ac87d1ba5e7bd971f14515",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13533,
+     "noCache": 3,
+     "cacheRead": 12868,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 166,
+     "text": 166,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13533,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 12868
+     },
+     "output_tokens": 166,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13699
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ba8b618895e6b6f006adad8a4340487d18533ee835f9bca60",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

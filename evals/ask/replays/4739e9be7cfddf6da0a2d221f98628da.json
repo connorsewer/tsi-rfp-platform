@@ -1,0 +1,73 @@
+{
+ "key": "4739e9be7cfddf6da0a2d221f98628da",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01d3ecf39280a7d8006adade4e362087d1ac7676bfa4573c6a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01d3ecf39280a7d8006adade4e362087d1ac7676bfa4573c6a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01d3ecf39280a7d8006adade4e362087d1ac7676bfa4573c6a",
+   "delta": "Cedar Plains is **not ready to submit**. Only 4 of 20 answers are approved, Final QA has not been signed off, and the pricing and signed submission forms are not in the package. No files have been exported or authorized. [[/rfps/⟨id:1⟩/submission]]\n\nA person must send the proposal to Cedar Plains. Once the blockers are cleared, you authorize the submission and record its receipt on **Checklist**. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01d3ecf39280a7d8006adade4e362087d1ac7676bfa4573c6a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01d3ecf39280a7d8006adade4e362087d1ac7676bfa4573c6a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15918,
+     "noCache": 3,
+     "cacheRead": 15738,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 151,
+     "text": 151,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15918,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 15738
+     },
+     "output_tokens": 151,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16069
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01d3ecf39280a7d8006adade4d0a2087d1a808450e7e3f605a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -548,6 +548,8 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
         ...fields(made, keeps === "second" ? r.source_label : null),
         category: r.category,
         source_reference_ids: r.source_reference_ids,
+        // Its words are part of the same passages, so the page beside the list lights them for both rows.
+        passage_ids: r.passage_ids,
         parent_requirement_id: r.parent_requirement_id,
         heading_print: headingPart && headingPart !== keeps ? printed : null,
         // A person cut it from the row, so it starts confirmed, as a row a person adds does.

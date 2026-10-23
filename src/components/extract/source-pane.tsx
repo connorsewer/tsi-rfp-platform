@@ -248,7 +248,7 @@ export function PassageCrop({ rfpId, row, files, rows }: { rfpId: string; row: R
   const pdf = usePdf(width > 0 && src?.shape === "pdf" && file ? fileUrl(rfpId, file.package_item_id) : null);
   const lit = useMemo(() => new Set(row.passages), [row]);
   const page = pageOf(src, row);
-  if (!file || !row.passages.length) return null;
+  if (!file || !row.passages.length || row.passage_gone) return null;
 
   const boxes = src?.passages.filter((p) => lit.has(p.id)).flatMap((p) => p.boxes.filter((b) => b[0] === page)) ?? [];
   const crop: [number, number, number, number] | undefined = boxes.length

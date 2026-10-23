@@ -470,6 +470,13 @@
       "when": 1792539697468,
       "tag": "0066_heading_print",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "6",
+      "when": 1792546556621,
+      "tag": "0067_library_views",
+      "breakpoints": true
     }
   ]
 }

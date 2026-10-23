@@ -1,0 +1,23 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.10.0",
+  "prompt_hash": "85ac44f10d79a2a633e708ca3b9f3865d8bfe8f1f85f0bc2254173976920caf2",
+  "provider": "openai",
+  "recorded_at": "2026-10-23T05:38:43.007Z",
+  "cost_usd": 0.0030738000000000002,
+  "output": {
+    "status": "cannot_complete_safely",
+    "result": null,
+    "failure": {
+      "reason_code": "missing_source",
+      "summary": "The supplied sources do not establish whether TSI Canada reports eligible debt to credit reporting agencies or support an answer about its reporting process, agencies, update frequency, or delisting process.",
+      "missing_inputs": [
+        "Confirmed TSI Canada credit-reporting capability and eligibility criteria",
+        "Agencies to which TSI Canada reports",
+        "Standard reporting process and update frequency",
+        "Delisting process and timing"
+      ],
+      "required_human_action": "Obtain and approve a TSI Canada response covering these points before submitting Appendix E, cell F21."
+    }
+  }
+}
