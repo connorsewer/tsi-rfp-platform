@@ -1,0 +1,73 @@
+{
+ "key": "6dc3f59cf03631274234f809bad9d738",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_097b582fda3d2a70006adb6871df1887d1b849edd79351981f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_097b582fda3d2a70006adb6871df1887d1b849edd79351981f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_097b582fda3d2a70006adb6871df1887d1b849edd79351981f",
+   "delta": "Press the card to draft the proposal’s executive summary page from the RFP’s 15 answers. The run will be charged to your AI allowance and cannot be undone. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_097b582fda3d2a70006adb6871df1887d1b849edd79351981f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_097b582fda3d2a70006adb6871df1887d1b849edd79351981f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7335,
+     "noCache": 3,
+     "cacheRead": 7132,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7335,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 7132
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7409
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_097b582fda3d2a70006adb68705c8487d198bfeb2e094a7af9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

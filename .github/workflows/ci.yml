@@ -46,7 +46,8 @@ jobs:
   check:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 30 until 10-23; a slow apt mirror or runner can add minutes with no change to what is tested.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -170,10 +171,17 @@ jobs:
       - if: steps.plan.outputs.full == 'true'
         run: python3 docs/ui/check-contrast.py src/app/globals.css
       # G-31: the browser checks on the build above (docs/ui/accessibility.md). Chromium is cached by the
-      # Playwright version the lockfile pins; its system libraries are installed every run.
+      # Playwright version the lockfile pins. Its system libraries (mostly fonts) are installed every run,
+      # from .deb files cached by Playwright version and runner image: on 10-23 the runner's apt mirror took
+      # about a minute a font package, and install-deps ran past the job's limit on #740, #744 and #761.
+      # Cached files install the same packages with no apt-get update and no download. A new runner image
+      # starts from the last image's files; if they no longer install, install-deps runs as before and its
+      # files replace them.
       - if: steps.plan.outputs.full == 'true'
         id: playwright
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
       - if: steps.plan.outputs.full == 'true'
         id: browsers
         uses: actions/cache@v4
@@ -183,7 +191,24 @@ jobs:
       - if: steps.plan.outputs.full == 'true' && steps.browsers.outputs.cache-hit != 'true'
         run: npx playwright install chromium
       - if: steps.plan.outputs.full == 'true'
-        run: npx playwright install-deps chromium
+        id: debs
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/playwright-debs
+          key: playwright-debs-${{ steps.playwright.outputs.version }}-${{ steps.playwright.outputs.image }}
+          restore-keys: playwright-debs-${{ steps.playwright.outputs.version }}-
+      - if: steps.plan.outputs.full == 'true'
+        name: Install Chromium's system libraries
+        run: |
+          dir="$HOME/.cache/playwright-debs"
+          if compgen -G "$dir/*.deb" > /dev/null && sudo apt-get install -y --no-install-recommends --no-download "$dir"/*.deb; then
+            echo "Installed Chromium's system libraries from the cached .deb files."
+            exit 0
+          fi
+          npx playwright install-deps chromium
+          rm -rf "$dir" && mkdir -p "$dir"
+          cp /var/cache/apt/archives/*.deb "$dir"/ 2>/dev/null ||
+            echo "::warning::apt kept no .deb files, so the cache is empty and install-deps runs every run until the runner image changes."
       - if: steps.plan.outputs.full == 'true'
         timeout-minutes: 8
         run: npm run e2e
