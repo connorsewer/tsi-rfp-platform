@@ -54,7 +54,7 @@ export function OwnerInlineForm({
             const r = await assign(formData);
             return { ok: r.ok, message: r.ok ? "" : (r.error ?? "The owner wasn't recorded.") };
           },
-          { what: owner && lead ? "Owner and lead assigned" : owner ? "Owner assigned" : "Lead assigned", data: { owner, lead } },
+          { what: owner && lead ? "Deal owner and lead assigned" : owner ? "Deal owner assigned" : "Lead assigned", data: { owner, lead } },
         );
       }}
     >
@@ -65,7 +65,7 @@ export function OwnerInlineForm({
         <div className="mt-5 grid max-w-xl gap-4 @xl:grid-cols-2">
           {(
             [
-              ["opportunity_owner_id", "Opportunity owner", "Accountable for the pursuit", owner, setOwner],
+              ["opportunity_owner_id", "Deal owner", "The salesperson on the deal", owner, setOwner],
               ["rfp_lead_id", "RFP lead", "Runs the response day to day", lead, setLead],
             ] as const
           ).map(([name, text, help, value, set]) => (
@@ -95,7 +95,7 @@ export function OwnerInlineForm({
         )}
       </DetailScroll>
       <ActBar actor={actorName}>
-        <SubmitButton missing={ready ? null : "Choose an owner, a lead, or both."}>Assign</SubmitButton>
+        <SubmitButton missing={ready ? null : "Choose a deal owner, a lead, or both."}>Assign</SubmitButton>
       </ActBar>
     </form>
   );

@@ -63,7 +63,7 @@ describe("pins", () => {
     const [w] = await readItems(as(W1), [{ kind: "rfp", id: harbor.rfp_id }]);
     const [v] = await readItems(as(V1), [{ kind: "rfp", id: harbor.rfp_id }]);
     // The RFP reads as its header only, whoever asks.
-    expect((v as { data: unknown }).data).toEqual({ rfp: { name: "Harbor", issuer: "Harbor County", state: "drafting", due: null, submission_time_zone: null }, owner: null, lead: null, stage: "draft" });
+    expect((v as { data: unknown }).data).toEqual({ rfp: { name: "Harbor", issuer: "Harbor County", state: "drafting", due: null, submission_time_zone: null }, deal_owner: null, lead: null, stage: "draft" });
     expect(w.label).toBe("Harbor");
     expect(v.label).toBe("Harbor");
   });

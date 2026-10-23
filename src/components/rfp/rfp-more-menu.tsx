@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Ellipsis } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
+import { parseAsBoolean, useQueryState } from "nuqs";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { withAdmin } from "@/components/shell/admin-prompt";
@@ -63,7 +64,7 @@ export function RfpMoreMenu({
   rfpId: string;
   rfpName: string;
   details?: RfpDetailsEdit | null;
-  /** Offer "Change owner, lead or writer": a writer on an open RFP. */
+  /** Offer "Change deal owner, lead or writer": a writer on an open RFP. */
   assign?: boolean;
   /** Offer "How this stage works": an open RFP (a closed one has no work left to teach). */
   guide?: boolean;
@@ -80,6 +81,8 @@ export function RfpMoreMenu({
   const [pending, start] = useTransition();
   const [closing, setClosing] = useState(false);
   const [editing, setEditing] = useState(false);
+  // A "the RFP's details" link elsewhere (Draft › Proposal) opens this same form with ?details=true.
+  const [asked, setAsked] = useQueryState("details", parseAsBoolean);
   const [deleting, setDeleting] = useState(false);
   const [keep, setKeep] = useState("");
   const [why, setWhy] = useState<string>("withdrawn");
@@ -118,7 +121,7 @@ export function RfpMoreMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-auto min-w-44">
           {stageHref && <DropdownMenuItem render={<Link href={stageHref} />}>How this stage works</DropdownMenuItem>}
-          {assign && <DropdownMenuItem render={<Link href="?assign=1" scroll={false} />}>Change owner, lead or writer</DropdownMenuItem>}
+          {assign && <DropdownMenuItem render={<Link href="?assign=1" scroll={false} />}>Change deal owner, lead or writer</DropdownMenuItem>}
           {details && <DropdownMenuItem onClick={() => setEditing(true)}>Edit RFP details…</DropdownMenuItem>}
           {lifecycle && (stageHref || assign || details) && <DropdownMenuSeparator />}
           {canClose && (
@@ -158,7 +161,16 @@ export function RfpMoreMenu({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {details && <RfpDetailsDialog {...details} open={editing} onOpenChange={setEditing} />}
+      {details && (
+        <RfpDetailsDialog
+          {...details}
+          open={editing || !!asked}
+          onOpenChange={(open) => {
+            setEditing(open);
+            if (!open && asked) void setAsked(null);
+          }}
+        />
+      )}
 
       {remove && (
         <DeleteRecord

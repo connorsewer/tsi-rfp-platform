@@ -147,7 +147,7 @@ export function SendFeedback() {
       </Tip>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          className="max-h-[85vh] overflow-y-auto sm:max-w-lg [&>*]:min-w-0"
+          className="max-h-[85vh] sm:max-w-lg"
           onPaste={(e) => {
             const file = [...e.clipboardData.files].find((f) => PICTURE_TYPES.includes(f.type));
             if (file) {

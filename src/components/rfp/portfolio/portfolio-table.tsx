@@ -89,7 +89,7 @@ function RowMenu({ row, acts }: { row: PortfolioRow; acts: RowActs }) {
         </DropdownMenuItem>
         {acts.onOwner && (
           <DropdownMenuItem onClick={() => acts.onOwner?.(row.rfp_id)}>
-            Assign an owner and lead <DropdownMenuShortcut>A</DropdownMenuShortcut>
+            Assign a deal owner and lead <DropdownMenuShortcut>A</DropdownMenuShortcut>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => acts.onCopyLink(row.rfp_id)}>Copy link</DropdownMenuItem>
@@ -139,7 +139,7 @@ function useColumns(nowIso: string, acts: RowActs) {
       }),
       helper.accessor("owner_name", {
         id: "owner",
-        header: "Owner",
+        header: "Deal owner",
         cell: (c) => {
           // One Owner cell. The lead shows only when it's someone else.
           const r = c.row.original;
@@ -322,6 +322,9 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
   return (
     <ul aria-label="RFPs in priority order" className="flex flex-col border-t border-border">
       {rows.map((r) => {
+        // The Next action cell's own due word, as at 1280 (rule 6: not when the deadline already says it).
+        const due = !r.blocker && r.next_action_due_at ? dueInLabel(r.next_action_due_at, now) : null;
+        const ownDue = due !== null && !(r.submission_deadline !== null && due === dueInLabel(r.submission_deadline, now, r.submission_timezone)) ? due : null;
         return (
           <li key={r.rfp_id}>
             <Link
@@ -338,6 +341,7 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
                 {/* The same schedule word the desktop Stage cell carries; priority is in the row order at both widths. */}
                 {r.schedule && <span className="shrink-0 text-meta text-muted-foreground">{SCHEDULE_WORD[r.schedule]}</span>}
                 <span className={cn("min-w-0 truncate text-meta", !r.next_action && "text-muted-foreground")}>{r.blocker ? `Blocked: ${r.blocker}` : (r.next_action ?? "Nothing open")}</span>
+                {ownDue && <span className="shrink-0 text-meta text-muted-foreground">{ownDue}</span>}
               </span>
             </Link>
           </li>

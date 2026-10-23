@@ -5,7 +5,7 @@ import { AnswerExhibits, TieAnExhibit, UploadSlot } from "@/components/exhibits/
 import { exhibitsOf, figuresOf, questionsOf } from "@/lib/exhibits/read";
 import { AnswerFigures, FiguresProvider } from "@/components/exhibits/answer-figure";
 import { PutAGraphic } from "@/components/exhibits/put-graphic";
-import { withoutFigures } from "@/lib/exhibits/figures";
+import { plainText } from "@/lib/text/rich";
 import { Spinner } from "@/components/ui/spinner";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
@@ -93,6 +93,7 @@ import { seesRfpEdits } from "@/lib/shell/who-can";
 import { libraryScopeLine } from "@/lib/draft/library-scope";
 import { leadInOf } from "@/lib/write/lead-in";
 import { LeadInNote } from "@/components/write/lead-in-note";
+import { notDrafted } from "@/lib/write/not-drafted";
 
 
 export const metadata = { title: "Answers · Signet" };
@@ -158,7 +159,7 @@ export default async function WriteAnswersPage({
             icon={ClipboardCheck}
             className="px-0"
             title="Nothing waiting for approval."
-            body={todraft ? `${count(todraft, "question")} still ${todraft === 1 ? "needs" : "need"} a draft.` : undefined}
+            body={todraft ? `${notDrafted(todraft)}.` : undefined}
             action={todraft ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
           />
         )}
@@ -189,7 +190,7 @@ export default async function WriteAnswersPage({
         ? held.count > 0
           ? `${held.count === 1 ? "1 question waits" : `${held.count} questions wait`} on ${held.words === held.count ? "scanned pages" : held.words > 0 ? "the requirements list or scanned pages" : "the requirements list"}${tail}`
           : `Every question the library can answer has a draft${tail}`
-        : `${remaining} without a draft${tail}`;
+        : `${notDrafted(remaining)}${tail}`;
 
   const r = detail.requirement;
   // D-222: the RFP's exhibits, split into the ones tied to this answer and the rest.
@@ -472,7 +473,7 @@ export default async function WriteAnswersPage({
                   </h2>
                   <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-table">
                     <div className="flex items-baseline gap-2">
-                      <span className="shrink-0 text-muted-foreground">Owner</span>
+                      <span className="shrink-0 text-muted-foreground">Writer</span>
                       <OwnerPicker
                         key={r.requirement_id}
                         ownerName={
@@ -484,6 +485,7 @@ export default async function WriteAnswersPage({
                         }
                         ownerId={r.owner_id}
                         people={owners}
+                        noun="writer"
                         assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
                       />
                     </div>
@@ -574,10 +576,10 @@ export default async function WriteAnswersPage({
                       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-table text-muted-foreground">
                         <span className="tabular-nums">
                           Version {item.version} ·{" "}
-                          {withoutFigures(item.response_text).length.toLocaleString()}{" "}
+                          {answerLength(item.response_text).toLocaleString()}{" "}
                           characters
                           {r.character_limit &&
-                          withoutFigures(item.response_text).length > r.character_limit
+                          answerLength(item.response_text) > r.character_limit
                             ? " (over the limit)"
                             : ""}
                           {item.edited_by
@@ -721,3 +723,6 @@ export default async function WriteAnswersPage({
     </FiguresProvider>
   );
 }
+
+/** The count the editor shows and the limit checks read: no formatting marks, no citation markers, no graphics (D-276). */
+const answerLength = (text: string) => stripMarkers(plainText(text)).length;

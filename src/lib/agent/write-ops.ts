@@ -2,6 +2,7 @@ import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { extracted_fields, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { label } from "@/lib/rfp/labels";
+import { actorName } from "@/lib/shell/people";
 import { checkAnswer, checkInBackground } from "@/lib/draft/check-answer";
 import { draftAll, estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
 import { closedRefusal, currentDraft, draftingRefusal, draftResponse } from "@/lib/draft/draft";
@@ -258,7 +259,7 @@ export const PROPOSE_OPS: Op[] = [
     input: { rfp_id: z.string(), requirement_ids: z.array(z.string()).min(1), owner_id: z.string().nullable(), dry_run: dryRun },
     run: ({ db, agent, correlation_id }, { rfp_id, requirement_ids, owner_id, dry_run }) => {
       if (dry_run) return { would: "assign", questions: requirement_ids.length, owner_id };
-      return assignQuestionOwners(db, { rfp_id, scope: { kind: "questions", requirement_ids }, owner_id, actor_id: agent.actor_id, reason: `Set by ${agent.actor_id} for ${agent.on_behalf_of}`, ...asAgent(correlation_id) });
+      return assignQuestionOwners(db, { rfp_id, scope: { kind: "questions", requirement_ids }, owner_id, actor_id: agent.actor_id, reason: `Set by the agent key ${agent.name} for ${actorName(agent.on_behalf_of)}`, ...asAgent(correlation_id) });
     },
   }),
   define({

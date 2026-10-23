@@ -1,0 +1,93 @@
+{
+ "key": "2199d85769b2009aea85f1de6f48537a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0580d6673b9e0aab006adb164db45887d1b56a27f05ce3ecb6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0580d6673b9e0aab006adb164db45887d1b56a27f05ce3ecb6",
+     "reasoningEncryptedContent": "gAAAAABq2xZNbxUzy20u6UW4RQ_bNKtBd9kLal6sVnsknNLZi6KBoNHw6mC4a_K1tUVI_ZqmNd5A2-6ioqnhNW0bGpb6qDo0JRzWK6vxCkKrM72-ziNoTAr-lconoQ9ZDEeVTssBFdI8tfq4uvGhQ9M2b7VgRaxrL3zVX0510Ml5aRUz4lKhNPmotSZoxHsfYZjJ31M2PVZCUeli2nh4yZ7JEnlwt_YGVtdRMDsP9lnAj3GefhUscChILeLNn1N8Ny7BH952pfB1dKuXU1ND9-rc-6AmT3EaWSuNdjQoNRgcBo3BL49nFgoAQXOBNMuTx6Y_A08uVYioG48xJJkWnnW6yZSgcG7-uwZU8mSohXgDYc2Y7Vd8vxqDvX1Yp917PbFUS4ZB3caVwvG-hrhRTmq2aeFE1kaeCYLwO_Q-THHCPuOYQIuUAOmUgsr6Dz55kHeNV0XhMdvc0OwmgscI4n4F5VHyXN8XNaj6uhI88CCzTewklAxO7XIAkujuF4EDFjLAuREZRJHyCu0xKNjPXm4dinLfeXjTNbBZ4z1BdIdWFZ3kBxUPafOMa9PvzVjc1GSMngJxcj8ldxsAJdnJuY-efeXnj2iloL2LlEF17CZLaF7gU-okInp6_yDc_oQcG2l66pezUtO5T7Po1uSauF6tKDYGZXBA0stBgXjAlZU8hU3UoBCqAXKpGkIFjQ8N2ORk68g7GrTCuAOyK3OyN6y2WqTlWAMVOEZdgqbYU8S6fhyHKGJnUFrGBEtI-PjbQ0IKdDQ7jG2QVkxGa2r5nobc4w7pweXXx76eVkoPfI-nD4yNCWvAFvVlYTMvq43_p-pKuiCUXG3WU1BE9k3Oh1qSpMESEljqz1F9OrTF-4rhDa_YkHe-wcFutiklUVr-UohgtrG9zrgmpb2Uqm4gHHCYzSNvDBNgqaeRa-GFSrY7KqODyjxFKP58m1DcsxiWD-6lO7YbYC_CbiUPoX4B0VqVSXngF3ABJzHWoN-ZGcAOa-izatEqYLITVJmIOvi1VReNOW-V3tfXvMwNwly8o6sKg5NHaDP6q2g_86GbzhV2GnSGFH7jJFTw0V2x1ZypvDUKxkNP5_eTsJ7kGBCXNIy0h0e2Hy3MaSNH90B9gzvsIFEHfzzryyn6_77tc7cn88094jfLZwCbWWcPNxbQoQUUhmPr20CDkBNzDz67dEaqVgnteSYk1J2llDZ3klWKBFO-66SN4_8Q"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0580d6673b9e0aab006adb164db45887d1b56a27f05ce3ecb6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0580d6673b9e0aab006adb164db45887d1b56a27f05ce3ecb6",
+     "reasoningEncryptedContent": "gAAAAABq2xZOVMeD1zwEVVKUu0b0K_KubAlr0d-FwhLpk-eGqhb1MhckepVtYGeu-ypMbddiSCGifnlNBTUhN3VNVtzEYg_LYKecSjO0VUxTsIH-z-ufQhKS8YkHXtUplxVmPTePf2Kz3wK0QOUAP2Y5GXBROKbMsLpnFUmNem-tJTrxNpDAGV8bcCANG0EP7XEts0Sgv7_G2Uytibks_molzUH04NUzhdG8TP5mf5-4DLi-cghK3RM9l-864YbWw3YLS1STMzC9SmuLQ-UAZQSA8mQthW8F7SFCC8z2S4YiAfQFXb0dZUt_WqOwkRmWKHhMy3B2OKqB90xqJ5nTgzjI1nUnr_7TRYcKYXrnxPS1bRGjKfQSpNCskxdx5-urcRHISs1G2Q2yfBJmMlUfSAGlHRgKFUui8abWd_9wsvhBftSg8wOnXLMMNYdbqj59krihpcIFiFi7STdN1LEZmpHUDY7x-ZbrzBrHpke9oDxqLMHOmk4PnwIS8MawPqSLexjMXvpTCWzAANItDERCeP8-pFNY5lDQCGNc-aa6bWUYkh2diPx3rAS-YLql7LgTKut0F6KaBxrAscAci8oRRL_XmRELGtRZjJnVntgOjzaCsH8JK0xLhVi5qcMlESxRHxHSsRGyNoKMHJKOZJssaMnxpOr1d7qkTIash9mpjoJHx2uaYD7sCCsvikaDBzd3yx2LzAKIOBbqE4eWZxvvty7dAGNU_R4fP6OE9mn0kfJejx6vW2M7yXp7ZDKicB80DF86PEZFcUC7wMJf8wl3Y0h7ZcV1HZyI7SXozyBVJiOWqVivsE1wZMxlN63FplNkQKs8VEhh4SmXx3Ewl-omx8jEzhlwHuJylNNCqynREXqgZhIFvxfeUlMA7BbC_oLw6wQX7g9We6fOpkS5ktNQRJdcn1Urk4muyZtcMRZR8kaX9IT_zz74gzOdSTDWySs-4SyGgX2FggtaarhVU9IWZP8-tohrbmAScnxjX9Bw0PtrAfxdDWYJvbOIvn02oQv2Q8i3xVzuaE0N4I7mFvYcTB1CdRNnDcSFImjL2IMOa3o7MOqBuIjEQCUo90vVBw6TP7gK2IJdsCQTNenvHiwVxXKqXbuKm13M2O7LnVov30A40jfVWOAMoT5KaQTAyASOXo2lAQOyCT-ZBN9a_G7LBB6YTMrOIeZWjVaazsDBn0fOlLf2J-0Oj0kpcgkUkkU_8KeL-BAiFJOQeWtLqNHvuIoA3BymtPjpY3J0YIx5afqL40xNXMH-CXmMplv5D2dcsqIyrQRWhXf7Zo68MwQSmfjLrIDHNtLpjbZt6oy7YhmRKjmV4ivf4jVrmVFVkmgvX08x5yiEwT3ypnD24AVV9ey9RMjvryI4uoNRaxHMaX-a2Cj3CJwNlvH5GFkWP2CYF5BmQlpOojkVgBck-luiXxDTnCqYtERNhRghOYOzuKzBioWTu2APEU59GxxJBLghEilb8iOEvMl3EyNnYPch3uv0JBx_zAlJ6d9Inhkb7Oy7cEj4KWOShlh7s7MrF8ptiaALBYw9nCDJRveVrQs_TeZCZpqMZvpluyq5sr25EBAaoHymi4wxCPPxrPK44uEfG8JUxVnLlqe6yyq7BspxtSVO340alvtxg6dy8P8DsspG__gzdkVfGvxHqV3kavFe5XMRQxbzji1ddDI4OA8gnWVqpvxGj3ZrcXljgeo4KS3TGRfqwgaGhEo="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Yo5GcNydiPPskfPvbalEAVYW",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Yo5GcNydiPPskfPvbalEAVYW",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:13⟩\",\"open_question\":\"How quickly must we notify Cedar Plains of a data breach, and from what point does that notification period start?\",\"domain\":null,\"to\":\"⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Yo5GcNydiPPskfPvbalEAVYW"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Yo5GcNydiPPskfPvbalEAVYW",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:13⟩\",\"open_question\":\"How quickly must we notify Cedar Plains of a data breach, and from what point does that notification period start?\",\"domain\":null,\"to\":\"⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0580d6673b9e0aab006adb164e1d1487d19dce1fe8e50794d5"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14201,
+     "noCache": 3,
+     "cacheRead": 11577,
+     "cacheWrite": 2621
+    },
+    "outputTokens": {
+     "total": 159,
+     "text": 137,
+     "reasoning": 22
+    },
+    "raw": {
+     "input_tokens": 14201,
+     "input_tokens_details": {
+      "cache_write_tokens": 2621,
+      "cached_tokens": 11577
+     },
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "reasoning_tokens": 22
+     },
+     "total_tokens": 14360
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0580d6673b9e0aab006adb164cd45087d193c0591d8de2f919",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

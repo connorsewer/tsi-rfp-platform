@@ -13,6 +13,7 @@ import { LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES, signersFor } from "@/li
 import { takesWord } from "@/lib/export/takes-word";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { signInOn } from "@/lib/shell/actor";
 import { checkAsksAction, confirmSummaryWordsAction, editAsksAction, markAskAction, redraftSummaryAct, saveProposalAct, undoAsksEditAction } from "./actions";
 import { asksView } from "@/lib/export/proposal/asks";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -82,6 +83,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         save={saveProposalAct.bind(null, rfp_id) as never}
         canDownload={canDraft}
         clientShort={rfp.client_short_name}
+        canEditDetails={!signInOn() || (await me()).role === "super_admin"}
         summaryFrom={summaryQuestion(db, rfp_id)}
         summaryRead={summaryRead(db, rfp_id)}
         summarySaidBy={said ? actorName(said.actor_id, peopleNames(db)) : null}

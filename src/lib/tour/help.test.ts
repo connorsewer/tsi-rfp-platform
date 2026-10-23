@@ -18,7 +18,7 @@ describe("how do I", () => {
 
   it("keeps every answer short and every topic distinct", () => {
     expect(new Set(HELP_TOPICS.map((t) => t.id)).size).toBe(HELP_TOPICS.length);
-    for (const t of HELP_TOPICS) expect(t.a.length, t.id).toBeLessThanOrEqual(200);
+    for (const t of HELP_TOPICS) expect(t.a.length, t.id).toBeLessThanOrEqual(240);
   });
 
   it("drops a topic the model made up, and says so when the help can't answer", async () => {

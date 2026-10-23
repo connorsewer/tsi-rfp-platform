@@ -28,6 +28,7 @@ export function OwnerPicker({
   assign,
   suggestion,
   openKey,
+  noun = "owner",
 }: {
   ownerName: string | null;
   /** D-206: the owner's id, so their disc keeps the hue it has everywhere else. */
@@ -38,8 +39,11 @@ export function OwnerPicker({
   suggestion?: ({ person_id: string; name: string; backup: string | null } & SuggestionBasis) | null;
   /** A key that opens the picker while it is closed ("o" on Triage's Requirements). Save is then outline: the pane holds its own primary. */
   openKey?: string;
+  /** What the person is called here: an entry's "owner", a question's "writer". */
+  noun?: string;
 }) {
   const canWrite = useCanWrite();
+  const Noun = noun[0].toUpperCase() + noun.slice(1);
   const [open, setOpen] = useState(false);
   const [owner, setOwner] = useState("");
   const [reason, setReason] = useState("");
@@ -57,7 +61,7 @@ export function OwnerPicker({
       const r = await assign({ owner_id: ownerId, reason: why });
       if (!r.ok) return setError(r.message);
       // The suggestion took one click, so one click takes it back: the entry has no owner again.
-      if (suggested) toast(`${suggested} is now the owner.`, { action: { label: "Undo", onClick: () => void unOwn(suggested) } });
+      if (suggested) toast(`${suggested} is now the ${noun}.`, { action: { label: "Undo", onClick: () => void unOwn(suggested) } });
       else toast(r.message);
       setOpen(false);
       setOwner("");
@@ -69,12 +73,12 @@ export function OwnerPicker({
 
   const unOwn = async (name: string) => {
     const r = await assign({ owner_id: null, reason: UNDO_REASON });
-    if (r.ok) toast(`${name} is no longer the owner.`);
+    if (r.ok) toast(`${name} is no longer the ${noun}.`);
     else toast.error(r.message);
     router.refresh();
   };
 
-  useKeys(openKey ? [{ keys: openKey, label: "Assign the owner", enabled: canWrite && !open, run: () => setOpen(true) }] : [], { group: "Owner" });
+  useKeys(openKey ? [{ keys: openKey, label: `Assign the ${noun}`, enabled: canWrite && !open, run: () => setOpen(true) }] : [], { group: Noun });
 
   // D-206: the owner as a person, their disc beside the name; the name is printed, so the disc stays quiet.
   const shown = ownerName ? (
@@ -83,7 +87,7 @@ export function OwnerPicker({
       {ownerName}
     </span>
   ) : (
-    <span className="text-muted-foreground">No owner yet</span>
+    <span className="text-muted-foreground">No {noun} yet</span>
   );
 
   // A viewer reads who owns it; changing it is a writer's act.
@@ -110,7 +114,7 @@ export function OwnerPicker({
               onClick={() => submit(suggestion.person_id, suggestionReason(suggestion), suggestion.name)}
               className={cn(LINK_INLINE, "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] disabled:opacity-60")}
             >
-              Make {suggestion.name} owner
+              Make {suggestion.name} {noun}
             </button>
           </p>
         )}
@@ -132,7 +136,7 @@ export function OwnerPicker({
       }}
     >
       <label htmlFor={sid} className="sr-only">
-        Owner
+        {Noun}
       </label>
       <ChoiceSelect
         id={sid}
@@ -158,11 +162,11 @@ export function OwnerPicker({
       )}
       <div className="flex flex-wrap items-center gap-2">
         <SubmitButton missing={owner ? null : "Choose a person to save."} pending={pending && !clearing} keys={null} primary={false} variant={openKey ? "outline" : undefined} className="h-7 gap-1" hintClassName="order-last basis-full">
-          Save owner
+          Save {noun}
         </SubmitButton>
         {ownerName && (
           <Button type="button" size="sm" variant="ghost" disabled={pending && !clearing} pending={pending && clearing} onClick={() => submit(null)}>
-            Clear owner
+            Clear {noun}
           </Button>
         )}
         <Button type="button" size="sm" variant="ghost" onClick={() => (setOpen(false), setError(null))}>

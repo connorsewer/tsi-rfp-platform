@@ -12,7 +12,8 @@ import { headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, pri
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { destinations, leavesWord } from "@/lib/extract/destinations";
 import { uploadedExhibits } from "@/lib/exhibits/exhibit-place";
-import { labelFixer } from "@/lib/rfp/source-label";
+import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
+import { printable } from "@/lib/text/printable";
 import { crmBuyerContact, crmDealOwner } from "@/lib/rfp/crm-tracked";
 import { foundField } from "@/lib/decide/kickoff";
 import { personMatcher } from "@/lib/rfp/zoho-import";
@@ -489,6 +490,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   const rows = inDocumentOrder(db, rfp_id);
   const latest = latestResponses(db, rfp_id);
   const fix = labelFixer(db, rfp_id);
+  const printed = printedLabels(db, rfp_id);
   // D-261: a heading that doesn't print is left out, and one inside the response only takes a TSI Heading.
   const { paths, levels, inside } = printedOutline(rows, printOf(headingPrints(db, rfp_id, { rows })));
   const bullets = bulletRows(db, rows);
@@ -501,16 +503,17 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   for (const q of rows) {
     if (isHeading(q) || q.kind !== "question") continue;
     if (leavesWord(places.get(q.requirement_id))) continue;
-    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, fix), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
+    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, printed), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
-    if (lead) body.push({ kind: "lead_in", label: lead.label, text: lead.text });
+    if (lead) body.push({ kind: "lead_in", label: lead.label, text: printable(lead.text) });
     const found = latest.get(q.requirement_id);
     const answer = found && (answers === "latest" || found.status === "approved" || found.status === "final") ? found : undefined;
     const label = fix(q.source_label);
     body.push({
       kind: "question",
-      label,
-      text: q.requirement_text,
+      // "A." as the RFP prints it, before the question's words (Nikki, RIHCA 2026-10-21).
+      label: printed(q),
+      text: printable(q.requirement_text),
       ...(bullets.has(q.requirement_id) ? { bullet: true } : {}),
       answer: {
         tag: formatTag({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "s" }),
