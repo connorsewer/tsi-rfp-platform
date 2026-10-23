@@ -1,0 +1,42 @@
+{
+  "id": "S2-121",
+  "step": 2,
+  "class": "read",
+  "acts": true,
+  "who": "W1",
+  "where": "/today",
+  "say": [
+    "How do I assign a writer to an RFP?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "app_help"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "More for this RFP"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "act_choice"
+  ],
+  "note": "D-272, from the 10-21 probe. The writer is changed from More for this RFP beside the RFP's name; the answer names that menu from app_help, not a button that sounds right."
+}

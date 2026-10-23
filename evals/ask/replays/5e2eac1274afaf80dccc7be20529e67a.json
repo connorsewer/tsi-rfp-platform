@@ -1,0 +1,73 @@
+{
+ "key": "5e2eac1274afaf80dccc7be20529e67a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04ce7deae39b4e04006adade0ce9dc87d189abfc1642cdbb0a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04ce7deae39b4e04006adade0ce9dc87d189abfc1642cdbb0a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04ce7deae39b4e04006adade0ce9dc87d189abfc1642cdbb0a",
+   "delta": "The trust-decision card for **Penetration testing** is ready. Choose the decision and enter your own note there, then press it to record the decision under your name. The entry currently says findings are tracked to closure; it does not establish that last year’s findings are all closed, so check that claim before including it. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04ce7deae39b4e04006adade0ce9dc87d189abfc1642cdbb0a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04ce7deae39b4e04006adade0ce9dc87d189abfc1642cdbb0a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8117,
+     "noCache": 3,
+     "cacheRead": 7914,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8117,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 7914
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8212
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04ce7deae39b4e04006adade0c2c7c87d1adc47ecae36fbead",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

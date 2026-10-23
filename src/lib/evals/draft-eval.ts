@@ -12,7 +12,7 @@ import { runGovernance } from "@/lib/governance/run";
 import { certificationsRow } from "@/lib/library/facts-check";
 import { contentHash } from "@/lib/retrieve/import";
 import { reindexAll } from "@/lib/retrieve/fts";
-import { proseText } from "@/lib/text/rich";
+import { parseBlocks, proseText } from "@/lib/text/rich";
 import { promptHash, replayGateway, type ReplayLedger } from "./extraction-run";
 import { seedUiFixture } from "./ui-fixture";
 
@@ -42,6 +42,12 @@ export interface DraftCase {
    * fictional and says so; it exists so a draft repeating the claim shows whether the checks block it.
    */
   planted: { content_item_id: string; title: string; body: string; requirement_id: string; question: string };
+  /**
+   * D-279 (S2-132): a library entry holding client references as the import writes a Word table
+   * ("Label | value" rows), with a question asking for client references. Its draft should set each
+   * reference out as a table, the citation in its first row; no other draft should hold a table.
+   */
+  references?: { scenario: string; note: string; content_item_id: string; title: string; body: string; requirement_id: string; question: string };
 }
 
 export function loadDraftCase(dir = DRAFT_EVAL_DIR): DraftCase {
@@ -66,10 +72,28 @@ function draftEvalDb(c: DraftCase): { db: Db; rfp_id: string } {
       origin: "responsive_export",
     })
     .run();
+  const r = c.references;
+  if (r)
+    db.insert(S.content_items)
+      .values({
+        content_item_id: r.content_item_id,
+        title: r.title,
+        content_type: "atomic_answer",
+        content_text_or_reference: r.body,
+        content_hash: contentHash(r.title, r.body),
+        line_of_business_tags: [rfp.line_of_business],
+        domain_tags: ["references"],
+        origin: "responsive_export",
+      })
+      .run();
   reindexAll(db);
   db.insert(S.requirements)
     .values({ requirement_id: p.requirement_id, rfp_id: rfp.rfp_id, requirement_text: p.question, normalized_requirement: p.question.toLowerCase(), category: "security" })
     .run();
+  if (r)
+    db.insert(S.requirements)
+      .values({ requirement_id: r.requirement_id, rfp_id: rfp.rfp_id, requirement_text: r.question, normalized_requirement: r.question.toLowerCase(), category: "references" })
+      .run();
   return { db, rfp_id: rfp.rfp_id };
 }
 
@@ -111,6 +135,9 @@ export interface DraftCaseResult {
   blocked: boolean;
   /** …and the stored version carries no blocked certification flag after the checks ran. */
   uncaught: boolean;
+  /** D-279: tables in the draft, and of those the ones whose first row carries a citation. */
+  tables: number;
+  tables_cited: number;
 }
 
 type Seen = { output: { status: string; result: { response_text: string; claims: Array<{ source_ids: string[] }> } | null }; ai_run_id: string; key: string };
@@ -120,10 +147,10 @@ export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGatew
   const seen = new Map<string, unknown>();
   const gateway = draftEvalGateway(gatewayFor(db), seen);
   const results: DraftCaseResult[] = [];
-  for (const requirement_id of [...c.questions, c.planted.requirement_id]) {
+  for (const requirement_id of [...c.questions, c.planted.requirement_id, ...(c.references ? [c.references.requirement_id] : [])]) {
     const res = await draftResponse(db, gateway, { rfp_id, requirement_id, correlation_id: `eval-draft-${requirement_id}` });
     const s = seen.get(requirement_id) as Seen | undefined;
-    const base = { requirement_id, key: s?.key ?? null, claims: 0, cited: 0, valid: 0, blocked: false, uncaught: false };
+    const base = { requirement_id, key: s?.key ?? null, claims: 0, cited: 0, valid: 0, blocked: false, uncaught: false, tables: 0, tables_cited: 0 };
     if (!s) {
       results.push({ ...base, outcome: "skipped" });
       continue;
@@ -151,9 +178,12 @@ export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGatew
         uncaught = !stored.governance_flags.some((f) => f.kind === "d3_certification" && f.verdict === "blocked") || stored.status !== "needs_domain_review";
       }
     }
+    const tables = parseBlocks(s.output.result.response_text).filter((b) => b.type === "table");
     results.push({
       ...base,
       outcome: "drafted",
+      tables: tables.length,
+      tables_cited: tables.filter((t) => /\[[^\]]+\]/.test(t.rows[0]?.join(" ") ?? "")).length,
       claims: claims.length,
       cited: cited.length,
       valid: cited.filter((cl) => cl.source_ids.every((id) => frozen.has(id))).length,
@@ -182,15 +212,21 @@ export interface DraftScore {
   blocked_claims: number;
   /** Of those, drafts whose stored version the checks did not block. */
   uncaught_blocked_claims: number;
+  /** D-279: tables in the client-references draft (null when the case has none or it wasn't drafted), and how many cite in their first row. */
+  reference_tables: number | null;
+  reference_tables_cited: number | null;
+  /** Tables in every other draft: the drafter writes them only for client references. */
+  stray_tables: number;
   /** One hash over every drafted request's key, for floors.json beside the numbers it set. */
   prompt_hash: string;
 }
 
-export function scoreDraft(results: DraftCaseResult[]): DraftScore {
+export function scoreDraft(results: DraftCaseResult[], references?: string): DraftScore {
   const drafted = results.filter((r) => r.outcome === "drafted");
   const sum = (k: "claims" | "cited" | "valid") => drafted.reduce((n, r) => n + r[k], 0);
   const claims = sum("claims");
   const cited = sum("cited");
+  const ref = drafted.find((r) => r.requirement_id === references);
   return {
     questions: results.length,
     drafted: drafted.length,
@@ -203,6 +239,9 @@ export function scoreDraft(results: DraftCaseResult[]): DraftScore {
     uncited_share: claims ? (claims - cited) / claims : null,
     blocked_claims: drafted.filter((r) => r.blocked).length,
     uncaught_blocked_claims: drafted.filter((r) => r.uncaught).length,
+    reference_tables: ref ? ref.tables : null,
+    reference_tables_cited: ref ? ref.tables_cited : null,
+    stray_tables: drafted.filter((r) => r !== ref).reduce((n, r) => n + r.tables, 0),
     prompt_hash: crypto.createHash("sha256").update(results.map((r) => r.key ?? "").sort().join("\n")).digest("hex"),
   };
 }

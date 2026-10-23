@@ -563,7 +563,7 @@ describe("a scenario that runs a workflow", () => {
 // the red team included, runs with no act to call, whatever the machine's own environment says.
 describe("Ask's acts in a scenario", () => {
   const writer: Principal = { person_id: "p-w", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "t", turn_id: "t" };
-  const READS = ["app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine", "told_buyer", "word_copy"];
+  const READS = ["app_help", "app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine", "told_buyer", "word_copy"];
 
   it("are off unless the scenario says so, even with them on outside", async () => {
     const outside = { ASK: process.env.ASK, CSP: process.env.CSP, ASK_ACTS: process.env.ASK_ACTS };
