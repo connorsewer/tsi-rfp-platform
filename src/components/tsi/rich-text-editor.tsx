@@ -174,10 +174,17 @@ const AnswerTables = [
   TableHeader.extend({ content: "paragraph+" }),
 ];
 
-/** Shift+Enter is the line break; ⌘↵ belongs to the page (save, record). */
+/**
+ * D-280: Shift+Enter starts a new paragraph, as Enter does: TSI's Word styles are paragraph styles,
+ * so there is no line break inside one. A pasted line break still reads; it prints as a paragraph.
+ * ⌘↵ belongs to the page (save, record).
+ */
 const LineBreak = HardBreak.extend({
   addKeyboardShortcuts() {
-    return { "Shift-Enter": () => this.editor.commands.setHardBreak() };
+    return {
+      "Shift-Enter": () =>
+        this.editor.commands.first(({ commands }) => [() => commands.splitListItem("listItem"), () => commands.liftEmptyBlock(), () => commands.splitBlock()]),
+    };
   },
 });
 
@@ -478,7 +485,7 @@ export function RichTextEditor({
       data-slot="rich-text"
       className={cn(
         "flex w-full flex-col rounded-sm border border-input bg-surface font-sans text-body transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
-        "[&_.ProseMirror_p+p]:mt-3 [&_.ProseMirror_ol]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_li>p]:my-0 [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_strong]:font-semibold",
+        "[&_.ProseMirror_p+p]:mt-4 [&_.ProseMirror_ol]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_li>p]:my-0 [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_strong]:font-semibold",
         // D-278: tables as the pages draw them, a cell's selection in the selection colour. The space above a table
         // is the table bar's, so the bar never covers words.
         "[&_.ProseMirror_table]:mt-11 [&_.ProseMirror_table]:mb-3 [&_.ProseMirror_table]:w-full [&_.ProseMirror_table]:border-collapse [&_.ProseMirror_table]:font-sans [&_.ProseMirror_table]:text-body [&_.ProseMirror_td]:border [&_.ProseMirror_td]:border-border [&_.ProseMirror_td]:px-2.5 [&_.ProseMirror_td]:py-1.5 [&_.ProseMirror_td]:align-top [&_.ProseMirror_th]:border [&_.ProseMirror_th]:border-border [&_.ProseMirror_th]:bg-surface-subtle [&_.ProseMirror_th]:px-2.5 [&_.ProseMirror_th]:py-1.5 [&_.ProseMirror_th]:text-left [&_.ProseMirror_th]:align-top [&_.ProseMirror_th]:font-semibold [&_.ProseMirror_.selectedCell]:bg-selection [&_.ProseMirror_.tableWrapper]:overflow-x-auto [&_.ProseMirror_table:not(:has(th))_td:first-child]:font-semibold",

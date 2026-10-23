@@ -196,10 +196,16 @@ function fillParagraph(xml: string, f: ProposalFields, word = "RFP"): string {
   return xml;
 }
 
+/** A line's runs. D-280: never a line break (w:br); a line of its own is a paragraph of its own. */
 function runsOf(text: string): Run[] {
+  const spans = parseInline(text.replace(/\n/g, " "));
+  return (spans.length ? spans : [{ text: "" }]).map((s) => ({ text: s.text, bold: s.bold, italic: s.italic }));
+}
+
+/** D-278: a table cell's runs. A line break inside a cell (stored "<br>") stays a w:br, as agreed for D-280. */
+function cellRuns(text: string): Run[] {
   return text.split("\n").flatMap((line, i) => {
-    const spans = parseInline(line);
-    const runs: Run[] = (spans.length ? spans : [{ text: "" }]).map((s) => ({ text: s.text, bold: s.bold, italic: s.italic }));
+    const runs = runsOf(line);
     if (i > 0) runs[0] = { ...runs[0], br: true };
     return runs;
   });
@@ -371,7 +377,7 @@ export function answerTable(t: TableBlock): string {
   const rows = t.rows.map((r, i) => {
     const head = t.header && i === 0;
     const cells = Array.from({ length: width }, (_, c) => {
-      const runs = runsOf(r[c] ?? "");
+      const runs = cellRuns(r[c] ?? "");
       const label = labels && c === 0;
       const proto = head ? styleProto("TSITableHeader") : label ? { ...styleProto("TSITableText"), rPr: `<w:rPr><w:b/><w:bCs/><w:color w:val="${NAVY}"/></w:rPr>` } : styleProto("TSITableText");
       return `<w:tc><w:tcPr><w:tcW w:w="${cols[c]}" w:type="dxa"/></w:tcPr>${protoParagraph(proto, runs)}</w:tc>`;
@@ -395,7 +401,8 @@ export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS, fi
       continue;
     }
     if (block.type === "p") {
-      out.push(protoParagraph(protos.body, runsOf(block.text)));
+      // D-280: an imported table's "a | b" rows share a block; each is its own paragraph here.
+      for (const line of block.text.split("\n")) out.push(protoParagraph(protos.body, runsOf(line)));
       continue;
     }
     if (block.type === "table") {
