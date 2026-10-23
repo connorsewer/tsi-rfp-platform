@@ -37,7 +37,7 @@ import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { planPage } from "@/lib/decide/plan-page";
 import { WhoIsOnIt } from "@/components/rfp/who-is-on-it";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
-import { monthDay, plannedDay } from "@/lib/format/date";
+import { monthDay, plannedDay, plannedOverdue } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import {
@@ -91,7 +91,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const { rfp_id } = await params;
   const db = getDb();
   // Overdue marks read against one clock for the whole page.
-  const now = new Date().getTime();
+  const now = new Date();
   const page = planPage(db, rfp_id, signed, rfpFrameForPage);
   if (!page) notFound();
   const {
@@ -185,7 +185,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             return (
               <TaskRow
                 key={t.task_id}
-                task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t), overdue: t.status !== "complete" && t.status !== "cancelled" && Date.parse(t.due_at) < now }}
+                task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t), overdue: t.status !== "complete" && t.status !== "cancelled" && plannedOverdue(t.due_at, now) }}
                 canEdit={canEdit}
                 lastDay={lastDay}
                 edit={submitTaskEdit.bind(null, rfp_id)}
