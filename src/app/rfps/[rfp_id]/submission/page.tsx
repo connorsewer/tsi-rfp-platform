@@ -221,7 +221,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           <p className="text-title-sm font-semibold">
             {unmet.length === 0 ? "Every blocking item is met" : `${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"} not met`}
           </p>
-          <Meter value={met} max={counted.length} label="Checks met" valueText={`${met} of ${counted.length} checks met`} barClassName="w-20" />
+          <Meter value={met} max={counted.length} label="Checks met" valueText={`${met} of ${counted.length} met`} barClassName="w-20" />
         </RailBlock>
       )}
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">

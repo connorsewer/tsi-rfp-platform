@@ -27,6 +27,7 @@ import { buildProposal, placeholderField, proposalClosed, proposalOpen } from "@
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { stageOfState } from "@/lib/rfp/stages";
+import { notDrafted } from "@/lib/write/not-drafted";
 
 /** What happens when the app and the CRM disagree on a field, in words (DESIGN.md: a person never reads an enum). */
 const CONFLICT_WORDS: Record<string, string> = {
@@ -134,7 +135,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
               </p>
             )}
             {/* X-14: the primary is the buyer's file, in its row. While answers are open the route to approve is a link. */}
-            {!closed && open > 0 && <TextLink href={openHref}>{undrafted > 0 ? `Draft all ${undrafted.toLocaleString()}` : `Review the ${open.toLocaleString()} still to approve`}</TextLink>}
+            {!closed && open > 0 && <TextLink href={openHref}>{undrafted > 0 ? `Show the ${notDrafted(undrafted)}` : `Review the ${open.toLocaleString()} still to approve`}</TextLink>}
           </>
         )}
       </RailBlock>
