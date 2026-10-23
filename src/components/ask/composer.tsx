@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, FileText, Paperclip, Square, X } from "lucide-react";
+import { FileText, Paperclip, Square, X } from "lucide-react";
 import { useId, useRef, useState, type RefObject } from "react";
 import { useZone } from "@/components/shell/zone";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { usd, usdFine, usdGrouped } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 import { fileMeta, type ComposerFile } from "./attach";
 import { ComposerMenu } from "./composer-menu";
+import { SendButton } from "./send-button";
 import { SpendRing } from "./context-ring";
 import { insertName, peopleFor, typingAt, type Person } from "./mentions";
 import { QueueItem, QueueItemAction, QueueItemActions, QueueItemContent, QueueItemIndicator, QueueList } from "./queue";
@@ -22,7 +23,7 @@ import { KIND_WORD } from "./tray";
 import { workflowsMatching, type WorkflowRow } from "./workflows";
 
 /** Send and Stop's shared place: a cross-fade, never a pulse. The global reduced-motion rule keeps opacity fades, so the swap sets its own duration to zero there. */
-const SWAP = "absolute right-2 bottom-2 transition-[opacity,scale] duration-(--dur-1) ease-out-ui motion-reduce:duration-0";
+const SWAP = "absolute right-1.5 bottom-1.5 transition-[opacity,scale] duration-(--dur-1) ease-out-ui motion-reduce:duration-0";
 
 /** What openAsk carried along with the next message: a selection on the page, questions picked. */
 export interface Attached {
@@ -129,6 +130,7 @@ export function Composer({
   onWorkflow: (workflow: WorkflowRow) => void;
 }) {
   const [recalled, setRecalled] = useState<Recalled | null>(null);
+  const [lift, setLift] = useState(0);
   const picker = useRef<HTMLInputElement>(null);
   const stopping = running && !draft.trim();
   const shown = ghost && !draft && !running && !editing ? ghost : null;
@@ -166,6 +168,8 @@ export function Composer({
       className={cn("flex shrink-0 flex-col gap-2 border-t border-border", full ? cn("pt-3 pb-5", column) : "p-3")}
       onSubmit={(e) => {
         e.preventDefault();
+        // The hand-off plays for a new turn only, never for "Send next" while Signet is still working.
+        if (!running && (draft.trim() || files.length)) setLift((n) => n + 1);
         onSubmit();
       }}
     >
@@ -349,24 +353,16 @@ export function Composer({
         {/* Send and Stop share one place and cross-fade; under reduced motion they swap at once. The one not shown is inert. */}
         <Button
           type="button"
-          size="icon-sm"
+          size="icon"
           variant="outline"
           aria-label="Stop (Esc)"
           onClick={onStop}
           inert={!stopping}
-          className={cn(SWAP, !stopping && "opacity-0")}
+          className={cn(SWAP, "rounded-full after:absolute after:-inset-1", !stopping && "opacity-0")}
         >
           <Square aria-hidden className="size-3 fill-current" />
         </Button>
-        <Button
-          type="submit"
-          size="icon-sm"
-          aria-label={running ? "Send next" : "Send"}
-          inert={stopping}
-          className={cn(SWAP, stopping && "opacity-0")}
-        >
-          <ArrowUp aria-hidden className="size-4" />
-        </Button>
+<SendButton ready={!!draft.trim() || files.length > 0} running={running} lift={lift} inert={stopping} className={cn(SWAP, stopping && "opacity-0")} />
       </div>
       {waiting && (
         <p role="status" className="text-meta text-muted-foreground">

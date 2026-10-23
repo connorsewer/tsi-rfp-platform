@@ -60,7 +60,7 @@ const RECORDS = [
   },
 ];
 
-function fakeZoho(opts: { records?: typeof RECORDS; pageSize?: number; tokenError?: string; expireOnce?: boolean; noDeals?: boolean } = {}) {
+function fakeZoho(opts: { records?: typeof RECORDS; fields?: typeof FIELDS; pageSize?: number; tokenError?: string; expireOnce?: boolean; noDeals?: boolean } = {}) {
   const calls: string[] = [];
   let expired = opts.expireOnce ?? false;
   const records = opts.records ?? RECORDS;
@@ -80,7 +80,7 @@ function fakeZoho(opts: { records?: typeof RECORDS; pageSize?: number; tokenErro
     }
     if (url.pathname === "/crm/v8/org") return json({ org: [{ company_name: "Fictional Co" }] });
     if (url.pathname === "/crm/v8/users") return json({ users: [{ full_name: "RFX Platform" }] });
-    if (url.pathname === "/crm/v8/settings/fields") return json({ fields: FIELDS });
+    if (url.pathname === "/crm/v8/settings/fields") return json({ fields: opts.fields ?? FIELDS });
     if (url.pathname === "/crm/v8/Deals") {
       if (opts.noDeals) return json({ code: "OAUTH_SCOPE_MISMATCH" }, 401);
       expect(url.searchParams.get("ids")).toBe("d1");
@@ -155,6 +155,24 @@ describe("Zoho CRM adapter (D-136)", () => {
     expect(z.calls.filter((c) => c === "POST /oauth/v2/token")).toHaveLength(2);
     // Only GETs, apart from the token.
     expect(z.calls.filter((c) => !c.startsWith("GET ") && c !== "POST /oauth/v2/token")).toEqual([]);
+  });
+
+  it("always reads the future-RFP flag, even when the module has more than 50 fields (D-266)", async () => {
+    const extra = Array.from({ length: 50 }, (_, i) => ({ api_name: `Extra_${i}`, field_label: `Extra ${i}`, data_type: "text" }));
+    const flag = { api_name: "Future_Anticipated_RFP", field_label: "Future / Anticipated RFP?", data_type: "picklist" };
+    const records = RECORDS.map((r, i) => ({ ...r, Future_Anticipated_RFP: i === 0 ? "Yes" : null }));
+    const z = fakeZoho({ fields: [...FIELDS, ...extra, flag], records: records as typeof RECORDS });
+    const { rows, headers } = await zohoAdapter({ env: ENV, fetch: z.fetch }).readRfps();
+    expect(headers).toContain("Future / Anticipated RFP?");
+    expect(headers).toContain("Record Id");
+    expect(headers.filter((h) => h !== "Deal Stage" && !h.startsWith("Deal ")).length).toBeLessThanOrEqual(50);
+    expect(rows.map((r) => r.cells["Future / Anticipated RFP?"] ?? null)).toEqual(["Yes", null]);
+
+    // A renamed label still reaches the import under the name it reads.
+    const renamed = fakeZoho({ fields: [...FIELDS, { ...flag, field_label: "Future RFP?" }], records: records as typeof RECORDS });
+    const again = await zohoAdapter({ env: ENV, fetch: renamed.fetch }).readRfps();
+    expect(again.headers).toContain("Future / Anticipated RFP?");
+    expect(again.rows[0].cells["Future / Anticipated RFP?"]).toBe("Yes");
   });
 });
 

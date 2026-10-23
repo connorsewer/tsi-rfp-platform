@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
 import { useRef, useState } from "react";
+import { AgentMark } from "@/components/ask/agent-mark";
 import { useAskLaunch } from "@/components/ask/ask-button";
 import { openAsk } from "@/components/ask/open-ask";
-import { Button } from "@/components/ui/button";
+import { SendButton } from "@/components/ask/send-button";
 import { Input } from "@/components/ui/input";
 
 /** Its accessible name and its placeholder, the same words. */
@@ -16,7 +16,9 @@ export const ASK_FOOT = "Ask about today's work";
  * press here is theirs; Send on an empty field puts them in it (D-199). It isn't drawn while Ask is
  * open, so the screen has one composer, or while Ask is off (hidden, never greyed). No key hint and
  * no ghost: those are the dock composer's. J and K are single keys, so they stand down while it has
- * focus; ⌘↵ stays the act form's (today-keys.tsx).
+ * focus; ⌘↵ stays the act form's (today-keys.tsx). It wears the dock composer's Send: a pill with Signet's
+ * one-colour mark leading it, so the person sees who the words go to, and a round Send inset in it, quiet
+ * until there are words (DESIGN.md Shapes).
  */
 export function AskFoot() {
   const launch = useAskLaunch();
@@ -41,10 +43,9 @@ export function AskFoot() {
       }}
     >
       <div className="relative">
-        <Input ref={field} aria-label={ASK_FOOT} placeholder={ASK_FOOT} value={words} onChange={(e) => setWords(e.target.value)} maxLength={8_000} className="h-9 rounded-lg pr-11 text-body" />
-        <Button type="submit" size="icon-sm" aria-label="Send" className="absolute top-1 right-1">
-          <ArrowUp aria-hidden className="size-4" />
-        </Button>
+        <AgentMark mono className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input ref={field} aria-label={ASK_FOOT} placeholder={ASK_FOOT} value={words} onChange={(e) => setWords(e.target.value)} maxLength={8_000} className="h-10 rounded-full pr-12 pl-9 text-body" />
+        <SendButton ready={!!words.trim()} className="absolute top-1 right-1" />
       </div>
     </form>
   );
