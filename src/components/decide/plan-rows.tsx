@@ -85,6 +85,8 @@ export interface PlanTask {
   title: string;
   due_at: string;
   removable: boolean;
+  /** Not complete or cancelled, and its due day has passed (worked out on the server, so the row renders the same on both sides). */
+  overdue?: boolean;
 }
 
 /**
@@ -156,13 +158,26 @@ export function TaskRow({
           <div className="break-words @max-xl:line-clamp-2 @xl:truncate" title={task.title}>
             {task.title}
           </div>
+          {/* Below 36rem the Due column drops; its date and overdue word come under the name, so a phone still says when. */}
+          <div className="text-meta font-normal text-muted-foreground tabular-nums @xl:hidden">
+            Due {plannedDay(task.due_at, zone)}
+            {task.overdue && <span className="font-semibold text-foreground"> · overdue</span>}
+          </div>
           {cells.under && <div className="-ml-1 font-normal @xl:hidden">{cells.under}</div>}
         </TableCell>
       )}
       {cells.middle}
       {/* While the row is edited its date is in the form, under the name. */}
       {/* Drops with the page's Due header (plan/page.tsx DROP) below a 36rem table; the date stays in the edit form. */}
-      <TableCell hide="xl" className="whitespace-nowrap">{editing ? null : plannedDay(task.due_at, zone)}</TableCell>
+      <TableCell hide="xl" className="whitespace-nowrap">
+        {editing ? null : (
+          <>
+            {plannedDay(task.due_at, zone)}
+            {/* Rule 8: an overdue word that isn't the person's own is a 600 word, never a chip. */}
+            {task.overdue && <span className="block text-meta font-semibold">Overdue</span>}
+          </>
+        )}
+      </TableCell>
       {cells.after}
       <TableCell className="w-9 py-0 text-right">
         {menu && !editing && (
