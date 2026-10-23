@@ -249,8 +249,11 @@ export function PdfPage({
         style={shift ? { transform: `translate(${-shift.left}px, ${-shift.top}px)` } : undefined}
         onPointerDown={(e) => {
           // A box starts only on the page itself, never on a passage or a badge, so a press on either still does its own thing.
-          if (!paintable || e.button !== 0 || (e.target as HTMLElement).closest("[data-passage], button")) return;
+          // A finger scrolls the page; boxes are drawn with a mouse or a pen.
+          if (!paintable || e.button !== 0 || e.pointerType === "touch" || (e.target as HTMLElement).closest("[data-passage], button")) return;
           const p = at(e);
+          // No text selection under the box, and so no scrolling the page to follow one.
+          e.preventDefault();
           e.currentTarget.setPointerCapture(e.pointerId);
           setBox({ x0: p.x, y0: p.y, x1: p.x, y1: p.y, out: e.altKey });
         }}
@@ -259,6 +262,7 @@ export function PdfPage({
           const p = at(e);
           setBox({ ...box, x1: p.x, y1: p.y });
         }}
+        onPointerCancel={() => setBox(null)}
         onPointerUp={() => {
           if (!box) return;
           const rows = Math.abs(box.x1 - box.x0) + Math.abs(box.y1 - box.y0) > 6 ? inBox(box) : [];

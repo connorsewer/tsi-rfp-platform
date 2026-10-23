@@ -131,8 +131,11 @@ function TextPassages({ src, overlays, active, onPick, picked, onPaint }: { src:
             {row && onPick ? (
               <button type="button" aria-pressed={active.has(o.id)} onClick={(e) => {
                 const paint = onPaint ? paintOf(e, row) : null;
-                if (paint) onPaint!(paint);
-                else onPick(row);
+                if (paint) {
+                  // Shift would also stretch the page's text selection over the run.
+                  window.getSelection()?.removeAllRanges();
+                  onPaint!(paint);
+                } else onPick(row);
               }} className={cn(look, "cursor-pointer focus-visible:focus-ring")}>
                 {body}
               </button>

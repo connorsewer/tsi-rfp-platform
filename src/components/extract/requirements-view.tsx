@@ -244,10 +244,11 @@ export function RequirementsView({
       return next;
     });
   };
-  /** Picking on the RFP's page: one row, a run in list order from the last one picked, or every row a dragged box touched. */
+  /** Picking on the RFP's page: one row, a run in the list's order from the last one picked, or every row a dragged box touched. */
   const paint = ({ rows, how }: Paint) => {
     if (how === "toggle") return togglePick(rows[0]);
-    const order = data.rows.map((r) => r.id);
+    // A run is the rows the list shows between the two, never rows the filter hides.
+    const order = matches.map((r) => r.id);
     const [from, to] = [anchor.current ? order.indexOf(anchor.current) : -1, order.indexOf(rows[0])];
     const run = how === "range" && from >= 0 && to >= 0 ? order.slice(Math.min(from, to), Math.max(from, to) + 1) : rows;
     if (how !== "remove") anchor.current = rows[rows.length - 1];
