@@ -2,7 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { BACKGROUND_KINDS, KIND_FIELD, KIND_WORDS, isKind } from "@/lib/ingest/file-roles";
+import { BACKGROUND_KINDS, KEEP_UNREAD, KIND_FIELD, KIND_WORDS, isKind } from "@/lib/ingest/file-roles";
 import { pickedKey } from "@/lib/ingest/picked-files";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,8 @@ export const kindOf = (kinds: Kinds, file: File): string => kinds[pickedKey(file
 export const isBackgroundPick = (kinds: Kinds, file: File): boolean => isKind(kindOf(kinds, file));
 
 const PART_OF_RFP = "rfp";
-const OPTIONS = [{ value: PART_OF_RFP, label: "Part of this RFP" }, ...BACKGROUND_KINDS.map((k) => ({ value: k, label: KIND_WORDS[k] }))];
+// D-283: the one choice that says what Signet does rather than what the file is.
+const OPTIONS = [{ value: PART_OF_RFP, label: "Part of this RFP" }, ...BACKGROUND_KINDS.map((k) => ({ value: k, label: k === KEEP_UNREAD ? "Keep without reading" : KIND_WORDS[k] }))];
 
 export function KindPick({ file, kind, open, onChange }: { file: File; kind: string; open: boolean; onChange: (kind: string) => void }) {
   return (
@@ -54,5 +55,5 @@ export function KindDisclosure({ open, onToggle, chosen }: { open: boolean; onTo
 
 export function kindHelp(count: number): string | null {
   if (count === 0) return null;
-  return `${count === 1 ? "A background file is" : "Background files are"} not read for requirements. Ask can read and cite ${count === 1 ? "it" : "them"}.`;
+  return `No requirements are listed from ${count === 1 ? "a background file" : "background files"}. Ask can read and cite ${count === 1 ? "it" : "them"}, unless it's kept without reading.`;
 }

@@ -10,7 +10,7 @@ import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { VERSION_STATUS } from "@/lib/domain/enums";
-import { BACKGROUND_KINDS, KIND_WORDS, RFP_FILE_TYPES, ROUND_MAX, ROUND_MIN, backgroundKind, validRound } from "@/lib/ingest/file-roles";
+import { BACKGROUND_KINDS, KEEP_UNREAD, KIND_WORDS, RFP_FILE_TYPES, ROUND_MAX, ROUND_MIN, backgroundKind, validRound } from "@/lib/ingest/file-roles";
 import { Input } from "@/components/ui/input";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
@@ -33,12 +33,14 @@ const ROLE_OPTIONS = [
   { value: "rfp", label: "Part of this RFP" },
   { value: "background", label: "Background" },
 ];
+// D-283: Kept without reading is chosen only as a file is added, before any text is taken out; a file read already can't become it here.
 const KIND_OPTIONS = BACKGROUND_KINDS.map((k) => ({ value: k, label: KIND_WORDS[k] }));
+const kindOptions = (now: string | null) => KIND_OPTIONS.filter((o) => o.value !== KEEP_UNREAD || now === KEEP_UNREAD);
 // Background is a role, not a version: the Role field sets it.
 const VERSION_OPTIONS = VERSION_STATUS.filter((v) => v !== "reference").map((v) => ({ value: v, label: label(v) }));
 const READ_OPTIONS = [
-  { value: "read", label: "Read for requirements" },
-  { value: "not_read", label: "Not read for requirements" },
+  { value: "read", label: "List requirements" },
+  { value: "not_read", label: "Don't list requirements" },
 ];
 const REQUIRED_OPTIONS = [
   { value: "yes", label: "Required for the response" },
@@ -146,14 +148,14 @@ export function FileCorrection({
             {background ? (
               <>
                 <FormField label="Type">
-                  <ChoiceSelect value={type} onValueChange={setType} options={KIND_OPTIONS} />
+                  <ChoiceSelect value={type} onValueChange={setType} options={kindOptions(kindNow)} />
                 </FormField>
                 {type === "earlier_round" && (
                   <FormField label="Year">
                     <Input type="number" inputMode="numeric" min={ROUND_MIN} max={ROUND_MAX} value={round} onChange={(e) => setRound(e.target.value)} className="w-28" aria-invalid={yearBad || undefined} />
                   </FormField>
                 )}
-                <p className="text-meta text-muted-foreground">A background file isn&rsquo;t read for requirements or fields. Ask can read and cite it.</p>
+                <p className="text-meta text-muted-foreground">No requirements or fields are listed from a background file. Ask can read and cite it, unless it&rsquo;s kept without reading.</p>
               </>
             ) : (
               <>

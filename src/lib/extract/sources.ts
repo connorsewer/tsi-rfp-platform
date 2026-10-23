@@ -52,7 +52,7 @@ export function filesToRead(files: RequirementFiles): string[] {
   return files.chosen.length > 0 ? files.chosen : files.fallback;
 }
 
-export const NONE_MARKED = "No file is marked to read for requirements. Mark one Read on Files.";
+export const NONE_MARKED = "No file is marked to list requirements from. Pick List requirements on one on Files.";
 
 /**
  * Requirements still on the list that came only from a file now not read: each live row whose

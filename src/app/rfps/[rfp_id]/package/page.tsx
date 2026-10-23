@@ -35,7 +35,8 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { Tip } from "@/components/tsi/tip";
-import { backgroundKind, kindLine } from "@/lib/ingest/file-roles";
+import { backgroundKind, KEEP_UNREAD, kindLine } from "@/lib/ingest/file-roles";
+import { READABLE } from "@/lib/ingest/add-files";
 
 export const metadata = { title: "Files and checks · Signet" };
 export const dynamic = "force-dynamic";
@@ -164,7 +165,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   <TableHead hide="xl">Type</TableHead>
                   {showVersion && <TableHead hide="xl">Version</TableHead>}
                   {showRequired && <TableHead hide="xl">Required</TableHead>}
-                  <TableHead>Requirements</TableHead>
+                  <TableHead>What Signet did</TableHead>
                   {showPages && (
                     <TableHead hide="2xl" numeric>
                       Pages
@@ -194,6 +195,13 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   // Hidden, not greyed, while a read of the files runs: the act refuses a second one anyway.
                   const readKind = canEdit && !readingFiles ? fileReadOf(db, rfp_id, item.package_item_id, items).kind : undefined;
                   const fixNote = fix ? `Corrected by ${actorName(fix.by, roster)}` : undefined;
+                  // D-283: what Signet did with the file: read it for Ask and drafting, and listed its requirements or not.
+                  const did =
+                    item.document_type === KEEP_UNREAD ? "Kept without reading"
+                    : !item.text_extracted_at ? (READABLE.test(name) ? "Not read yet" : "Stored, no text")
+                    : !readsRequirements.has(item.package_item_id) ? "Read, not listed"
+                    : unread || markedSinceRead.includes(item.package_item_id) ? "Read, listing waits"
+                    : "Read and listed";
                   return (
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
                       <TableCell className="max-w-0 font-medium @2xl:max-w-[320px]">
@@ -213,9 +221,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                           {item.required_for_response ? "Required" : ""}
                         </TableCell></Tip>
                       )}
-                      <TableCell className={cn("whitespace-nowrap", !readsRequirements.has(item.package_item_id) && "text-muted-foreground")}>
-                        {readsRequirements.has(item.package_item_id) ? "Read" : "Not read"}
-                      </TableCell>
+                      <TableCell className={cn("whitespace-nowrap", did !== "Read and listed" && "text-muted-foreground")}>{did}</TableCell>
                       {showPages && <TableCell hide="2xl" numeric>{item.page_count ?? <span className="text-tertiary">Not counted</span>}</TableCell>}
                       {showSize && <TableCell hide="2xl" numeric className="whitespace-nowrap">{fileSize(item.size_bytes)}</TableCell>}
                       <TableCell hide="2xl" numeric className={cn(!chunks && "text-tertiary")}>{chunks?.n ?? 0}</TableCell>
