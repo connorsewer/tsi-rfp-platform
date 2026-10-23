@@ -7,7 +7,7 @@ import { extractText } from "./extract-text";
 import { safeFilename } from "./filename";
 import { addPackageItems } from "./store";
 import { correctPackageItem } from "./corrections";
-import { isBackground, validRound, type BackgroundKind } from "./file-roles";
+import { isBackground, KEEP_UNREAD, validRound, type BackgroundKind } from "./file-roles";
 import { lastTriageEvent } from "./stage-checks";
 import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "./upload-limits";
 
@@ -33,7 +33,7 @@ export interface AddFilesInput {
   correlation_id?: string;
 }
 
-export type AddedFileText = { status: "read"; chunk_count: number } | { status: "no_text" } | { status: "not_readable" } | { status: "failed"; message: string };
+export type AddedFileText = { status: "read"; chunk_count: number } | { status: "no_text" } | { status: "not_readable" } | { status: "kept" } | { status: "failed"; message: string };
 
 export interface AddedFile {
   package_item_id: string;
@@ -135,7 +135,9 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
   for (const row of rows) {
     const name = row.original_filename ?? row.normalized_display_name;
     let text: AddedFileText = { status: "not_readable" };
-    if (READABLE.test(name)) {
+    // D-283: a file kept without reading is stored and listed, and its text is never taken out.
+    if (files[rows.indexOf(row)]?.background?.kind === KEEP_UNREAD) text = { status: "kept" };
+    else if (READABLE.test(name)) {
       try {
         const r = await extractText(db, row.package_item_id, { correlation_id, actor_type: "system" });
         // A scanned PDF reads without error but yields nothing to extract from.

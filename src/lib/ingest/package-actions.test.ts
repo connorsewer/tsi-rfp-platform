@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cardViews, mintCard, press } from "@/lib/actions/cards";
@@ -8,6 +11,7 @@ import { actWay } from "@/lib/ask/acts";
 import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
+import { PACKAGE_REVERSERS } from "./package-undo";
 
 // Files and checks, the bid decision and the status line's stopped step, defined once.
 beforeEach(() => {
@@ -72,6 +76,33 @@ describe("Files and checks", () => {
     expect(await preview(db, "package_file_correct", { rfp_id, package_item_id: "nope" })).toMatchObject({ ok: false, code: "invalid_input" });
     expect(await run(db, "package_file_correct", { rfp_id, package_item_id: "pi-1", version_status: "addendum" })).toMatchObject({ ok: true });
     expect(db.select().from(S.package_items).where(eq(S.package_items.package_item_id, "pi-1")).get()).toMatchObject({ version_status: "addendum", document_type: "solicitation", required_for_response: false });
+  });
+
+  // D-283: Keep without reading is set only as a file is added; a file corrected out of it is read then.
+  it("never makes a file kept without reading, and reads one corrected out of it", async () => {
+    const { db, rfp_id } = setup();
+    files(db, rfp_id);
+    expect(await preview(db, "package_file_correct", { rfp_id, package_item_id: "pi-1", document_type: "keep_unread" })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(await run(db, "package_file_correct", { rfp_id, package_item_id: "pi-1", document_type: "keep_unread" })).toMatchObject({ ok: false });
+    expect((def("package_file_correct").input as unknown as { shape: Record<string, { description?: string }> }).shape.document_type.description).not.toContain("keep_unread");
+
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kept-"));
+    const storage_reference = path.join(dir, "BAA.txt");
+    fs.writeFileSync(storage_reference, "Business associate agreement.\nThe vendor protects health information.");
+    db.insert(S.package_items)
+      .values({ package_item_id: "pi-kept", rfp_id, source_type: "manual_upload", original_filename: "BAA.txt", normalized_display_name: "BAA.txt", mime_type: "text/plain", captured_by: "nikki.parker", document_type: "keep_unread", version_status: "reference", storage_reference })
+      .run();
+    const said = await run(db, "package_file_correct", { rfp_id, package_item_id: "pi-kept", document_type: "contract" });
+    expect(said).toMatchObject({ ok: true });
+    expect((said as { message: string }).message).toContain("Signet read it.");
+    const kept = db.select().from(S.package_items).where(eq(S.package_items.package_item_id, "pi-kept")).get()!;
+    expect(kept).toMatchObject({ document_type: "contract" });
+    expect(kept.text_extracted_at).not.toBeNull();
+    expect(db.select().from(S.document_chunks).where(eq(S.document_chunks.package_item_id, "pi-kept")).all().length).toBeGreaterThan(0);
+
+    // Read since, it can't go back to kept without reading.
+    const e = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "package_item.corrected")).all().find((x) => x.related_object_id === "pi-kept")!;
+    expect(PACKAGE_REVERSERS["package_item.corrected"](db, e, { principal: ASK, undoes_turn: "t1" })).toEqual({ ok: false, why: "Signet has read “BAA.txt” since, so it can't go back to kept without reading." });
   });
 
   it("refuses the method it already has", async () => {
