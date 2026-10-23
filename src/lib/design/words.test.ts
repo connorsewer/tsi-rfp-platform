@@ -15,9 +15,10 @@ function sources(dir: string): string[] {
   });
 }
 
-/** The text a person can read: comments taken out, so a note about a rule never trips it. */
+/** The text a person can read: comments taken out, so a note about a rule never trips it. A comment keeps its newlines, so line numbers still point at the source. */
 export function readable(text: string): string {
-  return text.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  const blank = (c: string) => c.replace(/[^\n]/g, "");
+  return text.replace(/\{\/\*[\s\S]*?\*\/\}/g, blank).replace(/\/\*[\s\S]*?\*\//g, blank).replace(/^\s*\/\/.*$/gm, "");
 }
 
 const RULES: Array<{ name: string; pattern: RegExp; why: string }> = [
@@ -54,5 +55,9 @@ describe("words", () => {
     expect(RULES[4].pattern.test("82 not written")).toBe(true);
     expect(RULES[4].pattern.test("`${n} without a draft`")).toBe(true);
     expect(RULES[4].pattern.test("a file here, not written words")).toBe(false);
+  });
+
+  it("keeps a comment's lines, so an offender's line number is the source's", () => {
+    expect(readable("/* one\ntwo */\n{/* three\nfour */}\nfive").split("\n")).toEqual(["", "", "", "", "five"]);
   });
 });

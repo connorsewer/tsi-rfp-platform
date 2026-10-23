@@ -110,7 +110,8 @@ export default async function FeedbackPage(props: PageProps<"/feedback">) {
       <PageHeader
         // P-1, the charter: one title; the tabs say whose notes, and the facts line counts what the view holds.
         title="Feedback"
-        meta={`${everyone ? countGrouped(notes.length, "note") : `${notes.length.toLocaleString()} sent by you`}${open ? ` · ${open.toLocaleString()} open` : ""}`}
+        // An empty view says so in its empty state, not as "0 sent by you" above it.
+        meta={notes.length ? `${everyone ? countGrouped(notes.length, "note") : `${notes.length.toLocaleString()} sent by you`}${open ? ` · ${open.toLocaleString()} open` : ""}` : undefined}
         nav={
           answers ? (
             <SubNav
