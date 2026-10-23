@@ -196,13 +196,10 @@ function fillParagraph(xml: string, f: ProposalFields, word = "RFP"): string {
   return xml;
 }
 
+/** A line's runs. D-280: never a line break (w:br); a line of its own is a paragraph of its own. */
 function runsOf(text: string): Run[] {
-  return text.split("\n").flatMap((line, i) => {
-    const spans = parseInline(line);
-    const runs: Run[] = (spans.length ? spans : [{ text: "" }]).map((s) => ({ text: s.text, bold: s.bold, italic: s.italic }));
-    if (i > 0) runs[0] = { ...runs[0], br: true };
-    return runs;
-  });
+  const spans = parseInline(text.replace(/\n/g, " "));
+  return (spans.length ? spans : [{ text: "" }]).map((s) => ({ text: s.text, bold: s.bold, italic: s.italic }));
 }
 
 interface Line {
@@ -367,7 +364,8 @@ export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS, fi
       continue;
     }
     if (block.type === "p") {
-      out.push(protoParagraph(protos.body, runsOf(block.text)));
+      // D-280: an imported table's "a | b" rows share a block; each is its own paragraph here.
+      for (const line of block.text.split("\n")) out.push(protoParagraph(protos.body, runsOf(line)));
       continue;
     }
     if (block.type === "heading") {

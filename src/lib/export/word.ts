@@ -90,7 +90,7 @@ export interface WordRange {
 }
 
 /**
- * One paragraph per blank-line block; a single newline inside a block is a line break.
+ * One paragraph per line (D-280): TSI's Word styles are paragraph styles, so never a line break inside one.
  * D-060: **bold** and *italic* become real bold and italic runs, and read back as the same
  * marks (upload.ts). Bullets and numbers stay as the typed "• " and "1. ", so a copy that
  * comes back unedited matches its words exactly. D-204: each range whose words are inside one
@@ -100,8 +100,7 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
   const placed = new Set<number>();
   // D-233: a graphic's line is its picture, where the file has one; a graphic no longer on the RFP isn't written.
   const blocks = xmlSafe(body)
-    .split(/\n{2,}/)
-    .flatMap(headingsApart)
+    .split("\n")
     .filter((b) => b.trim())
     .filter((b) => !figureOf(b) || figures?.has(figureOf(b)!));
   if (!blocks.length) return { paragraphs: [new Paragraph({ spacing: { after: 120 }, children: [text("")] })], placed };
@@ -151,23 +150,6 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
     return new Paragraph({ spacing: { after: 120 }, children });
   });
   return { paragraphs, placed };
-}
-
-/** D-276: a heading line is its own paragraph, even with no blank line around it. */
-function headingsApart(block: string): string[] {
-  const out: string[] = [];
-  let run: string[] = [];
-  for (const line of block.split("\n")) {
-    if (!headingOf(line)) {
-      run.push(line);
-      continue;
-    }
-    if (run.length) out.push(run.join("\n"));
-    out.push(line);
-    run = [];
-  }
-  if (run.length) out.push(run.join("\n"));
-  return out;
 }
 
 /** D-233: a graphic in an answer, its own paragraph, with alt text naming the exhibit so it is known when the file comes back. */
@@ -421,7 +403,8 @@ export async function portalAnswers(db: Db, rfp_id: string, requirement_ids: rea
     const limit = q.character_limit ? `${length.toLocaleString()} of ${q.character_limit.toLocaleString()} characters${length > q.character_limit ? ", over the limit" : ""}` : `${length.toLocaleString()} characters`;
     body.push(heading([fix(q.source_label), printable(q.requirement_text)].filter(Boolean).join(" · "), 2));
     body.push(para([!answer ? "No answer yet" : ok ? "Approved" : "Not approved yet", words ? limit : null].filter(Boolean).join(" · "), { size: 17, color: GREY, italics: true, after: 80 }));
-    for (const block of (words || " ").split(/\n{2,}/)) body.push(new Paragraph({ spacing: { after: 120 }, children: block.split("\n").map((line, i) => new TextRun({ text: xmlSafe(line), break: i > 0 ? 1 : undefined })) }));
+    const lines = words.split("\n").filter((l) => l.trim());
+    for (const line of lines.length ? lines : [" "]) body.push(new Paragraph({ spacing: { after: 120 }, children: [new TextRun(xmlSafe(line))] }));
   }
   const buffer = await brandedDocx(
     {

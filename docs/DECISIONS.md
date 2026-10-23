@@ -246,6 +246,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-266 | 2026-10-21 | The CRM sync leaves out RFPs the CRM marks as future | here | Follows D-136, D-145 |
 | D-272 | 2026-10-21 | One "How do I…" source for ⌘K, the tour and Ask, held to the app's own control names | here | Amends D-134 |
 | D-276 | 2026-10-22 | Headings inside an answer: Heading 1 and 2 in the editor, TSI Heading 1 and 2 in Word, and back on upload | here | Amends D-060 |
+| D-280 | 2026-10-22 | Each line of an answer is its own paragraph, in the app and in Word: never a soft return | here | Amends D-060 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1576,3 +1577,12 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** No act of its own by design: the heading is formatting in the editor. Ask's drafts and answer_revise with a note ("make the first line a heading") can write "# " and "## " lines, proposed for a writer to accept as any revision is.
 - **Where the mark shows.** Every reading surface goes through `RichBlocks` (headings) or `plainText` (marks dropped: Library previews, search snippets, copy to clipboard, counts). A diff of two versions shows the stored text, marks included, as it already shows "**" for bold, since a style change is the change. The answer's header on Draft counts characters as the editor and the limit checks do (`plainText` without citation markers), so "# " never counts.
 - No migration, no schema change. `src/lib/text/rich.ts`, `src/components/tsi/{rich-text-editor.tsx,rich-text.tsx}`, `src/app/rfps/[rfp_id]/drafting/page.tsx`, `src/lib/export/{word.ts,upload.ts,proposal/fill.ts}`, `src/lib/tour/help.ts`.
+
+## D-280 · 2026-10-22 · Each line of an answer is its own paragraph, in the app and in Word: never a soft return
+- **Why.** Nikki (22 Oct): TSI's Word styles are paragraph styles, so Signet should never write soft returns. In D-060's format a single newline was a line break inside one paragraph, and all three Word files wrote it as a `w:br`. Most come from the library import, which joins a source document's paragraphs with one newline (45 of 50 live entries sampled); drafted answers already use blank lines. Connor approved 22 Oct.
+- **Rule.** `parseBlocks` (`lib/text/rich.ts`) makes every plain line its own paragraph. The pages, the branded proposal (TSI Body Text), the working copy and the approved export all follow it; typed bullets in the working copy are one paragraph each. Rows of an imported Word table (consecutive "a | b" lines) stay one block so the Library still draws a table (D-278 replaces this). A line break inside a table cell is not covered.
+- **Editor.** Shift+Enter starts a new paragraph as Enter does; a pasted line break still reads, and prints as a paragraph. The gap between paragraphs in the editor matches the page's.
+- **Stored text.** No row is rewritten. A row moves from single newlines to blank lines only when a person edits or uploads a change to it, so its character count goes up by one per old line break and its diff shows the change.
+- **Upload.** A blank line and a single one between two lines are the same answer (`sameAnswer`), and typed "• " or "1. " paragraphs read back as one list, so an unedited file stays unchanged. A Word comment whose quote spans two lines is no longer placed on the words, since they are in two paragraphs now.
+- **Ask.** No act of its own by design: this is how text prints.
+- No migration, no schema change. `src/lib/text/rich.ts`, `src/components/tsi/rich-text-editor.tsx`, `src/lib/export/{word.ts,upload.ts,proposal/fill.ts}`.
