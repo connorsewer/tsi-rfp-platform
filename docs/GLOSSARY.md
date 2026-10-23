@@ -130,7 +130,7 @@ TSI's reusable answers and passages, shared across RFPs, each with a trust statu
 _Avoid_: content library, knowledge base
 
 **To review**:
-The Library's review queue and its one count: every entry in review or stale, then every usable answer nobody has reviewed yet ("76 to review"). Today's top-100 row, the To review tab, the To review page and Entries' count line show the same number (`libraryReviewProgress`). Entries' count line breaks the library down by trust state in the same words: approved, unreviewed, stale.
+The Library's review queue and its one count: every entry in review or stale, then every usable answer nobody has reviewed yet ("76 to review"). Today's top-100 row, the To review tab, the To review page and Entries' count line show the same number (`libraryReviewProgress`). Entries' count line breaks the library down by trust state in the same words: approved, in review, unreviewed, stale.
 _Avoid_: waiting (for a library count), pending, in the queue
 
 **In review**:

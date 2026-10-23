@@ -186,7 +186,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       detail:
         artifacts.length === 0
           ? noneConfirmed
-            ? `${noneConfirmed.actor_id} checked the solicitation: none are required.${noneConfirmed.reason ? ` ${noneConfirmed.reason}` : ""}`
+            ? `${actorName(noneConfirmed.actor_id)} checked the solicitation: none are required.${noneConfirmed.reason ? ` ${noneConfirmed.reason}` : ""}`
             : "Extraction found no forms or exhibits, which may mean it missed them. Check the solicitation and confirm none are required."
           : [
               missingArtifacts.length ? `Still missing: ${missingArtifacts.map((a) => a.name).join(", ")}.` : "",

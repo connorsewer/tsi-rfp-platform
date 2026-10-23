@@ -430,7 +430,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 {pkg.decision_due_at ? `Decide by ${eventTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
                 {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
               </p>
-              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final ? decidedAt(0) : null, now, fmt: monthDay })}</Quiet>
+              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final ? decidedAt(0) : null, now, fmt: monthDay, slaPending: sla.status === "pending_approval" })}</Quiet>
               {auth && (
                 <p className="text-table">
                   Pre-decision work: <span className="font-semibold">{auth.effort_cap_hours} hours</span>

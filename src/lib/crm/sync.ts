@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { log } from "@/lib/log/logger";
 import { workflow_events } from "@/lib/domain/schema";
 import { applyZohoImport, planZohoImport, type CrmImportPlan, type CrmImportResult } from "@/lib/rfp/zoho-import";
 import { CRM_SYNC_ACTOR, type CrmAdapter } from "./adapter";
@@ -32,6 +33,8 @@ export interface CrmSyncRun {
 /** The last run this process made, for Settings › CRM. Gone after a restart, like any timer. */
 let lastRun: CrmSyncRun | null = null;
 let running = false;
+/** D-266: how many records the last run left out as future RFPs, so the log says so when it changes. */
+let lastFuture: number | null = null;
 
 export function lastCrmSync(): CrmSyncRun | null {
   return lastRun;
@@ -74,6 +77,7 @@ export async function autoCrmSync(db: Db, adapter: CrmAdapter, opts: { write?: b
   try {
     const { rows, headers } = await adapter.readRfps();
     const plan = planZohoImport(db, rows, headers);
+    noteFuture(plan);
     // D-148: a first "same RFP?" question is written too, so Today can ask it.
     if (plan.counts.new + plan.counts.update + plan.suggestions === 0) {
       lastRun = { at, ok: true, message: `No changes in the CRM (${rows.length} records read).` };
@@ -100,6 +104,13 @@ export async function autoCrmSync(db: Db, adapter: CrmAdapter, opts: { write?: b
   return lastRun;
 }
 
+/** Logs the records left out as future RFPs (D-266) when their count changes, not every five minutes. */
+function noteFuture(plan: CrmImportPlan) {
+  const n = plan.rows.filter((r) => r.future).length;
+  if (n !== lastFuture) log.info("crm", "records marked future left out", { count: n });
+  lastFuture = n;
+}
+
 export function summary(r: CrmImportResult): string {
   const parts = [
     r.created && `${r.created} added`,
@@ -115,4 +126,5 @@ export function summary(r: CrmImportResult): string {
 export function resetCrmSyncState() {
   lastRun = null;
   running = false;
+  lastFuture = null;
 }

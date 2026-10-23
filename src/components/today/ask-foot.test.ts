@@ -50,7 +50,7 @@ describe("Today's Ask field", () => {
     expect(foot).toMatch(/<Input ref=\{field\} aria-label=\{ASK_FOOT\} placeholder=\{ASK_FOOT\}/);
     expect(foot).not.toMatch(/type="(?!submit)/);
     expect(foot).not.toMatch(/KbdHint|<kbd|useGhost/);
-    expect(foot).toContain('aria-label="Send"');
+    expect(foot).toContain("<SendButton ready={!!words.trim()}");
   });
 
   it("sends the person's words as their turn, and puts them in the field when there are none (D-199)", () => {

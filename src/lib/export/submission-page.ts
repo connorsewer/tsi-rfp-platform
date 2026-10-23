@@ -7,6 +7,7 @@ import { finalQaStatus } from "@/lib/export/final-qa";
 import { latestAuthorization, latestOutcome, latestReceipt, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { stageCard } from "@/lib/ingest/stage-checks";
 import { peopleNames } from "@/lib/people/roster";
+import { addedProposalsFor } from "@/lib/library/proposal-upload";
 
 /** The next act around submission, in order; null once the outcome is on the record. */
 export type SubmissionNext = "start_final_qa" | "sign_off_final_qa" | "clear_blocking" | "authorize" | "record_receipt" | "record_outcome";
@@ -30,6 +31,7 @@ export function submissionPage(db: Db, rfp_id: string) {
   const receipt = latestReceipt(db, rfp_id);
   const outcome = latestOutcome(db, rfp_id);
   const { checksum, files, names } = packageChecksum(db, rfp_id);
+  const added = addedProposalsFor(db, rfp_id);
   // A check with nothing to check yet reads "Not yet" and stays out of the count.
   const counted = checklist.filter((i) => !i.vacuous);
   const met = counted.filter((i) => i.ok).length;
@@ -47,7 +49,7 @@ export function submissionPage(db: Db, rfp_id: string) {
               : !outcome
                 ? "record_outcome"
                 : null;
-  return { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, names, counted, met, next };
+  return { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, names, counted, met, next, added };
 }
 
 export type SubmissionPage = NonNullable<ReturnType<typeof submissionPage>>;
