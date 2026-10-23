@@ -153,7 +153,7 @@ export function RfpDetailsDialog({
         <Pencil aria-hidden />
       </Button></Tip>}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[90dvh] sm:max-w-lg">
           <form
             className="grid gap-4"
             onSubmit={(e) => {

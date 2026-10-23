@@ -90,7 +90,7 @@ export function PutAGraphic({ rfpId, requirementId, label, text }: { rfpId: stri
         Put a graphic in
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg [&>*]:min-w-0">
+        <DialogContent className="max-h-[85vh] sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Put a graphic in {label}&rsquo;s answer</DialogTitle>
             <DialogDescription>It sits between the paragraphs. The checks and the character count read only the words.</DialogDescription>

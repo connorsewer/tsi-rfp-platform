@@ -127,7 +127,7 @@ export function useMailboxActs({
 
   const dialog = (
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-h-[85vh]">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {mode === "upload" ? (
