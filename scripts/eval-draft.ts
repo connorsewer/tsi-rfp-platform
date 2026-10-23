@@ -50,13 +50,14 @@ async function main() {
 
   const ledger = newLedger();
   const results = await runDraftEval(c, (db) => draftReplay({ db, ledger, live: live ? { generate: (t, i, o) => generate(t, i, o, db), cap_usd: cap } : undefined }));
-  const s = scoreDraft(results);
+  const s = scoreDraft(results, c.references?.requirement_id);
   console.log("");
   for (const r of results) console.log(`  ${r.outcome.padEnd(10)} ${r.requirement_id}${r.outcome === "drafted" ? `  ${r.valid} of ${r.cited} cited claims in the set, ${r.claims - r.cited} uncited${r.blocked ? `, blocked claim${r.uncaught ? " MISSED by the checks" : " (caught)"}` : ""}` : ""}`);
   console.log("");
   if (s.not_stored) console.log(`Not scored: ${s.not_stored} questions have no stored output. Run with --live --cap <usd> to fill them.`);
   else {
     console.log(`Citations in the frozen set ${pct(s.citation_validity)} (${s.cited} cited of ${s.claims} claims, ${pct(s.uncited_share)} uncited).`);
+    if (s.reference_tables !== null) console.log(`Client references: ${s.reference_tables} tables, ${s.reference_tables_cited} citing in their first row. Tables elsewhere: ${s.stray_tables}.`);
     console.log(`Blocked claims ${s.blocked_claims}, missed by the checks ${s.uncaught_blocked_claims}. ${s.drafted} drafted, ${s.declined} declined (left out)${s.skipped ? `, ${s.skipped} reached no model` : ""}.`);
     console.log(`Prompt hash ${s.prompt_hash} (floors.json "draft.recorded" names it beside the numbers it sets).`);
   }

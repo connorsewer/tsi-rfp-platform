@@ -68,7 +68,8 @@ async function main() {
   }
 
   const draftLedger = newLedger();
-  const draft = scoreDraft(await runDraftEval(loadDraftCase(), (db) => draftReplay({ db, ledger: draftLedger })));
+  const draftCase = loadDraftCase();
+  const draft = scoreDraft(await runDraftEval(draftCase, (db) => draftReplay({ db, ledger: draftLedger })), draftCase.references?.requirement_id);
 
   const placesLedger = newLedger();
   const places = await runPlacesEval(loadPlaceCases(), (db) => replayGateway({ dir: PLACES_DIR, ledger: placesLedger, db }));
