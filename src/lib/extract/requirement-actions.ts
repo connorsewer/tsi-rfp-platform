@@ -11,8 +11,8 @@ import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
-import { unsplitRow } from "./requirement-undo";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
+import { unjoinRows, unsplitRow } from "./requirement-undo";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
@@ -502,6 +502,38 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => joinWithNext(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-282: a run of rows picked on the page, next to each other in one file, made one row. */
+  requirement_join: defineAction({
+    name: "requirement_join",
+    title: "Join rows into one",
+    describe: "Makes a run of rows next to each other in one file into the top row, which takes their words in order; the others come off the list.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(2).max(JOIN_MOST).describe("Each row's id, from the RFP's Requirements page: two or more rows next to each other in the list, from one file."),
+    }),
+    preview: (i, { db }) => P.joinRowsPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => joinRows(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-282: a join taken back from its toast on the page: the rows are separate again. */
+  requirement_join_undo: defineAction({
+    name: "requirement_join_undo",
+    title: "Undo a join",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unjoinRows(db, principal, i),
   }),
 
   /** D-262: one row the reader cut wrong, split in two in its own words; the question part keeps the row's work. */

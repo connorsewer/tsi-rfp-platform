@@ -7,6 +7,7 @@ import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
 import { changedDetails, detailColumns, detailsOf, type RequirementDetails } from "./details";
+import { fileOfRows } from "./list-confirm";
 
 /**
  * A person adds the question extraction missed, corrects
@@ -359,6 +360,93 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
     metadata: { text: next.requirement_text, label: next.source_label, kind: next.kind, heading_level: next.heading_level, status: next.status, joined_into: r.requirement_id },
   });
   return { ok: true, message: `${name(next)} joined into ${name(r)}.`, requirement_id: r.requirement_id };
+}
+
+/** The most rows one Join takes: a run picked on the page, not a whole file. */
+export const JOIN_MOST = 50;
+
+type Row = typeof requirements.$inferSelect;
+
+/**
+ * D-282. What a Join of these rows would do, or why it can't: the rows are a run next to each other
+ * in one file, in list order, none a heading, and nothing hangs off a row that goes. The top row keeps
+ * its id and its work; the others' words go on its end, in order.
+ */
+export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: readonly string[] }): string | { into: Row; joined: Row[]; text: string } {
+  const ids = [...new Set(input.requirement_ids)];
+  if (ids.length < 2) return "Pick two or more rows to join.";
+  if (ids.length > JOIN_MOST) return `Join up to ${JOIN_MOST} rows at a time.`;
+  const order = inDocumentOrder(db, input.rfp_id);
+  const at = ids.map((id) => order.findIndex((r) => r.requirement_id === id));
+  if (at.some((i) => i < 0)) return "One of those rows is gone. Reload and try again.";
+  at.sort((a, b) => a - b);
+  if (at[at.length - 1] - at[0] !== at.length - 1) return "Only rows next to each other in the list join. Pick a run with no gaps.";
+  const rows = at.map((i) => order[i]);
+  const fileOf = fileOfRows(db, input.rfp_id, rows);
+  if (new Set(rows.map((r) => fileOf.get(r.requirement_id) ?? null)).size > 1) return "Only rows from one file join.";
+  const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
+  if (rows.some((r) => r.kind === "heading")) return "Headings aren't joined. Unpick the heading, or edit its words instead.";
+  const [into, ...joined] = rows;
+  for (const r of joined) {
+    const d = requirementDependents(db, r.requirement_id);
+    const why = hangsOff(d);
+    if (why) return `${name(r)} can't be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`;
+    if (d.gate) return `${name(r)} has a gate. Record it as not a gate first, then join.`;
+  }
+  const text = [into.requirement_text.trimEnd(), ...joined.map((r) => r.requirement_text.trim())].join(" ");
+  if (text.length > 8000) return "Together they're too long for one question.";
+  return { into, joined, text };
+}
+
+/**
+ * D-282. A run of rows picked on the page, made one: the top row takes the others' words and
+ * citations and they come off the list, as Join with next does a pair at a time (`joinWithNext`),
+ * under one correlation id so the page's Undo takes the whole join back (`unjoinRows`).
+ */
+export function joinRows(db: Db, input: { rfp_id: string; requirement_ids: readonly string[]; actor_id: string }): EditResult {
+  if (!input.actor_id) return { ok: false, message: "Joining needs a named person." };
+  const plan = planJoin(db, input);
+  if (typeof plan === "string") return { ok: false, message: plan };
+  const { into: r, joined, text } = plan;
+  const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
+  const correlation_id = randomUUID();
+  const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
+  const source_reference_ids = [...new Set([r, ...joined].flatMap((x) => x.source_reference_ids))];
+  db.transaction((tx) => {
+    tx.update(requirements).set({ requirement_text: text, normalized_requirement: text, source_reference_ids }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    for (const j of joined) tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, j.requirement_id)).run();
+  });
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "requirement.edited",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    correlation_id,
+    related_object_type: "requirement",
+    related_object_id: r.requirement_id,
+    metadata: {
+      changed: ["requirement_text"],
+      joined: joined.map((j) => j.requirement_id),
+      before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids },
+      after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids },
+    },
+  });
+  for (const j of joined) {
+    recordEvent(db, {
+      rfp_id: input.rfp_id,
+      event_type: "requirement.removed",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      correlation_id,
+      previous_state: j.kind,
+      new_state: REMOVED_STATUS,
+      reason: `Joined into ${name(r)}`,
+      related_object_type: "requirement",
+      related_object_id: j.requirement_id,
+      metadata: { text: j.requirement_text, label: j.source_label, kind: j.kind, heading_level: j.heading_level, status: j.status, joined_into: r.requirement_id },
+    });
+  }
+  return { ok: true, message: `${joined.length + 1} rows joined into ${name(r)}.`, requirement_id: r.requirement_id, batch: correlation_id };
 }
 
 /**

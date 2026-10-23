@@ -282,6 +282,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     joinWithNextAction: ["writer"],
     splitRowAction: ["writer"],
     unsplitRowAction: ["writer"],
+    joinRowsAction: ["writer"],
+    unjoinRowsAction: ["writer"],
     markGateAction: ["writer"],
     confirmListAction: ["writer"],
     confirmWordsAction: ["writer"],
