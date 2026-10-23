@@ -19,6 +19,7 @@ import { COMPANY } from "@/lib/rfp/entity";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { plainText } from "@/lib/text/rich";
+import { teamZone } from "@/lib/time/zone";
 import { recordEvent } from "../paths";
 import { buildProposal, proposalOpen, proposalSettings, summaryQuestion } from "./build";
 import { hasSectionBreak, splitBody, textOf } from "./ooxml";
@@ -177,7 +178,12 @@ export async function partText(db: Db, rfp_id: string, part: AskPart): Promise<s
  */
 export function partKey(db: Db, rfp_id: string, part: AskPart): string {
   const { settings } = proposalSettings(db, rfp_id);
-  if (part === "letter") return digest("letter", settings.template, settings.lockup, settings.fields);
+  if (part === "letter") {
+    // The letter also prints the RFP's own facts (the client, the RFP's name and number, the due date).
+    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+    const facts = rfp ? [rfp.issuer_name, rfp.client_short_name, rfp.rfp_name, rfp.solicitation_number, rfp.rfx_type, rfp.submission_deadline, rfp.submission_timezone, rfp.line_of_business, rfp.entity, rfp.rfp_lead_id] : [];
+    return digest("letter", settings.template, settings.lockup, settings.fields, facts);
+  }
   const { lead, summary } = settings.fields;
   const q = lead.trim() || summary.trim() ? null : summaryQuestion(db, rfp_id);
   return digest("summary", lead.trim(), summary.trim(), q ? (latestResponses(db, rfp_id).get(q.requirement_id)?.response_text ?? "") : "");
@@ -283,14 +289,32 @@ export function checkBlocked(db: Db, rfp_id: string, part: AskPart): string | nu
  * Signet's read of the RFP's asks, when there is none for its words as they are now. Each ask keeps
  * only a quote found word for word in the passage it names; the rest are dropped, never guessed.
  */
-async function readAsks(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string): Promise<{ ok: true } | { ok: false; message: string }> {
+type ReadResult = { ok: true } | { ok: false; message: string };
+
+// One read per RFP's words at a time: checking the letter and the summary back to back shares the read,
+// so it is charged once and both checks key their results to the same asks.
+const reading = new Map<string, Promise<ReadResult>>();
+
+function readAsks(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string): Promise<ReadResult> {
+  const source = sourceKey(askSources(db, rfp_id));
+  if (lastRead(eventsOf(db, rfp_id))?.source === source) return Promise.resolve({ ok: true });
+  const key = `${rfp_id}:${source}`;
+  const live = reading.get(key);
+  if (live) return live;
+  const run = readAsksOnce(db, gateway, rfp_id, correlation_id).finally(() => reading.delete(key));
+  reading.set(key, run);
+  return run;
+}
+
+async function readAsksOnce(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string): Promise<ReadResult> {
   const sources = askSources(db, rfp_id);
   const source = sourceKey(sources);
-  if (lastRead(eventsOf(db, rfp_id))?.source === source) return { ok: true };
   const rfp = db.select({ entity: rfp_opportunities.entity }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const passages: UntrustedText[] = sources.map((s) => ({ source_object_type: "requirement", source_object_id: s.requirement_id, text: s.text }));
   const run = await gateway.generate(proposalAsksReaderTask, { bidder: rfp?.entity ? COMPANY[rfp.entity] : COMPANY.TSI, passages }, { rfp_id, correlation_id });
   if (run.output.status !== "ok" || !run.output.result) return { ok: false, message: run.output.failure?.summary ?? "Signet couldn't read what the RFP asks for." };
+  // Another server process may have read the same words meanwhile: keep its asks, so ids stay put.
+  if (lastRead(eventsOf(db, rfp_id))?.source === source) return { ok: true };
   const byId = new Map(sources.map((s) => [s.requirement_id, norm(s.text)]));
   const asks: StoredAsk[] = run.output.result.asks
     .filter((a) => byId.get(a.source)?.includes(norm(a.quote)))
@@ -469,7 +493,7 @@ export function asksChecklistRow(db: Db, rfp_id: string): { ok: boolean; uncheck
   }
   const stale = views.some(([, v]) => v.stale);
   const at = views.map(([, v]) => v.checked_at!).sort().at(-1)!;
-  const time = new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+  const time = new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: teamZone() });
   const ok = lines.length === 0 && toConfirm === 0;
   return {
     ok,

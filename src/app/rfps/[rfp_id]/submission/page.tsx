@@ -190,7 +190,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {!record && item.lines && !item.ok && (
             <span className="mt-1 flex flex-col gap-0.5">
               {item.lines.map((l) => (
-                <TextLink key={l.href} href={l.href}>
+                <TextLink key={l.text} href={l.href}>
                   {l.text}
                 </TextLink>
               ))}

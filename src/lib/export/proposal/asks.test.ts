@@ -112,6 +112,29 @@ describe("what the RFP asks the letter and summary for (D-269)", () => {
     expect(asksView(s.db, s.rfp_id, "summary", name)!.stale).toBe(true);
   });
 
+  it("shares one read when the letter and the summary are checked at once", async () => {
+    const s = seed();
+    writeSummary(s.db, s.rfp_id, "TSI has served public agencies since 1989.");
+    const gw = gatewayOf(reads(s), () => 0.95);
+    await Promise.all([
+      checkPart(s.db, gw, { rfp_id: s.rfp_id, part: "letter", correlation_id: "c1" }),
+      checkPart(s.db, gw, { rfp_id: s.rfp_id, part: "summary", correlation_id: "c2" }),
+    ]);
+    expect(gw.generated).toBe(1);
+    expect(s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "proposal.asks_read")).all()).toHaveLength(1);
+    for (const part of ["letter", "summary"] as const) {
+      expect(asksView(s.db, s.rfp_id, part, name)!.asks.filter((a) => a.kind === "content").every((a) => a.state === "covered")).toBe(true);
+    }
+  });
+
+  it("marks the letter's check stale when the RFP's facts it prints change", async () => {
+    const s = seed();
+    await checkPart(s.db, gatewayOf(reads(s), () => 0.95), { rfp_id: s.rfp_id, part: "letter", correlation_id: "c1" });
+    expect(asksView(s.db, s.rfp_id, "letter", name)!.stale).toBe(false);
+    s.db.update(S.rfp_opportunities).set({ rfp_name: "Collections and Recovery" }).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).run();
+    expect(asksView(s.db, s.rfp_id, "letter", name)!.stale).toBe(true);
+  });
+
   it("checks the letter as the file prints it", async () => {
     const s = seed();
     const text = await letterText((await buildProposal(s.db, s.rfp_id)).buffer);
