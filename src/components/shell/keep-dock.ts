@@ -48,6 +48,7 @@ export const NEVER_CARRY: readonly RegExp[] = [
   /^\/rfps\/[^/]+\/submission\/matrix$/,
   /^\/settings\/system\/labels\/(csv|reads)$/,
   /^\/settings\/system\/activity\/export$/,
+  /^\/people\/export$/,
   /^\/\.well-known\/security\.txt$/,
 ];
 

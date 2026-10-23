@@ -13,6 +13,7 @@ import { carryQuietly } from "@/lib/library/carry";
 import { personnelStates } from "@/lib/library/key-personnel";
 import { onlyWhen } from "@/lib/extract/listed-forms";
 import { complianceMatrix } from "./compliance-matrix";
+import { asksChecklistRow } from "./proposal/asks";
 import { finalQaStatus, questionApproval } from "./final-qa";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { checkedVersions } from "@/lib/governance/run";
@@ -49,6 +50,10 @@ export interface ChecklistItem {
   confirmed?: { by: string; at: string; note: string | null };
   /** Met only because there is nothing to check yet (no approved answer, no answer at all). Display: "Not yet", outside the count. */
   vacuous?: boolean;
+  /** D-269: advisory and Signet's read, so outside the checks-met count and never blocking. */
+  advisory?: boolean;
+  /** One line per part, each linking where it is fixed. */
+  lines?: { text: string; href: string }[];
 }
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
@@ -186,7 +191,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       detail:
         artifacts.length === 0
           ? noneConfirmed
-            ? `${noneConfirmed.actor_id} checked the solicitation: none are required.${noneConfirmed.reason ? ` ${noneConfirmed.reason}` : ""}`
+            ? `${actorName(noneConfirmed.actor_id)} checked the solicitation: none are required.${noneConfirmed.reason ? ` ${noneConfirmed.reason}` : ""}`
             : "Extraction found no forms or exhibits, which may mean it missed them. Check the solicitation and confirm none are required."
           : [
               missingArtifacts.length ? `Still missing: ${missingArtifacts.map((a) => a.name).join(", ")}.` : "",
@@ -264,6 +269,13 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           },
         ]
       : []),
+    // D-269 (Nikki, 10-21): "check against the text" on the final checklist. Signet's read, so advisory and never blocking.
+    ...(() => {
+      const row = asksChecklistRow(db, rfp_id);
+      return row
+        ? [{ key: "rfp_asks", label: "The letter and summary look to cover what the RFP asks for", ok: row.ok, blocking: false, advisory: true, ...(row.unchecked ? { unchecked: true } : {}), detail: row.detail, lines: row.lines }]
+        : [];
+    })(),
     {
       key: "package_files",
       label: "The package files are exported",

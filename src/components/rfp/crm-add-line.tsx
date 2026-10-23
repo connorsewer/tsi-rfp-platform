@@ -134,7 +134,7 @@ function CrmAddDialog({ rfpId, onClose, preview, contacts, create }: { rfpId: st
 
   return (
     <Dialog open onOpenChange={(o) => !o && !pending && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[90dvh] sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Add to the CRM</DialogTitle>
           <DialogDescription className="text-table text-pretty">Nothing goes to the CRM until you press Create. After that the CRM sync keeps its status and dates current.</DialogDescription>

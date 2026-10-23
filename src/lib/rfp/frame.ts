@@ -13,6 +13,7 @@ import type { StageFacts } from "@/lib/rfp/stages";
 import { factUsage } from "@/lib/governance/registry";
 import { requirementCount } from "@/lib/extract/outline";
 import { pickerRoster } from "@/lib/people/directory";
+import { deadlineConfirmation } from "@/lib/rfp/deadline-confirmed";
 
 /**
  * WO-UI-04. One read for the RFP header and stage bar: the facts line, the
@@ -81,6 +82,8 @@ export function rfpFrame(db: Db, rfpId: string) {
     tier,
     /** The deadline as a person confirmed or extraction read it, with its offset when the source had one. */
     deadlineSource: deadlineField ? (deadlineField.human_value ?? deadlineField.normalized_value ?? deadlineField.extracted_value) : null,
+    /** D-259: whether a person stands behind the deadline as it is now, so the header says so the way Fields and the checklist do. */
+    deadlineConfirmed: !!deadlineConfirmation(db, rfp),
     facts,
     counts,
   };

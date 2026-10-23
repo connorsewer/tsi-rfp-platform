@@ -1,17 +1,19 @@
 import fs from "node:fs";
 import { figureFiles } from "@/lib/exhibits/figure-files";
 import { figureIds } from "@/lib/exhibits/figures";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { withoutReversed } from "@/lib/actions/reverse";
 import { stageOfState } from "@/lib/rfp/stages";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { document_passages, people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
-import { summaryKind } from "@/lib/draft/summary";
+import { document_passages, people, required_artifacts, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { namesSummary, summaryKind } from "@/lib/draft/summary";
 import { headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { destinations, leavesWord } from "@/lib/extract/destinations";
 import { uploadedExhibits } from "@/lib/exhibits/exhibit-place";
-import { labelFixer } from "@/lib/rfp/source-label";
+import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
+import { printable } from "@/lib/text/printable";
 import { crmBuyerContact, crmDealOwner } from "@/lib/rfp/crm-tracked";
 import { foundField } from "@/lib/decide/kickoff";
 import { personMatcher } from "@/lib/rfp/zoho-import";
@@ -61,12 +63,29 @@ export const FIELD_KEYS = [
 ] as const satisfies ReadonlyArray<keyof ProposalFields>;
 export type FieldKey = (typeof FIELD_KEYS)[number];
 
+/**
+ * D-265, Nikki and Connor: every proposal has an executive summary unless a person says no, with the
+ * page limit a person confirmed (null: no limit).
+ */
+export interface SummaryChoice {
+  on: boolean;
+  pages: number | null;
+}
+
+/** D-265. How a saved event names a change to the summary choice in `changed`; "summary" is the field. */
+const SUMMARY_CHOICE = "summary_choice";
+
+/** The longest page limit a person can set; a summary is a page or two. */
+export const SUMMARY_MAX_PAGES = 50;
+
 export interface ProposalSettings {
   template: TemplateId;
   cover: Cover;
   lockup: Lockup;
   answers: AnswerSource;
   fields: ProposalFields;
+  /** D-265. Only once a person said it; until then the proposal has a summary and `summaryRead` suggests the limit. */
+  summary?: SummaryChoice;
 }
 
 /** What a person changed, as kept on the event. */
@@ -76,6 +95,7 @@ export interface SavedChoices {
   lockup?: Lockup;
   answers?: AnswerSource;
   fields?: Partial<Record<FieldKey, string>>;
+  summary?: SummaryChoice;
 }
 
 /** Field limits: long enough for a summary, short enough that a form can't fill the volume. */
@@ -171,6 +191,38 @@ export function summaryQuestion(db: Db, rfp_id: string): { requirement_id: strin
   return q ? { requirement_id: q.requirement_id, label: fix(q.source_label), page_limit: q.page_limit } : null;
 }
 
+const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const PAGES = /\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\b(?:\s*\(\d{1,2}\))?[\s-]*(?:single-sided\s+|typed\s+)?pages?\b/i;
+
+/** D-265. A page limit the words give the executive summary: "not to exceed two (2) pages", "a one-page executive summary". */
+export function summaryPagesIn(text: string): number | null {
+  const at = text.search(/\b(executive|management) summary\b/i);
+  if (at < 0) return null;
+  // Only near the words, so a page count about another part of the bid isn't read as the summary's.
+  // Else a later sentence about "the summary" that gives one: "The summary should be … no more than two pages".
+  const m = PAGES.exec(text.slice(Math.max(0, at - 60), at + 160)) ?? (text.slice(at).match(/[^.!?]*\bsummary\b[^.!?]*[.!?]?/gi) ?? []).map((s) => PAGES.exec(s)).find(Boolean);
+  if (!m) return null;
+  const n = NUMBER_WORDS[m[1].toLowerCase()] ?? Number(m[1]);
+  return n >= 1 && n <= SUMMARY_MAX_PAGES ? n : null;
+}
+
+/**
+ * D-265. The executive summary's page limit as Signet reads it from the RFP, for a person to confirm:
+ * the summary question's own limit, else a requirement or instruction that gives the summary one.
+ */
+export function summaryRead(db: Db, rfp_id: string): { pages: number; requirement_id: string; label: string | null } | null {
+  const fix = labelFixer(db, rfp_id);
+  const rows = inDocumentOrder(db, rfp_id).filter((r) => !isHeading(r));
+  const asks = rows.find((r) => r.kind === "question" && summaryKind(r) === "executive_summary");
+  const ordered = asks ? [asks, ...rows.filter((r) => r !== asks)] : rows;
+  for (const r of ordered) {
+    if (!namesSummary(r)) continue;
+    const pages = (r === asks && r.page_limit ? Math.round(r.page_limit) : null) ?? summaryPagesIn(r.requirement_text);
+    if (pages) return { pages, requirement_id: r.requirement_id, label: fix(r.source_label) };
+  }
+  return null;
+}
+
 type Contact = { name: string; title: string; email: string; phone: string };
 
 /**
@@ -250,7 +302,15 @@ export function cleanChoices(raw: unknown): SavedChoices {
     lockup: oneOf(LOCKUPS, m.lockup),
     answers: oneOf(ANSWER_SOURCES, m.answers),
     fields,
+    ...(cleanSummary(m.summary) ? { summary: cleanSummary(m.summary) } : {}),
   };
+}
+
+function cleanSummary(raw: unknown): SummaryChoice | undefined {
+  const m = (raw && typeof raw === "object" ? raw : null) as Record<string, unknown> | null;
+  if (!m || typeof m.on !== "boolean") return undefined;
+  const pages = typeof m.pages === "number" && Number.isInteger(m.pages) && m.pages >= 1 && m.pages <= SUMMARY_MAX_PAGES ? m.pages : null;
+  return { on: m.on, pages };
 }
 
 const savedChoices = (db: Db, rfp_id: string): SavedChoices => cleanChoices(lastEvent(db, rfp_id, "proposal.settings_saved")?.metadata.choices);
@@ -281,8 +341,27 @@ export function proposalSettings(db: Db, rfp_id: string): { settings: ProposalSe
       lockup: TEMPLATES[template].lockups ? (saved.lockup ?? defaults.lockup) : "tsi",
       answers: saved.answers ?? defaults.answers,
       fields,
+      ...(saved.summary ? { summary: saved.summary } : {}),
     },
   };
+}
+
+/** D-265. The summary as the file takes it: a person's word, else on with the limit Signet read. */
+export const summaryOf = (settings: Pick<ProposalSettings, "summary">, read: { pages: number } | null): SummaryChoice => settings.summary ?? { on: true, pages: read?.pages ?? null };
+
+/** D-265. Who last said whether the proposal has a summary, and when; null while it is Signet's suggestion. */
+export function summarySaidBy(db: Db, rfp_id: string): { actor_id: string; at: string } | null {
+  const rows = db
+    .select({ actor_id: workflow_events.actor_id, at: workflow_events.event_at, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "proposal.settings_saved")))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  const said = rows.find((e) => {
+    const changed = (e.metadata as { changed?: unknown } | null)?.changed;
+    return Array.isArray(changed) && changed.includes(SUMMARY_CHOICE);
+  });
+  return said ? { actor_id: said.actor_id, at: said.at } : null;
 }
 
 /** Keeps a person's choices: only those that differ from the defaults. */
@@ -309,9 +388,60 @@ export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: 
     ...(choices.lockup && choices.lockup !== base.lockup ? { lockup: choices.lockup } : {}),
     ...(choices.answers && choices.answers !== base.answers ? { answers: choices.answers } : {}),
     fields,
+    // D-265: a person's word on the summary is kept even when it matches the suggestion; it is what confirms it.
+    ...(choices.summary ? { summary: choices.summary } : {}),
   };
-  const before = savedChoices(db, input.rfp_id);
+  return recordChoices(db, input.rfp_id, input.actor_id, kept);
+}
+
+/** The fields whose words this save changes, against the save before it. */
+const fieldsChanged = (before: SavedChoices, kept: SavedChoices) => FIELD_KEYS.filter((k) => (kept.fields?.[k] ?? "").trim() !== (before.fields?.[k] ?? "").trim());
+
+function recordChoices(db: Db, rfp_id: string, actor_id: string, kept: SavedChoices, drafted?: SummaryDraft): { ok: boolean; message: string } {
+  const before = savedChoices(db, rfp_id);
   if (JSON.stringify(cleanChoices(kept)) === JSON.stringify(before)) return { ok: true, message: "Nothing changed." };
+  const summaryChanged = JSON.stringify(kept.summary ?? null) !== JSON.stringify(before.summary ?? null);
+  recordEvent(db, {
+    rfp_id,
+    event_type: "proposal.settings_saved",
+    actor_id,
+    actor_type: drafted ? "system" : "user",
+    correlation_id: `proposal-${rfp_id}`,
+    related_object_type: "proposal",
+    // The choice is named apart from the summary field's own words, which a person typing them doesn't confirm it.
+    metadata: { choices: kept, changed: [...fieldsChanged(before, kept), ...(summaryChanged ? [SUMMARY_CHOICE] : [])], ...(drafted ? { drafted } : {}) },
+  });
+  return { ok: true, message: "Saved." };
+}
+
+/** D-265. What Signet's draft of the summary page rested on. */
+export interface SummaryDraft {
+  /** The person whose drafting run (or Redraft) it was, and who it was charged to. */
+  for: string;
+  answers: number;
+  ai_run_id: string | null;
+}
+
+/** The actor Signet's summary drafts are saved as: never a person, so never a person's word. */
+export const SUMMARY_DRAFTER = "draft.proposalSummary";
+
+/**
+ * D-265. Signet's draft of the summary page's lead and summary, saved over Signet's last draft or
+ * empty words only: once a person has written either, `summaryWriter` says so and this isn't called.
+ */
+export function saveDraftedSummary(db: Db, input: { rfp_id: string; lead: string; summary: string; drafted: SummaryDraft }): { ok: boolean; message: string } {
+  const saved = savedChoices(db, input.rfp_id);
+  const fields = { ...saved.fields, lead: input.lead.trim().slice(0, FIELD_LIMIT("lead")), summary: input.summary.trim().slice(0, FIELD_LIMIT("summary")) };
+  return recordChoices(db, input.rfp_id, SUMMARY_DRAFTER, { ...saved, fields }, input.drafted);
+}
+
+/**
+ * D-265. A person read Signet's draft and keeps its words as they stand: from now on they are the
+ * person's (`summaryWriter`), so Signet leaves them and the page stops calling them a draft. Only
+ * while they are still Signet's; the words themselves don't change.
+ */
+export function confirmSummaryWords(db: Db, input: { rfp_id: string; actor_id: string }): { ok: boolean; message: string } {
+  if (summaryWriter(db, input.rfp_id)?.by !== "signet") return { ok: false, message: "The summary isn't Signet's draft now, so there is nothing to confirm." };
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "proposal.settings_saved",
@@ -319,9 +449,40 @@ export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: 
     actor_type: "user",
     correlation_id: `proposal-${input.rfp_id}`,
     related_object_type: "proposal",
-    metadata: { choices: kept, changed: Object.keys(fields) },
+    metadata: { choices: savedChoices(db, input.rfp_id), changed: ["lead", "summary"], confirmed_words: true },
   });
-  return { ok: true, message: "Saved." };
+  return { ok: true, message: "Confirmed. The summary's words are yours now." };
+}
+
+/**
+ * D-265. Who last wrote the summary page's words: Signet (its draft, which a person hasn't read for
+ * them) or a person, from the newest save that changed the lead or the summary. Null while nobody has.
+ */
+export function summaryWriter(db: Db, rfp_id: string): { by: "signet"; at: string; drafted: SummaryDraft } | { by: "person"; actor_id: string; at: string } | null {
+  const rows = db
+    .select({ event_id: workflow_events.event_id, actor_id: workflow_events.actor_id, at: workflow_events.event_at, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "proposal.settings_saved")))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  // A save Undo took back, and its reverse, read as never made.
+  for (const e of withoutReversed(rows).reverse()) {
+    const m = (e.metadata ?? {}) as { changed?: unknown; drafted?: SummaryDraft };
+    if (!Array.isArray(m.changed) || !m.changed.some((k) => k === "lead" || k === "summary")) continue;
+    return m.drafted ? { by: "signet", at: e.at, drafted: m.drafted } : { by: "person", actor_id: e.actor_id, at: e.at };
+  }
+  return null;
+}
+
+/**
+ * D-265. Whether the proposal has an executive summary, and its page limit, said at any stage: Triage ›
+ * Fields shows it before the proposal opens. Every other choice stays as it was saved.
+ */
+export function saveSummaryChoice(db: Db, input: { rfp_id: string; actor_id: string; summary: SummaryChoice }): { ok: boolean; message: string } {
+  rfpOf(db, input.rfp_id);
+  const summary = cleanSummary(input.summary);
+  if (!summary) return { ok: false, message: "Say yes or no." };
+  return recordChoices(db, input.rfp_id, input.actor_id, { ...savedChoices(db, input.rfp_id), summary });
 }
 
 /** The response in the RFP's order: its headings and marked lead-ins (D-221), each once, above the questions under them. */
@@ -329,6 +490,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   const rows = inDocumentOrder(db, rfp_id);
   const latest = latestResponses(db, rfp_id);
   const fix = labelFixer(db, rfp_id);
+  const printed = printedLabels(db, rfp_id);
   // D-261: a heading that doesn't print is left out, and one inside the response only takes a TSI Heading.
   const { paths, levels, inside } = printedOutline(rows, printOf(headingPrints(db, rfp_id, { rows })));
   const bullets = bulletRows(db, rows);
@@ -341,16 +503,17 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   for (const q of rows) {
     if (isHeading(q) || q.kind !== "question") continue;
     if (leavesWord(places.get(q.requirement_id))) continue;
-    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, fix), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
+    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, printed), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
-    if (lead) body.push({ kind: "lead_in", label: lead.label, text: lead.text });
+    if (lead) body.push({ kind: "lead_in", label: lead.label, text: printable(lead.text) });
     const found = latest.get(q.requirement_id);
     const answer = found && (answers === "latest" || found.status === "approved" || found.status === "final") ? found : undefined;
     const label = fix(q.source_label);
     body.push({
       kind: "question",
-      label,
-      text: q.requirement_text,
+      // "A." as the RFP prints it, before the question's words (Nikki, RIHCA 2026-10-21).
+      label: printed(q),
+      text: printable(q.requirement_text),
       ...(bullets.has(q.requirement_id) ? { bullet: true } : {}),
       answer: {
         tag: formatTag({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "s" }),
@@ -391,6 +554,8 @@ function proposalAppendices(db: Db, rfp_id: string): string[] {
 function proposalInput(db: Db, rfp_id: string, settings: ProposalSettings): ProposalInput {
   const lockup = TEMPLATES[settings.template].lockups ? settings.lockup : "tsi";
   return {
+    // D-265: the summary page stays unless a person said no.
+    ...(settings.summary?.on === false ? { no_summary: true } : {}),
     template: settings.template,
     cover: settings.cover,
     lockup,

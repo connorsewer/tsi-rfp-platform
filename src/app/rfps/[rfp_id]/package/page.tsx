@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
 import { plainMissing } from "@/lib/ingest/missing";
-import { packagePage } from "@/lib/ingest/package-page";
+import { packagePage, whatSignetDid } from "@/lib/ingest/package-page";
 import { formatBytes } from "@/lib/ingest/upload-limits";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
@@ -37,7 +37,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { Tip } from "@/components/tsi/tip";
-import { backgroundKind, kindLine } from "@/lib/ingest/file-roles";
+import { backgroundKind, KEEP_UNREAD, kindLine } from "@/lib/ingest/file-roles";
 
 export const metadata = { title: "Files and checks · Signet" };
 export const dynamic = "force-dynamic";
@@ -166,18 +166,19 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   <TableHead hide="xl">Type</TableHead>
                   {showVersion && <TableHead hide="xl">Version</TableHead>}
                   {showRequired && <TableHead hide="xl">Required</TableHead>}
-                  <TableHead>Requirements</TableHead>
+                  <TableHead hide="xl">What Signet did</TableHead>
                   {showPages && (
                     <TableHead hide="2xl" numeric>
                       Pages
                     </TableHead>
                   )}
                   {showSize && (
-                    <TableHead hide="2xl" numeric>
+                    <TableHead hide="4xl" numeric>
                       Size
                     </TableHead>
                   )}
-                  <TableHead hide="2xl" numeric>
+                  {/* Size and this drop first when the card is narrower than every column: they say the least. */}
+                  <TableHead hide="4xl" numeric>
                     Passages
                   </TableHead>
                   <TableHead>
@@ -196,10 +197,13 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   // Hidden, not greyed, while a read of the files runs: the act refuses a second one anyway.
                   const readKind = canEdit && !readingFiles ? fileReadOf(db, rfp_id, item.package_item_id, items).kind : undefined;
                   const fixNote = fix ? `Corrected by ${actorName(fix.by, roster)}` : undefined;
+                  const did = whatSignetDid(item, page);
                   return (
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
                       <TableCell className="max-w-0 font-medium @2xl:max-w-[320px]">
                         <div className="truncate" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>{name}</div>
+                        {/* A narrow pane gives the name the room, and says what Signet did under it. */}
+                        <div className="truncate text-meta font-normal text-muted-foreground @xl:hidden">{did}</div>
                         {scan && <div className="truncate text-meta font-normal text-muted-foreground" title={scan.reading ? undefined : scanSummary(scan)}>{scan.reading ? `Reading ${count(scan.pending || scan.pictures + scan.layers + scan.not_read.length, "scanned page")}` : scanSummary(scan, "short")}</div>}
                       </TableCell>
                       <Tip plain text={fix?.fields.has("document_type") ? fixNote : undefined}><TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") && "text-tertiary")}>
@@ -207,7 +211,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                       </TableCell></Tip>
                       {showVersion && (
                         <Tip plain text={superseded ? "A later file with the same name replaces this one. Both are kept." : fix?.fields.has("version_status") ? fixNote : undefined}><TableCell hide="xl" className="whitespace-nowrap">
-                          {superseded ? "Superseded" : kind ? kindLine(kind, years.get(item.package_item_id)) : item.version_status === "unknown" ? <span className="text-tertiary">Unknown</span> : label(item.version_status)}
+                          {superseded ? "Superseded" : kind === KEEP_UNREAD ? "" : kind ? kindLine(kind, years.get(item.package_item_id)) : item.version_status === "unknown" ? <span className="text-tertiary">Unknown</span> : label(item.version_status)}
                         </TableCell></Tip>
                       )}
                       {showRequired && (
@@ -215,12 +219,10 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                           {item.required_for_response ? "Required" : ""}
                         </TableCell></Tip>
                       )}
-                      <TableCell className={cn("whitespace-nowrap", !readsRequirements.has(item.package_item_id) && "text-muted-foreground")}>
-                        {readsRequirements.has(item.package_item_id) ? "Read" : "Not read"}
-                      </TableCell>
+                      <TableCell hide="xl" className={cn("whitespace-nowrap", did !== "Read and listed" && "text-muted-foreground")}>{did}</TableCell>
                       {showPages && <TableCell hide="2xl" numeric>{item.page_count ?? <span className="text-tertiary">Not counted</span>}</TableCell>}
-                      {showSize && <TableCell hide="2xl" numeric className="whitespace-nowrap">{fileSize(item.size_bytes)}</TableCell>}
-                      <TableCell hide="2xl" numeric className={cn(!chunks && "text-tertiary")}>{chunks?.n ?? 0}</TableCell>
+                      {showSize && <TableCell hide="4xl" numeric className="whitespace-nowrap">{fileSize(item.size_bytes)}</TableCell>}
+                      <TableCell hide="4xl" numeric className={cn(!chunks && "text-tertiary")}>{chunks?.n ?? 0}</TableCell>
                       <TableCell className="whitespace-nowrap">
                         <span className="flex items-center justify-between gap-2">
                           {chunks?.first ? (

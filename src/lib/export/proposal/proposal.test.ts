@@ -6,7 +6,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { importEditedDocument, readTaggedDocx } from "../upload";
 import { PLACEHOLDER, parseTag } from "../word-tags";
-import { EARLY_DRAFT_NOTE, NO_PERSON_SALUTATION, buildProposal, proposalTitle, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalOpen, proposalSettings, proposalTakeable, recordProposalDownload, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
+import { EARLY_DRAFT_NOTE, NO_PERSON_SALUTATION, saveSummaryChoice, summaryOf, summaryPagesIn, summaryRead, summarySaidBy, buildProposal, proposalTitle, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalOpen, proposalSettings, proposalTakeable, recordProposalDownload, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
 import { answerParagraphs, fillProposal, type ProposalFields, type ProposalInput } from "./fill";
 import { TEMPLATES, TEMPLATE_IDS, defaultLockup, signersFor, defaultTemplate, lockupPath, templatePath } from "./templates";
 
@@ -127,6 +127,33 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(xml).toContain("TSIBulletList1");
     expect(xml).toContain("TSIBulletList2-FinalBullet");
     expect(xml).not.toContain("• ");
+  });
+
+  it("writes each line as its own paragraph in the answer's style, never a line break (D-280)", () => {
+    const paras = answerParagraphs("Litigation\nTSI keeps a network of **attorneys**.\nEach is vetted.");
+    expect(paras).toHaveLength(3);
+    expect(paras.join("")).not.toContain("<w:br");
+    expect(paras.every((p) => p.includes('<w:pStyle w:val="TSIBodyText"/>'))).toBe(true);
+  });
+
+  it("writes an answer's headings in TSI Heading 1 and 2, without the marks (D-276)", () => {
+    const xml = answerParagraphs("# Qualifications\n\n## Biographies\n\nWords.").join("");
+    expect(xml).toContain('<w:pStyle w:val="TSIHeading1"/>');
+    expect(xml).toContain('<w:pStyle w:val="TSIHeading2"/>');
+    expect(xml).toContain(">Qualifications<");
+    expect(xml).not.toContain("#");
+  });
+
+  it("writes an answer's table in TSI Table and its Lead in TSI Lead, without the marks (D-278)", () => {
+    const xml = answerParagraphs("[[style:lead]] Three clients will speak with you.\n\n| Client name | ChristianaCare |\n| Years served | 7 years |\n\n| Role | Lead |\n|---|---|\n| Manager | Jennifer |").join("");
+    expect(xml).toContain('<w:pStyle w:val="TSILead"/>');
+    expect(xml.match(/<w:tblStyle w:val="TSITable"\/>/g)).toHaveLength(2);
+    // Labels and values: no header row, no banding, the label bold navy; a header row repeats on each page.
+    expect(xml).toContain('w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="1"');
+    expect(xml).toContain('<w:color w:val="001E41"/>');
+    expect(xml).toContain("<w:tblHeader/>");
+    expect(xml).toContain('<w:pStyle w:val="TSITableHeader"/>');
+    expect(xml).not.toMatch(/\||\[\[style/);
   });
 
   it("names TSI in full once, then by its short name, and the client in full on the letter, then by its short name", async () => {
@@ -382,9 +409,10 @@ describe("an RFP's proposal", () => {
       return /<w:pStyle w:val="([^"]+)"\/>/.exec(xml.slice(Math.max(xml.lastIndexOf("<w:p>", at), xml.lastIndexOf("<w:p ", at)), at))?.[1];
     };
     expect(styleOf(">Company<")).toBe("Heading1");
-    // The first one sits under "Proposal response" on its page; the next Heading 1 starts its own.
+    // D-265: no "Proposal response" heading; the first Heading 1 starts the response's page by its style, as the next one does.
+    expect(xml).not.toMatch(/>Proposal response</i);
     const pPrOf = (words: string) => xml.slice(Math.max(xml.lastIndexOf("<w:p>", xml.indexOf(words)), xml.lastIndexOf("<w:p ", xml.indexOf(words))), xml.indexOf(words));
-    expect(pPrOf(">Company<")).toContain('<w:pageBreakBefore w:val="0"/>');
+    expect(pPrOf(">Company<")).not.toContain("pageBreakBefore");
     expect(pPrOf(">Pricing<")).not.toContain("pageBreakBefore");
     expect(styleOf("3 Provider Credentialing")).toBe("Heading4");
     expect(styleOf("3.1 Initial Credentialing")).toBe("Heading5");
@@ -397,6 +425,47 @@ describe("an RFP's proposal", () => {
     expect(h4).toContain("<w:b/>");
     expect(h4).toContain('<w:sz w:val="22"/>');
     expect(h4).not.toContain("Times New Roman");
+  });
+
+  it("prints the RFP's \"5.\" and \"A.\" as the RFP does, and no box where the PDF had a bullet glyph (Nikki, RIHCA)", async () => {
+    const { db, rfp_id } = seed();
+    const file = db.insert(S.package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "rihca.pdf", normalized_display_name: "rihca.pdf", captured_by: "nikki.parker", storage_reference: "unused/rihca.pdf", document_type: "solicitation" }).returning().get().package_item_id;
+    const passage = (passage_id: string, text: string, label: string, body_start: number) => db.insert(S.document_passages).values({ passage_id, package_item_id: file, rfp_id, ordinal: 0, shape: "paragraph", text, label, body_start, page: 3, locator: "page 3", anchor: [], style: {}, char_count: text.length }).run();
+    passage("p5", "5. Proposal Requirements Interested vendors must submit the following:", "5", 3);
+    passage("pA", "A. Organizational Overview \uf0b7 Description of the organization.", "A", 3);
+    passage("pB", "(b) Qualifications", "b", 4);
+    const row = (ordinal: number, values: Partial<typeof S.requirements.$inferInsert>) => db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: "", normalized_requirement: "", category: "general", ...values }).run();
+    // Split as Nikki did: the heading and the row under it keep the RFP's passage.
+    row(10, { kind: "heading", heading_level: 1, requirement_text: "Proposal Requirements", source_label: "5", passage_ids: ["p5"] });
+    row(11, { kind: "heading", heading_level: 2, requirement_text: "Organizational Overview \uf0b7", source_label: "A", passage_ids: ["pA"] });
+    row(12, { requirement_text: "Description of the organization.", passage_ids: ["pA"] });
+    row(13, { requirement_text: "Describe your consultants' credentials.", source_label: "b", passage_ids: ["pB"] });
+    // A heading a person added by hand prints its label as stored.
+    row(14, { kind: "heading", heading_level: 1, requirement_text: "Pricing Notes", source_label: "6" });
+    row(15, { requirement_text: "Describe your rates.", source_label: "6.1" });
+    const body = proposalBody(db, rfp_id, "latest");
+    expect(body.slice(5).map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.kind === "question" ? [b.label, b.text].filter(Boolean).join("  ") : b.text))).toEqual([
+      "H1 5. Proposal Requirements",
+      "H2 A. Organizational Overview",
+      "Description of the organization.",
+      "(b)  Describe your consultants' credentials.",
+      "H1 6 Pricing Notes",
+      "6.1  Describe your rates.",
+    ]);
+    const { xml } = await docOf((await buildProposal(db, rfp_id)).buffer);
+    expect(xml).toContain(">5. Proposal Requirements<");
+    expect(xml).toContain(">A. Organizational Overview<");
+    expect(xml).not.toMatch(/[\ue000-\uf8ff]/);
+  });
+
+  it("brings an answer's tables and Lead back from Word unchanged (D-278)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    const text = "[[style:lead]] Three clients will speak with you.\n\n| Client name | ChristianaCare |\n| Years served | **7** years |\n\n| Role | Lead |\n|---|---|\n| Manager | Jennifer<br>MacDonald |";
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, status: "approved", response_text: text }).run();
+    const { buffer } = await buildProposal(db, rfp_id);
+    const { items } = await readTaggedDocx(buffer);
+    expect(items.find((i) => i.tag.target_id === q2.requirement_id)?.text).toBe(text);
+    expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki" })).toMatchObject({ ok: true, changed: 0 });
   });
 
   it("comes back from Word unchanged, lists and all, and an edit comes back as a change", async () => {
@@ -466,5 +535,93 @@ describe("an RFP's proposal", () => {
     const open = await buildProposal(db, rfp_id);
     expect(open.draft).toBe(false);
     expect((await docOf(open.buffer)).xml).not.toContain("DRAFT.");
+  });
+});
+
+describe("the executive summary on every proposal (D-265)", () => {
+  it("leaves the template's Proposal response heading out, so the RFP's first section opens the response on a page of its own", async () => {
+    for (const id of TEMPLATE_IDS) {
+      const { xml } = await docOf((await fillProposal(fs.readFileSync(templatePath(id)), input(id))).buffer);
+      expect(xml).not.toMatch(/>Proposal response</i);
+      expect(xml).toContain("Company background");
+      // The template's own guidance for the response goes with it.
+      expect(xml).not.toContain("[Section name]");
+    }
+    // A response that opens with a question, not a heading, still starts a page.
+    const { xml } = await docOf((await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { body: input("tsi").body.slice(1) }))).buffer);
+    const at = xml.indexOf("Describe your history.");
+    expect(xml.slice(xml.lastIndexOf("<w:p>", at), at)).toMatch(/<w:pStyle w:val="[^"]+"\/><w:pageBreakBefore\/>/);
+  });
+
+  it("drops the summary page, proof points and all, when a person says no, and keeps it by default", async () => {
+    for (const id of TEMPLATE_IDS) {
+      const kept = (await docOf((await fillProposal(fs.readFileSync(templatePath(id)), input(id))).buffer)).xml;
+      expect(kept).toMatch(/>Executive summary</);
+      expect(kept).toContain("PROOF AT A GLANCE");
+      const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(id)), input(id, { fields: { ...full, lead: "", summary: "" }, no_summary: true }));
+      const { xml } = await docOf(buffer);
+      expect(xml).not.toMatch(/>Executive summary</);
+      expect(xml).not.toContain("PROOF AT A GLANCE");
+      // Nothing of the summary is left to fill.
+      expect(unfilled.filter((u) => /replace this section|one or two sentences/i.test(u))).toEqual([]);
+      expect(xml).toContain("Company background");
+    }
+  });
+
+  it("reads a page limit the RFP's words give the summary, and nothing else", () => {
+    expect(summaryPagesIn("Executive Summary (not to exceed two (2) pages)")).toBe(2);
+    expect(summaryPagesIn("Provide a one-page executive summary of your approach.")).toBe(1);
+    expect(summaryPagesIn("The Executive Summary shall be limited to 3 pages.")).toBe(3);
+    expect(summaryPagesIn("Proposals may not exceed 40 pages.")).toBeNull();
+    expect(summaryPagesIn("Include an executive summary.")).toBeNull();
+  });
+
+  it("suggests the summary question's limit, else an instruction's, until a person says it; saying it is kept at any stage", () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "Acme", line_of_business: "ARM", lifecycle_state: "triage" as never }).returning().get().rfp_id;
+    const row = (ordinal: number, values: Partial<typeof S.requirements.$inferInsert>) => db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: "", normalized_requirement: "", category: "general", ...values }).returning().get().requirement_id;
+    expect(summaryRead(db, rfp_id)).toBeNull();
+    const instruction = row(1, { kind: "instruction", requirement_text: "The Executive Summary must not exceed two pages.", source_label: "2.4" });
+    expect(summaryRead(db, rfp_id)).toEqual({ pages: 2, requirement_id: instruction, label: "2.4" });
+    const question = row(2, { kind: "question", requirement_text: "Provide an executive summary.", source_label: "3.1", page_limit: 1 });
+    expect(summaryRead(db, rfp_id)).toMatchObject({ pages: 1, requirement_id: question });
+    // Until a person says it: on, with the limit read, and nobody named.
+    const settings = proposalSettings(db, rfp_id).settings;
+    expect(settings.summary).toBeUndefined();
+    expect(summaryOf(settings, summaryRead(db, rfp_id))).toEqual({ on: true, pages: 1 });
+    expect(summarySaidBy(db, rfp_id)).toBeNull();
+    // Said at triage, before the proposal opens.
+    expect(saveSummaryChoice(db, { rfp_id, actor_id: "nikki.parker", summary: { on: true, pages: 2 } })).toEqual({ ok: true, message: "Saved." });
+    expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: true, pages: 2 });
+    expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("nikki.parker");
+    // The proposal's other details stay closed until Plan & assign is done.
+    expect(saveProposalSettings(db, { rfp_id, actor_id: "nikki.parker", choices: { fields: { response_title: "x" } } }).ok).toBe(false);
+    // A later save of the other details keeps the person's word, and doesn't name a new one for it.
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" as never }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
+    const now = proposalSettings(db, rfp_id).settings;
+    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, response_title: "Recovery for Acme" } } });
+    expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: true, pages: 2 });
+    expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("nikki.parker");
+    // Typing the summary's own words doesn't say whether there is one.
+    const was = proposalSettings(db, rfp_id).settings;
+    saveProposalSettings(db, { rfp_id, actor_id: "neil.carter", choices: { ...was, fields: { ...was.fields, summary: "We recover more." } } });
+    expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("nikki.parker");
+    // Confirming the suggestion as it stands is kept: that is what confirms it.
+    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...proposalSettings(db, rfp_id).settings, summary: { on: false, pages: null } } });
+    expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: false, pages: null });
+    expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("joanna.neal");
+    expect(cleanChoices({ summary: { on: "yes", pages: 2 } }).summary).toBeUndefined();
+    expect(cleanChoices({ summary: { on: true, pages: 500 } }).summary).toEqual({ on: true, pages: null });
+  });
+
+  it("builds the file without the summary page once a person said no", async () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "Acme", line_of_business: "ARM", lifecycle_state: "drafting" as never }).returning().get().rfp_id;
+    db.insert(S.requirements).values({ rfp_id, ordinal: 1, requirement_text: "Describe your history.", normalized_requirement: "", category: "general", kind: "question", source_label: "3.1" }).run();
+    expect((await docOf((await buildProposal(db, rfp_id)).buffer)).xml).toMatch(/>Executive summary</);
+    saveSummaryChoice(db, { rfp_id, actor_id: "nikki.parker", summary: { on: false, pages: null } });
+    const built = await buildProposal(db, rfp_id);
+    expect((await docOf(built.buffer)).xml).not.toMatch(/>Executive summary</);
+    expect(built.unfilled.filter((u) => /replace this section/i.test(u))).toEqual([]);
   });
 });

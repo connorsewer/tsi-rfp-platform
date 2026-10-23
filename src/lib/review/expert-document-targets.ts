@@ -98,7 +98,7 @@ export function sendTargets(db: Db, rfp_id: string, now: Date = new Date()): Sen
     files: fileRows
       .filter((f) => f.version_status !== "superseded")
       .map((f) => ({ id: f.package_item_id, title: (f.normalized_display_name || f.original_filename || "the file").replace(/\.(pdf|docx?|xlsx?)$/i, ""), rows: counts.get(f.package_item_id) ?? 0 })),
-    headings: all.filter((r) => r.kind === "heading").map((h) => ({ id: h.requirement_id, title: headingWords(h, fix), file: files.get(h.requirement_id) ?? null })),
+    headings: all.filter((r) => r.kind === "heading").map((h) => ({ id: h.requirement_id, title: headingWords(h, (x) => fix(x.source_label)), file: files.get(h.requirement_id) ?? null })),
     items,
     held: db
       .select({ person_id: expert_documents.person_id, package_item_id: expert_documents.package_item_id, heading_requirement_id: expert_documents.heading_requirement_id })

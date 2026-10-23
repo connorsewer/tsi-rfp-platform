@@ -63,7 +63,7 @@ export const rfpView = defineView({
         ...(rfp.q_and_a_release_datetime ? { answers_posted: rfp.q_and_a_release_datetime } : {}),
         ...(rfp.award_expected_datetime ? { award_expected: rfp.award_expected_datetime } : {}),
       },
-      owner: name(rfp.opportunity_owner_id),
+      deal_owner: name(rfp.opportunity_owner_id),
       lead: name(rfp.rfp_lead_id),
       writers: rfp.proposal_writer_ids.map(name),
       tier: rfp.support_tier ? { tier: rfp.support_tier, ...(tier?.override_flag ? { assigned_by: name(tier.assigned_by), suggested: tier.recommended_tier } : {}) } : null,

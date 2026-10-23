@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { parseBlocks, parseInline, type ListBlock } from "@/lib/text/rich";
+import { headingStyle, leadStyle, parseBlocks, parseInline, type ListBlock, type TableBlock } from "@/lib/text/rich";
 import { PLACEHOLDER } from "../word-tags";
 import { figureAlt, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
 import {
@@ -35,8 +35,9 @@ import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates
  *   one it has no value for is left exactly as written and reported back, so nothing is guessed.
  * - Letter: the template's own signer, or another for the same brand (name and title lines).
  * - Table of contents: the field is kept and marked to rebuild when Word opens the file.
- * - Executive summary: the summary and lead sentence, when written.
- * - Proposal response: the RFP's headings at their own levels (its Heading 1 is Word's Heading 1),
+ * - Executive summary: the summary and lead sentence, when written; the page goes when a person said no (D-265).
+ * - Proposal response: in place of the template's "Proposal response" heading, which goes (D-265), the
+ *   RFP's headings at their own levels (its Heading 1 is Word's Heading 1), starting a page,
  *   each with the RFP's number; each question in TSI Question (TSI Question Bullet where the RFP
  *   bulleted it), each answer in TSI Body Text and the TSI bullet styles, inside
  *   a tagged control so an edited copy can come back (word-tags.ts).
@@ -106,6 +107,8 @@ export interface ProposalInput {
   client_short?: string;
   /** D-241. The RFP's type (RFP Type, enums.ts): the cover and headers say "RFQ No." for an RFQ. */
   rfx_type?: string | null;
+  /** D-265. A person said this proposal has no executive summary: its page, proof points and all, is left out. */
+  no_summary?: boolean;
 }
 
 export interface ProposalResult {
@@ -196,10 +199,16 @@ function fillParagraph(xml: string, f: ProposalFields, word = "RFP"): string {
   return xml;
 }
 
+/** A line's runs. D-280: never a line break (w:br); a line of its own is a paragraph of its own. */
 function runsOf(text: string): Run[] {
+  const spans = parseInline(text.replace(/\n/g, " "));
+  return (spans.length ? spans : [{ text: "" }]).map((s) => ({ text: s.text, bold: s.bold, italic: s.italic }));
+}
+
+/** D-278: a table cell's runs. A line break inside a cell (stored "<br>") stays a w:br, as agreed for D-280. */
+function cellRuns(text: string): Run[] {
   return text.split("\n").flatMap((line, i) => {
-    const spans = parseInline(line);
-    const runs: Run[] = (spans.length ? spans : [{ text: "" }]).map((s) => ({ text: s.text, bold: s.bold, italic: s.italic }));
+    const runs = runsOf(line);
     if (i > 0) runs[0] = { ...runs[0], br: true };
     return runs;
   });
@@ -353,8 +362,36 @@ export class FigureParts {
   }
 }
 
+/** The text width of every TSI template's page, in twentieths of a point (6.5 inches). */
+const TEXT_WIDTH = 9360;
+const NAVY = "001E41";
+
 /**
- * An answer's paragraphs in the template's looks. Bullets take the template's bullet sample (and
+ * D-278. A table in an answer, in the template's TSI Table style: a navy header row and banded rows
+ * when it has a header; labels and values (a client reference) stay white, their label column bold
+ * navy, set on the words since TSI Table styles only a header row. The header row repeats on a new page.
+ */
+export function answerTable(t: TableBlock): string {
+  const width = Math.max(1, ...t.rows.map((r) => r.length));
+  const labels = !t.header && width > 1;
+  // A label column takes a third of the width, the values the rest; otherwise the columns share it.
+  const cols = Array.from({ length: width }, (_, c) => (labels ? (c === 0 ? Math.round(TEXT_WIDTH * 0.35) : Math.floor((TEXT_WIDTH * 0.65) / (width - 1))) : Math.floor(TEXT_WIDTH / width)));
+  const look = `<w:tblLook w:val="${t.header ? "0420" : "0600"}" w:firstRow="${t.header ? 1 : 0}" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="${t.header ? 0 : 1}" w:noVBand="1"/>`;
+  const rows = t.rows.map((r, i) => {
+    const head = t.header && i === 0;
+    const cells = Array.from({ length: width }, (_, c) => {
+      const runs = cellRuns(r[c] ?? "");
+      const label = labels && c === 0;
+      const proto = head ? styleProto("TSITableHeader") : label ? { ...styleProto("TSITableText"), rPr: `<w:rPr><w:b/><w:bCs/><w:color w:val="${NAVY}"/></w:rPr>` } : styleProto("TSITableText");
+      return `<w:tc><w:tcPr><w:tcW w:w="${cols[c]}" w:type="dxa"/></w:tcPr>${protoParagraph(proto, runs)}</w:tc>`;
+    });
+    return `<w:tr>${head ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${cells.join("")}</w:tr>`;
+  });
+  return `<w:tbl><w:tblPr><w:tblStyle w:val="TSITable"/><w:tblW w:w="5000" w:type="pct"/>${look}</w:tblPr><w:tblGrid>${cols.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${rows.join("")}</w:tbl>`;
+}
+
+/**
+ * An answer's paragraphs in the template's looks. Its headings take TSI Heading 1 and 2; bullets take the template's bullet sample (and
  * its second level), the last line of a list the sample's last line; a numbered line keeps its
  * typed number with a hanging indent, so numbering never runs on from one answer to the next.
  */
@@ -367,7 +404,21 @@ export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS, fi
       continue;
     }
     if (block.type === "p") {
-      out.push(protoParagraph(protos.body, runsOf(block.text)));
+      // D-280: an imported table's "a | b" rows share a block; each is its own paragraph here.
+      for (const line of block.text.split("\n")) out.push(protoParagraph(protos.body, runsOf(line)));
+      continue;
+    }
+    if (block.type === "table") {
+      out.push(answerTable(block));
+      continue;
+    }
+    if (block.type === "lead") {
+      out.push(protoParagraph(styleProto(leadStyle.word), runsOf(block.text)));
+      continue;
+    }
+    if (block.type === "heading") {
+      // D-276: every template has TSI Heading 1 and 2: on the page in the brand's headings, out of the table of contents.
+      out.push(protoParagraph(styleProto(headingStyle(block.level).word), runsOf(block.text)));
       continue;
     }
     const lines = listLines(block, 0);
@@ -400,15 +451,15 @@ function answerControl(a: { tag: string; alias: string; text: string }, client: 
 }
 
 /** The response: the RFP's headings at their own Word levels, questions and answers. */
-function responseBlocks(body: BodyItem[], client: string, protos: Protos, figures?: FigureParts): Block[] {
+function responseBlocks(body: BodyItem[], client: string, protos: Protos, figures?: FigureParts, underNote = false): Block[] {
   const blocks: Block[] = [];
   for (const item of body) {
     if (item.kind === "heading") {
       // D-244: the RFP's Heading 1 is Word's Heading 1, and so on down; every template has Heading 1 to 9.
       // D-261: TSI Heading 1-3 carry no outline level, so the templates' table of contents leaves them out.
       const style = item.inside ? `TSIHeading${Math.min(Math.max(item.inside, 1), 3)}` : `Heading${Math.min(Math.max(item.level, 1), 9)}`;
-      // TSI's Heading 1 starts a page; right under "Proposal response" that page would hold nothing else.
-      const look = blocks.length ? styleProto(style) : { pPr: `<w:pPr><w:pStyle w:val="${style}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
+      // TSI's Heading 1 starts a page; right under the early-draft note that page would hold the note alone.
+      const look = blocks.length || !underNote ? styleProto(style) : { pPr: `<w:pPr><w:pStyle w:val="${style}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
       blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: xmlChars(item.text) }]) });
     } else if (item.kind === "lead_in") {
       // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.
@@ -421,6 +472,20 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
     }
   }
   return blocks;
+}
+
+/**
+ * D-265. The response starts a page, as the template's own heading did: a first block that isn't a
+ * Heading 1 (which starts one by its style) is given a page break before it.
+ */
+function startsPage(blocks: Block[]): Block[] {
+  const first = blocks[0];
+  if (!first || first.kind !== "p" || styleOf(first.xml) === "Heading1" || first.xml.includes("<w:pageBreakBefore")) return blocks;
+  // Word wants it after the style and the keep-with marks, in that order.
+  const xml = first.xml.includes("<w:pPr>")
+    ? first.xml.replace(/<w:pPr>((?:<w:pStyle [^>]*\/>)?(?:<w:keepNext[^>]*\/>)?(?:<w:keepLines[^>]*\/>)?)/, "<w:pPr>$1<w:pageBreakBefore/>")
+    : first.xml.replace(/<w:p\b([^>]*)>/, "<w:p$1><w:pPr><w:pageBreakBefore/></w:pPr>");
+  return [{ ...first, xml }, ...blocks.slice(1)];
 }
 
 const isHeading1 = (b: Block, text: string) => b.kind === "p" && styleOf(b.xml) === "Heading1" && textOf(b.xml).trim().toLowerCase() === text;
@@ -525,12 +590,16 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   // Executive summary, response and appendices, found by their Heading 1s.
   const exec = indexOrThrow(blocks, (b) => isHeading1(b, "executive summary"), "Executive summary heading");
-  const summary = (short ? f.summary.replace(CLIENT_TOKEN, short) : f.summary).trim();
-  if (summary) {
+  const summary = input.no_summary ? "" : (short ? f.summary.replace(CLIENT_TOKEN, short) : f.summary).trim();
+  if (input.no_summary) {
+    const next = indexOrThrow(blocks, (b) => isHeading1(b, "proposal response"), "Proposal response heading", exec + 1);
+    if (blocks.slice(exec, next).some(hasSectionBreak)) throw new Error("This template's executive summary isn't where it's expected.");
+    blocks.splice(exec, next - exec);
+  } else if (summary) {
     const instr = blocks.findIndex((b, i) => i > exec && isInstruction(b));
     const firstHeadingAfter = blocks.findIndex((b, i) => i > exec && b.kind === "p" && styleOf(b.xml) === "Heading1");
     if (instr > exec && (firstHeadingAfter < 0 || instr < firstHeadingAfter)) {
-      blocks.splice(instr, 1, ...answerParagraphs(summary, protos).map((xml): Block => ({ kind: "p", xml })));
+      blocks.splice(instr, 1, ...answerParagraphs(summary, protos).map((xml): Block => ({ kind: xml.startsWith("<w:tbl>") ? "tbl" : "p", xml })));
     }
   }
 
@@ -539,7 +608,9 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section isn't where it's expected.");
   controlId = 7100;
   const note: Block[] = input.draft ? [{ kind: "p", xml: protoParagraph(protos.body, [{ text: xmlChars(input.draft), bold: true }]) }] : [];
-  blocks.splice(response + 1, appendices - response - 1, ...note, ...responseBlocks(input.body, short, protos, figureParts));
+  // D-265, Nikki: the template's "Proposal response" heading was a placeholder for a person; the RFP's first section takes its place.
+  const made = startsPage([...note, ...responseBlocks(input.body, short, protos, figureParts, note.length > 0)]);
+  blocks.splice(response, appendices - response, ...made);
 
   const appStart = blocks.findIndex((b) => isHeading1(b, "appendices"));
   const appEnd = blocks.findIndex((b, i) => i > appStart && hasSectionBreak(b));

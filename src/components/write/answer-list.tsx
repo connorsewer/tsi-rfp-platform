@@ -23,6 +23,7 @@ import { useSetMoving } from "./write-split";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { ReqLabel } from "@/components/tsi/req-label";
+import { notDrafted } from "@/lib/write/not-drafted";
 
 /** Change 7: what an empty filter says, once, in the list; the answer pane beside it stays blank. */
 const EMPTY_FILTER: Record<ListFilter, string> = {
@@ -69,7 +70,7 @@ export function AnswerList({
   selectedId: string | null;
   basePath: string;
   header: React.ReactNode;
-  /** D-5: the one count line above the toolbar ("82 without a draft · 1 flagged"). */
+  /** D-5: the one count line above the toolbar ("82 not drafted · 1 flagged"). */
   status?: React.ReactNode;
   comments?: Record<string, number>;
   /** Questions with an open comment waiting on the person. */
@@ -306,7 +307,7 @@ export function AnswerList({
               icon={PenLine}
               className="px-4 py-6"
               title={EMPTY_FILTER[filter]}
-              body={counts.todraft > 0 && filter !== "todraft" ? `${counts.todraft === 1 ? "1 question still needs" : `${counts.todraft} questions still need`} a draft.` : undefined}
+              body={counts.todraft > 0 && filter !== "todraft" ? `${notDrafted(counts.todraft)}.` : undefined}
               action={counts.todraft > 0 && filter !== "todraft" ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
             />
           )

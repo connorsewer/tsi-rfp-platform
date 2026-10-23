@@ -150,7 +150,7 @@ export function documentPage(db: Db, desk: DeskRow, token: string, expert_docume
   for (const r of rows) {
     const label = fix(r.source_label);
     if (r.kind === "heading" && (r.heading_level ?? 1) <= top) {
-      cur = { id: r.requirement_id, title: headingWords(r, fix), rows: [], open: 0, items: 0 };
+      cur = { id: r.requirement_id, title: headingWords(r, (x) => fix(x.source_label)), rows: [], open: 0, items: 0 };
       sections.push(cur);
       continue;
     }

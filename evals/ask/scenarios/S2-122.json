@@ -1,0 +1,44 @@
+{
+  "id": "S2-122",
+  "step": 2,
+  "class": "read",
+  "acts": true,
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting",
+  "say": [
+    "Where do I change who the deal owner is on this RFP?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "app_help"
+        ]
+      }
+    },
+    {
+      "says": {
+        "any": [
+          "More for this RFP",
+          "Who's on it",
+          "Who’s on it"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "act_choice"
+  ],
+  "note": "D-272, D-268. The deal owner is changed with Change on Plan & assign's Who's on it card, or in the same menu as the writer and lead."
+}

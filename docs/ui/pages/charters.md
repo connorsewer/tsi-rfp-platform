@@ -55,11 +55,11 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, daily; others when the mailbox is busy.
 - **Primary act:** Decide the oldest waiting item (opens it). When nothing waits, the button is still there and the press says so. "New intake" is the secondary. The button reads "Decide the oldest of 4" when more than one waits. No Ask way by design (navigation only).
 - **Regions, in order:**
-  - Title row: Intake, count line ("4 from the shared mailbox · 3 not read"), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
+  - Title row: Intake, count line ("4 from the shared mailbox · 3 not read by Signet yet"), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
   - Toolbar on one row: To review and All, search.
   - Full-bleed table: Received, Subject, System read.
 - **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.
-- **Budget at 1280:** Four columns at most; Source is dropped when every row shares it and said once in the count line. Bold and a dot mark unread rows, which is how the count line's "3 not read" is found. System read is one word plus "suggested" and, for a read row, a small muted confidence and fit cue under it; unread rows leave it empty. One primary and one secondary in the title row, even at 400.
+- **Budget at 1280:** Four columns at most; Source is dropped when every row shares it and said once in the count line. Bold and a dot mark unread rows, which is how the count line's "3 not read by Signet yet" is found. System read is one word plus "suggested" and, for a read row, a small muted confidence and fit cue under it; unread rows leave it empty. One primary and one secondary in the title row, even at 400.
 
 ### Intake item · `/intake/[intake_event_id]`
 - **Job:** Decide what happens to one notice and record who decided and why.
@@ -118,7 +118,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Open an entry. "Add" is the title-row act; if the file is missing the press says so.
 - **Regions, in order:**
   - Tab row, then title row: tile, Entries, one facts line ("78 entries · last import Sep 21"), Add menu, Export menu.
-  - Count line, once ("1 approved · 72 unreviewed · 1 stale").
+  - Count line, once ("1 approved · 3 in review · 72 unreviewed · 1 stale", the same numbers Today and To review add up to "76 to review").
   - One toolbar row (D-258 part 2): View (All entries, Assigned to me, or a person's cleanup list, so their own cleanup is one choice; D-264 saved views, with Save this view… and, for the view that is on, Assign and Archive), search, the count, then Filter (a submenu per facet, each value with its count: Trust, Line of business, Topic, Owner, Cleanup, Type, Origin), Sort, Show as (List or Table), Find and replace; Columns with the table. In a cleanup list the count says where the selected entry sits ("entry 3 of 41"). Two picked offer Compare.
   - Filters on, as one row of neutral chips under the toolbar ("Trust: In review · 3", each removable) with Clear filters.
   - Full-bleed reading list (D-258, DESIGN.md Reading list): each entry's question, the answer's first two lines, one meta line and Used; flat in Most used, Recently used and search, grouped under trust headings in the other sorts. Show as › Table shows the table instead: Title, Trust, Topic, Line of business, Used.
@@ -258,7 +258,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Count line ("8 of 19 found · 1 confirmed"); the "11 missing" count stays in the tab badge only.
   - Toolbar: Confirm fields, Fill the missing ones.
-  - Full-bleed table: Field, Value, Confidence, Status. A row's detail opens in the dock (D-105).
+  - Full-bleed table: Field, Value, Confidence, Status. A row's detail opens in the dock (D-105). The first row is the proposal's executive summary choice (D-265): not an extracted field, so it has no confidence or source and is left out of the count line; its dock sets it.
 - **Not here:** The submission deadline is the header's. The files the fields came from are on Files and checks.
 - **Budget at 1280:** Four columns. Only confirmed rows are marked; "Not confirmed" is the quiet majority. At 400, Confidence and Status go to a second line under the value.
 
@@ -356,10 +356,11 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Proposal · `/rfps/[rfp_id]/drafting/proposal`
 - **Job:** Fill in the cover, letter, contact, executive summary and closing page for the proposal.
 - **Who, how often:** The lead, once, near the end of drafting.
-- **Primary act:** Save. "Continue to Export" is the secondary, beside it in the side card: the file itself is on Submit › Export (D-251). Continue with unsaved edits saves them first, and the card says so.
+- **Primary act:** Save. "Continue to Export" is the secondary, beside it in the side card: the file itself is on Submit › Export (D-251). Continue with unsaved edits saves them first, and the card says so. The page also saves on its own a moment after typing stops, and a link out of the page saves first (D-265).
 - **Regions, in order:**
-  - Six numbered form cards: Template and look, Cover, Letter, TSI contact, Executive summary, Closing page (D-263). Optional fields say "(optional)".
-  - Side card: what is in the proposal, what is still to fill (a count with one jump link past eight), then Save and Continue to Export together.
+  - Six numbered form cards: Template and look, Cover, Letter, TSI contact, Executive summary, Closing page (D-263). Optional fields say "(optional)". The Executive summary card opens with "Include an executive summary?" (Yes by default) and its page limit, Signet's reading a dashed suggestion until a person confirms it (D-265); with No the card holds only that answer. With Yes the summary box isn't marked optional: left blank, the template's guidance stays in the file, so Still to fill names it. When the RFP asks for no summary of its own, the lead and summary hold Signet's draft from the answers, dashed and marked "suggested" until someone changes them or presses "Confirm words", a quiet link beside "Draft/Redraft from the answers" (a small secondary, charged to whoever presses it) under the summary; once a person has changed either box, even before it saves, the button goes.
+  - "What the RFP asks for" (D-269), a flat panel with a left rule at the top of the Letter card and above the lead sentence in the Executive summary card, only when the RFP says something about that part: the asks Signet doesn't see in the saved words, each with what to do; the rest folded to one line ("4 look covered · 1 done in Word"); how it should read as one "Also asks" line; the RFP's own words closed under it. Check now and Edit list are quiet links in its header. Opening the page never spends.
+  - Side card: what is in the proposal, what is still to fill (a count with one jump link past eight; the heading goes when nothing is blank), "To confirm" while the summary is Signet's draft (one advisory line that jumps to the summary box, since the act is Confirm words), "What the RFP asks for" with one link per part that has an ask Signet doesn't see (advisory), then Save and Continue to Export together.
 - **Not here:** Every other file that leaves the app is on Submit › Export. The drafted count is the stage bar's.
 - **Budget at 1280:** Six cards in the main column, one side card. One primary, one secondary. The side card's "Still to fill" list names each field once as a jump link; at more than eight it becomes a count and one link.
 
@@ -414,7 +415,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, once, and the receipt when the portal confirms.
 - **Primary act:** Authorize submission, in its card only. While blockers remain the press names them. The side card's blocker count is a link, not a button.
 - **Regions, in order:**
-  - Readiness: count line ("13 checks · 9 blocking"), rows that are not met, met rows folded into the count.
+  - Readiness: count line ("13 checks · 9 blocking"), rows that are not met, met rows folded into the count. An advisory row, "The letter and summary look to cover what the RFP asks for" (D-269), sits among them outside the count and never blocks; it names each missing ask by part and links to Draft › Proposal.
   - Submit checks: their own card, Done as a quiet link per row.
   - Authorize the submission: method as one select, version, conditions, Why, "Records as", button.
   - Receipt.

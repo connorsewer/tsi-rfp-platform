@@ -116,6 +116,23 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   await expect(page.getByText("Drafting waits on the requirements list.")).toHaveCount(0);
 });
 
+test("a long passage in Correct this question keeps Save in view, on a laptop and a phone", async ({ page }) => {
+  for (const size of [{ width: 1280, height: 720 }, { width: 400, height: 700 }]) {
+    await page.setViewportSize(size);
+    await requirements(page);
+    await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("textbox", { name: "What the RFP asks" }).fill("CONTRACTOR represents and warrants that it is not excluded. ".repeat(60));
+    // The dialog stays inside the window and its body scrolls; the footer stays put.
+    const box = (await dialog.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+    await expect(dialog.getByRole("button", { name: "Save question" })).toBeInViewport({ ratio: 1 });
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+  }
+});
+
 test("with rows picked, Edit says it changes the open row only and points to Mark as", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
@@ -130,4 +147,85 @@ test("with rows picked, Edit says it changes the open row only and points to Mar
   // Under Kind too, since that is the field a person goes to.
   await expect(dialog.getByText("This row only. To change Kind on the 2 picked rows, use Mark as.", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
+});
+
+// D-282, Nikki's painter: passages picked on the RFP's page pick their rows in the list, for the bar.
+test("picking passages on the page picks their rows in the list", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const pane = page.getByRole("complementary", { name: "The RFP's pages" });
+  await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
+  await page.keyboard.press("Escape");
+  await expect(pane.getByText("page 4 of 14")).toBeVisible();
+  await expect(pane.getByText("Drag a box over passages, Ctrl-click one, or Shift-click to pick a run. Picked rows show in the list.")).toBeVisible();
+  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
+  const row = (words: string) => page.locator("tbody tr", { hasText: words });
+
+  // Ctrl-click picks one row and leaves the open row as it was.
+  await pane.getByRole("button", { name: /^3: instruction, TAXES/ }).click({ modifiers: ["ControlOrMeta"] });
+  await expect(bar.getByText("1 picked")).toBeVisible();
+  await expect(row("TAXES: FAU is a public body").getByRole("checkbox")).toBeChecked();
+  await expect(pane.getByRole("button", { name: /^Unpick 3: instruction, TAXES/ })).toBeVisible();
+
+  // Shift-click picks the run in list order from there.
+  const passages = pane.locator("button[data-passage]");
+  const names = await passages.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? ""));
+  const taxes = names.findIndex((n) => /^3: instruction, TAXES/.test(n));
+  await passages.nth(taxes + 2).click({ modifiers: ["Shift"] });
+  await expect(bar.getByText("3 picked")).toBeVisible();
+
+  // The badge takes one back out.
+  await pane.getByRole("button", { name: /^Unpick 3: instruction, TAXES/ }).click();
+  await expect(bar.getByText("2 picked")).toBeVisible();
+  await expect(row("TAXES: FAU is a public body").getByRole("checkbox")).not.toBeChecked();
+
+  // A box dragged from the margin picks every row it touches; Clear empties the bar.
+  await bar.getByRole("button", { name: "Clear" }).click();
+  // From the page's left margin beside the first passage, which a run of the whole suite can leave scrolled to the pane's top edge.
+  await passages.first().scrollIntoViewIfNeeded();
+  const canvas = (await pane.locator("canvas").first().boundingBox())!;
+  const first = (await passages.first().boundingBox())!;
+  await page.mouse.move(canvas.x + 4, first.y + 2);
+  await page.mouse.down();
+  await page.mouse.move(canvas.x + canvas.width - 4, first.y + first.height + 2, { steps: 4 });
+  await page.mouse.up();
+  await expect(bar.getByText(/^\d+ picked/)).toBeVisible();
+});
+
+// D-283: the ITN, read and listed before any of this, says so on Files from what that read wrote; each added file's
+// pick is named for how Signet uses it, and Keep without reading says what it means in the open list.
+test("Files says what Signet did, and each added file's pick is named for how Signet uses it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  await page.goto(url.replace(/\/requirements$/, "/package"));
+  const files = page.getByRole("table", { name: "Package files" });
+  await expect(files.locator("tr", { hasText: "FAU 2027-ITN-0008-AK.pdf" }).getByRole("cell", { name: "Read and listed" })).toBeVisible();
+
+  await page.getByRole("button", { name: /Add files/ }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator('input[type="file"]').setInputFiles({ name: "BAA.txt", mimeType: "text/plain", buffer: Buffer.from("Business associate agreement.") });
+  await dialog.getByRole("button", { name: /background/ }).click();
+  await dialog.getByRole("combobox", { name: "How Signet uses BAA.txt" }).click();
+  await expect(page.getByRole("option", { name: "Background: past bid" })).toBeVisible();
+  await expect(page.getByRole("option", { name: /^Keep without reading/ })).toContainText("Stored, never read, so Ask and drafting never see it. Choose it now: a file read once can't be unread.");
+  // Nothing is added: the run's records stay as seeded.
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("Join rows makes picked rows next to each other one, and Undo on its toast takes it back", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const rows = page.locator("tbody tr");
+  const count = await rows.count();
+  const boxes = rows.getByRole("checkbox");
+  await boxes.nth(1).check();
+  await boxes.nth(2).check();
+  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
+  await bar.getByRole("button", { name: "Join rows" }).click();
+  await expect(page.getByText(/^2 rows joined into /)).toBeVisible();
+  await expect(rows).toHaveCount(count - 1);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(rows).toHaveCount(count);
 });

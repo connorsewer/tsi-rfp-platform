@@ -18,7 +18,19 @@ describe("Ask's tools", () => {
   const tools = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t" });
 
   it("are reads, plus open and one question", () => {
-    expect(Object.keys(tools).sort()).toEqual(["app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine", "told_buyer", "word_copy"]);
+    expect(Object.keys(tools).sort()).toEqual(["app_help", "app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine", "told_buyer", "word_copy"]);
+  });
+
+  it("say where something is from the app's own help, with who can do it (D-272)", async () => {
+    const found = (await run(tools.app_help, { words: "assign a writer" })) as { ok: true; found: Array<{ how: string; ways: Array<{ page: string | null; path: string; press?: string }>; who: string; not_you?: true }> };
+    expect(found.found[0]).toMatchObject({ how: "How do I assign a deal owner, lead or writer?", who: "a writer or a super admin" });
+    expect(found.found[0].ways).toContainEqual(expect.objectContaining({ path: "/rfps/[rfp_id]", press: "More for this RFP › Change deal owner, lead or writer" }));
+    expect(found.found[0]).not.toHaveProperty("not_you");
+    // A writer is told who can, rather than how.
+    const view = (await run(tools.app_help, { words: "give someone a library cleanup list" })) as typeof found;
+    expect(view.found[0]).toMatchObject({ how: "How do I give someone a library cleanup list?", who: "a super admin", not_you: true });
+    // Nothing it knows: it says so, and names nothing.
+    expect(await run(tools.app_help, { words: "teams notifications" })).toMatchObject({ ok: true, found: [] });
   });
 
   it("hand the person a Word copy's link, built here, with what it holds as of the call", async () => {
@@ -97,6 +109,9 @@ describe("Ask's tools", () => {
     expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}/plan`, row: "task-1" })).toEqual({ ok: true, path: `/rfps/${rfp.rfp_id}/plan`, page: "Plan & assign", row: "task-1" });
     // A fixed segment wins, as Next routes it: the title is the page's own.
     expect(await run(tools.page_open, { path: "/today?view=waiting" })).toMatchObject({ ok: true, path: "/today?view=waiting", page: expect.any(String) });
+    // D-272: The RFP is the panel the header opens, so its button opens the panel on the RFP's stage.
+    expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}` })).toEqual({ ok: true, path: `/rfps/${rfp.rfp_id}?rfp=1`, page: "The RFP", row: null });
+    expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}?rfp=1` })).toMatchObject({ path: `/rfps/${rfp.rfp_id}?rfp=1` });
   });
 
   it("say how to fix a read of a page that isn't there", async () => {

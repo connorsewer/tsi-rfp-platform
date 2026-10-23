@@ -194,7 +194,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
               <FacetMenu name="Actor" value={p.actor_type} options={actorKinds} onChange={(v) => void setP({ actor_type: v })} labelFor={(v) => ACTOR_KIND_LABEL[v] ?? label(v)} />
               <FacetMenu name="Event" value={p.family} options={families} onChange={(v) => void setP({ family: v })} labelFor={familyLabel} />
               {/* Rule 11: the key is named in the tooltip and the ? sheet, not on the control. */}
-              <FacetMenu name="View" value={ai ? "ai" : null} options={["ai"]} labelFor={() => "AI run detail"} anyLabel="Events only" tip="AI run detail · A" onChange={(v) => void setP({ ai: v ? "1" : null })} />
+              <FacetMenu name="Show" value={ai ? "ai" : null} options={["ai"]} labelFor={() => "AI run detail"} anyLabel="Events only" tip="AI run detail · A" onChange={(v) => void setP({ ai: v ? "1" : null })} />
               {p.correlation_id && (
                 <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-sm border border-border-strong bg-surface-selected pr-1 pl-2 text-table">
                   One run <span className="font-mono text-meta text-muted-foreground">{p.correlation_id.length > 14 ? `${p.correlation_id.slice(0, 14)}…` : p.correlation_id}</span>
@@ -303,8 +303,20 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                         )}
                       </span>
                     )}
-                    {/* A narrow pane drops the Reason column; the reason reads under the event instead. */}
-                    {!ai && r.reason && <span className="mt-0.5 line-clamp-2 text-meta text-pretty text-muted-foreground @4xl:hidden">{r.reason}</span>}
+                    {/* A narrow pane drops the Reason column; the reason reads under the event instead, in full. */}
+                    {!ai && r.reason && <span className="mt-0.5 block text-meta text-pretty text-muted-foreground @4xl:hidden">{r.reason}</span>}
+                    {/* Below 42rem Who shows only the avatar and Opens drops: the name and where it opens read here (rule 19, names never initials). */}
+                    {!ai && (
+                      <span className="mt-0.5 block text-meta text-muted-foreground @2xl:hidden">
+                        {r.person ? (r.via === "ask" ? `${r.person} via Ask` : r.person) : r.for_person ? `Agent for ${r.for_person}` : (ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type))}
+                        {r.home && (
+                          <>
+                            {" · "}
+                            <TextLink href={r.home.href}>{r.home.stage}</TextLink>
+                          </>
+                        )}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell top hide={ai ? undefined : "4xl"} className="max-w-0 text-muted-foreground">
                     {r.reason && (

@@ -383,7 +383,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         ...base,
         id: `assign_owner:${rfp.rfp_id}`,
         kind: "assign_owner",
-        title: "Assign an owner and lead",
+        title: "Assign a deal owner and lead",
         objectLabel: next ? `${short} · ${lowerFirst(next.title)} milestone is due ${when}` : `${short} · no owner yet`,
         dueAt: next?.planned_at ?? null,
         dueLabel: null,
@@ -1676,7 +1676,7 @@ function directoryGapsAct(db: Db): Draft | null {
 
 const DONE_TITLES: Partial<Record<string, string>> = {
   "rfp.created": "Created an RFP",
-  "rfp.owner_assigned": "Assigned an owner and lead",
+  "rfp.owner_assigned": "Assigned a deal owner and lead",
   "portal_checklist.attested": "Attested the package",
   "requirement_gate.disposition_recorded": "Decided a gate",
   "bid_decision.recorded": "Recorded the pursue decision",
@@ -1698,7 +1698,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "content.trust_status_changed": "Changed a library item's trust status",
   "content.owner_assigned": "Named a library item's owner",
   "content.rechecked": "Rechecked a library answer",
-  "requirement.owner_assigned": "Assigned a question owner",
+  "requirement.owner_assigned": "Assigned a question's writer",
   "requirement_gate.added": "Made a requirement a gate",
   "requirement_gate.removed": "Took a requirement off the gates",
   "person.away_set": "Marked someone away or back",
@@ -1743,7 +1743,7 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
       title = `Confirmed ${lowerFirst(fieldLabel(String(ev.metadata.field_name ?? "a field")))}`;
     }
     const batch = batchSize.get(ev.correlation_id) ?? 0;
-    if (ev.event_type === "requirement.owner_assigned" && batch > 1) title = `Assigned owners to ${batch} questions`;
+    if (ev.event_type === "requirement.owner_assigned" && batch > 1) title = `Assigned writers to ${batch} questions`;
     if (ev.event_type === "requirement_gate.disposition_recorded" && batch > 1) title = `Recorded ${batch} gates as pass`;
     if (ev.event_type === "person.away_set") title = `Marked ${ev.metadata.name ?? "someone"} ${ev.new_state ? "away" : "back"}`;
     if (ev.event_type === "domain_owner.named") title = `Named ${ev.metadata.name ?? "someone"} ${ev.metadata.role === "primary" ? "owner" : "backup"} for ${ev.metadata.subject ?? label(String(ev.metadata.domain ?? ""))}`;

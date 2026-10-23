@@ -182,7 +182,13 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     undoOwnerGroup: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts": {
+    checkAsksAction: ["writer"],
+    confirmSummaryWordsAction: ["writer"],
+    editAsksAction: ["writer"],
+    markAskAction: ["writer"],
+    redraftSummaryAct: ["writer"],
     saveProposalAct: ["writer"],
+    undoAsksEditAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/registry/actions.ts": {
     decideFactRequestAct: ["writer"],
@@ -203,6 +209,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/extraction/actions.ts": {
     confirmExtractedField: ["writer"],
+    saveSummaryChoice: ["writer"],
   },
   "app/rfps/[rfp_id]/exhibits/actions.ts": {
     addExhibitsFromLibrary: ["writer"],
@@ -284,6 +291,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     joinWithNextAction: ["writer"],
     splitRowAction: ["writer"],
     unsplitRowAction: ["writer"],
+    joinRowsAction: ["writer"],
+    unjoinRowsAction: ["writer"],
     markGateAction: ["writer"],
     newExpertDocumentLinkAction: ["writer"],
     confirmListAction: ["writer"],

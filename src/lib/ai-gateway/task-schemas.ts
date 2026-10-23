@@ -444,6 +444,36 @@ const ConsistencyEditSchema = z.object({
 });
 export const ConsistencyEditOutput = taskOutput(ConsistencyEditSchema);
 
+// AI-TASK-040 proposal_summary_writer (D-265)
+const ProposalSummarySchema = z.object({
+  /** One or two sentences that open the summary page: what TSI offers this buyer. */
+  lead: z.string().max(600),
+  /** The summary itself, in paragraphs separated by a blank line. */
+  summary: z.string().max(12_000),
+});
+export const ProposalSummaryOutput = taskOutput(ProposalSummarySchema);
+
+// AI-TASK-041 proposal_asks_reader (D-269)
+const ProposalAsksSchema = z.object({
+  asks: z
+    .array(
+      z.object({
+        /** Which part of the proposal the ask is for. */
+        part: z.enum(["letter", "summary"]),
+        /** content: what the words must say; commitment: what the bidder agrees to; style: how it reads or how long. */
+        kind: z.enum(["content", "commitment", "style"]),
+        /** The ask in a few plain words: "Understanding of the RFI's major objectives". */
+        words: z.string().min(3).max(140),
+        /** The RFP's own words that ask it, copied exactly from the source. */
+        quote: z.string().min(3).max(600),
+        /** The source_object_id of the passage the quote is from. */
+        source: z.string().min(1).max(80),
+      }),
+    )
+    .max(24),
+});
+export const ProposalAsksOutput = taskOutput(ProposalAsksSchema);
+
 // AI-TASK-017 buyer_question_proposer (D-120)
 const BUYER_QUESTION_BASIS = ["unclear_requirement", "conflicting_terms", "missing_information", "open_gate", "open_field"] as const;
 const BuyerQuestionSuggestionSchema = z.object({
@@ -576,4 +606,6 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-037": QuestionCheckOutput,
   "AI-TASK-038": PictureReadOutput,
   "AI-TASK-039": DestinationReadOutput,
+  "AI-TASK-040": ProposalSummaryOutput,
+  "AI-TASK-041": ProposalAsksOutput,
 } as const;

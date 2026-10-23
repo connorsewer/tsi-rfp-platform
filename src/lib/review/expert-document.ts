@@ -116,7 +116,7 @@ function rangeOf(db: Db, rfp_id: string, target: DocumentTarget): { ok: true; ro
   const paths = headingPaths(all);
   const rows = all.filter((r) => r.requirement_id === heading.requirement_id || (paths.get(r.requirement_id) ?? []).some((h) => h.requirement_id === heading.requirement_id));
   const file = files.get(heading.requirement_id) ?? null;
-  const words = headingWords(heading, fix);
+  const words = headingWords(heading, (x) => fix(x.source_label));
   const name = file ? fileName(db, file) : null;
   return { ok: true, rows, title: name ? `${name}, ${words}` : words, package_item_id: file, heading };
 }

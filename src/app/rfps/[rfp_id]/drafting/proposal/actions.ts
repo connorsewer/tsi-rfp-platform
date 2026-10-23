@@ -1,7 +1,68 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { serverAction } from "@/lib/actions/server";
-import type { SavedChoices } from "@/lib/export/proposal/build";
+import { getDb } from "@/lib/domain/db";
+import { allowanceUsedUp } from "@/lib/ask/spend";
+import { ASK_PARTS, editAsks, markAsk, startAsksCheck, undoAsksEdit, type AskPart } from "@/lib/export/proposal/asks";
+import { confirmSummaryWords } from "@/lib/export/proposal/build";
+import { writer } from "@/lib/shell/me";
+import type { ChangedChoices } from "@/lib/export/proposal/changed";
 
-/** D-177. Keeps what a person changed on Draft › Proposal; the next download uses it. Defined once in `lib/export/proposal/proposal-actions.ts`. */
-export const saveProposalAct = serverAction("proposal_save_choices", (rfp_id: string, choices: SavedChoices) => ({ rfp_id, template: choices.template, cover: choices.cover, lockup: choices.lockup, answers: choices.answers, fields: choices.fields }));
+/** D-177. Keeps what a person changed on Draft › Proposal, and only that (D-265); the next download uses it. Defined once in `lib/export/proposal/proposal-actions.ts`. */
+export const saveProposalAct = serverAction("proposal_save_choices", (rfp_id: string, choices: ChangedChoices) => ({ rfp_id, template: choices.template ?? null, cover: choices.cover ?? null, lockup: choices.lockup ?? null, answers: choices.answers ?? null, fields: choices.fields ?? null, summary_on: choices.summary?.on ?? null, summary_pages: choices.summary ? (choices.summary.pages ?? 0) : null }));
+
+/** D-265. The summary page drafted again from the answers, charged to the person. Defined once in `lib/export/proposal/proposal-actions.ts`. */
+export const redraftSummaryAct = serverAction("proposal_summary_redraft", (rfp_id: string) => ({ rfp_id }));
+
+/** D-265. A person keeps Signet's draft of the summary as it stands, so it is theirs. A person's word, so Ask has no way to it. */
+export async function confirmSummaryWordsAction(rfp_id: string): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, message: gate.message };
+  const r = confirmSummaryWords(getDb(), { rfp_id, actor_id: gate.me.actorId });
+  if (r.ok) revalidatePath(`/rfps/${rfp_id}/drafting/proposal`);
+  return r;
+}
+
+const PROPOSAL = (rfp_id: string) => `/rfps/${rfp_id}/drafting/proposal`;
+const isPart = (p: string): p is AskPart => (ASK_PARTS as readonly string[]).includes(p);
+
+/** D-269. Check now: Signet reads what the RFP asks the letter or summary for and checks the saved words against it, charged to the person. */
+export async function checkAsksAction(rfp_id: string, part: string): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, message: gate.message };
+  if (!isPart(part)) return { ok: false, message: "That part of the proposal isn't one Signet checks." };
+  const db = getDb();
+  if (await allowanceUsedUp(db, gate.me.actorId)) return { ok: false, message: "Your AI allowance is used up for now, so nothing was started." };
+  const r = startAsksCheck(db, (await import("@/lib/ai-gateway/index")).gateway, { rfp_id, part, actor_id: gate.me.actorId });
+  if (r.ok) revalidatePath(PROPOSAL(rfp_id));
+  return r;
+}
+
+/** D-269. A person's word on one ask (done in Word, or a commitment checked), or taking it back. AI never confirms, so Ask has no way to it. */
+export async function markAskAction(rfp_id: string, part: string, ask_id: string, kind: "done_in_word" | "confirmed" | "cleared"): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, message: gate.message };
+  if (!isPart(part)) return { ok: false, message: "That part of the proposal isn't one Signet checks." };
+  const r = markAsk(getDb(), { rfp_id, part, ask_id, kind, actor_id: gate.me.actorId });
+  if (r.ok) revalidatePath(PROPOSAL(rfp_id));
+  return r;
+}
+
+/** D-269. A person's own list of what the RFP asks a part for, replacing Signet's split; and its Undo. */
+export async function editAsksAction(rfp_id: string, part: string, lines: { id: string | null; words: string }[]): Promise<{ ok: boolean; message: string; event_id?: string }> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, message: gate.message };
+  if (!isPart(part)) return { ok: false, message: "That part of the proposal isn't one Signet checks." };
+  const r = editAsks(getDb(), { rfp_id, part, lines: Array.isArray(lines) ? lines.slice(0, 40) : [], actor_id: gate.me.actorId });
+  if (r.ok) revalidatePath(PROPOSAL(rfp_id));
+  return r;
+}
+
+export async function undoAsksEditAction(rfp_id: string, event_id: string): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, message: gate.message };
+  const r = undoAsksEdit(getDb(), { rfp_id, event_id, actor_id: gate.me.actorId });
+  if (r.ok) revalidatePath(PROPOSAL(rfp_id));
+  return r;
+}

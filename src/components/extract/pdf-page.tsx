@@ -1,7 +1,8 @@
 "use client";
 
 import type { PDFDocumentProxy, PageViewport } from "pdfjs-dist";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { Check } from "lucide-react";
+import { Fragment, useEffect, useEffectEvent, useRef, useState, type MouseEvent as PressEvent, type PointerEvent as DragEvent } from "react";
 import type { PassageMark } from "@/lib/extract/source-pages";
 import { Tip } from "@/components/tsi/tip";
 import { cn } from "@/lib/utils";
@@ -90,6 +91,16 @@ export const TEXT_MARK_CLASS: Record<PassageMark, string> = {
 /** The selected passage: the one blue mark. */
 export const ACTIVE_CLASS = "outline-2 outline-offset-1 outline-solid outline-activity";
 
+/** How a press on the page picks: a plain press opens the row, Ctrl or Cmd adds or takes out one, Shift picks the run from the last one. */
+export type Paint = { rows: string[]; how: "toggle" | "range" | "add" | "remove" };
+
+/** The modifier a press carries, as a paint, or null for a plain press. */
+export function paintOf(e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }, row: string): Paint | null {
+  if (e.shiftKey) return { rows: [row], how: "range" };
+  if (e.ctrlKey || e.metaKey) return { rows: [row], how: "toggle" };
+  return null;
+}
+
 /** What each mark means, for the legend beside a page. */
 export const MARK_WORDS: Array<[PassageMark, string]> = [
   ["question", "Question"],
@@ -102,15 +113,15 @@ export const MARK_WORDS: Array<[PassageMark, string]> = [
 ];
 
 /** The marks in words, wrapping to the width it has. */
-export function MarkLegend({ className, text }: { className?: string; text?: boolean }) {
+export function MarkLegend({ className, text, picking }: { className?: string; text?: boolean; picking?: boolean }) {
   const marks = text ? TEXT_MARK_CLASS : MARK_CLASS;
   return (
     <ul aria-label="What the marks mean" className={cn("flex flex-wrap gap-x-3 gap-y-1 text-meta text-muted-foreground", className)}>
-      {[...MARK_WORDS, ["selected", "Selected"] as const].map(([mark, word]) => (
+      {[...MARK_WORDS, ["selected", "Selected"] as const, ...(picking ? [["picked", "Picked"] as const] : [])].map(([mark, word]) => (
         <li key={mark} className="flex items-center gap-1.5">
           {/* Each swatch on a scrap of white page, as the marks are drawn. */}
           <span aria-hidden className={cn("inline-flex rounded-[2px] p-0.5 ring-1 ring-border", !text && "bg-white")}>
-            <span className={cn("inline-block h-2.5 w-3.5 rounded-[2px]", !text && "mix-blend-multiply", mark === "selected" ? ACTIVE_CLASS : marks[mark])} />
+            <span className={cn("inline-block h-2.5 w-3.5 rounded-[2px]", !text && "mix-blend-multiply", mark === "selected" ? ACTIVE_CLASS : mark === "picked" ? "bg-activity" : marks[mark as PassageMark])} />
           </span>
           {word}
         </li>
@@ -135,6 +146,8 @@ export function PdfPage({
   crop,
   label,
   onDrawn,
+  picked,
+  onPaint,
 }: {
   doc: PDFDocumentProxy;
   page: number;
@@ -144,6 +157,10 @@ export function PdfPage({
   /** The passages of the selected row, outlined. */
   active: ReadonlySet<string>;
   onPick?: (row: string) => void;
+  /** Passages whose rows are picked. */
+  picked?: ReadonlySet<string>;
+  /** Picking on the page: Ctrl/Cmd or Shift on a passage, or a box dragged from the page's margin. Writers only. */
+  onPaint?: (paint: Paint) => void;
   /** Show only this part of the page ([x0, y0, x1, y1] in PDF space), zoomed to the width. */
   crop?: [number, number, number, number];
   label: string;
@@ -156,6 +173,9 @@ export function PdfPage({
   const key = `${page}|${width}|${cropKey}`;
 
   const drawn = useEffectEvent(() => onDrawn?.());
+  // A box being dragged across the page, in the page's pixels; Alt takes its passages out.
+  const [box, setBox] = useState<{ x0: number; y0: number; x1: number; y1: number; out: boolean } | null>(null);
+  const surface = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (width <= 0) return;
@@ -196,6 +216,26 @@ export function PdfPage({
   };
   const shift = crop && vp ? rect([crop[0] - CROP_PAD, crop[1] - CROP_PAD, crop[2] + CROP_PAD, crop[3] + CROP_PAD]) : null;
 
+  const at = (e: DragEvent) => {
+    const r = surface.current!.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  // The rows of every listed passage the dragged box touches, in no order; the list puts them in its own.
+  const inBox = (b: { x0: number; y0: number; x1: number; y1: number }) => {
+    const [l, t, r, btm] = [Math.min(b.x0, b.x1), Math.min(b.y0, b.y1), Math.max(b.x0, b.x1), Math.max(b.y0, b.y1)];
+    const rows = new Set<string>();
+    for (const o of overlays) {
+      if (!o.row) continue;
+      for (const pb of o.boxes) {
+        if (pb[0] !== page) continue;
+        const q = rect([pb[1], pb[2], pb[3], pb[4]]);
+        if (q && q.left < r && q.left + q.width > l && q.top < btm && q.top + q.height > t) rows.add(o.row);
+      }
+    }
+    return [...rows];
+  };
+  const paintable = !!onPaint && !crop;
+
   return (
     <div
       role="group"
@@ -203,7 +243,33 @@ export function PdfPage({
       className="relative overflow-hidden bg-white"
       style={shift ? { width: Math.max(width, Math.ceil(shift.width)), height: shift.height } : vp ? { width: vp.width, height: vp.height } : { width, aspectRatio: "8.5 / 11" }}
     >
-      <div className="absolute top-0 left-0" style={shift ? { transform: `translate(${-shift.left}px, ${-shift.top}px)` } : undefined}>
+      <div
+        ref={surface}
+        className={cn("absolute top-0 left-0", paintable && "cursor-crosshair")}
+        style={shift ? { transform: `translate(${-shift.left}px, ${-shift.top}px)` } : undefined}
+        onPointerDown={(e) => {
+          // A box starts only on the page itself, never on a passage or a badge, so a press on either still does its own thing.
+          // A finger scrolls the page; boxes are drawn with a mouse or a pen.
+          if (!paintable || e.button !== 0 || e.pointerType === "touch" || (e.target as HTMLElement).closest("[data-passage], button")) return;
+          const p = at(e);
+          // No text selection under the box, and so no scrolling the page to follow one.
+          e.preventDefault();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setBox({ x0: p.x, y0: p.y, x1: p.x, y1: p.y, out: e.altKey });
+        }}
+        onPointerMove={(e) => {
+          if (!box) return;
+          const p = at(e);
+          setBox({ ...box, x1: p.x, y1: p.y });
+        }}
+        onPointerCancel={() => setBox(null)}
+        onPointerUp={() => {
+          if (!box) return;
+          const rows = Math.abs(box.x1 - box.x0) + Math.abs(box.y1 - box.y0) > 6 ? inBox(box) : [];
+          setBox(null);
+          if (rows.length) onPaint!({ rows, how: box.out ? "remove" : "add" });
+        }}
+      >
         <canvas ref={canvas} aria-hidden className="block" />
         {vp &&
           overlays.flatMap((o) =>
@@ -213,7 +279,13 @@ export function PdfPage({
                 const r = rect([b[1], b[2], b[3], b[4]]);
                 if (!r) return null;
                 const row = o.row;
-                const pick = row && onPick ? () => onPick(row) : undefined;
+                const pick = row && onPick ? (e: PressEvent) => {
+                  const paint = onPaint ? paintOf(e, row) : null;
+                  if (paint) {
+                    e.preventDefault();
+                    onPaint!(paint);
+                  } else onPick(row);
+                } : undefined;
                 const props = {
                   "data-passage": o.id,
                   "data-label": o.says,
@@ -223,16 +295,39 @@ export function PdfPage({
                 // A passage in a row is one stop for the keyboard, on its first box; furniture and unread passages stay out of the tab order.
                 // Each box says what its passage is on hover, and the button on focus too.
                 return (
-                  <Tip key={`${o.id}-${i}`} text={o.says}>
+                  <Fragment key={`${o.id}-${i}`}>
+                  {i === 0 && picked?.has(o.id) && (
+                    // A picked passage's badge, a 24 px target round 16 px of check: pressing it takes the row out of the picked rows.
+                    <button
+                      type="button"
+                      aria-label={`Unpick ${o.name}`}
+                      onClick={() => row && onPaint?.({ rows: [row], how: "toggle" })}
+                      className="absolute z-10 flex size-6 items-center justify-center rounded-sm focus-visible:focus-ring"
+                      style={{ left: Math.max(0, r.left - 25), top: r.top - 5 }}
+                    >
+                      <span className="flex size-4 items-center justify-center rounded-[3px] bg-activity text-white shadow-raised">
+                        <Check className="size-3" strokeWidth={3} />
+                      </span>
+                    </button>
+                  )}
+                  <Tip text={o.says}>
                     {pick && i === 0 ? (
                       <button type="button" aria-label={o.name} aria-pressed={active.has(o.id)} onClick={pick} {...props} className={cn(props.className, "focus-visible:focus-ring")} />
                     ) : (
                       <div aria-hidden onClick={pick} {...props} />
                     )}
                   </Tip>
+                  </Fragment>
                 );
               }),
           )}
+        {box && (
+          <div
+            aria-hidden
+            className={cn("pointer-events-none absolute rounded-[2px] border border-activity", box.out ? "border-dashed bg-white/30" : "bg-activity/10")}
+            style={{ left: Math.min(box.x0, box.x1), top: Math.min(box.y0, box.y1), width: Math.abs(box.x1 - box.x0), height: Math.abs(box.y1 - box.y0) }}
+          />
+        )}
       </div>
     </div>
   );

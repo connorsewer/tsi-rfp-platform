@@ -8,7 +8,7 @@ import { peopleNames } from "@/lib/people/roster";
 import { actorName } from "@/lib/shell/people";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Exhibits · TSI RFX" };
+export const metadata = { title: "Exhibits · Signet" };
 export const dynamic = "force-dynamic";
 
 /**

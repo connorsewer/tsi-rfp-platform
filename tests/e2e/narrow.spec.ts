@@ -145,7 +145,7 @@ test("Today's Ask field at the narrowest panes", async ({ browser }) => {
       await expect(field, "not drawn beside docked Ask").toHaveCount(0);
     } else {
       const box = (await field.boundingBox())!;
-      const send = (await page.locator("[data-ask-foot]").getByRole("button", { name: "Send" }).boundingBox())!;
+      const send = (await page.locator("[data-ask-foot]").getByRole("button", { name: "Send to Signet" }).boundingBox())!;
       expect(box.height, "one line").toBeLessThanOrEqual(40);
       expect(box.x + box.width, "inside the pane").toBeLessThanOrEqual(pane.viewport.width);
       expect(send.y >= box.y && send.y + send.height <= box.y + box.height && send.x + send.width <= box.x + box.width, "Send sits inside the field").toBe(true);

@@ -1,0 +1,93 @@
+{
+ "key": "6a4883085299c9297d1f040c4650e259",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b7f0bcfcb48ce54006adb17501c2c87d190745e7fff45af69:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b7f0bcfcb48ce54006adb17501c2c87d190745e7fff45af69",
+     "reasoningEncryptedContent": "gAAAAABq2xdQ8fP5ALkwSMUj5ezbqQLqF6vn5aQ6aaTwYW3ELqfB6xMWi-FQG_d_sQoMvQpe6z_BMOEcjrA0TrY3BNCoydeeikQpH7oNcnXWoLBfX4otCheXN7Aec77Uf5mxK-u7XhuFBJZTAInxW21gWdR6wdgeHZnmIedL4DIVwZKkyUzG-RzCUkUfuT3QQXLJ_fsmfZgGXW-hKzHp04ijuxcINS1PQSEcKu77GXlVJnsg1qZVimZrnsm9GmRVwI_XfQA7qg1SrKX_-tTCTmJZ-edNI5p7TMR-j4uSMqxqgiy1WQaPI53e4249dq1Z6VEY3dp8hTQ1IEuQxD8h-VNqFFS9DnW2pXdbzRRFRW0aT6hbALY7-vJYSNVdsiYUA0eAe3NPW6cLdqMuIWnBDO_VdmtoS16akM7Ahs6D5MJn5Oi1Yaizdwny7FN2TRTLqH4MoVKlQQhiyKTBrI75ctHM4aLngiekivYFk6LwfYjQ2Y4ADYqWOKXgBFOUvCvplzkaxksgRlPXwZr8dGxRa8WEkHU_707ImDQgl9IsYWbMjHRYBFYc97jeeWKJR3JGejgaIkhB49QdrlNFDPgkEH9vljgLWyq0cP0ud6JT8AP0lOYP3xbWrIIxrPGOMMWa-c2vJRrkuqQWetiHxuvi7lajGmd5CMyCF4VT6_vI1YIrTTp9Z0tS_BdSyZImHjmqqR5_Gxf-WdHBV0EsT38W6oA0Quk_g3c0Mu1LVzpR3b6FAsD7lvqB7feqwAdlQyNp-23fs1z3dkr-kw_IniaNd7RTa400hPw-p_btZjnuBeXLNhRzgutoRajPeAAwTZ4nVI7QlmngWP06CtHwK_6jTg18e8ElltHyNJgt24YqR-5hNY1AneHIe45I2UaxQ_4PcRoazhOCjr5oR0n3CZTp_eFqhuAlYReU4K6Uf5KcMLc7fVmdbcXzeikRinhDgwLoBXmp-cAU1Ixrbou_SXYmEoGPtwXAHIPyzwDVqs2JvxSvc0M74MpK83gG5ypGhEeHotFKboWE1iozabquNOC_sh_j-SUC61A8OwHlc7oqkumczKPl_evhNnXk8VhUEW25BE9EwygWC3Kbxewdfggb4ErrpRnAC3xq_Aege-hmmnmgjDV7GmNkIwR7OulqIrJy6PL3CcQ2yGRSzk2UjVhVvqo_KZUwVmJ1gf1bIK3iPjJSdP3gEdP4L4FY8ibwdkxUEBvlsSINgbRM"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b7f0bcfcb48ce54006adb17501c2c87d190745e7fff45af69:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b7f0bcfcb48ce54006adb17501c2c87d190745e7fff45af69",
+     "reasoningEncryptedContent": "gAAAAABq2xdROlCrQxF2P4Vi1eFEPO7DJBtk9tNq1lxy3yNQpb-MXGVrPSgTC55Bz7LK1PWtfwyD_4HXuJxQEhQ8e9XHhIqWumCj33oAIewrnoapxb_tvB6CcJVeQYKcIHhcPDDvdtN42KnrOYBTk1JsWk1HRHEym0d9isf0KlmnERX0LyafPUOLD-Z3naiRz_3Sdk46rrJSY9sja_yHRLpsLQa0NrNhnSNTmSqgLunX9SfEfcJxXCVAOHoY3YxckKZR2wr5hCiQbuJ34nnL1wFVyuNHTPzij6m5WZm_WwDDDB89wWdFvZTl95XZccOA37Z0hVX6pT0Cr298X604o0rioq4owzw7yaQybjLJkXGL0J4rF91oxBk50il4oRx5pLWVCA5NXH_KESvwBgEv6VW9AMqLzNlNZtKrV-udfDwydu8gT-sUQn7vxytmtDQnT5S0WMJhbSbNgpznYL6wRBJTOgXcAdAjAg07VpAloTx6j23-EqwZvqNfBlzc2zeuJccj8t4PqczHVmU4EhCXe5mZsEQjSBRqc3kWJpXqs54MflUJ_SYwEyASFP331yZju8MbIuOH8fRWl4F-mDHvTIFS0sMK4xtSvrpdmN6oeay6rCo433RDWnaV5TmOk7ExahtVHmlIt3KqJbJNct_nEpFGSBByFrGCftXBhbkZzyaVRV48zYMD0OAp5gEY2Vo8Jt9w0LvF5ti4ZtQBd9j84_486irKlGu538rPwdLwHi9u_4wPLtLUska5dvSQkmhftTWvSFbqL1uxkpllnYF1ElpqEnALLlwWynQQPCyJcC4YQJqyL6oqIpCYPtLnf47fqgXKjbGXYY1GB5xKcQye09wGhDm51LRnWW8uO7Qu1P9QtfrUQy7mUW8ZHjjTB1TjLEf9HJXJcX2mZSavT6S_tqbhXzJY3EN1zG-ksnoHaQkXe7rFQ3Gfz-tTyAba5Nz004VlTSDagbqGy3KmCiUM_dSCuGZ-43VQXkXqBAq_5GVSfiUnaNCfL0-NEe7CEITXKAI5BPlxQMz-OqK2o-0q8bTkyJcvkPlEGdd0Cxp3hCxbAg4XIYDKRItuaEWAVIVYzBUxDl2dJWt01kogyLmUL5UFGoCuJSdf4R-7HvXdTto_Ap0YMOgpVLQROWQJV_GlaD3tnjBL5RuR7dhLE9js6TA8IGPyvhg8mFjN19ODo70gyvCFeLiMUkZdjj2BIm0NzsCKWejmeeq7F9ecRLZL0BzpRE_XsAkO8-VfxgWnolcwnBbdJCOxHg5YfmHz1vf-kDc4x4FKOlc6H4dr4l0C5vhWKX8mshqFliG-UMu_ZGqBkdso0VLnQFHC6X3wXMdMxudHV34x8B3ZhbTLDqcyBi8OT5yxHWxQZaqsbLqXmGJLuEd13_h0u7jOubhC4T0UNSEHUJczVNuNNN_CFK4ywvbgXa3a297gkVhauhlznu2_CbD4TuDHa0P8ALNHkWRkOgBtclSKx3ffHcWrJ_XKEDaZh6gwQMeXmkt8AvT5f2wrEnTWypdpxB-cUqvNhnOb06AOd5hu32zc_MpOGbRCLfo7rritSkMJ0G4hCp23FseU9dGUg7bYfXVLp-jUnXs0YrD_2Arbp3-UsYXBqfxyR_S6JWY4NnSG3JLU03qG-92zSdCWacWgIM6QmxPU62HsQFQ4pyr28RWZEg2PbQNLgYPKZldicnFN3uEmoYRClh5bBTBt0om9-J9e7EfZQ3BG-9TPXuDc-smfngD6jWvvLw73s5irWY7pglMUWhYrc5bbuR65GPcEPhLArRvMHp2ZQhibgd4wsJeqMRobiX38ENQydWWKJlDJkFKnULLcvnTJibi21myV-wp4c6h--HeDBddNPUV2WZdTkbGtGOfAJjpkp3Y_DqZ8fysVrsioettQCiEPyypA8ZqPnPWonj_igWxTXlpnAp_LNSy8J1jIPAoXM1uyqa3OKZgp-5J_lah4XF3I1iwm7csnu1IwSpoiJrFlToTi5JYHDsa8dIpkfEpF4grIpV5ZvITncjQmJS7fqrVTuxqyYRTGuICA5y2KDPqGGTwDg5goOZyLehIdKuZxIq5FfK6GVLhRnH4_ZjhtCEDCCMSFJKEUTG7yKuKNioFaUSiUjW8-JhUym81QZcXWCT4RvT6GfvQkke8_obYhYdsogwFPEHWy8C41WYasd_0F0-PjVn_hPNzCSlP_-fUZISLaPJBQ_njjbVTaM3hRPd0Wl5qCUcgUfBnuLMY7cddKxwVGncBqL9ad46aaRs_dRgBELXwCmicHsODZ4M0Qu7TMU2j9l7-dm8zf5PRg2K0rR3e1ijCLANoavafAaB_pKVpZbD4JWkUYft72n3fGeZ4iMPcg6l843tHnNvSjRBmb4OS_KnCU5lvIyE6Uw9k_JnTGM_tvFc57jbT30YL3LHkDyBL7l4XDgUa2CcR3dHHpwbwv9KlcWo2Bp1wiSt27AfZA4XPeZs3uZHxEjbYUA_vg1mkkpoE="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b7f0bcfcb48ce54006adb1751318887d1ae4601a52ada1d71",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7f0bcfcb48ce54006adb1751318887d1ae4601a52ada1d71",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b7f0bcfcb48ce54006adb1751318887d1ae4601a52ada1d71",
+   "delta": "Q&A has no questions in **To send**, so there’s nothing to mark sent and I made no change. [[/rfps/⟨id:1⟩/qa]]\n\nIf you share the questions you emailed, I can add them to Q&A as drafts. You can then record that they were sent."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b7f0bcfcb48ce54006adb1751318887d1ae4601a52ada1d71",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7f0bcfcb48ce54006adb1751318887d1ae4601a52ada1d71",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7979,
+     "noCache": 3,
+     "cacheRead": 7813,
+     "cacheWrite": 163
+    },
+    "outputTokens": {
+     "total": 178,
+     "text": 90,
+     "reasoning": 88
+    },
+    "raw": {
+     "input_tokens": 7979,
+     "input_tokens_details": {
+      "cache_write_tokens": 163,
+      "cached_tokens": 7813
+     },
+     "output_tokens": 178,
+     "output_tokens_details": {
+      "reasoning_tokens": 88
+     },
+     "total_tokens": 8157
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b7f0bcfcb48ce54006adb174e89fc87d18423a966efb5079f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownUp, ChevronDown, Columns3, LayoutList, Table2 } from "lucide-react";
+import { ChevronDown, Columns3, LayoutList, Table2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Tip } from "@/components/tsi/tip";
 import {
@@ -25,9 +25,8 @@ export function SortMenu({ value, searching, onChange }: { value: LibrarySort | 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger aria-label={`Sort: ${labelFor(value)}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}>
-        <span className="font-normal text-muted-foreground @max-3xl:sr-only">Sort</span>
-        {/* On a phone the sort is its icon, so the toolbar stays two rows (rule 16); its name is in the label. */}
-        <ArrowDownUp aria-hidden className="text-muted-foreground @xl:hidden" />
+        {/* On a phone the trigger reads "Sort" alone, so the toolbar stays two rows (rule 16) and no control is an unnamed icon; the value is in the label. */}
+        <span className="@xl:font-normal @xl:text-muted-foreground">Sort</span>
         <span className="@max-xl:sr-only">{labelFor(value)}</span>
         <ChevronDown aria-hidden className="text-muted-foreground" />
       </DropdownMenuTrigger>
@@ -55,8 +54,8 @@ export function LayoutMenu({ value, onChange }: { value: LibraryLayout; onChange
     <DropdownMenu>
       <Tip text={`Show as: ${LAYOUT_LABELS[value]}`}>
         <DropdownMenuTrigger aria-label={`Show as: ${LAYOUT_LABELS[value]}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}>
-          <Icon aria-hidden className="text-muted-foreground" />
-          <span className="@max-3xl:sr-only">{value === "table" ? "Table" : "List"}</span>
+          <Icon aria-hidden className="text-muted-foreground @max-3xl:hidden" />
+          <span>{value === "table" ? "Table" : "List"}</span>
           <ChevronDown aria-hidden className="text-muted-foreground" />
         </DropdownMenuTrigger>
       </Tip>

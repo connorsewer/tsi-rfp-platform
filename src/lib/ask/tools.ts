@@ -12,6 +12,9 @@ import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
 import type { PaletteEntry } from "@/lib/shell/palette-entries";
 import { hiddenRfp } from "@/lib/shell/missing";
+import { matchHelp } from "@/lib/tour/help";
+import { atLeast, pressLine, whoWords } from "@/lib/tour/how";
+import { KEEP_UNREAD } from "@/lib/ingest/file-roles";
 import { ACT_FIND, actFindTool } from "./act-find";
 import { actDefsFor, mayAct, outsideReads, toolsFor, type OutsideReads } from "./acts";
 import { BLOCKS_PER_TURN, COLUMNS_MAX, fillBlock, MIN_ROWS, PAGE_FIX, pageKey, ShowInput, shownReceipt, turnSoFar, type Shown } from "./blocks";
@@ -56,6 +59,8 @@ export const CLARIFY = "ask_clarify";
 export const OPEN = "page_open";
 /** The tool that shows a list Ask read as a table the app draws (Ask, Drawn). */
 export const SHOW = "ask_show";
+/** D-272: the tool that says where something is and how it's done, from the app's own help. */
+export const HELP = "app_help";
 
 /** A tool result fits in this many characters of JSON; past it, long lists are cut and say so. */
 const RESULT_CHARS = 24_000;
@@ -152,7 +157,31 @@ export function askTools(ctx: ToolContext): ToolSet {
       const pathname = pathOf(path);
       const hit = viewAt(pathname, views);
       if (!hit) return failed(`There's no page at ${pathname}.`, "Open a page from the manual's list, with real ids from an earlier result.");
+      // "The RFP" is the panel an RFP's header opens: its own address lands on the RFP's stage, and `rfp=1` opens the panel there.
+      if (hit.view.route === "/rfps/[rfp_id]" && !/[?&]rfp=/.test(path)) return { ok: true as const, path: `${path}${path.includes("?") ? "&" : "?"}rfp=1`, page: hit.view.title, row: row ?? null };
       return { ok: true as const, path, page: hit.view.title, row: row ?? null };
+    },
+  });
+
+  // D-272: the app's own "How do I…" answers, which ⌘K shows too; the controls are named as they show, held to the code by lib/tour/labels.test.ts.
+  const app_help = tool({
+    description:
+      "Where something is in this app and how it's done, from the app's own help: each answer, the page each way starts on and the buttons, menus, tabs and fields pressed there in order, by the names they show, and who can do it. Call it before you say where any button, menu, tab, field or shortcut is. Pass a few words for what the person wants to do.",
+    inputSchema: z.object({ words: z.string().min(2).max(200).describe("What the person wants to do or find, in a few words: \"assign a writer\", \"key dates\".") }),
+    execute: async ({ words }) => {
+      const found = matchHelp(words, 3, true);
+      if (!found.length) return { ok: true as const, found: [], note: "The app's help doesn't cover that. Say you don't know where it is, and name only pages from the manual." };
+      return {
+        ok: true as const,
+        found: found.map((t) => ({
+          how: `How do I ${t.q}?`,
+          answer: t.a,
+          ways: t.ways.map((w) => ({ page: views.find((v) => v.route === w.start)?.title ?? null, path: w.start, ...(w.press.length ? { press: pressLine(w.press) } : {}) })),
+          who: whoWords(t.who),
+          ...(atLeast(ctx.principal.role, t.who) ? {} : { not_you: true }),
+        })),
+        note: "A path with [rfp_id] or another [segment] is on each record: put the record's real id in it before you open it. not_you: the person's role can't do it, so say who can.",
+      };
     },
   });
 
@@ -255,6 +284,8 @@ export function askTools(ctx: ToolContext): ToolSet {
       const listed = await readView(ctx.db, ctx.principal, `/rfps/${file.rfp_id}/package`, views, memo);
       if (isActionRefusal(listed) || !(listed.data as { files?: Array<{ id: string }> }).files?.some((f) => f.id === file_id))
         return failed("There's no file with that id.", "Read /rfps/<rfp_id>/package and use a file's id from it.");
+      // D-283: a person kept this file without reading it, so no text of it is read here, even one taken out before.
+      if (file.document_type === KEEP_UNREAD) return failed("A person chose to keep this file without reading it, so the app has no text from it.", "Say so, and point the person to the file on the Files and checks page.");
       const rows = ctx.db
         .select({ id: document_chunks.chunk_id, ordinal: document_chunks.ordinal, kind: document_chunks.locator_type, at: document_chunks.locator_value, text: document_chunks.text })
         .from(document_chunks)
@@ -345,7 +376,7 @@ export function askTools(ctx: ToolContext): ToolSet {
   });
 
   // A Word copy is a writer's or a super admin's to take, as the routes hold it: nobody else is offered one.
-  const reads = { page_read, page_open, app_search, library_search, told_buyer, file_read, ...(takesWord(ctx.principal.role) ? { word_copy } : {}), spend_mine, ask_clarify, ...(blocks ? { ask_show } : {}) };
+  const reads = { page_read, page_open, app_search, app_help, library_search, told_buyer, file_read, ...(takesWord(ctx.principal.role) ? { word_copy } : {}), spend_mine, ask_clarify, ...(blocks ? { ask_show } : {}) };
   if (!ctx.conversation_id || !mayAct(ctx.principal)) return reads;
   // An act in the same step as a read that returns outside text is marked too.
   const read = outsideReads();

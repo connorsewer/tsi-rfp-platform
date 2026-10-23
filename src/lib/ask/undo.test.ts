@@ -219,6 +219,7 @@ const CASES: Record<
   requirement_set_kinds: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.pricing.requirement_id], kind: "heading", heading_level: 2 }) },
   requirement_remove: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.phones.requirement_id }) },
   requirement_join_next: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, next_id: s.phones.requirement_id }), changes: 2 },
+  requirement_join: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id] }), changes: 2 },
   requirement_split: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, second_starts: "three references.", first_kind: "heading", first_level: 2, second_kind: "question", second_level: null }), changes: 2 },
   artifact_add: { input: (s) => ({ rfp_id: s.rfp_id, name: "Signed addenda" }) },
   // The row comes back as it was, id and all.
