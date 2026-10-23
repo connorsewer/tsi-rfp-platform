@@ -111,6 +111,12 @@ export const splitRowAction = serverAction("requirement_split", (rfp_id: string,
   second_level: Number(formData.get("second_level")) || null,
 }));
 
+/** D-282: a run of picked rows made one. The ids come comma-separated in `requirement_ids`. */
+export const joinRowsAction = serverAction("requirement_join", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean) }));
+
+/** D-282: the join taken back from its toast. */
+export const unjoinRowsAction = serverAction("requirement_join_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
 /** D-262: the split taken back from its toast. */
 export const unsplitRowAction = serverAction("requirement_split_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 

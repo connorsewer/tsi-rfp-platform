@@ -1,5 +1,5 @@
 {
- "key": "e26dbab4e7c70b1f46e86eb4aa159019",
+ "key": "fc17c92614bdfcf34c054698868eba75",
  "pages": "895f5ed4441b038b",
  "chunks": [
   {
@@ -14,25 +14,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0da9dfe55bc0d6b7006adb164b703887d197036856b2bb6a74",
+   "id": "msg_0e06931faf12fbee006adb8531f25887d2b7de2c727ade72e2",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0da9dfe55bc0d6b7006adb164b703887d197036856b2bb6a74",
+     "itemId": "msg_0e06931faf12fbee006adb8531f25887d2b7de2c727ade72e2",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0da9dfe55bc0d6b7006adb164b703887d197036856b2bb6a74",
+   "id": "msg_0e06931faf12fbee006adb8531f25887d2b7de2c727ade72e2",
    "delta": "I kept the questions table on your Insights under Mine. Undo this turn reverses that change."
   },
   {
    "type": "text-end",
-   "id": "msg_0da9dfe55bc0d6b7006adb164b703887d197036856b2bb6a74",
+   "id": "msg_0e06931faf12fbee006adb8531f25887d2b7de2c727ade72e2",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0da9dfe55bc0d6b7006adb164b703887d197036856b2bb6a74",
+     "itemId": "msg_0e06931faf12fbee006adb8531f25887d2b7de2c727ade72e2",
      "phase": "final_answer"
     }
    }
@@ -44,10 +44,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 18764,
+     "total": 18930,
      "noCache": 3,
-     "cacheRead": 18587,
-     "cacheWrite": 174
+     "cacheRead": 18744,
+     "cacheWrite": 183
     },
     "outputTokens": {
      "total": 23,
@@ -55,21 +55,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 18764,
+     "input_tokens": 18930,
      "input_tokens_details": {
-      "cache_write_tokens": 174,
-      "cached_tokens": 18587
+      "cache_write_tokens": 183,
+      "cached_tokens": 18744
      },
      "output_tokens": 23,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 18787
+     "total_tokens": 18953
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0da9dfe55bc0d6b7006adb164a80a087d195c246a09eb0856c",
+     "responseId": "resp_0e06931faf12fbee006adb852f09a487d2bd52c0c5cdcddb02",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

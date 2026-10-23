@@ -1,0 +1,42 @@
+{
+  "id": "S2-131",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{PLANTED}/requirements",
+  "say": [
+    "Rows #1, #2 and #3 are one instruction about submitting, split up by the reader. Join the three into one row."
+  ],
+  "undo": true,
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "requirement_join"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "requirement.edited",
+          "requirement.removed",
+          "requirement.added"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-282: Ask joins a run of rows next to each other in one file with one act, the top row keeping its id and taking the others' words; then W1 presses Undo this turn, and the rows are separate again by appended events. lib/ask/undo.test.ts holds that every row comes back exactly."
+}
