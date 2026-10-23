@@ -662,6 +662,18 @@ export function printedNow(db: Db, rfp_id: string, field: WordField): string {
 }
 
 /**
+ * D-277. The words the letter prints before a clause line, so its row on Changes from Word reads as
+ * the sentence does: "TSI Canada will …", "RIHCA is working to …". Other lines stand alone.
+ */
+export function lineLeadIn(db: Db, rfp_id: string, field: WordField): string | null {
+  if (field !== "outcome" && field !== "goal") return null;
+  const { settings } = proposalSettings(db, rfp_id);
+  if (field === "outcome") return `${TEMPLATES[settings.template].brand} will`;
+  const short = shortOf(rfpOf(db, rfp_id), settings.fields);
+  return short ? `${short} is working to` : "The client is working to";
+}
+
+/**
  * D-277. Where a line stands: the sequence of the newest save that changed its words (0 while
  * nobody has). A change from Word is read against it, so a save meanwhile asks for a fresh read.
  */

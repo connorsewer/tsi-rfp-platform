@@ -8,6 +8,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { ChangeRow, DiffPart } from "@/lib/export/changes-view";
+import { markedParts, type MarkedPart } from "@/lib/export/diff-marks";
 import type { ChangeHome, TouchedEntry } from "@/lib/library/change-home";
 import type { FactHome, TouchedFact } from "@/lib/facts/fact-home";
 import { lobLabel } from "@/lib/library/labels";
@@ -27,21 +28,30 @@ export type PlaceFact = (change_id: string, fact_id: string, home: FactHome) => 
 /** What an accepted change touched: library entries, and registry facts it gave a new figure. */
 type Placed = { entries: TouchedEntry[]; facts: TouchedFact[] };
 
-/** The document's words against the exported version: added words green, removed words struck. */
-export function Diff({ parts }: { parts: DiffPart[] }) {
+/**
+ * The document's words against the exported version: added words green, removed words struck. The
+ * light marks read as bold and italic, not asterisks, and a word swapped for another keeps a hair of
+ * space between the struck and the new (D-277).
+ */
+export function Diff({ parts, leadIn }: { parts: DiffPart[]; leadIn?: string | null }) {
+  const marked = markedParts(parts);
+  const look = (p: MarkedPart) => cn(p.bold && "font-semibold", p.italic && "italic");
   return (
     <p className="font-reading text-reading leading-6 whitespace-pre-wrap text-pretty">
-      {parts.map((p, i) =>
+      {leadIn && <span className="text-muted-foreground">{leadIn} </span>}
+      {marked.map((p, i) =>
         p.kind === "add" ? (
-          <ins key={i} className="rounded-bar bg-diff-add text-foreground no-underline">
+          <ins key={i} className={cn("rounded-bar bg-diff-add text-foreground no-underline", marked[i - 1]?.kind === "del" && "ml-0.5", look(p))}>
             {p.text}
           </ins>
         ) : p.kind === "del" ? (
-          <del key={i} className="rounded-bar bg-diff-del text-foreground line-through decoration-foreground/40">
+          <del key={i} className={cn("rounded-bar bg-diff-del text-foreground line-through decoration-foreground/60 decoration-[1.5px]", look(p))}>
             {p.text}
           </del>
         ) : (
-          <span key={i}>{p.text}</span>
+          <span key={i} className={look(p) || undefined}>
+            {p.text}
+          </span>
         ),
       )}
     </p>
@@ -290,7 +300,7 @@ function ChangeCard({
       {editing ? (
         <Textarea aria-label={`Your version of ${line ? row.question : row.label}`} value={text} onChange={(e) => setText(e.target.value)} rows={Math.min(14, Math.max(4, text.split("\n").length + 2))} className="font-reading text-reading leading-6" autoFocus />
       ) : (
-        <Diff parts={row.parts} />
+        <Diff parts={row.parts} leadIn={row.lead_in} />
       )}
       {resolves && row.threads > 0 && row.decision === "pending" && <p className="text-meta text-muted-foreground">{one ? "1 open comment" : `${row.threads} open comments`} on these words</p>}
       {row.current_text !== null && (
@@ -307,7 +317,13 @@ function ChangeCard({
             </>
           )}
           <div className="mt-1">
-            <RichBlocks text={row.current_text} blockClassName="mb-2 last:mb-0" />
+            {row.lead_in ? (
+              <p>
+                <span className="text-muted-foreground">{row.lead_in}</span> {row.current_text}
+              </p>
+            ) : (
+              <RichBlocks text={row.current_text} blockClassName="mb-2 last:mb-0" />
+            )}
           </div>
         </div>
       )}
@@ -448,7 +464,7 @@ export function ChangesReview({
   const movedOn = open.filter((r) => r.current_text !== null).length;
   const blockedCount = open.filter((r) => r.blocked.length > 0).length;
   const left = [
-    movedOn ? `the ${movedOn} whose answer moved on since; read ${movedOn === 1 ? "it" : "each"} first` : null,
+    movedOn ? `the ${movedOn} that moved on since; read ${movedOn === 1 ? "it" : "each"} first` : null,
     blockedCount ? `the ${blockedCount} that would add a claim TSI can't make; edit ${blockedCount === 1 ? "it" : "each"} out or reject ${blockedCount === 1 ? "it" : "them"}` : null,
   ].filter(Boolean);
 

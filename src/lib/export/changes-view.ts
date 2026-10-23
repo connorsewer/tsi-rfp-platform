@@ -7,7 +7,7 @@ import { addedBlockedClaims, batch, type ProposedChange, type TextChange } from 
 import { threadsOnChange } from "@/lib/comments/on-change";
 import { documentImport } from "./upload";
 import { changeOrder, displayMarkers, numberedMarkers } from "./word-tags";
-import { fieldMark, printedNow } from "./proposal/build";
+import { fieldMark, lineLeadIn, printedNow } from "./proposal/build";
 import { fieldOfTarget, WORD_FIELD_LABEL } from "./proposal/word-fields";
 
 export type DiffPart = { kind: "same" | "add" | "del"; text: string };
@@ -25,6 +25,8 @@ export interface ChangeRow {
   label: string;
   /** The question an answer answers, or an entry's title; a proposal line's name (D-277). */
   question: string;
+  /** D-277: the letter's words before a clause line ("TSI will"), shown muted before its redline. */
+  lead_in: string | null;
   /** An entry's trust (an unreviewed import's title is its document's words); null for an answer. */
   trust: string | null;
   href: string;
@@ -60,7 +62,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
     const order = changeOrder(base, shown);
     const diff = diffWords(numberedMarkers(base, order), numberedMarkers(shown, order));
     const parts: DiffPart[] = diff.map((d) => ({ kind: d.added ? "add" : d.removed ? "del" : "same", text: d.value }));
-    let label = "", question = "", href = "", current_text: string | null = null, trust: string | null = null;
+    let label = "", question = "", href = "", current_text: string | null = null, trust: string | null = null, lead_in: string | null = null;
     let current_version = c.current_version;
     let approved = false;
     if (c.target_type === "response_item") {
@@ -82,6 +84,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       label = "Proposal";
       question = line ? WORD_FIELD_LABEL[line.field] : "Proposal line";
       href = line ? `/rfps/${line.rfp_id}/drafting/proposal` : "#";
+      if (line) lead_in = lineLeadIn(db, line.rfp_id, line.field);
       if (line && c.decision === "pending") {
         const now = printedNow(db, line.rfp_id, line.field);
         current_version = fieldMark(db, line.rfp_id, line.field);
@@ -105,6 +108,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       target_type: c.target_type,
       label,
       question,
+      lead_in,
       trust,
       href,
       base_version: c.base_version,

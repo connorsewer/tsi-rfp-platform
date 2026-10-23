@@ -150,7 +150,11 @@ describe("an edited copy's lines back on Changes from Word", () => {
       ]),
     );
     const summary = rows.find((c) => c.question === "Executive summary")!;
-    expect(summary).toMatchObject({ target_type: "proposal_field", href: `/rfps/${rfp_id}/drafting/proposal`, current_text: null });
+    expect(summary).toMatchObject({ target_type: "proposal_field", href: `/rfps/${rfp_id}/drafting/proposal`, current_text: null, lead_in: null });
+    // The letter's clause reads as its sentence does.
+    expect(rows.find((c) => c.question === "Letter: what TSI will do")!.lead_in).toBe("TSI will");
+    // The bold mark prints as bold in Word, never as asterisks.
+    expect(await JSZip.loadAsync(copy).then((z) => z.file("word/document.xml")!.async("string"))).not.toContain("**");
     // The diff reads against what the copy printed: the client's short name, not the token.
     expect(summary.parts.filter((p) => p.kind === "add").map((p) => p.text.trim())).toEqual([", every claim"]);
 
