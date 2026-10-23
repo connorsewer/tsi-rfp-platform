@@ -472,7 +472,7 @@ export default async function WriteAnswersPage({
                   </h2>
                   <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-table">
                     <div className="flex items-baseline gap-2">
-                      <span className="shrink-0 text-muted-foreground">Owner</span>
+                      <span className="shrink-0 text-muted-foreground">Writer</span>
                       <OwnerPicker
                         key={r.requirement_id}
                         ownerName={
@@ -484,6 +484,7 @@ export default async function WriteAnswersPage({
                         }
                         ownerId={r.owner_id}
                         people={owners}
+                        noun="writer"
                         assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
                       />
                     </div>

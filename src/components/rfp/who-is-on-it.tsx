@@ -6,7 +6,7 @@ import type { PersonLoad } from "@/lib/rfp/assignments";
 import { Tip } from "@/components/tsi/tip";
 
 /**
- * Nikki's assignment stage in one place: the owner, lead and writer, then
+ * Nikki's assignment stage in one place: the deal owner, lead and writer, then
  * everyone writing or answering on this RFP with where they stand. Task owners stay on the
  * plan's task table below.
  */
@@ -34,6 +34,7 @@ export function WhoIsOnIt({
 }) {
   const name = (id: string | null) => (id ? (names.get(id) ?? id) : null);
   const confirming = load.people.some((p) => p.confirms > 0);
+  const set = !!(ownerId || leadId || writerIds.length);
   return (
     <Card
         id="who-h"
@@ -41,13 +42,25 @@ export function WhoIsOnIt({
         // The tour's "Take the lead" step points at the whole card, band and its Set owner link included.
         attrs={{ "data-tour": "who" }}
         meta={load.questions ? `${load.questions - load.unowned} of ${load.questions} questions have a writer` : undefined}
-        actions={load.questions ? assign : undefined}
+        actions={
+          // Once someone is set, changing them is here as well as in the header's More menu.
+          set && canChange ? (
+            <>
+              <TextLink href="?assign=1" scroll={false} aria-label="Change deal owner, lead or writer">
+                Change
+              </TextLink>
+              {load.questions ? assign : null}
+            </>
+          ) : load.questions ? (
+            assign
+          ) : undefined
+        }
       >
       <div className="@container">
-      {ownerId || leadId || writerIds.length ? (
+      {set ? (
         <dl className="grid gap-x-8 gap-y-3 p-4 text-table @md:grid-cols-2 @2xl:grid-cols-4">
           <div>
-            <dt className="text-meta text-muted-foreground">Opportunity owner</dt>
+            <dt className="text-meta text-muted-foreground">Deal owner</dt>
             <dd className={ownerId ? "font-semibold" : "text-muted-foreground"}>{name(ownerId) ?? "Unassigned"}</dd>
           </div>
           <div>
@@ -66,13 +79,13 @@ export function WhoIsOnIt({
           )}
         </dl>
       ) : (
-        // Nothing set: one line with the act, not three Unassigned fields. Changing them later is the header's More menu.
+        // Nothing set: one line with the act, not three Unassigned fields.
         <p className="p-4 text-table text-muted-foreground">
-          No owner, lead or writer yet.{load.unowned > 0 && ` ${load.unowned} ${load.unowned === 1 ? "question has" : "questions have"} no writer.`}{canChange && (
+          No deal owner, lead or writer yet.{load.unowned > 0 && ` ${load.unowned} ${load.unowned === 1 ? "question has" : "questions have"} no writer.`}{canChange && (
             <>
               {" "}
               <TextLink inline href="?assign=1" scroll={false}>
-                Assign an owner and lead
+                Assign a deal owner and lead
               </TextLink>
             </>
           )}
@@ -83,7 +96,7 @@ export function WhoIsOnIt({
           <TableHeader>
             <TableRow>
               <TableHead>Person</TableHead>
-              <TableHead numeric>Writes</TableHead>
+              <TableHead numeric>Questions</TableHead>
               <TableHead hide="xl">Approved</TableHead>
               {/* D-205: instructions routed in Triage; the column shows once anyone has one. */}
               {confirming && (

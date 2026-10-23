@@ -23,8 +23,8 @@ describe("Ask's tools", () => {
 
   it("say where something is from the app's own help, with who can do it (D-272)", async () => {
     const found = (await run(tools.app_help, { words: "assign a writer" })) as { ok: true; found: Array<{ how: string; ways: Array<{ page: string | null; path: string; press?: string }>; who: string; not_you?: true }> };
-    expect(found.found[0]).toMatchObject({ how: "How do I assign an owner, lead or writer?", who: "a writer or a super admin" });
-    expect(found.found[0].ways).toContainEqual(expect.objectContaining({ path: "/rfps/[rfp_id]", press: "More for this RFP › Change owner, lead or writer" }));
+    expect(found.found[0]).toMatchObject({ how: "How do I assign a deal owner, lead or writer?", who: "a writer or a super admin" });
+    expect(found.found[0].ways).toContainEqual(expect.objectContaining({ path: "/rfps/[rfp_id]", press: "More for this RFP › Change deal owner, lead or writer" }));
     expect(found.found[0]).not.toHaveProperty("not_you");
     // A writer is told who can, rather than how.
     const view = (await run(tools.app_help, { words: "give someone a library cleanup list" })) as typeof found;

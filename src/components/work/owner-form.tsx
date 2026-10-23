@@ -50,7 +50,7 @@ export const writersIn = <P extends { writes?: boolean }>(roster: P[]): P[] => (
  */
 export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, roster, compact, bare, open: controlledOpen, onOpenChange, addPerson }: OwnerFormProps) {
   const [ownOpen, setOwnOpen] = useState(false);
-  // `?assign=1` opens the RFP frame's dialog, so "Assign an owner and lead" in the stage bar opens it in place.
+  // `?assign=1` opens the RFP frame's dialog, so "Assign a deal owner and lead" in the stage bar opens it in place.
   const [assignParam, setAssignParam] = useQueryState("assign");
   const controlled = controlledOpen !== undefined;
   const open = controlled ? controlledOpen : ownOpen || assignParam === "1";
@@ -159,19 +159,19 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, rost
       {controlled || bare ? null : compact ? (
         <DialogTrigger className={LINK_ALONE}>{owner_id ? "Change" : "Assign"}</DialogTrigger>
       ) : (
-        <DialogTrigger render={<Button variant="outline" size="sm" />}>{owner_id ? "Change owner" : "Assign an owner and lead"}</DialogTrigger>
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>{owner_id ? "Change deal owner" : "Assign a deal owner and lead"}</DialogTrigger>
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{writer_id === undefined ? "Owner and lead" : "Who's on it"}</DialogTitle>
+          <DialogTitle>{writer_id === undefined ? "Deal owner and lead" : "Who's on it"}</DialogTitle>
           <DialogDescription>
             {writer_id === undefined
-              ? "Who is accountable, and who runs the response. Recorded with your name on the audit trail."
-              : "Who is accountable, who runs the response, and who drafts it. Questions no expert owns go to the writer. Recorded with your name on the audit trail."}
+              ? "The salesperson who owns the deal, and who runs the response. Recorded with your name on the audit trail."
+              : "The salesperson who owns the deal, who runs the response, and who writes it. Questions no expert owns go to the writer. Recorded with your name on the audit trail."}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="grid gap-4">
-          {field("opportunity_owner_id", "Opportunity owner")}
+          {field("opportunity_owner_id", "Deal owner")}
           {field("rfp_lead_id", "RFP lead")}
           {writer_id !== undefined && field("writer_id", "Writer")}
           {roster.length === 0 && (
@@ -188,7 +188,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, rost
           <DialogFooter className="items-center">
             <RecordsAs actorName="Nikki Parker" className="mr-auto text-meta" />
             <Button type="submit" disabled={changed.length === 0} pending={pending}>
-              {writer_id === undefined ? "Save owner and lead" : "Save"}
+              {writer_id === undefined ? "Save deal owner and lead" : "Save"}
             </Button>
           </DialogFooter>
         </form>

@@ -111,8 +111,16 @@ _Avoid_: SME (on screen)
 A note a person sends the team about Signet itself: something broken (a bug) or something they'd like (an idea), with the page they were on and a picture of it. Read and answered on My feedback (D-239).
 _Avoid_: ticket, issue, bug report (on screen)
 
+**Deal owner**:
+The salesperson who sourced or owns the deal an RFP is tied to, as the CRM names them (`opportunity_owner_id`). Set in Who's on it with the RFP lead and the writer.
+_Avoid_: owner, opportunity owner (on an RFP)
+
+**Writer**:
+The person who writes the response. On an RFP, the writer Nikki picks in Who's on it (questions no expert owns go to them); on a question, who writes its answer (stored as the question's owner, `proposed_domain_owner_id`). On an instruction the same person is "Who confirms we can comply" (D-205, D-268).
+_Avoid_: owner (for a question)
+
 **Owner**:
-The person a question, section or library entry belongs to. On an instruction, the person who confirms TSI can comply with it (D-205).
+The person a library entry, fact or subject area belongs to: who keeps it true. Not an RFP's (that is the deal owner) and not a question's (that is its writer).
 
 ## Work
 

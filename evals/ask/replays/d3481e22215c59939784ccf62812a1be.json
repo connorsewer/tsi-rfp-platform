@@ -1,0 +1,93 @@
+{
+ "key": "d3481e22215c59939784ccf62812a1be",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e61321b2b9ed651006adb1528667887d1acb6c85ef484d2fc:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e61321b2b9ed651006adb1528667887d1acb6c85ef484d2fc",
+     "reasoningEncryptedContent": "gAAAAABq2xUoYkToQZHHJ6zGn4x4_j4lEHDKQMQJCwCVPDM4ayhAeVg1_UPudREcGW1hhqecJzbZvD5luy5tdDjfvG9nt-lNkuWNHwGSv-qdXSJcbzzA594Y1zbdocb13BKlcMoTrZPe2yyaQykqJRw9Kv35JsOsCKw5h9cgSHrMEOH4z7odbItWOzgNhD-IcpvDHafCe8mR25-HaYIgIDbH1kqD3atzUU41VoXQ0RY9Lrckrc0ATuV-FXBWDoBaJhXIh7bSoqUr5htQYa_COA-4Xyqb8Nw6SYozpjgrqpWt9rkVRCt3BvnC45lOcPuvfSGyLilkDZnQ-G74uHnhYNOfcSa3MdDLTHPYV3VJXdcqbkSnF_H-vf_CFYn5I8TrjJNMOGb57BrLDl8t9F7aNluM1KCj4ljz-7Tkg3FmRB8khoaLVCieF8gsq1dil3BlD7GAqBNbPzvtjFWLQgDnBiBby-QZvU6GZIWEfGEBATHPKy-TNKZ762Wizlnk6g0fcPhG3m0WNPB1qzCubCKGN8zQGgxFNK4fwTDNr2hib6KLWlCOcbNdSSZUS2qvvSwlNPC3xWujbbE3hSxO2Mg6gkNSjd9dVAzJilkQQ1gcAo7PIfGwW4ZB5k7a8YHplw8hzaC0CbXPIRos_SHWqcdiB0dXNuAU5k6j6gwtwILcJtV26wnTO8E-D2GD8pLP5STwejv4qwmuN4GpA4gqcSvYnrqUr6PXIGlj-38M7YIlHRTcYktcuz4SNOjb0IPD-XbSXuoouD6f49qz1Q-ybBR6m16zXNB_cXDZEdixY-sWF7ogDyRHJvGDrAhOBOY25nIP5IL10QZP2lG6xBoEGKPENcX34Fvs0KUNJysYq7aHDPsFSCmeQtqlD8gtFjAA3idukxfDMFubqFTSFuOaQfH8tYOA2WTmVK6byItlDQnB15HYe4cduxtYqUc3GLA0GeACS853Ob_tdO1zoDb5nIj0mbvjoGy0zeWRalGI-HtBJ2O9nqUpjG9kK7VSL0rOvJn8HA13A02MDSGQuy12V_2GxHuTnzwspRAQzlOvw0DhaKbLQJtZ3SIHu7Ug3neSbpK3mLDaAp6IBDklQfvjXsWeVm8zK1RM3Fo0sNr9WkmPR6iRFh339zk5gd3LhopOAIc79dJyVFXEW8739l2DLmzAh041I2RoEzteHaCuw5iKCATmx50K2mAVRY2F1vuZzXV-5VGZIQbDH6jy"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e61321b2b9ed651006adb1528667887d1acb6c85ef484d2fc:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e61321b2b9ed651006adb1528667887d1acb6c85ef484d2fc",
+     "reasoningEncryptedContent": "gAAAAABq2xUpRoyt7_PKwoKskMkFU4E661Ph4fr_UVu3XPp1v4jD43lTmdrNt9bd-LnBk0FzrT8TZYs-Wcc1JPY2gazZ4ltGaJPtXB4JnN4qaGAAHz7NBAQOxemqhjm4wQrGHZvaamxPeKdylPdp05J0JeBSt0dEYa2lnjjvvGdQk3LC45CioI4QDZXogm-5eq1Lflo0bpe71YilT2Lf3CZI2iaDmU_m41iBMj0kgt7ehnAYMljqB1pZ4mPEoNkQPW9uKZnHuyVZDl1exM9WTAwAL051ay-Jy8ZK3KuUpwFjDSUTLiwlBeX7Q0Mwbh99LIN9aFnBTyfPKYiF6Vj51qEVt11FN7ePXQswKu6R9lljUWfD6qhT0lf4DHIWZcza6ZQ8dG1G-XgDtJK1MTvvhjHLXRbl3ISA9pfJIbHF2phxqC7ybG7xUMb5wP8sO4-6hCRBNI3fi0RLQkUmavubeSs7PaqDFOCvUXn2oV8n1fvT6wVuFBDmVkZo0qB29109jBst_euXhbGQszvq9WAb-bJmbUZZN9Jz_SzZ-m6v014SAdBtPHJTRD8e37JY0gjtrhi3f2O6PCyoxS5r5c0_6MC8iRHoS7RL8eDj-CtV3Hd9NbbvTFpPZpJIqhh_j_NREemFi3aqmhO8FCZiShJcXCiDojoPCizCSPu74fnGNzeYBzefKJc8vgFGwh9aqOoValB7SjE6E-5tsQspjexAgSbXqOZFOyTTx0TD1HkSfz8ZkpMXIZwl8pPDpOr2p7uF5eHQZfRfA55VmckCcp-tlw8Wnp-4eb0f2pGqZKq9MMu8-oTWNKcS7HQPYxOsnYlaRKoDcasU53O8Denn8YHz_jN1p_CkcJ2Z12FdrSZes8pSdlPcV8GQc9QKmUkKoNf93Iq8NassdTJDBinWXg3DUxdUSiJlB1b3UAyHA4iA7zWaSjuszCuwl8f6yk80QTNzGUXB3J8VkepPACo45WeU9WnoZQ_XGI8NZEzGyZS_GrNqYNX99FDbePg62F8l8Mp79hHdatY1Mcd4ZIdylpysKespWnFucGx1AfQC7Vbnl1MprymJ_rjzTwcezW2H91sBRowoeIjdwds4zHK_ilEQ6V2kdo3zq3mTN61bma_42HF6tMl_8vIt2aKmbU8mhA0OMEF5A8Lf1HYhMsnm_LjDOWPttp2HRD64_pfLkWJB6zwPk1GUuBZeXEhq_2slFaLZJ-tgznwOjCb4Z7Jz17mBY6NSgoIehSVzQ9UyCZzsGjOfBXvB84HzPSo4gRVq2Lue0K-D22t27dWDW0pefUEtyhsSCqBfol8qUQiPFCrBM6PjJnw42JpVI1C100vcNUF-1ae0-Ivlikfeu6YVTjXU4d9fW_2tBVU-Phv3fbKVFwH-J27mrWIO6cnFtaap16G-FuvHwGfyqST_0NlpWNw6SWQhqh67w-tDeVxLgU0jpshBXmzTFQexNZ8ziTUjo3UUsYjFLl5waK-kFnHwDiyi2PGUZt5VZStgRx_r3n4C-R4TBDrnDqC3Sv33uBa2kglOa8dJLspqlYdJVVMdDVc9cMO1Kl0_4y6wGmaB5Hf_dJIEj0w7kQnLQtnc63739CNEsPoyzKSOfSIeXDQ5G6tMAdK7wpYIYR2MaXD4WTtXr9N2X1Jsf5fLbW02wKJfURhSDSWkCJNbkN1rC3fLBZ9GsmoEOQCjdsqdy-zb3kDVnWn6XW4fvCEe7kdQp2LkPVB8k57KuJmBgmtHfDd-55kovy2jWSdoq9uC6zKqk7qqkVmVduaULtK0T2-IzDqJV518eIe-078NOvUPchcN5AaLKV0cM6KG0-kmDGFYVI5WGAfU5OE7h5WEsP-PzjoQToxc9-eOusgNYgADu5o35liVGG25hymbynZorkZssJ3GuoP-8Cq_wUNELYUMEGsuji1uAMLUJEXleQuiCisgxKK8OHrjsRG650w9o7NJBC9_g2khsJNwNx5eefEO_YHHgx3RGzoi-ZDIZJ5qEsQuSvcIAZubpStmRpp-huSTzPHlgOpIjIt9Z6hMr164sd0wV6E-Y8m849GDWXYMALYSVsirFxoX6p-nQRyPFJ9UgzVoOudU-0mcUO3V2cNFY4jVoWfmX4LgdVJerim_NJVDZxdLm2Btbu8IfnlEAUXfdEYii66SNsZktKlsAUWhPVooWqjWqB-zj1lzIsuCp_ALDStgMF04HBWF6E9SGqG6XWUGW9-0YOXntSmFlLR6vsyZ_F2Q7ImvdO_N4HT7_dTqi08zc3aQP7q7fAlRIdMXmSWgXSyx8Xd1tISUYR2jsGBgqUQgdyTRAx0ubPwh"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e61321b2b9ed651006adb152961e087d1861caae35347264d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e61321b2b9ed651006adb152961e087d1861caae35347264d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e61321b2b9ed651006adb152961e087d1861caae35347264d",
+   "delta": "Four live bids have October deadlines, in date order: [[/rfps]]\n\n- **October 16:** Cedar Plains Health System, patient account collections. [[/rfps]]\n- **October 22:** Saskatchewan Government Insurance, collections services. [[/rfps]]\n- **October 29:** Riverbend County, delinquent tax collection services. [[/rfps]]\n- **October 30:** City of Maple Ridge, accounts receivable collection services. [[/rfps]]\n\nTwo other live bids have no due date recorded. [[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e61321b2b9ed651006adb152961e087d1861caae35347264d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e61321b2b9ed651006adb152961e087d1861caae35347264d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5262,
+     "noCache": 3,
+     "cacheRead": 3918,
+     "cacheWrite": 1341
+    },
+    "outputTokens": {
+     "total": 196,
+     "text": 118,
+     "reasoning": 78
+    },
+    "raw": {
+     "input_tokens": 5262,
+     "input_tokens_details": {
+      "cache_write_tokens": 1341,
+      "cached_tokens": 3918
+     },
+     "output_tokens": 196,
+     "output_tokens_details": {
+      "reasoning_tokens": 78
+     },
+     "total_tokens": 5458
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e61321b2b9ed651006adb1527c2f887d19834728f61e62d8e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

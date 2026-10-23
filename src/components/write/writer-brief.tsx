@@ -34,7 +34,7 @@ export function WriterBriefCard({
   lead?: React.ReactNode;
   className?: string;
 }) {
-  const facts = [brief.bid_as ? `${brief.buyer} · bid as ${brief.bid_as}` : brief.buyer, due && `Due ${brief.due}`, brief.owner && `Owner ${brief.owner}`].filter((f): f is string => !!f);
+  const facts = [brief.bid_as ? `${brief.buyer} · bid as ${brief.bid_as}` : brief.buyer, due && `Due ${brief.due}`, brief.owner && `Deal owner ${brief.owner}`].filter((f): f is string => !!f);
   const assigned = yours && (
     <>
       Assigned to you: {yours.count}
@@ -42,7 +42,7 @@ export function WriterBriefCard({
     </>
   );
   // In the card, the due date is already on the page (the RFP header, Today's head); the client isn't, so it stays.
-  const cardFacts = [brief.bid_as ? `${brief.buyer} · bid as ${brief.bid_as}` : brief.buyer, brief.owner && `Owner ${brief.owner}`].filter((f): f is string => !!f);
+  const cardFacts = [brief.bid_as ? `${brief.buyer} · bid as ${brief.bid_as}` : brief.buyer, brief.owner && `Deal owner ${brief.owner}`].filter((f): f is string => !!f);
   const lines = (list: string[]) => list.map((f) => (
     <span key={f} className="text-pretty text-tertiary">
       {f}

@@ -1,0 +1,93 @@
+{
+ "key": "0cab5cf1c8d62f31f1bc73478c51a4f7",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_05fc4582ddc867f7006adb152f9cec87d19ca9c150ef17eed0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05fc4582ddc867f7006adb152f9cec87d19ca9c150ef17eed0",
+     "reasoningEncryptedContent": "gAAAAABq2xUvtMA4TjvTnc3wIwT6SIfBA8vB8wUm-jgm2s4JTEEoaUgEPfOwSXs0Xp0kCTH-MGxVOM8I1ooOdvsEfbjrChv4oFngQunYarAx-MbWRH4LjeGjfqE3U8ePqgZy5xrQ5KXM7t7buB-HsaaKRVO1DYpw0Hr9-VMkUdqneViSDoBGIrqhfNuhfqB4KtqQFqgbezmmz6hQ0ngtJAjYocw3gdnnKASBNEMqvQlM09v6_lt3l1l4zj_apuebVjZqBaziF3TBjVWK5ST9eO7wTnDYDff-p55W_9MxI_2ze-QSjCE1RMyqETLVvsy9olnJm_R7HXu4uGLBpjh5y4rRoKKGYn6gtURB6YFpBDEcc_2_WBn6Id-r9DD4PBF6743wCiIRsGaQ2pOam9SPju_5oRZH7ZBNGMZo_ELLenDBwdtCWs75Hevz8RHtT0uGxW_n2mbXCJi2-dycIqciyY6QwqzArAqo71y7858RoFUjkJ1DxUvUoDO397HDwcnRHFuBlh2CLmwBAyK2uiBbkE0ux8xaVgTWhTaZKGQdN2JkhyosT8_awgFU0x8wdWpT0AekEB9i2oZuwl3Gj9fdsLrjGyddv2mdzWyw4q2iBZqR6CC7Y6Tjm2art1IG3zH-HADyefxF-EWXX2Xg63w2HEjZGkkKRUEDJojsPWFZEslXd2PFp4LkGyS2mWYiCPFVMGYnAiE-O5lnWNh5Yq-aLCVJqQxBqU_b3fAphmcT1VZDE35BvGdyel-SVZbJKKCq26XKnQ5YsdKLaAdwyqAeBm-tGamVN694RhtbgVM8YnrQ5NyrFvAIgaU8vmOTT7hUNAObY5rvLFnt9z9KdTL_uhbnCsKx5cITryNCu0SyJ30WRBMHCEmM416PIMrRmAnUhcCZ-HPw-HzA0i6HX25rNBx64msAz1_8PXdPawdW6bHvPu4ZOvhLY2YwA-aWKlC5K4TTheVm67frTSfIsayOcTMu3nuo23vLsuC_zrY_1XHih8sECbpA-ikj9iuHqj3fzTaspeJD5AAoyTnAH0ZDRiJLUmkx2qIuUSmwrG1W-CrBrkULY-Bj_2T4azfEoj67JScgcCPVFAVe8kq4ow1fzHkJ8l-6OjCnYN105mo7VhXPWkBTFAtHO1i-h7VcYJoxi_YPi59a5ir6IJU8p0M-DD-bnJwmqO1ZE65vDxS6nTmHn_E52NP0rqhXzpUkHGggQNXgZOaUk9SC"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_05fc4582ddc867f7006adb152f9cec87d19ca9c150ef17eed0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05fc4582ddc867f7006adb152f9cec87d19ca9c150ef17eed0",
+     "reasoningEncryptedContent": "gAAAAABq2xUwKlFltzOvG6i9jUF9a8_-cJvVuOsW2Mwl9l40Sgm-kvUxwP6n8rZaLczIoOFBieQMcYJjzHQYu0bxUTkdha_D0vSmqFtYYDTjvXyKgezeBX-okjqRq1xtP45jeHWS4BEsroBNw6l-it811aatYX06uBADsiqev3YYup6CdocNOM0--Y-9gtz8BwBuhSjcDHNewNDdW2NLNY62e9ZLDcYWngCluUFhl_7mhvFaPftgtH93VnKLo1FDUtrs5BmRB6LwgColsGwxLiz95QupyjXkQuQOdkt6ny6cFVq7WHsruly-pOlEHOcrDofyCcgvXWt6kjs0A-tkHEqB1DwwZUKyoSwMxCn_PwswwM-bN4dufG-SXxJjZ9Qx12B9OxOTQPesB4mmxQKpIrnIA2nLT4r-XawuEPKIwv6ORr4-S1GsLMloQXIHv1-cuoednF6BnEE5jDikShuTSk4JZABWIF2lorYO5m4e9yPGaf3OXBIw1sOmskxv3KRNxydkHTXUZn2lcdKfG4SBTQVXmKTn6gCOeY7wA9oGUz0_4tjrDurdaj7H_BDHN8k-dT4SRLemmzZfaEvpyWj5tUS0Hydma9Vehgadx24q8vXcFvgfSMUWvgNd1VBKzUV1jfsd3tP2-KWkL470lVfmw1GVgUBPYvdjEjPkocjSIpHc9KggnpdeW9LQ0v94pC_lXUcERKxn5RjqqGF7aZJAFzjIf6JgB69TexgbKQDl8D2KLwAdGlRcR0zEoz3mg5e3YMwFuZQSpiyL9CPQ7PqJbATGrXSqqeFY4hyXqiCXSvWT71s6JztWqMpuPsd7nn89TVewxtp0MihZDsk0Ee79HD8Pt2cheBqHSjlOOEv-LquX97pQi4YaGRftcODzTk5xK9CyDaCbZo1io59AhWSN1re0thndCCNrmY0OXCtju3BOXtjvXSTpWQENXcJvoLbHSM9vF9CgKmjF8_Jnjxb2_lhQ123UOAk7m9dOmN87QknzyMFnypG-xwaDgW6IlU5cDxuKo04ETR0uTn9zOmEumPEvDdCFUVuWP67ft5BPSQhoeoOixmMq2fk3AQrEiX_ViSlBqmZ0lcS4lezl8HTZlgT1XTK30HwL1dRplLIpKNAopj-WE3uh-BOr0kCSg2sK4oYZ2xFUGTdROxv6DxKSIuVvUPIz2xEi4HD4rQRqKTi7wlB9B5PET4J_GAKFy7BXSqVZpYQoiI09IV7eaD-p0YU5ZZn2lRJfNk1Mc1lqvJo6keVVCM892MjB9yvhoEBFY3x33Zr81brlXEpuS5jEajl5mPsctfjSqJ_YmdXUo0QErfjgmIGREeKqTd2XqUCVq0wpQeLvP_Wmwr5SbbUMJgY_OsG5G285rNNHxcGOgUivkkOrvxTeHs0jSYEMEQU-AsN1IK0OCeU4WvxLXyybc9rKSIwPSbxfQOywyeYaUk_fO1q64ax_GqcTcBiCSVOxMx2cvujCsYFnqe5qzT02iw3lBHRYoDv_f6uPjan-0r3alsxwN-Ezooxva9rB7qid74WKivFqLC2AteuW6T0Ftcbv5Fxy4OoN-SB1wSCll0LuIuVCpxpOyQ0n4NfqyizUstpTpKM9y5GwiAPcL-H9KfshYaFPgVKJ5ZCPj8aT9AhaPL9B-T0fG9QRn-LLhbgUlHDjEp6kvGoPFZaYdt7qex-fIK5cxDPdlQfHbFZNPSr6_27MtsWyBABWaF5LO1iHMeoRSSmos3hmAlVSWQv7pvyu2949YTUBMWKS1B3_YP3ReGEywhKihAVq1i-FBC2-khnzPr-kCymok15tYfbXQ4bOItLnY3XAT1pNnQLtzwgPiCPBXLQIZ-p6ZB1mn3TW2JA_ZUUmGfW-711sHVTItxY54MnwdnoiCghEoWRP6W9hH3UP-zeEUN4b_F6990_cZuKhqkPa9GCaKFBmhrq5YWJflo0vxFS7an4onVIp379_MbNP989TJfx8ipPEZVJv-pGGbzDe2_VHpKRFFKM8zfZ1tviUtIP2iUxjnFKksFKFRkxPj5_Dtc3uz2kelIBdBDO2xPaYGWvb8BtdMaOTMtb_9dU-5ujgR0HpUCBT6dugGbOpVcLEfknFGq8Isow374pQROx6RNp7njXQ5jtjAtn4fbTtcNsJLr7HovuK8B45uhQDvfgn2kgUw5QSkS0Dt6fsXbX2QBsn6qMSIpABuBF7QF-jxLbjH0dRuCEsXV1_11kaIwzFxkhs6BJDXX0ua7nsMBmGtmzf-I5FqfrFtw4DrxMpsMzkvFd64a-1MWXnE_KX6mgXVQpDXfhdEXkwhcWO5GBLYR6z"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05fc4582ddc867f7006adb1530ac4c87d1990224ff919968d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05fc4582ddc867f7006adb1530ac4c87d1990224ff919968d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05fc4582ddc867f7006adb1530ac4c87d1990224ff919968d1",
+   "delta": "**Practice: City of Fairview collections services** is a municipal utility collections bid in ARM, currently in Triage. The proposal is due **Sunday, October 18 at 11:00 a.m. Eastern**, through the city’s supplier portal. [[/rfps/⟨id:1⟩]][[⟨id:9⟩]]\n\nThe pursue decision has not been recorded. The system suggests **pursue with conditions**, chiefly confirming the current state collection agency licence and its number; that is a recommendation, not a decision or confirmation of the licence. The decision target is **October 6 at 11:00 a.m. Eastern**. [[/rfps/⟨id:1⟩/decision]][[⟨id:5⟩]]\n\nThere are five buyer questions and one submission instruction. The questions cover collections approach, information security, licensing, resident access to agents, and three recent public-sector references. Both triage gates remain unresolved; two of five answers are drafted and none are approved. [[/rfps/⟨id:1⟩/requirements]][[/rfps/⟨id:1⟩/overview]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05fc4582ddc867f7006adb1530ac4c87d1990224ff919968d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05fc4582ddc867f7006adb1530ac4c87d1990224ff919968d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7514,
+     "noCache": 3,
+     "cacheRead": 4766,
+     "cacheWrite": 2745
+    },
+    "outputTokens": {
+     "total": 404,
+     "text": 336,
+     "reasoning": 68
+    },
+    "raw": {
+     "input_tokens": 7514,
+     "input_tokens_details": {
+      "cache_write_tokens": 2745,
+      "cached_tokens": 4766
+     },
+     "output_tokens": 404,
+     "output_tokens_details": {
+      "reasoning_tokens": 68
+     },
+     "total_tokens": 7918
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05fc4582ddc867f7006adb152e526887d18ba1f97eaaf2c70b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "a82a5de10edd6714ff3ae1355daf87b4",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_qa6jPZuSQf4txZRSiunssqwE",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_qa6jPZuSQf4txZRSiunssqwE",
+   "delta": "{\"words\":\"download proposal as Word document Export\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_qa6jPZuSQf4txZRSiunssqwE"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_qa6jPZuSQf4txZRSiunssqwE",
+   "toolName": "app_help",
+   "input": "{\"words\":\"download proposal as Word document Export\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_00098ab5923f31cf006adb16bd38a887d183427188c48961f5"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14157,
+     "noCache": 3,
+     "cacheRead": 11577,
+     "cacheWrite": 2577
+    },
+    "outputTokens": {
+     "total": 23,
+     "text": 23,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14157,
+     "input_tokens_details": {
+      "cache_write_tokens": 2577,
+      "cached_tokens": 11577
+     },
+     "output_tokens": 23,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14180
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00098ab5923f31cf006adb16bc32a487d1a1e886d01c0cf63a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
