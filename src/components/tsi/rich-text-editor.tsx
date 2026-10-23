@@ -1,16 +1,17 @@
 "use client";
 
-import { Node, mergeAttributes } from "@tiptap/core";
+import { Node, mergeAttributes, textblockTypeInputRule } from "@tiptap/core";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
 import { NodeSelection } from "@tiptap/pm/state";
-import { Bold, Italic, List, ListOrdered, Redo2, Undo2 } from "lucide-react";
+import { Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Undo2 } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { exhibitFileUrl, type FigureInfo } from "@/lib/exhibits/read";
-import { docToMd, mdToDoc, type AtomSplit, type PMNode } from "@/lib/text/rich";
+import { docToMd, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 /**
  * D-060. A citation marker in the Write editor: one pill that moves and deletes as a whole,
@@ -96,6 +97,31 @@ function figureNode(f: EditorFigures) {
   });
 }
 
+/**
+ * D-276. A heading inside an answer, level 1 or 2, stored as "# " or "## " (lib/text/rich.ts) and
+ * printed in Word as TSI Heading 1 or 2. It draws as a paragraph, not an <h1>, so the page's own
+ * headings keep their order. Typing "# " or "## " at the start of a line makes one too.
+ */
+const AnswerHeading = Node.create({
+  name: "heading",
+  group: "block",
+  content: "inline*",
+  defining: true,
+  addAttributes: () => ({ level: { default: 1, parseHTML: (el) => (el.dataset.heading === "2" ? 2 : 1), renderHTML: (a) => ({ "data-heading": String(a.level) }) } }),
+  parseHTML: () => [{ tag: "p[data-heading]", priority: 60 }],
+  renderHTML: ({ HTMLAttributes }) => ["p", mergeAttributes(HTMLAttributes), 0],
+  addKeyboardShortcuts() {
+    return {
+      "Mod-Alt-0": () => this.editor.commands.setParagraph(),
+      "Mod-Alt-1": () => this.editor.commands.toggleNode("heading", "paragraph", { level: 1 }),
+      "Mod-Alt-2": () => this.editor.commands.toggleNode("heading", "paragraph", { level: 2 }),
+    };
+  },
+  addInputRules() {
+    return [1, 2].map((level) => textblockTypeInputRule({ find: new RegExp(`^(#{${level}})\\s$`), type: this.type, getAttributes: { level } }));
+  },
+});
+
 /** Shift+Enter is the line break; ⌘↵ belongs to the page (save, record). */
 const LineBreak = HardBreak.extend({
   addKeyboardShortcuts() {
@@ -137,12 +163,59 @@ function Tool({ editor, label, keys, active, onRun, children }: { editor: Editor
   );
 }
 
+/**
+ * D-276. The style of the paragraph the cursor is in, as Word names a style: Body text, Heading 1 or
+ * Heading 2, each with the Word style it prints in. A list line is body text in a list: inside a
+ * list the headings are offered but can't be picked, and say why.
+ */
+function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: ParagraphStyleId; inList: boolean; alt: string }) {
+  const label = PARAGRAPH_STYLES.find((p) => p.id === current)!.label;
+  // After a pick the cursor goes back into the words; Esc or a click away returns to the menu's button.
+  const picked = useRef(false);
+  const pick = (id: string) => {
+    picked.current = true;
+    const chain = editor.chain().focus();
+    if (id === "body") chain.setParagraph().run();
+    else chain.setNode("heading", { level: id === "h1" ? 1 : 2 }).run();
+  };
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={`Style: ${label}`}
+        disabled={!editor.isEditable}
+        className="flex h-7 w-28 items-center justify-between gap-1 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring disabled:opacity-50"
+      >
+        {label}
+        <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-auto min-w-56" finalFocus={() => {
+          const back = !picked.current;
+          picked.current = false;
+          return back;
+        }}>
+        <DropdownMenuRadioGroup value={current} onValueChange={(v) => pick(String(v))}>
+          {PARAGRAPH_STYLES.map((p, i) => (
+            <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick disabled={inList && p.id !== "body"} className="items-start py-1.5">
+              <span className="flex flex-col">
+                <span className={cn(p.id === "h1" && "text-body font-semibold", p.id === "h2" && "font-semibold")}>{p.label}</span>
+                <span className="text-meta text-muted-foreground">{inList && p.id !== "body" ? "Not in a list: end the list first" : `${p.wordName} in Word`}</span>
+              </span>
+              <DropdownMenuShortcut className="mr-5 self-center">{`${alt}${i}`}</DropdownMenuShortcut>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function Toolbar({ editor }: { editor: Editor }) {
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
       bold: e.isActive("bold"),
       italic: e.isActive("italic"),
+      style: (e.isActive("heading", { level: 1 }) ? "h1" : e.isActive("heading", { level: 2 }) ? "h2" : "body") as ParagraphStyleId,
       bullets: e.isActive("bulletList"),
       numbers: e.isActive("orderedList"),
       undo: e.can().undo(),
@@ -150,9 +223,12 @@ function Toolbar({ editor }: { editor: Editor }) {
     }),
   });
   const mod = isMac() ? "⌘" : "Ctrl+";
+  const alt = isMac() ? "⌘⌥" : "Ctrl+Alt+";
   const chain = () => editor.chain().focus();
   return (
     <div role="toolbar" aria-label="Formatting" className="flex items-center gap-0.5 border-b border-border px-1.5 py-1">
+      <StyleMenu editor={editor} current={s.style} inList={s.bullets || s.numbers} alt={alt} />
+      <span aria-hidden className="mx-1 h-4 w-px bg-border" />
       <Tool editor={editor} label="Bold" keys={`${mod}B`} active={s.bold} onRun={() => chain().toggleBold().run()}>
         <Bold aria-hidden className="size-3.5" strokeWidth={2.5} />
       </Tool>
@@ -182,7 +258,7 @@ function Toolbar({ editor }: { editor: Editor }) {
 }
 
 /**
- * The one editor for answer and library text: bold, italic, bulleted and numbered lists,
+ * The one editor for answer and library text: bold, italic, two heading sizes, bulleted and numbered lists,
  * stored as plain text with light marks (lib/text/rich.ts). `onChange` only fires once a
  * person changes something, so opening and closing never writes a new version.
  */
@@ -222,7 +298,7 @@ export function RichTextEditor({
   const figure = useMemo(() => (figures ? figureNode(figures) : null), []);
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [KIT, LineBreak, ...(atoms ? [Citation] : []), ...(figure ? [figure] : [])],
+    extensions: [KIT, LineBreak, AnswerHeading, ...(atoms ? [Citation] : []), ...(figure ? [figure] : [])],
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {
@@ -245,6 +321,7 @@ export function RichTextEditor({
       className={cn(
         "flex w-full flex-col rounded-sm border border-input bg-surface font-sans text-body transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
         "[&_.ProseMirror_p+p]:mt-3 [&_.ProseMirror_ol]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_li>p]:my-0 [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_strong]:font-semibold",
+        "[&_.ProseMirror_p[data-heading]]:font-sans [&_.ProseMirror_p[data-heading]]:text-foreground [&_.ProseMirror_p[data-heading='1']]:text-title [&_.ProseMirror_p[data-heading='1']]:font-semibold [&_.ProseMirror_p[data-heading='2']]:text-title-sm [&_.ProseMirror_p[data-heading='2']]:font-semibold",
         className,
       )}
     >

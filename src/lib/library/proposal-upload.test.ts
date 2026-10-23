@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { decideCandidate, libraryInbox } from "./inbox";
-import { addedBidKey, addSubmittedProposal, isAddedBid } from "./proposal-upload";
+import { addedBidKey, addedProposalsFor, addSubmittedProposal, isAddedBid } from "./proposal-upload";
 import { importShipped, shippedEvidence } from "./shipped";
 
 const LICENSES =
@@ -93,6 +93,18 @@ describe("adding a submitted proposal (D-254)", () => {
     expect(open.find((c) => c.kind === "revise")!.match!.content_item_id).toBe(sec.content_item_id);
     // Nothing on the shelves changed.
     expect(db.select().from(S.content_items).all()).toHaveLength(2);
+  });
+
+  it("shows on the RFP it matched, even one the CRM moved past submission", async () => {
+    const { db } = library();
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Denver Health - Billing", issuer_name: "Denver Health", lifecycle_state: "awaiting_outcome", submission_deadline: "2026-10-01" }).returning().get();
+    const other = db.insert(S.rfp_opportunities).values({ rfp_name: "Other", issuer_name: "City of Springfield", lifecycle_state: "awaiting_outcome", submission_deadline: "2026-10-01" }).returning().get();
+    expect(addedProposalsFor(db, rfp.rfp_id)).toEqual([]);
+    await add(db, await proposal(RESPONSE));
+    expect(addedProposalsFor(db, rfp.rfp_id)).toEqual([
+      { file: "TSI Response to Denver Health.docx", sent_on: "2026-10-01", sent_label: "Oct 1, 2026", answers: 3, added_by: "nikki.parker", added_at: expect.any(String) },
+    ]);
+    expect(addedProposalsFor(db, other.rfp_id)).toEqual([]);
   });
 
   it("adds nothing when the same file is added again, under any buyer or day", async () => {

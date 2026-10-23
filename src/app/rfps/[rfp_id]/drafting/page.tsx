@@ -5,7 +5,7 @@ import { AnswerExhibits, TieAnExhibit, UploadSlot } from "@/components/exhibits/
 import { exhibitsOf, figuresOf, questionsOf } from "@/lib/exhibits/read";
 import { AnswerFigures, FiguresProvider } from "@/components/exhibits/answer-figure";
 import { PutAGraphic } from "@/components/exhibits/put-graphic";
-import { withoutFigures } from "@/lib/exhibits/figures";
+import { plainText } from "@/lib/text/rich";
 import { Spinner } from "@/components/ui/spinner";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
@@ -574,10 +574,10 @@ export default async function WriteAnswersPage({
                       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-table text-muted-foreground">
                         <span className="tabular-nums">
                           Version {item.version} ·{" "}
-                          {withoutFigures(item.response_text).length.toLocaleString()}{" "}
+                          {answerLength(item.response_text).toLocaleString()}{" "}
                           characters
                           {r.character_limit &&
-                          withoutFigures(item.response_text).length > r.character_limit
+                          answerLength(item.response_text) > r.character_limit
                             ? " (over the limit)"
                             : ""}
                           {item.edited_by
@@ -721,3 +721,6 @@ export default async function WriteAnswersPage({
     </FiguresProvider>
   );
 }
+
+/** The count the editor shows and the limit checks read: no formatting marks, no citation markers, no graphics (D-276). */
+const answerLength = (text: string) => stripMarkers(plainText(text)).length;

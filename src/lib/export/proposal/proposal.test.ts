@@ -129,6 +129,14 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(xml).not.toContain("• ");
   });
 
+  it("writes an answer's headings in TSI Heading 1 and 2, without the marks (D-276)", () => {
+    const xml = answerParagraphs("# Qualifications\n\n## Biographies\n\nWords.").join("");
+    expect(xml).toContain('<w:pStyle w:val="TSIHeading1"/>');
+    expect(xml).toContain('<w:pStyle w:val="TSIHeading2"/>');
+    expect(xml).toContain(">Qualifications<");
+    expect(xml).not.toContain("#");
+  });
+
   it("names TSI in full once, then by its short name, and the client in full on the letter, then by its short name", async () => {
     const fields = { ...full, client: "Florida Atlantic University College of Medicine", buyer_org: "Florida Atlantic University" };
     const filled = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields, client_short: "FAU College of Medicine" }));
@@ -397,6 +405,37 @@ describe("an RFP's proposal", () => {
     expect(h4).toContain("<w:b/>");
     expect(h4).toContain('<w:sz w:val="22"/>');
     expect(h4).not.toContain("Times New Roman");
+  });
+
+  it("prints the RFP's \"5.\" and \"A.\" as the RFP does, and no box where the PDF had a bullet glyph (Nikki, RIHCA)", async () => {
+    const { db, rfp_id } = seed();
+    const file = db.insert(S.package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "rihca.pdf", normalized_display_name: "rihca.pdf", captured_by: "nikki.parker", storage_reference: "unused/rihca.pdf", document_type: "solicitation" }).returning().get().package_item_id;
+    const passage = (passage_id: string, text: string, label: string, body_start: number) => db.insert(S.document_passages).values({ passage_id, package_item_id: file, rfp_id, ordinal: 0, shape: "paragraph", text, label, body_start, page: 3, locator: "page 3", anchor: [], style: {}, char_count: text.length }).run();
+    passage("p5", "5. Proposal Requirements Interested vendors must submit the following:", "5", 3);
+    passage("pA", "A. Organizational Overview \uf0b7 Description of the organization.", "A", 3);
+    passage("pB", "(b) Qualifications", "b", 4);
+    const row = (ordinal: number, values: Partial<typeof S.requirements.$inferInsert>) => db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: "", normalized_requirement: "", category: "general", ...values }).run();
+    // Split as Nikki did: the heading and the row under it keep the RFP's passage.
+    row(10, { kind: "heading", heading_level: 1, requirement_text: "Proposal Requirements", source_label: "5", passage_ids: ["p5"] });
+    row(11, { kind: "heading", heading_level: 2, requirement_text: "Organizational Overview \uf0b7", source_label: "A", passage_ids: ["pA"] });
+    row(12, { requirement_text: "Description of the organization.", passage_ids: ["pA"] });
+    row(13, { requirement_text: "Describe your consultants' credentials.", source_label: "b", passage_ids: ["pB"] });
+    // A heading a person added by hand prints its label as stored.
+    row(14, { kind: "heading", heading_level: 1, requirement_text: "Pricing Notes", source_label: "6" });
+    row(15, { requirement_text: "Describe your rates.", source_label: "6.1" });
+    const body = proposalBody(db, rfp_id, "latest");
+    expect(body.slice(5).map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.kind === "question" ? [b.label, b.text].filter(Boolean).join("  ") : b.text))).toEqual([
+      "H1 5. Proposal Requirements",
+      "H2 A. Organizational Overview",
+      "Description of the organization.",
+      "(b)  Describe your consultants' credentials.",
+      "H1 6 Pricing Notes",
+      "6.1  Describe your rates.",
+    ]);
+    const { xml } = await docOf((await buildProposal(db, rfp_id)).buffer);
+    expect(xml).toContain(">5. Proposal Requirements<");
+    expect(xml).toContain(">A. Organizational Overview<");
+    expect(xml).not.toMatch(/[\ue000-\uf8ff]/);
   });
 
   it("comes back from Word unchanged, lists and all, and an edit comes back as a change", async () => {

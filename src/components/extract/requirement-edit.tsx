@@ -113,6 +113,11 @@ const BLANK_HEADING: RequirementDraft = { ...BLANK, kind: "heading" };
  * (D-174: a heading the extraction missed); with neither, it adds one at the end. With rows
  * `picked` in the list, a correction still changes this one row, so it says so and points to Mark as.
  */
+/** The passage box opens at its start, so a long passage reads from the top. Module-level, so it runs once per mount. */
+function atStart(el: HTMLTextAreaElement | null) {
+  el?.setSelectionRange(0, 0);
+}
+
 export function RequirementDialog({ rfpId, save, requirementId, values, below, picked = 0 }: { rfpId: string; save: Act; requirementId?: string; values?: RequirementDraft; below?: { id: string; name: string }; picked?: number }) {
   const editing = !!requirementId;
   const start = values ?? (below ? BLANK_HEADING : BLANK);
@@ -166,7 +171,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
               </DialogDescription>
             </DialogHeader>
             <FormField label={heading ? "The heading, as the RFP words it" : "What the RFP asks"}>
-              <Textarea value={v.text} onChange={(e) => set("text")(e.target.value)} rows={heading ? 2 : 4} className="font-reading text-reading" />
+              <Textarea value={v.text} onChange={(e) => set("text")(e.target.value)} rows={heading ? 2 : 4} ref={atStart} className="max-h-[30dvh] font-reading text-reading sm:max-h-[40dvh]" />
             </FormField>
             <div className="grid gap-4 sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)]">
               <FormField label="Number" optional hint="Like 3.2.1.">

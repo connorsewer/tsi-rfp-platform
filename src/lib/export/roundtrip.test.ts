@@ -90,6 +90,21 @@ describe("Word round trip", () => {
     expect(r).toMatchObject({ ok: true, found: 3, unchanged: 3, changed: 0 });
   });
 
+  it("writes an answer's headings as TSI Heading 1 and 2 and reads them back, from Word's Heading styles too (D-276)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, response_text: "# Access\n\n## Keys\n\nMFA for every account." }).run();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    expect(xml).toContain('<w:pStyle w:val="TSIHeading1"/>');
+    expect(xml).not.toContain("# Access");
+    expect((await readTaggedDocx(buffer)).items[1].text).toBe("# Access\n\n## Keys\n\nMFA for every account.");
+    const same = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: "nikki.parker" });
+    expect(same).toMatchObject({ ok: true, unchanged: 3, changed: 0 });
+    // A person sets "Keys" in Word's own Heading 1 instead.
+    const restyled = await editInWord(buffer, [['<w:pStyle w:val="TSIHeading2"/>', '<w:pStyle w:val="Heading1"/>']]);
+    expect((await readTaggedDocx(restyled)).items[1].text).toBe("# Access\n\n# Keys\n\nMFA for every account.");
+  });
+
   it("reads the words beside a drawing that points at no picture, and raises nothing for it (D-233)", async () => {
     const { db, rfp_id } = seed();
     const { buffer } = await answersWorkingCopy(db, rfp_id);

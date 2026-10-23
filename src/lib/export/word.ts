@@ -5,9 +5,10 @@ import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, Comment
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { parseInline, plainText } from "@/lib/text/rich";
+import { headingOf, headingStyle, parseInline, plainText } from "@/lib/text/rich";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
-import { labelFixer } from "@/lib/rfp/source-label";
+import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
+import { printable } from "@/lib/text/printable";
 import { destinations, fillsSheet } from "@/lib/extract/destinations";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, questionLevel } from "@/lib/extract/outline";
@@ -100,12 +101,16 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
   // D-233: a graphic's line is its picture, where the file has one; a graphic no longer on the RFP isn't written.
   const blocks = xmlSafe(body)
     .split(/\n{2,}/)
+    .flatMap(headingsApart)
     .filter((b) => b.trim())
     .filter((b) => !figureOf(b) || figures?.has(figureOf(b)!));
   if (!blocks.length) return { paragraphs: [new Paragraph({ spacing: { after: 120 }, children: [text("")] })], placed };
   const paragraphs = blocks.map((block) => {
     const figure = figureOf(block);
     if (figure) return figureParagraph(figures!.get(figure)!);
+    const head = headingOf(block);
+    // D-276: TSI Heading 1 or 2, read back as the same "#" line (upload.ts). Its words take no comments.
+    if (head) return new Paragraph({ style: headingStyle(head.level).word, children: parseInline(head.text).map((s) => new TextRun({ text: s.text, bold: s.bold || undefined, italics: s.italic || undefined })) });
     const lines = block.split("\n").map((line) => {
       const spans = parseInline(line);
       return spans.length ? spans : [{ text: "" }];
@@ -148,6 +153,23 @@ function bodyParagraphs(body: string, ranges: readonly WordRange[] = [], figures
   return { paragraphs, placed };
 }
 
+/** D-276: a heading line is its own paragraph, even with no blank line around it. */
+function headingsApart(block: string): string[] {
+  const out: string[] = [];
+  let run: string[] = [];
+  for (const line of block.split("\n")) {
+    if (!headingOf(line)) {
+      run.push(line);
+      continue;
+    }
+    if (run.length) out.push(run.join("\n"));
+    out.push(line);
+    run = [];
+  }
+  if (run.length) out.push(run.join("\n"));
+  return out;
+}
+
 /** D-233: a graphic in an answer, its own paragraph, with alt text naming the exhibit so it is known when the file comes back. */
 export function figureParagraph(f: FigureFile): Paragraph {
   return new Paragraph({
@@ -187,7 +209,14 @@ export async function brandedDocx(
     ...body,
   ];
   const doc = new Document({
-    styles: { default: { document: { run: { font: FONT, size: 21 } } } },
+    styles: {
+      default: { document: { run: { font: FONT, size: 21 } } },
+      // D-276: the headings inside an answer, named as the proposal templates name them; no outline level, so no table of contents entry.
+      paragraphStyles: [
+        { id: headingStyle(1).word, name: headingStyle(1).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 26, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } },
+        { id: headingStyle(2).word, name: headingStyle(2).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 22, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 200, after: 120 }, keepNext: true } },
+      ],
+    },
     ...(comments.length ? { comments: { children: comments } } : {}),
     sections: [
       {
@@ -255,6 +284,7 @@ export async function answersWorkingCopy(
 
   const body: Paragraph[] = [];
   const fix = labelFixer(db, rfp_id);
+  const printed = printedLabels(db, rfp_id);
   // D-174: the RFP's own headings go above the questions under them, each once.
   const ordered = inDocumentOrder(db, rfp_id);
   const paths = headingPaths(ordered);
@@ -276,9 +306,9 @@ export async function answersWorkingCopy(
     const answer = latest.get(q.requirement_id);
     const label = fix(q.source_label) ?? `#${q.ordinal + 1}`;
     const path = paths.get(q.requirement_id) ?? [];
-    for (const h of headingsToWrite(path, written)) body.push(sectionHeading(headingWords(h, fix), levels.get(h.requirement_id) ?? levelOf(h)));
+    for (const h of headingsToWrite(path, written)) body.push(sectionHeading(headingWords(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
-    if (lead) body.push(para([lead.label, lead.text].filter(Boolean).join(" ")));
+    if (lead) body.push(para([lead.label, printable(lead.text)].filter(Boolean).join(" ")));
     // The app's note sits on the question, outside the answer's box, so it never becomes part of the words that come back.
     const notes = opts.notes?.get(q.requirement_id) ?? [];
     const onQuestion: number[] = [];
@@ -310,7 +340,7 @@ export async function answersWorkingCopy(
     ranges.forEach((r, i) => {
       if (!box.placed.has(i)) whole.push(r.ids);
     });
-    body.push(heading(`${label} · ${q.requirement_text}`, questionLevel(path, levels), [...onQuestion, ...whole.flat()]));
+    body.push(heading(`${label} · ${printable(q.requirement_text)}`, questionLevel(path, levels), [...onQuestion, ...whole.flat()]));
     const cell = q.answer_slot && fillsSheet(places.get(q.requirement_id)) ? `Goes in the buyer's spreadsheet, sheet ${q.answer_slot.sheet}, cell ${q.answer_slot.cell}` : null;
     const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null, cell].filter(Boolean);
     body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: answer && untouched.has(answer.response_item_id) ? 40 : 80 }));
@@ -389,7 +419,7 @@ export async function portalAnswers(db: Db, rfp_id: string, requirement_ids: rea
     const words = answer ? textForMode(plainText(answer.response_text), "s").trim() : "";
     const length = words.length;
     const limit = q.character_limit ? `${length.toLocaleString()} of ${q.character_limit.toLocaleString()} characters${length > q.character_limit ? ", over the limit" : ""}` : `${length.toLocaleString()} characters`;
-    body.push(heading([fix(q.source_label), q.requirement_text].filter(Boolean).join(" · "), 2));
+    body.push(heading([fix(q.source_label), printable(q.requirement_text)].filter(Boolean).join(" · "), 2));
     body.push(para([!answer ? "No answer yet" : ok ? "Approved" : "Not approved yet", words ? limit : null].filter(Boolean).join(" · "), { size: 17, color: GREY, italics: true, after: 80 }));
     for (const block of (words || " ").split(/\n{2,}/)) body.push(new Paragraph({ spacing: { after: 120 }, children: block.split("\n").map((line, i) => new TextRun({ text: xmlSafe(line), break: i > 0 ? 1 : undefined })) }));
   }
