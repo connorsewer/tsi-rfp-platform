@@ -172,11 +172,12 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                     </TableHead>
                   )}
                   {showSize && (
-                    <TableHead hide="2xl" numeric>
+                    <TableHead hide="4xl" numeric>
                       Size
                     </TableHead>
                   )}
-                  <TableHead hide="2xl" numeric>
+                  {/* Size and this drop first when the card is narrower than every column: they say the least. */}
+                  <TableHead hide="4xl" numeric>
                     Passages
                   </TableHead>
                   <TableHead>
@@ -213,7 +214,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                       </TableCell></Tip>
                       {showVersion && (
                         <Tip plain text={superseded ? "A later file with the same name replaces this one. Both are kept." : fix?.fields.has("version_status") ? fixNote : undefined}><TableCell hide="xl" className="whitespace-nowrap">
-                          {superseded ? "Superseded" : kind ? kindLine(kind, years.get(item.package_item_id)) : item.version_status === "unknown" ? <span className="text-tertiary">Unknown</span> : label(item.version_status)}
+                          {superseded ? "Superseded" : kind === KEEP_UNREAD ? "" : kind ? kindLine(kind, years.get(item.package_item_id)) : item.version_status === "unknown" ? <span className="text-tertiary">Unknown</span> : label(item.version_status)}
                         </TableCell></Tip>
                       )}
                       {showRequired && (
@@ -223,8 +224,8 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                       )}
                       <TableCell className={cn("whitespace-nowrap", did !== "Read and listed" && "text-muted-foreground")}>{did}</TableCell>
                       {showPages && <TableCell hide="2xl" numeric>{item.page_count ?? <span className="text-tertiary">Not counted</span>}</TableCell>}
-                      {showSize && <TableCell hide="2xl" numeric className="whitespace-nowrap">{fileSize(item.size_bytes)}</TableCell>}
-                      <TableCell hide="2xl" numeric className={cn(!chunks && "text-tertiary")}>{chunks?.n ?? 0}</TableCell>
+                      {showSize && <TableCell hide="4xl" numeric className="whitespace-nowrap">{fileSize(item.size_bytes)}</TableCell>}
+                      <TableCell hide="4xl" numeric className={cn(!chunks && "text-tertiary")}>{chunks?.n ?? 0}</TableCell>
                       <TableCell className="whitespace-nowrap">
                         <span className="flex items-center justify-between gap-2">
                           {chunks?.first ? (
