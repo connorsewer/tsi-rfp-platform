@@ -180,6 +180,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     undoOwnerGroup: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts": {
+    confirmSummaryWordsAction: ["writer"],
+    redraftSummaryAct: ["writer"],
     saveProposalAct: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/registry/actions.ts": {

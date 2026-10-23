@@ -15,5 +15,6 @@ import "@/lib/evals/label-store";
 import "@/lib/retention/purge";
 import "@/lib/ingest/passages/ocr-job";
 import "@/lib/media/picture-job";
+import "@/lib/draft/proposal-summary";
 
 export { startWorker } from "./queue";

@@ -54,6 +54,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/r/[token]/actions.ts replyOnLinkAction": OUTSIDE_REVIEWER,
   "app/rfps/[rfp_id]/crm-actions.ts crmAccountContactsAction": READ,
   "app/rfps/[rfp_id]/crm-actions.ts previewCrmCreateAction": PREVIEW,
+  "app/rfps/[rfp_id]/drafting/proposal/actions.ts confirmSummaryWordsAction": "keeping Signet's draft of the proposal's summary as a person's own words is that person's word on what goes to the buyer, and AI never confirms (D-265)",
   "app/rfps/[rfp_id]/exhibits/actions.ts uploadExhibits": FILE("exhibit_add_from_ask_file"),
   "app/rfps/[rfp_id]/exhibits/actions.ts uploadExhibitVersion": FILE("exhibit_new_version_from_ask_file"),
   "app/rfps/[rfp_id]/package/actions.ts addFiles": FILE("package_add_files"),
