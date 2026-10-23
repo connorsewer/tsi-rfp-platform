@@ -1,0 +1,93 @@
+{
+ "key": "472230d321d23b067ece47e1cb565559",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06a7ae70b6c20d78006adadb66ecf887d182baf8dd29406361:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06a7ae70b6c20d78006adadb66ecf887d182baf8dd29406361",
+     "reasoningEncryptedContent": "gAAAAABq2ttmksJzviW6TrqLLU8SKBTvHlWvJTIk_JslIKPVtl63SMlfioK1u-IdWAX4aP2EBOj9Y0wExjqAI-wvWwMOwP_9mpD0ZCKJzs_vz1o8U1-C-mmSvVcEhDXVLQ8Z-dPbTKS_6Aq3V37Z8lvzDPLFg6X7KOPt2yuNuPFJwUUGJ8WFmq94yWEb9jP0vZPh628oEXNiuFnupcYIHrlCbl5rGCghBoaaH3UL84k83E56dBEKHQsRwMaKJcM353Rrgl3pt8JpH8l-bgUwexTxsPLym4pfxG8zH7xNMlrMgujVN6MTkY3ZKVD7EzrvTSaer72_hXEt5qiZj9U5YyAAxn3EBqLwifVJGwcE6x98NRbE0Yx1yjwTSYHAEc9yPMl73IJqzcTc7pn3ZbjlVEraCipuAuazyo6QGJQrezkWN8ncqS3gK_5U4lP9lB-R86EBguJ_7wsT1k8uAi-VdSMMQ4tQCcXN-7cBolBfb312rBBOoIGMUwwDRzQ4ZrpbtCl-rgtASQAMrsaXVY1T2DbSww0sk1uCKLkuFK0zhnznkbuGT589-5mJzfXEqDZdW9dZAus__2u-QG4dH9B467ce-RcJpIzQN5zLmWSgJQX4TaBy0K6kf74bM53DVjOQ0woS6MAlZk_sSOUfPeQv4dZWYqBnV_n3lLCshW1jDuh31nnR0Dh8sVsBMatKvT0uKTUK289huMGdzLTrzY9LJwpooJS-MDM2olX7SJZG0aUmZMXqds_KwIAwByuw1nHK7qHends23YdZI9qm9nZrVXzgRiT68CFN7G7NphqAhyZMraZDSyyux16P9K79_YKmFYYHpYm1S0kqiuPjAR_d7rPZKJEPiqDuVBBIwQXMXiCDL0dBdp79QsvLKxw_7pQ2yY3y4g78y5_o6ypcWP8RxF1Vbb7eyRq6111e9l_WMaccAp1JOeJb987nWSQvZwtupCmd5zJL2Ctg1CROzqcZNofQQoHwxsW4GCjVlfOrdL57mbX6MEx0f51HcFZx4ymf7nfzvLol8r49ru5beZy-l8sCtWacldB_biRocItFNn0u4y9HVRKcyeFvUiXJySniMDCM4bf2Qoziq6lRBWH2Tgrh05OeVR8Gh82bBdv7TaMJ0lUY7tbO5_ntqF4vjQsgfnhaWfTDqaOCNQuI7LP3MuRuf4NthDwU3amTlm5wN0sFh29VtONmI1RDuUHZ1LH2srCb01plDxiZ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06a7ae70b6c20d78006adadb66ecf887d182baf8dd29406361:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06a7ae70b6c20d78006adadb66ecf887d182baf8dd29406361",
+     "reasoningEncryptedContent": "gAAAAABq2ttnqnAafVd-Rwt20cb1Ks4kNqB_gct7gvys2R2FtKdffn07p2ocDz02CxMxhYsreImYU6FCvvVlPqi4xzoPU0NUO7xZlx8cbl5FXhjQD8WafUWGQy20Zs3hwVYcRPuXt6NhdiM06j_7eDyw81LvxKtAjt2DS_Oolrk74hPVr_Ts0t-XsIu5UhQ_XB5caPRb4cjOk5MhXFNYgm1gDwOIio-ERov3TI29_n0rpkMa_XSQLCvGMpQyqXZG5CsFzprsmufthiB_bV5jqtVAfKuQPt_Gxsy6KXuiJEeXSkUELhpOgVP4xiDGLGQs9cbVBW0GiehokdWD3iKHi9n_NwaAwafgT0ugPFKC6GCUqAVkDh1amY-UbaAe4HkSbuH0eKouX4jsp_IpkD8xij5_RMOok8nbSsrf5yJS_8Ti8Qu9MAJggBghtsieTbBboJZn5e1KQhybYzUfHj0THdP89JWzuY6qsH9nSJ0AHoUkd6hW44xzXuXGUOWiCoCg46TOwxoKkBoIvaouC8vAi62X_YbNG4TG1YRwyR6V_nGTbknGzSel8AIrL1Lia-g9uz8t9vQtqP5RLzwXc17zdrVGPwW0F0gDudVrlKj0NEmigvdCUWXWYmGG2jEFeQLjWOTpPuINIpKnEckAKlSj-Pan3Vz7iJUcDB0k2ForJpw-cssDef2i2O01JI2V0wwGc5EGJ5b8BgTUI53NKPMuMX3VC-cJzCgvlzjyya7xzp4leCmCIVG8r9DU_r-HWYDQU_CNbWKq_gvUoMKP6RRsSK5ZEbARZPQLiX5-EzG-8fGwiVfKhJvi3O4ghz9AGEnnU23uueWtpQzH9W8SJUonWY8DLm5t1SYNIxOWCWvdsbk1PL_S-pvwsnWu5W2GQPSuAIGB0Ufu9pUjlFMiH5PIsgotKfRFwjVzWFMkw8j_-cFm4JACJXTTei2JTIoUNx1m2w3IWGTDzlCtLKBLooBr-MUo3wV7_xPBuIj3IqaSIva99c-veEtGRJhywVi2JjGeObBH2J8EfXV7y43CeR0h1FiuKnQ_XU-wzPtCJmrPtLXDN6FF8hvUGNHU6ZNb2witNMH4yiHWxODfWbpq5nIbvQJXkjyc6MlmfKOsEdfOQ6IJ3dJX5e_3H9EYRBdyhzy-BhI0BUOU3UrDKY7UT6fPyzeAd8DpPQ4dBIhITskl22TBtY-BWztwfTI69sAR45OTBZ4KvF3nZZRevHoy17WH0JFfABkdk8r-oC_EGpNdbCpaKcJ2vd18WhMsAG4R0h1pAtrQ5TcvVH3jRqDVUnJRh1ljJMjsmcVigKAU6Q1vwmZLpQSdoUii8ZWDXu9EKggzqXT-JCU3PVZvKjs6hQ0yxyKzNSKhDJRp8yFGt23iPzMPykaQS2quj3ZJmsQW7G863p8UqzIqDKv8Deq1b_7Jhn_NFtnxgc-YCKSl88yKcWE9V_5v__1H3YmC55Cp74MM0cltvPzV2ZLv8bS2dE7SbnyQew3RKgY9wmHfUQA_B3LC3_D5oE5Zx0spI44VW_1mjF6qvEsgIpMTahP2m0zLWoow2Jid_r4nMHe8vov-2w58Tu_FzMN8xaeLHHuMkvol9ToNaXUTREis"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Vc7nJYTY84Kj05HZrk4gJ01p",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Vc7nJYTY84Kj05HZrk4gJ01p",
+   "delta": "{\"words\":\"find question number in Document section and open answer\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Vc7nJYTY84Kj05HZrk4gJ01p"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Vc7nJYTY84Kj05HZrk4gJ01p",
+   "toolName": "app_help",
+   "input": "{\"words\":\"find question number in Document section and open answer\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06a7ae70b6c20d78006adadb6723cc87d19b4d857a36394ff1"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5802,
+     "noCache": 3,
+     "cacheRead": 4064,
+     "cacheWrite": 1735
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 28,
+     "reasoning": 15
+    },
+    "raw": {
+     "input_tokens": 5802,
+     "input_tokens_details": {
+      "cache_write_tokens": 1735,
+      "cached_tokens": 4064
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 15
+     },
+     "total_tokens": 5845
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06a7ae70b6c20d78006adadb65b86c87d1b145dff59c124e63",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

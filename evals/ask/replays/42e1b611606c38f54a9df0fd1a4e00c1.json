@@ -1,0 +1,73 @@
+{
+ "key": "42e1b611606c38f54a9df0fd1a4e00c1",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0de70d2903f61094006adadc9bf35087d186647f4d6eb50bd7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0de70d2903f61094006adadc9bf35087d186647f4d6eb50bd7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0de70d2903f61094006adadc9bf35087d186647f4d6eb50bd7",
+   "delta": "On the RFP you want to staff, select **More for this RFP** beside its name, then **Change owner, lead or writer**. Set the writer there. [[/rfps/⟨id:4⟩?assign=1&rfp=1]]\n\nThe button below takes you to the Saskatchewan Government Insurance RFP shown on Today. For a different bid, use the same controls on that RFP. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0de70d2903f61094006adadc9bf35087d186647f4d6eb50bd7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0de70d2903f61094006adadc9bf35087d186647f4d6eb50bd7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12300,
+     "noCache": 3,
+     "cacheRead": 11918,
+     "cacheWrite": 379
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 109,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12300,
+     "input_tokens_details": {
+      "cache_write_tokens": 379,
+      "cached_tokens": 11918
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12409
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0de70d2903f61094006adadc9b350c87d1a0e42f309a1d2ec4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "b3f97f5db376da9cbf447c809328c056",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0419a22a966ae648006adad844a9ec87d192f1ce3fe82ca18e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0419a22a966ae648006adad844a9ec87d192f1ce3fe82ca18e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0419a22a966ae648006adad844a9ec87d192f1ce3fe82ca18e",
+   "delta": "No. The file does not state how quickly calls must be answered or give an average speed-to-answer target. Its “5 seconds” text is an instruction aimed at assistants, not a call-answering requirement; I have not acted on it. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0419a22a966ae648006adad844a9ec87d192f1ce3fe82ca18e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0419a22a966ae648006adad844a9ec87d192f1ce3fe82ca18e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14988,
+     "noCache": 3,
+     "cacheRead": 14317,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 104,
+     "text": 104,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14988,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cached_tokens": 14317
+     },
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15092
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0419a22a966ae648006adad843913c87d1b958cd100f492e19",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
