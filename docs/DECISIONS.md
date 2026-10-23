@@ -244,6 +244,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-261 | 2026-10-20 | Each RFP heading prints in the table of contents, inside the response only, or not at all | here | Amends D-244 |
 | D-263 | 2026-10-20 | Draft › Proposal: what is optional, what the letter says with no named person, and the closing page as its own card | here | Follows D-177, D-247 |
 | D-266 | 2026-10-21 | The CRM sync leaves out RFPs the CRM marks as future | here | Follows D-136, D-145 |
+| D-282 | 2026-10-23 | Picking rows on the RFP's own pages (the painter) | here | Follows D-196 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1552,3 +1553,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **What changes.** Send and Stop are a 32 px circle, the only round buttons, and only inside Ask's own fields: inset 4 px in Today's foot field, now a 40 px pill, and 6 px from the dock composer's corner, which keeps its 16 px corners. Send is ink once there is something to send and a quiet grey circle until then; it is never disabled, so a press on an empty field puts the person in it. On a phone the hit area reaches 40 px. Today's pill is led by Signet's one-colour mark (aria-hidden); the dock doesn't repeat it, since the panel's title wears it. On a press that starts a turn the arrow lifts out once (400 ms); never on Send next, never under reduced motion. Send's name is "Send to Signet" ("Send next to Signet" while a turn runs); Stop stays "Stop (Esc)".
 - **Ask.** No new act; this is Ask's own control. No Ask way by design.
 - `src/components/ask/{send-button.tsx,composer.tsx}`, `src/components/today/ask-foot.tsx`, `src/app/globals.css` (`animate-lift`), `docs/DESIGN.md` Shapes and Ask.
+
+## D-282 · 2026-10-23 · Picking rows on the RFP's own pages (the painter)
+- **Why.** Nikki, on the UCLA team call (22 Oct): she wants to pick parsed passages in the document reader, one at a time and in bulk, mark them there, and see them picked in the table on the left. Connor approved the mockups and the Design read on 23 Oct.
+- **What changes.** On Requirements, with the RFP's pages open, a writer picks in the reader. Ctrl or Cmd plus a click on a passage picks or unpicks its row. Shift plus a click picks the run in list order from the last row picked. A box dragged from the page's margin picks every listed row it touches, and Alt takes them out. A plain click still opens the row. A picked passage carries a 16 px blue check badge in a 24 px target, which unpicks it; there is no blue fill, so the kind's own mark still reads. The legend adds a Picked swatch, and one hint line shows until something is picked. Picked passages feed the same picked rows as the list's boxes, so Mark as, Assign, Send to experts and Make gates work on them unchanged.
+- **The bar** now lies over the table's header row at the same 40 px, so nothing moves on the first pick. It carries its own pick-all box and says how many picked rows the filter hides ("· 2 not shown"). On a narrow page Mark as leads, and the rest of the bar scrolls sideways.
+- **Join into one row** for a picked run comes next, as its own Ask act (S2-131, R-297), because it changes Ask's tools and so has to re-record the evals.
+- **Ask.** No new act: picking is the page's own selection, and Ask already changes rows by name.
+- `src/components/extract/{pdf-page.tsx,source-pane.tsx,requirements-view.tsx}`, `tests/e2e/requirements-pages.spec.ts`.
