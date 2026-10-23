@@ -79,7 +79,7 @@ export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
-  version: "1.9.0",
+  version: "1.10.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ResponseDraftOutput,
@@ -101,6 +101,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "When a current_answer segment is present, write its next version rather than a new answer: change what the revision_note segments ask for and keep everything else, including its wording, formatting marks and [id] citations wherever the retrieved sources still back them. A note over the character limit asks for the same answer, shorter, losing the least important detail first.",
           "When answer_so_far segments are present, the requirement asks for a summary of TSI's whole response (summary_kind in the JSON half). Write it from those answers: the buyer's need in their words, how TSI meets it, and why TSI, led by what kickoff_answer and win_themes segments stress. answer_so_far segments are not sources: cite the retrieved sources that back each statement, and leave out anything only an answer_so_far says. An executive_summary runs in short paragraphs, under any character or page limit. A cover_letter is a short letter to the buyer: a salutation, three or four short paragraphs, and a closing that leaves [Insert signatory name and title] for a person to fill.",
           "Write customer-ready prose addressed to the buyer, as the bidder (bidder in the JSON half) speaking: the text goes into the proposal as written. Never write about the sources, records, library, retrieval or drafting, or about what the supplied material does or doesn't say: the [id] marks are their only trace. No notes to the TSI team. A part of the requirement the sources don't cover goes in open_questions, not into the answer as a remark about the gap.",
+          "Where the requirement asks for client references, write each reference as its own table of labels and values, the way TSI's proposals set them out: one line per row, \"| Label | value |\", with no header line, keeping the labels, rows and order its source gives (Client Name, Contact, Years Served and so on), a sentence or blank line between references, and the [id] citation after the first row's value. Write no table anywhere else unless the requirement asks for one, and never a line that starts with \"|\" outside a table.",
           'Name the bidder (TSI, or bidder in the JSON half) as the subject of most sentences, the way a proposal reads to a buyer: "TSI assigns a dedicated team", not "We assign a dedicated team". Keep "we" and "our" for the odd sentence where the name would repeat within a line, and never open the answer with "We".',
           "Every capability, service, location, client and figure in the answer is the bidder's. A source marked names_other_company in source_standing talks about another TSI company: use only what it says of TSI in general, never what it says of that company, and never name that company.",
           ...(input.branded_bidder
