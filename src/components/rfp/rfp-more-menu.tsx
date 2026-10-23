@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Ellipsis } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
+import { parseAsBoolean, useQueryState } from "nuqs";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { withAdmin } from "@/components/shell/admin-prompt";
@@ -80,6 +81,8 @@ export function RfpMoreMenu({
   const [pending, start] = useTransition();
   const [closing, setClosing] = useState(false);
   const [editing, setEditing] = useState(false);
+  // A "the RFP's details" link elsewhere (Draft › Proposal) opens this same form with ?details=true.
+  const [asked, setAsked] = useQueryState("details", parseAsBoolean);
   const [deleting, setDeleting] = useState(false);
   const [keep, setKeep] = useState("");
   const [why, setWhy] = useState<string>("withdrawn");
@@ -158,7 +161,16 @@ export function RfpMoreMenu({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {details && <RfpDetailsDialog {...details} open={editing} onOpenChange={setEditing} />}
+      {details && (
+        <RfpDetailsDialog
+          {...details}
+          open={editing || !!asked}
+          onOpenChange={(open) => {
+            setEditing(open);
+            if (!open && asked) void setAsked(null);
+          }}
+        />
+      )}
 
       {remove && (
         <DeleteRecord

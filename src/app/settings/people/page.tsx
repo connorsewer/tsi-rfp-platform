@@ -24,16 +24,11 @@ import { onboardingProgress } from "@/lib/tour/checklist";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { count } from "@/lib/format/count";
 import { Tip } from "@/components/tsi/tip";
+import { buttonVariants } from "@/components/ui/button";
+import { subjectIn } from "@/lib/people/export";
 
 export const metadata = { title: "People · Settings · Signet" };
 export const dynamic = "force-dynamic";
-
-/** "Pricing: rate cards" under the Pricing group reads "rate cards"; the group already names the area. */
-function subjectIn(domain: string, subject: string | null) {
-  if (!subject) return label(domain);
-  const prefix = `${label(domain)}:`;
-  return subject.toLowerCase().startsWith(prefix.toLowerCase()) ? subject.slice(prefix.length).trim().replace(/^./, (c) => c.toUpperCase()) : subject;
-}
 
 /** "3 of 5", with what's left on hover; "Done" once every act is ticked. */
 function StartedCell({ progress }: { progress: { done: number; of: number; left: string[] } | null }) {
@@ -124,6 +119,13 @@ export default async function PeoplePage() {
               </>
             )}
           </>
+        }
+        secondary={
+          areas.length > 0 && (
+            <a href="/people/export" download className={buttonVariants({ variant: "outline" })}>
+              Download .xlsx
+            </a>
+          )
         }
       />
 

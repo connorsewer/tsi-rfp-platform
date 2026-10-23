@@ -61,6 +61,7 @@ export function AuthorizationForm({
   actorName = "Nikki Parker",
   methods,
   suggestedMethod,
+  methodWords,
   unmet,
   checksum,
   files,
@@ -77,6 +78,8 @@ export function AuthorizationForm({
   primary?: boolean;
   /** What the package says about the method: a dashed mark, never a preselection. */
   suggestedMethod?: string | null;
+  /** How the package itself words the method (Fields), shown under the choice so the two read as one fact. */
+  methodWords?: string | null;
   unmet: Array<{ label: string; detail: string }>;
   checksum: string;
   files: string[];
@@ -156,7 +159,7 @@ export function AuthorizationForm({
           )}
         </p>
       </div>
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-4">
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-4">
         <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1.5">
           <label htmlFor={`${ids}-method`} className={FIELD_LABEL}>
             Submission method
@@ -169,6 +172,7 @@ export function AuthorizationForm({
             options={methods.map((m) => ({ value: m, label: m === suggestedMethod ? `${label(m)} (suggested by the package)` : label(m) }))}
             className="max-w-sm"
           />
+          {methodWords && <p className="text-meta text-pretty text-muted-foreground">The package says: {methodWords}</p>}
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-version`} className={FIELD_LABEL}>

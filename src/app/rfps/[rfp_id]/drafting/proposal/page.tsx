@@ -10,6 +10,7 @@ import { LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES, signersFor } from "@/li
 import { takesWord } from "@/lib/export/takes-word";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { signInOn } from "@/lib/shell/actor";
 import { saveProposalAct } from "./actions";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
@@ -70,6 +71,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         save={saveProposalAct.bind(null, rfp_id) as never}
         canDownload={takesWord((await me()).role)}
         clientShort={rfp.client_short_name}
+        canEditDetails={!signInOn() || (await me()).role === "super_admin"}
         summaryFrom={summaryQuestion(db, rfp_id)}
         rfxWord={solicitationWord(rfp.rfx_type)}
         people={db.select({ name: people.name, title: people.title, email: people.email, phone: people.phone }).from(people).orderBy(asc(people.name)).all()}
