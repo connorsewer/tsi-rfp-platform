@@ -505,7 +505,7 @@ export function JoinPicked({ rfpId, ids, join, unjoin, onDone }: { rfpId: string
       const r: { ok: boolean; message: string; batch?: string } = await join(rfpId, fd);
       const batch = r.batch;
       if (r.ok && unjoin && batch) offer({ message: r.message, undo: async () => { const u = await unjoin(rfpId, batch); router.refresh(); return u; } });
-      else toast(r.message);
+      else toast(r.message, r.ok ? undefined : { duration: 10_000 });
       if (r.ok) onDone();
       router.refresh();
     });

@@ -415,37 +415,37 @@ export function joinRows(db: Db, input: { rfp_id: string; requirement_ids: reado
   db.transaction((tx) => {
     tx.update(requirements).set({ requirement_text: text, normalized_requirement: text, source_reference_ids }).where(eq(requirements.requirement_id, r.requirement_id)).run();
     for (const j of joined) tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, j.requirement_id)).run();
-  });
-  recordEvent(db, {
-    rfp_id: input.rfp_id,
-    event_type: "requirement.edited",
-    actor_type: "user",
-    actor_id: input.actor_id,
-    correlation_id,
-    related_object_type: "requirement",
-    related_object_id: r.requirement_id,
-    metadata: {
-      changed: ["requirement_text"],
-      joined: joined.map((j) => j.requirement_id),
-      before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids },
-      after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids },
-    },
-  });
-  for (const j of joined) {
-    recordEvent(db, {
+    recordEvent(tx, {
       rfp_id: input.rfp_id,
-      event_type: "requirement.removed",
+      event_type: "requirement.edited",
       actor_type: "user",
       actor_id: input.actor_id,
       correlation_id,
-      previous_state: j.kind,
-      new_state: REMOVED_STATUS,
-      reason: `Joined into ${name(r)}`,
       related_object_type: "requirement",
-      related_object_id: j.requirement_id,
-      metadata: { text: j.requirement_text, label: j.source_label, kind: j.kind, heading_level: j.heading_level, status: j.status, joined_into: r.requirement_id },
+      related_object_id: r.requirement_id,
+      metadata: {
+        changed: ["requirement_text"],
+        joined: joined.map((j) => j.requirement_id),
+        before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids },
+        after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids },
+      },
     });
-  }
+    for (const j of joined) {
+      recordEvent(tx, {
+        rfp_id: input.rfp_id,
+        event_type: "requirement.removed",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        correlation_id,
+        previous_state: j.kind,
+        new_state: REMOVED_STATUS,
+        reason: `Joined into ${name(r)}`,
+        related_object_type: "requirement",
+        related_object_id: j.requirement_id,
+        metadata: { text: j.requirement_text, label: j.source_label, kind: j.kind, heading_level: j.heading_level, status: j.status, joined_into: r.requirement_id },
+      });
+    }
+  });
   return { ok: true, message: `${joined.length + 1} rows joined into ${name(r)}.`, requirement_id: r.requirement_id, batch: correlation_id };
 }
 

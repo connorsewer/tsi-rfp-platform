@@ -26,8 +26,7 @@
           "requirement.edited",
           "requirement.removed",
           "requirement.added"
-        ],
-        "once": true
+        ]
       }
     }
   ],
