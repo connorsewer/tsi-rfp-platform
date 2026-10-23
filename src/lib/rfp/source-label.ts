@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { requirements } from "@/lib/domain/schema";
+import { document_passages, requirements } from "@/lib/domain/schema";
 
 /**
  * A questionnaire's "1.10" read as the number 1.1 (an older import, or a sheet stored it as a
@@ -29,6 +29,48 @@ export function labelFixer(db: Db, rfp_id: string): <T extends string | null>(la
     .filter((l): l is string => !!l);
   const restored = restoreLabels(labels);
   return <T extends string | null>(label: T) => (label ? ((restored.get(label) ?? label) as T) : label);
+}
+
+/**
+ * The label as the RFP prints it, for the Word files: "5." and "A." keep their mark, "(b)" its
+ * brackets, where the stored label is the number as a person says it ("5", "A", "b"). Read off the
+ * row's first passage, so a row a person added or relabelled prints its label as stored.
+ */
+export function printedLabels(db: Db, rfp_id: string): (row: { requirement_id: string; source_label: string | null }) => string | null {
+  const fix = labelFixer(db, rfp_id);
+  const rows = db
+    .select({ requirement_id: requirements.requirement_id, label: requirements.source_label, passage_ids: requirements.passage_ids })
+    .from(requirements)
+    .where(eq(requirements.rfp_id, rfp_id))
+    .all()
+    .filter((r) => r.label && r.passage_ids.length);
+  // A row split in two keeps the passage on both halves.
+  const first = new Map<string, typeof rows>();
+  for (const r of rows) first.set(r.passage_ids[0], [...(first.get(r.passage_ids[0]) ?? []), r]);
+  const marks = new Map<string, string>();
+  const ids = [...first.keys()];
+  for (let i = 0; i < ids.length; i += 500) {
+    const passages = db
+      .select({ passage_id: document_passages.passage_id, text: document_passages.text, body_start: document_passages.body_start, label: document_passages.label })
+      .from(document_passages)
+      .where(inArray(document_passages.passage_id, ids.slice(i, i + 500)))
+      .all();
+    for (const p of passages) {
+      const printed = p.text.slice(0, p.body_start).trim();
+      for (const r of first.get(p.passage_id)!) if (p.label === r.label && markedForm(r.label!).test(printed)) marks.set(r.requirement_id, printed);
+    }
+  }
+  return (row) => {
+    const label = fix(row.source_label);
+    const printed = label && marks.get(row.requirement_id);
+    return printed && row.source_label ? printed.replace(row.source_label, label) : label;
+  };
+}
+
+/** "5" printed as "5.", "5)", "(5)" or "5:"; nothing else in front or behind. */
+function markedForm(label: string): RegExp {
+  const l = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`^(?:\\(${l}\\)|${l}[.):])$`);
 }
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });

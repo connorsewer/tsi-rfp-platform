@@ -1,0 +1,73 @@
+{
+ "key": "f064228b998cbbf713ec46edbebb2519",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_078528a5fc9ac843006adb16854f7487d1a1d324ca6ed46983",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_078528a5fc9ac843006adb16854f7487d1a1d324ca6ed46983",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_078528a5fc9ac843006adb16854f7487d1a1d324ca6ed46983",
+   "delta": "On **RFPs**, choose the RFP. Then go to **Plan & assign** and select **Change** in **Who’s on it** to set its writer. You can also use **More for this RFP → Change deal owner, lead or writer** on The RFP page. [[/rfps]]\n\nIf you mean assigning *individual questions* to a writer, use **Assign questions** on Plan & assign instead. [[/rfps]]\n\nSelect the **RFPs** button below to choose the bid."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_078528a5fc9ac843006adb16854f7487d1a1d324ca6ed46983",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_078528a5fc9ac843006adb16854f7487d1a1d324ca6ed46983",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13773,
+     "noCache": 3,
+     "cacheRead": 13714,
+     "cacheWrite": 56
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13773,
+     "input_tokens_details": {
+      "cache_write_tokens": 56,
+      "cached_tokens": 13714
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13885
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_078528a5fc9ac843006adb168467f487d18ec930107cd4c63b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

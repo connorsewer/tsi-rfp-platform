@@ -36,7 +36,7 @@ export const planView = defineView({
       confirm: p.canSetTier && !p.tier ? "tier_missing" : !p.milestones.length ? null : p.canConfirm ? (p.planRunning ? "plan_being_redrawn" : "ready") : p.approved ? "confirmed" : "after_pursue",
       plan_running: p.planRunning,
       who: {
-        owner: name(rfp.opportunity_owner_id),
+        deal_owner: name(rfp.opportunity_owner_id),
         lead: name(rfp.rfp_lead_id),
         writers: rfp.proposal_writer_ids.map(name),
         questions: p.load.questions,

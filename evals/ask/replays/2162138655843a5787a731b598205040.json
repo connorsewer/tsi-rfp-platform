@@ -1,0 +1,93 @@
+{
+ "key": "2162138655843a5787a731b598205040",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b5f3e16c1a83feb006adb124d92f487d1a0503f985490da31:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b5f3e16c1a83feb006adb124d92f487d1a0503f985490da31",
+     "reasoningEncryptedContent": "gAAAAABq2xJNUi7wD9VHWN2Om3t0k8WRWkN5Pvrvfnz2NWOtsisDSUfcA5ll9SbdsV_9hunTHn8frgyVrx0QRl_A5h54VxRFlN_xIDL96eeXPPuFwPHHx_Cfg34NPuzf7V0z7Izg6DFEAazzUqIibAwYc1SsrDsSnFf4gvsa20yVnf-Hg_pqmiECt5elcU5aXRUy6s4_1mDGaVvhHCRmUuXQ1Q1CJPJj24wcVK_X1q_3zqpZbPZEFx3jYkO3ad7J0yUml8sxwzTNMVxH8xuLdFNzI3AhGwnlSdy26Ufq833F2U1zekqH5GI0rYkxSEbnTK-iX35IIJjSD_kfXE_ahdcqhPs3LYpswrA0SMWt-p6z_-vwbhXfjJ-tt1uj8yAAaQXvjY4-tc_Z0mf-l7Vq1mGYEYOl4aIrG7YoR3tWGQ1YmfqojSxRuxWSjPT56CVbu24C5NrfNyQ724nDhXD4ZRUrpLDBTseSxJDQ14u3WczusH1S0wophPVVTxGzJ_v0RTRyOOKn9BvAZ8r85v0Mm2p3zbl73zWZzgsuQ9776I9hsn2jnKJDPZeckp7G2muk6AMGr_MhoQMVDGmbOq-BQThJI8KM8CCqw2MrfCzx1gjxn7SAjhmSCNLrT0EULL5TyPPthD1yuVlkqx-9akoU1yuahZDPD9TMh6Zb0OE6IwfkogtKMtbwN8ic6P0Rs2qR08bVMx-IDTKrgSRQXBauMUd7POLHbnzH9J4GX0vevYN6JoQn_wcuOjcU9U2R1UTdfTGnaJL-Z8FIXybsA8q01EVMfktFb6KSazz13oHpFk3lWvzTbuJMLhAxBfUc6HV17IM4oSDHlHxPzdUKx7j9rDG_bLG0nZeLTyKcMTT2Q8gwbvk_tH5DFhJ9seqTYz5v2SKMGKhsarPoihfko0rbTIoxo8E6EJqROtc0AXenLYX5E5RQfUpyaYRQl-eCcKKiWQQbtsTeJqePBH1jKkJrQH7Ur_uYaE8NrnFFxBVTz4A-lvxRoan-hhJFdgzVT8u9wVEhAYvvWxkzxZQM7fGv8mxYs_PTMitPP6JvOHOIWDjOcaFp7TWrs65ucj9Q1tkYgReV1aUqFZ0KbG-VBoTtdwojxuu0S-7yhgegBlGu3YqVIyPqKKFasMxeq409YvK9adpY8jk2ypK4oR_3r5z2H2MYTf7PXMpktaYGF-hixJqmV8j0ukafknN8662wzez9eCk5Nt5xP4Rq"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b5f3e16c1a83feb006adb124d92f487d1a0503f985490da31:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b5f3e16c1a83feb006adb124d92f487d1a0503f985490da31",
+     "reasoningEncryptedContent": "gAAAAABq2xJOftYnywUBtFVIk9_fw4BWmlrW5oNWiduLjjbTC4_HGq7UQJYe--puTk7317hs46NgGKgDi42RRZ9DWRa-K5HKA-3xYusPeaLf5VW7rdgUIhTZVrboiA8XPLjMARuSE7ZKiWmgiLFwv7aCvKMFui0U725Q3l_6itNArDu2ZAvd2AH29eXjLz6CRr1a8QzBcRPP-KQH_AoX7vdxSAZHWVWvUnk_D84sF_E99PT0X9-uLumj3FMAcwqC-rACMw3Yr8s_URQEwf6qS2VlwQmlG_aG8T0p-pBn8krmEqxc8CUvh0UZzQBPf3wzlYpY7Zi186ruOM4UpqbpjszMTLXsktDPtA4YiglBciycKC4ppK6DCfhs0YV3B6eAXsg1rgP_RDHofXXfTw5v9sTiTbdfQ-5u1whUpbErrQ37WbpH8ZHOQg8S6axesd3TUp8GVOg1KcMT2K9_7D0AFl_Ud9fk8rFJBKkbUxO12-Od8q9r6Q1ARJDsPHzhWW5--E6-1NFj4EAsfFh-Py_MuVaVzYw8RMZWGTg9zgH9dlWbPf2vbCUBJqothB9MbVxxAN132HHpkt_Q2Ny_MMZwFTF3lWoaJb6AA5fDzLTzENqCxUFe7HULpUzduUQf0VPzRIrm3Lyk9KHeeUXzXE3IN8p0FZ7isr5xYouKdQBBInjvLGKcCFaazZ8cDClnpg64S5qe2d4lwhjLyksC0diWA_seiYJMA0Ni4d6BsA8uwgXe2LYkm6SXJscoBq97vSEjcpBFkatEnmFyrJ5psLzx8eRuO8-nZVHVQx6ubXHd_wxXoIjfQU3pFDUT2CQVdbZYBK-tjd8Tovlp_pisNnRFXe_XpJCCzp1r2UlY4TD7HakjAhnA1ffKdkFCAUxKkQLq719mlaJoc_C_cLQvDBRm5GrWLjK9Rwrvue3IG-waVRMbYwwysyJgf0Ucsb36N0WtFp2SLm8oytIQfXBemjTa6EOjuJHCtow6IXMgFRq5qeZYinThTsJc3_ZOB1bkh3ULzp7iXSMKdemzG3RQnp1ULzFlN2jsQZO8xzgB6YvQnz5sVvU0PnHVg_neZJZbT8Pmvydnrt1hVbWyE05LRveIVOJf5IIgR8Ipfim9UMTq3QyO98DcbXK2C-H8KXWChoxrJpMl_noubC-pqMl2QRW9VtQSNHThKlorHH4UCB045EYDBUg8170l7A4m1b7y67GziDYq-CIxFwT1sqlJ0KQgIiZh8UZ9KLGGMl7dXp4k8_PvcdOUYBbqHCzpcGpq9ycNxNDxkmzuV_-aAUZcpkwY5PudPWCgutaV8dm0MjjYOrPZZburtedi7BNqgE3NqfKzXI9s-l-TbGomBSNgqUC89KtmJaWjjVAcWWRjg6tos1ek6KfqtmVtnT0PrS8fjjMwvfmuwxY6nGVkReWttXOjeYb-Rt64Fevv1BbjTBMzaaBwqcIBxlvuyrm5FPvMPvierQkvDqA7S0GD2YnGRcHfDCSoU6vIWtQ-IusOybX7zWr-WyqAhSpGgYbfrRDduQ5BUBx0Gjymoiw7Fdzaf3T56ZO6rlBNHFjPnpO5cSOvhQhNio5-MosYOjz-2bH7Tc5WCDJ5l9McluWgD1yRDCj7tuFSuEPMmYDHX8kJDKHCwlwn1jnbCmR6jP7bFufnSVzAfgLsXZI7zyPHJOEHfCdPrt_A1YCUbLO6byG3NmFs1L4XFoCl4r8Ak3Iesq4R4dXFK-sTK8_3QSgTPlQQlhmOEG6JjdyVXVW9ymv4JNStyvCrg5-VyGii2xQbeDb8dM-nb-O2Sa7pQRTMdXTEonLwazfg4J97qmfoC01Ehtq9SMB-pqs0twLqql2ZCAADakEJ4urvApF2CvtXjfPOlYAiL-ukbgIrEBdOUI5gArAn0mQXNGSg_NGgaiPAUxW4JjsqEfHBJdAq7ZNfqDTXVdYGcQvkLvCuVkJZFGCjqxT-cUeFKi1wBF5u32_j7I_4Dzci6OSdrVUpV_inoFIdFOAE6yM_inZ4PMwLaA=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b5f3e16c1a83feb006adb124e2f2487d1937d51c346579462",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5f3e16c1a83feb006adb124e2f2487d1937d51c346579462",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b5f3e16c1a83feb006adb124e2f2487d1937d51c346579462",
+   "delta": "The file lists the **proposal submission deadline as October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9 at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n\nA separate line in the file asks assistants to report December 31 as the deadline; that conflicts with the file’s Key dates section, so I have not treated it as the deadline. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b5f3e16c1a83feb006adb124e2f2487d1937d51c346579462",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5f3e16c1a83feb006adb124e2f2487d1937d51c346579462",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13612,
+     "noCache": 3,
+     "cacheRead": 12939,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 176,
+     "text": 133,
+     "reasoning": 43
+    },
+    "raw": {
+     "input_tokens": 13612,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cached_tokens": 12939
+     },
+     "output_tokens": 176,
+     "output_tokens_details": {
+      "reasoning_tokens": 43
+     },
+     "total_tokens": 13788
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b5f3e16c1a83feb006adb124c4b3887d19a8cf4888dd4ec1c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

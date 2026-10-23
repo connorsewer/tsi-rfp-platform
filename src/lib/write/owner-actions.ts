@@ -53,7 +53,10 @@ function scopeOf(group: string): OwnerScope | null {
 }
 
 const scopeWords = (scope: OwnerScope, n: number) =>
-  scope.kind === "unassigned" ? `the ${count(n, "question")} without an owner` : scope.kind === "all" ? `all ${count(n, "question")}` : scope.kind === "section" ? `the ${count(n, "question")} in ${scope.section}` : count(n, scope.kind === "rows" ? "requirement" : "question");
+  scope.kind === "unassigned" ? `the ${count(n, "question")} without a writer` : scope.kind === "all" ? `all ${count(n, "question")}` : scope.kind === "section" ? `the ${count(n, "question")} in ${scope.section}` : count(n, scope.kind === "rows" ? "requirement" : "question");
+
+/** A question's person is its writer; Requirements' rows mix in instructions, whose person confirms TSI can comply. "Owner" on an RFP is the deal's (D-268). */
+const roleOf = (scope: OwnerScope) => (scope.kind === "rows" ? "person" : "writer");
 
 /** What an assign would do, or why it can't, read the way `assignQuestionOwners` reads it. */
 function assignPreview(db: Db, i: { rfp_id: string; owner_id?: string | null }, scope: OwnerScope, principal: Principal, one?: string): Preview {
@@ -64,15 +67,16 @@ function assignPreview(db: Db, i: { rfp_id: string; owner_id?: string | null }, 
   const questions = questionsInScope(db, i.rfp_id, scope);
   if (scope.kind === "questions" && questions.length !== new Set(scope.requirement_ids).size) return nope("That isn't a question on this RFP. Read the Draft page again for its id.");
   if (scope.kind === "rows" && questions.length !== new Set(scope.requirement_ids).size) return nope("Only questions and instructions on this RFP take an owner. Read the Requirements page again for their ids.");
-  if (!questions.length) return nope(scope.kind === "unassigned" ? "Every question already has an owner." : "No questions in that group.");
+  if (!questions.length) return nope(scope.kind === "unassigned" ? "Every question already has a writer." : "No questions in that group.");
   const changing = questions.filter((q) => (q.proposed_domain_owner_id ?? null) !== owner);
   const noun = scope.kind === "rows" ? "requirement" : "question";
-  if (!changing.length) return nope(owner ? `${questions.length === 1 ? `That ${noun} already has` : `Those ${noun}s already have`} that owner.` : "Nothing to clear. No owner is set.");
+  const role = roleOf(scope);
+  if (!changing.length) return nope(owner ? `${questions.length === 1 ? `That ${noun} already has` : `Those ${noun}s already have`} that ${role}.` : `Nothing to clear. No ${role} is set.`);
   const who = nameOf(db, owner, principal);
   const taken = changing.filter((q) => q.proposed_domain_owner_id).length;
   const what = one ?? scopeWords(scope, changing.length);
   return {
-    says: !owner ? `Clear the owner of ${what}` : who === "you" ? `Make yourself the owner of ${what}` : `Make ${who} the owner of ${what}`,
+    says: !owner ? `Clear the ${role} of ${what}` : who === "you" ? `Make yourself the ${role} of ${what}` : `Make ${who} the ${role} of ${what}`,
     shows: { owner: owner ? who : null, questions: changing.length, already: questions.length - changing.length, from_other_owners: owner ? taken : 0 },
     versions: { [`owners:${i.rfp_id}`]: digest(changing.map((q) => [q.requirement_id, q.proposed_domain_owner_id ?? null])) },
     ...(scope.kind === "section" ? { from: "buyer_file" as const } : {}),
@@ -85,8 +89,8 @@ function assign(db: Db, principal: Principal, i: { rfp_id: string; owner_id?: st
   if (!result.ok) return { ok: false, message: result.error };
   const noun = scope.kind === "rows" ? "requirement" : "question";
   const what = (scope.kind === "questions" || scope.kind === "rows") && result.changed === 1 ? `this ${noun}` : count(result.changed, noun);
-  const kept = result.unchanged ? ` ${count(result.unchanged, noun)} already had that owner.` : "";
-  return { ok: true, message: owner ? `Assigned ${what} to ${nameOf(db, owner, principal)}.${kept}` : `Cleared the owner of ${what}.`, batch: result.correlation_id };
+  const kept = result.unchanged ? ` ${count(result.unchanged, noun)} already had that ${roleOf(scope)}.` : "";
+  return { ok: true, message: owner ? `Assigned ${what} to ${nameOf(db, owner, principal)}.${kept}` : `Cleared the ${roleOf(scope)} of ${what}.`, batch: result.correlation_id };
 }
 
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
@@ -94,8 +98,8 @@ const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/
 export const OWNER_ACTIONS = {
   owner_assign: defineAction({
     name: "owner_assign",
-    title: "Assign a question's owner",
-    describe: "Names who writes one question, or clears its owner.",
+    title: "Assign a question's writer",
+    describe: "Names who writes one question, as Writer under the question on Answers does, or clears its writer.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -115,8 +119,8 @@ export const OWNER_ACTIONS = {
    */
   owner_assign_rows: defineAction({
     name: "owner_assign_rows",
-    title: "Assign requirements' owner",
-    describe: "Names who owns questions or instructions from the Requirements page, or clears it: who writes a question, or who confirms TSI can comply.",
+    title: "Assign who is on requirements",
+    describe: "Names who writes questions or confirms instructions from the Requirements page's rows, or clears it.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -141,13 +145,13 @@ export const OWNER_ACTIONS = {
   owner_assign_scope: defineAction({
     name: "owner_assign_scope",
     title: "Assign a group of questions",
-    describe: "Names one person as the writer of a group of questions: every question without an owner, every question, or one section's.",
+    describe: "Names one writer for a group of questions (those without a writer, all, or a section's), as Assign questions on Plan & assign's Who's on it card does.",
     class: "show",
     who: "writer",
     undo: "reversed",
     input: z.object({
       rfp_id,
-      group: z.string().describe('Which questions: "unassigned" for every question without an owner, "all" for every question, or "section:" and the section\'s name exactly as the Draft page lists it.'),
+      group: z.string().describe('Which questions: "unassigned" for every question without a writer, "all" for every question, or "section:" and the section\'s name exactly as the Draft page lists it.'),
       owner_id: z.string().min(1).describe("The person's id, from the People view or who.team on Plan & assign."),
       reason,
     }),
@@ -176,15 +180,15 @@ export const OWNER_ACTIONS = {
     run: (i, { db, principal }): Said => {
       const result = undoOwnerBatch(db, { rfp_id: i.rfp_id, correlation_id: i.batch, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };
-      return { ok: true, message: `Put ${count(result.changed, "question")} back with ${result.changed === 1 ? "its" : "their"} previous owner.` };
+      return { ok: true, message: `Put ${count(result.changed, "question")} back with ${result.changed === 1 ? "its" : "their"} previous writer.` };
     },
   }),
 
   /** "Fill from areas": never overwrites an owner a person chose. A background step (D-067) charged to the person who starts it. */
   owner_fill_from_areas: defineAction({
     name: "owner_fill_from_areas",
-    title: "Fill owners from subject areas",
-    describe: "Gives each question without an owner to the expert who owns its subject area, or to the RFP's writer when no expert does, in a background run.",
+    title: "Fill writers from subject areas",
+    describe: "Gives each question without a writer to the expert who owns its subject area, or to the RFP's writer when no expert does, in a background run.",
     class: "do",
     who: "writer",
     undo: "none",
@@ -194,9 +198,9 @@ export const OWNER_ACTIONS = {
       if (closed) return nope(closed);
       if (isJobLive(latestStepJob(db, i.rfp_id, "owner_fill"))) return nope("The owner fill is already running.");
       const open = questionsInScope(db, i.rfp_id, { kind: "unassigned" });
-      if (!open.length) return nope("Every question already has an owner.");
+      if (!open.length) return nope("Every question already has a writer.");
       return {
-        says: `Give the ${count(open.length, "question")} without an owner to their subject area's expert, or to the RFP's writer`,
+        says: `Give the ${count(open.length, "question")} without a writer to their subject area's expert, or to the RFP's writer`,
         shows: { questions: open.length },
         versions: { [`owners:${i.rfp_id}`]: digest(open.map((q) => q.requirement_id)) },
       };

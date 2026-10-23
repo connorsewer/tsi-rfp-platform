@@ -226,7 +226,7 @@ export function UploadDialog({ rfpId, open, onOpenChange, questions, tieTo }: { 
   };
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg [&>*]:min-w-0">
+      <DialogContent className="max-h-[85vh] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Upload exhibits</DialogTitle>
           <DialogDescription>TSI&rsquo;s own files for this response: certificates, financial statements, sample reports. PDF, Word, Excel, PowerPoint or an image, up to 50 MB.</DialogDescription>
@@ -291,7 +291,7 @@ export function LibraryDialog({ rfpId, open, onOpenChange, library, tieTo }: { r
   };
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg [&>*]:min-w-0">
+      <DialogContent className="max-h-[85vh] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Add from the library</DialogTitle>
           <DialogDescription>The library&rsquo;s documents and images. The file stays in the library; this RFP gets its own copy.</DialogDescription>

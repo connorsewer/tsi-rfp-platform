@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { asClause } from "@/lib/export/proposal/clause";
+import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
 import { changedSince, nothingChanged, type ChangedChoices } from "@/lib/export/proposal/changed";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 
@@ -53,6 +54,8 @@ export interface ProposalFormProps {
   canDownload?: boolean;
   /** The client's short name from the RFP's details: what the proposal says after the first mention. */
   clientShort?: string | null;
+  /** Whether the header's Edit RFP details opens for this person (the RFP layout's rule, D-111); anyone else is told who can. */
+  canEditDetails?: boolean;
   /** D-241. The RFP's executive summary question the summary comes from, when it has one. */
   summaryFrom?: { requirement_id: string; label: string | null; page_limit: number | null } | null;
   /** D-265. The summary's page limit as Signet read it from the RFP, for a person to confirm. */
@@ -197,7 +200,7 @@ function SummaryLimit({
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, summaryFrom, summaryRead, summarySaidBy, rfxWord = "RFP", people = [] }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, rfxWord = "RFP", people = [] }: ProposalFormProps) {
   const router = useRouter();
   const [s, setS] = useState(settings);
   // D-265: until a person says it, the proposal has a summary with the limit Signet read; saving the page doesn't say it for them.
@@ -234,7 +237,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   // The letter's sentence as the file will read it, so a clause that doesn't finish it shows here first.
   const reads = (k: string, before: string) => (s.fields[k]?.trim() ? `“${before} ${asClause(s.fields[k])}.”` : undefined);
   const short = clientShort?.trim();
-  const details = <TextLink href={`/rfps/${rfpId}`}>the RFP&apos;s details</TextLink>;
+  // The header's More › Edit RFP details opens on ?details=true, so the link lands on the form itself.
+  const details = <TextLink href="?details=true">the RFP&apos;s details</TextLink>;
   const peopleList = useId();
   // A name that is someone in People brings their title, email and phone with it, into each field
   // that is empty or still shows the person named before; what someone typed there stays.
@@ -306,10 +310,10 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
 
   const rail = (
     <>
-      <RailBlock id="proposal-what" label="In the proposal">
+      <RailBlock id="proposal-what" label="This file">
         <p className="text-title-sm font-semibold tabular-nums">
           {/* Rule 6: the drafted count is the stage bar's; this card says only what is left. */}
-          {counts.answered < counts.questions ? `${(counts.questions - counts.answered).toLocaleString()} not written` : counts.questions > 0 ? "Every answer written" : "No questions to answer"}
+          {counts.answered < counts.questions ? notDrafted(counts.questions - counts.answered) : counts.questions > 0 ? EVERY_DRAFTED : "No questions to answer"}
         </p>
         <p className="text-table text-pretty text-muted-foreground">
           {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "Each answer as it stands now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "No exhibits, so no appendices."}
@@ -444,9 +448,9 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               label="Client name"
               hint={
                 short ? (
-                  <>Full on the cover and in the letter, then “{short}”. Change the short name in {details}.</>
+                  canEditDetails ? <>Full on the cover and in the letter, then “{short}”. Change the short name in {details}.</> : <>Full on the cover and in the letter, then “{short}”. A super admin changes the short name in the RFP&apos;s details.</>
                 ) : (
-                  <>Written in full each time. Set a short name in {details} to use it after the first mention.</>
+                  canEditDetails ? <>Written in full each time. Set a short name in {details} to use it after the first mention.</> : <>Written in full each time. A super admin can set a short name in the RFP&apos;s details to use after the first mention.</>
                 )
               }
               {...field}
@@ -579,8 +583,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <Text k="closing_line" label="Closing line" hint="The last page's one line, written for this RFP, pointing to the next step: “We'd welcome a conversation about the transition plan.”" area rows={2} {...field} />
           </Section>
         </div>
-        {/* The rail holds Save at 56rem and up; below that it sits above the form, so Save repeats at the end. */}
-        <div className="flex flex-wrap items-center gap-3 @4xl:hidden">
+        {/* The rail holds Save at 56rem and up; below that it sits above the form, so Save rides at the foot of the screen while the form scrolls. */}
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border bg-surface py-3 @4xl:hidden">
           <Button type="submit" pending={saving}>
             Save
           </Button>

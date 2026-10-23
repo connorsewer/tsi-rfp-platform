@@ -46,6 +46,7 @@ import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-as
 import { FileLists } from "./file-lists";
 import { ScanLegend, ScannedWords, WordsCheck } from "./scanned-words";
 import { PassageCrop, SourcePane } from "./source-pane";
+import type { Paint } from "./pdf-page";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
@@ -222,7 +223,7 @@ export function RequirementsView({
   }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.q]);
   // D-235: the people who own a row on this RFP, A to Z, for the Owner filter.
   const owners = useMemo(() => [...new Map(data.rows.flatMap((r) => (r.owner ? [[r.owner.id, r.owner.name] as const] : []))).entries()].sort((a, b) => a[1].localeCompare(b[1])), [data.rows]);
-  const ownerName = (v: string) => (v === NO_OWNER ? "No owner" : (owners.find(([id]) => id === v)?.[1] ?? "Someone else"));
+  const ownerName = (v: string) => (v === NO_OWNER ? "No writer" : (owners.find(([id]) => id === v)?.[1] ?? "Someone else"));
 
   // D-205: of the rows picked, the ones that take an owner.
   const pickedOwnable = data.rows.filter((r) => picked.has(r.id) && OWNABLE_KINDS.includes(r.kind)).map((r) => r.id);
@@ -233,12 +234,33 @@ export function RequirementsView({
     picked.has(r.id) && r.owner && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by && !r.gate.experts.some((e) => e.status === "out" && e.person_id === r.owner!.id) ? [{ id: r.id, name: r.label, owner: r.owner }] : [],
   );
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
-  const togglePick = (id: string) =>
+  // The last row picked one at a time, where a Shift press runs from.
+  const anchor = useRef<string | null>(null);
+  const togglePick = (id: string) => {
+    anchor.current = id;
     setPicked((prev) => {
       const next = new Set(prev);
       if (!next.delete(id)) next.add(id);
       return next;
     });
+  };
+  /** Picking on the RFP's page: one row, a run in the list's order from the last one picked, or every row a dragged box touched. */
+  const paint = ({ rows, how }: Paint) => {
+    if (how === "toggle") return togglePick(rows[0]);
+    // A run is the rows the list shows between the two, never rows the filter hides.
+    const order = matches.map((r) => r.id);
+    const [from, to] = [anchor.current ? order.indexOf(anchor.current) : -1, order.indexOf(rows[0])];
+    const run = how === "range" && from >= 0 && to >= 0 ? order.slice(Math.min(from, to), Math.max(from, to) + 1) : rows;
+    if (how !== "remove") anchor.current = rows[rows.length - 1];
+    setPicked((prev) => {
+      const next = new Set(prev);
+      for (const id of run) {
+        if (how === "remove") next.delete(id);
+        else next.add(id);
+      }
+      return next;
+    });
+  };
 
   const open = data.rows.find((r) => r.id === p.req) ?? null;
   // The suggested passes still open, settled together on the Gates filter as on Today.
@@ -391,7 +413,7 @@ export function RequirementsView({
                     {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
                     <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
                     <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
-                    {owners.length > 0 && <FacetMenu name="Owner" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
+                    {owners.length > 0 && <FacetMenu name="Writer" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
                     {data.coverage?.at && (
                       <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
                     )}
@@ -434,25 +456,37 @@ export function RequirementsView({
         <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 @xl:px-7" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
       )}
 
+      <div className="flex min-h-0 flex-1">
+      <div className="@container relative flex min-w-0 flex-1 flex-col">
       {edit && picked.size > 0 && p.filter !== "artifacts" && (
-        <div role="toolbar" aria-label="Change the picked requirements" className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-border bg-selection/40 px-4 py-1.5 text-table @xl:px-7">
+        <div role="toolbar" aria-label="Change the picked requirements" className={cn("flex h-10 items-center gap-x-2 overflow-hidden border-b border-border bg-selection pr-4 text-table @xl:pr-7", matches.length > 0 ? "absolute inset-x-0 top-px z-30" : "shrink-0")}>
+          <span className="flex w-8 shrink-0 justify-center pl-3 @xl:w-12 @xl:pl-7">
+            <Checkbox
+              aria-label={pickedShown === matches.length ? "Unpick every requirement shown" : `Pick all ${matches.length} requirements shown`}
+              checked={pickedShown === matches.length}
+              indeterminate={pickedShown > 0 && pickedShown < matches.length}
+              onCheckedChange={() => setPicked(pickedShown === matches.length ? new Set() : new Set(matches.map((r) => r.id)))}
+              className={BOX}
+            />
+          </span>
           <span aria-live="polite" className="shrink-0 font-semibold">
             {picked.size} picked
+            {picked.size > pickedShown && <span className="font-normal text-muted-foreground"> · {picked.size - pickedShown} not shown</span>}
           </span>
           <button type="button" onClick={() => setPicked(new Set())} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1")}>
             Clear
           </button>
-          <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <span className="ml-auto flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} onDone={() => setPicked(new Set())} />}
-            <MarkPickedAs rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level }))} change={edit.kinds} onDone={() => setPicked(new Set())} />
+            {/* Mark as leads on a narrow page, where the rest of the bar scrolls sideways. */}
+            <span className="order-first shrink-0 @2xl:order-last">
+              <MarkPickedAs rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level }))} change={edit.kinds} onDone={() => setPicked(new Set())} />
+            </span>
           </span>
         </div>
       )}
-
-      <div className="flex min-h-0 flex-1">
-      <div className="@container flex min-w-0 flex-1 flex-col">
       {p.filter === "artifacts" ? (
         <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} addArtifact={edit?.addArtifact} />
       ) : matches.length === 0 ? (
@@ -466,7 +500,7 @@ export function RequirementsView({
       ) : (
         <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Requirements">
           <TableHeader sticky>
-            <TableRow className="group/head">
+            <TableRow className={cn("group/head", edit && "h-10")}>
               {/* The page inset pads this first column 28 px from 36rem up, so the column widens with it or the box clips. */}
               {edit && (
                 <TableHead className="w-8 pl-3 @xl:w-12">
@@ -567,7 +601,7 @@ export function RequirementsView({
                       <PrintMark prints={r.prints} />
                       <LibraryMark library={r.library} />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
-                      {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Owner"}: ${r.owner.name}`} size="sm" className="self-center" />}
+                      {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Writer"}: ${r.owner.name}`} size="sm" className="self-center" />}
                     </span>
                   </TableCell>
                   {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}
@@ -602,7 +636,7 @@ export function RequirementsView({
         <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} picked={picked.size} />
       )}
       </div>
-      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} />}
+      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} picked={picked} onPaint={edit && p.filter !== "artifacts" ? paint : undefined} />}
       </div>
     </div>
   );
@@ -836,7 +870,7 @@ function RowOwner({ rfpId, row, people, assign }: { rfpId: string; row: Requirem
   const name = row.owner ? (people.find((p) => p.id === row.owner!.id)?.name ?? row.owner.name) : null;
   return (
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-table">
-      <span className="shrink-0 text-muted-foreground">{row.kind === "instruction" ? "Who confirms we can comply" : "Owner"}</span>
+      <span className="shrink-0 text-muted-foreground">{row.kind === "instruction" ? "Who confirms we can comply" : "Writer"}</span>
       {assign ? (
         <OwnerPicker
           key={row.id}
@@ -844,6 +878,7 @@ function RowOwner({ rfpId, row, people, assign }: { rfpId: string; row: Requirem
           ownerId={row.owner?.id}
           people={people}
           openKey="o"
+          noun={row.kind === "instruction" ? "person" : "writer"}
           assign={(input) => {
             const fd = new FormData();
             fd.set("requirement_ids", row.id);
@@ -859,7 +894,7 @@ function RowOwner({ rfpId, row, people, assign }: { rfpId: string; row: Requirem
             {name}
           </span>
         ) : (
-          <span className="text-muted-foreground">No owner yet</span>
+          <span className="text-muted-foreground">{row.kind === "instruction" ? "Nobody yet" : "No writer yet"}</span>
         )
       )}
     </div>

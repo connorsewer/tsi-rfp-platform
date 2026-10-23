@@ -280,7 +280,7 @@ describe("an act an agent puts on a card (D-189)", () => {
     const request = db.select().from(S.agent_requests).get();
     expect(request).toMatchObject({ request_id: filed.request_id, kind: "act", on_behalf_of: NIKKI, object_ids: [filed.card.id], summary: filed.card.says, rationale: PLANTED });
     const view = openRequestViews(db).find((r) => r.request_id === filed.request_id);
-    expect(view).toMatchObject({ kind_label: "Assign a question's owner", act: { title: filed.card.says, pressable: true, lasting: null } });
+    expect(view).toMatchObject({ kind_label: "Assign a question's writer", act: { title: filed.card.says, pressable: true, lasting: null } });
   });
 
   it("shows the agent's reason only as its words on Today, never as the app's", async () => {

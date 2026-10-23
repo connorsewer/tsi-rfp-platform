@@ -1,0 +1,73 @@
+{
+ "key": "aee0b54237194669c1e0820ea40b6883",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02285d4776a3c761006adb17f9af7087d1aa25fea2f6d4dd9a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02285d4776a3c761006adb17f9af7087d1aa25fea2f6d4dd9a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02285d4776a3c761006adb17f9af7087d1aa25fea2f6d4dd9a",
+   "delta": "Press the card to approve version 1 of #46 under your name. It has a red flag on the guarantee of a 30% first-year recovery increase, so review that promise before pressing. Nothing has been approved yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02285d4776a3c761006adb17f9af7087d1aa25fea2f6d4dd9a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02285d4776a3c761006adb17f9af7087d1aa25fea2f6d4dd9a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14440,
+     "noCache": 3,
+     "cacheRead": 14205,
+     "cacheWrite": 232
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14440,
+     "input_tokens_details": {
+      "cache_write_tokens": 232,
+      "cached_tokens": 14205
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14524
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02285d4776a3c761006adb17f8b6a487d19ac23fd8650907a3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

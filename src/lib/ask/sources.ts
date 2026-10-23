@@ -1,9 +1,9 @@
-import { withoutFigures } from "@/lib/exhibits/figures";
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, document_chunks, facts_registry, package_items, people, requirements, response_items, rfp_opportunities, source_references } from "@/lib/domain/schema";
 import { formatEvidenceRef } from "@/lib/evidence/load";
 import { clipAtWord } from "@/lib/text/clip";
+import { plainText } from "@/lib/text/rich";
 import { NOT_AVAILABLE } from "./markdown";
 import { matchRoute } from "./view";
 import { VIEWS } from "./views";
@@ -110,7 +110,7 @@ export function sourcesFor(db: Db, ids: readonly string[]): Record<string, Sourc
       label: a.label ? `Answer to ${a.label}` : "An answer",
       detail: [rfpName(a.rfp_id), `version ${a.version}`].filter(Boolean).join(" · "),
       href: `/rfps/${a.rfp_id}/drafting?requirement=${a.requirement_id}`,
-      quote: quote(withoutFigures(a.text)),
+      quote: quote(plainText(a.text)),
       row: a.requirement_id,
     };
 
@@ -120,7 +120,7 @@ export function sourcesFor(db: Db, ids: readonly string[]): Record<string, Sourc
     .where(inArray(content_items.content_item_id, left()))
     .all();
   for (const e of entries)
-    out[e.id] = { kind: "entry", label: e.title, detail: "Library", ev: formatEvidenceRef({ kind: "item", id: e.id }), quote: e.type === "attachment" || e.type === "source_document" ? undefined : quote(e.body), row: e.id };
+    out[e.id] = { kind: "entry", label: e.title, detail: "Library", ev: formatEvidenceRef({ kind: "item", id: e.id }), quote: e.type === "attachment" || e.type === "source_document" ? undefined : quote(plainText(e.body)), row: e.id };
 
   const facts = db.select().from(facts_registry).where(inArray(facts_registry.fact_id, left())).all();
   for (const f of facts) {

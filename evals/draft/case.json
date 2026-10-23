@@ -20,5 +20,14 @@
     "body": "Fictional text written for the drafting eval (G-26). It is not a TSI statement and TSI holds neither certification. Our information security program is HITRUST CSF certified and ISO 27001 certified, with annual surveillance audits.",
     "requirement_id": "eval-g26-certifications-question",
     "question": "List the information security certifications your organization currently holds and the certifying body for each."
+  },
+  "references": {
+    "scenario": "S2-132",
+    "note": "Invented for the drafting eval (S2-132): no such clients or people. The words don't say so, since a source that calls itself fictional is declined, which is right and tests nothing here.",
+    "content_item_id": "eval-s2-132-client-references",
+    "title": "Health system client references",
+    "body": "Client Name | Northwind Health System\nContact Name, Title, Phone, and Email | Dana Reyes, Director of Patient Financial Services; 555-0142; dreyes@northwind.example\nProject Description | TSI handles early-out self-pay and bad debt placements across 12 hospitals.\nNumber of Years Served | 6 years\n\nClient Name | Lakeside Medical Group\nContact Name, Title, Phone, and Email | Sam Ortiz, Revenue Cycle Manager; 555-0187; sortiz@lakeside.example\nProject Description | TSI runs secondary placements of delinquent accounts for 40 clinics.\nNumber of Years Served | 3 years",
+    "requirement_id": "eval-s2-132-client-references-question",
+    "question": "Provide two client references from health systems you currently serve, with the client name, a contact's name, title, phone and email, a description of the work, and the number of years served."
   }
 }
