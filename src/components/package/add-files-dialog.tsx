@@ -21,7 +21,7 @@ import { REQUIREMENTS_FIELD } from "@/lib/ingest/requirements-choice";
 import { pickedBytes } from "@/lib/ingest/picked-files";
 import { isTicked, RequirementsTick, requirementsHelp, type Ticks } from "./requirements-choice";
 import { isBackgroundPick, KindDisclosure, kindHelp, KindPick, kindOf, type Kinds } from "./file-kind";
-import { ROUND_FIELD, ROUND_MAX, ROUND_MIN, validRound } from "@/lib/ingest/file-roles";
+import { KEEP_UNREAD, ROUND_FIELD, ROUND_MAX, ROUND_MIN, validRound } from "@/lib/ingest/file-roles";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +30,7 @@ const TEXT_LINE: Record<string, string> = {
   no_text: "Stored. No text found, so it may be a scan",
   not_readable: "Stored. This format has no text to read",
   failed: "Stored. The text couldn't be read",
+  kept: "Kept without reading",
 };
 
 /**
@@ -120,7 +121,7 @@ export function AddFilesDialog({
                         ? `Same bytes as the copy added ${formatDateTime(f.replaces, zone)}. Kept as a resend.`
                         : `Replaces the copy added ${formatDateTime(f.replaces, zone)}.`
                       : "New to this package."}{" "}
-                    {TEXT_LINE[f.text]}. {f.background ? `Background: ${f.background}. Not read for requirements.` : f.read_for_requirements === true ? "Read for requirements." : f.read_for_requirements === false ? "Not read for requirements." : ""}
+                    {TEXT_LINE[f.text]}. {f.text === "kept" ? "" : f.background ? `Background: ${f.background}. Requirements not listed.` : f.read_for_requirements === true ? "Requirements listed." : f.read_for_requirements === false ? "Requirements not listed." : ""}
                   </span>
                   {f.reason && <span className="text-pretty text-muted-foreground">{f.reason}</span>}
                 </li>
@@ -185,7 +186,7 @@ export function AddFilesDialog({
                     <KindPick file={file} kind={kindOf(kinds, file)} open={kindsOpen} onChange={(k) => setKinds((prev) => ({ ...prev, [key]: k }))} />
                     {isBackgroundPick(kinds, file) ? (
                       <>
-                        <span className="shrink-0 text-meta text-muted-foreground">Not read</span>
+                        <span className="shrink-0 text-meta text-muted-foreground">{kindOf(kinds, file) === KEEP_UNREAD ? "Kept without reading" : "Read, not listed"}</span>
                         <input type="hidden" name={REQUIREMENTS_FIELD} value="0" />
                       </>
                     ) : (
@@ -200,7 +201,7 @@ export function AddFilesDialog({
                 </FormError>
               ) : (
               <p id="add-files-help" className="text-meta text-muted-foreground">
-                {`Any type, up to ${UPLOAD_LIMIT_MB} MB together. PDF, Word and Excel text is read so the inventory can see it.`}
+                {`Any type, up to ${UPLOAD_LIMIT_MB} MB together.`}
               </p>
               )}
               {files.length > 0 && <KindDisclosure open={kindsOpen} onToggle={() => setKindsOpen((o) => !o)} chosen={background.length} />}

@@ -14,6 +14,7 @@ import type { PaletteEntry } from "@/lib/shell/palette-entries";
 import { hiddenRfp } from "@/lib/shell/missing";
 import { matchHelp } from "@/lib/tour/help";
 import { atLeast, pressLine, whoWords } from "@/lib/tour/how";
+import { KEEP_UNREAD } from "@/lib/ingest/file-roles";
 import { ACT_FIND, actFindTool } from "./act-find";
 import { actDefsFor, mayAct, outsideReads, toolsFor, type OutsideReads } from "./acts";
 import { BLOCKS_PER_TURN, COLUMNS_MAX, fillBlock, MIN_ROWS, PAGE_FIX, pageKey, ShowInput, shownReceipt, turnSoFar, type Shown } from "./blocks";
@@ -283,6 +284,8 @@ export function askTools(ctx: ToolContext): ToolSet {
       const listed = await readView(ctx.db, ctx.principal, `/rfps/${file.rfp_id}/package`, views, memo);
       if (isActionRefusal(listed) || !(listed.data as { files?: Array<{ id: string }> }).files?.some((f) => f.id === file_id))
         return failed("There's no file with that id.", "Read /rfps/<rfp_id>/package and use a file's id from it.");
+      // D-283: a person kept this file without reading it, so no text of it is read here, even one taken out before.
+      if (file.document_type === KEEP_UNREAD) return failed("A person chose to keep this file without reading it, so the app has no text from it.", "Say so, and point the person to the file on the Files and checks page.");
       const rows = ctx.db
         .select({ id: document_chunks.chunk_id, ordinal: document_chunks.ordinal, kind: document_chunks.locator_type, at: document_chunks.locator_value, text: document_chunks.text })
         .from(document_chunks)

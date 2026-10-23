@@ -6,6 +6,7 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { package_items, workflow_events } from "@/lib/domain/schema";
 import type { Db } from "@/lib/domain/db";
 import { rounds } from "./corrections";
+import { KEEP_UNREAD } from "./file-roles";
 import { missingKey } from "./missing";
 
 /**
@@ -56,6 +57,8 @@ const reverseCorrected: Reverser = (db, e, by) => {
   if (!year && (!m.before || !m.after || !changed.length)) return { ok: false, why: `The record doesn't say what ${name} was before, so it stays as it is now.` };
   if (changed.some((k) => canonical(row[k]) !== canonical(m.after![k]))) return { ok: false, why: `${name} has changed since, so it stays as it is now.` };
   if (year && (rounds(db, e.rfp_id ?? "").get(row.package_item_id) ?? null) !== (m.round ?? null)) return { ok: false, why: `${name} has a different year since, so it stays as it is now.` };
+  // D-283: a file read since it stopped being kept without reading can't go back to it.
+  if (m.before?.document_type === KEEP_UNREAD && row.text_extracted_at) return { ok: false, why: `Signet has read ${name} since, so it can't go back to kept without reading.` };
   if (changed.length) {
     db.update(package_items)
       .set(Object.fromEntries(changed.map((k) => [k, m.before![k]])))
