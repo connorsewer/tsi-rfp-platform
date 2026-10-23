@@ -24,6 +24,9 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { isClosed, isDone } from "@/lib/rfp/lifecycle";
+import { and, eq } from "drizzle-orm";
+import { extracted_fields } from "@/lib/domain/schema";
+import { submissionMethodsIn } from "@/lib/extract/submission-method";
 import { count } from "@/lib/format/count";
 
 export const metadata = { title: "Checklist · Signet" };
@@ -79,6 +82,14 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const notApplicable = (item: { key: string }) => pastSubmission && ((item.key === "authorization" && !authorization) || (item.key === "receipt" && !receipt));
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
+  // The method the package names, found on Fields: suggested in the form (never chosen for the person), with the package's words under it.
+  const methodField = db
+    .select({ human: extracted_fields.human_value, normalized: extracted_fields.normalized_value, extracted: extracted_fields.extracted_value })
+    .from(extracted_fields)
+    .where(and(eq(extracted_fields.rfp_id, rfp_id), eq(extracted_fields.field_name, "submission_method")))
+    .get();
+  const methodWords = methodField ? (methodField.human ?? methodField.normalized ?? methodField.extracted) : null;
+  const suggestedMethod = rfp.submission_method[0] ?? submissionMethodsIn(methodWords)[0];
 
   const finalQaHref = `/rfps/${rfp_id}/review/final-qa`;
   const debriefHref = `/rfps/${rfp_id}/submission/debrief`;
@@ -272,10 +283,10 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             !authorization && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitAuthorization" act="record the authorization" />
           ) : authorization ? (
             <Later open={false} summary="Authorize again (a new record; this one is kept)">
-              <AuthorizationForm rfpId={rfp_id} primary={!authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
+              <AuthorizationForm rfpId={rfp_id} primary={!authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={suggestedMethod} methodWords={methodWords} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
             </Later>
           ) : (
-            <AuthorizationForm rfpId={rfp_id} primary={!authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={rfp.submission_method[0]} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
+            <AuthorizationForm rfpId={rfp_id} primary={!authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={suggestedMethod} methodWords={methodWords} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
           )}
         </Section>
 

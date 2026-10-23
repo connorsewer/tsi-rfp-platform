@@ -64,12 +64,12 @@ export function factorLines(kind: string, list: unknown): FactorLine[] {
  * Section 2's consequence line: what waiting costs the plan, or how the decision landed
  * against its due time. Whole days, rounded up, so "1 day" is never "0 days".
  */
-export function slaConsequence(input: { due: string | null; deadline: string | null; decidedAt: string | null; now: Date; fmt: (iso: string) => string }): string {
-  const { due, deadline, decidedAt, now, fmt } = input;
+export function slaConsequence(input: { due: string | null; deadline: string | null; decidedAt: string | null; now: Date; fmt: (iso: string) => string; slaPending?: boolean }): string {
+  const { due, deadline, decidedAt, now, fmt, slaPending = false } = input;
   if (decidedAt) {
     if (!due) return `Decided ${fmt(decidedAt)}.`;
     const late = Math.ceil((Date.parse(decidedAt) - Date.parse(due)) / DAY);
-    return late > 0 ? `Decided ${fmt(decidedAt)}, ${late} day${late === 1 ? "" : "s"} after it was due.` : `Decided ${fmt(decidedAt)}, inside the SLA.`;
+    return late > 0 ? `Decided ${fmt(decidedAt)}, ${late} day${late === 1 ? "" : "s"} after it was due.` : `Decided ${fmt(decidedAt)}, inside the ${slaPending ? "proposed " : ""}SLA.`;
   }
   if (!due) return "The package set no decision date.";
   const planDays = deadline ? Math.ceil((Date.parse(deadline) - now.getTime()) / DAY) : null;
