@@ -128,7 +128,7 @@ const reverseRemoved: Reverser = (db, e, by) => {
     event_type: "requirement.added",
     previous_state: REMOVED_STATUS,
     new_state: back.kind,
-    reason: UNDID,
+    reason: by.reason ?? UNDID,
     related_object_type: "requirement",
     related_object_id: id,
     metadata: { text: row.requirement_text, label: row.source_label, mandatory_level: row.mandatory_level, ...back, restored: true, ...reverses(e, by) },
@@ -279,4 +279,45 @@ export function unsplitRow(db: Db, principal: Principal, input: { rfp_id: string
     throw err;
   }
   return { ok: true, message: `${named(requirementRow(db, edited.related_object_id ?? ""))} is one row again.` };
+}
+
+/** The reason a join taken back on the page carries, which Activity shows beside it. */
+export const UNJOINED = "Undo on Requirements put these back as separate rows.";
+
+/**
+ * D-282. A join taken back from its toast: each joined row comes back and the kept row gets its words
+ * back, by the reversers Undo this turn uses, all or none. Each refuses, in a sentence, once someone
+ * has worked on its row since.
+ */
+export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string; batch: string }): { ok: boolean; message: string } {
+  const events = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.batch)))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  const edited = events.find((e) => e.event_type === "requirement.edited" && Array.isArray(meta(e).joined));
+  const removed = events.filter((e) => e.event_type === "requirement.removed" && typeof meta(e).joined_into === "string");
+  if (!edited || !removed.length) return { ok: false, message: "There's no join to undo." };
+  const undone = db
+    .select({ id: workflow_events.event_id })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, input.rfp_id), sql`json_extract(${workflow_events.metadata}, '$.reverses') = ${edited.event_id}`))
+    .get();
+  if (undone) return { ok: false, message: "That join is already undone." };
+  const by = { principal, undoes_turn: input.batch, reason: UNJOINED };
+  // A reverse that stays throws, so the transaction takes back the ones that ran before it.
+  class Stays extends Error {}
+  try {
+    db.transaction((tx) => {
+      for (const e of [edited, ...removed]) {
+        const done = REQUIREMENT_REVERSERS[e.event_type as "requirement.edited" | "requirement.removed"](txDb(tx), e, by);
+        if (!done.ok) throw new Stays(done.why);
+      }
+    });
+  } catch (err) {
+    if (err instanceof Stays) return { ok: false, message: err.message };
+    throw err;
+  }
+  return { ok: true, message: `${named(requirementRow(db, edited.related_object_id ?? ""))} and the ${removed.length === 1 ? "row" : `${removed.length} rows`} joined into it are separate again.` };
 }

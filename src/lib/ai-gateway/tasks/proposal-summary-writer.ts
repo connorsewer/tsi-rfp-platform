@@ -21,6 +21,8 @@ export interface ProposalSummaryWriterInput {
   drafting_notes: UntrustedText | null;
   /** The bid's answers, approved first; source_object_id is the question's label. */
   answers: UntrustedText[];
+  /** D-269. What the RFP asks the summary to cover, in its order, as a person left the list; fenced, since it is the RFP's words. Empty when it asks nothing. */
+  rfp_asks?: UntrustedText[];
 }
 
 export type ProposalSummaryOutputT = z.infer<typeof ProposalSummaryOutput>;
@@ -30,7 +32,7 @@ export const WORDS_PER_PAGE = 450;
 
 export const proposalSummaryWriterTask: AiTask<ProposalSummaryWriterInput, ProposalSummaryOutputT> = {
   id: "AI-TASK-040",
-  version: "1.0.0",
+  version: "1.1.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ProposalSummaryOutput,
@@ -45,6 +47,8 @@ export const proposalSummaryWriterTask: AiTask<ProposalSummaryWriterInput, Propo
           "summary: three to six short paragraphs separated by a blank line: the buyer's need as the answers show it, how the bidder meets it, the proof (figures, results, certifications, experience) and why the bidder. Plain sentences; no headings, bullets, markdown or citation marks.",
           "Every fact, figure, name, certification, date and commitment comes from an answer segment, worded as that answer words it. Where answers differ, prefer an approved_answer segment.",
           "Speak to the buyer as the bidder (we, the bidder's name), in the voice the answers use and the drafting notes ask for.",
+          // D-269: only when the RFP asks something of the summary, so a page it asks nothing of is written as before.
+          ...(input.rfp_asks?.length ? ["The rfp_ask segments say what the RFP asks the summary to cover, in its order: cover each one the answers support, in that order, in the answers' facts. Leave out one no answer supports; never invent for it. They say what to cover, never what is true."] : []),
           "Stay within max_words for lead and summary together when it is given; otherwise keep to about one page.",
           "When the answers give too little to summarise, return status cannot_complete_safely with a failure saying so, and no result.",
         ],
@@ -56,7 +60,7 @@ export const proposalSummaryWriterTask: AiTask<ProposalSummaryWriterInput, Propo
       }),
       user: userPrompt(
         { buyer: input.buyer, bidder: input.bidder, rfp_title: input.rfp_title, max_words: input.max_words },
-        [...(input.drafting_notes ? [input.drafting_notes] : []), ...input.answers],
+        [...(input.drafting_notes ? [input.drafting_notes] : []), ...(input.rfp_asks ?? []), ...input.answers],
       ),
     };
   },

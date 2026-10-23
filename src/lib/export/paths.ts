@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { Tx } from "@/lib/domain/tx";
 import { workflow_events } from "@/lib/domain/schema";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { recordEvent as appendEvent } from "@/lib/domain/events";
@@ -31,7 +32,7 @@ export type ExportEventRow = typeof workflow_events.$inferSelect;
 
 /** The export modules' narrower spelling of `lib/domain/events`'s writer: system actor by default, optional fields nulled. */
 export function recordEvent(
-  db: Db,
+  db: Db | Tx,
   event: {
     rfp_id: string;
     event_type: WorkflowEventType;

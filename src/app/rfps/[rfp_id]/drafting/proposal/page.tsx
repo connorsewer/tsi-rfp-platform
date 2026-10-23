@@ -14,7 +14,8 @@ import { takesWord } from "@/lib/export/takes-word";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { signInOn } from "@/lib/shell/actor";
-import { confirmSummaryWordsAction, redraftSummaryAct, saveProposalAct } from "./actions";
+import { checkAsksAction, confirmSummaryWordsAction, editAsksAction, markAskAction, redraftSummaryAct, saveProposalAct, undoAsksEditAction } from "./actions";
+import { asksView } from "@/lib/export/proposal/asks";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
 
@@ -27,6 +28,7 @@ export const dynamic = "force-dynamic";
  * still-to-fill list is read from a real fill of the template, so it lists exactly what the file
  * would still show as a [bracket].
  */
+
 export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]/drafting/proposal">) {
   await showViewerTimes();
   const { rfp_id } = await params;
@@ -64,10 +66,13 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
   const writer = summaryWriter(db, rfp_id);
   const plan = summaryDraftPlan(db, rfp_id);
   const canDraft = takesWord((await me()).role);
+  const names = peopleNames(db);
+  const nameOf = (id: string) => actorName(id, names);
   const unfilled = [...new Map(built.unfilled.map((p) => placeholderField(p)).map((u) => [u.label, u] as const)).values()];
   return (
     <PageFrame width="full">
       <ProposalForm
+        asks={{ letter: asksView(db, rfp_id, "letter", nameOf), summary: asksView(db, rfp_id, "summary", nameOf), acts: canDraft ? { check: checkAsksAction, mark: markAskAction, edit: editAsksAction, undoEdit: undoAsksEditAction } : undefined }}
         rfpId={rfp_id}
         settings={settings as never}
         templates={TEMPLATE_IDS.map((id) => ({ id, label: TEMPLATES[id].label, brand: TEMPLATES[id].brand, lockups: TEMPLATES[id].lockups, closingHeadline: id === "debtnext", signers: signersFor(id) }))}

@@ -488,6 +488,35 @@ export function AddArtifact({ rfpId, add }: { rfpId: string; add: Act }) {
   );
 }
 
+/**
+ * D-282. The picked rows made one: a run next to each other in one file, the top row keeping its id
+ * and taking the others' words. A refusal says why in a toast; a join comes with Undo.
+ */
+export function JoinPicked({ rfpId, ids, join, unjoin, onDone }: { rfpId: string; ids: string[]; join: Act; unjoin?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; onDone: () => void }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const { offer } = useUndo();
+  // Rule 9: never greyed out; a press while one runs does nothing.
+  const go = () => {
+    if (pending) return;
+    const fd = new FormData();
+    fd.set("requirement_ids", ids.join(","));
+    start(async () => {
+      const r: { ok: boolean; message: string; batch?: string } = await join(rfpId, fd);
+      const batch = r.batch;
+      if (r.ok && unjoin && batch) offer({ message: r.message, undo: async () => { const u = await unjoin(rfpId, batch); router.refresh(); return u; } });
+      else toast(r.message, r.ok ? undefined : { duration: 10_000 });
+      if (r.ok) onDone();
+      router.refresh();
+    });
+  };
+  return (
+    <Button type="button" size="sm" variant="ghost" aria-busy={pending || undefined} onClick={go}>
+      Join rows
+    </Button>
+  );
+}
+
 /** "Mark as" choices: the kinds, with a heading at each of its levels (D-174). */
 const MARK_OPTIONS = [...KIND_OPTIONS.filter((o) => o.value !== "heading").map((o) => ({ ...o, level: "" })), ...HEADING_OPTIONS.map((o) => ({ value: "heading", label: o.label, level: o.value }))];
 

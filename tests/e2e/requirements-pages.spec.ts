@@ -213,3 +213,19 @@ test("Files says what Signet did, and each added file's pick is named for how Si
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
+
+test("Join rows makes picked rows next to each other one, and Undo on its toast takes it back", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const rows = page.locator("tbody tr");
+  const count = await rows.count();
+  const boxes = rows.getByRole("checkbox");
+  await boxes.nth(1).check();
+  await boxes.nth(2).check();
+  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
+  await bar.getByRole("button", { name: "Join rows" }).click();
+  await expect(page.getByText(/^2 rows joined into /)).toBeVisible();
+  await expect(rows).toHaveCount(count - 1);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(rows).toHaveCount(count);
+});

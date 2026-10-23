@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Section } from "@/components/decide/section";
 import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
+import { RfpAsks, type RfpAsksActs, type RfpAsksView } from "@/components/write/rfp-asks";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,8 @@ export interface ProposalFormSettings {
 
 export interface ProposalFormProps {
   rfpId: string;
+  /** D-269. What the RFP asks the letter and the summary to say; acts only for someone who can write. */
+  asks?: { letter?: RfpAsksView | null; summary?: RfpAsksView | null; acts?: RfpAsksActs };
   settings: ProposalFormSettings;
   templates: Array<{ id: string; label: string; brand: string; lockups: boolean; closingHeadline: boolean; signers: Array<{ name: string; title: string; note?: string }> }>;
   lockups: Array<{ id: string; label: string }>;
@@ -203,7 +206,7 @@ function SummaryLimit({
       <p id={hintId} className="text-meta text-pretty text-muted-foreground">
         {read ? (
           <>
-            Signet read a {read.pages.toLocaleString()}-page limit from <TextLink href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(read.requirement_id)}`}>{read.label ? read.label : "the RFP"}</TextLink>.{" "}
+            Signet read a {read.pages.toLocaleString()}-page limit from <TextLink href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(read.requirement_id)}`}>{read.label ? `§${read.label}` : "the RFP"}</TextLink>.{" "}
           </>
         ) : (
           "Signet found no page limit for the summary in the RFP. "
@@ -221,7 +224,7 @@ function SummaryLimit({
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, rfxWord = "RFP", people = [] }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
   const router = useRouter();
   const [s, setS] = useState(settings);
   // D-265: until a person says it, the proposal has a summary with the limit Signet read; saving the page doesn't say it for them.
@@ -341,6 +344,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     ))
   );
 
+  // D-269: Signet's read of what the RFP asks, once per part; advisory, apart from Still to fill.
+  const openIn = (v?: RfpAsksView | null) => (v && v.checked_at ? v.asks.filter((a) => a.kind === "content" && a.state === "missing").length : 0);
+  const asksLines = [
+    { part: "letter", id: "proposal-letter-asks", n: openIn(asks?.letter) },
+    { part: "summary", id: "proposal-summary-asks", n: summary.on ? openIn(asks?.summary) : 0 },
+  ].filter((l) => l.n > 0);
   const rail = (
     <>
       <RailBlock id="proposal-what" label="This file">
@@ -388,6 +397,22 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               Executive summary
             </a>{" "}
             is Signet&apos;s draft, not confirmed yet.
+          </p>
+        </RailBlock>
+      )}
+      {asksLines.length > 0 && (
+        <RailBlock id="proposal-asks" label="What the RFP asks for">
+          <ul className="flex flex-col gap-1">
+            {asksLines.map((l) => (
+              <li key={l.part} className="text-table">
+                <a href={`#${l.id}`} className={LINK_ALONE}>
+                  Not in the {l.part}: {l.n}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="text-meta text-pretty text-muted-foreground">
+            {asks?.letter?.stale || asks?.summary?.stale ? "From Signet's last read; the words changed since. " : "Signet's read of the saved words. "}It never holds up the file.
           </p>
         </RailBlock>
       )}
@@ -508,6 +533,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           </Section>
 
           <Section n={3} id="proposal-letter" title="Letter">
+            {asks?.letter && <RfpAsks view={asks.letter} part="letter" rfpId={rfpId} acts={asks.acts} />}
             <div className="grid gap-3 @lg:grid-cols-2">
               <Text k="buyer_name" label="To" optional hint="The contact the RFP names, else the CRM's RFP contact. Left blank, the letter has no To line." {...field} />
               <Text k="buyer_title" label="Their title" optional {...field} />
@@ -579,7 +605,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                 ]}
               />
               </div>
-              {!summary.on && <p className="text-meta text-pretty text-muted-foreground">The file leaves out the executive summary page, its proof points with it.</p>}
+              {!summary.on && (
+                <p className="text-meta text-pretty text-muted-foreground">
+                  The file leaves out the executive summary page, its proof points with it.
+                  {asks?.summary?.from[0] ? ` The RFP asks for one${asks.summary.from[0].label ? `, in §${asks.summary.from[0].label}` : ""}.` : ""}
+                </p>
+              )}
             </fieldset>
             {summary.on && (
               <SummaryLimit
@@ -594,6 +625,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             )}
             {summary.on && (
               <>
+            {asks?.summary && <RfpAsks view={asks.summary} part="summary" rfpId={rfpId} acts={asks.acts} />}
             <Text k="lead" label="Lead sentence" hint="The single most important reason this team is the right partner. It opens the executive summary." area rows={2} suggested={signets} {...field} />
             <Text
               k="summary"
