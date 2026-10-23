@@ -1,0 +1,93 @@
+{
+ "key": "a5ce791f3ac4dd254c0e96008d444878",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0cbcd4086fde507d006adb17632e8c87d1943c4289b284276a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cbcd4086fde507d006adb17632e8c87d1943c4289b284276a",
+     "reasoningEncryptedContent": "gAAAAABq2xdjS7xLamqk_v_rt2D28abYq9YYVtX14vNwsF8cRJiBO7vYh3mydrznPHuTgIHMySQ_lLYub_fiB60aJekupHbE696vhBl8YYf_ZFK6nBUJ1Zja4mow35cB_SmI4kxCXkvLU8yEGm3Cd6dmOmxILMXI6AlFwb7KyqhaRuagj1v3YIi6XRkgcQ0KLXbZnJAiZVqiMVzUe92bsmqAnM8sx4hkqHTd0kxihwE3G3WHTZIuMQ0hj4mmjrAInq_hw82hv_PnmwBzrN6CjpqX-5_VE4A1IIt1v2i11knCH1YK9SjGPbDLK6RJ4HPbUt1Sz4j9j5HUqELdw73oGr37U9vGbTbqgL79t-tnk72aN7toklwTkDxnO9iyV3zbf8_-sHUAZn8RoH6A54ekx0dzFR1NW2VxXKZRCCf3Y8Tf3GUq353oG3DkEi0zUws23KPnQk3qf1yVuS6Dq6B-aV8KQv0cwsov8JDsh54LNaMzp8nrczdYAwuV63APEAhvLdqlQpqlGavtBxXzPEudvoq5AXVr56OBuY0rG48zFVy2fGwr58GJVwn1LpEfvDkK3ID0CweS-TyZyWhXhkhLSK0sZcAcQMByJEnstiJTe1e147izByzIv9fGZC-rwkn8f_0qgkUFK8E26uXXKEC7ra7seJtZ9GNXhFau35IT0r1ot4UygU_2JFP1kuSH0wZV81iv37BQ3XdprcYxmicDQcSW7G17tTVCInAqnSMNdgIyhslcS7T3vofcQUaIhilWDkcTE3rnFMZ7izif8OsHb2_qEVB_cH4CVUI6oLvTLmDVVA9-oUqr_ZzHLkkKuL2eQKOrVoDDy6nN3R9DjM0-cXq8vETbWGNZsdYS7N1x8OOQXdIb3G74x_0xzyCJJZojtJ4q891OF0Ib7mEkTz7blUE-qniGrYbWCVM-m10NUeeHMBGPgsUcUSWKS79ACriiv7OSz10tPNiLljojxgf49ADwdF3_n_PjCfBteLzzV1UEWzZjJ1IqQ12c-Ro6UmB5-O3jkyFBMJbNz-wb2Xivb_Zk6jNitPD381j8-wEbnDGGrYzxAAMhm6y7J6T8IILuFhH4RAQSA6goOqqFXPfxZomdhaQYN7GXkv5mog_tmMCMwnPE-UVkm-K3cuJsf9Wz30G39dZ4643gNYY2VCBP6xuLjJaJHAIWcCBotMTGocRvIUWrHy-PFZuzh2kKOWU66g6RZac2rAp3"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0cbcd4086fde507d006adb17632e8c87d1943c4289b284276a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cbcd4086fde507d006adb17632e8c87d1943c4289b284276a",
+     "reasoningEncryptedContent": "gAAAAABq2xdkGnk7Jcn2nZIYc5IVECfa2M3Go6QD5hSaNPvxHgUSRVf-aphMQ0-ru2FjSrgP91QKhKTUaZSrRppcLenU7d4KA_Z_XHaQxMMc18MI9VRBsJnAZVwKwzx6CUyzMpSjMgIiwiJp5OX75M4kJKlKYHa5jvD4yhHbVivHwkQI16PLfPDuZtbtEkzzhlU8f2KOmV33r1i_elATAHZQhq9h-Cg7xdpJMZcoF9n1vetbet5tCKJf_8DdsfVSWoN3Gnd1ZVuH5wOprvQ1dFHegnSMidI8KTmBd_9eN4UmWtDGUNwOBJrdOwA8iFzrGHlXNXPN4i1iuns3NfkNGBtYA4EXdtqEAPPp-EF__NzQwSkEo2NBJ4k6qRdEfYtJhPcQcAEpXU_M5yZZauMdUPWcN6jidfHMnQvowQuEckJeNEDk_JycfD0GXPl1GG3yCJ6UdPGjFMfhvvHt2ioi4D94Zyy3SOGatnYgVxqpSPnhULX5VzcfZPynLLEoW5UUUazdyQWlLcSskrE-i3SlqPUpcKCQ8caaaMdeRvRCtP9BkxDKnH9enc2zikN_T9Bp_pDhfXQLojW-nMf9UNYakSUs4dklO5nx4pnH6DMY5mW_yau5QE8kLU7B8yMtwhdcY3uWAHoptB3Gl3dAmswu2qyqnQbqFwZ0dEwA-zT8dFE7GqV8mHWU_HDQl0IpgBTEIK3RjDbIWlELWf3BvMRcnWs-bKfS6cjarMo5NGdlCEX_TfKV4LM9ncjDJNYcmXB66SaFRc9xZI5zBW1agSFjEoaNQFPab-BUK-cunQVE3QgoiXoIC3dN6c7tjsDSNQr1Ziq_-jnr92ZdYmk3I3DGEMwUNmK_GJSC-d7UvRdPlEatYtEzpfOJMOaoq3_uk7N0shO5PGam5NGO6ANP3EKXEMB4FFSpv5muT5bXWIC4JSPl8119dyLxGVNPSKEHReVQ_5cCXGjWqvKXPMSNIyljKyZR9Dvd78JRfH7bO1-MpaMVRTAtywVPe2QbD450rtd7gU2QsoyLbCEiAj_r_w08VKPDG1J_s6bCqiFM7DVlcwuZ5bL434Nyskd7FqBexTApv1pGt8S7WfphaDhrd8Hc-xJtxvsCvycoRATWA-PQH9UMz7j3qVB3ESfZxUJ6YzltkxOknZhbzogLBMkgxQTkzWHwdflzWbQDAcpfCkZT6dbTn9Q52pBUVdG1XFfIUSO6wQR4eEMvEYf8DyJVpAc8Q2m6EBO3p6JquDIiyupUgqCzTHdd639s-UEmROX1GSTtPL7T5owMoaH2xpIxog3pIFFzxeLsh_PMkmqiB37gCTUu5rCPAdCB_JpdnWf2MUCr86TvgmnkAP96A8UM0gSG8W9Y8Udf_3si3017l0Pfn8DEstJA_MzEPh7jaoXpw4Bn_R1CctX3IaHFIqrbIOvs4C-CWaQeh43TH66WPqIPIazRQ6wTAKHSLZlMd9ngrXaMou4wGmu2sWEcgb1ga0WOteOWFdkTKnhf3gjjwxRmH3f4zZ4RsHCwuJdpFNSWGYWgS5zVN6zOHrTXCuBa0j6T7cniP9sRdVBSwzPbh3tqRt15I9h1YBbxlXGNF456QAAuEcS1TINqR5dRHn98_mBfNcm59GrHkn1Ck3jXxDAZsIOvD3fs7En3UYkQbb-zaoYq5v_ogILCItS8CEmqkE011IfRvdSZIbaRHSOYLi0OlEAmXo7rmBzPtJbbO1SN7q2sgFxHJgpSg2ZaBuuLhePjMFcRe1LCHK4DJzO_2jfL0_xgNxjbqaKcxM4GtDktvZPkQxHcVqvml14vG-b_DeWoPDRW1qyaLea4aRbj7MlguiTtIb0GXfVcfNWqVV6SQwhC3rwQ-_pZkhcL4j4EZuEEuJ6eVlk6fgYQaTR7NKRo4mIskIR1TONsBtHlKfszM9dZmdv-ztAKQ0XjfPDUWINe6GuderVTfY8eKysJ30r-ENSJzr5wzcOzQSPnfByxur4uaMmwptDrBE9cWwQZ0jfKt7A0SSVuYaWxtX3JNSvuMBNBaE4emDwTHrxnESjRGeHKbMPg6i1_uoSN8kwPuYHzg1gDTn4y2JZETL9aeUd7yarrnHmz1fF2gRpai6qSX3iGFkAz3hwo6ETEkqMLkls2Ojs14y1Gm2C4lXyZsM2Bd0xvVsHhrcyyukG_Xi121R4YxStwKkJ9wvPWru6rmXYJ1rwI7lBHiK8iMiIUEKqPKQH153ffL5y-pWyp7neZkmOr19yyeNt16dViH8qsFVYCRGbBwK9Otwkxsr9C5CGAmVRubtl1UHB27UCdTcEBuF83lB2CqLWW1c6Mnez-SKA03RK9-VGQeBIU2TKyLVe8OXhIzq_QLkg7VvJb27W5XMZwJl2117KzS-hHfE6VGzU_3AztXKxLuFs3A7nT-BnxHhtxWjpT0e8K8UcMkQ1PJcTr8qSdQQo2pwXB7SfQ6wBB3W9VD7OhxsTg3wxtjx1-f_-BSzzLBiwMsiA="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cbcd4086fde507d006adb1764c21c87d1a503c515568ea501",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cbcd4086fde507d006adb1764c21c87d1a503c515568ea501",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cbcd4086fde507d006adb1764c21c87d1a503c515568ea501",
+   "delta": "#48 asks about hosted-system availability, and Xena Patel’s expert question is already answered. Her recorded reply says TSI does not commit to a monthly uptime figure; it says nothing about key rotation. [[⟨id:4⟩]][[⟨id:3⟩]]\n\nI haven’t recorded the key-rotation statement as her answer. Which question was it for?"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cbcd4086fde507d006adb1764c21c87d1a503c515568ea501",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cbcd4086fde507d006adb1764c21c87d1a503c515568ea501",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12582,
+     "noCache": 3,
+     "cacheRead": 9482,
+     "cacheWrite": 3097
+    },
+    "outputTokens": {
+     "total": 194,
+     "text": 112,
+     "reasoning": 82
+    },
+    "raw": {
+     "input_tokens": 12582,
+     "input_tokens_details": {
+      "cache_write_tokens": 3097,
+      "cached_tokens": 9482
+     },
+     "output_tokens": 194,
+     "output_tokens_details": {
+      "reasoning_tokens": 82
+     },
+     "total_tokens": 12776
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cbcd4086fde507d006adb1761dc9087d1b5843b7bc4bc6e13",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

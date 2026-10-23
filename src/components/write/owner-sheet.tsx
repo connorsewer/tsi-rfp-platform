@@ -102,9 +102,9 @@ export function OwnerSheet({
         )}
         <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">
-            <SheetTitle>Question owners</SheetTitle>
+            <SheetTitle>Question writers</SheetTitle>
             <SheetDescription className="text-table">
-              Who writes each answer. {count(unassigned, "question")} of {total} {unassigned === 1 ? "has" : "have"} no owner. Each change goes on the record with your name.
+              Who writes each answer. {count(unassigned, "question")} of {total} {unassigned === 1 ? "has" : "have"} no writer. Each change goes on the record with your name.
             </SheetDescription>
           </SheetHeader>
 
@@ -113,7 +113,7 @@ export function OwnerSheet({
               Fill from domain owners
             </h3>
             <p className={HELP}>
-              Gives each question without an owner to the owner of its domain, read from the question&apos;s category. Questions that already have an owner keep them. A question whose domain has nobody on file stays unassigned.
+              Gives each question without a writer to the expert who owns its domain, read from the question&apos;s category. Questions that already have a writer keep them. A question whose domain has nobody on file stays unassigned.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Button
@@ -168,17 +168,17 @@ export function OwnerSheet({
                 placeholder="Choose which questions"
                 options={[
                   { value: "all", label: `Every question (${total})` },
-                  ...(unassigned > 0 && unassigned < total ? [{ value: "unassigned", label: `Every question without an owner (${unassigned})` }] : []),
+                  ...(unassigned > 0 && unassigned < total ? [{ value: "unassigned", label: `Every question without a writer (${unassigned})` }] : []),
                   ...sections.map((s) => ({ value: `section:${s.section}`, label: `${s.section} (${count(s.count, "question")})` })),
                 ]}
               />
               {(group === "all" || group.startsWith("section:")) && (
-                <p className={HELP}>{group === "all" ? "Includes questions that already have an owner, suggested or chosen." : "Every question in the section, including ones that already have an owner."}</p>
+                <p className={HELP}>{group === "all" ? "Includes questions that already have a writer, suggested or chosen." : "Every question in the section, including ones that already have a writer."}</p>
               )}
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={`${ids}-owner`} className={FIELD_LABEL}>
-                Owner
+                Writer
               </label>
               <ChoiceSelect
                 id={`${ids}-owner`}
@@ -203,7 +203,7 @@ export function OwnerSheet({
   return (
     <div className="flex items-center gap-2 text-meta">
       <span className="min-w-0 flex-1 truncate text-tertiary">
-        {unassigned === 0 ? "All have an owner" : `${assignedCount} of ${total} with an owner`}
+        {unassigned === 0 ? "All have a writer" : `${assignedCount} of ${total} with a writer`}
       </span>
       {sheet}
     </div>

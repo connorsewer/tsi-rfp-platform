@@ -27,6 +27,7 @@ import { recordReview } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { sentSinceCached, usedOf } from "@/lib/library/used";
+import { EntryTitle } from "@/components/library/entry-title";
 
 export const metadata = { title: "Review · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -60,7 +61,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         typeLabel(item.content_type),
         item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : null,
         item.line_of_business_tags.some((l) => l !== "OTHER") ? `${lobText(item.line_of_business_tags)} LOB` : null,
-        used ? `Used ${countGrouped(used, "time")}` : null,
+        used ? `${fmt(used)} used` : null,
         sentLine(queue.evidence.get(item.content_item_id)),
         detail!.sources.length ? countGrouped(detail!.sources.length, "source") : null,
         item.last_reviewed_at ? `Checked ${shortDate(item.last_reviewed_at)}${item.approver_id ? ` by ${actorName(item.approver_id, detail!.roster)}` : ""}` : null,
@@ -120,13 +121,13 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               <QueueRow
                 href={href(r.id)}
                 selected={r.id === currentId}
-                title={r.title}
+                title={<EntryTitle title={r.title} />}
                 titleAttr={r.title}
                 titleClassName="line-clamp-2"
                 meta={
                   <>
                     {r.trust === "review_needed" ? "In review" : r.trust === "stale" ? "Stale" : "Unreviewed"}
-                    {r.used ? ` · used ${fmt(r.used)}` : ""}
+                    {r.used ? ` · ${fmt(r.used)} used` : ""}
                     {r.heavy ? " · on the used-3x list" : ""}
                     {queue.evidence.has(r.id) ? ` · sent in ${countGrouped(queue.evidence.get(r.id)!.bids, "bid")}` : ""}
                   </>
@@ -150,7 +151,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
           <div className="flex max-w-[88ch] flex-col gap-4">
             <header className="flex flex-col gap-1.5">
               <WorkbenchHead
-                title={item.title}
+                title={<EntryTitle title={item.title} />}
                 aside={<TextLink href={`/content/${item.content_item_id}`}>Full record</TextLink>}
                 meta={
                   <>

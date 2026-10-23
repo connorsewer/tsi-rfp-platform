@@ -1,7 +1,7 @@
 "use client";
 
 import { Optional } from "@/components/tsi/form-field";
-import { count } from "@/lib/format/count";
+import { groupedNumber } from "@/lib/format/count";
 import { monthDay } from "@/lib/format/date";
 import { Copy, RotateCcw, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -33,6 +33,7 @@ import { FormError } from "@/components/tsi/form-error";
 import { DatePicker } from "@/components/tsi/date-picker";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { EntryTitle } from "@/components/library/entry-title";
 
 const trustWord = (t: string) => encode("trust", t).label;
 
@@ -217,7 +218,7 @@ function SendSheet({
               <ul className="flex max-h-40 flex-col gap-0.5 overflow-y-auto rounded-sm bg-surface-subtle px-2 py-1.5 text-table">
                 {items.map((i) => (
                   <li key={i.id} className="truncate" title={i.title}>
-                    {i.title}
+                    <EntryTitle title={i.title} />
                   </li>
                 ))}
               </ul>
@@ -491,11 +492,11 @@ export function LibraryUsedView({
                     className="block max-w-full truncate rounded-xs text-left font-medium outline-none hover:underline focus-visible:focus-ring"
                     title={`${r.title}\n${r.id}`}
                   >
-                    {r.title}
+                    <EntryTitle title={r.title} />
                   </button>
                   <span className="block truncate text-meta text-muted-foreground">
                     {label(r.content_type)} · version {r.version}
-                    {r.usage_count ? ` · used in ${count(r.usage_count, "RFP")}` : ""}
+                    {r.usage_count ? ` · ${groupedNumber(r.usage_count)} used` : ""}
                   </span>
                   {/* Below xl the Trust column is gone; the verdict reads under the title instead. */}
                   <span className="mt-0.5 block @xl:hidden">

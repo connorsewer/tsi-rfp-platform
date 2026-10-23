@@ -31,6 +31,7 @@ import { LeadInNote } from "@/components/write/lead-in-note";
 import { InstructionCheck } from "@/components/write/instruction-check";
 import type { PlacementState } from "@/lib/export/compliance-suggest";
 import { plainDetail } from "@/components/tsi/governance-map";
+import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
 
 type Mode = "writing" | "print";
 
@@ -139,7 +140,7 @@ export function DocumentView({
 
   const countLine = (
     <>
-      {print ? `${template} template` : total - drafted > 0 ? `${total - drafted} not drafted` : "Every answer has a draft"}
+      {print ? `${template} template` : total - drafted > 0 ? notDrafted(total - drafted) : EVERY_DRAFTED}
       {!print && draftAll?.running && " · drafting the rest now"}
     </>
   );

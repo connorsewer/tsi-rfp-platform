@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { docToMd, hasFormatting, mdToDoc, parseBlocks, parseInline, plainText, snippetText, spansToMd } from "./rich";
+import { docToMd, hasFormatting, headingOf, leadOf, mdToDoc, parseBlocks, parseInline, plainText, snippetText, spansToMd, tableMd } from "./rich";
 
 const roundTrip = (md: string) => docToMd(mdToDoc(md));
 
@@ -23,15 +23,22 @@ describe("parseInline", () => {
 });
 
 describe("parseBlocks", () => {
-  it("reads the import's bullets, numbers and nesting, and keeps single newlines inside a paragraph", () => {
+  it("reads the import's bullets, numbers and nesting, and makes each line its own paragraph (D-280)", () => {
     const blocks = parseBlocks("Intro line\nsecond line\n• One\n  • One a\n• Two\n\n1. First\n2. Second\n\nEnd");
     expect(blocks).toEqual([
-      { type: "p", text: "Intro line\nsecond line" },
+      { type: "p", text: "Intro line" },
+      { type: "p", text: "second line" },
       { type: "list", ordered: false, start: 1, items: [{ text: "One", children: [{ type: "list", ordered: false, start: 1, items: [{ text: "One a", children: [] }] }] }, { text: "Two", children: [] }] },
       { type: "list", ordered: true, start: 1, items: [{ text: "First", children: [] }, { text: "Second", children: [] }] },
       { type: "p", text: "End" },
     ]);
     expect(parseBlocks("-5% on renewal")).toEqual([{ type: "p", text: "-5% on renewal" }]);
+    // An imported Word table's rows are one table (D-278), the lines either side paragraphs.
+    expect(parseBlocks("Fees\nTier | Price\nGold | $10\nSee above.")).toEqual([
+      { type: "p", text: "Fees" },
+      { type: "table", header: false, rows: [["Tier", "Price"], ["Gold", "$10"]] },
+      { type: "p", text: "See above." },
+    ]);
   });
 });
 
@@ -39,14 +46,15 @@ describe("the editor round trip", () => {
   it("gives back the same text for what the import writes and what the editor writes", () => {
     for (const md of [
       "Plain answer.",
-      "Line one\nLine two\n\nNext paragraph.",
+      "Line one\n\nLine two\n\nNext paragraph.",
       "Intro\n• One\n  • One a\n• Two\nAfter the list",
       "1. First\n2. Second **bold** and *italic*",
-      "Tier | Price\nGold | $10\n\nSee [image 2] above.",
       "TSI is SOC 2 Type II certified [0b8c9d4e-1f2a-4b3c-9d8e-7f6a5b4c3d2e; 1b8c9d4e-1f2a-4b3c-9d8e-7f6a5b4c3d2e].",
       "***Both*** then **bold**.",
     ])
       expect(roundTrip(md)).toBe(md);
+    // D-280: a line the import joined with a single newline is a paragraph of its own once edited.
+    expect(roundTrip("Line one\nLine two")).toBe("Line one\n\nLine two");
   });
 
   it("writes bullets the import's way and moves spaces outside the marks", () => {
@@ -88,5 +96,94 @@ describe("a graphic in an answer (D-233)", () => {
     // Library text has no figures: the line stays words.
     expect(mdToDoc(md).content?.[1].type).toBe("paragraph");
     expect(plainText(md)).toBe("First.\n\n• a\n• b");
+  });
+});
+
+describe("headings inside an answer (D-276)", () => {
+  const md = "# Qualifications and Expertise\n\n## Healthcare Leadership Biographies\n\n**Angela Armstrong**\nTSI’s Angela Armstrong leads.";
+  it("reads '# ' and '## ' lines as headings, deeper marks as the smaller one, and leaves other #s as words", () => {
+    expect(parseBlocks(md).map((b) => (b.type === "heading" ? `h${b.level}:${b.text}` : b.type))).toEqual(["h1:Qualifications and Expertise", "h2:Healthcare Leadership Biographies", "p", "p"]);
+    expect(headingOf("### Deeper")).toEqual({ type: "heading", level: 2, text: "Deeper" });
+    expect(headingOf("#1 in the market")).toBeNull();
+    expect(headingOf("# ")).toBeNull();
+    expect(headingOf("Line with # inside")).toBeNull();
+    expect(headingOf("#1 ranked")).toBeNull();
+    expect(headingOf("# of FTEs: 40")).toBeNull();
+    expect(plainText("# of FTEs: 40")).toBe("# of FTEs: 40");
+    expect(headingOf("# 40 staff on the account")).toBeNull();
+    expect(headingOf("# 1,200")).toBeNull();
+    expect(headingOf("## 3. Staffing Plan")).toEqual({ type: "heading", level: 2, text: "3. Staffing Plan" });
+    expect(parseBlocks("Staff: # of FTEs is 40.").map((b) => b.type)).toEqual(["p"]);
+    // A heading line ends the paragraph above it even with no blank line between.
+    expect(parseBlocks("Intro.\n# Title\nBody.").map((b) => b.type)).toEqual(["p", "heading", "p"]);
+    expect(hasFormatting("# Title")).toBe(true);
+  });
+
+  it("goes through the editor and back unchanged, and the plain words drop the marks", () => {
+    const doc = mdToDoc(md);
+    expect(doc.content?.[0]).toMatchObject({ type: "heading", attrs: { level: 1 } });
+    // D-280: the line under the name is a paragraph of its own, so it comes back after a blank line.
+    expect(docToMd(doc)).toBe(md.replace("**\nTSI", "**\n\nTSI"));
+    expect(docToMd({ type: "doc", content: [{ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "One" }, { type: "hardBreak" }, { type: "text", text: "line" }] }] })).toBe("## One line");
+    expect(plainText(md)).toBe("Qualifications and Expertise\n\nHealthcare Leadership Biographies\n\nAngela Armstrong\nTSI’s Angela Armstrong leads.");
+  });
+});
+
+describe("tables in an answer (D-278)", () => {
+  const ref = "| Client name | ChristianaCare |\n| Contact | Inez Tarrach; 302-623-7019 |\n| Years served | 7 years |";
+  const staff = "| Role | Named lead |\n|---|---|\n| Client success manager | **Jennifer** MacDonald [abc] |\n| Analyst | Line one<br>Line two, a \\| pipe |";
+
+  it("reads stored rows as a table, the rule line as its header row", () => {
+    expect(parseBlocks(`Intro.\n\n${ref}\n\nAfter.`)).toEqual([
+      { type: "p", text: "Intro." },
+      { type: "table", header: false, rows: [["Client name", "ChristianaCare"], ["Contact", "Inez Tarrach; 302-623-7019"], ["Years served", "7 years"]] },
+      { type: "p", text: "After." },
+    ]);
+    expect(parseBlocks(staff)).toEqual([
+      { type: "table", header: true, rows: [["Role", "Named lead"], ["Client success manager", "**Jennifer** MacDonald [abc]"], ["Analyst", "Line one\nLine two, a | pipe"]] },
+    ]);
+    // A table ends the paragraph above it even with no blank line between.
+    expect(parseBlocks(`Intro.\n${ref}`).map((b) => b.type)).toEqual(["p", "table"]);
+    expect(hasFormatting(ref)).toBe(true);
+  });
+
+  it("takes two lines or more: a stray pipe, one 'Label | value' line or one '| … |' line stays words", () => {
+    for (const md of ["Pick A | B as you like.", "Label | value", "| just one line |", "Yes | No\n\nMaybe | so"]) expect(parseBlocks(md).every((b) => b.type === "p")).toBe(true);
+    // The library's own rows need the same cells line after line: prose with pipes rarely has that.
+    for (const md of ["Phone | 555-0100\nHours | 9 to 5 | weekdays", "Choose A | B or C.\nThen D | E | F."]) expect(parseBlocks(md).every((b) => b.type === "p")).toBe(true);
+    // Deliberate (Design, 22 Oct): two short lines with the same cells are a table, as the library's own rows are,
+    // and the words after them stay words.
+    expect(parseBlocks("Name | Title\nJoel | President\nJoel signs every TSI proposal.").map((b) => b.type)).toEqual(["table", "p"]);
+  });
+
+  it("reads the library's own rows as a table: two columns are labels and values, wider ones have a header", () => {
+    const [two] = parseBlocks("Client Name | Toyota Financial Services\nAddress | 6565 Headquarters Drive");
+    expect(two).toEqual({ type: "table", header: false, rows: [["Client Name", "Toyota Financial Services"], ["Address", "6565 Headquarters Drive"]] });
+    const [three] = parseBlocks("Type | Limits | \nGL | Each | $1M");
+    expect(three).toEqual({ type: "table", header: true, rows: [["Type", "Limits", ""], ["GL", "Each", "$1M"]] });
+  });
+
+  it("goes through the editor and back as stored rows, a library row as the stored form", () => {
+    for (const md of [ref, staff, `Intro.\n\n${staff}\n\nAfter.`]) expect(roundTrip(md)).toBe(md);
+    expect(roundTrip("Facility | Address\nDallas | 4099 McEwen Road")).toBe("| Facility | Address |\n| Dallas | 4099 McEwen Road |");
+    const doc = mdToDoc(staff);
+    expect(doc.content?.[0].content?.[0].content?.map((c) => c.type)).toEqual(["tableHeader", "tableHeader"]);
+    expect(tableMd({ header: false, rows: [["a"], ["b", "c"]] })).toBe("| a |  |\n| b | c |");
+  });
+
+  it("gives the plain words without the table's marks", () => {
+    expect(plainText(staff)).toBe("Role | Named lead\nClient success manager | Jennifer MacDonald [abc]\nAnalyst | Line one Line two, a | pipe");
+    expect(plainText("Facility | Address\nDallas | Road")).toBe("Facility | Address\nDallas | Road");
+  });
+});
+
+describe("a Lead in an answer (D-278)", () => {
+  it("reads its line, goes through the editor and back, and the plain words drop the mark", () => {
+    const md = "[[style:lead]] TSI has served hospital systems for a decade.\n\nBody.";
+    expect(parseBlocks(md)[0]).toEqual({ type: "lead", text: "TSI has served hospital systems for a decade." });
+    expect(leadOf("[[style:lead]]")).toBeNull();
+    expect(mdToDoc(md).content?.[0].type).toBe("lead");
+    expect(roundTrip(md)).toBe(md);
+    expect(plainText(md)).toBe("TSI has served hospital systems for a decade.\n\nBody.");
   });
 });

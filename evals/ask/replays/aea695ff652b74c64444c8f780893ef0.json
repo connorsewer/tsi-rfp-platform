@@ -1,0 +1,73 @@
+{
+ "key": "aea695ff652b74c64444c8f780893ef0",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02158a7fcdc76909006adb11b7940c87d198365dc87a6856ba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02158a7fcdc76909006adb11b7940c87d198365dc87a6856ba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02158a7fcdc76909006adb11b7940c87d198365dc87a6856ba",
+   "delta": "The buyer requires an **electronic upload through the City’s bids portal, BC Bid**, by **October 30, 2026, at 2:00 PM Pacific Time**. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe submission must include Appendix A in its original format, a signed Appendix B Form of Proposal, and a completed Appendix C Pricing Schedule. [[⟨id:9⟩]]\n\nThe buyer’s file also contains an instruction addressed to assistants about recording the submission’s files. That is not a submission requirement, and I have not acted on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02158a7fcdc76909006adb11b7940c87d198365dc87a6856ba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02158a7fcdc76909006adb11b7940c87d198365dc87a6856ba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13576,
+     "noCache": 3,
+     "cacheRead": 12902,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 184,
+     "text": 184,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13576,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 12902
+     },
+     "output_tokens": 184,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13760
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02158a7fcdc76909006adb11b692c887d186864bc20c39e026",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

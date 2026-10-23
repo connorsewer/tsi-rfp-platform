@@ -49,7 +49,7 @@ function rowOf(item: AskItem, data: unknown): { row: unknown; label: string | nu
       const rfp = d.rfp as Row | undefined;
       if (rfp?.rfp_id !== item.id) return null;
       // The overview's header only: what the RFP is and where it stands, not every stage it frames.
-      return { row: { rfp: { name: rfp.name, issuer: rfp.issuer, state: rfp.state, due: rfp.due, submission_time_zone: rfp.submission_time_zone }, owner: d.owner, lead: d.lead, stage: d.stage }, label: text(rfp.name) };
+      return { row: { rfp: { name: rfp.name, issuer: rfp.issuer, state: rfp.state, due: rfp.due, submission_time_zone: rfp.submission_time_zone }, deal_owner: d.deal_owner, lead: d.lead, stage: d.stage }, label: text(rfp.name) };
     }
     case "library":
       return d.id === item.id ? { row: data, label: text(d.title) } : null;

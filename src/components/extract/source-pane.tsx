@@ -11,7 +11,7 @@ import type { PageEvidence } from "@/lib/evidence/load";
 import type { FileReadView, RequirementView } from "@/lib/extract/requirements-view";
 import type { PassageMark, SourcePages } from "@/lib/extract/source-pages";
 import { cn } from "@/lib/utils";
-import { ACTIVE_CLASS, MarkLegend, PdfPage, TEXT_MARK_CLASS, usePdf, type Overlay } from "./pdf-page";
+import { ACTIVE_CLASS, MarkLegend, PdfPage, TEXT_MARK_CLASS, paintOf, usePdf, type Overlay, type Paint } from "./pdf-page";
 
 /**
  * D-196: the RFP beside its requirements list. On a wide page the file's page sits
@@ -112,7 +112,7 @@ function PageTurn({ page, pages, onPage }: { page: number; pages: number | null;
 }
 
 /** A file without pages: its passages in order, marked the same way, each selecting its row. */
-function TextPassages({ src, overlays, active, onPick }: { src: SourcePages; overlays: Overlay[]; active: ReadonlySet<string>; onPick?: (row: string) => void }) {
+function TextPassages({ src, overlays, active, onPick, picked, onPaint }: { src: SourcePages; overlays: Overlay[]; active: ReadonlySet<string>; onPick?: (row: string) => void; picked?: ReadonlySet<string>; onPaint?: (paint: Paint) => void }) {
   const text = new Map(src.passages.map((p) => [p.id, p] as const));
   return (
     <ol className="flex flex-col gap-1">
@@ -125,11 +125,18 @@ function TextPassages({ src, overlays, active, onPick }: { src: SourcePages; ove
             {p.text}
           </>
         );
-        const look = cn("block w-full rounded-[2px] px-2 py-1 text-left text-table text-pretty", TEXT_MARK_CLASS[o.mark], o.mark === "unlisted" && "text-muted-foreground", active.has(o.id) && ACTIVE_CLASS);
+        const look = cn("block w-full rounded-[2px] px-2 py-1 text-left text-table text-pretty", TEXT_MARK_CLASS[o.mark], o.mark === "unlisted" && "text-muted-foreground", picked?.has(o.id) && "bg-selection", active.has(o.id) && ACTIVE_CLASS);
         return (
           <li key={o.id} data-passage={o.id} data-label={o.says}>
             {row && onPick ? (
-              <button type="button" aria-pressed={active.has(o.id)} onClick={() => onPick(row)} className={cn(look, "cursor-pointer focus-visible:focus-ring")}>
+              <button type="button" aria-pressed={active.has(o.id)} onClick={(e) => {
+                const paint = onPaint ? paintOf(e, row) : null;
+                if (paint) {
+                  // Shift would also stretch the page's text selection over the run.
+                  window.getSelection()?.removeAllRanges();
+                  onPaint!(paint);
+                } else onPick(row);
+              }} className={cn(look, "cursor-pointer focus-visible:focus-ring")}>
                 {body}
               </button>
             ) : (
@@ -151,12 +158,18 @@ export function SourcePane({
   onPick,
   only,
   onFile,
+  picked,
+  onPaint,
 }: {
   rfpId: string;
   files: FileReadView[];
   rows: RequirementView[];
   active: RequirementView | null;
   onPick: (row: string) => void;
+  /** The rows picked for the bar; their passages show picked. */
+  picked?: ReadonlySet<string>;
+  /** Writers only: picking passages on the page picks their rows in the list. */
+  onPaint?: (paint: Paint) => void;
   /** The one file the list is narrowed to: its pages show. */
   only?: string | null;
   /** A file picked here; the list follows it while it is narrowed to one file. */
@@ -177,6 +190,7 @@ export function SourcePane({
   const pdf = usePdf(width > 0 && src?.shape === "pdf" && fileId ? fileUrl(rfpId, fileId) : null);
   const page = own?.page ?? pageOf(src, active) ?? 1;
   const lit = useMemo(() => new Set(active?.passages ?? []), [active]);
+  const pickedPassages = useMemo(() => new Set(rows.filter((r) => picked?.has(r.id)).flatMap((r) => r.passages)), [rows, picked]);
   const [drawn, setDrawn] = useState(0);
 
   // The selected row's words come into view once the page is drawn.
@@ -214,16 +228,21 @@ export function SourcePane({
         <span className="ml-auto" />
         {src?.shape === "pdf" && <PageTurn page={page} pages={src.pages} onPage={(n) => hold({ page: n })} />}
       </div>
-      <MarkLegend className="shrink-0 border-b border-border bg-surface px-3 py-1.5" text={src?.shape === "text"} />
+      <MarkLegend className="shrink-0 border-b border-border bg-surface px-3 py-1.5" text={src?.shape === "text"} picking={!!onPaint} />
+      {onPaint && !picked?.size && (
+        <p className="shrink-0 border-b border-border bg-surface px-3 py-1.5 text-meta text-muted-foreground">
+          {src?.shape === "pdf" ? "Drag a box over passages, Ctrl-click one, or Shift-click to pick a run. Picked rows show in the list." : "Ctrl-click a passage, or Shift-click to pick a run. Picked rows show in the list."}
+        </p>
+      )}
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto p-3">
         <div ref={frame} className="w-full">
           {pdf.error ? (
             <p className="text-table text-muted-foreground">{pdf.error}</p>
           ) : src?.shape === "text" ? (
-            <TextPassages src={src} overlays={overlays} active={lit} onPick={onPick} />
+            <TextPassages src={src} overlays={overlays} active={lit} onPick={onPick} picked={pickedPassages} onPaint={onPaint} />
           ) : pdf.doc ? (
             <div className="shadow-sm">
-              <PdfPage doc={pdf.doc} page={page} width={width} overlays={overlays} active={lit} onPick={onPick} onDrawn={() => setDrawn((n) => n + 1)} label={`${file?.name ?? "The file"}, page ${page}`} />
+              <PdfPage doc={pdf.doc} page={page} width={width} overlays={overlays} active={lit} onPick={onPick} picked={pickedPassages} onPaint={onPaint} onDrawn={() => setDrawn((n) => n + 1)} label={`${file?.name ?? "The file"}, page ${page}`} />
             </div>
           ) : (
             <p className="text-meta text-muted-foreground">Opening {file?.name}…</p>

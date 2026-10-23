@@ -1,0 +1,73 @@
+{
+ "key": "d8df292b9d3c672b026356338ffbbb4b",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c9f32bb273e0057006adb17706d9087d1b10bea92df2d1600",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c9f32bb273e0057006adb17706d9087d1b10bea92df2d1600",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c9f32bb273e0057006adb17706d9087d1b10bea92df2d1600",
+   "delta": "Press the card to have Signet read the Cedar Plains RFP and suggest questions about what it leaves unclear. The suggestions will appear on Q&A after the run finishes; none have been added yet. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c9f32bb273e0057006adb17706d9087d1b10bea92df2d1600",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c9f32bb273e0057006adb17706d9087d1b10bea92df2d1600",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8019,
+     "noCache": 3,
+     "cacheRead": 7802,
+     "cacheWrite": 214
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8019,
+     "input_tokens_details": {
+      "cache_write_tokens": 214,
+      "cached_tokens": 7802
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8097
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c9f32bb273e0057006adb176f661887d19a73719d97db43d9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
