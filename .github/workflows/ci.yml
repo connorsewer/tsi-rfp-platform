@@ -132,7 +132,7 @@ jobs:
       # drop any entry whose file, config or dependency tree differs. Restored after npm ci, which
       # empties node_modules; the ESLint cache lives outside the checkout so it never lands in it.
       - if: steps.plan.outputs.full == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             tsconfig.tsbuildinfo
@@ -184,7 +184,7 @@ jobs:
           echo "image=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
       - if: steps.plan.outputs.full == 'true'
         id: browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
@@ -192,7 +192,7 @@ jobs:
         run: npx playwright install chromium
       - if: steps.plan.outputs.full == 'true'
         id: debs
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/playwright-debs
           key: playwright-debs-${{ steps.playwright.outputs.version }}-${{ steps.playwright.outputs.image }}
