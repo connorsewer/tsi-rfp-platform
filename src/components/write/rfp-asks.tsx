@@ -124,7 +124,7 @@ export function RfpAsks({ view, part, rfpId, acts }: { view: RfpAsksView; part: 
 
   // Only what Signet read is "Signet's read"; a person's word is counted apart from it.
   const counts = [
-    covered.length > 0 && `Signet's read: ${covered.length === ticked.length ? `all ${covered.length}` : covered.length} look covered`,
+    covered.length > 0 && `Signet's read: ${covered.length === ticked.length ? `all ${covered.length}` : covered.length} look covered by the ${part}`,
     done.length > 0 && `${done.length} done in Word`,
     confirmed.length > 0 && `${confirmed.length} confirmed by a person`,
   ]
@@ -314,7 +314,7 @@ export function RfpAsks({ view, part, rfpId, acts }: { view: RfpAsksView; part: 
         <details className="group/met" open={open.length === 0 ? false : undefined}>
           <summary className="flex w-fit cursor-pointer items-baseline gap-1 rounded-xs text-meta text-muted-foreground outline-none select-none focus-visible:focus-ring">
             <ChevronRight aria-hidden className="size-3 shrink-0 translate-y-0.5 text-tertiary transition-transform group-open/met:rotate-90" />
-            {[covered.length > 0 && `${covered.length} look covered`, done.length > 0 && `${done.length} done in Word`, confirmed.length > 0 && `${confirmed.length} confirmed by a person`].filter(Boolean).join(" · ")}
+            {[covered.length > 0 && `${covered.length} look covered by the ${part}`, done.length > 0 && `${done.length} done in Word`, confirmed.length > 0 && `${confirmed.length} confirmed by a person`].filter(Boolean).join(" · ")}
           </summary>
           <ul className="mt-1 flex flex-col">
             {[...covered, ...done, ...confirmed].map((a) => (
