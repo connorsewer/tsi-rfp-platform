@@ -50,7 +50,7 @@ export const writersIn = <P extends { writes?: boolean }>(roster: P[]): P[] => (
  */
 export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, roster, compact, bare, open: controlledOpen, onOpenChange, addPerson }: OwnerFormProps) {
   const [ownOpen, setOwnOpen] = useState(false);
-  // `?assign=1` opens the RFP frame's dialog, so "Assign an owner and lead" in the stage bar opens it in place.
+  // `?assign=1` opens the RFP frame's dialog, so "Assign a deal owner and lead" in the stage bar opens it in place.
   const [assignParam, setAssignParam] = useQueryState("assign");
   const controlled = controlledOpen !== undefined;
   const open = controlled ? controlledOpen : ownOpen || assignParam === "1";

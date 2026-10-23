@@ -65,7 +65,7 @@ export function OwnerInlineForm({
         <div className="mt-5 grid max-w-xl gap-4 @xl:grid-cols-2">
           {(
             [
-              ["opportunity_owner_id", "Opportunity owner", "Accountable for the pursuit", owner, setOwner],
+              ["opportunity_owner_id", "Deal owner", "The salesperson on the deal", owner, setOwner],
               ["rfp_lead_id", "RFP lead", "Runs the response day to day", lead, setLead],
             ] as const
           ).map(([name, text, help, value, set]) => (

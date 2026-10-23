@@ -64,7 +64,7 @@ export function RfpMoreMenu({
   rfpId: string;
   rfpName: string;
   details?: RfpDetailsEdit | null;
-  /** Offer "Change owner, lead or writer": a writer on an open RFP. */
+  /** Offer "Change deal owner, lead or writer": a writer on an open RFP. */
   assign?: boolean;
   /** Offer "How this stage works": an open RFP (a closed one has no work left to teach). */
   guide?: boolean;

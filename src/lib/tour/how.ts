@@ -32,5 +32,5 @@ export const atLeast = (role: Role, least: Role) => ROLE_ORDER.indexOf(role) >= 
 const WHO: Record<Role, string> = { viewer: "anyone", writer: "a writer or a super admin", super_admin: "a super admin" };
 export const whoWords = (role: Role) => WHO[role];
 
-/** One way as a person reads it: "More for this RFP › Change owner, lead or writer". */
+/** One way as a person reads it: "More for this RFP › Change deal owner, lead or writer". */
 export const pressLine = (press: readonly Press[]) => press.map((p) => p.name).join(" › ");

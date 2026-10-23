@@ -208,7 +208,7 @@ const PRACTICE: TourStep[] = [
     title: "Take the lead",
     body: "Someone leads every bid. Use Assign a deal owner and lead in Who's on it and make yourself the RFP lead.",
     anchor: "[data-tour='who']",
-    names: ["Assign an owner and lead", "Who's on it"],
+    names: ["Assign a deal owner and lead", "Who's on it"],
     task: { key: "lead", label: "Make yourself the lead" },
   },
   {
