@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { AnswerFigure } from "@/components/exhibits/figure-slot";
-import { parseBlocks, parseInline, type ListBlock } from "@/lib/text/rich";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { parseBlocks, parseInline, type ListBlock, type TableBlock } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 
 /**
@@ -54,9 +55,42 @@ function RichList({ list, leaf }: { list: ListBlock; leaf?: Leaf }) {
   );
 }
 
+/** D-278. A table in an answer: the header row when it has one, otherwise a label column in bold. */
+function RichTable({ table, leaf, className }: { table: TableBlock; leaf?: Leaf; className?: string }) {
+  const head = table.header ? table.rows[0] : null;
+  const rows = table.header ? table.rows.slice(1) : table.rows;
+  const labels = !table.header && table.rows.some((r) => r.length > 1);
+  return (
+    <Table frameClassName={className} className="font-sans text-body">
+      {head && (
+        <TableHeader>
+          <TableRow>
+            {head.map((cell, c) => (
+              <TableHead key={c} className="h-auto py-1.5 align-top text-body font-semibold whitespace-pre-wrap text-foreground">
+                <RichInline text={cell} leaf={leaf} />
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+      )}
+      <TableBody>
+        {rows.map((row, r) => (
+          <TableRow key={r}>
+            {row.map((cell, c) => (
+              <TableCell key={c} top className={cn("whitespace-pre-wrap", labels && c === 0 && "font-semibold")}>
+                <RichInline text={cell} leaf={leaf} />
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
 /**
- * Paragraphs, headings (D-276), lists and the graphics placed in an answer (D-233). `paragraph` replaces the default
- * `<p>` for pages that do more with a paragraph (the Library's tables); it gets the paragraph's text
+ * Paragraphs, headings (D-276), Leads and tables (D-278), lists and the graphics placed in an answer
+ * (D-233). `paragraph` replaces the default `<p>` for pages that do more with a paragraph; it gets the paragraph's text
  * and renders it itself. A graphic reads the RFP's graphics from the page (`FiguresProvider`).
  */
 export function RichBlocks({ text, leaf, paragraph, blockClassName = "mb-4 last:mb-0" }: { text: string; leaf?: Leaf; paragraph?: (text: string, key: string) => ReactNode; blockClassName?: string }) {
@@ -67,6 +101,13 @@ export function RichBlocks({ text, leaf, paragraph, blockClassName = "mb-4 last:
           <div key={i} className={blockClassName}>
             <AnswerFigure id={b.id} />
           </div>
+        ) : b.type === "table" ? (
+          <RichTable key={i} table={b} leaf={leaf} className={blockClassName} />
+        ) : b.type === "lead" ? (
+          // D-278: an opening line, a step up from the body text.
+          <p key={i} data-lead="" className={cn("font-sans text-title text-foreground", blockClassName)}>
+            <RichInline text={b.text} leaf={leaf} />
+          </p>
         ) : b.type === "heading" ? (
           // D-276: a heading inside the text. A paragraph, not an <h1>, so the page's own headings keep their order.
           <p key={i} data-heading={b.level} className={cn("font-sans font-semibold text-foreground", b.level === 1 ? "text-title" : "text-title-sm", blockClassName)}>
