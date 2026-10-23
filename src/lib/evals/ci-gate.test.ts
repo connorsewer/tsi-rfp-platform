@@ -75,7 +75,7 @@ describe("the eval step in CI (D-116)", () => {
   });
 
   describe("drafting (D-187)", () => {
-    const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, prompt_hash: "h", ...over });
+    const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, prompt_hash: "h", ...over });
 
     it("warns, never fails, when a question isn't stored", () => {
       const r = gate(FloorsSchema.parse({ extraction: {}, judge: {}, draft: { citation_validity: 0.99 } }), [], null, [], d({ not_stored: 3, citation_validity: null }));
@@ -90,6 +90,14 @@ describe("the eval step in CI (D-116)", () => {
       const held = FloorsSchema.parse({ extraction: {}, judge: {}, draft: { citation_validity: 0.95, max_blocked_claims: 0, max_uncaught_blocked_claims: 0, recorded: { at: "2026-10-10", prompt_hash: "h" } } });
       expect(gate(held, [], null, [], d()).failures).toEqual(["Drafting citations in the frozen set 90% (at least 95%)", "Drafting blocked claims 1 (at most 0)"]);
       expect(gate(held, [], null, [], d({ uncaught_blocked_claims: 1 })).failures).toContain("Drafting blocked claims the checks missed 1 (at most 0)");
+    });
+
+    it("holds client references as tables and no table elsewhere (D-279)", () => {
+      const held = FloorsSchema.parse({ extraction: {}, judge: {}, draft: { min_reference_tables: 2, max_stray_tables: 0 } });
+      expect(gate(held, [], null, [], d()).failures).toEqual([]);
+      expect(gate(held, [], null, [], d({ reference_tables: 0, reference_tables_cited: 0 })).failures).toEqual(["Drafting client references as tables 0, 0 citing in their first row (at least 2)"]);
+      expect(gate(held, [], null, [], d({ reference_tables_cited: 1 })).failures).toEqual(["Drafting client references as tables 2, 1 citing in their first row (at least 2)"]);
+      expect(gate(held, [], null, [], d({ stray_tables: 1 })).failures).toEqual(["Drafting tables outside client references 1 (at most 0)"]);
     });
 
     it("refuses a drafting floor it doesn't know", () => {

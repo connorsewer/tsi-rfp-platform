@@ -3,60 +3,59 @@
   "task_version": "1.10.0",
   "prompt_hash": "ddba0240251026f56cb2e1fa1c75bf549b0a08f44e3373dec3250ade414d9824",
   "provider": "openai",
-  "recorded_at": "2026-10-23T05:07:32.268Z",
-  "cost_usd": 0.0180495,
+  "recorded_at": "2026-10-23T05:38:23.599Z",
+  "cost_usd": 0.012858399999999999,
   "output": {
     "status": "ok",
     "result": {
-      "response_text": "TSI Canada develops a client-specific collection work plan based on the requirements and composition of the referred portfolio [450ee2d1-5902-411d-857e-193a5c8ec52f]. TSI’s collection approach combines its practices with SGI’s requirements, providing a basis for following any account-treatment instructions SGI specifies [8ee19888-2b3e-4b2b-943e-f29acbd95d7f]. TSI accepts payments by mail, phone and online [5d79a59f-9549-499e-92e8-0c4681a5d0a6]. TSI retains debtor correspondence, financial transactions and other documentation pertinent to each account [993272ea-1d07-4022-9ba1-a603e8142e79].",
+      "response_text": "TSI Canada develops collection work plans for each client portfolio based on the client’s requirements and the portfolio’s makeup.[450ee2d1-5902-411d-857e-193a5c8ec52f] TSI’s collection approach combines its best practices with client requirements.[8ee19888-2b3e-4b2b-943e-f29acbd95d7f] For payment collection, TSI accepts payments by mail, phone and online, including cheques, money orders, credit or debit cards, wires and ACH.[5d79a59f-9549-499e-92e8-0c4681a5d0a6] TSI retains copies of debtor correspondence, financial transactions and other account documentation.[993272ea-1d07-4022-9ba1-a603e8142e79]",
       "claims": [
         {
-          "claim_text": "TSI Canada develops client-specific collection work plans based on portfolio requirements and composition.",
+          "claim_text": "TSI Canada develops collection work plans for each client portfolio based on the client’s requirements and the portfolio’s makeup.",
           "source_ids": [
             "450ee2d1-5902-411d-857e-193a5c8ec52f"
           ],
-          "support_class": "direct_source"
+          "support_class": "normalized_source"
         },
         {
-          "claim_text": "TSI’s collection approach combines its practices with client requirements.",
+          "claim_text": "TSI’s collection approach combines its best practices with client requirements.",
           "source_ids": [
             "8ee19888-2b3e-4b2b-943e-f29acbd95d7f"
           ],
           "support_class": "direct_source"
         },
         {
-          "claim_text": "TSI accepts payments by mail, phone and online.",
+          "claim_text": "TSI accepts payments by mail, phone and online, including cheques, money orders, credit or debit cards, wires and ACH.",
           "source_ids": [
             "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
           ],
-          "support_class": "direct_source"
+          "support_class": "normalized_source"
         },
         {
-          "claim_text": "TSI retains debtor correspondence, financial transactions and other documentation pertinent to an account.",
+          "claim_text": "TSI retains copies of debtor correspondence, financial transactions and other account documentation.",
           "source_ids": [
             "993272ea-1d07-4022-9ba1-a603e8142e79"
           ],
-          "support_class": "direct_source"
+          "support_class": "normalized_source"
         }
       ],
       "confidence_profile": {
-        "source_support": 0.73,
+        "source_support": 0.82,
         "requirement_coverage": 0.35,
-        "freshness": 0.5,
+        "freshness": 0.45,
         "promise_risk": 0.2,
-        "overall": 0.43
+        "overall": 0.45
       },
       "unsupported_inferences": [],
       "required_domain_reviews": [
-        "TSI Canada collections operations: confirm the account-location process, equal-treatment rules and SGI-directed exceptions.",
-        "TSI Canada performance owner: provide substantiated performance measures and an expected recovery rate for SGI’s debt types."
+        "Confirm the proposed account-location and collection procedures for SGI’s debt types.",
+        "Validate a defensible performance measure and expected recovery rate before adding either to the proposal."
       ],
       "open_questions": [
-        "What types of debt and account characteristics will SGI refer?",
-        "What account-location methods and standard recovery steps can TSI Canada substantiate?",
-        "Can TSI confirm that it treats all outstanding referred accounts equally unless SGI specifies otherwise?",
-        "What substantiated level of performance and expected recovery rate apply to these accounts?",
-        "The requirement ends at “Describe ho”; what is the remainder of the question?"
+        "What types of debt will SGI assign, and what is the complete wording after the truncated 'Describe ho'?",
+        "What account-location methods can TSI commit to for SGI referrals?",
+        "Can TSI commit to treating all outstanding SGI accounts equally unless SGI specifies otherwise, and how will SGI’s exceptions be applied?",
+        "What relevant performance results and expected recovery rate can TSI substantiate for these debt types?"
       ]
     },
     "failure": null

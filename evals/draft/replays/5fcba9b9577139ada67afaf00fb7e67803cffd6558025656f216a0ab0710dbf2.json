@@ -3,18 +3,18 @@
   "task_version": "1.10.0",
   "prompt_hash": "5fcba9b9577139ada67afaf00fb7e67803cffd6558025656f216a0ab0710dbf2",
   "provider": "openai",
-  "recorded_at": "2026-10-23T05:07:18.319Z",
-  "cost_usd": 0.0070545,
+  "recorded_at": "2026-10-23T05:38:10.296Z",
+  "cost_usd": 0.0026420000000000003,
   "output": {
     "status": "cannot_complete_safely",
     "result": null,
     "failure": {
       "reason_code": "missing_source",
-      "summary": "The supplied sources do not establish that TSI hosts data in Canada. Answering the requirement affirmatively would require inventing a TSI fact.",
+      "summary": "The supplied sources do not establish that TSI hosts data in Canada. Confirming compliance would require inventing a hosting-location fact.",
       "missing_inputs": [
-        "Current, authoritative confirmation of where TSI would host Saskatchewan Government Insurance data, including any applicable third-party hosting locations."
+        "Evidence identifying where TSI would host Saskatchewan Government Insurance data and confirming whether all required data hosting is in Canada."
       ],
-      "required_human_action": "Confirm and document the proposed data-hosting location before drafting a compliance response."
+      "required_human_action": "Obtain and review TSI's proposed data-hosting locations before drafting a compliance response."
     }
   }
 }

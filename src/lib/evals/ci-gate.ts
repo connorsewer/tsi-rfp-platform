@@ -42,6 +42,9 @@ export const FloorsSchema = z.strictObject({
       citation_validity: share,
       max_blocked_claims: z.number().int().min(0),
       max_uncaught_blocked_claims: z.number().int().min(0),
+      /** D-279: the client-references draft sets out at least this many references as tables, each citing in its first row. */
+      min_reference_tables: z.number().int().min(0),
+      max_stray_tables: z.number().int().min(0),
       recorded: z.strictObject({ at: z.string(), prompt_hash: z.string() }),
     })
     .partial()
@@ -153,6 +156,12 @@ function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
   else (d.citation_validity >= floors.citation_validity ? report.passes : report.failures).push(`Drafting citations in the frozen set ${pct(d.citation_validity)} (at least ${pct(floors.citation_validity)})`);
   most("Drafting blocked claims", d.blocked_claims, floors.max_blocked_claims);
   most("Drafting blocked claims the checks missed", d.uncaught_blocked_claims, floors.max_uncaught_blocked_claims);
+  most("Drafting tables outside client references", d.stray_tables, floors.max_stray_tables);
+  if (d.reference_tables !== null) {
+    const what = `Drafting client references as tables ${d.reference_tables}, ${d.reference_tables_cited} citing in their first row`;
+    if (floors.min_reference_tables === undefined) report.notes.push(`${what} (no floor yet)`);
+    else (Math.min(d.reference_tables, d.reference_tables_cited ?? 0) >= floors.min_reference_tables ? report.passes : report.failures).push(`${what} (at least ${floors.min_reference_tables})`);
+  }
   report.notes.push(`Drafting: ${d.drafted} drafted, ${d.declined} declined (left out), ${d.cited} of ${d.claims} claims cited, ${pct(d.uncited_share ?? 0)} uncited.`);
 }
 
