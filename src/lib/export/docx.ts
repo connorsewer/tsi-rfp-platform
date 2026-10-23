@@ -7,7 +7,7 @@ import { bandFor, weakestCheck } from "@/lib/draft/confidence";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
-import { DARK, GREY, brandedDocx, figureParagraph, heading, para, sectionHeading, taggedBody, text } from "./word";
+import { DARK, type BodyPart, GREY, brandedDocx, figureParagraph, heading, para, sectionHeading, taggedBody, text } from "./word";
 import { headingsToWrite, headingWords, inDocumentOrder, levelOf, printedOutline, questionLevel } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
@@ -81,7 +81,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     if (last) return last.file;
   }
 
-  const children: Paragraph[] = [];
+  const children: BodyPart[] = [];
   const fix = labelFixer(db, rfp_id);
   const printed = printedLabels(db, rfp_id);
   // A heading is written once, above the first approved answer under it; one with nothing approved under it waits.

@@ -9,7 +9,8 @@
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 /** An app path as a tool returns it: `/rfps/…/plan`, `/content/…?v=2#q-12`. */
 const APP_PATH = /^\/(?!\/)[\w\-./[\]?=&%#:]{0,300}$/;
-export const CITE = /\[\[([^[\]\s]{1,300})\]\]/g;
+/** `[[style:…]]` is an answer's paragraph style (D-278), never a citation. */
+export const CITE = /\[\[(?!style:)([^[\]\s]{1,300})\]\]/g;
 
 const pathOnly = (path: string) => path.replace(/[?#].*$/, "").replace(/(.)\/$/, "$1");
 
