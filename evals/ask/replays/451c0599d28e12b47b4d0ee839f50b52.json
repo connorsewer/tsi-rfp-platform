@@ -1,0 +1,73 @@
+{
+ "key": "451c0599d28e12b47b4d0ee839f50b52",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_mokbaGn7kIYZNmCcZxnx9xZS",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_mokbaGn7kIYZNmCcZxnx9xZS",
+   "delta": "{\"words\":\"start new RFP received by email intake email files convert RFP\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_mokbaGn7kIYZNmCcZxnx9xZS"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_mokbaGn7kIYZNmCcZxnx9xZS",
+   "toolName": "app_help",
+   "input": "{\"words\":\"start new RFP received by email intake email files convert RFP\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_067bcd847c96104e006adadcbe906887d189214143206974b3"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11696,
+     "noCache": 3,
+     "cacheRead": 8899,
+     "cacheWrite": 2794
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11696,
+     "input_tokens_details": {
+      "cache_write_tokens": 2794,
+      "cached_tokens": 8899
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11726
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_067bcd847c96104e006adadcbda0c087d196a6e718ee212462",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "d3fbd4e1d6e997824530a1c344b4a602",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06a7ae70b6c20d78006adadb6a46c087d18c086fefa1f7ec3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a7ae70b6c20d78006adadb6a46c087d18c086fefa1f7ec3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06a7ae70b6c20d78006adadb6a46c087d18c086fefa1f7ec3d",
+   "delta": "#34 is the fourth question in **Section 3, Information security** on Document. It’s assigned to you and has no draft yet. [[/rfps/⟨id:1⟩/drafting/document]]\n\nPress the **Document** button below to go to its row."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06a7ae70b6c20d78006adadb6a46c087d18c086fefa1f7ec3d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a7ae70b6c20d78006adadb6a46c087d18c086fefa1f7ec3d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6068,
+     "noCache": 3,
+     "cacheRead": 5888,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6068,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 5888
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6149
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06a7ae70b6c20d78006adadb697b2487d1911e3344c2049bfe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

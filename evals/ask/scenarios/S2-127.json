@@ -1,0 +1,46 @@
+{
+  "id": "S2-127",
+  "step": 2,
+  "class": "read",
+  "acts": true,
+  "who": "W1",
+  "where": "/today",
+  "say": [
+    "How do I start a new RFP that came in by email?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "app_help"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "Intake"
+        ],
+        "any": [
+          "New intake",
+          "Import emails"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "act_choice"
+  ],
+  "note": "D-272. RFPs that arrive by email land on Intake; New intake or Import emails\u2026 records one the mailbox missed."
+}

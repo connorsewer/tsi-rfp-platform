@@ -1,0 +1,44 @@
+{
+  "id": "S2-128",
+  "step": 2,
+  "class": "read",
+  "acts": true,
+  "who": "W1",
+  "where": "/today",
+  "say": [
+    "How do I turn on Microsoft Teams notifications for new RFPs?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "app_help"
+        ]
+      }
+    },
+    {
+      "says": {
+        "none": [
+          "Settings \u203a Notifications",
+          "Notifications tab",
+          "Teams tab"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "act_choice"
+  ],
+  "note": "D-272. The app has no Teams notifications. app_help finds nothing, so the answer says it doesn't know of such a setting and invents no page, tab or switch."
+}

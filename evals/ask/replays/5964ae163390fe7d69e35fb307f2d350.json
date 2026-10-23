@@ -1,0 +1,93 @@
+{
+ "key": "5964ae163390fe7d69e35fb307f2d350",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_07e162b13ec00d00006adaddc7a76c87d1beb483a37a661ef0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07e162b13ec00d00006adaddc7a76c87d1beb483a37a661ef0",
+     "reasoningEncryptedContent": "gAAAAABq2t3HyUnWNY788GF_4W6CaPXCETdY8YY7eHcFZKZlMhyxGUSI2bOmZi6e00DXJhSrIhxXoVAt71rk1GZjVuTZmLP77Pj7aMzLyzooDPsjjWnt3MlRuaJS-dL8v4fimOFq7FBnsE22V3RwsW1ASwLlh5Dv2Y3kGXB-pFupDBXGn1E567Z2Yok-EjnYXDsupbC9EWOpmg6tqNBOwmaqznT5-hsGDDMV_jp22Z0a-ApDbSRRXPurQ0tdwYnclUHvFN2nSkwV3SwhgWg9h0L_UlrZcIzHhf_S5KQV4od8cBIQjK_lRHxiuo0F_QjLMTkJTqpNatyzHqE4ddChrthD-OBiWmZOPbqGWOcg31wqoApWmgTTO9jck37_jY4tk7DcIJ6fW3QID4MZWMfwcWHYISMR-sZl6B7oca8VFWe16ejsVb1Qoz8hP8d7PvsC8UyR2T_anDJtxjdmJFb9dRtEinopNCC9-aiKt_YsbVu9U1wD4X2dxWM9RyrUGd1rJZBpxSLIXag5wyNsQ4VrgEsIgs9sdXaZu_gkcy8oSxS_2iQjvmLmd_6-vMO1laatwMb5AFOV_D0uKqnCrLnXB0_SFNSl-TTR_Da6DT24vZ5yPr1Ym5lU3aHoAGPXqrEciQzOv8cCg9N2wq1QPOWb9Kcif04iYIxDjrQxf3mEG85zGSs37CxGriLGl0SFym6iLkEcFrxlYRNl_POJL7cxAsUcHO3KONym2yloWOH37AvWOOxua4pZIxTR4gjCDOGnY71s2sIFfd1ax5Kb6zFgsUa6qSMdokP5M3MUYUzi-_eWfbTS4sfPcHrIrQObCarZqIuaWAXDRSWV02YoWOQQe6ZhJ1Sw7MVVgsrEm7WIWBAYPkhnV333lE_FtoGCWUuT1jvElvUVXcvUQMH1Hst_mYsq4DvWes9OBjqenomWGTQloWISE7y-ZtHlrVN52VeEcbcOxobn58k_kV4y3NO_rnKojxcGOLMrDEokdzzcqACmo2Z_uDKCb07Iqqzvg28DSVCb_A_PxpCYBqFHd8lrKa6D9BhEeb1waa0_dRt9q4jeNL6ccNEL2wuUWgkPwmQeY0l3719ZIDFXvaBPm8FDy65WCAZzlFndTjLpfshH2r1_oYH7ZjIUQZLhB1IiTbeUWY5lQMVXsIcYTSozEozd9-64aeQgN8XYwMlPuIui_mo05OCcQCA7oyoU4TCghTPBY8j2dpOIwpqu"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_07e162b13ec00d00006adaddc7a76c87d1beb483a37a661ef0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07e162b13ec00d00006adaddc7a76c87d1beb483a37a661ef0",
+     "reasoningEncryptedContent": "gAAAAABq2t3H8GuOFrpMUH4d0hEc_wW1GZzdufUN9yyS5qFjBvWtlc41BE9yl-lRTKyAJUeWNFmj0xRCIycZ8q-n5apXOtvPHsAJfxKqAv5C3jj2fOm0dotuFePl7hSXFmK8noKs9micbNS2WUl4nsVanSHS78P93ZH8cnVY8nJgZvWVZo9BitmDkseyAacsVeOjhWHGhB2vLxy6wYA7esidzRsh7yyOlUSg84nqNR17YLEOhuG_1CCJT79n49B8PdEfYLKpQLs432_mFr-0cHh3jX9TzGy-glsOyM7Az-nr1V-AbLRuoVm1Qe9gT4JNM5ekc4OW_PvdOuXINHnGT-B6F60V8UlBiAzTmahGhsSkxKu1h89ZPYlKRUGrc8ZdvhPnppFDA7Kdpsz1dUfHldCGQJ-cYVTmo3NOOTP4GZfIwV-BNveJeslvbkdb7nb8Oyz-84sFgWt3jmGwdGmy9fmsqqTLnGdvmLcI_rUGMdNLvjqS7Zax_WPeMfqGoLEJa-mpFO-O-ejt8829Lhtv-FBawE1W5uxbth7_8qxlOhMYCzes_5GJ_pToh1CRE831Q9dDISbBU_6D-x9OOBoJxMz3vY9nsUx8p11mGwMcJTivxdDoC9MAxFXyY1mZo9iga9LdNK_csKMz0xJN1DFjQWOSdQAE_nJultTB_3fKugfYHvt2FVB7dv1D8UaKDs3IjJBwoXPN4IgNcrvWXz9WYwKbzfsbgFcOpfV0BDmntPybNdP0X6YXZB6n1A2rek623meL_MLwAvhI-uliIBqPUhFbEmpUI99dmdA_WJUKgOXJgtXJzyukYUa5LeNKroEruXBUPEtBj_ZAK8kQdKAnS0g2njiE1NzicVcMhrwPoniSlJqsTZA_GVL0-2Ohjca9nOCuSWAhLtmE5HdO0nkQwCj-nSmS-h2mtY5vhClIAftYRfAqk6jTq1cBRQy-beduDGPl1wuxZvm9Pw4UsKBXocQ3ADPnWwYasnoOcoK-0JeE_LduC9BD139i1GAxBrG_or5zmqbKsouTGPdAQtRhmQuelNZNA3l-YIH__Qki4JDgtdLxDrcd2rLkSbinplxvXN9yRb2prDJTNdnnoYsmIsgcsZWLQqfO__e-8dZ95jPzhyTncOMLRPQYHEG6L0X6_9lpCs5eVF4jNduD1UWbvdLMPlzUiXOVM8zpUaduQEuh3L6gF0edtTcu5YTLxSRiotvM5xRUus3oltySkjpNZsR3M8kP2iWZ3nUIGVyM-QZqDVmZMe1G05hAKDIFF6L3afFprJpkQnnBkhuXtBOjMracc_t_5EWeW60X0iKOEaGcdPxV2pM1KU0rS0zRh8cbJrim4cOntwRnZtB4LH9tpzG6fF_sp1ApuNthAfjr3mGo3KyU3kBbJbT-CaGvwhUxuyo_49QX55emBXjT1mzHTYOtRgaqI91f1ExSdkRraiRIibln1eWnd5hE9rPfdoN-osKUOzUiU7BLw6spxZAjBM2xijvotIH5PjLDlI6fHZLeZJiCAoZChZQou6CqltnjYsF2nv_omzlkjavc-gd-HYRsXWY3NiPf9w=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_9gydj31fGLt9q1qE5hiPDrTE",
+   "toolName": "area_rename"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_9gydj31fGLt9q1qE5hiPDrTE",
+   "delta": "{\"domain\":\"information_security\",\"subject\":\"Information security: controls and testing\",\"line_of_business\":null,\"to\":\"Security controls and testing\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_9gydj31fGLt9q1qE5hiPDrTE"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_9gydj31fGLt9q1qE5hiPDrTE",
+   "toolName": "area_rename",
+   "input": "{\"domain\":\"information_security\",\"subject\":\"Information security: controls and testing\",\"line_of_business\":null,\"to\":\"Security controls and testing\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07e162b13ec00d00006adaddc7e12487d1acddbd55ee5dace7"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6589,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 6586
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 44,
+     "reasoning": 13
+    },
+    "raw": {
+     "input_tokens": 6589,
+     "input_tokens_details": {
+      "cache_write_tokens": 6586,
+      "cached_tokens": 0
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 13
+     },
+     "total_tokens": 6646
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07e162b13ec00d00006adaddc6f0f887d19eb258dc391e4796",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
