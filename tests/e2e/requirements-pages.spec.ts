@@ -148,3 +148,44 @@ test("with rows picked, Edit says it changes the open row only and points to Mar
   await expect(dialog.getByText("This row only. To change Kind on the 2 picked rows, use Mark as.", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
 });
+
+// D-282, Nikki's painter: passages picked on the RFP's page pick their rows in the list, for the bar.
+test("picking passages on the page picks their rows in the list", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const pane = page.getByRole("complementary", { name: "The RFP's pages" });
+  await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
+  await page.keyboard.press("Escape");
+  await expect(pane.getByText("page 4 of 14")).toBeVisible();
+  await expect(pane.getByText("Drag a box over passages, Ctrl-click one, or Shift-click to pick a run. Picked rows show in the list.")).toBeVisible();
+  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
+  const row = (words: string) => page.locator("tbody tr", { hasText: words });
+
+  // Ctrl-click picks one row and leaves the open row as it was.
+  await pane.getByRole("button", { name: /^3: instruction, TAXES/ }).click({ modifiers: ["ControlOrMeta"] });
+  await expect(bar.getByText("1 picked")).toBeVisible();
+  await expect(row("TAXES: FAU is a public body").getByRole("checkbox")).toBeChecked();
+  await expect(pane.getByRole("button", { name: /^Unpick 3: instruction, TAXES/ })).toBeVisible();
+
+  // Shift-click picks the run in list order from there.
+  const passages = pane.locator("button[data-passage]");
+  const names = await passages.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? ""));
+  const taxes = names.findIndex((n) => /^3: instruction, TAXES/.test(n));
+  await passages.nth(taxes + 2).click({ modifiers: ["Shift"] });
+  await expect(bar.getByText("3 picked")).toBeVisible();
+
+  // The badge takes one back out.
+  await pane.getByRole("button", { name: /^Unpick 3: instruction, TAXES/ }).click();
+  await expect(bar.getByText("2 picked")).toBeVisible();
+  await expect(row("TAXES: FAU is a public body").getByRole("checkbox")).not.toBeChecked();
+
+  // A box dragged from the margin picks every row it touches; Clear empties the bar.
+  await bar.getByRole("button", { name: "Clear" }).click();
+  const canvas = (await pane.locator("canvas").first().boundingBox())!;
+  const first = (await passages.first().boundingBox())!;
+  await page.mouse.move(canvas.x + 4, first.y - 4);
+  await page.mouse.down();
+  await page.mouse.move(canvas.x + canvas.width - 4, first.y + first.height + 2, { steps: 4 });
+  await page.mouse.up();
+  await expect(bar.getByText(/^\d+ picked/)).toBeVisible();
+});
