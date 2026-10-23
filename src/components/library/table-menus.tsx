@@ -26,7 +26,7 @@ export function SortMenu({ value, searching, onChange }: { value: LibrarySort | 
     <DropdownMenu>
       <DropdownMenuTrigger aria-label={`Sort: ${labelFor(value)}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}>
         {/* On a phone the trigger reads "Sort" alone, so the toolbar stays two rows (rule 16) and no control is an unnamed icon; the value is in the label. */}
-        <span className="font-normal text-muted-foreground @max-xl:text-foreground">Sort</span>
+        <span className="@xl:font-normal @xl:text-muted-foreground">Sort</span>
         <span className="@max-xl:sr-only">{labelFor(value)}</span>
         <ChevronDown aria-hidden className="text-muted-foreground" />
       </DropdownMenuTrigger>

@@ -182,7 +182,8 @@ export function RfpHeader({
               {!frame.deadlineConfirmed && (
                 <>
                   <span className="text-muted-foreground"> · </span>
-                  <a href={`/rfps/${rfp.rfp_id}/extraction`} className="text-muted-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
+                  {/* A link to Fields, where the deadline is confirmed: underlined so it reads as one, muted so it stays a fact. */}
+                  <a href={`/rfps/${rfp.rfp_id}/extraction`} className="text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground hover:decoration-solid focus-visible:focus-ring">
                     not confirmed
                   </a>
                 </>
