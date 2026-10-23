@@ -207,7 +207,8 @@ jobs:
           fi
           npx playwright install-deps chromium
           rm -rf "$dir" && mkdir -p "$dir"
-          cp /var/cache/apt/archives/*.deb "$dir"/ 2>/dev/null || true
+          cp /var/cache/apt/archives/*.deb "$dir"/ 2>/dev/null ||
+            echo "::warning::apt kept no .deb files, so the cache is empty and install-deps runs every run until the runner image changes."
       - if: steps.plan.outputs.full == 'true'
         timeout-minutes: 8
         run: npm run e2e
