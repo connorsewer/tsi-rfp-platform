@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 export interface ChoiceOption {
   value: string;
   label: React.ReactNode;
+  /** A line under the label in the open list only, for a choice whose consequence the label can't say. */
+  hint?: string;
 }
 
 /**
@@ -57,7 +59,14 @@ export function ChoiceSelect({
       <SelectContent>
         {options.map((o) => (
           <SelectItem key={o.value} value={o.value}>
-            {o.label}
+            {o.hint ? (
+              <span className="flex min-w-0 flex-col">
+                <span>{o.label}</span>
+                <span className="text-meta text-pretty text-muted-foreground">{o.hint}</span>
+              </span>
+            ) : (
+              o.label
+            )}
           </SelectItem>
         ))}
       </SelectContent>

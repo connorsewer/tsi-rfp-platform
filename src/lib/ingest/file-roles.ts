@@ -5,7 +5,7 @@
  * which the reads, the context and the inventory already leave out, and its kind is `document_type`. The year of an earlier
  * round rides on the `package_item.corrected` event (see `roundOf` in corrections.ts).
  */
-export const BACKGROUND_KINDS = ["earlier_round", "buyer_report", "past_bid", "contract", "background"] as const;
+export const BACKGROUND_KINDS = ["earlier_round", "buyer_report", "past_bid", "contract", "background", "keep_unread"] as const;
 export type BackgroundKind = (typeof BACKGROUND_KINDS)[number];
 
 export const RFP_FILE_TYPES = ["solicitation", "questionnaire", "pricing_form", "submission_form", "addendum", "terms", "attachment", "unknown"] as const;
@@ -16,7 +16,11 @@ export const KIND_WORDS: Record<BackgroundKind, string> = {
   past_bid: "Past bid",
   contract: "Contract",
   background: "Other background",
+  keep_unread: "Kept without reading",
 };
+
+/** D-283: a file kept with the RFP that Signet never reads: no text, so Ask and drafting never see it. */
+export const KEEP_UNREAD = "keep_unread";
 
 export const isKind = (t: string): t is BackgroundKind => (BACKGROUND_KINDS as readonly string[]).includes(t);
 

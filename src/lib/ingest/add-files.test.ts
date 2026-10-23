@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
-import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, package_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { makeDocxFixture } from "./__fixtures__/make";
 import { AddFilesError, addFilesToRfp, packageChanges, safeFilename } from "./add-files";
 import { attestPackage } from "./portal-checklist";
@@ -83,6 +83,19 @@ describe("addFilesToRfp", () => {
     const [added] = (await addFilesToRfp(db, rfp_id, { files: [{ original_filename: "Addendum 3.docx", buffer: fs.readFileSync(docx) }], added_by: "nikki.parker" })).added;
     expect(added.text.status).toBe("read");
     expect(added.text.status === "read" && added.text.chunk_count).toBeGreaterThan(0);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
+  // D-283: Keep without reading stores and lists the file and takes no text out of it.
+  it("keeps a file without reading it: stored and listed as background, with no text", async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "add-files-"));
+    const docx = path.join(tmp, "HIPAA BAA.docx");
+    await makeDocxFixture(docx);
+    const [added] = (await addFilesToRfp(db, rfp_id, { files: [{ original_filename: "HIPAA BAA.docx", buffer: fs.readFileSync(docx), background: { kind: "keep_unread" } }], added_by: "nikki.parker" })).added;
+    expect(added).toMatchObject({ text: { status: "kept" }, background: "keep_unread" });
+    const row = db.select().from(package_items).where(eq(package_items.package_item_id, added.package_item_id)).get()!;
+    expect(row).toMatchObject({ document_type: "keep_unread", version_status: "reference", text_extracted_at: null });
+    expect(db.select().from(document_chunks).where(eq(document_chunks.package_item_id, added.package_item_id)).all()).toEqual([]);
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 

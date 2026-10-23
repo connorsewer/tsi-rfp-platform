@@ -22,8 +22,14 @@ import { actorName } from "@/lib/shell/people";
 import { addendumAdditions } from "./addendum-requirements";
 import { ADDENDUM_DATE_FIELDS, ADDENDUM_DATE_WORDS, checkAddendum, impactOf, type AddendumDate } from "./addendum-impact";
 import { correctPackageItem, roundOf } from "./corrections";
-import { BACKGROUND_KINDS, settleRole, validRound } from "./file-roles";
+import { READABLE } from "./add-files";
+import { BACKGROUND_KINDS, KEEP_UNREAD, settleRole, validRound } from "./file-roles";
 import { DOCUMENT_TYPES } from "./document-types";
+import { extractText } from "./extract-text";
+
+// D-283: Keep without reading is chosen only as a file is added, before any text is taken out; no correction sets it.
+const SETTABLE_TYPES = DOCUMENT_TYPES.filter((t) => t !== KEEP_UNREAD);
+const SETTABLE_KINDS = BACKGROUND_KINDS.filter((k) => k !== KEEP_UNREAD);
 import { handleMissing, missingKey, missingState, plainMissing, reopenMissing, shownAs } from "./missing";
 import { attestedOf } from "./package-page";
 import { attestPackage } from "./portal-checklist";
@@ -124,7 +130,8 @@ function correctPreview(db: Db, i: Correction): Preview {
   const row = fileRow(db, i);
   if (!row) return nope("That file isn't in this RFP's files. Read Files and checks again for its id.");
   const next = corrected(row, i);
-  if (next.document_type !== row.document_type && !(DOCUMENT_TYPES as readonly string[]).includes(next.document_type)) return nope(`A file's type is one of ${DOCUMENT_TYPES.join(", ")}.`);
+  if (next.document_type === KEEP_UNREAD && row.document_type !== KEEP_UNREAD) return nope("A file is kept without reading only as it's added. Once added, Signet has read it.");
+  if (next.document_type !== row.document_type && !(SETTABLE_TYPES as readonly string[]).includes(next.document_type)) return nope(`A file's type is one of ${SETTABLE_TYPES.join(", ")}.`);
   if (!(VERSION_STATUS as readonly string[]).includes(next.version_status)) return nope(`A file's version is one of ${VERSION_STATUS.join(", ")}.`);
   const changed = (Object.keys(FIELD_WORDS) as (keyof typeof FIELD_WORDS)[]).filter((k) => next[k] !== row[k]);
   if (i.round != null && !validRound(i.round)) return nope("The year of an earlier round is four digits, like 2023.");
@@ -413,7 +420,7 @@ export const PACKAGE_ACTIONS = {
     input: z.object({
       rfp_id,
       package_item_id,
-      document_type: z.string().nullish().describe(`The file's type: one of ${DOCUMENT_TYPES.join(", ")}, or null to keep it. ${BACKGROUND_KINDS.join(", ")} make it background: never read for requirements, though Ask can read and cite it.`),
+      document_type: z.string().nullish().describe(`The file's type: one of ${SETTABLE_TYPES.join(", ")}, or null to keep it. ${SETTABLE_KINDS.join(", ")} make it background: never read for requirements, though Ask can read and cite it.`),
       round: z.number().int().nullish().describe("The year of an earlier round (2023), or null to keep it."),
       version_status: z.string().nullish().describe(`The file's version: one of ${VERSION_STATUS.join(", ")}, or null to keep it.`),
       required_for_response: z.boolean().nullish().describe("Whether the response must answer or return this file, or null to keep it."),
@@ -422,12 +429,21 @@ export const PACKAGE_ACTIONS = {
     preview: (i, { db }) => correctPreview(db, i),
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}`],
-    run: (i, { db, principal }): Said => {
+    run: async (i, { db, principal }): Promise<Said> => {
       const p = correctPreview(db, i);
       if ("ok" in p) return p;
       const row = fileRow(db, i)!;
       const next = corrected(row, i);
-      return correctPackageItem(db, { rfp_id: i.rfp_id, package_item_id: i.package_item_id, actor_id: principal.actor_id, ...next, requirements_source: next.requirements_source ?? undefined, round: i.round ?? undefined });
+      const done = correctPackageItem(db, { rfp_id: i.rfp_id, package_item_id: i.package_item_id, actor_id: principal.actor_id, ...next, requirements_source: next.requirements_source ?? undefined, round: i.round ?? undefined });
+      // D-283: a file no longer kept without reading is read now, as it would have been when added.
+      const name = row.original_filename ?? row.normalized_display_name;
+      if (!done.ok || row.document_type !== KEEP_UNREAD || next.document_type === KEEP_UNREAD || row.text_extracted_at || !READABLE.test(name)) return done;
+      try {
+        await extractText(db, row.package_item_id, { correlation_id: crypto.randomUUID(), actor_type: "system" });
+        return { ...done, message: `${done.message} Signet read it.` };
+      } catch {
+        return { ...done, message: `${done.message} Its text couldn't be read.` };
+      }
     },
   }),
 
