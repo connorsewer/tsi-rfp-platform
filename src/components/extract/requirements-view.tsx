@@ -25,6 +25,7 @@ import { requirementKindHue } from "@/lib/design/identity";
 import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
+import { GATEABLE_KINDS } from "@/lib/extract/gateable";
 import type { ArtifactView, GateExpert, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { FindField, ListToolbar } from "@/components/tsi/list-toolbar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
@@ -115,8 +116,6 @@ const PARAMS = {
 /** The Owner filter's value for the rows nobody owns yet. */
 const NO_OWNER = "none";
 
-/** D-209: the kinds a person can make a gate. Make a gate marks boilerplate as an instruction first. */
-const GATEABLE: string[] = ["question", "instruction", "boilerplate"];
 
 /** D-240: a row with no gate, or one recorded Not a gate, which Make a gate opens again. */
 const canGate = (r: RequirementView) => !r.gate || r.gate.disposition === "not_a_gate";
@@ -228,7 +227,7 @@ export function RequirementsView({
   // D-205: of the rows picked, the ones that take an owner.
   const pickedOwnable = data.rows.filter((r) => picked.has(r.id) && OWNABLE_KINDS.includes(r.kind)).map((r) => r.id);
   // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
-  const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE.includes(r.kind) && canGate(r)).map(gateRow);
+  const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
   // D-235: of the rows picked, the open gates with an owner they aren't already out to.
   const pickedAskable: AskableGate[] = data.rows.flatMap((r) =>
     picked.has(r.id) && r.owner && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by && !r.gate.experts.some((e) => e.status === "out" && e.person_id === r.owner!.id) ? [{ id: r.id, name: r.label, owner: r.owner }] : [],
@@ -479,7 +478,7 @@ export function RequirementsView({
           <span className="ml-auto flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
-            {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} onDone={() => setPicked(new Set())} />}
+            {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
             {/* Mark as leads on a narrow page, where the rest of the bar scrolls sideways. */}
             <span className="order-first shrink-0 @2xl:order-last">
               <MarkPickedAs rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level }))} change={edit.kinds} onDone={() => setPicked(new Set())} />
@@ -765,7 +764,7 @@ function Detail({
                 }}
               />
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
-              {canGate(row) && edit.markGate && picked === 0 && GATEABLE.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} />}
+              {canGate(row) && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} />}
               {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} />}
               {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />

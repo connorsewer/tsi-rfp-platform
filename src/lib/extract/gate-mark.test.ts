@@ -4,6 +4,7 @@ import { openDb } from "@/lib/domain/db";
 import { requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { decideGate } from "./gates";
 import { GATE_REVERSERS, madeByPerson, markGate, PERSON_MADE_RATIONALE, personGatedRows, setGateCategory, unmarkGate } from "./gate-mark";
+import { NOT_GATEABLE } from "./gateable";
 import { gateMarkPreview } from "./requirement-previews";
 import { requirementsView } from "./requirements-view";
 import { touchedRequirementIds } from "./reread";
@@ -54,6 +55,29 @@ describe("markGate (D-209)", () => {
     expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: NIKKI }).ok).toBe(true);
     expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: NIKKI }).message).toMatch(/already a gate/);
     expect(db.select().from(requirement_gates).all()).toHaveLength(1);
+  });
+
+  it("makes boilerplate a gate and leaves it boilerplate (D-284), on the page and through Ask's preview", () => {
+    const { db, rfp_id } = setup();
+    const terms = db
+      .insert(requirements)
+      .values({ rfp_id, ordinal: 3, source_label: "4", category: "legal", kind: "boilerplate", mandatory_level: "informational", requirement_text: "The Contractor shall indemnify the State against all claims.", normalized_requirement: "Indemnify the State" })
+      .returning()
+      .get();
+    expect(says(gateMarkPreview(db, { rfp_id, requirement_id: terms.requirement_id }))).toMatch(/^Make 4 a gate/);
+    const r = markGate(db, { rfp_id, requirement_id: terms.requirement_id, actor_id: NIKKI });
+    expect(r.ok).toBe(true);
+    expect(gateOf(db, terms.requirement_id)).toMatchObject({ gate_category: "legal", final_disposition: "unresolved" });
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, terms.requirement_id)).get()).toMatchObject({ kind: "boilerplate", mandatory_level: "informational" });
+    const view = requirementsView(db, rfp_id);
+    expect(view.rows.find((x) => x.id === terms.requirement_id)).toMatchObject({ kind: "boilerplate", gate: { made_by: { via: "row" }, removable: true } });
+    expect(view.facts).toMatchObject({ gates: 1, unresolved: 1 });
+  });
+
+  it("refuses a heading in a sentence, the same on the page and through Ask", () => {
+    const { db, rfp_id, heading } = setup();
+    expect(markGate(db, { rfp_id, requirement_id: heading.requirement_id, actor_id: NIKKI }).message).toBe(NOT_GATEABLE);
+    expect(gateMarkPreview(db, { rfp_id, requirement_id: heading.requirement_id })).toMatchObject({ ok: false, message: NOT_GATEABLE });
   });
 
   it("counts a person-made gate's row as worked on, so Read again keeps it", () => {
