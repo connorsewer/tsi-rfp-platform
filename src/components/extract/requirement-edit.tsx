@@ -592,6 +592,8 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone }: { rfpId: string;
   const few = names.length <= 3;
   const named = few ? andList(names) : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`;
   const title = rows.length === 1 ? `Make ${named} a gate` : few ? `Make ${named} gates` : `Turn ${rows.length} requirements into gates`;
+  // D-284: boilerplate keeps its kind; its gate is a review, not an answer.
+  const plain = rows.filter((r) => r.kind === "boilerplate");
   // D-240: rows someone recorded as Not a gate; their gate opens again and the record keeps that decision.
   const again = rows.filter((r) => r.again);
   /** Undo: the gates this press made come off. */
@@ -662,8 +664,13 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone }: { rfpId: string;
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
               <DialogDescription>
-                {!few && <>{named}. </>}A must-have that can rule TSI out on its own. It stays open until someone records a disposition before the pursue decision. Recorded under your name.
+                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A must-have that can rule TSI out on its own."} It stays open until someone records a disposition before the pursue decision. Recorded under your name.
               </DialogDescription>
+              {plain.length > 0 && (
+                <p className="text-table text-pretty">
+                  {rows.length === 1 ? "It stays" : plain.length <= 3 ? `${andList(plain.map((r) => r.name))} ${plain.length === 1 ? "stays" : "stay"}` : `${plain.length} of them stay`} Boilerplate. This is a review, not an answer: {plain.length === 1 ? "it gets" : "they get"} no draft and no matrix row.
+                </p>
+              )}
               {again.length > 0 && (
                 <p className="text-table text-pretty">
                   {rows.length === 1 ? "It was" : again.length <= 3 ? `${andList(again.map((r) => r.name))} ${again.length === 1 ? "was" : "were"}` : `${again.length} of them were`} recorded as Not a gate. {again.length === 1 ? "Its gate opens again" : "Their gates open again"}, and the RFP&rsquo;s Activity keeps that decision.

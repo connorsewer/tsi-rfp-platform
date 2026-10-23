@@ -353,7 +353,7 @@ export function RequirementsView({
             {/* What a gate is sits on the count itself rather than a paragraph under it. */}
             <Tooltip>
               <TooltipTrigger className={cn("rounded-xs underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring", f.unresolved > 0 && "font-semibold text-foreground")}>
-                {f.unresolved === 0 ? `${gateCount} gates` : f.unresolved === gateCount ? `${gateCount} open gates` : `${f.unresolved} of ${gateCount} gates open`}
+                {f.unresolved === 0 ? `${gateCount} ${gateCount === 1 ? "gate" : "gates"}` : f.unresolved === gateCount ? `${gateCount} open ${gateCount === 1 ? "gate" : "gates"}` : `${f.unresolved} of ${gateCount} gates open`}
               </TooltipTrigger>
               <TooltipContent side="bottom" className="max-w-sm text-meta">
                 A gate is a must-have that can rule TSI out on its own, like a license, a bond or a certification. A person passes or fails each one before the pursue decision.
