@@ -48,7 +48,9 @@ export function Diff({ parts }: { parts: DiffPart[] }) {
   );
 }
 
-const noun = (r: ChangeRow) => (r.target_type === "content_item" ? "entry" : "answer");
+const noun = (r: ChangeRow) => (r.target_type === "content_item" ? "entry" : r.target_type === "proposal_field" ? "line" : "answer");
+/** The row's name: an answer's label and question, a proposal line's "Proposal · Executive summary" (D-277), an entry's title. */
+const titleOf = (r: ChangeRow) => `${r.target_type !== "content_item" ? `${r.label} · ` : ""}${r.question}`;
 
 const wordsIn = (parts: DiffPart[], kind: DiffPart["kind"]) => parts.filter((p) => p.kind === kind).reduce((n, p) => n + (p.text.match(/\S+/g)?.length ?? 0), 0);
 
@@ -255,14 +257,15 @@ function ChangeCard({
         return r;
       },
     });
-  const from = row.base_version ? `version ${row.base_version}` : "a blank answer";
+  const line = row.target_type === "proposal_field";
+  const from = line ? "the downloaded copy" : row.base_version ? `version ${row.base_version}` : "a blank answer";
   const meta =
     row.source === "word"
       ? `Edited from ${from}${row.authors.length > 0 ? ` · tracked by ${row.authors.join(", ")}` : ""}`
       : row.base_version
         ? `Proposed on ${from}`
         : null;
-  const title = `${row.target_type === "response_item" ? `${row.label} · ` : ""}${row.question}`;
+  const title = titleOf(row);
   // A compact row opens to read; one being edited, or deciding, stays open.
   const shut = compact && !open && !editing && !busy;
   return (
@@ -285,15 +288,24 @@ function ChangeCard({
       {row.marked && <p className="text-meta text-pretty text-tertiary">Proposed in a conversation that read text from outside TSI. Read it closely before accepting.</p>}
       {row.reason && <p className="text-table text-pretty text-muted-foreground">{row.reason}</p>}
       {editing ? (
-        <Textarea aria-label={`Your version of ${row.label}`} value={text} onChange={(e) => setText(e.target.value)} rows={Math.min(14, Math.max(4, text.split("\n").length + 2))} className="font-reading text-reading leading-6" autoFocus />
+        <Textarea aria-label={`Your version of ${line ? row.question : row.label}`} value={text} onChange={(e) => setText(e.target.value)} rows={Math.min(14, Math.max(4, text.split("\n").length + 2))} className="font-reading text-reading leading-6" autoFocus />
       ) : (
         <Diff parts={row.parts} />
       )}
       {resolves && row.threads > 0 && row.decision === "pending" && <p className="text-meta text-muted-foreground">{one ? "1 open comment" : `${row.threads} open comments`} on these words</p>}
       {row.current_text !== null && (
         <div className="rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-table text-pretty">
-          <p className="font-semibold">The {noun(row)} moved on to version {row.current_version} after this was proposed.</p>
-          <p className="text-muted-foreground">Accepting saves these words on top as the next version; version {row.current_version} stays in the history. Its words now:</p>
+          {line ? (
+            <>
+              <p className="font-semibold">The {noun(row)} changed on Draft › Proposal after this copy was downloaded.</p>
+              <p className="text-muted-foreground">Accepting saves these words in its place. Its words now:</p>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold">The {noun(row)} moved on to version {row.current_version} after this was proposed.</p>
+              <p className="text-muted-foreground">Accepting saves these words on top as the next version; version {row.current_version} stays in the history. Its words now:</p>
+            </>
+          )}
           <div className="mt-1">
             <RichBlocks text={row.current_text} blockClassName="mb-2 last:mb-0" />
           </div>
@@ -459,7 +471,7 @@ export function ChangesReview({
       for (const r of ready) {
         const res = await decide({ change_id: r.change_id, decision: "accepted", seen_version: r.current_version });
         if (!res.ok) {
-          refused.push({ change_id: r.change_id, title: `${r.target_type === "response_item" ? `${r.label} · ` : ""}${r.question}`, why: res.message });
+          refused.push({ change_id: r.change_id, title: titleOf(r), why: res.message });
           continue;
         }
         saved++;
@@ -522,7 +534,7 @@ export function ChangesReview({
               key={row.change_id}
               row={row}
               decide={decide}
-              onPlaced={(placed) => setHomes((prev) => [...prev.filter((h) => h.change_id !== row.change_id), { change_id: row.change_id, title: `${row.target_type === "response_item" ? `${row.label} · ` : ""}${row.question}`, placed }])}
+              onPlaced={(placed) => setHomes((prev) => [...prev.filter((h) => h.change_id !== row.change_id), { change_id: row.change_id, title: titleOf(row), placed }])}
               busy={pending && busy === row.change_id}
               locked={pending && busy === "all"}
               onDecide={onDecide}

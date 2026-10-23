@@ -1,3 +1,4 @@
+import JSZip from "jszip";
 import type { Db } from "@/lib/domain/db";
 import { eq } from "drizzle-orm";
 import { rfp_opportunities } from "@/lib/domain/schema";
@@ -5,6 +6,7 @@ import { fromWordLine } from "@/lib/comments/word";
 import { count } from "@/lib/format/count";
 import type { UploadResult } from "./upload";
 import { appWords, readWordExtras } from "./word-extras";
+import { proposalWords } from "./proposal/build";
 
 /**
  * What an edited Word copy's upload says once it's in, on the page and on Ask's card alike (D-218):
@@ -19,9 +21,11 @@ export interface CopyOutcome {
   href?: string;
 }
 
-const rfpSummary = (r: Pick<Uploaded, "changed" | "unchanged" | "unknown" | "pictures">) =>
+const rfpSummary = (r: Pick<Uploaded, "changed" | "lines_changed" | "unchanged" | "unknown" | "pictures">) =>
   [
-    r.changed ? `${r.changed} ${r.changed === 1 ? "answer changed" : "answers changed"}` : "No answer changed",
+    r.changed - r.lines_changed ? `${r.changed - r.lines_changed} ${r.changed - r.lines_changed === 1 ? "answer changed" : "answers changed"}` : "No answer changed",
+    // D-277: the summary's and the letter's lines wait on the same page.
+    r.lines_changed ? `${count(r.lines_changed, "proposal line")} changed` : null,
     // D-233: a picture that differs from an answer's graphic waits beside the words.
     r.pictures ? `${count(r.pictures, "picture")} to decide` : null,
     r.unchanged ? `${r.unchanged} unchanged` : null,
@@ -34,11 +38,26 @@ const rfpSummary = (r: Pick<Uploaded, "changed" | "unchanged" | "unknown" | "pic
 const leftBehind = (n: number, one: string, many?: string) =>
   n ? `${count(n, one, many)} in the file had a picture the app didn't keep. Keep the Word file for ${n === 1 ? "it" : "those"}.` : null;
 
+/**
+ * The words outside the boxes the app wrote itself, for an RFP's copy. D-277: a branded proposal's
+ * copy (it carries the proposal's lines) adds the proposal's own cover, letter and pages, so only what
+ * a person changed or typed there reads as theirs.
+ */
+export async function rfpKnownWords(db: Db, rfp: Parameters<typeof appWords>[1], buffer: Buffer): Promise<(text: string) => boolean> {
+  const app = appWords(db, rfp);
+  const xml = await JSZip.loadAsync(buffer)
+    .then((z) => z.file("word/document.xml")?.async("string"))
+    .catch(() => undefined);
+  if (!xml?.includes('w:val="tsi:p:')) return app;
+  const own = await proposalWords(db, rfp.rfp_id).catch(() => null);
+  return own ? (text) => app(text) || own(text) : app;
+}
+
 /** An RFP's edited working copy: its changes, the words typed outside the boxes, and the comments that came back (D-204). */
 export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, result: Uploaded): Promise<CopyOutcome> {
   // Writer view W3: words typed outside the boxes are read on the review page.
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  const extras = rfp ? await readWordExtras(buffer, appWords(db, rfp)).catch(() => null) : null;
+  const extras = rfp ? await readWordExtras(buffer, await rfpKnownWords(db, rfp, buffer)).catch(() => null) : null;
   const loose = extras?.loose.length ? `${count(extras.loose.length, "paragraph")} outside the answer boxes to read` : null;
   const comments = fromWordLine(result.comments);
   return {

@@ -7,6 +7,8 @@ import { addedBlockedClaims, batch, type ProposedChange, type TextChange } from 
 import { threadsOnChange } from "@/lib/comments/on-change";
 import { documentImport } from "./upload";
 import { changeOrder, displayMarkers, numberedMarkers } from "./word-tags";
+import { fieldMark, printedNow } from "./proposal/build";
+import { fieldOfTarget, WORD_FIELD_LABEL } from "./proposal/word-fields";
 
 export type DiffPart = { kind: "same" | "add" | "del"; text: string };
 
@@ -19,9 +21,9 @@ export interface ChangeRow {
   reason: string | null;
   /** The proposal as the preview edits it: citations as [S1], numbered as the diff shows them. */
   editable: string;
-  target_type: "response_item" | "content_item";
+  target_type: "response_item" | "content_item" | "proposal_field";
   label: string;
-  /** The question an answer answers, or an entry's title. */
+  /** The question an answer answers, or an entry's title; a proposal line's name (D-277). */
   question: string;
   /** An entry's trust (an unreviewed import's title is its document's words); null for an answer. */
   trust: string | null;
@@ -73,6 +75,17 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
           current_version = now.version;
         }
         approved = now?.status === "approved" && now.version <= c.base_version;
+      }
+    } else if (c.target_type === "proposal_field") {
+      // D-277: a line of the branded proposal, read against what Draft › Proposal says now.
+      const line = fieldOfTarget(c.target_id);
+      label = "Proposal";
+      question = line ? WORD_FIELD_LABEL[line.field] : "Proposal line";
+      href = line ? `/rfps/${line.rfp_id}/drafting/proposal` : "#";
+      if (line && c.decision === "pending") {
+        const now = printedNow(db, line.rfp_id, line.field);
+        current_version = fieldMark(db, line.rfp_id, line.field);
+        if (now.trim() !== base.trim()) current_text = now;
       }
     } else {
       const it = items.get(c.target_id);
