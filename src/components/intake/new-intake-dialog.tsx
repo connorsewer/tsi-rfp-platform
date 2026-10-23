@@ -60,7 +60,7 @@ export function NewIntakeDialog() {
           New intake
         </DialogTrigger>
       </Tip>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[85vh] sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Record what arrived</DialogTitle>
           <DialogDescription>

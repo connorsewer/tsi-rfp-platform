@@ -116,6 +116,23 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   await expect(page.getByText("Drafting waits on the requirements list.")).toHaveCount(0);
 });
 
+test("a long passage in Correct this question keeps Save in view, on a laptop and a phone", async ({ page }) => {
+  for (const size of [{ width: 1280, height: 720 }, { width: 400, height: 700 }]) {
+    await page.setViewportSize(size);
+    await requirements(page);
+    await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("textbox", { name: "What the RFP asks" }).fill("CONTRACTOR represents and warrants that it is not excluded. ".repeat(60));
+    // The dialog stays inside the window and its body scrolls; the footer stays put.
+    const box = (await dialog.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+    await expect(dialog.getByRole("button", { name: "Save question" })).toBeInViewport({ ratio: 1 });
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+  }
+});
+
 test("with rows picked, Edit says it changes the open row only and points to Mark as", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
