@@ -305,7 +305,7 @@ export function PdfPage({
                       className="absolute z-10 flex size-6 items-center justify-center rounded-sm focus-visible:focus-ring"
                       style={{ left: Math.max(0, r.left - 25), top: r.top - 5 }}
                     >
-                      <span className="flex size-4 items-center justify-center rounded-[3px] bg-activity text-white shadow-sm">
+                      <span className="flex size-4 items-center justify-center rounded-[3px] bg-activity text-white shadow-raised">
                         <Check className="size-3" strokeWidth={3} />
                       </span>
                     </button>
