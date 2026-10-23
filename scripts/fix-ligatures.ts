@@ -1,12 +1,13 @@
 /**
- * `npx tsx scripts/fix-ligatures.ts [--apply] [--actor "Connor Laughlin"]`
+ * `npx tsx scripts/fix-ligatures.ts [--apply] [--actor <your People id, e.g. connor.laughlin>]`
  *
  * D-281. Cleans the "documentaƟon" letters out of RFP words read before D-260
  * (`lib/text/ligature-fix.ts` says what it changes and what it leaves alone).
  *
  * - Without `--apply` it lists, per RFP, how many questions, passages and fields hold the lookalike
  *   letters and which words change. It writes nothing.
- * - With `--apply` it first copies the database to data/backups/ (kept, never deleted) and, where
+ * - With `--apply` it first copies the database to data/backups/ (kept, never deleted: check the
+ *   volume has room for one more copy of the database) and, where
  *   backups run (the live site), takes a bucket backup as Settings › System's Back up now does. If
  *   either fails it stops before writing. Then it writes every change in one transaction, with one
  *   `requirements.ligatures_fixed` event per RFP, and counts again.
@@ -42,9 +43,9 @@ function report(sqlite: Database.Database, plan: LigaturePlan): string[] {
   const per = byRfp(plan);
   if (!per.size) out.push("No stored RFP words hold the lookalike letters.");
   else {
-    out.push(`${per.size === 1 ? "1 RFP holds" : `${per.size} RFPs hold`} them: ${n(plan.requirements.length, "question")}, ${n(plan.passages.length, "passage")}, ${n(plan.fields.length, "field")}.`, "");
+    out.push(`${per.size === 1 ? "1 RFP holds" : `${per.size} RFPs hold`} them: ${n(plan.requirements.length, "question")}, ${n(plan.passages.length, "passage")}, ${n(plan.chunks.length, "page text", "page texts")}, ${n(plan.fields.length, "field")}.`, "");
     for (const [rfp_id, c] of per) {
-      out.push(`- ${names.get(rfp_id) ?? "(no name)"} (${rfp_id}): ${n(c.requirements, "question")}, ${n(c.passages, "passage")}, ${n(c.fields, "field")}.`);
+      out.push(`- ${names.get(rfp_id) ?? "(no name)"} (${rfp_id}): ${n(c.requirements, "question")}, ${n(c.passages, "passage")}, ${n(c.chunks, "page text", "page texts")}, ${n(c.fields, "field")}.`);
       out.push(`  ${[...c.words].slice(0, 15).join(", ")}${c.words.size > 15 ? `, and ${c.words.size - 15} more` : ""}`);
     }
   }
@@ -70,6 +71,13 @@ async function main() {
 
   const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-d281-ligatures-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
   fs.mkdirSync(path.dirname(copy), { recursive: true });
+  const size = fs.statSync(path.resolve(file)).size;
+  const disk = fs.statfsSync(path.dirname(copy));
+  const free = disk.bavail * disk.bsize;
+  if (free < size * 2) {
+    console.error(`The volume has ${Math.round(free / 1e6)} MB free and the database is ${Math.round(size / 1e6)} MB, too little room for a safe copy. Nothing was written.`);
+    process.exit(1);
+  }
   await sqlite.backup(copy);
   console.log(`\nCopied the database to ${copy} (${Math.round(fs.statSync(copy).size / 1e6)} MB).`);
   if (backupOn()) {

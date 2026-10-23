@@ -14,6 +14,8 @@ import type { Db } from "@/lib/domain/db";
  * - document_passages: text, with char_count and body_start moved by the letters added; the
  *   file's document_reads counts move by the same amount, so a complete read stays complete.
  *   Passage ids stay, so every row keeps its passages.
+ * - document_chunks: text, with char_count (its length) moved by the letters added. Ask's file
+ *   reads, extraction and the field check read these page texts.
  * - extracted_fields: extracted_value, normalized_value (the AI's copy of the RFP's words). A
  *   person's human_value is theirs and is never touched.
  * Answers, library entries and the record are left alone; their counts are reported.
@@ -57,6 +59,14 @@ export interface PassageFix {
   words: string[];
 }
 
+export interface ChunkFix {
+  chunk_id: string;
+  rfp_id: string;
+  text: string;
+  added: number;
+  words: string[];
+}
+
 export interface FieldFix {
   extracted_field_id: string;
   rfp_id: string;
@@ -69,6 +79,7 @@ export interface FieldFix {
 export interface LigaturePlan {
   requirements: RequirementFix[];
   passages: PassageFix[];
+  chunks: ChunkFix[];
   fields: FieldFix[];
   /** Left alone, counted so the report says what else holds them. */
   untouched: { answers: number; library: number };
@@ -109,6 +120,13 @@ export function planLigatureFix(sqlite: BetterSqlite3.Database): LigaturePlan {
       words: changedWords(p.text),
     }));
 
+  const chunkRows = sqlite
+    .prepare(`SELECT chunk_id, rfp_id, text FROM document_chunks WHERE ${like("text")} ORDER BY rfp_id, package_item_id, ordinal`)
+    .all() as Array<{ chunk_id: string; rfp_id: string; text: string }>;
+  const chunks = chunkRows
+    .filter((c) => has(c.text))
+    .map((c) => ({ chunk_id: c.chunk_id, rfp_id: c.rfp_id, text: unligature(c.text), added: lookalikesBefore(c.text), words: changedWords(c.text) }));
+
   const fieldRows = sqlite
     .prepare(`SELECT extracted_field_id, rfp_id, field_name, extracted_value, normalized_value FROM extracted_fields WHERE ${like("extracted_value")} OR ${like("normalized_value")} ORDER BY rfp_id, field_name`)
     .all() as Array<{ extracted_field_id: string; rfp_id: string; field_name: string; extracted_value: string | null; normalized_value: string | null }>;
@@ -127,6 +145,7 @@ export function planLigatureFix(sqlite: BetterSqlite3.Database): LigaturePlan {
   return {
     requirements,
     passages,
+    chunks,
     fields,
     untouched: {
       answers: count(`SELECT COUNT(*) AS n FROM response_items WHERE ${like("response_text")}`),
@@ -135,19 +154,20 @@ export function planLigatureFix(sqlite: BetterSqlite3.Database): LigaturePlan {
   };
 }
 
-export const planSize = (p: LigaturePlan) => p.requirements.length + p.passages.length + p.fields.length;
+export const planSize = (p: LigaturePlan) => p.requirements.length + p.passages.length + p.chunks.length + p.fields.length;
 
 /** Every RFP the plan touches, with what it changes there. */
-export function byRfp(p: LigaturePlan): Map<string, { requirements: number; passages: number; fields: number; words: Set<string> }> {
-  const out = new Map<string, { requirements: number; passages: number; fields: number; words: Set<string> }>();
-  const at = (id: string) => out.get(id) ?? out.set(id, { requirements: 0, passages: 0, fields: 0, words: new Set() }).get(id)!;
-  const add = (rfp_id: string, kind: "requirements" | "passages" | "fields", words: string[]) => {
+export function byRfp(p: LigaturePlan): Map<string, { requirements: number; passages: number; chunks: number; fields: number; words: Set<string> }> {
+  const out = new Map<string, { requirements: number; passages: number; chunks: number; fields: number; words: Set<string> }>();
+  const at = (id: string) => out.get(id) ?? out.set(id, { requirements: 0, passages: 0, chunks: 0, fields: 0, words: new Set() }).get(id)!;
+  const add = (rfp_id: string, kind: "requirements" | "passages" | "chunks" | "fields", words: string[]) => {
     const n = at(rfp_id);
     n[kind]++;
     for (const w of words) n.words.add(w);
   };
   for (const r of p.requirements) add(r.rfp_id, "requirements", r.words);
   for (const x of p.passages) add(x.rfp_id, "passages", x.words);
+  for (const c of p.chunks) add(c.rfp_id, "chunks", c.words);
   for (const f of p.fields) add(f.rfp_id, "fields", f.words);
   return out;
 }
@@ -161,7 +181,7 @@ export const LIGATURES_FIXED = "requirements.ligatures_fixed";
  */
 export function applyLigatureFix(db: Db, sqlite: BetterSqlite3.Database, plan: LigaturePlan, actor: { actor_type: "system" | "user"; actor_id: string }): { written: number; skipped: number } {
   let skipped = 0;
-  const done: LigaturePlan = { requirements: [], passages: [], fields: [], untouched: plan.untouched };
+  const done: LigaturePlan = { requirements: [], passages: [], chunks: [], fields: [], untouched: plan.untouched };
   sqlite.transaction(() => {
     const req = sqlite.prepare(
       `UPDATE requirements SET requirement_text = @requirement_text, normalized_requirement = @normalized_requirement
@@ -192,6 +212,17 @@ export function applyLigatureFix(db: Db, sqlite: BetterSqlite3.Database, plan: L
       }
     }
 
+    const getChunk = sqlite.prepare(`SELECT text FROM document_chunks WHERE chunk_id = ?`);
+    const chunk = sqlite.prepare(`UPDATE document_chunks SET text = @text, char_count = char_count + @added WHERE chunk_id = @chunk_id`);
+    for (const c of plan.chunks) {
+      const now = getChunk.get(c.chunk_id) as { text: string } | undefined;
+      if (!now || unligature(now.text) !== c.text || now.text === c.text) {
+        skipped++;
+        continue;
+      }
+      if (chunk.run(c).changes) done.chunks.push(c);
+    }
+
     const getField = sqlite.prepare(`SELECT extracted_value, normalized_value FROM extracted_fields WHERE extracted_field_id = ?`);
     const field = sqlite.prepare(`UPDATE extracted_fields SET extracted_value = @extracted_value, normalized_value = @normalized_value WHERE extracted_field_id = @extracted_field_id`);
     for (const f of plan.fields) {
@@ -213,7 +244,7 @@ export function applyLigatureFix(db: Db, sqlite: BetterSqlite3.Database, plan: L
         reason: "The RFP's words were read before D-260 and held Calibri's ligatures as lookalike letters; they now read as the file prints them.",
         related_object_type: "rfp",
         related_object_id: rfp_id,
-        metadata: { requirements: n.requirements, passages: n.passages, fields: n.fields, words: [...n.words].slice(0, 40) },
+        metadata: { requirements: n.requirements, passages: n.passages, chunks: n.chunks, fields: n.fields, words: [...n.words].slice(0, 40) },
       });
     }
   })();

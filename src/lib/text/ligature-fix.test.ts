@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
 import { rawClient } from "@/lib/retrieve/fts";
-import { document_passages, document_reads, extracted_fields, package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, document_passages, document_reads, extracted_fields, package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { applyLigatureFix, changedWords, LIGATURES_FIXED, lookalikesBefore, planLigatureFix, planSize, unligature } from "./ligature-fix";
 
 const SYSTEM = { actor_type: "system" as const, actor_id: "scripts.fixLigatures" };
@@ -53,12 +53,16 @@ describe("D-281 lookalike letters in stored RFP words", () => {
     const clean = db.insert(requirements).values({ rfp_id, ordinal: 1, requirement_text: "No lookalikes here.", normalized_requirement: "no lookalikes here", category: "other", kind: "question", source_reference_ids: [], passage_ids: [p1] }).returning().get().requirement_id;
     const f = db.insert(extracted_fields).values({ rfp_id, field_name: "required_certifications", extracted_value: "CerƟfied coding credenƟals", normalized_value: null, human_value: "CerƟfied as typed", confidence: 0.6, status: "found" }).returning().get().extracted_field_id;
 
+    const page = "Page 3: Describe credenƟals and plaƞorms.";
+    const c = db.insert(document_chunks).values({ package_item_id: file, rfp_id, ordinal: 0, locator_type: "page", locator_value: "page 3", text: page, char_count: page.length }).returning().get().chunk_id;
+
     const plan = planLigatureFix(sqlite);
-    expect(planSize(plan)).toBe(3);
+    expect(planSize(plan)).toBe(4);
     // Counting wrote nothing.
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, q)).get()!.requirement_text).toContain("Ɵ");
 
-    expect(applyLigatureFix(db, sqlite, plan, SYSTEM)).toEqual({ written: 3, skipped: 0 });
+    expect(applyLigatureFix(db, sqlite, plan, SYSTEM)).toEqual({ written: 4, skipped: 0 });
+    expect(db.select().from(document_chunks).where(eq(document_chunks.chunk_id, c)).get()).toMatchObject({ text: "Page 3: Describe credentials and platforms.", char_count: page.length + 2 });
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, q)).get()).toMatchObject({ requirement_text: "Describe credentials and platforms.", normalized_requirement: "describe credentials and platforms" });
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, clean)).get()!.requirement_text).toBe("No lookalikes here.");
     const p = db.select().from(document_passages).where(eq(document_passages.passage_id, p0)).get()!;
@@ -70,7 +74,7 @@ describe("D-281 lookalike letters in stored RFP words", () => {
     const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, LIGATURES_FIXED)).all();
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({ rfp_id, actor_type: "system", related_object_id: rfp_id });
-    expect(events[0].metadata).toMatchObject({ requirements: 1, passages: 1, fields: 1 });
+    expect(events[0].metadata).toMatchObject({ requirements: 1, passages: 1, chunks: 1, fields: 1 });
 
     expect(planSize(planLigatureFix(sqlite))).toBe(0);
   });
