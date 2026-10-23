@@ -46,6 +46,7 @@ import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-as
 import { FileLists } from "./file-lists";
 import { ScanLegend, ScannedWords, WordsCheck } from "./scanned-words";
 import { PassageCrop, SourcePane } from "./source-pane";
+import type { Paint } from "./pdf-page";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
@@ -233,12 +234,33 @@ export function RequirementsView({
     picked.has(r.id) && r.owner && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by && !r.gate.experts.some((e) => e.status === "out" && e.person_id === r.owner!.id) ? [{ id: r.id, name: r.label, owner: r.owner }] : [],
   );
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
-  const togglePick = (id: string) =>
+  // The last row picked one at a time, where a Shift press runs from.
+  const anchor = useRef<string | null>(null);
+  const togglePick = (id: string) => {
+    anchor.current = id;
     setPicked((prev) => {
       const next = new Set(prev);
       if (!next.delete(id)) next.add(id);
       return next;
     });
+  };
+  /** Picking on the RFP's page: one row, a run in the list's order from the last one picked, or every row a dragged box touched. */
+  const paint = ({ rows, how }: Paint) => {
+    if (how === "toggle") return togglePick(rows[0]);
+    // A run is the rows the list shows between the two, never rows the filter hides.
+    const order = matches.map((r) => r.id);
+    const [from, to] = [anchor.current ? order.indexOf(anchor.current) : -1, order.indexOf(rows[0])];
+    const run = how === "range" && from >= 0 && to >= 0 ? order.slice(Math.min(from, to), Math.max(from, to) + 1) : rows;
+    if (how !== "remove") anchor.current = rows[rows.length - 1];
+    setPicked((prev) => {
+      const next = new Set(prev);
+      for (const id of run) {
+        if (how === "remove") next.delete(id);
+        else next.add(id);
+      }
+      return next;
+    });
+  };
 
   const open = data.rows.find((r) => r.id === p.req) ?? null;
   // The suggested passes still open, settled together on the Gates filter as on Today.
@@ -434,25 +456,37 @@ export function RequirementsView({
         <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 @xl:px-7" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
       )}
 
+      <div className="flex min-h-0 flex-1">
+      <div className="@container relative flex min-w-0 flex-1 flex-col">
       {edit && picked.size > 0 && p.filter !== "artifacts" && (
-        <div role="toolbar" aria-label="Change the picked requirements" className="flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-border bg-selection/40 px-4 py-1.5 text-table @xl:px-7">
+        <div role="toolbar" aria-label="Change the picked requirements" className={cn("flex h-10 items-center gap-x-2 overflow-hidden border-b border-border bg-selection pr-4 text-table @xl:pr-7", matches.length > 0 ? "absolute inset-x-0 top-px z-30" : "shrink-0")}>
+          <span className="flex w-8 shrink-0 justify-center pl-3 @xl:w-12 @xl:pl-7">
+            <Checkbox
+              aria-label={pickedShown === matches.length ? "Unpick every requirement shown" : `Pick all ${matches.length} requirements shown`}
+              checked={pickedShown === matches.length}
+              indeterminate={pickedShown > 0 && pickedShown < matches.length}
+              onCheckedChange={() => setPicked(pickedShown === matches.length ? new Set() : new Set(matches.map((r) => r.id)))}
+              className={BOX}
+            />
+          </span>
           <span aria-live="polite" className="shrink-0 font-semibold">
             {picked.size} picked
+            {picked.size > pickedShown && <span className="font-normal text-muted-foreground"> · {picked.size - pickedShown} not shown</span>}
           </span>
           <button type="button" onClick={() => setPicked(new Set())} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1")}>
             Clear
           </button>
-          <span className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <span className="ml-auto flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} relabel={edit.kinds} onDone={() => setPicked(new Set())} />}
-            <MarkPickedAs rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level }))} change={edit.kinds} onDone={() => setPicked(new Set())} />
+            {/* Mark as leads on a narrow page, where the rest of the bar scrolls sideways. */}
+            <span className="order-first shrink-0 @2xl:order-last">
+              <MarkPickedAs rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level }))} change={edit.kinds} onDone={() => setPicked(new Set())} />
+            </span>
           </span>
         </div>
       )}
-
-      <div className="flex min-h-0 flex-1">
-      <div className="@container flex min-w-0 flex-1 flex-col">
       {p.filter === "artifacts" ? (
         <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} addArtifact={edit?.addArtifact} />
       ) : matches.length === 0 ? (
@@ -466,7 +500,7 @@ export function RequirementsView({
       ) : (
         <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Requirements">
           <TableHeader sticky>
-            <TableRow className="group/head">
+            <TableRow className={cn("group/head", edit && "h-10")}>
               {/* The page inset pads this first column 28 px from 36rem up, so the column widens with it or the box clips. */}
               {edit && (
                 <TableHead className="w-8 pl-3 @xl:w-12">
@@ -602,7 +636,7 @@ export function RequirementsView({
         <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} picked={picked.size} />
       )}
       </div>
-      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} />}
+      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} picked={picked} onPaint={edit && p.filter !== "artifacts" ? paint : undefined} />}
       </div>
     </div>
   );

@@ -303,8 +303,20 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                         )}
                       </span>
                     )}
-                    {/* A narrow pane drops the Reason column; the reason reads under the event instead. */}
-                    {!ai && r.reason && <span className="mt-0.5 line-clamp-2 text-meta text-pretty text-muted-foreground @4xl:hidden">{r.reason}</span>}
+                    {/* A narrow pane drops the Reason column; the reason reads under the event instead, in full. */}
+                    {!ai && r.reason && <span className="mt-0.5 block text-meta text-pretty text-muted-foreground @4xl:hidden">{r.reason}</span>}
+                    {/* Below 42rem Who shows only the avatar and Opens drops: the name and where it opens read here (rule 19, names never initials). */}
+                    {!ai && (
+                      <span className="mt-0.5 block text-meta text-muted-foreground @2xl:hidden">
+                        {r.person ? (r.via === "ask" ? `${r.person} via Ask` : r.person) : r.for_person ? `Agent for ${r.for_person}` : (ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type))}
+                        {r.home && (
+                          <>
+                            {" · "}
+                            <TextLink href={r.home.href}>{r.home.stage}</TextLink>
+                          </>
+                        )}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell top hide={ai ? undefined : "4xl"} className="max-w-0 text-muted-foreground">
                     {r.reason && (
