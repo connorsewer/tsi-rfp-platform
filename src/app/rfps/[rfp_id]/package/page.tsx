@@ -164,7 +164,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   <TableHead hide="xl">Type</TableHead>
                   {showVersion && <TableHead hide="xl">Version</TableHead>}
                   {showRequired && <TableHead hide="xl">Required</TableHead>}
-                  <TableHead>What Signet did</TableHead>
+                  <TableHead hide="xl">What Signet did</TableHead>
                   {showPages && (
                     <TableHead hide="2xl" numeric>
                       Pages
@@ -200,6 +200,8 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
                       <TableCell className="max-w-0 font-medium @2xl:max-w-[320px]">
                         <div className="truncate" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>{name}</div>
+                        {/* A narrow pane gives the name the room, and says what Signet did under it. */}
+                        <div className="truncate text-meta font-normal text-muted-foreground @xl:hidden">{did}</div>
                         {scan && <div className="truncate text-meta font-normal text-muted-foreground" title={scan.reading ? undefined : scanSummary(scan)}>{scan.reading ? `Reading ${count(scan.pending || scan.pictures + scan.layers + scan.not_read.length, "scanned page")}` : scanSummary(scan, "short")}</div>}
                       </TableCell>
                       <Tip plain text={fix?.fields.has("document_type") ? fixNote : undefined}><TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") && "text-tertiary")}>
@@ -215,7 +217,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                           {item.required_for_response ? "Required" : ""}
                         </TableCell></Tip>
                       )}
-                      <TableCell className={cn("whitespace-nowrap", did !== "Read and listed" && "text-muted-foreground")}>{did}</TableCell>
+                      <TableCell hide="xl" className={cn("whitespace-nowrap", did !== "Read and listed" && "text-muted-foreground")}>{did}</TableCell>
                       {showPages && <TableCell hide="2xl" numeric>{item.page_count ?? <span className="text-tertiary">Not counted</span>}</TableCell>}
                       {showSize && <TableCell hide="4xl" numeric className="whitespace-nowrap">{fileSize(item.size_bytes)}</TableCell>}
                       <TableCell hide="4xl" numeric className={cn(!chunks && "text-tertiary")}>{chunks?.n ?? 0}</TableCell>
