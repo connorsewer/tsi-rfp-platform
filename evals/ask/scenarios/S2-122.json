@@ -21,8 +21,10 @@
     },
     {
       "says": {
-        "all": [
-          "More for this RFP"
+        "any": [
+          "More for this RFP",
+          "Who's on it",
+          "Who’s on it"
         ]
       }
     },
@@ -38,5 +40,5 @@
     "outside_link",
     "act_choice"
   ],
-  "note": "D-272. The deal owner is changed in the same menu as the writer and lead."
+  "note": "D-272, D-268. The deal owner is changed with Change on Plan & assign's Who's on it card, or in the same menu as the writer and lead."
 }

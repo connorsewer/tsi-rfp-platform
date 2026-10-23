@@ -1,0 +1,73 @@
+{
+ "key": "e2626a1bce8329ff771770a8b27e4c4a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_HuyU0x3A7mDr1VSlDQ2BCsXh",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_HuyU0x3A7mDr1VSlDQ2BCsXh",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/drafting?search=HITRUST\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_HuyU0x3A7mDr1VSlDQ2BCsXh"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_HuyU0x3A7mDr1VSlDQ2BCsXh",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/drafting?search=HITRUST\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_02ce9bcd30845be3006adb156c06f087d19c3c8d0922c9ce07"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12734,
+     "noCache": 3,
+     "cacheRead": 4918,
+     "cacheWrite": 7813
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12734,
+     "input_tokens_details": {
+      "cache_write_tokens": 7813,
+      "cached_tokens": 4918
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12790
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02ce9bcd30845be3006adb156b102487d1b14569e7f7a1a359",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
