@@ -58,7 +58,7 @@ export function FilterMenu({ counts, selected, names, onToggle }: FacetState & {
           className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}
         >
           <ListFilter aria-hidden className="text-muted-foreground" />
-          <span className="@max-3xl:sr-only">Filter</span>
+          <span>Filter</span>
           {active > 0 && <span className="text-meta font-normal text-tertiary tabular-nums">{active}</span>}
         </DropdownMenuTrigger>
       </Tip>

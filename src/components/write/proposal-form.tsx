@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Section } from "@/components/decide/section";
 import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
@@ -14,12 +14,19 @@ import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { asClause } from "@/lib/export/proposal/clause";
+import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
+import { changedSince, nothingChanged, type ChangedChoices } from "@/lib/export/proposal/changed";
+import { SuggestedTag } from "@/components/tsi/suggested-tag";
 
 /**
  * D-177. Draft › Proposal: the whole package in Nikki's branded template. What the app knows is
  * already filled; a person adds what only they can say, and the rail lists what the document
  * would still show as [brackets]. Download saves first, so the file is always what is on screen.
+ * D-265: a change saves on its own a moment after typing stops, and leaving the page saves first.
  */
+
+/** How long after the last change the page saves on its own. */
+const AUTOSAVE_MS = 1500;
 
 type Fields = Record<string, string>;
 
@@ -29,6 +36,8 @@ export interface ProposalFormSettings {
   lockup: string;
   answers: string;
   fields: Fields;
+  /** D-265. Only once a person said it. */
+  summary?: { on: boolean; pages: number | null };
 }
 
 export interface ProposalFormProps {
@@ -39,7 +48,8 @@ export interface ProposalFormProps {
   unfilled: Array<{ field: string | null; label: string }>;
   counts: { questions: number; answered: number; appendices: number };
   fileName: string;
-  save: (choices: ProposalFormSettings) => Promise<{ ok: boolean; message: string }>;
+  /** Takes only what the page changed; the save keeps the rest. */
+  save: (choices: ChangedChoices) => Promise<{ ok: boolean; message: string }>;
   /** The file is a writer's or a super admin's to take (`takesWord`); anyone else reads the page. */
   canDownload?: boolean;
   /** The client's short name from the RFP's details: what the proposal says after the first mention. */
@@ -48,6 +58,10 @@ export interface ProposalFormProps {
   canEditDetails?: boolean;
   /** D-241. The RFP's executive summary question the summary comes from, when it has one. */
   summaryFrom?: { requirement_id: string; label: string | null; page_limit: number | null } | null;
+  /** D-265. The summary's page limit as Signet read it from the RFP, for a person to confirm. */
+  summaryRead?: { pages: number; requirement_id: string; label: string | null } | null;
+  /** D-265. Who said whether the proposal has a summary. */
+  summarySaidBy?: string | null;
   /** D-241. What the template's "RFP No." reads for this RFP's type: "RFQ", "ITB", "Solicitation". */
   rfxWord?: string;
   /** People, so picking a contact's name fills their title, email and phone. */
@@ -88,10 +102,122 @@ function Text({ k, label, hint, preview, fields, set, missing, area, rows, list,
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, rfxWord = "RFP", people = [] }: ProposalFormProps) {
+/**
+ * D-265. Leaving with a change not saved yet saves it first: an in-app link waits for the save, then
+ * goes; a reload or closing the tab asks, since the browser can't wait.
+ */
+function useSaveBeforeLeaving(dirty: boolean, flush: () => Promise<boolean>, go: (href: string) => void) {
+  const latest = useRef({ flush, go });
+  useEffect(() => {
+    latest.current = { flush, go };
+  });
+  useEffect(() => {
+    if (!dirty) return;
+    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    // Capture on the document runs before Next's Link handler.
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      const to = new URL(a.href, window.location.href);
+      if (to.origin !== window.location.origin || to.pathname === window.location.pathname) return;
+      e.preventDefault();
+      e.stopPropagation();
+      void latest.current.flush().then((ok) => ok && latest.current.go(to.pathname + to.search + to.hash));
+    };
+    window.addEventListener("beforeunload", onUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [dirty]);
+}
+
+/** D-265. The summary's page limit: Signet's reading from the RFP is a suggestion until a person confirms it. */
+function SummaryLimit({
+  pages,
+  set,
+  said,
+  saidBy,
+  read,
+  rfpId,
+  confirm,
+}: {
+  pages: number | null;
+  set: (pages: number | null) => void;
+  said: boolean;
+  saidBy?: string | null;
+  read?: { pages: number; requirement_id: string; label: string | null } | null;
+  rfpId: string;
+  confirm: () => void;
+}) {
+  const id = useId();
+  const hintId = useId();
+  const suggested = !said && !!read;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-table">
+        Page limit <Optional />
+      </label>
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={50}
+          // Rule 13: a dashed edge is a suggestion.
+          className={cn("w-20 tabular-nums", suggested && "border-dashed")}
+          value={pages ?? ""}
+          aria-describedby={hintId}
+          onChange={(e) => {
+            const n = Number.parseInt(e.target.value, 10);
+            set(Number.isFinite(n) && n >= 1 ? Math.min(n, 50) : null);
+          }}
+        />
+        <span className="text-table text-muted-foreground">{pages === 1 ? "page" : "pages"}</span>
+        {suggested && <SuggestedTag />}
+      </div>
+      <p id={hintId} className="text-meta text-pretty text-muted-foreground">
+        {read ? (
+          <>
+            Signet read a {read.pages.toLocaleString()}-page limit from <TextLink href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(read.requirement_id)}`}>{read.label ? read.label : "the RFP"}</TextLink>.{" "}
+          </>
+        ) : (
+          "Signet found no page limit for the summary in the RFP. "
+        )}
+        Blank for no limit.{" "}
+        {said ? (
+          saidBy ? `Confirmed by ${saidBy}.` : "Confirmed."
+        ) : (
+          <button type="button" onClick={confirm} className={LINK_ALONE}>
+            Confirm {pages ? `${pages.toLocaleString()} ${pages === 1 ? "page" : "pages"}` : "no limit"}
+          </button>
+        )}
+      </p>
+    </div>
+  );
+}
+
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, rfxWord = "RFP", people = [] }: ProposalFormProps) {
   const router = useRouter();
   const [s, setS] = useState(settings);
+  // D-265: until a person says it, the proposal has a summary with the limit Signet read; saving the page doesn't say it for them.
+  const summary = s.summary ?? { on: true, pages: summaryRead?.pages ?? null };
   const [dirty, setDirty] = useState(false);
+  const edits = useRef(0);
+  // What the page last loaded or saved: a save sends only what differs from it.
+  const [base, setBase] = useState(settings);
+  // Fresh settings after a save (or anyone's, on refresh) show here unless a change is still to save.
+  const [loaded, setLoaded] = useState(settings);
+  if (settings !== loaded) {
+    setLoaded(settings);
+    if (!dirty) {
+      setS(settings);
+      setBase(settings);
+    }
+  }
   const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
   const [saving, startSave] = useTransition();
   const [continuing, startContinue] = useTransition();
@@ -99,7 +225,13 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const tpl = templates.find((t) => t.id === s.template) ?? templates[0];
   const missing = new Set(dirty ? [] : unfilled.map((u) => u.field).filter((f): f is string => !!f));
 
-  const change = (next: ProposalFormSettings) => (setS(next), setDirty(true), setMessage(null));
+  const change = (next: ProposalFormSettings) => {
+    edits.current += 1;
+    setS(next);
+    setDirty(true);
+    setMessage(null);
+  };
+  const setSummary = (next: Partial<{ on: boolean; pages: number | null }>) => change({ ...s, summary: { ...summary, ...next } });
   const set = (k: string, v: string) => change({ ...s, fields: { ...s.fields, [k]: v } });
   const field = { fields: s.fields, set, missing };
   // The letter's sentence as the file will read it, so a clause that doesn't finish it shows here first.
@@ -131,17 +263,41 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     });
   };
 
-  const persist = async () => {
-    const r = await save(s);
-    setMessage(r);
-    if (r.ok) {
+  const persist = async (auto = false) => {
+    const at = edits.current;
+    const sent = s;
+    const changed = changedSince(base, sent);
+    let r: { ok: boolean; message: string };
+    try {
+      r = nothingChanged(changed) ? { ok: true, message: "" } : await save(changed);
+      if (r.ok) setBase(sent);
+    } catch {
+      r = { ok: false, message: "Check your connection and press Save." };
+    }
+    setMessage(r.ok ? { ok: true, message: auto ? "Saved automatically." : "Saved." } : { ok: false, message: `Not saved. ${r.message}` });
+    // A change made while this one was saving is still to save.
+    if (r.ok && edits.current === at) {
       setDirty(false);
       router.refresh();
     }
     return r.ok;
   };
 
-  const saved =
+  // D-265: the page saves on its own once typing stops, so nothing typed waits on a Save nobody pressed.
+  useEffect(() => {
+    if (!dirty) return;
+    const t = setTimeout(() => startSave(async () => void (await persist(true))), AUTOSAVE_MS);
+    return () => clearTimeout(t);
+    // persist reads `s` and `base`: a save landing mid-wait moves `base`, so the next save sends only what is still new.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s, dirty, base]);
+  useSaveBeforeLeaving(dirty, () => persist(true), (href) => router.push(href));
+
+  const saved = saving ? (
+    <p role="status" className="text-table text-muted-foreground">
+      Saving…
+    </p>
+  ) : (
     message &&
     (message.ok ? (
       <p role="status" className="text-table">
@@ -149,14 +305,15 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
       </p>
     ) : (
       <FormError>{message.message}</FormError>
-    ));
+    ))
+  );
 
   const rail = (
     <>
-      <RailBlock id="proposal-what" label="In the proposal">
+      <RailBlock id="proposal-what" label="This file">
         <p className="text-title-sm font-semibold tabular-nums">
           {/* Rule 6: the drafted count is the stage bar's; this card says only what is left. */}
-          {counts.answered < counts.questions ? `${(counts.questions - counts.answered).toLocaleString()} not written` : counts.questions > 0 ? "Every answer written" : "No questions to answer"}
+          {counts.answered < counts.questions ? notDrafted(counts.questions - counts.answered) : counts.questions > 0 ? EVERY_DRAFTED : "No questions to answer"}
         </p>
         <p className="text-table text-pretty text-muted-foreground">
           {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "Each answer as it stands now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "No exhibits, so no appendices."}
@@ -363,11 +520,39 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           </Section>
 
           <Section n={5} id="proposal-summary" title="Executive summary">
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="mb-1.5 text-table">Include an executive summary?</legend>
+              {/* Its own row, so the pill measures against its own width, not the legend's. */}
+              <div>
+              <Segmented
+                label="Include an executive summary?"
+                value={summary.on ? "yes" : "no"}
+                onValueChange={(v) => setSummary({ on: v === "yes" })}
+                options={[
+                  { value: "yes", label: "Yes" },
+                  { value: "no", label: "No" },
+                ]}
+              />
+              </div>
+              {!summary.on && <p className="text-meta text-pretty text-muted-foreground">The file leaves out the executive summary page, its proof points with it.</p>}
+            </fieldset>
+            {summary.on && (
+              <SummaryLimit
+                pages={summary.pages}
+                set={(pages) => setSummary({ pages })}
+                said={!!s.summary}
+                saidBy={summarySaidBy}
+                read={summaryRead}
+                rfpId={rfpId}
+                confirm={() => setSummary({})}
+              />
+            )}
+            {summary.on && (
+              <>
             <Text k="lead" label="Lead sentence" hint="The single most important reason this team is the right partner. It opens the executive summary." area rows={2} {...field} />
             <Text
               k="summary"
               label="Executive summary"
-              optional
               hint={
                 <>
                   {summaryFrom ? (
@@ -388,6 +573,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               rows={10}
               {...field}
             />
+              </>
+            )}
           </Section>
 
           {/* D-263, Nikki: the closing page is its own card, so its line is easy to find and write for each RFP. */}
@@ -396,8 +583,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <Text k="closing_line" label="Closing line" hint="The last page's one line, written for this RFP, pointing to the next step: “We'd welcome a conversation about the transition plan.”" area rows={2} {...field} />
           </Section>
         </div>
-        {/* The rail holds Save at 56rem and up; below that it sits above the form, so Save repeats at the end. */}
-        <div className="flex flex-wrap items-center gap-3 @4xl:hidden">
+        {/* The rail holds Save at 56rem and up; below that it sits above the form, so Save rides at the foot of the screen while the form scrolls. */}
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-border bg-surface py-3 @4xl:hidden">
           <Button type="submit" pending={saving}>
             Save
           </Button>

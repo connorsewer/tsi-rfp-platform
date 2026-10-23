@@ -214,14 +214,14 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       {/* A submitted or closed RFP's checklist is a record of where it stood, not progress toward a submission. */}
       {record ? (
         <RailBlock id="ready-h" label={closed ? "When it closed" : "When it went out"}>
-          <p className="text-title-sm font-semibold">{`${shownMet} of ${shownCounted} checks met`}</p>
+          <p className="text-title-sm font-semibold">{`${shownMet} of ${shownCounted} met`}</p>
         </RailBlock>
       ) : (
         <RailBlock id="ready-h" label="Before you submit">
           <p className="text-title-sm font-semibold">
             {unmet.length === 0 ? "Every blocking item is met" : `${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"} not met`}
           </p>
-          <Meter value={met} max={counted.length} label="Checks met" valueText={`${met} of ${counted.length} checks met`} barClassName="w-20" />
+          <Meter value={met} max={counted.length} label="Checks met" valueText={`${met} of ${counted.length} met`} barClassName="w-20" />
         </RailBlock>
       )}
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">

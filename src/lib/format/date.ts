@@ -1,4 +1,4 @@
-import { dayInZone } from "@/lib/time/zone";
+import { dayInZone, teamZone } from "@/lib/time/zone";
 import { shownZone } from "@/lib/time/request-zone";
 
 /**
@@ -42,6 +42,17 @@ export const plannedDay = (iso: string, zone: string = shownZone()): string =>
   BARE_DAY.test(iso)
     ? new Date(iso.slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
     : monthDay(iso, zone);
+
+/**
+ * Whether a planned date has passed. A bare day is due through the whole of that day on the team's
+ * clock, so it turns overdue the next morning, not at 7 pm the evening before (midnight UTC); a real
+ * instant passes at that instant.
+ */
+export function plannedOverdue(iso: string, now: Date, zone: string = teamZone()): boolean {
+  if (BARE_DAY.test(iso)) return iso.slice(0, 10) < dayInZone(now, zone);
+  const at = Date.parse(iso);
+  return !Number.isNaN(at) && at < now.getTime();
+}
 
 /**
  * The same day `plannedDay` prints, as a date input's value ("2026-11-10"), so a picker opens on

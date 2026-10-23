@@ -35,8 +35,9 @@ import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates
  *   one it has no value for is left exactly as written and reported back, so nothing is guessed.
  * - Letter: the template's own signer, or another for the same brand (name and title lines).
  * - Table of contents: the field is kept and marked to rebuild when Word opens the file.
- * - Executive summary: the summary and lead sentence, when written.
- * - Proposal response: the RFP's headings at their own levels (its Heading 1 is Word's Heading 1),
+ * - Executive summary: the summary and lead sentence, when written; the page goes when a person said no (D-265).
+ * - Proposal response: in place of the template's "Proposal response" heading, which goes (D-265), the
+ *   RFP's headings at their own levels (its Heading 1 is Word's Heading 1), starting a page,
  *   each with the RFP's number; each question in TSI Question (TSI Question Bullet where the RFP
  *   bulleted it), each answer in TSI Body Text and the TSI bullet styles, inside
  *   a tagged control so an edited copy can come back (word-tags.ts).
@@ -106,6 +107,8 @@ export interface ProposalInput {
   client_short?: string;
   /** D-241. The RFP's type (RFP Type, enums.ts): the cover and headers say "RFQ No." for an RFQ. */
   rfx_type?: string | null;
+  /** D-265. A person said this proposal has no executive summary: its page, proof points and all, is left out. */
+  no_summary?: boolean;
 }
 
 export interface ProposalResult {
@@ -448,15 +451,15 @@ function answerControl(a: { tag: string; alias: string; text: string }, client: 
 }
 
 /** The response: the RFP's headings at their own Word levels, questions and answers. */
-function responseBlocks(body: BodyItem[], client: string, protos: Protos, figures?: FigureParts): Block[] {
+function responseBlocks(body: BodyItem[], client: string, protos: Protos, figures?: FigureParts, underNote = false): Block[] {
   const blocks: Block[] = [];
   for (const item of body) {
     if (item.kind === "heading") {
       // D-244: the RFP's Heading 1 is Word's Heading 1, and so on down; every template has Heading 1 to 9.
       // D-261: TSI Heading 1-3 carry no outline level, so the templates' table of contents leaves them out.
       const style = item.inside ? `TSIHeading${Math.min(Math.max(item.inside, 1), 3)}` : `Heading${Math.min(Math.max(item.level, 1), 9)}`;
-      // TSI's Heading 1 starts a page; right under "Proposal response" that page would hold nothing else.
-      const look = blocks.length ? styleProto(style) : { pPr: `<w:pPr><w:pStyle w:val="${style}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
+      // TSI's Heading 1 starts a page; right under the early-draft note that page would hold the note alone.
+      const look = blocks.length || !underNote ? styleProto(style) : { pPr: `<w:pPr><w:pStyle w:val="${style}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
       blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: xmlChars(item.text) }]) });
     } else if (item.kind === "lead_in") {
       // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.
@@ -469,6 +472,20 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
     }
   }
   return blocks;
+}
+
+/**
+ * D-265. The response starts a page, as the template's own heading did: a first block that isn't a
+ * Heading 1 (which starts one by its style) is given a page break before it.
+ */
+function startsPage(blocks: Block[]): Block[] {
+  const first = blocks[0];
+  if (!first || first.kind !== "p" || styleOf(first.xml) === "Heading1" || first.xml.includes("<w:pageBreakBefore")) return blocks;
+  // Word wants it after the style and the keep-with marks, in that order.
+  const xml = first.xml.includes("<w:pPr>")
+    ? first.xml.replace(/<w:pPr>((?:<w:pStyle [^>]*\/>)?(?:<w:keepNext[^>]*\/>)?(?:<w:keepLines[^>]*\/>)?)/, "<w:pPr>$1<w:pageBreakBefore/>")
+    : first.xml.replace(/<w:p\b([^>]*)>/, "<w:p$1><w:pPr><w:pageBreakBefore/></w:pPr>");
+  return [{ ...first, xml }, ...blocks.slice(1)];
 }
 
 const isHeading1 = (b: Block, text: string) => b.kind === "p" && styleOf(b.xml) === "Heading1" && textOf(b.xml).trim().toLowerCase() === text;
@@ -573,8 +590,12 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   // Executive summary, response and appendices, found by their Heading 1s.
   const exec = indexOrThrow(blocks, (b) => isHeading1(b, "executive summary"), "Executive summary heading");
-  const summary = (short ? f.summary.replace(CLIENT_TOKEN, short) : f.summary).trim();
-  if (summary) {
+  const summary = input.no_summary ? "" : (short ? f.summary.replace(CLIENT_TOKEN, short) : f.summary).trim();
+  if (input.no_summary) {
+    const next = indexOrThrow(blocks, (b) => isHeading1(b, "proposal response"), "Proposal response heading", exec + 1);
+    if (blocks.slice(exec, next).some(hasSectionBreak)) throw new Error("This template's executive summary isn't where it's expected.");
+    blocks.splice(exec, next - exec);
+  } else if (summary) {
     const instr = blocks.findIndex((b, i) => i > exec && isInstruction(b));
     const firstHeadingAfter = blocks.findIndex((b, i) => i > exec && b.kind === "p" && styleOf(b.xml) === "Heading1");
     if (instr > exec && (firstHeadingAfter < 0 || instr < firstHeadingAfter)) {
@@ -587,7 +608,9 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section isn't where it's expected.");
   controlId = 7100;
   const note: Block[] = input.draft ? [{ kind: "p", xml: protoParagraph(protos.body, [{ text: xmlChars(input.draft), bold: true }]) }] : [];
-  blocks.splice(response + 1, appendices - response - 1, ...note, ...responseBlocks(input.body, short, protos, figureParts));
+  // D-265, Nikki: the template's "Proposal response" heading was a placeholder for a person; the RFP's first section takes its place.
+  const made = startsPage([...note, ...responseBlocks(input.body, short, protos, figureParts, note.length > 0)]);
+  blocks.splice(response, appendices - response, ...made);
 
   const appStart = blocks.findIndex((b) => isHeading1(b, "appendices"));
   const appEnd = blocks.findIndex((b, i) => i > appStart && hasSectionBreak(b));

@@ -19,7 +19,7 @@ A file added to an RFP that is not part of the buyer's request: an earlier round
 _Avoid_: context file, reference file (the stored version is still "reference")
 
 **How a heading prints**:
-Where one of the RFP's headings goes in the Word response: In the table of contents (Word's Heading 1-3), Inside the response only (TSI Heading 1-3, which the templates' table of contents leaves out), or Not printed (it still organizes Requirements and Draft; its questions print under the heading above). Until a writer sets it, the buyer's own context (About the buyer, Background, Instructions, Evaluation, Terms) isn't printed and the rest go in the table of contents (D-261). Requirements says "In the proposal".
+Where one of the RFP's headings goes in the Word response: In the table of contents (Word's Heading 1-3), Inside the response only (TSI Heading 1-3, which the templates' table of contents leaves out), or Not printed (it still organizes Requirements and Draft; its questions print under the heading above). Until a writer sets it, the buyer's own context (About the buyer, Background, Instructions, Evaluation, Terms) isn't printed and the rest go in the table of contents (D-261). Requirements says "In the proposal"; nothing else uses that phrase (the Proposal page's side card says "This file").
 _Avoid_: TOC (in the UI), hidden heading
 
 **Place (where an answer goes)**:
@@ -111,8 +111,16 @@ _Avoid_: SME (on screen)
 A note a person sends the team about Signet itself: something broken (a bug) or something they'd like (an idea), with the page they were on and a picture of it. Read and answered on My feedback (D-239).
 _Avoid_: ticket, issue, bug report (on screen)
 
+**Deal owner**:
+The salesperson who sourced or owns the deal an RFP is tied to, as the CRM names them (`opportunity_owner_id`). Set in Who's on it with the RFP lead and the writer.
+_Avoid_: owner, opportunity owner (on an RFP)
+
+**Writer**:
+The person who writes the response. On an RFP, the writer Nikki picks in Who's on it (questions no expert owns go to them); on a question, who writes its answer (stored as the question's owner, `proposed_domain_owner_id`). On an instruction the same person is "Who confirms we can comply" (D-205, D-268).
+_Avoid_: owner (for a question)
+
 **Owner**:
-The person a question, section or library entry belongs to. On an instruction, the person who confirms TSI can comply with it (D-205).
+The person a library entry, fact or subject area belongs to: who keeps it true. Not an RFP's (that is the deal owner) and not a question's (that is its writer).
 
 ## Work
 
@@ -132,6 +140,18 @@ _Avoid_: content library, knowledge base
 **To review**:
 The Library's review queue and its one count: every entry in review or stale, then every usable answer nobody has reviewed yet ("76 to review"). Today's top-100 row, the To review tab, the To review page and Entries' count line show the same number (`libraryReviewProgress`). Entries' count line breaks the library down by trust state in the same words: approved, in review, unreviewed, stale.
 _Avoid_: waiting (for a library count), pending, in the queue
+
+**Not drafted**:
+The answers still to write, said one way on every page that counts them: "82 not drafted" (`notDrafted`). The stage bar says how many are drafted; no other page says "x of y" for it.
+_Avoid_: not written, without a draft, still open, still need a draft
+
+**Checks**:
+A stage's checks are what a person confirms before the stage's gate: Triage checks (the attestation), Draft checks, Review checks and Submit checks (the instructions read and the package on hand). The submission checklist's rows are items that are met or not ("1 of 14 met"), not checks. An answer's claim checks are the AI's reads of its claims, named "claim checks" in full.
+_Avoid_: "checks" alone for checklist rows
+
+**Saved view**:
+On Entries, a named set of filters and sort, built in or saved by a super admin, optionally for one person (D-264). The View menu holds them; "Show as" picks list or table; Activity's Show menu picks what each event shows.
+_Avoid_: view (for display options)
 
 **In review**:
 The trust state of an entry sent back for another look (`review_needed`), counted as "3 in review". Every entry in review is also to review.

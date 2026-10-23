@@ -13,3 +13,15 @@ export const confirmExtractedField = serverAction("extracted_field_confirm", (rf
   extracted_field_id: String(formData.get("extracted_field_id") ?? ""),
   human_value: String(formData.get("human_value") ?? ""),
 }));
+
+/** D-265. Whether the proposal has an executive summary, and its page limit (0: none): Draft › Proposal's save, the summary alone. */
+export const saveSummaryChoice = serverAction("proposal_save_choices", (rfp_id: string, on: boolean, pages: number) => ({
+  rfp_id,
+  template: null,
+  cover: null,
+  lockup: null,
+  answers: null,
+  fields: null,
+  summary_on: on,
+  summary_pages: pages,
+}));

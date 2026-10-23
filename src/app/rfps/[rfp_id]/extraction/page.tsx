@@ -8,7 +8,10 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { fieldsView } from "@/lib/extract/fields-view";
 import { me } from "@/lib/shell/me";
-import { confirmExtractedField } from "./actions";
+import { confirmExtractedField, saveSummaryChoice } from "./actions";
+import { proposalSettings, summaryOf, summaryRead, summarySaidBy } from "@/lib/export/proposal/build";
+import { actorName } from "@/lib/shell/people";
+import { peopleNames } from "@/lib/people/roster";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { FormError } from "@/components/tsi/form-error";
 
@@ -26,6 +29,10 @@ export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/e
   // are read with the files, and read again with "Read the RFP again"; no button of its own here.
   const read = packageRead(chainStatus(db, rfp_id, signed.actorId, new Date(), []));
   const running = read?.status === "running";
+  // D-265: the proposal's executive summary choice, shown here so its page limit is seen at triage.
+  const limit = summaryRead(db, rfp_id);
+  const said = summarySaidBy(db, rfp_id);
+  const summary = { ...summaryOf(proposalSettings(db, rfp_id).settings, limit), said: said ? { by: actorName(said.actor_id, peopleNames(db)), at: said.at } : null, read: limit };
 
   const toolbar =
     read &&
@@ -41,7 +48,7 @@ export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/e
   return (
     <>
       <AutoRefresh active={running} />
-      <FieldsView rfpId={rfp_id} rfpZone={rfpZone} fields={fields} actorId={signed.actorId} confirm={confirmExtractedField} toolbar={toolbar} />
+      <FieldsView rfpId={rfp_id} rfpZone={rfpZone} fields={fields} actorId={signed.actorId} confirm={confirmExtractedField} toolbar={toolbar} summary={summary} saveSummary={saveSummaryChoice} />
     </>
   );
 }
