@@ -2,8 +2,8 @@
  * D-060. Formatting in answer and library text, stored as plain text with light marks so
  * every reader that wants plain text still gets it: **bold**, *italic*, lines that start
  * with "• " (or "- ") are bullets, lines that start with "1. " are numbered, two spaces of
- * indent per level. A blank line ends a paragraph; a single newline is a line break inside
- * one. Pure and client-safe: the editor, the pages, Word and the checks all read it here.
+ * indent per level. A blank line ends a paragraph, and so does a single newline (D-280): TSI's
+ * Word styles are paragraph styles, so a line is never a soft return inside a paragraph. Pure and client-safe: the editor, the pages, Word and the checks all read it here.
  * D-276: a line that starts with "# " is a heading, "## " a smaller one (Word's TSI Heading 1
  * and 2); deeper marks read as the smaller one.
  */
@@ -118,7 +118,11 @@ export function snippetText(snippet: string): string {
 
 export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || md.split("\n").some((l) => LIST_LINE.test(l) || HEADING_LINE.test(l));
 
-/** Blocks for rendering: paragraphs keep their single newlines; list lines become (nested) lists; a figure line is a figure. */
+/**
+ * Blocks for rendering: each line is its own paragraph (D-280); list lines become (nested) lists; a
+ * figure line is a figure. Rows of an imported Word table ("a | b" lines, library-doc.ts) stay one
+ * block, so the Library can draw them as a table again.
+ */
 export function parseBlocks(md: string): Block[] {
   const blocks: Block[] = [];
   let para: string[] = [];
@@ -150,6 +154,7 @@ export function parseBlocks(md: string): Block[] {
     }
     if (!m) {
       stack = [];
+      if (!(line.includes(" | ") && para.at(-1)?.includes(" | "))) flush();
       para.push(line);
       continue;
     }
