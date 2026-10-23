@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import { figureFiles } from "@/lib/exhibits/figure-files";
 import { figureIds } from "@/lib/exhibits/figures";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { withoutReversed } from "@/lib/actions/reverse";
 import { stageOfState } from "@/lib/rfp/stages";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -389,10 +390,13 @@ export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: 
     // D-265: a person's word on the summary is kept even when it matches the suggestion; it is what confirms it.
     ...(choices.summary ? { summary: choices.summary } : {}),
   };
-  return recordChoices(db, input.rfp_id, input.actor_id, kept, Object.keys(fields));
+  return recordChoices(db, input.rfp_id, input.actor_id, kept);
 }
 
-function recordChoices(db: Db, rfp_id: string, actor_id: string, kept: SavedChoices, fields: string[]): { ok: boolean; message: string } {
+/** The fields whose words this save changes, against the save before it. */
+const fieldsChanged = (before: SavedChoices, kept: SavedChoices) => FIELD_KEYS.filter((k) => (kept.fields?.[k] ?? "").trim() !== (before.fields?.[k] ?? "").trim());
+
+function recordChoices(db: Db, rfp_id: string, actor_id: string, kept: SavedChoices, drafted?: SummaryDraft): { ok: boolean; message: string } {
   const before = savedChoices(db, rfp_id);
   if (JSON.stringify(cleanChoices(kept)) === JSON.stringify(before)) return { ok: true, message: "Nothing changed." };
   const summaryChanged = JSON.stringify(kept.summary ?? null) !== JSON.stringify(before.summary ?? null);
@@ -400,13 +404,73 @@ function recordChoices(db: Db, rfp_id: string, actor_id: string, kept: SavedChoi
     rfp_id,
     event_type: "proposal.settings_saved",
     actor_id,
-    actor_type: "user",
+    actor_type: drafted ? "system" : "user",
     correlation_id: `proposal-${rfp_id}`,
     related_object_type: "proposal",
     // The choice is named apart from the summary field's own words, which a person typing them doesn't confirm it.
-    metadata: { choices: kept, changed: [...fields, ...(summaryChanged ? [SUMMARY_CHOICE] : [])] },
+    metadata: { choices: kept, changed: [...fieldsChanged(before, kept), ...(summaryChanged ? [SUMMARY_CHOICE] : [])], ...(drafted ? { drafted } : {}) },
   });
   return { ok: true, message: "Saved." };
+}
+
+/** D-265. What Signet's draft of the summary page rested on. */
+export interface SummaryDraft {
+  /** The person whose drafting run (or Redraft) it was, and who it was charged to. */
+  for: string;
+  answers: number;
+  ai_run_id: string | null;
+}
+
+/** The actor Signet's summary drafts are saved as: never a person, so never a person's word. */
+export const SUMMARY_DRAFTER = "draft.proposalSummary";
+
+/**
+ * D-265. Signet's draft of the summary page's lead and summary, saved over Signet's last draft or
+ * empty words only: once a person has written either, `summaryWriter` says so and this isn't called.
+ */
+export function saveDraftedSummary(db: Db, input: { rfp_id: string; lead: string; summary: string; drafted: SummaryDraft }): { ok: boolean; message: string } {
+  const saved = savedChoices(db, input.rfp_id);
+  const fields = { ...saved.fields, lead: input.lead.trim().slice(0, FIELD_LIMIT("lead")), summary: input.summary.trim().slice(0, FIELD_LIMIT("summary")) };
+  return recordChoices(db, input.rfp_id, SUMMARY_DRAFTER, { ...saved, fields }, input.drafted);
+}
+
+/**
+ * D-265. A person read Signet's draft and keeps its words as they stand: from now on they are the
+ * person's (`summaryWriter`), so Signet leaves them and the page stops calling them a draft. Only
+ * while they are still Signet's; the words themselves don't change.
+ */
+export function confirmSummaryWords(db: Db, input: { rfp_id: string; actor_id: string }): { ok: boolean; message: string } {
+  if (summaryWriter(db, input.rfp_id)?.by !== "signet") return { ok: false, message: "The summary isn't Signet's draft now, so there is nothing to confirm." };
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "proposal.settings_saved",
+    actor_id: input.actor_id,
+    actor_type: "user",
+    correlation_id: `proposal-${input.rfp_id}`,
+    related_object_type: "proposal",
+    metadata: { choices: savedChoices(db, input.rfp_id), changed: ["lead", "summary"], confirmed_words: true },
+  });
+  return { ok: true, message: "Confirmed. The summary's words are yours now." };
+}
+
+/**
+ * D-265. Who last wrote the summary page's words: Signet (its draft, which a person hasn't read for
+ * them) or a person, from the newest save that changed the lead or the summary. Null while nobody has.
+ */
+export function summaryWriter(db: Db, rfp_id: string): { by: "signet"; at: string; drafted: SummaryDraft } | { by: "person"; actor_id: string; at: string } | null {
+  const rows = db
+    .select({ event_id: workflow_events.event_id, actor_id: workflow_events.actor_id, at: workflow_events.event_at, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "proposal.settings_saved")))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  // A save Undo took back, and its reverse, read as never made.
+  for (const e of withoutReversed(rows).reverse()) {
+    const m = (e.metadata ?? {}) as { changed?: unknown; drafted?: SummaryDraft };
+    if (!Array.isArray(m.changed) || !m.changed.some((k) => k === "lead" || k === "summary")) continue;
+    return m.drafted ? { by: "signet", at: e.at, drafted: m.drafted } : { by: "person", actor_id: e.actor_id, at: e.at };
+  }
+  return null;
 }
 
 /**
@@ -417,7 +481,7 @@ export function saveSummaryChoice(db: Db, input: { rfp_id: string; actor_id: str
   rfpOf(db, input.rfp_id);
   const summary = cleanSummary(input.summary);
   if (!summary) return { ok: false, message: "Say yes or no." };
-  return recordChoices(db, input.rfp_id, input.actor_id, { ...savedChoices(db, input.rfp_id), summary }, []);
+  return recordChoices(db, input.rfp_id, input.actor_id, { ...savedChoices(db, input.rfp_id), summary });
 }
 
 /** The response in the RFP's order: its headings and marked lead-ins (D-221), each once, above the questions under them. */

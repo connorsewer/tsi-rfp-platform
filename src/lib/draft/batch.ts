@@ -223,7 +223,7 @@ defineJobKind("drafting", {
   run: async ({ db, gateway, job }) => {
     const p = job.payload as DraftingPayload;
     const ask = new Set(Array.isArray(p.ask) ? p.ask : []);
-    await draftAll(db, gateway, job.rfp_id!, job.correlation_id, {
+    const done = await draftAll(db, gateway, job.rfp_id!, job.correlation_id, {
       job_id: job.job_id,
       limit: p.limit,
       only: Array.isArray(p.only) ? new Set(p.only) : undefined,
@@ -237,6 +237,12 @@ defineJobKind("drafting", {
           }
         : undefined,
     });
+    // D-265: the proposal's executive summary page, written from the answers, charged to whoever started the run.
+    const stopped = db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job.job_id)).get()?.status === "cancelled";
+    if (!done.stopped_reason && !stopped) {
+      const { afterDrafting } = await import("./proposal-summary");
+      await afterDrafting(db, gateway, { rfp_id: job.rfp_id!, correlation_id: job.correlation_id, drafted: done.drafted });
+    }
   },
   // Never more than it planned and never an answered question: what it had left, under its own filter.
   again: (db, job) => {

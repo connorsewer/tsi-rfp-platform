@@ -27,7 +27,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/rfps/[rfp_id]/drafting/changes": ["change_accept_approve", "fact_place_change", "library_place_change"],
   "/rfps/[rfp_id]/drafting/document": ["answer_draft", "answer_figure_insert", "answer_figure_move", "answer_figure_remove", "answer_restore_version", "comment_add", "comment_edit", "comment_reopen", "comment_reply", "comment_resolve", "comment_withdraw", "draft_all", "exhibit_add_from_library", "exhibit_put_back", "exhibit_take_off", "exhibit_tie", "exhibit_untie", "exhibit_use_version", "fact_change_value", "fact_confirm", "fact_set_details", "fact_set_owner", "placements_suggest", "section_mark_ready", "section_reopen", "sme_question_draft", "sme_question_send"],
   "/rfps/[rfp_id]/drafting/library": ["review_link_send_entries", "review_link_send_to_owners"],
-  "/rfps/[rfp_id]/drafting/proposal": ["proposal_save_choices"],
+  "/rfps/[rfp_id]/drafting/proposal": ["proposal_save_choices", "proposal_summary_redraft"],
   "/rfps/[rfp_id]/drafting/registry": ["fact_adopt_proposal", "fact_dismiss_proposal", "fact_request_decide", "fact_value_remove"],
   "/rfps/[rfp_id]/export/changes/[import_id]": ["change_accept_approve", "fact_place_change", "library_place_change"],
   "/rfps/[rfp_id]/extraction": ["extracted_field_confirm", "proposal_save_choices"],
