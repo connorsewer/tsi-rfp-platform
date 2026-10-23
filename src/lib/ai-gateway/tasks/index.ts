@@ -23,6 +23,7 @@ import { requirementClassifierTask } from "./requirement-classifier";
 import { questionCheckerTask } from "./question-checker";
 import { pictureReaderTask } from "./picture-reader";
 import { proposalSummaryWriterTask } from "./proposal-summary-writer";
+import { proposalAsksReaderTask } from "./proposal-asks-reader";
 
 export {
   pictureReaderTask,
@@ -50,6 +51,7 @@ export {
   destinationReaderTask,
   draftingConsistencyEditorTask,
   proposalSummaryWriterTask,
+  proposalAsksReaderTask,
 };
 
 export type {
@@ -98,4 +100,5 @@ export const TASKS = {
   "AI-TASK-037": questionCheckerTask,
   "AI-TASK-039": destinationReaderTask,
   "AI-TASK-040": proposalSummaryWriterTask,
+  "AI-TASK-041": proposalAsksReaderTask,
 } as const;

@@ -7,7 +7,7 @@ import { stageOfState } from "@/lib/rfp/stages";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { document_passages, people, required_artifacts, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { summaryKind } from "@/lib/draft/summary";
+import { namesSummary, summaryKind } from "@/lib/draft/summary";
 import { headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { destinations, leavesWord } from "@/lib/extract/destinations";
@@ -199,7 +199,8 @@ export function summaryPagesIn(text: string): number | null {
   const at = text.search(/\b(executive|management) summary\b/i);
   if (at < 0) return null;
   // Only near the words, so a page count about another part of the bid isn't read as the summary's.
-  const m = PAGES.exec(text.slice(Math.max(0, at - 60), at + 160));
+  // Else a later sentence about "the summary" that gives one: "The summary should be … no more than two pages".
+  const m = PAGES.exec(text.slice(Math.max(0, at - 60), at + 160)) ?? (text.slice(at).match(/[^.!?]*\bsummary\b[^.!?]*[.!?]?/gi) ?? []).map((s) => PAGES.exec(s)).find(Boolean);
   if (!m) return null;
   const n = NUMBER_WORDS[m[1].toLowerCase()] ?? Number(m[1]);
   return n >= 1 && n <= SUMMARY_MAX_PAGES ? n : null;
@@ -215,7 +216,7 @@ export function summaryRead(db: Db, rfp_id: string): { pages: number; requiremen
   const asks = rows.find((r) => r.kind === "question" && summaryKind(r) === "executive_summary");
   const ordered = asks ? [asks, ...rows.filter((r) => r !== asks)] : rows;
   for (const r of ordered) {
-    if (summaryKind(r) !== "executive_summary") continue;
+    if (!namesSummary(r)) continue;
     const pages = (r === asks && r.page_limit ? Math.round(r.page_limit) : null) ?? summaryPagesIn(r.requirement_text);
     if (pages) return { pages, requirement_id: r.requirement_id, label: fix(r.source_label) };
   }

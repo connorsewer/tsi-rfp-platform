@@ -16,5 +16,6 @@ import "@/lib/retention/purge";
 import "@/lib/ingest/passages/ocr-job";
 import "@/lib/media/picture-job";
 import "@/lib/draft/proposal-summary";
+import "@/lib/export/proposal/asks";
 
 export { startWorker } from "./queue";
