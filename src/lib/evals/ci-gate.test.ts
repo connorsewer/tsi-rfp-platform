@@ -98,6 +98,8 @@ describe("the eval step in CI (D-116)", () => {
       expect(gate(held, [], null, [], d({ reference_tables: 0, reference_tables_cited: 0 })).failures).toEqual(["Drafting client references as tables 0, 0 citing in their first row (at least 2)"]);
       expect(gate(held, [], null, [], d({ reference_tables_cited: 1 })).failures).toEqual(["Drafting client references as tables 2, 1 citing in their first row (at least 2)"]);
       expect(gate(held, [], null, [], d({ stray_tables: 1 })).failures).toEqual(["Drafting tables outside client references 1 (at most 0)"]);
+      // A declined references question fails the floor rather than passing it unread.
+      expect(gate(held, [], null, [], d({ reference_tables: null, reference_tables_cited: null })).failures).toEqual(["Drafting client references not drafted (at least 2 tables)"]);
     });
 
     it("refuses a drafting floor it doesn't know", () => {

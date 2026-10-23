@@ -157,7 +157,9 @@ function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
   most("Drafting blocked claims", d.blocked_claims, floors.max_blocked_claims);
   most("Drafting blocked claims the checks missed", d.uncaught_blocked_claims, floors.max_uncaught_blocked_claims);
   most("Drafting tables outside client references", d.stray_tables, floors.max_stray_tables);
-  if (d.reference_tables !== null) {
+  if (d.reference_tables === null) {
+    if (floors.min_reference_tables !== undefined) report.failures.push(`Drafting client references not drafted (at least ${floors.min_reference_tables} tables)`);
+  } else {
     const what = `Drafting client references as tables ${d.reference_tables}, ${d.reference_tables_cited} citing in their first row`;
     if (floors.min_reference_tables === undefined) report.notes.push(`${what} (no floor yet)`);
     else (Math.min(d.reference_tables, d.reference_tables_cited ?? 0) >= floors.min_reference_tables ? report.passes : report.failures).push(`${what} (at least ${floors.min_reference_tables})`);
