@@ -512,7 +512,7 @@ export function JoinPicked({ rfpId, ids, join, unjoin, onDone }: { rfpId: string
   };
   return (
     <Button type="button" size="sm" variant="ghost" aria-busy={pending || undefined} onClick={go}>
-      Join into one row
+      Join rows
     </Button>
   );
 }
