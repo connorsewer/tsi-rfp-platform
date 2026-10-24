@@ -1,0 +1,73 @@
+{
+ "key": "5dfd2a3e5ee0b10868a931fece82f604",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_HV2BTxPDvIEY32AMNoMrPYrt",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_HV2BTxPDvIEY32AMNoMrPYrt",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Shorten this answer to one sentence, preserving its supported details about encryption in transit and at rest.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_HV2BTxPDvIEY32AMNoMrPYrt"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_HV2BTxPDvIEY32AMNoMrPYrt",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"note\":\"Shorten this answer to one sentence, preserving its supported details about encryption in transit and at rest.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0fbbf140fd2aaea3006adc35daa43c87d1a7baff899f5b4b27"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14153,
+     "noCache": 3,
+     "cacheRead": 11574,
+     "cacheWrite": 2576
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14153,
+     "input_tokens_details": {
+      "cache_write_tokens": 2576,
+      "cached_tokens": 11574
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14248
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fbbf140fd2aaea3006adc35d95fcc87d1bca4cf873710815a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
