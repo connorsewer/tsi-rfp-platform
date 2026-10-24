@@ -5,6 +5,7 @@ Pattern file under [DESIGN.md](../../DESIGN.md) v3 (D-295). DESIGN.md rule 9 and
 ## Weight
 
 - (v2 rule 8) **Weight.** Three weights. 400 for content and meta, table cells and confidence band words included; 500 for the labels of controls (buttons, tabs, the rail's items, pills, chips, tags and a menu's rows) and for the one title cell of a row or list item, the cell a person scans by; 600 for page, section and card titles and for a value that differs from its neighbours (an item waiting on a person, an overdue word, a number that disagrees). Never 500 on running text or any other table cell.
+  - **Changing (D-288, PR 3):** an overdue word stops being a 600-weight value; late is the attention family's filled ink chip (`colour.md`). The other 600 uses stand.
 
 ## Typography
 

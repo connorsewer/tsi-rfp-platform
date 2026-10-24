@@ -27,3 +27,7 @@ Rules 9 to 11. Primary (ink), secondary (bordered), ghost. One primary and at mo
 ## Form fields
 
 A field with no marker is needed. Only a field a person may leave blank carries a marker: "(optional)" after its label, in secondary text, from `Optional` or `FormField`'s `optional` prop (`src/components/tsi/form-field.tsx`). Never "(required)", and never a label that swaps its words when the need changes. Help sits under the control and is its description (`aria-describedby`).
+
+## Chips are not acts
+
+The attention family's filled ink chip ("Late 2 days", D-288) is a mark, not a button: it never takes a press or a primary's place, and it differs from the blocked slab by its clock icon and its words. The blue "your move" chip (D-289) is a link to the page that owns the act, never the act itself.

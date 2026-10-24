@@ -56,7 +56,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-050 | 2026-09-24 | The adversarial review's criticals: file names, unchecked answers, restore backup, certification gaps (Connor chose "Criticals + H1") | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-051 | 2026-09-24 | Answer families, a library facts check, and a standard's version (library clean-up) | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-052 | 2026-09-24 | Request limits, a password lockout, clean names and Word-safe text (security hardening) | [archive](DECISIONS-ARCHIVE.md) |  |
-| D-053 | 2026-09-24 | Deadlines keep their own clock (adversarial review, time zones) | [archive](DECISIONS-ARCHIVE.md) |  |
+| D-053 | 2026-09-24 | Deadlines keep their own clock (adversarial review, time zones) | [archive](DECISIONS-ARCHIVE.md) | Amended by D-290 |
 | D-054 | 2026-09-24 | An uploaded file can't take the site down (adversarial review, hostile files) | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-055 | 2026-09-24 | The importer keeps a Word answer's layout (library clean-up, parsing review) | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-056 | 2026-09-24 | Submit says what's ready, and a download is one file (audit S-01 to S-04) | [archive](DECISIONS-ARCHIVE.md) |  |
@@ -261,7 +261,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-284 | 2026-10-23 | A person makes boilerplate a gate and it stays boilerplate (Joana's feedback) | here | Amends D-174, D-209 |
 | D-288 | 2026-10-24 | Late is a filled ink chip, not a hue: the attention family for time and risk | here | Amends D-198, D-206 |
 | D-289 | 2026-10-24 | "Your move" is a blue chip in the RFP's name row, never an ink button | here | Amends D-198, D-253 |
-| D-290 | 2026-10-24 | The RFP header states the deadline as relative time; both clocks are one hover away | here | Amends D-164, D-198 |
+| D-290 | 2026-10-24 | The RFP header states the deadline as relative time; both clocks are one hover away | here | Amends D-053, D-164, D-198 |
 | D-291 | 2026-10-24 | The Library stays a reading list; previews in Literata at 14, health tiles added | here | Follows D-258 |
 | D-292 | 2026-10-24 | Type by role: a lead role, figure-lg for Insights only, reading 16/26 on three pages, phone rows 15/22 | here | Amends D-206 |
 | D-293 | 2026-10-24 | No bottom tab bar on a phone; every page works in a hand through shared parts | here | Follows D-285 to D-287 |

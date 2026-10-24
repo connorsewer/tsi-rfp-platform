@@ -33,7 +33,7 @@ When two principles pull apart, the higher one wins.
 
 1. **Truth first.** Evidence, verdicts and who decided are never ambiguous. A system suggestion never looks decided. Nothing on the screen looks approved unless a named person approved it.
 2. **The next move is obvious.** Every screen has one lead: the thing that needs this person now. A person who squints at a screenshot can point to it.
-3. **Calm by default, loud on purpose.** Surfaces stay quiet so the few loud things are heard: late, blocked, contradicted, yours. Loudness is a budget, and each screen spends it on at most two things.
+3. **Calm by default, loud on purpose.** Surfaces stay quiet so the few loud things are heard: late, blocked, contradicted, yours. Loudness is a budget: besides the one primary act, each screen spends it on at most two marks, and when more compete, blocked and contradicted win over late, and late over yours.
 4. **Dense where people compare, generous where they read.** Tables and queues pack; answers, the Document and the expert page breathe.
 5. **Works in a hand.** Every page works on a phone through the shared phone parts: the header that hands its title to the top bar, Find then one sideways chip row, phone rows in place of tables, and bottom sheets (D-285 to D-287). Five pages are designed at 390 px first and widened: Today, Ask, approvals, the expert page and an RFP's Overview. The menu and Ask stay in the top bar; there is no bottom tab bar (D-293).
 6. **Craft is visible; celebration is earned.** Every transition is considered. A celebration happens only on a real milestone, once.
@@ -44,7 +44,7 @@ A UI pull request is ready when every answer is yes, shown with whole-page shots
 
 1. **Squint.** Blurred to 8 px, the lead is still the strongest shape on the screen.
 2. **Three seconds.** A person new to the page can say what it is for and what to press.
-3. **One lead, two supports.** At most one primary act, at most two loud marks, everything else quiet.
+3. **One lead, two supports.** At most one primary act, at most two loud marks besides it (principle 3), everything else quiet.
 4. **Every state drawn.** Empty, loading, partial, error, refused, very long names, 400 rows, a closed RFP, a viewer.
 5. **Rhythm.** Spacing comes from the scale; nothing is placed by eye; edges line up across sections.
 6. **Both themes, both hands.** Dark is designed, not inverted. The phone layout is a layout, not the desktop stacked.
@@ -60,7 +60,7 @@ Twelve. A new rule retires or merges an old one; the count does not grow. Each r
 
 1. **Colour carries meaning, in four reserved families, and never alone.**
    - **Verdict** (green, amber, red, the blocked slab): evidence and governance verdicts only, and form errors through `FormError`. Each verdict reads in grayscale by its icon and word.
-   - **Attention** (time and risk): not a hue (D-288). Due soon is an ink outline with a clock; late is a filled ink chip with a clock and the time in words ("Late 2 days"); late and yours is the filled blue chip. A warm hue was tested and rejected: under deuteranopia an orange sits 4 units from the verdict red, so "late" and "contradicts" would read as one mark.
+   - **Attention** (time): not a hue (D-288). Risk of another kind (a blocked claim, a contradicted figure) stays a verdict. Due soon is an ink outline with a clock; late is a filled ink chip with a clock and the time in words ("Late 2 days"); late and yours is the filled blue chip. A warm hue was tested and rejected: under deuteranopia an orange sits 4 units from the verdict red, so "late" and "contradicts" would read as one mark.
    - **You** (blue): what is yours, now: your move, selection, focus, links, running work. It never fills a button.
    - **Identity** (violet, teal, orchid, cyan, slate): names and kinds, always with the word.
 
@@ -75,7 +75,7 @@ Twelve. A new rule retires or merges an old one; the count does not grow. Each r
 9. **Buyer words wear the reading face**; the app around them does not. Literata marks what the buyer will read and a person's own words on the record; everything else is Geist. The Library stays a reading list (D-258, kept by D-291). → `patterns/type.md`, `patterns/reading-list.md`
 10. **Every state is designed.** Empty states are one sentence and one act, left-aligned, from one component. Refusals say what didn't happen, why, and who can, where the act was, never replacing the page. A sentence that explains the app appears once, where the act is. → `patterns/states.md`
 11. **It fits its pane.** Components answer to their container, never the window. Every page is checked at 390, beside Ask at 560 and at 1,280; nothing scrolls sideways that a person didn't widen. Every pressable control has a 24 px hit area, 44 px on a phone and on the expert page. → `patterns/layout.md`
-12. **Motion explains; celebration is earned.** State changes move (under 240 ms, ease-out, no spring); one thing pulses on a screen at a time. A milestone (RFP submitted, won, the last gate cleared before submission) gets one moment, up to 600 ms, never on a routine act, never twice. → `patterns/motion.md`
+12. **Motion explains; celebration is earned.** State changes move (up to 240 ms; a progress fill on arrival 400 ms; ease-out, no spring); one thing pulses on a screen at a time. A milestone (RFP submitted, won, the last gate cleared before submission) gets one moment, up to 600 ms, never on a routine act, never twice. → `patterns/motion.md`
 
 ## 5. Foundations, in words
 
@@ -104,7 +104,7 @@ Numbers are in `docs/ui/foundations.md`. This section says what each scale is fo
 
 ## 7. From v2 to v3
 
-Code comments and older decisions cite v2's sections and rule numbers. This is where each went.
+Code comments and older decisions cite v2's sections and rule numbers: a "(rule N)" in code or in a decision before D-295 means the v2 number. This is where each went.
 
 | v2 rule | v3 rule | Detail now in |
 |---|---|---|
