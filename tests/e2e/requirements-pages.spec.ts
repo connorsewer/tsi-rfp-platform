@@ -274,3 +274,59 @@ test("on a phone the list is rows, and picking starts from More or a long press,
   await expect(page).toHaveURL(/req=/);
   await context.close();
 });
+
+test("on a phone a filter opens as a bottom sheet, and the open row is a sheet with a handle and Previous and Next (D-287)", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await requirements(page);
+
+  // A tap on the chip raises its choices from the foot of the screen; a tap on one picks it and closes the sheet.
+  await page.getByRole("button", { name: /^Kind/ }).tap();
+  const sheet = page.getByRole("dialog", { name: "Kind" });
+  await expect(sheet).toBeVisible();
+  const box = (await sheet.boundingBox())!;
+  expect(box.y + box.height).toBeGreaterThan(844 - 2);
+  const choice = sheet.getByRole("radio").nth(1);
+  const words = (await choice.textContent())!.trim();
+  expect((await choice.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await choice.tap();
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole("button", { name: new RegExp(`^Kind ?: ${words}$`) })).toBeVisible();
+  // The first choice clears it.
+  await page.getByRole("button", { name: /^Kind/ }).tap();
+  await expect(sheet.getByRole("radio", { name: words })).toHaveAttribute("aria-checked", "true");
+  await sheet.getByRole("radio").first().tap();
+  await expect(page.getByRole("button", { name: "Kind", exact: true })).toBeVisible();
+
+  // The open row's sheet steps with Previous and Next, as J and K do on a desktop.
+  const rows = page.getByRole("table", { name: "Requirements" }).locator("tbody tr[data-row]");
+  await rows.nth(1).tap();
+  const dock = page.locator("[data-dock]");
+  await expect(dock).toBeVisible();
+  const first = new URL(page.url()).searchParams.get("req");
+  await dock.getByRole("button", { name: "Next requirement" }).tap();
+  await expect.poll(() => new URL(page.url()).searchParams.get("req")).not.toBe(first);
+  await page.locator("[data-dock]").getByRole("button", { name: "Previous requirement" }).tap();
+  await expect.poll(() => new URL(page.url()).searchParams.get("req")).toBe(first);
+
+  // The handle takes it to full height, under the top bar; a drag down takes it back, and another closes it.
+  await page.locator("[data-dock]").getByRole("button", { name: "Full height" }).tap();
+  await expect(page.locator("[data-dock][data-full]")).toBeVisible();
+  await expect.poll(async () => (await page.locator("[data-dock]").boundingBox())!.y).toBeLessThan(60);
+  const cdp = await context.newCDPSession(page);
+  const swipe = async () => {
+    const at = (await page.locator("[data-dock] h2").boundingBox())!;
+    const x = at.x + 4;
+    let y = at.y + at.height / 2;
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 0; i < 8; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: (y += 20) }] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  await swipe();
+  await expect(page.locator("[data-dock][data-full]")).toHaveCount(0);
+  await expect(page.locator("[data-dock]")).toBeVisible();
+  await swipe();
+  await expect(page.locator("[data-dock]")).toHaveCount(0);
+  await expect(page).not.toHaveURL(/req=/);
+  await context.close();
+});
