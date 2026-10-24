@@ -25,7 +25,7 @@ export function RequirementFind({ questions, exclude = [], onPick, autoFocus }: 
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <label className="relative">
-        <span className="sr-only">Find a requirement</span>
+        <span className="sr-only">Find a requirement by its label or words</span>
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input
           role="combobox"
@@ -45,7 +45,7 @@ export function RequirementFind({ questions, exclude = [], onPick, autoFocus }: 
             else return;
             e.preventDefault();
           }}
-          placeholder="Find by label or words"
+          placeholder="Find…"
           className="pl-7"
         />
       </label>

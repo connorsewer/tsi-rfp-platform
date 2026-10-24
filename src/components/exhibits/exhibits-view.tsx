@@ -126,7 +126,7 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
               <label className="relative">
                 <span className="sr-only">Find an exhibit</span>
                 <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                <Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find" className="h-7 w-52 pl-7 @max-xl:w-36" />
+                <Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find…" className="h-7 w-52 pl-7 @max-xl:w-36" />
               </label>
               {acts}
             </div>
@@ -298,9 +298,9 @@ export function LibraryDialog({ rfpId, open, onOpenChange, library, tieTo }: { r
         </DialogHeader>
         <div className="grid min-w-0 gap-2">
           <label className="relative">
-            <span className="sr-only">Find a library document</span>
+            <span className="sr-only">Find a library document by name</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find by name" className="pl-7" />
+            <Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find…" className="pl-7" />
           </label>
           {shown.length === 0 ? (
             <p className="text-table text-muted-foreground">{library.length ? "No library document matches." : "The library has no documents yet."}</p>

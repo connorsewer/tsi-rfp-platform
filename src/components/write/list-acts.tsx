@@ -204,7 +204,7 @@ export function DraftAll({
           <AlertDialogHeader>
             <AlertDialogTitle>Draft all {remaining}?</AlertDialogTitle>
             <AlertDialogDescription>
-              {cost ? `This spends ${cost}. ` : ""}Every question without a draft gets one, and the checks read each draft as it lands. Nothing is approved.
+              {cost ? `This spends ${cost}. ` : ""}Every question not drafted yet gets one, and the checks read each draft as it lands. Nothing is approved.
               {reads && <> {reads}</>}
             </AlertDialogDescription>
           </AlertDialogHeader>

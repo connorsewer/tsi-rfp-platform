@@ -82,7 +82,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
         />
       </Tiles>
 
-      <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
+      <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
         <ChartCard title="Where the open RFPs are" empty={d.active.count === 0 && "No RFP open"}>
           <StageChart stages={d.stages} />
         </ChartCard>
@@ -104,7 +104,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
       </div>
 
       {d.funnel.steps[0].count > 0 && (
-        <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
+        <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
           <ChartCard title="From received to won">
             <FunnelChart funnel={d.funnel} />
           </ChartCard>
