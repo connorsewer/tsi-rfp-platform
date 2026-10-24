@@ -10,6 +10,7 @@ import { ChevronRight } from "lucide-react";
 import { MarkedAnswer } from "@/components/review-link/marked-answer";
 import { ReplyBar } from "@/components/review-link/reply-bar";
 import { aboutMinutes, minutesToReply, wordCount } from "@/lib/review/time-promise";
+import { trustLine, usualTrust } from "@/lib/review/source-trust";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { encode } from "@/components/tsi/governance-map";
@@ -238,6 +239,7 @@ export function ReviewEntry({
     (f) => f.verdict === "blocked" || f.verdict === "red",
   );
   // D-253: a blocked claim stands, so nothing on the link approves; the requester clears it in Signet.
+  const usual = usualTrust(packet.sources);
   const blocked = library ? 0 : (answer?.flags.filter((f) => f.verdict === "blocked").length ?? 0);
 
   // After recording, the next open entry in the packet is one tap away.
@@ -352,6 +354,10 @@ export function ReviewEntry({
           {packet.sources.length > 0 ? (
             // The brief: the sources follow the answer, open, so each superscript number has its place.
             <Card id="sources-h" title="Sources" meta={packet.sources.length}>
+              {/* Design on #778: the sources' standing is said once, in neutral words; a chip marks only a source that differs. */}
+              {trustLine(packet.sources) && (
+                <p className="border-b border-divider px-4 py-2.5 text-table text-pretty text-muted-foreground">{trustLine(packet.sources)}</p>
+              )}
               <ol className="flex flex-col divide-y divide-divider">
                 {packet.sources.map((s) => {
                   const trust = encode("trust", s.trust_status);
@@ -364,8 +370,8 @@ export function ReviewEntry({
                       <span className="text-tertiary tabular-nums">{s.rank}</span>
                       <span className="flex min-w-0 flex-col items-start gap-1.5">
                         <span className="font-semibold text-pretty">{s.title}</span>
-                        {/* A chip only where a source differs: approved is the norm. */}
-                        {s.trust_status !== "approved_trusted" && (
+                        {/* A chip only where a source differs from the rest. */}
+                        {s.trust_status !== usual && (
                           <GovernanceChip
                             family={trust.family}
                             label={trust.label}

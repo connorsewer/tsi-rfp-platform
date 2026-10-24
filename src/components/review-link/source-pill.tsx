@@ -4,6 +4,7 @@ import { useState } from "react";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { trustLine, usualTrust } from "@/lib/review/source-trust";
 
 export interface PillSource {
   rank: number;
@@ -24,6 +25,9 @@ export function SourcePill({ sources }: { sources: PillSource[] }) {
   const [open, setOpen] = useState(false);
   const ranks = sources.map((s) => s.rank);
   const many = sources.length > 1;
+  // Their standing is said once, in neutral words; a chip marks only a source that differs.
+  const usual = usualTrust(sources);
+  const line = trustLine(sources);
   return (
     <>
       <sup className="font-sans">
@@ -41,14 +45,19 @@ export function SourcePill({ sources }: { sources: PillSource[] }) {
       </sup>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" className="max-h-[80dvh] gap-5 overflow-y-auto px-5 pt-5 pb-8 sm:mx-auto sm:max-w-measure sm:rounded-t-md">
-          {many && <SheetTitle className="pr-10 text-title-sm font-semibold">Sources {numbers(ranks)}</SheetTitle>}
+          {(many || line) && (
+            <div className="flex flex-col gap-1 pr-10">
+              {many && <SheetTitle className="text-title-sm font-semibold">Sources {numbers(ranks)}</SheetTitle>}
+              {line && <p className="text-table text-pretty text-muted-foreground">{line}</p>}
+            </div>
+          )}
           {sources.map((s) => {
             const trust = encode("trust", s.trust_status);
             return (
               <section key={s.rank} className="flex flex-col gap-2">
                 <div className="flex items-center gap-2 pr-10">
                   <span className="text-table text-tertiary tabular-nums">Source {s.rank}</span>
-                  <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />
+                  {s.trust_status !== usual && <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />}
                 </div>
                 {many ? (
                   <h3 className="text-body font-semibold text-pretty">{s.title}</h3>
