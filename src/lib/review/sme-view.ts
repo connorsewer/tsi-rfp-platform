@@ -1,6 +1,6 @@
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { expert_desks, people, requirements, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { expert_pages, people, requirements, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { routeToOwner } from "./sme";
 import { smeReplyNote, type SmeReplyRead } from "./sme-check";
@@ -58,8 +58,8 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
       .all()
       .map((e) => e.id),
   );
-  // D-212: who has an expert link on this RFP, and which questions are open on one.
-  const hasLink = new Set(db.select({ id: expert_desks.person_id }).from(expert_desks).where(and(eq(expert_desks.rfp_id, rfp_id), eq(expert_desks.status, "open"), gt(expert_desks.expires_at, new Date().toISOString()))).all().map((d) => d.id));
+  // D-273: who has an expert link that still opens, and which questions are open on one.
+  const hasLink = new Set(db.select({ id: expert_pages.person_id }).from(expert_pages).where(and(eq(expert_pages.status, "open"), gt(expert_pages.expires_at, new Date().toISOString()))).all().map((d) => d.id));
   const onLink = new Set(
     db
       .select({ q: review_requests.sme_question_id, who: review_requests.reviewer_person_id })

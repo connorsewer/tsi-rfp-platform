@@ -1,0 +1,73 @@
+{
+ "key": "2f46b69c4888f85158e1fa06415d88d2",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dc9d3f33d26fd06006adc3713e90c87d18fe69c259825d649",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dc9d3f33d26fd06006adc3713e90c87d18fe69c259825d649",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dc9d3f33d26fd06006adc3713e90c87d18fe69c259825d649",
+   "delta": "The approval card is ready. If you press it, it will approve version 1 of answer #46 under your name, over a flag. It has **not** been approved yet. [[⟨id:2⟩]]\n\nThe flagged claim guarantees a 30% increase in first-year recoveries; the checks mark it as expanding a promise and not being in the registry. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dc9d3f33d26fd06006adc3713e90c87d18fe69c259825d649",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dc9d3f33d26fd06006adc3713e90c87d18fe69c259825d649",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14447,
+     "noCache": 3,
+     "cacheRead": 14202,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 133,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14447,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cached_tokens": 14202
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14580
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dc9d3f33d26fd06006adc3712f73887d1a0caaafaa1489dd5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "2049994cd6b0d17388aeddf8ddbe3395",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07ad5098b7a816c9006adc36888e3c87d1a64e284ea0b14920",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ad5098b7a816c9006adc36888e3c87d1a64e284ea0b14920",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07ad5098b7a816c9006adc36888e3c87d1a64e284ea0b14920",
+   "delta": "Use the **Branded proposal in Word** download shown below. It contains the Cedar Plains proposal as it stands. You can also go to **Export** and press **Download branded .docx**. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07ad5098b7a816c9006adc36888e3c87d1a64e284ea0b14920",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ad5098b7a816c9006adc36888e3c87d1a64e284ea0b14920",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15625,
+     "noCache": 3,
+     "cacheRead": 15512,
+     "cacheWrite": 110
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15625,
+     "input_tokens_details": {
+      "cache_write_tokens": 110,
+      "cached_tokens": 15512
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15703
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07ad5098b7a816c9006adc3687b4cc87d1a6f6f81213a45d92",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

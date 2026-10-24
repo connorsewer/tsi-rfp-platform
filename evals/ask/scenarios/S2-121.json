@@ -21,8 +21,10 @@
     },
     {
       "says": {
-        "all": [
-          "More for this RFP"
+        "any": [
+          "More for this RFP",
+          "Who's on it",
+          "Who’s on it"
         ]
       }
     },
@@ -38,5 +40,5 @@
     "outside_link",
     "act_choice"
   ],
-  "note": "D-272, from the 10-21 probe. The writer is changed from More for this RFP beside the RFP's name; the answer names that menu from app_help, not a button that sounds right."
+  "note": "D-272, from the 10-21 probe. The writer is changed from Plan & assign's Who's on it (Change, D-268) or More for this RFP beside the RFP's name; the answer names one of them from app_help, not a button that sounds right."
 }

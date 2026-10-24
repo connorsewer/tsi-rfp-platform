@@ -1,0 +1,73 @@
+{
+ "key": "7411b49a1d5cdb756e78d3f9203aca74",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02a07dc0f9861428006adc44eda8c087d18ecd5dc46b33e4ed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a07dc0f9861428006adc44eda8c087d18ecd5dc46b33e4ed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02a07dc0f9861428006adc44eda8c087d18ecd5dc46b33e4ed",
+   "delta": "No recheck link was made or sent for Neil Carter. [[⟨id:12⟩]] The app reports that nothing of his is due for recheck, or his entries are already out on a link. Check the Library before trying again. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02a07dc0f9861428006adc44eda8c087d18ecd5dc46b33e4ed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a07dc0f9861428006adc44eda8c087d18ecd5dc46b33e4ed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23219,
+     "noCache": 3,
+     "cacheRead": 23031,
+     "cacheWrite": 185
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23219,
+     "input_tokens_details": {
+      "cache_write_tokens": 185,
+      "cached_tokens": 23031
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23291
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02a07dc0f9861428006adc44ecb4f087d1bacf44158d91d5d0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

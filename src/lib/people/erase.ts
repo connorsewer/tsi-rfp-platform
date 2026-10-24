@@ -6,7 +6,7 @@ import type { Tx } from "@/lib/domain/tx";
 import { erase as eraseEntries, refDigest, removeFiles } from "@/lib/library/delete";
 import { libraryDocuments } from "@/lib/library/artifact-match";
 import { sameName } from "@/lib/library/key-personnel";
-import { accounts, agent_keys, ask_notes, ask_turns, content_items, domain_owners, fact_stewardship, feedback_notes, feedback_replies, insight_tables, people, requirements, review_requests, rfp_opportunities, sessions, sme_questions, tasks, workflow_events } from "@/lib/domain/schema";
+import { accounts, agent_keys, ask_notes, ask_turns, content_items, domain_owners, expert_desks, expert_pages, fact_stewardship, feedback_notes, feedback_replies, insight_tables, people, requirements, review_requests, rfp_opportunities, sessions, sme_questions, tasks, workflow_events } from "@/lib/domain/schema";
 import { declaredChange, storedHashes } from "@/lib/domain/event-chain";
 import { recordEvent } from "@/lib/domain/events";
 import { revokeKeysFor } from "@/lib/agent/keys";
@@ -119,6 +119,8 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["review_requests", "revoked_by"],
   ["expert_desks", "created_by"],
   ["expert_desks", "revoked_by"],
+  ["expert_pages", "created_by"],
+  ["expert_pages", "revoked_by"],
   ["expert_documents", "created_by"],
   ["expert_documents", "closed_by"],
   ["rfp_opportunities", "opportunity_owner_id"],
@@ -400,6 +402,9 @@ export function erasePerson(
       .set({ name: placeholder, email: null, phone: null, department: null, title: null, rfp_responsibility: null, away_until: null, time_zone: null })
       .where(eq(people.person_id, p.person_id))
       .run();
+    // D-273: no link of theirs opens again, the person's own or an older one for an RFP.
+    for (const t of [expert_pages, expert_desks])
+      tx.update(t).set({ status: "revoked", revoked_by: input.actor_id, revoked_at: now.toISOString() }).where(and(eq(t.person_id, p.person_id), eq(t.status, "open"))).run();
 
     recordEvent(tx, {
       correlation_id: `erase-${p.person_id}`,

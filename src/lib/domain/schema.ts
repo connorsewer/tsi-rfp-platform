@@ -1258,6 +1258,29 @@ export const expert_desks = sqliteTable(
 );
 
 /**
+ * D-273. An expert's one link across every RFP: everything routed to that person on any RFP lists on
+ * it, grouped by RFP. It opens exactly what `expert_desks` would, for every RFP at once; each RFP's
+ * desk stays as that RFP's record, and desk links made before this keep working. The token is stored
+ * only as a hash and shown once. A link replaced or stopped is `revoked`.
+ */
+export const expert_pages = sqliteTable(
+  "expert_pages",
+  {
+    page_id: uuid().primaryKey(),
+    token_hash: text().notNull().unique(),
+    person_id: text().notNull().references(() => people.person_id),
+    created_by: text().notNull(),
+    created_at: now().notNull(),
+    /** Moves on each time something is routed to the person, on any RFP. */
+    expires_at: text().notNull(),
+    status: text({ enum: ["open", "revoked"] }).notNull().default("open"),
+    revoked_by: text(),
+    revoked_at: text(),
+  },
+  (t) => [index("expert_pages_person_idx").on(t.person_id, t.status)],
+);
+
+/**
  * D-270. A file, or a section of one, sent whole to one expert: its questions and gates go to them
  * as expert questions (`sme_questions.expert_document_id`), each still its own item on the person's
  * one link for the RFP (D-212), and the link shows them together in the document's order. A file not
