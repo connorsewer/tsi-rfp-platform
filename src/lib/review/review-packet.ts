@@ -1,4 +1,5 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
+import { asksAboutGate } from "./gate-verdicts";
 import { and, desc, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
@@ -76,7 +77,16 @@ export function expertQuestionFor(db: Db, request: ReviewRequestRow) {
   return {
     reviewer,
     rfp: rfp && { rfp_name: rfp.rfp_name, submission_deadline: rfp.submission_deadline, submission_timezone: rfp.submission_timezone },
-    question: question && { subject: expertQuestionText(question.subject), body: expertQuestionText(question.body), answer_text: question.answer_text, answered_at: question.answered_at, updated_at: reworded?.at ?? null },
+    question: question && {
+      subject: expertQuestionText(question.subject),
+      body: expertQuestionText(question.body),
+      answer_text: question.answer_text,
+      answered_at: question.answered_at,
+      updated_at: reworded?.at ?? null,
+      // D-271: a gate asks "Can TSI meet this?", and the expert says so for themselves.
+      gate: asksAboutGate(db, question),
+      verdict: question.verdict ?? null,
+    },
     requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: requirement.requirement_text, lead_in: leadInOf(db, requirement.rfp_id, requirement.requirement_id) },
     draft: draft ? { text: draft.response_text, version: draft.version } : null,
   };

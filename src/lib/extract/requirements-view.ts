@@ -66,6 +66,10 @@ export interface GateExpert {
   due_at: string | null;
   answered_at: string | null;
   answer: string | null;
+  /** D-271: their own "meets" or "can't as written"; null until they say. */
+  verdict: Verdict | null;
+  /** Asked on this row, or confirming the whole section it sits in. */
+  via: "row" | "section";
 }
 
 export interface RequirementView {
@@ -231,6 +235,8 @@ import { headingPrints, type HeadingPrintView } from "./heading-print";
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
+import { askedByGate, type Verdict } from "@/lib/review/gate-verdicts";
+import { passedByExperts } from "./gates";
 
 /**
  * Loads the source references behind `ids` (and their files) once, and returns a lookup that
@@ -271,7 +277,7 @@ function expertsByRow(db: Db, rfp_id: string, roster: Parameters<typeof actorNam
   for (const q of rows) {
     if (!q.requirement_id || !q.sme_person_id) continue;
     const list = out.get(q.requirement_id) ?? [];
-    list.push({ person_id: q.sme_person_id, name: actorName(q.sme_person_id, roster), status: q.status === "answered" ? "answered" : "out", due_at: q.due_at, answered_at: q.answered_at, answer: q.status === "answered" ? q.answer_text : null });
+    list.push({ person_id: q.sme_person_id, name: actorName(q.sme_person_id, roster), status: q.status === "answered" ? "answered" : "out", due_at: q.due_at, answered_at: q.answered_at, answer: q.status === "answered" ? q.answer_text : null, verdict: q.verdict ?? null, via: "row" });
     out.set(q.requirement_id, list);
   }
   return out;
@@ -314,6 +320,10 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const made = madeByPerson(db, rfp_id);
   const lessons = lessonsFor(db, rfp_id);
   const experts = expertsByRow(db, rfp_id, roster);
+  // D-271: on a gate, everyone asked about it, sections they confirm whole included, with what each said.
+  const asked = askedByGate(db, rfp_id);
+  const gateExperts = (g: typeof requirement_gates.$inferSelect) =>
+    asked.get(g.gate_id)?.map((a): GateExpert => ({ person_id: a.person_id, name: actorName(a.person_id, roster), status: a.answered_at || a.verdict ? "answered" : "out", due_at: a.due_at, answered_at: a.answered_at, answer: a.answered_at ? a.note : null, verdict: a.verdict, via: a.via })) ?? experts.get(g.requirement_id) ?? [];
   const fileOf = fileOfRows(db, rfp_id, reqs);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
   const gone = passagesGone(db, reqs);
@@ -361,7 +371,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             rationale: g.system_rationale,
             confidence: g.confidence,
             disposition: g.final_disposition,
-            decided_by: g.decided_by ? actorName(g.decided_by, roster) : null,
+            // D-271: a pass every expert asked cleared reads as theirs together, not the last one's.
+            decided_by: g.decided_by ? ((asked.get(g.gate_id)?.length ?? 0) > 1 && g.final_disposition === "pass" && passedByExperts(db, g) ? "all experts asked" : actorName(g.decided_by, roster)) : null,
             decided_at: g.decided_at,
             notes: g.decision_notes,
             citations: cite(g.source_reference_ids),
@@ -376,7 +387,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             })(),
             removable: made.has(g.gate_id) && !g.ai_run_id && g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
             recategorizable: g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
-            experts: experts.get(r.requirement_id) ?? [],
+            experts: gateExperts(g),
           }
         : null,
     };
