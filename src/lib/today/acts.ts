@@ -1505,7 +1505,8 @@ function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
         rfpId: null,
         rfpName: null,
         dueAt: null,
-        dueLabel: "Weekly",
+        // Not a weekly batch and not due: Today reads "No deadline".
+        dueLabel: null,
         group: "anytime",
         evidenceSummary: `${by} saved this view of the Library for you. It opens on Entries with its filters on, and stays in the View menu under Assigned to me.`,
         href: `/content?${new URLSearchParams(params).toString()}`,

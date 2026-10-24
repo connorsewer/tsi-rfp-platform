@@ -305,7 +305,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         move={
           canEdit && !closed && !rfp.opportunity_owner_id && !rfp.rfp_lead_id ? (
             <Link href="?assign=1" scroll={false} className={buttonVariants({ variant: canSetTier && !tier ? "outline" : "default" })}>
-              Assign an owner and lead
+              Assign a deal owner and lead
             </Link>
           ) : undefined
         }

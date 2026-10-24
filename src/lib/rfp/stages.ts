@@ -170,7 +170,7 @@ export interface StageFacts {
   submitted: boolean;
   /** An outcome is on the record. */
   hasOutcome: boolean;
-  /** Someone owns the RFP: Plan & assign's own act ("Assign an owner and lead") is done. */
+  /** Someone owns the RFP: Plan & assign's own act ("Assign a deal owner and lead") is done. */
   hasOwner: boolean;
 }
 
@@ -183,7 +183,7 @@ const indexOf = (key: StageKey) => STAGES.findIndex((s) => s.key === key);
 
 /**
  * The acts a stage owns that can still wait after the RFP has moved past it, while the RFP is open: Plan &
- * assign's owner, as Today's "Assign an owner and lead" asks for it. A closed RFP's stages are history.
+ * assign's owner, as Today's "Assign a deal owner and lead" asks for it. A closed RFP's stages are history.
  */
 function openBehind(key: StageKey, f: StageFacts): number {
   if (CLOSED_STATES.has(f.state)) return 0;

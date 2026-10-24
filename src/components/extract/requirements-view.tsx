@@ -1049,6 +1049,9 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact }: { artifacts: Arti
  * X-3. A row's own acts where the eye is: Split, Join with next and, on a heading, how it prints and sending its section.
  * Each opens the row's detail, where the same acts live, with the picked one started.
  */
+/** On 83 rows a standing "…" is loud: it shows on the row under the pointer or the cursor, while its menu is open, and always on touch. */
+const ROW_MORE = "text-muted-foreground data-popup-open:bg-surface-hover opacity-0 focus-visible:opacity-100 data-popup-open:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-selected/row:opacity-100 pointer-coarse:opacity-100";
+
 function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; below: RequirementView | null; edit: EditActs; onPick: (act: "split" | "join" | null) => void; onSend?: () => void }) {
   const canSplit = !!edit.split && /\S\s+\S/.test(row.text);
   const canJoin = row.kind !== "heading" && !!below && below.kind !== "heading";
@@ -1056,7 +1059,7 @@ function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; b
   if (!canSplit && !canJoin && !prints && !onSend) return null;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={`More for ${row.label}`} render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground data-popup-open:bg-surface-hover" />}>
+      <DropdownMenuTrigger aria-label={`More for ${row.label}`} render={<Button variant="ghost" size="icon-sm" className={ROW_MORE} />}>
         <Ellipsis aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-44">

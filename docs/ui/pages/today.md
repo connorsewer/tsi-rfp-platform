@@ -36,7 +36,7 @@ No new table. A pure function `openActs(db, actorId)` in `src/lib/today/acts.ts`
 
 | Kind | Condition | Title | Due | Form in detail pane (Wave 1) |
 |---|---|---|---|---|
-| `assign_owner` | `rfp_opportunities.opportunity_owner_id` is null on an active RFP | Assign an owner and lead | first `project_milestones.planned_at`, else none | `components/work/owner-form.tsx` (`assignOwner` in `src/app/work/actions.ts`; the file stays when `/work` becomes a redirect) |
+| `assign_owner` | `rfp_opportunities.opportunity_owner_id` is null on an active RFP | Assign a deal owner and lead | first `project_milestones.planned_at`, else none | `components/work/owner-form.tsx` (`assignOwner` in `src/app/work/actions.ts`; the file stays when `/work` becomes a redirect) |
 | `confirm_fields` | `extracted_fields.status` in (missing, ambiguous, conflicting) for the RFP | Confirm N missing fields | next milestone | Batch of `components/extract/confirm-form.tsx` rows plus "Mark not stated" |
 | `decide_gates` | `requirement_gates.final_disposition = 'unresolved'` | Decide N candidate gates | milestone whose title mentions gates, else none | Link to Package › Requirements (Gates filter); Wave 2 inline |
 | `record_decision` | latest `triage_decision_packages` exists, no `bid_decisions` row | Record the pursue decision | `decision_due_at` | Link to Decide; Wave 2 inline `HumanActForm` |
