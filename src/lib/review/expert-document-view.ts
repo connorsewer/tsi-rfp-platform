@@ -353,6 +353,8 @@ export interface DocumentStatus {
   answered: number;
   open: number;
   total: number;
+  /** D-271: of their gates, how many they say TSI can't meet as written. */
+  cannot: number;
   due_at: string | null;
 }
 
@@ -367,7 +369,8 @@ export function documentStatuses(db: Db, rfp_id: string): DocumentStatus[] {
     .map((d) => {
       const mine = qs.filter((q) => q.expert_document_id === d.expert_document_id && q.sme_person_id === d.person_id && q.status !== "withdrawn");
       const answered = mine.filter((q) => itemDone({ kind: gated.has(q.sme_question_id) ? "gate" : "question", answer: q.answer_text, verdict: q.verdict ?? null })).length;
-      return { document: d, person_name: names.get(d.person_id) ?? "the expert", answered, open: mine.length - answered, total: mine.length, due_at: mine.map((q) => q.due_at).filter((x): x is string => !!x).sort()[0] ?? null };
+      const cannot = mine.filter((q) => gated.has(q.sme_question_id) && q.verdict === "cannot").length;
+      return { document: d, person_name: names.get(d.person_id) ?? "the expert", answered, open: mine.length - answered, total: mine.length, cannot, due_at: mine.map((q) => q.due_at).filter((x): x is string => !!x).sort()[0] ?? null };
     });
 }
 

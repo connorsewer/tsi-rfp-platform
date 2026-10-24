@@ -373,7 +373,7 @@ function ItemCard({
                 </>
               )}
             </label>
-            <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={verdict === "cannot" ? "Say in a line why, and it saves." : placeholder} rows={2} aria-invalid={state === "failed" || undefined} />
+            <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={verdict === "cannot" ? "Say in a line why, and it saves." : "What we'd attach to show it, if anything."} rows={2} aria-invalid={state === "failed" || undefined} />
           </>
         )}
         {state === "failed" && <FormError inline>Not saved. {failure ?? "Try again."}</FormError>}
