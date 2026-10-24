@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Literata } from "next/font/google";
+import { Geist_Mono, Literata } from "next/font/google";
+import localFont from "next/font/local";
 import { cookies, headers } from "next/headers";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Suspense } from "react";
@@ -38,7 +39,8 @@ import { InsightsAddProvider } from "@/components/insights/add-provider";
 import "./globals.css";
 import { SkipLink } from "@/components/shell/skip-link";
 
-const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
+/** Geist from Vercel's own build: Google's has no stylistic sets, and ss05 gives the capital I its bars, so "Il", "I-9" and "Section II" read apart (D-292). */
+const geist = localFont({ src: "../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2", variable: "--font-sans", weight: "100 900", display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap" });
 /** The reading face (DESIGN.md Typography): the words the buyer will read. Optical size follows the text size. */
 const literata = Literata({ variable: "--font-literata", subsets: ["latin"], display: "swap", axes: ["opsz"] });

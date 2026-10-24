@@ -41,7 +41,7 @@ export function Card({
   attrs?: React.HTMLAttributes<HTMLElement> & { [data: `data-${string}`]: string | undefined };
 }) {
   return (
-    <Tag aria-labelledby={title && id ? id : undefined} {...attrs} className={cn("min-w-0 overflow-hidden rounded-md border border-border bg-surface shadow-raised", className)}>
+    <Tag aria-labelledby={title && id ? id : undefined} {...attrs} className={cn("min-w-0 overflow-hidden rounded-md border border-border bg-surface-raised shadow-raised", className)}>
       {title && (
         <div className={cn("flex min-h-10 items-center justify-between gap-x-3 gap-y-1 border-b border-divider bg-surface-subtle px-4 py-2", !oneRow && "flex-wrap")}>
           {/* The lead wraps under the title when the band is too narrow for both (a stage section on a phone). */}
