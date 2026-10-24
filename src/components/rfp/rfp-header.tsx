@@ -119,9 +119,10 @@ export function RfpHeader({
       <div className="flex min-w-0 items-center gap-x-3 @max-3xl:flex-wrap @max-3xl:gap-y-1.5 @xl:group-data-condensed/head:flex-nowrap">
         {/* X-13: a long name takes one line beside the tags at @3xl and up (the full name is the title). In a narrower pane (a phone, or the
             work panel beside a docked Ask or the evidence panel) it takes the whole row and the tags wrap under it.
-            Folded, the name row stays one line. */}
+            Folded, the name row stays one line. D-285: on a phone too, and the top bar takes the name over once it scrolls away. */}
         <h1
-          className="line-clamp-2 min-w-0 text-rfp-title font-semibold @max-3xl:basis-full @3xl:line-clamp-1 @xl:group-data-condensed/head:line-clamp-1 @xl:group-data-condensed/head:basis-auto"
+          data-rfp-title
+          className="line-clamp-2 min-w-0 @max-xl:line-clamp-1 text-rfp-title font-semibold @max-3xl:basis-full @3xl:line-clamp-1 @xl:group-data-condensed/head:line-clamp-1 @xl:group-data-condensed/head:basis-auto"
           title={rfp.rfp_name}
         >
           {rfp.rfp_name}
