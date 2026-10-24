@@ -733,7 +733,14 @@ body:has([data-pulse]:not([hidden] *)) [data-slot="skeleton"] {
   }
 }
 
-/* Titles from 18 px up keep Geist's plain capital I; ss05 is for running text and labels (D-292). */
+/* Titles from 18 px up keep Geist's plain capital I; ss05 is for running text and labels (D-292).
+   Geist Mono keeps its own glyphs, so ss05 stops at the sans family. */
+.font-mono,
+.kbd,
+code,
+kbd,
+samp,
+pre,
 .text-title,
 .text-rfp-title,
 .text-page-title,
