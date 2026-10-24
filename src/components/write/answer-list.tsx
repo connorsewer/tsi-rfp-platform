@@ -243,7 +243,7 @@ export function AnswerList({
       <div className="shrink-0 space-y-2 border-b border-border p-3">
         {status && <p className="text-pretty text-meta text-tertiary tabular-nums">{status}</p>}
         <label className="relative block">
-          <span className="sr-only">Filter by label or words</span>
+          <span className="sr-only">Find a question by its label or words</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-tertiary" />
           <input
             ref={inputRef}
@@ -251,7 +251,7 @@ export function AnswerList({
             value={q}
             onChange={(e) => void setQ(e.target.value || null)}
             onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setQ(null))}
-            placeholder="Filter by label or words"
+            placeholder="Find…"
             className="h-control w-full rounded-sm border border-border-strong bg-surface pr-2 pl-8 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
           />
         </label>

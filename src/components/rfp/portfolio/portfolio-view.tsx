@@ -186,15 +186,16 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
           options={views.map((v) => ({ value: v.key, label: `${v.label} · ${counts[v.key] ?? 0}` }))}
           className="w-full @2xl:hidden"
         />
-        <label className="relative min-w-0 flex-1 @max-2xl:basis-0 @2xl:w-full @2xl:max-w-72 @2xl:flex-none @3xl:ml-2">
-          <span className="sr-only">Filter RFPs</span>
+        {/* X-8, rule 16: Find gives up width first, so Columns and Export CSV stay at the row's end at 1280. */}
+        <label className="relative min-w-0 flex-1 @max-2xl:basis-0 @2xl:min-w-40 @2xl:max-w-72 @3xl:ml-2">
+          <span className="sr-only">Find an RFP by name, issuer or solicitation number</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             ref={filterRef}
             value={p.q}
             onChange={(e) => void setP({ q: e.target.value || null })}
             onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setP({ q: null }))}
-            placeholder="Name, issuer or solicitation number"
+            placeholder="Find…"
             className="h-(--control-h) pr-2 pl-7"
           />
         </label>
