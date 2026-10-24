@@ -591,8 +591,8 @@ export function RequirementsView({
                   // A row is a tab stop and opens on Enter or Space; the page's J/K cursor follows focus.
                   onFocus={() => setCursor(r.id)}
                   onKeyDown={(e) => {
-                    // Space on a row's box picks it; it doesn't open the row.
-                    if ((e.target as HTMLElement).closest("[role=checkbox]")) return;
+                    // Space on a row's box picks it, and Enter on its More opens the menu; neither opens the row.
+                    if ((e.target as HTMLElement).closest("button, a, [role=checkbox], [role=menu]")) return;
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       e.stopPropagation();

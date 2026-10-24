@@ -73,6 +73,7 @@ import { outlineSections, sectionName, sectionStates } from "@/lib/write/section
 import { threadsForYou } from "@/lib/comments/comments";
 import { STATUS_WORDS, unseenAnswers } from "@/lib/feedback/notes";
 import { libraryReviewProgress } from "@/lib/library/review-progress";
+import { readParams } from "@/lib/library/views";
 import { reviewCount, topReviewLine } from "@/lib/library/progress";
 
 /**
@@ -1495,7 +1496,7 @@ function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
     .all()
     .filter((v) => !viewer.ids.includes(v.created_by))
     .map((v): Draft => {
-      const params = JSON.parse(v.filters) as Record<string, string>;
+      const params = readParams(v.filters);
       const by = actorName(v.created_by);
       return {
         id: `library_review:view:${v.view_id}`,
