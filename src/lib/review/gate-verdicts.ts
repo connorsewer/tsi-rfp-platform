@@ -25,6 +25,8 @@ export interface AskedExpert {
   note: string | null;
   /** Asked on the gate's own row, or once for a whole section that holds it ("only confirm"). */
   via: "row" | "section";
+  due_at: string | null;
+  answered_at: string | null;
 }
 
 export type GateVerdictState = "waiting" | "meets" | "cannot";
@@ -65,7 +67,7 @@ export function askedByGate(db: Db, rfp_id: string): Map<string, AskedExpert[]> 
   };
   const add = (gate_id: string, q: (typeof qs)[number], via: AskedExpert["via"]) => {
     const list = out.get(gate_id) ?? [];
-    list.push({ sme_question_id: q.sme_question_id, person_id: q.sme_person_id!, name: names.get(q.sme_person_id!) ?? "Someone", verdict: q.verdict ?? null, verdict_at: q.verdict_at, note: q.answer_text?.trim() || null, via });
+    list.push({ sme_question_id: q.sme_question_id, person_id: q.sme_person_id!, name: names.get(q.sme_person_id!) ?? "Someone", verdict: q.verdict ?? null, verdict_at: q.verdict_at, note: q.answer_text?.trim() || null, via, due_at: q.due_at, answered_at: q.answered_at });
     out.set(gate_id, list);
   };
   for (const q of qs) {

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { package_items, people, requirement_gates, requirements, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { decideGate } from "@/lib/extract/gates";
+import { openActs } from "@/lib/today/acts";
 import { sendDocument } from "./expert-document";
 import { documentPage, saveDocumentAnswer } from "./expert-document-view";
 import { askedByGate, verdictState } from "./gate-verdicts";
@@ -96,6 +97,11 @@ describe("each expert's verdict on a gate (D-271)", () => {
     expect(verdictState(askedByGate(db, a8.rfp_id).get(gate(a8).gate_id))).toBe("cannot");
     const reopened = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement_gate.disposition_recorded")).all().at(-1)!;
     expect([reopened.new_state, reopened.reason]).toEqual(["unresolved", "Lisa Reese now says TSI can't meet it as written."]);
+    // It comes back to Nikki on Today, until she records a disposition.
+    const cant = () => openActs(db, "nikki.parker", NOW).filter((a) => a.id.startsWith("gate_cannot:"));
+    expect(cant().map((a) => [a.title, a.objectLabel, a.mine])).toEqual([["Lisa Reese can't meet 8.A as written", "UCLA Health RFP · 8.A", true]]);
+    decideGate(db, { gate_id: gate(a8).gate_id, final_disposition: "exception_approved", decided_by: "nikki.parker", notes: "Legal agreed to 72 hours with UC." });
+    expect(cant()).toEqual([]);
   });
 
   it("never touches a gate a person decided on the gate form, and asks no verdict on a question", () => {
