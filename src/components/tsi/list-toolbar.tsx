@@ -7,7 +7,9 @@ import { cn } from "@/lib/utils";
 
 /** Where an act past the first waits below a tablet's width: its own button hides there and its item shows in More. */
 /** D-285: a phone's filter row, one line that scrolls sideways out to the page's 16 px gutter. */
-const PHONE_ROW = "@max-xl/bar:-mx-4 @max-xl/bar:flex-nowrap @max-xl/bar:overflow-x-auto @max-xl/bar:px-4 @max-xl/bar:py-0.5 @max-xl/bar:[scrollbar-width:none]";
+// Out to the bar's own gutter: a bar padded other than 16 px sets --bar-gutter, so the row never overhangs it.
+const PHONE_ROW =
+  "@max-xl/bar:mx-[calc(-1*var(--bar-gutter,1rem))] @max-xl/bar:flex-nowrap @max-xl/bar:overflow-x-auto @max-xl/bar:px-[var(--bar-gutter,1rem)] @max-xl/bar:py-0.5 @max-xl/bar:[scrollbar-width:none]";
 const IN_MORE = "@max-3xl/bar:hidden";
 
 type Register = (key: number, item: () => ReactNode) => () => void;
@@ -103,8 +105,9 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
   }
   return (
     <div className={cn("@container/bar", className)}>
-      <div className="flex flex-col gap-2 @max-xl/bar:flex-col-reverse @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
-        {filters && <PhoneRow>{filters}</PhoneRow>}
+      {/* Find comes first in the page, so on a phone Tab reaches it before the chips; wider, order shows the views first
+          (a Segmented is display: contents, so its track takes the order too). */}
+      <div className="flex flex-col gap-2 @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
         <div className="flex min-w-0 items-center gap-2 @3xl/bar:contents">
           {find}
           {list.length > 0 && (
@@ -114,6 +117,7 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
             </div>
           )}
         </div>
+        {filters && <PhoneRow>{filters}</PhoneRow>}
       </div>
     </div>
   );
@@ -148,7 +152,7 @@ function PhoneRow({ children }: { children: ReactNode }) {
     <div
       ref={ref}
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents",
+        "flex min-w-0 flex-wrap items-center gap-2 @xl/bar:-order-1 @3xl/bar:contents @3xl/bar:*:-order-1 @3xl/bar:[&>[data-slot=fit]>*]:-order-1",
         PHONE_ROW,
         fade.end && !fade.start && "[mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]",
         fade.start && !fade.end && "[mask-image:linear-gradient(to_left,black_calc(100%-32px),transparent)]",
