@@ -3,13 +3,13 @@ import { Tip } from "@/components/tsi/tip";
 import { avatarHue, HUE_CLASS } from "@/lib/design/identity";
 
 /**
- * One avatar for every site. `xs` 18 px for act bars and queue rows,
+ * One avatar for every site, its initials never under 10 px (D-292). `xs` 18 px for act bars and queue rows,
  * `sm` 20 px for table rows, `md` 22 px for the rail footer, `lg` 24 px beside a decision,
  * `xl` 32 px for a profile.
  */
 const SIZE = {
-  xs: "size-[18px] text-[9px]",
-  sm: "size-5 text-[9px]",
+  xs: "size-[18px] text-[10px]",
+  sm: "size-5 text-[10px]",
   md: "size-[22px] text-[10px]",
   lg: "size-6 text-label-xs",
   xl: "size-8 text-meta",

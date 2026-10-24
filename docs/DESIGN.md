@@ -81,7 +81,7 @@ Twelve. A new rule retires or merges an old one; the count does not grow. Each r
 
 Numbers are in `docs/ui/foundations.md`. This section says what each scale is for.
 
-- **Colour.** A cool gray ramp on TSI's blue (hue 257), one ink (TSI Dark Blue, the primary act), one blue (TSI Bright Blue: you and now), and the four families of rule 1. Contrast is checked in both themes by `docs/ui/check-contrast.py`: WCAG 2 (4.5:1 for text, 3:1 for marks) and, from PR 2, APCA at the target each type role sets, because dark grays can pass WCAG 2 and still read faint. Each family is also checked for colour-blind separation against its neighbours.
+- **Colour.** A cool gray ramp on TSI's blue (hue 257), one ink (TSI Dark Blue, the primary act), one blue (TSI Bright Blue: you and now), and the four families of rule 1. Contrast is checked in both themes by `docs/ui/check-contrast.py`: WCAG 2 (4.5:1 for text, 3:1 for marks) and APCA (text Lc 75, secondary 60, tertiary 45), because dark grays can pass WCAG 2 and still read faint. Each family is also checked for colour-blind separation against its neighbours.
 - **Type.** Roles, not pixel sizes (D-292): `lead` (one per screen), page title, `rfp-title`, section, body, table, meta, label, reading (buyer words), mono (identifiers), figure (KPI numbers). The sizes and steps belong to foundations. Three weights: regular for content, medium for control labels and a row's one title cell, semibold for titles and a value that differs from its neighbours. Weight never marks a sentence.
 - **Space.** A 4 px grid and four steps by role: inside a part, between related things, between sections, and the page gutter. Space separates sections before a line or a box does.
 - **Elevation.** Flat (the page), raised (a card), floating (menus, popovers), modal (dialogs, the palette). One shadow per level per theme.
@@ -93,7 +93,7 @@ Numbers are in `docs/ui/foundations.md`. This section says what each scale is fo
 
 | What | Where |
 |---|---|
-| Token values, both themes, shapes, icons | `docs/ui/foundations.md` (kept by hand until PR 2 generates it from `globals.css`) |
+| Token values, both themes, shapes, icons | `docs/ui/foundations.md` (its tables generated from `globals.css` by `scripts/design-tokens.ts`) |
 | How a part is drawn | `docs/ui/patterns/<name>.md` |
 | What a page is for, its lead, its budget | `docs/ui/pages/charters.md`; canonical shots in `docs/ui/canonical/` from PR 4 |
 | Which page owns each fact and act | `docs/ui/pages/app-map.md` |
@@ -163,7 +163,7 @@ These rules are decided and the app is moving to them, one PR at a time, in the 
 | 5 Norm once for every column | Only verdict columns say their norm | PR 7 |
 | 6 Relative deadline in the header | The facts line prints both clocks | PR 3 |
 | 11 Header hand-off at every width | Phones only (#772) | PR 3 (D-294) |
-| Foundations: type roles, APCA, generated tokens | The v2 ladder; WCAG 2 only; tokens copied by hand | PR 2, PR 5, PR 6 |
+| Foundations: type roles | The v2 ladder | PR 5, PR 6 |
 | 12 Milestone moment | A toast | Later |
 
 ## 9. Changing this file
