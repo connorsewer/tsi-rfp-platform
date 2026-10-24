@@ -148,7 +148,7 @@ export function makeExpertRequest(
         desk = db.update(expert_desks).set({ expires_at }).where(eq(expert_desks.desk_id, existing.desk_id)).returning().get();
       }
       carryExpiry(db, desk);
-      const routed = routeToPage(db, { person_id: input.reviewer_person_id, requested_by: input.requested_by, expires_at: desk.expires_at, replace: already, now });
+      const routed = routeToPage(db, { person_id: input.reviewer_person_id, requested_by: input.requested_by, expires_at: desk.expires_at, replace: already, keep_desk: desk.desk_id, now });
       request = db.select().from(review_requests).where(eq(review_requests.review_id, request.review_id)).get()!;
       return { ok: true as const, request, desk, page: routed.page, expires_at: routed.page.expires_at, token: routed.token, path: routed.path, replaced: routed.replaced };
     });

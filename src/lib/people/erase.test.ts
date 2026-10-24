@@ -219,6 +219,17 @@ describe("erasePerson", () => {
     expect(erasePerson(db, { person_id: maya.person_id, actor_id: "nikki.parker", confirm: "Maya Chen" }, NOW)).toMatchObject({ ok: false });
   });
 
+  it("stops every expert link of theirs, their own and an older one for an RFP", () => {
+    const { db } = seed();
+    const expert = db.insert(S.people).values({ name: "Mike Morris" }).returning().get();
+    const until = new Date(NOW.getTime() + 7 * 86_400_000).toISOString();
+    db.insert(S.expert_pages).values({ token_hash: "page-hash", person_id: expert.person_id, created_by: "nikki.parker", created_at: NOW.toISOString(), expires_at: until }).run();
+    db.insert(S.expert_desks).values({ token_hash: "desk-hash", rfp_id: "rfp-1", person_id: expert.person_id, created_by: "nikki.parker", expires_at: until }).run();
+    expect(erasePerson(db, { person_id: expert.person_id, actor_id: "nikki.parker", confirm: "Mike Morris" }, NOW, null)).toMatchObject({ ok: true });
+    expect(db.select({ s: S.expert_pages.status }).from(S.expert_pages).all()).toEqual([{ s: "revoked" }]);
+    expect(db.select({ s: S.expert_desks.status }).from(S.expert_desks).all()).toEqual([{ s: "revoked" }]);
+  });
+
   it("erases someone who never had an account", () => {
     const { db } = seed();
     const expert = db.insert(S.people).values({ name: "Shivam Raykhere", email: "shivam@tsico.com" }).returning().get();

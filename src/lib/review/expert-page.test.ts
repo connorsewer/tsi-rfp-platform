@@ -139,13 +139,20 @@ describe("one expert link across RFPs (D-273)", () => {
   });
 
   it("asked again for an item already out, replaces the person's link so the one who lost it gets a new one", () => {
-    const { db, ucla, mike, question, send } = seed();
+    const { db, ucla, fau, mike, question, send } = seed();
     const q = question(ucla.rfp_id, mike.person_id, "Encryption at rest?");
     const made = send(q);
+    // An RFP link handed out before D-273, on another RFP: the re-send stops it too.
+    const other = send(question(fau.rfp_id, mike.person_id, "SOC 2 within 12 months?"));
+    const fauDesk = db.select().from(expert_desks).where(eq(expert_desks.rfp_id, fau.rfp_id)).get()!;
+    db.update(expert_desks).set({ token_hash: hashToken("d".repeat(43)) }).where(eq(expert_desks.desk_id, fauDesk.desk_id)).run();
+    expect(resolveReviewLink(db, entryRef("d".repeat(43), other.request.review_id), T0).state).toBe("open");
     const again = send(q, days(1));
     expect(again.path).toMatch(/^\/r\//);
     expect(again.replaced).toBe(true);
     expect(resolveReviewLink(db, entryRef(made.token!, made.request.review_id), days(1)).state).toBe("revoked");
+    expect(resolveReviewLink(db, entryRef("d".repeat(43), other.request.review_id), days(1)).state).toBe("revoked");
+    expect(resolveReviewLink(db, entryRef(again.token!, other.request.review_id), days(1)).state).toBe("open");
   });
 });
 

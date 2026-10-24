@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
@@ -58,11 +58,11 @@ function revoke(db: Db, page: PageRow, actor_id: string, now: Date) {
 }
 
 /** Stops every RFP link the person still has open, so a replaced or stopped link leaves no older way in. */
-function stopDesks(db: Db, person_id: string, actor_id: string, now: Date): number {
+function stopDesks(db: Db, person_id: string, actor_id: string, now: Date, keep?: string): number {
   return db
     .update(expert_desks)
     .set({ status: "revoked", revoked_by: actor_id, revoked_at: now.toISOString() })
-    .where(and(eq(expert_desks.person_id, person_id), eq(expert_desks.status, "open")))
+    .where(and(eq(expert_desks.person_id, person_id), eq(expert_desks.status, "open"), keep ? ne(expert_desks.desk_id, keep) : undefined))
     .run().changes;
 }
 
@@ -95,7 +95,7 @@ export interface Routed {
  * link's expiry moves out to `expires_at`, so it stays good while work arrives. Runs inside the
  * caller's transaction.
  */
-export function routeToPage(db: Db, input: { person_id: string; requested_by: string; expires_at: string; replace?: boolean; now?: Date }): Routed {
+export function routeToPage(db: Db, input: { person_id: string; requested_by: string; expires_at: string; replace?: boolean; keep_desk?: string; now?: Date }): Routed {
   const now = input.now ?? new Date();
   const existing = openPageFor(db, input.person_id);
   if (existing && !input.replace && !pageLapsed(existing, now)) {
@@ -104,6 +104,9 @@ export function routeToPage(db: Db, input: { person_id: string; requested_by: st
     return { page, token: null, path: null, replaced: false };
   }
   if (existing) revoke(db, existing, input.requested_by, now);
+  // A re-send for a lost link stops every older RFP link that could still open their items, as New
+  // link does; the record for the RFP being sent stays.
+  if (input.replace) stopDesks(db, input.person_id, input.requested_by, now, input.keep_desk);
   const { page, token } = newPage(db, { person_id: input.person_id, created_by: input.requested_by, now, expires_at: input.expires_at, replaces: existing });
   return { page, token, path: reviewPath(token), replaced: !!existing };
 }
