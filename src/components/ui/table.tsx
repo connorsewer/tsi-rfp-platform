@@ -24,6 +24,10 @@ import { cn } from "@/lib/utils"
  *   the line is the cell's own. The clip leaves 4 px past the edge so a focus ring still shows, and
  *   it is `clip`, not `hidden`, so a sticky header keeps sticking. This is the floor, not the fix: a
  *   column that clips at the narrowest pane wraps, truncates on purpose or drops (tests/e2e/narrow.spec.ts).
+ * - `stack` (D-286): below 36rem of frame, a phone, the header goes and each row reads as a block, as Linear's
+ *   list does on a phone: the `stack="lead"` cell on top (the label and the row's state), `stack="body"` under it at
+ *   the phone's content size, `stack="meta"` under that. `stack="pick"` holds the row's box at its start and
+ *   shows only while rows are being picked (`picking`); every other cell drops there.
  */
 
 /** Container widths a column can drop below. Tailwind v4 named container sizes. */
@@ -48,6 +52,30 @@ const INSET = {
   card: "[&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4",
 } as const
 
+/**
+ * D-286 phone rows: what each part of a `stack` table is below 36rem of frame. The phone sizes are the type
+ * review's (content 15/22, meta 14/20, ruling C17); they stay here until the type scale gives them names.
+ */
+const STACKED = {
+  table: "@max-xl:block",
+  thead: "@max-xl:hidden",
+  tbody: "@max-xl:block",
+  row: "@max-xl:grid @max-xl:grid-cols-[auto_minmax(0,1fr)] @max-xl:border-b @max-xl:border-border @max-xl:px-4 @max-xl:py-3 @max-xl:data-selected:shadow-[inset_2px_0_0_var(--activity)]",
+  // Every cell: its own size, no rule or padding of its own (the row has them), and the full width a table cell's
+  // `max-w-0` would take away.
+  cell: "@max-xl:h-auto @max-xl:max-w-none @max-xl:border-0 @max-xl:p-0! @max-xl:shadow-none!",
+  lead: "@max-xl:col-start-2 @max-xl:block @max-xl:text-[14px] @max-xl:leading-5",
+  body: "@max-xl:col-start-2 @max-xl:mt-1 @max-xl:block @max-xl:text-[15px] @max-xl:leading-[22px]",
+  meta: "@max-xl:col-start-2 @max-xl:mt-1 @max-xl:block @max-xl:text-[14px] @max-xl:leading-5 @max-xl:text-muted-foreground",
+  pick: "@max-xl:col-start-1 @max-xl:row-span-3 @max-xl:row-start-1 @max-xl:block @max-xl:pr-3! @max-xl:pt-0.5!",
+  drop: "@max-xl:hidden",
+} as const
+
+export type TableStack = "lead" | "body" | "meta" | "pick"
+
+/** A `stack` table, and whether its rows are being picked (the boxes show on a phone only then). */
+const Stacked = React.createContext<{ picking: boolean } | null>(null)
+
 /** How many columns the header shows right now; null before the first measure. */
 const ColumnsShown = React.createContext<number | null>(null)
 
@@ -56,7 +84,8 @@ function countShown(table: HTMLTableElement | null): number | null {
   if (!row) return null
   let n = 0
   for (const cell of Array.from(row.cells)) if (getComputedStyle(cell).display !== "none") n += cell.colSpan
-  return n
+  // A stacked table hides its header on a phone; its full-width rows keep the count they were given.
+  return n || null
 }
 
 function Table({
@@ -65,6 +94,8 @@ function Table({
   scroll = "x",
   fixed = false,
   inset = "none",
+  stack = false,
+  picking = false,
   ref,
   ...props
 }: React.ComponentProps<"table"> & {
@@ -73,7 +104,12 @@ function Table({
   /** Fixed layout: column widths come from the header cells. */
   fixed?: boolean
   inset?: keyof typeof INSET
+  /** Phone rows below 36rem of frame (see the note at the top); cells say where they go with `stack`. */
+  stack?: boolean
+  /** Rows are being picked: a stacked row shows its box. */
+  picking?: boolean
 }) {
+  const stacked = React.useMemo(() => (stack ? { picking } : null), [stack, picking])
   const tableRef = React.useRef<HTMLTableElement | null>(null)
   const frameRef = React.useRef<HTMLDivElement>(null)
   const [shown, setShown] = React.useState<number | null>(null)
@@ -116,6 +152,7 @@ function Table({
       )}
     >
       <ColumnsShown.Provider value={shown}>
+      <Stacked.Provider value={stacked}>
       <table
         ref={setTable}
         data-slot="table"
@@ -123,10 +160,12 @@ function Table({
           "w-full caption-bottom border-separate border-spacing-0 text-table",
           fixed && "table-fixed",
           INSET[inset],
+          stack && STACKED.table,
           className
         )}
         {...props}
       />
+      </Stacked.Provider>
       </ColumnsShown.Provider>
     </div>
   )
@@ -137,20 +176,22 @@ function TableHeader({
   sticky = false,
   ...props
 }: React.ComponentProps<"thead"> & { sticky?: boolean }) {
+  const stacked = React.useContext(Stacked)
   return (
     <thead
       data-slot="table-header"
-      className={cn(sticky && "[&_th]:sticky [&_th]:top-0 [&_th]:z-10", className)}
+      className={cn(sticky && "[&_th]:sticky [&_th]:top-0 [&_th]:z-10", stacked && STACKED.thead, className)}
       {...props}
     />
   )
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
+  const stacked = React.useContext(Stacked)
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&>tr:last-child>*]:border-b-0", className)}
+      className={cn("[&>tr:last-child>*]:border-b-0", stacked && STACKED.tbody, className)}
       {...props}
     />
   )
@@ -181,6 +222,7 @@ function TableRow({
    */
   onOpen?: () => void
 }) {
+  const stacked = React.useContext(Stacked)
   return (
     <tr
       data-slot="table-row"
@@ -198,6 +240,7 @@ function TableRow({
         "data-selected:bg-surface-selected data-[state=selected]:bg-surface-selected",
         "data-selected:[&>*:first-child]:shadow-[inset_2px_0_0_var(--activity)] data-[state=selected]:[&>*:first-child]:shadow-[inset_2px_0_0_var(--activity)]",
         onOpen && "cursor-pointer",
+        stacked && STACKED.row,
         className
       )}
       {...props}
@@ -240,8 +283,14 @@ function TableCell({
   hide,
   numeric,
   top = false,
+  stack,
   ...props
-}: React.ComponentProps<"td"> & CellProps & { top?: boolean }) {
+}: React.ComponentProps<"td"> & CellProps & {
+  top?: boolean
+  /** In a `stack` table, where this cell goes in a phone row; a cell without one drops there. */
+  stack?: TableStack
+}) {
+  const stacked = React.useContext(Stacked)
   return (
     <td
       data-slot="table-cell"
@@ -251,8 +300,10 @@ function TableCell({
         top ? "align-top" : "align-middle",
         numeric && "text-right tabular-nums",
         hide && HIDE[hide],
+        stacked && [STACKED.cell, !stack || (stack === "pick" && !stacked.picking) ? STACKED.drop : STACKED[stack]],
         className
       )}
+      data-stack={stacked && stack ? stack : undefined}
       {...props}
     />
   )

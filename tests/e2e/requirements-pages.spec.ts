@@ -229,3 +229,43 @@ test("Join rows makes picked rows next to each other one, and Undo on its toast 
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(rows).toHaveCount(count);
 });
+
+test("on a phone the list is rows, and picking starts from More or a long press, with the bar at the foot (D-286)", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await requirements(page);
+  const table = page.getByRole("table", { name: "Requirements" });
+  await expect(table.locator("thead")).toBeHidden();
+  const rows = table.locator("tbody tr[data-row]");
+  // No boxes until picking starts.
+  await expect(rows.first().getByRole("checkbox")).toBeHidden();
+
+  await page.getByRole("button", { name: "More", exact: true }).last().click();
+  await page.getByRole("menuitem", { name: "Pick rows" }).click();
+  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
+  await expect(bar).toContainText("Tap rows to pick them");
+  // While picking, a tap picks and opens nothing.
+  await rows.nth(1).tap();
+  await rows.nth(2).tap();
+  await expect(bar).toContainText("2 picked");
+  await expect(page).not.toHaveURL(/req=/);
+  const box = (await bar.boundingBox())!;
+  expect(box.y + box.height).toBeGreaterThan(844 - 2);
+  await bar.getByRole("button", { name: "Clear" }).click();
+  await expect(bar).toBeHidden();
+
+  // A finger held on a row picks it; its lift presses nothing under it.
+  const at = (await rows.nth(3).boundingBox())!;
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at.x + 120, y: at.y + 16 }] });
+  await page.waitForTimeout(700);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(bar).toContainText("1 picked");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await bar.getByRole("button", { name: "Clear" }).click();
+
+  // Not picking, a tap opens the row.
+  await rows.nth(4).tap();
+  await expect(page).toHaveURL(/req=/);
+  await context.close();
+});

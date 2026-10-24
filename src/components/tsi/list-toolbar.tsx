@@ -5,11 +5,13 @@ import { Children, createContext, forwardRef, Fragment, isValidElement, useCallb
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { cn } from "@/lib/utils";
 
-/** Where an act past the first waits below a tablet's width: its own button hides there and its item shows in More. */
-/** D-285: a phone's filter row, one line that scrolls sideways out to the page's 16 px gutter. */
-// Out to the bar's own gutter: a bar padded other than 16 px sets --bar-gutter, so the row never overhangs it.
+/**
+ * D-285: a phone's filter row, one line that scrolls sideways out to the bar's own gutter. A bar padded other
+ * than 16 px sets --bar-gutter, so the row never overhangs it.
+ */
 const PHONE_ROW =
   "@max-xl/bar:mx-[calc(-1*var(--bar-gutter,1rem))] @max-xl/bar:flex-nowrap @max-xl/bar:overflow-x-auto @max-xl/bar:px-[var(--bar-gutter,1rem)] @max-xl/bar:py-0.5 @max-xl/bar:[scrollbar-width:none]";
+/** Where an act past the first waits below a tablet's width: its own button hides there and its item shows in More. */
 const IN_MORE = "@max-3xl/bar:hidden";
 
 type Register = (key: number, item: () => ReactNode) => () => void;
