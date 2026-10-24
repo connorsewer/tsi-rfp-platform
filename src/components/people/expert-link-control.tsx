@@ -32,6 +32,7 @@ export function ExpertLinkControl({ personId, name, link, make, stop }: { person
   const [pending, start] = useTransition();
   const [asking, setAsking] = useState<"make" | "stop" | null>(null);
   const [made, setMade] = useState<{ message: string; packets: Packet[] } | null>(null);
+  const [stopped, setStopped] = useState(false);
   const opens = link.state === "open" || link.rfp_links > 0;
   const fd = () => {
     const f = new FormData();
@@ -43,16 +44,19 @@ export function ExpertLinkControl({ personId, name, link, make, stop }: { person
       const r = await (which === "make" ? make : stop)(fd());
       setAsking(null);
       if (!r.ok) return void toast.error(r.message);
+      setStopped(which === "stop");
       if (which === "make") setMade({ message: r.message, packets: r.packets ?? [] });
       else toast(r.message);
       router.refresh();
     });
   const line =
-    link.state === "open"
-      ? `Works until ${monthDay(link.expires_at!)}. ${link.waiting ? `${things(link.waiting)} waiting.` : "Nothing waiting."} Everything sent to ${name}, on any RFP, goes on this one link.`
-      : link.waiting
-        ? `${things(link.waiting)} waiting, and no link that opens${link.state === "lapsed" ? " (theirs expired)" : ""}. Make one to send them.`
-        : `None yet. One is made the first time something is sent to ${name}.`;
+    stopped && link.state !== "open"
+      ? `Stopped now.${link.waiting ? ` ${things(link.waiting)} waiting stay asked; make a new link when ${name} should answer.` : ""}`
+      : link.state === "open"
+        ? `Works until ${monthDay(link.expires_at!)}. ${link.waiting ? `${things(link.waiting)} waiting.` : "Nothing waiting."} Everything sent to ${name}, on any RFP, goes on this one link. Stop it and New link act at once, without Save.`
+        : link.waiting
+          ? `${things(link.waiting)} waiting, and no link that opens${link.state === "lapsed" ? " (theirs expired)" : ""}. Make one to send them.`
+          : `None yet. One is made the first time something is sent to ${name}.`;
   return (
     <div className="grid gap-1.5 text-table">
       <div className="flex items-center justify-between gap-2">

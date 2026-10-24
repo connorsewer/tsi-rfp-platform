@@ -127,8 +127,7 @@ function EntryRow({ e, rfp }: { e: DeskEntry; rfp?: string }) {
           {e.title}
         </a>
         <span className="block text-meta text-muted-foreground">
-          {e.kind === "question" ? "Question" : "Answer to check"}
-          {rfp ? ` · ${rfp}` : ""}
+          {[e.kind === "answer" ? "Answer to check" : null, rfp].filter(Boolean).join(" · ")}
         </span>
       </span>
       <span
@@ -254,11 +253,11 @@ export function ExpertPageLink({ db, page, token, entry, doc = null }: { db: Db;
   }
   const sections = pageSections(db, page, token);
   if (entry) {
-    for (const s of sections) {
-      const picked = s.entries.find((e) => e.path.endsWith(`?entry=${entry}`));
-      const link = picked ? resolveReviewLink(db, picked.token) : null;
-      if (picked && link && link.state !== "unknown") return <ReviewEntry db={db} token={picked.token} link={link} nav={{ packet: token, entries: s.entries, index: picked.index, expert: true }} />;
-    }
+    // The way on from an item runs through every RFP on the link, in the order the page lists them.
+    const all = sections.flatMap((s) => s.entries).map((e, i) => ({ ...e, index: i + 1 }));
+    const picked = all.find((e) => e.path.endsWith(`?entry=${entry}`));
+    const link = picked ? resolveReviewLink(db, picked.token) : null;
+    if (picked && link && link.state !== "unknown") return <ReviewEntry db={db} token={picked.token} link={link} nav={{ packet: token, entries: all, index: picked.index, expert: true }} />;
   }
   const name = deskHeader(db, page) ?? "you";
   const waitingOn = sections.filter((s) => s.things);
@@ -288,7 +287,7 @@ export function ExpertPageLink({ db, page, token, entry, doc = null }: { db: Db;
           key={s.rfp_id}
           id={`rfp-${s.rfp_id}`}
           title={s.name}
-          meta={s.due ? `RFP due ${formatDeadlineTime(s.due, s.zone)}` : undefined}
+          meta={s.due && new Date(s.due) > new Date() ? `RFP due ${formatDeadlineTime(s.due, s.zone)}` : undefined}
         >
           <ol className="flex flex-col divide-y divide-divider">
             {s.docs.filter((d) => d.open).map((d) => <DocRowView key={d.doc.expert_document_id} row={d} token={token} />)}
