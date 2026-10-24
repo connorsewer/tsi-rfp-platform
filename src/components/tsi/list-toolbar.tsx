@@ -6,6 +6,8 @@ import { MoreMenu } from "@/components/tsi/more-menu";
 import { cn } from "@/lib/utils";
 
 /** Where an act past the first waits below a tablet's width: its own button hides there and its item shows in More. */
+/** D-285: a phone's filter row, one line that scrolls sideways out to the page's 16 px gutter. */
+const PHONE_ROW = "@max-xl/bar:-mx-4 @max-xl/bar:flex-nowrap @max-xl/bar:overflow-x-auto @max-xl/bar:px-4 @max-xl/bar:py-0.5 @max-xl/bar:[scrollbar-width:none]";
 const IN_MORE = "@max-3xl/bar:hidden";
 
 type Register = (key: number, item: () => ReactNode) => () => void;
@@ -48,6 +50,9 @@ function flat(node: ReactNode): ReactNode[] {
  * the views and facets, then Find with the first act beside it and every act past the first in More
  * (`useToolbarAct`). With no Find it is one row at every width: the acts close the filters' row, and a track
  * that won't fit beside them becomes a select.
+ *
+ * D-285: at a phone's width Find and its acts come first, and the views and facets are one row that scrolls
+ * sideways to the pane's edges (the track stays a track there), as Jira and GitHub do on a phone.
  */
 export function ListToolbar({ filters, find, acts, className }: { filters?: ReactNode; find?: ReactNode; acts?: ReactNode; className?: string }) {
   const list = flat(acts);
@@ -98,8 +103,8 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
   }
   return (
     <div className={cn("@container/bar", className)}>
-      <div className="flex flex-col gap-2 @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
-        {filters && <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents">{filters}</div>}
+      <div className="flex flex-col gap-2 @max-xl/bar:flex-col-reverse @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
+        {filters && <div className={cn("flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents", PHONE_ROW)}>{filters}</div>}
         <div className="flex min-w-0 items-center gap-2 @3xl/bar:contents">
           {find}
           {list.length > 0 && (

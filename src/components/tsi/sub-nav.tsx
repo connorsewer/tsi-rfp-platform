@@ -144,7 +144,9 @@ export function Segmented<V extends string>({
     const check = () => {
       const track = box.current?.querySelector<HTMLElement>("[data-track]");
       if (track) natural.current = track.scrollWidth;
-      setFits(natural.current + beside(row, box.current!) <= row.clientWidth + 1);
+      // A row that scrolls sideways (a phone's toolbar) has room for the whole track.
+      const scrolls = /auto|scroll/.test(getComputedStyle(row).overflowX);
+      setFits(scrolls || natural.current + beside(row, box.current!) <= row.clientWidth + 1);
       setMeasured(true);
     };
     check();
