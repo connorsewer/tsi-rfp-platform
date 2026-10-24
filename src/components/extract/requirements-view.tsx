@@ -569,7 +569,8 @@ export function RequirementsView({
               )}
               <TableHead hide="2xl" className={cn("w-[236px]", paged && p.filter !== "gates" && "@5xl/page:hidden")}>Gate</TableHead>
               {edit && (
-                <TableHead className="w-10 pr-2">
+                // The detail holds the same acts, so a pane too narrow for the column drops it.
+                <TableHead hide="xl" className="w-10">
                   <span className="sr-only">More</span>
                 </TableHead>
               )}
@@ -668,7 +669,7 @@ export function RequirementsView({
                     <GateCell gate={r.gate} usualClass={usualGate.classification} />
                   </TableCell>
                   {edit && (
-                    <TableCell className="w-10 py-0 pr-2" onClick={(e) => e.stopPropagation()}>
+                    <TableCell hide="xl" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
                       <RowMore row={r} below={data.rows[data.rows.findIndex((x) => x.id === r.id) + 1] ?? null} edit={edit} onPick={(act) => { setCursor(r.id); void setP({ req: r.id, act }); }} onSend={experts?.send && experts.targets && r.kind === "heading" ? () => void setP({ send: `heading:${r.id}` }) : undefined} />
                     </TableCell>
                   )}
