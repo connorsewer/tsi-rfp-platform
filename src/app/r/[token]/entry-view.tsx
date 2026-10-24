@@ -1,6 +1,5 @@
 import { LeadInNote } from "@/components/write/lead-in-note";
 import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
-import { expertDetail } from "@/lib/governance/expert-text";
 import { weekdayMonthDay } from "@/lib/format/date";
 import {
   formatDateTime,
@@ -8,11 +7,13 @@ import {
   formatDeadlineTime,
 } from "@/components/rfp/dates";
 import { ChevronRight } from "lucide-react";
-import { SourcePill } from "@/components/review-link/source-pill";
+import { MarkedAnswer } from "@/components/review-link/marked-answer";
+import { ReplyBar } from "@/components/review-link/reply-bar";
+import { aboutMinutes, minutesToReply, wordCount } from "@/lib/review/time-promise";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { RichBlocks } from "@/components/tsi/rich-text";
-import { countVerdicts, encode, rollupEntries, rollupName } from "@/components/tsi/governance-map";
-import { mapCitationMarkers, stripMarkers } from "@/components/write/citations";
+import { encode } from "@/components/tsi/governance-map";
+import { stripMarkers } from "@/components/write/citations";
 import { ReviewLinkForm } from "@/components/review-link/review-form";
 import { ExpertAnswerForm } from "@/components/review-link/expert-answer-form";
 import type { Db } from "@/lib/domain/db";
@@ -98,39 +99,35 @@ function NextEntry({
   );
 }
 
-/** Back to the packet's list, with how many are done. */
 /**
- * D-133. An expert's first touch: what this link is and what happens after they reply, in one
- * line under the ask, so nobody wonders whether the buyer sees it or whether they need an account.
+ * D-133 and the expert page brief. An expert's first touch, in one line under the promise: the RFP, the
+ * buyer's due date while it's ahead, and the two facts that stop anyone wondering, that no account is
+ * needed and who sees the reply. Nothing here reaches the buyer.
  */
-function FirstTouch({
+function PromiseLine({
   who,
-  kind,
-  list,
+  rfp,
+  replyBy,
 }: {
   who: string;
-  kind: "review" | "question" | "gate";
-  list?: boolean;
+  rfp: { rfp_name: string; submission_deadline: string | null; submission_timezone: string | null } | null;
+  replyBy: string | null;
 }) {
+  const facts = [
+    replyBy ? `Reply by ${weekdayMonthDay(replyBy)}` : null,
+    rfp?.rfp_name ?? null,
+    rfp?.submission_deadline && !isPast(rfp.submission_deadline)
+      ? `RFP due ${formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone)}`
+      : null,
+    "No account needed",
+    `Only ${who} sees your reply`,
+  ].filter((f): f is string => !!f);
   return (
-    <div className="flex flex-col gap-1.5">
-      {/* S-13: what to do is body size; the facts about privacy and the link follow as a short list. */}
-      <p className="text-body text-foreground">
-        {kind === "review"
-          ? "Read the answer and its sources, then record what you think."
-          : kind === "gate"
-            ? "Pick one, then say why if it's a no."
-            : "Answer in your own words; a sentence or two is plenty."}
-      </p>
-      <ul className="flex list-disc flex-col gap-0.5 pl-5 text-table text-pretty text-muted-foreground">
-        <li>No account is needed.</li>
-        <li>Only {who} sees your reply; nothing here reaches the buyer.</li>
-        <li>{list ? "This one closes" : "The link closes"} once you&rsquo;ve replied.</li>
-      </ul>
-    </div>
+    <p className="text-table text-pretty text-muted-foreground">{facts.join(" · ")}</p>
   );
 }
 
+/** Back to the packet's list, with how many are done. */
 function BackToList({ nav, recheck }: { nav: PacketNav; recheck: boolean }) {
   const done = nav.entries.filter((e) => e.link.state === "completed").length;
   const waiting = nav.entries.filter(
@@ -230,8 +227,6 @@ export function ReviewEntry({
   }
 
   const answer = packet.answer;
-  const counts = countVerdicts(answer?.flags ?? []);
-  const pills = new Map(packet.sources.map((s) => [s.content_item_id, s]));
   const shownLength = answer ? stripMarkers(plainText(answer.text)).length : 0;
   const overdue = request.status === "open" && isPast(request.due_at);
   const requester = actorName(request.requested_by);
@@ -242,6 +237,8 @@ export function ReviewEntry({
   const flaggedNow = !!answer?.flags.some(
     (f) => f.verdict === "blocked" || f.verdict === "red",
   );
+  // D-253: a blocked claim stands, so nothing on the link approves; the requester clears it in Signet.
+  const blocked = library ? 0 : (answer?.flags.filter((f) => f.verdict === "blocked").length ?? 0);
 
   // After recording, the next open entry in the packet is one tap away.
   const next = nextOpen(nav);
@@ -270,31 +267,21 @@ export function ReviewEntry({
       )}
       {back}
       <header className="flex flex-col gap-1.5">
+        {/* The expert page brief: who asked, for what, and how long it takes, then the facts in one line. */}
         <h1 className="text-title font-semibold text-pretty">
-          {requester} at TSI asked you to{" "}
-          {library ? "check a library answer" : "check an answer"}
-          {request.due_at ? ` by ${weekdayMonthDay(request.due_at)}` : ""}
+          {requester} asked you to {library ? "check a library answer" : "check an answer"}
+          {answer && link.state !== "completed" && <span className="whitespace-nowrap"> · {aboutMinutes(minutesToReply("review", wordCount(stripMarkers(plainText(answer.text)))))}</span>}
         </h1>
-        <p className="text-body text-muted-foreground">
-          {packet.rfp
-            ? packet.rfp.rfp_name
-            : (answer?.title ?? "Library entry")}
-          {packet.rfp?.submission_deadline
-            ? ` · RFP due ${formatDeadlineTime(packet.rfp.submission_deadline, packet.rfp.submission_timezone)}`
-            : ""}
-        </p>
+        <PromiseLine
+          who={firstName(requester)}
+          rfp={packet.rfp}
+          replyBy={link.state === "completed" ? null : request.due_at}
+        />
         {overdue && (
           <p className="text-body text-attention">
             This was due {formatDeadline(request.due_at, null)}. The form stays
             open.
           </p>
-        )}
-        {link.state !== "completed" && (
-          <FirstTouch
-            who={firstName(requester)}
-            kind="review"
-            list={nav?.expert}
-          />
         )}
       </header>
 
@@ -322,56 +309,16 @@ export function ReviewEntry({
         </section>
       )}
 
-      {answer && (flaggedNow || threads.length > 0) && (
-        <section
-          aria-labelledby={threads.length ? "notes-h" : undefined}
-          aria-label={threads.length ? undefined : "Notes from our checks"}
-          className="flex flex-col gap-3"
-        >
-          {threads.length > 0 && (
-            <h2 id="notes-h" className="text-title-sm font-semibold">
-              Comments from the team
-            </h2>
-          )}
-          {threads.length > 0 && (
-            <LinkComments
-              threads={threads}
-              replyingAs={packet.reviewer?.name ?? null}
-              reply={canReply ? replyOnLinkAction.bind(null, token) : undefined}
-            />
-          )}
-          {flaggedNow && (
-            <div className="flex flex-col gap-2">
-              <p className="flex flex-wrap items-center gap-2 text-table font-semibold">
-                Our checks flagged
-                {/* S-13: each count says its word, so the chip and its sentence below match. */}
-                {rollupEntries({ blocked: counts.blocked, contradicts: counts.contradicts }).map(({ family, count }) => (
-                  <GovernanceChip key={family} family={family} label={rollupName({ [family]: count })} />
-                ))}
-              </p>
-              <ul className="flex flex-col gap-1.5 text-table">
-                {answer.flags
-                  .filter((f) => f.verdict === "blocked" || f.verdict === "red")
-                  .map((f, i) => {
-                    const claim = stripMarkers(f.claim_text);
-                    const detail = expertDetail(f.detail);
-                    // Change 15: a detail that opens on the words it flags already quotes them, so the claim isn't said twice.
-                    return (
-                      <li key={i} className="text-pretty text-muted-foreground">
-                        {!/^["“]/.test(detail) && (
-                          <>
-                            <span className="text-foreground">
-                              &ldquo;{claim}&rdquo;
-                            </span>{" "}
-                          </>
-                        )}
-                        {detail}
-                      </li>
-                    );
-                  })}
-              </ul>
-            </div>
-          )}
+      {threads.length > 0 && (
+        <section aria-labelledby="notes-h" className="flex flex-col gap-3">
+          <h2 id="notes-h" className="text-title-sm font-semibold">
+            Comments from the team
+          </h2>
+          <LinkComments
+            threads={threads}
+            replyingAs={packet.reviewer?.name ?? null}
+            reply={canReply ? replyOnLinkAction.bind(null, token) : undefined}
+          />
         </section>
       )}
 
@@ -386,34 +333,8 @@ export function ReviewEntry({
             }
             bodyClassName="flex flex-col gap-4 p-4 font-reading text-reading text-pretty sm:p-5"
           >
-            {/* D-060: bold, italic and lists read as formatting; markers inside each run of words. */}
-            <RichBlocks
-              text={answer.text}
-              blockClassName=""
-              leaf={(words, key) =>
-                mapCitationMarkers(words, packet.sources).map((s, j) =>
-                  s.kind === "text" ? (
-                    <span key={`${key}-${j}`}>{s.text}</span>
-                  ) : (
-                    <span key={`${key}-${j}`} className="whitespace-nowrap">
-                      {s.targets.map((t) => {
-                        const source = pills.get(t.content_item_id);
-                        return t.rank !== null && source ? (
-                          <SourcePill key={t.content_item_id} source={source} />
-                        ) : (
-                          <span
-                            key={t.content_item_id}
-                            className="mx-px text-label-xs text-tertiary italic"
-                          >
-                            source
-                          </span>
-                        );
-                      })}
-                    </span>
-                  ),
-                )
-              }
-            />
+            {/* D-060: bold, italic and lists read as formatting. The brief: flags on the exact words, citations as superscript numbers. */}
+            <MarkedAnswer text={answer.text} flags={answer.flags} sources={packet.sources} />
           </Card>
           {packet.characterLimit ? (
             shownLength > packet.characterLimit ? (
@@ -429,48 +350,36 @@ export function ReviewEntry({
             )
           ) : null}
           {packet.sources.length > 0 ? (
-            <Card as="div">
-              <details className="group">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-body font-medium outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
-                  <ChevronRight
-                    aria-hidden
-                    className="size-4 text-muted-foreground transition-transform duration-(--dur-1) ease-out-ui group-open:rotate-90"
-                  />
-                  What the answer is based on ({packet.sources.length})
-                </summary>
-                <ol className="flex flex-col divide-y divide-divider border-t border-divider">
-                  {packet.sources.map((s) => {
-                    const trust = encode("trust", s.trust_status);
-                    return (
-                      <li
-                        key={s.content_item_id}
-                        id={`source-${s.rank}`}
-                        className="flex flex-col gap-1.5 px-4 py-3 text-table"
-                      >
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span className="text-tertiary tabular-nums">
-                            {s.rank}
-                          </span>
-                          {/* A chip only where a source differs: approved is the norm. */}
-                          {s.trust_status !== "approved_trusted" && (
-                            <GovernanceChip
-                              family={trust.family}
-                              label={trust.label}
-                              icon={trust.icon}
-                            />
-                          )}
-                        </span>
-                        <span className="font-semibold text-pretty">
-                          {s.title}
-                        </span>
-                        <span className="line-clamp-6 text-pretty whitespace-pre-line text-muted-foreground">
+            // The brief: the sources follow the answer, open, so each superscript number has its place.
+            <Card id="sources-h" title="Sources" meta={packet.sources.length}>
+              <ol className="flex flex-col divide-y divide-divider">
+                {packet.sources.map((s) => {
+                  const trust = encode("trust", s.trust_status);
+                  return (
+                    <li
+                      key={s.content_item_id}
+                      id={`source-${s.rank}`}
+                      className="grid grid-cols-[1.5rem_1fr] gap-x-1 px-4 py-3 text-table"
+                    >
+                      <span className="text-tertiary tabular-nums">{s.rank}</span>
+                      <span className="flex min-w-0 flex-col items-start gap-1.5">
+                        <span className="font-semibold text-pretty">{s.title}</span>
+                        {/* A chip only where a source differs: approved is the norm. */}
+                        {s.trust_status !== "approved_trusted" && (
+                          <GovernanceChip
+                            family={trust.family}
+                            label={trust.label}
+                            icon={trust.icon}
+                          />
+                        )}
+                        <span className="line-clamp-4 text-pretty whitespace-pre-line text-muted-foreground">
                           {s.excerpt}
                         </span>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </details>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
             </Card>
           ) : (
             request.target_type === "response_item" && (
@@ -494,8 +403,18 @@ export function ReviewEntry({
           Ask {firstName(requester)} for a link to the new version.
         </Notice>
       ) : answer ? (
-        <section className="border-t border-border pt-6">
+        // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
+        <ReplyBar
+          line={
+            blocked
+              ? `${blocked} ${blocked === 1 ? "claim is" : "claims are"} blocked. ${firstName(requester)} clears ${blocked === 1 ? "it" : "them"} before anyone can approve.`
+              : "Does this answer hold up?"
+          }
+          act={blocked ? "Say what to change" : "Review this answer"}
+          title={blocked ? "Say what to change" : "Does this answer hold up?"}
+        >
           <ReviewLinkForm
+            heading={false}
             reviewerName={reviewer}
             answerText={answer.text}
             sources={packet.sources.map((x) => ({
@@ -507,16 +426,14 @@ export function ReviewEntry({
               packet.sources.length === 0 &&
               request.target_type === "response_item"
             }
-            flagged={answer.flags.some(
-              (f) => f.verdict === "blocked" || f.verdict === "red",
-            )}
-            blocked={!library && answer.flags.some((f) => f.verdict === "blocked")}
+            flagged={flaggedNow}
+            blocked={!!blocked}
             clearedBy={firstName(requester)}
             isLibraryItem={library}
             drafterWords={answer.untouched_ai}
             record={recordReviewAction.bind(null, token)}
           />
-        </section>
+        </ReplyBar>
       ) : null}
     </Frame>
   );
@@ -585,28 +502,18 @@ function ExpertQuestion({
       {back}
       <header className="flex flex-col gap-1.5">
         <h1 className="text-title font-semibold text-pretty">
-          {requester} at TSI has a question for you
-          {request.due_at ? `, by ${weekdayMonthDay(request.due_at)}` : ""}
+          {requester} has a question for you
+          {!done && <span className="whitespace-nowrap"> · {aboutMinutes(minutesToReply(p.question.gate ? "gate" : "question"))}</span>}
         </h1>
-        {p.rfp && (
-          <p className="text-body text-muted-foreground">
-            For {p.rfp.rfp_name}
-            {p.rfp.submission_deadline
-              ? ` · RFP due ${formatDeadlineTime(p.rfp.submission_deadline, p.rfp.submission_timezone)}`
-              : ""}
-          </p>
-        )}
+        <PromiseLine
+          who={firstName(requester)}
+          rfp={p.rfp}
+          replyBy={done ? null : request.due_at}
+        />
         {overdue && request.due_at && (
           <p className="text-body text-attention">
             This was due {weekdayMonthDay(request.due_at)}. The form stays open.
           </p>
-        )}
-        {!done && (
-          <FirstTouch
-            who={firstName(requester)}
-            kind={p.question.gate ? "gate" : "question"}
-            list={nav?.expert}
-          />
         )}
       </header>
 
@@ -669,13 +576,18 @@ function ExpertQuestion({
       )}
 
       {!done && (
-        <section className="border-t border-border pt-6">
+        // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
+        <ReplyBar
+          line={p.question.gate ? "Can TSI meet this? Pick one, then say why if it's a no." : "Answer in your own words; a sentence or two is plenty."}
+          act="Answer"
+          title={`Your reply to ${firstName(requester)}`}
+        >
           <ExpertAnswerForm
             firstName={who}
             gate={p.question.gate}
             record={recordExpertAnswerAction.bind(null, token)}
           />
-        </section>
+        </ReplyBar>
       )}
     </Frame>
   );

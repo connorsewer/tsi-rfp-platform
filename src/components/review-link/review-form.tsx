@@ -42,6 +42,7 @@ export function ReviewLinkForm({
   clearedBy,
   isLibraryItem,
   drafterWords = false,
+  heading = true,
   record,
 }: {
   reviewerName: string;
@@ -59,6 +60,8 @@ export function ReviewLinkForm({
   isLibraryItem: boolean;
   /** The version being reviewed is the drafter's words, unchanged. Said the same to everyone who opens the link. */
   drafterWords?: boolean;
+  /** False where the sheet around the form already asks "Does this answer hold up?". */
+  heading?: boolean;
   record: (input: { action: string; reason?: string; conditions?: string; edited_text?: string; requested_domain?: string }) => Promise<{ ok: boolean; message: string }>;
 }) {
   const [action, setAction] = useState<Action | "">("");
@@ -155,10 +158,10 @@ export function ReviewLinkForm({
       {!wrong && blocked ? (
         // D-253: no approving past a blocked claim from the packet; the requester clears it in Signet.
         <div className="flex flex-col gap-3">
-          <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
+          {heading && <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>}
           {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
           <p className="text-body text-pretty text-muted-foreground">
-            Our checks blocked a claim above, so it can&rsquo;t be approved as written here. {clearedBy ? `${clearedBy} clears it in Signet` : "The person who sent you this link clears it in Signet"}; tell us what to change.
+            Our checks blocked a claim in the answer, so it can&rsquo;t be approved as written here. {clearedBy ? `${clearedBy} clears it in Signet` : "The person who sent you this link clears it in Signet"}; tell us what to change.
           </p>
           <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" onClick={() => setWrong(true)}>
             Tell us what to change
@@ -167,9 +170,9 @@ export function ReviewLinkForm({
       ) : !wrong && flagged ? (
         // With a flagged claim above, Something's wrong leads and Approve says the claim is right.
         <div className="flex flex-col gap-3">
-          <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
+          {heading && <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>}
           {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
-          <p className="text-body text-muted-foreground">Our checks flagged a claim above. Tell us what to change, or approve it if the claim is right.</p>
+          <p className="text-body text-muted-foreground">Our checks flagged a claim in the answer. Tell us what to change, or approve it if the claim is right.</p>
           {/* Change 15: two equal acts, full width at 44 px and one type size; approving over a flag still says why. */}
           <Button type="button" className="h-11 w-full text-body" onClick={() => setWrong(true)}>
             Something&rsquo;s wrong
@@ -181,7 +184,7 @@ export function ReviewLinkForm({
         </div>
       ) : !wrong ? (
         <div className="flex flex-col gap-3">
-          <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
+          {heading && <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>}
           {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
           <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" pending={pending} onClick={() => submit("approve_accurate")}>
             Approve as written
