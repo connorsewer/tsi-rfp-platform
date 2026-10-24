@@ -1,6 +1,6 @@
 import JSZip from "jszip";
 import { headingStyle, leadStyle, parseBlocks, parseInline, type ListBlock, type TableBlock } from "@/lib/text/rich";
-import { PLACEHOLDER } from "../word-tags";
+import { PLACEHOLDER, formatFieldTag } from "../word-tags";
 import { figureAlt, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
 import {
   blanked,
@@ -24,6 +24,7 @@ import {
 } from "./ooxml";
 import { asClause } from "./clause";
 import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
+import { CLIENT_TOKEN, WORD_FIELD_LABEL, wordsHash, type WordField } from "./word-fields";
 
 /**
  * D-177. Fills one of Nikki's proposal templates with an RFP's response. Pure: template bytes and
@@ -43,6 +44,8 @@ import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates
  *   a tagged control so an edited copy can come back (word-tags.ts).
  * - Appendices: one per exhibit, or the section left out when there are none.
  * - The grey instruction lines go once their part is filled; proof points and the closing page stay.
+ * - D-277: with `rfp_id`, the lines a person writes (the summary, its lead sentence, the letter's
+ *   "Dear …" and clauses, the closing page's) each sit in a tagged control too (word-fields.ts).
  */
 
 export interface ProposalFields {
@@ -109,6 +112,8 @@ export interface ProposalInput {
   rfx_type?: string | null;
   /** D-265. A person said this proposal has no executive summary: its page, proof points and all, is left out. */
   no_summary?: boolean;
+  /** D-277. The RFP the file is for: set, each line a person writes goes in a tagged control, so an edited copy can bring it back. */
+  rfp_id?: string;
 }
 
 export interface ProposalResult {
@@ -125,9 +130,6 @@ const STYLE = {
   finalBullet: ["TSIBulletList1-FinalBullet", "TSIBulletList2-FinalBullet"],
   instruction: "TSIInstruction",
 } as const;
-
-/** Every client-name placeholder answers carry from the library ([ClientName], [Client Name]). */
-const CLIENT_TOKEN = /\[\s*client[\s_]*name\s*\]/gi;
 
 const SEP: Array<[string, string]> = [
   ["[email] | [phone]", " | "],
@@ -148,8 +150,11 @@ const OPTIONAL_LINES: Record<string, keyof ProposalFields> = {
 const joined = (parts: string[], sep: string) => parts.map((p) => p.trim()).filter(Boolean).join(sep);
 const letter = (i: number) => (i < 26 ? String.fromCharCode(65 + i) : `${String.fromCharCode(64 + Math.floor(i / 26))}${String.fromCharCode(65 + (i % 26))}`);
 
-/** The placeholder fills, longest and most specific first. A blank value leaves the placeholder. */
-function fills(f: ProposalFields): Array<[string | RegExp, string]> {
+/**
+ * The placeholder fills, longest and most specific first. A blank value leaves the placeholder.
+ * D-277: the third item names a line a person writes, which can go in a tagged control.
+ */
+function fills(f: ProposalFields): Array<[string | RegExp, string, WordField?]> {
   // With no TSI contact both of its lines keep one bracket that names them, so the buyer's own
   // "[Contact name]" and "[Title]" fills below never put the buyer on TSI's lines.
   const contact = f.contact_name.trim() ? joined([f.contact_name, f.contact_title], ", ") : "[Authorized contact name]";
@@ -171,12 +176,12 @@ function fills(f: ProposalFields): Array<[string | RegExp, string]> {
     ["[Organization name]", f.buyer_org],
     ["[Address]", f.buyer_address],
     ["[City, State ZIP]", f.buyer_city],
-    ["[Mr./Ms. Last name]", f.salutation],
-    [/\[state the core outcome[^\]]*\]/, asClause(f.outcome)],
-    [/\[reference the client[^\]]*\]/, asClause(f.goal)],
-    [/\[One or two sentences[^\]]*\]/, f.lead],
-    [/\[One closing line[^\]]*\]/, f.closing_line],
-    ["[Closing headline]", f.closing_headline],
+    ["[Mr./Ms. Last name]", f.salutation, "salutation"],
+    [/\[state the core outcome[^\]]*\]/, asClause(f.outcome), "outcome"],
+    [/\[reference the client[^\]]*\]/, asClause(f.goal), "goal"],
+    [/\[One or two sentences[^\]]*\]/, f.lead, "lead"],
+    [/\[One closing line[^\]]*\]/, f.closing_line, "closing_line"],
+    ["[Closing headline]", f.closing_headline, "closing_headline"],
   ];
 }
 
@@ -186,17 +191,91 @@ export function solicitationWord(rfx: string | null | undefined): string {
   return ["rfi", "rfq", "ifb", "itb", "itn"].includes(rfx) ? rfx.toUpperCase() : "Solicitation";
 }
 
-function fillParagraph(xml: string, f: ProposalFields, word = "RFP"): string {
+/** D-277. The body's lines a person writes, each put in a tagged control the first time the body prints it. */
+interface Tagging {
+  rfp_id: string;
+  used: Set<WordField>;
+  slots: Slot[];
+}
+
+/** A tagged line waiting in a paragraph's words for its control: its tag, name and words, and whether they are the template's own placeholder. */
+interface Slot {
+  tag: string;
+  alias: string;
+  text: string;
+  showing: boolean;
+}
+
+/** Marks a slot inside a run's words until `inlineControls` puts the control there. */
+const SLOT = /\uE000(\d+)\uE001/;
+
+function fillParagraph(xml: string, f: ProposalFields, word = "RFP", tagging?: Tagging): string {
   // No RFP number: "RFP No. [00000] | " (or " · ") goes from the running header rather than reading "RFP No. [00000]".
   if (!f.rfp_number.trim()) xml = replaceInParagraph(xml, /RFP No\. \[00000\]\s*[|·]\s*/, () => "");
-  for (const [find, value] of fills(f)) {
+  let slotted = false;
+  for (const [find, value, field] of fills(f)) {
+    if (field && tagging && !tagging.used.has(field)) {
+      // A blank line keeps the template's placeholder, inside the control, for a person to type over.
+      xml = replaceInParagraph(xml, find, (matched) => {
+        if (tagging.used.has(field)) return value.trim() ? xmlChars(value.trim()) : matched;
+        tagging.used.add(field);
+        slotted = true;
+        const text = value.trim() ? xmlChars(value.trim()) : matched;
+        tagging.slots.push({ tag: formatFieldTag({ rfp_id: tagging.rfp_id, field, hash: wordsHash(value.trim() ? value.trim() : "") }), alias: WORD_FIELD_LABEL[field], text, showing: !value.trim() });
+        return `\uE000${tagging.slots.length - 1}\uE001`;
+      });
+      continue;
+    }
     if (!value.trim()) continue;
     xml = replaceInParagraph(xml, find, () => xmlChars(value.trim()));
   }
+  if (slotted && tagging) xml = inlineControls(xml, tagging.slots);
   // D-263: no named person, so the To line goes; on the TSI letter it shares a line with the date.
   if (!f.buyer_name.trim()) xml = replaceInParagraph(xml, "[Contact name]", () => "");
   if (word !== "RFP") xml = replaceInParagraph(xml, /RFP No\./, () => xmlChars(`${word} No.`));
   return xml;
+}
+
+let fieldControlId = 6100;
+
+/** D-277. A tagged line's control, as its run: the run's look kept on its words. */
+function inlineControl(slot: Slot, rPr: string): string {
+  const pr = `<w:alias w:val="${esc(slot.alias)}"/><w:tag w:val="${esc(slot.tag)}"/><w:id w:val="${fieldControlId++}"/><w:lock w:val="sdtLocked"/>${slot.showing ? "<w:showingPlcHdr/>" : ""}`;
+  return `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent><w:r>${rPr}<w:t xml:space="preserve">${esc(slot.text)}</w:t></w:r></w:sdtContent></w:sdt>`;
+}
+
+/** D-277. Each slot's run split in three: the words before it, its control, the words after it. */
+function inlineControls(xml: string, slots: Slot[]): string {
+  const split = (run: string): string => {
+    const at = SLOT.exec(run);
+    if (!at) return run;
+    const open = /^<w:r\b[^>]*>/.exec(run)?.[0] ?? "<w:r>";
+    const inner = run.slice(open.length, run.length - "</w:r>".length);
+    const rPr = /^<w:rPr>(?:(?!<\/w:rPr>)[\s\S])*<\/w:rPr>/.exec(inner)?.[0] ?? "";
+    const rest = inner.slice(rPr.length);
+    const t = [...rest.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].find((m) => SLOT.test(m[1]));
+    if (!t) return run;
+    const tAt = t.index ?? 0;
+    const pre = rest.slice(0, tAt);
+    const post = rest.slice(tAt + t[0].length);
+    const m = SLOT.exec(t[1])!;
+    const before = t[1].slice(0, m.index);
+    const after = t[1].slice(m.index + m[0].length);
+    const head = pre || before ? `${open}${rPr}${pre}${before ? `<w:t xml:space="preserve">${before}</w:t>` : ""}</w:r>` : "";
+    const tail = after || post ? split(`${open}${rPr}${after ? `<w:t xml:space="preserve">${after}</w:t>` : ""}${post}</w:r>`) : "";
+    return head + inlineControl(slots[Number(m[1])], rPr) + tail;
+  };
+  return xml.replace(/<w:r\b[^>]*>(?:(?!<\/w:r>)[\s\S])*?<\/w:r>/g, split);
+}
+
+/** D-277. The summary in its tagged control: its paragraphs, or the template's guidance in grey to type over. */
+function summaryControl(rfp_id: string, summary: string, guidance: string, protos: Protos): Block {
+  const pr = `<w:alias w:val="${esc(WORD_FIELD_LABEL.summary)}"/><w:tag w:val="${esc(formatFieldTag({ rfp_id, field: "summary", hash: wordsHash(summary) }))}"/><w:id w:val="${fieldControlId++}"/><w:lock w:val="sdtLocked"/>`;
+  if (!summary) {
+    const grey = protoParagraph({ ...protos.body, rPr: '<w:rPr><w:color w:val="8A94A3"/></w:rPr>' }, [{ text: xmlChars(guidance) }]);
+    return { kind: "sdt", xml: `<w:sdt><w:sdtPr>${pr}<w:showingPlcHdr/></w:sdtPr><w:sdtContent>${grey}</w:sdtContent></w:sdt>` };
+  }
+  return { kind: "sdt", xml: `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${answerParagraphs(summary, protos).join("")}</w:sdtContent></w:sdt>` };
 }
 
 /** A line's runs. D-280: never a line break (w:br); a line of its own is a paragraph of its own. */
@@ -539,8 +618,11 @@ function withUpdateFields(settings: string): string {
 
 const PLACEHOLDER_RE = /\[[^\][]{1,160}\]/g;
 
+/** D-277: a proposal line's control, whose words are the body's own: a placeholder left in one is still to fill. */
+const FIELD_CONTROL = /<w:sdt><w:sdtPr>(?:(?!<\/w:sdtPr>)[\s\S])*?w:val="tsi:p:(?:(?!<\/w:sdtPr>)[\s\S])*?<\/w:sdtPr><w:sdtContent>((?:(?!<\/w:sdtContent>)[\s\S])*)<\/w:sdtContent><\/w:sdt>/g;
+
 function leftovers(xml: string): string[] {
-  const outside = xml.replace(/<w:sdt>(?:(?!<\/w:sdt>)[\s\S])*?<\/w:sdt>/g, "");
+  const outside = xml.replace(FIELD_CONTROL, "$1").replace(/<w:sdt>(?:(?!<\/w:sdt>)[\s\S])*?<\/w:sdt>/g, "");
   const out: string[] = [];
   for (const p of outside.match(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g) ?? []) {
     if (styleOf(p) === STYLE.instruction) continue;
@@ -589,17 +671,27 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   }
 
   // Executive summary, response and appendices, found by their Heading 1s.
+  fieldControlId = 6100;
+  // The executive summary's grey guidance, when it stays: it is in the file, so it is still to fill (D-263).
+  let guidance: string | null = null;
   const exec = indexOrThrow(blocks, (b) => isHeading1(b, "executive summary"), "Executive summary heading");
   const summary = input.no_summary ? "" : (short ? f.summary.replace(CLIENT_TOKEN, short) : f.summary).trim();
   if (input.no_summary) {
     const next = indexOrThrow(blocks, (b) => isHeading1(b, "proposal response"), "Proposal response heading", exec + 1);
     if (blocks.slice(exec, next).some(hasSectionBreak)) throw new Error("This template's executive summary isn't where it's expected.");
     blocks.splice(exec, next - exec);
-  } else if (summary) {
+  } else {
     const instr = blocks.findIndex((b, i) => i > exec && isInstruction(b));
     const firstHeadingAfter = blocks.findIndex((b, i) => i > exec && b.kind === "p" && styleOf(b.xml) === "Heading1");
     if (instr > exec && (firstHeadingAfter < 0 || instr < firstHeadingAfter)) {
-      blocks.splice(instr, 1, ...answerParagraphs(summary, protos).map((xml): Block => ({ kind: xml.startsWith("<w:tbl>") ? "tbl" : "p", xml })));
+      const words = textOf(blocks[instr].xml).trim();
+      // D-277: the summary in its control; an empty one shows the template's guidance to type over, still reported as to fill.
+      if (input.rfp_id && (summary || /^\[Replace this section/.test(words))) {
+        blocks.splice(instr, 1, summaryControl(input.rfp_id, summary, words, protos));
+        if (!summary) guidance = words;
+      } else if (summary) {
+        blocks.splice(instr, 1, ...answerParagraphs(summary, protos).map((xml): Block => ({ kind: xml.startsWith("<w:tbl>") ? "tbl" : "p", xml })));
+      }
     }
   }
 
@@ -636,11 +728,10 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   // The company's full name the first time the letter writes it, its short name after: "Transworld Systems Inc. (TSI)".
   const intro = tpl.introduces;
   let introduced = !intro;
-  // The executive summary's grey guidance, when it stays: it is in the file, so it is still to fill (D-263).
-  let guidance: string | null = null;
+  const tagging: Tagging | undefined = input.rfp_id ? { rfp_id: input.rfp_id, used: new Set(), slots: [] } : undefined;
   for (const b of blocks) {
     if (b.kind !== "p") {
-      out.push(b.kind === "tbl" ? { ...b, xml: b.xml.replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, f, word)) } : b);
+      out.push(b.kind === "tbl" ? { ...b, xml: b.xml.replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, f, word, tagging)) } : b);
       continue;
     }
     const words = textOf(b.xml).trim();
@@ -676,7 +767,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
       const once = new RegExp(`${intro.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?! \\(${intro.short}\\))`);
       xml = replaceInParagraph(xml, once, (m) => xmlChars(`${m} (${intro.short})`));
     }
-    out.push({ ...b, xml: fillParagraph(xml, f, word) });
+    out.push({ ...b, xml: fillParagraph(xml, f, word, tagging) });
   }
 
   const documentXml = joinBody({ ...parts, blocks: out });

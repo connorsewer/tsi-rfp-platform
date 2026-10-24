@@ -24,7 +24,7 @@ export const changesView = defineView({
           id: c.change_id,
           from: c.source,
           reason: c.reason,
-          on: c.target_type === "response_item" ? { answer: c.label, question: outside("buyer_file", c.question) } : { entry: entryWords(c.trust, c.question) },
+          on: c.target_type === "response_item" ? { answer: c.label, question: outside("buyer_file", c.question) } : c.target_type === "proposal_field" ? { proposal: c.question } : { entry: entryWords(c.trust, c.question) },
           proposal: word ? outside("word_upload", c.editable) : c.editable,
           authors: word ? outside("word_upload", c.authors.join(", ")) : c.authors,
           base_version: c.base_version,

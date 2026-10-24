@@ -366,7 +366,8 @@ export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "
 /** Writer view W2: where a fact holds a value other than the registry's. A line of business's value outranks the registry; an RFP's outranks both. */
 export const FACT_VALUE_SCOPE = ["rfp", "line_of_business"] as const;
 export const FACT_REQUEST_STATUS = ["open", "applied", "dismissed"] as const;
-export const PROPOSED_CHANGE_TARGET = [...REVIEW_TARGET_TYPE, "action"] as const;
+/** D-277: `proposal_field`, a line of the branded proposal a person writes on Draft › Proposal (the summary, the letter's clauses). */
+export const PROPOSED_CHANGE_TARGET = [...REVIEW_TARGET_TYPE, "action", "proposal_field"] as const;
 export const REVIEW_REQUEST_STATUS = ["open", "completed", "revoked", "expired"] as const;
 export const REVIEWER_ACTION = [
   "approve_accurate",

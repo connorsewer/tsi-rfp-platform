@@ -30,7 +30,7 @@ export const wordChangesView = defineView({
       waiting: rows.filter((c) => c.decision === "pending").length,
       changes: rows.map((c) => ({
         id: c.change_id,
-        on: c.target_type === "response_item" ? { answer: c.label, question: outside("buyer_file", c.question) } : { entry: entryWords(c.trust, c.question) },
+        on: c.target_type === "response_item" ? { answer: c.label, question: outside("buyer_file", c.question) } : c.target_type === "proposal_field" ? { proposal: c.question } : { entry: entryWords(c.trust, c.question) },
         proposal: outside("word_upload", c.editable),
         authors: c.authors.length ? outside("word_upload", c.authors.join(", ")) : null,
         base_version: c.base_version,

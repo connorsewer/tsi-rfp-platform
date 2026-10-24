@@ -10,7 +10,9 @@ import { commentsFromWord, type FromWordCounts } from "@/lib/comments/word";
 import { batch, propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
 import { txDb } from "@/lib/domain/tx";
 import { headingStyle, leadStyle, parseBlocks, spansToMd, tableMd, type Block, type Span } from "@/lib/text/rich";
-import { normalizeText, parseTag, restoreMarkers, textForMode, type Tag } from "./word-tags";
+import { normalizeText, parseFieldTag, parseTag, restoreMarkers, textForMode, type FieldTag, type Tag } from "./word-tags";
+import { lineFromWord } from "./proposal/build";
+import { isWordField } from "./proposal/word-fields";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 import { recordEvent } from "@/lib/domain/events";
 import { appWords, readWordExtras, type WordComment } from "./word-extras";
@@ -26,8 +28,9 @@ import { picturesToDecide, recordPictures } from "@/lib/exhibits/word-pictures";
  * history keeps the words from before the document came back.
  */
 
-export interface ReadItem {
-  tag: Tag;
+export interface ReadItem<T extends Tag | FieldTag = Tag> {
+  /** An answer's or entry's tag, or (D-277) a line of the branded proposal's. */
+  tag: T;
   text: string;
   /** Authors of tracked insertions and deletions inside the control. */
   authors: string[];
@@ -296,7 +299,7 @@ function typedBeside(sdt: XNode, authors: Set<string>): string {
 }
 
 /** Reads the tagged controls out of a .docx. Controls without a TSI tag are ignored. */
-export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[]; unknownTags: number }> {
+export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[]; lines: ReadItem<FieldTag>[]; unknownTags: number }> {
   // D-054: measured before JSZip unpacks it; a zip bomb would otherwise take the process down.
   checkZip(buffer, ROUND_TRIP_LIMITS, "This Word file");
   let zip: JSZip;
@@ -310,6 +313,8 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
   const doc = new DOMParser().parseFromString(xml, "text/xml") as unknown as { getElementsByTagNameNS(ns: string, n: string): ArrayLike<XNode> };
   const rels = await relsOf(zip);
   const items: ReadItem[] = [];
+  // D-277: the branded proposal's lines a person writes.
+  const lines: ReadItem<FieldTag>[] = [];
   let unknownTags = 0;
   const seen = new Set<string>();
   for (const sdt of Array.from(doc.getElementsByTagNameNS(W, "sdt"))) {
@@ -317,13 +322,13 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
     const tagNode = pr && children(pr).find((c) => isW(c, "tag"));
     const value = tagNode ? attr(tagNode, "val") : "";
     if (!value.startsWith("tsi:")) continue;
-    const tag = parseTag(value);
+    const tag = parseTag(value) ?? parseFieldTag(value);
     if (!tag) {
       unknownTags++;
       continue;
     }
     // A control copied inside the document keeps its tag; the first one is the answer.
-    const key = `${tag.target_type}:${tag.target_id}`;
+    const key = tag.target_type === "proposal_field" ? `${tag.target_type}:${tag.rfp_id}:${tag.field}` : `${tag.target_type}:${tag.target_id}`;
     if (seen.has(key)) continue;
     seen.add(key);
     const content = children(sdt).find((c) => isW(c, "sdtContent"));
@@ -336,9 +341,13 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
         : isW(sdt.parentNode ?? sdt, "p")
           ? paragraphText(content, authors) || typedBeside(sdt, authors)
           : controlText(content, authors);
+    if (tag.target_type === "proposal_field") {
+      lines.push({ tag, text: normalizeText(text), authors: [...authors], pictures: [] });
+      continue;
+    }
     items.push({ tag, text: normalizeText(text), authors: [...authors], pictures: !showing && content && hasPicture(content) ? await picturesIn(content, zip, rels) : [] });
   }
-  return { items, unknownTags };
+  return { items, lines, unknownTags };
 }
 
 /** What a Word file with none of the app's answer markers in it gets, on the page and on Ask's card (D-218). */
@@ -351,6 +360,8 @@ export type UploadResult =
       found: number;
       unchanged: number;
       changed: number;
+      /** D-277: of `changed`, the branded proposal's lines (the summary, the letter's). */
+      lines_changed: number;
       unknown: number;
       comments?: FromWordCounts;
       pictures: number;
@@ -388,7 +399,7 @@ export async function importEditedDocument(
   } catch (err) {
     return { ok: false, message: (err as Error).message };
   }
-  if (read.items.length === 0) {
+  if (read.items.length === 0 && read.lines.length === 0) {
     return { ok: false, message: NO_MARKERS };
   }
 
@@ -403,6 +414,29 @@ export async function importEditedDocument(
   // Words an earlier upload already proposed for the same item count as unchanged, so the same
   // file uploaded twice doesn't list every change again.
   const seen = (target_id: string, uploaded: string) => proposedBefore(db, target_id, uploaded);
+  for (const item of read.lines) {
+    // D-277: a line of the branded proposal, on this RFP only.
+    if (!input.rfp_id || item.tag.rfp_id !== input.rfp_id || !isWordField(item.tag.field)) {
+      unknown++;
+      continue;
+    }
+    const line = (() => {
+      try {
+        return lineFromWord(db, item.tag, item.text, sameAnswer);
+      } catch {
+        return undefined;
+      }
+    })();
+    if (line === undefined) {
+      unknown++;
+      continue;
+    }
+    if (!line || seen(line.target_id, line.proposed_text)) {
+      unchanged++;
+      continue;
+    }
+    proposals.push({ target_type: "proposal_field", ...line, authors: item.authors });
+  }
   for (const item of read.items) {
     if (item.tag.target_type === "response_item") {
       const req = db.select().from(requirements).where(eq(requirements.requirement_id, item.tag.target_id)).get();
@@ -485,7 +519,14 @@ export async function importEditedDocument(
   const rfp = input.rfp_id ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get() : undefined;
   if (rfp) inFile = (await readWordExtras(input.buffer, appWords(db, rfp)).catch(() => null))?.comments ?? [];
 
-  const summary: { found: number; unchanged: number; changed: number; unknown: number; comments?: FromWordCounts } = { found: read.items.length, unchanged, changed: proposals.length, unknown };
+  const lines_changed = proposals.filter((p) => p.target_type === "proposal_field").length;
+  const summary: { found: number; lines?: number; unchanged: number; changed: number; unknown: number; comments?: FromWordCounts } = {
+    found: read.items.length,
+    ...(read.lines.length ? { lines: read.lines.length } : {}),
+    unchanged,
+    changed: proposals.length,
+    unknown,
+  };
   const row = db.transaction((tx) => {
     const imp = tx
       .insert(document_imports)
@@ -510,7 +551,7 @@ export async function importEditedDocument(
     }
     return imp;
   });
-  return { ok: true, document_import_id: row.document_import_id, ...summary, pictures: pictureRows.length, pictures_left: left };
+  return { ok: true, document_import_id: row.document_import_id, ...summary, lines_changed, pictures: pictureRows.length, pictures_left: left };
 }
 
 /** One upload with its proposed changes, for the review page. */
