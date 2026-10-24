@@ -4,7 +4,7 @@ A charter says what a page is for, so "does this belong here?" has an answer. It
 Each charter reads as the page should be, not as the screen is today. Where the 2026-10-16 baseline found a strain the page can fix on its own, the charter holds the fixed form. Ownership across pages is in [`app-map.md`](app-map.md); "Not here" lines link to it.
 The per-PR page fit step reads the charter of every page a PR touches, and the twice-weekly design check-in reads them all against the running app.
 A PR that changes a page's job, regions or budget updates that page's charter in the same PR. A PR that stays inside a charter needs no edit here.
-A view, facet or segment with nothing in it is hidden, not drawn as an empty state; rule 14's empty state is for a region the person expects to fill.
+A view, facet or segment with nothing in it is hidden, not drawn as an empty state; rule 10's empty state is for a region the person expects to fill.
 Every page listed in `src/lib/design/v2-coverage.ts` that draws something has one charter (51). The three redirects (`/`, `/work`, `/rfps/[rfp_id]`) have none.
 
 ## Shell (every page)
@@ -24,7 +24,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 
 ### RFP header
 - **Job:** Name the RFP and show its standing facts: tier and line of business, deadline with countdown, owner, decision word, The RFP.
-- **Not here:** Counts (files, requirements, drafted) and inline acts (rule 2). The header shows tier and deadline as values; the tier act and the SLA are Decision's.
+- **Not here:** Counts (files, requirements, drafted) and inline acts (rule 3). The header shows tier and deadline as values; the tier act and the SLA are Decision's.
 - **Budget:** Two rows at every width; the name truncates to one line at 1024 and up.
 
 ### Stage bar
@@ -34,14 +34,14 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 
 ### Ask dock
 - **Job:** The conversation with Signet beside the page.
-- **Budget:** Opening it never hides the page's primary act; the shell folds by rule 5.
+- **Budget:** Opening it never hides the page's primary act; the shell folds by rule 11.
 
 ## Today and Intake
 
 ### Today · `/today`
 - **Job:** Show everything waiting on this person, ordered by urgency, and let them clear it one act at a time without leaving the page.
 - **Who, how often:** Nikki and the writers, first screen of the day and between tasks.
-- **Primary act:** Record the selected item's outcome. If something is missing the press says so beside the button and focuses the field (rule 9). "Skip for now" is the one secondary; "Open in Intake" is a quiet link.
+- **Primary act:** Record the selected item's outcome. If something is missing the press says so beside the button and focuses the field (rule 7). "Skip for now" is the one secondary; "Open in Intake" is a quiet link.
 - **Regions, in order:**
   - Title row at the head of the list column: icon tile, Today, the date and nothing else. The counts are in the tabs and the rail badge.
   - Tabs Needs me, Waiting, Done today, with a kind filter only when more than one kind is queued.
@@ -254,10 +254,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Fields · `/rfps/[rfp_id]/extraction`
 - **Job:** Check the fields the system extracted and confirm them.
 - **Who, how often:** The triager, once per RFP.
-- **Primary act:** Confirm fields. "Fill the missing ones" is the secondary and a button in the toolbar. If nothing can be confirmed the press says why.
+- **Primary act:** Confirm a field, in its own row's dock: a person looks at each value and its source before standing behind it, so there is no batch confirm (the dates and the deadline feed Plan, Today and the checklist). "Fill the missing ones" is the toolbar's one button while any field is missing.
 - **Regions, in order:**
   - Count line ("8 of 19 found · 1 confirmed"); the "11 missing" count stays in the tab badge only.
-  - Toolbar: Confirm fields, Fill the missing ones.
+  - Toolbar: Fill the missing ones, while any field is missing.
   - Full-bleed table: Field, Value, Confidence, Status. A row's detail opens in the dock (D-105). The first row is the proposal's executive summary choice (D-265): not an extracted field, so it has no confidence or source and is left out of the count line; its dock sets it.
 - **Not here:** The submission deadline is the header's. The files the fields came from are on Files and checks.
 - **Budget at 1280:** Four columns. Only confirmed rows are marked; "Not confirmed" is the quiet majority. At 400, Confidence and Status go to a second line under the value.
@@ -583,7 +583,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - The reply form.
 - **Not here:** Nothing about the RFP beyond this question. Recording the answer is Nikki's, on Review › Expert questions ([app-map](app-map.md#journey-e-the-expert)).
 - **Blocked claims (D-253):** while our checks block a claim in the answer, the packet offers no "Approve as written"; one line names the person who sent the link as the one who clears it in Signet, and "Tell us what to change" opens the other outcomes, with no approve outcome: "Say what to change", "We can't support or deliver this" and another subject area. A contradicted claim keeps Approve, which then says "The claim is right". Still to do: mark the flagged claims where they sit in the answer, with "Records as" above the buttons.
-- **Budget at 1280:** One column in reading width. One primary. Every control has a 44 by 44 hit area (rule 20).
+- **Budget at 1280:** One column in reading width. One primary. Every control has a 44 by 44 hit area (rule 11).
 
 ### Feedback · `/feedback`
 - **Job:** Show a person what they sent and what came back; for whoever answers feedback, everyone's notes and the answer form.

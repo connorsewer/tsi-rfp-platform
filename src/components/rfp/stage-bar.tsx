@@ -130,7 +130,8 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
   const views = active && active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null;
   return (
     <>
-      <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 @xl:px-rfp">
+      {/* D-285: on a phone the stages scroll away with the header; where the stage has no views row they stay at the top instead. */}
+      <div className={cn("flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border bg-surface px-4 @xl:px-rfp", !views && "@max-xl:sticky @max-xl:top-0 @max-xl:z-20")}>
         <nav ref={navRef} aria-label="Stages" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] @max-xl:-mx-4 @max-xl:px-2", fade.end && !fade.start && "[mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)]", fade.start && !fade.end && "[mask-image:linear-gradient(to_left,black_calc(100%-16px),transparent)]", fade.start && fade.end && "[mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]")}>
           <Link
             href={`/rfps/${rfpId}/${OVERVIEW_PATH}`}
@@ -217,11 +218,14 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
       {/* A stage's views always sit in one place, on their own row under the stages. From @4xl the move sits at that row's
           inline end; narrower, on its own line above the tabs. No act shares the row: a view's acts are in its own toolbar. */}
       {views && (
-        <div className="grid min-w-0 border-b border-border px-4 @xl:px-rfp @4xl:grid-cols-[minmax(0,max-content)_minmax(12rem,1fr)] @4xl:gap-x-4">
+        // D-285: on a phone this row steps aside (contents): "Waiting on you" scrolls away under the stages and only the views
+        // stick, ordered after it in the frame (the work is order 2 in the RFP layout).
+        <div className="grid min-w-0 border-b border-border px-4 @max-xl:contents @xl:px-rfp @4xl:grid-cols-[minmax(0,max-content)_minmax(12rem,1fr)] @4xl:gap-x-4">
+          <div className="row-start-2 min-w-0 @max-xl:sticky @max-xl:top-0 @max-xl:z-20 @max-xl:order-1 @max-xl:border-b @max-xl:border-border @max-xl:bg-surface @max-xl:px-4 @4xl:col-start-1 @4xl:row-start-1">
           <SubNav
             label={views.label}
             rule={false}
-            className="row-start-2 w-auto @4xl:col-start-1 @4xl:row-start-1"
+            className="w-auto"
             items={views.items.map((v) => {
               const key = SUB_COUNT[v.path];
               const show = key && (key !== "fieldsMissing" || counts[key] > 0);
@@ -245,7 +249,8 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
               };
             })}
           />
-          {move("row-start-1 pt-2 @4xl:col-start-2 @4xl:items-center @4xl:justify-end @4xl:pt-0 [&>p]:mb-0")}
+          </div>
+          {move("row-start-1 pt-2 @max-xl:px-4 @max-xl:pb-1 @4xl:col-start-2 @4xl:items-center @4xl:justify-end @4xl:pt-0 [&>p]:mb-0")}
         </div>
       )}
     </>

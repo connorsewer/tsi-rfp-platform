@@ -181,7 +181,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
               ref={findRef}
               value={p.q ?? ""}
               onChange={(e) => void setP({ q: e.target.value || null })}
-              placeholder="Find"
+              placeholder="Find…"
               className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
             />
           </label>

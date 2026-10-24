@@ -168,9 +168,8 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
             {failed > 0 && (
               <>
                 {" · "}
-                <FormError inline quiet>
-                  {failed} failed
-                </FormError>
+                {/* X-8: a failed run is a count that differs, said in weight as the table says it; red is for an act that failed for you. */}
+                <span className="font-semibold text-foreground">{failed} failed</span>
               </>
             )}
             <span className="@max-2xl:hidden">

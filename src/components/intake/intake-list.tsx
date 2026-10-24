@@ -132,9 +132,9 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
 
   const find = (
     <label className="relative min-w-0 flex-1">
-      <span className="sr-only">Filter the queue</span>
+      <span className="sr-only">Find a notice by subject or sender</span>
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-      <Input ref={findRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Subject or sender" className={cn("pl-7", compact ? "h-7" : "h-(--control-h)")} />
+      <Input ref={findRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find…" className={cn("pl-7", compact ? "h-7" : "h-(--control-h)")} />
     </label>
   );
 

@@ -13,7 +13,6 @@ import { teamInsights } from "@/lib/insights/team";
 import { signInOn } from "@/lib/shell/actor";
 import { currentMe } from "@/lib/shell/me";
 import { monthDay } from "@/lib/format/date";
-import { count } from "@/lib/format/count";
 import { teamZone } from "@/lib/time/zone";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
@@ -32,10 +31,9 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
   const views = VIEWS.filter((v) => v.key !== "mine" || (signInOn() && askBlocksOn()));
   const view = views.find((v) => v.key === raw) ?? views[0];
   const db = getDb();
-  // One facts line under the title (rule 1): today, and on Leadership how many RFPs are live.
-  const asOf = `As of ${monthDay(new Date().toISOString(), teamZone())}`;
+  // One facts line under the title (rule 1): when the numbers are from. The live count is the first tile's and the rail's (P-8).
+  const meta = `As of ${monthDay(new Date().toISOString(), teamZone())}`;
   const leadership = view.key === "leadership" ? leadershipInsights(db) : null;
-  const meta = leadership ? `${asOf} · ${count(leadership.live.count, "live RFP")}` : asOf;
   return (
     // Dashboards use the room a wide screen has, up to 96rem, instead of stopping at 64rem.
     // The view tabs are in the top bar; the heading names the view.

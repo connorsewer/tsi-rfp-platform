@@ -125,7 +125,16 @@ export function Breadcrumb() {
             {i > 0 && <ChevronRight aria-hidden className="size-3.5 shrink-0 text-tertiary max-sm:hidden" />}
             {crumb.last ? (
               <span aria-current="page" className="truncate font-semibold text-foreground">
-                {crumb.label}
+                {/* D-285: on a phone, once the RFP's name has scrolled away with its header (title-handoff.tsx), the crumb names
+                    the RFP as the header did, its full name; the views row under it still says which view this is. */}
+                {inRfp && shell.rfpId === segments[1] && (shell.rfpFullName ?? shell.rfpName) ? (
+                  <>
+                    <span className="max-sm:[[data-rfp-title-out]_&]:hidden">{crumb.label}</span>
+                    <span className="hidden max-sm:[[data-rfp-title-out]_&]:inline">{shell.rfpFullName ?? shell.rfpName}</span>
+                  </>
+                ) : (
+                  crumb.label
+                )}
               </span>
             ) : (
               <Link href={crumb.href} className="flex max-w-[16rem] min-w-0 items-center gap-1 rounded-xs text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">

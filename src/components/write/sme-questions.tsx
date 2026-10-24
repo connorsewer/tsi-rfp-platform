@@ -874,7 +874,7 @@ export function SmeQuestions({
                 counts the same rows as All, or no rows, is not drawn; with none left there is no track. */}
             {(tracks.length > 1 || toolbar) && (
               <ListToolbar
-                className="shrink-0 px-3 py-2"
+                className="shrink-0 px-3 py-2 [--bar-gutter:0.75rem]"
                 filters={
                   tracks.length > 1 && (
                     <Segmented
