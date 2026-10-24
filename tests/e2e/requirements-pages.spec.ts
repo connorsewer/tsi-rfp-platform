@@ -17,13 +17,13 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(() => expect(refused.splice(0), "the script policy refused something").toEqual([]));
 
 let url = "";
-async function requirements(page: Page) {
+async function requirements(page: Page, query = "") {
   if (!url) {
     await page.goto("/rfps");
     const href = await page.locator("#main a", { hasText: "FAU College of Medicine" }).first().getAttribute("href");
     url = `/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/requirements`;
   }
-  await page.goto(url);
+  await page.goto(url + query);
   await expect(page.getByRole("list", { name: "Requirements by file" })).toBeVisible();
 }
 
@@ -54,21 +54,24 @@ for (const pane of [
       { name: "tsi_rail", value: "expanded", url: E2E.baseURL },
     ]);
     const page = await context.newPage();
-    await requirements(page);
-    if (pane.ask) {
-      // ⌘J, as a person docks it, pressed again until the page has hydrated and takes it (narrow.spec.ts).
-      await expect(async () => {
-        if (!(await page.getByRole("button", { name: "Close Ask" }).isVisible())) await page.keyboard.press("ControlOrMeta+j");
-        await expect(page.getByRole("button", { name: "Close Ask" }), "Ask is docked").toBeVisible({ timeout: 1_000 });
-      }).toPass();
-    }
+    // Ask opens docked from its address. ⌘J pressed again until the page took it could land twice on a slow
+    // runner and shut Ask again (#763).
+    await requirements(page, pane.ask ? "?ask=new" : "");
+    if (pane.ask) await expect(page.getByRole("button", { name: "Close Ask" }), "Ask is docked").toBeVisible();
     await expect(page.getByRole("complementary", { name: "The RFP's pages" })).toBeHidden();
     const row = page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" });
     if (pane.ask) {
       // Scrolling to the row folds the RFP header, and beside a docked Ask its two-line name folds to one, so the
       // row moves. A person scrolls, then presses; the test does the same rather than press while it moves.
+      // When the row already shows, scrolling it into view moves nothing, so the pane is wheeled until the header folds.
       await row.scrollIntoViewIfNeeded();
-      await expect(page.locator("[data-condensed]")).toHaveCount(1);
+      await expect(async () => {
+        if (await page.locator("[data-condensed]").count()) return;
+        await row.hover();
+        await page.mouse.wheel(0, 120);
+        await expect(page.locator("[data-condensed]")).toHaveCount(1, { timeout: 1_000 });
+      }).toPass();
+      await row.scrollIntoViewIfNeeded();
     }
     await row.click();
     const crop = page.getByRole("group", { name: /^4 on FAU 2027-ITN-0008-AK\.pdf, page 4$/ });
