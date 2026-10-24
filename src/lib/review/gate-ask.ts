@@ -56,7 +56,7 @@ function domainFor(db: Db, person_id: string, lob: string | null, fallback: stri
 export function gateQuestion(label: string, text: string): { subject: string; body: string } {
   const words = expertQuestionText(text);
   return {
-    subject: `Gate ${label}: can TSI meet this?`.slice(0, QUESTION_SUBJECT_MAX),
+    subject: `${label} Can TSI meet this?`.slice(0, QUESTION_SUBJECT_MAX),
     body: `The RFP says:\n\n${words}\n\nCan TSI meet this as written? If not, what would it take? Say what we would need to attach to show it, if anything.`.slice(0, QUESTION_BODY_MAX),
   };
 }

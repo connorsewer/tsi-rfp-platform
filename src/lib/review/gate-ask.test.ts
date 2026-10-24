@@ -61,7 +61,7 @@ describe("gates to their experts (D-235)", () => {
     const qs = db.select().from(sme_questions).all();
     expect(qs).toHaveLength(3);
     expect(qs.every((q) => q.status === "awaiting_response" && q.dispatch_approved_by === "nikki.parker" && q.due_at)).toBe(true);
-    expect(db.select().from(review_requests).all().map((q) => q.requested_action).sort()).toEqual(["Gate 4.1: can TSI meet this?", "Gate 4.2: can TSI meet this?", "Gate 4.3: can TSI meet this?"]);
+    expect(db.select().from(review_requests).all().map((q) => q.requested_action).sort()).toEqual(["4.1 Can TSI meet this?", "4.2 Can TSI meet this?", "4.3 Can TSI meet this?"]);
     const drafted = db.select().from(workflow_events).where(eq(workflow_events.event_type, "sme_question.drafted")).all();
     expect(drafted.map((e) => [e.actor_id, (e.metadata as { from?: string }).from])).toEqual([
       ["nikki.parker", "gate"],
@@ -72,7 +72,7 @@ describe("gates to their experts (D-235)", () => {
 
   it("asks in the RFP's own words, and the app's, never a model's", () => {
     const q = gateQuestion("4.1", "The vendor must hold $5M cyber insurance.");
-    expect(q.subject).toBe("Gate 4.1: can TSI meet this?");
+    expect(q.subject).toBe("4.1 Can TSI meet this?");
     expect(q.body).toContain("The vendor must hold $5M cyber insurance.");
     expect(q.body).toContain("Can TSI meet this as written?");
   });
