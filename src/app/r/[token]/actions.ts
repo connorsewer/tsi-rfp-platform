@@ -11,6 +11,9 @@ import { eq } from "drizzle-orm";
 import { expert_documents } from "@/lib/domain/schema";
 import { finishDocument, saveDocumentAnswer } from "@/lib/review/expert-document-view";
 
+/** D-271: the only verdicts a link may carry; anything else is no verdict. */
+const verdictOf = (v: unknown) => (v === "meets" || v === "cannot" ? v : null);
+
 export interface RecordReviewResult {
   ok: boolean;
   message: string;
@@ -35,8 +38,8 @@ export async function recordReviewAction(
 }
 
 /** The expert's answer to a drafted question, recorded as the reviewer named on the link. */
-export async function recordExpertAnswerAction(token: string, answer: string): Promise<RecordReviewResult> {
-  const result = recordExpertAnswer(getDb(), { token, answer_text: answer });
+export async function recordExpertAnswerAction(token: string, answer: string, verdict?: unknown): Promise<RecordReviewResult> {
+  const result = recordExpertAnswer(getDb(), { token, answer_text: answer, verdict: verdictOf(verdict) });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/r/${token}`);
   if (result.request.rfp_id) {
@@ -67,10 +70,10 @@ export async function replyOnLinkAction(token: string, thread_id: unknown, body:
 }
 
 /** D-270. One answer on a document sent whole, saved as the person the link names; a later save replaces it until the review closes. */
-export async function saveDocumentAnswerAction(token: string, expert_document_id: unknown, sme_question_id: unknown, answer: unknown): Promise<RecordReviewResult> {
+export async function saveDocumentAnswerAction(token: string, expert_document_id: unknown, sme_question_id: unknown, answer: unknown, verdict?: unknown): Promise<RecordReviewResult> {
   if (typeof expert_document_id !== "string" || typeof sme_question_id !== "string" || typeof answer !== "string") return { ok: false, message: "Write your answer first." };
   const db = getDb();
-  const result = saveDocumentAnswer(db, { token, expert_document_id, sme_question_id, answer });
+  const result = saveDocumentAnswer(db, { token, expert_document_id, sme_question_id, answer, verdict: verdictOf(verdict) });
   if (!result.ok) return result;
   const doc = db.select({ rfp_id: expert_documents.rfp_id }).from(expert_documents).where(eq(expert_documents.expert_document_id, expert_document_id)).get();
   if (doc) revalidatePath(`/rfps/${doc.rfp_id}`, "layout");

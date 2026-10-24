@@ -1,4 +1,5 @@
 import { LeadInNote } from "@/components/write/lead-in-note";
+import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { expertDetail } from "@/lib/governance/expert-text";
 import { weekdayMonthDay } from "@/lib/format/date";
 import {
@@ -563,9 +564,12 @@ function ExpertQuestion({
           <h2 className="text-title-sm font-semibold">
             Thanks, {who}. {firstName(requester)} sees your answer now.
           </h2>
-          {p.question.answer_text && (
+          {p.question.verdict && (
+            <p className="text-body font-semibold">{VERDICT_LABEL[p.question.verdict]}.</p>
+          )}
+          {ownWords(p.question.answer_text, p.question.verdict) && (
             <p className="text-body whitespace-pre-line text-pretty text-muted-foreground">
-              &ldquo;{p.question.answer_text}&rdquo;
+              &ldquo;{ownWords(p.question.answer_text, p.question.verdict)}&rdquo;
             </p>
           )}
           <p className="text-body text-muted-foreground">
@@ -622,7 +626,7 @@ function ExpertQuestion({
       {p.requirement && (
         <section aria-labelledby="q-h" className="flex flex-col gap-1">
           <h2 id="q-h" className="text-title-sm font-semibold">
-            The buyer&rsquo;s question
+            {p.question.gate ? "What the RFP says" : <>The buyer&rsquo;s question</>}
             {p.requirement.label ? ` · ${p.requirement.label}` : ""}
           </h2>
           <LeadInNote rows={p.requirement.lead_in} open className="mb-2" />
@@ -664,6 +668,7 @@ function ExpertQuestion({
         <section className="border-t border-border pt-6">
           <ExpertAnswerForm
             firstName={who}
+            gate={p.question.gate}
             record={recordExpertAnswerAction.bind(null, token)}
           />
         </section>

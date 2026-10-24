@@ -109,7 +109,8 @@ export function settleGates(db: Db, rfp_id: string, gate_ids: string[], actor_id
     const list = asked.get(gate.gate_id) ?? [];
     const state = verdictState(list);
     if (state === "meets" && gate.final_disposition === "unresolved" && !gate.decided_by) {
-      const last = [...list].sort((a, b) => (a.verdict_at ?? "").localeCompare(b.verdict_at ?? "")).at(-1)!;
+      // The expert whose "meets" cleared it; else whoever said so last.
+      const last = list.find((a) => a.person_id === actor_id) ?? [...list].sort((a, b) => (a.verdict_at ?? "").localeCompare(b.verdict_at ?? "")).at(-1)!;
       const done = decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: last.person_id, notes: `Every expert asked said TSI meets it: ${names(list)}.`, correlation_id: `verdicts-${gate.gate_id}`, via: "experts" });
       if (done.ok) changed.push({ gate_id: gate.gate_id, to: "pass" });
     } else if (state !== "meets" && passedByExperts(db, gate)) {
@@ -129,8 +130,18 @@ export function gatesOfQuestion(db: Db, sme_question_id: string): { rfp_id: stri
   return { rfp_id: q.rfp_id, gate_ids: ids };
 }
 
-/** What a "We meet this" with no words of its own keeps as the expert's answer. */
-export const MEETS_WORDS = "We meet this.";
+/** Whether one question asks its expert about a gate: on a gate's own row, or confirming a whole section. */
+export function asksAboutGate(db: Db, q: typeof sme_questions.$inferSelect): boolean {
+  if (q.expert_document_id) {
+    const doc = db.select({ kind: expert_documents.ask_kind }).from(expert_documents).where(eq(expert_documents.expert_document_id, q.expert_document_id)).get();
+    if (doc?.kind === "confirm_only") return true;
+  }
+  if (!q.requirement_id) return false;
+  const gate = db.select({ d: requirement_gates.final_disposition }).from(requirement_gates).where(eq(requirement_gates.requirement_id, q.requirement_id)).get();
+  return !!gate && gate.d !== "not_a_gate";
+}
+
+export { MEETS_WORDS } from "./verdict-words";
 
 /**
  * Records one expert's verdict on their gate question, as them, and settles the gates it speaks to.

@@ -6,7 +6,9 @@ import { decideGate } from "@/lib/extract/gates";
 import { sendDocument } from "./expert-document";
 import { documentPage, saveDocumentAnswer } from "./expert-document-view";
 import { askedByGate, verdictState } from "./gate-verdicts";
-import { deskByToken } from "./review-links";
+import { askOnGates } from "./gate-ask";
+import { deskEntries } from "./expert-desk";
+import { deskByToken, recordExpertAnswer } from "./review-links";
 
 // D-271: each expert asked about a gate says for themselves whether TSI meets it; the gate clears only when all of them do.
 
@@ -51,8 +53,9 @@ function seed() {
   };
   const toMike = () => open(sendDocument(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id: mike.person_id, actor_id: "nikki.parker", now: NOW }));
   const toLisa = () => open(sendDocument(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: art8.requirement_id }, person_id: lisa.person_id, actor_id: "nikki.parker", now: NOW, ask_kind: "confirm_only" }));
+  const toLisaWhole = () => open(sendDocument(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id: lisa.person_id, actor_id: "nikki.parker", now: NOW, ask_kind: "confirm_only" }));
   const gate = (r: { requirement_id: string }) => db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, r.requirement_id)).get()!;
-  return { db, rfp, mike, lisa, c1, a8, q8, toMike, toLisa, gate };
+  return { db, rfp, mike, lisa, c1, a8, q8, toMike, toLisa, toLisaWhole, gate };
 }
 
 describe("each expert's verdict on a gate (D-271)", () => {
@@ -102,5 +105,25 @@ describe("each expert's verdict on a gate (D-271)", () => {
     expect(m.say(m.item("8.B").sme_question_id, "We log it in ServiceNow.", "meets")).toEqual({ ok: false, message: "This one asks for an answer, not whether TSI meets it." });
     expect(m.say(m.item("8.A").sme_question_id, "", "meets")).toMatchObject({ ok: true });
     expect(gate(a8)).toMatchObject({ final_disposition: "exception_approved", decided_by: "nikki.parker" });
+  });
+
+  it("takes the verdict on a single gate question too, beside a whole document someone else confirms", () => {
+    const { db, rfp, mike, lisa, c1, q8, toLisaWhole, gate } = seed();
+    const l = toLisaWhole();
+    // C.1 was marked a gate on Requirements before it went to Mike on its own.
+    db.insert(requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: c1.requirement_id, gate_category: "security", system_classification: "unresolved", system_rationale: "Marked.", confidence: 1, source_reference_ids: [], final_disposition: "unresolved" }).run();
+    const sent = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [c1.requirement_id], actor_id: "nikki.parker", sme_person_id: mike.person_id, now: NOW });
+    if (!sent.ok) throw new Error(sent.message);
+    const token = sent.sent[0].path!.replace(/^\/r\//, "");
+    const [entry] = deskEntries(db, deskByToken(db, token)!, token, NOW);
+    expect(askedByGate(db, rfp.rfp_id).get(gate(c1).gate_id)?.map((a) => [a.name, a.via])).toEqual([["Lisa Reese", "section"], ["Mike Morris", "row"]]);
+    expect(recordExpertAnswer(db, { token: entry.token, answer_text: "", verdict: "cannot", now: NOW })).toEqual({ ok: false, message: "Say in a line why TSI can't meet it as written." });
+    expect(recordExpertAnswer(db, { token: entry.token, answer_text: "", verdict: "meets", now: NOW })).toMatchObject({ ok: true });
+    expect(gate(c1).final_disposition).toBe("unresolved");
+    expect(l.say(l.page().confirm!.sme_question_id, "All of it.", "meets")).toMatchObject({ ok: true });
+    expect(gate(c1)).toMatchObject({ final_disposition: "pass", decided_by: lisa.person_id, decision_notes: "Every expert asked said TSI meets it: Lisa Reese and Mike Morris." });
+    // A question row asked on its own takes no verdict.
+    const asked = db.select().from(sme_questions).where(eq(sme_questions.requirement_id, q8.requirement_id)).all();
+    expect(asked.every((q) => q.verdict === null)).toBe(true);
   });
 });
