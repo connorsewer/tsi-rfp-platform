@@ -18,3 +18,9 @@ Geist for everything, Geist Mono for identifiers. Both load through `next/font/g
 - **Tabular figures only where numbers align:** numeric table cells, counts, money, scores and dates in columns. Don't set `tnum` on body text: it widens Geist's and Inter's hyphens.
 - **Mono** (`code`) sets requirement labels in tables ("4.01"), source locators ("row 12", "p. 77"), hashes, run ids and solicitation numbers when they stand alone. It never sets prose.
 - **Case.** Sentence case for every label, button, heading and column header. No uppercase column headers, no letter-spaced small caps. Group labels in the rail are the one 11 px `label-xs` exception, still in sentence case.
+
+## Since D-292 (PR 2)
+
+- Geist loads from Vercel's own build (`geist` 1.4.2, `next/font/local`) with `ss05` on, so the capital I carries bars in running text and labels ("Il", "I-9", "Section II"); titles from 18 px up keep the plain I.
+- Every field is 16 px on touch (`pointer: coarse`), so Safari on a phone never zooms the page when a field takes focus.
+- Avatar initials are never under 10 px, semibold, with the name beside them or in their label.
