@@ -167,7 +167,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-161 | 2026-10-01 | The CRM link: the RFP's field counts, and a disagreement holds the write | here |  |
 | D-162 | 2026-10-01 | A background task that keeps failing becomes one act on Today | here |  |
 | D-163 | 2026-10-01 | The app runs as one copy, on purpose | here |  |
-| D-164 | 2026-10-01 | Each person picks their time zone; the team's clock is Central | here |  |
+| D-164 | 2026-10-01 | Each person picks their time zone; the team's clock is Central | here | Amended by D-290 |
 | D-165 | 2026-10-01 | Nightly backups go to a storage bucket off the volume | here |  |
 | D-166 | 2026-10-06 | Super admins manage sign-in on Settings › Team | here |  |
 | D-167 | 2026-10-06 | Required forms split into Forms and Exhibits | here |  |
@@ -201,7 +201,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-195 | 2026-10-13 | Requirements read on passages: the model says what each passage is, the RFP keeps its words (parsing step 2) | here | Amended by D-203 |
 | D-196 | 2026-10-13 | A person confirms each file's requirements list beside the RFP's pages, and Draft waits for it (parsing step 3) | here |  |
 | D-197 | 2026-10-14 | Scanned pages are read off their picture in the background, and a person checks the words before they are drafted from (parsing step 4) | here |  |
-| D-198 | 2026-10-14 | Screen rules after the UI polish audit: what the RFP frame stops repeating | here | Amended by D-206; rules superseded by D-295 |
+| D-198 | 2026-10-14 | Screen rules after the UI polish audit: what the RFP frame stops repeating | here | Amended by D-206; rules superseded by D-295; amended by D-288, D-289, D-290 |
 | D-199 | 2026-10-14 | Rules that lived only in comments | here |  |
 | D-200 | 2026-10-14 | "On track" means nothing is late, and a stage behind with its own act waiting isn't done (UI polish M1) | here |  |
 | D-201 | 2026-10-14 | Scanned pages on Requirements: how they are told, checked and held (parsing step 4, PR 2) | here | Amended by D-203 |
