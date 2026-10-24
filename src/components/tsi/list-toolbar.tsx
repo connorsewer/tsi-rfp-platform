@@ -6,6 +6,10 @@ import { MoreMenu } from "@/components/tsi/more-menu";
 import { cn } from "@/lib/utils";
 
 /** Where an act past the first waits below a tablet's width: its own button hides there and its item shows in More. */
+/** D-285: a phone's filter row, one line that scrolls sideways out to the page's 16 px gutter. */
+// Out to the bar's own gutter: a bar padded other than 16 px sets --bar-gutter, so the row never overhangs it.
+const PHONE_ROW =
+  "@max-xl/bar:mx-[calc(-1*var(--bar-gutter,1rem))] @max-xl/bar:flex-nowrap @max-xl/bar:overflow-x-auto @max-xl/bar:px-[var(--bar-gutter,1rem)] @max-xl/bar:py-0.5 @max-xl/bar:[scrollbar-width:none]";
 const IN_MORE = "@max-3xl/bar:hidden";
 
 type Register = (key: number, item: () => ReactNode) => () => void;
@@ -48,6 +52,9 @@ function flat(node: ReactNode): ReactNode[] {
  * the views and facets, then Find with the first act beside it and every act past the first in More
  * (`useToolbarAct`). With no Find it is one row at every width: the acts close the filters' row, and a track
  * that won't fit beside them becomes a select.
+ *
+ * D-285: at a phone's width Find and its acts come first, and the views and facets are one row that scrolls
+ * sideways to the pane's edges (the track stays a track there), as Jira and GitHub do on a phone.
  */
 export function ListToolbar({ filters, find, acts, className }: { filters?: ReactNode; find?: ReactNode; acts?: ReactNode; className?: string }) {
   const list = flat(acts);
@@ -98,8 +105,10 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
   }
   return (
     <div className={cn("@container/bar", className)}>
-      <div className="flex flex-col gap-2 @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
-        {filters && <div className="flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents">{filters}</div>}
+      {/* On a phone Find shows first (column-reverse); the page order keeps the views first, as a wide bar shows them and
+          its keyboard users meet them. */}
+      <div className="flex flex-col gap-2 @max-xl/bar:flex-col-reverse @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
+        {filters && <PhoneRow>{filters}</PhoneRow>}
         <div className="flex min-w-0 items-center gap-2 @3xl/bar:contents">
           {find}
           {list.length > 0 && (
@@ -110,6 +119,49 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The views and facets. On a phone (D-285) one row that scrolls sideways; its edge fades while a chip is still out of
+ * view that way, so the row says it scrolls (as the stage bar's does).
+ */
+function PhoneRow({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fade, setFade] = useState({ start: false, end: false });
+  useLayoutEffect(() => {
+    const row = ref.current;
+    if (!row) return;
+    const check = () => {
+      const cs = getComputedStyle(row);
+      const scrolls = cs.overflowX !== "visible";
+      // Past the gutter padding, not the box: a chip that's whole in view never fades.
+      const start = scrolls && row.scrollLeft > parseFloat(cs.paddingLeft) + 1;
+      const end = scrolls && row.scrollLeft + row.clientWidth < row.scrollWidth - parseFloat(cs.paddingRight) - 1;
+      setFade((f) => (f.start === start && f.end === end ? f : { start, end }));
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(row);
+    row.addEventListener("scroll", check, { passive: true });
+    return () => {
+      ro.disconnect();
+      row.removeEventListener("scroll", check);
+    };
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents",
+        PHONE_ROW,
+        fade.end && !fade.start && "[mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]",
+        fade.start && !fade.end && "[mask-image:linear-gradient(to_left,black_calc(100%-32px),transparent)]",
+        fade.start && fade.end && "[mask-image:linear-gradient(to_right,transparent,black_32px,black_calc(100%-32px),transparent)]",
+      )}
+    >
+      {children}
     </div>
   );
 }
