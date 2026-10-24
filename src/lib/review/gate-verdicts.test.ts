@@ -9,7 +9,8 @@ import { closeDocument, documentPage, saveDocumentAnswer } from "./expert-docume
 import { askedByGate, verdictState } from "./gate-verdicts";
 import { askOnGates } from "./gate-ask";
 import { deskEntries } from "./expert-desk";
-import { deskByToken, recordExpertAnswer } from "./review-links";
+import { expertLinkByToken } from "./expert-page";
+import { recordExpertAnswer } from "./review-links";
 
 // D-271: each expert asked about a gate says for themselves whether TSI meets it; the gate clears only when all of them do.
 
@@ -43,7 +44,7 @@ function seed() {
     if (!sent.ok) throw new Error(sent.message);
     const token = sent.result.path!.replace(/^\/r\//, "");
     const id = sent.result.document.expert_document_id;
-    const page = () => documentPage(db, deskByToken(db, token)!, token, id)!;
+    const page = () => documentPage(db, { rfp_id: rfp.rfp_id, person_id: expertLinkByToken(db, token)!.person_id }, token, id)!;
     const item = (label: string) => {
       const r = page().sections.flatMap((s) => s.rows).find((x) => x.type === "item" && x.label === label);
       if (!r || r.type !== "item") throw new Error(`no item ${label}`);
@@ -121,7 +122,7 @@ describe("each expert's verdict on a gate (D-271)", () => {
     const sent = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [c1.requirement_id], actor_id: "nikki.parker", sme_person_id: mike.person_id, now: NOW });
     if (!sent.ok) throw new Error(sent.message);
     const token = sent.sent[0].path!.replace(/^\/r\//, "");
-    const [entry] = deskEntries(db, deskByToken(db, token)!, token, NOW);
+    const [entry] = deskEntries(db, { rfp_id: rfp.rfp_id, person_id: expertLinkByToken(db, token)!.person_id }, token, NOW);
     expect(askedByGate(db, rfp.rfp_id).get(gate(c1).gate_id)?.map((a) => [a.name, a.via])).toEqual([["Lisa Reese", "section"], ["Mike Morris", "row"]]);
     expect(recordExpertAnswer(db, { token: entry.token, answer_text: "", verdict: "cannot", now: NOW })).toEqual({ ok: false, message: "Say in a line why TSI can't meet it as written." });
     expect(recordExpertAnswer(db, { token: entry.token, answer_text: "", verdict: "meets", now: NOW })).toMatchObject({ ok: true });

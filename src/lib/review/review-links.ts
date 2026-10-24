@@ -4,7 +4,7 @@ import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
 import { holdForVerdict } from "@/lib/library/expert-verdicts";
-import { content_items, expert_desks, intake_events, people, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
+import { content_items, expert_desks, expert_pages, intake_events, people, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { goNoGoVersion, newerGoNoGoSequence } from "@/lib/go-no-go/store";
@@ -158,12 +158,27 @@ export function deskByToken(db: Db, token: string) {
   return db.select().from(expert_desks).where(eq(expert_desks.token_hash, hashToken(token))).get() ?? null;
 }
 
+/** D-273. The person's expert link across RFPs a token opens, or null. Reads nothing else. */
+export function pageByToken(db: Db, token: string) {
+  if (!token || token.length < 20 || token.includes(ENTRY_SEP)) return null;
+  return db.select().from(expert_pages).where(eq(expert_pages.token_hash, hashToken(token))).get() ?? null;
+}
+
 /** Reads a link without writing: expiry is computed, not stored, so opening a link changes nothing. */
 export function resolveReviewLink(db: Db, token: string, now = new Date()): LinkState {
   if (!token || token.length < 20) return { state: "unknown" };
   if (token.includes(ENTRY_SEP)) {
     const [desk_token, review_id, ...rest] = token.split(ENTRY_SEP);
-    const desk = rest.length || !review_id ? null : deskByToken(db, desk_token);
+    if (rest.length || !review_id) return { state: "unknown" };
+    const desk = deskByToken(db, desk_token);
+    // D-273: the person's link across RFPs opens what each of their RFP links would.
+    const page = desk ? null : pageByToken(db, desk_token);
+    if (page) {
+      const request = db.select().from(review_requests).where(eq(review_requests.review_id, review_id)).get();
+      if (!request || !request.rfp_id || request.reviewer_person_id !== page.person_id || !DESK_TARGETS.includes(request.target_type)) return { state: "unknown" };
+      if (page.status === "revoked") return { state: "revoked", request: { ...request, status: "revoked" }, superseded: null };
+      return linkStateOf(db, request, now, page.expires_at);
+    }
     if (!desk) return { state: "unknown" };
     const request = db.select().from(review_requests).where(eq(review_requests.review_id, review_id)).get();
     // Only what is routed to this person on this RFP, and only the kinds an expert answers.

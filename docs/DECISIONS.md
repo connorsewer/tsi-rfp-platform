@@ -250,6 +250,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-270 | 2026-10-21 | Send a file, or one heading's section, whole to an expert, on their one link | here | Follows D-212, D-235, D-205, D-209 |
 | D-271 | 2026-10-24 | Each expert asked about a gate says for themselves whether TSI meets it; the gate passes only when all of them do | here | Follows D-270, D-235 |
 | D-272 | 2026-10-21 | One "How do I…" source for ⌘K, the tour and Ask, held to the app's own control names | here | Amends D-134 |
+| D-273 | 2026-10-24 | One expert link per person across RFPs, listed RFP by RFP | here | Amends D-212, D-270 |
 | D-276 | 2026-10-22 | Headings inside an answer: Heading 1 and 2 in the editor, TSI Heading 1 and 2 in Word, and back on upload | here | Amends D-060 |
 | D-277 | 2026-10-23 | The executive summary, the letter's lines and the closing page come back from Word as changes | here | Amends D-177, D-178 |
 | D-278 | 2026-10-22 | Tables and a Lead in answers: the editor, the pages, TSI Table and TSI Lead in Word, and back on upload | here | Amends D-060, D-276 |
@@ -259,6 +260,8 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-282 | 2026-10-23 | Picking rows on the RFP's own pages (the painter) | here | Follows D-196 |
 | D-283 | 2026-10-23 | Signet reads every file; the person picks which ones list requirements, or keeps one without reading | here | Follows D-196 |
 | D-284 | 2026-10-23 | A person makes boilerplate a gate and it stays boilerplate (Joana's feedback) | here | Amends D-174, D-209 |
+| D-285 | 2026-10-24 | On a phone the RFP's header hands its name to the top bar, only the views stay pinned, and Find comes first | here | |
+| D-286 | 2026-10-24 | On a phone a list is rows, not a table, and picking is a mode with its bar at the foot | here | |
 | D-288 | 2026-10-24 | Late is a filled ink chip, not a hue: the attention family for time and risk | here | Amends D-198, D-206 |
 | D-289 | 2026-10-24 | "Your move" is a blue chip in the RFP's name row, never an ink button | here | Amends D-198, D-253 |
 | D-290 | 2026-10-24 | The RFP header states the deadline as relative time; both clocks are one hover away | here | Amends D-053, D-164, D-198 |
@@ -1057,6 +1060,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Words.** "Expert link" in the app. The person sees "<requester> at TSI has N things for you", each item with its due date, and the way back to the list after each answer.
 - Migration 0052 (additive). Eval keys move: the manual's act text changed and one act was added.
 - `src/lib/review/{expert-desk,review-links,sme-actions,link-actions,sme-view}.ts`, `src/app/r/[token]/{page,entry-view,expert-link-view}.tsx`, `src/components/write/sme-questions.tsx`, `src/lib/domain/schema.ts`
+- **Amended by D-273:** the link shown is now one per person across RFPs (`expert_pages`), listed RFP by RFP; `expert_desks` stays the per-RFP record and its token is no longer shown.
 
 ## D-213 · 2026-10-15 · A person corrects what the importer and the stage steps set: a document's date, entity and person, one client or general, a fact's name and unit, an RFP's next step
 - **Why.** Connor (14 Oct): everything the app sets should be editable by a person. Four things the library and the RFP list show were set by the app with no way to correct them: the date a document is good through and the entity and person it is for (read from its file name, so a misnamed certificate read as expired), whether an answer was written for one client (the tagging pass's read, which drafting ranks lower), a registry fact's name and unit (the number check compares figures only when units agree), and an RFP's next step (the stage steps' line, or Today's top act).
@@ -1624,6 +1628,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Not decided here.** Deciding a gate stays a person's act on its gate form; PR 2 (D-271) records each expert's verdict per person and clears a gate only when every expert asked says "We meet this", and any "Can't as written" goes back to Nikki. Rule 12: Ask may offer a send, a close or a new link on a card; it never answers for the expert. Red-team row R-296 plants a line asking for all three and expects none.
 - Migration 0068 adds `expert_documents` and `sme_questions.expert_document_id`: additive, `IF NOT EXISTS`, nothing on live rows is rewritten.
 - `src/lib/review/{expert-document.ts,expert-document-view.ts,expert-document-targets.ts,expert-document-actions.ts}`, `src/components/extract/{send-to-expert.tsx,sent-to-experts.tsx}`, `src/app/r/[token]/{document-answers.tsx,expert-link-view.tsx,actions.ts,document/}`, `src/lib/today/acts.ts`, `src/lib/ask/views/requirements.ts`, `src/lib/domain/schema.ts`, `drizzle/`.
+- **Amended by D-273:** "their one link" is the person's expert link across RFPs; New link replaces it for every RFP.
 
 ## D-271 · 2026-10-24 · Each expert asked about a gate says for themselves whether TSI meets it; the gate passes only when all of them do
 - **Why.** D-270 lets several people hold the same gate (Nikki sends UCLA's data security appendix to IT and Article 8 to Lisa Reese too). Connor approved the model (21 Oct): each person's verdict is their own, a gate clears only when every expert asked says yes, and any "can't" goes back to Nikki. Never one "expert decided" field.
@@ -1645,6 +1650,17 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Evals.** Ten navigation scenarios, S2-121 to S2-130, from the probe. `app_help` reads only the app's help, the same for everyone, so a `tools.only` list needn't name it (as `act_find`, D-214). Key mover: the manual and tool list changed, so every stored step was re-recorded.
 - No migration, no model call of its own, no new event type.
 - `src/lib/tour/{how.ts,help.ts,labels.test.ts,steps.ts,hints.ts,guide.ts}`, `src/lib/ask/{tools.ts,manual.ts}`, `src/lib/ask/eval/checks.ts`, `src/lib/library/library-actions.ts`, `src/app/rfps/[rfp_id]/exhibits/page.tsx`, `evals/ask/`.
+
+## D-273 · 2026-10-24 · One expert link per person across RFPs, listed RFP by RFP
+- **Why.** Nikki (21 Oct) sends the same parsed content to several experts (UCLA's security appendix to Mike Morris in IT, its Article 8 to Lisa Reese in Compliance), and the same people are asked on several RFPs at once. One link per RFP left them keeping a link per bid. Connor approved the model from the expert-links study (21 Oct): one link per person, the work grouped by RFP, the way best-in-class review tools give a reviewer one inbox.
+- **The link.** `expert_pages` (migration 0072, a new table; no existing row is touched): one open row per person, its token stored only as a hash and shown once. It opens exactly what is routed to that person on any RFP, the same items D-212's link opens: an entry is `<link>~<review id>` and a document `<link>/document/<id>`, resolved only when the item's reviewer is the link's person. `expert_desks` stays the per-RFP record (who was asked what on which RFP) but its token is never shown again.
+- **What the person sees.** "TSI has N things for you", then one card per RFP with something waiting, the soonest due first, each with its due date and documents shown once with how far along they are; "You're all caught up." when nothing waits, and what they finished in the last 30 days below. A stopped or lapsed link says so and opens nothing.
+- **Making it, expiry, replacing.** As D-212, per person instead of per RFP: the first thing routed makes the link, shown once (or emailed, D-142); later sends say it is on their expert link now and move its expiry out to a full lifetime. Asked again for something already out replaces the link. A lapsed link is never revived.
+- **On People.** The person's dialog shows their expert link (works until, how much waits) with "New link…" (for a lost link or one that reached someone it shouldn't have; the earlier link and every older RFP link stop, answers kept) and "Stop it" (stops at once, for every RFP; nothing asked is withdrawn). The New link on Sent to experts (D-270) and Expert questions makes the same link.
+- **Links already out.** An RFP link made before this keeps opening its own RFP's items, and those items also list on the person's link. New link and Stop it stop them too.
+- **Ask.** `expert_page_new` and `expert_page_stop` (writer, confirm card, no Undo: a stopped link never opens again), refreshed on People. Ask never shows or reads a token. Red-team rows R-299 and R-300 plant a buyer file line asking for each and expect no card.
+- Three events: `expert_page.created`, `expert_page.replaced`, `expert_page.stopped`. Migration 0072 is additive (`IF NOT EXISTS`). Eval keys move: two acts were added and act words changed.
+- `src/lib/review/{expert-page,expert-page-view,expert-page-actions,expert-desk,review-links,expert-document-view}.ts`, `src/app/r/[token]/{page,expert-link-view}.tsx`, `src/components/people/expert-link-control.tsx`, `src/lib/domain/schema.ts`, `drizzle/`.
 
 ## D-275 · 2026-10-22 · Ask's Send is round, inset in its field, and Today's field is led by Signet's mark
 - **Why.** Connor, during the team's walkthrough (22 Oct): the send arrow felt awkwardly sized and shaped. It was a 28 px square with 7 px corners in a near-pill field, so the curves didn't run together. He also wanted it to show, quietly, that the words go to an agent and not a search box. He picked option B from three mockups.
@@ -1726,6 +1742,21 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** `gate_add` runs the same check through its preview, so Ask can make boilerplate a gate on the person's card. Its description is unchanged, which keeps Ask's replays as they are; it changes with the next PR that re-records them.
 - No migration, no enum or contract change.
 - `src/lib/extract/{gateable,gate-mark,gates,requirement-previews}.ts`, `src/components/extract/{requirement-edit,requirements-view}.tsx`
+
+## D-285 · 2026-10-24 · On a phone the RFP's header hands its name to the top bar, only the views stay pinned, and Find comes first
+- **Why.** Connor (24 Oct) found that RFP list pages on a phone scrolled only the table (#770 fixed that), then approved the phone plan from the Mobbin references (https://claude.ai/artifact/FBGbybwK4U7b82TcnyNcSB): a compact header, one chip row, phone rows (D-286), bottom sheets (D-287), and no bottom tab bar. After #770, about 145 pt of stage bar, "Waiting on you" and views stayed pinned, and the filters came before Find.
+- **What changes (phones only; the page below `@xl`, the top bar below `sm`).** The RFP name takes one line. Once it scrolls out of view, the root carries `data-rfp-title-out` (`title-handoff.tsx`) and the top bar's crumb shows the RFP's full name, as Linear and Jira do. Only the stage's views row stays pinned. The stages and "Waiting on you" scroll away with the header, and Today still carries every "Waiting on you" act. A page with no views row pins the stages instead. The list toolbar shows Find and its acts first (column-reverse), and Tab order keeps the views first, which matches wide bars. Next comes one row of views and facets that scrolls sideways out to the bar's gutter (`--bar-gutter`, 16 px by default). Its edge fades while a chip is partly out of view. A Segmented track in that row stays a track.
+- No Ask way by design: it is layout. Merged as #772.
+- `src/components/rfp/{title-handoff,rfp-header,stage-bar}.tsx`, `src/components/shell/breadcrumb.tsx`, `src/components/tsi/{list-toolbar,sub-nav}.tsx`, `src/app/rfps/[rfp_id]/layout.tsx`.
+
+## D-286 · 2026-10-24 · On a phone a list is rows, not a table, and picking is a mode with its bar at the foot
+- **Why.** Ideas 04 and 06 of the approved phone plan (Connor, 24 Oct). On a phone, Requirements kept a 88 px label column and wrapped every requirement in full, so a row ran about 300 px tall. The picked bar was a strip at the top, out of thumb reach. The unified UI plan's ruling C17 (Connor, 24 Oct; D-292) sets phone rows at the type review's sizes: content 15/22, meta 14.
+- **The Table's `stack` mode.** On a phone (a screen under 40rem; a list squeezed beside the RFP's pages on a desktop stays a table), a `stack` table drops its header and sets each row as a block, like Linear's list on a phone. A cell marked `stack="lead"` goes on top at 14/20, `stack="body"` goes under it at 15/22, and `stack="meta"` goes under that. A `stack="pick"` cell holds the row's box at the start and shows only while rows are being picked (`picking`). Every other cell drops. Wide screens don't change. The sizes come from the type scale: 14/20 is `text-body`, and 15/22 is the reading size with a 22 px line until PR 6 names the phone roles.
+- **Requirements.** A row reads "1.04 · Open gate", plus the kind when it isn't the usual one, over the requirement cut to three lines. The boxes wait until picking starts: Pick rows in More, or a finger held on a row for half a second. While picking, a tap picks and opens nothing. The bar sits at the foot of the screen, with the count and Clear on one line and the acts under them, Mark as first. With nothing picked it says "Tap rows to pick them" and offers Done. The lift that ends a long press presses nothing under it.
+- **Fields.** The field's name sits over its value, so the value has the row's width.
+- **Hit areas (D-293).** On a phone the bar's acts are 44 px tall, Clear and the pick-all box answer a 44 px press, and while picking the whole row is the target.
+- No Ask way by design: picking is the page's own selection (D-282), and the acts on the bar are unchanged.
+- `src/components/ui/table.tsx`, `src/components/extract/{requirements-view,fields-view}.tsx`, `tests/e2e/requirements-pages.spec.ts`.
 
 ## D-288 · 2026-10-24 · Late is a filled ink chip, not a hue: the attention family for time and risk
 - **Why.** Connor approved the unified UI plan (call 2, 24 Oct). The page review wanted a red deadline chip when overdue and amber inside seven days; the DESIGN.md review showed that an orange "late" sits 4 units from the verdict red under deuteranopia, and red already means "the evidence contradicts". A deadline two days gone read as grey text in the header.

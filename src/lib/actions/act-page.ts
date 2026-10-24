@@ -85,6 +85,9 @@ export const ACT_PAGE: Record<string, string> = {
   area_set_cover: "/people",
   area_rename: "/people",
   area_remove: "/people",
+  // D-273: a person's expert link, from their dialog on People.
+  expert_page_new: "/people",
+  expert_page_stop: "/people",
   // Slice C, Submit: Final QA's sign-off, an instruction's place, "no forms required", the outcome, and a field's value.
   final_qa_sign_off: "/rfps/[rfp_id]/review/final-qa",
   instruction_confirm: "/rfps/[rfp_id]/submission",

@@ -384,11 +384,13 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     addPersonFile: ["superAdmin"],
     addPersonFromPicker: ["superAdmin"],
     createSubjectArea: ["superAdmin"],
+    newExpertPageAction: ["writer"],
     removeArea: ["superAdmin"],
     renameArea: ["superAdmin"],
     savePerson: ["operator", "superAdmin"],
     setAreaCover: ["superAdmin"],
     setPersonLeft: ["operator", "superAdmin"],
+    stopExpertPageAction: ["writer"],
   },
   "app/settings/system/ask-flags/actions.ts": {
     labelFlagAction: ["superAdmin"],

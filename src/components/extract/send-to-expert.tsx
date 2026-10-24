@@ -40,7 +40,7 @@ export function targetTitle(t: SendTargets, target: SendTarget): string {
 }
 
 /**
- * D-270: a file, or a heading's section, sent whole to one expert, on their one link for the RFP. The dialog counts what
+ * D-270: a file, or a heading's section, sent whole to one expert, on their expert link (D-273). The dialog counts what
  * they get as the person is picked, in the expert's words; rows someone else owns have their own card ("Add X too" keeps
  * the owner's item, "Move to X" makes X the owner); and each person is asked to answer and confirm, or only to confirm.
  * A new link shows once after, with an offer to list the document on Forms when the response has to include it.
@@ -148,7 +148,7 @@ export function SendToExpert({
     if (ask === "confirm_only") return { head: `${who} gets one question for all of it`, body: `"Can TSI meet everything in this section?" ${who} sees its rows to read, answers nothing else, and owns none of them.` };
     const total = count.gates + count.questions + count.already.length;
     const parts = [count.gates ? `${plural(count.gates, "gate")} (${who} will see "Can TSI meet this?")` : null, count.questions ? plural(count.questions, "question") : null, count.already.length ? `${plural(count.already.length, "item")} already on their link` : null].filter(Boolean);
-    return { head: `${who} gets ${plural(total, "thing")} on their link for this RFP, in the document's order`, body: `${parts.join(", ")}. The rest is shown to read.` };
+    return { head: `${who} gets ${plural(total, "thing")} on their expert link, in the document's order`, body: `${parts.join(", ")}. The rest is shown to read.` };
   })();
 
   return (
@@ -193,7 +193,7 @@ export function SendToExpert({
             <DialogHeader>
               <DialogTitle className="text-pretty">{target ? <>Send &ldquo;{title}&rdquo; to an expert</> : "Send to an expert"}</DialogTitle>
               <DialogDescription className="text-pretty">
-                They see it whole on their one link for this RFP, in the document&rsquo;s order, and answer as they go. {emailOn ? "The app emails them the link." : "Nothing sends: you paste the link."}
+                They see it whole on their one expert link, in the document&rsquo;s order, and answer as they go. {emailOn ? "The app emails them the link." : "Nothing sends: you paste the link."}
               </DialogDescription>
             </DialogHeader>
             {!given && (

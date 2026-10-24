@@ -530,6 +530,9 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       // D-270: a file sent whole to an expert, and a new link for it, from Requirements.
       expert_document_send: { ...any, package_item_id: "f-1", heading_requirement_id: null, sme_person_id: "p-1", others: null, ask_kind: null },
       expert_document_new_link: { ...any, expert_document_id: "d-1" },
+      // D-273: a person's expert link, from People.
+      expert_page_new: { person_id: "p-1" },
+      expert_page_stop: { person_id: "p-1" },
       // The library's confirm acts: no RFP, so their page is the Library's own.
       library_entry_decide_trust: { content_item_id: "c-1", choice: "approve_trusted", note: null, conditions: null },
       library_entry_edit_approve: { content_item_id: "c-1", title: null, body: "New words.", note: null, base_version: null },

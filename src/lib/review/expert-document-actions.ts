@@ -43,7 +43,7 @@ export function sendSummary(plan: DocumentPlan, others: OthersRows, ask_kind: As
   const first = plan.person.name.split(" ")[0];
   if (ask_kind === "confirm_only" && plan.mode === "items") {
     const open = plan.items.length + plan.owned_elsewhere.length + plan.already.length;
-    return { total: open ? 1 : 0, gates: open ? 1 : 0, questions: 0, says: `Ask ${plan.person.name} one thing on their link for this RFP: can TSI meet everything in ${plan.title}? ${first} sees its rows for context and answers nothing else; no row changes owner.` };
+    return { total: open ? 1 : 0, gates: open ? 1 : 0, questions: 0, says: `Ask ${plan.person.name} one thing on their expert link: can TSI meet everything in ${plan.title}? ${first} sees its rows for context and answers nothing else; no row changes owner.` };
   }
   const moving = others !== "leave" ? plan.owned_elsewhere : [];
   const gates = plan.items.filter((i) => i.kind === "gate").length + moving.filter((o) => o.requirement.kind !== "question").length + (plan.mode === "whole_file" ? 1 : 0);
@@ -52,8 +52,8 @@ export function sendSummary(plan: DocumentPlan, others: OthersRows, ask_kind: As
   const parts = [gates ? `${plural(gates, "gate")} (${first} sees "Can TSI meet this?")` : null, questions ? plural(questions, "question") : null, plan.already.length ? `${plural(plan.already.length, "item")} already on their link` : null].filter(Boolean).join(", ");
   const says =
     plan.mode === "whole_file"
-      ? `Add one gate row, "Accept ${plan.title} as written", owned by ${plan.person.name}, and put it on their link for this RFP with the file to open beside it.`
-      : `Put ${plural(total, "thing")} from ${plan.title} on ${plan.person.name}'s link for this RFP, in the document's order: ${parts}.`;
+      ? `Add one gate row, "Accept ${plan.title} as written", owned by ${plan.person.name}, and put it on their expert link with the file to open beside it.`
+      : `Put ${plural(total, "thing")} from ${plan.title} on ${plan.person.name}'s expert link, in the document's order: ${parts}.`;
   const owners = [...new Set(plan.owned_elsewhere.map((o) => o.owner))].join(" and ");
   const left = others === "leave" && plan.owned_elsewhere.length ? ` ${plural(plan.owned_elsewhere.length, "row")} that belong to someone else stay with them.` : "";
   const added = others === "add" && plan.owned_elsewhere.length ? ` ${plural(plan.owned_elsewhere.length, "row")} ${owners} has stay with ${owners} too.` : "";
@@ -65,7 +65,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
   expert_document_send: defineAction({
     name: "expert_document_send",
     title: "Send a document to an expert",
-    describe: "Sends a file, or a heading's section of it, to one expert: its gates and questions go on their one link for the RFP, in the document's order.",
+    describe: "Sends a file, or a heading's section of it, to one expert: its gates and questions go on their one expert link, in the document's order.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -95,7 +95,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
       const r = sent.result;
       const first = r.person.name.split(" ")[0];
       const left = r.left.length ? ` ${plural(r.left.length, "row")} stayed with their owners.` : "";
-      if (!r.path) return { ok: true, message: `Sent. It's on the link ${first} already has for this RFP, which works until ${monthDay(r.desk.expires_at)}. Tell ${first} it's there.${left}` };
+      if (!r.path) return { ok: true, message: `Sent. It's on the expert link ${first} already has, which works until ${monthDay(r.expires_at)}. Tell ${first} it's there.${left}` };
       const mailed = await emailLink(db, {
         kind: "expert_question",
         person_id: r.person.person_id,
@@ -104,14 +104,14 @@ export const EXPERT_DOCUMENT_ACTIONS = {
         review_ids: r.review_ids,
         rfp_id: i.rfp_id,
         due_at: r.due_at,
-        expires_at: r.desk.expires_at,
+        expires_at: r.expires_at,
         topic: `${r.document.title}: please review`,
         body: `${r.document.title} is on your link, in the document's order. Answer each item there; your answers save as you go.`,
       });
-      const packets = [{ path: r.path, expires_at: r.desk.expires_at, reviewer: r.person.name, gates: r.sent, emailed_to: mailed.sent ? mailed.to : null }];
+      const packets = [{ path: r.path, expires_at: r.expires_at, reviewer: r.person.name, gates: r.sent, emailed_to: mailed.sent ? mailed.to : null }];
       return {
         ok: true,
-        message: `Sent to ${r.person.name}.${r.replaced ? ` ${first}'s earlier link for this RFP stopped working.` : ""} ${linkNote(mailed, `Send ${first} the link yourself. It's shown only this once; if it's lost, make a new link from the document's row on Requirements.`)}${left}`.trim(),
+        message: `Sent to ${r.person.name}.${r.replaced ? ` ${first}'s earlier link stopped working.` : ""} ${linkNote(mailed, `Send ${first} the link yourself. It's shown only this once; if it's lost, make a new link from the document's row on Requirements.`)}${left}`.trim(),
         packets,
       };
     },
@@ -147,7 +147,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
   expert_document_new_link: defineAction({
     name: "expert_document_new_link",
     title: "Make a new expert link for a document",
-    describe: "Makes a new link for the expert a document was sent to, when theirs is lost, and stops their earlier link for the RFP.",
+    describe: "Makes a new link for the expert a document was sent to, when theirs is lost, and stops their earlier link.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -158,7 +158,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
       if (!doc) return refuse("invalid_input", NO_DOCUMENT);
       if (doc.closed_at) return refuse("invalid_input", "That review is closed, so it needs no link.");
       if (!anyOpen(db, doc.expert_document_id, doc.person_id)) return refuse("invalid_input", "Nothing on it is waiting, so it needs no link.");
-      return { says: `Make a new link for ${doc.title}. Their earlier link for this RFP stops working, for everything on it.`, shows: { document: doc.title }, versions: { [`expert_documents:${doc.expert_document_id}`]: digest(doc.closed_at) } };
+      return { says: `Make a new link for ${doc.title}. Their earlier link stops working, for everything on it, on every RFP.`, shows: { document: doc.title }, versions: { [`expert_documents:${doc.expert_document_id}`]: digest(doc.closed_at) } };
     },
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`],
@@ -170,11 +170,11 @@ export const EXPERT_DOCUMENT_ACTIONS = {
       // Routing an item already out to them again replaces their link (D-212).
       const link = makeExpertRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: doc.person_id, requested_by: principal.actor_id, due_at: q.due_at });
       if (!link.ok || !link.path) return { ok: false, message: link.ok ? "No new link was made." : link.message };
-      const mailed = await emailLink(db, { kind: "expert_question", person_id: doc.person_id, path: link.path, requested_by: principal.actor_id, review_ids: [link.request.review_id], rfp_id: i.rfp_id, due_at: q.due_at, expires_at: link.desk.expires_at, topic: `${doc.title}: your new link`, body: `Your earlier link stopped working. ${doc.title} is on this one.` });
+      const mailed = await emailLink(db, { kind: "expert_question", person_id: doc.person_id, path: link.path, requested_by: principal.actor_id, review_ids: [link.request.review_id], rfp_id: i.rfp_id, due_at: q.due_at, expires_at: link.expires_at, topic: `${doc.title}: your new link`, body: `Your earlier link stopped working. ${doc.title} is on this one.` });
       return {
         ok: true,
         message: `New link made; the earlier one stopped working. ${linkNote(mailed, "It's shown only this once: send it yourself.")}`,
-        packets: [{ path: link.path, expires_at: link.desk.expires_at, reviewer: personName(db, doc.person_id), gates: 0, emailed_to: mailed.sent ? mailed.to : null }],
+        packets: [{ path: link.path, expires_at: link.expires_at, reviewer: personName(db, doc.person_id), gates: 0, emailed_to: mailed.sent ? mailed.to : null }],
       };
     },
   }),

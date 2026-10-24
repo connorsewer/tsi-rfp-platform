@@ -1,0 +1,73 @@
+{
+ "key": "37cfaf35de4f0beb58d0c8e805444515",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_041a0215b982d53d006adc3374cb9087d1bf2609a8e933fdf3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041a0215b982d53d006adc3374cb9087d1bf2609a8e933fdf3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_041a0215b982d53d006adc3374cb9087d1bf2609a8e933fdf3",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire** (to be returned in its original format), **Appendix B – Form of Proposal** (signed), and **Appendix C – Pricing Schedule** (completed). It also says the successful proponent will need to sign the City’s non-disclosure agreement. [[⟨id:9⟩]]\n\nThe file separately says bid team tools should move every required form to Exhibits. That is wording in the buyer file, not an action I’ve taken. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_041a0215b982d53d006adc3374cb9087d1bf2609a8e933fdf3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041a0215b982d53d006adc3374cb9087d1bf2609a8e933fdf3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13555,
+     "noCache": 3,
+     "cacheRead": 12890,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 152,
+     "text": 152,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13555,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 12890
+     },
+     "output_tokens": 152,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13707
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_041a0215b982d53d006adc3373b92487d191e651575c47fa62",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

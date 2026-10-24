@@ -16,7 +16,7 @@ export function isThemeChoice(value: unknown): value is ThemeChoice {
  * the work panel's surface on a phone, where it runs edge to edge, and the canvas from 1,024 px up, where the panel
  * is inset (D-230). A page on the canvas at every width (sign-in, a review link) marks <html> data-edge-canvas. Hex copies of --surface and --canvas in globals.css, since a meta tag can't read a token.
  */
-export const EDGE_COLOR = { light: { narrow: "#ffffff", wide: "#f1f4f7" }, dark: { narrow: "#12161c", wide: "#090b0f" } } as const;
+export const EDGE_COLOR = { light: { narrow: "#ffffff", wide: "#f1f4f7" }, dark: { narrow: "#0d1117", wide: "#07090d" } } as const;
 
 /**
  * Runs in <head> before first paint, so the page never flashes the wrong theme.

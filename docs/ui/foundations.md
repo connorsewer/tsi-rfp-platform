@@ -1,307 +1,230 @@
 # Foundations
 
-Token values for [DESIGN.md](../DESIGN.md) v3 (D-295). `src/app/globals.css` is the source the app reads. Until the generator lands (the tokens PR, PR 2 of the UI plan), this file is kept by hand and was moved here from DESIGN.md v2's front matter, Themes, Shapes and Iconography sections word for word; a PR that changes a token in `globals.css` changes it here too.
+Token values for [DESIGN.md](../DESIGN.md) v3 (D-295). `src/app/globals.css` is the one source the app reads. The tables between the markers below are generated from it by `scripts/design-tokens.ts`, and `src/lib/design/foundations.test.ts` fails when they are stale, so a token change is one edit plus a rerun. Contrast for every text pair is checked in both themes by `docs/ui/check-contrast.py` (WCAG 2 and APCA, D-292).
 
-## Tokens (v2 front matter)
+## Tokens
 
-```yaml
-version: alpha
-name: Signet
-description: Design language for Signet (formerly TSI RFX), the answer library and RFP workflow tool used by TSI's RFP team. Light theme is the default; dark values are in the Themes table.
-colors:
-  gray-0: oklch(1 0 0)
-  gray-25: oklch(0.988 0.002 257)
-  gray-50: oklch(0.975 0.003 257)
-  gray-100: oklch(0.955 0.004 257)
-  gray-200: oklch(0.925 0.006 257)
-  gray-300: oklch(0.87 0.008 257)
-  gray-400: oklch(0.72 0.012 257)
-  gray-500: oklch(0.54 0.015 257)
-  gray-600: oklch(0.47 0.018 257)
-  gray-700: oklch(0.37 0.022 257)
-  gray-800: oklch(0.28 0.03 257)
-  gray-900: oklch(0.21 0.04 257)
-  ink: oklch(0.235 0.075 257)
-  blue-50: oklch(0.97 0.013 256)
-  blue-100: oklch(0.935 0.04 256)
-  blue-500: oklch(0.66 0.165 256)
-  blue-600: oklch(0.55 0.19 258)
-  blue-700: oklch(0.48 0.18 259)
-  canvas: oklch(0.965 0.005 257)
-  paper: oklch(0.93 0.006 257)
-  background: "{colors.canvas}"
-  surface: "{colors.gray-0}"
-  surface-subtle: "{colors.gray-50}"
-  surface-hover: "{colors.gray-100}"
-  surface-selected: "{colors.blue-50}"
-  border: oklch(0.905 0.007 257)
-  divider: oklch(0.94 0.005 257)
-  border-strong: "{colors.gray-300}"
-  text: "{colors.gray-900}"
-  text-secondary: "{colors.gray-600}"
-  text-tertiary: "{colors.gray-500}"
-  primary: "{colors.ink}"
-  primary-hover: oklch(0.3 0.08 257)
-  on-primary: "{colors.gray-0}"
-  link: "{colors.blue-600}"
-  focus: oklch(0.6 0.18 257)
-  selection: "{colors.blue-100}"
-  blue-soft: oklch(0.95 0.024 256)
-  blue-text: "{colors.blue-700}"
-  on-you-chip: "{colors.gray-0}"
-  activity: "{colors.blue-600}"
-  gov-supports: oklch(0.5 0.13 150)
-  gov-supports-bg: oklch(0.965 0.035 150)
-  gov-supports-border: oklch(0.83 0.08 150)
-  gov-unverified: oklch(0.53 0.12 65)
-  gov-unverified-bg: oklch(0.97 0.03 85)
-  gov-unverified-border: oklch(0.85 0.09 80)
-  gov-contradicts: oklch(0.52 0.19 27)
-  gov-contradicts-bg: oklch(0.965 0.013 20)
-  gov-contradicts-border: oklch(0.84 0.08 27)
-  gov-blocked: oklch(0.3 0.09 27)
-  on-gov-blocked: oklch(1 0 0)
-  gov-neutral: "{colors.gray-600}"
-  gov-neutral-bg: "{colors.gray-100}"
-  gov-neutral-border: "{colors.gray-300}"
-  id-violet: oklch(0.47 0.13 290)
-  id-violet-bg: oklch(0.955 0.023 290)
-  id-violet-dot: oklch(0.62 0.13 290)
-  id-teal: oklch(0.47 0.08 195)
-  id-teal-bg: oklch(0.955 0.03 195)
-  id-teal-dot: oklch(0.62 0.1 195)
-  id-orchid: oklch(0.47 0.13 335)
-  id-orchid-bg: oklch(0.955 0.03 335)
-  id-orchid-dot: oklch(0.62 0.13 335)
-  id-cyan: oklch(0.47 0.09 225)
-  id-cyan-bg: oklch(0.955 0.029 225)
-  id-cyan-dot: oklch(0.62 0.11 225)
-  id-slate: oklch(0.47 0.03 257)
-  id-slate-bg: oklch(0.955 0.008 257)
-  id-slate-dot: oklch(0.62 0.03 257)
-typography:
-  sans:
-    fontFamily: Geist
-  mono:
-    fontFamily: Geist Mono
-  label-xs:
-    fontFamily: Geist
-    fontSize: 11px
-    lineHeight: 14px
-    fontWeight: 500
-  meta:
-    fontFamily: Geist
-    fontSize: 12px
-    lineHeight: 16px
-    fontWeight: 400
-  table:
-    fontFamily: Geist
-    fontSize: 13px
-    lineHeight: 18px
-    fontWeight: 400
-  body:
-    fontFamily: Geist
-    fontSize: 14px
-    lineHeight: 20px
-    fontWeight: 400
-  reading:
-    fontFamily: Literata
-    fontSize: 15px
-    lineHeight: 24px
-    fontWeight: 400
-  title-sm:
-    fontFamily: Geist
-    fontSize: 16px
-    lineHeight: 22px
-    fontWeight: 600
-  title:
-    fontFamily: Geist
-    fontSize: 18px
-    lineHeight: 24px
-    fontWeight: 600
-    letterSpacing: -0.005em
-  rfp-title:
-    fontFamily: Geist
-    fontSize: 22px
-    lineHeight: 28px
-    fontWeight: 600
-    letterSpacing: -0.01em
-  page-title:
-    fontFamily: Geist
-    fontSize: 24px
-    lineHeight: 30px
-    fontWeight: 600
-    letterSpacing: -0.015em
-  figure:
-    fontFamily: Geist
-    fontSize: 28px
-    lineHeight: 32px
-    fontWeight: 600
-    letterSpacing: -0.01em
-    fontFeature: '"tnum"'
-  figure-lg:
-    fontFamily: Geist
-    fontSize: 30px
-    lineHeight: 36px
-    fontWeight: 600
-    letterSpacing: -0.015em
-    fontFeature: '"tnum"'
-  code:
-    fontFamily: Geist Mono
-    fontSize: 12px
-    lineHeight: 16px
-    fontWeight: 400
-rounded:
-  xs: 4px
-  sm: 7px
-  md: 12px
-  lg: 16px
-  full: 9999px
-spacing:
-  "0": 0px
-  "1": 4px
-  "1h": 6px
-  "2": 8px
-  "3": 12px
-  "4": 16px
-  "5": 20px
-  "6": 24px
-  "8": 32px
-  "10": 40px
-  "12": 48px
-  row: 36px
-  row-compact: 28px
-  control: 32px
-  control-compact: 28px
-  rail: 216px
-  shell-inset: 8px
-  gutter: 28px
-  card-gap: 16px
-  section-gap: 40px
-  content-max: 1200px
-  side-column: 330px
-  rail-collapsed: 52px
-  topbar: 44px
-  evidence-panel: 400px
-  measure: 68ch
-components:
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.sm}"
-    height: 32px
-    padding: 10px
-    typography: "{typography.table}"
-  button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
-  button-secondary:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.sm}"
-    height: 32px
-    padding: 10px
-  button-ghost:
-    textColor: "{colors.text-secondary}"
-    rounded: "{rounded.sm}"
-    height: 32px
-  chip-gov-supports:
-    backgroundColor: "{colors.gov-supports-bg}"
-    textColor: "{colors.gov-supports}"
-    rounded: "{rounded.xs}"
-    height: 20px
-  chip-gov-unverified:
-    backgroundColor: "{colors.gov-unverified-bg}"
-    textColor: "{colors.gov-unverified}"
-    rounded: "{rounded.xs}"
-    height: 20px
-  chip-gov-contradicts:
-    backgroundColor: "{colors.gov-contradicts-bg}"
-    textColor: "{colors.gov-contradicts}"
-    rounded: "{rounded.xs}"
-    height: 20px
-  chip-gov-blocked:
-    backgroundColor: "{colors.gov-blocked}"
-    textColor: "{colors.on-gov-blocked}"
-    rounded: "{rounded.xs}"
-    height: 20px
-  chip-gov-neutral:
-    backgroundColor: "{colors.gov-neutral-bg}"
-    textColor: "{colors.gov-neutral}"
-    rounded: "{rounded.xs}"
-    height: 20px
-  state-pill:
-    backgroundColor: "{colors.gray-100}"
-    textColor: "{colors.gray-700}"
-    rounded: "{rounded.full}"
-    height: 20px
-  state-pill-mine:
-    backgroundColor: "{colors.blue-50}"
-    textColor: "{colors.blue-700}"
-  table-row:
-    height: "{spacing.row}"
-    typography: "{typography.table}"
-  table-row-compact:
-    height: "{spacing.row-compact}"
-  input:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.sm}"
-    height: 32px
-  panel:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.md}"
-  card:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.md}"
-  card-header:
-    backgroundColor: "{colors.surface-subtle}"
-    typography: "{typography.table}"
-  identity-tag:
-    rounded: "{rounded.sm}"
-    height: 22px
-    typography: "{typography.meta}"
-  icon-tile:
-    rounded: "{rounded.sm}"
-    size: 30px
-  evidence-panel:
-    backgroundColor: "{colors.surface}"
-    width: "{spacing.evidence-panel}"
-  rail:
-    backgroundColor: "{colors.canvas}"
-    width: "{spacing.rail}"
-```
+<!-- tokens:start (generated by scripts/design-tokens.ts from src/app/globals.css; do not edit) -->
 
-## Themes
+### Themed tokens
 
-Light is the default. Dark is built under `:root[data-theme="dark"]` in `src/app/globals.css`, with dark values for every token a component can reach (primitives, shadows, chart and data colors, diffs, governance, focus, selection). The theme menu in the rail footer offers System, Light and Dark and saves the choice per browser; an inline script in the root layout sets `data-theme` before first paint and follows `prefers-color-scheme` while the choice is System.
-
-**The browser's own bars match the window's edge (D-230).** On a phone the work panel runs edge to edge, so the page behind the status bar and Safari's toolbar is the surface, not the canvas, and the `theme-color` tag says the same; from 1,024 px up it is the canvas, where the panel sits inset. The tag follows the theme menu, not only the OS (`EDGE_COLOR` in `src/components/shell/theme.ts`). A page that stands on the canvas at every width (sign-in, a review link) keeps the canvas.
+A blank dark cell means dark keeps the light value (or the value its `var()` points to, which may itself differ in dark).
 
 | Token | Light | Dark |
 |---|---|---|
-| canvas (background) | oklch(0.965 0.005 257) | oklch(0.15 0.01 257) |
-| paper | oklch(0.93 0.006 257) | oklch(0.24 0.014 257) |
-| surface | oklch(1 0 0) | oklch(0.2 0.014 257) |
-| surface-subtle | oklch(0.975 0.003 257) | oklch(0.225 0.014 257) |
-| surface-hover | oklch(0.955 0.004 257) | oklch(0.25 0.016 257) |
-| surface-selected | oklch(0.97 0.013 256) | oklch(0.29 0.05 258) |
-| border | oklch(0.905 0.007 257) | oklch(0.3 0.016 257) |
-| divider | oklch(0.94 0.005 257) | oklch(0.26 0.014 257) |
-| border-strong | oklch(0.87 0.008 257) | oklch(0.37 0.018 257) |
-| input (field, radio and checkbox edge) | border-strong | oklch(0.5 0.016 257), 3:1 on the card |
-| text | oklch(0.21 0.04 257) | oklch(0.95 0.005 257) |
-| text-secondary | oklch(0.47 0.018 257) | oklch(0.75 0.012 257) |
-| text-tertiary | oklch(0.54 0.015 257) | oklch(0.66 0.014 257) |
-| primary | oklch(0.235 0.075 257) | oklch(0.93 0.01 257) |
-| on-primary | oklch(1 0 0) | oklch(0.2 0.03 257) |
-| link, activity | oklch(0.55 0.19 258) | oklch(0.74 0.13 255) |
-| focus | oklch(0.6 0.18 257) | oklch(0.7 0.15 256) |
-| blue-soft | oklch(0.95 0.024 256) | oklch(0.3 0.06 258) |
-| id-* / bg / dot (h = 290, 195, 335, 225; slate 257 at low chroma) | oklch(0.47 0.08–0.13 h) / oklch(0.955 0.023–0.03 h) / oklch(0.62 0.10–0.13 h) | oklch(0.84 0.08 h) / oklch(0.3 0.05 h) / oklch(0.7 0.1 h) |
-| gov-supports / bg | oklch(0.5 0.13 150) / oklch(0.965 0.035 150) | oklch(0.78 0.14 150) / oklch(0.27 0.05 150) |
-| gov-unverified / bg | oklch(0.53 0.12 65) / oklch(0.97 0.03 85) | oklch(0.82 0.13 80) / oklch(0.28 0.05 75) |
-| gov-contradicts / bg | oklch(0.52 0.19 27) / oklch(0.965 0.013 20) | oklch(0.74 0.15 27) / oklch(0.27 0.06 27) |
-| gov-blocked / on | oklch(0.3 0.09 27) / white | oklch(0.62 0.2 27) / oklch(0.15 0.02 27) |
+| page-gutter | `1rem` |  |
+| gray-0 | `oklch(1 0 0)` | `oklch(0.175 0.014 257)` |
+| gray-25 | `oklch(0.988 0.002 257)` | `oklch(0.16 0.012 257)` |
+| gray-50 | `oklch(0.975 0.003 257)` | `oklch(0.235 0.014 257)` |
+| gray-100 | `oklch(0.955 0.004 257)` | `oklch(0.25 0.016 257)` |
+| gray-200 | `oklch(0.925 0.006 257)` | `oklch(0.3 0.016 257)` |
+| gray-300 | `oklch(0.87 0.008 257)` | `oklch(0.37 0.018 257)` |
+| gray-400 | `oklch(0.72 0.012 257)` | `oklch(0.5 0.016 257)` |
+| gray-500 | `oklch(0.54 0.015 257)` | `oklch(0.66 0.014 257)` |
+| gray-600 | `oklch(0.47 0.018 257)` | `oklch(0.75 0.012 257)` |
+| gray-700 | `oklch(0.37 0.022 257)` | `oklch(0.8 0.012 257)` |
+| gray-800 | `oklch(0.28 0.03 257)` | `oklch(0.88 0.008 257)` |
+| gray-900 | `oklch(0.21 0.04 257)` | `oklch(0.95 0.005 257)` |
+| ink | `oklch(0.235 0.075 257)` | `oklch(0.93 0.01 257)` |
+| blue-50 | `oklch(0.97 0.013 256)` | `oklch(0.29 0.05 258)` |
+| blue-100 | `oklch(0.935 0.04 256)` | `oklch(0.32 0.07 258)` |
+| blue-500 | `oklch(0.66 0.165 256)` | `oklch(0.7 0.15 256)` |
+| blue-600 | `oklch(0.55 0.19 258)` | `oklch(0.74 0.13 255)` |
+| blue-700 | `oklch(0.48 0.18 259)` | `oklch(0.82 0.1 255)` |
+| canvas | `oklch(0.965 0.005 257)` | `oklch(0.14 0.01 257)` |
+| paper | `oklch(0.93 0.006 257)` | `oklch(0.24 0.014 257)` |
+| divider | `oklch(0.94 0.005 257)` | `oklch(0.26 0.014 257)` |
+| blue-soft | `oklch(0.95 0.024 256)` | `oklch(0.3 0.06 258)` |
+| blue-text | `var(--blue-700)` | `var(--blue-700)` |
+| on-you-chip | `var(--gray-0)` | `oklch(0.18 0.03 257)` |
+| bg | `var(--canvas)` | `var(--canvas)` |
+| surface | `var(--gray-0)` | `var(--gray-0)` |
+| surface-raised | `var(--surface)` | `oklch(0.205 0.014 257)` |
+| surface-subtle | `var(--gray-50)` | `var(--gray-50)` |
+| surface-hover | `var(--gray-100)` | `var(--gray-100)` |
+| surface-selected | `var(--blue-50)` | `var(--blue-50)` |
+| border-strong | `var(--gray-300)` | `var(--gray-300)` |
+| text | `var(--gray-900)` | `oklch(0.94 0.005 257)` |
+| text-secondary | `var(--gray-600)` | `oklch(0.82 0.012 257)` |
+| text-tertiary | `oklch(0.5 0.015 257)` | `oklch(0.72 0.014 257)` |
+| primary-hover | `oklch(0.3 0.08 257)` | `oklch(0.98 0.005 257)` |
+| on-primary | `var(--gray-0)` | `oklch(0.2 0.03 257)` |
+| link | `var(--blue-600)` | `oklch(0.8 0.11 255)` |
+| focus | `oklch(0.6 0.18 257)` | `var(--blue-500)` |
+| selection | `var(--blue-100)` | `var(--blue-100)` |
+| activity | `var(--blue-600)` | `var(--blue-600)` |
+| gov-supports | `oklch(0.5 0.13 150)` | `oklch(0.78 0.14 150)` |
+| gov-supports-bg | `oklch(0.965 0.035 150)` | `oklch(0.27 0.05 150)` |
+| gov-supports-border | `oklch(0.83 0.08 150)` | `oklch(0.42 0.08 150)` |
+| gov-unverified | `oklch(0.53 0.12 65)` | `oklch(0.82 0.13 80)` |
+| gov-unverified-bg | `oklch(0.97 0.03 85)` | `oklch(0.28 0.05 75)` |
+| gov-unverified-border | `oklch(0.85 0.09 80)` | `oklch(0.45 0.08 75)` |
+| gov-contradicts | `oklch(0.52 0.19 27)` | `oklch(0.74 0.15 27)` |
+| gov-contradicts-bg | `oklch(0.965 0.013 20)` | `oklch(0.27 0.06 27)` |
+| gov-contradicts-border | `oklch(0.84 0.08 27)` | `oklch(0.45 0.1 27)` |
+| gov-blocked | `oklch(0.3 0.09 27)` | `oklch(0.62 0.2 27)` |
+| on-gov-blocked | `oklch(1 0 0)` | `oklch(0.15 0.02 27)` |
+| gov-neutral | `var(--gray-600)` | `var(--gray-600)` |
+| gov-neutral-bg | `var(--gray-100)` | `oklch(0.26 0.014 257)` |
+| gov-neutral-border | `var(--gray-300)` | `var(--gray-300)` |
+| id-violet | `oklch(0.47 0.13 290)` | `oklch(0.84 0.08 290)` |
+| id-violet-bg | `oklch(0.955 0.023 290)` | `oklch(0.3 0.05 290)` |
+| id-violet-dot | `oklch(0.62 0.13 290)` | `oklch(0.7 0.1 290)` |
+| id-teal | `oklch(0.47 0.08 195)` | `oklch(0.84 0.08 195)` |
+| id-teal-bg | `oklch(0.955 0.03 195)` | `oklch(0.3 0.05 195)` |
+| id-teal-dot | `oklch(0.62 0.1 195)` | `oklch(0.7 0.1 195)` |
+| id-orchid | `oklch(0.47 0.13 335)` | `oklch(0.84 0.08 335)` |
+| id-orchid-bg | `oklch(0.955 0.03 335)` | `oklch(0.3 0.05 335)` |
+| id-orchid-dot | `oklch(0.62 0.13 335)` | `oklch(0.7 0.1 335)` |
+| id-cyan | `oklch(0.47 0.09 225)` | `oklch(0.84 0.08 225)` |
+| id-cyan-bg | `oklch(0.955 0.029 225)` | `oklch(0.3 0.05 225)` |
+| id-cyan-dot | `oklch(0.62 0.11 225)` | `oklch(0.7 0.1 225)` |
+| id-slate | `oklch(0.47 0.03 257)` | `oklch(0.84 0.02 257)` |
+| id-slate-bg | `oklch(0.955 0.008 257)` | `oklch(0.3 0.016 257)` |
+| id-slate-dot | `oklch(0.62 0.03 257)` | `oklch(0.7 0.03 257)` |
+| background | `var(--bg)` |  |
+| foreground | `var(--text)` |  |
+| card | `var(--surface-raised)` |  |
+| card-foreground | `var(--text)` |  |
+| popover | `var(--surface-raised)` |  |
+| popover-foreground | `var(--text)` |  |
+| primary | `var(--ink)` | `var(--ink)` |
+| primary-foreground | `var(--on-primary)` |  |
+| secondary | `var(--surface-subtle)` |  |
+| secondary-foreground | `var(--text)` |  |
+| muted | `var(--surface-subtle)` |  |
+| muted-foreground | `var(--text-secondary)` |  |
+| accent | `var(--surface-hover)` |  |
+| accent-foreground | `var(--text)` |  |
+| destructive | `var(--gov-contradicts)` |  |
+| border | `oklch(0.905 0.007 257)` | `var(--gray-200)` |
+| input | `var(--border-strong)` | `var(--gray-400)` |
+| ring | `var(--focus)` |  |
+| radius | `12px` |  |
+| chart-1 | `var(--ink)` | `var(--data-1)` |
+| chart-2 | `var(--gray-700)` | `var(--gray-700)` |
+| chart-3 | `var(--blue-600)` | `var(--blue-600)` |
+| chart-4 | `var(--gray-500)` | `var(--gray-500)` |
+| chart-5 | `var(--gray-300)` | `var(--gray-300)` |
+| accent-strong | `var(--link)` |  |
+| gov-green | `var(--gov-supports)` |  |
+| gov-green-tint | `var(--gov-supports-bg)` |  |
+| gov-amber | `var(--gov-unverified)` |  |
+| gov-amber-tint | `var(--gov-unverified-bg)` |  |
+| gov-red | `var(--gov-contradicts)` |  |
+| gov-red-tint | `var(--gov-contradicts-bg)` |  |
+| gov-blocked-foreground | `var(--on-gov-blocked)` |  |
+| row-h | `36px` |  |
+| control-h | `32px` |  |
+| cell-px | `12px` |  |
+| shadow-raised | `0 1px 2px oklch(0.2 0.03 257 / 0.06)` | `0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 2px oklch(0.1 0.01 257 / 0.5)` |
+| shadow-overlay | `0 1px 2px oklch(0.2 0.03 257 / 0.06), 0 8px 24px -4px oklch(0.2 0.03 257 / 0.14)` | `0 0 0 1px var(--gray-300), 0 8px 24px -4px oklch(0.1 0.01 257 / 0.6)` |
+| tour-dim | `oklch(0.2 0.03 257 / 0.28)` | `oklch(0.05 0.01 257 / 0.55)` |
+| dur-0 | `90ms` |  |
+| dur-1 | `120ms` |  |
+| dur-2 | `180ms` |  |
+| dur-3 | `240ms` |  |
+| dur-4 | `400ms` |  |
+| track | `var(--gray-100)` | `oklch(0.27 0.014 257)` |
+| fill-strong | `var(--gray-700)` | `var(--gray-700)` |
+| tag | `var(--gray-100)` | `oklch(0.27 0.014 257)` |
+| tag-foreground | `var(--gray-700)` | `var(--gray-700)` |
+| avatar | `var(--gray-200)` | `var(--gray-300)` |
+| avatar-foreground | `var(--gray-700)` | `oklch(0.9 0.008 257)` |
+| attention | `var(--gray-900)` | `var(--gray-900)` |
+| diff-add | `oklch(0.95 0.03 150 / 0.7)` | `oklch(0.34 0.07 150 / 0.6)` |
+| diff-del | `oklch(0.95 0.02 20 / 0.7)` | `oklch(0.34 0.07 27 / 0.6)` |
+| scrim | `oklch(0.2 0.03 257 / 0.18)` | `oklch(0.1 0.01 257 / 0.6)` |
+| data-1 | `var(--ink)` | `oklch(0.88 0.01 257)` |
+| data-2 | `var(--gray-500)` | `var(--gray-500)` |
+| data-3 | `var(--gray-300)` | `oklch(0.45 0.016 257)` |
+| data-grid | `var(--gray-200)` | `var(--gray-200)` |
+
+### Type scale
+
+| Token | Value |
+|---|---|
+| text-label-xs | `11px` |
+| text-label-xs--line-height | `14px` |
+| text-meta | `12px` |
+| text-meta--line-height | `16px` |
+| text-table | `13px` |
+| text-table--line-height | `18px` |
+| text-body | `14px` |
+| text-body--line-height | `20px` |
+| text-reading | `15px` |
+| text-reading--line-height | `24px` |
+| text-title-sm | `16px` |
+| text-title-sm--line-height | `22px` |
+| text-title | `18px` |
+| text-title--line-height | `24px` |
+| text-title--letter-spacing | `-0.005em` |
+| text-rfp-title | `22px` |
+| text-rfp-title--line-height | `28px` |
+| text-rfp-title--letter-spacing | `-0.01em` |
+| text-page-title | `24px` |
+| text-page-title--line-height | `30px` |
+| text-page-title--letter-spacing | `-0.015em` |
+| text-figure | `28px` |
+| text-figure--line-height | `32px` |
+| text-figure--letter-spacing | `-0.01em` |
+| text-figure-lg | `30px` |
+| text-figure-lg--line-height | `36px` |
+| text-figure-lg--letter-spacing | `-0.015em` |
+
+### Radius
+
+| Token | Value |
+|---|---|
+| radius-xs | `4px` |
+| radius-sm | `7px` |
+| radius-md | `12px` |
+| radius-lg | `16px` |
+| radius-xl | `16px` |
+| radius-2xl | `16px` |
+| radius-3xl | `16px` |
+| radius-4xl | `16px` |
+| radius-bar | `2px` |
+
+### Spacing and sizes
+
+| Token | Value |
+|---|---|
+| spacing-row | `var(--row-h)` |
+| spacing-row-compact | `28px` |
+| spacing-control | `var(--control-h)` |
+| spacing-rail | `216px` |
+| spacing-shell-inset | `8px` |
+| spacing-card-gap | `16px` |
+| spacing-section-gap | `40px` |
+| spacing-content-max | `1200px` |
+| spacing-side-column | `330px` |
+| spacing-topbar | `44px` |
+| spacing-measure | `68ch` |
+| spacing-row-head | `30px` |
+| spacing-sheet | `440px` |
+| spacing-sheet-wide | `560px` |
+| spacing-list | `360px` |
+| container-pane | `44rem` |
+| container-split | `54rem` |
+| container-wide | `64rem` |
+
+### Easing
+
+| Token | Value |
+|---|---|
+| ease-out-ui | `cubic-bezier(0.2, 0, 0, 1)` |
+| ease-in-ui | `cubic-bezier(0.4, 0, 1, 1)` |
+| ease-out | `cubic-bezier(0.2, 0, 0, 1)` |
+| ease-in | `cubic-bezier(0.4, 0, 1, 1)` |
+
+<!-- tokens:end -->
+
+## Themes
+
+Light is the default. Dark is built under `:root[data-theme="dark"]` in `src/app/globals.css`, with dark values for every token a component can reach (the Themed tokens table above) (primitives, shadows, chart and data colors, diffs, governance, focus, selection). The theme menu in the rail footer offers System, Light and Dark and saves the choice per browser; an inline script in the root layout sets `data-theme` before first paint and follows `prefers-color-scheme` while the choice is System.
+
+**The browser's own bars match the window's edge (D-230).** On a phone the work panel runs edge to edge, so the page behind the status bar and Safari's toolbar is the surface, not the canvas, and the `theme-color` tag says the same; from 1,024 px up it is the canvas, where the panel sits inset. The tag follows the theme menu, not only the OS (`EDGE_COLOR` in `src/components/shell/theme.ts`). A page that stands on the canvas at every width (sign-in, a review link) keeps the canvas.
 
 In dark, the primary button inverts to near-white with dark text, and the blocked slab becomes a bright red slab with dark text, so the hard stop stays the loudest thing on screen.
 
