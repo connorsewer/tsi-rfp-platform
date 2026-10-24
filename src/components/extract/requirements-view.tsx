@@ -584,18 +584,19 @@ export function RequirementsView({
               checked={pickedShown === matches.length}
               indeterminate={pickedShown > 0 && pickedShown < matches.length}
               onCheckedChange={() => setPicked(pickedShown === matches.length ? new Set() : new Set(matches.map((r) => r.id)))}
-              className={BOX}
+              // On a phone the box answers a 44 px press around it.
+              className={cn(BOX, "@max-xl:after:block @max-xl:after:-inset-[15px]")}
             />
           </span>
           <span aria-live="polite" className="shrink-0 font-semibold">
             {picked.size === 0 ? "Tap rows to pick them" : `${picked.size} picked`}
             {picked.size > pickedShown && <span className="font-normal text-muted-foreground"> · {picked.size - pickedShown} not shown</span>}
           </span>
-          <button type="button" onClick={stopPicking} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1")}>
+          <button type="button" onClick={stopPicking} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1 @max-xl:-my-[13px] @max-xl:px-2 @max-xl:py-[13px]")}>
             {picked.size === 0 ? "Done" : "Clear"}
           </button>
           {picked.size > 0 && (
-          <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] @max-xl:-mr-4 @max-xl:ml-0 @max-xl:basis-full @max-xl:gap-2 @max-xl:pr-4 @max-xl:pl-4">
+          <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] @max-xl:-mr-4 @max-xl:ml-0 @max-xl:basis-full @max-xl:gap-2 @max-xl:pr-4 @max-xl:pl-4 @max-xl:[&_button]:h-11 @max-xl:[&_button]:px-3.5 @max-xl:[&_button]:text-[14px]">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}

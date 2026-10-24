@@ -511,7 +511,8 @@ export function JoinPicked({ rfpId, ids, join, unjoin, onDone }: { rfpId: string
     });
   };
   return (
-    <Button type="button" size="sm" variant="ghost" aria-busy={pending || undefined} onClick={go}>
+    // D-286: on a phone the bar's acts are all buttons in reach, so Join wears the secondary border there, not a ghost's grey.
+    <Button type="button" size="sm" variant="ghost" aria-busy={pending || undefined} onClick={go} className="@max-xl:border-border-strong @max-xl:bg-surface @max-xl:text-foreground @max-xl:shadow-raised">
       Join rows
     </Button>
   );
