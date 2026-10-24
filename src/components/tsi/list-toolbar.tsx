@@ -134,9 +134,11 @@ function PhoneRow({ children }: { children: ReactNode }) {
     const row = ref.current;
     if (!row) return;
     const check = () => {
-      const scrolls = getComputedStyle(row).overflowX !== "visible";
-      const start = scrolls && row.scrollLeft > 1;
-      const end = scrolls && row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+      const cs = getComputedStyle(row);
+      const scrolls = cs.overflowX !== "visible";
+      // Past the gutter padding, not the box: a chip that's whole in view never fades.
+      const start = scrolls && row.scrollLeft > parseFloat(cs.paddingLeft) + 1;
+      const end = scrolls && row.scrollLeft + row.clientWidth < row.scrollWidth - parseFloat(cs.paddingRight) - 1;
       setFade((f) => (f.start === start && f.end === end ? f : { start, end }));
     };
     check();
