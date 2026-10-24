@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { domain_owners, expert_documents, package_items, people, requirement_gates, sme_questions } from "@/lib/domain/schema";
+import { GATEABLE_KINDS } from "@/lib/extract/gateable";
 import { fileOfRows } from "@/lib/extract/list-confirm";
 import { headingPaths, headingWords, inDocumentOrder } from "@/lib/extract/outline";
 import { coverFor, rfpLob } from "@/lib/people/directory";
@@ -54,8 +55,10 @@ export function sendTargets(db: Db, rfp_id: string, now: Date = new Date()): Sen
   const fix = labelFixer(db, rfp_id);
   const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).all();
   const names = new Map(roster.map((p) => [p.id, p.name] as const));
-  const ownable = all.filter((r) => OWNABLE_KINDS.includes(r.kind));
-  const gates = ownable.length ? new Map(db.select().from(requirement_gates).where(inArray(requirement_gates.requirement_id, ownable.map((r) => r.requirement_id))).all().map((g) => [g.requirement_id, g] as const)) : new Map();
+  // As planDocumentSend reads it: boilerplate a person made a gate is asked too (D-284).
+  const gateable = all.filter((r) => GATEABLE_KINDS.includes(r.kind));
+  const gates = gateable.length ? new Map(db.select().from(requirement_gates).where(inArray(requirement_gates.requirement_id, gateable.map((r) => r.requirement_id))).all().map((g) => [g.requirement_id, g] as const)) : new Map();
+  const ownable = gateable.filter((r) => OWNABLE_KINDS.includes(r.kind) || gates.has(r.requirement_id));
   const out = new Map<string, string[]>();
   for (const q of db.select({ id: sme_questions.requirement_id, who: sme_questions.sme_person_id }).from(sme_questions).where(and(eq(sme_questions.rfp_id, rfp_id), inArray(sme_questions.status, [...OPEN]))).all()) {
     if (q.id && q.who) out.set(q.id, [...(out.get(q.id) ?? []), q.who]);

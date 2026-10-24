@@ -56,6 +56,16 @@ describe("send a document to an expert (D-270)", () => {
     expect(db.select().from(review_requests).all()).toHaveLength(2);
   });
 
+  it("asks boilerplate a person made a gate, and leaves other boilerplate to read (D-284)", () => {
+    const { db, rfp, mike, appendix, row } = seed();
+    row("boilerplate", "A", "Supplier may gain access to Institutional Information.");
+    const terms = row("boilerplate", "B", "Supplier shall indemnify UC against all claims arising from a Breach.");
+    db.insert(requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: terms.requirement_id, gate_category: "insurance", system_classification: "unresolved", system_rationale: "Marked by a person.", confidence: 0 }).run();
+    const plan = planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id: mike.person_id });
+    if (!plan.ok) throw new Error(plan.message);
+    expect([plan.plan.mode, plan.plan.items.map((i) => [i.label, i.kind])]).toEqual(["items", [["B", "gate"]]]);
+  });
+
   it("sends a heading's section only", () => {
     const { db, rfp, mike, row } = seed();
     const art1 = row("heading", "ARTICLE 1", "PURPOSE");

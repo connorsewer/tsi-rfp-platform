@@ -9,6 +9,7 @@ import { headingPaths, headingWords, inDocumentOrder } from "@/lib/extract/outli
 import { closedRefusal } from "@/lib/draft/draft";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { assignQuestionOwners } from "@/lib/write/owners";
+import { GATEABLE_KINDS } from "@/lib/extract/gateable";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { makeExpertRequest, openDeskFor, type DeskRow } from "./expert-desk";
 import { gateQuestion } from "./gate-ask";
@@ -135,14 +136,15 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
     .find((d) => !d.closed_at && (range.heading ? d.heading_requirement_id === range.heading.requirement_id : !d.heading_requirement_id && d.package_item_id === range.package_item_id));
   if (held) return { ok: false, message: `${range.title} is already on ${person.name}'s link. Close that review first to send it again.` };
   const base = { title: range.title, package_item_id: range.package_item_id, heading_requirement_id: range.heading?.requirement_id ?? null, person, rows: range.rows };
-  const ownable = range.rows.filter((r) => OWNABLE_KINDS.includes(r.kind));
+  // D-284: boilerplate a person made a gate stays boilerplate and is asked like any gate.
+  const gateable = range.rows.filter((r) => GATEABLE_KINDS.includes(r.kind));
+  const gates = gateable.length ? new Map(db.select().from(requirement_gates).where(inArray(requirement_gates.requirement_id, gateable.map((r) => r.requirement_id))).all().map((g) => [g.requirement_id, g] as const)) : new Map<string, typeof requirement_gates.$inferSelect>();
+  const ownable = gateable.filter((r) => OWNABLE_KINDS.includes(r.kind) || gates.has(r.requirement_id));
   if (!ownable.length) {
     if (range.heading) return { ok: false, message: "Nothing under that heading takes an answer or a decision." };
     return { ok: true, plan: { ...base, mode: "whole_file", items: [], owned_elsewhere: [], already: [], decided: [] } };
   }
   const fix = labelFixer(db, input.rfp_id);
-  const ids = ownable.map((r) => r.requirement_id);
-  const gates = new Map(db.select().from(requirement_gates).where(inArray(requirement_gates.requirement_id, ids)).all().map((g) => [g.requirement_id, g] as const));
   const out = new Set(
     db
       .select({ id: sme_questions.requirement_id })
