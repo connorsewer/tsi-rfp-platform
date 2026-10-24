@@ -18,9 +18,10 @@ import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
-import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, planSplit, REMOVED_STATUS, requirementDependents, type RequirementKind, type SplitInput } from "./edit";
+import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, type RequirementKind, type SplitInput } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
+import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
 import { DESTINATION_WORDS, destinations, isDestination, placeInSentence, waitingCount } from "./destinations";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { normalize } from "./requirements";
@@ -186,6 +187,19 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
     says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
     shows: { into: named(r), joined: named(next), text },
     versions: { ...rowVersion(r), ...rowVersion(next) },
+    from: "buyer_file",
+  };
+}
+
+/** D-282: the run of rows that becomes one, and what the kept row then says. */
+export function joinRowsPreview(db: Db, i: { rfp_id: string; requirement_ids: readonly string[] }): Preview {
+  const plan = planJoin(db, i);
+  if (typeof plan === "string") return nope(plan);
+  const { into, joined, text } = plan;
+  return {
+    says: `Join ${joined.map(named).join(", ")} into ${named(into)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
+    shows: { into: named(into), joined: joined.map(named), text },
+    versions: Object.assign({}, rowVersion(into), ...joined.map(rowVersion)),
     from: "buyer_file",
   };
 }
@@ -372,11 +386,11 @@ export function coveragePreview(db: Db, i: { rfp_id: string }): Preview {
 }
 
 
-/** D-209: making a question or an instruction a gate by hand. */
+/** D-209: making a question, an instruction or (D-284) boilerplate a gate by hand. */
 export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: string; gate_category?: string | null }): Preview {
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
-  if (r.kind !== "question" && r.kind !== "instruction") return nope("Only a question or an instruction can be a gate. Mark its kind first.");
+  if (!GATEABLE_KINDS.includes(r.kind)) return nope(NOT_GATEABLE);
   const had = db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, r.requirement_id)).get();
   if (had && had.final_disposition !== "not_a_gate") return nope(`${named(r)} is already a gate. Record its disposition on the gate.`);
   // D-240: a gate recorded Not a gate opens again, in its own category unless another is picked.
