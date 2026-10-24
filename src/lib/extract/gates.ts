@@ -10,6 +10,7 @@ import { applyGateRead, judgeGates } from "./gate-judge";
 import { recordEvent } from "@/lib/domain/events";
 import { openProposalsByGate } from "@/lib/facts/propose";
 import { personGatedRows } from "./gate-mark";
+import { GATEABLE_KINDS } from "./gateable";
 import { lessonsFor, type Lessons } from "./learned";
 import { sameKey } from "./requirements";
 
@@ -75,7 +76,7 @@ function pruneGates(db: Db, rfp_id: string, rows: (GateRow & { requirement_id: s
 
 /** The same words a person made a gate, or recorded one, on another RFP (lessonsFor): the model reads it whatever its category. */
 function taughtGate(r: GateRow, taught: Lessons["gates"]): boolean {
-  return (r.kind === "question" || r.kind === "instruction") && taught.get(sameKey(r.requirement_text))?.gate === true;
+  return GATEABLE_KINDS.includes(r.kind) && taught.get(sameKey(r.requirement_text))?.gate === true;
 }
 
 /** Whether the model reads the row for a gate: a candidate nobody called Not a gate elsewhere, or one somebody made a gate. */
