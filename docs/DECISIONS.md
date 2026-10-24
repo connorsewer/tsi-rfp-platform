@@ -259,6 +259,8 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-282 | 2026-10-23 | Picking rows on the RFP's own pages (the painter) | here | Follows D-196 |
 | D-283 | 2026-10-23 | Signet reads every file; the person picks which ones list requirements, or keeps one without reading | here | Follows D-196 |
 | D-284 | 2026-10-23 | A person makes boilerplate a gate and it stays boilerplate (Joana's feedback) | here | Amends D-174, D-209 |
+| D-285 | 2026-10-24 | On a phone the RFP's header hands its name to the top bar, only the views stay pinned, and Find comes first | here | |
+| D-286 | 2026-10-24 | On a phone a list is rows, not a table, and picking is a mode with its bar at the foot | here | |
 | D-288 | 2026-10-24 | Late is a filled ink chip, not a hue: the attention family for time and risk | here | Amends D-198, D-206 |
 | D-289 | 2026-10-24 | "Your move" is a blue chip in the RFP's name row, never an ink button | here | Amends D-198, D-253 |
 | D-290 | 2026-10-24 | The RFP header states the deadline as relative time; both clocks are one hover away | here | Amends D-053, D-164, D-198 |
