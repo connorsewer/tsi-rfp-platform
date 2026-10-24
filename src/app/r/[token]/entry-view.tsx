@@ -109,7 +109,7 @@ function FirstTouch({
   list,
 }: {
   who: string;
-  kind: "review" | "question";
+  kind: "review" | "question" | "gate";
   list?: boolean;
 }) {
   return (
@@ -118,7 +118,9 @@ function FirstTouch({
       <p className="text-body text-foreground">
         {kind === "review"
           ? "Read the answer and its sources, then record what you think."
-          : "Answer in your own words; a sentence or two is plenty."}
+          : kind === "gate"
+            ? "Pick one, then say why if it's a no."
+            : "Answer in your own words; a sentence or two is plenty."}
       </p>
       <ul className="flex list-disc flex-col gap-0.5 pl-5 text-table text-pretty text-muted-foreground">
         <li>No account is needed.</li>
@@ -602,7 +604,7 @@ function ExpertQuestion({
         {!done && (
           <FirstTouch
             who={firstName(requester)}
-            kind="question"
+            kind={p.question.gate ? "gate" : "question"}
             list={nav?.expert}
           />
         )}
@@ -623,10 +625,12 @@ function ExpertQuestion({
         </p>
       </Card>
 
-      {p.requirement && (
+      {/* A gate's question already quotes the RFP's words (D-271), so they aren't shown twice. */}
+      {p.requirement && p.question.gate && <LeadInNote rows={p.requirement.lead_in} open />}
+      {p.requirement && !p.question.gate && (
         <section aria-labelledby="q-h" className="flex flex-col gap-1">
           <h2 id="q-h" className="text-title-sm font-semibold">
-            {p.question.gate ? "What the RFP says" : <>The buyer&rsquo;s question</>}
+            The buyer&rsquo;s question
             {p.requirement.label ? ` · ${p.requirement.label}` : ""}
           </h2>
           <LeadInNote rows={p.requirement.lead_in} open className="mb-2" />

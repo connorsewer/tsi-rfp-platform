@@ -493,7 +493,6 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           href: `${root}/requirements?req=${encodeURIComponent(first.gate.requirement_id)}`,
           stage: "Triage › Requirements",
           formKind: "link",
-          counts: { contradicts: said.length },
           priority: "critical_gate",
           mine: [...senders].some((by) => !!by && isMe(by)),
         });

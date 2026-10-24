@@ -236,6 +236,7 @@ export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
 import { askedByGate, type Verdict } from "@/lib/review/gate-verdicts";
+import { passedByExperts } from "./gates";
 
 /**
  * Loads the source references behind `ids` (and their files) once, and returns a lookup that
@@ -370,7 +371,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             rationale: g.system_rationale,
             confidence: g.confidence,
             disposition: g.final_disposition,
-            decided_by: g.decided_by ? actorName(g.decided_by, roster) : null,
+            // D-271: a pass every expert asked cleared reads as theirs together, not the last one's.
+            decided_by: g.decided_by ? ((asked.get(g.gate_id)?.length ?? 0) > 1 && g.final_disposition === "pass" && passedByExperts(db, g) ? "all experts asked" : actorName(g.decided_by, roster)) : null,
             decided_at: g.decided_at,
             notes: g.decision_notes,
             citations: cite(g.source_reference_ids),
