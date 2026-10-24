@@ -101,7 +101,7 @@ export function FieldsView({
   const ids = fields.filter((f) => f.status !== "missing" || showMissing || open?.status === "missing").map((f) => f.id);
   // D-287: on a phone the open field's sheet steps through the same rows as J and K.
   const at = open ? ids.indexOf(open.id) : -1;
-  const step: DockStep = { prev: () => openRow(ids[at - 1]), next: () => openRow(ids[at + 1]), first: at <= 0, last: at < 0 || at === ids.length - 1, noun: "field" };
+  const step: DockStep = { prev: () => openRow(ids[at - 1]), next: () => openRow(ids[at + 1]), at, total: ids.length, noun: "field" };
 
   // J, K, Enter and Esc walk and open the rows the way every package list does (rowKeys).
   const walk = (e: KeyboardEvent) =>

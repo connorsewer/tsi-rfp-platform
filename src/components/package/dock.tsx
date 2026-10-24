@@ -25,8 +25,8 @@ import type { CitationRef } from "@/lib/extract/requirements-view";
 /** Previous and Next remount the dock for the next row; a full-height sheet stays full for it. */
 let carryFull = false;
 
-/** Previous and Next in the header on a phone: `noun` names the rows ("requirement"). */
-export type DockStep = { prev: () => void; next: () => void; first: boolean; last: boolean; noun: string };
+/** Previous and Next in the header on a phone. `at` is the open row's place in the rows shown (-1 when a filter hides it) of `total`; `noun` names them ("requirement"). */
+export type DockStep = { prev: () => void; next: () => void; at: number; total: number; noun: string };
 
 export function Dock({
   label,
@@ -141,27 +141,34 @@ export function Dock({
       )}
     >
       <div {...drag.handle} className="sticky top-0 z-10 border-b border-border bg-surface max-sm:touch-none">
+        {/* The handle is a 44 px press; the header's line sits over its lower half and lets a press between its parts through to it. */}
         <button
           type="button"
           data-grab
           onClick={() => !drag.dragged() && setFull(!full)}
           aria-label={full ? "Show the list again" : "Full height"}
           aria-expanded={full}
-          className="grid h-5 w-full place-items-center outline-none focus-visible:focus-ring sm:hidden"
+          className="flex h-11 w-full justify-center pt-2 outline-none focus-visible:focus-ring sm:hidden"
         >
           <span aria-hidden className="h-1 w-9 rounded-full bg-border-strong" />
         </button>
-        <div className="flex items-center gap-2 px-6 py-2 max-sm:px-4 max-sm:pt-0">
+        <div className="flex items-center gap-2 px-6 py-2 max-sm:pointer-events-none max-sm:-mt-6 max-sm:px-4 max-sm:*:pointer-events-auto">
           <h2 ref={heading} tabIndex={-1} className="min-w-0 truncate text-table font-semibold outline-none">
             {title}
           </h2>
+          {step && step.at >= 0 && (
+            <span className="shrink-0 text-body text-muted-foreground tabular-nums sm:hidden">
+              <span aria-hidden>· </span>
+              {step.at + 1} of {step.total}
+            </span>
+          )}
           <span className="ml-auto hidden text-meta text-tertiary @xl:inline">{hint}</span>
           {step && (
             <span className="ml-auto flex items-center sm:hidden">
-              <button type="button" onClick={go(step.prev)} disabled={step.first} aria-label={`Previous ${step.noun}`} className={cn(PRESS, "disabled:opacity-40")}>
+              <button type="button" onClick={go(step.prev)} disabled={step.at <= 0} aria-label={`Previous ${step.noun}`} className={cn(PRESS, "disabled:opacity-40")}>
                 <ChevronUp aria-hidden className="size-4" />
               </button>
-              <button type="button" onClick={go(step.next)} disabled={step.last} aria-label={`Next ${step.noun}`} className={cn(PRESS, "disabled:opacity-40")}>
+              <button type="button" onClick={go(step.next)} disabled={step.at < 0 || step.at === step.total - 1} aria-label={`Next ${step.noun}`} className={cn(PRESS, "disabled:opacity-40")}>
                 <ChevronDown aria-hidden className="size-4" />
               </button>
             </span>

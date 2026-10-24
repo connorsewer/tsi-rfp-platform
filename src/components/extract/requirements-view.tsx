@@ -381,7 +381,7 @@ export function RequirementsView({
     document.querySelector(`[data-row="${next.id}"]`)?.scrollIntoView({ block: "nearest" });
   };
   const at = open ? matches.findIndex((r) => r.id === open.id) : -1;
-  const step: DockStep = { prev: () => move(-1), next: () => move(1), first: at <= 0, last: at === matches.length - 1, noun: "requirement" };
+  const step: DockStep = { prev: () => move(-1), next: () => move(1), at, total: matches.length, noun: "requirement" };
 
   // D-100: no G here. G starts the app's "G then T" chords; the Gates filter stays a button.
   useKeys(
@@ -881,7 +881,8 @@ function Detail({
           <PassageCrop rfpId={rfpId} row={row} files={reads} rows={rows} />
           {row.scan && <WordsCheck rfpId={rfpId} row={row} confirm={confirmWords} />}
           {edit && (
-            <div className="-ml-2 flex items-center gap-1">
+            // On a phone the acts wrap rather than run off the sheet's edge, each a 44 px press (D-287, D-293).
+            <div className="-ml-2 flex flex-wrap items-center gap-1 max-sm:[&_button]:h-11">
               <RequirementDialog
                 rfpId={rfpId}
                 save={edit.save}

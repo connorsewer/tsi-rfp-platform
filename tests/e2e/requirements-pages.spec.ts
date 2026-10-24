@@ -303,6 +303,12 @@ test("on a phone a filter opens as a bottom sheet, and the open row is a sheet w
   await rows.nth(1).tap();
   const dock = page.locator("[data-dock]");
   await expect(dock).toBeVisible();
+  await expect(dock).toContainText(/\b2 of \d+/);
+  // The acts wrap inside the sheet, each a 44 px press.
+  const remove = dock.getByRole("button", { name: "Remove", exact: true });
+  const r = (await remove.boundingBox())!;
+  expect(r.x + r.width).toBeLessThanOrEqual(390);
+  expect(r.height).toBeGreaterThanOrEqual(44);
   const first = new URL(page.url()).searchParams.get("req");
   await dock.getByRole("button", { name: "Next requirement" }).tap();
   await expect.poll(() => new URL(page.url()).searchParams.get("req")).not.toBe(first);
