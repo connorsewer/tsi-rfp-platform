@@ -104,7 +104,7 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
   return (
     <div className={cn("@container/bar", className)}>
       <div className="flex flex-col gap-2 @max-xl/bar:flex-col-reverse @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
-        {filters && <div className={cn("flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents", PHONE_ROW)}>{filters}</div>}
+        {filters && <PhoneRow>{filters}</PhoneRow>}
         <div className="flex min-w-0 items-center gap-2 @3xl/bar:contents">
           {find}
           {list.length > 0 && (
@@ -115,6 +115,47 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The views and facets. On a phone (D-285) one row that scrolls sideways; its edge fades while a chip is still out of
+ * view that way, so the row says it scrolls (as the stage bar's does).
+ */
+function PhoneRow({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fade, setFade] = useState({ start: false, end: false });
+  useLayoutEffect(() => {
+    const row = ref.current;
+    if (!row) return;
+    const check = () => {
+      const scrolls = getComputedStyle(row).overflowX !== "visible";
+      const start = scrolls && row.scrollLeft > 1;
+      const end = scrolls && row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+      setFade((f) => (f.start === start && f.end === end ? f : { start, end }));
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(row);
+    row.addEventListener("scroll", check, { passive: true });
+    return () => {
+      ro.disconnect();
+      row.removeEventListener("scroll", check);
+    };
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents",
+        PHONE_ROW,
+        fade.end && !fade.start && "[mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]",
+        fade.start && !fade.end && "[mask-image:linear-gradient(to_left,black_calc(100%-32px),transparent)]",
+        fade.start && fade.end && "[mask-image:linear-gradient(to_right,transparent,black_32px,black_calc(100%-32px),transparent)]",
+      )}
+    >
+      {children}
     </div>
   );
 }

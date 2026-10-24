@@ -66,7 +66,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     // On phones the whole frame scrolls, so the header scrolls away and the stage bar sticks. That holds for
     // edge-to-edge list pages (data-page-bleed) too, or their counts and toolbar leave a sliver of list.
     // Only a page of side-by-side panes (data-page-panes, Draft) keeps its own scrolling there.
-    <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:not-has-[[data-page-panes]]:overflow-y-auto">
+    <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:scroll-pt-12 @max-xl:not-has-[[data-page-panes]]:overflow-y-auto">
       <CondenseOnScroll className="shrink-0 bg-surface">
         <TitleHandoff />
         <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} canEdit={canEdit} canWrite={signed.role !== "viewer" && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} superAdmin={signed.role === "super_admin"} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} />} />
@@ -81,7 +81,8 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
         )}
         {addToCrm && <CrmAddLine rfpId={rfp_id} canAdd={signed.role !== "viewer"} preview={previewCrmCreateAction} contacts={crmAccountContactsAction} create={createCrmRecordAction} />}
       </CondenseOnScroll>
-      {/* On phones only the stage's views stay at the top (StageBar); the stages and "Waiting on you" scroll away with the header. */}
+      {/* On phones only the stage's views stay at the top (StageBar); the stages and "Waiting on you" scroll away with the header
+          (Today carries the same acts). The frame's scroll padding keeps a row scrolled into view clear of that pinned row. */}
       <div className="sticky top-0 z-20 shrink-0 bg-surface @max-xl:contents">
         {/* A closed RFP waits on no one, so the stage bar carries no "Waiting on you". */}
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} background={lensFor(signed.role, frame.facts).background} status={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : <ChainLine status={status} act={stopAct} />} />
