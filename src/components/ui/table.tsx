@@ -24,7 +24,8 @@ import { cn } from "@/lib/utils"
  *   the line is the cell's own. The clip leaves 4 px past the edge so a focus ring still shows, and
  *   it is `clip`, not `hidden`, so a sticky header keeps sticking. This is the floor, not the fix: a
  *   column that clips at the narrowest pane wraps, truncates on purpose or drops (tests/e2e/narrow.spec.ts).
- * - `stack` (D-286): below 36rem of frame, a phone, the header goes and each row reads as a block, as Linear's
+ * - `stack` (D-286): on a phone (a screen under 40rem, not a narrow pane: a table beside the RFP's pages stays a
+ *   table), the header goes and each row reads as a block, as Linear's
  *   list does on a phone: the `stack="lead"` cell on top (the label and the row's state), `stack="body"` under it at
  *   the phone's content size, `stack="meta"` under that. `stack="pick"` holds the row's box at its start and
  *   shows only while rows are being picked (`picking`); every other cell drops there.
@@ -53,22 +54,22 @@ const INSET = {
 } as const
 
 /**
- * D-286 phone rows: what each part of a `stack` table is below 36rem of frame. The phone sizes are the type
+ * D-286 phone rows: what each part of a `stack` table is on a phone (`max-sm`, the screen). The phone sizes are the type
  * review's (content 15/22, meta 14/20, ruling C17); they stay here until the type scale gives them names.
  */
 const STACKED = {
-  table: "@max-xl:block",
-  thead: "@max-xl:hidden",
-  tbody: "@max-xl:block",
-  row: "@max-xl:grid @max-xl:grid-cols-[auto_minmax(0,1fr)] @max-xl:border-b @max-xl:border-border @max-xl:px-4 @max-xl:py-3 @max-xl:data-selected:shadow-[inset_2px_0_0_var(--activity)]",
+  table: "max-sm:block",
+  thead: "max-sm:hidden",
+  tbody: "max-sm:block",
+  row: "max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:border-b max-sm:border-border max-sm:px-4 max-sm:py-3 max-sm:data-selected:shadow-[inset_2px_0_0_var(--activity)]",
   // Every cell: its own size, no rule or padding of its own (the row has them), and the full width a table cell's
   // `max-w-0` would take away.
-  cell: "@max-xl:h-auto @max-xl:max-w-none @max-xl:border-0 @max-xl:p-0! @max-xl:shadow-none!",
-  lead: "@max-xl:col-start-2 @max-xl:block @max-xl:text-[14px] @max-xl:leading-5",
-  body: "@max-xl:col-start-2 @max-xl:mt-1 @max-xl:block @max-xl:text-[15px] @max-xl:leading-[22px]",
-  meta: "@max-xl:col-start-2 @max-xl:mt-1 @max-xl:block @max-xl:text-[14px] @max-xl:leading-5 @max-xl:text-muted-foreground",
-  pick: "@max-xl:col-start-1 @max-xl:row-span-3 @max-xl:row-start-1 @max-xl:block @max-xl:pr-3! @max-xl:pt-0.5!",
-  drop: "@max-xl:hidden",
+  cell: "max-sm:h-auto max-sm:max-w-none max-sm:border-0 max-sm:p-0! max-sm:shadow-none!",
+  lead: "max-sm:col-start-2 max-sm:block max-sm:text-[14px] max-sm:leading-5",
+  body: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-[15px] max-sm:leading-[22px]",
+  meta: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-[14px] max-sm:leading-5 max-sm:text-muted-foreground",
+  pick: "max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:block max-sm:pr-3! max-sm:pt-0.5!",
+  drop: "max-sm:hidden",
 } as const
 
 export type TableStack = "lead" | "body" | "meta" | "pick"
@@ -104,7 +105,7 @@ function Table({
   /** Fixed layout: column widths come from the header cells. */
   fixed?: boolean
   inset?: keyof typeof INSET
-  /** Phone rows below 36rem of frame (see the note at the top); cells say where they go with `stack`. */
+  /** Phone rows on a phone (see the note at the top); cells say where they go with `stack`. */
   stack?: boolean
   /** Rows are being picked: a stacked row shows its box. */
   picking?: boolean

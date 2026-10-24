@@ -4,7 +4,7 @@ import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Info, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent, type RefObject } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition, type MouseEvent, type PointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -169,7 +169,7 @@ function GateCell({ gate, narrow = false, usualClass }: { gate: RequirementView[
     return <GovernanceChip {...e} by={narrow ? undefined : (gate.decided_by ?? undefined)} title={narrow ? `Gate: ${e.label}` : undefined} />;
   }
   // Under the label there is no Gate header above it, so it names itself.
-  if (narrow) return <span className="text-meta text-muted-foreground @max-xl:text-[14px]">Open gate</span>;
+  if (narrow) return <span className="text-meta text-muted-foreground max-sm:text-[14px]">Open gate</span>;
   // The usual suggestion is said once in the count line; only a row that differs, or has an expert out, says more.
   const asked = askedLine(gate);
   const more = asked?.text ?? (gate.made_by ? `made by ${gate.made_by.name}` : gate.classification === usualClass ? null : `suggests ${encode("gate_classification", gate.classification).label.toLowerCase()}`);
@@ -197,20 +197,19 @@ const GOV_TEXT: Record<GovFamily, string> = {
 /** A kind in words, as a read gave it. */
 const A_KIND: Record<string, string> = { question: "a question to answer", instruction: "an instruction", lead_in: "a lead-in", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
 
-/** D-286: whether the list is narrow enough for phone rows (the Table's `stack` width, 36rem). */
-function usePhoneRows(ref: RefObject<HTMLElement | null>) {
-  const [phone, setPhone] = useState(false);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const check = () => setPhone(el.clientWidth < 36 * parseFloat(getComputedStyle(document.documentElement).fontSize));
-    check();
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-  return phone;
+/** D-286: whether the screen is a phone's, where the Table's `stack` sets rows (`max-sm`: under 40rem). */
+function usePhone() {
+  return useSyncExternalStore(
+    (on) => {
+      const m = window.matchMedia(PHONE);
+      m.addEventListener("change", on);
+      return () => m.removeEventListener("change", on);
+    },
+    () => window.matchMedia(PHONE).matches,
+    () => false,
+  );
 }
+const PHONE = "(width < 40rem)";
 
 /**
  * D-286: a finger held on a row for half a second calls `onLong` with the row's `data-row`. Only touch counts (a
@@ -301,8 +300,7 @@ export function RequirementsView({
   // Rows picked for "Mark as". Only a writer sees the boxes.
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   // D-286: on a phone the boxes wait until picking starts (a long press on a row, or Pick rows in More), and a tap then picks.
-  const listRef = useRef<HTMLDivElement>(null);
-  const phone = usePhoneRows(listRef);
+  const phone = usePhone();
   const [pickOn, setPickOn] = useState(false);
   const picking = pickOn || picked.size > 0;
   const stopPicking = () => {
@@ -566,7 +564,7 @@ export function RequirementsView({
       )}
 
       <div className="flex min-h-0 flex-1">
-      <div ref={listRef} className="@container relative flex min-w-0 flex-1 flex-col">
+      <div className="@container relative flex min-w-0 flex-1 flex-col">
       {edit && picking && p.filter !== "artifacts" && (
         // D-286: on a phone the bar sits at the foot of the screen, in thumb reach: the count and Clear, then the acts.
         <div
@@ -575,7 +573,7 @@ export function RequirementsView({
           className={cn(
             "flex h-10 items-center gap-x-2 overflow-hidden border-b border-border bg-selection pr-4 text-table @xl:pr-7",
             matches.length > 0 ? "absolute inset-x-0 top-px z-30" : "shrink-0",
-            "@max-xl:sticky @max-xl:top-auto @max-xl:bottom-0 @max-xl:order-last @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-y-2 @max-xl:border-t @max-xl:border-b-0 @max-xl:py-2.5 @max-xl:pb-[max(0.625rem,env(safe-area-inset-bottom))] @max-xl:text-[14px] @max-xl:shadow-[0_-8px_16px_-12px_oklch(0.2_0.03_257/.25)]",
+            "max-sm:sticky max-sm:top-auto max-sm:bottom-0 max-sm:order-last max-sm:h-auto max-sm:flex-wrap max-sm:gap-y-2 max-sm:border-t max-sm:border-b-0 max-sm:py-2.5 max-sm:pb-[max(0.625rem,env(safe-area-inset-bottom))] max-sm:text-[14px] max-sm:shadow-[0_-8px_16px_-12px_oklch(0.2_0.03_257/.25)]",
           )}
         >
           <span className="flex w-8 shrink-0 justify-center pl-3 @xl:w-12 @xl:pl-7">
@@ -585,18 +583,18 @@ export function RequirementsView({
               indeterminate={pickedShown > 0 && pickedShown < matches.length}
               onCheckedChange={() => setPicked(pickedShown === matches.length ? new Set() : new Set(matches.map((r) => r.id)))}
               // On a phone the box answers a 44 px press around it.
-              className={cn(BOX, "@max-xl:after:block @max-xl:after:-inset-[15px]")}
+              className={cn(BOX, "max-sm:after:block max-sm:after:-inset-[15px]")}
             />
           </span>
           <span aria-live="polite" className="shrink-0 font-semibold">
             {picked.size === 0 ? "Tap rows to pick them" : `${picked.size} picked`}
             {picked.size > pickedShown && <span className="font-normal text-muted-foreground"> · {picked.size - pickedShown} not shown</span>}
           </span>
-          <button type="button" onClick={stopPicking} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1 @max-xl:-my-[13px] @max-xl:px-2 @max-xl:py-[13px]")}>
+          <button type="button" onClick={stopPicking} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1 max-sm:-my-[13px] max-sm:px-2 max-sm:py-[13px]")}>
             {picked.size === 0 ? "Done" : "Clear"}
           </button>
           {picked.size > 0 && (
-          <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] @max-xl:-mr-4 @max-xl:ml-0 @max-xl:basis-full @max-xl:gap-2 @max-xl:pr-4 @max-xl:pl-4 @max-xl:[&_button]:h-11 @max-xl:[&_button]:px-3.5 @max-xl:[&_button]:text-[14px]">
+          <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] max-sm:-mr-4 max-sm:ml-0 max-sm:basis-full max-sm:gap-2 max-sm:pr-4 max-sm:pl-4 max-sm:[&_button]:h-11 max-sm:[&_button]:px-3.5 max-sm:[&_button]:text-[14px]">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
@@ -708,19 +706,19 @@ export function RequirementsView({
                     {/* Below @2xl the gate sits under the label, so the requirement gets the Gate column's width. On a phone it
                         reads beside the label ("1.04 · Open gate"), with the kind where it isn't the usual one. */}
                     {r.gate && (
-                      <span className="mt-1 block overflow-hidden font-sans @2xl:hidden @max-xl:mt-0 @max-xl:inline-flex @max-xl:items-center @max-xl:before:mx-1.5 @max-xl:before:text-tertiary @max-xl:before:content-['·']">
+                      <span className="mt-1 block overflow-hidden font-sans @2xl:hidden max-sm:mt-0 max-sm:inline-flex max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
                         <GateCell gate={r.gate} narrow />
                       </span>
                     )}
                     {varies.kind && r.kind !== usual.kind && r.kind !== "heading" && (
-                      <span className="hidden font-sans text-muted-foreground @max-xl:inline @max-xl:before:mx-1.5 @max-xl:before:text-tertiary @max-xl:before:content-['·']">{kindLabel(r)}</span>
+                      <span className="hidden font-sans text-muted-foreground max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">{kindLabel(r)}</span>
                     )}
                   </TableCell>
                   {/* Narrow panes wrap the whole requirement instead of cutting it to a few words; wide ones keep one line and the detail holds the rest. */}
                   <TableCell stack="body" className="max-w-0 @2xl:whitespace-nowrap">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 @2xl:flex-nowrap">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate @max-xl:line-clamp-3", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>{r.text}</span>
+                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate max-sm:line-clamp-3", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>{r.text}</span>
                       {/* Below @2xl the marker drops under the text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}

@@ -32,6 +32,8 @@ test("a row turns the page to its words, and the words select their row", async 
   await requirements(page);
   const pane = page.getByRole("complementary", { name: "The RFP's pages" });
   await expect(pane).toBeVisible();
+  // D-286: a list squeezed beside the pages stays a table; phone rows are for a phone's screen.
+  await expect(page.getByRole("table", { name: "Requirements" }).locator("thead")).toBeVisible();
 
   await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
   await expect(pane.getByText("page 4 of 14")).toBeVisible();
