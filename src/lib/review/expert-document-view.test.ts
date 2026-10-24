@@ -5,7 +5,6 @@ import { expert_documents, package_items, people, requirements, review_requests,
 import { openActs } from "@/lib/today/acts";
 import { sendDocument } from "./expert-document";
 import { closeDocument, documentPage, documentStatuses, finishDocument, saveDocumentAnswer } from "./expert-document-view";
-import { deskByToken } from "./review-links";
 
 // D-270: the expert's page for a document, their answers and "I'm done", and the sender's Close review.
 
@@ -39,7 +38,7 @@ function seed() {
     const sent = sendDocument(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id, actor_id: "nikki.parker", now: NOW, ...more });
     if (!sent.ok) throw new Error(sent.message);
     const token = sent.result.path!.replace(/^\/r\//, "");
-    return { ...sent.result, token, desk: deskByToken(db, token)! };
+    return { ...sent.result, token, desk: { rfp_id: sent.result.document.rfp_id, person_id: sent.result.document.person_id } };
   };
   return { db, rfp, mike, lisa, appendix, plan, art8, q, send };
 }
@@ -110,7 +109,7 @@ describe("the expert's page for a document (D-270)", () => {
     const sent = sendDocument(db, { rfp_id: art8.rfp_id, target: { heading_requirement_id: art8.requirement_id }, person_id: lisa.person_id, actor_id: "nikki.parker", now: NOW, ask_kind: "confirm_only" });
     if (!sent.ok) throw new Error(sent.message);
     const token = sent.result.path!.replace(/^\/r\//, "");
-    const page = documentPage(db, deskByToken(db, token)!, token, sent.result.document.expert_document_id)!;
+    const page = documentPage(db, sent.result.document, token, sent.result.document.expert_document_id)!;
     expect(page.confirm).toMatchObject({ kind: "gate", open: true, answer: null });
     expect(page.sections.flatMap((x) => x.rows.map((r) => r.type))).toEqual(["context"]);
     expect([page.answered, page.total]).toEqual([0, 1]);

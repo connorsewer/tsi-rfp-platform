@@ -9,10 +9,10 @@ import { fileOfRows } from "@/lib/extract/list-confirm";
 import { headingPaths, headingWords, inDocumentOrder } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
-import type { DeskRow } from "./expert-desk";
-import { deskLapsed } from "./expert-desk";
+import type { DeskScope } from "./expert-desk";
+import { expertLinkByToken, linkCovers, pageLapsed } from "./expert-page";
 import type { ExpertDocumentRow } from "./expert-document";
-import { deskByToken, entryRef } from "./review-links";
+import { entryRef } from "./review-links";
 import { recordAnswer } from "./sme";
 
 /**
@@ -65,7 +65,7 @@ export interface DocPage {
 }
 
 /** The documents sent to the person on the link's RFP, newest first. */
-export function deskDocuments(db: Db, desk: DeskRow): ExpertDocumentRow[] {
+export function deskDocuments(db: Db, desk: DeskScope): ExpertDocumentRow[] {
   return db
     .select()
     .from(expert_documents)
@@ -125,7 +125,7 @@ function itemsOf(db: Db, doc: ExpertDocumentRow, token: string): Map<string, Doc
 }
 
 /** The page for one document: its rows in the document's order, folded by its top headings. */
-export function documentPage(db: Db, desk: DeskRow, token: string, expert_document_id: string): DocPage | null {
+export function documentPage(db: Db, desk: DeskScope, token: string, expert_document_id: string): DocPage | null {
   const doc = db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, expert_document_id)).get();
   if (!doc || doc.rfp_id !== desk.rfp_id || doc.person_id !== desk.person_id) return null;
   const found = itemsOf(db, doc, token);
@@ -191,16 +191,27 @@ export function documentPage(db: Db, desk: DeskRow, token: string, expert_docume
 
 export type DocActResult = { ok: true; message: string } | { ok: false; message: string };
 
-/** Resolves the person's link for an act on a document, refusing a link that no longer opens. */
-function deskFor(db: Db, token: string, expert_document_id: string, now: Date): { desk: DeskRow; doc: ExpertDocumentRow } | { message: string } {
-  const desk = deskByToken(db, token);
-  if (!desk) return { message: "This link doesn't open anything. Ask the person who sent it." };
-  if (desk.status === "revoked") return { message: "This link was replaced. Ask the person who sent it for the new one." };
-  if (deskLapsed(desk, now)) return { message: "This link has expired. Ask the person who sent it for a new one." };
+/**
+ * The document a link opens: either the person's link for its RFP (D-212) or their link across RFPs
+ * (D-273), while it works. Null when the link doesn't reach it.
+ */
+export function documentByLink(db: Db, token: string, expert_document_id: string, now: Date = new Date()): { desk: DeskScope; doc: ExpertDocumentRow } | { message: string } {
+  const link = expertLinkByToken(db, token);
+  if (!link) return { message: "This link doesn't open anything. Ask the person who sent it." };
+  if (link.status === "revoked") return { message: "This link was replaced. Ask the person who sent it for the new one." };
+  if (pageLapsed(link, now)) return { message: "This link has expired. Ask the person who sent it for a new one." };
   const doc = db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, expert_document_id)).get();
-  if (!doc || doc.rfp_id !== desk.rfp_id || doc.person_id !== desk.person_id) return { message: "That document isn't on this link." };
+  if (!doc || !linkCovers(link, doc)) return { message: "That document isn't on this link." };
+  return { desk: { rfp_id: doc.rfp_id, person_id: doc.person_id }, doc };
+}
+
+/** Resolves the person's link for an act on a document, refusing a link that no longer opens. */
+function deskFor(db: Db, token: string, expert_document_id: string, now: Date): { desk: DeskScope; doc: ExpertDocumentRow } | { message: string } {
+  const found = documentByLink(db, token, expert_document_id, now);
+  if ("message" in found) return found;
+  const { doc } = found;
   if (doc.closed_at) return { message: `${actorName(doc.closed_by)} closed this review, so answers can't change. Ask them if something needs to.` };
-  return { desk, doc };
+  return found;
 }
 
 /**

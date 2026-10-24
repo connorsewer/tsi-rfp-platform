@@ -11,7 +11,8 @@ import { labelFixer } from "@/lib/rfp/source-label";
 import { assignQuestionOwners } from "@/lib/write/owners";
 import { GATEABLE_KINDS } from "@/lib/extract/gateable";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
-import { makeExpertRequest, openDeskFor, type DeskRow } from "./expert-desk";
+import { makeExpertRequest, openDeskFor } from "./expert-desk";
+import { openPageFor, pageLapsed } from "./expert-page";
 import { gateQuestion } from "./gate-ask";
 import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
 
@@ -21,7 +22,7 @@ import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme"
  *
  * Nothing new is routed: the rows take the person as owner (D-205), so an instruction becomes their
  * gate (D-209), and each open gate and each question goes out as its own expert question on the
- * person's one link for the RFP (D-212), in the app's words, never a model's. The `expert_documents`
+ * person's one link (D-212, D-273), in the app's words, never a model's. The `expert_documents`
  * row only groups them, so the link can show them together in the document's order. A file not read
  * for requirements has no rows: it goes as one gate row the sender adds ("Accept <file> as written"),
  * which the compliance matrix holds open until someone decides it, with the file to open beside it.
@@ -187,7 +188,8 @@ export interface DocumentSent {
   /** Rows left with their owners. */
   left: string[];
   path: string | null;
-  desk: DeskRow;
+  /** When the person's link stops working, unless more is routed to them first. */
+  expires_at: string;
   replaced: boolean;
   review_ids: string[];
   due_at: string | null;
@@ -263,7 +265,7 @@ export function sendDocument(
           .all()
           .map((g) => [g.requirement_id, g] as const),
       );
-      let desk: DeskRow | null = null;
+      let expires_at: string | null = null;
       let path: string | null = null;
       let replaced = false;
       let due_at: string | null = null;
@@ -303,7 +305,7 @@ export function sendDocument(
         const link = makeExpertRequest(db, { target_type: "sme_question", target_id: drafted.sme_question_id, reviewer_person_id: plan.person.person_id, requested_by: input.actor_id, requested_action: words.subject, due_at: approved.question.due_at, now: input.now });
         if (!link.ok) throw new Error(link.message);
         review_ids.push(link.request.review_id);
-        desk = link.desk;
+        expires_at = link.expires_at;
         // A link made earlier in this send is the one they get.
         path ??= link.path;
         replaced ||= link.replaced;
@@ -328,12 +330,14 @@ export function sendDocument(
           .set({ expert_document_id: document.expert_document_id })
           .where(and(eq(sme_questions.rfp_id, input.rfp_id), eq(sme_questions.sme_person_id, plan.person.person_id), inArray(sme_questions.requirement_id, joining), inArray(sme_questions.status, [...OPEN])))
           .run();
-      if (!desk) {
+      if (!expires_at) {
         // Only questions already out to them: their link has them, so the document goes on it as it is.
-        desk = openDeskFor(db, input.rfp_id, plan.person.person_id);
-        if (!desk) throw new Error(`${plan.person.name} has no open link for this RFP. Send one of the questions again to make one.`);
+        const page = openPageFor(db, plan.person.person_id);
+        const desk = openDeskFor(db, input.rfp_id, plan.person.person_id);
+        expires_at = page && !pageLapsed(page, input.now) ? page.expires_at : (desk?.expires_at ?? null);
+        if (!expires_at) throw new Error(`${plan.person.name} has no open expert link. Send one of the questions again to make one.`);
       }
-      return { document, person: plan.person, sent: asks.length, joined: joining.length, left: others === "leave" && !confirming ? plan.owned_elsewhere.map((o) => o.label) : [], path, desk, replaced, review_ids, due_at };
+      return { document, person: plan.person, sent: asks.length, joined: joining.length, left: others === "leave" && !confirming ? plan.owned_elsewhere.map((o) => o.label) : [], path, expires_at, replaced, review_ids, due_at };
     });
     return { ok: true, result };
   } catch (err) {

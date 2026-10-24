@@ -4,22 +4,16 @@ import { LINK_ALONE } from "@/components/tsi/text-link";
 import { weekdayMonthDay } from "@/lib/format/date";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import {
-  deskEntries,
-  deskHeader,
-  deskLapsed,
-  type DeskEntry,
-  type DeskRow,
-} from "@/lib/review/expert-desk";
+import { deskHeader, deskLapsed, type DeskEntry, type DeskRow } from "@/lib/review/expert-desk";
 import { resolveReviewLink } from "@/lib/review/review-links";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { eq } from "drizzle-orm";
 import { ReviewEntry } from "./entry-view";
 import { DocumentAnswers } from "./document-answers";
-import { deskDocuments, documentPage } from "@/lib/review/expert-document-view";
-import { sme_questions } from "@/lib/domain/schema";
-import { inArray } from "drizzle-orm";
+import { documentByLink, documentPage, type DocPage } from "@/lib/review/expert-document-view";
+import { pageSections, rfpSection, waiting, type DocRow, type RfpSection } from "@/lib/review/expert-page-view";
+import { pageLapsed, type PageRow } from "@/lib/review/expert-page";
 import { monthDay } from "@/lib/format/date";
 import { Frame, Notice, firstName, isPast } from "./frame";
 
@@ -65,35 +59,15 @@ export function ExpertLinkPage({
   }
   if (doc) {
     const page = documentPage(db, desk, token, doc);
-    if (page)
-      return (
-        <Frame kind="Document review">
-          <a href={`/r/${token}`} className={cn(LINK_ALONE, "w-fit text-meta")}>
-            ‹ Everything on your link
-          </a>
-          <DocumentAnswers
-            token={token}
-            documentId={page.document.expert_document_id}
-            title={page.document.title}
-            rfpName={page.rfp_name}
-            personName={page.person_name}
-            sender={page.sender}
-            due={page.due_at ? weekdayMonthDay(page.due_at) : null}
-            sections={page.sections}
-            confirm={page.confirm}
-            answered={page.answered}
-            total={page.total}
-            file={page.file}
-            closed={page.document.closed_at ? { by: actorName(page.document.closed_by), on: monthDay(page.document.closed_at) } : null}
-            finished={!!page.document.finished_at}
-          />
-        </Frame>
-      );
+    if (page) return <DocumentView token={token} page={page} />;
   }
-  const entries = deskEntries(db, desk, token);
-  const picked = entry
-    ? entries.find((e) => e.path.endsWith(`?entry=${entry}`))
-    : undefined;
+  const rfp = db
+    .select({ name: rfp_opportunities.rfp_name, due: rfp_opportunities.submission_deadline, zone: rfp_opportunities.submission_timezone })
+    .from(rfp_opportunities)
+    .where(eq(rfp_opportunities.rfp_id, desk.rfp_id))
+    .get();
+  const section = rfpSection(db, desk, token, { name: rfp?.name ?? "this RFP", due: rfp?.due ?? null, zone: rfp?.zone ?? null });
+  const picked = entry ? section.entries.find((e) => e.path.endsWith(`?entry=${entry}`)) : undefined;
   if (picked) {
     const link = resolveReviewLink(db, picked.token);
     if (link.state !== "unknown")
@@ -102,16 +76,39 @@ export function ExpertLinkPage({
           db={db}
           token={picked.token}
           link={link}
-          nav={{ packet: token, entries, index: picked.index, expert: true }}
+          nav={{ packet: token, entries: section.entries, index: picked.index, expert: true }}
         />
       );
   }
-  return (
-    <ExpertList db={db} desk={desk} token={token} entries={entries} requester={requester} />
-  );
+  return <ExpertList db={db} desk={desk} token={token} section={section} requester={requester} />;
 }
 
-const waiting = (e: DeskEntry) => e.link.state === "open" && !e.link.superseded;
+/** D-270: a document sent whole, on its own page, with the way back to everything on the link. */
+function DocumentView({ token, page }: { token: string; page: DocPage }) {
+  return (
+    <Frame kind="Document review">
+      <a href={`/r/${token}`} className={cn(LINK_ALONE, "w-fit text-meta")}>
+        ‹ Everything on your link
+      </a>
+      <DocumentAnswers
+        token={token}
+        documentId={page.document.expert_document_id}
+        title={page.document.title}
+        rfpName={page.rfp_name}
+        personName={page.person_name}
+        sender={page.sender}
+        due={page.due_at ? weekdayMonthDay(page.due_at) : null}
+        sections={page.sections}
+        confirm={page.confirm}
+        answered={page.answered}
+        total={page.total}
+        file={page.file}
+        closed={page.document.closed_at ? { by: actorName(page.document.closed_by), on: monthDay(page.document.closed_at) } : null}
+        finished={!!page.document.finished_at}
+      />
+    </Frame>
+  );
+}
 
 function stateOf(e: DeskEntry): string {
   if (e.link.state === "completed") return "Done";
@@ -122,61 +119,16 @@ function stateOf(e: DeskEntry): string {
     : "Waiting";
 }
 
-function ExpertList({
-  db,
-  desk,
-  token,
-  entries: all,
-  requester,
-}: {
-  db: Db;
-  desk: DeskRow;
-  token: string;
-  entries: DeskEntry[];
-  requester: string;
-}) {
-  // D-270: a document's items show on its own page, so the list shows the document once.
-  const docs = deskDocuments(db, desk);
-  const inDocs = docs.length
-    ? db
-        .select({ id: sme_questions.sme_question_id, doc: sme_questions.expert_document_id, answer: sme_questions.answer_text, status: sme_questions.status })
-        .from(sme_questions)
-        .where(inArray(sme_questions.expert_document_id, docs.map((d) => d.expert_document_id)))
-        .all()
-        .filter((q) => q.status !== "withdrawn")
-    : [];
-  const docOf = new Set(inDocs.map((q) => q.id));
-  const entries = all.filter((e) => !(e.link.state !== "unknown" && e.link.request.target_type === "sme_question" && docOf.has(e.link.request.target_id)));
-  const docRows = docs.map((d) => {
-    const mine = inDocs.filter((q) => q.doc === d.expert_document_id);
-    const answered = mine.filter((q) => q.answer?.trim()).length;
-    return { doc: d, answered, total: mine.length, open: !d.closed_at && answered < mine.length };
-  });
-  const rfp = db
-    .select({
-      name: rfp_opportunities.rfp_name,
-      due: rfp_opportunities.submission_deadline,
-      zone: rfp_opportunities.submission_timezone,
-    })
-    .from(rfp_opportunities)
-    .where(eq(rfp_opportunities.rfp_id, desk.rfp_id))
-    .get();
-  const name = deskHeader(db, desk) ?? "the named reviewer";
-  const todo = entries.filter(waiting);
-  const docTodo = docRows.filter((d) => d.open);
-  const things = todo.length + docTodo.length;
-  const rest = entries.filter((e) => !waiting(e));
-  const row = (e: DeskEntry) => (
-    <li
-      key={e.token}
-      className="flex flex-col gap-1 px-4 py-3 text-body sm:flex-row sm:items-center sm:gap-3"
-    >
+function EntryRow({ e, rfp }: { e: DeskEntry; rfp?: string }) {
+  return (
+    <li className="flex flex-col gap-1 px-4 py-3 text-body sm:flex-row sm:items-center sm:gap-3">
       <span className="min-w-0 flex-1">
         <a href={e.path} className={cn(LINK_ALONE, "line-clamp-2")}>
           {e.title}
         </a>
         <span className="block text-meta text-muted-foreground">
           {e.kind === "question" ? "Question" : "Answer to check"}
+          {rfp ? ` · ${rfp}` : ""}
         </span>
       </span>
       <span
@@ -189,6 +141,40 @@ function ExpertList({
       </span>
     </li>
   );
+}
+
+function DocRowView({ row: { doc: d, answered, total, open }, token }: { row: DocRow; token: string }) {
+  return (
+    <li className="flex flex-col gap-1 px-4 py-3 text-body sm:flex-row sm:items-center sm:gap-3">
+      <span className="min-w-0 flex-1">
+        <a href={`/r/${token}?doc=${d.expert_document_id}`} className={cn(LINK_ALONE, "line-clamp-2")}>
+          {d.title}
+        </a>
+        <span className="block text-meta text-muted-foreground">{d.ask_kind === "confirm_only" ? "Confirm TSI can comply" : "The whole document, in order"}</span>
+      </span>
+      <span className={cn("shrink-0 text-meta tabular-nums sm:text-body", open ? "text-foreground" : "text-muted-foreground")}>
+        {d.closed_at ? "Closed" : `${answered} of ${total} answered`}
+      </span>
+    </li>
+  );
+}
+
+function ExpertList({
+  db,
+  desk,
+  token,
+  section,
+  requester,
+}: {
+  db: Db;
+  desk: DeskRow;
+  token: string;
+  section: RfpSection;
+  requester: string;
+}) {
+  const name = deskHeader(db, desk) ?? "the named reviewer";
+  const { docs: docRows, todo, done: rest, things } = section;
+  const docTodo = docRows.filter((d) => d.open);
   return (
     <Frame>
       <header className="flex flex-col gap-1.5">
@@ -198,9 +184,9 @@ function ExpertList({
             : `Your link from ${requester} at TSI`}
         </h1>
         <p className="text-body text-muted-foreground">
-          For {firstName(name)} · {rfp?.name ?? "this RFP"}
-          {rfp?.due
-            ? ` · RFP due ${formatDeadlineTime(rfp.due, rfp.zone)}`
+          For {firstName(name)} · {section.name}
+          {section.due
+            ? ` · RFP due ${formatDeadlineTime(section.due, section.zone)}`
             : ""}
         </p>
         <p className="text-meta text-pretty text-tertiary">
@@ -212,26 +198,14 @@ function ExpertList({
       {docRows.length > 0 && (
         <Card id="docs-h" title="Documents to review" meta={docRows.length}>
           <ol className="flex flex-col divide-y divide-divider">
-            {docRows.map(({ doc: d, answered, total, open }) => (
-              <li key={d.expert_document_id} className="flex flex-col gap-1 px-4 py-3 text-body sm:flex-row sm:items-center sm:gap-3">
-                <span className="min-w-0 flex-1">
-                  <a href={`/r/${token}?doc=${d.expert_document_id}`} className={cn(LINK_ALONE, "line-clamp-2")}>
-                    {d.title}
-                  </a>
-                  <span className="block text-meta text-muted-foreground">{d.ask_kind === "confirm_only" ? "Confirm TSI can comply" : "The whole document, in order"}</span>
-                </span>
-                <span className={cn("shrink-0 text-meta tabular-nums sm:text-body", open ? "text-foreground" : "text-muted-foreground")}>
-                  {d.closed_at ? "Closed" : `${answered} of ${total} answered`}
-                </span>
-              </li>
-            ))}
+            {docRows.map((d) => <DocRowView key={d.doc.expert_document_id} row={d} token={token} />)}
           </ol>
         </Card>
       )}
       {todo.length > 0 ? (
         <Card id="todo-h" title="Waiting for you" meta={todo.length}>
           <ol className="flex flex-col divide-y divide-divider">
-            {todo.map(row)}
+            {todo.map((e) => <EntryRow key={e.token} e={e} />)}
           </ol>
         </Card>
       ) : docTodo.length ? null : (
@@ -242,7 +216,97 @@ function ExpertList({
       {rest.length > 0 && (
         <Card id="rest-h" title="Done or closed" meta={rest.length}>
           <ol className="flex flex-col divide-y divide-divider">
-            {rest.map(row)}
+            {rest.map((e) => <EntryRow key={e.token} e={e} />)}
+          </ol>
+        </Card>
+      )}
+    </Frame>
+  );
+}
+
+/**
+ * D-273. An expert's one link across RFPs: a card per RFP with something waiting, soonest due first,
+ * and what they finished in the last 30 days under them. `?entry=<id>` and `?doc=<id>` open one item
+ * as on an RFP's link, with the way back to this page and on to the next on the same RFP.
+ */
+export function ExpertPageLink({ db, page, token, entry, doc = null }: { db: Db; page: PageRow; token: string; entry: string | null; doc?: string | null }) {
+  const requester = firstName(actorName(page.created_by));
+  if (page.status === "revoked") {
+    return (
+      <Frame kind="Expert link">
+        <Notice title="This link stopped working.">Ask {requester} at TSI for a new one.</Notice>
+      </Frame>
+    );
+  }
+  if (pageLapsed(page)) {
+    return (
+      <Frame kind="Expert link">
+        <Notice title="This link has expired.">
+          It stopped working on {formatDateTime(page.expires_at)}. Ask {requester} at TSI for a new one.
+        </Notice>
+      </Frame>
+    );
+  }
+  if (doc) {
+    const found = documentByLink(db, token, doc);
+    const view = "message" in found ? null : documentPage(db, found.desk, token, doc);
+    if (view) return <DocumentView token={token} page={view} />;
+  }
+  const sections = pageSections(db, page, token);
+  if (entry) {
+    for (const s of sections) {
+      const picked = s.entries.find((e) => e.path.endsWith(`?entry=${entry}`));
+      const link = picked ? resolveReviewLink(db, picked.token) : null;
+      if (picked && link && link.state !== "unknown") return <ReviewEntry db={db} token={picked.token} link={link} nav={{ packet: token, entries: s.entries, index: picked.index, expert: true }} />;
+    }
+  }
+  const name = deskHeader(db, page) ?? "you";
+  const waitingOn = sections.filter((s) => s.things);
+  const things = waitingOn.reduce((n, s) => n + s.things, 0);
+  const done = sections.flatMap((s) => [
+    ...s.docs.filter((d) => !d.open).map((d) => ({ kind: "doc" as const, d, rfp: s.name })),
+    ...s.done.map((e) => ({ kind: "entry" as const, e, rfp: s.name })),
+  ]);
+  return (
+    <Frame kind="Expert link">
+      <header className="flex flex-col gap-1.5">
+        <h1 className="text-title font-semibold text-pretty">
+          {things ? `TSI has ${things === 1 ? "1 thing" : `${things} things`} for you` : "Nothing is waiting for you"}
+        </h1>
+        <p className="text-body text-muted-foreground">
+          For {firstName(name)}
+          {waitingOn.length > 1 ? ` · ${waitingOn.length} RFPs` : ""} · works until {weekdayMonthDay(page.expires_at)}
+        </p>
+        <p className="text-meta text-pretty text-tertiary">
+          Everything TSI asks you, on any RFP, comes to this one link, so keep it. Open each item and reply in your own
+          words. No account is needed. Only TSI sees your replies, and nothing here reaches the buyer. The date moves out
+          each time TSI sends you more.
+        </p>
+      </header>
+      {waitingOn.map((s) => (
+        <Card
+          key={s.rfp_id}
+          id={`rfp-${s.rfp_id}`}
+          title={s.name}
+          meta={s.due ? `RFP due ${formatDeadlineTime(s.due, s.zone)}` : undefined}
+        >
+          <ol className="flex flex-col divide-y divide-divider">
+            {s.docs.filter((d) => d.open).map((d) => <DocRowView key={d.doc.expert_document_id} row={d} token={token} />)}
+            {s.todo.map((e) => <EntryRow key={e.token} e={e} />)}
+          </ol>
+        </Card>
+      ))}
+      {!waitingOn.length && (
+        <Notice level={2} title="You're all caught up.">
+          Anything TSI sends you next shows here.
+        </Notice>
+      )}
+      {done.length > 0 && (
+        <Card id="done-h" title="Done in the last 30 days" meta={done.length}>
+          <ol className="flex flex-col divide-y divide-divider">
+            {done.map((x) =>
+              x.kind === "doc" ? <DocRowView key={x.d.doc.expert_document_id} row={x.d} token={token} /> : <EntryRow key={x.e.token} e={x.e} rfp={x.rfp} />,
+            )}
           </ol>
         </Card>
       )}

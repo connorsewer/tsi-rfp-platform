@@ -148,7 +148,7 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
               <DialogHeader>
                 <DialogTitle>A new link for {asking.person.name}?</DialogTitle>
                 <DialogDescription className="text-pretty">
-                  For when {first(asking.person.name)} lost theirs. Their earlier link for this RFP stops working, for everything on it; the new one opens all of it, answers kept.
+                  For when {first(asking.person.name)} lost theirs. Their earlier link stops working, for everything on it on every RFP; the new one opens all of it, answers kept.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>

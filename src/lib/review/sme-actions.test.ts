@@ -375,10 +375,10 @@ describe("an expert question's due date, link and answer", () => {
     const first = await runAction(SEND, atButton, { rfp_id: s.rfp_id, sme_question_id: one, sme_person_id: null }, { db: s.db });
     expect(first).toMatchObject({ ok: true, path: expect.stringMatching(/^\/r\//) });
     expect(await SEND.preview!({ rfp_id: s.rfp_id, sme_question_id: two, sme_person_id: null }, { db: s.db, principal: atButton })).toMatchObject({
-      says: "Approve sending the expert question to Neil Brooks about 4.2, under your name, and put it on their link for this RFP, which they already have",
+      says: "Approve sending the expert question to Neil Brooks about 4.2, under your name, and put it on their expert link, which they already have",
     });
     const second = await runAction(SEND, atButton, { rfp_id: s.rfp_id, sme_question_id: two, sme_person_id: null }, { db: s.db });
-    expect(second).toMatchObject({ ok: true, message: expect.stringContaining("On Neil Brooks's link for this RFP now") });
+    expect(second).toMatchObject({ ok: true, message: expect.stringContaining("On Neil Brooks's expert link now") });
     expect(second).not.toHaveProperty("path");
     expect(s.db.select().from(S.expert_desks).all()).toHaveLength(1);
     expect(s.db.select().from(S.review_requests).all()).toHaveLength(2);
@@ -406,11 +406,11 @@ describe("an expert question's due date, link and answer", () => {
     const { asAsk } = turnOf(s.db, s.rfp_id);
     expect(SEND.person).toEqual([]);
     expect(await SEND.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db, principal: asAsk })).toMatchObject({
-      says: "Approve sending the expert question to Neil Brooks about 4.2, under your name, and put it on their link for this RFP, shown once to paste",
+      says: "Approve sending the expert question to Neil Brooks about 4.2, under your name, and put it on their expert link, shown once to paste",
       versions: { [`sme_questions:${s.id}`]: expect.any(String) },
     });
     await runAction(SEND, atButton, { rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db });
-    expect(await SEND.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db, principal: asAsk })).toMatchObject({ says: "Make a new link for the expert question to Neil Brooks about 4.2, shown once to paste. Their earlier link for this RFP stops working" });
+    expect(await SEND.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db, principal: asAsk })).toMatchObject({ says: "Make a new link for the expert question to Neil Brooks about 4.2, shown once to paste. Their earlier link stops working, for everything on it, on every RFP" });
     s.db.update(S.sme_questions).set({ status: "withdrawn" }).run();
     expect(await SEND.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "This question is withdrawn. It needs no link." });
   });

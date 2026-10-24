@@ -34,6 +34,7 @@ import { NOTE_ACTIONS } from "@/lib/ask-notes/actions";
 import { EXHIBIT_ACTIONS } from "@/lib/exhibits/actions";
 import { FEEDBACK_ACTIONS } from "@/lib/feedback/actions";
 import { EXPERT_DOCUMENT_ACTIONS } from "@/lib/review/expert-document-actions";
+import { EXPERT_PAGE_ACTIONS } from "@/lib/review/expert-page-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -80,6 +81,7 @@ export const REGISTRY = {
   ...EXHIBIT_ACTIONS,
   ...FEEDBACK_ACTIONS,
   ...EXPERT_DOCUMENT_ACTIONS,
+  ...EXPERT_PAGE_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

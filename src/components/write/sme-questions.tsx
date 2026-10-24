@@ -196,8 +196,8 @@ export function ApproveDispatch({
           </>
         )}{" "}
         {row.link.has
-          ? `and puts it on ${row.person ? `${firstName(row.person.name)}\u2019s` : "their"} link for this RFP, which they already have. It doesn\u2019t send anything.`
-          : `and makes ${row.person ? `${firstName(row.person.name)}\u2019s` : "their"} link for this RFP, which they can answer from on any device. ${emailOn ? "The app emails them the question and the link." : "It doesn\u2019t send anything: you paste the link."}`}
+          ? `and puts it on ${row.person ? `${firstName(row.person.name)}\u2019s` : "their"} expert link, which they already have. It doesn\u2019t send anything.`
+          : `and makes ${row.person ? `${firstName(row.person.name)}\u2019s` : "their"} expert link, which they can answer from on any device. ${emailOn ? "The app emails them the question and the link." : "It doesn\u2019t send anything: you paste the link."}`}
       </p>
       {row.marked && (
         <p className={HELP}>
@@ -661,7 +661,7 @@ function ExpertEditor({
           ? "They go on People with this name and email, with no sign-in."
           : row.status === "pending_dispatch_approval"
             ? "The question stays as written and waits for your approval."
-            : "A link already made was for the earlier expert and stops working. If they have a link for this RFP, it goes on that."}
+            : "A link already made was for the earlier expert and stops working. If they have an expert link, it goes on that."}
       </p>
       <div className="flex items-center gap-2">
         <SubmitButton
@@ -1156,8 +1156,8 @@ export function SmeQuestions({
                             {open.link.on && (
                               <p className="mt-1 text-meta text-muted-foreground">
                                 It&rsquo;s on {firstName(open.person.name)}
-                                &rsquo;s link for this RFP. A new link replaces
-                                the one they have, which stops working, so
+                                &rsquo;s expert link. A new link replaces
+                                the one they have, which stops working for every RFP, so
                                 you&rsquo;d send them the new one.
                               </p>
                             )}

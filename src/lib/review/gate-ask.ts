@@ -10,7 +10,7 @@ import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme"
 
 /**
  * D-235. Open gates to the experts who own them, from Triage (Nikki, 10-15 call). Each gate becomes an
- * expert question on its owner's one link for the RFP (D-212): "can TSI meet this as written?". The
+ * expert question on its owner's one link (D-212, D-273): "can TSI meet this as written?". The
  * question's words are the app's, never a model's, so a gate goes out exactly as the RFP put it. The
  * person who presses approves sending, as on Review. The expert's answer comes back on the question
  * and shows on the gate; deciding the gate stays a person's act on its own form.
@@ -27,6 +27,8 @@ export interface GateAskSent {
   /** The link, once, when this press made it; null when the gates went on a link they already have. */
   path: string | null;
   desk: DeskRow;
+  /** When the person's link stops working, unless more is routed to them first. */
+  expires_at: string;
   replaced: boolean;
   review_ids: string[];
   /** The first question's words, for an email. */
@@ -167,6 +169,7 @@ export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: str
           // A link made for this person earlier in this press is the one they get.
           sent.path ??= link.path;
           sent.desk = link.desk;
+          sent.expires_at = link.expires_at;
         } else
           byPerson.set(person.person_id, {
             person_id: person.person_id,
@@ -174,6 +177,7 @@ export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: str
             labels: [label],
             path: link.path,
             desk: link.desk,
+            expires_at: link.expires_at,
             replaced: link.replaced,
             review_ids: [link.request.review_id],
             topic: words.subject,

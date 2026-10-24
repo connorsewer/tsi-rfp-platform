@@ -9,6 +9,7 @@ import { labelFixer } from "@/lib/rfp/source-label";
 import type { PacketEntry } from "@/lib/library/recheck-packets";
 import { createReviewRequest, DESK_TARGETS, entryRef, hashToken, resolveReviewLink, reviewPath, type ReviewRequestRow } from "./review-links";
 import { setQuestionExpert, type ExpertUpdate } from "./sme";
+import { hasOpenPage, routeToPage, type PageRow } from "./expert-page";
 
 /**
  * D-212. One expert link per person per RFP. The person gets a single link that lists every expert
@@ -21,6 +22,9 @@ import { setQuestionExpert, type ExpertUpdate } from "./sme";
  */
 
 export type DeskRow = typeof expert_desks.$inferSelect;
+
+/** What a list of one RFP's items for one person needs: either kind of link reaches the same rows. */
+export type DeskScope = Pick<DeskRow, "rfp_id" | "person_id">;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -46,6 +50,7 @@ function carryExpiry(db: Db, desk: DeskRow) {
     .run();
 }
 
+/** D-273: a desk made now is the RFP's record only; its token is never shown, since the person's link across RFPs opens it. */
 function newDesk(db: Db, input: { rfp_id: string; person_id: string; created_by: string; now: Date; replaces?: DeskRow }) {
   const token = randomBytes(32).toString("base64url");
   const expires_at = new Date(input.now.getTime() + policy.sme.review_link_expiry_days.value * DAY_MS).toISOString();
@@ -68,26 +73,32 @@ function newDesk(db: Db, input: { rfp_id: string; person_id: string; created_by:
     // Never the token: the event log is readable by anyone who can see the RFP.
     metadata: { person_id: desk.person_id, expires_at, ...(input.replaces ? { replaced_desk_id: input.replaces.desk_id } : {}) },
   });
-  return { desk, token };
+  return { desk };
 }
 
 export type ExpertRequestResult =
   | {
       ok: true;
       request: ReviewRequestRow;
+      /** The RFP's record of what is routed to the person on it (D-212); its own token is never shown now. */
       desk: DeskRow;
+      /** D-273: the person's one link across RFPs, which opens it. */
+      page: PageRow;
+      /** When the person's link stops working, unless more is routed to them first. */
+      expires_at: string;
       /** The link, once, when this made or replaced it. Null when the item went on a link the person already has. */
       token: string | null;
       path: string | null;
-      /** The item was already routed to them and open: nothing new was added, and the link was replaced instead. */
+      /** An earlier link of theirs stopped working: the item was already out to them, so a new link replaced it, or theirs had lapsed. */
       replaced: boolean;
     }
   | { ok: false; message: string };
 
 /**
- * Routes one expert question or answer review to a person on its RFP. Their link on that RFP gets it,
- * and is made when they have none. Asked again for an item that is already out to them, it replaces their link, so
- * the person who lost it gets a new one; the link it replaces stops working.
+ * Routes one expert question or answer review to a person on its RFP. It goes on the RFP's desk (the
+ * record, D-212) and on the person's one link across RFPs (D-273), which is made when they have none.
+ * Asked again for an item that is already out to them, it replaces their link, so the person who lost
+ * it gets a new one; the link it replaces stops working.
  */
 export function makeExpertRequest(
   db: Db,
@@ -127,19 +138,19 @@ export function makeExpertRequest(
       if (!request.rfp_id) throw new Error("This item isn't on an RFP.");
       const existing = openDeskFor(db, request.rfp_id, input.reviewer_person_id);
       let desk: DeskRow;
-      let token: string | null = null;
       if (!existing) {
-        ({ desk, token } = newDesk(db, { rfp_id: request.rfp_id, person_id: input.reviewer_person_id, created_by: input.requested_by, now }));
+        ({ desk } = newDesk(db, { rfp_id: request.rfp_id, person_id: input.reviewer_person_id, created_by: input.requested_by, now }));
       } else if (already || deskLapsed(existing, now)) {
         db.update(expert_desks).set({ status: "revoked", revoked_by: input.requested_by, revoked_at: now.toISOString() }).where(eq(expert_desks.desk_id, existing.desk_id)).run();
-        ({ desk, token } = newDesk(db, { rfp_id: request.rfp_id, person_id: input.reviewer_person_id, created_by: input.requested_by, now, replaces: existing }));
+        ({ desk } = newDesk(db, { rfp_id: request.rfp_id, person_id: input.reviewer_person_id, created_by: input.requested_by, now, replaces: existing }));
       } else {
         const expires_at = request.expires_at > existing.expires_at ? request.expires_at : existing.expires_at;
         desk = db.update(expert_desks).set({ expires_at }).where(eq(expert_desks.desk_id, existing.desk_id)).returning().get();
       }
       carryExpiry(db, desk);
+      const routed = routeToPage(db, { person_id: input.reviewer_person_id, requested_by: input.requested_by, expires_at: desk.expires_at, replace: already, now });
       request = db.select().from(review_requests).where(eq(review_requests.review_id, request.review_id)).get()!;
-      return { ok: true as const, request, desk, token, path: token ? reviewPath(token) : null, replaced: !!existing && !!token };
+      return { ok: true as const, request, desk, page: routed.page, expires_at: routed.page.expires_at, token: routed.token, path: routed.path, replaced: routed.replaced };
     });
   } catch (err) {
     return { ok: false, message: (err as Error).message };
@@ -153,11 +164,10 @@ export function moveQuestionToExpert(db: Db, input: { sme_question_id: string; s
   const moved = setQuestionExpert(db, input);
   if (!moved.ok) return moved;
   const q = moved.question;
-  // Out to the earlier expert (dispatch approved) and the new one already has a link on this RFP: it goes on that link.
+  // Out to the earlier expert (dispatch approved) and the new one already has a link: it goes on that link.
   const out = !!q.dispatch_approved_at && q.status !== "pending_dispatch_approval";
-  const desk = out && moved.changed ? openDeskFor(db, q.rfp_id, input.sme_person_id) : null;
   // A lapsed link is never revived: the approver makes a fresh one.
-  if (!desk || deskLapsed(desk, input.now ?? new Date())) return { ...moved, onto_link: false };
+  if (!out || !moved.changed || !hasOpenPage(db, input.sme_person_id, input.now ?? new Date())) return { ...moved, onto_link: false };
   const made = makeExpertRequest(db, {
     target_type: "sme_question",
     target_id: q.sme_question_id,
@@ -178,7 +188,7 @@ export interface DeskEntry extends PacketEntry {
 }
 
 /** What the person's link lists: every open and answered item routed to them on the RFP, open ones first by due date. */
-export function deskEntries(db: Db, desk: DeskRow, token: string, now: Date = new Date()): DeskEntry[] {
+export function deskEntries(db: Db, desk: DeskScope, token: string, now: Date = new Date()): DeskEntry[] {
   const rows = db
     .select()
     .from(review_requests)
@@ -218,13 +228,13 @@ export function deskEntries(db: Db, desk: DeskRow, token: string, now: Date = ne
 }
 
 /** Who the link is for and which RFP, for its header. */
-export function deskHeader(db: Db, desk: DeskRow) {
+export function deskHeader(db: Db, desk: Pick<DeskRow, "person_id">) {
   return db.select({ name: people.name }).from(people).where(eq(people.person_id, desk.person_id)).get()?.name ?? null;
 }
 
 /** What the person who passed a question on reads after. Shared by the page's button and Ask's card. */
 export function expertMovedMessage(moved: MovedQuestion): string {
   if (!moved.changed) return "They're already the one asked.";
-  if (moved.onto_link) return `Passed on, and it's on their link for this RFP now.${moved.links_stopped ? " The earlier link for it stopped working." : ""}`;
+  if (moved.onto_link) return `Passed on, and it's on their expert link now.${moved.links_stopped ? " The earlier link for it stopped working." : ""}`;
   return moved.links_stopped ? "Passed on. The earlier link stopped working, so make a new one for them." : "Passed on.";
 }
