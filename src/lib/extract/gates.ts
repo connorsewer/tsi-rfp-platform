@@ -1,6 +1,6 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { facts_registry, requirement_gates, requirements } from "@/lib/domain/schema";
+import { facts_registry, requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { gateAssessorTask } from "@/lib/ai-gateway/tasks/gate-assessor";
@@ -204,6 +204,8 @@ export interface DecideGateInput {
   notes?: string;
   /** Ties several dispositions recorded in one act together (Today's "record the likely passes"). Defaults to the RFP id. */
   correlation_id?: string;
+  /** D-271: recorded because every expert asked said TSI meets it, not on the gate form. */
+  source?: "experts";
 }
 
 export interface DecideGateResult {
@@ -238,8 +240,45 @@ export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
     previous_state: gate.final_disposition,
     new_state: input.final_disposition,
     reason: input.notes?.trim() || null,
-    metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification },
+    metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification, ...(input.source ? { source: input.source } : {}) },
   });
 
+  return { ok: true, previous: gate.final_disposition };
+}
+
+/** D-271: whether the gate's standing disposition is a pass the experts' verdicts recorded, rather than a person on the gate form. */
+export function passedByExperts(db: Db, gate: typeof requirement_gates.$inferSelect): boolean {
+  if (gate.final_disposition !== "pass") return false;
+  const last = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "requirement_gate.disposition_recorded"), eq(workflow_events.related_object_id, gate.gate_id)))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  return (last?.metadata as { source?: string } | null)?.source === "experts";
+}
+
+/**
+ * D-271: an expert who said TSI meets a gate now says it can't (or a new expert is waiting), so a pass
+ * the experts recorded opens again. A disposition a person recorded on the gate form is never touched.
+ */
+export function reopenExpertPass(db: Db, input: { gate_id: string; actor_id: string; reason: string }): DecideGateResult {
+  const gate = db.select().from(requirement_gates).where(eq(requirement_gates.gate_id, input.gate_id)).get();
+  if (!gate) return { ok: false, error: "That gate is gone." };
+  if (!passedByExperts(db, gate)) return { ok: false, error: "Only a pass the experts recorded opens again on its own." };
+  db.update(requirement_gates).set({ final_disposition: "unresolved", decided_by: null, decided_at: null, decision_notes: null }).where(eq(requirement_gates.gate_id, gate.gate_id)).run();
+  recordEvent(db, {
+    correlation_id: gate.rfp_id,
+    rfp_id: gate.rfp_id,
+    event_type: "requirement_gate.disposition_recorded",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    related_object_type: "requirement_gate",
+    related_object_id: gate.gate_id,
+    previous_state: gate.final_disposition,
+    new_state: "unresolved",
+    reason: input.reason,
+    metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification, source: "experts" },
+  });
   return { ok: true, previous: gate.final_disposition };
 }

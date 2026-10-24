@@ -58,6 +58,8 @@ import { crmCreateBlocked, rfpsToAddToCrm } from "@/lib/crm/create";
 import { crm } from "@/lib/crm/zoho";
 import { emailOn } from "@/lib/email/setting";
 import { documentStatuses } from "@/lib/review/expert-document-view";
+import { askedByGate } from "@/lib/review/gate-verdicts";
+import { labelFixer } from "@/lib/rfp/source-label";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { backupsNotRunning } from "@/lib/backup/backup";
 import { ACCOUNT_LOCK, lockedAccounts } from "@/lib/auth/accounts";
@@ -459,6 +461,42 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         priority: "critical_gate",
         running: jobFor(rfp.rfp_id, "extraction"),
       });
+    }
+
+    // D-271: an expert asked about a gate says TSI can't meet it as written. The gate stays open, and it comes back
+    // to the person who sent it to decide, before or after pursue.
+    const cannot = [...askedByGate(db, rfp.rfp_id).entries()]
+      .map(([gate_id, asked]) => ({ gate_id, said: asked.filter((a) => a.verdict === "cannot") }))
+      .filter((g) => g.said.length);
+    if (cannot.length) {
+      const open = db.select().from(requirement_gates).where(and(inArray(requirement_gates.gate_id, cannot.map((g) => g.gate_id)), eq(requirement_gates.final_disposition, "unresolved"), isNull(requirement_gates.decided_by))).all();
+      const rows = new Map(open.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, open.map((g) => g.requirement_id))).all().map((r) => [r.id, r] as const) : []);
+      const fix = labelFixer(db, rfp.rfp_id);
+      const said = open
+        .map((g) => ({ gate: g, row: rows.get(g.requirement_id), who: cannot.find((c) => c.gate_id === g.gate_id)!.said }))
+        .filter((x) => x.row)
+        .sort((a, b) => a.row!.ordinal - b.row!.ordinal);
+      if (said.length) {
+        const first = said[0];
+        const label = (x: (typeof said)[number]) => fix(x.row!.label) ?? `#${x.row!.ordinal + 1}`;
+        const names = [...new Set(said.flatMap((x) => x.who.map((w) => w.name)))];
+        const senders = new Set(said.flatMap((x) => x.who.map((w) => db.select({ by: sme_questions.dispatch_approved_by }).from(sme_questions).where(eq(sme_questions.sme_question_id, w.sme_question_id)).get()?.by ?? null)));
+        drafts.push({
+          ...base,
+          id: `gate_cannot:${rfp.rfp_id}`,
+          kind: "decide_gates",
+          title: said.length === 1 ? `${first.who[0].name}${first.who.length > 1 ? ` and ${count(first.who.length - 1, "other")}` : ""} can't meet ${label(first)} as written` : `Experts can't meet ${count(said.length, "gate")} as written`,
+          objectLabel: `${short} · ${said.map(label).join(", ")}`,
+          dueAt: blockerDue,
+          dueLabel: null,
+          evidenceSummary: `${names.join(", ")} said TSI can't meet ${said.length === 1 ? "it" : "them"} as written. ${said.length === 1 ? "The gate stays open" : "The gates stay open"} until a person records a disposition; read what they said on Requirements.`,
+          href: `${root}/requirements?req=${encodeURIComponent(first.gate.requirement_id)}`,
+          stage: "Triage › Requirements",
+          formKind: "link",
+          priority: "critical_gate",
+          mine: [...senders].some((by) => !!by && isMe(by)),
+        });
+      }
     }
 
     const pkg = db.select().from(triage_decision_packages).where(eq(triage_decision_packages.rfp_id, rfp.rfp_id)).orderBy(desc(triage_decision_packages.version)).get();

@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { DocItem, DocRow, DocSection } from "@/lib/review/expert-document-view";
+import { ownWords, VERDICT_LABEL, type VerdictWord } from "@/lib/review/verdict-words";
+import { VerdictChoice } from "@/components/review-link/verdict-choice";
 import { finishDocumentAction, saveDocumentAnswerAction } from "./actions";
 
 type Save = "saved" | "saving" | "failed";
@@ -42,8 +44,11 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
   const sender = first(p.sender.name);
   const me = first(p.personName);
   const items = [...(p.confirm ? [p.confirm] : []), ...p.sections.flatMap((s) => s.rows.flatMap((r) => (r.type === "item" ? [r.item] : [])))];
-  const [answers, setAnswers] = useState<Record<string, string>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, i.answer ?? ""])));
-  const [saved, setSaved] = useState<Record<string, string>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, i.answer ?? ""])));
+  const [answers, setAnswers] = useState<Record<string, string>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, ownWords(i.answer, i.verdict)])));
+  const [saved, setSaved] = useState<Record<string, string>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, ownWords(i.answer, i.verdict)])));
+  // D-271: on a gate, the expert's own "We meet this" or "We can't as written".
+  const [verdicts, setVerdicts] = useState<Record<string, VerdictWord | null>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, i.verdict])));
+  const [savedVerdicts, setSavedVerdicts] = useState<Record<string, VerdictWord | null>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, i.verdict])));
   const [state, setState] = useState<Record<string, Save>>({});
   const [failure, setFailure] = useState<Record<string, string>>({});
   const [, start] = useTransition();
@@ -55,19 +60,31 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
   const [pendingFinish, startFinish] = useTransition();
 
   const readOnly = !!p.closed;
-  const answeredNow = items.filter((i) => (answers[i.sme_question_id] ?? "").trim()).length;
-  const openIds = items.filter((i) => i.open && !(answers[i.sme_question_id] ?? "").trim()).map((i) => i.sme_question_id);
+  const gates = new Set(items.filter((i) => i.kind === "gate").map((i) => i.sme_question_id));
+  // A gate is done with a verdict ("can't" with its line on why); a question with words.
+  const done = (id: string) => {
+    const text = (answers[id] ?? "").trim();
+    if (!gates.has(id)) return !!text;
+    return verdicts[id] === "meets" || (verdicts[id] === "cannot" && !!text);
+  };
+  const answeredNow = items.filter((i) => done(i.sme_question_id)).length;
+  const openIds = items.filter((i) => i.open && !done(i.sme_question_id)).map((i) => i.sme_question_id);
   const failed = Object.entries(state).filter(([, s]) => s === "failed").map(([id]) => id);
   const saving = Object.values(state).some((s) => s === "saving");
   const nextItem = p.sections.flatMap((s) => s.rows).find((r): r is Extract<DocRow, { type: "item" }> => r.type === "item" && openIds.includes(r.item.sme_question_id));
 
-  const save = (id: string, text: string) => {
-    if (readOnly || !text.trim() || text.trim() === (saved[id] ?? "").trim()) return;
+  const save = (id: string, text: string, verdict = verdicts[id] ?? null) => {
+    if (readOnly) return;
+    const gate = gates.has(id);
+    // A gate waits for its verdict, and a "can't" for its line on why; nothing half-said is saved.
+    if (gate ? !verdict || (verdict === "cannot" && !text.trim()) : !text.trim()) return;
+    if (text.trim() === (saved[id] ?? "").trim() && (!gate || verdict === savedVerdicts[id])) return;
     setState((s) => ({ ...s, [id]: "saving" }));
     start(async () => {
-      const r = await saveDocumentAnswerAction(p.token, p.documentId, id, text).catch(() => ({ ok: false, message: "It didn't save. Check your connection, then try again." }));
+      const r = await saveDocumentAnswerAction(p.token, p.documentId, id, text, gate ? verdict : undefined).catch(() => ({ ok: false, message: "It didn't save. Check your connection, then try again." }));
       if (r.ok) {
         setSaved((s) => ({ ...s, [id]: text }));
+        if (gate) setSavedVerdicts((s) => ({ ...s, [id]: verdict }));
         setState((s) => ({ ...s, [id]: "saved" }));
       } else {
         setFailure((f) => ({ ...f, [id]: r.message }));
@@ -78,7 +95,13 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
   const change = (id: string, text: string) => {
     setAnswers((a) => ({ ...a, [id]: text }));
     clearTimeout(timers.current[id]);
-    timers.current[id] = setTimeout(() => save(id, text), 1200);
+    // A new pick clears this timer, so the verdict it saves with is still the one shown.
+    timers.current[id] = setTimeout(() => save(id, text, verdicts[id] ?? null), 1200);
+  };
+  const pick = (id: string, verdict: VerdictWord) => {
+    setVerdicts((v) => ({ ...v, [id]: verdict }));
+    clearTimeout(timers.current[id]);
+    save(id, answers[id] ?? "", verdict);
   };
 
   const finish = () => {
@@ -157,7 +180,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
             <p>
               {p.confirm
                 ? `Read the section below, then say whether TSI can meet everything in it, as written. If not, say which part and what it would take.`
-                : `For each "Can TSI meet this?", say whether TSI can and what it would take. For each question, type your answer.`}{" "}
+                : `For each "Can TSI meet this?", pick "We meet this" or "We can't as written", and say why if not. For each question, type your answer.`}{" "}
               Your answers save as you go.
             </p>
             <p className="text-meta text-muted-foreground">
@@ -187,12 +210,14 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
           ask="Can TSI meet everything in this section?"
           text={null}
           value={answers[p.confirm.sme_question_id] ?? ""}
+          verdict={verdicts[p.confirm.sme_question_id] ?? null}
+          onVerdict={(v) => pick(p.confirm!.sme_question_id, v)}
           state={state[p.confirm.sme_question_id]}
           failure={failure[p.confirm.sme_question_id]}
           readOnly={readOnly || !p.confirm.open}
           onChange={(t) => change(p.confirm!.sme_question_id, t)}
           onBlur={() => save(p.confirm!.sme_question_id, answers[p.confirm!.sme_question_id] ?? "")}
-          placeholder="We meet this. Or: we can't as written, because…"
+          placeholder="Type your answer"
         />
       )}
 
@@ -220,12 +245,14 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
                         ask={r.item.kind === "gate" ? "Can TSI meet this?" : "Your answer"}
                         text={r.text}
                         value={answers[r.item.sme_question_id] ?? ""}
+                        verdict={verdicts[r.item.sme_question_id] ?? null}
+                        onVerdict={(v) => pick(r.item.sme_question_id, v)}
                         state={state[r.item.sme_question_id]}
                         failure={failure[r.item.sme_question_id]}
                         readOnly={readOnly || !r.item.open}
                         onChange={(t) => change(r.item.sme_question_id, t)}
                         onBlur={() => save(r.item.sme_question_id, answers[r.item.sme_question_id] ?? "")}
-                        placeholder={r.item.kind === "gate" ? "Can TSI meet this as written? If not, what would it take?" : "Type your answer"}
+                        placeholder="Type your answer"
                         bare
                       />
                     ) : (
@@ -294,6 +321,8 @@ function ItemCard({
   ask,
   text,
   value,
+  verdict,
+  onVerdict,
   state,
   failure,
   readOnly,
@@ -307,6 +336,8 @@ function ItemCard({
   ask: string;
   text: string | null;
   value: string;
+  verdict: VerdictWord | null;
+  onVerdict: (v: VerdictWord) => void;
   state?: Save;
   failure?: string;
   readOnly: boolean;
@@ -316,6 +347,39 @@ function ItemCard({
   bare?: boolean;
 }) {
   const id = `answer-${item.sme_question_id}`;
+  if (item.kind === "gate") {
+    const ask_id = `ask-${item.sme_question_id}`;
+    return (
+      <Body bare={bare} id={`item-${item.sme_question_id}`}>
+        <p id={ask_id} className="flex flex-wrap items-baseline gap-x-2 text-body">
+          {label && <span className="font-mono text-meta text-muted-foreground">{label}</span>}
+          <span className="font-semibold">{ask}</span>
+        </p>
+        {text && <p className="font-reading text-table text-pretty">{text}</p>}
+        {readOnly ? (
+          <p className={cn("text-table text-pretty whitespace-pre-wrap", !verdict && "text-tertiary")}>
+            {verdict ? <b className="font-semibold">{VERDICT_LABEL[verdict]}.</b> : item.open ? "Not answered" : "Taken off your list"}
+            {verdict && value.trim() ? ` ${value.trim()}` : ""}
+          </p>
+        ) : (
+          <>
+            <VerdictChoice labelledBy={ask_id} value={verdict} onChange={onVerdict} />
+            <label htmlFor={id} className="text-meta font-semibold">
+              {verdict === "cannot" ? (
+                "Why not, and what would it take?"
+              ) : (
+                <>
+                  Anything to add? <span className="font-normal text-muted-foreground">Optional</span>
+                </>
+              )}
+            </label>
+            <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={verdict === "cannot" ? "Say in a line why, and it saves." : "What we'd attach to show it, if anything."} rows={2} aria-invalid={state === "failed" || undefined} />
+          </>
+        )}
+        {state === "failed" && <FormError inline>Not saved. {failure ?? "Try again."}</FormError>}
+      </Body>
+    );
+  }
   return (
     <Body bare={bare} id={`item-${item.sme_question_id}`}>
       <label htmlFor={id} className="flex flex-wrap items-baseline gap-x-2 text-body">
