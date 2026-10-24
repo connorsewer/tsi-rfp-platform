@@ -118,12 +118,26 @@ export function Dock({
       if (at.bottom > bottom) scroller.scrollBy({ top: Math.min(at.bottom - bottom, at.top - top) });
       else if (at.top < top) scroller.scrollBy({ top: at.top - top });
     };
-    // Again once the row's page crop has loaded and the header has folded, which move the row and size the sheet.
+    // Again each time the sheet changes size while it settles (the row's page crop loading), and once the header
+    // has folded, which moves the row without resizing the sheet; until the person touches the page or a second has passed.
     const frame = requestAnimationFrame(show);
-    const later = setTimeout(show, 450);
+    const folded = setTimeout(show, 450);
+    const sheet = section.current;
+    const ro = new ResizeObserver(() => show());
+    if (sheet) ro.observe(sheet);
+    const stop = () => {
+      ro.disconnect();
+      clearTimeout(folded);
+    };
+    const later = setTimeout(stop, 1000);
+    window.addEventListener("touchstart", stop, { once: true, passive: true });
+    window.addEventListener("wheel", stop, { once: true, passive: true });
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(later);
+      stop();
+      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("wheel", stop);
     };
   }, [phone, rowId]);
   return (
