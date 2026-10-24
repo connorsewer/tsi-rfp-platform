@@ -231,10 +231,11 @@ export function sendDocument(
         items = [{ requirement: row, label: "Whole document", kind: "gate" }];
       }
       // The owner first: an instruction routed to someone becomes the gate they confirm (D-209). A row
-      // with an owner keeps them unless it moves; a person asked only to confirm owns nothing.
+      // with an owner keeps them unless it moves; a person asked only to confirm owns nothing. Boilerplate
+      // made a gate (D-284) takes no owner: it is asked on its gate alone.
       const owning = confirming
         ? []
-        : items.filter((i) => (others === "move" || !i.requirement.proposed_domain_owner_id) && i.requirement.proposed_domain_owner_id !== plan.person.person_id).map((i) => i.requirement.requirement_id);
+        : items.filter((i) => OWNABLE_KINDS.includes(i.requirement.kind) && (others === "move" || !i.requirement.proposed_domain_owner_id) && i.requirement.proposed_domain_owner_id !== plan.person.person_id).map((i) => i.requirement.requirement_id);
       if (owning.length) {
         const owned = assignQuestionOwners(db, { rfp_id: input.rfp_id, scope: { kind: "rows", requirement_ids: owning }, owner_id: plan.person.person_id, actor_id: input.actor_id, reason: `Sent to ${plan.person.name} with ${plan.title}` });
         if (!owned.ok) throw new Error(owned.error);

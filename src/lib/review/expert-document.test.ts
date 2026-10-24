@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { expert_desks, expert_documents, package_items, people, requirement_gates, requirements, review_requests, rfp_opportunities, sme_questions, source_references } from "@/lib/domain/schema";
+import { expert_desks, expert_documents, package_items, people, requirement_gates, requirements, review_requests, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
 import { askOnGates } from "./gate-ask";
 import { planDocumentSend, sendDocument, wholeFileText } from "./expert-document";
@@ -64,6 +64,15 @@ describe("send a document to an expert (D-270)", () => {
     const plan = planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id: mike.person_id });
     if (!plan.ok) throw new Error(plan.message);
     expect([plan.plan.mode, plan.plan.items.map((i) => [i.label, i.kind])]).toEqual(["items", [["B", "gate"]]]);
+    const sent = sendDocument(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id: mike.person_id, actor_id: "nikki.parker" });
+    if (!sent.ok) throw new Error(sent.message);
+    const q = db.select().from(sme_questions).get()!;
+    expect([q.requirement_id, q.subject]).toEqual([terms.requirement_id, "B Can TSI meet this?"]);
+    const gate = db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, terms.requirement_id)).get()!;
+    const drafted = db.select().from(workflow_events).where(eq(workflow_events.event_type, "sme_question.drafted")).get()!;
+    expect(drafted.metadata).toMatchObject({ gate_id: gate.gate_id });
+    // It stays boilerplate, with no owner (D-284).
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, terms.requirement_id)).get()).toMatchObject({ kind: "boilerplate", proposed_domain_owner_id: null });
   });
 
   it("sends a heading's section only", () => {
