@@ -13,7 +13,7 @@ import type { DeskRow } from "./expert-desk";
 import { deskLapsed } from "./expert-desk";
 import type { ExpertDocumentRow } from "./expert-document";
 import { deskByToken, entryRef } from "./review-links";
-import { MEETS_WORDS, recordVerdict, type Verdict } from "./gate-verdicts";
+import { MEETS_WORDS, recordVerdict, settleRfp, type Verdict } from "./gate-verdicts";
 import { recordAnswer } from "./sme";
 
 /**
@@ -342,6 +342,8 @@ export function closeDocument(db: Db, input: { rfp_id: string; expert_document_i
       metadata: { person_id: doc.person_id, title: doc.title, withdrawn: open.length, withdrawn_ids: open.map((q) => q.sme_question_id), withdrawn_from: Object.fromEntries(open.map((q) => [q.sme_question_id, q.status])) },
     });
   });
+  // D-271: the items it took off no longer hold a gate back, so every expert still asked may pass it.
+  settleRfp(db, doc.rfp_id, input.actor_id);
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, doc.person_id)).get()?.name ?? "the expert";
   return { ok: true, message: `Closed. ${name}'s page is read only now${open.length ? `, and ${open.length} unanswered ${open.length === 1 ? "item came" : "items came"} off their link` : ""}.`, withdrawn: open.length };
 }
@@ -415,6 +417,7 @@ const reopenDocument: Reverser = (db, e, by) => {
     related_object_id: doc.expert_document_id,
     metadata: { person_id: doc.person_id, title: doc.title, restored: back.length, ...reverses(e, by) },
   });
+  settleRfp(db, doc.rfp_id, by.principal.actor_id);
   return { ok: true };
 };
 

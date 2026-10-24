@@ -5,7 +5,7 @@ import { package_items, people, requirement_gates, requirements, rfp_opportuniti
 import { decideGate } from "@/lib/extract/gates";
 import { openActs } from "@/lib/today/acts";
 import { sendDocument } from "./expert-document";
-import { documentPage, saveDocumentAnswer } from "./expert-document-view";
+import { closeDocument, documentPage, saveDocumentAnswer } from "./expert-document-view";
 import { askedByGate, verdictState } from "./gate-verdicts";
 import { askOnGates } from "./gate-ask";
 import { deskEntries } from "./expert-desk";
@@ -131,5 +131,18 @@ describe("each expert's verdict on a gate (D-271)", () => {
     // A question row asked on its own takes no verdict.
     const asked = db.select().from(sme_questions).where(eq(sme_questions.requirement_id, q8.requirement_id)).all();
     expect(asked.every((q) => q.verdict === null)).toBe(true);
+  });
+
+  it("opens an experts' pass when someone new is asked, and passes it again when their review is closed unanswered", () => {
+    const { db, rfp, a8, toMike, toLisa, gate } = seed();
+    const m = toMike();
+    m.say(m.item("8.A").sme_question_id, "", "meets");
+    expect(gate(a8).final_disposition).toBe("pass");
+    const l = toLisa();
+    expect(gate(a8)).toMatchObject({ final_disposition: "unresolved", decided_by: null });
+    const reopened = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement_gate.disposition_recorded")).all().at(-1)!;
+    expect(reopened.reason).toBe("Someone else was asked and hasn't said yet.");
+    expect(closeDocument(db, { rfp_id: rfp.rfp_id, expert_document_id: l.id, actor_id: "nikki.parker", now: NOW })).toMatchObject({ ok: true, withdrawn: 1 });
+    expect(gate(a8)).toMatchObject({ final_disposition: "pass", decision_notes: "Every expert asked said TSI meets it: Mike Morris." });
   });
 });

@@ -115,13 +115,23 @@ export function settleGates(db: Db, rfp_id: string, gate_ids: string[], actor_id
       const last = list.find((a) => a.person_id === actor_id) ?? [...list].sort((a, b) => (a.verdict_at ?? "").localeCompare(b.verdict_at ?? "")).at(-1)!;
       const done = decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: last.person_id, notes: `Every expert asked said TSI meets it: ${names(list)}.`, correlation_id: `verdicts-${gate.gate_id}`, source: "experts" });
       if (done.ok) changed.push({ gate_id: gate.gate_id, to: "pass" });
-    } else if (state !== "meets" && passedByExperts(db, gate)) {
+    } else if ((state === "cannot" || state === "waiting") && passedByExperts(db, gate)) {
       const why = state === "cannot" ? `${names(list.filter((a) => a.verdict === "cannot"))} now say${list.filter((a) => a.verdict === "cannot").length === 1 ? "s" : ""} TSI can't meet it as written.` : "Someone else was asked and hasn't said yet.";
       const done = reopenExpertPass(db, { gate_id: gate.gate_id, actor_id, reason: why });
       if (done.ok) changed.push({ gate_id: gate.gate_id, to: "unresolved" });
     }
   }
   return changed;
+}
+
+/**
+ * After who is asked changes (a send, a gate sent on its own, a review closed or reopened, a question
+ * passed to someone else): every gate on the RFP is read again, so a new expert opens an experts' pass,
+ * and a withdrawn "can't" no longer holds one back.
+ */
+export function settleRfp(db: Db, rfp_id: string, actor_id: string) {
+  const ids = db.select({ id: requirement_gates.gate_id }).from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().map((g) => g.id);
+  return settleGates(db, rfp_id, ids, actor_id);
 }
 
 /** The gates one expert question speaks to: its own row's, or every gate in the section it confirms. */

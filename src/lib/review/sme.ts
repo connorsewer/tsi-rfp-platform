@@ -1,4 +1,5 @@
 import type { WorkflowEventType } from "@/lib/domain/enums";
+import { settleRfp } from "./gate-verdicts";
 import type { EventActor } from "./states";
 import { and, eq, gt, isNull, lt } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
@@ -407,6 +408,8 @@ export function setQuestionExpert(db: Db, input: { sme_question_id: string; sme_
     sme_person_id: person.person_id,
     review_ids: links.map((l) => l.review_id),
   });
+  // D-271: the new person hasn't said yet, so a pass the experts recorded on its gate opens again.
+  settleRfp(db, question.rfp_id, actor_id);
   return { ok: true, question, changed: true, links_stopped: links.length };
 }
 
