@@ -14,6 +14,7 @@ describe("the expert page says the sources' standing once", () => {
     expect(trustLine(of("imported_unreviewed", "imported_unreviewed"))).toBe("None of these sources has been reviewed yet.");
     expect(trustLine(of("imported_unreviewed", "imported_unreviewed", "approved_trusted"))).toBe("Most of these sources haven’t been reviewed yet.");
     expect(trustLine(of("imported_unreviewed"))).toBe("This source hasn’t been reviewed yet.");
+    expect(trustLine(of("imported_unreviewed", "review_needed"))).toBe("None of these sources has been reviewed yet.");
     expect(trustLine(of("stale", "stale"))).toBe("All of these sources are marked “Stale”.");
     expect(trustLine(of("approved_trusted", "imported_unreviewed", "approved_trusted"))).toBeNull();
   });

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { trustLine, usualTrust } from "@/lib/review/source-trust";
+import { sameStanding, trustLine, usualTrust } from "@/lib/review/source-trust";
 
 export interface PillSource {
   rank: number;
@@ -57,7 +57,7 @@ export function SourcePill({ sources }: { sources: PillSource[] }) {
               <section key={s.rank} className="flex flex-col gap-2">
                 <div className="flex items-center gap-2 pr-10">
                   <span className="text-table text-tertiary tabular-nums">Source {s.rank}</span>
-                  {s.trust_status !== usual && <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />}
+                  {!sameStanding(s.trust_status, usual) && <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />}
                 </div>
                 {many ? (
                   <h3 className="text-body font-semibold text-pretty">{s.title}</h3>

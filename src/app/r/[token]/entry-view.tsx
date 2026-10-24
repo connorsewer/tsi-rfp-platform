@@ -10,7 +10,7 @@ import { ChevronRight } from "lucide-react";
 import { MarkedAnswer } from "@/components/review-link/marked-answer";
 import { ReplyBar } from "@/components/review-link/reply-bar";
 import { aboutMinutes, minutesToReply, wordCount } from "@/lib/review/time-promise";
-import { trustLine, usualTrust } from "@/lib/review/source-trust";
+import { sameStanding, trustLine, usualTrust } from "@/lib/review/source-trust";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { encode } from "@/components/tsi/governance-map";
@@ -371,7 +371,7 @@ export function ReviewEntry({
                       <span className="flex min-w-0 flex-col items-start gap-1.5">
                         <span className="font-semibold text-pretty">{s.title}</span>
                         {/* A chip only where a source differs from the rest. */}
-                        {s.trust_status !== usual && (
+                        {!sameStanding(s.trust_status, usual) && (
                           <GovernanceChip
                             family={trust.family}
                             label={trust.label}
@@ -421,6 +421,7 @@ export function ReviewEntry({
         >
           <ReviewLinkForm
             heading={false}
+            startWrong={!!blocked}
             reviewerName={reviewer}
             answerText={answer.text}
             sources={packet.sources.map((x) => ({

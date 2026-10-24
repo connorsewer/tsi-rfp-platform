@@ -43,6 +43,7 @@ export function ReviewLinkForm({
   isLibraryItem,
   drafterWords = false,
   heading = true,
+  startWrong = false,
   record,
 }: {
   reviewerName: string;
@@ -62,11 +63,13 @@ export function ReviewLinkForm({
   drafterWords?: boolean;
   /** False where the sheet around the form already asks "Does this answer hold up?". */
   heading?: boolean;
+  /** Code on #778: the sheet a blocked answer's "Say what to change" opens starts at the choices, not at a button saying the same. */
+  startWrong?: boolean;
   record: (input: { action: string; reason?: string; conditions?: string; edited_text?: string; requested_domain?: string }) => Promise<{ ok: boolean; message: string }>;
 }) {
   const [action, setAction] = useState<Action | "">("");
   // "looks right" is one large button; the other outcomes wait under "Something's wrong".
-  const [wrong, setWrong] = useState(false);
+  const [wrong, setWrong] = useState(startWrong);
   const [reason, setReason] = useState("");
   const [conditions, setConditions] = useState("");
   // The editor shows markers as [1], never ids, and restores them on save.
@@ -209,16 +212,19 @@ export function ReviewLinkForm({
               <span className="flex-1">{text}</span>
             </label>
           ))}
-          <button
-            type="button"
-            onClick={() => {
-              setWrong(false);
-              setAction("");
-            }}
-            className={cn(LINK_ALONE, "mt-1 inline-flex min-h-11 items-center self-start text-body")}
-          >
-            {blocked ? "Back" : "Back: it looks right"}
-          </button>
+          {/* Opened straight at the choices, there is nothing to go back to: closing the sheet is back. */}
+          {!startWrong && (
+            <button
+              type="button"
+              onClick={() => {
+                setWrong(false);
+                setAction("");
+              }}
+              className={cn(LINK_ALONE, "mt-1 inline-flex min-h-11 items-center self-start text-body")}
+            >
+              {blocked ? "Back" : "Back: it looks right"}
+            </button>
+          )}
         </fieldset>
       )}
 
