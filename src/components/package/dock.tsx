@@ -154,7 +154,8 @@ export function Dock({
         full && "max-sm:h-[calc(100dvh-var(--spacing-topbar))] max-sm:max-h-[calc(100dvh-var(--spacing-topbar))]",
       )}
     >
-      <div {...drag.handle} className="sticky top-0 z-10 border-b border-border bg-surface max-sm:touch-none">
+      {/* Only a phone's sheet drags; a desktop dock (a touch laptop's too) stays put. */}
+      <div {...(phone ? drag.handle : {})} className="sticky top-0 z-10 border-b border-border bg-surface max-sm:touch-none">
         {/* The handle is a 44 px press; the header's line sits over its lower half and lets a press between its parts through to it. */}
         <button
           type="button"
