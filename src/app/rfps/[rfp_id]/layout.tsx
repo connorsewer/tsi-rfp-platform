@@ -62,9 +62,10 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   const canEdit = !signInOn() || signed.role === "super_admin";
 
   return (
-    // On phones the whole frame scrolls, so the header scrolls away and the stage bar sticks.
-    // Split-pane pages (data-page-bleed) keep their own scrolling, header fixed, as on wider screens.
-    <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:not-has-[[data-page-bleed]]:overflow-y-auto">
+    // On phones the whole frame scrolls, so the header scrolls away and the stage bar sticks. That holds for
+    // edge-to-edge list pages (data-page-bleed) too, or their counts and toolbar leave a sliver of list.
+    // Only a page of side-by-side panes (data-page-panes, Draft) keeps its own scrolling there.
+    <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:not-has-[[data-page-panes]]:overflow-y-auto">
       <CondenseOnScroll className="shrink-0 bg-surface">
         <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} canEdit={canEdit} canWrite={signed.role !== "viewer" && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} superAdmin={signed.role === "super_admin"} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} />} />
         {match && (
@@ -83,7 +84,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} background={lensFor(signed.role, frame.facts).background} status={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : <ChainLine status={status} act={stopAct} />} />
       </div>
       {/* D-198: "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}
-      <div id="work" tabIndex={-1} aria-label="Work" className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 outline-none @xl:px-rfp @max-xl:not-has-[[data-page-bleed]]:flex-none @max-xl:not-has-[[data-page-bleed]]:overflow-visible has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">
+      <div id="work" tabIndex={-1} aria-label="Work" className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 outline-none @xl:px-rfp has-[[data-page-bleed]]:p-0 @xl:has-[[data-page-bleed]]:overflow-hidden @max-xl:not-has-[[data-page-panes]]:flex-none @max-xl:not-has-[[data-page-panes]]:overflow-visible @max-xl:has-[[data-page-panes]]:overflow-hidden">
         <RecordFrame closed={CLOSED_STATES.has(frame.rfp.lifecycle_state)}>{children}</RecordFrame>
       </div>
     </div>
