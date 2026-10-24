@@ -488,6 +488,35 @@ export function AddArtifact({ rfpId, add }: { rfpId: string; add: Act }) {
   );
 }
 
+/**
+ * D-282. The picked rows made one: a run next to each other in one file, the top row keeping its id
+ * and taking the others' words. A refusal says why in a toast; a join comes with Undo.
+ */
+export function JoinPicked({ rfpId, ids, join, unjoin, onDone }: { rfpId: string; ids: string[]; join: Act; unjoin?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; onDone: () => void }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const { offer } = useUndo();
+  // Rule 9: never greyed out; a press while one runs does nothing.
+  const go = () => {
+    if (pending) return;
+    const fd = new FormData();
+    fd.set("requirement_ids", ids.join(","));
+    start(async () => {
+      const r: { ok: boolean; message: string; batch?: string } = await join(rfpId, fd);
+      const batch = r.batch;
+      if (r.ok && unjoin && batch) offer({ message: r.message, undo: async () => { const u = await unjoin(rfpId, batch); router.refresh(); return u; } });
+      else toast(r.message, r.ok ? undefined : { duration: 10_000 });
+      if (r.ok) onDone();
+      router.refresh();
+    });
+  };
+  return (
+    <Button type="button" size="sm" variant="ghost" aria-busy={pending || undefined} onClick={go}>
+      Join rows
+    </Button>
+  );
+}
+
 /** "Mark as" choices: the kinds, with a heading at each of its levels (D-174). */
 const MARK_OPTIONS = [...KIND_OPTIONS.filter((o) => o.value !== "heading").map((o) => ({ ...o, level: "" })), ...HEADING_OPTIONS.map((o) => ({ value: "heading", label: o.label, level: o.value }))];
 
@@ -575,12 +604,12 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
 const andList = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /**
- * D-209: "Make this a gate", on a question or an instruction: the open row from its pane, or the picked rows from
+ * D-209: "Make this a gate", on a question, an instruction or (D-284) boilerplate, which keeps its kind: the open row from its pane, or the picked rows from
  * the bar. The dialog names every row it will make a gate. Each gate starts open, with no suggestion, and is
  * decided on its own form like any other. D-240: a row recorded Not a gate (`again`) opens that gate again,
  * with the decision kept on the record; Undo is offered only for the gates the press made new.
  */
-export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; relabel: Act; onDone?: () => void }) {
+export function MakeGate({ rfpId, rows, mark, unmark, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void }) {
   const first = rows[0]?.category ?? "other";
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(first);
@@ -592,11 +621,11 @@ export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId
   const few = names.length <= 3;
   const named = few ? andList(names) : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`;
   const title = rows.length === 1 ? `Make ${named} a gate` : few ? `Make ${named} gates` : `Turn ${rows.length} requirements into gates`;
-  // A gate is something TSI must comply with, so boilerplate becomes an instruction first, the same as Mark as Instruction.
+  // D-284: boilerplate keeps its kind; its gate is a review, not an answer.
   const plain = rows.filter((r) => r.kind === "boilerplate");
   // D-240: rows someone recorded as Not a gate; their gate opens again and the record keeps that decision.
   const again = rows.filter((r) => r.again);
-  /** Undo: the gates this press made come off, and the rows that were Boilerplate go back to it once their gate is off. */
+  /** Undo: the gates this press made come off. */
   const takeBack = async (unmark: Act, made: Array<{ id: string; gate_id: string }>) => {
     const off: string[] = [];
     const failed: string[] = [];
@@ -607,28 +636,12 @@ export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId
       if (res.ok) off.push(m.id);
       else failed.push(res.message);
     }
-    const back = plain.filter((r) => off.includes(r.id));
-    if (back.length) {
-      const res = await kindsBack(rfpId, back.map((r) => ({ id: r.id, kind: "boilerplate", heading_level: null })), relabel);
-      if (!res.ok) failed.push(res.message);
-    }
     if (failed.length) return { ok: false, message: failed.join(" ") };
     return { ok: true, message: off.length === 1 ? `${rows.find((r) => r.id === off[0])?.name ?? "It"} is no longer a gate.` : `${off.length} gates taken off.` };
   };
   const submit = () => {
     setError(null);
     start(async () => {
-      if (plain.length) {
-        const fd = new FormData();
-        fd.set("requirement_ids", plain.map((r) => r.id).join(","));
-        fd.set("kind", "instruction");
-        fd.set("heading_level", "");
-        const res = await relabel(rfpId, fd);
-        if (!res.ok) {
-          router.refresh();
-          return setError(res.message);
-        }
-      }
       const failed: string[] = [];
       const made: Array<{ id: string; gate_id: string }> = [];
       let done = 0;
@@ -680,11 +693,11 @@ export function MakeGate({ rfpId, rows, mark, unmark, relabel, onDone }: { rfpId
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
               <DialogDescription>
-                {!few && <>{named}. </>}A must-have that can rule TSI out on its own. It stays open until someone records a disposition before the pursue decision. Recorded under your name.
+                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A must-have that can rule TSI out on its own."} It stays open until someone records a disposition before the pursue decision. Recorded under your name.
               </DialogDescription>
               {plain.length > 0 && (
                 <p className="text-table text-pretty">
-                  {plain.length <= 3 ? `${andList(plain.map((r) => r.name))} ${plain.length === 1 ? "is" : "are"} Boilerplate.` : `${plain.length} of them are Boilerplate.`} {plain.length === 1 ? "It becomes an instruction first, then a gate." : "They become instructions first, then gates."}
+                  {rows.length === 1 ? "It stays" : plain.length <= 3 ? `${andList(plain.map((r) => r.name))} ${plain.length === 1 ? "stays" : "stay"}` : `${plain.length} of them stay`} Boilerplate. This is a review, not an answer: {plain.length === 1 ? "it gets" : "they get"} no draft and no matrix row.
                 </p>
               )}
               {again.length > 0 && (

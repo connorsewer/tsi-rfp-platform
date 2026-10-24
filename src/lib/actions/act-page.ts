@@ -16,6 +16,9 @@ export const ACT_PAGE: Record<string, string> = {
   gate_record: "/rfps/[rfp_id]/requirements",
   gate_record_passes: "/rfps/[rfp_id]/requirements",
   gate_ask_experts: "/rfps/[rfp_id]/requirements",
+  // D-270: Send to an expert and a new link for a document, from Requirements.
+  expert_document_send: "/rfps/[rfp_id]/requirements",
+  expert_document_new_link: "/rfps/[rfp_id]/requirements",
   artifact_mark_provided: "/rfps/[rfp_id]/requirements",
   rfp_requirements_confirm: "/rfps/[rfp_id]/requirements",
   requirement_words_confirm: "/rfps/[rfp_id]/requirements",
@@ -24,6 +27,7 @@ export const ACT_PAGE: Record<string, string> = {
   owner_undo_batch: "/rfps/[rfp_id]/drafting",
   destinations_read_undo: "/rfps/[rfp_id]/requirements",
   requirement_split_undo: "/rfps/[rfp_id]/requirements",
+  requirement_join_undo: "/rfps/[rfp_id]/requirements",
   destinations_confirm_undo: "/rfps/[rfp_id]/requirements",
   change_accept_approve: "/rfps/[rfp_id]/drafting/changes",
   change_decide: "/rfps/[rfp_id]/drafting/changes",

@@ -171,6 +171,8 @@ describe("which acts Ask may take", () => {
  */
 const LANDS_ON: Record<string, { row: string; file: string; mark: string } | null> = {
   // D-222: the exhibit's row on Exhibits; one taken off is gone, so nothing lights.
+  // D-270: the document's line under Sent to experts on Requirements, which stays, marked Closed.
+  expert_document_close: { row: "the document sent to an expert", file: "src/components/extract/sent-to-experts.tsx", mark: "data-row={d.id}" },
   exhibit_add_from_library: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
   exhibit_tie: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
   exhibit_untie: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
@@ -201,6 +203,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // Its row is gone from the list once it runs, so nothing lights.
   requirement_remove: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_join_next: { row: "the requirement joined into", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_join: { row: "the requirement the rows joined into", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_split: { row: "the requirement split", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   artifact_add: { row: "the new form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
   // Its row is gone once it runs, so nothing lights.
@@ -518,7 +521,7 @@ describe("a call whose step and row were both lost", () => {
 describe("toastOnly", () => {
   it("is set only on line acts that are no Ask tool", () => {
     const toast = definitions().filter((d) => d.toastOnly);
-    expect(toast.map((d) => d.name)).toContain("requirement_split_undo");
+    expect(toast.map((d) => d.name)).toEqual(expect.arrayContaining(["requirement_split_undo", "requirement_join_undo"]));
     expect(toast.filter((d) => d.class !== "line" || actWay(d) !== null).map((d) => d.name)).toEqual([]);
   });
 });

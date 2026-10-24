@@ -111,6 +111,12 @@ export const splitRowAction = serverAction("requirement_split", (rfp_id: string,
   second_level: Number(formData.get("second_level")) || null,
 }));
 
+/** D-282: a run of picked rows made one. The ids come comma-separated in `requirement_ids`. */
+export const joinRowsAction = serverAction("requirement_join", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean) }));
+
+/** D-282: the join taken back from its toast. */
+export const unjoinRowsAction = serverAction("requirement_join_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
 /** D-262: the split taken back from its toast. */
 export const unsplitRowAction = serverAction("requirement_split_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
@@ -150,3 +156,19 @@ export const confirmDestinationsAction = serverAction("destinations_confirm", (r
 export const undoConfirmPlacesAction = serverAction("destinations_confirm_undo", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean) }));
 export const readPlacesAction = serverAction("destinations_read", (rfp_id: string) => ({ rfp_id }));
 export const undoReadPlacesAction = serverAction("destinations_read_undo", (rfp_id: string, formData: FormData) => ({ rfp_id, ai_run_id: field(formData, "ai_run_id") }));
+
+/** D-270: a file, or a heading's section, sent whole to one expert on their one link for the RFP. */
+export const sendExpertDocumentAction = serverAction("expert_document_send", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  package_item_id: field(formData, "package_item_id") || null,
+  heading_requirement_id: field(formData, "heading_requirement_id") || null,
+  sme_person_id: field(formData, "sme_person_id"),
+  others: field(formData, "others") || null,
+  ask_kind: field(formData, "ask_kind") || null,
+}));
+
+/** D-270: the review of a sent document closed; unanswered items come off the expert's link. */
+export const closeExpertDocumentAction = serverAction("expert_document_close", (rfp_id: string, formData: FormData) => ({ rfp_id, expert_document_id: field(formData, "expert_document_id") }));
+
+/** D-270: a new link for the expert a document went to, when theirs is lost. */
+export const newExpertDocumentLinkAction = serverAction("expert_document_new_link", (rfp_id: string, formData: FormData) => ({ rfp_id, expert_document_id: field(formData, "expert_document_id") }));

@@ -10,6 +10,7 @@ import { entryWords } from "./library";
 import { rfpLines, type Lines } from "./lines";
 import { DESTINATION_WORDS, type Destination } from "@/lib/extract/destinations";
 import { PRINT_WORDS, type HeadingPrintView } from "@/lib/extract/heading-print-words";
+import { documentStatuses } from "@/lib/review/expert-document-view";
 
 /**
  * D-261: how a heading prints in the Word response, said only when it isn't the table of contents or a person
@@ -199,10 +200,23 @@ export const requirementsPageView = defineView({
     );
     const open = filter === "artifacts" ? undefined : data.rows.find((r) => r.id === search.get("req"));
     const f = data.facts;
+    const sent = documentStatuses(db, rfp_id);
     return {
       filter,
       counts: { rows: data.rows.length, requirements: f.requirements, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length },
       library_read: data.coverage,
+      // D-270: files and sections sent whole to an expert, when there are any. The title is the file's name or the buyer's heading.
+      ...(sent.length > 0 && {
+        sent_to_experts: sent.map((d) => ({
+          id: d.document.expert_document_id,
+          document: outside("buyer_file", d.document.title),
+          to: d.person_name,
+          asked: d.document.ask_kind === "confirm_only" ? "only to confirm" : "to answer and confirm",
+          answered: d.answered,
+          items: d.total,
+          state: d.document.closed_at ? "closed" : d.document.finished_at ? "finished" : "waiting",
+        })),
+      }),
       ...(filter === "artifacts"
         ? { forms_and_exhibits: data.artifacts.map(form) }
         : { search: { kind, mandatory, library, q: words.join(" ") || null }, shown: matches.length, rows: matches.map((r) => row(r, lines)), open: open ? opened(open, lines) : null }),

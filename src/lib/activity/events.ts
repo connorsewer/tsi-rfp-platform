@@ -131,6 +131,9 @@ const EVENT_LABEL: Record<string, string> = {
   "review_request.created": "Review link created",
   "expert_desk.created": "Expert link made for an RFP",
   "expert_desk.replaced": "Expert link replaced",
+  "expert_document.sent": "Document sent to an expert",
+  "expert_document.finished": "Expert finished a document",
+  "expert_document.closed": "Expert review closed",
   "review_request.revoked": "Review link withdrawn",
   "review_request.recorded": "Review recorded",
   "email.sent": "Emailed",
@@ -139,6 +142,9 @@ const EVENT_LABEL: Record<string, string> = {
   "export.word_downloaded": "Word copy downloaded",
   "proposal.settings_saved": "Branded proposal details saved",
   "proposal.downloaded": "Branded proposal downloaded",
+  "proposal.asks_read": "What the RFP asks the letter and summary for, read",
+  "proposal.asks_checked": "Letter or summary checked against what the RFP asks",
+  "proposal.ask_marked": "What the RFP asks for: marked or edited",
   "go_no_go.summary_made": "Go/no-go summary made",
   "go_no_go.summary_exported": "Go/no-go summary downloaded",
   "proposed_change.proposed": "Changes proposed",
@@ -333,6 +339,8 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-037": "Second read of the questions",
   "AI-TASK-038": "Reading a picture",
   "AI-TASK-039": "Reading where answers go",
+  "AI-TASK-040": "Drafting the executive summary",
+  "AI-TASK-041": "Reading what the RFP asks the letter and summary for",
   JUDGE: "Checks and ranking",
 };
 

@@ -27,6 +27,15 @@ export function summaryKind(r: { requirement_text: string; source_label?: string
   return COVER.test(text) ? "cover_letter" : EXEC.test(text) ? "executive_summary" : null;
 }
 
+/**
+ * Whether a requirement's words ask for an executive summary at all, even beside a cover letter:
+ * "Submission Cover Letter & Executive Summary" is read as a cover letter by `summaryKind`, but it
+ * still gives the summary its asks and its page limit.
+ */
+export function namesSummary(r: { requirement_text: string; source_label?: string | null }): boolean {
+  return EXEC.test(`${r.source_label ?? ""} ${r.requirement_text}`);
+}
+
 /** A summary has little to say before the rest of the bid is drafted. */
 export const SUMMARY_MIN_ANSWERS = 3;
 const MAX_ANSWERS = 30;
@@ -46,11 +55,21 @@ export interface SummaryBasis {
 export function summaryBasis(db: Db, rfp_id: string, requirement: typeof requirements.$inferSelect): SummaryBasis | null {
   const kind = summaryKind(requirement);
   if (!kind) return null;
+  const bid = bidSoFar(db, rfp_id, requirement.requirement_id);
+  return bid ? { kind, ...bid } : null;
+}
+
+/**
+ * The bid's answers as they stand, approved first, and the library entries they cite, leaving out
+ * the question named and any other summary. Null while fewer than SUMMARY_MIN_ANSWERS exist.
+ * D-265: the proposal's own executive summary is written from the same.
+ */
+export function bidSoFar(db: Db, rfp_id: string, except: string | null): Omit<SummaryBasis, "kind"> | null {
   const rows = db
     .select({ item: response_items, label: requirements.source_label, question: requirements.requirement_text, ordinal: requirements.ordinal })
     .from(response_items)
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
-    .where(and(eq(response_items.rfp_id, rfp_id), ne(response_items.requirement_id, requirement.requirement_id)))
+    .where(except ? and(eq(response_items.rfp_id, rfp_id), ne(response_items.requirement_id, except)) : eq(response_items.rfp_id, rfp_id))
     .orderBy(asc(requirements.ordinal))
     .all();
   const latest = new Map<string, (typeof rows)[number]>();
@@ -67,7 +86,6 @@ export function summaryBasis(db: Db, rfp_id: string, requirement: typeof require
   const counts = new Map<string, number>();
   for (const r of ordered) for (const id of new Set(r.item.source_content_item_ids ?? [])) counts.set(id, (counts.get(id) ?? 0) + (approved(r.item.status) ? 2 : 1));
   return {
-    kind,
     answers: ordered.slice(0, MAX_ANSWERS).map((r) => ({
       source_object_type: "answer_so_far",
       source_object_id: r.label ?? r.item.requirement_id,

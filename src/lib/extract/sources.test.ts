@@ -147,6 +147,19 @@ describe("markedSinceLastRead", () => {
   });
 });
 
+describe("markedSinceLastRead with no finished read on record", () => {
+  // D-283: a list made before reads were jobs dates from its first row, so a file marked after it still waits.
+  it("counts from the list's first row", () => {
+    const { db, rfp_id } = setup();
+    const rfp = addFile(db, rfp_id, "FAU-RFP.pdf");
+    expect(markedSinceLastRead(db, rfp_id)).toEqual([]);
+    db.insert(requirements).values({ rfp_id, requirement_text: "Earlier question", normalized_requirement: "earlier question", category: "experience", created_at: "2000-01-01T00:00:00.000Z" }).run();
+    expect(markedSinceLastRead(db, rfp_id)).toEqual([]);
+    correctPackageItem(db, { rfp_id, package_item_id: rfp, actor_id: "nikki.parker", document_type: "unknown", version_status: "current", required_for_response: false, requirements_source: true });
+    expect(markedSinceLastRead(db, rfp_id)).toEqual([rfp]);
+  });
+});
+
 describe("the choice on a file", () => {
   it("is a correction a person records, and the inventory's type rule stops applying", () => {
     const { db, rfp_id } = setup();

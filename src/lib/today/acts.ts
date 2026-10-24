@@ -57,6 +57,7 @@ import { openMatchSuggestions } from "@/lib/crm/match";
 import { crmCreateBlocked, rfpsToAddToCrm } from "@/lib/crm/create";
 import { crm } from "@/lib/crm/zoho";
 import { emailOn } from "@/lib/email/setting";
+import { documentStatuses } from "@/lib/review/expert-document-view";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { backupsNotRunning } from "@/lib/backup/backup";
 import { ACCOUNT_LOCK, lockedAccounts } from "@/lib/auth/accounts";
@@ -984,7 +985,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           formKind: "stage_form",
           priority: "authorization",
         });
-      } else if (q.status === "awaiting_response" || q.status === "overdue") {
+      } else if ((q.status === "awaiting_response" || q.status === "overdue") && !q.expert_document_id) {
         const byYou = isMe(q.dispatch_approved_by);
         const approver = byYou ? "you" : actorName(q.dispatch_approved_by, roster);
         drafts.push({
@@ -1007,6 +1008,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         });
       }
     }
+    drafts.push(...documentActs(db, rfp.rfp_id, { base, short, root, roster }));
   }
 
   // comment_for_you. D-204: a comment for this person, one act per thread, due with the answer: the
@@ -1767,4 +1769,36 @@ export function nextDueDate(db: Db, now: Date = new Date()): string | null {
       select submission_deadline as at from rfp_opportunities where submission_deadline >= ${t}
     )`);
   return row?.at ?? null;
+}
+
+/**
+ * D-270: a document sent to an expert waits as one line, not one per item on it. When the expert says
+ * they're done, the line says so and points the sender at Close review on Requirements.
+ */
+function documentActs(db: Db, rfp_id: string, at: { base: { rfpId: string; rfpName: string }; short: string; root: string; roster: Map<string, string> }): Draft[] {
+  return documentStatuses(db, rfp_id)
+    .filter((d) => !d.document.closed_at && (d.open > 0 || d.document.finished_at))
+    .map((d) => {
+      const who = spokenName(at.roster.get(d.document.person_id) ?? d.person_name);
+      const done = !!d.document.finished_at;
+      const overdue = !done && !!d.due_at && d.due_at < new Date().toISOString();
+      return {
+        ...at.base,
+        id: `waiting_sme:doc:${d.document.expert_document_id}`,
+        kind: "waiting_sme" as const,
+        title: done ? `${who} finished ${d.document.title}` : `${who}: ${d.document.title}`,
+        objectLabel: `${at.short} · ${d.answered} of ${d.total} answered`,
+        dueAt: done ? null : d.due_at,
+        dueLabel: null,
+        evidenceSummary: done
+          ? `${who} said they're done with ${d.document.title}${d.open ? `, with ${d.open} left unanswered` : ""}. Read the answers, then close the review on Requirements.`
+          : `${d.document.title} is on ${who}'s link: ${d.answered} of ${d.total} answered${d.due_at ? `, due ${shortDate(d.due_at)}` : ""}.`,
+        href: `${at.root}/requirements`,
+        stage: "Requirements › Sent to experts",
+        formKind: "stage_form" as const,
+        priority: "informational" as const,
+        group: "waiting" as const,
+        waitingOn: { name: who, status: done ? "Finished" : overdue ? "Overdue" : "Awaiting response" },
+      };
+    });
 }

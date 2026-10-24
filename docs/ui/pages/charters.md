@@ -258,7 +258,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Count line ("8 of 19 found · 1 confirmed"); the "11 missing" count stays in the tab badge only.
   - Toolbar: Fill the missing ones, while any field is missing.
-  - Full-bleed table: Field, Value, Confidence, Status. A row's detail opens in the dock (D-105).
+  - Full-bleed table: Field, Value, Confidence, Status. A row's detail opens in the dock (D-105). The first row is the proposal's executive summary choice (D-265): not an extracted field, so it has no confidence or source and is left out of the count line; its dock sets it.
 - **Not here:** The submission deadline is the header's. The files the fields came from are on Files and checks.
 - **Budget at 1280:** Four columns. Only confirmed rows are marked; "Not confirmed" is the quiet majority. At 400, Confidence and Status go to a second line under the value.
 
@@ -356,10 +356,11 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Proposal · `/rfps/[rfp_id]/drafting/proposal`
 - **Job:** Fill in the cover, letter, contact, executive summary and closing page for the proposal.
 - **Who, how often:** The lead, once, near the end of drafting.
-- **Primary act:** Save. "Continue to Export" is the secondary, beside it in the side card: the file itself is on Submit › Export (D-251). Continue with unsaved edits saves them first, and the card says so.
+- **Primary act:** Save. "Continue to Export" is the secondary, beside it in the side card: the file itself is on Submit › Export (D-251). Continue with unsaved edits saves them first, and the card says so. The page also saves on its own a moment after typing stops, and a link out of the page saves first (D-265).
 - **Regions, in order:**
-  - Six numbered form cards: Template and look, Cover, Letter, TSI contact, Executive summary, Closing page (D-263). Optional fields say "(optional)".
-  - Side card: what is in the proposal, what is still to fill (a count with one jump link past eight), then Save and Continue to Export together.
+  - Six numbered form cards: Template and look, Cover, Letter, TSI contact, Executive summary, Closing page (D-263). Optional fields say "(optional)". The Executive summary card opens with "Include an executive summary?" (Yes by default) and its page limit, Signet's reading a dashed suggestion until a person confirms it (D-265); with No the card holds only that answer. With Yes the summary box isn't marked optional: left blank, the template's guidance stays in the file, so Still to fill names it. When the RFP asks for no summary of its own, the lead and summary hold Signet's draft from the answers, dashed and marked "suggested" until someone changes them or presses "Confirm words", a quiet link beside "Draft/Redraft from the answers" (a small secondary, charged to whoever presses it) under the summary; once a person has changed either box, even before it saves, the button goes.
+  - "What the RFP asks for" (D-269), a flat panel with a left rule at the top of the Letter card and above the lead sentence in the Executive summary card, only when the RFP says something about that part: the asks Signet doesn't see in the saved words, each with what to do; the rest folded to one line ("4 look covered · 1 done in Word"); how it should read as one "Also asks" line; the RFP's own words closed under it. Check now and Edit list are quiet links in its header. Opening the page never spends.
+  - Side card: what is in the proposal, what is still to fill (a count with one jump link past eight; the heading goes when nothing is blank), "To confirm" while the summary is Signet's draft (one advisory line that jumps to the summary box, since the act is Confirm words), "What the RFP asks for" with one link per part that has an ask Signet doesn't see (advisory), then Save and Continue to Export together.
 - **Not here:** Every other file that leaves the app is on Submit › Export. The drafted count is the stage bar's.
 - **Budget at 1280:** Six cards in the main column, one side card. One primary, one secondary. The side card's "Still to fill" list names each field once as a jump link; at more than eight it becomes a count and one link.
 
@@ -414,7 +415,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, once, and the receipt when the portal confirms.
 - **Primary act:** Authorize submission, in its card only. While blockers remain the press names them. The side card's blocker count is a link, not a button.
 - **Regions, in order:**
-  - Readiness: count line ("13 checks · 9 blocking"), rows that are not met, met rows folded into the count.
+  - Readiness: count line ("13 checks · 9 blocking"), rows that are not met, met rows folded into the count. An advisory row, "The letter and summary look to cover what the RFP asks for" (D-269), sits among them outside the count and never blocks; it names each missing ask by part and links to Draft › Proposal.
   - Submit checks: their own card, Done as a quiet link per row.
   - Authorize the submission: method as one select, version, conditions, Why, "Records as", button.
   - Receipt.

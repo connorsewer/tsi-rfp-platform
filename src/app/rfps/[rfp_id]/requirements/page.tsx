@@ -4,7 +4,9 @@ import { requirementsView } from "@/lib/extract/requirements-view";
 import { emailOn } from "@/lib/email/setting";
 import { draftHolds } from "@/lib/extract/list-gate";
 import { me } from "@/lib/shell/me";
-import { confirmDestinationsAction, undoConfirmPlacesAction, readPlacesAction, undoReadPlacesAction, setDestinationAction, setHeadingPrintAction, addArtifactAction, addRequirementAction, askGateExpertsAction, assignRowOwnersAction, changeKindsAction, confirmListAction, confirmWordsAction, editRequirementAction, gateCategoryAction, joinWithNextAction, markGateAction, splitRowAction, unsplitRowAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction, unmarkGateAction } from "./actions";
+import { confirmDestinationsAction, undoConfirmPlacesAction, readPlacesAction, undoReadPlacesAction, setDestinationAction, setHeadingPrintAction, addArtifactAction, addRequirementAction, askGateExpertsAction, assignRowOwnersAction, changeKindsAction, confirmListAction, confirmWordsAction, editRequirementAction, gateCategoryAction, joinRowsAction, joinWithNextAction, markGateAction, unjoinRowsAction, splitRowAction, unsplitRowAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, rereadAction, unmarkGateAction, sendExpertDocumentAction, closeExpertDocumentAction, newExpertDocumentLinkAction } from "./actions";
+import { documentStatuses } from "@/lib/review/expert-document-view";
+import { sendTargets } from "@/lib/review/expert-document-targets";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { people } from "@/lib/domain/schema";
@@ -20,6 +22,20 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
   const canWrite = await seesRfpEdits(getDb(), rfp_id);
   // D-205: who an owner can be, as Draft's picker lists them: the signed-in person first.
   const owners = canWrite ? [{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...getDb().select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all()] : [];
+  // D-270: the files and sections sent whole to experts, and, for a writer, what Send to an expert can send.
+  const docs = documentStatuses(getDb(), rfp_id).map((d) => ({
+    id: d.document.expert_document_id,
+    title: d.document.title,
+    person: { id: d.document.person_id, name: d.person_name },
+    confirm_only: d.document.ask_kind === "confirm_only",
+    answered: d.answered,
+    total: d.total,
+    open: d.open,
+    due_at: d.due_at,
+    finished_at: d.document.finished_at,
+    finished_note: d.document.finished_note,
+    closed_at: d.document.closed_at,
+  }));
   return (
     <RequirementsView
       rfpId={rfp_id}
@@ -34,8 +50,9 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       gated={draftHolds(getDb(), rfp_id)}
       people={owners}
       // A viewer sees the list without the acts (the acts refuse a viewer anyway).
-      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, split: splitRowAction, unsplit: unsplitRowAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, markGate: markGateAction, unmarkGate: unmarkGateAction, gateCategory: gateCategoryAction, askExperts: askGateExpertsAction, place: setDestinationAction, confirmPlaces: confirmDestinationsAction, readPlaces: readPlacesAction, unreadPlaces: undoReadPlacesAction, unconfirmPlaces: undoConfirmPlacesAction, printHeading: setHeadingPrintAction }}
+      edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, split: splitRowAction, unsplit: unsplitRowAction, joinRows: joinRowsAction, unjoinRows: unjoinRowsAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, markGate: markGateAction, unmarkGate: unmarkGateAction, gateCategory: gateCategoryAction, askExperts: askGateExpertsAction, place: setDestinationAction, confirmPlaces: confirmDestinationsAction, readPlaces: readPlacesAction, unreadPlaces: undoReadPlacesAction, unconfirmPlaces: undoConfirmPlacesAction, printHeading: setHeadingPrintAction }}
       emailOn={canWrite && emailOn(getDb())}
+      experts={canWrite ? { targets: sendTargets(getDb(), rfp_id), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
     />
   );
 }

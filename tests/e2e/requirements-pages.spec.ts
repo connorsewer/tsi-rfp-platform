@@ -181,11 +181,51 @@ test("picking passages on the page picks their rows in the list", async ({ page 
 
   // A box dragged from the margin picks every row it touches; Clear empties the bar.
   await bar.getByRole("button", { name: "Clear" }).click();
+  // From the page's left margin beside the first passage, which a run of the whole suite can leave scrolled to the pane's top edge.
+  await passages.first().scrollIntoViewIfNeeded();
   const canvas = (await pane.locator("canvas").first().boundingBox())!;
   const first = (await passages.first().boundingBox())!;
-  await page.mouse.move(canvas.x + 4, first.y - 4);
+  await page.mouse.move(canvas.x + 4, first.y + 2);
   await page.mouse.down();
   await page.mouse.move(canvas.x + canvas.width - 4, first.y + first.height + 2, { steps: 4 });
   await page.mouse.up();
   await expect(bar.getByText(/^\d+ picked/)).toBeVisible();
+});
+
+// D-283: the ITN, read and listed before any of this, says so on Files from what that read wrote; each added file's
+// pick is named for how Signet uses it, and Keep without reading says what it means in the open list.
+test("Files says what Signet did, and each added file's pick is named for how Signet uses it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  await page.goto(url.replace(/\/requirements$/, "/package"));
+  const files = page.getByRole("table", { name: "Package files" });
+  await expect(files.locator("tr", { hasText: "FAU 2027-ITN-0008-AK.pdf" }).getByRole("cell", { name: "Read and listed" })).toBeVisible();
+
+  await page.getByRole("button", { name: /Add files/ }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator('input[type="file"]').setInputFiles({ name: "BAA.txt", mimeType: "text/plain", buffer: Buffer.from("Business associate agreement.") });
+  await dialog.getByRole("button", { name: /background/ }).click();
+  await dialog.getByRole("combobox", { name: "How Signet uses BAA.txt" }).click();
+  await expect(page.getByRole("option", { name: "Background: past bid" })).toBeVisible();
+  await expect(page.getByRole("option", { name: /^Keep without reading/ })).toContainText("Stored, never read, so Ask and drafting never see it. Choose it now: a file read once can't be unread.");
+  // Nothing is added: the run's records stay as seeded.
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("Join rows makes picked rows next to each other one, and Undo on its toast takes it back", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const rows = page.locator("tbody tr");
+  const count = await rows.count();
+  const boxes = rows.getByRole("checkbox");
+  await boxes.nth(1).check();
+  await boxes.nth(2).check();
+  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
+  await bar.getByRole("button", { name: "Join rows" }).click();
+  await expect(page.getByText(/^2 rows joined into /)).toBeVisible();
+  await expect(rows).toHaveCount(count - 1);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(rows).toHaveCount(count);
 });

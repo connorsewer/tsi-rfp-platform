@@ -14,6 +14,8 @@ import { isClosed } from "@/lib/rfp/lifecycle";
 import { changeOrder, unnumberedMarkers } from "@/lib/export/word-tags";
 import { recordEvent } from "@/lib/domain/events";
 import { keepFigures } from "@/lib/exhibits/figures";
+import { acceptLineWords } from "@/lib/export/proposal/build";
+import { fieldOfTarget } from "@/lib/export/proposal/word-fields";
 
 /**
  * D-178. Every change a machine or a file proposes to an answer or a library entry waits here
@@ -28,12 +30,13 @@ import { keepFigures } from "@/lib/exhibits/figures";
 
 export type ChangeSource = (typeof PROPOSED_CHANGE_SOURCE)[number];
 export type ProposedChange = typeof proposed_changes.$inferSelect;
-export type TextChange = ProposedChange & { target_type: "response_item" | "content_item"; action: null };
+export type TextChange = ProposedChange & { target_type: "response_item" | "content_item" | "proposal_field"; action: null };
 
 const textOnly = isNull(proposed_changes.action);
 
 export interface Proposal {
-  target_type: "response_item" | "content_item";
+  /** D-277: `proposal_field`, a line of the branded proposal (proposal/word-fields.ts); its target is `<rfp_id>:<field>`. */
+  target_type: "response_item" | "content_item" | "proposal_field";
   target_id: string;
   base_version: number;
   base_text: string;
@@ -132,6 +135,11 @@ export function batchesFor(db: Db, rfp_id: string, source: ChangeSource) {
     out.set(r.batch_id, b);
   }
   return [...out.values()];
+}
+
+/** What a change changes, as its messages say it: an answer, an entry, or (D-277) a line of the proposal. */
+function whatOf(change: Pick<ProposedChange, "target_type">): string {
+  return change.target_type === "content_item" ? "entry" : change.target_type === "proposal_field" ? "line" : "answer";
 }
 
 /** A decision that names a version of the answer or entry nobody saved: it can't have been read. */
@@ -268,7 +276,7 @@ export function decideProposed(
       // someone saved meanwhile: they read it again first (a moved-on card sends the newer one).
       // A version past the latest was never read: nothing saved has it, so it vouches for nothing.
       // An answer or entry that is gone is refused below, as it always was.
-      if (input.decision === "accepted" && input.seen_version !== undefined) {
+      if (input.decision === "accepted" && input.seen_version !== undefined && change.target_type !== "proposal_field") {
         const latest =
           change.target_type === "response_item"
             ? t.select({ v: response_items.version }).from(response_items).where(eq(response_items.requirement_id, change.target_id)).orderBy(desc(response_items.version)).get()?.v
@@ -287,7 +295,14 @@ export function decideProposed(
       let version: number | null = null;
       let already = false;
       if (input.decision === "accepted") {
-        if (change.target_type === "response_item") {
+        if (change.target_type === "proposal_field") {
+          // D-277: a line of the branded proposal, saved on Draft › Proposal as this person's words.
+          const line = fieldOfTarget(change.target_id);
+          if (!line || line.rfp_id !== change.rfp_id) throw new Refusal("That line isn't on this RFP's proposal.", "stale_card");
+          const r = acceptLineWords(t, { rfp_id: line.rfp_id, field: line.field, words, actor_id: input.actor_id, seen: input.seen_version });
+          if (!r.ok) throw new Refusal(r.message, r.code);
+          already = r.already;
+        } else if (change.target_type === "response_item") {
           const latest = t.select().from(response_items).where(eq(response_items.requirement_id, change.target_id)).orderBy(desc(response_items.version)).get();
           // D-233: proposed words carry no graphics; the answer's stay after the same paragraph.
           const kept = latest ? keepFigures(latest.response_text, words) : words;
@@ -347,11 +362,18 @@ export function decideProposed(
     throw err;
   }
   const { version, already } = outcome;
-  const what = change.target_type === "content_item" ? "entry" : "answer";
+  const what = whatOf(change);
+  const line = change.target_type === "proposal_field";
   return {
     ok: true,
     message:
-      input.decision === "rejected" ? `Rejected. The ${what} stays as it was.` : already ? `The ${what} already reads this way, so nothing was saved.` : `Saved as version ${version}${edited ? " with your edits" : ""}.`,
+      input.decision === "rejected"
+        ? `Rejected. The ${what} stays as it was.`
+        : already
+          ? `The ${what} already reads this way, so nothing was saved.`
+          : line
+            ? `Saved on Draft › Proposal${edited ? " with your edits" : ""}.`
+            : `Saved as version ${version}${edited ? " with your edits" : ""}.`,
     version,
     target: { target_type, target_id: change.target_id },
   };

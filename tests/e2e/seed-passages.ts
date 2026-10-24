@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
-import { document_passages, package_items, requirement_reads, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { document_chunks, document_passages, package_items, requirement_reads, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { readPassages } from "@/lib/ingest/passages/store";
 
 interface Row {
@@ -68,6 +68,18 @@ async function seed() {
   const furniture = passages.filter((p) => p.shape !== "furniture" && !used.has(p.passage_id)).map((p) => p.passage_id);
   db.insert(requirement_reads)
     .values({ rfp_id: rfp.rfp_id, package_item_id, correlation_id: "e2e-seed-passages", passage_count: passages.length, accounted: passages.length, furniture_ids: furniture, disagreements: fixture.rows.filter((r) => r.second_read_kind).length, complete: true })
+    .run();
+  // What adding the file on the live site writes (extractText): its text a chunk a page, its pages counted, and when.
+  // Nothing more: "What Signet did" and "listing waits" derive from that and the rows, as they do for files read before D-283.
+  const pages = new Map<number, string[]>();
+  for (const p of passages) if (p.page !== null) pages.set(p.page, [...(pages.get(p.page) ?? []), p.text]);
+  [...pages].forEach(([page, words], ordinal) => {
+    const text = words.join("\n");
+    db.insert(document_chunks).values({ package_item_id, rfp_id: rfp.rfp_id, ordinal, locator_type: "page", locator_value: `page ${page}`, text, char_count: text.length }).run();
+  });
+  db.update(package_items)
+    .set({ text_extracted_at: new Date().toISOString(), page_count: Math.max(...pages.keys()) })
+    .where(eq(package_items.package_item_id, package_item_id))
     .run();
 }
 

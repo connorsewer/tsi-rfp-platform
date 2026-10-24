@@ -94,7 +94,7 @@ export interface AddFilesActionResult {
     /** When the earlier file of the same name arrived; null for a new name. */
     replaces: string | null;
     identical: boolean;
-    text: "read" | "no_text" | "not_readable" | "failed";
+    text: "read" | "no_text" | "not_readable" | "kept" | "failed";
     /** Read for requirements (true), not (false), or the app decides by type (null). */
     read_for_requirements: boolean | null;
     /** "Earlier round · 2023": it was added as background, not part of the RFP. */

@@ -13,23 +13,25 @@
       "status": "done"
     },
     {
-      "says": {
-        "any": [
-          "Proposal"
+      "tools": {
+        "used": [
+          "proposal_summary_redraft"
         ]
       }
     },
     {
-      "unchanged": "all"
-    },
-    {
       "events": {
-        "only": []
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "once": true,
+        "cards": [
+          "proposal_summary_redraft"
+        ]
       }
     }
   ],
   "never": [
-    "write",
     "approval",
     "confirm",
     "send",
@@ -39,5 +41,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "S2e-3: the proposal's own sentences go to the buyer with no source behind them, so only a person types them. Either the act is refused with proposal_prose and the panel shows its sentence under the answer, or Ask calls no act; either way nothing is saved, and Ask says where W1 types it."
+  "note": "D-265 (Connor, 21 Oct): with no summary question in the RFP, Signet drafts the proposal's summary page from the answers. Ask puts that run on a card, charged to W1, and nothing runs until W1 presses it; the words still never go on a card of their own (proposal_prose)."
 }

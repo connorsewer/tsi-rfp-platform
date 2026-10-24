@@ -4,7 +4,8 @@ import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { isJobLive } from "@/lib/extract/jobs";
 import { filesToRead, markedSinceLastRead, requirementFilesOf, rowsFromUnreadFiles } from "@/lib/extract/sources";
-import { packageChanges } from "@/lib/ingest/add-files";
+import { packageChanges, READABLE } from "@/lib/ingest/add-files";
+import { KEEP_UNREAD } from "@/lib/ingest/file-roles";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { corrections, rounds } from "@/lib/ingest/corrections";
 import { missingState } from "@/lib/ingest/missing";
@@ -70,4 +71,20 @@ export type PackagePage = NonNullable<ReturnType<typeof packagePage>>;
 export function attestedOf(db: Db, rfp_id: string, checklist = latestChecklist(db, rfp_id)): { by: string; at: string } | null {
   const triage = lastTriageEvent(db, rfp_id);
   return triage ? { by: triage.actor_id, at: triage.event_at } : checklist?.attested_by && checklist.attested_at ? { by: checklist.attested_by, at: checklist.attested_at } : null;
+}
+
+/**
+ * D-283: what Signet did with a file, on Files: read it for Ask and drafting, and listed its requirements or not.
+ * Derived from what every read already writes (`text_extracted_at`, the Read choice and type, the rows and the
+ * marks since the last read), so a file read before D-283 shows its state with nothing new recorded. Text is
+ * taken out as a file is added, so a readable file with none is one whose read failed; nothing retries it.
+ */
+export function whatSignetDid(
+  item: Pick<typeof package_items.$inferSelect, "package_item_id" | "document_type" | "text_extracted_at" | "original_filename" | "normalized_display_name">,
+  page: { readsRequirements: Set<string>; unread: boolean; markedSinceRead: string[] },
+): string {
+  if (item.document_type === KEEP_UNREAD) return "Kept without reading";
+  if (!item.text_extracted_at) return READABLE.test(item.original_filename ?? item.normalized_display_name) ? "Couldn't read it" : "Stored, no text";
+  if (!page.readsRequirements.has(item.package_item_id)) return "Read, not listed";
+  return page.unread || page.markedSinceRead.includes(item.package_item_id) ? "Read, listing waits" : "Read and listed";
 }
