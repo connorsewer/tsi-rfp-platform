@@ -6,6 +6,8 @@ import JSZip from "jszip";
  *
  *   tsi:r:<requirement_id>:<version>:<w|s>   an RFP answer (version 0: nothing written yet)
  *   tsi:c:<content_item_id>:<version>:<w|s>  a library entry
+ *   tsi:p:<rfp_id>:<field>:<hash>            D-277: a line of the branded proposal (proposal/word-fields.ts),
+ *                                            with a fingerprint of the words it printed
  *
  * `w` is a working copy: citation markers are shortened to [S1], [S2; S3] and come back
  * as the full ids. `s` is a clean copy: markers are left out, so a re-upload compares
@@ -22,17 +24,33 @@ export interface Tag {
   mode: TagMode;
 }
 
+/** D-277. A proposal line's control: the RFP, the line (a field key) and the fingerprint of the words it printed. */
+export interface FieldTag {
+  target_type: "proposal_field";
+  rfp_id: string;
+  field: string;
+  hash: string;
+}
+
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const TAG = new RegExp(`^tsi:([rc]):(${UUID}):(\\d+):([ws])$`);
+const FIELD_TAG = new RegExp(`^tsi:p:(${UUID}):([a-z_]{1,40}):([0-9a-f]{1,64})$`);
 
 export function formatTag(t: Tag): string {
   return `tsi:${t.target_type === "response_item" ? "r" : "c"}:${t.target_id}:${t.version}:${t.mode}`;
 }
 
+export const formatFieldTag = (t: Omit<FieldTag, "target_type">) => `tsi:p:${t.rfp_id}:${t.field}:${t.hash}`;
+
 export function parseTag(value: string): Tag | null {
   const m = TAG.exec(value.trim());
   if (!m) return null;
   return { target_type: m[1] === "r" ? "response_item" : "content_item", target_id: m[2], version: Number(m[3]), mode: m[4] as TagMode };
+}
+
+export function parseFieldTag(value: string): FieldTag | null {
+  const m = FIELD_TAG.exec(value.trim());
+  return m ? { target_type: "proposal_field", rfp_id: m[1], field: m[2], hash: m[3] } : null;
 }
 
 /** The drafter's marker: `[<id>; <id>]` after a sentence (see components/write/citations.ts). */

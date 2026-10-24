@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import JSZip from "jszip";
 import { figureFiles } from "@/lib/exhibits/figure-files";
 import { figureIds } from "@/lib/exhibits/figures";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
@@ -20,8 +21,9 @@ import { personMatcher } from "@/lib/rfp/zoho-import";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { zoneOr } from "@/lib/time/zone";
 import { exportKey, lastEvent, recordEvent } from "../paths";
-import { formatTag, textForMode } from "../word-tags";
+import { formatTag, normalizeText, textForMode, type FieldTag } from "../word-tags";
 import { fillProposal, type BodyItem, type ProposalFields, type ProposalInput } from "./fill";
+import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
 import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplate, lockupPath, signersFor, templatePath, type Cover, type Lockup, type TemplateId } from "./templates";
 
 /**
@@ -588,7 +590,8 @@ export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltPropos
   // D-233: the pictures its answers show go into the file at their spots.
   const shown = base.body.flatMap((b) => (b.kind === "question" ? figureIds(b.answer.text) : []));
   // After its first mention the client goes by the short name a person set in the RFP's details (D-219).
-  const input = { ...base, client_short: rfp.client_short_name ?? undefined, rfx_type: rfp.rfx_type, figures: figureFiles(db, rfp_id, [...new Set(shown)]), ...(draft ? { draft: EARLY_DRAFT_NOTE } : {}) };
+  // D-277: the lines a person writes go in tagged controls, so an edited copy brings them back.
+  const input = { ...base, rfp_id, client_short: rfp.client_short_name ?? undefined, rfx_type: rfp.rfx_type, figures: figureFiles(db, rfp_id, [...new Set(shown)]), ...(draft ? { draft: EARLY_DRAFT_NOTE } : {}) };
   const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
   const questions = input.body.filter((b) => b.kind === "question");
   const name = rfp.solicitation_number ? `RFP ${rfpNumber(rfp.solicitation_number)}` : rfp.rfp_name;
@@ -647,3 +650,125 @@ export function placeholderField(placeholder: string): { field: FieldKey | null;
   const hit = table.find(([re]) => re.test(p));
   return hit ? { field: hit[1], label: hit[2] } : { field: null, label: placeholder };
 }
+
+/** D-277. The client as the file names it after its first mention: the short name a person set, else the client. */
+const shortOf = (rfp: Rfp, fields: ProposalFields) => rfp.client_short_name?.trim() || fields.client.trim();
+
+/** D-277. The words the file prints for a line now. */
+export function printedNow(db: Db, rfp_id: string, field: WordField): string {
+  const rfp = rfpOf(db, rfp_id);
+  const { settings } = proposalSettings(db, rfp_id);
+  return printedWords(field, settings.fields[field], shortOf(rfp, settings.fields));
+}
+
+/**
+ * D-277. The words the letter prints before a clause line, so its row on Changes from Word reads as
+ * the sentence does: "TSI Canada will …", "RIHCA is working to …". Other lines stand alone.
+ */
+export function lineLeadIn(db: Db, rfp_id: string, field: WordField): string | null {
+  if (field !== "outcome" && field !== "goal") return null;
+  const { settings } = proposalSettings(db, rfp_id);
+  if (field === "outcome") return `${TEMPLATES[settings.template].brand} will`;
+  const short = shortOf(rfpOf(db, rfp_id), settings.fields);
+  return short ? `${short} is working to` : "The client is working to";
+}
+
+/**
+ * D-277. Where a line stands: the sequence of the newest save that changed its words (0 while
+ * nobody has). A change from Word is read against it, so a save meanwhile asks for a fresh read.
+ */
+export function fieldMark(db: Db, rfp_id: string, field: WordField): number {
+  const rows = db
+    .select({ event_id: workflow_events.event_id, sequence: workflow_events.sequence, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "proposal.settings_saved")))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  const changed = rows.filter((e) => {
+    const c = (e.metadata as { changed?: unknown } | null)?.changed;
+    return Array.isArray(c) && c.includes(field);
+  });
+  return changed.at(-1)?.sequence ?? 0;
+}
+
+/**
+ * D-277. The words a downloaded copy printed for a line, found by the fingerprint its control
+ * carries: what the line says now, else what each earlier save made it say, newest first. Null when
+ * none match (a default that moved since), and the change is read against today's words.
+ */
+function printedThen(db: Db, rfp: Rfp, field: WordField, hash: string): string | null {
+  const { settings, defaults } = proposalSettings(db, rfp.rfp_id);
+  const short = shortOf(rfp, settings.fields);
+  const now = printedWords(field, settings.fields[field], short);
+  if (wordsHash(now) === hash) return now;
+  const saves = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp.rfp_id), eq(workflow_events.event_type, "proposal.settings_saved")))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  for (const e of [...saves, { metadata: {} }]) {
+    const saved = cleanChoices((e.metadata as { choices?: unknown } | null)?.choices).fields?.[field];
+    const words = printedWords(field, saved ?? defaults.fields[field], short);
+    if (wordsHash(words) === hash) return words;
+  }
+  return null;
+}
+
+/**
+ * D-277. A line from an edited copy: null when its words are the ones the copy printed, else the
+ * change to propose. `same` is the upload's own test of the same words (lists, blank lines).
+ */
+export function lineFromWord(
+  db: Db,
+  tag: FieldTag,
+  uploaded: string,
+  same: (uploaded: string, base: string) => boolean,
+): { target_id: string; base_text: string; base_version: number; current_version: number; proposed_text: string } | null {
+  if (!isWordField(tag.field)) return null;
+  const field = tag.field;
+  const words = normalizeText(uploaded);
+  if (wordsHash(words) === tag.hash) return null;
+  const rfp = rfpOf(db, tag.rfp_id);
+  const base = printedThen(db, rfp, field, tag.hash) ?? printedNow(db, tag.rfp_id, field);
+  if (same(words, normalizeText(base))) return null;
+  const mark = fieldMark(db, tag.rfp_id, field);
+  return { target_id: fieldTarget(tag.rfp_id, field), base_text: base, base_version: mark, current_version: mark, proposed_text: words };
+}
+
+/**
+ * D-277. A person accepted a line's words from Word: saved as theirs, as if typed on Draft ›
+ * Proposal, so the summary's words are a person's from then on (`summaryWriter`). `seen` is the mark
+ * the person read the change against; a save since then asks for a fresh read.
+ */
+export function acceptLineWords(
+  db: Db,
+  input: { rfp_id: string; field: WordField; words: string; actor_id: string; seen?: number },
+): { ok: true; already: boolean } | { ok: false; message: string; code?: "moved_on" } {
+  const rfp = rfpOf(db, input.rfp_id);
+  if (!proposalOpen(rfp.lifecycle_state)) return { ok: false, message: proposalClosed(rfp.lifecycle_state) };
+  if (input.seen !== undefined && fieldMark(db, input.rfp_id, input.field) > input.seen)
+    return { ok: false, message: `${WORD_FIELD_LABEL[input.field]} changed since you opened this. Read it again before accepting.`, code: "moved_on" };
+  if (normalizeText(printedNow(db, input.rfp_id, input.field)) === normalizeText(input.words)) return { ok: true, already: true };
+  const saved = savedChoices(db, input.rfp_id);
+  const words = input.words.trim().slice(0, FIELD_LIMIT(input.field));
+  const r = recordChoices(db, input.rfp_id, input.actor_id, { ...saved, fields: { ...saved.fields, [input.field]: words } });
+  return r.ok ? { ok: true, already: false } : { ok: false, message: r.message };
+}
+
+/**
+ * D-277. Whether a paragraph outside the boxes is the branded file's own: its words as a fresh fill
+ * prints them, every control (answers and lines) left out, compared without spacing. An edited
+ * copy's review lists only the paragraphs a person changed or typed, not the cover and the letter.
+ */
+export async function proposalWords(db: Db, rfp_id: string): Promise<(text: string) => boolean> {
+  const { buffer } = await buildProposal(db, rfp_id);
+  const xml = (await (await JSZip.loadAsync(buffer)).file("word/document.xml")?.async("string")) ?? "";
+  const outside = xml.replace(/<w:sdt>(?:(?!<\/w:sdt>)[\s\S])*?<\/w:sdt>/g, "");
+  const key = (t: string) => t.replace(/\s+/g, "");
+  const own = new Set((outside.match(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g) ?? []).map((p) => key(textOfXml(p))).filter(Boolean));
+  return (text) => own.has(key(text));
+}
+
+const textOfXml = (xml: string) =>
+  [...xml.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&")).join("");

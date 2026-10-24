@@ -18,6 +18,8 @@ import { checkAsksAction, confirmSummaryWordsAction, editAsksAction, markAskActi
 import { asksView } from "@/lib/export/proposal/asks";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
+import { pendingFor } from "@/lib/changes/proposed";
+import { fieldOfTarget, WORD_FIELD_LABEL } from "@/lib/export/proposal/word-fields";
 
 export const metadata = { title: "Proposal · Signet" };
 export const dynamic = "force-dynamic";
@@ -69,8 +71,21 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
   const names = peopleNames(db);
   const nameOf = (id: string) => actorName(id, names);
   const unfilled = [...new Map(built.unfilled.map((p) => placeholderField(p)).map((u) => [u.label, u] as const)).values()];
+  // D-277: an edited copy's words for the summary or the letter wait on the changes page, not here.
+  const fromWord = pendingFor(db, rfp_id).flatMap((c) => {
+    const line = c.target_type === "proposal_field" ? fieldOfTarget(c.target_id) : null;
+    return line ? [WORD_FIELD_LABEL[line.field]] : [];
+  });
   return (
     <PageFrame width="full">
+      {fromWord.length > 0 && (
+        <p className="mb-4 rounded-sm border border-border bg-surface-subtle px-3 py-2 text-table text-pretty">
+          New words from an edited Word copy wait for you to accept or reject: {[...new Set(fromWord)].join("; ")}.{" "}
+          <TextLink inline href={`/rfps/${rfp_id}/drafting/changes`}>
+            Review them
+          </TextLink>
+        </p>
+      )}
       <ProposalForm
         asks={{ letter: asksView(db, rfp_id, "letter", nameOf), summary: asksView(db, rfp_id, "summary", nameOf), acts: canDraft ? { check: checkAsksAction, mark: markAskAction, edit: editAsksAction, undoEdit: undoAsksEditAction } : undefined }}
         rfpId={rfp_id}

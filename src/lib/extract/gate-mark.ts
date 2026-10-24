@@ -11,11 +11,12 @@ import type { Tx } from "@/lib/domain/tx";
 import { openProposalsByGate } from "@/lib/facts/propose";
 import { label } from "@/lib/rfp/labels";
 import { REQUIREMENT_CATEGORIES } from "./details";
+import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
 import { REMOVED_STATUS } from "./outline";
 
 /**
  * D-209. A gate a person makes. The system's gate check (`./gates`) only reads mandatory rows in a few
- * categories; a person can make any question or instruction a gate, and an instruction routed to someone in
+ * categories; a person can make any question, instruction or (D-284) boilerplate a gate, and an instruction routed to someone in
  * Triage (D-205, the owner who confirms TSI can comply) becomes one by itself. Either way the gate starts
  * open (`unresolved`) with no suggestion, and is decided through the same gate form as any other
  * (`decideGate`). A gate a person made and nobody has decided can be taken off again; a gate the system
@@ -45,8 +46,6 @@ export const OWNER_CLEARED = "Its owner was cleared.";
 /** What a person-made gate says where the system's would give its reasons. */
 export const PERSON_MADE_RATIONALE = "A person made this a gate. The system didn't suggest it.";
 
-/** The kinds that can be a gate: what TSI must answer or comply with. */
-const GATEABLE: readonly string[] = ["question", "instruction"];
 
 const named = (r: Pick<Requirement, "source_label" | "ordinal">) => r.source_label ?? `#${r.ordinal + 1}`;
 
@@ -144,14 +143,14 @@ function categoryFor(r: Requirement, picked: string | null | undefined): string 
   return c === r.category || isCategory(c) ? c : null;
 }
 
-/** "Make this a gate", on a question or an instruction. */
+/** "Make this a gate", on a question, an instruction or boilerplate (D-284), keeping the row's kind. */
 export function markGate(db: Db, input: { rfp_id: string; requirement_id: string; gate_category?: string | null; actor_id: string }): GateMarkResult {
   if (!input.actor_id) return { ok: false, message: "Making a gate needs a named person." };
   const closed = closedRefusal(db, input.rfp_id, "changed");
   if (closed) return { ok: false, message: closed };
   const r = rowOn(db, input.rfp_id, input.requirement_id);
   if (!r) return { ok: false, message: "That requirement is gone. Reload and try again." };
-  if (!GATEABLE.includes(r.kind)) return { ok: false, message: "Only a question or an instruction can be a gate. Mark its kind first." };
+  if (!GATEABLE_KINDS.includes(r.kind)) return { ok: false, message: NOT_GATEABLE };
   const had = gateOf(db, r.requirement_id);
   if (had) {
     if (had.final_disposition === "not_a_gate") return reopenGate(db, r, had, input.gate_category, input.actor_id);

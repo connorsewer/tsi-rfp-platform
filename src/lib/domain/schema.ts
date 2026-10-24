@@ -1310,7 +1310,8 @@ export const document_imports = sqliteTable(
     uploaded_at: now().notNull(),
     /** Items found, unchanged, changed, and tags the app no longer knows. */
     /** D-204: `comments` counts what the file's comments did to the threads (comments/word.ts). */
-    summary: json<{ found: number; unchanged: number; changed: number; unknown: number; comments?: { replies: number; added: number; edited: number; resolved: number; kept_open: number } }>().notNull(),
+    /** D-277: `lines`, the branded proposal's own lines in the file (the summary, the letter's); `found` counts answers or entries. */
+    summary: json<{ found: number; lines?: number; unchanged: number; changed: number; unknown: number; comments?: { replies: number; added: number; edited: number; resolved: number; kept_open: number } }>().notNull(),
   },
   (t) => [index("document_imports_rfp_idx").on(t.rfp_id, t.uploaded_at)],
 );
@@ -1373,7 +1374,7 @@ export const proposed_changes = sqliteTable(
     /** The changes proposed together: a document_import_id for Word, else a uuid per run. */
     batch_id: text().notNull(),
     target_type: text({ enum: E.PROPOSED_CHANGE_TARGET }).notNull(),
-    /** response_item: the requirement_id. content_item: the content_item_id. action: the act's name. */
+    /** response_item: the requirement_id. content_item: the content_item_id. action: the act's name. proposal_field: `<rfp_id>:<field>` (D-277). */
     target_id: text().notNull(),
     /** The version the proposal was made from, and its text. */
     base_version: integer().notNull(),

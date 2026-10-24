@@ -12,7 +12,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { eq, inArray } from "drizzle-orm";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { appWords, readWordExtras, type WordExtras } from "@/lib/export/word-extras";
+import { readWordExtras, type WordExtras } from "@/lib/export/word-extras";
+import { rfpKnownWords } from "@/lib/export/upload-lines";
 import { count } from "@/lib/format/count";
 import { fromWordLine } from "@/lib/comments/word";
 
@@ -45,7 +46,8 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
         bodyClassName="flex flex-col gap-1 p-4 text-table text-pretty text-muted-foreground"
       >
         <p>
-          Uploaded by {view.import.uploaded_by_name} {formatDateTime(view.import.uploaded_at)} · {view.import.summary.found} {view.import.summary.found === 1 ? "answer" : "answers"} in the file, {view.import.summary.unchanged} unchanged
+          Uploaded by {view.import.uploaded_by_name} {formatDateTime(view.import.uploaded_at)} · {view.import.summary.found} {view.import.summary.found === 1 ? "answer" : "answers"}
+          {view.import.summary.lines ? ` and ${view.import.summary.lines} ${view.import.summary.lines === 1 ? "proposal line" : "proposal lines"}` : ""} in the file, {view.import.summary.unchanged} unchanged
         </p>
         {/* A file with no edits says so here, not as a list's lone line under the card. */}
         {view.rows.length === 0 && pictures.length === 0 && <p>Nothing in it changes an answer.</p>}
@@ -70,7 +72,8 @@ async function alsoInFile(file_path: string, rfp_id: string): Promise<(Pick<Word
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const file = path.join(process.cwd(), file_path);
   if (!rfp || !fs.existsSync(file)) return null;
-  const extras = await readWordExtras(fs.readFileSync(file), appWords(db, rfp)).catch(() => null);
+  const bytes = fs.readFileSync(file);
+  const extras = await readWordExtras(bytes, await rfpKnownWords(db, rfp, bytes)).catch(() => null);
   if (!extras?.loose.length) return null;
   const ids = extras.loose.map((l) => l.after).filter((x): x is string => !!x);
   const rows = ids.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, ids)).all() : [];

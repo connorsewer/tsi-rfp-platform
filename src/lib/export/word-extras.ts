@@ -8,7 +8,7 @@ import { printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 import type { CommentInFile } from "@/lib/comments/word";
-import { parseTag } from "./word-tags";
+import { parseFieldTag, parseTag } from "./word-tags";
 
 /**
  * Writer view W3: what a working copy brings back besides the answers in their boxes. upload.ts
@@ -54,17 +54,33 @@ const attrIn = (n: XNode, ns: string, prefix: string, name: string) => (n.getAtt
 const paraId = (v: string | null) => (v && /^[0-9A-F]{8}$/.test(v) ? v : null);
 const kids = (n: XNode) => Array.from(n.childNodes);
 
-/** A node's words as they'd print with tracked changes accepted: deletions out. */
-function words(n: XNode): string {
+/** A node's words as they'd print with tracked changes accepted: deletions out. `lines` false leaves out a proposal line's control (D-277). */
+function words(n: XNode, lines = true): string {
   let out = "";
   for (const c of kids(n)) {
     if (c.nodeType !== 1 || isW(c, "del") || isW(c, "delText") || isW(c, "instrText")) continue;
+    if (!lines && isLine(c)) continue;
     if (isW(c, "t")) out += kids(c).map((t) => t.data ?? "").join("");
     else if (isW(c, "tab")) out += " ";
-    else out += words(c);
+    else out += words(c, lines);
   }
   return out;
 }
+
+/** D-277: a control holding one of the branded proposal's lines (the summary, the letter's), which upload.ts reads back. */
+function isLine(n: XNode): boolean {
+  if (!isW(n, "sdt")) return false;
+  const pr = kids(n).find((c) => isW(c, "sdtPr"));
+  const tag = pr && kids(pr).find((c) => isW(c, "tag"));
+  return !!tag && parseFieldTag(attr(tag, "val")) !== null;
+}
+
+/** Word's own table of contents, which it fills in when the file opens: its lines are no one's words. */
+const isContents = (p: XNode) => {
+  const pPr = kids(p).find((c) => isW(c, "pPr"));
+  const style = pPr && kids(pPr).find((c) => isW(c, "pStyle"));
+  return !!style && /^TOC/i.test(attr(style, "val"));
+};
 
 const tagOf = (sdt: XNode): string | null => {
   const pr = kids(sdt).find((c) => isW(c, "sdtPr"));
@@ -99,7 +115,7 @@ export async function readWordExtras(buffer: Buffer, known: (text: string) => bo
     anchors.set(id, inBox);
     if (!inBox) waiting.push(id);
   };
-  const walk = (n: XNode, inBox: string | null) => {
+  const walk = (n: XNode, inBox: string | null, inLine = false) => {
     for (const c of kids(n)) {
       if (c.nodeType !== 1) continue;
       if (isW(c, "commentRangeStart")) {
@@ -132,12 +148,17 @@ export async function readWordExtras(buffer: Buffer, known: (text: string) => bo
           walk(c, target);
           continue;
         }
+        // D-277: a proposal line's words come back as its own change, never as words typed outside.
+        if (isLine(c)) {
+          walk(c, inBox, true);
+          continue;
+        }
       }
-      if (isW(c, "p") && !inBox) {
-        const text = words(c).replace(/\s+/g, " ").trim();
+      if (isW(c, "p") && !inBox && !inLine && !isContents(c)) {
+        const text = words(c, false).replace(/\s+/g, " ").trim();
         if (text && !known(text)) loose.push({ text, after: current });
       }
-      walk(c, inBox);
+      walk(c, inBox, inLine);
       if (isW(c, "p") && inBox) for (const [id, sofar] of open) open.set(id, sofar + "\n");
     }
   };
