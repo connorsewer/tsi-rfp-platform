@@ -1,0 +1,7 @@
+# Charts
+
+Pattern file under [DESIGN.md](../../DESIGN.md) v3 (D-295). DESIGN.md foundations, Data. The text below moved from DESIGN.md v2 word for word, with the v2 rule numbers kept in brackets (a "rule N" inside the moved text is v2's numbering; DESIGN.md section 7 maps it); where an approved ruling changes it, a **Changing** line says what changes and which PR lands it. Until that PR merges, the app follows the text as written. Where this file and DESIGN.md disagree, DESIGN.md wins and this file is fixed.
+
+- **One time chart (D-193, amended by D-206).** One full time chart exists, the Overview's run. A count may also carry a sparkline (about 120 by 22, neutral `text-tertiary` stroke, the latest point as an ink dot, no axes) once it has a week of history; its accessible name reads the values. Neutral marks only: approved in `fill-strong`, drafted in a data gray, the plan's pace dashed tertiary, planned stages dashed, Today in `activity`. No verdict hue, no animation, and one sentence under it that says what it shows; that sentence is the chart's accessible text. At phone width the drafted line and the milestone names drop before anything scrolls.
+
+**Changing (later in the plan):** charts get their own palette, six hues in a fixed order, a neutral for "other" and a sequential ramp, checked for colour-blind separation and kept apart from verdict and identity hues. Verdict hues appear in a chart only when it charts verdicts. No PR is scheduled for it yet.
