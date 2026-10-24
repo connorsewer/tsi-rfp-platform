@@ -113,7 +113,7 @@ export function settleGates(db: Db, rfp_id: string, gate_ids: string[], actor_id
     if (state === "meets" && gate.final_disposition === "unresolved" && !gate.decided_by) {
       // The expert whose "meets" cleared it; else whoever said so last.
       const last = list.find((a) => a.person_id === actor_id) ?? [...list].sort((a, b) => (a.verdict_at ?? "").localeCompare(b.verdict_at ?? "")).at(-1)!;
-      const done = decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: last.person_id, notes: `Every expert asked said TSI meets it: ${names(list)}.`, correlation_id: `verdicts-${gate.gate_id}`, via: "experts" });
+      const done = decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: last.person_id, notes: `Every expert asked said TSI meets it: ${names(list)}.`, correlation_id: `verdicts-${gate.gate_id}`, source: "experts" });
       if (done.ok) changed.push({ gate_id: gate.gate_id, to: "pass" });
     } else if (state !== "meets" && passedByExperts(db, gate)) {
       const why = state === "cannot" ? `${names(list.filter((a) => a.verdict === "cannot"))} now say${list.filter((a) => a.verdict === "cannot").length === 1 ? "s" : ""} TSI can't meet it as written.` : "Someone else was asked and hasn't said yet.";

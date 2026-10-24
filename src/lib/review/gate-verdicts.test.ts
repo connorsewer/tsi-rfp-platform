@@ -72,7 +72,7 @@ describe("each expert's verdict on a gate (D-271)", () => {
     expect(m.say(item.sme_question_id, "We hold SOC 2 Type II.", "meets")).toEqual({ ok: true, message: "Saved." });
     expect(gate(c1)).toMatchObject({ final_disposition: "pass", decided_by: mike.person_id, decision_notes: "Every expert asked said TSI meets it: Mike Morris." });
     const recorded = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement_gate.disposition_recorded")).all().at(-1)!;
-    expect(recorded.metadata).toMatchObject({ via: "experts" });
+    expect(recorded.metadata).toMatchObject({ source: "experts" });
     expect(m.page().answered).toBe(1);
   });
 

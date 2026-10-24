@@ -110,6 +110,10 @@ _Avoid_: SME (on screen)
 **Document review**:
 A file, or one heading's section, sent whole to an expert (D-270). It shows on their expert link as one page in the document's order, with gates to confirm and questions to answer, or, for someone asked only to confirm, one "Can TSI meet everything in this section?". The sender closes the review when they're done. Experts never see the word "gate".
 
+**Verdict (an expert's)**:
+On a gate, what one expert asked says for themselves: "We meet this" or "We can't as written" (D-271). A gate passes on its own only when every expert asked says "We meet this"; any "can't" leaves it open for the person who sent it. Not the gate's disposition, which a person records, and not a library verdict (D-071).
+_Avoid_: approval, sign-off, "expert decided"
+
 **Feedback**:
 A note a person sends the team about Signet itself: something broken (a bug) or something they'd like (an idea), with the page they were on and a picture of it. Read and answered on My feedback (D-239).
 _Avoid_: ticket, issue, bug report (on screen)

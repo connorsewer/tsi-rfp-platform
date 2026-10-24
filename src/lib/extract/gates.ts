@@ -205,7 +205,7 @@ export interface DecideGateInput {
   /** Ties several dispositions recorded in one act together (Today's "record the likely passes"). Defaults to the RFP id. */
   correlation_id?: string;
   /** D-271: recorded because every expert asked said TSI meets it, not on the gate form. */
-  via?: "experts";
+  source?: "experts";
 }
 
 export interface DecideGateResult {
@@ -240,7 +240,7 @@ export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
     previous_state: gate.final_disposition,
     new_state: input.final_disposition,
     reason: input.notes?.trim() || null,
-    metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification, ...(input.via ? { via: input.via } : {}) },
+    metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification, ...(input.source ? { source: input.source } : {}) },
   });
 
   return { ok: true, previous: gate.final_disposition };
@@ -255,7 +255,7 @@ export function passedByExperts(db: Db, gate: typeof requirement_gates.$inferSel
     .where(and(eq(workflow_events.event_type, "requirement_gate.disposition_recorded"), eq(workflow_events.related_object_id, gate.gate_id)))
     .orderBy(desc(workflow_events.sequence))
     .get();
-  return (last?.metadata as { via?: string } | null)?.via === "experts";
+  return (last?.metadata as { source?: string } | null)?.source === "experts";
 }
 
 /**
@@ -278,7 +278,7 @@ export function reopenExpertPass(db: Db, input: { gate_id: string; actor_id: str
     previous_state: gate.final_disposition,
     new_state: "unresolved",
     reason: input.reason,
-    metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification, via: "experts" },
+    metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification, source: "experts" },
   });
   return { ok: true, previous: gate.final_disposition };
 }
