@@ -56,7 +56,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-050 | 2026-09-24 | The adversarial review's criticals: file names, unchecked answers, restore backup, certification gaps (Connor chose "Criticals + H1") | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-051 | 2026-09-24 | Answer families, a library facts check, and a standard's version (library clean-up) | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-052 | 2026-09-24 | Request limits, a password lockout, clean names and Word-safe text (security hardening) | [archive](DECISIONS-ARCHIVE.md) |  |
-| D-053 | 2026-09-24 | Deadlines keep their own clock (adversarial review, time zones) | [archive](DECISIONS-ARCHIVE.md) |  |
+| D-053 | 2026-09-24 | Deadlines keep their own clock (adversarial review, time zones) | [archive](DECISIONS-ARCHIVE.md) | Amended by D-290 |
 | D-054 | 2026-09-24 | An uploaded file can't take the site down (adversarial review, hostile files) | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-055 | 2026-09-24 | The importer keeps a Word answer's layout (library clean-up, parsing review) | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-056 | 2026-09-24 | Submit says what's ready, and a download is one file (audit S-01 to S-04) | [archive](DECISIONS-ARCHIVE.md) |  |
@@ -167,7 +167,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-161 | 2026-10-01 | The CRM link: the RFP's field counts, and a disagreement holds the write | here |  |
 | D-162 | 2026-10-01 | A background task that keeps failing becomes one act on Today | here |  |
 | D-163 | 2026-10-01 | The app runs as one copy, on purpose | here |  |
-| D-164 | 2026-10-01 | Each person picks their time zone; the team's clock is Central | here |  |
+| D-164 | 2026-10-01 | Each person picks their time zone; the team's clock is Central | here | Amended by D-290 |
 | D-165 | 2026-10-01 | Nightly backups go to a storage bucket off the volume | here |  |
 | D-166 | 2026-10-06 | Super admins manage sign-in on Settings › Team | here |  |
 | D-167 | 2026-10-06 | Required forms split into Forms and Exhibits | here |  |
@@ -201,7 +201,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-195 | 2026-10-13 | Requirements read on passages: the model says what each passage is, the RFP keeps its words (parsing step 2) | here | Amended by D-203 |
 | D-196 | 2026-10-13 | A person confirms each file's requirements list beside the RFP's pages, and Draft waits for it (parsing step 3) | here |  |
 | D-197 | 2026-10-14 | Scanned pages are read off their picture in the background, and a person checks the words before they are drafted from (parsing step 4) | here |  |
-| D-198 | 2026-10-14 | Screen rules after the UI polish audit: what the RFP frame stops repeating | here | Amended by D-206 |
+| D-198 | 2026-10-14 | Screen rules after the UI polish audit: what the RFP frame stops repeating | here | Amended by D-206; rules superseded by D-295; amended by D-288, D-289, D-290 |
 | D-199 | 2026-10-14 | Rules that lived only in comments | here |  |
 | D-200 | 2026-10-14 | "On track" means nothing is late, and a stage behind with its own act waiting isn't done (UI polish M1) | here |  |
 | D-201 | 2026-10-14 | Scanned pages on Requirements: how they are told, checked and held (parsing step 4, PR 2) | here | Amended by D-203 |
@@ -209,7 +209,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-203 | 2026-10-14 | Nikki's parsing calls: Confirm words, disclosure conditions are questions, writers confirm a list | here |  |
 | D-204 | 2026-10-14 | Comments on an answer's words: the store, its acts, and the Document's margin (Word comments, PR A); out to Word and back, and Accept and resolve (PR B); For, Today and review links (PR C) | here |  |
 | D-205 | 2026-10-14 | An owner on each question and instruction in Triage: who writes it, or who confirms TSI can comply | here | Amended by D-209 |
-| D-206 | 2026-10-14 | Visual system 2: colour for names and kinds, cards on a canvas, a type ladder, guidance until hidden | here |  |
+| D-206 | 2026-10-14 | Visual system 2: colour for names and kinds, cards on a canvas, a type ladder, guidance until hidden | here | Amended by D-288, D-292, D-295 |
 | D-207 | 2026-10-14 | A super admin's AI allowance is $50 a day, and a super admin can see the app as a writer (Nikki's 14 Oct call) | here |  |
 | D-208 | 2026-10-14 | Where the RFP's words reach the page: lead-ins above their question, boilerplate that asks something confirmed, instructions checked against drafts | here | Amends D-121 |
 | D-209 | 2026-10-14 | A person makes a gate, a routed instruction becomes one, and the reader's details on a row are correctable | here | Amended by D-284 |
@@ -259,6 +259,14 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-282 | 2026-10-23 | Picking rows on the RFP's own pages (the painter) | here | Follows D-196 |
 | D-283 | 2026-10-23 | Signet reads every file; the person picks which ones list requirements, or keeps one without reading | here | Follows D-196 |
 | D-284 | 2026-10-23 | A person makes boilerplate a gate and it stays boilerplate (Joana's feedback) | here | Amends D-174, D-209 |
+| D-288 | 2026-10-24 | Late is a filled ink chip, not a hue: the attention family for time and risk | here | Amends D-198, D-206 |
+| D-289 | 2026-10-24 | "Your move" is a blue chip in the RFP's name row, never an ink button | here | Amends D-198, D-253 |
+| D-290 | 2026-10-24 | The RFP header states the deadline as relative time; both clocks are one hover away | here | Amends D-053, D-164, D-198 |
+| D-291 | 2026-10-24 | The Library stays a reading list; previews in Literata at 14, health tiles added | here | Follows D-258 |
+| D-292 | 2026-10-24 | Type by role: a lead role, figure-lg for Insights only, reading 16/26 on three pages, phone rows 15/22 | here | Amends D-206 |
+| D-293 | 2026-10-24 | No bottom tab bar on a phone; every page works in a hand through shared parts | here | Follows D-285 to D-287 |
+| D-294 | 2026-10-24 | The title hand-off of D-285 runs at every width | here | Follows D-285 |
+| D-295 | 2026-10-24 | DESIGN.md v3: a short constitution of twelve rules, patterns in their own files, frozen for 30 days | here | Supersedes the twenty rules of D-198, D-206 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -516,6 +524,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Rule.** The service stays at one replica. Railway doesn't run replicas of a service with a volume attached, and stops the old deployment before starting the new one when a volume is mounted, so two copies don't overlap today. Anything that moves the database off the volume (a hosted database, replicas) first moves the timers behind a lease row and the counters into the database. In-memory counters reset on each deploy; sign-in hardening is the security audit's (D-157).
 
 ## D-164 · 2026-10-01 · Each person picks their time zone; the team's clock is Central
+- **Amended by D-290:** the RFP header states a deadline as relative time; the exact time in the person's zone and the RFP's own zone shows on hover, in Overview's properties and on Fields. Which clock a time is read on is unchanged.
 - **Why.** Connor asked for a time zone setting, with Chicago as the default for now.
 - **Two settings** (Settings › Team › Time zone). A person's own zone: on their People row (`people.time_zone`, migration 0027) when sign-in is on, else in this browser (`tsi_zone` cookie). "Same as the team" clears it. The team's zone: super admin only, stored in `settings` (`team_time_zone`), America/Chicago until someone changes it. Choices are the 14 in `ZONE_CHOICES` (`lib/time/zone.ts`).
 - **What follows the person.** Every time the app prints: deadlines with no zone of their own, activity, drafts, reviews. Server pages call `showViewerTimes()` first (a guard test checks every page); client components take `useZone()`.
@@ -883,6 +892,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - `src/lib/ingest/passages/{scan-detect,scan-read,ocr,ocr-child.mjs,ocr-job,scan-fixtures,pdf,store,pdf-runs-worker.mjs}`, `src/lib/extract/{text-check,list-confirm,list-gate}.ts`, `src/lib/chain/queue.ts`, `src/lib/evals/scan-eval.ts`, `scripts/eval-scans.ts`, `Dockerfile`, `docs/DEPLOY.md` (the new packages).
 
 ## D-198 · 2026-10-14 · Screen rules after the UI polish audit: what the RFP frame stops repeating
+- **Superseded by D-295:** the twenty rules now live as DESIGN.md v3's twelve, mapped in its section 7; their detail moved word for word to `docs/ui/patterns/`. Overdue work that isn't the person's is the attention family's ink chip (D-288), not a 600-weight word.
 - **Amended by D-206:** guidance stays until hidden (14 days at most) instead of retiring after the first visit; three weights; 24 px page titles and 28 px figures; empty cards keep their frame; the stage bar is a numbered stepper; overdue-and-yours may be a filled blue chip.
 - **Why.** Connor (14 Oct): the app had grown crowded and noisy, and DESIGN.md may be rewritten where it makes the product worse. Two independent audits and an adversarial review against the running build agreed on 23 changes and 20 rules (`/mnt/project-files/ui-polish-audit/agreed-plan.md`, rules in section 3 of `adversarial-review.md`). DESIGN.md now opens with the twenty rules; `docs/ui/interaction.md` follows rules 9 and 11. The changes ship in four batches; this entry records what they reverse.
 - **Hints leave the RFP frame and retire on their own (reverses D-131 and D-173 for stage pages and Triage tabs).** A hint stayed until someone pressed × or Show me, sat inside the RFP header on 13 views and moved sibling tabs 44 px. Now a place's landing page shows its hint on the first visit and marks it seen a second after it shows; an RFP's views show none, and the RFP's More menu offers "How this stage works", the same tour card. D-173's guide teaches every stage with a Show me, and the RFP frame is where the space costs most.
@@ -970,6 +980,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - `src/lib/write/{owners,owner-actions,ownable}.ts`, `src/lib/extract/requirements-view.ts`, `src/lib/rfp/assignments.ts`, `src/lib/ask/views/{requirements,plan}.ts`, `src/components/extract/{requirements-view,requirement-edit}.tsx`, `src/components/library/detail/owner-picker.tsx`, `src/components/rfp/who-is-on-it.tsx`, `src/app/rfps/[rfp_id]/requirements/`
 
 ## D-206 · 2026-10-14 · Visual system 2: colour for names and kinds, cards on a canvas, a type ladder, guidance until hidden
+- **Amended by D-288, D-292 and D-295:** late is a filled ink chip for everyone (D-288); the recorded decision stops being Overview's figure-size word and `figure-lg` is for Insights only (D-292); "every other page puts each section in a card" gives way to v3's containers by role, page by page (D-295).
 - **Why.** Connor (14 Oct): DESIGN.md was too onerous, too plain, with too little colour, containers and use of space, so dense content was hard to read and to find your way around, especially for new people. The proposal (https://claude.ai/artifact/SoCAUmoMMuNNtdqdiBaaMe) traced the flatness to a handful of rules (blue's one job with everything else neutral, white on white with borders only, no cards, two weights, an 18 px ceiling, hints that retire after one visit, one time chart), and the premium Mobbin pass (Linear, Stripe, Attio, Notion, Shopify, Midday) named the same rules independently. Connor approved all of it on 14 Oct 17:08Z, with the three calls as recommended.
 - **Colour for names and kinds (Connor: yes).** Five identity hues (violet 290, teal 195, orchid 335, cyan 225, slate) mark a line of business or entity, a requirement's kind (on the table and on the file's highlights), a kind of work on Today, a place, and a person's avatar. Always with the word; never a state, schedule, confidence, count or verdict; clear of the governance angles. Green, amber, red and the blocked slab keep their exclusive meaning (rule 12).
 - **Overdue and yours is blue (Connor: blue).** A filled blue "Overdue" chip on something that is the person's, so red keeps meaning "the evidence disagrees" everywhere. Overdue work that isn't theirs stays a 600-weight word.
@@ -1408,6 +1419,7 @@ Step 5 of `crm-record/push-and-pull.md`. The CRM owns sales facts and Signet own
 - `src/lib/extract/{learned,requirements,gates,gate-mark,requirements-view}.ts`, `src/lib/ask/views/requirements.ts`, `src/components/extract/requirements-view.tsx`.
 
 ## D-253 · 2026-10-19 · Cohesion check-in picks: one library count, one primary per view, a fixed RFP frame, facts drawn by their owner
+- **Amended by D-289:** "your move" becomes a blue chip in the RFP's name row (PR 3 of the unified UI plan); the table of which view carries the ink primary moved to `docs/ui/patterns/buttons.md` (D-295).
 Connor approved the six picks from the 10-19 design-cohesion check-in ("All approved!", 2026-10-19).
 - **Library review count.** One selector, `libraryReviewProgress()`, feeds Today's top-100 row, the To review tab and page, and Entries' count line, in fixed words: "to review" (the queue), "in review" (sent back), "unreviewed", "stale", "approved". "Waiting" is never a library count. The rail's Library badge keeps counting From RFPs (D-171).
 - **One primary per view.** `PageHeader` takes `primary`, `secondary` and `more` (one `MoreMenu`); `EmptyState` takes one act and one secondary. DESIGN rule 10 names which state of each view carries the ink primary.
@@ -1472,6 +1484,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - `src/lib/library/{entry-dates,entry-page}.ts`, `src/components/library/detail/panels.tsx`, `src/app/content/[id]/page.tsx`.
 
 ## D-258 · 2026-10-19 · Library › Entries opens as a reading list
+- **Kept by D-291:** the unified UI plan declined the page review's one-line body-face rows; previews stay two lines of Literata at 14, and health tiles are added.
 - **Why.** Nikki finds the Entries table dense (19 Oct, with screenshots of another tool; Connor: make it our own, not a copy). The table shows no answer, so finding the right one means opening rows one by one. Study and mockups: Library UI study thread; Connor approved all four recommendations and the build, and merging before the 22 Oct demo (19 Oct).
 - **What changes.** Entries shows each entry as a reading row: the question in full (two lines), its Responsive prefix ("General", "TSI Canada") as a quiet label, the answer's first two lines in the reading face, one meta line (line of business, topics, a cleanup flag, owner) and Used with the last use. In Most used (the default), Recently used and search the rows follow the sort, flat, with a trust chip only on entries that aren't Unreviewed; in the other sorts they group under trust headings (Approved, In review, Unreviewed, Stale, Reference only and one opportunity, Retired). Search shows the matching words in place of the opening. The table is unchanged, under the toolbar's View menu (`view=table`), with Columns beside it; the choice is kept per browser (cookie `tsi_library_view`). An adversarial review (19 Oct, `/mnt/project-files/library-redesign/adversarial-review.md`) set the flat default: with the live library's 0 approved entries the groups would open on In review and push the most used answer far down.
 - **The opening.** `loadLibraryRows` reads the first 400 characters of each body and keeps at most 180, folded to one line and cut at a word (`src/lib/library/reading.ts`). The full body still isn't in the list. About 0.55 MB more page for 3,200 entries before compression.
@@ -1721,9 +1734,52 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - `src/components/rfp/{title-handoff,rfp-header,stage-bar}.tsx`, `src/components/shell/breadcrumb.tsx`, `src/components/tsi/{list-toolbar,sub-nav}.tsx`, `src/app/rfps/[rfp_id]/layout.tsx`.
 
 ## D-286 · 2026-10-24 · On a phone a list is rows, not a table, and picking is a mode with its bar at the foot
-- **Why.** Ideas 04 and 06 of the approved phone plan (Connor, 24 Oct). On a phone, Requirements kept a 88 px label column and wrapped every requirement in full, so a row ran about 300 px tall. The picked bar was a strip at the top, out of thumb reach. The unified UI plan's ruling C17 (Connor, 24 Oct) sets phone rows at the type review's sizes: content 15/22, meta 14.
+- **Why.** Ideas 04 and 06 of the approved phone plan (Connor, 24 Oct). On a phone, Requirements kept a 88 px label column and wrapped every requirement in full, so a row ran about 300 px tall. The picked bar was a strip at the top, out of thumb reach. The unified UI plan's ruling C17 (Connor, 24 Oct; D-292) sets phone rows at the type review's sizes: content 15/22, meta 14.
 - **The Table's `stack` mode.** Below 36rem of frame, a `stack` table drops its header and sets each row as a block, like Linear's list on a phone. A cell marked `stack="lead"` goes on top at 14/20, `stack="body"` goes under it at 15/22, and `stack="meta"` goes under that. A `stack="pick"` cell holds the row's box at the start and shows only while rows are being picked (`picking`). Every other cell drops. Wide screens don't change. The sizes stay local to `ui/table.tsx` until the type scale names them.
 - **Requirements.** A row reads "1.04 · Open gate", plus the kind when it isn't the usual one, over the requirement cut to three lines. The boxes wait until picking starts: Pick rows in More, or a finger held on a row for half a second. While picking, a tap picks and opens nothing. The bar sits at the foot of the screen, with the count and Clear on one line and the acts under them, Mark as first. With nothing picked it says "Tap rows to pick them" and offers Done. The lift that ends a long press presses nothing under it.
 - **Fields.** The field's name sits over its value, so the value has the row's width.
+- **Hit areas (D-293).** On a phone the bar's acts are 44 px tall, Clear and the pick-all box answer a 44 px press, and while picking the whole row is the target.
 - No Ask way by design: picking is the page's own selection (D-282), and the acts on the bar are unchanged.
 - `src/components/ui/table.tsx`, `src/components/extract/{requirements-view,fields-view}.tsx`, `tests/e2e/requirements-pages.spec.ts`.
+
+## D-288 · 2026-10-24 · Late is a filled ink chip, not a hue: the attention family for time and risk
+- **Why.** Connor approved the unified UI plan (call 2, 24 Oct). The page review wanted a red deadline chip when overdue and amber inside seven days; the DESIGN.md review showed that an orange "late" sits 4 units from the verdict red under deuteranopia, and red already means "the evidence contradicts". A deadline two days gone read as grey text in the header.
+- **What.** Time and risk get the attention family, drawn in ink, never a hue: due soon is an ink outline with a clock; late is a filled ink chip with a clock and the time in words ("Late 2 days"); late and the person's own is the filled blue chip (as before). It goes in the RFP header, the rail, Today and every table with a due date. Status (where work is) is a glyph that fills, in ink. Verdict hues are unchanged.
+- **Where.** DESIGN.md v3 rule 1. One shared chip and the glyph set land in PR 3 of the plan (the RFP frame), then each page.
+
+## D-289 · 2026-10-24 · "Your move" is a blue chip in the RFP's name row, never an ink button
+- **Why.** Connor approved call 4. The page review put an ink primary in the name row on every view, which would give each view two primaries. Today the move is a line at the end of the views row.
+- **What.** One blue "your move" chip in the name row, a link to the page that owns the act, hidden on that page (its room kept). The page's own act keeps the one primary.
+- **Where.** DESIGN.md v3 rule 3; PR 3.
+
+## D-290 · 2026-10-24 · The RFP header states the deadline as relative time; both clocks are one hover away
+- **Why.** Connor approved call 3. The page review wanted the viewer's zone only, with the buyer's in a tooltip, which would reverse D-053 and D-164. The header printed both clocks and a countdown, and wrapped or dropped the overdue fact on a phone.
+- **What.** The header shows "Late 2 days", "Due in 5 days" or "Due today", in the attention family. The exact time in the person's zone and in the RFP's own zone shows on hover, in Overview's properties and on Fields. Which clock a time is read on (D-053, D-164) is unchanged.
+- **Where.** DESIGN.md v3 rule 6; PR 3.
+
+## D-291 · 2026-10-24 · The Library stays a reading list; previews in Literata at 14, health tiles added
+- **Why.** Connor approved call 5. The page review proposed one-line body-face rows; D-258 (Connor and Nikki, 19 Oct) chose two lines of Literata, and changing it would need Nikki too.
+- **What.** Entries stays the D-258 reading list. The preview is Literata at 14, one step under the question; compact density already shows one line. Library health tiles are added, each with its trust chip (icon and word) and an ink number, and pressing one filters. The entry page gets its trust chip beside the title.
+- **Where.** PR 12 of the plan.
+
+## D-292 · 2026-10-24 · Type by role: a lead role, figure-lg for Insights only, reading 16/26 on three pages, phone rows 15/22
+- **Why.** The type review and the DESIGN.md review disagreed on what gets the biggest type; Connor approved the plan's rulings (call 1).
+- **What.** Type is set by role. A `lead` role (24/30 on a desktop, 21/27 on a phone) carries the screen's lead. `figure-lg` (40) is for Insights tiles only; the recorded decision becomes a signed line. Reading grows to 16/26 only on a library entry page, the Document and the expert page; lists keep Literata at 14. The RFP name stays 22. On phones, rows set content at 15/22 with meta and controls at 14 (D-286 adopts it now). The desktop scale (content 14, meta 13, caption 12, controls 13 on chrome, page titles 28) lands in PR 5, the roles and a size guard in PR 6.
+- **Where.** DESIGN.md v3 foundations, Type; `docs/ui/patterns/type.md`.
+
+## D-293 · 2026-10-24 · No bottom tab bar on a phone; every page works in a hand through shared parts
+- **Why.** The DESIGN.md review's phone mockup put the places in a bottom bar; the approved phone plan (D-285 to D-287) decided against one. v2 said only the expert packet was designed for a phone.
+- **What.** Every page works on a phone through the shared parts of D-285 to D-287. Today, Ask, approvals, the expert page and an RFP's Overview are designed at 390 first. The menu and Ask stay in the top bar. A picked-rows bar at the bottom (D-286) is the selection bar, not navigation.
+- **Where.** DESIGN.md v3 principle 5 and rule 11; `docs/ui/patterns/layout.md`.
+
+## D-294 · 2026-10-24 · The title hand-off of D-285 runs at every width
+- **Why.** The page review's first pick tucked the RFP header on a desktop while #772 built the same tuck for phones. One header part, not two.
+- **What.** PR 3 uses #772's `title-handoff.tsx` at every width: on scroll the RFP's name hands off to the top bar, and the frame shrinks before the name does.
+- **Where.** PR 3.
+
+## D-295 · 2026-10-24 · DESIGN.md v3: a short constitution of twelve rules, patterns in their own files, frozen for 30 days
+- **Why.** Connor approved the unified UI plan and its order (calls 1 and 6, 24 Oct; no Nikki preview before merging, call 7). DESIGN.md had grown to 12,357 words, rewritten three times in eleven days, with four contradictions, and it defined compliance but never a bar.
+- **What.** DESIGN.md is now a north star and bench, six principles, a nine-question quality bar, twelve rules and foundations in words. The twenty rules map to the twelve (section 7). Every v2 sentence moved word for word into `docs/ui/patterns/` (sixteen files) or `docs/ui/foundations.md`, with a **Changing** line where a ruling of this round changes it; four contradictions were settled in the move (card titles are `table` 600 in their band; Signet's breathing mark is the screen's one pulse; decoration is the sign-in page and a first-run illustration only; the phone line follows D-293). Section 8 lists what the app doesn't meet yet and which PR brings it there, so reviews don't count those gaps.
+- **The freeze.** No rule is added, merged or reworded until 23 Nov 2026; a thread that needs one asks the coordinator. Pattern files, foundations and charters keep changing with the app. After the freeze a new rule retires or merges one.
+- **Order.** PR 1 this change; PR 2 legibility, dark depth and a token generator; PR 3 the RFP frame at every width; PR 4 Overview as the first canonical screen; PR 5 and 6 type; PR 7 norm once and PR 8 decide one item (UI health check); PR 9 empty states, Settings pills, Insights band; PR 10 to 13 page fixes. Ownership: `/mnt/project-files/ui-unified-plan/ownership.md`.
+- Markdown only: `docs/DESIGN.md`, `docs/ui/patterns/`, `docs/ui/foundations.md`, `docs/ui/pages/charters.md`, `docs/WORKFLOW.md`.
