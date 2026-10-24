@@ -159,7 +159,7 @@ export function FieldsView({
           <EmptyState icon={FileSearch} variant="panel" className="px-4 @xl:px-7" title="Nothing read yet. The fields are read with the RFP's files." action={<TextLink href={`/rfps/${rfpId}/package`}>Open Files</TextLink>} />
         </div>
       ) : (
-        <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" className="tabular-nums" aria-label="Extracted fields">
+        <Table scroll="pane" fixed inset="page" stack frameClassName="border-t border-border" className="tabular-nums" aria-label="Extracted fields">
           <TableHeader sticky>
             <TableRow>
               <TableHead className="w-[8.5rem] @2xl:w-[200px]">Field</TableHead>
@@ -208,12 +208,13 @@ export function FieldsView({
                     }}
                     className="outline-none focus-visible:focus-ring focus-visible:-outline-offset-2"
                   >
-                    <TableCell className="max-w-0 truncate whitespace-nowrap @max-2xl:whitespace-normal">
+                    {/* D-286: on a phone the field's name sits over its value, and the value has the row's width. */}
+                    <TableCell stack="lead" className="max-w-0 truncate whitespace-nowrap @max-2xl:whitespace-normal">
                       <RowLink param="field" id={f.id} onOpen={() => openRow(f.id)}>
                         {fieldLabel(f.name)}
                       </RowLink>
                     </TableCell>
-                    <TableCell className={cn("max-w-0 truncate whitespace-nowrap @max-2xl:whitespace-normal", !value && "text-tertiary")} title={value ?? undefined}>
+                    <TableCell stack="body" className={cn("max-w-0 truncate whitespace-nowrap @max-2xl:whitespace-normal", !value && "text-tertiary")} title={value ?? undefined}>
                       {value ?? (f.status === "missing" ? "Not in the package" : "Not found")}
                       {/* Below @2xl the Status column is gone: its word goes under the value. */}
                       {f.status !== "missing" && (
