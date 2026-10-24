@@ -105,9 +105,10 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
   }
   return (
     <div className={cn("@container/bar", className)}>
-      {/* Find comes first in the page, so on a phone Tab reaches it before the chips; wider, order shows the views first
-          (a Segmented is display: contents, so its track takes the order too). */}
-      <div className="flex flex-col gap-2 @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
+      {/* On a phone Find shows first (column-reverse); the page order keeps the views first, as a wide bar shows them and
+          its keyboard users meet them. */}
+      <div className="flex flex-col gap-2 @max-xl/bar:flex-col-reverse @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
+        {filters && <PhoneRow>{filters}</PhoneRow>}
         <div className="flex min-w-0 items-center gap-2 @3xl/bar:contents">
           {find}
           {list.length > 0 && (
@@ -117,7 +118,6 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
             </div>
           )}
         </div>
-        {filters && <PhoneRow>{filters}</PhoneRow>}
       </div>
     </div>
   );
@@ -154,7 +154,7 @@ function PhoneRow({ children }: { children: ReactNode }) {
     <div
       ref={ref}
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-2 @xl/bar:-order-1 @3xl/bar:contents @3xl/bar:*:-order-1 @3xl/bar:[&>[data-slot=fit]>*]:-order-1",
+        "flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents",
         PHONE_ROW,
         fade.end && !fade.start && "[mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]",
         fade.start && !fade.end && "[mask-image:linear-gradient(to_left,black_calc(100%-32px),transparent)]",
