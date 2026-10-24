@@ -157,7 +157,7 @@ export const undoConfirmPlacesAction = serverAction("destinations_confirm_undo",
 export const readPlacesAction = serverAction("destinations_read", (rfp_id: string) => ({ rfp_id }));
 export const undoReadPlacesAction = serverAction("destinations_read_undo", (rfp_id: string, formData: FormData) => ({ rfp_id, ai_run_id: field(formData, "ai_run_id") }));
 
-/** D-270: a file, or a heading's section, sent whole to one expert on their one link for the RFP. */
+/** D-270: a file, or a heading's section, sent whole to one expert on their expert link (D-273). */
 export const sendExpertDocumentAction = serverAction("expert_document_send", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   package_item_id: field(formData, "package_item_id") || null,

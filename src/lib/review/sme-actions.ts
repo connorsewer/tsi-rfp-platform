@@ -15,7 +15,8 @@ import { monthDay } from "@/lib/format/date";
 import { coverFor, isAway, rfpLob } from "@/lib/people/directory";
 import { label } from "@/lib/rfp/labels";
 import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
-import { deskLapsed, expertMovedMessage, makeExpertRequest, moveQuestionToExpert, openDeskFor } from "./expert-desk";
+import { expertMovedMessage, makeExpertRequest, moveQuestionToExpert } from "./expert-desk";
+import { hasOpenPage } from "./expert-page";
 import { approveDispatch, draftSmeQuestion, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, routeToOwner, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
 import { readSmeReply } from "./sme-check";
 import { askOnGates, planGateAsk, type GateAskSkipped } from "./gate-ask";
@@ -291,7 +292,7 @@ export const SME_ACTIONS = {
   sme_question_expert_set: defineAction({
     name: "sme_question_expert_set",
     title: "Pass an expert question to someone else",
-    describe: "Passes an expert question to another person; its earlier link stops, and it goes on the new person's link for the RFP if they have one.",
+    describe: "Passes an expert question to another person; its earlier link stops, and it goes on the new person's expert link if they have one.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -326,7 +327,7 @@ export const SME_ACTIONS = {
   }),
 
   /**
-   * Approving a question puts it on its expert's one link for the RFP (D-212): the expert opens the questions on any
+   * Approving a question puts it on its expert's one link (D-212, D-273): the expert opens the questions on any
    * device and answers under their own name. With email on (D-142) the expert gets it by email;
    * either way the link is shown once for the approver to copy, under `path`, which `runAction`
    * keeps for the button (`TOKEN_KEYS`). An already approved question gets a new link. Sending
@@ -335,7 +336,7 @@ export const SME_ACTIONS = {
   sme_question_send: defineAction({
     name: "sme_question_send",
     title: "Approve sending a question to an expert",
-    describe: "Approves sending a drafted expert question and puts it on the expert's one link for the RFP, made and shown once if they have none.",
+    describe: "Approves sending a drafted expert question and puts it on the expert's one link across RFPs, made and shown once if they have none.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -351,17 +352,16 @@ export const SME_ACTIONS = {
       const about = aboutOf(db, q, q.sme_person_id ?? picked ?? null);
       const how = emailOn(db) ? "emailed" : "shown once to paste";
       const person = q.sme_person_id ?? picked ?? "";
-      const desk = openDeskFor(db, q.rfp_id, person);
-      const has = !!desk && !deskLapsed(desk);
+      const has = hasOpenPage(db, person);
       const out = !!db.select({ id: review_requests.review_id }).from(review_requests).where(and(eq(review_requests.target_type, "sme_question"), eq(review_requests.target_id, q.sme_question_id), eq(review_requests.reviewer_person_id, person), eq(review_requests.status, "open"))).get();
       const onLink = has ? ", which they already have" : `, ${how}`;
       return {
         says:
           q.status === "pending_dispatch_approval"
-            ? `Approve sending the expert question ${about}, under your name, and put it on their link for this RFP${onLink}`
+            ? `Approve sending the expert question ${about}, under your name, and put it on their expert link${onLink}`
             : out
-              ? `Make a new link for the expert question ${about}, ${how}. Their earlier link for this RFP stops working`
-              : `Put the expert question ${about} on their link for this RFP${onLink}`,
+              ? `Make a new link for the expert question ${about}, ${how}. Their earlier link stops working, for everything on it, on every RFP`
+              : `Put the expert question ${about} on their expert link${onLink}`,
         shows: { question: about },
         versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.sme_person_id) },
       };
@@ -382,9 +382,9 @@ export const SME_ACTIONS = {
       const link = makeExpertRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: q.sme_person_id, requested_by: principal.actor_id, requested_action: expertQuestionText(q.subject), due_at: q.due_at });
       if (!link.ok) return { ok: false, message: `Approved, but the link failed: ${link.message}` };
       const who = db.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name ?? "them";
-      // D-212: they already have a link on this RFP, so the question is on it. Nothing new to hand over.
+      // D-273: they already have a link, so the question is on it. Nothing new to hand over.
       if (!link.path) {
-        return { ok: true, message: `On ${who}'s link for this RFP now, which works until ${monthDay(link.desk.expires_at)}. Tell them it's there. If they've lost the link, make a new one.`, expires_at: link.desk.expires_at, emailed_to: null };
+        return { ok: true, message: `On ${who}'s expert link now, which works until ${monthDay(link.expires_at)}. Tell them it's there. If they've lost the link, make a new one.`, expires_at: link.expires_at, emailed_to: null };
       }
       // D-142: with email on, the expert gets the approved question and the link by email.
       const mailed = await emailLink(db, {
@@ -395,15 +395,15 @@ export const SME_ACTIONS = {
         review_ids: [link.request.review_id],
         rfp_id: q.rfp_id,
         due_at: q.due_at,
-        expires_at: link.desk.expires_at,
+        expires_at: link.expires_at,
         topic: expertQuestionText(q.subject),
         body: expertQuestionText(q.body),
       });
       return {
         ok: true,
-        message: `${link.replaced ? `Link made. ${who}'s earlier link for this RFP stopped working. ` : "Link made. "}${linkNote(mailed, "Nothing was sent: paste it into your own email or text.")}`,
+        message: `${link.replaced ? `Link made. ${who}'s earlier link stopped working. ` : "Link made. "}${linkNote(mailed, "Nothing was sent: paste it into your own email or text.")}`,
         path: link.path,
-        expires_at: link.desk.expires_at,
+        expires_at: link.expires_at,
         emailed_to: mailed.sent ? mailed.to : null,
       };
     },
@@ -411,7 +411,7 @@ export const SME_ACTIONS = {
 
   /**
    * D-235. Open gates picked on Triage > Requirements go to the experts who own their rows (or one person the
-   * card names), one expert question per gate, all on each person's one link for the RFP (D-212). The question's
+   * card names), one expert question per gate, all on each person's one link (D-212, D-273). The question's
    * words are the app's (`gateQuestion`), the press approves sending them, and a new link is shown once per person
    * under `packets`, which only the button and the card's maker read (`TOKEN_KEYS`). Deciding the gate stays a
    * person's act on its own form.
@@ -419,7 +419,7 @@ export const SME_ACTIONS = {
   gate_ask_experts: defineAction({
     name: "gate_ask_experts",
     title: "Send gates to their experts",
-    describe: "Sends open gates to the experts who own their rows, as expert questions on each person's one link for the RFP.",
+    describe: "Sends open gates to the experts who own their rows, as expert questions on each person's one expert link.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -442,7 +442,7 @@ export const SME_ACTIONS = {
       const how = emailOn(db) ? "emailed" : "shown once to paste";
       const to = [...per.values()].map((p) => `${p.n === 1 ? "1 gate" : `${p.n} gates`} to ${p.name}`).join(", ");
       return {
-        says: `Send ${to} as expert questions, under your name, on their links for this RFP. A new link is ${how}.${plan.skipped.length ? ` ${leftOut(plan.skipped)}` : ""}`,
+        says: `Send ${to} as expert questions, under your name, on their expert links. A new link is ${how}.${plan.skipped.length ? ` ${leftOut(plan.skipped)}` : ""}`,
         shows: { gates: plan.items.map((it) => `${it.label} to ${it.person.name}`) },
         versions: Object.fromEntries(plan.items.map((it) => [`requirement_gates:${it.gate.gate_id}`, digest(it.gate.final_disposition, it.person.person_id)])),
       };
@@ -458,7 +458,7 @@ export const SME_ACTIONS = {
       for (const s of sent.sent) {
         const gates = s.labels.length === 1 ? `Gate ${s.labels[0]}` : `${s.labels.length} gates`;
         if (!s.path) {
-          lines.push(`${gates} on ${s.name}'s link for this RFP, which works until ${monthDay(s.desk.expires_at)}. Tell them it's there.`);
+          lines.push(`${gates} on ${s.name}'s expert link, which works until ${monthDay(s.expires_at)}. Tell them it's there.`);
           continue;
         }
         const mailed = await emailLink(db, {
@@ -469,13 +469,13 @@ export const SME_ACTIONS = {
           review_ids: s.review_ids,
           rfp_id: i.rfp_id,
           due_at: s.due_at,
-          expires_at: s.desk.expires_at,
+          expires_at: s.expires_at,
           topic: s.labels.length === 1 ? s.topic : `${s.labels.length} gates: can TSI meet them?`,
           body: s.labels.length === 1 ? s.body : `Gates ${s.labels.join(", ")} are on your link. Each says what the RFP asks and what we need to know.`,
         });
-        packets.push({ path: s.path, expires_at: s.desk.expires_at, reviewer: s.name, gates: s.labels.length, emailed_to: mailed.sent ? mailed.to : null });
+        packets.push({ path: s.path, expires_at: s.expires_at, reviewer: s.name, gates: s.labels.length, emailed_to: mailed.sent ? mailed.to : null });
         // The link's own note says to paste it when nothing was emailed, so the message doesn't say it twice.
-        lines.push(`${gates} for ${s.name}: ${s.replaced ? "new link, and their earlier one for this RFP stopped working." : "link made."} ${linkNote(mailed, "")}`.trim());
+        lines.push(`${gates} for ${s.name}: ${s.replaced ? "new link, and their earlier one stopped working." : "link made."} ${linkNote(mailed, "")}`.trim());
       }
       return { ok: true, message: [...lines, sent.skipped.length ? leftOut(sent.skipped) : ""].filter(Boolean).join(" "), packets };
     },

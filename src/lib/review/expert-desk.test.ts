@@ -1,7 +1,7 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { expert_desks, people, requirements, response_items, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { expert_desks, expert_pages, people, requirements, response_items, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { deskEntries, makeExpertRequest, moveQuestionToExpert, openDeskFor } from "./expert-desk";
 import { createReviewRequest, entryRef, hashToken, recordExpertAnswer, recordReview, resolveReviewLink, revokeReviewRequest } from "./review-links";
 
@@ -54,28 +54,33 @@ describe("one expert link per person per RFP (D-212)", () => {
     const { db, rfp, dana, question, send } = seed();
     const made = send(question(rfp.rfp_id, dana.person_id));
     if (!made.ok) throw new Error(made.message);
-    const row = db.select().from(expert_desks).get()!;
+    // D-273: the token shown is the person's link across RFPs; the RFP's desk is its record.
+    const row = db.select().from(expert_pages).get()!;
     expect(row.token_hash).toBe(hashToken(made.token!));
     expect(JSON.stringify(row)).not.toContain(made.token!);
-    const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "expert_desk.created")).all();
-    expect(events).toHaveLength(1);
-    expect(JSON.stringify(events[0].metadata)).not.toContain(made.token!);
+    expect(db.select().from(expert_desks).get()!.token_hash).not.toBe(hashToken(made.token!));
+    const events = db.select().from(workflow_events).where(inArray(workflow_events.event_type, ["expert_desk.created", "expert_page.created"])).all();
+    expect(events).toHaveLength(2);
+    expect(JSON.stringify(events.map((e) => e.metadata))).not.toContain(made.token!);
   });
 
-  it("keeps a person's links on one RFP apart from another RFP's and another person's", () => {
+  it("keeps each RFP's record apart, gives a person one link across RFPs, and keeps another person's items off it (D-273)", () => {
     const { db, rfp, other, dana, lee, question, send } = seed();
     const a = send(question(rfp.rfp_id, dana.person_id));
     const b = send(question(other.rfp_id, dana.person_id));
     const c = send(question(rfp.rfp_id, lee.person_id));
     if (!a.ok || !b.ok || !c.ok) throw new Error("send failed");
     expect(new Set([a.desk.desk_id, b.desk.desk_id, c.desk.desk_id]).size).toBe(3);
-    const mine = deskEntries(db, a.desk, a.token!, T0);
-    expect(mine).toHaveLength(1);
-    // Another person's entry can't be opened through this link, nor another RFP's.
+    // Dana's second RFP went on the link she already has.
+    expect(b.token).toBeNull();
+    expect(b.page.page_id).toBe(a.page.page_id);
+    expect(c.page.page_id).not.toBe(a.page.page_id);
+    expect(deskEntries(db, a.desk, a.token!, T0)).toHaveLength(1);
+    // Her link opens her items on both RFPs, and never Lee's.
+    const others = db.select().from(review_requests).where(eq(review_requests.rfp_id, other.rfp_id)).get()!;
+    expect(resolveReviewLink(db, entryRef(a.token!, others.review_id), T0).state).toBe("open");
     const lees = db.select().from(review_requests).where(eq(review_requests.reviewer_person_id, lee.person_id)).get()!;
     expect(resolveReviewLink(db, entryRef(a.token!, lees.review_id), T0).state).toBe("unknown");
-    const others = db.select().from(review_requests).where(eq(review_requests.rfp_id, other.rfp_id)).get()!;
-    expect(resolveReviewLink(db, entryRef(a.token!, others.review_id), T0).state).toBe("unknown");
     expect(resolveReviewLink(db, entryRef("x".repeat(43), lees.review_id), T0).state).toBe("unknown");
   });
 

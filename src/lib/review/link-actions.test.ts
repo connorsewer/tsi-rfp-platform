@@ -128,7 +128,7 @@ describe("the review-link acts", () => {
   it("draw a card that names who gets what, and how", async () => {
     const s = setup();
     const ctx = { db: s.db as Db, principal: ASK };
-    expect(await act("review_link_create").preview!(RUNS(s)[0][1], ctx)).toMatchObject({ says: "Send 3.2's answer, version 1, to Xena Park for review on their link for this RFP, to paste" });
+    expect(await act("review_link_create").preview!(RUNS(s)[0][1], ctx)).toMatchObject({ says: "Send 3.2's answer, version 1, to Xena Park for review on their expert link, to paste" });
     expect(await act("review_link_send_to_owners").preview!(RUNS(s)[2][1], ctx)).toMatchObject({ says: "Send 2 entries to 2 owners for review, one link each, to paste", shows: { left_out: 1 } });
   });
 });

@@ -17,7 +17,7 @@ src/lib/
   comments/      comments on an answer's words (D-204): threads, their acts, where their words are now
   changes/       proposed changes (D-178): one store and one redline for Word, notes, the consistency pass and Ask
   governance/    pure TS: number check (flag mode), D3 language, trust status, promise expansion; judge consumers
-  review/        response states, SME questions (011), dispatch approval, review links, risk triage
+  review/        response states, SME questions (011), dispatch approval, review links, expert links and document reviews, risk triage
   library/       library browse, trust decisions, Inbox, rechecks, cleanup, bulk changes, labels
   facts/         the facts registry: stewardship, edits, proposals from drafts, terms
   export/        DOCX writer, XLSX fill-in-place, branded proposal templates, CRM CSV preview, Word round-trip tags

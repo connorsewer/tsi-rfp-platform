@@ -43,7 +43,7 @@ export function LinkBox({ path, expiresAt, who, emailedTo, desk = false }: { pat
       </div>
       <p role="status" className="text-meta text-pretty text-muted-foreground">
         {emailedTo ? `Emailed to ${emailedTo}. Copy it too if you want to send it another way.` : `You send it: paste it into an email or text to ${who ?? "them"}.`} They answer on any device, under their own name, and the answer comes back here.
-        {expiresAt ? (desk ? ` It works until ${formatDeadlineTime(expiresAt, null, null, zone)}. Anything else you ask ${who ?? "them"} about on this RFP goes on the same link.` : ` It works until ${formatDeadlineTime(expiresAt, null, null, zone)}.`) : ""} This is the only time it&rsquo;s shown.
+        {expiresAt ? (desk ? ` It works until ${formatDeadlineTime(expiresAt, null, null, zone)}. Anything else you ask ${who ?? "them"} about, on any RFP, goes on the same link, and the date moves out each time.` : ` It works until ${formatDeadlineTime(expiresAt, null, null, zone)}.`) : ""} This is the only time it&rsquo;s shown.
       </p>
     </div>
   );

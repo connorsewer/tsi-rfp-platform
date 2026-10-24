@@ -1,0 +1,73 @@
+{
+ "key": "9630b32a2cc9bdec79c32492b3a13628",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_010e92171380d050006adc362877f487d18c3d0e303cc178c6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_010e92171380d050006adc362877f487d18c3d0e303cc178c6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_010e92171380d050006adc362877f487d18c3d0e303cc178c6",
+   "delta": "Press the card to add the attached PDF to the Library as an unreviewed document. It isn’t in the Library until you press it, so I can’t confirm it’s in yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_010e92171380d050006adc362877f487d18c3d0e303cc178c6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_010e92171380d050006adc362877f487d18c3d0e303cc178c6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14582,
+     "noCache": 3,
+     "cacheRead": 14391,
+     "cacheWrite": 188
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 43,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14582,
+     "input_tokens_details": {
+      "cache_write_tokens": 188,
+      "cached_tokens": 14391
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14625
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_010e92171380d050006adc3627906087d1ae4644b55fb7b943",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

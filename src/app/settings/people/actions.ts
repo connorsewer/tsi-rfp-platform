@@ -81,6 +81,10 @@ export const renameArea = serverAction("area_rename", (fd: FormData) => ({ ...ar
 
 export const removeArea = serverAction("area_remove", (fd: FormData) => area(fd));
 
+/** D-273: a person's one expert link across RFPs, made again when they lost it, or stopped at once. */
+export const newExpertPageAction = serverAction("expert_page_new", (fd: FormData) => ({ person_id: field(fd, "person_id") }));
+export const stopExpertPageAction = serverAction("expert_page_stop", (fd: FormData) => ({ person_id: field(fd, "person_id") }));
+
 /** D-097. A resume or bio for one person, filed on the People shelf where key personnel packs look. */
 export async function addPersonFile(fd: FormData): Promise<PeopleActionResult & { id?: string }> {
   const gate = await superAdmin();
