@@ -102,7 +102,7 @@ function fileName(db: Db, package_item_id: string): string | null {
 }
 
 /** The rows a target covers, in document order, and what to call it. */
-function rangeOf(db: Db, rfp_id: string, target: DocumentTarget): { ok: true; rows: Row[]; title: string; package_item_id: string | null; heading: Row | null } | { ok: false; message: string } {
+export function rangeOf(db: Db, rfp_id: string, target: DocumentTarget): { ok: true; rows: Row[]; title: string; package_item_id: string | null; heading: Row | null } | { ok: false; message: string } {
   const all = inDocumentOrder(db, rfp_id);
   const files = fileOfRows(db, rfp_id, all);
   const fix = labelFixer(db, rfp_id);
