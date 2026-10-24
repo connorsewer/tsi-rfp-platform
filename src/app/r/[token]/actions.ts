@@ -7,6 +7,9 @@ import { gateway } from "@/lib/ai-gateway/index";
 import { checkInBackground } from "@/lib/draft/check-answer";
 import { recordRouteAnswer } from "@/lib/intake/route-link";
 import { replyOnLink } from "@/lib/comments/link";
+import { eq } from "drizzle-orm";
+import { expert_documents } from "@/lib/domain/schema";
+import { finishDocument, saveDocumentAnswer } from "@/lib/review/expert-document-view";
 
 export interface RecordReviewResult {
   ok: boolean;
@@ -60,5 +63,26 @@ export async function replyOnLinkAction(token: string, thread_id: unknown, body:
   revalidatePath(`/r/${token}`);
   const link = resolveReviewLink(db, token);
   if (link.state !== "unknown" && link.request.rfp_id) revalidatePath(`/rfps/${link.request.rfp_id}`, "layout");
+  return result;
+}
+
+/** D-270. One answer on a document sent whole, saved as the person the link names; a later save replaces it until the review closes. */
+export async function saveDocumentAnswerAction(token: string, expert_document_id: unknown, sme_question_id: unknown, answer: unknown): Promise<RecordReviewResult> {
+  if (typeof expert_document_id !== "string" || typeof sme_question_id !== "string" || typeof answer !== "string") return { ok: false, message: "Write your answer first." };
+  const db = getDb();
+  const result = saveDocumentAnswer(db, { token, expert_document_id, sme_question_id, answer });
+  if (!result.ok) return result;
+  const doc = db.select({ rfp_id: expert_documents.rfp_id }).from(expert_documents).where(eq(expert_documents.expert_document_id, expert_document_id)).get();
+  if (doc) revalidatePath(`/rfps/${doc.rfp_id}`, "layout");
+  return result;
+}
+
+/** D-270. "I'm done, tell <sender>": recorded as the person the link names. */
+export async function finishDocumentAction(token: string, expert_document_id: unknown, note: unknown): Promise<RecordReviewResult> {
+  if (typeof expert_document_id !== "string") return { ok: false, message: "That document isn't on this link." };
+  const result = finishDocument(getDb(), { token, expert_document_id, note: typeof note === "string" ? note : null });
+  if (!result.ok) return result;
+  revalidatePath(`/r/${token}`);
+  revalidatePath("/today");
   return result;
 }

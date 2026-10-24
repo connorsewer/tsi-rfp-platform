@@ -52,6 +52,8 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/r/[token]/actions.ts recordReviewAction": OUTSIDE_REVIEWER,
   "app/r/[token]/actions.ts recordRouteAnswerAction": OUTSIDE_REVIEWER,
   "app/r/[token]/actions.ts replyOnLinkAction": OUTSIDE_REVIEWER,
+  "app/r/[token]/actions.ts saveDocumentAnswerAction": OUTSIDE_REVIEWER,
+  "app/r/[token]/actions.ts finishDocumentAction": OUTSIDE_REVIEWER,
   "app/rfps/[rfp_id]/crm-actions.ts crmAccountContactsAction": READ,
   "app/rfps/[rfp_id]/crm-actions.ts previewCrmCreateAction": PREVIEW,
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts checkAsksAction": "no Ask way by design: a charged read whose answer is the panel beside the letter and summary boxes, where the person reads it and decides; Ask has no view of the saved words to show it on, and a person presses it there (D-269)",

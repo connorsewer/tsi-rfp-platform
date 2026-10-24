@@ -176,6 +176,30 @@ export function parseInline(text: string, marks: Omit<Span, "text"> = {}): Span[
   return out;
 }
 
+/**
+ * D-277: each character's part in the bold and italic marks, for a reader that shows the stored
+ * words as they are (a redline): the marks' own asterisks are `hidden`, the words between them bold or italic.
+ */
+export function inlineMarks(text: string): { hidden: boolean[]; bold: boolean[]; italic: boolean[] } {
+  const n = text.length;
+  const out = { hidden: Array<boolean>(n).fill(false), bold: Array<boolean>(n).fill(false), italic: Array<boolean>(n).fill(false) };
+  const walk = (from: number, to: number, bold: boolean, italic: boolean) => {
+    const slice = text.slice(from, to);
+    for (const m of slice.matchAll(EMPHASIS)) {
+      const at = from + (m.index ?? 0);
+      const inner = m[1] ?? m[2] ?? m[3];
+      const mark = m[1] !== undefined ? 3 : m[2] !== undefined ? 2 : 1;
+      for (let i = 0; i < mark; i++) out.hidden[at + i] = out.hidden[at + m[0].length - 1 - i] = true;
+      const b = bold || m[1] !== undefined || m[2] !== undefined;
+      const it = italic || m[1] !== undefined || m[3] !== undefined;
+      for (let i = at + mark; i < at + mark + inner.length; i++) [out.bold[i], out.italic[i]] = [b, it];
+      walk(at + mark, at + mark + inner.length, b, it);
+    }
+  };
+  walk(0, n, false, false);
+  return out;
+}
+
 /** The words without the bold and italic marks, or the graphics placed in an answer (D-233). Bullets and numbers stay: they read fine as text. */
 export function plainText(md: string): string {
   return withoutFigures(md)

@@ -26,14 +26,14 @@ export const metadata: Metadata = { title: "Review request · TSI", description:
 export default async function ReviewLinkPage({ params, searchParams }: PageProps<"/r/[token]">) {
   await showViewerTimes();
   const { token } = await params;
-  const { entry } = await searchParams;
+  const { entry, doc } = await searchParams;
   const db = getDb();
   const link = resolveReviewLink(db, token);
   if (link.state !== "unknown") return <ReviewEntry db={db} token={token} link={link} />;
 
   // D-212: an expert's one link for an RFP lists everything routed to them on it.
   const desk = deskByToken(db, token);
-  if (desk) return <ExpertLinkPage db={db} desk={desk} token={token} entry={typeof entry === "string" ? entry : null} />;
+  if (desk) return <ExpertLinkPage db={db} desk={desk} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} />;
 
   const entries = packetEntries(db, token);
   if (!entries.length) {

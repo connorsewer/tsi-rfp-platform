@@ -1,0 +1,73 @@
+{
+ "key": "671bda7c98420ff1eef752596ce6c537",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08702c9a164d785d006adbf2d49c6887d1a7d00108ad67c67d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08702c9a164d785d006adbf2d49c6887d1a7d00108ad67c67d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08702c9a164d785d006adbf2d49c6887d1a7d00108ad67c67d",
+   "delta": "On **Requirements**, open the requirement’s row and press **Split…**. Press the word where the second row should start, then say what kind of row each part is. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08702c9a164d785d006adbf2d49c6887d1a7d00108ad67c67d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08702c9a164d785d006adbf2d49c6887d1a7d00108ad67c67d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14513,
+     "noCache": 3,
+     "cacheRead": 14398,
+     "cacheWrite": 112
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14513,
+     "input_tokens_details": {
+      "cache_write_tokens": 112,
+      "cached_tokens": 14398
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14587
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08702c9a164d785d006adbf2d3a5bc87d1838f1d63c974217c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

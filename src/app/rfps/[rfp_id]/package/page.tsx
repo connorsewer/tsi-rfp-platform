@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CircleDashed, FolderOpen, Info } from "lucide-react";
+import { CircleDashed, FolderOpen, Info, Send } from "lucide-react";
 import { RunExtraction } from "@/components/extract/run-extraction";
 import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
 import { AddFilesDialog } from "@/components/package/add-files-dialog";
@@ -21,6 +22,7 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { Card } from "@/components/tsi/card";
 import { StatePill } from "@/components/tsi/state-pill";
 import { LINK_INLINE, TextLink } from "@/components/tsi/text-link";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
 import { plainMissing } from "@/lib/ingest/missing";
@@ -233,6 +235,14 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                           {canEdit && (
                             <span className="flex items-center gap-1">
                               {readKind && <ReadThisFile rfpId={rfp_id} packageItemId={item.package_item_id} name={name} kind={readKind} read={readFileAction} />}
+                              {/* D-270: the file sent whole to an expert, read for requirements or not; the dialog lives on Requirements. */}
+                              {!superseded && (
+                                <Tip text="Send to an expert…">
+                                  <Button size="icon-xs" variant="ghost" className="text-muted-foreground" aria-label={`Send ${name} to an expert…`} render={<Link href={`/rfps/${rfp_id}/requirements?send=file:${item.package_item_id}`} />} nativeButton={false}>
+                                    <Send aria-hidden />
+                                  </Button>
+                                </Tip>
+                              )}
                               <FileCorrection
                                 rfpId={rfp_id}
                                 save={correctFile}

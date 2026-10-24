@@ -45,6 +45,9 @@ import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
 import { FileLists } from "./file-lists";
+import { SendToExpert, type SendAct, type SendTarget } from "./send-to-expert";
+import { SentToExperts, type SentDocument } from "./sent-to-experts";
+import type { SendTargets } from "@/lib/review/expert-document-targets";
 import { ScanLegend, ScannedWords, WordsCheck } from "./scanned-words";
 import { PassageCrop, SourcePane } from "./source-pane";
 import type { Paint } from "./pdf-page";
@@ -114,7 +117,21 @@ const PARAMS = {
   /** D-235: one owner's rows, or "none" for the rows with no owner. */
   owner: parseAsString,
   req: parseAsString,
+  /** D-270: "Send to an expert…" open: "pick", or what it sends ("file:<id>", "heading:<id>"). */
+  send: parseAsString,
 };
+
+/** D-270: what the Send to an expert dialog shows and does. Left out for a viewer, who sees only the list. */
+export interface ExpertDocs {
+  targets: SendTargets | null;
+  docs: SentDocument[];
+  send?: SendAct;
+  close?: SendAct;
+  newLink?: SendAct;
+}
+
+const sendTarget = (v: string | null): SendTarget | null =>
+  v?.startsWith("file:") ? { package_item_id: v.slice(5) } : v?.startsWith("heading:") ? { heading_requirement_id: v.slice(8) } : null;
 
 /** The Owner filter's value for the rows nobody owns yet. */
 const NO_OWNER = "none";
@@ -182,6 +199,7 @@ export function RequirementsView({
   gated = false,
   people = [],
   emailOn = false,
+  experts,
 }: {
   rfpId: string;
   data: RequirementsData;
@@ -202,6 +220,7 @@ export function RequirementsView({
   people?: OwnerPerson[];
   /** D-142: a link the app makes goes by email, so a button says "Email" rather than "Make". */
   emailOn?: boolean;
+  experts?: ExpertDocs;
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -398,6 +417,7 @@ export function RequirementsView({
           onEveryFile={() => void setP({ file: null, check: null })}
           gated={gated}
         />
+        {experts && p.filter !== "artifacts" && <SentToExperts rfpId={rfpId} docs={experts.docs} close={experts.close} newLink={experts.newLink} />}
         {/* Rule 16: the one list toolbar (list-toolbar.tsx): views, facets, Find, then the secondary acts. */}
         <ListToolbar
           className="mt-2"
@@ -636,9 +656,21 @@ export function RequirementsView({
       )}
 
       {open && p.filter !== "artifacts" && (
-        <Detail key={open.id} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} picked={picked.size} />
+        <Detail key={open.id} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} picked={picked.size} />
       )}
       </div>
+      {experts?.send && experts.targets && (
+        <SendToExpert
+          rfpId={rfpId}
+          open={!!p.send}
+          onOpenChange={(o) => !o && void setP({ send: null })}
+          target={sendTarget(p.send)}
+          targets={experts.targets}
+          send={experts.send}
+          addForm={edit?.addArtifact}
+          emailOn={emailOn}
+        />
+      )}
       {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} picked={picked} onPaint={edit && p.filter !== "artifacts" ? paint : undefined} />}
       </div>
     </div>
@@ -659,7 +691,10 @@ function Detail({
   confirmWords,
   people,
   picked,
+  onSendSection,
 }: {
+  /** D-270: a heading's section sent whole to an expert. */
+  onSendSection?: () => void;
   row: RequirementView;
   /** The row under this one in the list, for Join. */
   below: RequirementView | null;
@@ -711,6 +746,11 @@ function Detail({
           {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={people} assign={edit?.owner} />}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />
           <PrintLine rfpId={rfpId} row={row} set={edit?.printHeading} />
+          {onSendSection && (
+            <button type="button" onClick={onSendSection} className={cn(LINK_ALONE, "w-fit rounded-xs text-table")}>
+              Send this section to an expert…
+            </button>
+          )}
           {row.passage_gone && (
             // Read again cut the file differently and kept this row because someone worked on it (Code, #727).
             <p className="max-w-measure border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">

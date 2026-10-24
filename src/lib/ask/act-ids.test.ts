@@ -130,6 +130,8 @@ const SOURCES: Record<string, Source[]> = {
   // D-215: a note for Signet, as Settings lists the person's own and everyone's.
   view_id: [{ file: `${VIEW}/library.ts`, returns: /saved_views: listViews\(db\)\.map\(\(v\) => \(\{ view_id: v\.id,/ }],
   assignee_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
+  expert_document_id: [{ file: `${VIEW}/requirements.ts`, returns: /sent_to_experts: sent\.map\(\(d\) => \(\{\n          id: d\.document\.expert_document_id,/ }],
+  heading_requirement_id: [{ file: `${VIEW}/requirements.ts`, returns: /if \(r\.kind === "heading"\) return \{ id: r\.id, heading:/ }],
   note_id: [{ file: `${VIEW}/settings.ts`, returns: /const line = \(\{ note_id, text \}: \{ note_id: string; text: string \}\) => \(\{ note_id, text \}\);/ }],
 };
 

@@ -112,6 +112,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     recordReviewAction: [],
     recordRouteAnswerAction: [],
     replyOnLinkAction: [],
+    saveDocumentAnswerAction: [],
+    finishDocumentAction: [],
   },
   "app/rfps/[rfp_id]/chain-actions.ts": {
     dismissStepAction: ["writer"],
@@ -277,6 +279,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     attachKeyPersonnelAction: ["writer"],
     changeKindsAction: ["writer"],
     clearArtifactAction: ["writer"],
+    closeExpertDocumentAction: ["writer"],
     confirmDestinationsAction: ["writer"],
     undoConfirmPlacesAction: ["writer"],
     setDestinationAction: ["writer"],
@@ -291,6 +294,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     joinRowsAction: ["writer"],
     unjoinRowsAction: ["writer"],
     markGateAction: ["writer"],
+    newExpertDocumentLinkAction: ["writer"],
     confirmListAction: ["writer"],
     confirmWordsAction: ["writer"],
     markArtifactProvidedAction: ["writer"],
@@ -300,6 +304,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     removeArtifactAction: ["writer"],
     removeRequirementAction: ["writer"],
     rereadAction: ["writer"],
+    sendExpertDocumentAction: ["writer"],
     unmarkGateAction: ["writer"],
   },
   "app/rfps/[rfp_id]/review/actions.ts": {
@@ -464,6 +469,8 @@ export const OPEN: Record<string, string> = {
   "app/r/[token]/actions.ts recordExpertAnswerAction": "authenticated by the review link's token (D-046)",
   "app/r/[token]/actions.ts recordRouteAnswerAction": "authenticated by the review link's token (D-046, D-176)",
   "app/r/[token]/actions.ts replyOnLinkAction": "authenticated by the review link's token, and scoped to the open threads on its own question (D-046, D-204)",
+  "app/r/[token]/actions.ts saveDocumentAnswerAction": "authenticated by the expert link's token, and scoped to the items of a document sent to that person (D-212, D-270)",
+  "app/r/[token]/actions.ts finishDocumentAction": "authenticated by the expert link's token, and scoped to a document sent to that person (D-212, D-270)",
   "app/settings/zone-actions.ts saveMyZoneAction": "a person's own time zone, for them alone (D-164)",
 };
 

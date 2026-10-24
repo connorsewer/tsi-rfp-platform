@@ -12,6 +12,7 @@ import { checkSiteGate, openWithoutSession } from "./site-gate";
 const OPEN_WITH_PASSWORD: Record<string, string> = {
   "/r/[token]": "review link: the token is the credential (D-018)",
   "/r/[token]/file/[checksum]": "a routed intake item's file: the link's token is the credential (D-176)",
+  "/r/[token]/document/[expert_document_id]": "the file a document was sent from, to the expert its link names: the link's token is the credential (D-270)",
   "/welcome/[token]": "invite link: the token is the credential (D-089)",
   "/api/health": "Railway's healthcheck: answers only ok or 503 (D-107)",
   "/api/mcp": "agent endpoint: checks its own agent key (D-079)",

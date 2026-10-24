@@ -52,10 +52,12 @@ describe("server action gates", () => {
   it("keeps open only the actions that carry their own proof", () => {
     expect(Object.keys(OPEN).sort()).toEqual([
       "app/admin-actions.ts unlockAdmin",
+      "app/r/[token]/actions.ts finishDocumentAction",
       "app/r/[token]/actions.ts recordExpertAnswerAction",
       "app/r/[token]/actions.ts recordReviewAction",
       "app/r/[token]/actions.ts recordRouteAnswerAction",
       "app/r/[token]/actions.ts replyOnLinkAction",
+      "app/r/[token]/actions.ts saveDocumentAnswerAction",
       "app/settings/zone-actions.ts saveMyZoneAction",
       "app/sign-in/actions.ts acceptInviteAction",
       "app/sign-in/actions.ts firstAdminAction",

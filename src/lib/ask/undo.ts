@@ -18,6 +18,7 @@ import { HEADING_PRINT_REVERSERS } from "@/lib/extract/heading-print";
 import { EXHIBIT_PLACE_REVERSERS } from "@/lib/exhibits/exhibit-place";
 import { FORM_REVERSERS } from "@/lib/extract/form-edit";
 import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
+import { EXPERT_DOCUMENT_REVERSERS } from "@/lib/review/expert-document-view";
 import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
 import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
 import { reverseNextStep } from "@/lib/rfp/next-step";
@@ -104,6 +105,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...INSIGHT_REVERSERS,
   // D-222: the RFP's exhibits.
   ...EXHIBIT_REVERSERS,
+  // D-270: a document review closed.
+  ...EXPERT_DOCUMENT_REVERSERS,
 };
 
 /** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
