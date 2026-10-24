@@ -9,6 +9,7 @@ import { editContentItem } from "@/lib/library/edit";
 import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { goNoGoVersion, newerGoNoGoSequence } from "@/lib/go-no-go/store";
 import { recordAnswer } from "./sme";
+import { asksAboutGate, MEETS_WORDS, recordVerdict, type Verdict } from "./gate-verdicts";
 import { editResponse } from "./states";
 import { firstName } from "@/lib/text/first-name";
 import { recordEvent } from "@/lib/domain/events";
@@ -328,17 +329,26 @@ export function recordReview(
  * answer lands on the expert question under their name, exactly as a pasted reply would, and the
  * link is spent. Nothing is approved and no model runs on a public link.
  */
-export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; now?: Date }): RecordResult {
+export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; verdict?: Verdict | null; now?: Date }): RecordResult {
   const now = input.now ?? new Date();
   const link = resolveReviewLink(db, input.token, now);
   if (link.state === "unknown" || link.request?.target_type !== "sme_question") return { ok: false, message: "This link doesn't match an open question. Ask the person who sent it." };
   if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "Your answer is already recorded. A new answer needs a new link." };
-  const text = input.answer_text.trim();
+  const request = link.request;
+  // D-271: on a gate, the expert says for themselves whether TSI meets it; words alone never decide.
+  const verdict = input.verdict ?? null;
+  const question = verdict ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, request.target_id)).get() : undefined;
+  if (verdict && (!question || !asksAboutGate(db, question))) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
+  if (verdict === "cannot" && !input.answer_text.trim()) return { ok: false, message: "Say in a line why TSI can't meet it as written." };
+  const text = input.answer_text.trim() || (verdict === "meets" ? MEETS_WORDS : "");
   if (!text) return { ok: false, message: "Write your answer first." };
 
-  const request = link.request;
+  return db.transaction(() => recordOnce(db, request, text, question && verdict ? { question, verdict } : null, now));
+}
+
+function recordOnce(db: Db, request: typeof review_requests.$inferSelect, text: string, verdict: { question: typeof sme_questions.$inferSelect; verdict: Verdict } | null, now: Date): RecordResult {
   const answered = recordAnswer(db, { sme_question_id: request.target_id, answer_text: text, actor_id: request.reviewer_person_id });
   if (!answered.ok) return { ok: false, message: answered.error };
   const done = db
@@ -348,6 +358,7 @@ export function recordExpertAnswer(db: Db, input: { token: string; answer_text: 
     .returning()
     .get();
   if (!done) return { ok: false, message: "Your answer is already recorded." };
+  if (verdict) recordVerdict(db, { question: verdict.question, verdict: verdict.verdict, person_id: request.reviewer_person_id, now });
   event(db, done, "review_request.recorded", request.reviewer_person_id, "open", null, { via: "review_link", answered_question: true, characters: text.length });
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, request.reviewer_person_id)).get()?.name ?? "you";
   const first = firstName(name);

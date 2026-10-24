@@ -1,4 +1,5 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
+import { settleRfp } from "./gate-verdicts";
 import type { Db } from "@/lib/domain/db";
 import { domain_owners, people, requirement_gates, requirements, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
@@ -189,5 +190,7 @@ export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: str
   } catch (err) {
     return { ok: false, message: err instanceof Error ? err.message : "The gates weren't sent. Try again." };
   }
+  // D-271: a new expert on a gate the experts passed opens it again until they say.
+  settleRfp(db, input.rfp_id, input.actor_id);
   return { ok: true, sent: [...byPerson.values()], skipped: plan.skipped };
 }

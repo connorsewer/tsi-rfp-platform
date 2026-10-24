@@ -1,4 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
+import { settleRfp } from "./gate-verdicts";
 import type { Db } from "@/lib/domain/db";
 import { expert_documents, package_items, people, requirement_gates, requirements, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
@@ -103,7 +104,7 @@ function fileName(db: Db, package_item_id: string): string | null {
 }
 
 /** The rows a target covers, in document order, and what to call it. */
-function rangeOf(db: Db, rfp_id: string, target: DocumentTarget): { ok: true; rows: Row[]; title: string; package_item_id: string | null; heading: Row | null } | { ok: false; message: string } {
+export function rangeOf(db: Db, rfp_id: string, target: DocumentTarget): { ok: true; rows: Row[]; title: string; package_item_id: string | null; heading: Row | null } | { ok: false; message: string } {
   const all = inDocumentOrder(db, rfp_id);
   const files = fileOfRows(db, rfp_id, all);
   const fix = labelFixer(db, rfp_id);
@@ -339,6 +340,8 @@ export function sendDocument(
       }
       return { document, person: plan.person, sent: asks.length, joined: joining.length, left: others === "leave" && !confirming ? plan.owned_elsewhere.map((o) => o.label) : [], path, expires_at, replaced, review_ids, due_at };
     });
+    // D-271: someone new asked about a gate the experts passed opens it again until they say.
+    settleRfp(db, input.rfp_id, input.actor_id);
     return { ok: true, result };
   } catch (err) {
     return { ok: false, message: err instanceof Error ? err.message : "It wasn't sent. Try again." };

@@ -40,7 +40,7 @@ export function targetTitle(t: SendTargets, target: SendTarget): string {
 }
 
 /**
- * D-270: a file, or a heading's section, sent whole to one expert, on their one link for the RFP. The dialog counts what
+ * D-270: a file, or a heading's section, sent whole to one expert, on their expert link (D-273). The dialog counts what
  * they get as the person is picked, in the expert's words; rows someone else owns have their own card ("Add X too" keeps
  * the owner's item, "Move to X" makes X the owner); and each person is asked to answer and confirm, or only to confirm.
  * A new link shows once after, with an offer to list the document on Forms when the response has to include it.

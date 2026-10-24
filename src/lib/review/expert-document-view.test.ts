@@ -68,7 +68,7 @@ describe("the expert's page for a document (D-270)", () => {
     const id = item.item.sme_question_id;
     expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: id, answer: "   " })).toMatchObject({ ok: false });
     expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: id, answer: "Yes: SOC 2 Type II." })).toEqual({ ok: true, message: "Saved." });
-    expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: id, answer: "Yes: SOC 2 Type II, renewed in June." })).toEqual({ ok: true, message: "Saved." });
+    expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: id, answer: "Yes: SOC 2 Type II, renewed in June.", verdict: "meets" })).toEqual({ ok: true, message: "Saved." });
     const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, id)).get()!;
     expect([q.status, q.answer_text]).toEqual(["answered", "Yes: SOC 2 Type II, renewed in June."]);
     expect(db.select().from(review_requests).where(eq(review_requests.review_id, item.item.review_id)).get()?.status).toBe("completed");

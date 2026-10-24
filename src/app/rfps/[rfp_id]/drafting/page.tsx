@@ -373,7 +373,7 @@ export default async function WriteAnswersPage({
 
   return (
     <FiguresProvider rfpId={rfp_id} figures={figures}>
-    <div data-page-bleed className="@container h-full min-h-0">
+    <div data-page-bleed data-page-panes className="@container h-full min-h-0">
       <AutoRefresh active={drafting || checkingNow || draftingNotes.running || consistency.running} />
       <WriteSplit
         current={selectedId}

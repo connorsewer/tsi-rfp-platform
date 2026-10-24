@@ -1110,6 +1110,9 @@ export const sme_questions = sqliteTable(
     created_at: now().notNull(),
     /** D-270: the document sent to an expert whole that this question is one item of; null for a question asked on its own. */
     expert_document_id: text(),
+    /** D-271: on a gate question, the expert's own verdict; the gate clears only when every expert asked says meets. */
+    verdict: text({ enum: E.SME_VERDICT }),
+    verdict_at: text(),
   },
   (t) => [index("sme_questions_rfp_idx").on(t.rfp_id)],
 );

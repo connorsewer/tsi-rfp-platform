@@ -9,7 +9,9 @@ import type { CitationRef } from "@/lib/extract/requirements-view";
 
 /**
  * package.md row sheet, docked under the table instead of over it, so the evidence panel
- * stays free for the citation the row points at. Esc and the close button dismiss it.
+ * stays free for the citation the row points at. Esc and the close button dismiss it. On a phone,
+ * where the whole page scrolls, it holds to the foot of the screen instead. That test is the
+ * viewport, not the pane: a desktop table pane narrowed by the source pane still scrolls on its own.
  *
  * Focus (D-100 rule 4): opening a row moves focus to the dock's heading, so Tab
  * reaches the row's form next; J and K still move rows. Closing returns focus to the row.
@@ -63,7 +65,7 @@ export function Dock({
     };
   }, []);
   return (
-    <section ref={section} data-dock aria-label={label} className="max-h-[58%] shrink-0 overflow-y-auto border-t-2 border-border-strong bg-surface">
+    <section ref={section} data-dock aria-label={label} className="max-h-[58%] shrink-0 overflow-y-auto border-t-2 border-border-strong bg-surface max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:max-h-[60dvh]">
       <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-surface px-6 py-2">
         <h2 ref={heading} tabIndex={-1} className="min-w-0 truncate text-table font-semibold outline-none">
           {title}

@@ -31,6 +31,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
     answered: d.answered,
     total: d.total,
     open: d.open,
+    cannot: d.cannot,
     due_at: d.due_at,
     finished_at: d.document.finished_at,
     finished_note: d.document.finished_note,

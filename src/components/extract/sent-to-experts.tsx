@@ -22,6 +22,8 @@ export interface SentDocument {
   answered: number;
   total: number;
   open: number;
+  /** D-271: gates they say TSI can't meet as written. */
+  cannot: number;
   due_at: string | null;
   finished_at: string | null;
   finished_note: string | null;
@@ -77,7 +79,8 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
       </h2>
       <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
         {shown.map((d) => {
-          const state = d.closed_at ? "Closed" : d.finished_at ? `${first(d.person.name)} is done` : d.confirm_only ? (d.answered ? "Answered" : "Waiting") : `${d.answered} of ${d.total} answered`;
+          const state = d.closed_at ? "Closed" : d.finished_at ? `${first(d.person.name)} is done` : d.confirm_only ? (d.cannot ? "Can't as written" : d.answered ? "Meets it" : "Waiting") : `${d.answered} of ${d.total} answered`;
+          const cannot = !d.closed_at && !d.confirm_only && d.cannot ? `${d.cannot} can't as written` : null;
           return (
             <li key={d.id} data-row={d.id} className="flex flex-col gap-1 px-3 py-2 text-table sm:flex-row sm:items-center sm:gap-3">
               <span className="flex min-w-0 flex-1 items-start gap-2">
@@ -88,7 +91,8 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
                     {d.person.name}
                     {d.confirm_only ? ", only to confirm" : ""}
                     {" · "}
-                    <span className={cn(d.finished_at && !d.closed_at && "font-semibold text-foreground")}>{state}</span>
+                    <span className={cn(d.finished_at && !d.closed_at && "font-semibold text-foreground", d.confirm_only && d.cannot && !d.closed_at && "font-semibold text-attention")}>{state}</span>
+                    {cannot && <span className="font-semibold text-attention"> · {cannot}</span>}
                     {!d.closed_at && !d.finished_at && d.due_at ? ` · due ${monthDay(d.due_at)}` : ""}
                   </span>
                   {d.finished_note && !d.closed_at && <span className="block text-meta text-pretty text-muted-foreground">&ldquo;{d.finished_note}&rdquo;</span>}

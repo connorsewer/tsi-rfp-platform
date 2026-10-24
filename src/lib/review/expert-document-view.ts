@@ -13,6 +13,7 @@ import type { DeskScope } from "./expert-desk";
 import { expertLinkByToken, linkCovers, pageLapsed } from "./expert-page";
 import type { ExpertDocumentRow } from "./expert-document";
 import { entryRef } from "./review-links";
+import { MEETS_WORDS, recordVerdict, settleRfp, type Verdict } from "./gate-verdicts";
 import { recordAnswer } from "./sme";
 
 /**
@@ -30,6 +31,8 @@ export interface DocItem {
   kind: "gate" | "question";
   answer: string | null;
   answered_at: string | null;
+  /** D-271: on a gate, the expert's own "We meet this" or "We can't as written"; a gate item is done only with one. */
+  verdict: Verdict | null;
   /** Withdrawn when the review was closed, or passed to someone else. */
   open: boolean;
 }
@@ -82,6 +85,27 @@ export function senderOf(db: Db, actor_id: string): { name: string; email: strin
 
 const ANSWERABLE = new Set(["awaiting_response", "overdue", "answered", "approved_for_dispatch"]);
 
+/** D-271: a question is done when answered; a gate only when the expert said whether TSI meets it. */
+export const itemDone = (item: { kind: "gate" | "question"; answer: string | null; verdict: Verdict | null }) => (item.kind === "gate" ? !!item.verdict : !!item.answer?.trim());
+
+/** The questions among these that ask about a gate: on a gate's row, or the one item of an "only confirm" send. */
+function gateQuestions(db: Db, qs: Array<typeof sme_questions.$inferSelect>, docs: ExpertDocumentRow[]): Set<string> {
+  const confirming = new Set(docs.filter((d) => d.ask_kind === "confirm_only").map((d) => d.expert_document_id));
+  const rows = qs.map((q) => q.requirement_id).filter((x): x is string => !!x);
+  const gated = new Set(
+    rows.length
+      ? db
+          .select({ id: requirement_gates.requirement_id, d: requirement_gates.final_disposition })
+          .from(requirement_gates)
+          .where(inArray(requirement_gates.requirement_id, rows))
+          .all()
+          .filter((g) => g.d !== "not_a_gate")
+          .map((g) => g.id)
+      : [],
+  );
+  return new Set(qs.filter((q) => (q.expert_document_id && confirming.has(q.expert_document_id)) || (q.requirement_id && gated.has(q.requirement_id))).map((q) => q.sme_question_id));
+}
+
 /** The key of a confirm-only item on a whole file, which sits on no row. */
 const WHOLE = "whole";
 
@@ -97,14 +121,7 @@ function itemsOf(db: Db, doc: ExpertDocumentRow, token: string): Map<string, Doc
       .all()
       .map((r) => [r.target_id, r] as const),
   );
-  const gates = new Set(
-    db
-      .select({ id: requirement_gates.requirement_id })
-      .from(requirement_gates)
-      .where(inArray(requirement_gates.requirement_id, qs.map((q) => q.requirement_id).filter((x): x is string => !!x)))
-      .all()
-      .map((g) => g.id),
-  );
+  const gates = gateQuestions(db, qs, [doc]);
   const out = new Map<string, DocItem>();
   for (const q of qs) {
     const r = reviews.get(q.sme_question_id);
@@ -115,9 +132,10 @@ function itemsOf(db: Db, doc: ExpertDocumentRow, token: string): Map<string, Doc
       sme_question_id: q.sme_question_id,
       review_id: r.review_id,
       entry: entryRef(token, r.review_id),
-      kind: doc.ask_kind === "confirm_only" || (q.requirement_id && gates.has(q.requirement_id)) ? "gate" : "question",
+      kind: gates.has(q.sme_question_id) ? "gate" : "question",
       answer: q.answer_text,
       answered_at: q.answered_at,
+      verdict: q.verdict ?? null,
       open: ANSWERABLE.has(q.status) && r.status !== "revoked" && !doc.closed_at,
     });
   }
@@ -162,14 +180,14 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
     if (item) {
       cur.rows.push({ type: "item", id: r.requirement_id, label, text: r.requirement_text, item });
       cur.items += 1;
-      if (item.open && !item.answer?.trim()) cur.open += 1;
+      if (item.open && !itemDone(item)) cur.open += 1;
     } else if (r.kind === "heading") cur.rows.push({ type: "section", id: r.requirement_id, label, text: r.requirement_text, level: r.heading_level ?? 1 });
     else cur.rows.push({ type: "context", id: r.requirement_id, label, text: r.requirement_text });
   }
   const flat = confirm
     ? [{ type: "item" as const, id: confirm.sme_question_id, label: null, text: doc.title, item: confirm }]
     : sections.flatMap((s) => s.rows).filter((x): x is Extract<DocRow, { type: "item" }> => x.type === "item");
-  const waiting = flat.find((x) => x.item.open && !x.item.answer?.trim());
+  const waiting = flat.find((x) => x.item.open && !itemDone(x.item));
   const rfp = db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, doc.rfp_id)).get();
   const person = db.select({ name: people.name }).from(people).where(eq(people.person_id, doc.person_id)).get();
   const due = db.select({ due: sme_questions.due_at }).from(sme_questions).where(eq(sme_questions.expert_document_id, doc.expert_document_id)).all().map((q) => q.due).filter((d): d is string => !!d).sort()[0] ?? null;
@@ -180,7 +198,7 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
     sender: senderOf(db, doc.created_by),
     due_at: due,
     sections: sections.filter((s) => s.rows.length > 0),
-    answered: flat.filter((x) => x.item.answer?.trim()).length,
+    answered: flat.filter((x) => itemDone(x.item)).length,
     total: flat.length,
     next: waiting ? { id: waiting.id, label: waiting.label } : null,
     closed: !!doc.closed_at,
@@ -217,26 +235,35 @@ function deskFor(db: Db, token: string, expert_document_id: string, now: Date): 
 /**
  * Saves one answer, as the person the link names. A later save replaces the words: the expert can
  * change an answer until the review is closed. The item's review request completes on its first answer.
+ * D-271: on a gate, `verdict` is the expert's own "meets" or "cannot" (which needs a line on why); the
+ * gate's state is read again from every expert asked, and settles when they all agree TSI meets it.
  */
-export function saveDocumentAnswer(db: Db, input: { token: string; expert_document_id: string; sme_question_id: string; answer: string; now?: Date }): DocActResult {
+export function saveDocumentAnswer(db: Db, input: { token: string; expert_document_id: string; sme_question_id: string; answer: string; verdict?: Verdict | null; now?: Date }): DocActResult {
   const now = input.now ?? new Date();
   const found = deskFor(db, input.token, input.expert_document_id, now);
   if ("message" in found) return { ok: false, message: found.message };
-  const text = input.answer.trim();
-  if (!text) return { ok: false, message: "Write your answer first." };
   const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!q || q.expert_document_id !== found.doc.expert_document_id || q.sme_person_id !== found.desk.person_id) return { ok: false, message: "That item isn't on this document." };
   if (!ANSWERABLE.has(q.status)) return { ok: false, message: "That one was taken off your list." };
+  const verdict = input.verdict ?? null;
+  if (verdict && !gateQuestions(db, [q], [found.doc]).has(q.sme_question_id)) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
+  if (verdict === "cannot" && !input.answer.trim()) return { ok: false, message: "Say in a line why TSI can't meet it as written." };
+  const text = input.answer.trim() || (verdict === "meets" ? MEETS_WORDS : "");
+  if (!text) return { ok: false, message: "Write your answer first." };
   const review = db
     .select()
     .from(review_requests)
     .where(and(eq(review_requests.target_type, "sme_question"), eq(review_requests.target_id, q.sme_question_id), eq(review_requests.reviewer_person_id, found.desk.person_id), inArray(review_requests.status, ["open", "completed"])))
     .get();
   if (!review) return { ok: false, message: "That one was taken off your list." };
-  if ((q.answer_text ?? "").trim() === text) return { ok: true, message: "Saved." };
+  const sameVerdict = !input.verdict || q.verdict === verdict;
+  if ((q.answer_text ?? "").trim() === text && sameVerdict) return { ok: true, message: "Saved." };
   return db.transaction(() => {
-    const answered = recordAnswer(db, { sme_question_id: q.sme_question_id, answer_text: text, actor_id: found.desk.person_id });
-    if (!answered.ok) return { ok: false as const, message: answered.error };
+    if ((q.answer_text ?? "").trim() !== text) {
+      const answered = recordAnswer(db, { sme_question_id: q.sme_question_id, answer_text: text, actor_id: found.desk.person_id });
+      if (!answered.ok) return { ok: false as const, message: answered.error };
+    }
+    if (!sameVerdict && verdict) recordVerdict(db, { question: q, verdict, person_id: found.desk.person_id, now, expert_document_id: found.doc.expert_document_id });
     if (review.status === "open") {
       const done = db.update(review_requests).set({ status: "completed", completed_at: now.toISOString(), edited_text: text }).where(eq(review_requests.review_id, review.review_id)).returning().get();
       recordEvent(db, {
@@ -263,8 +290,9 @@ export function finishDocument(db: Db, input: { token: string; expert_document_i
   const found = deskFor(db, input.token, input.expert_document_id, now);
   if ("message" in found) return { ok: false, message: found.message };
   const note = input.note?.trim().slice(0, 2000) || null;
-  const qs = db.select({ answer: sme_questions.answer_text, status: sme_questions.status }).from(sme_questions).where(and(eq(sme_questions.expert_document_id, found.doc.expert_document_id), eq(sme_questions.sme_person_id, found.desk.person_id))).all();
-  const open = qs.filter((q) => ANSWERABLE.has(q.status) && !q.answer?.trim()).length;
+  const qs = db.select().from(sme_questions).where(and(eq(sme_questions.expert_document_id, found.doc.expert_document_id), eq(sme_questions.sme_person_id, found.desk.person_id))).all();
+  const gated = gateQuestions(db, qs, [found.doc]);
+  const open = qs.filter((q) => ANSWERABLE.has(q.status) && !itemDone({ kind: gated.has(q.sme_question_id) ? "gate" : "question", answer: q.answer_text, verdict: q.verdict ?? null })).length;
   db.transaction(() => {
     db.update(expert_documents).set({ finished_at: now.toISOString(), finished_note: note }).where(eq(expert_documents.expert_document_id, found.doc.expert_document_id)).run();
     recordEvent(db, {
@@ -325,6 +353,8 @@ export function closeDocument(db: Db, input: { rfp_id: string; expert_document_i
       metadata: { person_id: doc.person_id, title: doc.title, withdrawn: open.length, withdrawn_ids: open.map((q) => q.sme_question_id), withdrawn_from: Object.fromEntries(open.map((q) => [q.sme_question_id, q.status])) },
     });
   });
+  // D-271: the items it took off no longer hold a gate back, so every expert still asked may pass it.
+  settleRfp(db, doc.rfp_id, input.actor_id);
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, doc.person_id)).get()?.name ?? "the expert";
   return { ok: true, message: `Closed. ${name}'s page is read only now${open.length ? `, and ${open.length} unanswered ${open.length === 1 ? "item came" : "items came"} off their link` : ""}.`, withdrawn: open.length };
 }
@@ -336,6 +366,8 @@ export interface DocumentStatus {
   answered: number;
   open: number;
   total: number;
+  /** D-271: of their gates, how many they say TSI can't meet as written. */
+  cannot: number;
   due_at: string | null;
 }
 
@@ -344,12 +376,14 @@ export function documentStatuses(db: Db, rfp_id: string): DocumentStatus[] {
   if (!docs.length) return [];
   const qs = db.select().from(sme_questions).where(inArray(sme_questions.expert_document_id, docs.map((d) => d.expert_document_id))).all();
   const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const gated = gateQuestions(db, qs, docs);
   return docs
     .sort((a, b) => b.created_at.localeCompare(a.created_at))
     .map((d) => {
       const mine = qs.filter((q) => q.expert_document_id === d.expert_document_id && q.sme_person_id === d.person_id && q.status !== "withdrawn");
-      const answered = mine.filter((q) => q.answer_text?.trim()).length;
-      return { document: d, person_name: names.get(d.person_id) ?? "the expert", answered, open: mine.length - answered, total: mine.length, due_at: mine.map((q) => q.due_at).filter((x): x is string => !!x).sort()[0] ?? null };
+      const answered = mine.filter((q) => itemDone({ kind: gated.has(q.sme_question_id) ? "gate" : "question", answer: q.answer_text, verdict: q.verdict ?? null })).length;
+      const cannot = mine.filter((q) => gated.has(q.sme_question_id) && q.verdict === "cannot").length;
+      return { document: d, person_name: names.get(d.person_id) ?? "the expert", answered, open: mine.length - answered, total: mine.length, cannot, due_at: mine.map((q) => q.due_at).filter((x): x is string => !!x).sort()[0] ?? null };
     });
 }
 
@@ -394,6 +428,7 @@ const reopenDocument: Reverser = (db, e, by) => {
     related_object_id: doc.expert_document_id,
     metadata: { person_id: doc.person_id, title: doc.title, restored: back.length, ...reverses(e, by) },
   });
+  settleRfp(db, doc.rfp_id, by.principal.actor_id);
   return { ok: true };
 };
 
