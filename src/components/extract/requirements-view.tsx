@@ -1,5 +1,6 @@
 "use client";
 
+import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Info, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
@@ -144,10 +145,19 @@ const gateRow = (r: RequirementView) => ({ id: r.id, name: r.label, category: r.
 /** A row the Gates filter lists and counts: a person who settled it as not a gate took it off that list. */
 const isGate = (r: RequirementView) => !!r.gate && r.gate.disposition !== "not_a_gate";
 
-/** D-235: the latest expert on an open gate, quietly in its row: "asked Neil Carter", "Neil Carter answered". */
-function askedLine(gate: NonNullable<RequirementView["gate"]>): string | null {
-  const e = gate.experts.at(-1);
-  return e ? (e.status === "answered" ? `${e.name} answered` : `asked ${e.name}`) : null;
+/**
+ * D-235, D-271: the experts on an open gate, quietly in its row: "asked Neil Carter", "1 of 3 say we meet it",
+ * and a "can't as written" said louder, since it comes back to the person who sent it.
+ */
+function askedLine(gate: NonNullable<RequirementView["gate"]>): { text: string; cannot: boolean } | null {
+  const all = gate.experts;
+  if (!all.length) return null;
+  const cannot = all.filter((e) => e.verdict === "cannot");
+  if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} can't as written` : `${cannot.length} can't as written`, cannot: true };
+  const meets = all.filter((e) => e.verdict === "meets").length;
+  if (all.length > 1) return { text: meets ? `${meets} of ${all.length} say we meet it` : `asked ${all.length} experts`, cannot: false };
+  const e = all[0];
+  return { text: e.status === "answered" ? `${e.name} answered` : `asked ${e.name}`, cannot: false };
 }
 
 /** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
@@ -160,11 +170,12 @@ function GateCell({ gate, narrow = false, usualClass }: { gate: RequirementView[
   // Under the label there is no Gate header above it, so it names itself.
   if (narrow) return <span className="text-meta text-muted-foreground">Open gate</span>;
   // The usual suggestion is said once in the count line; only a row that differs, or has an expert out, says more.
-  const more = askedLine(gate) ?? (gate.made_by ? `made by ${gate.made_by.name}` : gate.classification === usualClass ? null : `suggests ${encode("gate_classification", gate.classification).label.toLowerCase()}`);
+  const asked = askedLine(gate);
+  const more = asked?.text ?? (gate.made_by ? `made by ${gate.made_by.name}` : gate.classification === usualClass ? null : `suggests ${encode("gate_classification", gate.classification).label.toLowerCase()}`);
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
       <span className="text-muted-foreground">Open</span>
-      {more && <span className="truncate text-meta text-tertiary @max-2xl:hidden">{more}</span>}
+      {more && <span className={cn("truncate text-meta @max-2xl:hidden", asked?.cannot ? "font-semibold text-attention" : "text-tertiary")}>{more}</span>}
     </span>
   );
 }
@@ -876,27 +887,45 @@ function Detail({
   );
 }
 
-/** D-235: who was asked about this gate, and what they said. The answer informs the disposition; a person still records it. */
+/**
+ * D-235, D-271: who was asked about this gate, and what each said. The gate passes on its own only when every one
+ * says TSI meets it; any "can't as written" leaves it for a person to decide here.
+ */
 function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string }) {
   const zone = useZone();
+  const meets = experts.filter((e) => e.verdict === "meets").length;
+  const said = experts.length > 1 ? ` · ${meets} of ${experts.length} say we meet it` : "";
   return (
     <div>
-      <h3 className="mb-1 text-meta font-semibold text-muted-foreground">Asked</h3>
+      <h3 className="mb-1 text-meta font-semibold text-muted-foreground">Asked{said}</h3>
       <ul className="flex flex-col gap-2 text-table">
-        {experts.map((e, i) => (
-          <li key={i} className="max-w-measure text-pretty">
-            {e.status === "answered" ? (
-              <>
-                {e.name} answered{e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}:
-                <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{e.answer}</span>
-              </>
-            ) : (
-              <>
-                On {e.name}&rsquo;s link{e.due_at ? `, due ${monthDay(e.due_at, zone)}` : ""}.
-              </>
-            )}
-          </li>
-        ))}
+        {experts.map((e, i) => {
+          const words = ownWords(e.answer, e.verdict).trim();
+          const section = e.via === "section" ? " (the whole section)" : "";
+          return (
+            <li key={i} className="max-w-measure text-pretty">
+              {e.verdict ? (
+                <>
+                  {e.name}
+                  {section}:{" "}
+                  <b className={cn("font-semibold", e.verdict === "cannot" ? "text-attention" : GOV_TEXT.supports)}>{VERDICT_LABEL[e.verdict]}</b>
+                  {e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}
+                  {words && <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{words}</span>}
+                </>
+              ) : e.status === "answered" ? (
+                <>
+                  {e.name}
+                  {section} answered{e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}, and hasn&rsquo;t said whether we meet it:
+                  <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{e.answer}</span>
+                </>
+              ) : (
+                <>
+                  On {e.name}&rsquo;s link{section}{e.due_at ? `, due ${monthDay(e.due_at, zone)}` : ""}.
+                </>
+              )}
+            </li>
+          );
+        })}
       </ul>
       <TextLink inline href={`/rfps/${rfpId}/review`} className="mt-1 inline-block text-meta">
         Expert questions on Review

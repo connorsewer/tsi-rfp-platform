@@ -118,6 +118,13 @@ function opened(r: RequirementView, lines: Lines) {
           // D-194 3e: a gate TSI's evidence can't meet yet takes a proposed fact (fact_propose), one at a time.
           fact_can_be_proposed: g.proposable && !g.proposed,
           fact_proposed: g.proposed ? { fact: typed(g.proposed.statement), by: g.proposed.by, at: g.proposed.at, waiting_on: "a super admin on Facts" } : null,
+          // D-271: each expert asked, and their own verdict. It passes on its own only when every one says meets; Ask never records one.
+          experts_asked: g.experts.map((e) => ({
+            name: e.name,
+            asked_on: e.via === "section" ? "the whole section" : "this row",
+            verdict: e.verdict === "meets" ? "We meet this" : e.verdict === "cannot" ? "We can't as written" : e.status === "answered" ? "answered, no verdict" : "not yet",
+            words: e.answer ? outside("expert_reply", e.answer) : null,
+          })),
         }
       : null,
   };
