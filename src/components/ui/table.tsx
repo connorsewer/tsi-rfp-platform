@@ -65,9 +65,9 @@ const STACKED = {
   // Every cell: its own size, no rule or padding of its own (the row has them), and the full width a table cell's
   // `max-w-0` would take away.
   cell: "max-sm:h-auto max-sm:max-w-none max-sm:border-0 max-sm:p-0! max-sm:shadow-none!",
-  lead: "max-sm:col-start-2 max-sm:block max-sm:text-[14px] max-sm:leading-5",
-  body: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-[15px] max-sm:leading-[22px]",
-  meta: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-[14px] max-sm:leading-5 max-sm:text-muted-foreground",
+  lead: "max-sm:col-start-2 max-sm:block max-sm:text-body",
+  body: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-(length:--text-reading) max-sm:leading-[22px]",
+  meta: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-body max-sm:text-muted-foreground",
   pick: "max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:block max-sm:pr-3! max-sm:pt-0.5!",
   drop: "max-sm:hidden",
 } as const

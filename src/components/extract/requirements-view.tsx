@@ -169,7 +169,7 @@ function GateCell({ gate, narrow = false, usualClass }: { gate: RequirementView[
     return <GovernanceChip {...e} by={narrow ? undefined : (gate.decided_by ?? undefined)} title={narrow ? `Gate: ${e.label}` : undefined} />;
   }
   // Under the label there is no Gate header above it, so it names itself.
-  if (narrow) return <span className="text-meta text-muted-foreground max-sm:text-[14px]">Open gate</span>;
+  if (narrow) return <span className="text-meta text-muted-foreground max-sm:text-body">Open gate</span>;
   // The usual suggestion is said once in the count line; only a row that differs, or has an expert out, says more.
   const asked = askedLine(gate);
   const more = asked?.text ?? (gate.made_by ? `made by ${gate.made_by.name}` : gate.classification === usualClass ? null : `suggests ${encode("gate_classification", gate.classification).label.toLowerCase()}`);
@@ -573,7 +573,7 @@ export function RequirementsView({
           className={cn(
             "flex h-10 items-center gap-x-2 overflow-hidden border-b border-border bg-selection pr-4 text-table @xl:pr-7",
             matches.length > 0 ? "absolute inset-x-0 top-px z-30" : "shrink-0",
-            "max-sm:sticky max-sm:top-auto max-sm:bottom-0 max-sm:order-last max-sm:h-auto max-sm:flex-wrap max-sm:gap-y-2 max-sm:border-t max-sm:border-b-0 max-sm:py-2.5 max-sm:pb-[max(0.625rem,env(safe-area-inset-bottom))] max-sm:text-[14px] max-sm:shadow-[0_-8px_16px_-12px_oklch(0.2_0.03_257/.25)]",
+            "max-sm:sticky max-sm:top-auto max-sm:bottom-0 max-sm:order-last max-sm:h-auto max-sm:flex-wrap max-sm:gap-y-2 max-sm:border-t max-sm:border-b-0 max-sm:py-2.5 max-sm:pb-[max(0.625rem,env(safe-area-inset-bottom))] max-sm:text-body max-sm:shadow-[0_-8px_16px_-12px_oklch(0.2_0.03_257/.25)]",
           )}
         >
           <span className="flex w-8 shrink-0 justify-center pl-3 @xl:w-12 @xl:pl-7">
@@ -594,7 +594,7 @@ export function RequirementsView({
             {picked.size === 0 ? "Done" : "Clear"}
           </button>
           {picked.size > 0 && (
-          <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] max-sm:-mr-4 max-sm:ml-0 max-sm:basis-full max-sm:gap-2 max-sm:pr-4 max-sm:pl-4 max-sm:[&_button]:h-11 max-sm:[&_button]:px-3.5 max-sm:[&_button]:text-[14px]">
+          <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] max-sm:-mr-4 max-sm:ml-0 max-sm:basis-full max-sm:gap-2 max-sm:pr-4 max-sm:pl-4 max-sm:[&_button]:h-11 max-sm:[&_button]:px-3.5 max-sm:[&_button]:text-body">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
