@@ -3,6 +3,7 @@ import { FiguresProvider } from "@/components/exhibits/answer-figure";
 import { figuresOf } from "@/lib/exhibits/read";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { QueueRow, Workbench, WorkbenchHead } from "@/components/tsi/workbench";
+import { ListToolbar } from "@/components/tsi/list-toolbar";
 import { TextLink } from "@/components/tsi/text-link";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -44,10 +45,12 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
   const page = reviewPage(db, rfp_id, query);
   if (!page) notFound();
 
+  // A viewer reads the due date; the act would refuse them anyway.
+  const canEdit = await seesRfpEdits(db, rfp_id);
+  // The tab's one act, the same menu on both tabs: a question, a review of an answer, or a document.
+  const ask = canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={page.reqs} domains={page.domains} askTo={page.askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />;
   if (!page.packets) {
-    const { rows, reqs, domains, askTo, roster } = page;
-    // A viewer reads the due date; the act would refuse them anyway.
-    const canEdit = await seesRfpEdits(db, rfp_id);
+    const { rows, roster } = page;
     return (
       <SmeQuestions
         rfpId={rfp_id}
@@ -59,10 +62,8 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         setDue={canEdit ? changeQuestionDue : undefined}
         reword={canEdit ? changeQuestionWords : undefined}
         expert={canEdit ? { set: changeQuestionExpert, people: routeChoices(db), addPerson: (await seesSuperAdminEdits()) ? addRoutePerson : undefined } : undefined}
-        toolbar={
-          // The list's one act, at the inline end of its own toolbar (rule 16).
-          canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={domains} askTo={askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />
-        }
+        // The list's one act, at the inline end of its own toolbar (rule 16).
+        toolbar={ask}
       />
     );
   }
@@ -76,6 +77,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
       const detail = (
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-8 @3xl/bench:px-6 @max-3xl/bench:flex-none @max-3xl/bench:overflow-visible">
           <div className="flex max-w-3xl flex-col gap-6">
+            {reviewers.length === 0 && ask && <ListToolbar acts={ask} />}
             {reviewers.length === 0 && (
               <Card id="packets-h" title="Reviewer packets" bodyClassName="p-4">
                 <EmptyState icon={Users} title="No answer has asked for a reviewer yet." body="Answers name the domain reviews they need as they are drafted." />
@@ -159,6 +161,8 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
           listLabel="Reviewers"
           detailLabel={packet?.name}
           list={
+            <>
+            {ask && <ListToolbar className="shrink-0 px-3 py-2 [--bar-gutter:0.75rem]" acts={ask} />}
             <ul className="min-h-0 flex-1 overflow-y-auto">
               {reviewers.map((r) => (
                 <li key={r.person_id}>
@@ -172,6 +176,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                 </li>
               ))}
             </ul>
+            </>
           }
         >
           {detail}
