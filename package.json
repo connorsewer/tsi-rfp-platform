@@ -53,6 +53,7 @@
     "docx": "^9.7.1",
     "drizzle-orm": "^0.45.3",
     "exceljs": "^4.4.0",
+    "geist": "1.4.2",
     "jszip": "^3.10.2",
     "lucide-react": "^1.47.0",
     "mammoth": "^1.12.3",
