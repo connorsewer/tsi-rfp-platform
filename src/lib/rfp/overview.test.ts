@@ -191,8 +191,8 @@ describe("the run chart", () => {
     const db = openDb(":memory:");
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor County", lifecycle_state: opts.state ?? "drafting", created_at: "2026-10-01T15:00:00Z", submission_deadline: opts.deadline }).returning().get();
     db.insert(S.bid_decisions).values({ rfp_id: rfp.rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Fits.", system_recommendation: "pursue", next_action: "Draft." }).run();
-    recordEvent(db, { correlation_id: "c-1", rfp_id: rfp.rfp_id, event_type: "rfp.state_changed", actor_type: "human", actor_id: "nikki.parker", new_state: "drafting", event_at: "2026-10-04T15:00:00Z" });
-    if (opts.receipt) recordEvent(db, { correlation_id: "c-2", rfp_id: rfp.rfp_id, event_type: "submission.receipt_recorded", actor_type: "human", actor_id: "nikki.parker", event_at: opts.receipt });
+    recordEvent(db, { correlation_id: "c-1", rfp_id: rfp.rfp_id, event_type: "rfp.state_changed", actor_type: "user", actor_id: "nikki.parker", new_state: "drafting", event_at: "2026-10-04T15:00:00Z" });
+    if (opts.receipt) recordEvent(db, { correlation_id: "c-2", rfp_id: rfp.rfp_id, event_type: "submission.receipt_recorded", actor_type: "user", actor_id: "nikki.parker", event_at: opts.receipt });
     db.insert(S.project_milestones).values([
       { rfp_id: rfp.rfp_id, milestone_type: "draft", title: "First draft complete", planned_at: "2026-10-10T15:00:00Z" },
       { rfp_id: rfp.rfp_id, milestone_type: "final_review", title: "Final review", planned_at: "2026-10-20T15:00:00Z" },
