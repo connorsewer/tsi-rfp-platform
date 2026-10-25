@@ -288,9 +288,9 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Plan & assign · `/rfps/[rfp_id]/plan`
 - **Job:** Name who owns the response, assign the questions and confirm the project plan.
 - **Who, how often:** The lead, once per RFP and when people change.
-- **Primary act:** Assign questions. If there are none to assign the press says so. The act "Assign an owner and lead" has this one name everywhere.
+- **Primary act:** Assign questions. If there are none to assign the press says so. The act "Assign a deal owner and lead" has this one name everywhere.
 - **Regions, in order:**
-  - Who's on it: owner, lead and writer as one line with "Assign an owner and lead" when unset, three values and a people table once set; changing them is the header's More menu.
+  - Who's on it: owner, lead and writer as one line with "Assign a deal owner and lead" when unset, three values and a people table once set; changing them is the header's More menu.
   - Project plan: milestones and tasks, "Draft the plan again" ("Replaces the current plan" in its tooltip), Key dates (questions due, then pre-bid meeting, answers posted and award expected when the RFP has them; one found and not confirmed is a dotted suggestion with one "Confirm on Fields" line, D-259) and submission method.
   - Kick-off questions: a count line that opens the form, with the answer fields inline.
   - Proposal gaps and assignments: a table whose Task column keeps its width.

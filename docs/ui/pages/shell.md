@@ -17,7 +17,7 @@ Everyone. The shell leads to no act itself; it gets people to the queue (Today),
 │ ◫ RFPs         3  │ (RFP routes only) RfpHeader: name · tier · More · Export                │
 │ ⊡ Intake       4  │   Due Oct 22, 2:00 PM UTC−6 · 3 days · Owner · Decision · The RFP       │
 │ ▥ Library      1  │   Overview  ①Triage ②Plan & assign ③Draft 1 of 83 ④Review ⑤Submit ⑥Debrief  Activity │
-│ ◎ People          │   Answers  Document  Library used  …        Waiting on you: Assign an owner and lead │
+│ ◎ People          │   Answers  Document  Library used  …  Waiting on you: Assign a deal owner and lead │
 │ ◔ Insights        │────────────────────────────────────────────────────────────────────────│
 │ ⚙ Settings        │ page                                                                    │
 │ Your RFPs …       │                                                                         │

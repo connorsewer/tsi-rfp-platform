@@ -18,6 +18,7 @@ export function WhoIsOnIt({
   names,
   load,
   assign,
+  move,
   canChange = true,
 }: {
   rfpId: string;
@@ -29,6 +30,8 @@ export function WhoIsOnIt({
   load: { people: PersonLoad[]; unowned: number; questions: number };
   /** The bulk "Assign questions" act, here where assigning happens. */
   assign?: React.ReactNode;
+  /** X-9: while nobody owns or leads the RFP, the card's primary is the move Overview sends people here for. */
+  move?: React.ReactNode;
   /** A viewer, or anyone on a closed RFP, reads who is on it. */
   canChange?: boolean;
 }) {
@@ -51,8 +54,11 @@ export function WhoIsOnIt({
               </TextLink>
               {load.questions ? assign : null}
             </>
-          ) : load.questions ? (
-            assign
+          ) : move || load.questions ? (
+            <>
+              {move}
+              {load.questions ? assign : null}
+            </>
           ) : undefined
         }
       >
@@ -81,7 +87,7 @@ export function WhoIsOnIt({
       ) : (
         // Nothing set: one line with the act, not three Unassigned fields.
         <p className="p-4 text-table text-muted-foreground">
-          No deal owner, lead or writer yet.{load.unowned > 0 && ` ${load.unowned} ${load.unowned === 1 ? "question has" : "questions have"} no writer.`}{canChange && (
+          No deal owner, lead or writer yet.{load.unowned > 0 && ` ${load.unowned} ${load.unowned === 1 ? "question has" : "questions have"} no writer.`}{canChange && !move && (
             <>
               {" "}
               <TextLink inline href="?assign=1" scroll={false}>

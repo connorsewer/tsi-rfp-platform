@@ -11,6 +11,7 @@ import {
   extracted_fields,
   intake_events,
   jobs,
+  library_views,
   package_items,
   people,
   project_milestones,
@@ -72,6 +73,7 @@ import { outlineSections, sectionName, sectionStates } from "@/lib/write/section
 import { threadsForYou } from "@/lib/comments/comments";
 import { STATUS_WORDS, unseenAnswers } from "@/lib/feedback/notes";
 import { libraryReviewProgress } from "@/lib/library/review-progress";
+import { readParams } from "@/lib/library/views";
 import { reviewCount, topReviewLine } from "@/lib/library/progress";
 
 /**
@@ -1178,6 +1180,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   const libraryAct = libraryReview(db, viewer);
   if (libraryAct) drafts.push(libraryAct);
 
+  // X-2: a saved view someone else gave this person, for two weeks after it was given (D-264).
+  for (const v of assignedViews(db, viewer, now)) drafts.push(v);
+
   // The library's keeper gets one act while Library › From RFPs holds suggestions.
   const fromRfps = viewer.keeper ? inboxCount(db, now) : 0;
   if (fromRfps > 0) {
@@ -1472,6 +1477,45 @@ function flagPhrase(f: { kind: string; claim_text: string; detail: string }): st
   }
   const text = f.claim_text.replace(/^[^\]]*\]\s*/, "");
   return text.length > 40 ? `${text.slice(0, 38).trimEnd()}…` : text;
+}
+
+/** How long a newly given Library view stays on its person's Today. Counting a view's entries on every load is too slow, so the row is time-boxed instead. */
+const ASSIGNED_VIEW_DAYS = 14;
+
+/**
+ * X-2. A Library view someone else assigned this person (D-264): one row per view, opening Entries with the
+ * view's filters on. It shows for two weeks after the view was given or changed; the View menu keeps it after.
+ */
+function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
+  if (!viewer.ids.length) return [];
+  const since = new Date(now.getTime() - ASSIGNED_VIEW_DAYS * 86_400_000).toISOString();
+  return db
+    .select()
+    .from(library_views)
+    .where(and(inArray(library_views.assignee_id, viewer.ids), isNull(library_views.archived_at), gte(library_views.updated_at, since)))
+    .all()
+    .filter((v) => !viewer.ids.includes(v.created_by))
+    .map((v): Draft => {
+      const params = readParams(v.filters);
+      const by = actorName(v.created_by);
+      return {
+        id: `library_review:view:${v.view_id}`,
+        kind: "library_review",
+        title: `Work your list “${v.name}”`,
+        objectLabel: `Library · ${by} assigned it to you`,
+        rfpId: null,
+        rfpName: null,
+        dueAt: null,
+        // Not a weekly batch and not due: Today reads "No deadline".
+        dueLabel: null,
+        group: "anytime",
+        evidenceSummary: `${by} saved this view of the Library for you. It opens on Entries with its filters on, and stays in the View menu under Assigned to me.`,
+        href: `/content?${new URLSearchParams(params).toString()}`,
+        stage: "Library › Entries",
+        formKind: "link",
+        priority: "content",
+      };
+    });
 }
 
 function libraryReview(db: Db, viewer: Viewer): Draft | null {

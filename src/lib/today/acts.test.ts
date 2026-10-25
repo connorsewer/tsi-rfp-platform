@@ -320,6 +320,20 @@ describe("openActs", () => {
     expect(act.href).toBe("/content/review?v=sent&owner=p-owner");
   });
 
+  it("shows a Library view someone else gave a person for two weeks, opening Entries with its filters (X-2)", () => {
+    const { db } = seed();
+    const [joanna] = db.insert(S.people).values({ name: "Joanna Neal" }).returning().all();
+    const view = (name: string, created_by: string, updated_at: string) =>
+      db.insert(S.library_views).values({ name, filters: JSON.stringify({ cleanup: "facts", lob: "ARM" }), assignee_id: joanna.person_id, created_by, created_at: updated_at, updated_at }).run();
+    view("Stale pricing", NIKKI, at(-3));
+    view("Old list", NIKKI, at(-20));
+    view("My own", joanna.person_id, at(-1));
+    const acts = openActs(db, { ids: [joanna.person_id], keeper: false }, NOW).filter((a) => a.id.startsWith("library_review:view:"));
+    expect(acts.map((a) => a.title)).toEqual(["Work your list “Stale pricing”"]);
+    expect(acts[0].href).toBe("/content?cleanup=facts&lob=ARM");
+    expect(acts[0].objectLabel).toBe("Library · Nikki Parker assigned it to you");
+  });
+
   it("leaves out closed RFPs, settled gates and the owner act before the package is in", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);

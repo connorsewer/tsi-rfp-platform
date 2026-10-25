@@ -18,7 +18,8 @@ export const VIEW_MAX = 200;
  * beside these until views replace them.
  */
 
-function readParams(json: string): Record<string, string> {
+/** A stored view's filters, cleaned; a row that won't parse reads as no filters. */
+export function readParams(json: string): Record<string, string> {
   try {
     return cleanParams(JSON.parse(json));
   } catch {
