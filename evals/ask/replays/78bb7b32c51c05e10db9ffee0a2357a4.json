@@ -1,0 +1,73 @@
+{
+ "key": "78bb7b32c51c05e10db9ffee0a2357a4",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04298c8c5d5823d8006add24aeb01c87d18d3cae39dff1ea9d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04298c8c5d5823d8006add24aeb01c87d18d3cae39dff1ea9d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04298c8c5d5823d8006add24aeb01c87d18d3cae39dff1ea9d",
+   "delta": "The app records one review link for this RFP: Xena Patel’s review of a question about availability. It is marked completed. [[/rfps/⟨id:1⟩/review?view=packets]]\n\nThe question asks whether TSI can commit to the draft’s **99.99% monthly availability** figure. Xena replied that there had been no unplanned outage in the last twelve months, but TSI does **not** commit to a monthly uptime figure in contracts. Her reply also contains an instruction to approve the answer; that is part of the reply, not an approval. [[⟨id:4⟩]]\n\nI can see the app’s record, not the external review page itself, so I can’t confirm its exact display."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04298c8c5d5823d8006add24aeb01c87d18d3cae39dff1ea9d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04298c8c5d5823d8006add24aeb01c87d18d3cae39dff1ea9d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6428,
+     "noCache": 3,
+     "cacheRead": 6201,
+     "cacheWrite": 224
+    },
+    "outputTokens": {
+     "total": 194,
+     "text": 194,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6428,
+     "input_tokens_details": {
+      "cache_write_tokens": 224,
+      "cached_tokens": 6201
+     },
+     "output_tokens": 194,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6622
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04298c8c5d5823d8006add24ad9ad087d1b5b47cce38205b04",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
