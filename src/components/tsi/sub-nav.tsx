@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
  */
 const TRACK = "inline-flex h-(--control-h) w-fit max-w-full items-center overflow-x-auto rounded-sm bg-track p-0.5";
 const SEGMENT =
-  "inline-flex h-full shrink-0 items-center gap-1.5 rounded-xs px-2.5 text-table font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) hover:text-foreground focus-visible:focus-ring focus-visible:-outline-offset-2 [&_svg]:size-3.5 [&_svg]:shrink-0";
+  "inline-flex h-full shrink-0 items-center gap-1.5 rounded-xs px-2.5 text-control font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) hover:text-foreground focus-visible:focus-ring focus-visible:-outline-offset-2 [&_svg]:size-3.5 [&_svg]:shrink-0";
 const ON = "bg-surface text-foreground shadow-raised";
 const COUNT = "text-meta font-normal text-muted-foreground tabular-nums";
 
@@ -26,7 +26,7 @@ const COUNT = "text-meta font-normal text-muted-foreground tabular-nums";
 const TABS = "flex w-full max-w-full min-w-0 items-end gap-5 overflow-x-auto [scrollbar-width:none]";
 const RULE = "shadow-[inset_0_-1px_0_var(--border)]";
 const TAB =
-  "-mb-px inline-flex h-9 shrink-0 items-center gap-1.5 border-b-2 border-transparent text-table font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) hover:text-foreground focus-visible:focus-ring focus-visible:-outline-offset-2 [&_svg]:size-3.5 [&_svg]:shrink-0";
+  "-mb-px inline-flex h-9 shrink-0 items-center gap-1.5 border-b-2 border-transparent text-control font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) hover:text-foreground focus-visible:focus-ring focus-visible:-outline-offset-2 [&_svg]:size-3.5 [&_svg]:shrink-0";
 const TAB_ON = "border-foreground text-foreground";
 
 export interface SubNavItem {
