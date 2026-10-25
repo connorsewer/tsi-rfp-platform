@@ -99,7 +99,7 @@ const TOUCH = "relative pointer-coarse:after:absolute pointer-coarse:after:-inse
  * They never wrap: the first item has no Previous and the last no Next. On a touch screen each arrow's
  * press area grows to 44 px with padding around the drawn button.
  */
-export function WorkbenchStep({ label, at, count, prev, next, className }: { label: React.ReactNode; at: number; count: number; prev?: StepTo | null; next?: StepTo | null; className?: string }) {
+export function WorkbenchStep({ label, at, count, tail, prev, next, className }: { label: React.ReactNode; at: number; count: number; /** After the place: what the queue holds beyond the items the arrows reach ("76 to review"). */ tail?: string; prev?: StepTo | null; next?: StepTo | null; className?: string }) {
   const arrow = (to: StepTo | null | undefined, name: string, Icon: typeof ChevronLeft, shown: boolean) =>
     to && shown ? (
       "href" in to ? (
@@ -117,6 +117,7 @@ export function WorkbenchStep({ label, at, count, prev, next, className }: { lab
       <span className="min-w-0 truncate tabular-nums">
         {label}
         {count > 1 && ` · ${(at + 1).toLocaleString("en-US")} of ${count.toLocaleString("en-US")}`}
+        {tail && ` · ${tail}`}
       </span>
       <span className="ml-auto flex shrink-0 gap-1 pointer-coarse:gap-4">
         {arrow(prev, "Previous item", ChevronLeft, at > 0)}
