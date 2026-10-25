@@ -241,7 +241,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               <p className="text-table text-muted-foreground">Reading it now. The suggestion shows here when it&rsquo;s done; you can route it by hand meanwhile.</p>
             ) : (
               <p className="text-table text-muted-foreground">
-                Not read yet.
+                Not read by Signet yet.
                 {canWrite && !decided && (
                   <>
                     {" "}

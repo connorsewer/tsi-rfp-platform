@@ -1,6 +1,7 @@
 "use client";
 
-import { Card } from "@/components/tsi/card";
+import { Workbench, WorkbenchHead, WorkbenchSection } from "@/components/tsi/workbench";
+import { countGrouped } from "@/lib/format/count";
 import { ListToolbar } from "@/components/tsi/list-toolbar";
 import { Tip } from "@/components/tsi/tip";
 import { monthDay } from "@/lib/format/date";
@@ -868,15 +869,20 @@ export function SmeQuestions({
           {toolbar}
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col @4xl:flex-row">
-          <div className="flex min-h-0 shrink-0 flex-col border-border @4xl:w-[360px] @4xl:border-r">
+        // DESIGN.md "Workbench": the one list-and-detail layout, the list above the question when narrow.
+        <Workbench
+          narrow="stack"
+          listLabel="Expert questions"
+          detailLabel={open?.subject}
+          list={
+          <>
             {/* Rule 16: the list's own toolbar, its status track then Ask an expert at the inline end. Rule 7: a filter that
-                counts the same rows as All, or no rows, is not drawn; with none left there is no track. */}
+                counts the same rows as All, or no rows, is not drawn; with no track the count holds the row, so the act never stands alone. */}
             {(tracks.length > 1 || toolbar) && (
               <ListToolbar
                 className="shrink-0 px-3 py-2 [--bar-gutter:0.75rem]"
                 filters={
-                  tracks.length > 1 && (
+                  tracks.length > 1 ? (
                     <Segmented
                       label="Status"
                       value={p.status}
@@ -887,6 +893,8 @@ export function SmeQuestions({
                         count: counts[f.key],
                       }))}
                     />
+                  ) : (
+                    <span className="text-table text-muted-foreground tabular-nums">{countGrouped(rows.length, "question")}</span>
                   )
                 }
                 acts={toolbar}
@@ -936,23 +944,19 @@ export function SmeQuestions({
                 );
               })}
             </ul>
-          </div>
-
+          </>
+          }
+        >
           {open && (
             <article
               id="sme-detail"
               tabIndex={-1}
               aria-labelledby="sme-subject"
-              className="min-h-0 flex-1 overflow-y-auto px-4 py-4 outline-none @2xl:px-6"
+              className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-8 outline-none @3xl/bench:px-6 @max-3xl/bench:flex-none @max-3xl/bench:overflow-visible"
             >
               <div className="flex max-w-3xl flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <h2
-                    id="sme-subject"
-                    className="text-title font-semibold text-balance"
-                  >
-                    {open.subject}
-                  </h2>
+                  <WorkbenchHead id="sme-subject" title={open.subject} />
                   <div className="flex flex-wrap items-center gap-2 text-table text-muted-foreground">
                     <StatePill
                       mine={open.status === "pending_dispatch_approval"}
@@ -1055,10 +1059,10 @@ export function SmeQuestions({
                     )}
                 </div>
 
-                <Card
+                <WorkbenchSection
                   id="sme-body-h"
                   title="Question"
-                  actions={
+                  aside={
                     <Tip text="Copy subject and body · C">
                       <Button
                         type="button"
@@ -1071,7 +1075,7 @@ export function SmeQuestions({
                       </Button>
                     </Tip>
                   }
-                  bodyClassName="flex flex-col items-start gap-3 p-4"
+                  className="items-start gap-3"
                 >
                   {reword &&
                   !open.answer &&
@@ -1088,13 +1092,9 @@ export function SmeQuestions({
                       {open.body}
                     </p>
                   )}
-                </Card>
+                </WorkbenchSection>
 
-                <Card
-                  id="sme-dispatch-h"
-                  title="Dispatch"
-                  bodyClassName="flex flex-col gap-2 p-4"
-                >
+                <WorkbenchSection id="sme-dispatch-h" title="Dispatch">
                   {open.dispatch ? (
                     <>
                       <p className="flex flex-wrap items-center gap-2 text-table">
@@ -1187,15 +1187,11 @@ export function SmeQuestions({
                       No dispatch approval on the record.
                     </p>
                   )}
-                </Card>
+                </WorkbenchSection>
 
                 {open.status !== "pending_dispatch_approval" &&
                   open.status !== "withdrawn" && (
-                    <Card
-                      id="sme-answer-h"
-                      title="Their answer"
-                      bodyClassName="flex flex-col gap-2 p-4"
-                    >
+                    <WorkbenchSection id="sme-answer-h" title="Their answer">
                       {open.answer ? (
                         <>
                           <p className="font-reading text-reading whitespace-pre-wrap text-pretty">
@@ -1236,12 +1232,12 @@ export function SmeQuestions({
                           focusRef={answerRef}
                         />
                       )}
-                    </Card>
+                    </WorkbenchSection>
                   )}
               </div>
             </article>
           )}
-        </div>
+        </Workbench>
       )}
     </div>
   );
