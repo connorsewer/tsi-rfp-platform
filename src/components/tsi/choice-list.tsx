@@ -20,10 +20,12 @@ export interface Choice<C extends string> {
  * DESIGN.md "One radio style": a flat vertical list, one line per choice, a ring that fills when
  * picked, a hover wash, never a bordered card. The trust decision and the intake outcome both draw
  * it. Nothing is preselected; the host says what a choice does under the list.
+ * `columns={2}` (deciding one item) sets the list in two columns, read across, once its container is 32rem
+ * wide; narrower it is one column again.
  */
-export function ChoiceList<C extends string>({ labelledBy, value, onValueChange, choices, className, disabled }: { labelledBy: string; disabled?: boolean; value: C | null | ""; onValueChange: (v: C) => void; choices: Array<Choice<C>>; className?: string }) {
+export function ChoiceList<C extends string>({ labelledBy, value, onValueChange, choices, columns = 1, className, disabled }: { labelledBy: string; disabled?: boolean; value: C | null | ""; onValueChange: (v: C) => void; choices: Array<Choice<C>>; columns?: 1 | 2; className?: string }) {
   return (
-    <RadioGroup aria-labelledby={labelledBy} disabled={disabled} value={value || null} onValueChange={(v) => onValueChange(v as C)} className={cn("flex flex-col", className)}>
+    <RadioGroup aria-labelledby={labelledBy} disabled={disabled} value={value || null} onValueChange={(v) => onValueChange(v as C)} className={cn(columns === 2 ? "grid grid-cols-1 gap-x-4 @lg:grid-cols-2" : "flex flex-col", className)}>
       {choices.map((c) => {
         const on = value === c.value;
         return (

@@ -32,6 +32,8 @@ export function intakeDetailPage(db: Db, intake_event_id: string) {
   const waiting = db.select({ id: intake_events.intake_event_id }).from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all().map((w) => w.id);
   const at = waiting.indexOf(intake_event_id);
   const nextId = [...waiting.slice(at + 1), ...waiting.slice(0, Math.max(at, 0))].find((id) => id !== intake_event_id);
+  // The step line above an item still waiting: where it stands in that queue, and the one before it.
+  const step = at >= 0 ? { at, count: waiting.length, prevId: waiting.length > 1 ? waiting[(at - 1 + waiting.length) % waiting.length] : null } : null;
   const decided = row.converted_rfp_id || row.review_outcome;
   const documents = portalDocuments(detail.portal);
   const fileCount = detail.files.length + documents.length;
@@ -46,7 +48,7 @@ export function intakeDetailPage(db: Db, intake_event_id: string) {
       .where(and(eq(workflow_events.event_type, "retention.purged"), sql`exists (select 1 from json_each(${workflow_events.metadata}, '$.intake_cleared') where value = ${intake_event_id})`))
       .get(),
   );
-  return { row, detail, filesCleared, failure, duplicates, convertedName, roster, events, citations, classified, reading, item, routedTo, route, nextId, decided, documents, fileCount, portalName, noticeUrl };
+  return { row, detail, filesCleared, failure, duplicates, convertedName, roster, events, citations, classified, reading, item, routedTo, route, nextId, step, decided, documents, fileCount, portalName, noticeUrl };
 }
 
 export type IntakeDetailPage = NonNullable<ReturnType<typeof intakeDetailPage>>;

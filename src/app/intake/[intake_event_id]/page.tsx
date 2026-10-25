@@ -13,7 +13,8 @@ import { monthDayYear } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { PageHeader } from "@/components/tsi/page-header";
-import { SECTION_LABEL, Workbench, WorkbenchHead, WorkbenchPane } from "@/components/tsi/workbench";
+import { SECTION_LABEL, Workbench, WorkbenchHead, WorkbenchPane, WorkbenchStep } from "@/components/tsi/workbench";
+import { BenchFootSlot } from "@/components/tsi/bench-foot";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
@@ -68,7 +69,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
   const db = getDb();
   const page = intakeDetailPage(db, intake_event_id);
   if (!page) notFound();
-  const { row, detail, failure, duplicates, convertedName, roster, events, citations, classified, reading, item, routedTo, route, nextId, decided, documents, fileCount, portalName, noticeUrl, filesCleared } = page;
+  const { row, detail, failure, duplicates, convertedName, roster, events, citations, classified, reading, item, routedTo, route, nextId, step, decided, documents, fileCount, portalName, noticeUrl, filesCleared } = page;
   const who = (id: string | null) => actorName(id, roster);
   const list = intakeList(db);
   const rfps = openRfps(db);
@@ -92,6 +93,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
       <WorkbenchPane>
         <div className="flex max-w-measure flex-col gap-4">
           <div className="flex flex-col gap-2">
+            {step && <WorkbenchStep label="Intake" at={step.at} count={step.count} prev={step.prevId ? { href: `/intake/${step.prevId}` } : null} next={nextId ? { href: `/intake/${nextId}` } : null} />}
             <WorkbenchHead
               title={row.subject_line ?? "No subject"}
               meta={
@@ -327,7 +329,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 )}
               </>
             ) : canWrite ? (
-              <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} nextHref={nextHref} canAddPeople={canAddPeople} />
+              <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} nextHref={nextHref} canAddPeople={canAddPeople} pinned />
             ) : (
               <WhoCan action="app/intake/actions.ts review" act="decide what happens to an intake item" />
             )}
@@ -388,6 +390,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
           </section>
         </div>
       </WorkbenchPane>
+      <BenchFootSlot />
     </Workbench>
   );
 }

@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import type { RfpChoice } from "@/lib/intake/addenda";
 import type { PersonChoice } from "@/lib/intake/intake-view";
 import type { IntakeQueueItem } from "@/lib/today/detail";
-import { cn } from "@/lib/utils";
 import { ActBar, DetailScroll } from "./act-parts";
 import { useZone } from "@/components/shell/zone";
 import { Morph } from "@/components/tsi/morph";
@@ -25,7 +24,7 @@ import type { RouteShare as RouteShareData } from "@/app/intake/actions";
 import { FormError } from "@/components/tsi/form-error";
 import { Copy } from "lucide-react";
 import { LINK_ALONE } from "@/components/tsi/text-link";
-import { WorkbenchSection } from "@/components/tsi/workbench";
+import { WorkbenchHead, WorkbenchSection, WorkbenchStep } from "@/components/tsi/workbench";
 
 /**
  * classify_intake inline. Today walks the whole queue in place, oldest first, with the same
@@ -82,9 +81,9 @@ export function IntakeInlineForm({
     d.reset(next);
     setError(null);
   }
-  // After a record (Ctrl+Enter included) the next item is the visible outcome, so focus lands on its row
-  // rather than dropping to the page; the toast says what was recorded.
-  const list = useRef<HTMLOListElement>(null);
+  // After a record (Ctrl+Enter included) or a step the next item is the visible outcome, so focus lands on
+  // its title rather than dropping to the page; the toast says what was recorded.
+  const title = useRef<HTMLHeadingElement>(null);
   const refocus = useRef(false);
   function nextItem(next: IntakeQueueItem) {
     refocus.current = true;
@@ -93,7 +92,7 @@ export function IntakeInlineForm({
   useEffect(() => {
     if (!refocus.current) return;
     refocus.current = false;
-    list.current?.querySelector<HTMLElement>('button[aria-current="true"]')?.focus({ preventScroll: true });
+    title.current?.focus({ preventScroll: true });
   }, [currentId]);
 
   if (shared) {
@@ -184,54 +183,37 @@ export function IntakeInlineForm({
       }}
     >
       <DetailScroll>
-        {head}
-        <ol ref={list} aria-label="Intake items" className="mt-5 flex flex-col divide-y divide-border overflow-hidden rounded-md border border-border">
-          {items.map((it, i) => {
-            const on = it.id === item.id;
-            return (
-              <li key={it.id}>
-                <button
-                  type="button"
-                  aria-current={on ? "true" : undefined}
-                  onClick={() => pick(it)}
-                  className={cn(
-                    "flex w-full items-baseline gap-3 px-3 py-2 text-left text-table outline-none transition-colors duration-(--dur-1) focus-visible:focus-ring focus-visible:-outline-offset-2",
-                    on ? "row-selected" : "hover:bg-surface-hover",
-                  )}
-                >
-                  <span className="w-4 shrink-0 text-meta text-muted-foreground tabular-nums">{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate">{it.subject}</span>
-                  <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{monthDayTime(it.received, zone)}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-
-        {/* P-2: the form is titled by the one item it records, so it can't read as a decision on all of them. */}
-        <WorkbenchSection
-          id={`${ids}-item`}
-          title={item.subject}
-          aside={items.length > 1 ? <span className="shrink-0 text-meta text-muted-foreground tabular-nums">Item {index + 1} of {items.length}</span> : undefined}
-          className="mt-5 gap-4"
-        >
-          <div className="flex flex-col gap-1">
-            <p className="text-table text-muted-foreground">
-              {label(item.channel)}
-              {item.sender ? ` · ${item.sender}` : ""}
-              {item.senderEmail ? ` <${item.senderEmail}>` : ""}
-              {item.portal ? ` · ${item.portal}` : ""} · received {monthDayTime(item.received, zone)} ·{" "}
-              <Link href={`/intake/${item.id}`} className="prose-link focus-visible:focus-ring">
-                Open in Intake
-              </Link>
+        {/* PR 8: one line says which queue and where; the title is the one item this records, so it can't read as a decision on all of them (P-2). */}
+        <WorkbenchStep
+          label="Intake"
+          at={index}
+          count={items.length}
+          prev={{ onClick: () => nextItem(items[(index - 1 + items.length) % items.length]) }}
+          next={{ onClick: () => nextItem(items[(index + 1) % items.length]) }}
+        />
+        <WorkbenchSection first className="mt-1 gap-4">
+          <WorkbenchHead
+            id={`${ids}-item`}
+            ref={title}
+            title={item.subject}
+            meta={
+              <span className="min-w-0 text-pretty">
+                {label(item.channel)}
+                {item.sender ? ` · ${item.sender}` : ""}
+                {item.senderEmail ? ` <${item.senderEmail}>` : ""}
+                {item.portal ? ` · ${item.portal}` : ""} · received {monthDayTime(item.received, zone)} ·{" "}
+                <Link href={`/intake/${item.id}`} className="prose-link focus-visible:focus-ring">
+                  Open in Intake
+                </Link>
+              </span>
+            }
+          />
+          {item.duplicateOf && (
+            <p className="flex items-start gap-1.5 text-table text-pretty text-muted-foreground">
+              <Copy aria-hidden className="mt-[0.2em] size-[1em] shrink-0" />
+              Looks like a duplicate of an earlier item. Check before converting.
             </p>
-            {item.duplicateOf && (
-              <p className="flex items-start gap-1.5 text-table text-pretty text-muted-foreground">
-                <Copy aria-hidden className="mt-[0.2em] size-[1em] shrink-0" />
-                Looks like a duplicate of an earlier item. Check before converting.
-              </p>
-            )}
-          </div>
+          )}
 
           <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-table">
             <dt className="text-meta text-muted-foreground">System read</dt>
@@ -281,7 +263,6 @@ export function IntakeInlineForm({
       <ActBar actor={actorName}>
         <SubmitButton missing={d.missing && `${d.missing}.`} pending={pending}>
           <Morph>{d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}</Morph>
-          {items.length > 1 && <span className="font-normal opacity-70 tabular-nums">{index + 1} of {items.length}</span>}
         </SubmitButton>
         {items.length > 1 && (
           <Button type="button" variant="ghost" onClick={() => pick(items[(index + 1) % items.length])}>

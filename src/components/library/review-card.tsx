@@ -82,6 +82,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
   return (
     <form
       ref={formRef}
+      id="trust-decision"
       aria-label="Trust decision"
       className="flex flex-col gap-4"
       onSubmit={(e) => {
@@ -109,6 +110,8 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
         keyHints
         primary
         recordsNote={nextHref ? ", then opens the next entry" : undefined}
+        columns={2}
+        pinned="trust-decision"
       />
     </form>
   );
