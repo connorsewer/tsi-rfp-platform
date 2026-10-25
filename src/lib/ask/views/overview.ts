@@ -37,7 +37,7 @@ export const overviewView = defineView({
       },
       measures: ov.measures.map((m) => ({ measure: m.aria, sub: m.sub, opens: m.href })),
       ai_spend: { usd: ov.spend.usd, runs: ov.spend.runs, by_stage: ov.spend.parts.map((p) => ({ stage: p.stage, usd: p.usd })) },
-      how_far_along: run ? { sentence: run.sentence, stages: run.bands.map((b) => ({ stage: b.label, state: b.state })), plan_milestones: run.ticks.map((t) => t.label), answers: run.total } : null,
+      how_far_along: run ? { sentence: run.sentence, due: run.due ? { on: run.due.when, days_late: run.due.late } : null, plan_milestones: run.ticks.map((t) => ({ milestone: t.label, on: t.when })), answers: run.total } : null,
       system_analysis: analysis
         ? {
             made_at: analysis.made_at,

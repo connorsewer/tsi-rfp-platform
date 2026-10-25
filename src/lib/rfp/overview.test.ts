@@ -184,3 +184,49 @@ describe("fitShares", () => {
     ]);
   });
 });
+
+describe("the run chart", () => {
+  /** An RFP that came in on Oct 1 and started drafting on Oct 4, with `drafted` first versions on Oct 6 and `approved` of them approved on Oct 8. */
+  function run(opts: { deadline: string | null; state?: (typeof S.rfp_opportunities.$inferInsert)["lifecycle_state"]; approved?: number; now: string; receipt?: string }) {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor County", lifecycle_state: opts.state ?? "drafting", created_at: "2026-10-01T15:00:00Z", submission_deadline: opts.deadline }).returning().get();
+    db.insert(S.bid_decisions).values({ rfp_id: rfp.rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Fits.", system_recommendation: "pursue", next_action: "Draft." }).run();
+    recordEvent(db, { correlation_id: "c-1", rfp_id: rfp.rfp_id, event_type: "rfp.state_changed", actor_type: "human", actor_id: "nikki.parker", new_state: "drafting", event_at: "2026-10-04T15:00:00Z" });
+    if (opts.receipt) recordEvent(db, { correlation_id: "c-2", rfp_id: rfp.rfp_id, event_type: "submission.receipt_recorded", actor_type: "human", actor_id: "nikki.parker", event_at: opts.receipt });
+    db.insert(S.project_milestones).values([
+      { rfp_id: rfp.rfp_id, milestone_type: "draft", title: "First draft complete", planned_at: "2026-10-10T15:00:00Z" },
+      { rfp_id: rfp.rfp_id, milestone_type: "final_review", title: "Final review", planned_at: "2026-10-20T15:00:00Z" },
+    ]).run();
+    for (let i = 1; i <= 4; i++) {
+      const q = question(db, rfp.rfp_id, i);
+      const ok = i <= (opts.approved ?? 0);
+      db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "An answer.", status: ok ? "approved" : "drafted", created_at: "2026-10-06T15:00:00Z", owner_approved_by: ok ? "nikki.parker" : null, owner_approved_at: ok ? "2026-10-08T15:00:00Z" : null }).run();
+    }
+    return rfpOverview(db, rfp.rfp_id, { now: new Date(opts.now) })!.run!;
+  }
+
+  it("draws nothing approved as a flat line at zero, names the due date and the next milestone, and says the stage", () => {
+    const r = run({ deadline: "2026-10-30T22:00:00Z", now: "2026-10-15T15:00:00Z" });
+    expect(r.approved).toEqual([[5, 0], [14, 0]]);
+    expect(r.drafted.at(-1)).toEqual([14, 4]);
+    expect(r.due).toEqual({ at: 29, when: "Oct 30", late: 0 });
+    expect(r.pace).toMatchObject({ from: 3, to: 19, when: "Oct 20" });
+    expect(r.ticks.map((t) => [t.label, t.when, t.ahead])).toEqual([["First draft complete", "Oct 10", false], ["Final review", "Oct 20", true]]);
+    expect(r.sentence).toBe("3 answers behind the plan’s pace. Draft, day 12. 0 of 4 approved, 15 days to the deadline.");
+  });
+
+  it("counts the days past the due date while it is open, and says when there is no due date yet", () => {
+    const late = run({ deadline: "2026-10-12T22:00:00Z", approved: 2, now: "2026-10-15T15:00:00Z" });
+    expect(late.due?.late).toBe(3);
+    expect(late.sentence).toMatch(/2 of 4 approved, due date passed\.$/);
+    const none = run({ deadline: null, approved: 4, now: "2026-10-15T15:00:00Z" });
+    expect(none.due).toBeNull();
+    expect(none.sentence).toMatch(/4 of 4 approved, no due date yet\.$/);
+  });
+
+  it("never calls a sent RFP late, and marks the day it was submitted", () => {
+    const r = run({ deadline: "2026-10-12T22:00:00Z", state: "submitted", approved: 4, receipt: "2026-10-11T15:00:00Z", now: "2026-10-15T15:00:00Z" });
+    expect(r.due?.late).toBe(0);
+    expect(r.submitted).toEqual({ at: 10, when: "Oct 11" });
+  });
+});
