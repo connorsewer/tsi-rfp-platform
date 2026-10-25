@@ -147,14 +147,17 @@
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
 
   /* Type scale (DESIGN.md Typography). One class sets size, leading and tracking:
-     text-label-xs, text-meta, text-table, text-body, text-reading, text-title-sm,
+     text-label-xs, text-meta, text-control, text-table, text-body, text-reading, text-title-sm,
      text-title, text-rfp-title, text-page-title, text-figure, text-figure-lg. cn knows these (src/lib/utils.ts). */
-  --text-label-xs: 11px;
-  --text-label-xs--line-height: 14px;
-  --text-meta: 12px;
-  --text-meta--line-height: 16px;
-  --text-table: 13px;
-  --text-table--line-height: 18px;
+  --text-label-xs: 12px;
+  --text-label-xs--line-height: 16px;
+  --text-meta: 13px;
+  --text-meta--line-height: 18px;
+  /* D-292: content is 14 on a desktop; the labels of controls on chrome sit one step under it. */
+  --text-control: 13px;
+  --text-control--line-height: 18px;
+  --text-table: 14px;
+  --text-table--line-height: 20px;
   --text-body: 14px;
   --text-body--line-height: 20px;
   --text-reading: 15px;
@@ -168,9 +171,9 @@
   --text-rfp-title: 22px;
   --text-rfp-title--line-height: 28px;
   --text-rfp-title--letter-spacing: -0.01em;
-  --text-page-title: 24px;
-  --text-page-title--line-height: 30px;
-  --text-page-title--letter-spacing: -0.015em;
+  --text-page-title: 28px;
+  --text-page-title--line-height: 34px;
+  --text-page-title--letter-spacing: -0.02em;
   --text-figure: 28px;
   --text-figure--line-height: 32px;
   --text-figure--letter-spacing: -0.01em;
