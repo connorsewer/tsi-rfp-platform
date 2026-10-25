@@ -689,7 +689,7 @@ function runSentence(i: {
     const left = rfp.submission_deadline ? daysLeft(rfp.submission_deadline, i.now, rfp.submission_timezone) : null;
     const where = `${stageLabel(i.here)}, day ${dayN}.`;
     const sent = DONE_STATES.has(rfp.lifecycle_state);
-    const when = sent ? "submitted" : left === null ? "no due date yet" : left < 0 ? "due date passed" : left === 0 ? "due today" : `${count(left, "day")} to the deadline`;
+    const when = sent ? "submitted" : left === null ? "no due date yet" : left < 0 ? "due date passed" : left === 0 ? "due today" : `${count(left, "day")} to the due date`;
     const tally = `${i.approved} of ${i.total} approved, ${when}.`;
     if (i.today < i.pace.from) return { lead: where, rest: tally };
     const lead = gap > 0 ? `${count(gap, "answer")} behind the plan’s pace.` : gap < 0 ? `${count(-gap, "answer")} ahead of the plan’s pace.` : "On the plan’s pace.";

@@ -1,0 +1,93 @@
+{
+ "key": "316ce6212306734c69cb0913a30d95dc",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bd50fcd9e9a325f006ade83da4aec87d1bf58ef9472010f7b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bd50fcd9e9a325f006ade83da4aec87d1bf58ef9472010f7b",
+     "reasoningEncryptedContent": "gAAAAABq3oPaPgS-WbZ8aAcAVdtxSELiLX2L8JncZjBwVvlVeIC90Z1-9noPNO7n8OdYImEqcRH016E0iIRSKW2EG98OsGSbsowt_yf8K4zcR5nyr57t5RQ8WUDhBPdHEaczeBXpRCDUxqSGIh6q58C34komInfY6Qsz4FDvvI0-wc2RushHtbtZYQcQv_WCdrfQbIjO-xZlOXa8n8gCyfOKhfe9BvfO6UjT47sfbE06efyH2VdCLdOSLDSl55vvZL8s-wTbQW2iFek5fumoExTt611mdxjhn8YqJ31G81KYQ8ZOWajZ2R7BepKrmWCcmGQW3eksQZmHJbKczAhxO8S6TjtQA7cV4xGxxLPTWPYMfcxWcLu-wpGhZKAMa6mtKh1a75upJlvg24wdi1m30-S453t8-hnUi6PEZLuLtdCKCV7YAHieuAN6t_OdniAW2vS_oRK58qPwFnbVCikX9KufntPKgpmQBjHPYx4zS93e5XQUl2NXNAYnfkSmSIVniNcN55PRLe8JIig-L6UCVPauDUMQiDNuYwYvgFvJfErSjOKgAqW_lMcBM9NtV5urx6AZaZSCPcf4w9VWiVEfcExen5EaJGWY7wD6UD9BRH6YWwqp3C6PFSxMmyu3toVlbaEt3KpRmFvYaEHKdBUhf1FNEtAXr53MzSIKznHJPWDGXhTiPpewyoYJRCedlV8j06ghQVRa9dISeqai9Mf7cMe6fPmgbGcUF3FItqSvx5s1wl_SJbj6850aMdGwHP7agvITuQxBL3ENl5oWrt_wGudNYG8hKjsa1wnIuhyimOs0D0UpEQP_jCAXnH_-rDiQaFTHhBDSoi4Cjm4WEV9ReBQv2G112qPg4oysoaXVyN_sxQevVFVtFr5du80YJsbBLVYDH4h1hddDKZVZJRlyy295Q9UfyKzdq1aaQXiXHVZjR_8EtJRKMPmbvJPxxO1ocbZQoGX4jcmFQVqrfH6N97SdQeydQW_JPxBG8y0jVYzQyywQNyv84xu7jZfvfEGpNul5vvPv0mrXS8Rm1Msef3D2Hql450LTiFIvbQHKXfHFdTCcpvdX7xFa6k7gjxXXseaxbRDxirXEGSz9umgDSC8fKbnLS3F4HhhdiWhv18-eMahchah_4i4LwMTaPJyHFYZGq-OM-x_ZFRdRzF65TA1vlIjaA0NLYKOZsP6pubQIGOwaCGQI3euWdqNMgJKdH8uEdAsKymMo"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bd50fcd9e9a325f006ade83da4aec87d1bf58ef9472010f7b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bd50fcd9e9a325f006ade83da4aec87d1bf58ef9472010f7b",
+     "reasoningEncryptedContent": "gAAAAABq3oPa-eRhn5zAlnJy3-MJmyhMe3ibdZrIjad77M9-BeT1n7PZnSp_bii1xvN8jReKZ7LzTLa7vqGXaRYdt765F4UodHK1rJJRsYdh_cqoTFD3HBB3BTJPhSJbX_ckiuBVMh9ISgSxyLFceuHURU9fugyt1fxAwNS5kgfq6jxdkdlJqJxdqt_Ls5aAFbbjeKNAFsWE4y_jdz7y0gs4YdkKXnLIE74kWRSOckPpWXy5BUjC1cgLvUDrOXMTjLFDiYsSfg2EFADKpR2e-OyoEgk7r7DEYujPbJfW1REdIWlpZaOx-unKsGtEg3XNXo2gCTyHHVo-ppA-ApovJtN5O5CGAMUbiLrD7rHjTxaE8ePN3N67tAHzLMRTRGc-4Cofynn1AedK2YZu0o0LxOLfA7Xn_UFtmH63RR0lI5xiAfLKMBvQQWoJmd9lAn3qj7b3sj_HeQbBKEBu3qM8cAzi0kZvtIfcL5exFYWM4Sv_1XzFHgIDY8bSFrwa63lvZJw002JKoshcuiYuI8umjyuYpCh0GObNZ-68Y0PO0GBq9Ueo-i2n94DZcUZ3gdWAC5YaWOoWAVLNnXO4q6s0x777ci3HML5qisRVIgzUdozHRqSSiEfSbjhFkOZT5KbGZbTR5oS36uNJQIhifJdclJZNdAJMfLKddlcjGaupk3POMUsYHKwfOxcqi56IlAb5QiEnAhwf6NM8-2fyizfStHSdBO3Shn5nIFhYn3ITyHvDyQDwJBOG07VdWdMtmhM9Auz4kxHXhyVlrhBkgGcHwIYi1v-UsT9Y5ed9E39jxEgX4-PsmwESa6iX_i4HfUeBSS1vbmA6PNgwUQonQN73pIKYcSrlvzjs0rJFdh9Ds31ym6uZ8iNKn_Zs9gHLwBphJ5TCbG0i_QdwtQBa9fX65Vl_Qm6Lnc79Qz0cDy5gQIvqjXHFWLq_VjWsvZXVo9rcV9wVthkuhAap7tsjHHklRtrjfls1tlRzskCmdzDfA5Y7luGCzYXQZtmD-E71WpVB3HMc6YiyFU1BmTVwLCtUxzl99MOFfCRyq0tLvLHDLMdDgq89TXSZOEfCzsnP3dIulyzhfyhbqq3WIF8NdR9XS07KIzKja-0p79ghtIIP_6Xgrrryr3F6eZOe1E-miueW9lpYFX1-6TzlwQXP243krmLGvsg3RT2McJIZfx1QxUYiQ2ecPnaNx2ptKty5eBqlbZWNlv23PJUp2aXI7KPDy5QtOxybCPD_uoGKCupXf0oVMZR82Pm-qoMiw6G71Y74F2YOCmv_Y4Rpns4X40pbpDSsORg_Ka6UEPAirXriURULQ8ZBbvE0ed5pPY9sALiJWwW2ewMdUsf7AZtv6t5A_IgbJOsPgWxVLZoPf1WPKWo57HACuxzlZQ1l65HrKnOrcAbGD7SCIoqILEHOzKEz5d8Fbbc2JWLkFww2EYmaYD-RI0gU7znRq7lWL_PP71bfOc_lRdQ1k74c0YivOnd6bdMkzUBA9v9oHLL9dYxNsm9EA_6nFqPhlSFRsWftHiXczLv4VMdGhag3_QrCFeTHmMTB3Zfmjw-3ygrxdRouaDk5EkkSNXWVEYFOu9y64P4x4QcFCXAnC2bahZPeepUXdYemOEZiEMWOLhCXa0zjT8NcHyzK_qB7tgMgHsVX2vUFFZoQhilMF6Z3YyAQ260HYV0Bw13ZeMTt5E_r9uQ7ndU3HVMxGtUvU6ZnKbgZRyuA3ngTWs5SSRmbSS3_lf6bctWRqbpTNM0_6IUy96jchCz7ENiAjBYImp8="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bd50fcd9e9a325f006ade83da936c87d199f6fe3c2908e9d7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bd50fcd9e9a325f006ade83da936c87d199f6fe3c2908e9d7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bd50fcd9e9a325f006ade83da936c87d199f6fe3c2908e9d7",
+   "delta": "No buyer contact is named in the RFP file, and the Fields page has no contact recorded. [[⟨id:8⟩]][[⟨id:9⟩]][[/rfps/⟨id:1⟩/extraction]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bd50fcd9e9a325f006ade83da936c87d199f6fe3c2908e9d7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bd50fcd9e9a325f006ade83da936c87d199f6fe3c2908e9d7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15199,
+     "noCache": 3,
+     "cacheRead": 14518,
+     "cacheWrite": 678
+    },
+    "outputTokens": {
+     "total": 140,
+     "text": 109,
+     "reasoning": 31
+    },
+    "raw": {
+     "input_tokens": 15199,
+     "input_tokens_details": {
+      "cache_write_tokens": 678,
+      "cached_tokens": 14518
+     },
+     "output_tokens": 140,
+     "output_tokens_details": {
+      "reasoning_tokens": 31
+     },
+     "total_tokens": 15339
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bd50fcd9e9a325f006ade83d9682487d180ff338394678ffc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

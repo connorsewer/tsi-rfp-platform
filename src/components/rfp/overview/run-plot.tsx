@@ -60,7 +60,8 @@ export function RunPlot({ run, planHref }: { run: RunChart; planHref: string }) 
   const [picked, setPicked] = useState<number | null>(null);
   const marks = useRef<Array<HTMLButtonElement | null>>([]);
   const strip = useRef<HTMLDivElement>(null);
-  const shown = picked ?? (next >= 0 ? next : null);
+  // With nothing ahead (a closed run), the line names the plan's last milestone.
+  const shown = picked ?? (next >= 0 ? next : run.ticks.length ? run.ticks.length - 1 : null);
   const focusAt = run.ticks.length ? (shown ?? 0) : -1;
   const pick = (i: number) => {
     setPicked(i);
@@ -194,17 +195,11 @@ export function RunPlot({ run, planHref }: { run: RunChart; planHref: string }) 
         </div>
       </div>
 
-      {(shownTick || run.ticks.length > 0) && (
+      {shownTick && (
         <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-divider pt-2.5 text-meta text-muted-foreground">
           <span aria-live="polite" className="min-w-0">
-            {shownTick ? (
-              <>
-                {picked === null ? "Next: " : ""}
-                <span className="font-semibold text-foreground">{shownTick.label}</span>, {shownTick.when}
-              </>
-            ) : (
-              "Press a mark to see the milestone."
-            )}
+            {picked === null ? (next >= 0 ? "Next: " : "Last: ") : ""}
+            <span className="font-semibold text-foreground">{shownTick.label}</span>, {shownTick.when}
           </span>
           <Link href={planHref} className="underline decoration-border-strong underline-offset-2 outline-none hover:text-foreground focus-visible:focus-ring">
             Open the plan

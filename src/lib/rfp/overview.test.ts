@@ -212,7 +212,7 @@ describe("the run chart", () => {
     expect(r.due).toEqual({ at: 29, when: "Oct 30", late: 0 });
     expect(r.pace).toMatchObject({ from: 3, to: 19, when: "Oct 20" });
     expect(r.ticks.map((t) => [t.label, t.when, t.ahead])).toEqual([["First draft complete", "Oct 10", false], ["Final review", "Oct 20", true]]);
-    expect(r.sentence).toBe("3 answers behind the plan’s pace. Draft, day 12. 0 of 4 approved, 15 days to the deadline.");
+    expect(r.sentence).toBe("3 answers behind the plan’s pace. Draft, day 12. 0 of 4 approved, 15 days to the due date.");
   });
 
   it("counts the days past the due date while it is open, and says when there is no due date yet", () => {
