@@ -89,20 +89,25 @@ export function WorkbenchHead({ title, meta, aside, id, ref, className }: { titl
 
 type StepTo = { href: string } | { onClick: () => void };
 
+/** A touch press area of 44 px around a 28 px button, drawn by nothing. */
+const TOUCH = "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2";
+
 /**
  * Deciding one item: the line above the item's title that says which queue it is in and where, with the
  * step to the item before and after ("Intake · 1 of 4 ‹ ›"). The title under it is the item's own, so
  * the pane never reads as a decision on all of them. Arrows link on a page and press in place on Today.
+ * They never wrap: the first item has no Previous and the last no Next. On a touch screen each arrow's
+ * press area grows to 44 px with padding around the drawn button.
  */
 export function WorkbenchStep({ label, at, count, prev, next, className }: { label: React.ReactNode; at: number; count: number; prev?: StepTo | null; next?: StepTo | null; className?: string }) {
-  const arrow = (to: StepTo | null | undefined, name: string, Icon: typeof ChevronLeft) =>
-    to && count > 1 ? (
+  const arrow = (to: StepTo | null | undefined, name: string, Icon: typeof ChevronLeft, shown: boolean) =>
+    to && shown ? (
       "href" in to ? (
-        <Button variant="outline" size="icon-sm" aria-label={name} render={<Link href={to.href} scroll={false} />} nativeButton={false}>
+        <Button variant="outline" size="icon-sm" aria-label={name} className={TOUCH} render={<Link href={to.href} scroll={false} />} nativeButton={false}>
           <Icon aria-hidden />
         </Button>
       ) : (
-        <Button type="button" variant="outline" size="icon-sm" aria-label={name} onClick={to.onClick}>
+        <Button type="button" variant="outline" size="icon-sm" aria-label={name} className={TOUCH} onClick={to.onClick}>
           <Icon aria-hidden />
         </Button>
       )
@@ -113,9 +118,9 @@ export function WorkbenchStep({ label, at, count, prev, next, className }: { lab
         {label}
         {count > 1 && ` · ${(at + 1).toLocaleString("en-US")} of ${count.toLocaleString("en-US")}`}
       </span>
-      <span className="ml-auto flex shrink-0 gap-1">
-        {arrow(prev, "Previous item", ChevronLeft)}
-        {arrow(next, "Next item", ChevronRight)}
+      <span className="ml-auto flex shrink-0 gap-1 pointer-coarse:gap-4">
+        {arrow(prev, "Previous item", ChevronLeft, at > 0)}
+        {arrow(next, "Next item", ChevronRight, at < count - 1)}
       </span>
     </div>
   );

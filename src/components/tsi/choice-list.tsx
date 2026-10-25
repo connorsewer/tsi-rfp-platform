@@ -21,7 +21,7 @@ export interface Choice<C extends string> {
  * picked, a hover wash, never a bordered card. The trust decision and the intake outcome both draw
  * it. Nothing is preselected; the host says what a choice does under the list.
  * `columns={2}` (deciding one item) sets the list in two columns, read across, once its container is 32rem
- * wide; narrower it is one column again.
+ * wide; narrower it is one column again. On a touch screen each row is 44 px tall.
  */
 export function ChoiceList<C extends string>({ labelledBy, value, onValueChange, choices, columns = 1, className, disabled }: { labelledBy: string; disabled?: boolean; value: C | null | ""; onValueChange: (v: C) => void; choices: Array<Choice<C>>; columns?: 1 | 2; className?: string }) {
   return (
@@ -30,7 +30,7 @@ export function ChoiceList<C extends string>({ labelledBy, value, onValueChange,
         const on = value === c.value;
         return (
           <Tip key={c.value} plain text={c.tip}>
-            <label className={cn("flex cursor-pointer items-start gap-2.5 rounded-sm px-2 py-1.5 transition-colors duration-(--dur-1) hover:bg-surface-hover", on && "bg-surface-hover")}>
+            <label className={cn("flex cursor-pointer items-start gap-2.5 rounded-sm px-2 py-1.5 transition-colors pointer-coarse:py-3 duration-(--dur-1) hover:bg-surface-hover", on && "bg-surface-hover")}>
               <Radio.Root
                 value={c.value}
                 className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-(--gray-500) bg-surface outline-none focus-visible:focus-ring data-checked:border-primary"

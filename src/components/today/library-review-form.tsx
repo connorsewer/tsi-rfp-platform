@@ -107,8 +107,9 @@ export function LibraryReviewForm({
           label="Library"
           at={index}
           count={total}
-          prev={items.length > 1 ? { onClick: () => pick(items[(index - 1 + items.length) % items.length].id) } : null}
-          next={items.length > 1 ? { onClick: () => pick(items[(index + 1) % items.length].id) } : null}
+          prev={index > 0 ? { onClick: () => pick(items[index - 1].id) } : null}
+          // The list holds a page of items: past its last, the next one comes in once this one is recorded.
+          next={index < items.length - 1 ? { onClick: () => pick(items[index + 1].id) } : null}
         />
         <section aria-labelledby={`${ids}-title`} className="mt-1 flex flex-col gap-3">
           <WorkbenchHead

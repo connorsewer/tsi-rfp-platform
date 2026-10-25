@@ -93,7 +93,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
       <WorkbenchPane>
         <div className="flex max-w-measure flex-col gap-4">
           <div className="flex flex-col gap-2">
-            {step && <WorkbenchStep label="Intake" at={step.at} count={step.count} prev={step.prevId ? { href: `/intake/${step.prevId}` } : null} next={nextId ? { href: `/intake/${nextId}` } : null} />}
+            {step && <WorkbenchStep label="Intake" at={step.at} count={step.count} prev={step.prevId ? { href: `/intake/${step.prevId}` } : null} next={step.nextId ? { href: `/intake/${step.nextId}` } : null} />}
             <WorkbenchHead
               title={row.subject_line ?? "No subject"}
               meta={

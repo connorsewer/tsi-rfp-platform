@@ -33,7 +33,7 @@ export function intakeDetailPage(db: Db, intake_event_id: string) {
   const at = waiting.indexOf(intake_event_id);
   const nextId = [...waiting.slice(at + 1), ...waiting.slice(0, Math.max(at, 0))].find((id) => id !== intake_event_id);
   // The step line above an item still waiting: where it stands in that queue, and the one before it.
-  const step = at >= 0 ? { at, count: waiting.length, prevId: waiting.length > 1 ? waiting[(at - 1 + waiting.length) % waiting.length] : null } : null;
+  const step = at >= 0 ? { at, count: waiting.length, prevId: waiting[at - 1] ?? null, nextId: waiting[at + 1] ?? null } : null;
   const decided = row.converted_rfp_id || row.review_outcome;
   const documents = portalDocuments(detail.portal);
   const fileCount = detail.files.length + documents.length;

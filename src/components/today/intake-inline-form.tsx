@@ -188,8 +188,8 @@ export function IntakeInlineForm({
           label="Intake"
           at={index}
           count={items.length}
-          prev={{ onClick: () => nextItem(items[(index - 1 + items.length) % items.length]) }}
-          next={{ onClick: () => nextItem(items[(index + 1) % items.length]) }}
+          prev={{ onClick: () => nextItem(items[index - 1]) }}
+          next={{ onClick: () => nextItem(items[index + 1]) }}
         />
         <WorkbenchSection first className="mt-1 gap-4">
           <WorkbenchHead
