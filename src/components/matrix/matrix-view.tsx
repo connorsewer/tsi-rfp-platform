@@ -112,11 +112,11 @@ export function MatrixView({
           {count(rows.length, "row")} · {printing} print · Comply {usualComply === "yes" ? "usually Yes" : usualComply === "unset" ? "mostly not set yet" : "is set row by row"}
         </p>
       </div>
-      <div className={cn("grid min-w-0 gap-6", open && !phone && "@5xl:grid-cols-[minmax(0,1fr)_22.5rem]")}>
+      <div className={cn("grid min-w-0 gap-6", open && !phone && "@3xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:grid-cols-[minmax(0,1fr)_22.5rem]")}>
         <Table stack inset="none" className="min-w-0">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-24" hide="2xl">
+              <TableHead className="w-24" hide="xl">
                 RFP section
               </TableHead>
               <TableHead>Requirement</TableHead>
@@ -133,7 +133,8 @@ export function MatrixView({
           </TableBody>
         </Table>
         {open && !phone && (
-          <aside aria-label={`Row ${open.ref}`} className="hidden min-w-0 border-l border-divider pl-6 @5xl:block">
+          // Beside the table from a 48rem pane; in a narrower pane (Ask docked) it sits above the table, in view.
+          <aside aria-label={`Row ${open.ref}`} className="order-first min-w-0 border-b border-divider pb-6 @3xl:order-none @3xl:border-b-0 @3xl:border-l @3xl:pb-0 @3xl:pl-6">
             {panel}
           </aside>
         )}
@@ -155,7 +156,7 @@ function GroupRows({ label, rows, openId, onOpen, usualComply, compact }: { labe
       <TableGroupRow colSpan={3}>{label}</TableGroupRow>
       {rows.map((r) => (
         <TableRow key={r.id} data-row={r.id} selected={r.id === openId} onOpen={() => onOpen(r.id)} className={cn(!r.print && "text-muted-foreground")}>
-          <TableCell hide="2xl" className="align-top font-mono text-meta text-muted-foreground">
+          <TableCell hide="xl" className="align-top font-mono text-meta text-muted-foreground">
             {r.ref}
           </TableCell>
           <TableCell stack="lead" className="align-top whitespace-normal">
@@ -278,6 +279,7 @@ function DraftNotes({ rfpId, toDraft, cost, drafting, acts }: { rfpId: string; t
 const LABEL = "text-table font-semibold";
 
 function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId: string; row: MatrixRowView; answerers: { value: string; label: string }[]; acts: MatrixActs; canWrite: boolean; onClose: () => void }) {
+  const phone = usePhone();
   const { pending, run } = useAct();
   const [picking, setPicking] = useState(false);
   const [pick, setPick] = useState("");
@@ -292,7 +294,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
           <p className="text-meta text-muted-foreground">{[r.section?.label, r.ref].filter(Boolean).join(" · ")}</p>
           <h2 className="mt-1 text-body text-pretty">{r.requirement}</h2>
         </div>
-        <Button variant="ghost" size="sm" className="hidden @5xl:inline-flex" onClick={onClose}>
+        <Button variant="ghost" size="sm" className={cn(phone && "hidden")} onClick={onClose}>
           Close
         </Button>
       </div>
