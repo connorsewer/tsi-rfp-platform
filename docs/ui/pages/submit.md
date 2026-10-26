@@ -38,6 +38,8 @@ Checklist with the authorization form:
 - Export: three sections in one column (Word, Questionnaire fill, Zoho preview), each with its action, last file line and counts.
 - Checklist: readiness list, then Authorize, Receipt, Outcome in order; later ones collapse until the earlier record exists, but stay openable.
 
+**Past the deadline (cohesion pick D1, 10-26).** While the deadline is behind an open RFP, the Checklist leads with "Did this go out?": the past-deadline form Today holds (`PastDeadlineForm inline`), recorded on the spot. Its Record is the page's one primary, and the rail's next act points to it. A writer or viewer sees who can answer it (super admins, as on Today). The other sections keep their order below it.
+
 ## Elements
 | Region | Element | Component | Source | Data | Notes |
 |---|---|---|---|---|---|
