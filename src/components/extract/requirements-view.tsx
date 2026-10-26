@@ -437,6 +437,14 @@ export function RequirementsView({
     mandatory: data.rows.some((r) => r.mandatory !== usual.mandatory),
     response: data.rows.some((r) => r.response !== usual.response),
   };
+  // Plan PR 7: each column's usual value is said once, in its header (and over the rows on a phone); its rows draw blank.
+  const norm = {
+    kind: usual.kind ? kindLabel({ kind: usual.kind, heading_level: null }) : undefined,
+    mandatory: usual.mandatory ? label(usual.mandatory) : undefined,
+    response: usual.response ? label(usual.response) : undefined,
+  };
+  // A phone row marks only its kind (beside the label), so only Kind's norm is said over the rows there.
+  const norms = varies.kind && norm.kind ? [{ column: "Kind", usual: norm.kind }] : [];
 
   return (
     <div data-page-bleed className="@container/page flex h-full min-h-0 flex-col">
@@ -609,7 +617,7 @@ export function RequirementsView({
           />
         </div>
       ) : (
-        <Table scroll="pane" fixed inset="page" stack picking={picking} frameClassName="border-t border-border" aria-label="Requirements">
+        <Table scroll="pane" fixed inset="page" stack picking={picking} norms={norms} frameClassName="border-t border-border" aria-label="Requirements">
           <TableHeader sticky>
             <TableRow className={cn("group/head", edit && "h-10")}>
               {/* The page inset pads this first column 28 px from 36rem up, so the column widens with it or the box clips. */}
@@ -627,17 +635,17 @@ export function RequirementsView({
               <TableHead className="w-[88px] @2xl:w-[76px]">Label</TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
               {varies.kind && (
-                <TableHead hide="2xl" className="w-[124px]">
+                <TableHead hide="2xl" className="w-[124px]" norm={norm.kind}>
                   Kind
                 </TableHead>
               )}
               {varies.mandatory && (
-                <TableHead hide="2xl" className="w-[104px]">
+                <TableHead hide="2xl" className="w-[104px]" norm={norm.mandatory}>
                   How required
                 </TableHead>
               )}
               {varies.response && (
-                <TableHead hide="3xl" className="w-[112px]">
+                <TableHead hide="3xl" className="w-[112px]" norm={norm.response}>
                   Response
                 </TableHead>
               )}
@@ -731,19 +739,27 @@ export function RequirementsView({
                   {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}
                   {varies.kind && (
                     <TableCell hide="2xl" className="max-w-0 whitespace-nowrap">
-                      <TableNorm usual={r.kind === usual.kind} word={kindLabel(r)}>
+                      <TableNorm quiet usual={r.kind === usual.kind} word={kindLabel(r)}>
                         <IdentityTag hue={requirementKindHue(r.kind)}>{kindLabel(r)}</IdentityTag>
                       </TableNorm>
                     </TableCell>
                   )}
                   {varies.mandatory && (
-                    <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", r.mandatory === usual.mandatory && "text-tertiary")}>
-                      {r.kind === "heading" ? null : label(r.mandatory)}
+                    <TableCell hide="2xl" className="max-w-0 truncate whitespace-nowrap">
+                      {r.kind === "heading" ? null : (
+                        <TableNorm quiet usual={r.mandatory === usual.mandatory} word={label(r.mandatory)}>
+                          {label(r.mandatory)}
+                        </TableNorm>
+                      )}
                     </TableCell>
                   )}
                   {varies.response && (
-                    <TableCell hide="3xl" className={cn("max-w-0 truncate whitespace-nowrap", r.response === usual.response && "text-tertiary")}>
-                      {r.kind === "heading" ? null : label(r.response)}
+                    <TableCell hide="3xl" className="max-w-0 truncate whitespace-nowrap">
+                      {r.kind === "heading" ? null : (
+                        <TableNorm quiet usual={r.response === usual.response} word={label(r.response)}>
+                          {label(r.response)}
+                        </TableNorm>
+                      )}
                     </TableCell>
                   )}
                   <TableCell hide="2xl" className={cn("max-w-0 overflow-hidden whitespace-nowrap", paged && p.filter !== "gates" && "@5xl/page:hidden")}>
