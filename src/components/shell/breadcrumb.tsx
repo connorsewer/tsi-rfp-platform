@@ -123,10 +123,11 @@ export function Breadcrumb() {
       )}
       <ol className="flex min-w-0 items-center gap-1.5 text-table">
         {crumbs.map((crumb, i) => {
-          // D-294: wider than a phone, the RFP's own crumb takes its full name once the header has gone, and the last crumb keeps the page's.
+          // D-294: wider than a phone, the RFP's own crumb takes its full name once the header has gone, and the last crumb keeps
+          // the page's, whole: the RFP's name is the one that truncates.
           const rfpCrumb = !crumb.last && !!rfpFull && crumb.href === `/rfps/${segments[1]}`;
           return (
-          <li key={`${i}:${crumb.href}`} className={cn("flex min-w-0 items-center gap-1.5", !crumb.last && !rfpCrumb && "shrink-0", !crumb.last && !(up && i === crumbs.length - 1) && "max-sm:hidden")}>
+          <li key={`${i}:${crumb.href}`} className={cn("flex min-w-0 items-center gap-1.5", !crumb.last && !rfpCrumb && "shrink-0", crumb.last && rfpFull && "sm:shrink-0", !crumb.last && !(up && i === crumbs.length - 1) && "max-sm:hidden")}>
             {i > 0 && <ChevronRight aria-hidden className="size-3.5 shrink-0 text-tertiary max-sm:hidden" />}
             {crumb.last ? (
               <span aria-current="page" className="truncate font-semibold text-foreground">
