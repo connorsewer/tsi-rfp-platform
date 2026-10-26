@@ -717,9 +717,11 @@ body:has([data-pulse]:not([hidden] *)) [data-slot="skeleton"] {
   }
 }
 
-/* D-307: a page drawn edge to edge in a pane under 36rem (beside Ask) keeps the phone's 16 px edge. */
+/* D-307: a page drawn edge to edge in a pane under 36rem (beside Ask) keeps the phone's 16 px edge, in the
+   places (data-bleed) and in the RFP frame (data-page-bleed), as the RFP header and #work drop to 16 px there. */
 @container (width < 36rem) {
-  [data-bleed] {
+  [data-bleed],
+  [data-page-bleed] {
     --gutter: 1rem;
   }
 }
