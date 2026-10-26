@@ -8,6 +8,6 @@ describe("flagSentence", () => {
     );
     expect(
       flagSentence({ kind: "number_check", verdict: "red", detail: '"4,900 employees" is not what the registry says for Company headcount: registry says 10,000+ (D1 overlay, pending sign-off). It supersedes the registry row, which says 4,900.' }),
-    ).toBe('The answer says "4,900 employees". Company headcount in the facts registry is 10,000+ (a newer figure, waiting for sign-off). It replaces the older 4,900.');
+    ).toBe('The answer says "4,900 employees". Company headcount in the facts registry is 10,000+ (a newer figure). It replaces the older 4,900.');
   });
 });

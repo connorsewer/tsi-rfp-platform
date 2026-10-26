@@ -78,6 +78,7 @@ None on this page. Sign-off of a pending fact (Budish on headcount and certifica
 - Sub-nav label: "Facts registry".
 - Rule line above the facts line, on screen (design audit B17): "Reusable numbers come from here; a number from anywhere else shows amber in Draft, unverified rather than wrong."
 - Proof labels: "Verified", "External-safe", "Needs verification", "Pending approval: Budish".
+- One proof word per fact (cohesion D2, 10-26): a figure check outside this page says the proof this page shows now, never the one stored when the answer was checked. From RFPs, the expert page and the reviewer packet read it through `withCurrentProof` ("(pending sign-off)" or "(needs verification)" while it is, nothing once it is settled); a page that doesn't read the registry says no sign-off at all.
 
 ## Open questions
 - Should the registry also live under Library (`/content`) since it isn't RFP-specific? IA keeps it in Write; a global route could serve both.
