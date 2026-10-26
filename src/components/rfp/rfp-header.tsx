@@ -164,7 +164,7 @@ export function RfpHeader({
       <div className="grid grid-rows-[1fr] pt-1 transition-[grid-template-rows,opacity,padding,visibility] duration-(--dur-2) ease-out-ui @xl:group-data-condensed/head:invisible @xl:group-data-condensed/head:grid-rows-[0fr] @xl:group-data-condensed/head:pt-0 @xl:group-data-condensed/head:opacity-0">
       {/* D-198: one line that never wraps a fact. The deadline, its zone and its countdown stay whole; the decision gives way by truncating; `overflow-clip` (unlike hidden) can't be scrolled sideways by focus.
           Below 48rem (a phone, or Ask docked beside a narrow pane) the facts may wrap between themselves, so The RFP drops to the next line rather than being cut. */}
-      <div className="flex min-h-0 min-w-0 flex-nowrap items-center gap-x-6 @max-3xl:flex-wrap @max-3xl:gap-y-1 overflow-clip [overflow-clip-margin:4px] text-table @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(3)]:shrink [&>*:nth-child(3)]:min-w-0">
+      <div className="flex min-h-0 min-w-0 flex-nowrap items-center gap-x-6 @max-3xl:flex-wrap @max-3xl:gap-y-1 overflow-clip [overflow-clip-margin:4px] text-control @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(3)]:shrink [&>*:nth-child(3)]:min-w-0">
         {closed ? (
           <Fact term="Closed">
             <span className="tabular-nums text-foreground">

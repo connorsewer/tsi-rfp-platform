@@ -62,7 +62,7 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
         type="button"
         onClick={() => void setParam("1")}
         data-tour="rfp"
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-xs text-table whitespace-nowrap outline-none hover:text-foreground focus-visible:focus-ring"
+        className="inline-flex min-h-6 shrink-0 items-center gap-1.5 rounded-xs text-table whitespace-nowrap outline-none hover:text-foreground focus-visible:focus-ring"
       >
         <FileText aria-hidden className="size-3.5 text-muted-foreground" />
         <span className="font-medium text-link">The RFP</span>

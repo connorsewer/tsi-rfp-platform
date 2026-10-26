@@ -144,12 +144,14 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 
 | Token | Value |
 |---|---|
-| text-label-xs | `11px` |
-| text-label-xs--line-height | `14px` |
-| text-meta | `12px` |
-| text-meta--line-height | `16px` |
-| text-table | `13px` |
-| text-table--line-height | `18px` |
+| text-label-xs | `12px` |
+| text-label-xs--line-height | `16px` |
+| text-meta | `13px` |
+| text-meta--line-height | `18px` |
+| text-control | `13px` |
+| text-control--line-height | `18px` |
+| text-table | `14px` |
+| text-table--line-height | `20px` |
 | text-body | `14px` |
 | text-body--line-height | `20px` |
 | text-reading | `15px` |
@@ -162,9 +164,9 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 | text-rfp-title | `22px` |
 | text-rfp-title--line-height | `28px` |
 | text-rfp-title--letter-spacing | `-0.01em` |
-| text-page-title | `24px` |
-| text-page-title--line-height | `30px` |
-| text-page-title--letter-spacing | `-0.015em` |
+| text-page-title | `28px` |
+| text-page-title--line-height | `34px` |
+| text-page-title--letter-spacing | `-0.02em` |
 | text-figure | `28px` |
 | text-figure--line-height | `32px` |
 | text-figure--letter-spacing | `-0.01em` |
