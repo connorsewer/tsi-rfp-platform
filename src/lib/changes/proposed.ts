@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { questionName } from "@/lib/rfp/source-label";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
 import { closedRefusal } from "@/lib/actions/refusals";
@@ -373,7 +374,7 @@ export function decideProposed(
           ? `The ${what} already reads this way, so nothing was saved.`
           : line
             ? `Saved on Draft › Proposal${edited ? " with your edits" : ""}.`
-            : `Saved as version ${version}${edited ? " with your edits" : ""}.`,
+            : `Saved ${change.target_type === "response_item" ? `${questionName(db, change.target_id) ?? "the answer"} ` : ""}as version ${version}${edited ? " with your edits" : ""}.`,
     version,
     target: { target_type, target_id: change.target_id },
   };
