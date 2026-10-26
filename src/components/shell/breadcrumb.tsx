@@ -124,10 +124,12 @@ export function Breadcrumb() {
       <ol className="flex min-w-0 items-center gap-1.5 text-table">
         {crumbs.map((crumb, i) => {
           // D-294: wider than a phone, the RFP's own crumb takes its full name once the header has gone, and the last crumb keeps
-          // the page's, whole: the RFP's name is the one that truncates.
+          // the page's. The name keeps a share of the bar (10rem, or 45% of a tight one) and the rest of it truncates.
           const rfpCrumb = !crumb.last && !!rfpFull && crumb.href === `/rfps/${segments[1]}`;
+          // Between the two, the stage's crumb steps aside: the stage bar right under the top bar names it.
+          const stageCrumb = !crumb.last && !!rfpFull && i === crumbs.length - 2 && crumbs[i - 1]?.href === `/rfps/${segments[1]}`;
           return (
-          <li key={`${i}:${crumb.href}`} className={cn("flex min-w-0 items-center gap-1.5", !crumb.last && !rfpCrumb && "shrink-0", crumb.last && rfpFull && "sm:shrink-0", !crumb.last && !(up && i === crumbs.length - 1) && "max-sm:hidden")}>
+          <li key={`${i}:${crumb.href}`} className={cn("flex min-w-0 items-center gap-1.5", !crumb.last && !rfpCrumb && "shrink-0", rfpCrumb && "sm:[[data-rfp-title-out]_&]:min-w-[min(10rem,45%)] sm:[[data-rfp-tucked]_&]:min-w-[min(10rem,45%)]", stageCrumb && "sm:[[data-rfp-title-out]_&]:hidden sm:[[data-rfp-tucked]_&]:hidden", !crumb.last && !(up && i === crumbs.length - 1) && "max-sm:hidden")}>
             {i > 0 && <ChevronRight aria-hidden className="size-3.5 shrink-0 text-tertiary max-sm:hidden" />}
             {crumb.last ? (
               <span aria-current="page" className="truncate font-semibold text-foreground">
