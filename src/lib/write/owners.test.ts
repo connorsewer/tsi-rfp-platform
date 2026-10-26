@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { answerRows } from "./answers";
-import { assignQuestionOwners, ownerEvents, questionCover, questionDomains, questionsInScope, undoOwnerBatch, writingTeam } from "./owners";
+import { assignQuestionOwners, ownerEvents, questionCover, questionDomains, questionsInScope, undoOwnerBatch, writerRefusal, writingTeam } from "./owners";
 
 const NIKKI = "nikki.parker";
 
@@ -158,6 +158,9 @@ describe("assignQuestionOwners", () => {
     const mixed = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [instruction.requirement_id, rbac.requirement_id] }, owner_id: kelsey.person_id, actor_id: NIKKI });
     expect(mixed).toMatchObject({ ok: false });
     expect(writingTeam(db).map((p) => p.name)).toEqual(["Danielle (Dani) Smathers", "Lee Counsel"]);
+    // A writer named by actor id is on the team; an expert's is not.
+    expect(writerRefusal(db, "writer.0", NIKKI, [{ kind: "question" }])).toBeNull();
+    expect(writerRefusal(db, "val.viewer", NIKKI, [{ kind: "question" }])).toContain("Only the writing team");
   });
 
   it("scopes a section the way the Answers list groups it", () => {

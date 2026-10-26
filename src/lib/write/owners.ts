@@ -81,7 +81,13 @@ export function writingTeam(db: Db): { id: string; name: string; department: str
 /** Why `owner_id` can't be the Writer of these rows, or null. The person making the change is always on the team. */
 export function writerRefusal(db: Db, owner_id: string | null, actor_id: string, rows: { kind: string }[]): string | null {
   if (!owner_id || owner_id === actor_id || !rows.some((r) => r.kind === "question")) return null;
-  if (writingTeam(db).some((p) => p.id === owner_id)) return null;
+  // A writer named by their actor id ("joanna.neal") is on the team too.
+  const team = db
+    .select({ id: accounts.person_id, actor: accounts.actor_id })
+    .from(accounts)
+    .where(and(inArray(accounts.role, ["writer", "super_admin"]), isNull(accounts.turned_off_at)))
+    .all();
+  if (team.some((a) => a.id === owner_id || a.actor === owner_id)) return null;
   return "Only the writing team writes questions. Ask that person as an expert instead.";
 }
 
