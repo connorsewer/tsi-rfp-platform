@@ -262,6 +262,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-284 | 2026-10-23 | A person makes boilerplate a gate and it stays boilerplate (Joana's feedback) | here | Amends D-174, D-209 |
 | D-285 | 2026-10-24 | On a phone the RFP's header hands its name to the top bar, only the views stay pinned, and Find comes first | here | |
 | D-286 | 2026-10-24 | On a phone a list is rows, not a table, and picking is a mode with its bar at the foot | here | |
+| D-287 | 2026-10-24 | On a phone filter menus and a row's detail are bottom sheets | here | |
 | D-288 | 2026-10-24 | Late is a filled ink chip, not a hue: the attention family for time and risk | here | Amends D-198, D-206 |
 | D-289 | 2026-10-24 | "Your move" is a blue chip in the RFP's name row, never an ink button | here | Amends D-198, D-253 |
 | D-290 | 2026-10-24 | The RFP header states the deadline as relative time; both clocks are one hover away | here | Amends D-053, D-164, D-198 |
@@ -1757,6 +1758,13 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Hit areas (D-293).** On a phone the bar's acts are 44 px tall, Clear and the pick-all box answer a 44 px press, and while picking the whole row is the target.
 - No Ask way by design: picking is the page's own selection (D-282), and the acts on the bar are unchanged.
 - `src/components/ui/table.tsx`, `src/components/extract/{requirements-view,fields-view}.tsx`, `tests/e2e/requirements-pages.spec.ts`.
+
+## D-287 · 2026-10-24 · On a phone filter menus and a row's detail are bottom sheets
+- **Why.** Ideas 03 and 05 of the approved phone plan (Connor, 24 Oct). A facet's menu was a 28 px list dropped under its chip, out of thumb reach, and its rule ("Only Questions go to Draft.") sat in a tooltip a finger never opens. #770 had pinned a row's detail to the foot of the screen at 60%, with no way to read it taller, close it by hand or reach the next row without closing it.
+- **Filter sheets.** On a phone (a screen under 40rem) a `FacetMenu` chip opens a bottom sheet titled with the facet's name, its rule under the title, and the same choices and words in 44 px rows, the chosen one checked and set in 600. One choice at a time, so a tap picks it and closes the sheet, and the first row (Any) clears it; Close, the scrim or a drag down on the handle leaves it as it was. The chip keeps its 28 px face and answers a 44 px press, reaching into the chip row's padding. Wide screens keep the menu.
+- **Row detail sheet.** The docked detail (`Dock`) gets rounded top corners and a handle on a phone. It is fixed to the foot of the screen (pinned in the page's flow, it stopped at the list's top, so under the RFP header it sat partly off screen) and keeps its room in the page, and the row it came from scrolls into view just above it. A tap on the handle, or a drag up on the header, takes it to full height under the top bar; a drag down takes a full sheet back to half and closes a half one. Previous and Next in its header step through the rows the list shows, as J and K do on a desktop, and a full sheet stays full as it steps. Its buttons answer a 44 px press.
+- No Ask way by design: these are the page's own filters and row, and nothing is decided or changed by the sheet itself.
+- `src/components/tsi/{facet-menu.tsx,drag-sheet.ts,use-phone.ts,list-toolbar.tsx}`, `src/components/package/dock.tsx`, `src/components/extract/{requirements-view,fields-view}.tsx`, `tests/e2e/requirements-pages.spec.ts`.
 
 ## D-288 · 2026-10-24 · Late is a filled ink chip, not a hue: the attention family for time and risk
 - **Why.** Connor approved the unified UI plan (call 2, 24 Oct). The page review wanted a red deadline chip when overdue and amber inside seven days; the DESIGN.md review showed that an orange "late" sits 4 units from the verdict red under deuteranopia, and red already means "the evidence contradicts". A deadline two days gone read as grey text in the header.
