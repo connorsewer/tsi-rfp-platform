@@ -104,7 +104,7 @@ export function RfpHeader({
     // D-294: on every width the frame tucks on scroll. Once the work scrolls the whole header folds away and the
     // top bar's crumb takes the RFP's name (TitleHandoff on a phone, CondenseOnScroll wider); the stage bar stays.
     <div data-tour="rfp-header" className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity,visibility] duration-(--dur-2) ease-out-ui @xl:group-data-condensed/head:invisible @xl:group-data-condensed/head:grid-rows-[0fr] @xl:group-data-condensed/head:opacity-0">
-      <div className="flex min-h-0 flex-col overflow-hidden px-4 pt-4 pb-3 @xl:px-rfp">
+      <div className="flex min-h-0 flex-col overflow-hidden px-4 pt-4 pb-3 @xl:px-rfp @xl:group-data-condensed/head:py-0">
         {/* D-198 rule 2, revised by D-290: one row and no facts line. The deadline is relative time in the attention chip,
             with both clocks on hover; the deal owner and the decision are on the record in The RFP. */}
         <div className="flex min-w-0 items-start gap-x-3 gap-y-1.5 @max-xl:flex-wrap">
