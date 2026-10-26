@@ -5,7 +5,8 @@ import { usePolicy } from "@/components/policy/policy-provider";
 import { useRfpDeadline } from "@/components/rfp/record-frame";
 import { DatePicker } from "@/components/tsi/date-picker";
 import { Segmented } from "@/components/tsi/sub-nav";
-import { monthDayTime } from "@/lib/format/date";
+import { monthDayTime, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
+import { Tip } from "@/components/tsi/tip";
 import { DUE_IN_DAYS, dayAfter, dueAtFor, dueWords, inDays } from "@/lib/review/due-choice";
 import { TSI_ZONE, dayInZone, teamZone, zoneLabel } from "@/lib/time/zone";
 
@@ -60,7 +61,15 @@ export function ExpertDue({ value, onChange }: { value: string; onChange: (day: 
       )}
       <p className="text-meta text-pretty text-muted-foreground" aria-live="polite">
         {/* Picking, the field names the day, so the line says only when it ends. */}
-        {picking ? `It ends at 11:59 PM ${zoneLabel(TSI_ZONE)} time. Today or any later day.` : at ? `Due by ${dueWords(at)}. Days count from today, weekends included.` : null}
+        {picking ? `It ends at 11:59 PM ${zoneLabel(TSI_ZONE)} time. Today or any later day.` : at ? (
+          <>
+            {/* The same moment on the team's clock, on hover, the way a deadline shows both (D-290). */}
+            <Tip plain text={teamZone() === TSI_ZONE ? undefined : `${weekdayMonthDay(at, teamZone())}, ${timeOfDay(at, teamZone())} ${zoneLabel(teamZone())} time`}>
+              <span>Due by {dueWords(at)}.</span>
+            </Tip>{" "}
+            Days count from today, weekends included.
+          </>
+        ) : null}
       </p>
       {late && <p className="text-meta text-pretty text-muted-foreground">That&rsquo;s after the RFP is due, {monthDayTime(deadline, teamZone())} {zoneLabel(teamZone())} time.</p>}
     </fieldset>
