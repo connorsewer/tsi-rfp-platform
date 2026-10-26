@@ -2,38 +2,35 @@ import Link from "next/link";
 import { count } from "@/lib/format/count";
 import type { Measure } from "@/lib/rfp/overview";
 import { cn } from "@/lib/utils";
-import { Section } from "@/components/tsi/section";
+import { Card } from "@/components/tsi/card";
 
 /** Columns by count from @xl, so the last row is never an orphan: 4 fill one row, 3 is one row. */
 const COLS = ["", "@xl:grid-cols-1", "@xl:grid-cols-2", "@xl:grid-cols-3", "@xl:grid-cols-4", "@xl:grid-cols-5"];
 
 /**
- * D-193 section 2, PR 4: the numbers people quote in a status meeting, as a bare section (DESIGN.md rule 4). The
+ * D-193 section 2, PR 4: the numbers people quote in a status meeting, in a card (DESIGN.md rule 4, D-299). The
  * answers' progress leads it as one bar in ink (approved, then drafted, then the rest), and the counts sit under it at
  * `figure-sm`, a step under the page's lead so the lead still wins a squint. Each count is one link over its figure
  * and label to the list it counts, named in words ("18 of 62 answers approved"); the figure is never blue. On a phone
- * each count is a row: its label, then the figure at the end. AI spend is a property now, in the well.
+ * each count is a row: its label, then the figure at the end. AI spend is a property now, On the record.
  */
 export function Measures({
   measures: all,
   closed,
   progress,
-  caption,
   footer,
 }: {
   measures: Measure[];
   closed: boolean;
   /** The answers' progress, from the run: what the bar draws. */
   progress: { approved: number; drafted: number; total: number } | null;
-  /** The heading's quiet fact: "Draft, day 34". */
-  caption?: string | null;
   footer?: React.ReactNode;
 }) {
   // Change 9: while the RFP is open, days left restates the header's deadline; the closed tile (intake to submit) stays.
   const measures = all.filter((m) => m.key !== "spend" && (closed || m.key !== "days"));
   if (!measures.length) return null;
   return (
-    <Section id="ov-measures" title={closed ? "Where it ended" : "Where it stands"} meta={caption}>
+    <Card id="ov-measures" title={closed ? "Where it ended" : "Where it stands"} bodyClassName="flex flex-col gap-3 p-4 @xl:p-5">
       {progress && progress.total > 0 && <ProgressBar {...progress} />}
       <ul className={cn("grid grid-cols-1 @max-xl:divide-y @max-xl:divide-divider @xl:gap-x-6 @xl:gap-y-3", COLS[Math.min(measures.length, 5)])}>
         {measures.map((raw) => {
@@ -60,7 +57,7 @@ export function Measures({
         })}
       </ul>
       {footer}
-    </Section>
+    </Card>
   );
 }
 

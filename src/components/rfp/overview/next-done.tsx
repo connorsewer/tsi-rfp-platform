@@ -2,7 +2,7 @@ import { Cpu } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Avatar } from "@/components/tsi/avatar";
-import { Section } from "@/components/tsi/section";
+import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { monthDay } from "@/lib/format/date";
 import type { DoneItem, NextItem, RfpOverview } from "@/lib/rfp/overview";
@@ -21,7 +21,7 @@ export function yourMove(next: RfpOverview["next"]): NextItem | null {
  */
 export function Lead({ label, title, sub, act, more = 0, yours }: { label: string; title: React.ReactNode; sub?: React.ReactNode; act?: { label: string; href: string; primary: boolean }; more?: number; yours: boolean }) {
   return (
-    <section aria-labelledby="ov-lead" data-lead className="flex min-w-0 flex-col gap-2 border-b border-divider pb-6">
+    <section aria-labelledby="ov-lead" data-lead className="flex min-w-0 flex-col gap-2 pb-2">
       <p className={cn("flex items-center gap-2 text-meta font-semibold", yours ? "text-blue-text" : "text-muted-foreground")}>
         {yours && <span aria-hidden className="size-1.5 rounded-full bg-activity" />}
         {label}
@@ -50,11 +50,11 @@ export function Lead({ label, title, sub, act, more = 0, yours }: { label: strin
   );
 }
 
-/** D-193 section 6. Recent activity: the milestones on the record, newest first, each signed by who did it. A bare section (rule 4). */
+/** D-193 section 6. Recent activity: the milestones on the record, newest first, each signed by who did it, in a card (rule 4, D-299). */
 export function RecentActivity({ done, rfpId }: { done: DoneItem[]; rfpId: string }) {
   if (!done.length) return null;
   return (
-    <Section id="ov-done" title="Recent activity" meta={<TextLink href={`/rfps/${rfpId}/timeline`}>All activity</TextLink>}>
+    <Card id="ov-done" title="Recent activity" meta={<TextLink href={`/rfps/${rfpId}/timeline`}>All activity</TextLink>} bodyClassName="p-4">
       <ol className="flex flex-col gap-3">
         {done.map((d) => (
           <li key={d.sequence} className="flex items-start gap-2.5">
@@ -74,6 +74,6 @@ export function RecentActivity({ done, rfpId }: { done: DoneItem[]; rfpId: strin
           </li>
         ))}
       </ol>
-    </Section>
+    </Card>
   );
 }

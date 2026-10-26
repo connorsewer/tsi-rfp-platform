@@ -26,7 +26,7 @@ const settle = (i: number) => ({ className: SETTLE, style: { animationDelay: `${
  * docs/ui/pages/overview.md (D-193), canonical screen one (unified plan PR 4, DESIGN.md rules 3 and 4). The RFP for
  * someone walking in cold, led by what needs them: their move at the `lead` role with its one primary act (else the
  * RFP's next open act, quiet; closed, the outcome, signed). Then where it stands, the run and what the system noticed,
- * each a bare section. The side column holds the properties well, where the recorded decision is a signed row and the
+ * each in a card; the lead alone has none (D-299). The side column holds "On the record", where the recorded decision is a signed row and the
  * system's read is one line, then the recent activity. A read of stored records: no model call, and every link goes to
  * the page that owns the thing. The person's queue is Today's, so the lead counts the rest of theirs and links there.
  *
@@ -59,8 +59,8 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   const when = (item: { when: string; detail: string | null }) => [item.when === "Overdue" ? "Late" : item.when, item.detail].filter(Boolean).join(" · ") || null;
   let i = 0;
   return (
-    <PageFrame width="full" className="@container/ov mx-auto gap-8 @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_theme(--spacing-side-column)] @4xl:items-start @4xl:gap-x-10">
-      <div className="@container flex min-w-0 flex-col gap-8">
+    <PageFrame width="full" className="@container/ov mx-auto gap-card-gap @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_theme(--spacing-side-column)] @4xl:items-start">
+      <div className="@container flex min-w-0 flex-col gap-card-gap">
         <div {...settle(i++)} className={cn(SETTLE, "empty:hidden")}>
           {move ? (
             <Lead yours label="Your move" title={move.title} sub={when(move)} act={{ label: `Open ${move.where}`, href: move.href, primary: true }} more={more} />
@@ -88,7 +88,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
           </div>
         )}
       </div>
-      <div className="@container flex min-w-0 flex-col gap-8">
+      <div className="@container flex min-w-0 flex-col gap-card-gap">
         <div {...settle(i++)}>
           <Properties record={onRecord(frame, ov.decidedAt)} brief={ov.brief} name={ov.name} analysis={ov.analysis} suggested={suggested || null} gatesTile={ov.measures.some((m) => m.key === "gates")} spend={ov.spend} rfpId={rfp_id} />
         </div>

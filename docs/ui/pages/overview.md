@@ -9,31 +9,31 @@ Tell someone walking in cold what needs them on this RFP, how far along it is an
 Anyone on the RFP; leadership and Connor read it cold. The one act is the person's move, the act's own page one press away. Every count, finding and fact links to the page that owns it.
 
 ## Layout
-`PageFrame width="full"`, two columns from `@4xl` (the 330 px side column at the end), 32 px between sections, every section bare (rule 4): a heading, then content, no card. Below `@4xl` it stacks: the lead, the main column, then the side column. Designed at 390 first. No page title: the RFP header is the title row. Each section is drawn only when it has something to say, and they settle in 30 ms apart (none under reduced motion).
+`PageFrame width="full"`, two columns from `@4xl` (the 330 px side column at the end), the lead unboxed at the top of the main column, then every section in a card, `card-gap` apart (rule 4, D-299). Below `@4xl` it stacks: the lead, the main column, then the side column. Designed at 390 first. No page title: the RFP header is the title row. Each section is drawn only when it has something to say, and they settle in 30 ms apart (none under reduced motion).
 
 ```
 +-------------------------------------------------+------------------------------+
-| • Your move                                     | [well] Issuer, the buyer's   |
-| Did this go out?                (lead, 24/30)   |  scope sentence              |
+| • Your move                                     | [On the record] Issuer, the  |
+| Did this go out?                (lead, 24/30)   |  buyer's scope sentence      |
 | Overdue · deadline was Oct 22                   |  Due      Oct 22, 2:00 PM ...|
 | [Open Submit]                (the one primary)  |  Decision Pursue             |
 | 2 more of yours on this RFP · Today             |           (NP) Recorded by...|
-|-------------------------------------------------|  Deal owner, value, term,    |
-| Where it stands                                 |  Submit by, AI spend         |
+|                                                 |  Deal owner, value, term,    |
+| [Where it stands]                               |  Submit by, AI spend         |
 | [==ink bar: approved, drafted, the rest======]  |  System · Risk high · Open   |
 | 1 / 83     1 / 84     0 / 33     1             |  Decision                    |
 | Answers    Mandatory  Gates      Expert q.      |                              |
-| How far along (the chart is a card)             | Recent activity  All activity|
-| What the system noticed                         |  (NP) Bid decision recorded  |
+| [How far along]                                 | [Recent activity] All activ. |
+| [What the system noticed]                       |  (NP) Bid decision recorded  |
 +-------------------------------------------------+------------------------------+
 ```
 
 ## Sections
-1. **The lead** (rule 3). The person's move at the `lead` role (24/30, 21/27 on a phone), the largest type on the page, a step above the RFP's 22 px name: the blue "Your move" label, the act's title, when and what, the act's own ink button ("Open <stage>", full width and 44 px on a phone) and "N more of yours on this RFP · Today". With no move of theirs the RFP's next open act leads, quiet, with a link; waiting on others, that line; closed, the outcome, signed. The header's Your move chip is not drawn here (D-289). A hairline closes the lead.
+1. **The lead** (rule 3). The person's move at the `lead` role (24/30, 21/27 on a phone), the largest type on the page, a step above the RFP's 22 px name: the blue "Your move" label, the act's title, when and what, the act's own ink button ("Open <stage>", full width and 44 px on a phone) and "N more of yours on this RFP · Today". With no move of theirs the RFP's next open act leads, quiet, with a link; waiting on others, that line; closed, the outcome, signed. The header's Your move chip is not drawn here (D-289). The lead is the one part of the page with no card (D-299).
 2. **Where it stands** ("Where it ended" once closed). One ink bar for the answers (approved, drafted, the rest; said in words for assistive tech), then the counts at `figure-sm` (22/28), a step under the lead: answers approved, mandatory met, gates decided, expert questions; closed, days from intake to submit. Each is one link named in words. On a phone each count is a row, its figure at the end. While the run has nothing to draw, its sentence closes this section.
-3. **How far along** ("How it ran" once closed). The one time chart, a card (a chart is one object, rule 4); held, its sentence alone, bare.
-4. **What the system noticed.** Labeled System. At most three stored findings between hairlines, each with "Open" and, while Ask is on, "Ask about this". None: not drawn.
-5. **On the record** (side column, a well). The issuer and the buyer's scope sentence in `OutsideWords`; then Due on both clocks, the decision as a signed row (the word, then who and when beside their avatar: history, not the lead), the deal owner, the value, term, the buyer's dates, how to submit and AI spend (a quiet property; in full on Activity). The rows are `onRecord`, the same The RFP drawer shows. Under them the system's read is one line: the suggestion while nobody has decided, the risk, "Changed since the package", "Open Decision".
+3. **How far along** ("How it ran" once closed). The one time chart; held, its sentence alone, in a card titled as Where it stands.
+4. **What the system noticed.** Labeled System. At most three stored findings, rows between hairlines, each with "Open" and, while Ask is on, "Ask about this". None: not drawn.
+5. **On the record** (side column, a card). The issuer and the buyer's scope sentence in `OutsideWords`; then Due on both clocks, the decision as a signed row (the word, then who and when beside their avatar: history, not the lead), the deal owner, the value, term, the buyer's dates, how to submit and AI spend (a quiet property; in full on Activity). The rows are `onRecord`, the same The RFP drawer shows. Under them the system's read is one line: the suggestion while nobody has decided, the risk, "Changed since the package", "Open Decision".
 6. **Recent activity.** Milestones only, newest first, each signed, then "All activity".
 
 ## Reads

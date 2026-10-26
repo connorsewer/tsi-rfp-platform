@@ -1,5 +1,5 @@
 import { Avatar } from "@/components/tsi/avatar";
-import { Well } from "@/components/tsi/section";
+import { Card } from "@/components/tsi/card";
 import { OutsideWords } from "@/components/tsi/outside-words";
 import { TextLink } from "@/components/tsi/text-link";
 import { monthDay } from "@/lib/format/date";
@@ -12,8 +12,8 @@ import { ScopeCite } from "./scope-cite";
 import { SystemMark } from "./system-mark";
 
 /**
- * D-193 section 1, DESIGN.md rules 3 and 4 (PR 4): what the RFP is and what stands on the record, as the properties
- * well at the head of the side column. The recorded decision is history, so it is one signed row here, not the page's
+ * D-193 section 1, DESIGN.md rules 3 and 4 (PR 4): what the RFP is and what stands on the record, as the "On the record"
+ * card at the head of the side column. The recorded decision is history, so it is one signed row here, not the page's
  * lead (D-292). The system's read is Decision's (app-map, rule 6): one line under the decision, the suggestion leading
  * it while nobody has decided, and the way to Decision. The buyer's scope sentence sits on top, marked as theirs.
  */
@@ -47,7 +47,7 @@ export function Properties({
   const facts = brief.facts.filter((f) => f.label !== "Due");
   const issuer = brief.issuer && !name.toLowerCase().includes(brief.issuer.toLowerCase()) ? brief.issuer : null;
   return (
-    <Well label="On the record" className="gap-3">
+    <Card id="ov-record" title="On the record" bodyClassName="flex flex-col gap-3 p-4">
       {(brief.scope || issuer) && (
         <div id="ov-brief" className="flex flex-col gap-0.5 border-b border-divider pb-3">
           {issuer && <p className="text-table font-semibold">{issuer}</p>}
@@ -99,7 +99,7 @@ export function Properties({
         )}
       </dl>
       {analysis && <AnalysisLine analysis={analysis} suggested={suggested} gatesTile={gatesTile} rfpId={rfpId} />}
-    </Well>
+    </Card>
   );
 }
 
