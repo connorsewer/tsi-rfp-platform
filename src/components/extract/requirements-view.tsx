@@ -117,6 +117,9 @@ const gateOrigin = (r: RequirementView): GateOrigin => (!r.gate ? "none" : r.gat
 /** "Heading 2" for a heading, the kind's own word otherwise. */
 const kindLabel = (r: Pick<RequirementView, "kind" | "heading_level">) => (r.kind === "heading" ? `Heading ${r.heading_level ?? 1}` : label(r.kind));
 
+/** A response type in words: "Yes or no" reads as English where the plain label would say "Yes no". */
+const responseWord = (v: string) => (v === "yes_no" ? "Yes or no" : label(v));
+
 const PARAMS = {
   filter: parseAsStringLiteral(VIEWS).withDefault("all"),
   kind: parseAsString,
@@ -495,7 +498,7 @@ export function RequirementsView({
   const norm = {
     kind: usual.kind ? kindLabel({ kind: usual.kind, heading_level: null }) : undefined,
     mandatory: usual.mandatory ? label(usual.mandatory) : undefined,
-    response: usual.response ? label(usual.response) : undefined,
+    response: usual.response ? responseWord(usual.response) : undefined,
   };
   // A phone row marks only its kind (beside the label), so only Kind's norm is said over the rows there.
   // D-297: most gates are Signet's suggestions, so the Gate column names a person only where one made the gate.
@@ -699,7 +702,7 @@ export function RequirementsView({
                 </TableHead>
               )}
               {varies.mandatory && (
-                <TableHead hide="2xl" className="w-[104px]" norm={norm.mandatory}>
+                <TableHead hide="2xl" className="w-[120px]" norm={norm.mandatory}>
                   How required
                 </TableHead>
               )}
@@ -783,7 +786,16 @@ export function RequirementsView({
                   <TableCell stack="body" className="max-w-0 @2xl:whitespace-nowrap">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 @2xl:flex-nowrap">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate max-sm:line-clamp-3", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>{r.text}</span>
+                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate max-sm:line-clamp-3", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>
+                        {r.text}
+                        {/* A heading's marks go on a quiet line under its title, so neither cuts the other at any width. */}
+                        {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || (r.goes && r.goes.from !== "file" && r.goes.value !== "word")) && (
+                          <span className="block truncate font-normal [&>span]:mr-2">
+                            <PlaceMark goes={r.goes} />
+                            <PrintMark prints={r.prints} />
+                          </span>
+                        )}
+                      </span>
                       {/* Below @2xl the marker drops under the text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
@@ -796,9 +808,8 @@ export function RequirementsView({
                         </span>
                       )}
                       {/* D-243: where the answer goes, only on a row going somewhere other than our Word response. */}
-                      <PlaceMark goes={r.goes} />
-                      {/* D-261: a heading that won't go in the table of contents says so. */}
-                      <PrintMark prints={r.prints} />
+                      {r.kind !== "heading" && <PlaceMark goes={r.goes} />}
+                      {/* D-261: a heading that won't go in the table of contents says so, after its title above. */}
                       <LibraryMark library={r.library} />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
                       {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Writer"}: ${r.owner.name}`} size="sm" className="self-center" />}
@@ -824,8 +835,8 @@ export function RequirementsView({
                   {varies.response && (
                     <TableCell hide="3xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
                       {r.kind === "heading" ? null : (
-                        <TableNorm quiet usual={r.response === usual.response} word={label(r.response)}>
-                          {label(r.response)}
+                        <TableNorm quiet usual={r.response === usual.response} word={responseWord(r.response)}>
+                          {responseWord(r.response)}
                         </TableNorm>
                       )}
                     </TableCell>
@@ -913,7 +924,7 @@ function Detail({
   const heading = row.kind === "heading";
   // D-221: a lead-in prints as written and takes no answer, so it shows no response format, limit or answer slot.
   const lead = row.kind === "lead_in";
-  const meta = [heading ? null : label(row.mandatory), heading || lead ? null : label(row.response), !lead && row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, !lead && row.slot ? `Answer slot ${row.slot}` : null, lead ? "Printed as written, no answer" : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
+  const meta = [heading ? null : label(row.mandatory), heading || lead ? null : responseWord(row.response), !lead && row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, !lead && row.slot ? `Answer slot ${row.slot}` : null, lead ? "Printed as written, no answer" : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
   return (
     <Dock
       label={`${row.label} detail`}
