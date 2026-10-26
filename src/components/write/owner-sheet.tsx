@@ -100,7 +100,7 @@ export function OwnerSheet({
           <SheetHeader className="border-b border-border px-5 py-4">
             <SheetTitle>Question writers</SheetTitle>
             <SheetDescription className="text-table">
-              Who writes each answer. {count(unassigned, "question")} of {total} {unassigned === 1 ? "has" : "have"} no writer. Each change goes on the record with your name.
+              Who writes each answer. {unassigned === total ? "No question has a writer yet." : `${count(unassigned, "question")} of ${total} ${unassigned === 1 ? "has" : "have"} no writer.`} Each change goes on the record with your name.
             </SheetDescription>
           </SheetHeader>
 

@@ -666,7 +666,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           objectLabel: `${short} · no writer yet`,
           dueAt: next?.planned_at ?? null,
           dueLabel: null,
-          evidenceSummary: `${count(unwritten, "question")} on ${short} ${unwritten === 1 ? "has" : "have"} no writer yet. Pick who writes them on Plan, a section or all at once. An expert is only asked; they never become the writer by themselves.`,
+          evidenceSummary: `${count(unwritten, "question")} on ${short} ${unwritten === 1 ? "has" : "have"} no writer yet. Pick who writes them on Plan, a section or all at once.`,
           href: `${root}/plan#who-h`,
           stage: "Plan & assign",
           formKind: "link",
