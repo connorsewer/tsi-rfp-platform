@@ -51,6 +51,7 @@ const KIND_OPTIONS = [
   { value: "boilerplate", label: "Boilerplate" },
   { value: "heading", label: "Heading" },
 ];
+const KIND_NOUN: Record<string, string> = { question: "question", instruction: "instruction", lead_in: "lead-in", heading: "heading" };
 const LEVEL_OPTIONS = MANDATORY_LEVEL.map((v) => ({ value: v, label: label(v) }));
 /** D-174: the outline levels, as Word names them. */
 const HEADING_OPTIONS = ["1", "2", "3", "4"].map((v) => ({ value: v, label: `Heading ${v}` }));
@@ -127,7 +128,8 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
   const set = (k: Exclude<keyof RequirementDraft, "details">) => (x: string) => setV((s) => ({ ...s, [k]: x }));
   const setDetail = (k: keyof RequirementDetailsDraft) => (x: string) => setV((s) => ({ ...s, details: { ...s.details!, [k]: x } }));
   const heading = v.kind === "heading";
-  const noun = heading ? "heading" : "question";
+  /** The dialog names the row by its Kind, so an instruction never reads as a question. */
+  const noun = KIND_NOUN[v.kind] ?? "row";
   const details = editing && !heading ? v.details : undefined;
   const pickedRows = picked === 1 ? "the picked row" : `the ${picked} picked rows`;
   const others = editing && picked > 0;
@@ -162,12 +164,12 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
               <DialogTitle>{editing ? `Correct this ${noun}` : below ? `Add below ${below.name}` : `Add a ${noun}`}</DialogTitle>
               <DialogDescription>
                 {others
-                  ? `Saving changes this ${noun} only. For the ${picked === 1 ? "row" : `${picked} rows`} picked in the list, close this and use Mark as on the bar above the list.`
+                  ? `Save updates only this ${noun}. To change the ${picked === 1 ? "row" : `${picked} rows`} you picked in the list, close this and use Mark as on the bar above the list.`
                   : editing
-                  ? "Recorded under your name. Running extraction again won't undo it."
+                  ? "Saved under your name. If Signet reads the RFP again, your change stays."
                   : below
                     ? "It goes just under that row, and no other row's number changes. Recorded under your name."
-                    : "For one the extraction missed. Give it a number and it goes where that number falls. Recorded under your name."}
+                    : "For one Signet missed when it read the RFP. Give it a number and it goes in that place in the list. Saved under your name."}
               </DialogDescription>
             </DialogHeader>
             <FormField label={heading ? "The heading, as the RFP words it" : "What the RFP asks"}>
@@ -193,7 +195,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
             {details && (
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField label="Category" hint="Routes its owner and its gate.">
+                  <FormField label="Category" hint="Decides which expert gets it and who decides its gate.">
                     <ChoiceSelect value={details.category} onValueChange={setDetail("category")} options={categoryOptions(values?.details?.category)} />
                   </FormField>
                   <FormField label="Answer type">
@@ -266,7 +268,7 @@ export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemove
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
-            <AlertDialogDescription>It leaves the question list, drafting and the exports. The record keeps it, and running extraction again won&rsquo;t add it back.</AlertDialogDescription>
+            <AlertDialogDescription>It leaves the question list, drafting and the exports. The record keeps it. If Signet reads the RFP again, it won&rsquo;t add it back.</AlertDialogDescription>
           </AlertDialogHeader>
           {error && (
             <FormError>

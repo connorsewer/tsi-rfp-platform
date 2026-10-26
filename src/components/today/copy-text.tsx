@@ -17,7 +17,7 @@ export function CopyText({ text, className }: { text: string; className?: string
           await navigator.clipboard.writeText(text);
           toast("Copied. Send it from your own mail.");
         } catch {
-          toast.error("The browser blocked the copy. Select the text and copy it by hand.");
+          toast.error("The browser did not let Signet copy the text. Select it and copy it yourself.");
         }
       }}
     >
