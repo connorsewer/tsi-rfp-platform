@@ -272,6 +272,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-294 | 2026-10-24 | The title hand-off of D-285 runs at every width | here | Follows D-285 |
 | D-295 | 2026-10-24 | DESIGN.md v3: a short constitution of twelve rules, patterns in their own files, frozen for 30 days | here | Supersedes the twenty rules of D-198, D-206 |
 | D-296 | 2026-10-26 | A future RFP deleted here comes in once the CRM says it's live | here | Amends D-145, D-266 |
+| D-297 | 2026-10-26 | Requirements shows every gate beside the file, names who made it, and filters by whose gate it is | here | Follows D-209, D-240, D-271 |
 | D-301 | 2026-10-26 | An RFP's deal owner is the CRM deal's owner, kept current by the sync | here | Amends D-242, D-268 |
 | D-307 | 2026-10-26 | One page edge: every page starts 28 px from the work panel, left-aligned at every width (Connor) | here | Amends P6 (audit U3-28) |
 
@@ -1830,6 +1831,14 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Live data.** On 26 Oct, 83 of the 95 RFPs with a linked deal named someone else (44 of them open), all set by the old mapping; 3 linked RFPs carry a person's choice and it already matches the CRM. The first sync's preview shows every linked row once as an update, because the stored rows gain the Deal Owner cell; only those 83 change owner. The first sync after this ships changes them; Connor approved that on 26 Oct.
 - No migration, no schema change, no CRM write, no Ask change.
 - `src/lib/crm/zoho.ts`, `src/lib/rfp/zoho-import.ts` and their tests.
+
+## D-297 · 2026-10-26 · Requirements shows every gate beside the file, names who made it, and filters by whose gate it is
+- **Why.** Nikki (26 Oct): on Requirements the only way to see which rows are gates was to open each one, and she wants to check whether Joanna and Neil made the right rows gates. The Gate column was there, but with the RFP's file open beside the list on a desktop it was switched off on the All view, while the "Open gate" line under the label shows only in a narrow pane; at her width no row showed its gate. The tables pattern says the verdict drops last.
+- **What changes.** The Gate column stays on All at every width; beside the file it is 178 px and Response gives way first. A gate cell names one person, by first name with the full name on hover: who made the gate, when a person did ("made by Neil"), or who took a suggestion off ("Taken off by Neil", in words rather than a verdict chip, since the row is no longer a gate). A settled verdict carries no name in the row; the experts asked decide a gate (D-271) and the row's detail says who. Most gates are Signet's suggestions, so the column's header says "Signet suggested" once (and the caption over a phone's rows), and only people-made gates carry a name.
+- **The Gate filter.** A facet beside Kind: Signet suggested, By a person, Taken off (recorded Not a gate), No gate, each with its count; a choice with none says 0. No gate with Kind Instruction and How required Must lists the likely gates nobody made. The Gates view and this filter choose on one axis, so picking a filter value puts the view back on All and picking a view clears the filter.
+- **Not done.** No Gate Y/N column (it says "No" on most rows and nothing about state or who), no separate "Made by" column, no saved views (filters already live in the page's link), and no AI pass for missed gates until the filter proves thin.
+- Ask: the filter is a view, so no Ask way by design; Ask already reads a gate and who made it. A help topic ("check who made the gates") names the filter.
+- `src/components/extract/requirements-view.tsx`, `src/components/tsi/facet-menu.tsx` (a choice's count), `src/lib/tour/help.ts`.
 
 ## D-307 · 2026-10-26 · One page edge: every page starts 28 px from the work panel, left-aligned at every width (Connor)
 - **Why.** Connor (26 Oct), on UCLA's Draft tabs: Answers, Document and Facts registry each started their content at a different left edge. An audit of all 44 pages at 1,280, 1,920 and 400 px found the cause: the RFP frame's gutter (`px-rfp`, P6) grew on a screen wider than about 1,750 px, so the header, stage bar and card pages moved into a centred 96rem column while edge-to-edge pages (Answers, Requirements, Fields, Library used, Facts registry, Activity, Review's lists) stayed at 28 px. List columns also started at 12 to 20 px, Intake and Library › Entries at 24, Overview and Draft's answer centred themselves. Phones were already consistent.
