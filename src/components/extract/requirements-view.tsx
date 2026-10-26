@@ -320,7 +320,7 @@ export function RequirementsView({
   // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
   const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
   // D-235, D-302: of the rows picked, the open gates, each with the expert its subject area suggests. A person picks who is asked.
-  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert }] : []));
+  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id) }] : []));
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
   // The last row picked one at a time, where a Shift press runs from.
   const anchor = useRef<string | null>(null);

@@ -14,7 +14,34 @@ export type GateAskPacket = { path: string; expires_at: string; reviewer: string
 export type GateAskAct = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; packets?: GateAskPacket[] }>;
 
 /** A picked open gate and the expert its subject area suggests, if anyone is on file (D-302). */
-export type AskableGate = { id: string; name: string; expert: { id: string; name: string; area: string } | null };
+export type AskableGate = { id: string; name: string; expert: { id: string; name: string; area: string } | null; /** People it is already out to and still open. */ out: string[] };
+
+/**
+ * One press: a call per person, in order. A person's refusal doesn't stop the rest; gates already out to the person
+ * picked are left out before asking. Returns what was said, the new links, and the sentence for what didn't go.
+ */
+export async function pressGates(rfpId: string, byPerson: Map<string, AskableGate[]>, ask: GateAskAct, nameOf: (id: string) => string): Promise<{ said: string[]; packets: GateAskPacket[]; refused: string[] }> {
+  const said: string[] = [];
+  const packets: GateAskPacket[] = [];
+  const refused: string[] = [];
+  for (const [person, gs] of byPerson) {
+    const already = gs.filter((g) => g.out.includes(person));
+    const going = gs.filter((g) => !g.out.includes(person));
+    if (already.length) said.push(`${already.length === 1 ? `Gate ${already[0].name} is` : `Gates ${labels(already.map((g) => g.name))} are`} already out to ${nameOf(person)}.`);
+    if (!going.length) continue;
+    const fd = new FormData();
+    fd.set("requirement_ids", going.map((r) => r.id).join(","));
+    fd.set("sme_person_id", person);
+    const r = await ask(rfpId, fd);
+    if (!r.ok) {
+      refused.push(`${going.length === 1 ? `Gate ${going[0].name}` : `Gates ${labels(going.map((g) => g.name))}`} didn't go to ${nameOf(person)}: ${r.message}`);
+      continue;
+    }
+    said.push(r.message);
+    packets.push(...(r.packets ?? []));
+  }
+  return { said, packets, refused };
+}
 
 /** Someone on People the dialog can name. */
 export type AskablePerson = { id: string; name: string; department: string | null };
@@ -66,28 +93,15 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
   const options = people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }));
   const submit = () => {
     setError(null);
-    const calls = [...byPerson.entries()];
     start(async () => {
-      const said: string[] = [];
-      const packets: GateAskPacket[] = [];
-      for (const [person, gs] of calls) {
-        const fd = new FormData();
-        fd.set("requirement_ids", gs.map((r) => r.id).join(","));
-        fd.set("sme_person_id", person);
-        const r = await ask(rfpId, fd);
-        if (!r.ok) {
-          router.refresh();
-          // What already went stays sent: say it, then what stopped.
-          if (packets.length) setSent({ message: said.join(" "), packets });
-          return setError(r.message);
-        }
-        said.push(r.message);
-        packets.push(...(r.packets ?? []));
-      }
+      const { said, packets, refused } = await pressGates(rfpId, byPerson, ask, nameOf);
       router.refresh();
+      const message = said.join(" ") + still;
+      if (refused.length) setError(refused.join(" "));
       // A new link shows until the dialog closes, so the rows stay picked until then.
-      if (packets.length) return setSent({ message: said.join(" ") + still, packets });
-      toast(said.join(" ") + still);
+      if (packets.length) return setSent({ message, packets });
+      if (refused.length) return;
+      toast(message.trim());
       setOpen(false);
       onDone();
     });

@@ -655,7 +655,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     }
 
     // assign_writers (D-302): nothing fills Writers by itself, so questions with none wait for a person on Plan.
-    if (rfp.lifecycle_state === "drafting") {
+    // Scoped as the pursue decision is: a writer sees it once the RFP is theirs.
+    if (rfp.lifecycle_state === "drafting" && (viewer.role !== "writer" || onIt)) {
       const unwritten = questionsInScope(db, rfp.rfp_id, { kind: "unassigned" }).length;
       if (unwritten > 0) {
         drafts.push({
