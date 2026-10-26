@@ -292,15 +292,16 @@ function TableHead({
       className={cn(
         CELL,
         "h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left align-middle text-meta font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
-        norm && "py-1 leading-[18px] whitespace-normal",
+        norm && "py-1 leading-[18px]",
         numeric && "text-right",
         hide && HIDE[hide],
         className
       )}
       {...props}
     >
-      {children}
-      {norm && <span className="text-tertiary"> · {norm}</span>}
+      {/* The usual value goes on its own quiet line under the name, whole: a narrow column cuts it with an ellipsis, never mid-word. */}
+      {norm ? <span className="block truncate">{children}</span> : children}
+      {norm && <span className="block truncate text-tertiary" title={`Most rows: ${norm}`}>{norm}</span>}
     </th>
   )
 }

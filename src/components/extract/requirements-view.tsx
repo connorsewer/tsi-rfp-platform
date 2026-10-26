@@ -640,7 +640,7 @@ export function RequirementsView({
                 </TableHead>
               )}
               {varies.mandatory && (
-                <TableHead hide="2xl" className="w-[104px]" norm={norm.mandatory}>
+                <TableHead hide="2xl" className="w-[120px]" norm={norm.mandatory}>
                   How required
                 </TableHead>
               )}
@@ -723,14 +723,22 @@ export function RequirementsView({
                   <TableCell stack="body" className="max-w-0 @2xl:whitespace-nowrap">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 @2xl:flex-nowrap">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate max-sm:line-clamp-3", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>{r.text}</span>
+                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate max-sm:line-clamp-3", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>
+                        {r.text}
+                        {/* A heading's marks follow its title in the same line, so a narrow pane cuts the marks before the title. */}
+                        {r.kind === "heading" && (
+                          <span className="font-normal [&>span]:ml-2">
+                            <PlaceMark goes={r.goes} />
+                            <PrintMark prints={r.prints} />
+                          </span>
+                        )}
+                      </span>
                       {/* Below @2xl the marker drops under the text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
                       {/* D-243: where the answer goes, only on a row going somewhere other than our Word response. */}
-                      <PlaceMark goes={r.goes} />
-                      {/* D-261: a heading that won't go in the table of contents says so. */}
-                      <PrintMark prints={r.prints} />
+                      {r.kind !== "heading" && <PlaceMark goes={r.goes} />}
+                      {/* D-261: a heading that won't go in the table of contents says so, after its title above. */}
                       <LibraryMark library={r.library} />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
                       {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Writer"}: ${r.owner.name}`} size="sm" className="self-center" />}
