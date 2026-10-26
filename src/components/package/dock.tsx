@@ -24,6 +24,8 @@ import type { CitationRef } from "@/lib/extract/requirements-view";
  */
 /** Previous and Next remount the dock for the next row; a full-height sheet stays full for it. */
 let carryFull = false;
+/** The sheet's height as Previous or Next leaves it: the next row's sheet keeps it, so its buttons stay under the thumb while the row's page crop loads. */
+let carryHeight = 0;
 
 /** Previous and Next in the header on a phone. `at` is the open row's place in the rows shown (-1 when a filter hides it) of `total`; `noun` names them ("requirement"). */
 export type DockStep = { prev: () => void; next: () => void; at: number; total: number; noun: string };
@@ -52,8 +54,14 @@ export function Dock({
     carryFull = false;
     return was;
   });
+  const [floor] = useState(() => {
+    const was = carryHeight;
+    carryHeight = 0;
+    return was;
+  });
   const go = (to: () => void) => () => {
     carryFull = full;
+    carryHeight = section.current?.offsetHeight ?? 0;
     to();
   };
   const drag = useDragSheet({ onDown: () => (full ? setFull(false) : onClose()), onUp: full ? undefined : () => setFull(true) });
@@ -148,7 +156,7 @@ export function Dock({
       data-dock
       data-full={full || undefined}
       aria-label={label}
-      style={drag.style}
+      style={phone && floor && !full ? { height: floor, ...drag.style } : drag.style}
       className={cn(
         "max-h-[58%] shrink-0 overflow-y-auto border-t-2 border-border-strong bg-surface max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:max-h-[60dvh] max-sm:rounded-t-lg max-sm:border-t max-sm:shadow-overlay max-sm:transition-[max-height] max-sm:duration-(--dur-3) max-sm:ease-out-ui",
         full && "max-sm:h-[calc(100dvh-var(--spacing-topbar))] max-sm:max-h-[calc(100dvh-var(--spacing-topbar))]",
