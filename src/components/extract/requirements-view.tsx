@@ -313,7 +313,7 @@ export function RequirementsView({
   }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.q]);
   // D-235: the people who own a row on this RFP, A to Z, for the Owner filter.
   const owners = useMemo(() => [...new Map(data.rows.flatMap((r) => (r.owner ? [[r.owner.id, r.owner.name] as const] : []))).entries()].sort((a, b) => a[1].localeCompare(b[1])), [data.rows]);
-  const ownerName = (v: string) => (v === NO_OWNER ? "No writer" : (owners.find(([id]) => id === v)?.[1] ?? "Someone else"));
+  const ownerName = (v: string) => (v === NO_OWNER ? "No writer yet" : (owners.find(([id]) => id === v)?.[1] ?? "Someone else"));
 
   // D-205: of the rows picked, the ones that take an owner.
   const pickedOwnable = data.rows.filter((r) => picked.has(r.id) && OWNABLE_KINDS.includes(r.kind)).map((r) => r.id);

@@ -437,6 +437,18 @@ describe("owners and final QA", () => {
     expect(openActs(db, "writer.two", NOW).some((a) => a.kind === "draft_assigned")).toBe(false);
   });
 
+  it("asks for a writer while drafting questions have none, and nothing fills them by itself (D-302)", () => {
+    const { db, sgi } = seed();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    db.update(S.requirements).set({ proposed_domain_owner_id: null }).where(eq(S.requirements.rfp_id, sgi.rfp_id)).run();
+    const n = db.select().from(S.requirements).all().filter((r) => r.rfp_id === sgi.rfp_id && r.kind === "question").length;
+    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)!;
+    expect(act.title).toBe(`Assign a writer to ${n === 1 ? "1 question" : `${n} questions`}`);
+    expect(act.href).toBe(`/rfps/${sgi.rfp_id}/plan#who-h`);
+    db.update(S.requirements).set({ proposed_domain_owner_id: NIKKI }).where(eq(S.requirements.rfp_id, sgi.rfp_id)).run();
+    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(false);
+  });
+
   it("offers Start when every question is approved and Sign off while in QA", () => {
     const { db, qaReady, inQa } = seed();
     const acts = openActs(db, NIKKI, NOW);

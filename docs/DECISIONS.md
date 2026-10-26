@@ -272,6 +272,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-294 | 2026-10-24 | The title hand-off of D-285 runs at every width | here | Follows D-285 |
 | D-295 | 2026-10-24 | DESIGN.md v3: a short constitution of twelve rules, patterns in their own files, frozen for 30 days | here | Supersedes the twenty rules of D-198, D-206 |
 | D-296 | 2026-10-26 | A future RFP deleted here comes in once the CRM says it's live | here | Amends D-145, D-266 |
+| D-302 | 2026-10-26 | Nothing fills a question's Writer by itself; the subject area's expert is only suggested | here | Amends D-149, D-235, D-270 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1818,3 +1819,13 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **The quiet timer.** A note is a write, so a run with one to make writes even when nothing else changed; a record already noted isn't noted again.
 - Read only toward the CRM. No migration, no schema change; one event type (`crm.future_held`, coordinator-approved). No Ask change (Ask doesn't run the sync).
 - `src/lib/rfp/{zoho-import.ts,delete.ts}`, `src/lib/crm/sync.ts`, `src/lib/domain/enums.ts`, `src/lib/activity/events.ts` and the import's tests.
+
+## D-302 · 2026-10-26 · Nothing fills a question's Writer by itself; the subject area's expert is only suggested
+- **Why.** Nikki (26 Oct): on Rhode Island Health Center Association, Plan's Fill from areas (D-149) made 34 experts the Writer of their subject's questions. The Writer is who writes the response (Neil, Joanna); experts are asked through gates and expert questions. Connor approved: the Writer stays empty until a person names one, and the domain expert is the suggested expert.
+- **What changes.** Plan's Fill from areas, its Ask act (`owner_fill_from_areas`) and Plan's suggestion to run it are gone, and approving the plan no longer starts the owner fill. An old `owner_fill` job finishes and changes nothing; the kind stays for old rows. Jev's subject read for the fill (D-026) goes with it.
+- **The suggestion.** A row's suggested expert is its subject area's cover (`questionCover`, D-022), read on the page, never stored. It shows in the gate-ask dialog and the Requirements row's pane ("Suggested expert: Kelsey Ruiz, by area: Human resources").
+- **Nothing sends by itself.** Send gates to experts (D-235) needs the person named: the act refuses "Pick who to ask", and the dialog pre-picks each gate's suggested expert with its reason, or nobody where none is on file. It never falls back to the Writer. One call per person. Ask an expert already routes by the subject area the person picks, never to the Writer.
+- **Expert documents (D-270).** Sending a file or section to an expert asks its questions and never changes their Writer; only gates (instructions) still take the person who confirms them, as before.
+- **Bulk set.** Plan's Assign questions reads "Assign a writer to N questions" while some have none, and Today shows the same act to people who can assign (`assign_writers`). Who's on it says "No writers yet" until anyone writes.
+- **What stays.** Existing rows keep their Writer: the 34 Rhode Island rows are untouched, for Nikki to reassign. The Writer menu, D-205's "who confirms we can comply" and charging don't change. No migration, schema or enum change. `policy.sme.subject_judge_accept` now has no reader; removing it is a follow-up.
+- `src/lib/chain/steps.ts`, `src/lib/write/{owners.ts,owner-actions.ts}`, `src/lib/review/{gate-ask.ts,sme-actions.ts,expert-document.ts}`, `src/lib/extract/requirements-view.ts`, `src/lib/today/acts.ts`, `src/components/extract/{gate-ask.tsx,send-to-expert.tsx,requirements-view.tsx}`, `src/components/write/owner-sheet.tsx`, `src/components/rfp/{who-is-on-it.tsx,assign-owners-button.tsx}`, `evals/ask/scenarios/R-76.json`.

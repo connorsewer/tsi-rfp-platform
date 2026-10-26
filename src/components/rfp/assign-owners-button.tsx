@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { count } from "@/lib/format/count";
 import type { ActResult } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { OwnerSheet, type OwnerPerson } from "@/components/write/owner-sheet";
@@ -25,7 +26,8 @@ export function AssignOwnersButton(props: {
   return (
     <>
       <Button variant={props.unassigned && props.primary !== false ? "default" : "outline"} onClick={() => setOpen(true)}>
-        Assign questions
+        {/* D-302: the same words as Today's act while questions have no writer. */}
+        {props.unassigned ? `Assign a writer to ${count(props.unassigned, "question")}` : "Assign questions"}
       </Button>
       <OwnerSheet {...rest} open={open} onOpenChange={setOpen} />
     </>
