@@ -76,6 +76,9 @@ export function Dock({
   const lastRow = useRef(rowId);
   useEffect(() => {
     lastRow.current = rowId;
+    // A dock that steps without remounting (no key) never reads the carries: drop them, so no later dock does.
+    carryFull = false;
+    carryHeight = 0;
   }, [rowId]);
   // On close only (not when J or K swaps the open row): back to the row it was opened from.
   useLayoutEffect(() => {
