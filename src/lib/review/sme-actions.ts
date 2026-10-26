@@ -419,7 +419,7 @@ export const SME_ACTIONS = {
   gate_ask_experts: defineAction({
     name: "gate_ask_experts",
     title: "Send gates to their experts",
-    describe: "Sends open gates to the person named, as expert questions on their one expert link. Pick the person: the gates' suggested expert from the requirements page, or anyone on People.",
+    describe: "Sends open gates to the one person picked, as expert questions on their expert link, never to a row's writer by default.",
     class: "confirm",
     who: "writer",
     undo: "none",
