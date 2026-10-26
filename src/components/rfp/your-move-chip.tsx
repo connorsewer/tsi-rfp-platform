@@ -9,9 +9,9 @@ import { names, waitingHref } from "./chain-line";
 /**
  * D-289 (DESIGN.md rule 3): the act this RFP waits on you for, as one blue chip in the name row. It is a link
  * to the page that owns the act, never an ink button, so each view keeps its one primary. On that page it stays
- * as quiet words, grey and no link, since the page's own button takes the act: the frame stands still between
- * a stage's views, and where the chips wrap there is no empty line where it was. It keeps its width (30ch at
- * most) and the RFP's name gives way, since the name is in the top bar's crumb too.
+ * as quiet grey words with no fill and no link (a fill would read as a tag or a disabled button, rule 7), since
+ * the page's own button takes the act: the frame stands still between a stage's views, and where the chips wrap
+ * no empty line opens. It keeps its width (30ch at most) and the RFP's name gives way.
  */
 export function YourMoveChip({ move }: { move: { title: string; href: string } }) {
   const pathname = usePathname();
@@ -28,7 +28,7 @@ export function YourMoveChip({ move }: { move: { title: string; href: string } }
   const chip = "inline-flex h-6 max-w-[30ch] min-w-0 shrink-0 items-center gap-1 rounded-xs px-1.5 text-control font-medium";
   if (names(move.href, pathname))
     return (
-      <span data-move="here" className={cn(chip, "bg-muted text-muted-foreground")}>
+      <span data-move="here" className={cn(chip, "text-muted-foreground")}>
         {words}
       </span>
     );

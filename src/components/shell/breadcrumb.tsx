@@ -111,6 +111,8 @@ export function Breadcrumb() {
   const parent = !up && crumbs.length > 1 ? crumbs[crumbs.length - 2] : null;
   // D-206: the crumb is led by its place's icon tile, as the rail and the page title are.
   const place = placeFor(`/${segments[0] ?? ""}`);
+  // The RFP's full name, for the crumbs that take it over once its header has gone (D-285, D-294).
+  const rfpFull = inRfp && shell.rfpId === segments[1] ? (shell.rfpFullName ?? shell.rfpName) : null;
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1">
       {place && <IconTile icon={PLACE_ICONS[place]} neutral hue={PLACE_HUE[place]} size="xs" className="mr-1" />}
@@ -120,31 +122,47 @@ export function Breadcrumb() {
         </Link>
       )}
       <ol className="flex min-w-0 items-center gap-1.5 text-table">
-        {crumbs.map((crumb, i) => (
-          <li key={`${i}:${crumb.href}`} className={cn("flex min-w-0 items-center gap-1.5", !crumb.last && "shrink-0", !crumb.last && !(up && i === crumbs.length - 1) && "max-sm:hidden")}>
+        {crumbs.map((crumb, i) => {
+          // D-294: wider than a phone, the RFP's own crumb takes its full name once the header has gone, and the last crumb keeps the page's.
+          const rfpCrumb = !crumb.last && !!rfpFull && crumb.href === `/rfps/${segments[1]}`;
+          return (
+          <li key={`${i}:${crumb.href}`} className={cn("flex min-w-0 items-center gap-1.5", !crumb.last && !rfpCrumb && "shrink-0", !crumb.last && !(up && i === crumbs.length - 1) && "max-sm:hidden")}>
             {i > 0 && <ChevronRight aria-hidden className="size-3.5 shrink-0 text-tertiary max-sm:hidden" />}
             {crumb.last ? (
               <span aria-current="page" className="truncate font-semibold text-foreground">
-                {/* D-285, D-294: once the RFP's name has scrolled away with its header (title-handoff.tsx) or the header has folded
-                    (condense-on-scroll.tsx), the crumb names the RFP as the header did, its full name; the stage bar under it
-                    still says which view this is. */}
-                {inRfp && shell.rfpId === segments[1] && (shell.rfpFullName ?? shell.rfpName) ? (
+                {/* D-285: on a phone, once the RFP's name has scrolled away with its header (title-handoff.tsx), the crumb names
+                    the RFP as the header did, its full name; the views row under it still says which view this is. */}
+                {rfpFull ? (
                   <>
-                    <span className="[[data-rfp-title-out]_&]:hidden [[data-rfp-tucked]_&]:hidden">{crumb.label}</span>
-                    <span className="hidden [[data-rfp-title-out]_&]:inline [[data-rfp-tucked]_&]:inline">{shell.rfpFullName ?? shell.rfpName}</span>
+                    <span className="max-sm:[[data-rfp-title-out]_&]:hidden">{crumb.label}</span>
+                    <span className="hidden max-sm:[[data-rfp-title-out]_&]:inline">{rfpFull}</span>
                   </>
                 ) : (
                   crumb.label
                 )}
               </span>
             ) : (
-              <Link href={crumb.href} className="flex max-w-[16rem] min-w-0 items-center gap-1 rounded-xs text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">
+              <Link
+                href={crumb.href}
+                className={cn(
+                  "flex max-w-[16rem] min-w-0 items-center gap-1 rounded-xs text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring",
+                  rfpCrumb && "sm:[[data-rfp-title-out]_&]:max-w-none sm:[[data-rfp-tucked]_&]:max-w-none",
+                )}
+              >
                 {up && i === crumbs.length - 1 && <ChevronLeft aria-hidden className="-ml-1 size-4 shrink-0 sm:hidden" />}
-                <span className="truncate">{crumb.label}</span>
+                {rfpCrumb ? (
+                  <>
+                    <span className="truncate sm:[[data-rfp-title-out]_&]:hidden sm:[[data-rfp-tucked]_&]:hidden">{crumb.label}</span>
+                    <span className="hidden truncate sm:[[data-rfp-title-out]_&]:inline sm:[[data-rfp-tucked]_&]:inline">{rfpFull}</span>
+                  </>
+                ) : (
+                  <span className="truncate">{crumb.label}</span>
+                )}
               </Link>
             )}
           </li>
-        ))}
+          );
+        })}
       </ol>
     </nav>
   );

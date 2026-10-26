@@ -253,6 +253,7 @@ test("the RFP header tucks away and the top bar takes its name", async ({ browse
     await expect(header.locator("[data-deadline]").or(header.getByText("No deadline yet")).first(), `the deadline at ${viewport.width}`).toBeVisible();
     await expect(header.getByText(/Owner:|Decision:/), `no facts line at ${viewport.width}`).toHaveCount(0);
     const crumb = page.locator('header [aria-current="page"]');
+    const view = await crumb.innerText();
     await expect(crumb, `the crumb names the view while the header shows at ${viewport.width}`).not.toHaveText(name, { useInnerText: true });
 
     if (viewport.width < 640) {
@@ -267,7 +268,12 @@ test("the RFP header tucks away and the top bar takes its name", async ({ browse
       }).toPass();
       await expect(title, `the name folds away at ${viewport.width}`).toBeHidden();
     }
-    await expect(crumb, `the crumb takes the RFP's name at ${viewport.width}`).toHaveText(name, { useInnerText: true });
+    if (viewport.width < 640) await expect(crumb, `on a phone the one crumb takes the RFP's name`).toHaveText(name, { useInnerText: true });
+    else {
+      // Wider, the RFP's own crumb takes its full name and the last crumb keeps the page's, so the name never shows twice.
+      await expect(page.locator("header nav[aria-label=Breadcrumb] a", { hasText: name }), `the RFP's crumb takes its name at ${viewport.width}`).toBeVisible();
+      await expect(crumb, `the last crumb keeps the page's name at ${viewport.width}`).toHaveText(view, { useInnerText: true });
+    }
     await context.close();
   }
 });
