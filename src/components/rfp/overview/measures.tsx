@@ -20,6 +20,8 @@ export function Measures({ measures: all, spend, closed, footer }: { measures: M
   const measures = closed ? all : all.filter((m) => m.key !== "days");
   if (!measures.length) return null;
   const total = spend.reduce((s, p) => s + p.usd, 0);
+  // The bar's segments carry no words, so the biggest one is said in text.
+  const top = total > 0 ? spend.reduce((a, p) => (p.usd > a.usd ? p : a)) : null;
   return (
     <Card id="ov-measures" title="Where it stands" bodyClassName="px-4 py-3">
       <ul className={cn("grid grid-cols-2 gap-x-4 gap-y-3 @max-xl:[&>li:last-child:nth-child(odd)]:col-span-2", COLS[Math.min(measures.length, 5)])}>
@@ -46,6 +48,7 @@ export function Measures({ measures: all, spend, closed, footer }: { measures: M
                   ))}
                 </span>
               )}
+              {m.key === "spend" && top && <span className="text-meta text-tertiary tabular-nums text-pretty">{spend.length === 1 ? `All in ${top.stage}` : `Most in ${top.stage}, ${usd(top.usd)}`}</span>}
             </Link>
             {m.key === "spend" && total > 0 && <span className="sr-only">By stage: {spend.map((p) => `${p.stage} ${usd(p.usd)}`).join(", ")}</span>}
           </li>

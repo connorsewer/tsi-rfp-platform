@@ -211,8 +211,8 @@
   /* A word of Ask's newest sentence: held clear until its turn in the cascade, then faded in. */
   --animate-word: tsi-word var(--dur-2) var(--ease-out-ui) backwards;
   --animate-fade: tsi-word var(--dur-2) var(--ease-out-ui);
-  /* D-206: a chart's line draws from its start once per visit (pathLength 1 on the shape). */
-  --animate-draw: tsi-draw var(--dur-4) var(--ease-out-ui) both;
+  /* D-206: a chart's lines draw from their start once per visit. */
+  --animate-draw: tsi-draw var(--dur-4) var(--ease-out-ui);
 }
 
 :root {
@@ -660,14 +660,11 @@ body:has([data-pulse]:not([hidden] *)) [data-slot="skeleton"] {
     opacity: 0;
   }
 }
+/* A wipe from the start edge on the element that holds the lines. A dash on the stroke can't do it: on a
+   stretched drawing with non-scaling strokes the browser measures the dash in screen pixels and the line breaks into dashes. */
 @keyframes tsi-draw {
   from {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
+    clip-path: inset(0 100% 0 0);
   }
 }
 

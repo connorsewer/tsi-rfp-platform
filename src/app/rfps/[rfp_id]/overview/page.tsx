@@ -69,7 +69,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
         )}
         {ov.run && !runFooter && (
           <div {...settle(i++)}>
-            <RunChartView run={ov.run} closed={ov.closed} />
+            <RunChartView run={ov.run} closed={ov.closed} planHref={`/rfps/${rfp_id}/plan`} />
           </div>
         )}
         {ov.noticed.length > 0 && (
