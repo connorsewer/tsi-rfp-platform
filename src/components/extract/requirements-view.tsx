@@ -638,17 +638,17 @@ export function RequirementsView({
               <TableHead className="w-[88px] @2xl:w-[76px]">Label</TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
               {varies.kind && (
-                <TableHead hide="2xl" className="w-[132px]" norm={norm.kind}>
+                <TableHead hide="2xl" className="w-[124px]" norm={norm.kind}>
                   Kind
                 </TableHead>
               )}
               {varies.mandatory && (
-                <TableHead hide="2xl" className="w-[160px]" norm={norm.mandatory}>
+                <TableHead hide="2xl" className="w-[120px]" norm={norm.mandatory}>
                   How required
                 </TableHead>
               )}
               {varies.response && (
-                <TableHead hide="5xl" className="w-[128px]" norm={norm.response}>
+                <TableHead hide="5xl" className="w-[112px]" norm={norm.response}>
                   Response
                 </TableHead>
               )}

@@ -29,8 +29,8 @@ import { cn } from "@/lib/utils"
  *   list does on a phone: the `stack="lead"` cell on top (the label and the row's state), `stack="body"` under it at
  *   the phone's content size, `stack="meta"` under that. `stack="pick"` holds the row's box at its start and
  *   shows only while rows are being picked (`picking`); every other cell drops there.
- * - A column's norm (plan PR 7, ruling C16): the value most rows share is said once, in the header
- *   (`TableHead norm`), and on a phone, where a stacked table has no header, in a caption over the rows (`Table norms`).
+ * - A column's norm (plan PR 7, ruling C16): the value most rows share is said once, in the header's hover text
+ *   (`TableHead norm`, Connor 10-26), and on a phone, where a stacked table has no header, in a caption over the rows (`Table norms`).
  *   A row with a value that needs nothing done draws a blank cell (`TableNorm quiet`), keeping the word for a screen
  *   reader; a value that asks for attention ("Unreviewed", "Not confirmed") keeps its word on every row. A column
  *   whose rows all match drops, and the page's count line says so (`columnNorm`). tests/e2e/norm.ts is the backstop.
@@ -288,20 +288,20 @@ function TableHead({
     <th
       data-slot="table-head"
       data-norm={norm ? "" : undefined}
+      title={norm ? `Usually ${norm}` : undefined}
       scope={scope}
       className={cn(
         CELL,
         "h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left align-middle text-meta font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
-        norm && "py-1 leading-[18px]",
         numeric && "text-right",
         hide && HIDE[hide],
         className
       )}
       {...props}
     >
-      {/* The usual value goes on its own quiet line under the name, "Usually Narrative", whole: a narrow column cuts it with an ellipsis, never mid-word. */}
-      {norm ? <span className="block truncate">{children}</span> : children}
-      {norm && <span className="block truncate text-tertiary" title={`Most rows: ${norm}`}>Usually {norm}</span>}
+      {/* Connor 10-26: the usual value shows on hover, so the header stays one line; a screen reader hears it with the name. */}
+      {children}
+      {norm && <span className="sr-only">, usually {norm}</span>}
     </th>
   )
 }
