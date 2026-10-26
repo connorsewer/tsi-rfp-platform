@@ -31,8 +31,16 @@ export function CondenseOnScroll({ className, children }: { className?: string; 
   useEffect(() => {
     // The header folds only from the @xl container width (36rem); below it a pane's scroll leaves the name in place.
     const root = document.documentElement;
-    root.toggleAttribute("data-rfp-tucked", condensed && (ref.current?.clientWidth ?? 0) >= 576);
-    return () => root.removeAttribute("data-rfp-tucked");
+    const el = ref.current;
+    const sync = () => root.toggleAttribute("data-rfp-tucked", condensed && (el?.clientWidth ?? 0) >= 576);
+    sync();
+    // A pane resized while the header is folded re-checks the width, so the crumb never keeps a stale name.
+    const watch = el && condensed ? new ResizeObserver(sync) : null;
+    if (el) watch?.observe(el);
+    return () => {
+      watch?.disconnect();
+      root.removeAttribute("data-rfp-tucked");
+    };
   }, [condensed]);
   return (
     <div ref={ref} data-condensed={condensed || undefined} className={cn("group/head", className)}>
