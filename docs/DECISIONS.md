@@ -272,6 +272,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-294 | 2026-10-24 | The title hand-off of D-285 runs at every width | here | Follows D-285 |
 | D-295 | 2026-10-24 | DESIGN.md v3: a short constitution of twelve rules, patterns in their own files, frozen for 30 days | here | Supersedes the twenty rules of D-198, D-206 |
 | D-296 | 2026-10-26 | A future RFP deleted here comes in once the CRM says it's live | here | Amends D-145, D-266 |
+| D-301 | 2026-10-26 | An RFP's deal owner is the CRM deal's owner, kept current by the sync | here | Amends D-242, D-268 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1340,6 +1341,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - `src/lib/export/proposal/{fill,build,templates,clause}.ts`, `src/components/write/proposal-form.tsx`, `src/app/rfps/[rfp_id]/drafting/proposal/page.tsx`, `src/lib/draft/draft.ts`, `src/lib/ai-gateway/tasks/content-retrieval-and-response-draft.ts`.
 
 ## D-242 · 2026-10-16 · The proposal letter's TSI contact is the CRM's deal owner, details from People
+- **Amended by D-301:** the stored CRM row never held the RFP's Deal Owner (the CRM leaves that multi-user field out of a record list), so the letter fell back to the lead; the sync now reads the linked deal's owner under the same name.
 - **Why.** Nikki asked: Draft › Proposal filled the TSI contact with the RFP lead (her), so she retyped the salesperson's name, title, email and phone on every bid. Past proposals list sales as the buyer's primary contact.
 - **What fills.** The CRM record's Deal Owner (the first one when it lists several), matched to People the way the CRM import matches leads, with their title, email and phone. A deal owner People doesn't have still gives the name. No deal owner in the CRM: the RFP lead, as before.
 - **On the form.** The Name field lists People; a name that is someone in People fills their title, email and phone. A contact a person saved stays theirs (only differences from the defaults are kept); a proposal left on the default now shows the deal owner.
@@ -1604,6 +1606,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - No migration, no schema change. `src/lib/rfp/source-label.ts`, `src/lib/text/printable.ts`, `src/lib/extract/outline.ts`, `src/lib/export/{word.ts,docx.ts,word-extras.ts,proposal/build.ts}`.
 
 ## D-268 · 2026-10-21 · An RFP's owner is its deal owner; the person on a question is its writer
+- **Amended by D-301:** a CRM-linked RFP's deal owner now comes from the CRM deal's owner, not the CRM record's owner, and follows it.
 - **Why.** Connor (21 Oct): the owner is the deal owner, the salesperson who sourced or owns the deal the RFP is tied to; the writer is who Nikki assigns to write the response. The screens said "Owner" for both, so Nikki couldn't find where to assign a writer, and Ask sent her to a "Writers" section that doesn't exist.
 - **Words.** An RFP's `opportunity_owner_id` reads "Deal owner" everywhere it shows: the header, Who's on it and its dialog, the RFP list, Today's "Assign a deal owner and lead", the writer's brief. A question's person (`proposed_domain_owner_id`) reads "Writer" on Answers, in a Requirements row's pane and chip, and in Assign questions ("Question writers"); an instruction's stays "Who confirms we can comply". Requirements' filter, Today's done lines and Activity say "Writer" too; Who's on it's count column is "Questions". A library entry's, a fact's and a subject area's owner keep the word (GLOSSARY.md).
 - **Change on Who's on it.** Once anyone is set, the card shows Change beside Assign questions; it opens the same dialog as the More menu's "Change deal owner, lead or writer".
@@ -1818,3 +1821,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **The quiet timer.** A note is a write, so a run with one to make writes even when nothing else changed; a record already noted isn't noted again.
 - Read only toward the CRM. No migration, no schema change; one event type (`crm.future_held`, coordinator-approved). No Ask change (Ask doesn't run the sync).
 - `src/lib/rfp/{zoho-import.ts,delete.ts}`, `src/lib/crm/sync.ts`, `src/lib/domain/enums.ts`, `src/lib/activity/events.ts` and the import's tests.
+
+## D-301 · 2026-10-26 · An RFP's deal owner is the CRM deal's owner, kept current by the sync
+- **Why.** Nikki (26 Oct): New Jersey Natural Gas showed her as deal owner though the CRM deal is Ryan Mirabedini's. The import set Signet's deal owner from the CRM record's owner, whoever made the record (Nikki on most), not the deal owner. The RFP's own Deal Owner field couldn't help: it is a multi-user lookup, which the CRM leaves out of a record list, so the sync never saw it, and D-242's letter quietly fell back to the lead. And an RFP worked here only took blanks from the CRM, so a later change in the CRM never reached it.
+- **What changes.** The sync reads each linked deal's Owner with its stage (D-138) and keeps it as "Deal Owner" on the stored row; the drawer's "Deal owner" and the letter's TSI contact read it from there. That person is the RFP's deal owner, matched to People and added when new, on every CRM-linked RFP, worked here or not, since the CRM owns the deal owner. The Settings › CRM preview names each change ("Deal owner Nikki Parker → Ryan Mirabedini, as the CRM says") and each lands as `rfp.owner_assigned` by the sync, with `source: "crm"`.
+- **A person's choice.** Someone who sets the deal owner here keeps it until the CRM's deal owner changes; then the CRM's wins. A stored row from before this ships has no "Deal Owner" to compare, so the first sync counts it as unchanged and the choice holds. A record with no linked deal, or a deal owned by a system user, leaves the RFP's deal owner as it is; nothing is blanked.
+- **Live data.** On 26 Oct, 83 of the 95 RFPs with a linked deal named someone else (44 of them open), all set by the old mapping; 3 linked RFPs carry a person's choice and it already matches the CRM. The first sync's preview shows every linked row once as an update, because the stored rows gain the Deal Owner cell; only those 83 change owner. The first sync after this ships changes them; Connor approved that on 26 Oct.
+- No migration, no schema change, no CRM write, no Ask change.
+- `src/lib/crm/zoho.ts`, `src/lib/rfp/zoho-import.ts` and their tests.
