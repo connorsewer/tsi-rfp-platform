@@ -156,7 +156,7 @@ export function Breadcrumb() {
                 {rfpCrumb ? (
                   <>
                     <span className="truncate sm:[[data-rfp-title-out]_&]:hidden sm:[[data-rfp-tucked]_&]:hidden">{crumb.label}</span>
-                    <span className="hidden truncate sm:[[data-rfp-title-out]_&]:inline sm:[[data-rfp-tucked]_&]:inline">{rfpFull}</span>
+                    <span title={rfpFull ?? undefined} className="hidden truncate sm:[[data-rfp-title-out]_&]:inline sm:[[data-rfp-tucked]_&]:inline">{rfpFull}</span>
                   </>
                 ) : (
                   <span className="truncate">{crumb.label}</span>
