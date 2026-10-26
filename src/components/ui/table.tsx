@@ -299,9 +299,9 @@ function TableHead({
       )}
       {...props}
     >
-      {/* The usual value goes on its own quiet line under the name, whole: a narrow column cuts it with an ellipsis, never mid-word. */}
+      {/* The usual value goes on its own quiet line under the name, "Usually Narrative", whole: a narrow column cuts it with an ellipsis, never mid-word. */}
       {norm ? <span className="block truncate">{children}</span> : children}
-      {norm && <span className="block truncate text-tertiary" title={`Most rows: ${norm}`}>{norm}</span>}
+      {norm && <span className="block truncate text-tertiary" title={`Most rows: ${norm}`}>Usually {norm}</span>}
     </th>
   )
 }
