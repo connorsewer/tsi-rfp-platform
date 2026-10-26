@@ -48,14 +48,18 @@ export function RfpDrawer({
   brief,
   read,
   record,
+  move,
 }: {
   rfpId: string;
   brief: RfpBrief;
   read?: ChainJob | null;
   /** D-290: the facts the header's line used to carry, in words: the deadline on both clocks, the deal owner, the decision. */
   record?: Array<{ label: string; value: string; muted?: boolean }>;
+  /** D-289: the header's Your move. When nothing on Files, Fields or Requirements needs the person, it is what does. */
+  move?: { title: string; href: string } | null;
 }) {
   const zone = useZone();
+  const needs = brief.confirm.length > 0 ? brief.confirm : move ? [{ title: move.title, detail: "", href: move.href }] : [];
   const [param, setParam] = useQueryState("rfp");
   const open = param === "1";
   const root = `/rfps/${rfpId}`;
@@ -94,14 +98,14 @@ export function RfpDrawer({
 
           <section aria-label="Needs confirming" className="flex flex-col gap-2 border-b border-border px-5 py-4">
             <h3 className="text-table font-semibold">Needs you</h3>
-            {brief.confirm.length === 0 ? (
+            {needs.length === 0 ? (
               <p className="flex items-center gap-1.5 text-table text-muted-foreground">
                 <CircleCheck aria-hidden className="size-3.5" />
                 Nothing needs you.
               </p>
             ) : (
               <ul className="flex flex-col gap-1.5">
-                {brief.confirm.map((c) => (
+                {needs.map((c) => (
                   <li key={c.href + c.title}>
                     <Link href={c.href} onClick={close} className="group flex flex-col rounded-sm px-2 py-1.5 -mx-2 outline-none hover:bg-muted focus-visible:focus-ring">
                       <span className="flex items-center gap-1.5 text-table font-semibold">
