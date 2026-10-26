@@ -648,7 +648,7 @@ export function RequirementsView({
                 </TableHead>
               )}
               {varies.response && (
-                <TableHead hide="3xl" className="w-[128px]" norm={norm.response}>
+                <TableHead hide="5xl" className="w-[128px]" norm={norm.response}>
                   Response
                 </TableHead>
               )}
@@ -765,7 +765,7 @@ export function RequirementsView({
                     </TableCell>
                   )}
                   {varies.response && (
-                    <TableCell hide="3xl" className="max-w-0 truncate whitespace-nowrap">
+                    <TableCell hide="5xl" className="max-w-0 truncate whitespace-nowrap">
                       {r.kind === "heading" ? null : (
                         <TableNorm quiet usual={r.response === usual.response} word={responseWord(r.response)}>
                           {responseWord(r.response)}
