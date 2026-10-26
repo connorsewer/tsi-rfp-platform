@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ASK_HAND_BUILT, FLAT_SECTIONS, HAND_BUILT_CARDS, OFF_SYSTEM_COLOURS, OWN_CARD_COMPONENTS, PAGE_COVERAGE, RAW_SHADOWS } from "./v2-coverage";
+import { ASK_HAND_BUILT, BARE_SECTIONS, FLAT_SECTIONS, HAND_BUILT_CARDS, OFF_SYSTEM_COLOURS, OWN_CARD_COMPONENTS, PAGE_COVERAGE, RAW_SHADOWS } from "./v2-coverage";
 
 /**
  * D-206 everywhere (DESIGN.md, "The screen rules"): every page says whether it wears the visual system,
@@ -95,6 +95,10 @@ describe("design v2 coverage", () => {
 
   it("puts sections in cards, not straight on the panel", () => {
     expect(offenders((text) => /<SectionHeading[\s>]/.test(text))).toEqual([...FLAT_SECTIONS].sort());
+  });
+
+  it("draws bare sections only on the pages that moved to them", () => {
+    expect(offenders((text) => /from "@\/components\/tsi\/section"/.test(text))).toEqual([...BARE_SECTIONS].sort());
   });
 
   it("takes every colour from the theme", () => {

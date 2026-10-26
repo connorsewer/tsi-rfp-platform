@@ -1,5 +1,6 @@
 import type { RunChart } from "@/lib/rfp/overview";
 import { Card } from "@/components/tsi/card";
+import { Section } from "@/components/tsi/section";
 import { RunPlot } from "./run-plot";
 
 /**
@@ -28,9 +29,10 @@ export function RunChartView({ run, closed, planHref }: { run: RunChart; closed:
   const title = closed ? "How it ran" : "How far along";
   if (runHeld(run))
     return (
-      <Card id="ov-run" title={title} bodyClassName="px-4 py-3">
+      // One line is never wrapped in a card (rule 4): held, the run is a bare section.
+      <Section id="ov-run" title={title}>
         <RunSentence run={run} />
-      </Card>
+      </Section>
     );
   return (
     <Card id="ov-run" title={title} bodyClassName="flex flex-col gap-3 p-4 @xl:p-5">

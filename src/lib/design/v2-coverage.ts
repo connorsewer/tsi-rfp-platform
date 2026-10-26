@@ -94,6 +94,18 @@ export const ASK_HAND_BUILT: string[] = ["components/ask/turn-view.tsx"];
 /** A component of its own named `Card`: one card component draws every card. */
 export const OWN_CARD_COMPONENTS: string[] = [];
 
+/**
+ * DESIGN.md rule 4 (v3, PR 4): the files that draw a bare `Section` or a `Well` (src/components/tsi/section.tsx). Pages
+ * move to bare sections one at a time, starting with Overview; a page joins this list in the PR that moves it.
+ */
+export const BARE_SECTIONS: string[] = [
+  "components/rfp/overview/brief.tsx",
+  "components/rfp/overview/measures.tsx",
+  "components/rfp/overview/next-done.tsx",
+  "components/rfp/overview/noticed.tsx",
+  "components/rfp/overview/run-chart.tsx",
+];
+
 /** Sections laid straight on the panel under a `SectionHeading`, where v2 puts each unit of work in a card. */
 export const FLAT_SECTIONS: string[] = [];
 

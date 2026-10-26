@@ -173,6 +173,15 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 | text-figure-lg | `30px` |
 | text-figure-lg--line-height | `36px` |
 | text-figure-lg--letter-spacing | `-0.015em` |
+| text-lead | `24px` |
+| text-lead--line-height | `30px` |
+| text-lead--letter-spacing | `-0.015em` |
+| text-lead-sm | `21px` |
+| text-lead-sm--line-height | `27px` |
+| text-lead-sm--letter-spacing | `-0.012em` |
+| text-figure-sm | `22px` |
+| text-figure-sm--line-height | `28px` |
+| text-figure-sm--letter-spacing | `-0.01em` |
 
 ### Radius
 
