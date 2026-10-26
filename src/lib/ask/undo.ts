@@ -15,6 +15,7 @@ import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
 import { DESTINATION_REVERSERS } from "@/lib/extract/destinations";
 import { HEADING_PRINT_REVERSERS } from "@/lib/extract/heading-print";
+import { MATRIX_REVERSERS } from "@/lib/export/matrix";
 import { EXHIBIT_PLACE_REVERSERS } from "@/lib/exhibits/exhibit-place";
 import { FORM_REVERSERS } from "@/lib/extract/form-edit";
 import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
@@ -76,6 +77,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...GATE_REVERSERS,
   ...DESTINATION_REVERSERS,
   ...HEADING_PRINT_REVERSERS,
+  ...MATRIX_REVERSERS,
   ...EXHIBIT_PLACE_REVERSERS,
   ...FORM_REVERSERS,
   ...DRAFTING_REVERSERS,

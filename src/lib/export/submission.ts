@@ -13,6 +13,7 @@ import { carryQuietly } from "@/lib/library/carry";
 import { personnelStates } from "@/lib/library/key-personnel";
 import { onlyWhen } from "@/lib/extract/listed-forms";
 import { complianceMatrix } from "./compliance-matrix";
+import { buyerMatrix } from "./matrix";
 import { asksChecklistRow } from "./proposal/asks";
 import { finalQaStatus, questionApproval } from "./final-qa";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -269,6 +270,24 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           },
         ]
       : []),
+    // D-298: a matrix the response carries prints every row's place or approved notes, and a Comply on each.
+    ...(() => {
+      const m = buyerMatrix(db, rfp_id);
+      if (!m.settings.on) return [];
+      const printing = m.rows.filter((r) => r.print);
+      const unset = printing.filter((r) => !r.comply).length;
+      const parts = [m.notes_open ? `${m.notes_open === 1 ? "1 row needs" : `${m.notes_open} rows need`} approved notes` : null, unset ? `${unset === 1 ? "1 row has" : `${unset} rows have`} no Comply` : null].filter(Boolean);
+      return [
+        {
+          key: "printed_matrix",
+          label: "Every row of the compliance matrix says where it's answered and what Comply says",
+          ok: parts.length === 0,
+          blocking: true,
+          detail: parts.length ? `${parts.join("; ")}. Unapproved notes don't print.` : `All ${printing.length} printing rows are answered, with Comply set.`,
+          lines: [{ text: "Open the compliance matrix", href: `/rfps/${rfp_id}/drafting/matrix` }],
+        },
+      ];
+    })(),
     // D-269 (Nikki, 10-21): "check against the text" on the final checklist. Signet's read, so advisory and never blocking.
     ...(() => {
       const row = asksChecklistRow(db, rfp_id);

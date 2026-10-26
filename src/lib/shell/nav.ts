@@ -84,6 +84,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
   library: "Library used",
   registry: "Facts registry",
   proposal: "Proposal",
+  matrix: "Compliance matrix",
   review: "Expert questions",
   export: "Submit",
   submission: "Checklist",
