@@ -18,7 +18,7 @@ import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
-import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, type RequirementKind, type SplitInput } from "./edit";
+import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, type RequirementKind, type SplitInput } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
@@ -152,6 +152,25 @@ export function kindsPreview(db: Db, i: { rfp_id: string; requirement_ids: strin
   return {
     says: `Mark ${moving.length === 1 ? named(moving[0]) : count(moving.length, "requirement")} ${kindWords(i.kind, level)}${held.length ? `; ${held.length} stay${held.length === 1 ? "s" : ""} a question` : ""}`,
     shows: { requirements: moving.map(named), kind: kindWords(i.kind, level), stay: held.map(named) },
+    versions: Object.assign({}, ...found.map(rowVersion)),
+    from: "buyer_file",
+  };
+}
+
+/** D-306: several rows' "How required" at once. A heading keeps its own. */
+export function levelsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; mandatory_level: string }): Preview {
+  if (!(Object.keys(LEVEL_WORDS) as string[]).includes(i.mandatory_level)) return nope("Pick how required they are.");
+  const ids = [...new Set(i.requirement_ids)];
+  const rows = ids.map((id) => rowOf(db, i.rfp_id, id));
+  if (!ids.length || rows.some((r) => !r)) return nope(NO_ROW);
+  const found = rows as Requirement[];
+  const headings = found.filter((r) => r.kind === "heading");
+  const moving = found.filter((r) => r.kind !== "heading" && r.mandatory_level !== i.mandatory_level);
+  const named_ = LEVEL_WORDS[i.mandatory_level as keyof typeof LEVEL_WORDS];
+  if (!moving.length) return nope(headings.length === found.length ? "Nothing changed: headings keep their own How required." : `Nothing changed: ${ids.length === 1 ? "it is" : "they are"} already ${named_}.`);
+  return {
+    says: `Set ${moving.length === 1 ? named(moving[0]) : count(moving.length, "requirement")} to ${named_}`,
+    shows: { requirements: moving.map(named), how_required: named_, before: moving.map((r) => `${named(r)}: ${LEVEL_WORDS[r.mandatory_level]}`) },
     versions: Object.assign({}, ...found.map(rowVersion)),
     from: "buyer_file",
   };

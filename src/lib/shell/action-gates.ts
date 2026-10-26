@@ -292,6 +292,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     splitRowAction: ["writer"],
     unsplitRowAction: ["writer"],
     joinRowsAction: ["writer"],
+    setLevelsAction: ["writer"],
     unjoinRowsAction: ["writer"],
     markGateAction: ["writer"],
     newExpertDocumentLinkAction: ["writer"],

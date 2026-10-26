@@ -273,6 +273,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-295 | 2026-10-24 | DESIGN.md v3: a short constitution of twelve rules, patterns in their own files, frozen for 30 days | here | Supersedes the twenty rules of D-198, D-206 |
 | D-296 | 2026-10-26 | A future RFP deleted here comes in once the CRM says it's live | here | Amends D-145, D-266 |
 | D-301 | 2026-10-26 | An RFP's deal owner is the CRM deal's owner, kept current by the sync | here | Amends D-242, D-268 |
+| D-306 | 2026-10-26 | How required on many picked rows at once, from the pick bar | here | Extends D-282 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1829,3 +1830,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Live data.** On 26 Oct, 83 of the 95 RFPs with a linked deal named someone else (44 of them open), all set by the old mapping; 3 linked RFPs carry a person's choice and it already matches the CRM. The first sync's preview shows every linked row once as an update, because the stored rows gain the Deal Owner cell; only those 83 change owner. The first sync after this ships changes them; Connor approved that on 26 Oct.
 - No migration, no schema change, no CRM write, no Ask change.
 - `src/lib/crm/zoho.ts`, `src/lib/rfp/zoho-import.ts` and their tests.
+
+## D-306 · 2026-10-26 · How required on many picked rows at once, from the pick bar
+- **Why.** Nikki's team set NJ's Section 8 bullets to Mandatory one row at a time: the edit dialog says to use Mark as for picked rows, but Mark as sets only the kind (Connor, 26 Oct: "add that How required to multiple rows at once").
+- **What.** The Requirements pick bar gains a second menu, "How required", beside Mark as: Mandatory, Scored, Requested, Informational, Unknown, worded as the rows show them. It sets every picked row that isn't a heading; the toast says how many changed, how many already were that, and how many headings kept their own, with Undo that puts each row back to its own value. On a phone both lists share Mark as's one bottom sheet (D-287), each row a 44 px press.
+- **What it moves.** Mandatory decides which rows the Submit compliance matrix checks (D-030) and so what blocks Submit and Final QA sign-off; gate suggestions read it only when Signet reads a file, so a change here adds or takes off no gate.
+- **Ask.** New act `requirement_set_levels` (show: Ask puts it on a card a person presses, since it moves what blocks Submit; Undo this turn reverses it; S2-135, red team R-303). Each row's change is its own `requirement.edited` event, as one Edit makes, so a re-read keeps it; Undo appends events and never clears the record of who set it.
+- No migration, no schema change, no new event type.
+- `src/lib/extract/{edit.ts,requirement-actions.ts,requirement-previews.ts}`, `src/components/extract/{requirement-edit.tsx,requirements-view.tsx}`, `src/app/rfps/[rfp_id]/requirements/`, `src/lib/tour/help.ts` and their tests.
