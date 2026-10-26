@@ -2,14 +2,14 @@
 
 import { Optional } from "@/components/tsi/form-field";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { ActFooter, choiceClass, FIELD_LABEL, HELP, LEGEND, RADIO, useMoveOn } from "@/components/tsi/human-act";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { PAST_DEADLINE_CHOICES, PAST_DEADLINE_HINTS, type PastDeadlineChoice } from "@/lib/rfp/past-deadline-choices";
 import { ActBar, DetailScroll } from "./act-parts";
 import { FormError } from "@/components/tsi/form-error";
+import { useHeld, useRestore, useUndo } from "@/components/shell/undo";
 
 const DONE: Record<PastDeadlineChoice, string> = { sent: "Marked as sent", withdrawn: "Closed as withdrawn", no_bid: "Closed as not bid" };
 
@@ -34,12 +34,17 @@ export function PastDeadlineForm({
   const [choice, setChoice] = useState<PastDeadlineChoice | "">("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
   const router = useRouter();
-  const moveOn = useMoveOn<{ choice: PastDeadlineChoice | ""; note: string }>((d) => {
+  const restore = (d: { choice: PastDeadlineChoice | ""; note: string }) => {
     setChoice(d.choice);
     setNote(d.note);
-  });
+  };
+  const moveOn = useMoveOn(restore);
+  // Off Today the record waits behind the same Undo toast (rule 7); Undo puts the choice back.
+  const { hold } = useUndo();
+  const key = `past-deadline:${rfpId}`;
+  useRestore(inline ? key : null, restore);
+  const held = useHeld(key);
 
   const fields = (
     <>
@@ -72,19 +77,23 @@ export function PastDeadlineForm({
         setError(null);
         if (moveOn.record(() => settle(formData), { what: choice ? DONE[choice] : undefined, data: { choice, note } })) return;
         // Off Today there is no next item to move on to: record here, and the page shows what changed.
-        start(async () => {
-          const r = await settle(formData);
-          if (!r.ok) return setError(r.message);
-          toast(r.message);
-          router.refresh();
+        hold({
+          key,
+          message: choice ? DONE[choice] : "Recorded",
+          back: window.location.pathname,
+          data: { choice, note },
+          commit: () => settle(formData),
+          onCommitted: () => router.refresh(),
         });
       }}
     >
       <input type="hidden" name="rfp_id" value={rfpId} />
-      {inline ? (
+      {inline && held ? (
+        <p className={HELP}>{choice ? DONE[choice] : "Recorded"}. Undo stays on the message for a few seconds.</p>
+      ) : inline ? (
         <>
           {fields}
-          <ActFooter act="Record" actorName={actorName} pending={pending} missing={choice ? null : "Pick what happened."} error={error} />
+          <ActFooter act="Record" actorName={actorName} pending={false} missing={choice ? null : "Pick what happened."} error={error} />
         </>
       ) : (
         <>

@@ -244,7 +244,12 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       )}
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         {/* X-14: the page's one primary is Authorize submission in its card. The rail only routes (a link). */}
-        {next && canWrite && (!pastSubmission || page.next === "record_outcome") && <TextLink href={next.href}>{next.label}</TextLink>}
+        {overdue && signed.role !== "super_admin" ? (
+          // Cohesion D1 (Design): the act is a super admin's, so the rail says who it waits on and links nowhere.
+          <p className="text-meta text-pretty">Waiting on a super admin: say what happened</p>
+        ) : (
+          next && canWrite && (!pastSubmission || page.next === "record_outcome") && <TextLink href={next.href}>{next.label}</TextLink>
+        )}
         <p className="text-meta text-pretty text-muted-foreground">This app never submits. A person does, and this page is the record of it.</p>
       </div>
     </>
@@ -259,7 +264,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         <div className="flex flex-col gap-card-gap">
         {overdue && (
           <Section n={1} id="s-sent" title="Did this go out?">
-            <Quiet>The deadline was {formatDateTime(rfp.submission_deadline!)}, and the app still has this RFP at {label(rfp.lifecycle_state).toLowerCase()}. Say what happened, and its fields, gates and answers stop asking for work.</Quiet>
+            {/* The header already says the deadline on both clocks (D-053), so this line doesn't repeat it on one. */}
+            <Quiet>The deadline has passed, and the app still has this RFP at {label(rfp.lifecycle_state).toLowerCase()}. Once you say what happened, its fields, gates and answers stop asking for work.</Quiet>
             {signed.role === "super_admin" ? (
               <PastDeadlineForm inline rfpId={rfp_id} actorName={me} settle={settlePastDeadlineAction} />
             ) : (
