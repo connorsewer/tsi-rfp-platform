@@ -25,7 +25,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
   const you = { id: signed.actorId, name: `${signed.name} (you)`, department: null };
   const owners = canWrite ? [you, ...getDb().select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all()] : [];
   // D-302: a question's Writer comes from the writing team; an instruction's person and an expert can be anyone.
-  const writers = canWrite ? [you, ...writingTeam(getDb())] : [];
+  const writers = canWrite ? [you, ...writingTeam(getDb()).filter((p) => p.id !== signed.personId)] : [];
   // D-270: the files and sections sent whole to experts, and, for a writer, what Send to an expert can send.
   const docs = documentStatuses(getDb(), rfp_id).map((d) => ({
     id: d.document.expert_document_id,

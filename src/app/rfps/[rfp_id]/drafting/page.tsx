@@ -175,7 +175,7 @@ export default async function WriteAnswersPage({
   // A viewer reads the answers; every act on them is a writer's (ListActs says so once).
   // The actor can take questions themself; that is what the Mine filter matches.
   // D-302: a question's Writer comes from the writing team, never an expert.
-  const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...writingTeam(db)];
+  const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...writingTeam(db).filter((p) => p.id !== signed.personId)];
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
 
   // The list's filter can fold into a select, so the exception a person must see stays on the count line.

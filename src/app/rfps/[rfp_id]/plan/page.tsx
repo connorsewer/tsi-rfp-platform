@@ -317,7 +317,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               total={load.questions}
               unassigned={load.unowned}
               sections={sections}
-              people={[{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...writingTeam(db)]}
+              people={[{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...writingTeam(db).filter((p) => p.id !== signed.personId)]}
               assignGroup={assignOwnerGroup}
               undoGroup={undoOwnerGroup}
               primary={!(canSetTier && !tier && !closed) && !!(rfp.opportunity_owner_id || rfp.rfp_lead_id)}
