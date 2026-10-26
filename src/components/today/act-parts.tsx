@@ -91,7 +91,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
 export function ActBar({ actor, note, after, children }: { actor: string; note?: React.ReactNode; after?: React.ReactNode; children?: React.ReactNode }) {
   return (
     // A band pinned under the scrolling detail, so the act stays in reach; its row keeps the form's measure.
-    <div className="shrink-0 border-t border-border bg-surface px-6 py-2.5 @max-xl:px-4 @max-xl:[&_kbd]:hidden">
+    <div className="shrink-0 border-t border-border bg-surface px-(--gutter) py-2.5 @max-xl:[&_kbd]:hidden">
       <ActStack className="max-w-3xl gap-1.5" records={note ? <p className="text-table text-muted-foreground">{note}</p> : <RecordsAs actorName={actor} note={after} />}>
         {children}
       </ActStack>
@@ -102,7 +102,7 @@ export function ActBar({ actor, note, after, children }: { actor: string; note?:
 export function DetailScroll({ children }: { children: React.ReactNode }) {
   // One measure for the head, the explanation and the form, so their right edges line up.
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-6 @max-xl:px-4">
+    <div className="min-h-0 flex-1 overflow-y-auto px-(--gutter) pt-5 pb-6">
       <div className="max-w-3xl">{children}</div>
     </div>
   );

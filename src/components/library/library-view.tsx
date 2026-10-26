@@ -443,7 +443,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
 
   return (
     <div data-bleed className="@container/library flex min-h-full flex-col">
-      <div className="@container flex flex-col gap-5 px-6 pt-5 pb-4 @max-xl:gap-4 @max-xl:px-4">
+      <div className="@container flex flex-col gap-5 px-(--gutter) pt-5 pb-4 @max-xl:gap-4">
         <PageHeader
           title="Entries"
           meta={
@@ -498,14 +498,14 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
       </div>
 
       {total === 0 ? (
-        <div className="px-6">
+        <div className="px-(--gutter)">
           <EmptyState icon={BookOpen} hue="orchid" variant="panel" title="The library is empty" body="In More above, Upload from Word brings in the answer library and New entry adds one answer at a time." />
         </div>
       ) : (
         <div className="flex-1 border-t border-border">
           <div className="@container min-w-0">
             {picked.size > 0 ? (
-              <div role="toolbar" aria-label="Change the picked entries" className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface bg-linear-to-r from-selection/40 to-selection/40 px-3 text-table @xl:sticky @xl:top-0">
+              <div role="toolbar" aria-label="Change the picked entries" className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface bg-linear-to-r from-selection/40 to-selection/40 px-(--gutter) text-table @xl:sticky @xl:top-0">
                 {pickAllBox}
                 {searchBox(true)}
                 <span aria-live="polite" className="truncate font-semibold">
@@ -561,7 +561,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
             ) : (
             // On a narrow table the search takes the toolbar's first row and the rest wraps under it.
             // From a tablet's width up the toolbar stays put while the list scrolls, so Search is always one move away.
-            <div className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface px-3 text-table text-muted-foreground @xl:sticky @xl:top-0 @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-x-1 @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
+            <div className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface px-(--gutter) text-table text-muted-foreground @xl:sticky @xl:top-0 @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-x-1 @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
               {pickAllBox}
               <ViewMenu
                 list={p.list}
@@ -650,7 +650,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
             <FilterChips counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={() => void setP({ shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null })} />
             {view.length === 0 ? (
               <EmptyState icon={Search} hue="orchid"
-                className="px-4 py-6"
+                className="px-(--gutter) py-6"
                 title={
                   hitMap
                     ? `No entries match “${p.q}”${anyFilter ? " with these filters" : ""}.`

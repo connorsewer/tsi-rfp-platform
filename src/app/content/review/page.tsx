@@ -81,7 +81,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
       list={
         <>
         <PageHeader
-          className="px-4 pt-5 pb-3"
+          className="px-(--gutter) pt-5 pb-3"
           title="To review"
           meta={
             <>
@@ -116,7 +116,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
           }
         />
         <ol className="min-h-0 flex-1 overflow-y-auto border-t border-border @max-3xl/bench:max-h-64">
-          {start > 0 && <li className="px-4 py-2 text-meta text-tertiary">{fmt(start)} before this</li>}
+          {start > 0 && <li className="px-(--gutter) py-2 text-meta text-tertiary">{fmt(start)} before this</li>}
           {shown.map((r) => (
             <li key={r.id}>
               <QueueRow
@@ -136,7 +136,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               />
             </li>
           ))}
-          {start + WINDOW < ids.length && <li className="px-4 py-2 text-meta text-tertiary">{fmt(ids.length - start - WINDOW)} more after these</li>}
+          {start + WINDOW < ids.length && <li className="px-(--gutter) py-2 text-meta text-tertiary">{fmt(ids.length - start - WINDOW)} more after these</li>}
         </ol>
         </>
       }

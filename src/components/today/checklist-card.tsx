@@ -45,7 +45,7 @@ export function ChecklistCard({
   const done = steps.filter((s) => s.done).length;
   if (hidden || done === steps.length) return null;
   return (
-    <section aria-labelledby={id} className={bare ? undefined : "border-b border-border px-4 py-4"}>
+    <section aria-labelledby={id} className={bare ? undefined : "border-b border-border px-(--gutter) py-4"}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <h2 id={id} className={cn("text-table font-semibold", bare && "sr-only")}>

@@ -273,6 +273,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-295 | 2026-10-24 | DESIGN.md v3: a short constitution of twelve rules, patterns in their own files, frozen for 30 days | here | Supersedes the twenty rules of D-198, D-206 |
 | D-296 | 2026-10-26 | A future RFP deleted here comes in once the CRM says it's live | here | Amends D-145, D-266 |
 | D-301 | 2026-10-26 | An RFP's deal owner is the CRM deal's owner, kept current by the sync | here | Amends D-242, D-268 |
+| D-307 | 2026-10-26 | One page edge: every page starts 28 px from the work panel, left-aligned at every width (Connor) | here | Amends P6 (audit U3-28) |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1829,3 +1830,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Live data.** On 26 Oct, 83 of the 95 RFPs with a linked deal named someone else (44 of them open), all set by the old mapping; 3 linked RFPs carry a person's choice and it already matches the CRM. The first sync's preview shows every linked row once as an update, because the stored rows gain the Deal Owner cell; only those 83 change owner. The first sync after this ships changes them; Connor approved that on 26 Oct.
 - No migration, no schema change, no CRM write, no Ask change.
 - `src/lib/crm/zoho.ts`, `src/lib/rfp/zoho-import.ts` and their tests.
+
+## D-307 · 2026-10-26 · One page edge: every page starts 28 px from the work panel, left-aligned at every width (Connor)
+- **Why.** Connor (26 Oct), on UCLA's Draft tabs: Answers, Document and Facts registry each started their content at a different left edge. An audit of all 44 pages at 1,280, 1,920 and 400 px found the cause: the RFP frame's gutter (`px-rfp`, P6) grew on a screen wider than about 1,750 px, so the header, stage bar and card pages moved into a centred 96rem column while edge-to-edge pages (Answers, Requirements, Fields, Library used, Facts registry, Activity, Review's lists) stayed at 28 px. List columns also started at 12 to 20 px, Intake and Library › Entries at 24, Overview and Draft's answer centred themselves. Phones were already consistent.
+- **Decision.** Connor picked left-aligned over a centred column for every page, from real-screen mockups (22:28Z): every page, in the RFP frame and in the places, starts 28 px from the work panel at every width (16 on a phone and in a pane under 36rem). Tables run to the panel's edge; card pages stop at `content-max` and leave the space on the right.
+- **How.** One CSS variable, `--gutter` (globals.css), and parts use `px-(--gutter)`, never a width of their own: the workbench list column and detail pane (Today, Library › To review, an intake item, Review), Draft's answer list and its answer, Intake, Library › Entries. `px-rfp` is 28 px flat. `tests/e2e/edges.spec.ts` checks every page's title and content edge at 1,280, 1,920 and 390 px. The rule is in `docs/ui/patterns/layout.md`.
+- **Still to come (same decision, PR 2).** One gap of 20 px under the tabs on every page (edge-to-edge toolbars use 16 today) and one section gap (16, 24 and 32 px in use; the 40 px token is unused); it waits on the open PRs that touch those toolbars.
+- No migration, no schema change, no Ask change.

@@ -880,7 +880,7 @@ export function SmeQuestions({
                 counts the same rows as All, or no rows, is not drawn; with no track the count holds the row, so the act never stands alone. */}
             {(tracks.length > 1 || toolbar) && (
               <ListToolbar
-                className="shrink-0 px-3 py-2 [--bar-gutter:0.75rem]"
+                className="shrink-0 px-(--gutter) py-2 [--bar-gutter:var(--gutter)]"
                 filters={
                   tracks.length > 1 ? (
                     <Segmented
@@ -905,7 +905,7 @@ export function SmeQuestions({
               className="min-h-0 flex-1 overflow-y-auto border-t border-border"
             >
               {shown.length === 0 && (
-                <li className="px-4 py-6 text-table text-muted-foreground">
+                <li className="px-(--gutter) py-6 text-table text-muted-foreground">
                   {empty}{" "}
                   <button
                     type="button"
@@ -925,7 +925,7 @@ export function SmeQuestions({
                       aria-current={on || undefined}
                       onClick={() => void setP({ q: r.id })}
                       className={cn(
-                        "flex w-full flex-col gap-0.5 border-b border-border px-4 py-2 text-left text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
+                        "flex w-full flex-col gap-0.5 border-b border-border px-(--gutter) py-2 text-left text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
                         on && "row-selected hover:bg-surface-selected",
                       )}
                     >
@@ -952,7 +952,7 @@ export function SmeQuestions({
               id="sme-detail"
               tabIndex={-1}
               aria-labelledby="sme-subject"
-              className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-8 outline-none @3xl/bench:px-6 @max-3xl/bench:flex-none @max-3xl/bench:overflow-visible"
+              className="min-h-0 flex-1 overflow-y-auto px-(--gutter) pt-5 pb-8 outline-none @max-3xl/bench:flex-none @max-3xl/bench:overflow-visible"
             >
               <div className="flex max-w-3xl flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
