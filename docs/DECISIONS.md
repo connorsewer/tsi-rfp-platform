@@ -272,6 +272,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-294 | 2026-10-24 | The title hand-off of D-285 runs at every width | here | Follows D-285 |
 | D-295 | 2026-10-24 | DESIGN.md v3: a short constitution of twelve rules, patterns in their own files, frozen for 30 days | here | Supersedes the twenty rules of D-198, D-206 |
 | D-296 | 2026-10-26 | A future RFP deleted here comes in once the CRM says it's live | here | Amends D-145, D-266 |
+| D-303 | 2026-10-26 | Library › Facts gets "Add a fact" for a super admin | here | Follows D-101 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1818,3 +1819,9 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **The quiet timer.** A note is a write, so a run with one to make writes even when nothing else changed; a record already noted isn't noted again.
 - Read only toward the CRM. No migration, no schema change; one event type (`crm.future_held`, coordinator-approved). No Ask change (Ask doesn't run the sync).
 - `src/lib/rfp/{zoho-import.ts,delete.ts}`, `src/lib/crm/sync.ts`, `src/lib/domain/enums.ts`, `src/lib/activity/events.ts` and the import's tests.
+
+## D-303 · 2026-10-26 · Library › Facts gets "Add a fact" for a super admin
+- **Why.** Thursday's library hour (29 Oct) settles TSI facts with Nikki's team: the founding year ("since 1970"), the SOC 1/2 and PCI DSS report dates, insurance. The registry had 23 facts and no home for these. A fact could be added only from a figure the library already states in three or more answers (D-101's proposals) or from a proposal on a gate (D-194), so a fact the library states in words, or in fewer answers, had no way in. Connor approved the library polish on 26 Oct.
+- **What changes.** Library › Facts has an "Add a fact" button at the end of its toolbar, for a super admin only. Its dialog asks for the fact's name, its value and where the value comes from, with an optional unit and owner. It writes through `addFact` (the path proposals already use): a verified fact as of today, confirmed by the person, with `fact.added` on the record. Every draft's number check reads it from then on; library answers link to it when the facts check next reads them. A name the registry already has is refused, with the one to change instead. Add never greys out: it says beside each field what is missing.
+- **No Ask way by design.** Adding a fact is a super admin's word on TSI's record, so it is in parity's `ASK_EXCLUDED`, like approving a policy value. Ask's reads of the registry are unchanged, so no replays move.
+- No migration, no schema or enum change. `src/app/content/facts/{actions.ts,page.tsx}`, `src/components/write/{add-fact.tsx,facts-registry.tsx}`, `src/lib/actions/parity.ts`, `src/lib/shell/action-gates.ts`.
