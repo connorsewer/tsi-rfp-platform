@@ -11,6 +11,7 @@ import { portfolioRows } from "./portfolio";
 import { inView, lifecycleFacts } from "./portfolio-views";
 import { closeRfp } from "./close";
 import { deleteRfp } from "./delete";
+import { assignRfpOwners } from "./owner";
 import { updateRfpDetails, wallInput } from "./details";
 import { applyZohoImport, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
 import { trackedOnlyRfpIds } from "./crm-tracked";
@@ -299,6 +300,58 @@ describe("Zoho import", () => {
     // Deleted again once live, it stays out.
     del("900006");
     expect(planZohoImport(db, live.rows, live.headers).rows[0]).toMatchObject({ action: "skip", note: "Its RFP was deleted in the app" });
+  });
+
+  it("takes the deal owner from the CRM's Deal Owner, not whoever made the record, and keeps it current (D-301)", async () => {
+    const withOwner = (deal: string | null, rest: Row = {}) => ({ ...ROWS[5], "RFP Record Owner": "Pat Lead", ...rest, ...(deal === null ? {} : { "Deal Owner": deal }) });
+    const read = async (rows: Row[]) => {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("RFPs");
+      const headers = [...HEADERS, "Deal Owner"];
+      ws.addRow(headers);
+      for (const r of rows) ws.addRow(headers.map((h) => (r as Record<string, unknown>)[h] ?? null));
+      return readZohoExport(Buffer.from(await wb.xlsx.writeBuffer()));
+    };
+    const db = openDb(":memory:");
+    const ownerName = () => {
+      const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900006")).get()!;
+      return db.select().from(people).where(eq(people.person_id, rfp.opportunity_owner_id ?? "")).get()?.name ?? null;
+    };
+
+    // New: the Deal Owner, added to People, never the record owner.
+    const first = await read([withOwner("Sam Seller, Avery Analyst")]);
+    expect(first.rows[0].cells["Deal Owner"]).toBe("Sam Seller, Avery Analyst");
+    applyZohoImport(db, first.rows, "nikki.parker", first.headers);
+    expect(ownerName()).toBe("Sam Seller");
+    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900006")).get()!;
+
+    // An RFP set up before this read the record owner: the next sync fixes it, worked here or not.
+    db.insert(package_items).values({ rfp_id: rfp.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "nikki.parker", storage_reference: "x" }).run();
+    const pat = db.insert(people).values({ name: "Pat Lead" }).returning().get();
+    db.update(rfp_opportunities).set({ opportunity_owner_id: pat.person_id }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    const plan = planZohoImport(db, first.rows, first.headers);
+    expect(plan.rows[0]).toMatchObject({ action: "update", app_owned: true, deal_owner_change: { from: "Pat Lead", to: "Sam Seller" }, note: expect.stringContaining("Deal owner Pat Lead → Sam Seller") });
+    applyZohoImport(db, first.rows, "nikki.parker", first.headers);
+    expect(ownerName()).toBe("Sam Seller");
+    expect(planZohoImport(db, first.rows, first.headers).rows[0].action).toBe("unchanged");
+
+    // A person's choice here stands while the CRM's Deal Owner stays the same...
+    expect(assignRfpOwners(db, { rfp_id: rfp.rfp_id, owner: pat.person_id, lead: "", writer: "", actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(planZohoImport(db, first.rows, first.headers).rows[0].action).toBe("unchanged");
+    applyZohoImport(db, first.rows, "nikki.parker", first.headers);
+    expect(ownerName()).toBe("Pat Lead");
+
+    // ...and gives way when the CRM's changes.
+    const moved = await read([withOwner("Avery Q. Analyst")]);
+    applyZohoImport(db, moved.rows, "nikki.parker", moved.headers);
+    expect(ownerName()).toBe("Avery Q. Analyst");
+
+    // A CRM that names no deal owner, or a system user, leaves the RFP's alone.
+    for (const deal of [null, "ConsultJCDevTeam"]) {
+      const none = await read([withOwner(deal, { Status: "In Progress - Draft with Sales" })]);
+      applyZohoImport(db, none.rows, "nikki.parker", none.headers);
+      expect(ownerName()).toBe("Avery Q. Analyst");
+    }
   });
 
   it("matches an RFP already in the app by solicitation number instead of adding a second", async () => {
