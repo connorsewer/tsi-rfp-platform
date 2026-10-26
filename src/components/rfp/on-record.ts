@@ -9,7 +9,7 @@ export interface RecordRow {
   label: string;
   value: string;
   muted?: boolean;
-  /** The decision as a signed line (D-292): the word, then who recorded it, when, and over what. */
+  /** The decision as a signed line (D-292): the word, then who recorded it, when, and what the system suggested when it differed. */
   signed?: { word: string; id: string; name: string; line: string };
 }
 
@@ -31,7 +31,7 @@ export function onRecord(frame: RfpFrame, decidedAt?: string | null): RecordRow[
 }
 
 function decisionRow(decision: NonNullable<RfpFrame["decision"]>, name: string, at: string | null): RecordRow {
-  const over = decision.system_recommendation !== decision.decision ? `, over the suggestion to ${label(decision.system_recommendation).toLowerCase()}` : "";
+  const over = decision.system_recommendation !== decision.decision ? ` (the system suggested: ${label(decision.system_recommendation).toLowerCase()})` : "";
   const word = label(decision.decision);
   return {
     key: "decision",

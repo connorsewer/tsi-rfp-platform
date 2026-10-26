@@ -29,8 +29,8 @@ export function RunChartView({ run, closed, planHref }: { run: RunChart; closed:
   const title = closed ? "How it ran" : "How far along";
   if (runHeld(run))
     return (
-      // One line is never wrapped in a card (rule 4): held, the run is a bare section.
-      <Section id="ov-run" title={title}>
+      // One line is never wrapped in a card (rule 4): held, the run is a bare section, named as the counts' section is, since it stands in for it.
+      <Section id="ov-run" title={closed ? "Where it ended" : "Where it stands"}>
         <RunSentence run={run} />
       </Section>
     );

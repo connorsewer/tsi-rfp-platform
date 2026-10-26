@@ -15,7 +15,7 @@ export function yourMove(next: RfpOverview["next"]): NextItem | null {
 
 /**
  * DESIGN.md rule 3 (D-292, PR 4): the page's lead, the answer to "what needs me here?". The person's move leads at the
- * `lead` role, the largest type after the RFP's name, with its one primary act; blue marks it as theirs and the button
+ * `lead` role, the largest type on the page (above the RFP's 22 px name), with its one primary act; blue marks it as theirs and the button
  * stays ink. With no move of theirs the RFP's next open act leads, quiet, with a link; closed, the outcome does, signed.
  * The rest of their queue is Today's (app-map): the lead says how many more wait on this RFP and links there.
  */

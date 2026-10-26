@@ -180,7 +180,7 @@
   --text-figure-lg: 30px;
   --text-figure-lg--line-height: 36px;
   --text-figure-lg--letter-spacing: -0.015em;
-  /* D-292 (PR 4): a screen's lead, the answer to "what needs me here?", the largest type after the title (DESIGN.md rule 3); 21/27 on a phone */
+  /* D-292 (PR 4): a screen's lead, the answer to "what needs me here?", the largest type on the screen (DESIGN.md rule 3, PR 4); 21/27 on a phone */
   --text-lead: 24px;
   --text-lead--line-height: 30px;
   --text-lead--letter-spacing: -0.015em;
