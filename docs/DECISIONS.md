@@ -1820,7 +1820,6 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - `src/lib/rfp/{zoho-import.ts,delete.ts}`, `src/lib/crm/sync.ts`, `src/lib/domain/enums.ts`, `src/lib/activity/events.ts` and the import's tests.
 
 ## D-299 · 2026-10-26 · Sections keep their cards; only a screen's lead sits unboxed
-
 - **What.** Connor picked "Lead unboxed, sections keep boxes" on the card in the unified UI plan thread (10-26), over "Keep boxes everywhere" and "Bare sections, as planned". The cards give the app its structure, so DESIGN.md rule 4's bare sections are dropped: a section is a card, a `card-gap` apart, and a screen's lead (rule 3) is the one thing with no card. No card around a single line still holds: a held run with no counts is plain text under Overview's lead.
 - **Freeze.** It rewords rule 4 during the D-295 freeze, as the freeze allows: Connor ruled on it himself.
 - Overview (#789, unified plan PR 4) draws it first. `Section`, `Well` and the `BARE_SECTIONS` guard are gone; `patterns/containers.md`, `patterns/page-frame.md` and `pages/overview.md` say the same. PR 7's tables inside pages of sections stay in their section's card.
