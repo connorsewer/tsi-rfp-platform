@@ -14,10 +14,10 @@ Everyone. The shell leads to no act itself; it gets people to the queue (Today),
 ┌ rail ─────────────┬ top bar ───────────────────────────────────────────────────────────────┐
 │ [TSI] Signet      │ RFPs › SGI RFP 26-26        Search ⌘K · Feedback · Ask Signet ⌘J        │
 │ ▣ Today        8  ├────────────────────────────────────────────────────────────────────────┤
-│ ◫ RFPs         3  │ (RFP routes only) RfpHeader: name · tier · More · Export                │
-│ ⊡ Intake       4  │   Due Oct 22, 2:00 PM UTC−6 · 3 days · Owner · Decision · The RFP       │
+│ ◫ RFPs         3  │ (RFP routes only) RfpHeader, one row: name · Due in 3 days · tier ·     │
+│ ⊡ Intake       4  │   entity · Your move: … → · The RFP · More · Export                     │
 │ ▥ Library      1  │   Overview  ①Triage ②Plan & assign ③Draft 1 of 83 ④Review ⑤Submit ⑥Debrief  Activity │
-│ ◎ People          │   Answers  Document  Library used  …  Waiting on you: Assign a deal owner and lead │
+│ ◎ People          │   Answers  Document  Library used  …                                             │
 │ ◔ Insights        │────────────────────────────────────────────────────────────────────────│
 │ ⚙ Settings        │ page                                                                    │
 │ Your RFPs …       │                                                                         │
@@ -43,7 +43,7 @@ Rail: navigation with live counts. Top bar: breadcrumb and the palette trigger. 
 | Top bar | Demo data marker | `tag` | custom | env or setting | Only when the db is the demo db; right of the palette. Model spend leaves the top bar (goes to Settings and RfpHeader) |
 | RFP | RfpHeader | custom | | `rfp_opportunities` (name, lifecycle_state, support_tier, submission_deadline + timezone, owner, lead), latest `bid_decisions` (decision + recommendation), `costForRfp()` | One line of facts, 12 px. Owner "Unassigned" is plain text plus an "Assign" link, never amber. "Decision Pursue, Nikki Parker (suggested: needs diligence)" keeps both on screen |
 | RFP | Assign owner | `combobox` in `popover` | shadcn | `people` | Existing `components/work/owner-form.tsx` action; this is an always-human act only when it changes the accountable owner, so it records actor and time |
-| RFP | StageBar | numbered stepper, links | custom | `src/lib/rfp/stages.ts` | Overview, then Triage, Plan & assign, Draft, Review, Submit, Debrief, then Activity (DESIGN rule 4). The drafted count rides on Draft ("1 of 83 drafted"). The current stage is a blue disc, the viewed one underlined. The one "Waiting on you" move sits at the end of the views row from @4xl and on its own line narrower; on the page it names it is invisible, its room kept (rule 3) |
+| RFP | StageBar | numbered stepper, links | custom | `src/lib/rfp/stages.ts` | Overview, then Triage, Plan & assign, Draft, Review, Submit, Debrief, then Activity (DESIGN rule 4). The drafted count rides on Draft ("1 of 83 drafted"). The current stage is a blue disc, the viewed one underlined. The stage bar keeps the working line (a running or stopped step); the one move is the Your move chip in the header since D-289, invisible on the page it names, its room kept (rule 3) |
 | RFP | SubNav | `SubNav`, underline tabs | custom | `stages.ts` `sub` | Its own row under the stages, tabs only, no actions slot; a view's acts live in that view's ListToolbar. Triage: Files and checks, Requirements, Fields, Decision. Plan & assign: Plan, Buyer Q&A. Draft: Answers, Document, Library used, Facts registry, Proposal. Review: To approve, Expert questions, Reviewer packets, Final QA. Submit: Export, Exhibits, Checklist |
 | Panel | EvidencePanel | custom on `resizable` | custom | `?ev=kind:id[:locator]` via nuqs | Kinds: `chunk` (document_chunks + package_items, page/cell locator highlighted), `item` (content_items, LibraryCard), `fact` (facts_registry), `run` (ai_runs provenance: model, tier, prompt version, tokens, cost), `event` (workflow_events row) |
 | Global | Toaster | `sonner` | shadcn | | Bottom right, 4 s, Undo action where the server action supports it |

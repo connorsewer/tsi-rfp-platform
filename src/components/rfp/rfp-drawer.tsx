@@ -43,7 +43,18 @@ function Section({ title, href, more, children }: { title: string; href?: string
  * from the header on any stage. What needs a person comes first; the rest is a glance, with the
  * full views one click away. `?rfp=1` opens it, so any page can link here.
  */
-export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBrief; read?: ChainJob | null }) {
+export function RfpDrawer({
+  rfpId,
+  brief,
+  read,
+  record,
+}: {
+  rfpId: string;
+  brief: RfpBrief;
+  read?: ChainJob | null;
+  /** D-290: the facts the header's line used to carry, in words: the deadline on both clocks, the deal owner, the decision. */
+  record?: Array<{ label: string; value: string; muted?: boolean }>;
+}) {
   const zone = useZone();
   const [param, setParam] = useQueryState("rfp");
   const open = param === "1";
@@ -104,6 +115,19 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
               </ul>
             )}
           </section>
+
+          {record && record.length > 0 && (
+            <Section title="On the record" href={`${root}/plan`} more="Who's on it">
+              <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-3 gap-y-1.5 text-table max-sm:grid-cols-1 max-sm:gap-y-0">
+                {record.map((r) => (
+                  <div key={r.label} className="contents">
+                    <dt className="text-muted-foreground max-sm:mt-1.5 max-sm:first:mt-0 max-sm:text-meta">{r.label}</dt>
+                    <dd className={cn("min-w-0 break-words tabular-nums", r.muted && "text-muted-foreground")}>{r.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Section>
+          )}
 
           <Section title="Key facts" href={`${root}/extraction`} more={brief.fieldsOpen ? `All fields · ${brief.fieldsOpen} open` : "All fields"}>
             {/* The read's status comes from the stage bar's line, so the two can't disagree. */}

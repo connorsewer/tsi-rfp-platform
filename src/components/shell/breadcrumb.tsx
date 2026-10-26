@@ -125,12 +125,13 @@ export function Breadcrumb() {
             {i > 0 && <ChevronRight aria-hidden className="size-3.5 shrink-0 text-tertiary max-sm:hidden" />}
             {crumb.last ? (
               <span aria-current="page" className="truncate font-semibold text-foreground">
-                {/* D-285: on a phone, once the RFP's name has scrolled away with its header (title-handoff.tsx), the crumb names
-                    the RFP as the header did, its full name; the views row under it still says which view this is. */}
+                {/* D-285, D-294: once the RFP's name has scrolled away with its header (title-handoff.tsx) or the header has folded
+                    (condense-on-scroll.tsx), the crumb names the RFP as the header did, its full name; the stage bar under it
+                    still says which view this is. */}
                 {inRfp && shell.rfpId === segments[1] && (shell.rfpFullName ?? shell.rfpName) ? (
                   <>
-                    <span className="max-sm:[[data-rfp-title-out]_&]:hidden">{crumb.label}</span>
-                    <span className="hidden max-sm:[[data-rfp-title-out]_&]:inline">{shell.rfpFullName ?? shell.rfpName}</span>
+                    <span className="[[data-rfp-title-out]_&]:hidden [[data-rfp-tucked]_&]:hidden">{crumb.label}</span>
+                    <span className="hidden [[data-rfp-title-out]_&]:inline [[data-rfp-tucked]_&]:inline">{shell.rfpFullName ?? shell.rfpName}</span>
                   </>
                 ) : (
                   crumb.label
