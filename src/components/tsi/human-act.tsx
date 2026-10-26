@@ -263,8 +263,11 @@ export function ActFooter({
   variant,
   cancel,
   className,
+  form,
 }: {
   act: React.ReactNode;
+  /** The form's id, when the footer is pinned outside it (`InBenchFoot`). */
+  form?: string;
   /** The button's look when it is not the page's ink act (a blocked act stays pressable but outlined). */
   variant?: React.ComponentProps<typeof SubmitButton>["variant"];
   /** On the footer's stack: a sheet's pinned band ("border-t px-5 py-3.5"). */
@@ -289,7 +292,7 @@ export function ActFooter({
         </FormError>
       )}
       <ActStack records={<RecordsAs actorName={actorName} note={note} verb={verb} />} className={className}>
-        <SubmitButton missing={missing} pending={pending} primary={primary} variant={variant}>
+        <SubmitButton missing={missing} pending={pending} primary={primary} variant={variant} form={form}>
           {act}
         </SubmitButton>
         {cancel}
