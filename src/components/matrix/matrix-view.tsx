@@ -56,7 +56,7 @@ function whereLine(r: MatrixRowView): string {
             ? "Answered in notes"
             : "Not answered anywhere yet";
   const notes = r.kind === "instruction" && !r.links.length ? (r.note ? (r.note.status === "approved" ? "Notes approved" : "Notes waiting for approval") : "No notes yet") : null;
-  return [where, notes, r.print ? null : "Not printed"].filter(Boolean).join(" · ");
+  return [where, notes, r.print ? null : "Left out of the matrix"].filter(Boolean).join(" · ");
 }
 
 export function MatrixView({
@@ -107,11 +107,11 @@ export function MatrixView({
       <Switch rfpId={rfpId} on={on} after={after} places={places} acts={acts} canWrite={canWrite} />
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p className="text-title-sm font-semibold text-balance">{nowhere ? `${count(nowhere, "row")} ${nowhere === 1 ? "isn't" : "aren't"} answered anywhere yet` : "Every printing row has a place in the response"}</p>
+          <p className="text-title-sm font-semibold text-balance">{nowhere ? `${count(nowhere, "row")} ${nowhere === 1 ? "isn't" : "aren't"} answered anywhere yet` : "Every included row has a place in the response"}</p>
           {canWrite && <DraftNotes rfpId={rfpId} toDraft={toDraft} cost={cost} drafting={drafting} acts={acts} />}
         </div>
         <p className="text-table text-muted-foreground tabular-nums">
-          {count(rows.length, "row")} · {printing} print{usualComply ? "" : " · Comply is set row by row"}
+          {count(rows.length, "row")} · {printing} included{usualComply ? "" : " · Comply is set row by row"}
         </p>
       </div>
       <div className={cn("grid min-w-0 gap-6", open && !phone && "@3xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:grid-cols-[minmax(0,1fr)_22.5rem]")}>
@@ -171,7 +171,7 @@ function GroupRows({ label, rows, openId, onOpen, usualComply, compact }: { labe
           </TableCell>
           <TableCell hide="3xl" className={cn("align-top", compact && "@max-7xl:hidden")}>
             {!r.print ? (
-              <span className="text-meta text-tertiary">Not printed</span>
+              <span className="text-meta text-tertiary">Left out</span>
             ) : (
               <TableNorm usual={(r.comply ?? "unset") === usualComply} quiet={usualComply === "yes"} word={r.comply ? COMPLY_WORD[r.comply] : "Not set"}>
                 {r.comply === "exception" ? (
@@ -240,7 +240,7 @@ function Switch({ rfpId, on, after, places, acts, canWrite }: { rfpId: string; o
       {moving && (
         <div className="flex max-w-xl flex-wrap items-center gap-2">
           <ChoiceSelect
-            aria-label="Print the matrix after"
+            aria-label="Put the matrix after"
             value={after?.requirement_id ?? END}
             onValueChange={(v) => run(() => acts.switchOn(rfpId, true, v === END ? null : v), () => setMoving(false))}
             options={[...places.map((p) => ({ value: p.requirement_id, label: `After ${p.label}` })), { value: END, label: "At the end of the response" }]}
@@ -348,7 +348,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
           <h3 className={LABEL}>
             Notes <span className="font-normal text-muted-foreground">· {r.note ? (r.note.status === "approved" ? `approved by ${r.note.approved_by}` : "waiting for approval") : "none yet"}</span>
           </h3>
-          <p className="text-meta text-muted-foreground">They print in the matrix where nothing else answers the row, once a person approves them.</p>
+          <p className="text-meta text-muted-foreground">They go in the matrix where nothing else answers the row, once a person approves them.</p>
           {editing ? (
             <>
               <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} aria-label="Notes" />
@@ -397,15 +397,15 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
         ) : (
           <p className="text-table">{r.comply ? COMPLY_WORD[r.comply] : "Not set"}</p>
         )}
-        <p className="text-meta text-muted-foreground">{r.comply_hold ? `${r.comply_hold} Comply can't say Yes until it is.` : "An exception prints its notes beside it, never a bare No."}</p>
+        <p className="text-meta text-muted-foreground">{r.comply_hold ? `${r.comply_hold} Comply can't say Yes until it is.` : "An exception shows its notes beside it, never a bare No."}</p>
       </section>
 
-      <section className="flex flex-col gap-1" aria-label="Print">
+      <section className="flex flex-col gap-1" aria-label="Include">
         <label className="flex items-center gap-2 text-table pointer-coarse:min-h-11">
           <Checkbox checked={r.print} disabled={!canWrite} onCheckedChange={(v) => canWrite && run(() => acts.print(rfpId, r.id, v === true))} />
-          Print this row
+          Include this row in the matrix
         </label>
-        <p className="text-meta text-muted-foreground">{r.print_default ? "Usually yes for mandatory, scored and requested rows; dates and instructions to bidders usually stay out." : "Set by hand on this row."}</p>
+        <p className="text-meta text-muted-foreground">{r.print_default ? "Included rows go in the response the buyer receives. Usually yes for mandatory, scored and requested rows; dates and instructions to bidders usually stay out." : "Set by hand on this row."}</p>
       </section>
     </div>
   );

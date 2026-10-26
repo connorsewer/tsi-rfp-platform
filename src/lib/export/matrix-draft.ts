@@ -40,7 +40,7 @@ export function notesDraftRefusal(db: Db, rfp_id: string): string | null {
   const held = draftingRefusal(db, rfp_id);
   if (held) return held;
   if (isJobLive(latestNotesJob(db, rfp_id))) return "Notes are already being drafted. Their progress is on the matrix.";
-  if (!notesToDraft(db, rfp_id).length) return "Every printing row is linked to an answer or has notes.";
+  if (!notesToDraft(db, rfp_id).length) return "Every included row is linked to an answer or has notes.";
   return null;
 }
 

@@ -98,7 +98,7 @@ export function editNote(db: Db, principal: Principal, input: { rfp_id: string; 
   if (!r || r.rfp_id !== input.rfp_id || (r.kind !== "question" && r.kind !== "instruction")) return { ok: false, message: "That row is gone. Reload and try again." };
   const w = writeNoteVersion(db, { rfp_id: input.rfp_id, requirement_id: r.requirement_id, note_text: input.note_text, by: principal.actor_id, edited: principal, ...(input.open !== undefined ? { open: input.open } : {}), correlation_id: principal.correlation_id });
   if (!w.ok) return { ok: false, message: w.error };
-  return { ok: true, message: `Notes saved for ${labelFixer(db, input.rfp_id)(r.source_label) ?? `#${r.ordinal + 1}`}. They print once someone approves them.` };
+  return { ok: true, message: `Notes saved for ${labelFixer(db, input.rfp_id)(r.source_label) ?? `#${r.ordinal + 1}`}. They go in the matrix once someone approves them.` };
 }
 
 /** A person approves the latest notes on a row, so they print. The version they read is the one approved. */
@@ -123,5 +123,5 @@ export function approveNote(db: Db, principal: Principal, input: { rfp_id: strin
       metadata: { note_id: n.note_id, version: n.version, label: r?.source_label ?? null },
     });
   });
-  return { ok: true, message: "Notes approved. They print in the matrix." };
+  return { ok: true, message: "Notes approved. They go in the matrix the buyer receives." };
 }

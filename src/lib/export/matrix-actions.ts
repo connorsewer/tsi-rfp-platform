@@ -62,9 +62,9 @@ function switchPreview(db: Db, i: { rfp_id: string; on: boolean; after_requireme
 function printPreview(db: Db, i: { rfp_id: string; requirement_id: string; print: boolean }): Preview {
   const r = row(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(GONE);
-  if (printsRow(r) === i.print && r.matrix_print !== null) return nope(`${named(r)} already ${i.print ? "prints" : "stays out of the matrix"}.`);
+  if (printsRow(r) === i.print && r.matrix_print !== null) return nope(`${named(r)} is already ${i.print ? "in" : "left out of"} the matrix.`);
   return {
-    says: i.print ? `Print ${named(r)} in the compliance matrix` : `Leave ${named(r)} out of the printed compliance matrix`,
+    says: i.print ? `Include ${named(r)} in the compliance matrix` : `Leave ${named(r)} out of the compliance matrix`,
     shows: { requirement: named(r), before: printsRow(r), after: i.print },
     versions: { [`requirements:${r.requirement_id}`]: digest(r.matrix_print, r.kind, r.mandatory_level) },
   };
@@ -80,7 +80,7 @@ function complyPreview(db: Db, i: { rfp_id: string; requirement_id: string; comp
   }
   if (r.matrix_comply === comply) return nope(`${named(r)} already says ${complyWords(comply)}.`);
   return {
-    says: comply ? `Comply on ${named(r)} reads ${quoted(complyWords(comply))} in the printed matrix` : `Clear Comply on ${named(r)}`,
+    says: comply ? `Comply on ${named(r)} reads ${quoted(complyWords(comply))} in the matrix the buyer receives` : `Clear Comply on ${named(r)}`,
     shows: { requirement: named(r), before: r.matrix_comply, after: comply },
     versions: { [`requirements:${r.requirement_id}`]: digest(r.matrix_comply) },
   };
@@ -95,7 +95,7 @@ function linkPreview(db: Db, i: { rfp_id: string; requirement_id: string; answer
   const standing = matrixLinks(db, i.rfp_id).get(r.requirement_id) ?? [];
   if (standing.some((l) => l.answered_by === to.requirement_id)) return nope(`${named(r)} is already answered by ${toRef}.`);
   return {
-    says: `${named(r)} is answered by ${quoted(clipAtWord(toRef, 60))}; the printed matrix names it under Where answered`,
+    says: `${named(r)} is answered by ${quoted(clipAtWord(toRef, 60))}; the matrix the buyer receives names it under Where answered`,
     shows: { requirement: named(r), answered_by: toRef },
     versions: { [`requirements:${r.requirement_id}`]: digest(standing.map((l) => l.link_id)) },
   };
@@ -134,7 +134,7 @@ function editPreview(db: Db, i: { rfp_id: string; requirement_id: string; note_t
   const n = currentNote(db, r.requirement_id);
   if (n && n.note_text.trim() === i.note_text.trim()) return nope("The notes already read that way.");
   return {
-    says: `Save new notes for ${named(r)}: ${quoted(clipAtWord(i.note_text.trim(), 120))}; they print once a person approves them`,
+    says: `Save new notes for ${named(r)}: ${quoted(clipAtWord(i.note_text.trim(), 120))}; they go in the matrix once a person approves them`,
     shows: { requirement: named(r), before: n?.note_text ?? null, after: i.note_text.trim() },
     versions: { [`matrix_notes:${r.requirement_id}`]: n?.version ?? 0 },
   };
@@ -161,8 +161,8 @@ export const MATRIX_ACTIONS = {
 
   matrix_print: defineAction({
     name: "matrix_print",
-    title: "Set whether a row prints in the matrix",
-    describe: "Ticks one compliance matrix row in or out of the printed matrix; dates, instructions to bidders and anything the buyer doesn't score usually stay out.",
+    title: "Set whether a row is included in the matrix",
+    describe: "Ticks one compliance matrix row in or out of the matrix the buyer receives; dates and instructions to bidders usually stay out.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -176,7 +176,7 @@ export const MATRIX_ACTIONS = {
   matrix_comply: defineAction({
     name: "matrix_comply",
     title: "Set what Comply says",
-    describe: "Records a person's word on what a compliance matrix row's Comply column prints: Yes, Yes with exception, or nothing.",
+    describe: "Records a person's word on what a compliance matrix row's Comply column says: Yes, Yes with exception, or nothing.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -199,7 +199,7 @@ export const MATRIX_ACTIONS = {
   matrix_link: defineAction({
     name: "matrix_link",
     title: "Link a row to where it's answered",
-    describe: "Records a person's word that a question, or a heading such as an exhibit, answers a compliance matrix row, so the printed matrix names it.",
+    describe: "Records a person's word that a question, or a heading such as an exhibit, answers a compliance matrix row, so the matrix the buyer receives names it.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -228,7 +228,7 @@ export const MATRIX_ACTIONS = {
   matrix_notes_draft: defineAction({
     name: "matrix_notes_draft",
     title: "Draft notes for matrix rows",
-    describe: "Drafts notes from the library for every printing compliance matrix row nothing answers yet, in one background run charged to the person.",
+    describe: "Drafts notes from the library for every included compliance matrix row nothing answers yet, in one background run charged to the person.",
     class: "show",
     who: "writer",
     undo: "none",
@@ -245,7 +245,7 @@ export const MATRIX_ACTIONS = {
   matrix_note_edit: defineAction({
     name: "matrix_note_edit",
     title: "Edit a matrix row's notes",
-    describe: "Saves new words as the next version of a compliance matrix row's notes, which print once a person approves them.",
+    describe: "Saves new words as the next version of a compliance matrix row's notes, which go in the matrix once a person approves them.",
     class: "do",
     who: "writer",
     undo: "none",
