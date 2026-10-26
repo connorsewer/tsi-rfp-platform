@@ -90,6 +90,8 @@ export function MatrixView({
   const nowhere = rows.filter((r) => r.print && r.place === "none" && !r.links.length).length;
   const printing = rows.filter((r) => r.print).length;
   const usualComply = usualOf(rows.filter((r) => r.print).map((r) => r.comply ?? "unset"));
+  // Comply's norm, said once in its header (and over the rows on a phone); only the rows that differ are marked.
+  const normWord = usualComply === undefined ? undefined : usualComply === "unset" ? "Not set" : COMPLY_WORD[usualComply as keyof typeof COMPLY_WORD];
 
   const groups: { section: MatrixRowView["section"]; rows: MatrixRowView[] }[] = [];
   for (const r of rows) {
@@ -109,19 +111,16 @@ export function MatrixView({
           {canWrite && <DraftNotes rfpId={rfpId} toDraft={toDraft} cost={cost} drafting={drafting} acts={acts} />}
         </div>
         <p className="text-table text-muted-foreground tabular-nums">
-          {count(rows.length, "row")} · {printing} print · Comply {usualComply === "yes" ? "usually Yes" : usualComply === "unset" ? "mostly not set yet" : "is set row by row"}
+          {count(rows.length, "row")} · {printing} print{usualComply ? "" : " · Comply is set row by row"}
         </p>
       </div>
       <div className={cn("grid min-w-0 gap-6", open && !phone && "@3xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:grid-cols-[minmax(0,1fr)_22.5rem]")}>
-        <Table stack inset="none" className="min-w-0">
+        <Table stack inset="none" className="min-w-0" norms={normWord ? [{ column: "Comply", usual: normWord }] : undefined}>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-24" hide="xl">
-                RFP section
-              </TableHead>
               <TableHead>Requirement</TableHead>
-              {/* Comply's usual value is the norm line's; with the row open beside the table, the column gives way. */}
-              <TableHead className={cn("w-40", open && "@max-7xl:hidden")} hide="3xl">
+              {/* Comply's usual value is said once, here; with the row open beside the table, the column gives way and an exception reads under its row's words. */}
+              <TableHead className={cn("w-44", open && "@max-7xl:hidden")} hide="3xl" norm={normWord}>
                 Comply
               </TableHead>
             </TableRow>
@@ -153,16 +152,16 @@ export function MatrixView({
 function GroupRows({ label, rows, openId, onOpen, usualComply, compact }: { label: string; rows: MatrixRowView[]; openId: string | null; onOpen: (id: string) => void; usualComply: string | undefined; compact: boolean }) {
   return (
     <>
-      <TableGroupRow colSpan={3}>{label}</TableGroupRow>
+      <TableGroupRow colSpan={2} className="max-sm:border-b-0">
+        {label}
+      </TableGroupRow>
       {rows.map((r) => (
         <TableRow key={r.id} data-row={r.id} selected={r.id === openId} onOpen={() => onOpen(r.id)} className={cn(!r.print && "text-muted-foreground")}>
-          <TableCell hide="xl" className="align-top font-mono text-meta text-muted-foreground">
-            {r.ref}
-          </TableCell>
           <TableCell stack="lead" className="align-top whitespace-normal">
             <button type="button" className="block w-full min-w-0 text-left outline-none focus-visible:focus-ring" onClick={() => onOpen(r.id)}>
               <span className="line-clamp-2 text-pretty">
-                <span className="font-mono text-meta text-muted-foreground sm:hidden">{r.ref} · </span>
+                {/* The row's own number leads its words at every width, so it never goes when a column gives way. */}
+                <span className="font-mono text-meta text-muted-foreground">{r.ref} · </span>
                 {r.requirement}
               </span>
               <span className={cn("mt-0.5 block text-meta text-muted-foreground", !r.links.length && r.place === "none" && r.print && "text-foreground")}>{whereLine(r)}</span>
@@ -174,7 +173,7 @@ function GroupRows({ label, rows, openId, onOpen, usualComply, compact }: { labe
             {!r.print ? (
               <span className="text-meta text-tertiary">Not printed</span>
             ) : (
-              <TableNorm usual={(r.comply ?? "unset") === usualComply} word={r.comply ? COMPLY_WORD[r.comply] : "Not set"}>
+              <TableNorm usual={(r.comply ?? "unset") === usualComply} quiet={usualComply === "yes"} word={r.comply ? COMPLY_WORD[r.comply] : "Not set"}>
                 {r.comply === "exception" ? (
                   <span className="inline-flex h-5 items-center rounded-xs border border-border-strong px-1.5 text-label-xs">Yes, with exception</span>
                 ) : (
@@ -308,7 +307,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
             <span className="inline-flex h-6 items-center rounded-xs border border-border px-1.5">{l.ref}</span>
             <span className="text-meta text-muted-foreground">Linked by {l.by}</span>
             {canWrite && (
-              <button type="button" className={cn(LINK_INLINE, "text-meta")} disabled={pending} onClick={() => run(() => acts.unlink(rfpId, l.link_id))}>
+              <button type="button" className={cn(LINK_INLINE, "inline-flex items-center text-meta pointer-coarse:min-h-11")} disabled={pending} onClick={() => run(() => acts.unlink(rfpId, l.link_id))}>
                 Take off
               </button>
             )}
@@ -338,7 +337,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
               </Button>
             </div>
           ) : (
-            <button type="button" className={cn(LINK_INLINE, "self-start text-table pointer-coarse:min-h-11")} onClick={() => setPicking(true)}>
+            <button type="button" className={cn(LINK_INLINE, "inline-flex items-center self-start text-table pointer-coarse:min-h-11")} onClick={() => setPicking(true)}>
               {r.links.length || r.suggested.length ? "Link another question" : "Link a question"}
             </button>
           ))}
