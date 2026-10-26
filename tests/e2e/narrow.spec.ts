@@ -202,7 +202,7 @@ test("the stage bar keeps the labels that say where you are", async ({ browser }
 // Rule 3 and the RFP frame (D-289): the move is quiet words on the page it names, keeping its room, so the frame stands still from
 // one view of a stage to the next. Rule 16: a view's act sits in its own toolbar, never on a row above the stage's tabs.
 test("the RFP frame holds still across a stage's views", async ({ browser }) => {
-  for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 600, height: 800 }, { width: 390, height: 844 }]) {
     const context = await browser.newContext({ storageState: E2E.storageState, viewport, reducedMotion: "reduce" });
     await context.addCookies([{ name: "tsi_rail", value: "expanded", url: E2E.baseURL }]);
     const page = await context.newPage();
@@ -243,7 +243,7 @@ test("the RFP frame holds still across a stage's views", async ({ browser }) => 
 // D-290, D-294: the header is the name and its chips on one row, the deadline in words with both clocks on hover, and no
 // facts line. Once the work scrolls the header tucks away at every width and the top bar's crumb takes the RFP's name.
 test("the RFP header tucks away and the top bar takes its name", async ({ browser }) => {
-  for (const viewport of [{ width: 1024, height: 768 }, { width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+  for (const viewport of [{ width: 1024, height: 768 }, { width: 1280, height: 900 }, { width: 600, height: 800 }, { width: 390, height: 844 }]) {
     const context = await browser.newContext({ storageState: E2E.storageState, viewport, reducedMotion: "reduce" });
     const page = await context.newPage();
     await open(page, `/rfps/${SGI}/requirements`);
@@ -256,7 +256,8 @@ test("the RFP header tucks away and the top bar takes its name", async ({ browse
     const view = await crumb.innerText();
     await expect(crumb, `the crumb names the view while the header shows at ${viewport.width}`).not.toHaveText(name, { useInnerText: true });
 
-    if (viewport.width < 640) {
+    // Below 576px the header stays and the name scrolls away with the work; from 576px it folds.
+    if (viewport.width < 576) {
       await title.hover();
       await page.mouse.wheel(0, 600);
     }
