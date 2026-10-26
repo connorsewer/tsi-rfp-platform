@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { ENTITY, LINE_OF_BUSINESS, type AGENT_LANE } from "@/lib/domain/enums";
-import { agent_keys, content_items, jobs, response_items, workflow_events } from "@/lib/domain/schema";
+import { accounts, agent_keys, content_items, jobs, response_items, workflow_events } from "@/lib/domain/schema";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { withExpiry } from "@/lib/extract/jobs";
@@ -12,7 +12,7 @@ import { RETIRED_TRUST } from "@/lib/library/cleanup";
 import { countPastBids, toldBuyer } from "@/lib/library/past-bids";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { rfpFrame } from "@/lib/rfp/frame";
-import { openActs } from "@/lib/today/acts";
+import { openActs, type Viewer } from "@/lib/today/acts";
 import { confirmFieldsDetail } from "@/lib/today/detail";
 import { smeQuestionsFor } from "@/lib/review/sme";
 import { playbookSpec } from "./playbooks";
@@ -109,7 +109,7 @@ export const READ_OPS: Op[] = [
     run: ({ db, agent }, { person_id }) => {
       // D-132: a person's practice RFP is on their Today, never an agent's.
       const practice = practiceIds(db);
-      return openActs(db, person_id ?? agent.on_behalf_of)
+      return openActs(db, todayOf(db, person_id ?? agent.on_behalf_of))
         .filter((a) => !a.rfpId || !practice.has(a.rfpId))
         .map((a) => ({
         id: a.id,
@@ -487,3 +487,9 @@ export const READ_OPS: Op[] = [
   }),
 ];
 
+
+/** Whose Today an agent reads: with an account, as that person sees it (role and all, like `myViewer`); else the bare id. */
+function todayOf(db: Db, actor_id: string): string | Viewer {
+  const a = db.select({ person_id: accounts.person_id, role: accounts.role }).from(accounts).where(eq(accounts.actor_id, actor_id)).get();
+  return a ? { ids: [a.person_id, actor_id], keeper: a.role === "super_admin", role: a.role } : actor_id;
+}

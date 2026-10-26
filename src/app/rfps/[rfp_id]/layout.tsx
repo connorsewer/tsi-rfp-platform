@@ -19,7 +19,9 @@ import { shownMe, myActs, myViewer, seesSuperAdminEdits } from "@/lib/shell/me";
 import { signInOn } from "@/lib/shell/actor";
 import { rfpDeletePreview } from "@/lib/rfp/delete";
 import { CrmMatchLine } from "@/components/rfp/crm-match-line";
-import { formatDeadlineTime } from "@/components/rfp/dates";
+import { formatDeadlineTime, tsiDeadlineTime } from "@/components/rfp/dates";
+import { label } from "@/components/rfp/labels";
+import { actorName } from "@/lib/shell/people";
 import { openMatchSuggestions } from "@/lib/crm/match";
 import { decideCrmMatchAction } from "@/app/work/actions";
 import { CrmAddLine } from "@/components/rfp/crm-add-line";
@@ -61,6 +63,21 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   };
   // RFP details, Close and Reopen are super-admin acts (D-111); with sign-in off the admin password covers them.
   const canEdit = !signInOn() || signed.role === "super_admin";
+  // D-290: the header states the deadline as relative time; the exact time, the deal owner and the decision are on the record in The RFP.
+  const { rfp, decision, roster } = frame;
+  const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
+  const tsiAt = tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource);
+  const record = [
+    rfp.submission_deadline
+      ? { label: "Due", value: `${formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}${tsiAt ? ` (${tsiAt})` : ""}${frame.deadlineConfirmed ? "" : " · not confirmed"}` }
+      : { label: "Due", value: "No deadline yet", muted: true },
+    rfp.opportunity_owner_id ? { label: "Deal owner", value: actorName(rfp.opportunity_owner_id, names) } : { label: "Deal owner", value: "Unassigned", muted: true },
+    decision
+      ? { label: "Decision", value: `${label(decision.decision)} · ${actorName(decision.decision_owner_id, names)}${decision.system_recommendation !== decision.decision ? `, over the suggestion to ${label(decision.system_recommendation).toLowerCase()}` : ""}` }
+      : { label: "Decision", value: "Not yet recorded", muted: true },
+  ];
+  // D-289: the act this RFP waits on the person for; a closed RFP waits on no one.
+  const move = CLOSED_STATES.has(rfp.lifecycle_state) ? null : status.waiting;
 
   return (
     // On phones the whole frame scrolls, so the header scrolls away and the stage bar sticks. That holds for
@@ -69,7 +86,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:scroll-pt-12 @max-xl:not-has-[[data-page-panes]]:overflow-y-auto">
       <CondenseOnScroll className="shrink-0 bg-surface">
         <TitleHandoff />
-        <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} canEdit={canEdit} canWrite={signed.role !== "viewer" && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} superAdmin={signed.role === "super_admin"} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} />} />
+        <RfpHeader frame={frame} actorId={signed.actorId} remove={remove} canEdit={canEdit} canWrite={signed.role !== "viewer" && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} superAdmin={signed.role === "super_admin"} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} move={move} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} record={record} move={move} />} />
         {match && (
           <CrmMatchLine
             rfpId={rfp_id}
@@ -81,10 +98,9 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
         )}
         {addToCrm && <CrmAddLine rfpId={rfp_id} canAdd={signed.role !== "viewer"} preview={previewCrmCreateAction} contacts={crmAccountContactsAction} create={createCrmRecordAction} />}
       </CondenseOnScroll>
-      {/* On phones only the stage's views stay at the top (StageBar); the stages and "Waiting on you" scroll away with the header
-          (Today carries the same acts). The frame's scroll padding keeps a row scrolled into view clear of that pinned row. */}
+      {/* On phones only the stage's views stay at the top (StageBar); the stages and the working line scroll away with the header. The frame's scroll padding keeps a row scrolled into view clear of that pinned row. */}
       <div className="sticky top-0 z-20 shrink-0 bg-surface @max-xl:contents">
-        {/* A closed RFP waits on no one, so the stage bar carries no "Waiting on you". */}
+        {/* A closed RFP runs no steps, so the stage bar carries no working line. */}
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} background={lensFor(signed.role, frame.facts).background} status={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : <ChainLine status={status} act={stopAct} />} />
       </div>
       {/* D-198: "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}

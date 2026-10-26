@@ -11,7 +11,7 @@ This describes the app as it should be under rule 6 across pages. Where the cros
 | Fact or act | Owner | Everywhere else |
 |---|---|---|
 | RFP name, tier, line of business, deadline with countdown, owner, decision word, "The RFP" | RFP header (values only; the tier act and the SLA are Decision's) | Never restated as a card or tile. A section repeats one only to add who, when or what changed. The header holds no counts. |
-| Stage progress and the one "Waiting on you" line | Stage bar | Overview may show the move as a card (rule 3). No other page repeats it. |
+| Stage progress; the one Your move chip (D-289) | Stage bar; the header's name row | Overview may show the move as a card (rule 3). No other page repeats it. |
 | The recorded decision (Pursue or Pass) | Triage › Decision | Overview shows it once as its one figure. The header shows the word. |
 | The system's read on a decision, a trust state or a claim | The page that owns the act it informs | Always labelled as the system's and as a suggestion. |
 | Library review progress (to review, in review, unreviewed, stale, approved; the top-100's "x of y reviewed") | One shared count, `libraryReviewProgress()` (`src/lib/library/review-progress.ts`), drawn by Library › To review | Today's top-100 row, the To review tab and Entries' count line render the same count in the same words ("76 to review", [GLOSSARY](../../GLOSSARY.md)). "Waiting" is not a library count word. The rail's Library badge counts Library › From RFPs (D-171), not review progress. |
@@ -46,7 +46,7 @@ A notice arrives and someone decides whether it is an RFP.
 Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activity either side of the stages.
 
 1. **Header (every page)** shows name, tier, line of business, deadline, owner and decision word as values. No counts, no acts.
-2. **Stage bar (every page)** owns stage progress and the one "Waiting on you" line. The viewed stage and the current stage are shown differently.
+2. **Stage bar (every page)** owns stage progress and the working line; the one Your move chip sits in the header's name row (D-289). The viewed stage and the current stage are shown differently.
 3. **[Overview](charters.md#overview--rfpsrfp_idoverview)** owns the brief (buyer and submit-by), the recorded-decision figure, Where it stands (the KPIs), How far along (the one run chart) and a five-line activity digest. It carries one line for the analysis ("gates decided · risk · Open Decision") with a link to Decision. It takes no act of its own: its Your move card renders the stage bar's move with the owning page's button, and that is the only act on the page. It does not hold the tier (the header's), the system's read (Decision's) or the person's queue (Today's; Overview links to it).
 4. **Triage › Files and checks** owns the buyer's files, "Read the RFP again" (only here) and the triage attestation.
 5. **Triage › Requirements** owns the requirements, their kind, the gates, gate dispositions and "Add question".
