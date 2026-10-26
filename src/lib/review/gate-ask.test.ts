@@ -7,6 +7,8 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { expert_desks, people, requirement_gates, requirements, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { askOnGates, gateQuestion, planGateAsk } from "./gate-ask";
+import { dueSentence, usualDueAt } from "./due-choice";
+const DUE_LINE = dueSentence(usualDueAt(3));
 import { recordAnswer } from "./sme";
 
 // D-235: open gates go from Triage to the experts who own their rows, as expert questions on each person's one link.
@@ -136,7 +138,7 @@ describe("gate_ask_experts", () => {
     const { db, rfp, dana, lee, row } = seed();
     const ids = [row("4.1", dana.person_id), row("4.2", dana.person_id), row("4.3", lee.person_id), row("4.4", null)].map((r) => r.requirement_id);
     const drawn = await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: ids }, { db, principal: NIKKI });
-    expect(drawn).toMatchObject({ says: "Send 2 gates to Dana Reyes, 1 gate to Lee Park as expert questions, under your name, on their expert links. A new link is shown once to paste. Left out: 4.4 (no owner)." });
+    expect(drawn).toMatchObject({ says: `Send 2 gates to Dana Reyes, 1 gate to Lee Park as expert questions, under your name, on their expert links. ${DUE_LINE} A new link is shown once to paste. Left out: 4.4 (no owner).` });
     expect(db.select().from(sme_questions).all()).toHaveLength(0);
   });
 

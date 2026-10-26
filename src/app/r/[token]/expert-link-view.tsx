@@ -1,4 +1,5 @@
 import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
+import { dueWords } from "@/lib/review/due-choice";
 import { Card } from "@/components/tsi/card";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { weekdayMonthDay } from "@/lib/format/date";
@@ -97,7 +98,7 @@ function DocumentView({ token, page }: { token: string; page: DocPage }) {
         rfpName={page.rfp_name}
         personName={page.person_name}
         sender={page.sender}
-        due={page.due_at ? weekdayMonthDay(page.due_at) : null}
+        due={page.due_at ? `by ${dueWords(page.due_at)}` : null}
         sections={page.sections}
         confirm={page.confirm}
         answered={page.answered}

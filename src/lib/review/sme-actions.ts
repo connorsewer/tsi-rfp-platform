@@ -1,6 +1,7 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction } from "@/lib/actions/define";
+import { policy } from "@/config/policy";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
@@ -17,7 +18,8 @@ import { label } from "@/lib/rfp/labels";
 import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
 import { expertMovedMessage, makeExpertRequest, moveQuestionToExpert } from "./expert-desk";
 import { hasOpenPage } from "./expert-page";
-import { approveDispatch, draftSmeQuestion, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, routeToOwner, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
+import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
+import { approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, routeToOwner, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
 import { readSmeReply } from "./sme-check";
 import { askOnGates, planGateAsk, type GateAskSkipped } from "./gate-ask";
 
@@ -340,7 +342,13 @@ export const SME_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, sme_question_id: z.string().min(1), sme_person_id: z.string().nullish().describe("The person on the People list to ask when the question names no one yet, or null for the one it names.") }),
+    input: z.object({
+      rfp_id,
+      sme_question_id: z.string().min(1),
+      sme_person_id: z.string().nullish().describe("The person on the People list to ask when the question names no one yet, or null for the one it names."),
+      // D-300: the day it's due, picked as it goes out. Only a question waiting for approval takes one; a sent one moves with sme_question_due_set.
+      due: dueInput,
+    }),
     // The press alone is the person's word; the card names the question, who it goes to and how.
     person: [],
     preview: (i, { db }) => {
@@ -355,10 +363,14 @@ export const SME_ACTIONS = {
       const has = hasOpenPage(db, person);
       const out = !!db.select({ id: review_requests.review_id }).from(review_requests).where(and(eq(review_requests.target_type, "sme_question"), eq(review_requests.target_id, q.sme_question_id), eq(review_requests.reviewer_person_id, person), eq(review_requests.status, "open"))).get();
       const onLink = has ? ", which they already have" : `, ${how}`;
+      const waiting = q.status === "pending_dispatch_approval";
+      if (i.due && !waiting) return refuse("invalid_input", "This question is already out, so its due date moves on its own. Use Change due date.");
+      const refused = i.due ? dueRefusal(i.due) : null;
+      if (refused) return refuse("invalid_input", refused);
       return {
         says:
-          q.status === "pending_dispatch_approval"
-            ? `Approve sending the expert question ${about}, under your name, and put it on their expert link${onLink}`
+          waiting
+            ? `Approve sending the expert question ${about}, under your name, and put it on their expert link${onLink}. ${dueSentence(sendDueAt(i.due, policy.sme.default_question_due_days.value, pickedDue(db, q)))}`
             : out
               ? `Make a new link for the expert question ${about}, ${how}. Their earlier link stops working, for everything on it, on every RFP`
               : `Put the expert question ${about} on their expert link${onLink}`,
@@ -372,10 +384,12 @@ export const SME_ACTIONS = {
       const existing = questionOn(db, i);
       if (!existing) return { ok: false, message: "No such question." };
       if (existing.status === "pending_dispatch_approval") {
-        const approved = approveDispatch(db, { sme_question_id: existing.sme_question_id, approved_by: principal.actor_id, sme_person_id: i.sme_person_id || null });
+        const approved = approveDispatch(db, { sme_question_id: existing.sme_question_id, approved_by: principal.actor_id, sme_person_id: i.sme_person_id || null, due: i.due });
         if (!approved.ok) return { ok: false, message: approved.error };
       } else if (existing.status === "answered" || existing.status === "withdrawn") {
         return { ok: false, message: `This question is ${existing.status}. It needs no link.` };
+      } else if (i.due) {
+        return { ok: false, message: "This question is already out, so its due date moves on its own. Use Change due date." };
       }
       const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, existing.sme_question_id)).get()!;
       if (!q.sme_person_id) return { ok: false, message: "Choose who to ask first." };
@@ -427,6 +441,7 @@ export const SME_ACTIONS = {
       rfp_id,
       requirement_ids: z.array(z.string().min(1)).min(1, { error: "Pick at least one gate." }).max(200).describe("The gates' requirement ids, from the RFP's requirements page."),
       sme_person_id: z.string().min(1).nullish().describe("One person on the People list to send every gate to, or null to send each gate to its row's owner."),
+      due: dueInput,
     }),
     person: [],
     preview: (i, { db }) => {
@@ -441,8 +456,10 @@ export const SME_ACTIONS = {
       }
       const how = emailOn(db) ? "emailed" : "shown once to paste";
       const to = [...per.values()].map((p) => `${p.n === 1 ? "1 gate" : `${p.n} gates`} to ${p.name}`).join(", ");
+      const refused = i.due ? dueRefusal(i.due) : null;
+      if (refused) return refuse("invalid_input", refused);
       return {
-        says: `Send ${to} as expert questions, under your name, on their expert links. A new link is ${how}.${plan.skipped.length ? ` ${leftOut(plan.skipped)}` : ""}`,
+        says: `Send ${to} as expert questions, under your name, on their expert links. ${dueSentence(sendDueAt(i.due, policy.sme.default_question_due_days.value))} A new link is ${how}.${plan.skipped.length ? ` ${leftOut(plan.skipped)}` : ""}`,
         shows: { gates: plan.items.map((it) => `${it.label} to ${it.person.name}`) },
         versions: Object.fromEntries(plan.items.map((it) => [`requirement_gates:${it.gate.gate_id}`, digest(it.gate.final_disposition, it.person.person_id)])),
       };
@@ -450,7 +467,7 @@ export const SME_ACTIONS = {
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: async (i, { db, principal }) => {
-      const sent = askOnGates(db, { rfp_id: i.rfp_id, requirement_ids: i.requirement_ids, sme_person_id: i.sme_person_id ?? null, actor_id: principal.actor_id });
+      const sent = askOnGates(db, { rfp_id: i.rfp_id, requirement_ids: i.requirement_ids, sme_person_id: i.sme_person_id ?? null, due: i.due, actor_id: principal.actor_id });
       if (!sent.ok) return { ok: false, message: sent.message };
       if (!sent.sent.length) return { ok: false, message: `Nothing was sent. ${leftOut(sent.skipped)}` };
       const packets: { path: string; expires_at: string; reviewer: string; gates: number; emailed_to: string | null }[] = [];

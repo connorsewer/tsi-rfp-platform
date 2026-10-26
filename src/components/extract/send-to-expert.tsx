@@ -5,6 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FormError } from "@/components/tsi/form-error";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { ExpertDue, useUsualDueDay } from "@/components/write/expert-due";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -79,6 +80,9 @@ export function SendToExpert({
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<{ message: string; packets: GateAskPacket[] } | null>(null);
   const [listed, setListed] = useState(false);
+  // D-300: when the expert's answers are due, picked as the link goes.
+  const usualDue = useUsualDueDay();
+  const [due, setDue] = useState("");
   const [pending, start] = useTransition();
   const router = useRouter();
 
@@ -105,6 +109,7 @@ export function SendToExpert({
   const nothing = !!count && !whole && count.rows.length === 0;
 
   const reset = () => {
+    setDue("");
     setWhat("");
     setPick("");
     setAsk("answer_and_confirm");
@@ -127,6 +132,7 @@ export function SendToExpert({
     fd.set("sme_person_id", person.id);
     fd.set("others", others);
     fd.set("ask_kind", ask);
+    fd.set("due", due || usualDue);
     start(async () => {
       const r = await send(rfpId, fd);
       router.refresh();
@@ -319,6 +325,7 @@ export function SendToExpert({
                 </p>
               </div>
             )}
+            {target && person && !held && !nothing && <ExpertDue value={due || usualDue} onChange={setDue} />}
             {error && <FormError>{error}</FormError>}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => close(false)}>

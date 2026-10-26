@@ -28,6 +28,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { useHeld, useUndo } from "@/components/shell/undo";
 import { focusWhenReady } from "@/components/shell/focus";
 import { citationAtoms, stripMarkers } from "./citations";
+import { ExpertDue, useUsualDueDay } from "./expert-due";
 import { LinkBox } from "./link-box";
 import { useEmailOn } from "@/components/shell/email-provider";
 import { ReviewLinkForm } from "./review-link-form";
@@ -711,6 +712,9 @@ export function AskExpertSheet({
   const [drafted, setDrafted] = useState<NonNullable<ReviewActionResult["question"]> | null>(null);
   const [made, setMade] = useState<{ path: string; expires_at?: string; emailed_to?: string | null } | null>(null);
   const [shown, setShown] = useState<AskPrefill | null>(null);
+  // D-300: when the expert's answer is due, picked as the link is made.
+  const usualDue = useUsualDueDay();
+  const [due, setDue] = useState("");
   // One form at a time. A question for a subject area's owner, or a review of the whole answer by a person you pick.
   const [kind, setKind] = useState<"question" | "review">("question");
   if (prefill !== shown) {
@@ -729,6 +733,7 @@ export function AskExpertSheet({
       setRequirement("");
       setDrafted(null);
       setMade(null);
+      setDue("");
     }
   };
   const act = useAct();
@@ -780,11 +785,13 @@ export function AskExpertSheet({
             {made && who ? (
               <LinkBox path={made.path} expiresAt={made.expires_at} who={who} emailedTo={made.emailed_to} desk />
             ) : drafted.to ? (
+              <>
+              <ExpertDue value={due || usualDue} onChange={setDue} />
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   pending={linking.pending}
                   onClick={() =>
-                    linking.run(link, { sme_question_id: drafted.id }, undefined, (r) => {
+                    linking.run(link, { sme_question_id: drafted.id, due: due || usualDue }, undefined, (r) => {
                       if (r.path) setMade({ path: r.path, expires_at: r.expires_at, emailed_to: r.emailed_to });
                       router.refresh();
                     })
@@ -796,6 +803,7 @@ export function AskExpertSheet({
                   Later
                 </Button>
               </div>
+              </>
             ) : (
               <p className="text-table text-muted-foreground">
                 Choose who to ask in{" "}

@@ -30,6 +30,7 @@ import { crm } from "@/lib/crm/zoho";
 import { createCrmRecordAction, crmAccountContactsAction, previewCrmCreateAction } from "./crm-actions";
 import { RecordFrame } from "@/components/rfp/record-frame";
 import { TitleHandoff } from "@/components/rfp/title-handoff";
+import { readInstant } from "@/lib/time/zone";
 
 export const dynamic = "force-dynamic";
 
@@ -105,7 +106,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
       </div>
       {/* D-198: "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}
       <div id="work" tabIndex={-1} aria-label="Work" className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 @max-xl:order-2 pb-10 outline-none @xl:px-rfp has-[[data-page-bleed]]:p-0 @xl:has-[[data-page-bleed]]:overflow-hidden @max-xl:not-has-[[data-page-panes]]:flex-none @max-xl:not-has-[[data-page-panes]]:overflow-visible @max-xl:has-[[data-page-panes]]:overflow-hidden">
-        <RecordFrame closed={CLOSED_STATES.has(frame.rfp.lifecycle_state)}>{children}</RecordFrame>
+        <RecordFrame closed={CLOSED_STATES.has(frame.rfp.lifecycle_state)} deadline={readInstant(rfp.submission_deadline, rfp.submission_timezone)?.toISOString() ?? null}>{children}</RecordFrame>
       </div>
     </div>
   );

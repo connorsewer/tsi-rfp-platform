@@ -8,6 +8,7 @@ import { FormError } from "@/components/tsi/form-error";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ExpertDue, useUsualDueDay } from "@/components/write/expert-due";
 import { LinkBox } from "@/components/write/link-box";
 
 export type GateAskPacket = { path: string; expires_at: string; reviewer: string; gates: number; emailed_to: string | null };
@@ -34,6 +35,9 @@ export function SendGatesToExperts({ rfpId, rows, left, ask, onDone, emailOn = f
   const [sent, setSent] = useState<{ message: string; packets: GateAskPacket[] } | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
+  // D-300: when the experts' answers are due, picked as the links go.
+  const usualDue = useUsualDueDay();
+  const [due, setDue] = useState("");
   const people = [...rows.reduce((m, r) => m.set(r.owner.id, { ...r.owner, gates: [...(m.get(r.owner.id)?.gates ?? []), r.name] }), new Map<string, { id: string; name: string; gates: string[] }>()).values()];
   const verb = emailOn ? "Email" : "Make";
   const gates = rows.length === 1 ? "1 gate" : `${rows.length} gates`;
@@ -43,6 +47,7 @@ export function SendGatesToExperts({ rfpId, rows, left, ask, onDone, emailOn = f
     setError(null);
     const fd = new FormData();
     fd.set("requirement_ids", rows.map((r) => r.id).join(","));
+    fd.set("due", due || usualDue);
     start(async () => {
       const r = await ask(rfpId, fd);
       router.refresh();
@@ -68,6 +73,7 @@ export function SendGatesToExperts({ rfpId, rows, left, ask, onDone, emailOn = f
           onClick={() => {
             setError(null);
             setSent(null);
+            setDue("");
             setOpen(true);
           }}
         >
@@ -119,6 +125,7 @@ export function SendGatesToExperts({ rfpId, rows, left, ask, onDone, emailOn = f
                   </li>
                 ))}
               </ul>
+              <ExpertDue value={due || usualDue} onChange={setDue} />
               {left > 0 && <p className="text-meta text-pretty text-muted-foreground">{left === 1 ? "1 other picked row isn't sent" : `${left} other picked rows aren't sent`}: not an open gate, no owner, or already out to its owner.</p>}
               {error && <FormError>{error}</FormError>}
               <DialogFooter>

@@ -2,6 +2,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { domain_owners, people, requirements, response_items, rfp_opportunities, source_references } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
+import { usualDueAt } from "./due-choice";
 import type { ResponseItemRow } from "./states";
 import { encode, flagLines, type GovEncoding } from "@/lib/tsi/governance-map";
 
@@ -72,7 +73,7 @@ export function reviewerPacket(db: Db, rfp_id: string, person_id: string): Revie
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
 
   // A review clock of its own, never later than the submission deadline.
-  const asked = new Date(Date.now() + policy.sme.default_question_due_days.value * 86_400_000).toISOString();
+  const asked = usualDueAt(policy.sme.default_question_due_days.value);
   const due_at = rfp?.submission_deadline && rfp.submission_deadline < asked ? rfp.submission_deadline : asked;
 
   const reqs = new Map(
