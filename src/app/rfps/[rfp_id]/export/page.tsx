@@ -155,7 +155,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             : []
         }
       />
-      <StageColumns rail={rail} railLabel="Pre-flight and the export">
+      <StageColumns rail={rail} railLabel="Checks before export, and the export">
         <div className="flex flex-col gap-card-gap">
           <Section n={1} id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
             <ul className="flex flex-col">

@@ -430,7 +430,7 @@ export default async function SystemSettingsPage() {
           id="portals"
           title="Portal watch"
           summary={summary.portals}
-          description={`Each morning, reads public buyer portals and adds notices that match a line of business to Intake, each with why it came in. A person decides every one. ${watching ? (process.env.PORTAL_WATCH === "off" ? "The morning run is off (PORTAL_WATCH)." : "Runs on its own each morning.") : "Starts once you read the portals and add what they found."}`}
+          description={`Each morning, reads public buyer portals and adds notices that match a line of business to Intake, each with why it came in. A person decides every one. ${watching ? (process.env.PORTAL_WATCH === "off" ? "The morning run is off (PORTAL_WATCH)." : "Runs automatically each morning.") : "Starts once you read the portals and add what they found."}`}
         >
           <div className="flex flex-col gap-4">
             <ul>
@@ -538,7 +538,7 @@ export default async function SystemSettingsPage() {
               )}
             </SettingRow>
             <SettingRow label="Weekly sweep">
-              <Tip plain text="Puts the word index, vectors and fact links back in step, and counts the facts that need a person. Runs on its own once a week."><span className="tabular-nums">
+              <Tip plain text="Updates the word index, vectors and fact links so they match the library, and counts the facts that need a person. Runs automatically once a week."><span className="tabular-nums">
                 {swept ? `Last ran ${monthDayYear(swept.at)}` : "Not run yet"}
               </span></Tip>
             </SettingRow>

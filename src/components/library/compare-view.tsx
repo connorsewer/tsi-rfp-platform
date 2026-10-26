@@ -71,7 +71,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
             Write a merged version
           </Button>
           <p className="min-w-0 basis-full text-meta text-pretty text-muted-foreground @2xl:basis-0 @2xl:flex-1">
-            Keeping one retires the other as replaced by it. Keeping both stops the cleanup pass pairing them. Nothing is deleted.
+            Keeping one retires the other as replaced by it. If you keep both, the library check stops showing them as a pair. Nothing is deleted.
           </p>
         </div>
       )}

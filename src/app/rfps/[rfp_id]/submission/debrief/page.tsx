@@ -86,7 +86,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           rfpId={rfp_id}
           read={readNotesAction}
           initial={noticeWords ?? ""}
-          hint={noticeWords ? "The notice from Intake is below. Fill in from it, then check each form and record it." : !outcome ? "Got the award or regret notice? Paste it here and the outcome fills in." : "Paste your notes from the debrief call or the score sheet, and the debrief and the answers' marks fill in."}
+          hint={noticeWords ? "The notice from Intake is below. Fill in from it, then check each form and record it." : !outcome ? "Do you have the award or regret notice? Paste it here, and Signet fills in the outcome." : "Paste your notes from the debrief call or the score sheet, and the debrief and the answers' marks fill in."}
         />
       )}
 
