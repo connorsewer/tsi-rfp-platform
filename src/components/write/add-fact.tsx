@@ -8,6 +8,7 @@ import { addFactAction } from "@/app/content/facts/actions";
 import { withAdmin } from "@/components/shell/admin-prompt";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -97,9 +98,10 @@ export function AddFact({ people }: { people: Array<{ person_id: string; name: s
             <Button type="button" variant="ghost" onClick={() => show(false)}>
               Cancel
             </Button>
-            <Button type="submit" form="add-fact" disabled={pending}>
-              Add fact
-            </Button>
+            {/* Per-field errors say what is missing, so the button's own line stays off. */}
+            <SubmitButton form="add-fact" missing={null} hint={false} pending={pending}>
+              Add a fact
+            </SubmitButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
