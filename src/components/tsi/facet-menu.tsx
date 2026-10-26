@@ -23,6 +23,7 @@ export function FacetMenu({
   labelFor = label,
   tip,
   anyLabel = "Any",
+  count,
 }: {
   name: string;
   value: string | null;
@@ -33,9 +34,11 @@ export function FacetMenu({
   tip?: string;
   /** The no-filter item's words, when "Any" doesn't say it ("Every fact"). */
   anyLabel?: string;
+  /** How many rows each choice would show, at the item's end. A choice with none says 0 and stays pickable (rule 7). */
+  count?: (v: string) => number;
 }) {
   const phone = usePhone();
-  if (phone) return <FacetSheet name={name} value={value} options={options} onChange={onChange} labelFor={labelFor} tip={tip} anyLabel={anyLabel} />;
+  if (phone) return <FacetSheet name={name} value={value} options={options} onChange={onChange} labelFor={labelFor} tip={tip} anyLabel={anyLabel} count={count} />;
   const ITEM = "flex h-7 cursor-default items-center gap-2 rounded-sm pr-2 pl-1.5 outline-none select-none data-highlighted:bg-surface-hover";
   return (
     <Menu.Root>
@@ -53,7 +56,8 @@ export function FacetMenu({
                       <Check aria-hidden className="size-3.5" />
                     </Menu.RadioItemIndicator>
                   </span>
-                  {o ? labelFor(o) : anyLabel}
+                  <span className="flex-1">{o ? labelFor(o) : anyLabel}</span>
+                  {o && count && <span className="pl-4 text-tertiary tabular-nums">{count(o)}</span>}
                 </Menu.RadioItem>
               ))}
             </Menu.RadioGroup>
@@ -87,6 +91,7 @@ function FacetSheet({
   labelFor,
   tip,
   anyLabel,
+  count,
 }: {
   name: string;
   value: string | null;
@@ -95,6 +100,7 @@ function FacetSheet({
   labelFor: (v: string) => string;
   tip?: string;
   anyLabel: string;
+  count?: (v: string) => number;
 }) {
   const [open, setOpen] = useState(false);
   const drag = useDragSheet({ onDown: () => setOpen(false) });
@@ -134,7 +140,8 @@ function FacetSheet({
                   <Check aria-hidden className="size-4" />
                 </Radio.Indicator>
               </span>
-              <span className="min-w-0 truncate">{o ? labelFor(o) : anyLabel}</span>
+              <span className="min-w-0 flex-1 truncate">{o ? labelFor(o) : anyLabel}</span>
+              {o && count && <span className="shrink-0 pr-2 text-tertiary tabular-nums">{count(o)}</span>}
             </Radio.Root>
           ))}
         </RadioGroup>

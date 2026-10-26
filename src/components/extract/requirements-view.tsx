@@ -104,6 +104,16 @@ export interface EditActs {
 }
 const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
+/**
+ * D-297: the Gate filter. Signet's suggestions, the gates a person made, the suggestions a person took off
+ * (recorded Not a gate), and the rows with no gate at all. With Kind and How required, "No gate" lists the
+ * likely gates nobody made.
+ */
+const GATE_ORIGINS = ["signet", "person", "taken_off", "none"] as const;
+type GateOrigin = (typeof GATE_ORIGINS)[number];
+const GATE_ORIGIN_WORDS: Record<GateOrigin, string> = { signet: "Signet suggested", person: "By a person", taken_off: "Taken off", none: "No gate" };
+const gateOrigin = (r: RequirementView): GateOrigin => (!r.gate ? "none" : r.gate.disposition === "not_a_gate" ? "taken_off" : r.gate.made_by ? "person" : "signet");
+
 /** "Heading 2" for a heading, the kind's own word otherwise. */
 const kindLabel = (r: Pick<RequirementView, "kind" | "heading_level">) => (r.kind === "heading" ? `Heading ${r.heading_level ?? 1}` : label(r.kind));
 
@@ -122,6 +132,8 @@ const PARAMS = {
   file: parseAsString,
   /** D-235: one owner's rows, or "none" for the rows with no owner. */
   owner: parseAsString,
+  /** D-297: whose gate a row is, to check the calls both ways. */
+  gate: parseAsStringLiteral(GATE_ORIGINS),
   req: parseAsString,
   /** D-270: "Send to an expert…" open: "pick", or what it sends ("file:<id>", "heading:<id>"). */
   send: parseAsString,
@@ -167,22 +179,58 @@ function askedLine(gate: NonNullable<RequirementView["gate"]>): { text: string; 
   return { text: e.status === "answered" ? `${e.name} answered` : `asked ${e.name}`, cannot: false };
 }
 
+/** D-297: a person in a cell, by first name; the full name is the hover. */
+const firstName = (name: string) => name.split(" ")[0] || name;
+
+/**
+ * D-297: the one person a gate cell names: who made the gate, when a person did (a suggestion taken off names who
+ * took it off, in GateCell). Never who settled it, since the experts asked decide a gate (D-271) and the detail says who.
+ */
+function GateBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]>; className?: string }) {
+  const who = gate.made_by?.name;
+  if (!who) return null;
+  return (
+    <span className={cn("truncate text-meta text-tertiary", className)} title={`Made a gate by ${who}`}>
+      made by {firstName(who)}
+    </span>
+  );
+}
+
 /** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
 function GateCell({ gate, narrow = false, usualClass }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string }) {
   if (!gate) return null;
+  // A suggestion a person took off is no longer a gate, so it carries no verdict chip: the words say what happened and who.
+  if (gate.disposition === "not_a_gate")
+    return (
+      <span className={cn("truncate text-muted-foreground", narrow && "text-meta max-sm:text-body")} title={gate.decided_by ? `Not a gate: taken off by ${gate.decided_by}` : "Not a gate"}>
+        {gate.decided_by ? `Taken off by ${firstName(gate.decided_by)}` : "Not a gate"}
+      </span>
+    );
   if (gate.disposition !== "unresolved" || gate.decided_by) {
     const e = encode("gate_disposition", gate.disposition);
-    return <GovernanceChip {...e} by={narrow ? undefined : (gate.decided_by ?? undefined)} title={narrow ? `Gate: ${e.label}` : undefined} />;
+    return (
+      <span className="flex min-w-0 items-center gap-1.5">
+        <GovernanceChip {...e} title={narrow ? `Gate: ${e.label}` : undefined} />
+        <GateBy gate={gate} className={narrow ? "max-sm:text-meta" : "@max-2xl:hidden"} />
+      </span>
+    );
   }
   // Under the label there is no Gate header above it, so it names itself.
-  if (narrow) return <span className="text-meta text-muted-foreground max-sm:text-body">Open gate</span>;
+  if (narrow)
+    return (
+      <span className="flex min-w-0 items-baseline gap-1.5">
+        <span className="shrink-0 text-meta text-muted-foreground max-sm:text-body">Open gate</span>
+        <GateBy gate={gate} />
+      </span>
+    );
   // The usual suggestion is said once in the count line; only a row that differs, or has an expert out, says more.
+  // An expert who can't meet it comes first, then who made the gate, so a reviewer sees whose call it was.
   const asked = askedLine(gate);
-  const more = asked?.text ?? (gate.made_by ? `made by ${gate.made_by.name}` : gate.classification === usualClass ? null : `suggests ${encode("gate_classification", gate.classification).label.toLowerCase()}`);
+  const more = asked?.cannot || !gate.made_by ? (asked?.text ?? (gate.classification === usualClass ? null : `suggests ${encode("gate_classification", gate.classification).label.toLowerCase()}`)) : null;
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
       <span className="text-muted-foreground">Open</span>
-      {more && <span className={cn("truncate text-meta @max-2xl:hidden", asked?.cannot ? "font-semibold text-attention" : "text-tertiary")}>{more}</span>}
+      {more ? <span className={cn("truncate text-meta @max-2xl:hidden", asked?.cannot ? "font-semibold text-attention" : "text-tertiary")}>{more}</span> : <GateBy gate={gate} className="@max-2xl:hidden" />}
     </span>
   );
 }
@@ -311,9 +359,10 @@ export function RequirementsView({
         (!p.check || (p.check === "words" ? r.scan?.open : r.reads_differ)) &&
         (!p.file || r.file === p.file) &&
         (!p.owner || (p.owner === NO_OWNER ? !r.owner : r.owner?.id === p.owner)) &&
+        (!p.gate || gateOrigin(r) === p.gate) &&
         words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
     );
-  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.q]);
+  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.gate, p.q]);
   // D-235: the people who own a row on this RFP, A to Z, for the Owner filter.
   const owners = useMemo(() => [...new Map(data.rows.flatMap((r) => (r.owner ? [[r.owner.id, r.owner.name] as const] : []))).entries()].sort((a, b) => a[1].localeCompare(b[1])), [data.rows]);
   const ownerName = (v: string) => (v === NO_OWNER ? "No writer" : (owners.find(([id]) => id === v)?.[1] ?? "Someone else"));
@@ -424,6 +473,11 @@ export function RequirementsView({
   // The RFP's page beside the list, on a wide page, wherever the list has rows from read files.
   const paged = p.filter !== "artifacts" && data.reads.length > 0;
   const gateCount = data.rows.filter(isGate).length;
+  const originCounts = useMemo(() => {
+    const n: Record<GateOrigin, number> = { signet: 0, person: 0, taken_off: 0, none: 0 };
+    for (const r of data.rows) n[gateOrigin(r)]++;
+    return n;
+  }, [data.rows]);
   const counts = { all: data.rows.length, gates: gateCount, artifacts: data.artifacts.length };
   const usual = useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]);
   // The suggestion most open gates carry: the count line says it once and the Gate column marks only the others.
@@ -447,7 +501,9 @@ export function RequirementsView({
     response: usual.response ? responseWord(usual.response) : undefined,
   };
   // A phone row marks only its kind (beside the label), so only Kind's norm is said over the rows there.
-  const norms = varies.kind && norm.kind ? [{ column: "Kind", usual: norm.kind }] : [];
+  // D-297: most gates are Signet's suggestions, so the Gate column names a person only where one made the gate.
+  const gateNorm = originCounts.signet > originCounts.person ? "Signet suggested" : undefined;
+  const norms = [...(varies.kind && norm.kind ? [{ column: "Kind", usual: norm.kind }] : []), ...(gateNorm && gateCount > 0 ? [{ column: "Gate", usual: gateNorm }] : [])];
 
   return (
     <div data-page-bleed className="@container/page flex h-full min-h-0 flex-col">
@@ -513,13 +569,16 @@ export function RequirementsView({
                   label="Show"
                   className="shrink-0"
                   value={p.filter}
-                  onValueChange={(v) => void setP({ filter: v === "all" ? null : v })}
+                  // D-297: the Gate filter and the Gates view choose on one axis, so a view puts the filter back to Any.
+                  onValueChange={(v) => void setP({ filter: v === "all" ? null : v, gate: null })}
                   options={VIEWS.filter((v) => v === "all" || counts[v] > 0 || v === p.filter).map((v) => ({ value: v, label: v === "artifacts" ? "Forms and exhibits" : label(v), count: counts[v] }))}
                 />
                 {p.filter !== "artifacts" && (
                   <>
                     {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
                     <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
+                    {/* D-297: whose gate a row is. Picking one puts the view back on All, so the two never contradict. */}
+                    <FacetMenu name="Gate" value={p.gate} options={GATE_ORIGINS} labelFor={(v) => GATE_ORIGIN_WORDS[v as GateOrigin]} count={(v) => originCounts[v as GateOrigin]} onChange={(v) => void setP({ gate: v as GateOrigin | null, filter: v ? null : p.filter })} />
                     <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
                     {owners.length > 0 && <FacetMenu name="Writer" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
                     {data.coverage?.at && (
@@ -648,11 +707,12 @@ export function RequirementsView({
                 </TableHead>
               )}
               {varies.response && (
-                <TableHead hide="5xl" className="w-[112px]" norm={norm.response}>
+                <TableHead hide="3xl" className={cn("w-[112px]", paged && "@5xl/page:hidden")} norm={norm.response}>
                   Response
                 </TableHead>
               )}
-              <TableHead hide="2xl" className={cn("w-[236px]", paged && p.filter !== "gates" && "@5xl/page:hidden")}>Gate</TableHead>
+              {/* D-297: the verdict drops last, so the Gate column stays beside the file too, narrower, and Response gives way first. */}
+              <TableHead hide="2xl" className={cn("w-[236px]", paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
               {edit && (
                 // The detail holds the same acts, so a pane too narrow for the column drops it.
                 <TableHead hide="xl" className="w-10">
@@ -711,10 +771,10 @@ export function RequirementsView({
                     <RowLink param="req" id={r.id} onOpen={() => (phone && picking ? togglePick(r.id) : openRow(r.id))}>
                       {r.label}
                     </RowLink>
-                    {/* Below @2xl the gate sits under the label, so the requirement gets the Gate column's width. On a phone it
-                        reads beside the label ("1.04 · Open gate"), with the kind where it isn't the usual one. */}
+                    {/* On a phone the gate reads beside the label ("1.04 · Open gate"), with the kind where it isn't the usual one.
+                        Between a phone and @2xl it sits under the requirement (D-297), where it has the width to say who. */}
                     {r.gate && (
-                      <span className="mt-1 block overflow-hidden font-sans @2xl:hidden max-sm:mt-0 max-sm:inline-flex max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
+                      <span className="hidden overflow-hidden font-sans max-sm:inline-flex max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
                         <GateCell gate={r.gate} narrow />
                       </span>
                     )}
@@ -739,6 +799,14 @@ export function RequirementsView({
                       {/* Below @2xl the marker drops under the text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
+                      {r.gate && (
+                        // A phone has it beside the label; the outer span keeps the viewport rule apart from the pane's.
+                        <span className="contents max-sm:hidden">
+                          <span className="order-last hidden min-w-0 basis-full overflow-hidden @max-2xl:flex">
+                            <GateCell gate={r.gate} narrow />
+                          </span>
+                        </span>
+                      )}
                       {/* D-243: where the answer goes, only on a row going somewhere other than our Word response. */}
                       {r.kind !== "heading" && <PlaceMark goes={r.goes} />}
                       {/* D-261: a heading that won't go in the table of contents says so, after its title above. */}
@@ -765,7 +833,7 @@ export function RequirementsView({
                     </TableCell>
                   )}
                   {varies.response && (
-                    <TableCell hide="5xl" className="max-w-0 truncate whitespace-nowrap">
+                    <TableCell hide="3xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
                       {r.kind === "heading" ? null : (
                         <TableNorm quiet usual={r.response === usual.response} word={responseWord(r.response)}>
                           {responseWord(r.response)}
@@ -773,7 +841,7 @@ export function RequirementsView({
                       )}
                     </TableCell>
                   )}
-                  <TableCell hide="2xl" className={cn("max-w-0 overflow-hidden whitespace-nowrap", paged && p.filter !== "gates" && "@5xl/page:hidden")}>
+                  <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
                     <GateCell gate={r.gate} usualClass={usualGate.classification} />
                   </TableCell>
                   {edit && (
