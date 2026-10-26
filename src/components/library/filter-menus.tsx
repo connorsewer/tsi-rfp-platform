@@ -164,7 +164,11 @@ export function ViewMenu({ list, counts, total, onChange, saved }: { list: strin
     <DropdownMenu>
       <Tip text={`View: ${name}`}>
         <DropdownMenuTrigger aria-label={`View: ${name}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "max-w-56 shrink-0 text-foreground" })}>
-          <span className="truncate @max-3xl:hidden">{name}</span>
+          {/* X-2: the menu says what it is at rest, so saved views and cleanup lists are found without a hover. */}
+          <span className="truncate @max-3xl:hidden">
+            <span className="font-normal text-muted-foreground">View: </span>
+            {name}
+          </span>
           {/* In a narrow pane the list's owner names it: "Neil's list". */}
           <span className="truncate @3xl:hidden">{!active && list.length === 1 ? `${cleanupListLabel(list[0])}'s list` : name}</span>
           <ChevronDown aria-hidden className="text-muted-foreground" />

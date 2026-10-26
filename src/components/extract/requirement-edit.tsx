@@ -299,8 +299,8 @@ export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemove
  * confirmation shows the words that move; the server refuses, in a sentence, when something
  * hangs off the row below.
  */
-export function JoinWithNext({ rfpId, requirementId, name, next, join }: { rfpId: string; requirementId: string; name: string; next: { id: string; name: string; text: string }; join: Act }) {
-  const [open, setOpen] = useState(false);
+export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen = false }: { rfpId: string; requirementId: string; name: string; next: { id: string; name: string; text: string }; join: Act; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   const { pending, error, setError, run } = useAct(rfpId);
   return (
     <>
@@ -357,10 +357,10 @@ function wordsOf(text: string): Array<{ at: number; word: string }> {
  * joined to the paragraph under it, say. Each part gets a kind. The server keeps the row's
  * drafts, owner and gate on the part that is a question, and says so, or refuses in a sentence.
  */
-export function SplitRow({ rfpId, row, split, unsplit }: { rfpId: string; row: { id: string; name: string; text: string; kind: string; heading_level: number | null }; split: Act; unsplit?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }> }) {
+export function SplitRow({ rfpId, row, split, unsplit, startOpen = false }: { rfpId: string; row: { id: string; name: string; text: string; kind: string; heading_level: number | null }; split: Act; unsplit?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; startOpen?: boolean }) {
   const words = wordsOf(row.text);
   const own = row.kind === "heading" ? `heading:${row.heading_level ?? 1}` : row.kind;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [at, setAt] = useState<number | null>(null);
   const [first, setFirst] = useState(own);
   const [second, setSecond] = useState(own);

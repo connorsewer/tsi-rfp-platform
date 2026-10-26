@@ -32,6 +32,13 @@ function inRange(t: SendTargets, target: SendTarget): SendItem[] {
   return target.package_item_id ? t.items.filter((i) => i.file === target.package_item_id) : t.items.filter((i) => i.id !== target.heading_requirement_id && i.headings.includes(target.heading_requirement_id!));
 }
 
+/** The dialog's title: a heading's own words, with its file as a second line, or the file alone. */
+function targetHead(t: SendTargets, target: SendTarget): { name: string; file: string | null } {
+  if (target.package_item_id) return { name: targetTitle(t, target), file: null };
+  const h = t.headings.find((x) => x.id === target.heading_requirement_id);
+  return { name: h?.name || h?.title || "the section", file: (h?.file && t.files.find((f) => f.id === h.file)?.title) || null };
+}
+
 export function targetTitle(t: SendTargets, target: SendTarget): string {
   if (target.package_item_id) return t.files.find((f) => f.id === target.package_item_id)?.title ?? "the file";
   const h = t.headings.find((x) => x.id === target.heading_requirement_id);
@@ -78,6 +85,7 @@ export function SendToExpert({
   const person_id = pick.replace(/^(area|person):/, "").replace(/^[^|]*\|/, "");
   const person = targets.people.find((p) => p.id === person_id) ?? null;
   const title = target ? targetTitle(targets, target) : "";
+  const head = target ? targetHead(targets, target) : null;
   const fileRows = target?.package_item_id ? (targets.files.find((f) => f.id === target.package_item_id)?.rows ?? 0) : null;
   const whole = fileRows === 0;
 
@@ -191,7 +199,8 @@ export function SendToExpert({
             }}
           >
             <DialogHeader>
-              <DialogTitle className="text-pretty">{target ? <>Send &ldquo;{title}&rdquo; to an expert</> : "Send to an expert"}</DialogTitle>
+              <DialogTitle className="text-pretty">{head ? <>Send &ldquo;{head.name}&rdquo; to an expert</> : "Send to an expert"}</DialogTitle>
+              {head?.file && <p className="-mt-1 text-table text-pretty text-muted-foreground">{head.file}</p>}
               <DialogDescription className="text-pretty">
                 They see it whole on their one expert link, in the document&rsquo;s order, and answer as they go. {emailOn ? "The app emails them the link." : "Nothing sends: you paste the link."}
               </DialogDescription>

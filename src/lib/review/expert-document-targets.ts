@@ -36,7 +36,8 @@ export interface SendArea {
 
 export interface SendTargets {
   files: Array<{ id: string; title: string; rows: number }>;
-  headings: Array<{ id: string; title: string; file: string | null }>;
+  /** `title` carries the printed number ("1.01 3. Proponent qualifications"); `name` is the heading's own words. */
+  headings: Array<{ id: string; title: string; name: string; file: string | null }>;
   items: SendItem[];
   /** Open reviews, by person and range: the same range can't go to the same person twice. */
   held: Array<{ person_id: string; package_item_id: string | null; heading_requirement_id: string | null }>;
@@ -101,7 +102,7 @@ export function sendTargets(db: Db, rfp_id: string, now: Date = new Date()): Sen
     files: fileRows
       .filter((f) => f.version_status !== "superseded")
       .map((f) => ({ id: f.package_item_id, title: (f.normalized_display_name || f.original_filename || "the file").replace(/\.(pdf|docx?|xlsx?)$/i, ""), rows: counts.get(f.package_item_id) ?? 0 })),
-    headings: all.filter((r) => r.kind === "heading").map((h) => ({ id: h.requirement_id, title: headingWords(h, (x) => fix(x.source_label)), file: files.get(h.requirement_id) ?? null })),
+    headings: all.filter((r) => r.kind === "heading").map((h) => ({ id: h.requirement_id, title: headingWords(h, (x) => fix(x.source_label)), name: headingWords(h, () => null), file: files.get(h.requirement_id) ?? null })),
     items,
     held: db
       .select({ person_id: expert_documents.person_id, package_item_id: expert_documents.package_item_id, heading_requirement_id: expert_documents.heading_requirement_id })

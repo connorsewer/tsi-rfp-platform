@@ -17,6 +17,7 @@ const ASK_PENDING = new Set<string>();
 // many each file holds. A new link in one of these files still fails: the count is exact.
 const COLOUR_ONLY: Record<string, number> = {
   "components/evidence/cite-pill.tsx": 1,
+  "components/review-link/source-pill.tsx": 1,
   "components/rfp/rfp-drawer.tsx": 1,
   "components/shell/command-palette.tsx": 1,
   "components/shell/top-bar.tsx": 1,

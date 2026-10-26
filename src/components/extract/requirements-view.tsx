@@ -1,13 +1,14 @@
 "use client";
 
 import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
-import { Info, ListChecks, Paperclip } from "lucide-react";
+import { Ellipsis, Info, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { usePhone } from "@/components/tsi/use-phone";
 import { activatable, typingIn } from "@/components/library/keys";
@@ -30,7 +31,6 @@ import { MANDATORY_LEVEL } from "@/lib/domain/enums";
 import { GATEABLE_KINDS } from "@/lib/extract/gateable";
 import type { ArtifactView, GateExpert, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -122,6 +122,8 @@ const PARAMS = {
   req: parseAsString,
   /** D-270: "Send to an expert…" open: "pick", or what it sends ("file:<id>", "heading:<id>"). */
   send: parseAsString,
+  /** X-3: the row act its More menu picked, opened in the row's detail ("split", "join"). */
+  act: parseAsStringLiteral(["split", "join"] as const),
 };
 
 /** D-270: what the Send to an expert dialog shows and does. Left out for a viewer, who sees only the list. */
@@ -640,6 +642,12 @@ export function RequirementsView({
                 </TableHead>
               )}
               <TableHead hide="2xl" className={cn("w-[236px]", paged && p.filter !== "gates" && "@5xl/page:hidden")}>Gate</TableHead>
+              {edit && (
+                // The detail holds the same acts, so a pane too narrow for the column drops it.
+                <TableHead hide="xl" className="w-10">
+                  <span className="sr-only">More</span>
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -659,8 +667,8 @@ export function RequirementsView({
                   // A row is a tab stop and opens on Enter or Space; the page's J/K cursor follows focus.
                   onFocus={() => setCursor(r.id)}
                   onKeyDown={(e) => {
-                    // Space on a row's box picks it; it doesn't open the row.
-                    if ((e.target as HTMLElement).closest("[role=checkbox]")) return;
+                    // Space on a row's box picks it, and Enter on its More opens the menu; neither opens the row.
+                    if ((e.target as HTMLElement).closest("button, a, [role=checkbox], [role=menu]")) return;
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       e.stopPropagation();
@@ -741,6 +749,11 @@ export function RequirementsView({
                   <TableCell hide="2xl" className={cn("max-w-0 overflow-hidden whitespace-nowrap", paged && p.filter !== "gates" && "@5xl/page:hidden")}>
                     <GateCell gate={r.gate} usualClass={usualGate.classification} />
                   </TableCell>
+                  {edit && (
+                    <TableCell hide="xl" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
+                      <RowMore row={r} below={data.rows[data.rows.findIndex((x) => x.id === r.id) + 1] ?? null} edit={edit} onPick={(act) => { setCursor(r.id); void setP({ req: r.id, act }); }} onSend={experts?.send && experts.targets && r.kind === "heading" ? () => void setP({ send: `heading:${r.id}` }) : undefined} />
+                    </TableCell>
+                  )}
                 </TableRow>
               );
             })}
@@ -749,7 +762,7 @@ export function RequirementsView({
       )}
 
       {open && p.filter !== "artifacts" && (
-        <Detail key={open.id} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} picked={picked.size} />
+        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} picked={picked.size} />
       )}
       </div>
       {experts?.send && experts.targets && (
@@ -772,6 +785,7 @@ export function RequirementsView({
 
 function Detail({
   step,
+  act,
   row,
   below,
   rfpId,
@@ -791,6 +805,8 @@ function Detail({
   step: DockStep;
   /** D-270: a heading's section sent whole to an expert. */
   onSendSection?: () => void;
+  /** X-3: the act the row's More menu picked, opened as the detail opens. */
+  act?: "split" | "join" | null;
   row: RequirementView;
   /** The row under this one in the list, for Join. */
   below: RequirementView | null;
@@ -907,8 +923,8 @@ function Detail({
               />
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
               {canGate(row) && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} />}
-              {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} />}
-              {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} />}
+              {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} startOpen={act === "join"} />}
+              {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} startOpen={act === "split"} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
             </div>
           )}
@@ -1112,5 +1128,33 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact }: { artifacts: Arti
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * X-3. A row's own acts where the eye is: Split, Join with next and, on a heading, how it prints and sending its section.
+ * Each opens the row's detail, where the same acts live, with the picked one started.
+ */
+/** On 83 rows a standing "…" is loud: it shows on the row under the pointer or the cursor, while its menu is open, and always on touch. */
+const ROW_MORE = "text-muted-foreground data-popup-open:bg-surface-hover opacity-0 focus-visible:opacity-100 data-popup-open:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-selected/row:opacity-100 pointer-coarse:opacity-100";
+
+function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; below: RequirementView | null; edit: EditActs; onPick: (act: "split" | "join" | null) => void; onSend?: () => void }) {
+  const canSplit = !!edit.split && /\S\s+\S/.test(row.text);
+  const canJoin = row.kind !== "heading" && !!below && below.kind !== "heading";
+  const prints = row.kind === "heading" && !!row.prints;
+  if (!canSplit && !canJoin && !prints && !onSend) return null;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-label={`More for ${row.label}`} render={<Button variant="ghost" size="icon-sm" className={ROW_MORE} />}>
+        <Ellipsis aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-44">
+        {canSplit && <DropdownMenuItem onClick={() => onPick("split")}>Split…</DropdownMenuItem>}
+        {canJoin && <DropdownMenuItem onClick={() => onPick("join")}>Join with next…</DropdownMenuItem>}
+        {prints && <DropdownMenuItem onClick={() => onPick(null)}>How it prints…</DropdownMenuItem>}
+        {/* D-270: the heading's whole section, as its detail's link sends it. */}
+        {onSend && <DropdownMenuItem onClick={onSend}>Send this section to an expert…</DropdownMenuItem>}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
