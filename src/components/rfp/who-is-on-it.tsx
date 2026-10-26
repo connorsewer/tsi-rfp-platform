@@ -88,7 +88,7 @@ export function WhoIsOnIt({
       ) : (
         // Nothing set: one line with the act, not three Unassigned fields.
         <p className="p-4 text-table text-muted-foreground">
-          No deal owner, lead or writer yet.{canChange && !move && (
+          No deal owner or lead yet.{canChange && !move && (
             <>
               {" "}
               <TextLink inline href="?assign=1" scroll={false}>

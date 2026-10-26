@@ -4,7 +4,7 @@ import { runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
 import { openDb, type Db } from "@/lib/domain/db";
-import { expert_desks, people, requirement_gates, requirements, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { domain_owners, expert_desks, people, requirement_gates, requirements, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { askOnGates, gateQuestion, planGateAsk } from "./gate-ask";
 import { recordAnswer } from "./sme";
@@ -157,6 +157,8 @@ describe("gate_ask_experts", () => {
 
   it("hands the button each new link, and keeps every link from Ask", async () => {
     const { db, rfp, dana, lee, row } = seed();
+    // Insurance reads as legal, and Lee covers it: Ask may send there.
+    db.insert(domain_owners).values({ person_id: lee.person_id, domain: "legal", role_type: "primary" }).run();
     const ids = [row("4.1", dana.person_id), row("4.2", lee.person_id)].map((r) => r.requirement_id);
     const pressed = (await runAction(ACT, NIKKI, { rfp_id: rfp.rfp_id, requirement_ids: [ids[0]], sme_person_id: dana.person_id }, { db })) as { ok: boolean; message: string; packets: Array<{ path: string; reviewer: string; gates: number }> };
     expect(pressed.ok).toBe(true);
@@ -169,5 +171,19 @@ describe("gate_ask_experts", () => {
     const asked = await runAction(ACT, { ...NIKKI, via: "ask", correlation_id: "gate-ask-2" }, { rfp_id: rfp.rfp_id, requirement_ids: [ids[1]], sme_person_id: lee.person_id }, { db });
     expect(asked).toMatchObject({ ok: true });
     expect(asked).not.toHaveProperty("packets");
+  });
+
+  it("from Ask, sends a gate only to its suggested expert, never to someone the person didn't see suggested (D-302)", async () => {
+    const { db, rfp, dana, lee, row } = seed();
+    db.insert(domain_owners).values({ person_id: lee.person_id, domain: "legal", role_type: "primary" }).run();
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+    const ask = { ...NIKKI, via: "ask" as const, correlation_id: "gate-ask-3" };
+    const id = row("4.1", null).requirement_id;
+    expect(await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: [id], sme_person_id: dana.person_id }, { db, principal: ask })).toMatchObject({ message: "Nothing to send. Left out: 4.1 (not the gate's suggested expert, so a person picks on Requirements)." });
+    // The page's own press may send it to anyone the person picks.
+    expect(await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: [id], sme_person_id: dana.person_id }, { db, principal: NIKKI })).toMatchObject({ says: expect.stringContaining("1 gate to Dana Reyes") });
+    expect(await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: [id], sme_person_id: lee.person_id }, { db, principal: ask })).toMatchObject({ says: expect.stringContaining("1 gate to Lee Park") });
   });
 });

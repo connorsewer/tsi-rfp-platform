@@ -419,7 +419,7 @@ export const SME_ACTIONS = {
   gate_ask_experts: defineAction({
     name: "gate_ask_experts",
     title: "Send gates to their experts",
-    describe: "Sends open gates to the one person picked, as expert questions on their expert link, never to a row's writer by default.",
+    describe: "Sends open gates to the one person picked, as expert questions on their expert link, each only to the gate's suggested expert unless a person picks on the page.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -429,8 +429,9 @@ export const SME_ACTIONS = {
       sme_person_id: z.string({ error: "Pick who to ask." }).min(1, { error: "Pick who to ask." }).describe("The person on the People list to send these gates to. Required: nothing falls back to a row's Writer."),
     }),
     person: [],
-    preview: (i, { db }) => {
-      const plan = planGateAsk(db, i);
+    preview: (i, { db, principal }) => {
+      // D-302: Ask and agents send a gate only to the expert its subject area suggests.
+      const plan = planGateAsk(db, { ...i, suggested_only: principal.via !== "button" });
       if (!plan.ok) return refuse("invalid_input", plan.message);
       if (!plan.items.length) return refuse("invalid_input", `Nothing to send. ${leftOut(plan.skipped)}`);
       const per = new Map<string, { name: string; n: number }>();
@@ -450,7 +451,7 @@ export const SME_ACTIONS = {
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: async (i, { db, principal }) => {
-      const sent = askOnGates(db, { rfp_id: i.rfp_id, requirement_ids: i.requirement_ids, sme_person_id: i.sme_person_id, actor_id: principal.actor_id });
+      const sent = askOnGates(db, { rfp_id: i.rfp_id, requirement_ids: i.requirement_ids, sme_person_id: i.sme_person_id, suggested_only: principal.via !== "button", actor_id: principal.actor_id });
       if (!sent.ok) return { ok: false, message: sent.message };
       if (!sent.sent.length) return { ok: false, message: `Nothing was sent. ${leftOut(sent.skipped)}` };
       const packets: { path: string; expires_at: string; reviewer: string; gates: number; emailed_to: string | null }[] = [];
@@ -541,7 +542,7 @@ function aboutOf(db: Db, q: typeof sme_questions.$inferSelect, person_id: string
   return [who ? `to ${who}` : `on ${area(q.domain)}`, r ? `about ${nameOf(r)}` : null].filter(Boolean).join(" ");
 }
 
-const WHY: Record<GateAskSkipped["why"], string> = { decided: "already decided", already_asked: "already out to them", not_a_gate: "not a gate" };
+const WHY: Record<GateAskSkipped["why"], string> = { decided: "already decided", already_asked: "already out to them", not_a_gate: "not a gate", not_suggested: "not the gate's suggested expert, so a person picks on Requirements" };
 
 /** "Left out: 4.2 (no owner), 4.5 (already decided)." */
 function leftOut(skipped: GateAskSkipped[]): string {

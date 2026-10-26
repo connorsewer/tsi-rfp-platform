@@ -55,8 +55,10 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
     if (to) m.set(to, [...(m.get(to) ?? []), ...g.gates]);
     return m;
   }, new Map<string, AskableGate[]>());
+  // Gates nobody is picked for stay open and unasked; the press sends the rest, and needs at least one person.
   const unpicked = groups.filter((g) => !whoFor(g.key)).flatMap((g) => g.gates);
-  const missing = unpicked.length ? `Pick who to ask about ${unpicked.length === 1 ? `gate ${unpicked[0].name}` : `gates ${labels(unpicked.map((g) => g.name))}`}.` : null;
+  const missing = byPerson.size === 0 ? "Pick who to ask." : null;
+  const still = unpicked.length ? ` ${unpicked.length === 1 ? `Gate ${unpicked[0].name} still needs` : `Gates ${labels(unpicked.map((g) => g.name))} still need`} someone.` : "";
   const verb = emailOn ? "Email" : "Make";
   const gates = rows.length === 1 ? "1 gate" : `${rows.length} gates`;
   const title = `${gates === "1 gate" ? "Ask an expert about a gate" : `Ask experts about ${gates}`}`;
@@ -84,8 +86,8 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
       }
       router.refresh();
       // A new link shows until the dialog closes, so the rows stay picked until then.
-      if (packets.length) return setSent({ message: said.join(" "), packets });
-      toast(said.join(" "));
+      if (packets.length) return setSent({ message: said.join(" ") + still, packets });
+      toast(said.join(" ") + still);
       setOpen(false);
       onDone();
     });
@@ -154,7 +156,13 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
                       </label>
                       <ChoiceSelect id={id} value={whoFor(g.key)} onValueChange={(v) => setChosen((c) => ({ ...c, [g.key]: v }))} placeholder="Choose who to ask" options={options} aria-describedby={`${id}-why`} />
                       <p id={`${id}-why`} className="text-meta text-pretty text-muted-foreground">
-                        {!g.expert ? "Nobody is on file for this subject area, so nobody is picked. Choose who to ask." : changed ? `Suggested: ${g.expert.name}, by area: ${g.expert.area}.` : `Suggested by area: ${g.expert.area}.`}
+                        {!whoFor(g.key)
+                          ? `${g.expert ? "" : "Nobody is on file for this subject area. "}${g.gates.length === 1 ? "This gate stays" : `These ${g.gates.length} gates stay`} open and unasked until you pick someone.`
+                          : changed
+                            ? `Suggested: ${g.expert!.name}, covers ${g.expert!.area}.`
+                            : g.expert
+                              ? `Suggested: covers ${g.expert.area}.`
+                              : "Picked by you."}
                       </p>
                     </li>
                   );

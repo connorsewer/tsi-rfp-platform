@@ -5,6 +5,7 @@ import { domain_owners, people, requirement_gates, requirements, sme_questions }
 import { recordEvent } from "@/lib/domain/events";
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { rfpLob } from "@/lib/people/directory";
+import { coverLookup } from "@/lib/write/owners";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { makeExpertRequest, type DeskRow } from "./expert-desk";
 import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
@@ -41,7 +42,7 @@ export interface GateAskSent {
 
 export interface GateAskSkipped {
   label: string;
-  why: "decided" | "already_asked" | "not_a_gate";
+  why: "decided" | "already_asked" | "not_a_gate" | "not_suggested";
 }
 
 export type GateAskResult = { ok: true; sent: GateAskSent[]; skipped: GateAskSkipped[] } | { ok: false; message: string };
@@ -70,7 +71,11 @@ const OPEN = ["pending_dispatch_approval", "approved_for_dispatch", "awaiting_re
 type Planned = { requirement: typeof requirements.$inferSelect; gate: typeof requirement_gates.$inferSelect; person: typeof people.$inferSelect; label: string };
 
 /** What a press would send and leave out, read without writing: the card says it before anything goes. */
-export function planGateAsk(db: Db, input: { rfp_id: string; requirement_ids: string[]; sme_person_id?: string | null }): { ok: true; items: Planned[]; skipped: GateAskSkipped[] } | { ok: false; message: string } {
+export function planGateAsk(
+  db: Db,
+  /** `suggested_only`: Ask and agents send a gate only to its suggested expert, never to someone the person didn't see suggested (D-302). */
+  input: { rfp_id: string; requirement_ids: string[]; sme_person_id?: string | null; suggested_only?: boolean },
+): { ok: true; items: Planned[]; skipped: GateAskSkipped[] } | { ok: false; message: string } {
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
   if (!ids.length) return { ok: false, message: "Pick at least one gate." };
   // D-302: a person always names who is asked. The row's Writer is never the fallback.
@@ -93,6 +98,7 @@ export function planGateAsk(db: Db, input: { rfp_id: string; requirement_ids: st
       .map((g) => [g.requirement_id, g]),
   );
   const fix = labelFixer(db, input.rfp_id);
+  const suggestedOf = coverLookup(db, input.rfp_id);
   const items: Planned[] = [];
   const skipped: GateAskSkipped[] = [];
   for (const r of rows) {
@@ -107,6 +113,10 @@ export function planGateAsk(db: Db, input: { rfp_id: string; requirement_ids: st
       continue;
     }
     const person = to;
+    if (input.suggested_only && suggestedOf(r)?.ask?.person_id !== person.person_id) {
+      skipped.push({ label, why: "not_suggested" });
+      continue;
+    }
     const out = db
       .select({ id: sme_questions.sme_question_id })
       .from(sme_questions)
@@ -121,7 +131,7 @@ export function planGateAsk(db: Db, input: { rfp_id: string; requirement_ids: st
   return { ok: true, items, skipped };
 }
 
-export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: string[]; actor_id: string; sme_person_id?: string | null; now?: Date }): GateAskResult {
+export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: string[]; actor_id: string; sme_person_id?: string | null; suggested_only?: boolean; now?: Date }): GateAskResult {
   if (!input.actor_id) return { ok: false, message: "Sending gates to experts needs a named person." };
   const plan = planGateAsk(db, input);
   if (!plan.ok) return plan;

@@ -874,7 +874,7 @@ function Detail({
           {/* D-302: the area's expert is only suggested, for the ask dialogs; it never becomes the Writer. */}
           {row.expert && (
             <p className="text-meta text-pretty text-muted-foreground">
-              Suggested expert: {row.expert.name}, by area: {row.expert.area}
+              Suggested expert: {row.expert.name}, covers {row.expert.area}
             </p>
           )}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />

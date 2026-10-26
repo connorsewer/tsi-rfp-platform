@@ -81,7 +81,6 @@ export function OwnerSheet({
       router.refresh();
     });
 
-  const size = group === "all" ? total : group === "unassigned" ? unassigned : (sections.find((s) => `section:${s.section}` === group)?.count ?? 0);
   const missing = !group ? "Choose which questions." : !owner ? "Choose a person." : null;
   const assignedCount = total - unassigned;
 
@@ -98,7 +97,7 @@ export function OwnerSheet({
         )}
         <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">
-            <SheetTitle>Question writers</SheetTitle>
+            <SheetTitle>Assign writer</SheetTitle>
             <SheetDescription className="text-table">
               Who writes each answer. {unassigned === total ? "No question has a writer yet." : `${count(unassigned, "question")} of ${total} ${unassigned === 1 ? "has" : "have"} no writer.`} Each change goes on the record with your name.
             </SheetDescription>
@@ -158,7 +157,7 @@ export function OwnerSheet({
               </label>
               <Textarea id={`${ids}-reason`} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-14" />
             </div>
-            <ActFooter act={size > 0 ? `Assign ${count(size, "question")}` : "Assign questions"} actorName={actorName} pending={pending} missing={missing} error={error} />
+            <ActFooter act="Assign writer" actorName={actorName} pending={pending} missing={missing} error={error} />
           </form>
         </SheetContent>
       </Sheet>
