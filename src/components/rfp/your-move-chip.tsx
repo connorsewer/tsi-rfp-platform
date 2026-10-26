@@ -21,14 +21,15 @@ export function YourMoveChip({ move }: { move: { title: string; href: string } }
       data-move
       aria-hidden={here || undefined}
       tabIndex={here ? -1 : undefined}
-      title={`Your move: ${move.title}`}
       className={cn(
         "inline-flex h-6 max-w-[32ch] min-w-0 shrink items-center gap-1 rounded-xs bg-blue-soft px-1.5 text-control font-medium text-blue-text outline-none hover:underline focus-visible:focus-ring",
         here && "invisible",
       )}
     >
       <span className="shrink-0">Your move:</span>
-      <span className="min-w-0 truncate font-normal">{move.title}</span>
+      <span className="min-w-0 truncate font-normal" title={move.title}>
+        {move.title}
+      </span>
       <ArrowRight aria-hidden className="size-3.5 shrink-0" />
     </Link>
   );
