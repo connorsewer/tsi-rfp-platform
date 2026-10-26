@@ -4,6 +4,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, removeRequiredArtifact, removeRequirement } from "./edit";
 import { decomposeRequirements } from "./requirements";
+import { reverserOf } from "@/lib/ask/undo";
 import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
@@ -166,6 +167,17 @@ describe("changeRequirementLevels (D-306)", () => {
     expect(edited).toHaveLength(2);
     expect(edited[0].metadata).toMatchObject({ changed: ["mandatory_level"], before: { mandatory_level: "scored" }, after: { mandatory_level: "mandatory" } });
     expect(new Set(edited.map((e) => e.correlation_id)).size).toBe(1);
+  });
+
+  it("comes back row by row when each event is reversed, each to its own value", () => {
+    const { db, rfp_id } = setup();
+    const was = { scored: "", informational: "", requested: "" } as Record<"scored" | "informational" | "requested", string>;
+    for (const level of ["scored", "informational", "requested"] as const) was[level] = addRequirement(db, { rfp_id, actor_id: "a.b", text: `A ${level} row.`, mandatory_level: level, kind: "question" }).requirement_id!;
+    const from = events(db, "requirement.edited").length;
+    expect(changeRequirementLevels(db, { rfp_id, requirement_ids: Object.values(was), mandatory_level: "mandatory", actor_id: "nikki.parker" }).ok).toBe(true);
+    const by = { principal: { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "ask", correlation_id: "u-1" } as const, undoes_turn: "turn-1" };
+    for (const e of events(db, "requirement.edited").slice(from)) expect(reverserOf(e)!(db, e, by)).toEqual({ ok: true });
+    for (const [level, id] of Object.entries(was)) expect(row(db, id).mandatory_level, level).toBe(level);
   });
 
   it("refuses an unknown level, no rows, and a press that changes nothing", () => {
