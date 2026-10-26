@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { E2E } from "../../playwright.config";
 import { checkA11y } from "./axe";
+import { findRepeats } from "./norm";
 
 /**
  * The pages people use every day, signed in as the first super admin, each read by axe once its
@@ -26,6 +27,8 @@ async function visit(page: Page, url: string) {
   await expect(page.locator("#main").getByRole("heading", { level: 1 }).first()).toBeVisible();
   // A track or chip row shows as a select where it wouldn't fit, once the page has measured it.
   await page.waitForFunction(() => !document.querySelector('[data-slot="fit"]:not([data-measured])'));
+  // Plan PR 7: every table says a column's usual value once (tests/e2e/norm.ts).
+  expect(await findRepeats(page), `${url}: a column repeats one value`).toEqual([]);
 }
 
 test("Today", async ({ page }, testInfo) => {
@@ -55,6 +58,10 @@ test("Library: home, a search and one entry", async ({ page }, testInfo) => {
   expect(href, "the Library home links to at least one entry").toBeTruthy();
   await visit(page, href!);
   await checkA11y(page, "/content/[id]", testInfo);
+});
+
+test("the tables that state a norm: Facts, Fields and Library used", async ({ page }) => {
+  for (const url of ["/content/facts", `/rfps/${SGI}/extraction`, `/rfps/${SGI}/drafting/library`]) await visit(page, url);
 });
 
 test("People, Settings and My feedback", async ({ page }, testInfo) => {
