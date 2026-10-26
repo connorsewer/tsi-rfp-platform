@@ -29,6 +29,11 @@ import { cn } from "@/lib/utils"
  *   list does on a phone: the `stack="lead"` cell on top (the label and the row's state), `stack="body"` under it at
  *   the phone's content size, `stack="meta"` under that. `stack="pick"` holds the row's box at its start and
  *   shows only while rows are being picked (`picking`); every other cell drops there.
+ * - A column's norm (plan PR 7, ruling C16): the value most rows share is said once, in the header
+ *   (`TableHead norm`), and on a phone, where a stacked table has no header, in a caption over the rows (`Table norms`).
+ *   A row with a value that needs nothing done draws a blank cell (`TableNorm quiet`), keeping the word for a screen
+ *   reader; a value that asks for attention ("Unreviewed", "Not confirmed") keeps its word on every row. A column
+ *   whose rows all match drops, and the page's count line says so (`columnNorm`). tests/e2e/norm.ts is the backstop.
  */
 
 /** Container widths a column can drop below. Tailwind v4 named container sizes. */
@@ -97,6 +102,8 @@ function Table({
   inset = "none",
   stack = false,
   picking = false,
+  norms,
+  children,
   ref,
   ...props
 }: React.ComponentProps<"table"> & {
@@ -109,6 +116,8 @@ function Table({
   stack?: boolean
   /** Rows are being picked: a stacked row shows its box. */
   picking?: boolean
+  /** The norms the header says (`TableHead norm`), said again over a stacked table's rows on a phone, where the header is gone. */
+  norms?: ReadonlyArray<{ column: string; usual: string }>
 }) {
   const stacked = React.useMemo(() => (stack ? { picking } : null), [stack, picking])
   const tableRef = React.useRef<HTMLTableElement | null>(null)
@@ -165,7 +174,14 @@ function Table({
           className
         )}
         {...props}
-      />
+      >
+        {stack && norms && norms.length > 0 && (
+          <caption data-slot="table-norms" className="hidden px-4 pt-2 pb-1 text-left text-meta text-tertiary [caption-side:top] max-sm:block">
+            {norms.map((n) => `${n.column}: ${n.usual} unless marked`).join(" · ")}
+          </caption>
+        )}
+        {children}
+      </table>
       </Stacked.Provider>
       </ColumnsShown.Provider>
     </div>
@@ -261,21 +277,31 @@ function TableHead({
   hide,
   numeric,
   scope = "col",
+  norm,
+  children,
   ...props
-}: React.ComponentProps<"th"> & CellProps) {
+}: React.ComponentProps<"th"> & CellProps & {
+  /** The column's usual value, said once here; its rows draw only what differs (see the note at the top). */
+  norm?: string
+}) {
   return (
     <th
       data-slot="table-head"
+      data-norm={norm ? "" : undefined}
       scope={scope}
       className={cn(
         CELL,
         "h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left align-middle text-meta font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        norm && "py-1 leading-[18px] whitespace-normal",
         numeric && "text-right",
         hide && HIDE[hide],
         className
       )}
       {...props}
-    />
+    >
+      {children}
+      {norm && <span className="text-tertiary"> · {norm}</span>}
+    </th>
   )
 }
 
@@ -405,11 +431,24 @@ function usualOf<T>(values: readonly T[]): T | undefined {
 }
 
 /**
- * A column's norm (rule 7): the value most rows share reads as one quiet word, so the eye goes to
- * the rows that differ, which keep their chip. The word stays, so a screen reader still hears it.
+ * A column's norm, for one column of rows: the usual value, whether a usual row draws blank (`quietWhenUsual`: the value
+ * needs nothing done), and whether the column drops because every row matches. Say a dropped column's value in the
+ * page's count line.
  */
-function TableNorm({ usual, word, children }: { usual: boolean; word: string; children: React.ReactNode }) {
-  return usual ? <span data-slot="table-norm" className="text-table text-tertiary">{word}</span> : <>{children}</>;
+function columnNorm<T>(values: readonly T[], { quietWhenUsual }: { quietWhenUsual: boolean }) {
+  const usual = usualOf(values);
+  const every = values.length > 0 && values.every((v) => v === values[0]);
+  return { usual, quiet: quietWhenUsual && usual !== undefined, drop: every };
+}
+
+/**
+ * A column's norm (rule 7): a row with the usual value draws nothing when it needs nothing done (`quiet`, said once in the
+ * header), or one quiet word when it asks for attention, so the eye goes to the rows that differ, which keep their chip.
+ * Either way the word is there for a screen reader.
+ */
+function TableNorm({ usual, word, quiet = false, children }: { usual: boolean; word: string; quiet?: boolean; children: React.ReactNode }) {
+  if (!usual) return <>{children}</>;
+  return <span data-slot="table-norm" className={quiet ? "sr-only" : "text-table text-tertiary"}>{word}</span>;
 }
 
 export {
@@ -426,5 +465,6 @@ export {
   TableGroupRow,
   TableCaption,
   TableNorm,
+  columnNorm,
   usualOf,
 }
