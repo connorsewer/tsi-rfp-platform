@@ -31,7 +31,7 @@ import { openSuggestions, lastSuggested } from "@/lib/rfp/buyer-suggestions";
 import { crmLine } from "@/lib/rfp/crm-tracked";
 import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
 import { label } from "@/lib/rfp/labels";
-import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
+import { CLOSED_STATES, DONE_STATES } from "@/lib/rfp/lifecycle";
 import { currentStage, STAGES, stageLabel, stageOfState, type StageKey } from "@/lib/rfp/stages";
 import { closedHow, labelInSentence } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
@@ -154,11 +154,13 @@ export interface SpendPart {
   usd: number;
 }
 
-export interface RunBand {
+export interface RunTick {
+  at: number;
   label: string;
-  from: number;
-  to: number;
-  state: "done" | "here" | "planned";
+  /** The planned day in words, "Oct 27". */
+  when: string;
+  /** Planned on or after today: the first of these is "Next". */
+  ahead: boolean;
 }
 
 export interface RunChart {
@@ -166,13 +168,22 @@ export interface RunChart {
   start: string;
   days: number;
   today: number | null;
-  bands: RunBand[];
-  ticks: Array<{ at: number; label: string }>;
+  /** The start day in words, the axis's left end. */
+  startWhen: string;
+  /** The plan's milestones by day. The due date is `due`, not a tick. */
+  ticks: RunTick[];
+  /** The due day and its words; `late` counts the days past it while the RFP is open. */
+  due: { at: number; when: string; late: number } | null;
+  /** The day a closed RFP's lines end. */
+  ended: number | null;
+  /** The day the submission receipt was recorded, for "Submitted Oct 28". */
+  submitted: { at: number; when: string } | null;
   drafted: Array<[number, number]>;
+  /** Drawn from the day drafting started, flat at zero until the first approval. */
   approved: Array<[number, number]>;
   total: number;
-  pace: { from: number; to: number } | null;
-  /** The one sentence under the chart; it is also the chart's accessible text. */
+  pace: { from: number; to: number; when: string } | null;
+  /** The one sentence over the chart; it is also the chart's accessible text. */
   sentence: string;
   /** The first clause, set bold. */
   lead: string;
@@ -562,35 +573,25 @@ function runChart(db: Db, frame: RfpFrame, events: Event[], starts: Map<StageKey
   const start = day(rfp.created_at);
   const todayDay = day(now.toISOString());
   const lastEvent = events.at(-1)?.event_at ?? rfp.created_at;
-  const endDay = closed ? day(frame.closedAt ?? lastEvent) : [rfp.submission_deadline ? day(rfp.submission_deadline) : null, todayDay].filter((d): d is string => !!d).sort().at(-1)!;
+  const closedDay = closed ? day(frame.closedAt ?? lastEvent) : null;
+  const endDay = [rfp.submission_deadline ? day(rfp.submission_deadline) : null, closedDay ?? todayDay].filter((d): d is string => !!d).sort().at(-1)!;
   const days = Math.max(1, dayIndex(start, endDay));
   const at = (iso: string) => Math.max(0, Math.min(days, dayIndex(start, day(iso))));
   const today = closed ? null : Math.min(days, dayIndex(start, todayDay));
   const here = currentStage(facts);
 
-  // Bands: each stage reached, from its start to the next one's; the stage it is in runs to today.
-  const reached = STAGES.filter((s) => starts.has(s.key));
-  const bands: RunBand[] = reached.map((s, i) => {
-    const from = at(starts.get(s.key)!);
-    const next = reached[i + 1];
-    const isHere = !closed && s.key === here;
-    const to = next ? at(starts.get(next.key)!) : closed ? days : (today ?? days);
-    return { label: s.label, from, to: Math.max(to, from), state: isHere ? "here" : "done" };
-  });
-  // What is ahead is drawn once, dashed, to the deadline: the plan's dates are the ticks, not guessed spans.
-  if (!closed && today !== null && today < days) {
-    const ahead = STAGES.slice(STAGES.findIndex((s) => s.key === here) + 1)
-      .filter((s) => s.key !== "debrief")
-      .map((s) => s.label);
-    if (ahead.length) bands.push({ label: ahead.join(" · "), from: today, to: days, state: "planned" });
-  }
-
+  // The stage is the stage bar's to draw; the sentence names it. The plan's milestones are marks on the axis.
   const { milestones } = planFor(db, rfp.rfp_id);
   const ticks = milestones
-    .filter((m) => m.planned_at)
-    .map((m) => ({ at: at(m.planned_at), label: m.title }))
-    .filter((t, i, all) => t.at > 0 && t.at <= days && all.findIndex((o) => o.at === t.at && o.label === t.label) === i);
-  if (rfp.submission_deadline && !ticks.some((t) => t.at === at(rfp.submission_deadline!))) ticks.push({ at: at(rfp.submission_deadline), label: "Due" });
+    .filter((m) => m.planned_at && m.milestone_type !== "submission")
+    .map((m) => ({ at: at(m.planned_at), label: m.title, when: monthDay(m.planned_at), ahead: !closed && day(m.planned_at) >= todayDay }))
+    .filter((t, i, all) => t.at > 0 && t.at <= days && all.findIndex((o) => o.at === t.at && o.label === t.label) === i)
+    .sort((a, b) => a.at - b.at);
+  const deadline = rfp.submission_deadline;
+  const receipt = [...events].reverse().find((e) => e.event_type === "submission.receipt_recorded");
+  // Sent is never late: the due date passing after the submission is the plan working.
+  const late = !closed && deadline && !receipt && !DONE_STATES.has(rfp.lifecycle_state) ? Math.max(0, -(daysLeft(deadline, now, rfp.submission_timezone) ?? 0)) : 0;
+  const due = deadline && dayIndex(start, day(deadline)) >= 0 ? { at: at(deadline), when: monthDay(deadline), late } : null;
 
   // Answers by day: a question counts as drafted on its first version's day, and as approved on the day its latest version was approved.
   const rows = db
@@ -607,6 +608,7 @@ function runChart(db: Db, frame: RfpFrame, events: Event[], starts: Map<StageKey
     if ((latest.get(r.requirement_id)?.version ?? 0) < r.version) latest.set(r.requirement_id, r);
   }
   const approvedAt = [...latest.values()].filter((r) => r.status === "approved" || r.status === "final").map((r) => r.final_at ?? r.owner_at ?? r.created_at);
+  const last = closedDay ? dayIndex(start, closedDay) : today;
   const cumulative = (dates: string[]): Array<[number, number]> => {
     const byDay = new Map<number, number>();
     for (const d of dates) byDay.set(at(d), (byDay.get(at(d)) ?? 0) + 1);
@@ -617,12 +619,12 @@ function runChart(db: Db, frame: RfpFrame, events: Event[], starts: Map<StageKey
       sum += byDay.get(x)!;
       out.push([x, sum]);
     }
-    const last = closed ? days : today;
     if (out.length && last !== null && out.at(-1)![0] < last) out.push([last, sum]);
     return out;
   };
   const drafted = cumulative([...firstDraft.values()]);
-  const approved = cumulative(approvedAt);
+  // Nothing approved yet is the news: a flat line at zero from the first draft to today.
+  const approved = approvedAt.length || !drafted.length || last === null ? cumulative(approvedAt) : [[drafted[0][0], 0] as [number, number], [Math.max(last, drafted[0][0]), 0] as [number, number]];
   const total = facts.questions;
 
   // The plan's pace: from the day drafting started to the plan's last review milestone, or to the deadline.
@@ -632,11 +634,26 @@ function runChart(db: Db, frame: RfpFrame, events: Event[], starts: Map<StageKey
     .map((m) => m.planned_at)
     .sort()
     .at(-1);
-  const paceEnd = review ?? rfp.submission_deadline;
-  const pace = total > 0 && draftStart && paceEnd && at(paceEnd) > at(draftStart) ? { from: at(draftStart), to: at(paceEnd) } : null;
+  const paceEnd = review ?? deadline;
+  const pace = total > 0 && draftStart && paceEnd && at(paceEnd) > at(draftStart) ? { from: at(draftStart), to: at(paceEnd), when: monthDay(paceEnd) } : null;
 
   const { lead, rest } = runSentence({ frame, closed, here, today, pace, total, approved: facts.approved, events, starts, now });
-  return { start, days, today, bands, ticks, drafted, approved, total, pace, lead, sentence: rest ? `${lead} ${rest}` : lead };
+  return {
+    start,
+    days,
+    today,
+    startWhen: monthDay(rfp.created_at),
+    ticks,
+    due,
+    ended: closedDay ? dayIndex(start, closedDay) : null,
+    submitted: receipt ? { at: at(receipt.event_at), when: monthDay(receipt.event_at) } : null,
+    drafted,
+    approved,
+    total,
+    pace,
+    lead,
+    sentence: rest ? `${lead} ${rest}` : lead,
+  };
 }
 
 function runSentence(i: {
@@ -670,8 +687,13 @@ function runSentence(i: {
     const expected = Math.round(share * i.total);
     const gap = expected - i.approved;
     const left = rfp.submission_deadline ? daysLeft(rfp.submission_deadline, i.now, rfp.submission_timezone) : null;
-    const lead = i.today < i.pace.from ? `${stageLabel(i.here)}, day ${dayN}.` : gap > 0 ? `${count(gap, "answer")} behind the plan’s pace.` : gap < 0 ? `${count(-gap, "answer")} ahead of the plan’s pace.` : "On the plan’s pace.";
-    return { lead, rest: `${i.approved} of ${i.total} approved${left !== null && left >= 0 ? `, ${count(left, "day")} to the deadline` : ""}.` };
+    const where = `${stageLabel(i.here)}, day ${dayN}.`;
+    const sent = DONE_STATES.has(rfp.lifecycle_state);
+    const when = sent ? "submitted" : left === null ? "no due date yet" : left < 0 ? "due date passed" : left === 0 ? "due today" : `${count(left, "day")} to the due date`;
+    const tally = `${i.approved} of ${i.total} approved, ${when}.`;
+    if (i.today < i.pace.from) return { lead: where, rest: tally };
+    const lead = gap > 0 ? `${count(gap, "answer")} behind the plan’s pace.` : gap < 0 ? `${count(-gap, "answer")} ahead of the plan’s pace.` : "On the plan’s pace.";
+    return { lead, rest: `${where} ${tally}` };
   }
   return { lead: `${stageLabel(i.here)}, day ${dayN}.`, rest: null };
 }

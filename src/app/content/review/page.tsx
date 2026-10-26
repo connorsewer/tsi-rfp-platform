@@ -19,7 +19,8 @@ import { actorName } from "@/lib/shell/people";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Card } from "@/components/tsi/card";
 import { PageHeader } from "@/components/tsi/page-header";
-import { QueueRow, Workbench, WorkbenchHead, WorkbenchPane } from "@/components/tsi/workbench";
+import { QueueRow, Workbench, WorkbenchHead, WorkbenchPane, WorkbenchStep } from "@/components/tsi/workbench";
+import { BenchFootSlot } from "@/components/tsi/bench-foot";
 import { TextLink } from "@/components/tsi/text-link";
 import { createItemReviewLink, saveContentEdit } from "../[id]/actions";
 import { askOwner } from "@/lib/library/owner-suggest";
@@ -150,13 +151,14 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         ) : (
           <div className="flex max-w-[88ch] flex-col gap-4">
             <header className="flex flex-col gap-1.5">
+              <WorkbenchStep label="To review" at={Math.max(at, 0)} count={at >= 0 ? ids.length : 1} prev={prev ? { href: href(prev) } : null} next={next ? { href: href(next) } : null} />
               <WorkbenchHead
                 title={<EntryTitle title={item.title} />}
                 aside={<TextLink href={`/content/${item.content_item_id}`}>Full record</TextLink>}
                 meta={
                   <>
                     <TrustChip status={item.trust_status} />
-                    <span className="min-w-0 text-pretty">{[at >= 0 ? `${fmt(at + 1)} of ${fmt(ids.length)}` : null, ...facts].filter(Boolean).join(" · ")}</span>
+                    <span className="min-w-0 text-pretty">{facts.join(" · ")}</span>
                   </>
                 }
               />
@@ -202,6 +204,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
           </div>
         )}
       </WorkbenchPane>
+      <BenchFootSlot />
     </Workbench>
   );
 }

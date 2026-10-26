@@ -304,14 +304,8 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
       act.kind === "recheck_library" && act.id === "recheck_library:library"
         ? packetsToSend(db).map((p) => ({ owner_id: p.owner_id, owner_name: p.owner_name, count: p.items.length, out: p.out }))
         : [];
-    const withPackets = act.kind === "recheck_library" && act.id === "recheck_library:library" ? (
-      <>
-        {head}
-        <RecheckPackets owners={packets} make={makeRecheckPacket} />
-      </>
-    ) : (
-      head
-    );
+    // PR 8: the form's own step line and the entry's title head the pane; the recheck act adds its links per owner.
+    const withPackets = act.kind === "recheck_library" && act.id === "recheck_library:library" ? <RecheckPackets owners={packets} make={makeRecheckPacket} /> : undefined;
     if (items.length > 0) return <LibraryReviewForm items={items} total={total} actorName={actor} nextHref={nextHref} head={withPackets} action={recordTrustDecision} />;
   }
   if (act.formKind === "directory_gaps") {

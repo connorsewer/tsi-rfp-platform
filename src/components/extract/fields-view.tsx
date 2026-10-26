@@ -5,7 +5,7 @@ import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useState } from "react";
 import { typingIn } from "@/components/library/keys";
 import { useKeys } from "@/components/shell/keymap";
-import { CitationList, Dock, RowLink, rowKeys } from "@/components/package/dock";
+import { CitationList, Dock, RowLink, rowKeys, type DockStep } from "@/components/package/dock";
 import { Citation } from "@/components/rfp/citation";
 import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
 import { fieldLabel } from "@/lib/today/fields";
@@ -98,10 +98,15 @@ export function FieldsView({
     void setP(first ? { field: id, ev: `chunk:${first.package_item_id}:${first.locator}` } : { field: id });
   };
 
+  const ids = fields.filter((f) => f.status !== "missing" || showMissing || open?.status === "missing").map((f) => f.id);
+  // D-287: on a phone the open field's sheet steps through the same rows as J and K.
+  const at = open ? ids.indexOf(open.id) : -1;
+  const step: DockStep = { prev: () => openRow(ids[at - 1]), next: () => openRow(ids[at + 1]), at, total: ids.length, noun: "field" };
+
   // J, K, Enter and Esc walk and open the rows the way every package list does (rowKeys).
   const walk = (e: KeyboardEvent) =>
     rowKeys(e, {
-      ids: fields.filter((f) => f.status !== "missing" || showMissing || open?.status === "missing").map((f) => f.id),
+      ids,
       active,
       open: p.field,
       move: (id) => {
@@ -255,14 +260,14 @@ export function FieldsView({
       )}
 
       {open && open.id === SUMMARY_FIELD_ID && summary && saveSummary && (
-        <Dock label="Executive summary detail" title="Executive summary" rowId={open.id} onClose={() => openRow(null)}>
+        <Dock label="Executive summary detail" title="Executive summary" rowId={open.id} step={step} onClose={() => openRow(null)}>
           <div className="px-4 py-4 @xl:px-7">
             <SummaryDock key={`${summary.on}-${summary.pages}-${summary.said?.at}`} rfpId={rfpId} summary={summary} save={saveSummary} />
           </div>
         </Dock>
       )}
       {open && open.id !== SUMMARY_FIELD_ID && (
-        <Dock label={`${fieldLabel(open.name)} detail`} title={fieldLabel(open.name)} rowId={open.id} onClose={() => openRow(null)}>
+        <Dock label={`${fieldLabel(open.name)} detail`} title={fieldLabel(open.name)} rowId={open.id} step={step} onClose={() => openRow(null)}>
           <div className="grid gap-5 px-4 py-4 @xl:px-7 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">
