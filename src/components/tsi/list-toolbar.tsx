@@ -7,10 +7,11 @@ import { cn } from "@/lib/utils";
 
 /**
  * D-285: a phone's filter row, one line that scrolls sideways out to the bar's own gutter. A bar padded other
- * than 16 px sets --bar-gutter, so the row never overhangs it.
+ * than 16 px sets --bar-gutter, so the row never overhangs it. Its 8 px above and below (taken back by the
+ * negative margin) is where a chip's 44 px press reaches (D-287, D-293), since the scrolling row clips.
  */
 const PHONE_ROW =
-  "@max-xl/bar:mx-[calc(-1*var(--bar-gutter,1rem))] @max-xl/bar:flex-nowrap @max-xl/bar:overflow-x-auto @max-xl/bar:px-[var(--bar-gutter,1rem)] @max-xl/bar:py-0.5 @max-xl/bar:[scrollbar-width:none]";
+  "@max-xl/bar:mx-[calc(-1*var(--bar-gutter,1rem))] @max-xl/bar:-my-1.5 @max-xl/bar:flex-nowrap @max-xl/bar:overflow-x-auto @max-xl/bar:px-[var(--bar-gutter,1rem)] @max-xl/bar:py-2 @max-xl/bar:[scrollbar-width:none]";
 /** Where an act past the first waits below a tablet's width: its own button hides there and its item shows in More. */
 const IN_MORE = "@max-3xl/bar:hidden";
 

@@ -4,16 +4,17 @@ import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Ellipsis, Info, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition, type MouseEvent, type PointerEvent } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FacetMenu } from "@/components/tsi/facet-menu";
+import { usePhone } from "@/components/tsi/use-phone";
 import { activatable, typingIn } from "@/components/library/keys";
 import { useKeys } from "@/components/shell/keymap";
 import { SuggestedPassesDisclosure, type GateRow } from "./suggested-passes";
-import { CitationList, Dock, RowLink } from "@/components/package/dock";
+import { CitationList, Dock, RowLink, type DockStep } from "@/components/package/dock";
 import { formatDateTime } from "@/components/rfp/dates";
 import { monthDay } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
@@ -199,20 +200,6 @@ const GOV_TEXT: Record<GovFamily, string> = {
 /** A kind in words, as a read gave it. */
 const A_KIND: Record<string, string> = { question: "a question to answer", instruction: "an instruction", lead_in: "a lead-in", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
 
-/** D-286: whether the screen is a phone's, where the Table's `stack` sets rows (`max-sm`: under 40rem). */
-function usePhone() {
-  return useSyncExternalStore(
-    (on) => {
-      const m = window.matchMedia(PHONE);
-      m.addEventListener("change", on);
-      return () => m.removeEventListener("change", on);
-    },
-    () => window.matchMedia(PHONE).matches,
-    () => false,
-  );
-}
-const PHONE = "(width < 40rem)";
-
 /**
  * D-286: a finger held on a row for half a second calls `onLong` with the row's `data-row`. Only touch counts (a
  * mouse has the boxes), a move of more than 8 px is a scroll, and the lift that ends a long press clicks nothing.
@@ -392,9 +379,11 @@ export function RequirementsView({
     const next = matches[Math.max(0, Math.min(matches.length - 1, i < 0 ? 0 : i + step))];
     setCursor(next.id);
     // With the sheet open, J and K walk the open row too, so gates can be settled in a run.
-    if (p.req) void setP({ req: next.id });
+    if (p.req) void setP({ req: next.id, act: null });
     document.querySelector(`[data-row="${next.id}"]`)?.scrollIntoView({ block: "nearest" });
   };
+  const at = open ? matches.findIndex((r) => r.id === open.id) : -1;
+  const step: DockStep = { prev: () => move(-1), next: () => move(1), at, total: matches.length, noun: "requirement" };
 
   // D-100: no G here. G starts the app's "G then T" chords; the Gates filter stays a button.
   useKeys(
@@ -773,7 +762,7 @@ export function RequirementsView({
       )}
 
       {open && p.filter !== "artifacts" && (
-        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} picked={picked.size} />
+        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} picked={picked.size} />
       )}
       </div>
       {experts?.send && experts.targets && (
@@ -795,6 +784,7 @@ export function RequirementsView({
 }
 
 function Detail({
+  step,
   act,
   row,
   below,
@@ -811,6 +801,8 @@ function Detail({
   picked,
   onSendSection,
 }: {
+  /** D-287: Previous and Next in the sheet's header on a phone. */
+  step: DockStep;
   /** D-270: a heading's section sent whole to an expert. */
   onSendSection?: () => void;
   /** X-3: the act the row's More menu picked, opened as the detail opens. */
@@ -842,6 +834,7 @@ function Detail({
     <Dock
       label={`${row.label} detail`}
       rowId={row.id}
+      step={step}
       onClose={onClose}
       title={
         <>
@@ -904,7 +897,8 @@ function Detail({
           <PassageCrop rfpId={rfpId} row={row} files={reads} rows={rows} />
           {row.scan && <WordsCheck rfpId={rfpId} row={row} confirm={confirmWords} />}
           {edit && (
-            <div className="-ml-2 flex items-center gap-1">
+            // On a phone the acts wrap rather than run off the sheet's edge, each a 44 px press (D-287, D-293).
+            <div className="-ml-2 flex flex-wrap items-center gap-1 max-sm:[&_button]:h-11">
               <RequirementDialog
                 rfpId={rfpId}
                 save={edit.save}
