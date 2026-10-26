@@ -199,7 +199,7 @@ test("the stage bar keeps the labels that say where you are", async ({ browser }
   await phone.close();
 });
 
-// Rule 3 and the RFP frame: the move is hidden on the page it names but keeps its room, so the frame stands still from
+// Rule 3 and the RFP frame (D-289): the move is quiet words on the page it names, keeping its room, so the frame stands still from
 // one view of a stage to the next. Rule 16: a view's act sits in its own toolbar, never on a row above the stage's tabs.
 test("the RFP frame holds still across a stage's views", async ({ browser }) => {
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
