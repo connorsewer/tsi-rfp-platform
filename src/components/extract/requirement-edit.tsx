@@ -625,7 +625,7 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
       {setLevels && (
         <DropdownMenu>
           <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm", variant: "outline" })}>
-            How required
+            Set How required
             <ChevronDown aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-auto min-w-40">
