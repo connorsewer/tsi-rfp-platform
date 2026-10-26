@@ -242,7 +242,7 @@ export function IntakeInlineForm({
                   {item.classification && <span className="text-muted-foreground"> ({label(item.classification).toLowerCase()}{item.confidence != null ? `, ${bandFor(item.confidence)} confidence` : ""})</span>}
                 </>
               ) : (
-                <span className="text-muted-foreground">Not read. Route it by hand; nothing waits on the automatic read.</span>
+                <span className="text-muted-foreground">Not read by Signet yet. Route it by hand; nothing waits on the read.</span>
               )}
             </dd>
             <dt className="text-meta text-muted-foreground">Files</dt>

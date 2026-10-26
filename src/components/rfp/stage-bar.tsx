@@ -228,7 +228,8 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
             className="w-auto"
             items={views.items.map((v) => {
               const key = SUB_COUNT[v.path];
-              const show = key && (key !== "fieldsMissing" || counts[key] > 0);
+              // A zero is never drawn: the tab names the view, and an empty one says so on its page.
+              const show = key && counts[key] > 0;
               // To approve counts what the Review tab counts: drafts still waiting on approval.
               const toApprove = v.path === "review/approve" ? facts.drafted - facts.approved : 0;
               return {

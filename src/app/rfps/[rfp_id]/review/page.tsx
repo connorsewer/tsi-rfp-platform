@@ -2,7 +2,8 @@ import { Users } from "lucide-react";
 import { FiguresProvider } from "@/components/exhibits/answer-figure";
 import { figuresOf } from "@/lib/exhibits/read";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
-import Link from "next/link";
+import { QueueRow, Workbench, WorkbenchHead } from "@/components/tsi/workbench";
+import { ListToolbar } from "@/components/tsi/list-toolbar";
 import { TextLink } from "@/components/tsi/text-link";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -44,10 +45,12 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
   const page = reviewPage(db, rfp_id, query);
   if (!page) notFound();
 
+  // A viewer reads the due date; the act would refuse them anyway.
+  const canEdit = await seesRfpEdits(db, rfp_id);
+  // The tab's one act, the same menu on both tabs: a question, a review of an answer, or a document.
+  const ask = canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={page.reqs} domains={page.domains} askTo={page.askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />;
   if (!page.packets) {
-    const { rows, reqs, domains, askTo, roster } = page;
-    // A viewer reads the due date; the act would refuse them anyway.
-    const canEdit = await seesRfpEdits(db, rfp_id);
+    const { rows, roster } = page;
     return (
       <SmeQuestions
         rfpId={rfp_id}
@@ -59,10 +62,8 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         setDue={canEdit ? changeQuestionDue : undefined}
         reword={canEdit ? changeQuestionWords : undefined}
         expert={canEdit ? { set: changeQuestionExpert, people: routeChoices(db), addPerson: (await seesSuperAdminEdits()) ? addRoutePerson : undefined } : undefined}
-        toolbar={
-          // The list's one act, at the inline end of its own toolbar (rule 16).
-          canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={domains} askTo={askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />
-        }
+        // The list's one act, at the inline end of its own toolbar (rule 16).
+        toolbar={ask}
       />
     );
   }
@@ -71,38 +72,12 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
 
   return (
     <FiguresProvider rfpId={rfp_id} figures={figuresOf(db, rfp_id)}>
-    <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex min-h-0 flex-1 flex-col @4xl:flex-row">
-        {/* No packets yet: no empty column, the note sits above the links instead. */}
-        {reviewers.length > 0 && (
-          <ul aria-label="Reviewers" className="min-h-0 shrink-0 overflow-y-auto border-border @4xl:w-[360px] @4xl:border-r">
-            {reviewers.map((r) => {
-              const on = r.person_id === personId;
-              return (
-                <li key={r.person_id}>
-                  <Link
-                    href={`/rfps/${rfp_id}/review?view=packets&person=${r.person_id}`}
-                    aria-current={on || undefined}
-                    className={cn(
-                      "flex items-center gap-2 border-b border-border px-4 py-2 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
-                      on && "row-selected hover:bg-surface-selected",
-                    )}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{r.name}</span>
-                      <span className="block truncate text-meta text-muted-foreground">{r.department ?? "No department on file"}</span>
-                    </span>
-                    <span className="text-meta text-muted-foreground tabular-nums">
-                      {r.item_count} {r.item_count === 1 ? "answer" : "answers"}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 @2xl:px-6">
+    {/* DESIGN.md "Workbench": reviewers on the left, the open packet on the right; stacked when narrow. No packets yet: no list. */}
+    {(() => {
+      const detail = (
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-8 @3xl/bench:px-6 @max-3xl/bench:flex-none @max-3xl/bench:overflow-visible">
           <div className="flex max-w-3xl flex-col gap-6">
+            {reviewers.length === 0 && ask && <ListToolbar acts={ask} />}
             {reviewers.length === 0 && (
               <Card id="packets-h" title="Reviewer packets" bodyClassName="p-4">
                 <EmptyState icon={Users} title="No answer has asked for a reviewer yet." body="Answers name the domain reviews they need as they are drafted." />
@@ -110,15 +85,16 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
             )}
             {packet && (
               <section aria-labelledby="packet-h" className="flex flex-col gap-4">
-                <div>
-                  <h2 id="packet-h" className="text-title-sm font-semibold">
-                    {packet.name}
-                    {packet.department ? <span className="font-normal text-muted-foreground">, {packet.department}</span> : null}
-                  </h2>
-                  <p className="text-table text-muted-foreground">
-                    {packet.items.length} {packet.items.length === 1 ? "answer" : "answers"} in {[...new Set(packet.items.flatMap((e) => e.matched_domains))].map((d) => label(d)).join(", ")}. {dueInLabel(packet.due_at)}.
-                  </p>
-                </div>
+                <WorkbenchHead
+                  id="packet-h"
+                  title={
+                    <>
+                      {packet.name}
+                      {packet.department ? <span className="font-normal text-muted-foreground">, {packet.department}</span> : null}
+                    </>
+                  }
+                  meta={`${packet.items.length} ${packet.items.length === 1 ? "answer" : "answers"} in ${[...new Set(packet.items.flatMap((e) => e.matched_domains))].map((d) => label(d)).join(", ")}. ${dueInLabel(packet.due_at)}.`}
+                />
                 {packet.items.map((entry) => (
                   <Card
                     key={entry.response_item.response_item_id}
@@ -176,8 +152,38 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
             <ReviewLinksPanel rows={linkRows} withdraw={withdrawReviewLink.bind(null, rfp_id)} />
           </div>
         </div>
-      </div>
-    </div>
+      );
+      if (reviewers.length === 0) return <div data-page-bleed className="@container/bench flex h-full min-h-0 flex-col">{detail}</div>;
+      return (
+        <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
+        <Workbench
+          narrow="stack"
+          listLabel="Reviewers"
+          detailLabel={packet?.name}
+          list={
+            <>
+            {ask && <ListToolbar className="shrink-0 px-3 py-2 [--bar-gutter:0.75rem]" acts={ask} />}
+            <ul className="min-h-0 flex-1 overflow-y-auto">
+              {reviewers.map((r) => (
+                <li key={r.person_id}>
+                  <QueueRow
+                    href={`/rfps/${rfp_id}/review?view=packets&person=${r.person_id}`}
+                    selected={r.person_id === personId}
+                    title={r.name}
+                    meta={r.department ?? "No department on file"}
+                    trailing={<span className="tabular-nums">{r.item_count} {r.item_count === 1 ? "answer" : "answers"}</span>}
+                  />
+                </li>
+              ))}
+            </ul>
+            </>
+          }
+        >
+          {detail}
+        </Workbench>
+        </div>
+      );
+    })()}
     </FiguresProvider>
   );
 }

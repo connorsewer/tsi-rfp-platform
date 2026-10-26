@@ -1,0 +1,73 @@
+{
+ "key": "b2ea0a927bf0dfa92d0266baa13017b9",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0584c435d7f34875006ade2f9887dc87d1b74dbc3a1fae7dca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0584c435d7f34875006ade2f9887dc87d1b74dbc3a1fae7dca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0584c435d7f34875006ade2f9887dc87d1b74dbc3a1fae7dca",
+   "delta": "**Information security** is section 3 on the Cedar Plains Document page. Three of its four answers are drafted; #34 has no answer yet. [[/rfps/⟨id:10⟩/drafting/document]]\n\nA writer or super admin can mark the section ready for review on Document. I don’t know where on that page the control is. Use the button below to go to section 3. [[/rfps/⟨id:10⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0584c435d7f34875006ade2f9887dc87d1b74dbc3a1fae7dca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0584c435d7f34875006ade2f9887dc87d1b74dbc3a1fae7dca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8701,
+     "noCache": 3,
+     "cacheRead": 8511,
+     "cacheWrite": 187
+    },
+    "outputTokens": {
+     "total": 142,
+     "text": 142,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8701,
+     "input_tokens_details": {
+      "cache_write_tokens": 187,
+      "cached_tokens": 8511
+     },
+     "output_tokens": 142,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8843
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0584c435d7f34875006ade2f97d9f087d1bab88fc479d752ea",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
