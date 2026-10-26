@@ -12,6 +12,7 @@ import { domainTagsFor } from "@/lib/retrieve/domains";
 import { FOLD_LEXICAL, JUDGE_BAND_MIN, interchangeableQuestion, jaccard, qualityFlags, shingles, type RefineState } from "@/lib/retrieve/refine";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { storedJudgeRead } from "@/lib/ai-gateway/judge";
+import { withCurrentProof } from "@/lib/governance/registry";
 import { jevCostUsd } from "@/lib/ai-gateway/spend";
 import type { JudgeFeature, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { plainText } from "@/lib/text/rich";
@@ -155,6 +156,7 @@ function certificationsRow(db: Db): string | undefined {
 
 /** The latest version of each requirement's answer, when that version is approved or final. */
 function approvedAnswers(db: Db, only?: string[]): Raw[] {
+  const proof = withCurrentProof(db);
   // Rank each requirement's versions in SQL so only the latest one is loaded and parsed, not every version.
   const ranked = db
     .select({
@@ -195,7 +197,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
       lob: rfp.line_of_business,
       cited: [...new Set([...r.source_content_item_ids, ...citedOrder(r.response_text)])],
       issuer: rfp.issuer_name,
-      stored: r.governance_flags,
+      stored: proof(r.governance_flags),
     }));
 }
 

@@ -28,6 +28,9 @@ import { and, eq } from "drizzle-orm";
 import { extracted_fields } from "@/lib/domain/schema";
 import { submissionMethodsIn } from "@/lib/extract/submission-method";
 import { count } from "@/lib/format/count";
+import { pastDeadline } from "@/lib/rfp/past-deadline";
+import { PastDeadlineForm } from "@/components/today/past-deadline-form";
+import { settlePastDeadlineAction } from "@/app/work/actions";
 
 export const metadata = { title: "Checklist · Signet" };
 export const dynamic = "force-dynamic";
@@ -78,6 +81,10 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   // Submitted or closed (often by the CRM, for a bid sent outside Signet): authorizing is refused from here on, so no form offers it.
   const pastSubmission = isDone(rfp.lifecycle_state);
   const record = closed || pastSubmission;
+  // Cohesion pick D1: "Did this go out?" links here from Overview, the stage bar and RFPs, so the page holds the same form
+  // Today does while the deadline is behind an open RFP. It leads the page; the rest waits on its answer.
+  const overdue = !record && pastDeadline(rfp, new Date());
+  const shift = overdue ? 1 : 0;
   // Sent outside Signet: no authorization or receipt will ever be on record here, so those rows don't apply and aren't counted.
   const notApplicable = (item: { key: string }) => pastSubmission && ((item.key === "authorization" && !authorization) || (item.key === "receipt" && !receipt));
   const who = (id: string | null | undefined) => actorName(id, roster);
@@ -99,7 +106,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   };
   const fileNames = names;
 
-  const next: { label: string; href: string } | null = !page.next
+  const next: { label: string; href: string } | null = overdue
+    ? { label: "Say what happened", href: "#s-sent" }
+    : !page.next
     ? null
     : {
         start_final_qa: { label: "Start final QA", href: finalQaHref },
@@ -118,7 +127,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const foldedRows = record ? [] : checklist.filter((i) => !open(i));
   const shownRows = record ? checklist : checklist.filter(open);
   const showSubmitChecks = canWrite && !!submitCard && !authorization && !pastSubmission;
-  const authorizeN = showSubmitChecks ? 3 : 2;
+  const authorizeN = (showSubmitChecks ? 3 : 2) + shift;
   const row = (item: (typeof checklist)[number]) => {
     if (notApplicable(item))
       return (
@@ -235,7 +244,12 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       )}
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         {/* X-14: the page's one primary is Authorize submission in its card. The rail only routes (a link). */}
-        {next && canWrite && (!pastSubmission || page.next === "record_outcome") && <TextLink href={next.href}>{next.label}</TextLink>}
+        {overdue && signed.role !== "super_admin" ? (
+          // Cohesion D1 (Design): the act is a super admin's, so the rail says who it waits on and links nowhere.
+          <p className="text-meta text-pretty">Waiting on a super admin: say what happened</p>
+        ) : (
+          next && canWrite && (!pastSubmission || page.next === "record_outcome") && <TextLink href={next.href}>{next.label}</TextLink>
+        )}
         <p className="text-meta text-pretty text-muted-foreground">This app never submits. A person does, and this page is the record of it.</p>
       </div>
     </>
@@ -248,8 +262,19 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       />
       <StageColumns rail={rail} railLabel="Readiness and the next act">
         <div className="flex flex-col gap-card-gap">
+        {overdue && (
+          <Section n={1} id="s-sent" title="Did this go out?">
+            {/* The header already says the deadline on both clocks (D-053), so this line doesn't repeat it on one. */}
+            <Quiet>The deadline has passed, and the app still has this RFP at {label(rfp.lifecycle_state).toLowerCase()}. Once you say what happened, its fields, gates and answers stop asking for work.</Quiet>
+            {signed.role === "super_admin" ? (
+              <PastDeadlineForm inline rfpId={rfp_id} actorName={me} settle={settlePastDeadlineAction} />
+            ) : (
+              <WhoCan action="app/work/actions.ts settlePastDeadlineAction" act="say what happened" />
+            )}
+          </Section>
+        )}
         <Section
-          n={1}
+          n={1 + shift}
           id="s-ready"
           title="Readiness"
           aside={
@@ -269,7 +294,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         </Section>
 
         {showSubmitChecks && submitCard && (
-          <Section n={2} id="s-checks" title="Submit checks">
+          <Section n={2 + shift} id="s-checks" title="Submit checks">
             <StageChecks rfpId={rfp_id} {...submitCard} confirm={confirmChecks} setMethod={setMethodAction} quiet />
           </Section>
         )}
@@ -292,10 +317,10 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             !authorization && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitAuthorization" act="record the authorization" />
           ) : authorization ? (
             <Later open={false} summary="Authorize again (a new record; this one is kept)">
-              <AuthorizationForm rfpId={rfp_id} primary={!authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={suggestedMethod} methodWords={methodWords} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
+              <AuthorizationForm rfpId={rfp_id} primary={!overdue && !authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={suggestedMethod} methodWords={methodWords} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
             </Later>
           ) : (
-            <AuthorizationForm rfpId={rfp_id} primary={!authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={suggestedMethod} methodWords={methodWords} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
+            <AuthorizationForm rfpId={rfp_id} primary={!overdue && !authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={suggestedMethod} methodWords={methodWords} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
           )}
         </Section>
 
@@ -321,7 +346,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {/* A receipt points at an authorization, so with none past submission there is nothing to record it against. */}
           {pastSubmission && !authorization ? null : canWrite ? (
             <Later open={!!authorization && !receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
-              <ReceiptForm rfpId={rfp_id} primary={!!authorization && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
+              <ReceiptForm rfpId={rfp_id} primary={!overdue && !!authorization && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
             </Later>
           ) : (
             authorization && !receipt && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitReceipt" act="record the receipt" />
