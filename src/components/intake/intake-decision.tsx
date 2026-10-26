@@ -188,6 +188,7 @@ export function IntakeDecisionFields({
           labelledBy={`${id}-outcome-legend`}
           value={d.outcome}
           onValueChange={d.setOutcome}
+          columns={2}
           choices={INTAKE_DECISIONS.map((o) => ({ value: o.value, label: o.label, trailing: tag(o.value === item.suggestedOutcome) }))}
         />
         {CLOSING_HELP[d.outcome] && <p className={`${HELP} mt-1.5 px-2`}>{CLOSING_HELP[d.outcome]}</p>}

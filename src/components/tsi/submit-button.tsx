@@ -23,6 +23,7 @@ export function SubmitButton({
   hintClassName,
   hint = true,
   hintBefore = false,
+  form,
 }: {
   missing: string | null;
   pending?: boolean;
@@ -38,6 +39,8 @@ export function SubmitButton({
   hint?: boolean;
   /** In a right-aligned act bar the line reads before the button. */
   hintBefore?: boolean;
+  /** The form's id, when the button sits in a pinned footer outside it. */
+  form?: string;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   // Pressed early: the line turns into an alert until nothing is missing.
@@ -71,7 +74,7 @@ export function SubmitButton({
   return (
     <>
       {hintBefore && line}
-      <Button ref={ref} type="submit" variant={variant} data-primary-act={primary || undefined} pending={pending} className={className}>
+      <Button ref={ref} type="submit" form={form} variant={variant} data-primary-act={primary || undefined} pending={pending} className={className}>
         {children}
         {keys && primary && <KbdHint onDark={!variant || variant === "default"}>{keys}</KbdHint>}
       </Button>

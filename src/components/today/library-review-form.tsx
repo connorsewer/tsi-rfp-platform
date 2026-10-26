@@ -15,6 +15,7 @@ import { ActBar, DetailScroll } from "./act-parts";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { TrustDecisionFields, trustMissing } from "@/components/library/trust-decision-form";
 import { TextLink } from "@/components/tsi/text-link";
+import { WorkbenchHead, WorkbenchStep } from "@/components/tsi/workbench";
 
 /**
  * library_review inline. The next library item in the act's order, its text and facts,
@@ -32,7 +33,8 @@ export function LibraryReviewForm({
   total: number;
   actorName: string;
   nextHref: string;
-  head: React.ReactNode;
+  /** Under the entry's title: the recheck act's links per owner (D-029). */
+  head?: React.ReactNode;
   action: (id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string }>;
 }) {
   const ids = useId();
@@ -100,20 +102,32 @@ export function LibraryReviewForm({
       }}
     >
       <DetailScroll>
-        {head}
-        <section aria-labelledby={`${ids}-title`} className="mt-5 flex flex-col gap-3">
-          <div className="flex items-baseline gap-2">
-            <h3 id={`${ids}-title`} className="min-w-0 text-title-sm font-semibold text-pretty">
-              {item.title}
-            </h3>
-            <span className="ml-auto shrink-0 text-meta text-muted-foreground tabular-nums">{total} to go</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-table text-muted-foreground">
-            Now <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />
-            <TextLink inline href={`/content/${item.id}`}>
-              Open the item
-            </TextLink>
-          </div>
+        {/* PR 8: one line says which queue and where; the title is the one entry this decides. */}
+        <WorkbenchStep
+          label="Library"
+          at={index}
+          // The arrows reach the batch Today loaded, so "1 of 5" counts that batch; the queue's size follows it.
+          count={items.length}
+          tail={total > items.length ? `${total.toLocaleString("en-US")} to review` : undefined}
+          prev={index > 0 ? { onClick: () => pick(items[index - 1].id) } : null}
+          next={index < items.length - 1 ? { onClick: () => pick(items[index + 1].id) } : null}
+        />
+        <section aria-labelledby={`${ids}-title`} className="mt-1 flex flex-col gap-3">
+          <WorkbenchHead
+            id={`${ids}-title`}
+            title={item.title}
+            meta={
+              <>
+                <span className="inline-flex items-center gap-2">
+                  Now <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />
+                </span>
+                <TextLink inline href={`/content/${item.id}`}>
+                  Open the item
+                </TextLink>
+              </>
+            }
+          />
+          {head}
           <div className="max-h-64 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-table leading-5 text-pretty">
             <RichBlocks text={item.body} blockClassName="mb-2 last:mb-0" />
           </div>
@@ -137,6 +151,7 @@ export function LibraryReviewForm({
             onNote={setNote}
             noteNeeded={noteNeeded}
             error={error}
+            columns={2}
             className="border-t border-border pt-4"
           />
         </section>

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Tip } from "@/components/tsi/tip";
 import { cn } from "@/lib/utils";
 
@@ -71,16 +73,56 @@ export function WorkbenchPane({ stack = false, children }: { stack?: boolean; ch
 export const SECTION_LABEL = "text-table font-semibold";
 
 /** The item's title at `title-sm` (rule 15), one facts line under it, and at most one quiet act at the end. */
-export function WorkbenchHead({ title, meta, aside, id, className }: { title: React.ReactNode; meta?: React.ReactNode; aside?: React.ReactNode; id?: string; className?: string }) {
+export function WorkbenchHead({ title, meta, aside, id, ref, className }: { title: React.ReactNode; meta?: React.ReactNode; aside?: React.ReactNode; id?: string; /** A host that moves focus to the title after a step. */ ref?: React.Ref<HTMLHeadingElement>; className?: string }) {
   return (
     <div className={cn("flex items-start gap-3", className)}>
       <div className="min-w-0 flex-1">
-        <h2 id={id} className="text-title-sm font-semibold text-pretty">
+        <h2 id={id} ref={ref} tabIndex={ref ? -1 : undefined} className="text-title-sm font-semibold text-pretty outline-none">
           {title}
         </h2>
         {meta && <div className="mt-0.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-table text-muted-foreground">{meta}</div>}
       </div>
       {aside && <div className="shrink-0">{aside}</div>}
+    </div>
+  );
+}
+
+type StepTo = { href: string } | { onClick: () => void };
+
+/** A touch press area of 44 px around a 28 px button, drawn by nothing. */
+const TOUCH = "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2";
+
+/**
+ * Deciding one item: the line above the item's title that says which queue it is in and where, with the
+ * step to the item before and after ("Intake · 1 of 4 ‹ ›"). The title under it is the item's own, so
+ * the pane never reads as a decision on all of them. Arrows link on a page and press in place on Today.
+ * They never wrap: the first item has no Previous and the last no Next. On a touch screen each arrow's
+ * press area grows to 44 px with padding around the drawn button.
+ */
+export function WorkbenchStep({ label, at, count, tail, prev, next, className }: { label: React.ReactNode; at: number; count: number; /** After the place: what the queue holds beyond the items the arrows reach ("76 to review"). */ tail?: string; prev?: StepTo | null; next?: StepTo | null; className?: string }) {
+  const arrow = (to: StepTo | null | undefined, name: string, Icon: typeof ChevronLeft, shown: boolean) =>
+    to && shown ? (
+      "href" in to ? (
+        <Button variant="outline" size="icon-sm" aria-label={name} className={TOUCH} render={<Link href={to.href} scroll={false} />} nativeButton={false}>
+          <Icon aria-hidden />
+        </Button>
+      ) : (
+        <Button type="button" variant="outline" size="icon-sm" aria-label={name} className={TOUCH} onClick={to.onClick}>
+          <Icon aria-hidden />
+        </Button>
+      )
+    ) : null;
+  return (
+    <div className={cn("flex min-h-7 items-center gap-2 text-table text-muted-foreground", className)}>
+      <span className="min-w-0 truncate tabular-nums">
+        {label}
+        {count > 1 && ` · ${(at + 1).toLocaleString("en-US")} of ${count.toLocaleString("en-US")}`}
+        {tail && ` · ${tail}`}
+      </span>
+      <span className="ml-auto flex shrink-0 gap-1 pointer-coarse:gap-4">
+        {arrow(prev, "Previous item", ChevronLeft, at > 0)}
+        {arrow(next, "Next item", ChevronRight, at < count - 1)}
+      </span>
     </div>
   );
 }

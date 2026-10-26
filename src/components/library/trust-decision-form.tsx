@@ -7,6 +7,7 @@ import { ActFooter, REASON_HELP, ReasonField } from "@/components/tsi/human-act"
 import { Textarea } from "@/components/ui/textarea";
 import type { TrustChoiceSpec } from "@/lib/library/trust-decision";
 import { cn } from "@/lib/utils";
+import { InBenchFoot } from "@/components/tsi/bench-foot";
 
 /** What the list reads from a choice: its label, the line that says what it does, and what it needs written. */
 export type ChoiceWords = Pick<TrustChoiceSpec, "label" | "hint"> & { needs: TrustChoiceSpec["needs"] | "none" };
@@ -50,11 +51,13 @@ type FieldsProps<C extends string> = {
   lead?: React.ReactNode;
   /** Under the choices: the replacement picker. */
   extra?: React.ReactNode;
+  /** 2 where one item is decided at a time (Today, To review): the choices read across in two columns. */
+  columns?: 1 | 2;
   className?: string;
 };
 
 /** The decision's fields without its footer, for a host whose act bar carries "Records as" and the button (Today). */
-export function TrustDecisionFields<C extends string>({ choices, choice, onChoice, conditions, onConditions, note, onNote, noteNeeded, error, keyHints = false, lead, extra, className }: FieldsProps<C>) {
+export function TrustDecisionFields<C extends string>({ choices, choice, onChoice, conditions, onConditions, note, onNote, noteNeeded, error, keyHints = false, lead, extra, columns = 1, className }: FieldsProps<C>) {
   const id = useId();
   const picked = choices.find((c) => c.value === choice) ?? null;
   return (
@@ -68,6 +71,7 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
           labelledBy={`${id}-choice`}
           value={choice}
           onValueChange={onChoice}
+          columns={columns}
           // One line per choice; the line that says what it does opens under the picked one, and is the tip on the others.
           choices={choices.map((c, i) => ({
             value: c.value,
@@ -130,6 +134,8 @@ export function TrustDecisionForm<C extends string>({
   extra,
   bodyClassName,
   footerClassName,
+  columns = 1,
+  pinned,
 }: {
   choices: Array<TrustChoiceRow<C>>;
   choice: C | null;
@@ -157,7 +163,11 @@ export function TrustDecisionForm<C extends string>({
   extra?: React.ReactNode;
   bodyClassName?: string;
   footerClassName?: string;
+  columns?: 1 | 2;
+  /** The form's id: its footer is pinned under the page's workbench pane (`BenchFootSlot`). */
+  pinned?: string;
 }) {
+  const footer = <ActFooter act={act} actorName={actorName} note={recordsNote} pending={pending} missing={missing} error={null} primary={primary} className={footerClassName} form={pinned} />;
   return (
     <>
       <TrustDecisionFields
@@ -173,10 +183,11 @@ export function TrustDecisionForm<C extends string>({
         keyHints={keyHints}
         lead={lead}
         extra={extra}
+        columns={columns}
         className={bodyClassName}
       />
       {/* The error reads in the fields, above a sheet's pinned footer. */}
-      <ActFooter act={act} actorName={actorName} note={recordsNote} pending={pending} missing={missing} error={null} primary={primary} className={footerClassName} />
+      {pinned ? <InBenchFoot>{footer}</InBenchFoot> : footer}
     </>
   );
 }

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ActFooter, submitOnModEnter } from "@/components/tsi/human-act";
+import { InBenchFoot } from "@/components/tsi/bench-foot";
 import { useKeys } from "@/components/shell/keymap";
 import { Button } from "@/components/ui/button";
 import type { RfpChoice } from "@/lib/intake/addenda";
@@ -64,8 +65,11 @@ export function IntakeDecisionForm({
   actorName = "Nikki Parker",
   nextHref,
   canAddPeople = false,
+  pinned = false,
 }: {
   item: IntakeDecisionItem;
+  /** The footer pins under the page's workbench pane (`BenchFootSlot`). */
+  pinned?: boolean;
   rfps: RfpChoice[];
   people: PersonChoice[];
   actorName?: string;
@@ -91,6 +95,8 @@ export function IntakeDecisionForm({
     })),
     { layer: "page", within: formRef, group: "Intake" },
   );
+
+  const act = <Morph>{d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}</Morph>;
 
   if (share) {
     return (
@@ -150,14 +156,13 @@ export function IntakeDecisionForm({
       }}
     >
       <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} people={people} canAddPeople={canAddPeople} />
-      <ActFooter
-        act={<Morph>{d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}</Morph>}
-        actorName={actorName}
-        pending={pending}
-        missing={d.missing && `${d.missing}.`}
-        error={error}
-        className="border-t border-border pt-3 @max-xl:[&_kbd]:hidden"
-      />
+      {pinned ? (
+        <InBenchFoot>
+          <ActFooter act={act} actorName={actorName} pending={pending} missing={d.missing && `${d.missing}.`} error={error} form="outcome-form" />
+        </InBenchFoot>
+      ) : (
+        <ActFooter act={act} actorName={actorName} pending={pending} missing={d.missing && `${d.missing}.`} error={error} className="border-t border-border pt-3 @max-xl:[&_kbd]:hidden" />
+      )}
     </form>
   );
 }
