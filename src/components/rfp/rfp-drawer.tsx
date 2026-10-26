@@ -43,8 +43,23 @@ function Section({ title, href, more, children }: { title: string; href?: string
  * from the header on any stage. What needs a person comes first; the rest is a glance, with the
  * full views one click away. `?rfp=1` opens it, so any page can link here.
  */
-export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBrief; read?: ChainJob | null }) {
+export function RfpDrawer({
+  rfpId,
+  brief,
+  read,
+  record,
+  move,
+}: {
+  rfpId: string;
+  brief: RfpBrief;
+  read?: ChainJob | null;
+  /** D-290: the facts the header's line used to carry, in words: the deadline on both clocks, the deal owner, the decision. */
+  record?: Array<{ label: string; value: string; muted?: boolean }>;
+  /** D-289: the header's Your move. When nothing on Files, Fields or Requirements needs the person, it is what does. */
+  move?: { title: string; href: string } | null;
+}) {
   const zone = useZone();
+  const needs = brief.confirm.length > 0 ? brief.confirm : move ? [{ title: move.title, detail: "", href: move.href }] : [];
   const [param, setParam] = useQueryState("rfp");
   const open = param === "1";
   const root = `/rfps/${rfpId}`;
@@ -83,14 +98,14 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
 
           <section aria-label="Needs confirming" className="flex flex-col gap-2 border-b border-border px-5 py-4">
             <h3 className="text-table font-semibold">Needs you</h3>
-            {brief.confirm.length === 0 ? (
+            {needs.length === 0 ? (
               <p className="flex items-center gap-1.5 text-table text-muted-foreground">
                 <CircleCheck aria-hidden className="size-3.5" />
                 Nothing needs you.
               </p>
             ) : (
               <ul className="flex flex-col gap-1.5">
-                {brief.confirm.map((c) => (
+                {needs.map((c) => (
                   <li key={c.href + c.title}>
                     <Link href={c.href} onClick={close} className="group flex flex-col rounded-sm px-2 py-1.5 -mx-2 outline-none hover:bg-muted focus-visible:focus-ring">
                       <span className="flex items-center gap-1.5 text-table font-semibold">
@@ -104,6 +119,19 @@ export function RfpDrawer({ rfpId, brief, read }: { rfpId: string; brief: RfpBri
               </ul>
             )}
           </section>
+
+          {record && record.length > 0 && (
+            <Section title="On the record" href={`${root}/plan`} more="Who's on it">
+              <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-3 gap-y-1.5 text-table max-sm:grid-cols-1 max-sm:gap-y-0">
+                {record.map((r) => (
+                  <div key={r.label} className="contents">
+                    <dt className="text-muted-foreground max-sm:mt-1.5 max-sm:first:mt-0 max-sm:text-meta">{r.label}</dt>
+                    <dd className={cn("min-w-0 break-words tabular-nums", r.muted && "text-muted-foreground")}>{r.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Section>
+          )}
 
           <Section title="Key facts" href={`${root}/extraction`} more={brief.fieldsOpen ? `All fields · ${brief.fieldsOpen} open` : "All fields"}>
             {/* The read's status comes from the stage bar's line, so the two can't disagree. */}
