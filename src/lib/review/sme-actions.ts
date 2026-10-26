@@ -364,7 +364,7 @@ export const SME_ACTIONS = {
       const out = !!db.select({ id: review_requests.review_id }).from(review_requests).where(and(eq(review_requests.target_type, "sme_question"), eq(review_requests.target_id, q.sme_question_id), eq(review_requests.reviewer_person_id, person), eq(review_requests.status, "open"))).get();
       const onLink = has ? ", which they already have" : `, ${how}`;
       const waiting = q.status === "pending_dispatch_approval";
-      if (i.due && !waiting) return refuse("invalid_input", "This question is already out, so its due date moves on its own. Use Change due date.");
+      if (i.due && !waiting) return refuse("invalid_input", "This question was already sent. To move its due date, use Change due date.");
       const refused = i.due ? dueRefusal(i.due) : null;
       if (refused) return refuse("invalid_input", refused);
       return {
@@ -389,7 +389,7 @@ export const SME_ACTIONS = {
       } else if (existing.status === "answered" || existing.status === "withdrawn") {
         return { ok: false, message: `This question is ${existing.status}. It needs no link.` };
       } else if (i.due) {
-        return { ok: false, message: "This question is already out, so its due date moves on its own. Use Change due date." };
+        return { ok: false, message: "This question was already sent. To move its due date, use Change due date." };
       }
       const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, existing.sme_question_id)).get()!;
       if (!q.sme_person_id) return { ok: false, message: "Choose who to ask first." };

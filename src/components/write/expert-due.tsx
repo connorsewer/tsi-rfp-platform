@@ -61,17 +61,17 @@ export function ExpertDue({ value, onChange }: { value: string; onChange: (day: 
       )}
       <p className="text-meta text-pretty text-muted-foreground" aria-live="polite">
         {/* Picking, the field names the day, so the line says only when it ends. */}
-        {picking ? `It ends at 11:59 PM ${zoneLabel(TSI_ZONE)} time. Today or any later day.` : at ? (
+        {picking ? `Pick today or a later day. The answer is due by 11:59 PM ${zoneLabel(TSI_ZONE)} time on that day.` : at ? (
           <>
             {/* The same moment on the team's clock, on hover, the way a deadline shows both (D-290). */}
             <Tip plain text={teamZone() === TSI_ZONE ? undefined : `${weekdayMonthDay(at, teamZone())}, ${timeOfDay(at, teamZone())} ${zoneLabel(teamZone())} time`}>
               <span>Due by {dueWords(at)}.</span>
             </Tip>{" "}
-            Days count from today, weekends included.
+            Days are counted from today, including weekends.
           </>
         ) : null}
       </p>
-      {late && <p className="text-meta text-pretty text-muted-foreground">That&rsquo;s after the RFP is due, {monthDayTime(deadline, teamZone())} {zoneLabel(teamZone())} time.</p>}
+      {late && <p className="text-meta text-pretty text-muted-foreground">This is after the RFP is due: {monthDayTime(deadline, teamZone())} {zoneLabel(teamZone())} time.</p>}
     </fieldset>
   );
 }
