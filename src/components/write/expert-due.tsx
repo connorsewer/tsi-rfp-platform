@@ -7,8 +7,8 @@ import { DatePicker } from "@/components/tsi/date-picker";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { monthDayTime, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { Tip } from "@/components/tsi/tip";
-import { DUE_IN_DAYS, dayAfter, dueAtFor, dueWords, inDays } from "@/lib/review/due-choice";
-import { TSI_ZONE, dayInZone, teamZone, zoneLabel } from "@/lib/time/zone";
+import { DUE_IN_DAYS, dayAfter, dueAtFor, dueWords, firstDueDay, inDays } from "@/lib/review/due-choice";
+import { TSI_ZONE, teamZone, zoneLabel } from "@/lib/time/zone";
 
 /** The usual due day, the policy's days from today, as YYYY-MM-DD. */
 export function useUsualDueDay(): string {
@@ -56,7 +56,7 @@ export function ExpertDue({ value, onChange }: { value: string; onChange: (day: 
           <label htmlFor={id} className="text-table text-muted-foreground">
             Due by the end of
           </label>
-          <DatePicker id={id} min={dayInZone(new Date(), teamZone())} value={value} onChange={onChange} className="w-44" />
+          <DatePicker id={id} min={firstDueDay()} value={value} onChange={onChange} className="w-44" />
         </div>
       )}
       <p className="text-meta text-pretty text-muted-foreground" aria-live="polite">

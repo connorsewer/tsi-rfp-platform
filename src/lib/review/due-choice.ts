@@ -26,9 +26,15 @@ export const usualDueAt = (days: number, now: Date = new Date()): string => dueA
 
 /** Why a picked day can't be the due day, or null when it can. */
 export function dueRefusal(day: string, now: Date = new Date()): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(`${day}T12:00:00Z`))) return "Pick a due date.";
-  return day < dayInZone(now, teamZone()) ? "Pick today or a later day." : null;
+  // A real day only: 2026-02-31 doesn't read back as itself.
+  const at = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00Z`) : null;
+  if (!at || Number.isNaN(at.getTime()) || at.toISOString().slice(0, 10) !== day) return "Pick a due date.";
+  // The day ends on TSI's clock, so late on a Central evening today has already ended there.
+  return Date.parse(dueAtFor(day)) <= now.getTime() ? "Pick today or a later day." : null;
 }
+
+/** The first day that can still be due: today on TSI's clock, where the day ends. */
+export const firstDueDay = (now: Date = new Date()): string => dayInZone(now, TSI_ZONE);
 
 /** "In 3 days" counts from today: "Tomorrow", "In 2 days". */
 export const inDays = (days: number): string => (days === 1 ? "Tomorrow" : `In ${days} days`);

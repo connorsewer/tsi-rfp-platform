@@ -27,5 +27,9 @@ describe("D-300 due choice", () => {
     expect(dueRefusal("2026-10-25", now)).toBe("Pick today or a later day.");
     expect(dueRefusal("2026-10-26", now)).toBeNull();
     expect(dueRefusal("soon", now)).toBe("Pick a due date.");
+    expect(dueRefusal("2026-02-31", now)).toBe("Pick a due date.");
+    // 11:30 PM Central is already past the end of that day on TSI's clock.
+    expect(dueRefusal("2026-10-26", new Date("2026-10-27T04:30:00Z"))).toBe("Pick today or a later day.");
+    expect(dueRefusal("2026-10-27", new Date("2026-10-27T04:30:00Z"))).toBeNull();
   });
 });
