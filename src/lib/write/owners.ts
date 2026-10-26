@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, requirements, workflow_events } from "@/lib/domain/schema";
+import { accounts, people, requirements, workflow_events } from "@/lib/domain/schema";
 import type { EventActor } from "@/lib/review/states";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { domainTagsFor } from "@/lib/retrieve/domains";
@@ -61,6 +61,28 @@ export function questionsInScope(db: Db, rfp_id: string, scope: OwnerScope): Que
   if (scope.kind === "all") return all;
   const wanted = new Set(scope.requirement_ids);
   return all.filter((q) => wanted.has(q.requirement_id));
+}
+
+/**
+ * D-302 (Connor 10-26): a question's Writer is on the writing team, the accounts that write
+ * (writers and super admins). Experts are asked through the expert acts, never made a question's
+ * Writer. An instruction's person confirms TSI can comply, so anyone can be that.
+ */
+export function writingTeam(db: Db): { id: string; name: string; department: string | null }[] {
+  return db
+    .select({ id: people.person_id, name: people.name, department: people.department })
+    .from(people)
+    .innerJoin(accounts, eq(accounts.person_id, people.person_id))
+    .where(and(inArray(accounts.role, ["writer", "super_admin"]), isNull(accounts.turned_off_at)))
+    .orderBy(asc(people.name))
+    .all();
+}
+
+/** Why `owner_id` can't be the Writer of these rows, or null. The person making the change is always on the team. */
+export function writerRefusal(db: Db, owner_id: string | null, actor_id: string, rows: { kind: string }[]): string | null {
+  if (!owner_id || owner_id === actor_id || !rows.some((r) => r.kind === "question")) return null;
+  if (writingTeam(db).some((p) => p.id === owner_id)) return null;
+  return "Only the writing team writes questions. Ask that person as an expert instead.";
 }
 
 const correlationId = () => `owners-${randomUUID()}`;
@@ -153,6 +175,8 @@ export function assignQuestionOwners(
     return { ok: false, error: input.scope.kind === "unassigned" ? "Every question already has an owner." : "No questions in that group." };
   }
   const changing = questions.filter((q) => (q.proposed_domain_owner_id ?? null) !== owner_id);
+  const notWriter = writerRefusal(db, owner_id, actor_id, changing);
+  if (notWriter) return { ok: false, error: notWriter };
   if (changing.length === 0) {
     return { ok: false, error: owner_id ? `${questions.length === 1 ? `That ${noun} already has` : `Those ${noun}s already have`} that owner.` : "Nothing to clear. No owner is set." };
   }

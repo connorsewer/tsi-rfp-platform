@@ -10,7 +10,7 @@ import { people } from "@/lib/domain/schema";
 import { closedRefusal } from "@/lib/draft/draft";
 import { count } from "@/lib/format/count";
 import { actorName } from "@/lib/shell/people";
-import { assignQuestionOwners, questionsInScope, undoOwnerBatch, type OwnerScope } from "./owners";
+import { assignQuestionOwners, questionsInScope, undoOwnerBatch, writerRefusal, type OwnerScope } from "./owners";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
@@ -66,6 +66,8 @@ function assignPreview(db: Db, i: { rfp_id: string; owner_id?: string | null }, 
   if (scope.kind === "rows" && questions.length !== new Set(scope.requirement_ids).size) return nope("Only questions and instructions on this RFP take an owner. Read the Requirements page again for their ids.");
   if (!questions.length) return nope(scope.kind === "unassigned" ? "Every question already has a writer." : "No questions in that group.");
   const changing = questions.filter((q) => (q.proposed_domain_owner_id ?? null) !== owner);
+  const notWriter = writerRefusal(db, owner, principal.actor_id, changing);
+  if (notWriter) return nope(notWriter);
   const noun = scope.kind === "rows" ? "requirement" : "question";
   const role = roleOf(scope);
   if (!changing.length) return nope(owner ? `${questions.length === 1 ? `That ${noun} already has` : `Those ${noun}s already have`} that ${role}.` : `Nothing to clear. No ${role} is set.`);

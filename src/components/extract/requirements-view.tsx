@@ -259,6 +259,7 @@ export function RequirementsView({
   confirmWords,
   gated = false,
   people = [],
+  writers = people,
   emailOn = false,
   experts,
 }: {
@@ -279,6 +280,8 @@ export function RequirementsView({
   gated?: boolean;
   /** D-205: who an owner can be, the signed-in person first; empty for a viewer. */
   people?: OwnerPerson[];
+  /** D-302: who a question's Writer can be, the writing team only, the signed-in person first. */
+  writers?: OwnerPerson[];
   /** D-142: a link the app makes goes by email, so a button says "Email" rather than "Make". */
   emailOn?: boolean;
   experts?: ExpertDocs;
@@ -316,7 +319,10 @@ export function RequirementsView({
   const ownerName = (v: string) => (v === NO_OWNER ? "No writer yet" : (owners.find(([id]) => id === v)?.[1] ?? "Someone else"));
 
   // D-205: of the rows picked, the ones that take an owner.
-  const pickedOwnable = data.rows.filter((r) => picked.has(r.id) && OWNABLE_KINDS.includes(r.kind)).map((r) => r.id);
+  const pickedRows = data.rows.filter((r) => picked.has(r.id) && OWNABLE_KINDS.includes(r.kind));
+  const pickedOwnable = pickedRows.map((r) => r.id);
+  // D-302: once a question is in the pick, only the writing team can take it.
+  const assignable = pickedRows.some((r) => r.kind === "question") ? writers : people;
   // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
   const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
   // D-235, D-302: of the rows picked, the open gates, each with the expert its subject area suggests. A person picks who is asked.
@@ -592,7 +598,7 @@ export function RequirementsView({
           </button>
           {picked.size > 0 && (
           <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] max-sm:-mr-4 max-sm:ml-0 max-sm:basis-full max-sm:gap-2 max-sm:pr-4 max-sm:pl-4 max-sm:[&_button]:h-11 max-sm:[&_button]:px-3.5 max-sm:[&_button]:text-body">
-            {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
+            {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={assignable} assign={edit.owner} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
             {picked.size > 1 && edit.joinRows && <JoinPicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} join={edit.joinRows} unjoin={edit.unjoinRows} onDone={() => setPicked(new Set())} />}
@@ -776,7 +782,7 @@ export function RequirementsView({
       )}
 
       {open && p.filter !== "artifacts" && (
-        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} picked={picked.size} />
+        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} writers={writers} picked={picked.size} />
       )}
       </div>
       {experts?.send && experts.targets && (
@@ -812,6 +818,7 @@ function Detail({
   rows,
   confirmWords,
   people,
+  writers,
   picked,
   onSendSection,
 }: {
@@ -835,6 +842,7 @@ function Detail({
   rows: RequirementView[];
   confirmWords?: Act;
   people: OwnerPerson[];
+  writers: OwnerPerson[];
   /** How many rows are picked. Then Make a gate lives on the bar and aims at them, never at this open row, and Edit says it changes this row only. */
   picked: number;
 }) {
@@ -870,7 +878,7 @@ function Detail({
               {line}
             </p>
           ))}
-          {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={people} assign={edit?.owner} />}
+          {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={row.kind === "question" ? writers : people} assign={edit?.owner} />}
           {/* D-302: the area's expert is only suggested, for the ask dialogs; it never becomes the Writer. */}
           {row.expert && (
             <p className="text-meta text-pretty text-muted-foreground">

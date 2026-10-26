@@ -63,6 +63,7 @@ import {
   Gaps,
 } from "@/components/write/answer-sections";
 import { getDb } from "@/lib/domain/db";
+import { writingTeam } from "@/lib/write/owners";
 import { AskBuyer } from "@/components/write/ask-buyer";
 import { askBuyerAction } from "../qa/actions";
 import { expertLine } from "@/lib/draft/batch";
@@ -173,7 +174,8 @@ export default async function WriteAnswersPage({
   const me = signed.name;
   // A viewer reads the answers; every act on them is a writer's (ListActs says so once).
   // The actor can take questions themself; that is what the Mine filter matches.
-  const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...roster];
+  // D-302: a question's Writer comes from the writing team, never an expert.
+  const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...writingTeam(db)];
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
 
   // The list's filter can fold into a select, so the exception a person must see stays on the count line.

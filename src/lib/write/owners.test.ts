@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { answerRows } from "./answers";
-import { assignQuestionOwners, ownerEvents, questionCover, questionDomains, questionsInScope, undoOwnerBatch } from "./owners";
+import { assignQuestionOwners, ownerEvents, questionCover, questionDomains, questionsInScope, undoOwnerBatch, writingTeam } from "./owners";
 
 const NIKKI = "nikki.parker";
 
@@ -23,6 +23,8 @@ function seed() {
   const dani = db.insert(S.people).values({ name: "Danielle (Dani) Smathers", department: "Compliance" }).returning().get();
   const neil = db.insert(S.people).values({ name: "Neil Carter", department: "IT" }).returning().get();
   const lee = db.insert(S.people).values({ name: "Lee Counsel", department: "Legal" }).returning().get();
+  // The assign tests give questions to these three, so each is on the writing team (D-302).
+  db.insert(S.accounts).values([dani, neil, lee].map((p, i) => ({ person_id: p.person_id, actor_id: `writer.${i}`, role: "writer" as const }))).run();
   db.insert(S.domain_owners).values([
     { person_id: neil.person_id, domain: "information_security", role_type: "primary" },
     { person_id: dani.person_id, domain: "information_security", role_type: "contributor" },
@@ -136,6 +138,26 @@ describe("assignQuestionOwners", () => {
     assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: neil.person_id, actor_id: NIKKI });
     expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: neil.person_id, actor_id: NIKKI }).ok).toBe(false);
     expect(db.select().from(S.workflow_events).all()).toHaveLength(1);
+  });
+
+  it("gives a question only to the writing team; an expert, a viewer or a turned-off writer is asked instead (D-302)", () => {
+    const { db, rfp, rbac, instruction, neil } = seed();
+    const kelsey = db.insert(S.people).values({ name: "Kelsey Ruiz", department: "HR" }).returning().get();
+    const viewer = db.insert(S.people).values({ name: "Val Viewer" }).returning().get();
+    db.insert(S.accounts).values({ person_id: viewer.person_id, actor_id: "val.viewer", role: "viewer" }).run();
+    db.update(S.accounts).set({ turned_off_at: "2026-10-01T00:00:00.000Z" }).where(eq(S.accounts.person_id, neil.person_id)).run();
+    for (const who of [kelsey, viewer, neil]) {
+      const r = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [rbac.requirement_id] }, owner_id: who.person_id, actor_id: NIKKI });
+      expect(r).toMatchObject({ ok: false, error: expect.stringContaining("Only the writing team writes questions") });
+    }
+    expect(ownerOf(db, rbac.requirement_id)).toBeNull();
+    // An instruction's person confirms TSI can comply, so an expert can be that.
+    const ok = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [instruction.requirement_id] }, owner_id: kelsey.person_id, actor_id: NIKKI });
+    expect(ok).toMatchObject({ ok: true, changed: 1 });
+    // A pick that mixes in a question is refused whole.
+    const mixed = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [instruction.requirement_id, rbac.requirement_id] }, owner_id: kelsey.person_id, actor_id: NIKKI });
+    expect(mixed).toMatchObject({ ok: false });
+    expect(writingTeam(db).map((p) => p.name)).toEqual(["Danielle (Dani) Smathers", "Lee Counsel"]);
   });
 
   it("scopes a section the way the Answers list groups it", () => {

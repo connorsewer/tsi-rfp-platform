@@ -62,7 +62,8 @@ function seed(lifecycle_state: (typeof S.rfp_opportunities.$inferInsert)["lifecy
   };
   const nikki = person("Nikki Parker", NIKKI);
   const joanna = person("Joanna Neal", JOANNA);
-  const dani = person("Dani Smathers", null);
+  // D-302: Dani takes questions here, so she writes; an expert is never a question's Writer.
+  const dani = person("Dani Smathers", "dani.smathers");
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections RFP", issuer_name: "City of Regina", lifecycle_state }).returning().get();
   const q = db
     .insert(S.requirements)

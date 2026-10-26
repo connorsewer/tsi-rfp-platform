@@ -22,6 +22,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { canRemoveTask } from "@/lib/decide/task-status";
 import { getDb } from "@/lib/domain/db";
+import { writingTeam } from "@/lib/write/owners";
 import { answeredCount, kickoffPrefill } from "@/lib/decide/kickoff";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -116,7 +117,6 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
     questions,
     kickoff,
     waived,
-    roster,
     rosterNames,
     owners,
     methodFound,
@@ -317,7 +317,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               total={load.questions}
               unassigned={load.unowned}
               sections={sections}
-              people={[{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...roster]}
+              people={[{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...writingTeam(db)]}
               assignGroup={assignOwnerGroup}
               undoGroup={undoOwnerGroup}
               primary={!(canSetTier && !tier && !closed) && !!(rfp.opportunity_owner_id || rfp.rfp_lead_id)}

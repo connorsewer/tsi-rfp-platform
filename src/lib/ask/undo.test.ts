@@ -52,6 +52,8 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
   // A fact added in the app, which Joanna keeps, checked yearly.
   db.insert(S.facts_registry).values({ fact_id: "app-uptime", label: "Uptime", value_text: "99.9%", source: "app", governance: "verified", as_of: "2026-06-30" }).run();
   db.insert(S.fact_stewardship).values({ fact_id: "app-uptime", owner_id: "p-joanna", review_every_days: 365, updated_at: "2026-07-01T00:00:00.000Z" }).run();
+  // Neil and Joanna write, so Ask's assign acts can give him questions (D-302).
+  db.insert(S.accounts).values([{ person_id: "p-neil", actor_id: "neil.brooks", role: "writer" }, { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" }]).run();
   // A subject area Neil owns, with no backup yet.
   db.insert(S.domain_owners).values({ person_id: "p-neil", domain: "claims", subdomain: "Medical billing", role_type: "primary" }).run();
   const rfp = db
