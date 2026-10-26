@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { bid_decisions, outcome_records, package_items, people, practice_rfps, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
+import { bid_decisions, outcome_records, package_items, people, practice_rfps, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { funnel } from "@/lib/insights/leadership";
 import { bidLoad } from "@/lib/insights/team";
 import { winRate } from "@/lib/outcomes/outcomes";
@@ -10,6 +10,7 @@ import { openActs } from "@/lib/today/acts";
 import { portfolioRows } from "./portfolio";
 import { inView, lifecycleFacts } from "./portfolio-views";
 import { closeRfp } from "./close";
+import { deleteRfp } from "./delete";
 import { updateRfpDetails, wallInput } from "./details";
 import { applyZohoImport, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
 import { trackedOnlyRfpIds } from "./crm-tracked";
@@ -261,6 +262,43 @@ describe("Zoho import", () => {
     const issued = await readZohoExport(await exportFile([{ ...future, "Future / Anticipated RFP?": "No - it's live" }]));
     expect(applyZohoImport(db, issued.rows, "nikki.parker", issued.headers)).toMatchObject({ created: 1 });
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900006")).get()).toMatchObject({ lifecycle_state: "decision_pending" });
+  });
+
+  it("brings in a record deleted here while the CRM marked it future, once the CRM says it's live (D-296)", async () => {
+    const { db, file } = await imported([ROWS[5], ROWS[4]]);
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    const del = (record: string) => {
+      const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, record)).get()!;
+      expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: "nikki.parker" }, null).ok).toBe(true);
+    };
+    del("900006");
+    del("900005");
+    const held = () => db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.future_held")).all();
+    const read = async (flags: [string, string]) => readZohoExport(await exportFile([{ ...ROWS[5], "Future / Anticipated RFP?": flags[0] }, { ...ROWS[4], "Future / Anticipated RFP?": flags[1] }]));
+
+    // Marked future after the delete: noted once, still out.
+    const future = await read(["Yes", "-None-"]);
+    const plan = planZohoImport(db, future.rows, future.headers);
+    expect(plan.rows.map((r) => r.action)).toEqual(["skip", "skip"]);
+    expect(plan.rows[0]).toMatchObject({ future: true, hold_future: true, note: expect.stringMatching(/deleted in the app.*once the CRM says it's live/) });
+    expect(plan.rows[1].note).toBe("Its RFP was deleted in the app");
+    expect(plan.future_holds).toBe(1);
+    applyZohoImport(db, future.rows, "nikki.parker", future.headers);
+    expect(held()).toHaveLength(1);
+    expect(held()[0]).toMatchObject({ rfp_id: null, related_object_id: "900006" });
+    expect(planZohoImport(db, future.rows, future.headers).future_holds).toBe(0);
+    applyZohoImport(db, future.rows, "nikki.parker", future.headers);
+    expect(held()).toHaveLength(1);
+
+    // Live now: the one held comes in; one deleted for any other reason stays out.
+    const live = await read(["No - it's live", "No - it's live"]);
+    expect(applyZohoImport(db, live.rows, "nikki.parker", live.headers)).toMatchObject({ created: 1 });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900006")).get()).toMatchObject({ lifecycle_state: "decision_pending" });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900005")).get()).toBeUndefined();
+
+    // Deleted again once live, it stays out.
+    del("900006");
+    expect(planZohoImport(db, live.rows, live.headers).rows[0]).toMatchObject({ action: "skip", note: "Its RFP was deleted in the app" });
   });
 
   it("matches an RFP already in the app by solicitation number instead of adding a second", async () => {

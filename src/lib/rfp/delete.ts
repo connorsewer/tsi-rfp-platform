@@ -232,8 +232,23 @@ export function deleteRfp(
   return { ok: true, message: `Deleted "${rfp.rfp_name}".` };
 }
 
-/** CRM record ids whose RFP a person deleted here. The CRM sync leaves them out (D-145). */
+/** CRM record ids whose RFP a person deleted here. The CRM sync leaves them out (D-145), except as D-296 says. */
 export function deletedCrmRecordIds(db: Db): Set<string> {
   const rows = db.all<{ id: string }>(sql`select value as id from ${workflow_events}, json_each(${workflow_events.metadata}, '$.crm_record_ids') where ${workflow_events.event_type} = 'rfp.deleted'`);
+  return new Set(rows.map((r) => r.id));
+}
+
+/**
+ * D-296: deleted records the sync has since seen marked as future in the CRM (`crm.future_held`,
+ * newer than the record's latest delete). Each comes in once the CRM says it's live, as a new RFP.
+ */
+export function futureHeldCrmRecordIds(db: Db): Set<string> {
+  const rows = db.all<{ id: string }>(sql`
+    select h.related_object_id as id from ${workflow_events} h
+    where h.event_type = 'crm.future_held'
+      and h.sequence > coalesce((
+        select max(d.sequence) from ${workflow_events} d, json_each(d.metadata, '$.crm_record_ids') r
+        where d.event_type = 'rfp.deleted' and r.value = h.related_object_id
+      ), -1)`);
   return new Set(rows.map((r) => r.id));
 }
