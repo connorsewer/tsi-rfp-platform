@@ -319,10 +319,8 @@ export function RequirementsView({
   const pickedOwnable = data.rows.filter((r) => picked.has(r.id) && OWNABLE_KINDS.includes(r.kind)).map((r) => r.id);
   // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
   const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
-  // D-235: of the rows picked, the open gates with an owner they aren't already out to.
-  const pickedAskable: AskableGate[] = data.rows.flatMap((r) =>
-    picked.has(r.id) && r.owner && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by && !r.gate.experts.some((e) => e.status === "out" && e.person_id === r.owner!.id) ? [{ id: r.id, name: r.label, owner: r.owner }] : [],
-  );
+  // D-235, D-302: of the rows picked, the open gates, each with the expert its subject area suggests. A person picks who is asked.
+  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert }] : []));
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
   // The last row picked one at a time, where a Shift press runs from.
   const anchor = useRef<string | null>(null);
@@ -595,7 +593,7 @@ export function RequirementsView({
           {picked.size > 0 && (
           <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] max-sm:-mr-4 max-sm:ml-0 max-sm:basis-full max-sm:gap-2 max-sm:pr-4 max-sm:pl-4 max-sm:[&_button]:h-11 max-sm:[&_button]:px-3.5 max-sm:[&_button]:text-body">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={people} assign={edit.owner} onDone={() => setPicked(new Set())} />}
-            {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
+            {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
             {picked.size > 1 && edit.joinRows && <JoinPicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} join={edit.joinRows} unjoin={edit.unjoinRows} onDone={() => setPicked(new Set())} />}
             {/* Mark as leads on a narrow page, where the rest of the bar scrolls sideways. */}
@@ -873,6 +871,12 @@ function Detail({
             </p>
           ))}
           {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={people} assign={edit?.owner} />}
+          {/* D-302: the area's expert is only suggested, for the ask dialogs; it never becomes the Writer. */}
+          {row.expert && (
+            <p className="text-meta text-pretty text-muted-foreground">
+              Suggested expert: {row.expert.name}, by area: {row.expert.area}
+            </p>
+          )}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />
           <PrintLine rfpId={rfpId} row={row} set={edit?.printHeading} />
           {onSendSection && (

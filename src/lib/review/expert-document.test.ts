@@ -180,7 +180,7 @@ describe("send a document to an expert (D-270)", () => {
     const a = row("instruction", "1", "Supplier must hold cyber insurance.", { proposed_domain_owner_id: mike.person_id });
     db.insert(requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: a.requirement_id, gate_category: "security", system_classification: "unresolved", system_rationale: "x", confidence: 0.5 }).run();
     const b = row("question", "2", "Describe your plan.");
-    const first = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [a.requirement_id], actor_id: "nikki.parker" });
+    const first = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [a.requirement_id], sme_person_id: mike.person_id, actor_id: "nikki.parker" });
     if (!first.ok) throw new Error(first.message);
     const sent = sendDocument(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id: mike.person_id, actor_id: "nikki.parker" });
     if (!sent.ok) throw new Error(sent.message);
@@ -189,7 +189,7 @@ describe("send a document to an expert (D-270)", () => {
     expect(sent.result.path).toBeNull();
     expect(db.select().from(expert_desks).all()).toHaveLength(1);
     expect(db.select().from(sme_questions).all().every((q) => q.expert_document_id === sent.result.document.expert_document_id)).toBe(true);
-    const again = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [a.requirement_id], actor_id: "nikki.parker" });
+    const again = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [a.requirement_id], sme_person_id: mike.person_id, actor_id: "nikki.parker" });
     if (!again.ok) throw new Error(again.message);
     expect(again.skipped).toEqual([{ label: "1", why: "already_asked" }]);
     expect(b).toBeTruthy();
