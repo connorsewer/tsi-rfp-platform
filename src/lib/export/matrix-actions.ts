@@ -121,7 +121,7 @@ async function draftPreview(db: Db, i: { rfp_id: string }): Promise<Preview> {
   const each = await estimatedDraftCostUsd(db, i.rfp_id);
   const cost = each ? usdFine(each * ids.length) : null;
   return {
-    says: `Draft notes for ${count(ids.length, "row")} with no answer yet${cost ? `, about ${cost}` : ""}, charged to you; each waits for a person to approve it`,
+    says: `Draft notes for ${count(ids.length, "row")} with no answer yet.${cost ? ` Cost: about ${cost}.` : ""} Each note waits for a person to approve it`,
     shows: { rows: ids.length, cost },
     versions: { [`matrix_notes:${i.rfp_id}`]: digest([...ids].sort(), cost) },
   };
@@ -162,7 +162,7 @@ export const MATRIX_ACTIONS = {
   matrix_print: defineAction({
     name: "matrix_print",
     title: "Set whether a row is included in the matrix",
-    describe: "Ticks one compliance matrix row in or out of the matrix the buyer receives; dates and instructions to bidders usually stay out.",
+    describe: "Ticks one compliance matrix row in or out of the matrix the buyer receives; dates and instructions to bidders are usually not included.",
     class: "do",
     who: "writer",
     undo: "reversed",
