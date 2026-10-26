@@ -266,7 +266,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
             type="button"
             size="sm"
             variant="outline"
-            onClick={() => void navigator.clipboard.writeText(url).then(() => toast("Link copied."), () => toast.error("The browser blocked the copy."))}
+            onClick={() => void navigator.clipboard.writeText(url).then(() => toast("Link copied."), () => toast.error("The browser did not let Signet copy the text."))}
           >
             <Copy aria-hidden />
             Copy
