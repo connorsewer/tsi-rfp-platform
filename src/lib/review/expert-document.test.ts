@@ -29,7 +29,7 @@ function seed() {
 }
 
 describe("send a document to an expert (D-270)", () => {
-  it("puts every question and gate of a file on the expert's one link, owned by them, in the file's order", () => {
+  it("puts every question and gate of a file on the expert's one link, in the file's order", () => {
     const { db, rfp, mike, appendix, row } = seed();
     row("heading", "ARTICLE 1", "PURPOSE");
     row("boilerplate", "A", "In the course of providing the Services, Supplier may gain access to Institutional Information.");
@@ -41,8 +41,10 @@ describe("send a document to an expert (D-270)", () => {
     expect(sent.result.path).toMatch(/^\/r\//);
     expect(sent.result.document.title).toBe("Appendix - Data Security");
     expect(sent.result.document.mode).toBe("items");
-    // The instruction took Mike as owner, so it became his gate (D-209); the question is his to answer.
+    // The instruction took Mike as owner, so it became his gate (D-209). The question is only asked:
+    // its Writer stays empty for a person to set (D-302).
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, plan1.requirement_id)).get()?.proposed_domain_owner_id).toBe(mike.person_id);
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get()?.proposed_domain_owner_id).toBeNull();
     expect(db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, plan1.requirement_id)).get()?.final_disposition).toBe("unresolved");
     const qs = db.select().from(sme_questions).all();
     expect(qs.map((x) => [x.requirement_id, x.status, x.expert_document_id])).toEqual([
@@ -54,6 +56,22 @@ describe("send a document to an expert (D-270)", () => {
     expect(qs[1].ai_run_id).toBeNull();
     expect(db.select().from(expert_desks).all()).toHaveLength(1);
     expect(db.select().from(review_requests).all()).toHaveLength(2);
+  });
+
+  it("asks a question whose Writer is someone else and leaves the Writer as it is (D-302)", () => {
+    const { db, rfp, mike, joel, appendix, row } = seed();
+    const q = row("question", "Ex 1.2", "Select all data types that apply.", { proposed_domain_owner_id: joel.person_id });
+    const plan = planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id: mike.person_id });
+    if (!plan.ok) throw new Error(plan.message);
+    expect([plan.plan.items.map((i) => i.label), plan.plan.owned_elsewhere]).toEqual([["Ex 1.2"], []]);
+    for (const others of ["add", "move"] as const) {
+      db.delete(sme_questions).run();
+      db.delete(expert_documents).run();
+      const sent = sendDocument(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id: mike.person_id, actor_id: "nikki.parker", others });
+      if (!sent.ok) throw new Error(sent.message);
+      expect(db.select().from(sme_questions).get()?.sme_person_id).toBe(mike.person_id);
+      expect(db.select().from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get()?.proposed_domain_owner_id).toBe(joel.person_id);
+    }
   });
 
   it("asks boilerplate a person made a gate, and leaves other boilerplate to read (D-284)", () => {

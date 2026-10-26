@@ -29,8 +29,9 @@ import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme"
  * which the compliance matrix holds open until someone decides it, with the file to open beside it.
  *
  * Several people can hold the same file or section, one `expert_documents` row each (Nikki: UCLA's
- * Article 8 goes to IT and to Compliance). A row someone else owns stays theirs unless the sender
+ * Article 8 goes to IT and to Compliance). A gate someone else confirms stays theirs unless the sender
  * moves it; `others: "add"` puts it on this person's link too, without taking it from its owner.
+ * D-302: a question is only asked. Sending it never touches its Writer, whoever that is.
  * A person asked only to confirm (`confirm_only`) gets one item for the whole range, and owns nothing.
  */
 
@@ -59,7 +60,7 @@ export interface DocumentPlan {
   /** Every row of the range, in the document's order: what the link shows around the items. */
   rows: Row[];
   items: DocumentItem[];
-  /** Rows someone else owns: left with them unless the sender moves them. */
+  /** Gates someone else confirms: left with them unless the sender moves them. Questions are never here (D-302). */
   owned_elsewhere: Array<{ requirement: Row; label: string; owner_id: string; owner: string }>;
   /** Rows already out to this person and still open: they join the document as they are. */
   already: DocumentItem[];
@@ -171,7 +172,8 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
       plan.already.push({ requirement: r, label, kind });
       continue;
     }
-    if (r.proposed_domain_owner_id && r.proposed_domain_owner_id !== person.person_id) {
+    // D-302: a question's owner is its Writer, which asking an expert never changes.
+    if (r.kind !== "question" && r.proposed_domain_owner_id && r.proposed_domain_owner_id !== person.person_id) {
       plan.owned_elsewhere.push({ requirement: r, label, owner_id: r.proposed_domain_owner_id, owner: names.get(r.proposed_domain_owner_id) ?? "someone else" });
       continue;
     }
@@ -218,7 +220,7 @@ export function sendDocument(
   const moving = others !== "leave" ? plan.owned_elsewhere.map((o) => ({ requirement: o.requirement, label: o.label, kind: (o.requirement.kind === "question" ? "question" : "gate") as DocumentItem["kind"] })) : [];
   if (confirming && !plan.items.length && !plan.owned_elsewhere.length && !plan.already.length) return { ok: false, message: "Nothing there is open to confirm: every gate is decided." };
   if (plan.mode === "items" && !confirming && !plan.items.length && !moving.length && !plan.already.length) {
-    return { ok: false, message: plan.owned_elsewhere.length ? "Every row there belongs to someone else. Move them to send it." : "Nothing there is open to send: every gate is decided." };
+    return { ok: false, message: plan.owned_elsewhere.length ? "Every gate there is someone else's to confirm. Move them to send it." : "Nothing there is open to send: every gate is decided." };
   }
   const whole_row = plan.mode === "whole_file" && plan.package_item_id ? wholeFileRow(db, input.rfp_id, plan.package_item_id) : null;
   try {
@@ -235,10 +237,11 @@ export function sendDocument(
       }
       // The owner first: an instruction routed to someone becomes the gate they confirm (D-209). A row
       // with an owner keeps them unless it moves; a person asked only to confirm owns nothing. Boilerplate
-      // made a gate (D-284) takes no owner: it is asked on its gate alone.
+      // made a gate (D-284) takes no owner: it is asked on its gate alone. D-302: a question's owner is its
+      // Writer, so a question is only asked, never given to them.
       const owning = confirming
         ? []
-        : items.filter((i) => OWNABLE_KINDS.includes(i.requirement.kind) && (others === "move" || !i.requirement.proposed_domain_owner_id) && i.requirement.proposed_domain_owner_id !== plan.person.person_id).map((i) => i.requirement.requirement_id);
+        : items.filter((i) => OWNABLE_KINDS.includes(i.requirement.kind) && i.requirement.kind !== "question" && (others === "move" || !i.requirement.proposed_domain_owner_id) && i.requirement.proposed_domain_owner_id !== plan.person.person_id).map((i) => i.requirement.requirement_id);
       if (owning.length) {
         const owned = assignQuestionOwners(db, { rfp_id: input.rfp_id, scope: { kind: "rows", requirement_ids: owning }, owner_id: plan.person.person_id, actor_id: input.actor_id, reason: `Sent to ${plan.person.name} with ${plan.title}` });
         if (!owned.ok) throw new Error(owned.error);

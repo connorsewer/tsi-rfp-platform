@@ -94,8 +94,9 @@ export function SendToExpert({
     const rows = inRange(targets, target);
     const already = rows.filter((r) => r.out_to.includes(person.id));
     const rest = rows.filter((r) => !r.out_to.includes(person.id));
-    const elsewhere = rest.filter((r) => r.owner && r.owner.id !== person.id);
-    const mine = rest.filter((r) => !r.owner || r.owner.id === person.id);
+    // D-302: only a gate has someone else to take it from; a question is asked and keeps its Writer.
+    const elsewhere = rest.filter((r) => r.kind === "gate" && r.owner && r.owner.id !== person.id);
+    const mine = rest.filter((r) => !elsewhere.includes(r));
     const going = [...mine, ...elsewhere];
     return { rows, already, elsewhere, gates: going.filter((r) => r.kind === "gate").length, questions: going.filter((r) => r.kind === "question").length };
   }, [targets, target, person]);
@@ -300,7 +301,7 @@ export function SendToExpert({
               <div className="grid gap-2 rounded-md border border-border p-3">
                 <p className="text-table text-pretty">
                   <b className="font-semibold">
-                    {plural(count.elsewhere.length, "row")} here {count.elsewhere.length === 1 ? "belongs" : "belong"} to {labels(owners)}
+                    {plural(count.elsewhere.length, "gate")} here {count.elsewhere.length === 1 ? "is" : "are"} {labels(owners)}&rsquo;s to confirm
                   </b>
                   <span className="text-muted-foreground"> · {labels(count.elsewhere.map((r) => r.label))}</span>
                 </p>
@@ -315,7 +316,7 @@ export function SendToExpert({
                   </Label>
                 </RadioGroup>
                 <p className="text-meta text-pretty text-muted-foreground">
-                  {others === "add" ? `${labels(owners)} keep${owners.length === 1 ? "s" : ""} them and still get${owners.length === 1 ? "s" : ""} asked; ${who} is asked as well.` : `${who} becomes their owner. What ${labels(owners)} already has stays on their link.`}
+                  {others === "add" ? `${labels(owners)} keep${owners.length === 1 ? "s" : ""} them and still get${owners.length === 1 ? "s" : ""} asked; ${who} is asked as well.` : `${who} confirms them instead. What ${labels(owners)} already has stays on their link.`}
                 </p>
               </div>
             )}
