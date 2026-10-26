@@ -428,3 +428,41 @@ export function linkSuggestions(db: Db, rfp_id: string, suggested: Record<string
   }
   return out;
 }
+
+/** One row of the matrix as the buyer reads it in the response's Word file. */
+export interface PrintedMatrixRow {
+  id: string;
+  /** The RFP's own number for the row ("1.3"). */
+  section: string;
+  requirement: string;
+  /** "Yes" or "Yes, with exception"; empty while Comply isn't set, or is a Yes its gate no longer holds. */
+  comply: string | null;
+  /** The questions or headings that answer the row, each by its label; the Word file adds the page it starts on. */
+  where: { ref: string; target_id: string }[];
+  /** Approved notes only: on a row nothing else answers, or beside an exception. */
+  notes: string | null;
+}
+
+/**
+ * D-298, part C. What the Word file prints for the compliance matrix, or null while the matrix is off.
+ * Only included rows; only approved notes and a Comply a person set that still holds. Never a draft, an
+ * unset or stale Comply, a hold line, or any gap or partial word: those stay on the matrix page, and
+ * Submit's printed_matrix item holds the response until they're settled.
+ */
+export function printedMatrix(db: Db, rfp_id: string): { after_requirement_id: string | null; rows: PrintedMatrixRow[] } | null {
+  const m = buyerMatrix(db, rfp_id);
+  if (!m.settings.on) return null;
+  return {
+    after_requirement_id: m.settings.after?.requirement_id ?? null,
+    rows: m.rows
+      .filter((r) => r.print)
+      .map((r) => ({
+        id: r.id,
+        section: r.ref,
+        requirement: r.requirement,
+        comply: r.comply && !r.comply_stale ? complyWords(r.comply) : null,
+        where: r.kind === "question" ? [{ ref: r.ref, target_id: r.id }] : r.links.map((l) => ({ ref: l.ref, target_id: l.answered_by })),
+        notes: r.note?.status === "approved" && (r.place === "notes" || r.comply === "exception") ? r.note.text : null,
+      })),
+  };
+}

@@ -22,6 +22,7 @@ import {
   type Proto,
   type Run,
 } from "./ooxml";
+import type { PrintedMatrixRow } from "../matrix";
 import { asClause } from "./clause";
 import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
 import { CLIENT_TOKEN, WORD_FIELD_LABEL, wordsHash, type WordField } from "./word-fields";
@@ -84,10 +85,12 @@ export type BodyItem =
    * Word's Heading 1 for the RFP's level 1, and so on down (Nikki, 2026-10-16). The text has the RFP's number.
    * D-261: `inside`, the TSI Heading level of a heading that prints inside the response only.
    */
-  | { kind: "heading"; level: number; text: string; inside?: number }
+  | { kind: "heading"; level: number; text: string; inside?: number; id?: string }
   | { kind: "lead_in"; label: string | null; text: string }
   /** `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. */
-  | { kind: "question"; label: string | null; text: string; bullet?: boolean; answer: { tag: string; alias: string; text: string } };
+  | { kind: "question"; label: string | null; text: string; bullet?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
+  /** D-298: the compliance matrix, a heading at `level` and its table, where the team placed it. */
+  | { kind: "matrix"; level: number; rows: PrintedMatrixRow[] };
 
 export interface ProposalInput {
   template: TemplateId;
@@ -516,6 +519,55 @@ export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS, fi
 }
 
 let controlId = 7100;
+let bookmarkId = 9100;
+
+/** D-298: a hidden bookmark (Word's leading "_") on the paragraph a matrix row's page number points at. */
+const anchorName = (id: string) => `_Sig${id.replace(/[^A-Za-z0-9]/g, "")}`.slice(0, 40);
+
+function bookmarked(p: string, name: string): string {
+  const id = bookmarkId++;
+  const at = p.indexOf("</w:pPr>");
+  const start = at >= 0 ? at + "</w:pPr>".length : "<w:p>".length;
+  return `${p.slice(0, start)}<w:bookmarkStart w:id="${id}" w:name="${name}"/>${p.slice(start, -"</w:p>".length)}<w:bookmarkEnd w:id="${id}"/></w:p>`;
+}
+
+/** A PAGEREF field to a bookmark: Word fills in the page when the file opens (settings ask it to update fields). */
+function pageRef(name: string, rPr: string): string {
+  const r = (inner: string) => `<w:r>${rPr}${inner}</w:r>`;
+  return `${r('<w:fldChar w:fldCharType="begin" w:dirty="true"/>')}${r(`<w:instrText xml:space="preserve"> PAGEREF ${name} \\h </w:instrText>`)}${r('<w:fldChar w:fldCharType="separate"/>')}${r('<w:t>#</w:t>')}${r('<w:fldChar w:fldCharType="end"/>')}`;
+}
+
+const MATRIX_HEAD = ["RFP section", "Requirement", "Comply", "Where answered", "Notes"];
+/** Shares of the text width: the requirement and the notes take the most. */
+const MATRIX_COLS = [0.11, 0.3, 0.14, 0.18, 0.27].map((f) => Math.floor(TEXT_WIDTH * f));
+
+/**
+ * D-298, part C. The compliance matrix the buyer reads, in the template's TSI Table style with a header
+ * row that repeats on each page. Where answered names each question or heading and the page it starts on.
+ */
+export function matrixTable(rows: PrintedMatrixRow[], anchored: Set<string>): string {
+  const cell = (w: number, inner: string) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${inner}</w:tc>`;
+  const text = styleProto("TSITableText");
+  const head = `<w:tr><w:trPr><w:tblHeader/></w:trPr>${MATRIX_HEAD.map((h, c) => cell(MATRIX_COLS[c], protoParagraph(styleProto("TSITableHeader"), [{ text: h }]))).join("")}</w:tr>`;
+  const body = rows.map((r) => {
+    const where = r.where.length
+      ? r.where.map((w) => {
+          const p = protoParagraph(text, [{ text: xmlChars(anchored.has(w.target_id) ? `${w.ref}, page ` : w.ref) }]);
+          return anchored.has(w.target_id) ? `${p.slice(0, -"</w:p>".length)}${pageRef(anchorName(w.target_id), text.rPr)}</w:p>` : p;
+        })
+      : [protoParagraph(text, [])];
+    const cells = [
+      protoParagraph(text, [{ text: xmlChars(r.section) }]),
+      protoParagraph(text, cellRuns(xmlChars(r.requirement))),
+      protoParagraph(text, [{ text: r.comply ?? "" }]),
+      where.join(""),
+      protoParagraph(text, cellRuns(xmlChars(r.notes ?? ""))),
+    ];
+    return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cells.map((c, i) => cell(MATRIX_COLS[i], c)).join("")}</w:tr>`;
+  });
+  const look = '<w:tblLook w:val="0420" w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/>';
+  return `<w:tbl><w:tblPr><w:tblStyle w:val="TSITable"/><w:tblW w:w="5000" w:type="pct"/>${look}</w:tblPr><w:tblGrid>${MATRIX_COLS.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${head}${body.join("")}</w:tbl>`;
+}
 
 /** One answer in a tagged control (word-tags.ts): its paragraphs, or grey words to type over when it is empty. */
 function answerControl(a: { tag: string; alias: string; text: string }, client: string, protos: Protos, figures?: FigureParts): string {
@@ -532,21 +584,29 @@ function answerControl(a: { tag: string; alias: string; text: string }, client: 
 /** The response: the RFP's headings at their own Word levels, questions and answers. */
 function responseBlocks(body: BodyItem[], client: string, protos: Protos, figures?: FigureParts, underNote = false): Block[] {
   const blocks: Block[] = [];
+  // D-298: the questions and headings a matrix row points at, when they're in this file, carry a bookmark for its page number.
+  const wanted = new Set(body.flatMap((i) => (i.kind === "matrix" ? i.rows.flatMap((r) => r.where.map((w) => w.target_id)) : [])));
+  const anchored = new Set(body.flatMap((i) => ((i.kind === "heading" || i.kind === "question") && i.id && wanted.has(i.id) ? [i.id] : [])));
+  const mark = (xml: string, id?: string) => (id && anchored.has(id) ? bookmarked(xml, anchorName(id)) : xml);
   for (const item of body) {
-    if (item.kind === "heading") {
+    if (item.kind === "matrix") {
+      const look = blocks.length || !underNote ? styleProto(`Heading${Math.min(Math.max(item.level, 1), 9)}`) : { pPr: `<w:pPr><w:pStyle w:val="Heading${Math.min(Math.max(item.level, 1), 9)}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
+      blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: "Compliance Matrix" }]) });
+      blocks.push({ kind: "tbl", xml: matrixTable(item.rows, anchored) });
+    } else if (item.kind === "heading") {
       // D-244: the RFP's Heading 1 is Word's Heading 1, and so on down; every template has Heading 1 to 9.
       // D-261: TSI Heading 1-3 carry no outline level, so the templates' table of contents leaves them out.
       const style = item.inside ? `TSIHeading${Math.min(Math.max(item.inside, 1), 3)}` : `Heading${Math.min(Math.max(item.level, 1), 9)}`;
       // TSI's Heading 1 starts a page; right under the early-draft note that page would hold the note alone.
       const look = blocks.length || !underNote ? styleProto(style) : { pPr: `<w:pPr><w:pStyle w:val="${style}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
-      blocks.push({ kind: "p", xml: protoParagraph(look, [{ text: xmlChars(item.text) }]) });
+      blocks.push({ kind: "p", xml: mark(protoParagraph(look, [{ text: xmlChars(item.text) }]), item.id) });
     } else if (item.kind === "lead_in") {
       // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.
       blocks.push({ kind: "p", xml: protoParagraph(protos.question, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }]) });
     } else {
       // As the UAS sample writes it: the RFP's number, two spaces, the question verbatim.
       const words = xmlChars([item.label, item.text].filter(Boolean).join("  "));
-      blocks.push({ kind: "p", xml: protoParagraph(item.bullet ? protos.questionBullet : protos.question, [{ text: words }]) });
+      blocks.push({ kind: "p", xml: mark(protoParagraph(item.bullet ? protos.questionBullet : protos.question, [{ text: words }]), item.id) });
       blocks.push({ kind: "sdt", xml: answerControl(item.answer, client, protos, figures) });
     }
   }
@@ -699,6 +759,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const appendices = indexOrThrow(blocks, (b) => isHeading1(b, "appendices"), "Appendices heading", response + 1);
   if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section isn't where it's expected.");
   controlId = 7100;
+  bookmarkId = 9100;
   const note: Block[] = input.draft ? [{ kind: "p", xml: protoParagraph(protos.body, [{ text: xmlChars(input.draft), bold: true }]) }] : [];
   // D-265, Nikki: the template's "Proposal response" heading was a placeholder for a person; the RFP's first section takes its place.
   const made = startsPage([...note, ...responseBlocks(input.body, short, protos, figureParts, note.length > 0)]);

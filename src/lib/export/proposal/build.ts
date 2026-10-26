@@ -20,6 +20,7 @@ import { foundField } from "@/lib/decide/kickoff";
 import { personMatcher } from "@/lib/rfp/zoho-import";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
 import { zoneOr } from "@/lib/time/zone";
+import { printedMatrix } from "../matrix";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { formatTag, normalizeText, textForMode, type FieldTag } from "../word-tags";
 import { fillProposal, type BodyItem, type ProposalFields, type ProposalInput } from "./fill";
@@ -502,10 +503,28 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   const body: BodyItem[] = [];
   // D-250: a question a person sent somewhere other than Word isn't in it, nor a heading with nothing left under it.
   const places = destinations(db, rfp_id);
+  // D-298: the compliance matrix goes after everything under the heading the team chose, or at the end.
+  const matrix = printedMatrix(db, rfp_id);
+  let matrixAt: { level: number; open: boolean } | null = null;
+  const placeMatrix = () => {
+    if (!matrix) return;
+    body.push({ kind: "matrix", level: matrixLevel, rows: matrix.rows });
+    matrixAt = null;
+    placed = true;
+  };
+  let placed = false;
+  let matrixLevel = 1;
   for (const q of rows) {
+    if (matrix && !placed && isHeading(q)) {
+      if (matrixAt?.open && levelOf(q) <= matrixAt.level) placeMatrix();
+      else if (q.requirement_id === matrix.after_requirement_id) {
+        matrixLevel = levels.get(q.requirement_id) ?? levelOf(q);
+        matrixAt = { level: levelOf(q), open: true };
+      }
+    }
     if (isHeading(q) || q.kind !== "question") continue;
     if (leavesWord(places.get(q.requirement_id))) continue;
-    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, printed), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
+    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", id: h.requirement_id, level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, printed), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) body.push({ kind: "lead_in", label: lead.label, text: printable(lead.text) });
     const found = latest.get(q.requirement_id);
@@ -513,6 +532,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
     const label = fix(q.source_label);
     body.push({
       kind: "question",
+      id: q.requirement_id,
       // "A." as the RFP prints it, before the question's words (Nikki, RIHCA 2026-10-21).
       label: printed(q),
       text: printable(q.requirement_text),
@@ -524,6 +544,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
       },
     });
   }
+  if (matrix && !placed) placeMatrix();
   return body;
 }
 
