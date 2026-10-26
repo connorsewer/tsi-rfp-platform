@@ -36,10 +36,10 @@ export function MatrixSwitchLine({
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-table">
       <label className="inline-flex items-center gap-2 pointer-coarse:min-h-11">
         {switchOn ? <Checkbox checked={on} onCheckedChange={(v) => !pending && flip(v === true)} /> : null}
-        <span className={on ? "font-semibold" : ""}>{switchOn ? "Include a compliance matrix in the response" : on ? "The response carries a compliance matrix" : "No compliance matrix in the response"}</span>
+        <span className={on ? "font-semibold" : ""}>{switchOn ? "Include a compliance matrix in the response" : on ? "The response has a compliance matrix" : "No compliance matrix in the response"}</span>
       </label>
       <span className="text-muted-foreground">{on ? `· ${after ? `after ${after}` : "at the end"} ·` : "· most RFPs don't need one ·"}</span>
-      <TextLink href={`/rfps/${rfpId}/drafting/matrix`}>{on ? "Open the matrix" : "See what it would carry"}</TextLink>
+      <TextLink href={`/rfps/${rfpId}/drafting/matrix`}>{on ? "Open the matrix" : "See what it would show"}</TextLink>
     </div>
   );
 }

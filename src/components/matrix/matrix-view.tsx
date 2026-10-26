@@ -53,10 +53,10 @@ function whereLine(r: MatrixRowView): string {
       : r.place === "linked"
         ? `Answered by ${r.links.map((l) => l.ref).join(", ")}`
         : r.suggested.length
-          ? `Not answered anywhere yet · ${r.suggested.map((s) => s.ref).join(", ")} suggested`
+          ? `No answer yet · ${r.suggested.map((s) => s.ref).join(", ")} suggested`
           : r.place === "notes"
-            ? "Answered in notes"
-            : "Not answered anywhere yet";
+            ? "Answered by notes"
+            : "No answer yet";
   const notes = r.kind === "instruction" && !r.links.length ? (r.note ? (r.note.status === "approved" ? "Notes approved" : "Notes waiting for approval") : "No notes yet") : null;
   return [where, notes, r.print ? null : "Left out of the matrix"].filter(Boolean).join(" · ");
 }
@@ -109,7 +109,7 @@ export function MatrixView({
       <Switch rfpId={rfpId} on={on} after={after} places={places} acts={acts} canWrite={canWrite} />
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p className="text-title-sm font-semibold text-balance">{nowhere ? `${count(nowhere, "row")} ${nowhere === 1 ? "isn't" : "aren't"} answered anywhere yet` : "Every included row has a place in the response"}</p>
+          <p className="text-title-sm font-semibold text-balance">{nowhere ? `${count(nowhere, "row")} ${nowhere === 1 ? "has" : "have"} no answer yet` : "Every included row has a place in the response"}</p>
           {canWrite && <DraftNotes rfpId={rfpId} toDraft={toDraft} cost={cost} drafting={drafting} acts={acts} />}
         </div>
         <p className="text-table text-muted-foreground tabular-nums">
@@ -117,7 +117,7 @@ export function MatrixView({
         </p>
       </div>
       <div className={cn("grid min-w-0 gap-6", open && !phone && "@3xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:grid-cols-[minmax(0,1fr)_22.5rem]")}>
-        <Table stack inset="none" className="min-w-0" norms={normWord ? [{ column: "Comply", usual: normWord }] : undefined}>
+        <Table stack inset="none" className="min-w-0" norms={normWord ? [{ column: "Comply", usual: normWord, say: `Comply: ${normWord}, except rows that show another word` }] : undefined}>
           <TableHeader>
             <TableRow>
               <TableHead>Requirement</TableHead>
@@ -215,7 +215,7 @@ function Switch({ rfpId, on, after, places, acts, canWrite }: { rfpId: string; o
     return (
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-divider pb-4">
         <p className="min-w-0 flex-1 text-table text-pretty">
-          <span className="font-semibold">The response doesn&apos;t carry a compliance matrix.</span> <span className="text-muted-foreground">Most RFPs don&apos;t need one. Include it when the buyer asks for one or the scope is long.</span>
+          <span className="font-semibold">The response has no compliance matrix.</span> <span className="text-muted-foreground">Most RFPs don&apos;t need one. Include it when the buyer asks for one or the scope is long.</span>
         </p>
         {canWrite && (
           <Button variant="outline" disabled={pending} onClick={() => run(() => acts.switchOn(rfpId, true))}>
@@ -232,11 +232,11 @@ function Switch({ rfpId, on, after, places, acts, canWrite }: { rfpId: string; o
         {canWrite && !moving && (
           <>
             <button type="button" className={LINK_INLINE} onClick={() => setMoving(true)}>
-              Change place
+              Change where it goes
             </button>
             <span className="text-muted-foreground"> · </span>
             <button type="button" className={LINK_INLINE} disabled={pending} onClick={() => run(() => acts.switchOn(rfpId, false))}>
-              Take it out
+              Remove the matrix
             </button>
           </>
         )}
@@ -271,7 +271,7 @@ function DraftNotes({ rfpId, toDraft, cost, drafting, acts }: { rfpId: string; t
   if (!toDraft) return null;
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      {cost && <span className="text-meta text-muted-foreground">{cost}, charged to you</span>}
+      {cost && <span className="text-meta text-muted-foreground">Cost: {cost}</span>}
       <Button disabled={pending} onClick={() => run(() => acts.draftNotes(rfpId))}>
         Draft notes for {count(toDraft, "row")}
       </Button>
@@ -312,7 +312,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
             <span className="text-meta text-muted-foreground">Linked by {l.by}</span>
             {canWrite && (
               <button type="button" className={cn(LINK_INLINE, "inline-flex items-center text-meta pointer-coarse:min-h-11")} disabled={pending} onClick={() => run(() => acts.unlink(rfpId, l.link_id))}>
-                Take off
+                Remove link
               </button>
             )}
           </div>
@@ -342,7 +342,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
             </div>
           ) : (
             <button type="button" className={cn(LINK_INLINE, "inline-flex items-center self-start text-table pointer-coarse:min-h-11")} onClick={() => setPicking(true)}>
-              {r.links.length || r.suggested.length ? "Link another question" : "Link a question"}
+              {r.links.length || r.suggested.length ? "Connect another question" : "Connect a question"}
             </button>
           ))}
       </section>
@@ -352,7 +352,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
           <h3 className={LABEL}>
             Notes <span className="font-normal text-muted-foreground">· {r.note ? (r.note.status === "approved" ? `approved by ${r.note.approved_by}` : "waiting for approval") : "none yet"}</span>
           </h3>
-          <p className="text-meta text-muted-foreground">They go in the matrix where nothing else answers the row, once a person approves them.</p>
+          <p className="text-meta text-muted-foreground">Notes are used only when no question is linked to the row. A person must approve them first.</p>
           {editing ? (
             <>
               <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} aria-label="Notes" />
@@ -401,7 +401,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
         ) : (
           <p className="text-table">{r.comply ? COMPLY_WORD[r.comply] : "Not set"}</p>
         )}
-        <p className="text-meta text-muted-foreground">{r.comply_hold ?? "An exception shows its notes beside it, never a bare No."}</p>
+        <p className="text-meta text-muted-foreground">{r.comply_hold ?? "With an exception, the buyer also sees the notes. The matrix never shows only No."}</p>
       </section>
 
       <section className="flex flex-col gap-1" aria-label="Include">
@@ -409,7 +409,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
           <Checkbox checked={r.print} disabled={!canWrite} onCheckedChange={(v) => canWrite && run(() => acts.print(rfpId, r.id, v === true))} />
           Include this row in the matrix
         </label>
-        <p className="text-meta text-muted-foreground">{r.print_default ? "Included rows go in the response the buyer receives. Usually yes for mandatory, scored and requested rows; dates and instructions to bidders usually stay out." : "Set by hand on this row."}</p>
+        <p className="text-meta text-muted-foreground">{r.print_default ? "Included rows go in the response the buyer receives. Most mandatory, scored and requested rows are included. Dates and instructions to bidders are usually not included." : "Set by hand on this row."}</p>
       </section>
     </div>
   );
