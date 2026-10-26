@@ -379,7 +379,7 @@ export function RequirementsView({
     const next = matches[Math.max(0, Math.min(matches.length - 1, i < 0 ? 0 : i + step))];
     setCursor(next.id);
     // With the sheet open, J and K walk the open row too, so gates can be settled in a run.
-    if (p.req) void setP({ req: next.id });
+    if (p.req) void setP({ req: next.id, act: null });
     document.querySelector(`[data-row="${next.id}"]`)?.scrollIntoView({ block: "nearest" });
   };
   const at = open ? matches.findIndex((r) => r.id === open.id) : -1;
