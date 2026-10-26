@@ -57,6 +57,11 @@ export function AddFact({ people }: { people: Array<{ person_id: string; name: s
   };
 
   const error = (f: Field) => (missing.includes(f) ? NEEDED[f] : null);
+  // Typing in a field clears its error.
+  const edit = (f: Field, set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    set(e.target.value);
+    if (missing.includes(f)) setMissing(missing.filter((m) => m !== f));
+  };
 
   return (
     <>
@@ -79,16 +84,16 @@ export function AddFact({ people }: { people: Array<{ person_id: string; name: s
             }}
           >
             <FormField label="Fact" error={error("label")}>
-              <Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Year founded" />
+              <Input value={label} onChange={edit("label", setLabel)} placeholder="e.g. Year founded" />
             </FormField>
             <FormField label="Value" error={error("value")}>
-              <Input value={value} onChange={(e) => setValue(e.target.value)} className="tabular-nums" placeholder="e.g. 1970" />
+              <Input value={value} onChange={edit("value", setValue)} className="tabular-nums" placeholder="e.g. 1970" />
             </FormField>
             <FormField label="Unit" optional hint="What figures of it are counted in, like employees, USD or %. Leave it empty for a year or a date.">
               <Input value={unit} onChange={(e) => setUnit(e.target.value)} />
             </FormField>
-            <FormField label="Where it comes from" hint="A document or a person, so the next check can find it." error={error("where")}>
-              <Input value={where} onChange={(e) => setWhere(e.target.value)} />
+            <FormField label="Where it comes from" hint={error("where") ? undefined : "A document or a person, so the next check can find it."} error={error("where")}>
+              <Input value={where} onChange={edit("where", setWhere)} />
             </FormField>
             <FormField label="Owner" optional hint="Confirms it when it falls due.">
               <ChoiceSelect value={owner} onValueChange={setOwner} options={people.map((p) => ({ value: p.person_id, label: p.name }))} placeholder="Choose a person" />
