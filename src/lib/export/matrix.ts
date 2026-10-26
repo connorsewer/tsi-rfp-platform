@@ -270,8 +270,10 @@ export interface BuyerMatrixRow {
   /** True when the row prints by default and nobody ticked it. */
   print_default: boolean;
   comply: Comply | null;
-  /** Why Comply can't say Yes yet (an undecided gate), or null. */
+  /** Why Comply can't say Yes (its gate is undecided or not met), as a sentence for the row's panel, or null. */
   comply_hold: string | null;
+  /** A Yes set before its gate went undecided or failed: it no longer holds, and the matrix can't carry it as is. */
+  comply_stale: boolean;
   links: MatrixLink[];
   note: { version: number; status: "drafted" | "approved"; text: string; approved_by: string | null } | null;
   /** Where the row is answered: a question it is (or is linked to), its notes, or nowhere yet. */
@@ -285,6 +287,8 @@ export interface BuyerMatrix {
   nowhere: number;
   /** Printing rows whose notes wait for approval or are missing although nothing else answers them. */
   notes_open: number;
+  /** Printing rows whose Yes no longer holds: their gate is undecided or not met (D-271). */
+  stale_yes: number;
 }
 
 /** D-298: every row the compliance matrix can carry, with what prints and where each is answered. */
@@ -305,6 +309,7 @@ export function buyerMatrix(db: Db, rfp_id: string): BuyerMatrix {
     const n = notes.get(r.requirement_id);
     const l = links.get(r.requirement_id) ?? [];
     const g = gates.get(r.requirement_id);
+    const hold = g?.final_disposition === "unresolved" ? "Its gate isn't decided yet, so Comply can't say Yes until it is." : g?.final_disposition === "fail" ? "Its gate was decided as not met, so Comply is an exception, with notes that say how." : null;
     const place: BuyerMatrixRow["place"] = r.kind === "question" ? "question" : l.length ? "linked" : n ? "notes" : "none";
     rows.push({
       id: r.requirement_id,
@@ -315,7 +320,8 @@ export function buyerMatrix(db: Db, rfp_id: string): BuyerMatrix {
       print: printsRow(r),
       print_default: r.matrix_print === null,
       comply: r.matrix_comply,
-      comply_hold: g?.final_disposition === "unresolved" ? "Its gate isn't decided yet." : null,
+      comply_hold: hold,
+      comply_stale: r.matrix_comply === "yes" && hold !== null,
       links: l,
       note: n ? { version: n.version, status: n.status, text: n.note_text, approved_by: n.approved_by } : null,
       place,
@@ -327,6 +333,7 @@ export function buyerMatrix(db: Db, rfp_id: string): BuyerMatrix {
     rows,
     nowhere: printing.filter((r) => r.place === "none").length,
     notes_open: printing.filter((r) => r.kind === "instruction" && !r.links.length && r.note?.status !== "approved").length,
+    stale_yes: printing.filter((r) => r.comply_stale).length,
   };
 }
 

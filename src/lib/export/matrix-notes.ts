@@ -111,8 +111,10 @@ export function approveNote(db: Db, principal: Principal, input: { rfp_id: strin
   if (n.status === "approved") return { ok: true, message: "These notes are already approved." };
   const r = db.select().from(requirements).where(eq(requirements.requirement_id, input.requirement_id)).get();
   const at = new Date().toISOString();
-  db.transaction((tx) => {
-    tx.update(matrix_notes).set({ status: "approved", approved_by: principal.actor_id, approved_at: at }).where(and(eq(matrix_notes.note_id, n.note_id), eq(matrix_notes.status, "drafted"))).run();
+  const changed = db.transaction((tx) => {
+    const { changes } = tx.update(matrix_notes).set({ status: "approved", approved_by: principal.actor_id, approved_at: at }).where(and(eq(matrix_notes.note_id, n.note_id), eq(matrix_notes.status, "drafted"))).run();
+    // A second press that lost the race changed nothing, so it records nothing.
+    if (!changes) return false;
     appendEvent(tx, principal, {
       rfp_id: input.rfp_id,
       event_type: "matrix_note.approved",
@@ -122,6 +124,8 @@ export function approveNote(db: Db, principal: Principal, input: { rfp_id: strin
       related_object_id: input.requirement_id,
       metadata: { note_id: n.note_id, version: n.version, label: r?.source_label ?? null },
     });
+    return true;
   });
+  if (!changed) return { ok: true, message: "These notes are already approved." };
   return { ok: true, message: "Notes approved. They go in the matrix the buyer receives." };
 }

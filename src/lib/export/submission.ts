@@ -276,7 +276,11 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       if (!m.settings.on) return [];
       const printing = m.rows.filter((r) => r.print);
       const unset = printing.filter((r) => !r.comply).length;
-      const parts = [m.notes_open ? `${m.notes_open === 1 ? "1 row needs" : `${m.notes_open} rows need`} approved notes` : null, unset ? `${unset === 1 ? "1 row has" : `${unset} rows have`} no Comply` : null].filter(Boolean);
+      const parts = [
+        m.notes_open ? `${m.notes_open === 1 ? "1 row needs" : `${m.notes_open} rows need`} approved notes` : null,
+        unset ? `${unset === 1 ? "1 row has" : `${unset} rows have`} no Comply` : null,
+        m.stale_yes ? `${m.stale_yes === 1 ? "1 row says" : `${m.stale_yes} rows say`} Yes although ${m.stale_yes === 1 ? "its gate isn't" : "their gates aren't"} met` : null,
+      ].filter(Boolean);
       return [
         {
           key: "printed_matrix",

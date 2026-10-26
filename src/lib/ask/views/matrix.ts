@@ -29,6 +29,7 @@ export const matrixView = defineView({
         prints_by_default: r.print_default,
         comply: r.comply,
         comply_held: r.comply_hold,
+        comply_stale: r.comply_stale,
         where_answered: r.place,
         links: r.links.map((l) => ({ link_id: l.link_id, answered_by: l.answered_by, ref: lines.line(l.answered_by, l.ref), by: actorName(l.confirmed_by) })),
         notes: r.note ? { version: r.note.version, status: r.note.status, text: r.note.text, approved_by: r.note.approved_by ? actorName(r.note.approved_by) : null } : null,

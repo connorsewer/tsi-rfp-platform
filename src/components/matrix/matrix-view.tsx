@@ -42,6 +42,8 @@ export interface MatrixActs {
 }
 
 const COMPLY_WORD: Record<Comply, string> = { yes: "Yes", exception: "Yes, with exception" };
+/** A Yes whose gate later went undecided or failed (D-271): it stays marked until a person sets Comply again. */
+const STALE_WORD = "Yes, but its gate isn't met";
 
 /** One line of a row's state under its requirement: where it's answered, then its notes. */
 function whereLine(r: MatrixRowView): string {
@@ -166,15 +168,17 @@ function GroupRows({ label, rows, openId, onOpen, usualComply, compact }: { labe
               </span>
               <span className={cn("mt-0.5 block text-meta text-muted-foreground", !r.links.length && r.place === "none" && r.print && "text-foreground")}>{whereLine(r)}</span>
               {/* With Comply's column gone (open beside the table, or on a phone), a Comply that isn't the norm reads here. */}
-              {r.print && r.comply !== "yes" && <span className={cn("block text-meta text-muted-foreground", compact ? "" : "@3xl:hidden")}>Comply · {r.comply ? COMPLY_WORD[r.comply] : "not set"}</span>}
+              {r.print && (r.comply !== "yes" || r.comply_stale) && <span className={cn("block text-meta text-muted-foreground", compact ? "" : "@3xl:hidden")}>Comply · {r.comply_stale ? STALE_WORD : r.comply ? COMPLY_WORD[r.comply] : "not set"}</span>}
             </button>
           </TableCell>
           <TableCell hide="3xl" className={cn("align-top", compact && "@max-7xl:hidden")}>
             {!r.print ? (
               <span className="text-meta text-tertiary">Left out</span>
             ) : (
-              <TableNorm usual={(r.comply ?? "unset") === usualComply} quiet={usualComply === "yes"} word={r.comply ? COMPLY_WORD[r.comply] : "Not set"}>
-                {r.comply === "exception" ? (
+              <TableNorm usual={(r.comply ?? "unset") === usualComply && !r.comply_stale} quiet={usualComply === "yes"} word={r.comply ? COMPLY_WORD[r.comply] : "Not set"}>
+                {r.comply_stale ? (
+                  <span className="text-meta text-foreground">{STALE_WORD}</span>
+                ) : r.comply === "exception" ? (
                   <span className="inline-flex h-5 items-center rounded-xs border border-border-strong px-1.5 text-label-xs">Yes, with exception</span>
                 ) : (
                   <span className="text-meta">{r.comply ? COMPLY_WORD[r.comply] : "Not set"}</span>
@@ -397,7 +401,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
         ) : (
           <p className="text-table">{r.comply ? COMPLY_WORD[r.comply] : "Not set"}</p>
         )}
-        <p className="text-meta text-muted-foreground">{r.comply_hold ? `${r.comply_hold} Comply can't say Yes until it is.` : "An exception shows its notes beside it, never a bare No."}</p>
+        <p className="text-meta text-muted-foreground">{r.comply_hold ?? "An exception shows its notes beside it, never a bare No."}</p>
       </section>
 
       <section className="flex flex-col gap-1" aria-label="Include">

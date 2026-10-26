@@ -124,6 +124,21 @@ describe("the compliance matrix (D-298)", () => {
     expect(submissionChecklist(s.db, s.rfp_id).find((i) => i.key === "printed_matrix")).toMatchObject({ ok: true });
   });
 
+  it("marks a Yes whose gate came after it, or failed, and holds Submit until a person sets Comply again (D-271)", () => {
+    const s = setup();
+    switchMatrix(s.db, NIKKI, { rfp_id: s.rfp_id, on: true });
+    setMatrixComply(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, comply: "yes" });
+    expect(buyerMatrix(s.db, s.rfp_id).stale_yes).toBe(0);
+    s.db.insert(requirement_gates).values({ rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, gate_category: "license", system_classification: "pass_candidate", system_rationale: "A state license.", confidence: 0.8, final_disposition: "unresolved" }).run();
+    const m = buyerMatrix(s.db, s.rfp_id);
+    expect([m.stale_yes, m.rows.find((r) => r.id === s.skip.requirement_id)?.comply_stale]).toEqual([1, true]);
+    expect(submissionChecklist(s.db, s.rfp_id).find((i) => i.key === "printed_matrix")?.detail).toContain("1 row says Yes although its gate isn't met");
+    s.db.update(requirement_gates).set({ final_disposition: "fail" }).where(eq(requirement_gates.requirement_id, s.skip.requirement_id)).run();
+    expect(buyerMatrix(s.db, s.rfp_id).rows.find((r) => r.id === s.skip.requirement_id)).toMatchObject({ comply_stale: true, comply_hold: expect.stringContaining("not met") });
+    setMatrixComply(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, comply: "exception" });
+    expect(buyerMatrix(s.db, s.rfp_id).stale_yes).toBe(0);
+  });
+
   it("keeps a re-read from deleting rows a link or notes stand on", () => {
     const s = setup();
     linkMatrixRow(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.payments.requirement_id, answered_by: s.cs4.requirement_id });
