@@ -6,7 +6,8 @@ import type { Page } from "@playwright/test";
  * that forgot to. It runs on the fixture, so it sees what the fixture holds, no more.
  *
  * A column of 8 or more rows on screen where one value fills more than 80% of them is a repeat, unless its header
- * says the norm (`data-norm`), its cells mark it (`data-slot="table-norm"`), or ALLOWED names it with a reason.
+ * says the norm (`data-norm`), its cells mark it (`data-slot="table-norm"`; one marked cell exempts the whole column), or
+ * ALLOWED names it with a reason.
  */
 const MIN_ROWS = 8;
 const SHARE = 0.8;
