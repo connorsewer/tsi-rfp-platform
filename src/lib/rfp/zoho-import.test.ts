@@ -354,6 +354,29 @@ describe("Zoho import", () => {
     }
   });
 
+  it("keeps a person's deal owner choice when the stored row predates the Deal Owner cell (D-301)", async () => {
+    const { db, file } = await imported([{ ...ROWS[5], "RFP Record Owner": "Pat Lead" }]);
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900006")).get()!;
+    const kim = db.insert(people).values({ name: "Kim Chosen" }).returning().get();
+    expect(assignRfpOwners(db, { rfp_id: rfp.rfp_id, owner: kim.person_id, lead: "", writer: "", actor_id: "nikki.parker" }).ok).toBe(true);
+    // Rows stored before D-301 have no "Deal Owner" key at all.
+    const stored = db.select().from(zoho_rfp_records).where(eq(zoho_rfp_records.zoho_record_id, "900006")).get()!;
+    const { ["Deal Owner"]: _dropped, ...old } = stored.row as Record<string, string>;
+    db.update(zoho_rfp_records).set({ row: old }).where(eq(zoho_rfp_records.zoho_record_id, "900006")).run();
+
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("RFPs");
+    const headers = [...HEADERS, "Deal Owner"];
+    ws.addRow(headers);
+    const row: Record<string, unknown> = { ...ROWS[5], "RFP Record Owner": "Pat Lead", "Deal Owner": "Sam Seller" };
+    ws.addRow(headers.map((h) => row[h] ?? null));
+    const next = await readZohoExport(Buffer.from(await wb.xlsx.writeBuffer()));
+    expect(planZohoImport(db, next.rows, next.headers).rows[0].deal_owner_change).toBeNull();
+    applyZohoImport(db, next.rows, "nikki.parker", next.headers);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.opportunity_owner_id).toBe(kim.person_id);
+  });
+
   it("matches an RFP already in the app by solicitation number instead of adding a second", async () => {
     const { db, file } = await imported([{ ...ROWS[4], "RFP Number (Client ID)": "VT-26-9" }]);
     const mine = db.insert(rfp_opportunities).values({ rfp_name: "Transit fines RFP", issuer_name: "Valley Transit", solicitation_number: "vt 26 9" }).returning().get();

@@ -597,9 +597,11 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     const prev = imported.get(record.record_id);
     const same = prev && prev.rfp_id === existing.rfp_id && sameRow(prev.row as Record<string, string>, record.row);
     // D-301: the CRM owns the deal owner, on RFPs worked here too. A person's choice here stands
-    // until the CRM's Deal Owner changes.
+    // until the CRM's Deal Owner changes. A row stored before the sync read the Deal Owner has no
+    // cell to compare, so it counts as unchanged and the person's choice holds.
     const crmOwner = dealOwnerName(record);
-    const crmOwnerMoved = !prev || (prev.row as Record<string, string>)[DEAL_OWNER_COL] !== record.row[DEAL_OWNER_COL];
+    const prevRow = prev?.row as Record<string, string> | undefined;
+    const crmOwnerMoved = !prevRow || (DEAL_OWNER_COL in prevRow && prevRow[DEAL_OWNER_COL] !== record.row[DEAL_OWNER_COL]);
     const deal_owner_change =
       crmOwner && (match(crmOwner) === null || match(crmOwner) !== existing.opportunity_owner_id) && (!ownerSet.has(existing.rfp_id) || crmOwnerMoved)
         ? { from: existing.opportunity_owner_id ? (nameOf.get(existing.opportunity_owner_id) ?? existing.opportunity_owner_id) : null, to: crmOwner }
