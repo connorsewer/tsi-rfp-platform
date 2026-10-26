@@ -1,5 +1,5 @@
 import { count } from "@/lib/format/count";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { jobs, project_milestones, requirements, rfp_opportunities } from "@/lib/domain/schema";
@@ -16,9 +16,6 @@ import { latestPackage } from "@/lib/decide/context";
 import { latestTierRecommendation, recommendTier } from "@/lib/decide/tier";
 import { generatePlan } from "@/lib/decide/plan";
 import { readSimilarLosses } from "@/lib/outcomes/loss-judge";
-import { judgeSubjects } from "@/lib/write/subject-judge";
-import { fillDefaultOwners } from "@/lib/write/owners";
-import { principalForJob } from "@/lib/actions/principal";
 import { chargedToStarter, chargeOfPayload, SYSTEM_OWNER, type ChargeFields } from "@/lib/domain/charge";
 import { coverageSentence, latestCoverage, readCoverage } from "@/lib/library/coverage";
 import { addendaToCheck, readAddendumChanges } from "@/lib/ingest/addendum-impact";
@@ -130,22 +127,8 @@ const WORK: Record<Exclude<StepKind, "extraction" | "reread">, Work> = {
     const pulled = r.clamped > 0 ? ` ${count(r.clamped, "date")} past the deadline pulled back to it.` : "";
     return `Plan ready: ${count(r.milestones.length, "milestone")}, ${count(r.tasks.length, "task")}.${pulled}`;
   },
-  owner_fill: async (db, gateway, rfp_id, correlation_id, job) => {
-    // The fill acts for the person who started it, read again now, never the demo actor.
-    const who = principalForJob(db, job);
-    if (!who.ok) throw new Error(who.message);
-    const judged = await judgeSubjects(db, gateway, rfp_id, correlation_id);
-    const r = fillDefaultOwners(db, { rfp_id, actor_id: who.principal.actor_id, judged });
-    if (!r.ok) throw new Error(r.error);
-    if (r.assigned === 0) return r.no_owner ? `No domain owner on file for the ${count(r.no_owner, "question")} without one.` : "Every question already has an owner.";
-    const experts = r.assigned - r.to_writer;
-    const parts = [
-      experts && `${count(experts, "question")} matched to ${experts === 1 ? "its owner" : "their owners"}`,
-      r.to_writer && `${count(r.to_writer, "question")} no expert owns went to the RFP's writer`,
-      r.no_owner && `${r.no_owner} ${r.no_owner === 1 ? "has" : "have"} no owner on file`,
-    ].filter(Boolean);
-    return `${parts.join("; ")}.`.replace(/^./, (c) => c.toUpperCase());
-  },
+  // D-302: the fill no longer sets a Writer. An old job row of this kind finishes without a change.
+  owner_fill: async () => "Writers are set by a person on Plan now, so this run changed nothing.",
 };
 
 export type StartResult = { ok: true; job_id: string; message: string } | { ok: false; message: string };
@@ -267,14 +250,8 @@ export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
     case "plan":
       return state === "tier_assigned" && !db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, rfp_id)).get();
     case "owner_fill":
-      return (
-        state === "drafting" &&
-        !!db
-          .select({ id: requirements.requirement_id })
-          .from(requirements)
-          .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"), isNull(requirements.proposed_domain_owner_id)))
-          .get()
-      );
+      // D-302: never started on its own; a person sets each Writer.
+      return false;
   }
 }
 
@@ -282,14 +259,13 @@ export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
  * What each step or human act opens next. Acts: attest, pursue, tier, plan approval, files added.
  * D-151: the inventory opens extraction; `attested` still does, for a package that sat unread.
  */
-const NEXT_STEP: Partial<Record<StepKind | "attested" | "pursued" | "tier_assigned" | "plan_approved" | "files_added", StepKind>> = {
+const NEXT_STEP: Partial<Record<StepKind | "attested" | "pursued" | "tier_assigned" | "files_added", StepKind>> = {
   inventory: "extraction",
   attested: "extraction",
   extraction: "coverage",
   coverage: "decision_package",
   pursued: "tier_recommendation",
   tier_assigned: "plan",
-  plan_approved: "owner_fill",
   files_added: "inventory",
 };
 

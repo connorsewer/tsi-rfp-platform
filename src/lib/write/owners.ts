@@ -1,12 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { people, requirements, workflow_events } from "@/lib/domain/schema";
 import type { EventActor } from "@/lib/review/states";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { domainTagsFor } from "@/lib/retrieve/domains";
-import { routeToOwner, type SmeRecipient } from "@/lib/review/sme";
-import { policy } from "@/config/policy";
 import { outlineFor } from "./answers";
 import type { Tx } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/domain/events";
@@ -36,21 +34,6 @@ export type OwnerScope =
 export type AssignOwnersResult =
   | { ok: true; changed: number; unchanged: number; correlation_id: string }
   | { ok: false; error: string };
-
-export interface FillDefaultsResult {
-  ok: true;
-  assigned: number;
-  /** Unassigned questions whose domain has nobody on file and the RFP has no writer. They stay unassigned. */
-  no_owner: number;
-  /** D-149: of `assigned`, how many went to the RFP's writer because no expert owns their subject. */
-  to_writer: number;
-  /** Questions that already had an owner, left as they were. */
-  already_assigned: number;
-  by_domain: Record<string, number>;
-  /** Of `assigned`, how many were placed by Jev's subject read rather than the keyword table. */
-  judged: number;
-  correlation_id: string;
-}
 
 type Question = typeof requirements.$inferSelect;
 
@@ -192,36 +175,6 @@ export function questionDomains(q: Pick<Question, "category" | "requirement_text
   return byCategory.length > 0 ? byCategory : domainTagsFor("", q.requirement_text);
 }
 
-/** A subject area Jev read for a question the keyword table can't place (D-026). */
-export interface JudgedSubject {
-  domain: string;
-  probability: number;
-  calibrated: boolean;
-}
-
-interface DefaultRoute {
-  domain: string;
-  recipient: SmeRecipient;
-  /** Set when Jev's read placed the question, not the keyword table. */
-  judged?: JudgedSubject;
-}
-
-/** Jev's read routes only at or above the accept line, and only to a domain with someone on file. */
-function judgedOwnerFor(db: Db, judged: JudgedSubject | undefined, lob: string | null): DefaultRoute | null {
-  if (!judged || judged.probability < policy.sme.subject_judge_accept.value) return null;
-  const recipient = routeToOwner(db, judged.domain, { lob });
-  return recipient.person_id ? { domain: judged.domain, recipient, judged } : null;
-}
-
-/** The first of the question's domains with an owner on file, routed the way expert questions are. */
-export function defaultOwnerFor(db: Db, q: Pick<Question, "category" | "requirement_text">, opts: { lob?: string | null; now?: Date } = {}): DefaultRoute | null {
-  for (const domain of questionDomains(q)) {
-    const recipient = routeToOwner(db, domain, opts);
-    if (recipient.person_id) return { domain, recipient };
-  }
-  return null;
-}
-
 /**
  * D-022. Who covers a question's subject area: the first of its domains with anyone on file,
  * for the RFP's line of business. Write shows it as one line under the owner.
@@ -250,62 +203,6 @@ export function coverLookup(db: Db, rfp_id: string, now: Date = new Date()): (q:
     }
     return null;
   };
-}
-
-/**
- * "Fill defaults": every unassigned question goes to its domain's owner. Questions that
- * already have an owner are never changed, and questions whose domain has nobody stay
- * unassigned and are counted. One correlation id covers the whole fill.
- */
-export function fillDefaultOwners(
-  db: Db,
-  input: { rfp_id: string; actor_id: string; judged?: Map<string, JudgedSubject> },
-): FillDefaultsResult | { ok: false; error: string } {
-  const actor_id = input.actor_id.trim();
-  if (!actor_id) return { ok: false, error: "A person has to make this change." };
-  const all = questionsOf(db, input.rfp_id);
-  if (all.length === 0) return { ok: false, error: "No questions on this RFP yet." };
-
-  const open = all.filter((q) => !q.proposed_domain_owner_id);
-  const lob = rfpLob(db, input.rfp_id);
-  const plan = open.map((q) => ({ q, route: defaultOwnerFor(db, q, { lob }) ?? judgedOwnerFor(db, input.judged?.get(q.requirement_id), lob) }));
-  const routed = plan.filter((p): p is { q: Question; route: NonNullable<typeof p.route> } => p.route !== null);
-  // D-149: what no expert owns goes to the RFP's writer (the CRM's analyst, or who Plan names).
-  const writer = db.select({ ids: rfp_opportunities.proposal_writer_ids }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()?.ids[0] ?? null;
-  const toWriter = writer ? plan.filter((p) => p.route === null).map((p) => p.q) : [];
-
-  const correlation_id = correlationId();
-  const by_domain: Record<string, number> = {};
-  db.transaction((tx) => {
-    for (const { q, route } of routed) {
-      by_domain[route.domain] = (by_domain[route.domain] ?? 0) + 1;
-      writeChange(tx, q, route.recipient.person_id, {
-        actor_id,
-        reason: `Default owner for the ${route.domain.replace(/_/g, " ")} domain.`,
-        correlation_id,
-        batch_size: routed.length,
-        metadata: {
-          rule: route.judged ? "judged_subject" : "domain_default",
-          domain: route.domain,
-          routing: route.recipient.routing,
-          category: q.category,
-          ...(route.judged ? { probability: route.judged.probability, calibrated: route.judged.calibrated } : {}),
-        },
-      });
-    }
-    for (const q of toWriter) {
-      writeChange(tx, q, writer!, {
-        actor_id,
-        reason: "No expert owns this subject, so it goes to the RFP's writer.",
-        correlation_id,
-        batch_size: routed.length + toWriter.length,
-        metadata: { rule: "rfp_writer", category: q.category },
-      });
-    }
-  });
-  const judged = routed.filter((p) => p.route.judged).length;
-  const assigned = routed.length + toWriter.length;
-  return { ok: true, assigned, no_owner: open.length - assigned, to_writer: toWriter.length, already_assigned: all.length - open.length, by_domain, judged, correlation_id };
 }
 
 /** The owner-assignment events of one batch, for tests and the timeline. */

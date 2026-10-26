@@ -17,7 +17,6 @@ export function AssignOwnersButton(props: {
   people: OwnerPerson[];
   assignGroup: (rfp_id: string, formData: FormData) => Promise<ActResult & { batch?: string }>;
   undoGroup: (rfp_id: string, batch: string) => Promise<ActResult>;
-  fill: (rfp_id: string) => Promise<ActResult>;
   /** Rule 10: false while another act on the page is the primary (D-220, a tier still to set). */
   primary?: boolean;
 }) {
