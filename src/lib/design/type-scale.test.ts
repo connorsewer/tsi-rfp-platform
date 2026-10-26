@@ -97,6 +97,9 @@ describe("type scale", () => {
       "components/write/library-used.tsx",
       // D-258: a reading row's question is its title, 500 like a QueueRow's; Used is the row's one figure.
       "components/library/reading-list.tsx",
+      // D-288, D-289: the deadline chip and the Your move chip carry control labels, 500 like a tab's.
+      "components/tsi/deadline-chip.tsx",
+      "components/rfp/your-move-chip.tsx",
     ]);
     const src = join(process.cwd(), "src");
     const offenders = sources(src)

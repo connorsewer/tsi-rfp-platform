@@ -7,7 +7,7 @@ import { cellText } from "@/lib/ingest/text/xlsx";
 import { validZone } from "@/lib/time/zone";
 import { readRfxType } from "./rfx-type";
 import { isClosed, isLive, WENT_OUT_STATES } from "./lifecycle";
-import { deletedCrmRecordIds } from "./delete";
+import { deletedCrmRecordIds, futureHeldCrmRecordIds } from "./delete";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { txDb } from "@/lib/domain/tx";
 import { sameBidScore, matchDecisions, suggestedPairs } from "@/lib/crm/match";
@@ -107,6 +107,8 @@ export interface CrmImportPlanRow {
   duplicate_rfp_id?: string | null;
   /** D-266: skipped because the CRM marks it as a future RFP. */
   future?: boolean;
+  /** D-296: a deleted record the CRM marks as future, seen so for the first time since its delete; the import notes it. */
+  hold_future?: boolean;
   /** D-148: an RFP started in the app that looks like this record's bid; a person says whether it is. */
   maybe_same?: { rfp_id: string; rfp_name: string; copy_rfp_id: string | null; ask: boolean } | null;
   record: ZohoRecord | null;
@@ -125,6 +127,8 @@ export interface CrmImportPlan {
   missing_columns: string[];
   /** D-148: "same RFP?" questions this run would ask for the first time. */
   suggestions: number;
+  /** D-296: deleted records this run would note as future for the first time. */
+  future_holds: number;
 }
 
 /** The columns the importer reads, as Zoho heads them. */
@@ -471,6 +475,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
   const worked = workedRfpIds(db);
   // D-145: a record whose RFP a person deleted here stays out; the CRM keeps it, the app doesn't.
   const deleted = deletedCrmRecordIds(db);
+  const held = futureHeldCrmRecordIds(db);
   const imported = new Map(db.select().from(zoho_rfp_records).all().map((z) => [z.zoho_record_id, z] as const));
   const match = personMatcher(db.select({ person_id: people.person_id, name: people.name }).from(people).all());
   // D-148: RFPs started in the app and not yet tied to a CRM record, and what people said about pairs.
@@ -494,8 +499,12 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     const skip = (note: string): CrmImportPlanRow => ({ ...base, action: "skip", note, placement: null, rfp_id: null, app_owned: false, record: null });
     if (!record) return skip("No Record Id or RFP name");
     if (seen.has(record.record_id)) return skip("Same Record Id as an earlier row");
-    if (deleted.has(record.record_id)) return skip("Its RFP was deleted in the app");
     seen.add(record.record_id);
+    // D-296: a record deleted here while the CRM called it future comes in once the CRM says it's live.
+    if (deleted.has(record.record_id)) {
+      if (isFutureRfp(row)) return { ...skip("Its RFP was deleted in the app. It's marked as a future RFP in the CRM, so it comes in once the CRM says it's live"), future: true, hold_future: !held.has(record.record_id) };
+      if (!held.has(record.record_id)) return skip("Its RFP was deleted in the app");
+    }
     // D-266: a future RFP never adds one, nor links to one started here. One already in the app
     // (synced before the field was set) carries on as before: nothing closes or hides it.
     if (isFutureRfp(row) && !byZoho.has(record.record_id)) return { ...skip("Marked as a future RFP in the CRM. It comes in once the CRM says it's live"), future: true };
@@ -590,6 +599,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     kept_columns: headers.filter((h) => !mapped.has(h)),
     missing_columns: Object.values(COL).filter((h) => headers.length > 0 && !headers.includes(h)),
     suggestions: out.filter((r) => r.maybe_same?.ask).length,
+    future_holds: out.filter((r) => r.hold_future).length,
   };
 }
 
@@ -627,6 +637,19 @@ export function applyZohoImport(
     let created = 0;
     let updated = 0;
     for (const row of plan.rows) {
+      if (row.hold_future) {
+        recordEvent(tx, {
+          correlation_id: row.record_id,
+          rfp_id: null,
+          event_type: "crm.future_held",
+          actor_type: opts.actor_type ?? "user",
+          actor_id,
+          reason: `"${row.name}" was deleted here and the CRM marks it as a future RFP: it comes in once the CRM says it's live`,
+          related_object_type: "crm_record",
+          related_object_id: row.record_id,
+          metadata: { zoho_record_id: row.record_id, crm_name: row.name, crm_issuer: row.issuer },
+        });
+      }
       if (row.maybe_same?.ask && row.record) {
         const r = row.record;
         recordEvent(tx, {

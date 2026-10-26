@@ -199,10 +199,10 @@ test("the stage bar keeps the labels that say where you are", async ({ browser }
   await phone.close();
 });
 
-// Rule 3 and the RFP frame: the move is hidden on the page it names but keeps its room, so the frame stands still from
+// Rule 3 and the RFP frame (D-289): the move is quiet words on the page it names, keeping its room, so the frame stands still from
 // one view of a stage to the next. Rule 16: a view's act sits in its own toolbar, never on a row above the stage's tabs.
 test("the RFP frame holds still across a stage's views", async ({ browser }) => {
-  for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 600, height: 800 }, { width: 390, height: 844 }]) {
     const context = await browser.newContext({ storageState: E2E.storageState, viewport, reducedMotion: "reduce" });
     await context.addCookies([{ name: "tsi_rail", value: "expanded", url: E2E.baseURL }]);
     const page = await context.newPage();
@@ -228,7 +228,7 @@ test("the RFP frame holds still across a stage's views", async ({ browser }) => 
           .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden" && !el.closest("nav"))
           .filter((el) => {
             const r = el.getBoundingClientRect();
-            return r.bottom > top + 1 && r.top < bottom - 1 && !/waiting on you/i.test(el.closest("[data-move]")?.textContent ?? "");
+            return r.bottom > top + 1 && r.top < bottom - 1;
           })
           .map((el) => el.textContent?.trim() || el.getAttribute("aria-label") || el.tagName),
       [stages!.y + stages!.height, tabs!.y + tabs!.height] as const,
@@ -236,6 +236,45 @@ test("the RFP frame holds still across a stage's views", async ({ browser }) => 
     expect(between, `acts on the stage bar's rows at ${viewport.width}`).toEqual([]);
     const ask = page.getByRole("button", { name: "Ask an expert" });
     if (await ask.count()) expect((await ask.boundingBox())!.y, "Ask an expert sits under the tabs, in the list's toolbar").toBeGreaterThanOrEqual(tabs!.y + tabs!.height);
+    await context.close();
+  }
+});
+
+// D-290, D-294: the header is the name and its chips on one row, the deadline in words with both clocks on hover, and no
+// facts line. Once the work scrolls the header tucks away at every width and the top bar's crumb takes the RFP's name.
+test("the RFP header tucks away and the top bar takes its name", async ({ browser }) => {
+  for (const viewport of [{ width: 1024, height: 768 }, { width: 1280, height: 900 }, { width: 600, height: 800 }, { width: 390, height: 844 }]) {
+    const context = await browser.newContext({ storageState: E2E.storageState, viewport, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await open(page, `/rfps/${SGI}/requirements`);
+    const title = page.locator("[data-rfp-title]");
+    const name = (await title.getAttribute("title"))!;
+    const header = page.locator('[data-tour="rfp-header"]');
+    await expect(header.locator("[data-deadline]").or(header.getByText("No deadline yet")).first(), `the deadline at ${viewport.width}`).toBeVisible();
+    await expect(header.getByText(/Owner:|Decision:/), `no facts line at ${viewport.width}`).toHaveCount(0);
+    const crumb = page.locator('header [aria-current="page"]');
+    const view = await crumb.innerText();
+    await expect(crumb, `the crumb names the view while the header shows at ${viewport.width}`).not.toHaveText(name, { useInnerText: true });
+
+    // Below 576px the header stays and the name scrolls away with the work; from 576px it folds.
+    if (viewport.width < 576) {
+      await title.hover();
+      await page.mouse.wheel(0, 600);
+    }
+    else {
+      await page.locator("tbody tr").first().hover();
+      await expect(async () => {
+        await page.mouse.wheel(0, 200);
+        await expect(page.locator("[data-condensed]")).toHaveCount(1, { timeout: 1_000 });
+      }).toPass();
+      await expect(title, `the name folds away at ${viewport.width}`).toBeHidden();
+    }
+    if (viewport.width < 640) await expect(crumb, `on a phone the one crumb takes the RFP's name`).toHaveText(name, { useInnerText: true });
+    else {
+      // Wider, the RFP's own crumb takes its full name and the last crumb keeps the page's, so the name never shows twice.
+      await expect(page.locator("header nav[aria-label=Breadcrumb] a", { hasText: name }), `the RFP's crumb takes its name at ${viewport.width}`).toBeVisible();
+      await expect(crumb, `the last crumb keeps the page's name at ${viewport.width}`).toHaveText(view, { useInnerText: true });
+    }
     await context.close();
   }
 });
