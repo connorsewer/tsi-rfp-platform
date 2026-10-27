@@ -162,6 +162,37 @@ test("with rows picked, Edit says it changes the open row only and points to Mar
   await dialog.getByRole("button", { name: "Cancel" }).click();
 });
 
+// D-309, Nikki on UCLA: a gate recorded Not a gate says who took it off, with no disposition form, and can be made a gate again.
+test("a gate recorded Not a gate shows who took it off, not the gate form, and can be made a gate again", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  await page.locator("tbody tr", { hasText: "TAXES: FAU is a public body" }).click();
+  await page.getByRole("button", { name: "Make a gate", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Make it a gate" }).click();
+  const record = page.getByRole("button", { name: "Record gate disposition" });
+  await expect(record).toBeVisible();
+  await page.getByRole("radio", { name: "Not a gate" }).check();
+  await page.getByRole("textbox", { name: /^(Rationale|Why this differs from the suggestion)/ }).fill("Joined into the row above.");
+  await record.click();
+
+  // "Not a gate. Taken off by <name>, <date and time>." and the reason under it.
+  await expect(page.locator("p", { hasText: /^Not a gate\. Taken off by .+, .+\.\u201cJoined into the row above\.\u201d$/ })).toBeVisible();
+  await expect(record).toBeHidden();
+  // The pane's acts carry no second Make a gate: the line under Not a gate is the one way back.
+  await expect(page.getByRole("button", { name: "Make a gate", exact: true })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Make it a gate again" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText(/recorded as Not a gate\. Its gate opens again/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Make it a gate" }).click();
+  await expect(record).toBeVisible();
+
+  // Back as it was: no gate on the row.
+  await page.getByRole("button", { name: "Take off this gate" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Take it off" }).click();
+  await expect(page.getByRole("button", { name: "Make a gate", exact: true })).toBeVisible();
+});
+
 // D-282, Nikki's painter: passages picked on the RFP's page pick their rows in the list, for the bar.
 test("picking passages on the page picks their rows in the list", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

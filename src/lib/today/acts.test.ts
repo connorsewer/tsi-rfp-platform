@@ -86,6 +86,9 @@ function seed() {
     { rfp_id: sgi.rfp_id, requirement_id: reqs[0].requirement_id, domain: "infosec", sme_person_id: dani.person_id, subject: "Confirmation needed: MFA coverage", body: "b", status: "awaiting_response", dispatch_approved_by: NIKKI, due_at: at(1) },
     { rfp_id: sgi.rfp_id, requirement_id: reqs[1].requirement_id, domain: "infosec", sme_person_id: dani.person_id, subject: "Service accounts", body: "b", status: "pending_dispatch_approval", due_at: at(3) },
   ]).run();
+  // D-304: an ask Nikki sent that is due within a day, so Lee's Remind row is hers.
+  const lee = db.insert(S.people).values({ name: "Lee Park" }).returning().get();
+  db.insert(S.sme_questions).values({ rfp_id: sgi.rfp_id, domain: "infosec", sme_person_id: lee.person_id, subject: "Backups", body: "b", status: "awaiting_response", dispatch_approved_by: NIKKI, due_at: at(0, 18) }).run();
 
   // Decide stage, one RFP per step.
   const deciding = rfp({ rfp_name: "Deciding", lifecycle_state: "decision_pending", work_started_before_decision: true });

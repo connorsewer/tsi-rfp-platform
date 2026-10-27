@@ -136,6 +136,7 @@ const EVENT_LABEL: Record<string, string> = {
   "expert_page.created": "Expert link made",
   "expert_page.replaced": "New expert link made",
   "expert_page.stopped": "Expert link stopped",
+  "expert.reminder_copied": "Copied a reminder for an expert",
   "expert_document.sent": "Document sent to an expert",
   "expert_document.finished": "Expert finished a document",
   "expert_document.closed": "Expert review closed",
