@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { BuyerMatrixRow, Comply, MatrixLink } from "@/lib/export/matrix";
 import { count } from "@/lib/format/count";
 import { cn } from "@/lib/utils";
+import { ROLE } from "@/lib/design/roles";
 
 /**
  * D-298. Draft › Compliance matrix: every question and instruction the matrix can carry, under the
@@ -112,7 +113,7 @@ export function MatrixView({
           <p className="text-title-sm font-semibold text-balance">{nowhere ? `${count(nowhere, "row")} ${nowhere === 1 ? "has" : "have"} no answer yet` : "Every included row has a place in the response"}</p>
           {canWrite && <DraftNotes rfpId={rfpId} toDraft={toDraft} cost={cost} drafting={drafting} acts={acts} />}
         </div>
-        <p className="text-table text-muted-foreground tabular-nums">
+        <p className={ROLE.count}>
           {count(rows.length, "row")} · {printing} included{usualComply ? "" : " · Comply is set row by row"}
         </p>
       </div>

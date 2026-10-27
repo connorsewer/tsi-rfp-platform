@@ -113,7 +113,8 @@ export function WhoIsOnIt({
                   </Tip>
                 </TableHead>
               )}
-              <TableHead>Expert questions waiting</TableHead>
+              {/* At a phone's meta size (14) the name runs past its column, so it wraps there. */}
+              <TableHead className="max-sm:whitespace-normal">Expert questions waiting</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

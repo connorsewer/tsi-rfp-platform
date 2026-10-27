@@ -141,7 +141,7 @@ export function AnswersInlineForm({
               {clean > 0 && answers.length > 1 ? ` · ${clean} with no flags` : ""}
             </span>
           </div>
-          {item.question && <p className="text-table text-pretty text-muted-foreground">{item.question}</p>}
+          {item.question && <p className="text-table text-pretty">{item.question}</p>}
           <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 font-reading text-reading whitespace-pre-line text-pretty">{readableCitations(item.answer)}</div>
           {flagged ? (
             <div className="flex flex-col gap-2 rounded-sm bg-surface-subtle px-3 py-2 text-table">

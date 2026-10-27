@@ -41,6 +41,7 @@ import { actorName } from "@/lib/shell/people";
 import { usePolicy } from "@/components/policy/policy-provider";
 import { dayInZone, teamZone, TSI_ZONE } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
+import { ROLE } from "@/lib/design/roles";
 import { ExpertDue, useUsualDueDay } from "./expert-due";
 import { dueWords } from "@/lib/review/due-choice";
 import { LinkBox } from "./link-box";
@@ -899,7 +900,7 @@ export function SmeQuestions({
                       }))}
                     />
                   ) : (
-                    <span className="text-table text-muted-foreground tabular-nums">{countGrouped(rows.length, "question")}</span>
+                    <span className={ROLE.count}>{countGrouped(rows.length, "question")}</span>
                   )
                 }
                 acts={toolbar}

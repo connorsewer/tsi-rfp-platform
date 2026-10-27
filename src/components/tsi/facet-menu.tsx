@@ -12,7 +12,7 @@ import { useDragSheet } from "./drag-sheet";
 import { Tip } from "./tip";
 import { usePhone } from "./use-phone";
 
-const TRIGGER = "inline-flex h-7 shrink-0 items-center gap-1 rounded-sm whitespace-nowrap border px-2 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring data-popup-open:bg-surface-hover";
+const TRIGGER = "inline-flex h-7 shrink-0 items-center gap-1 rounded-sm whitespace-nowrap border px-2 text-control outline-none hover:bg-surface-hover focus-visible:focus-ring data-popup-open:bg-surface-hover";
 
 /** One facet as a menu button: "Kind: Question". The FacetFilter pattern, one value at a time. */
 export function FacetMenu({
@@ -47,7 +47,7 @@ export function FacetMenu({
       </Menu.Trigger></Tip>
       <Menu.Portal>
         <Menu.Positioner sideOffset={4} align="start" className="z-50">
-          <Menu.Popup className="min-w-[180px] rounded-md border border-border bg-popover p-1 text-table text-popover-foreground shadow-overlay outline-none">
+          <Menu.Popup className="min-w-[180px] rounded-md border border-border bg-popover p-1 text-control text-popover-foreground shadow-overlay outline-none">
             <Menu.RadioGroup value={value ?? ""} onValueChange={(v) => onChange((v as string) || null)}>
               {["", ...options].map((o) => (
                 <Menu.RadioItem key={o || "any"} value={o} className={ITEM}>

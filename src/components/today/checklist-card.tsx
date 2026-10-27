@@ -76,7 +76,7 @@ export function ChecklistCard({
             <>
               <span
                 aria-hidden
-                className={cn("inline-grid size-4.5 shrink-0 place-items-center rounded-full border text-[10px] tabular-nums", s.done ? "border-foreground bg-foreground text-background" : "border-border-strong text-muted-foreground")}
+                className={cn("inline-grid size-4.5 shrink-0 place-items-center rounded-full border text-label-xs tabular-nums", s.done ? "border-foreground bg-foreground text-background" : "border-border-strong text-muted-foreground")}
               >
                 {s.done ? <Check className="size-3" strokeWidth={3} /> : i + 1}
               </span>
