@@ -11,6 +11,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { queueScanRead } from "./passages/ocr-job";
 import { readPassages, type FileCoverage } from "./passages/store";
 import { unligature } from "@/lib/text/ligature-fix";
+import { applyFills, planFills } from "@/lib/text/lost-letters";
 
 export interface ExtractTextResult {
   chunk_count: number;
@@ -44,8 +45,10 @@ export async function extractText(
     const r = await extractPdfText(item.storage_reference);
     ({ page_count, capped } = r);
     // D-281: Calibri's "ti", "tf" and "tt" as lookalike letters, cleaned as the passages are (D-260).
+    // D-310: the same ligatures lost to U+FFFD, filled from the file's own words as the passages are.
+    const plan = planFills(r.chunks.map((c) => c.text));
     chunks = r.chunks.map((c) => {
-      const text = unligature(c.text);
+      const text = applyFills(unligature(c.text), plan).text;
       return text === c.text ? c : { ...c, text, char_count: text.length };
     });
   } else if (item.mime_type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || item.mime_type === "application/msword") {
