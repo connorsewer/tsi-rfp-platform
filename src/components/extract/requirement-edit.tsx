@@ -11,7 +11,7 @@ import { FormField } from "@/components/tsi/form-field";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -800,5 +800,61 @@ export function TakeOffGate({ rfpId, gateId, name, unmark }: { rfpId: string; ga
         </AlertDialogContent>
       </AlertDialog>
     </>
+  );
+}
+
+/** A heading as the move menu names it: its number, then its words, as the response writes it. */
+const headingLine = (h: { source_label: string | null; text: string }) => {
+  const n = h.source_label?.trim();
+  return n && !h.text.startsWith(n) ? `${n} ${h.text}` : h.text;
+};
+
+/**
+ * D-313. "Move under…" on the picked rows' bar: every heading in the list, indented by its level, and
+ * the rows go to the end of the one picked, earlier or later in the list. They keep their words, page
+ * link and gates. A refusal says why in a toast; a move comes with Undo.
+ */
+export function MovePicked({ rfpId, ids, headings, move, unmove, onDone }: { rfpId: string; ids: string[]; headings: Array<{ id: string; source_label: string | null; text: string; heading_level: number | null }>; move: Act; unmove?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; onDone: () => void }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const { offer } = useUndo();
+  const picked = new Set(ids);
+  const choices = headings.filter((h) => !picked.has(h.id));
+  // Rule 9: never greyed out; a press while one runs does nothing.
+  const go = (under: string) => {
+    if (pending) return;
+    const fd = new FormData();
+    fd.set("requirement_ids", ids.join(","));
+    fd.set("under", under);
+    start(async () => {
+      const r: { ok: boolean; message: string; batch?: string } = await move(rfpId, fd);
+      const batch = r.batch;
+      if (r.ok && unmove && batch) offer({ message: r.message, undo: async () => { const u = await unmove(rfpId, batch); router.refresh(); return u; } });
+      else toast(r.message, r.ok ? undefined : { duration: 10_000 });
+      if (r.ok) onDone();
+      router.refresh();
+    });
+  };
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-busy={pending || undefined} className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "max-sm:border-border-strong max-sm:bg-surface max-sm:text-foreground max-sm:shadow-raised")}>
+        Move under…
+        <ChevronDown aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="max-h-96 w-auto max-w-[min(28rem,calc(100vw-2rem))] min-w-56 overflow-y-auto">
+        {choices.length === 0 ? (
+          <p className="px-2 py-1.5 text-meta text-muted-foreground">There are no headings to move them under. Mark a row as a heading first.</p>
+        ) : (
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{`Move ${ids.length === 1 ? "the row" : `${ids.length} rows`} to the end of:`}</DropdownMenuLabel>
+            {choices.map((h) => (
+              <DropdownMenuItem key={h.id} onClick={() => go(h.id)} style={{ paddingLeft: `${0.5 + ((h.heading_level ?? 1) - 1) * 1}rem` }}>
+                <span className="truncate">{headingLine(h)}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

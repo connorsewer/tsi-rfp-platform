@@ -204,6 +204,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_remove: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_join_next: { row: "the requirement joined into", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_join: { row: "the requirement the rows joined into", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_move: { row: "the heading the rows moved under", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_split: { row: "the requirement split", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   artifact_add: { row: "the new form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
   // Its row is gone once it runs, so nothing lights.

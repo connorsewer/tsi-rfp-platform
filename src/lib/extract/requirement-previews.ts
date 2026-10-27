@@ -28,6 +28,7 @@ import { normalize } from "./requirements";
 import { readFilePlan } from "./read-file";
 import { rereadRefusal, touchedRequirementIds } from "./reread";
 import { rowsFromFile } from "./sources";
+import { headingName, planMove } from "./move";
 
 /**
  * What each Requirements act's card says before anyone presses it, and what it
@@ -200,6 +201,22 @@ export function joinRowsPreview(db: Db, i: { rfp_id: string; requirement_ids: re
     says: `Join ${joined.map(named).join(", ")} into ${named(into)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
     shows: { into: named(into), joined: joined.map(named), text },
     versions: Object.assign({}, rowVersion(into), ...joined.map(rowVersion)),
+    from: "buyer_file",
+  };
+}
+
+/** D-313: the rows that move, the heading they go under, and any heading among them that takes a new level. */
+export function movePreview(db: Db, i: { rfp_id: string; requirement_ids: readonly string[]; under: string }): Preview {
+  const plan = planMove(db, i);
+  if (typeof plan === "string") return nope(plan);
+  const { under, moved, levels } = plan;
+  const few = moved.length <= 3;
+  const rows = few ? moved.map(named).join(", ") : `${moved.length} rows, ${moved.slice(0, 3).map(named).join(", ")} and more,`;
+  const relevelled = levels.length ? `. ${count(levels.length, "heading")} among them ${levels.length === 1 ? "becomes" : "become"} level ${[...new Set(levels.map((c) => c[2]))].join(" and ")}, so ${levels.length === 1 ? "it nests" : "they nest"} under it` : "";
+  return {
+    says: `Move ${rows} to the end of ${quoted(headingName(under))}. ${few && moved.length === 1 ? "It keeps its" : "They keep their"} words, page links and gates${relevelled}.`,
+    shows: { under: headingName(under), moved: moved.map(named), levels: levels.map(([id, from, to]) => ({ row: named(moved.find((r) => r.requirement_id === id)!), from, to })) },
+    versions: Object.assign({}, rowVersion(under), ...moved.map(rowVersion)),
     from: "buyer_file",
   };
 }

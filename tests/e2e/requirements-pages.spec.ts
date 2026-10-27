@@ -274,6 +274,22 @@ test("Join rows makes picked rows next to each other one, and Undo on its toast 
   await expect(rows).toHaveCount(count);
 });
 
+test("Move under… puts picked rows at the end of a heading's section, and Undo on its toast puts them back (D-313)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const rows = page.locator("tbody tr");
+  const before = await rows.allInnerTexts();
+  await rows.getByRole("checkbox").nth(1).check();
+  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
+  await bar.getByRole("button", { name: "Move under…" }).click();
+  await page.getByRole("menuitem").last().click();
+  await expect(page.getByText(/ moved under /)).toBeVisible();
+  await expect.poll(() => rows.allInnerTexts()).not.toEqual(before);
+  await expect(rows).toHaveCount(before.length);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => rows.allInnerTexts()).toEqual(before);
+});
+
 test("on a phone the list is rows, and picking starts from More or a long press, with the bar at the foot (D-286)", async ({ browser }) => {
   const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
   const page = await context.newPage();
