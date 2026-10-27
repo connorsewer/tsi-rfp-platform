@@ -66,7 +66,7 @@ function CopyButton({ item, copy, quiet }: { item: RemindItem; copy: CopyAct; qu
             await navigator.clipboard.writeText(item.text);
           } catch {
             // Without the copy, nothing is recorded: the person selects the words by hand.
-            return void toast.error("The browser blocked the copy. Select the message and copy it yourself.");
+            return void toast.error("The browser did not let Signet copy the text. Select the message and copy it yourself.");
           }
           const fd = new FormData();
           fd.set("person_id", item.person_id);

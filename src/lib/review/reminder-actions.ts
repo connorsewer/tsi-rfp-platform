@@ -33,7 +33,7 @@ export const REMINDER_ACTIONS = {
   expert_reminder_copy: defineAction({
     name: "expert_reminder_copy",
     title: "Copy a reminder for an expert",
-    describe: "Gives the ready reminder for an expert whose asks the person sent are late or due within a day, and records that they copied it to send themselves.",
+    describe: "Shows a ready reminder for an expert who has questions that are late or due within a day, and records the copy; nothing is sent.",
     lasting: "The app keeps a record that you copied it, and nothing was sent.",
     class: "do",
     who: "writer",
