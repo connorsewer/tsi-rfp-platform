@@ -181,7 +181,6 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/rfps/[rfp_id]/drafting/owner-actions.ts": {
     assignOwnerGroup: ["writer"],
     assignQuestionOwner: ["writer"],
-    fillOwnersFromDomains: ["writer"],
     undoOwnerGroup: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/matrix/actions.ts": {

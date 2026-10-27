@@ -3,6 +3,7 @@ import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { daysLeft, startOfDayIn, teamZone } from "@/lib/time/zone";
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { questionsInScope } from "@/lib/write/owners";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
 import type { Db } from "@/lib/domain/db";
@@ -87,7 +88,7 @@ export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
   "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
-  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered",
+  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "assign_writers",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -651,6 +652,28 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         counts: { blocked: totals.blocked, contradicts: totals.contradicts, unverified: totals.unverified },
         priority: "milestone_delay",
       });
+    }
+
+    // assign_writers (D-302): nothing fills Writers by itself, so questions with none wait for a person on Plan.
+    // Scoped as the pursue decision is: a writer sees it once the RFP is theirs.
+    if (rfp.lifecycle_state === "drafting" && (viewer.role !== "writer" || onIt)) {
+      const unwritten = questionsInScope(db, rfp.rfp_id, { kind: "unassigned" }).length;
+      if (unwritten > 0) {
+        drafts.push({
+          ...base,
+          id: `assign_writers:${rfp.rfp_id}`,
+          kind: "assign_writers",
+          title: `Assign a writer to ${count(unwritten, "question")}`,
+          objectLabel: `${short} · no writer yet`,
+          dueAt: next?.planned_at ?? null,
+          dueLabel: null,
+          evidenceSummary: `${count(unwritten, "question")} on ${short} ${unwritten === 1 ? "has" : "have"} no writer yet. Pick who writes them on Plan, a section or all at once.`,
+          href: `${root}/plan#who-h`,
+          stage: "Plan & assign",
+          formKind: "link",
+          priority: "milestone_delay",
+        });
+      }
     }
 
     // draft_assigned: questions this actor owns that have no draft yet, until final QA starts.

@@ -109,10 +109,10 @@ describe("an answer's acts", () => {
     const s = setup();
     expect(await runAction(act("answer_edit"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 2, response_text: "Acme, Globex and Initech, all carriers." }, { db: s.db, gateway })).toEqual({
       ok: true,
-      message: "Saved as version 3. Checking the new words now.",
+      message: "Saved 4.2 as version 3. Checking the new words now.",
     });
     const q = s.db.insert(S.requirements).values({ rfp_id: s.rfp_id, ordinal: 1, requirement_text: "Give your fees.", normalized_requirement: "give your fees.", category: "pricing", kind: "question", source_label: "4.3" }).returning().get();
-    expect(await runAction(act("answer_write"), atButton, { rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: "Contingency, 18%." }, { db: s.db, gateway })).toEqual({ ok: true, message: "Saved as version 1. Checking it now." });
+    expect(await runAction(act("answer_write"), atButton, { rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: "Contingency, 18%." }, { db: s.db, gateway })).toEqual({ ok: true, message: "Saved 4.3 as version 1. Checking it now." });
     // The checks after each are charged to whoever saved the words.
     expect(s.db.select().from(S.jobs).where(eq(S.jobs.kind, CHECKS_KIND)).all().map((j) => j.payload)).toEqual([
       { response_item_id: expect.any(String), spend_owner: "joanna.neal", via: "button" },

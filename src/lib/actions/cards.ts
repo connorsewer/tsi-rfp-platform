@@ -655,7 +655,6 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   drafting_check_consistency: (r) => r && `/rfps/${r}/drafting`,
   drafting_notes_apply: (r) => r && `/rfps/${r}/drafting`,
   owner_assign_scope: (r) => r && `/rfps/${r}/drafting`,
-  owner_fill_from_areas: (r) => r && `/rfps/${r}/drafting`,
   go_no_go_make: (r) => r && `/rfps/${r}/decision`,
   rfp_read_again: (r) => r && `/rfps/${r}/requirements`,
   rfp_read_file: (r) => r && `/rfps/${r}/package`,

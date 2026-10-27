@@ -13,6 +13,7 @@ import { hiddenPractice } from "@/lib/tour/practice-scope";
  */
 export const NEXT_MOVE = {
   assign_owner: "Who could own this RFP?",
+  assign_writers: "Which questions on this RFP have no writer yet?",
   confirm_fields: "Which fields on this RFP still need confirming?",
   draft_assigned: "Which sections of this RFP are mine to draft?",
   section_returned: "What came back on my sections of this RFP?",

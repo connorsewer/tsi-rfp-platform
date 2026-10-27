@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { questionName } from "@/lib/rfp/source-label";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
@@ -202,7 +203,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       if (!r.ok) return { ok: false, message: r.error };
       // Checks run by themselves after every edit, sentence by sentence, charged to whoever saved it.
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
-      return { ok: true, message: `Saved as version ${r.response_item.version}. Checking the new words now.` };
+      return { ok: true, message: `Saved ${questionName(db, i.requirement_id) ?? "the answer"} as version ${r.response_item.version}. Checking the new words now.` };
     },
   }),
 
@@ -220,7 +221,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       const r = writeResponse(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, response_text: i.response_text, actor_id: principal.actor_id });
       if (!r.ok) return { ok: false, message: r.error };
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
-      return { ok: true, message: "Saved as version 1. Checking it now." };
+      return { ok: true, message: `Saved ${questionName(db, i.requirement_id) ?? "the answer"} as version 1. Checking it now.` };
     },
   }),
 };
