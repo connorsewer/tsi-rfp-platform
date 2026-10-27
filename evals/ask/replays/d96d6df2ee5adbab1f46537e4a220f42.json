@@ -1,0 +1,73 @@
+{
+ "key": "d96d6df2ee5adbab1f46537e4a220f42",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03204088f4e85b81006ae0808d65ac87d1a202f12094bcb7e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03204088f4e85b81006ae0808d65ac87d1a202f12094bcb7e0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03204088f4e85b81006ae0808d65ac87d1a202f12094bcb7e0",
+   "delta": "For an RFP that arrived by email, start on **Intake**. If the email is already listed, open its item and choose **Outcome › Convert to an RFP**. If you have a saved email file, choose **Import emails…**; otherwise, choose **New intake** to record it by hand. [[/intake]]\n\nYou can also create an RFP directly from **RFPs** with **Add RFP**, but converting an Intake item carries its files into the RFP. [[/rfps]][[/intake]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03204088f4e85b81006ae0808d65ac87d1a202f12094bcb7e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03204088f4e85b81006ae0808d65ac87d1a202f12094bcb7e0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14221,
+     "noCache": 3,
+     "cacheRead": 13916,
+     "cacheWrite": 302
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 117,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14221,
+     "input_tokens_details": {
+      "cache_write_tokens": 302,
+      "cached_tokens": 13916
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14338
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03204088f4e85b81006ae0808c699087d196d3fb1a079e308c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
