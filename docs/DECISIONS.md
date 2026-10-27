@@ -274,6 +274,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-296 | 2026-10-26 | A future RFP deleted here comes in once the CRM says it's live | here | Amends D-145, D-266 |
 | D-297 | 2026-10-26 | Requirements shows every gate beside the file, names who made it, and filters by whose gate it is | here | Follows D-209, D-240, D-271 |
 | D-301 | 2026-10-26 | An RFP's deal owner is the CRM deal's owner, kept current by the sync | here | Amends D-242, D-268 |
+| D-303 | 2026-10-26 | Library › Facts gets "Add a fact" for a super admin | here | Follows D-101 |
 | D-305 | 2026-10-26 | Plain English on every page | here |  |
 | D-307 | 2026-10-26 | One page edge: every page starts 28 px from the work panel, left-aligned at every width (Connor) | here | Amends P6 (audit U3-28) |
 | D-308 | 2026-10-27 | A change the CRM's Blueprint refuses is held, not sent again every sync | here | Amends D-139 |
@@ -1869,3 +1870,9 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **What.** Connor picked "Lead unboxed, sections keep boxes" on the card in the unified UI plan thread (10-26), over "Keep boxes everywhere" and "Bare sections, as planned". The cards give the app its structure, so DESIGN.md rule 4's bare sections are dropped: a section is a card, a `card-gap` apart, and a screen's lead (rule 3) is the one thing with no card. No card around a single line still holds: a held run with no counts is plain text under Overview's lead.
 - **Freeze.** It rewords rule 4 during the D-295 freeze, as the freeze allows: Connor ruled on it himself.
 - Overview (#789, unified plan PR 4) draws it first. `Section`, `Well` and the `BARE_SECTIONS` guard are gone; `patterns/containers.md`, `patterns/page-frame.md` and `pages/overview.md` say the same. PR 7's tables inside pages of sections stay in their section's card.
+
+## D-303 · 2026-10-26 · Library › Facts gets "Add a fact" for a super admin
+- **Why.** Thursday's library hour (29 Oct) settles TSI facts with Nikki's team: the founding year ("since 1970"), the SOC 1/2 and PCI DSS report dates, insurance. The registry had 23 facts and no home for these. A fact could be added only from a figure the library already states in three or more answers (D-101's proposals) or from a proposal on a gate (D-194), so a fact the library states in words, or in fewer answers, had no way in. Connor approved the library polish on 26 Oct.
+- **What changes.** Library › Facts has an "Add a fact" button at the end of its toolbar, for a super admin only. Its dialog asks for the fact's name, its value and where the value comes from, with an optional unit and owner. It writes through `addFact` (the path proposals already use): a verified fact as of today, confirmed by the person, with `fact.added` on the record. Every draft's number check reads it from then on; library answers link to it when the facts check next reads them. A name the registry already has is refused, with the one to change instead. Add never greys out: it says beside each field what is missing.
+- **No Ask way by design.** Adding a fact is a super admin's word on TSI's record, so it is in parity's `ASK_EXCLUDED`, like approving a policy value. Ask's reads of the registry are unchanged, so no replays move.
+- No migration, no schema or enum change. `src/app/content/facts/{actions.ts,page.tsx}`, `src/components/write/{add-fact.tsx,facts-registry.tsx}`, `src/lib/actions/parity.ts`, `src/lib/shell/action-gates.ts`.

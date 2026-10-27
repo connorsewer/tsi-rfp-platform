@@ -66,6 +66,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     replacePreview: ["reader"],
     undoBulk: ["writer"],
   },
+  "app/content/facts/actions.ts": {
+    addFactAction: ["superAdmin"],
+  },
   "app/content/review/actions.ts": {
     recordReview: ["writer"],
   },

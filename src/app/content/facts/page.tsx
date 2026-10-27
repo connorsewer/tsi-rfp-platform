@@ -6,6 +6,7 @@ import { people } from "@/lib/domain/schema";
 import { factProposals } from "@/lib/facts/proposals";
 import { factStewardship } from "@/lib/facts/stewardship";
 import { factValues, openFactRequests } from "@/lib/facts/fact-home";
+import { AddFact } from "@/components/write/add-fact";
 import { FactAsks } from "@/components/write/fact-asks";
 import { shownMe } from "@/lib/shell/me";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
@@ -31,13 +32,14 @@ export default async function LibraryFactsPage() {
   const rows = registryOverlayView(db).map((r) => ({ ...r, proof: proofOf(r), used: [], library: library.get(r.fact_id), disagreeing: disagreeing.get(r.fact_id), steward: steward.get(r.fact_id)! }));
   const left = peopleWhoLeft(db);
   const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).orderBy(people.name).all().filter((p) => !left.has(p.person_id));
+  const isSuperAdmin = (await shownMe()).role === "super_admin";
   // The table fills the pane, as the Library table does, so fact names and values stop truncating early.
   return (
     <PageFrame width="full" className="gap-0">
       <PageHeader title="Facts" meta={registryFacts(rows)} />
       {/* The registry view brings its own 24 px gutter (it fills the RFP pane edge to edge), so it bleeds to the frame's edge here, as the RFP list does. The bleed is #main's own gutter (--page-gutter), so the page never scrolls sideways at any width. */}
       <div className="-mx-(--page-gutter) flex min-h-0 flex-1 flex-col">
-        <FactsRegistryView summary="none" rfpId={null} rows={rows} proposals={factProposals(db)} people={roster} asks={<FactAsks key="asks" canAdd={(await shownMe()).role === "super_admin"} requests={openFactRequests(db)} values={factValues(db, null)} />} />
+        <FactsRegistryView summary="none" rfpId={null} rows={rows} proposals={factProposals(db)} people={roster} add={isSuperAdmin && <AddFact people={roster} />} asks={<FactAsks key="asks" canAdd={isSuperAdmin} requests={openFactRequests(db)} values={factValues(db, null)} />} />
       </div>
     </PageFrame>
   );
