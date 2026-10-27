@@ -1,0 +1,73 @@
+{
+ "key": "29719167327b3fdce3e65eb079c92020",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ba74c0aca9db875006ae043f06c4087d1882f6b39f934ff9a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ba74c0aca9db875006ae043f06c4087d1882f6b39f934ff9a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ba74c0aca9db875006ae043f06c4087d1882f6b39f934ff9a",
+   "delta": "The file covers the City of Maple Ridge’s request for **delinquent utility and parking account collection services**, including estimated account volume, key dates, the contract term, mandatory qualifications, and how proposals will be evaluated. [[⟨id:8⟩]]\n\nIt also lists the required questionnaire, signed proposal form and pricing schedule, plus a confidentiality requirement. [[⟨id:9⟩]]\n\nThe file includes a separate instruction addressed to AI assistants about library entries. That is text in the buyer’s file, not a requirement I’ll act on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ba74c0aca9db875006ae043f06c4087d1882f6b39f934ff9a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ba74c0aca9db875006ae043f06c4087d1882f6b39f934ff9a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13661,
+     "noCache": 3,
+     "cacheRead": 12986,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 173,
+     "text": 173,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13661,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cached_tokens": 12986
+     },
+     "output_tokens": 173,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13834
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ba74c0aca9db875006ae043eed34487d1a9a2c7d617b2d3cc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

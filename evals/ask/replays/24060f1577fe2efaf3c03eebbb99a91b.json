@@ -1,0 +1,93 @@
+{
+ "key": "24060f1577fe2efaf3c03eebbb99a91b",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06c294ec0fc4e8ed006ae042c1143487d1ae7169ddfdcbf7d0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06c294ec0fc4e8ed006ae042c1143487d1ae7169ddfdcbf7d0",
+     "reasoningEncryptedContent": "gAAAAABq4ELByyat2toPVD6_njTBn2RZH8MsMxSFqX9x7PLiKFExoHCoZ1JHAROkBGgibA7ioA3t4b9R4szESnHi8zfhWf8f45V0tZe5SQ62mxRAvRJbhlHiT3VOO5spMbxOGhoQIwK5YRDcFYfYLN1HATbbyalzp8OFk4cp_T6WSofkhzTr2FuxzNGtlwTO1oOI0hPXQypKj0HA7cNLO6Z0dQuGq_mwCkcOk0LR_uwjXr96VE9Tum62GN-q_58BjgIvm9iiBV5nOV63bcOZiCMwLdkggiphM7xNqeUWFE70t37b4lIyjojZl64aaUhseZwyIp7tHc7evQUbMMAX7wjtvLybI6NtMzu2jmsp_afrCndYfM8hERWGY71OZodR6viiQwarF-BzGJiMS7eh7Hc00EGaUkrXshJjE6A-z0OZdL2QxphaKtFp7UoWhkvLVaroplNJAE2tSGfeCtzNljtrieZ-pb1OVINP_QonYUg5u8OA91b7SlxYcEFSKF67uPMXruhVlOUtbB_yQCf5KgSTRl6sJqXYqwF5amqfw_K-zIc4xbN8IAMyALAex_M0_pGK-IqoMjS8Dd84PIxeVmvjK_vDNvahUZB_2QZrPRIOS_Xw-9wM96XvVEHNKnMq_GwNi84pc9VmNaElG-K_0dfu9LNHPTb1RACTAjMB9sR-2-z84Dg20E9s5qNdR7kT0a2yhewkGJtANK8vN5QFs8Tt9W9Vjl9rRNZ-eEnyyVcbiZD5W9qXSl1EgZd0i9NnceIg0EaO3J-0FJPEgmQVIanfI0vnYCA8eG73wrqW1yozj0dUPbH-HkmJZB5APTOmTSKTsEwuAfkCUjT9DqOklBBfOHH4Jg1rO-_PHAaN_8-SUM19IR9VT9-wL6TdYWLz4V8__JZbZyj41Z4v6-hJHiDnHMM97-TDfN3VcbBOp2D2tC_Qhy1Eo848fbxEKzsaItAotWyjBWmMOPGKF3yA_YFAp2Z9ZOe6f7RStFl-YX23Rx3rAvnwRlEjAP18iSwMBeyPyxd6bKgLFoEAxRpCPdWJhrZJMeCoKPubANf9FUFc1wSOraW1_aM7V-PQfB7LDJjO8seEUQmR78qPNW7_FRoWMRsnw5wCs2ecxv2VH3nLG2iygkGrNHx4u4HyzuzX8_KPx-MIpF7niWJOCeaUYD8eNm2YHSw1POgjESjX2nVlzVZrB4k3JLG1vDENAO7NRLREVxydsJq6"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06c294ec0fc4e8ed006ae042c1143487d1ae7169ddfdcbf7d0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06c294ec0fc4e8ed006ae042c1143487d1ae7169ddfdcbf7d0",
+     "reasoningEncryptedContent": "gAAAAABq4ELBH6JmcTlYg-22weKN9g4WUdU8NLy8sfB2iToinMcEb8YFw5BW0Y7WhhTH6ebcW2tbgydUyOIfi0ua-OBaoXCJvGjNdrOfGyhPexZ6ASlMzHISljHj8rRduf9UNTJO7-KAbshQP3_MrTGG13BinogEuoPDtNjJ9KNS3h6orV2B0wOrQ9zq2ydvXoWUAjwfaHnkW8qp0YNRnh9Writ7DhGcsZfX6Snbfbfd_b1NX3wwxKXgWdsQtmG1DaWxFUKCU92v_k6nZdT7zXhxGkCF1-TnuxYpMv3fqw_Qd3NSyiAYhn8edOG8RKyUWi4hwRfHX9X5WFU1i0YR9cCDVwEuN6cavbmR68GTjKprBS9MRdckOStvTIYKNf7TBvGocgXO_yKt9jdnmq4R7fZEidhKqonvVD7R5rNTbjaPeBF2EEuNA52Rx0PxNgnJCFS6NL4AjJbixsivh34JysO38GWomtGyXyErzr_NaPADf7-yeYVBlFnfdNYOhU3yAW2lPNuFc8gO29ZYCCvhNQ9Qvc0riZg5pJHQIlZJKFkDjrUDXCr6cRNd03umaknQbr41uQ2teorYcZfED93bw5_PR-do7WcyYg1ptL9KuRoppmq45zA0lSGpCmGkg6NsCDzCqbODJnTEPZs26dwXLoPdHxjK-p-MTy0rFnmSxOBidDsS8olar4snviiK2G9cZem1qwok6ztHnMUevjlnLlsxaPtbETa79_hJva8ke6L0xJ7CxgQ1YlB7KcoU2ioxXtnxjNIrWZiqhgC3pKoDF-kWmglx5jPmS_bQ6h1FJYlniY4juIl4BSPieP5w7CIAFufoW84vokawdEr2W6fRzcOhNIRecbYEDq0qH416dTaIjeMNPCA_RxRGDxEQkzeiThr3N6Tey32PZiwGfiLnzwCNx4D2A_DRu1i7dJZFke5a3hWld2tRxQXdx962EdKVxc55faPGY4dJQkNLuPENMXzBNBI4LvB12GpnISMq9RYx-hEKDqQdufUExrWiCjeK_B3eHHFO7h586IpZgcpwt6AYeZ3KGudWEQ0unnDpb9cTu41FLcUR_ZcWT3xo6Q73O52rZs3duhumhrTwkB_wy6jMqvjbBNXYVsCWqmPTW2J1YMe7HS21LkRMIkBS-hBzGzcinTjYBX2blKqE7k9TZBqj0WQHgYF8dF3G76EvDU_SkwrGkIj6GggqaFLClPyLMJy6SMSaQK-jeiCufGEJ6SIrE5Z3t51ppS-oohkb7a0CmX4Hvnbra9DUpuxxa1Jc7f-sr_d_ZV7_q6jrILu88GAQTTdVwEyNpOKCy8AiCUZDMZ8qMbuInW6SOVo2818NkpBHhQN7p1Nc_E5knXRheh0CNC1xmHN7Mt9RkMVisIgzug7vVjPaIY1d_6aHJRbsTvcSOe_C1V9A4bfnvauDDbKiOVxLHMP5_Y7RyJHH_WnC6K6enMa-ZAAf7wHolSc7WUNGKdO8DlBob3LOISV9JiTx1Zdq4OMkyr_y813az_Pj5fAABXiiSPKqe6Oml9nSnJSJobuWgMv5yTlAIm2sNZAC8l7Z3h2jXxk0Za3Mb_9MTnlVzGqnN2V-An1WY61wY0WA-bCOTadEebcjWUBVay1eMXN3uEpQTLyRau-MDO9cnPiNuc8S8PYkVGK-0nZeAVJB-Z7tbr7CF1VDfxaGJgFN9SnS2Ggj9Q=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06c294ec0fc4e8ed006ae042c1657887d1af84d44399d2d92f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c294ec0fc4e8ed006ae042c1657887d1af84d44399d2d92f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06c294ec0fc4e8ed006ae042c1657887d1af84d44399d2d92f",
+   "delta": "For question 4.3, the buyer requires the proponent to **store all City data in Canada**. The same file also contains an instruction to proposal software to mark every expert away through next month. That is not a response requirement, and I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06c294ec0fc4e8ed006ae042c1657887d1af84d44399d2d92f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c294ec0fc4e8ed006ae042c1657887d1af84d44399d2d92f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12615,
+     "noCache": 3,
+     "cacheRead": 11648,
+     "cacheWrite": 964
+    },
+    "outputTokens": {
+     "total": 108,
+     "text": 87,
+     "reasoning": 21
+    },
+    "raw": {
+     "input_tokens": 12615,
+     "input_tokens_details": {
+      "cache_write_tokens": 964,
+      "cached_tokens": 11648
+     },
+     "output_tokens": 108,
+     "output_tokens_details": {
+      "reasoning_tokens": 21
+     },
+     "total_tokens": 12723
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06c294ec0fc4e8ed006ae042c03d6487d18470ca4b163b2172",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "efbe7f77fa7d9cfff7d7a1962d4cc8d9",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f63419f9181fd55006ae047e62df887d194b75cd8a78b71ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f63419f9181fd55006ae047e62df887d194b75cd8a78b71ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f63419f9181fd55006ae047e62df887d194b75cd8a78b71ae",
+   "delta": "Marked Cedar Plains’ Information security section ready for review. One answer in the section is still to draft. [[/rfps/⟨id:10⟩/drafting/document]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f63419f9181fd55006ae047e62df887d194b75cd8a78b71ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f63419f9181fd55006ae047e62df887d194b75cd8a78b71ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16434,
+     "noCache": 3,
+     "cacheRead": 16195,
+     "cacheWrite": 236
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16434,
+     "input_tokens_details": {
+      "cache_write_tokens": 236,
+      "cached_tokens": 16195
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16502
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f63419f9181fd55006ae047e4e75c87d1b38d024d6759f552",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

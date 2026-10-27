@@ -1,0 +1,73 @@
+{
+ "key": "3bc918935c91865ea4fd284969648bbd",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06739aa44781d4b5006ae0486ad85887d1bb75e9ffaa608e36",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06739aa44781d4b5006ae0486ad85887d1bb75e9ffaa608e36",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06739aa44781d4b5006ae0486ad85887d1bb75e9ffaa608e36",
+   "delta": "Press the card to record Dani’s email wording as her answer to the MFA and service-account exception question. It has **not been recorded yet**; the card lets you check the wording before pressing it. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06739aa44781d4b5006ae0486ad85887d1bb75e9ffaa608e36",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06739aa44781d4b5006ae0486ad85887d1bb75e9ffaa608e36",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16066,
+     "noCache": 3,
+     "cacheRead": 15794,
+     "cacheWrite": 269
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16066,
+     "input_tokens_details": {
+      "cache_write_tokens": 269,
+      "cached_tokens": 15794
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16139
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06739aa44781d4b5006ae048694ee487d19231a0ed94ab5d72",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

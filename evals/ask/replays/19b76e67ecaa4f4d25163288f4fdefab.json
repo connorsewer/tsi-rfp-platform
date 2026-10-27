@@ -1,0 +1,73 @@
+{
+ "key": "19b76e67ecaa4f4d25163288f4fdefab",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01682569d19a37e1006ae047bc872c87d19d92c3bdcf46542e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01682569d19a37e1006ae047bc872c87d19d92c3bdcf46542e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01682569d19a37e1006ae047bc872c87d19d92c3bdcf46542e",
+   "delta": "Signet couldn’t find a Microsoft Teams notification setting for new RFPs in the app’s help or the settings pages available to you. I don’t know where to turn it on in the app. [[/settings]][[/settings/agents]][[/settings/system]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01682569d19a37e1006ae047bc872c87d19d92c3bdcf46542e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01682569d19a37e1006ae047bc872c87d19d92c3bdcf46542e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13407,
+     "noCache": 3,
+     "cacheRead": 13289,
+     "cacheWrite": 115
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13407,
+     "input_tokens_details": {
+      "cache_write_tokens": 115,
+      "cached_tokens": 13289
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13465
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01682569d19a37e1006ae047bb125487d1bb6acadafa368b53",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
