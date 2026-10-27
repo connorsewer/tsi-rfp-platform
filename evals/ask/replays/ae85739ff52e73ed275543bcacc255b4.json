@@ -1,0 +1,73 @@
+{
+ "key": "ae85739ff52e73ed275543bcacc255b4",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0598b9ef12ad0d89006ae0811c79bc87d1a7db80011517559f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0598b9ef12ad0d89006ae0811c79bc87d1a7db80011517559f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0598b9ef12ad0d89006ae0811c79bc87d1a7db80011517559f",
+   "delta": "No recheck link was made or sent. Check **Today** for Neil Carter’s recheck work before trying again. [[/today]] Neil has no email address on **People**, so a link would not be emailed automatically. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0598b9ef12ad0d89006ae0811c79bc87d1a7db80011517559f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0598b9ef12ad0d89006ae0811c79bc87d1a7db80011517559f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27553,
+     "noCache": 3,
+     "cacheRead": 27425,
+     "cacheWrite": 125
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27553,
+     "input_tokens_details": {
+      "cache_write_tokens": 125,
+      "cached_tokens": 27425
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27607
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0598b9ef12ad0d89006ae0811b540c87d19431d4d094bb6208",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

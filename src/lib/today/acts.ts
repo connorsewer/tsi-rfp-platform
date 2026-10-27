@@ -1,7 +1,7 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
-import { daysLeft, startOfDayIn, teamZone } from "@/lib/time/zone";
+import { dayInZone, daysLeft, startOfDayIn, teamZone } from "@/lib/time/zone";
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { questionsInScope } from "@/lib/write/owners";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
@@ -30,6 +30,7 @@ import {
 } from "@/lib/domain/schema";
 import type { Role } from "@/lib/auth/accounts";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
+import { expertReminders, remindersFor, type ExpertReminder } from "@/lib/review/reminders";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { actorName } from "@/lib/shell/people";
 import { rfpShortName } from "@/lib/rfp/short-name";
@@ -88,7 +89,7 @@ export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
   "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
-  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "assign_writers",
+  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "assign_writers", "remind_expert",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -134,7 +135,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
+export type ActFormKind = "remind_expert" | "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -294,6 +295,9 @@ export function compareActs(a: Act, b: Act): number {
   if (p) return p;
   const k = (KIND_ORDER.get(a.kind) ?? 0) - (KIND_ORDER.get(b.kind) ?? 0);
   if (k) return k;
+  // D-304: the folded "N more experts" row follows the reminders it sits with.
+  const more = Number(a.id === "remind_expert:more") - Number(b.id === "remind_expert:more");
+  if (more) return more;
   return a.title.localeCompare(b.title);
 }
 
@@ -1446,6 +1450,13 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     });
   }
 
+  // remind_expert (D-304): the asks this person sent that are late or due within a day, one row per expert across
+  // RFPs. An ask in a Remind row leaves this person's "Waiting on others" (one place per ask); everyone else still
+  // sees it there. A copied reminder rests the row in Waiting on others for a day, where Remind again still works.
+  const remind = reminderActs(db, viewer, now);
+  if (remind.covered.size) drafts.splice(0, drafts.length, ...drafts.filter((d) => !remind.covered.has(d.id)));
+  drafts.push(...remind.acts);
+
   // "Mine": the RFP's lead, owner or a writer on it, the person's own acts (marked where they're made), or the keeper's upkeep.
   const leads = new Map(rfps.map((r) => [r.rfp_id, isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe)] as const));
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
@@ -1458,6 +1469,72 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       ...dueTextFor(d.dueAt, d.dueLabel, now),
     }))
     .sort(compareActs);
+}
+
+/** At most this many Remind rows; the rest are one row, "N more experts to remind". */
+export const REMIND_ROWS = 5;
+
+/** D-304. The Remind rows for this person, and the "Waiting on others" rows they take the place of. */
+function reminderActs(db: Db, viewer: Viewer, now: Date): { acts: Draft[]; covered: Set<string> } {
+  const all = viewer.ids.includes(TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, viewer.ids, now);
+  const covered = new Set(all.flatMap((r) => r.asks.map((a) => (a.expert_document_id ? `waiting_sme:doc:${a.expert_document_id}` : `waiting_sme:${a.sme_question_id}`))));
+  const row = (r: ExpertReminder): Draft => {
+    const rfps = new Set(r.asks.map((a) => a.rfp_id));
+    const late = r.asks.filter((a) => a.overdue);
+    const one = rfps.size === 1 ? r.asks[0] : null;
+    const what = `${r.asks.length} open ${r.asks.length === 1 ? "request" : "requests"}${rfps.size > 1 ? ` on ${rfps.size} RFPs` : ""}`;
+    const when = late.length ? `${late.length} overdue since ${shortDate(late[0].due_at)}` : `due ${dueTextFor(r.asks[0].due_at, null, now).dueText.toLowerCase()}`;
+    return {
+      id: `remind_expert:${r.person_id}`,
+      kind: "remind_expert",
+      title: `Remind ${r.name}`,
+      objectLabel: `${what} · ${when}`,
+      rfpId: one?.rfp_id ?? null,
+      rfpName: one?.rfp_name ?? null,
+      dueAt: r.asks[0].due_at,
+      dueLabel: null,
+      evidenceSummary: `${r.asks.length === 1 ? `A request you sent ${r.name} is ${late.length ? "late" : "due within a day"}` : `Of the ${r.asks.length} requests you sent ${r.name}, ${late.length === r.asks.length ? "all are late" : late.length ? `${late.length} ${late.length === 1 ? "is" : "are"} late and ${r.asks.length - late.length === 1 ? "the other is" : "the others are"} due within a day` : "all are due within a day"}`}.`,
+      href: `/today?act=remind_expert:${r.person_id}`,
+      stage: "Today",
+      formKind: "remind_expert",
+      priority: "informational",
+      mine: true,
+      // A row rests at most a day, so its copy was today or yesterday. The words lead the subline rather than
+      // sit in a pill, which on a phone squeezed the subline to a word a line.
+      ...(r.copied_at
+        ? {
+            group: "waiting" as const,
+            href: `/today?view=waiting&act=remind_expert:${r.person_id}`,
+            objectLabel: `${dayInZone(new Date(r.copied_at), teamZone()) === dayInZone(now, teamZone()) ? `You copied the reminder at ${timeOfDay(r.copied_at)}` : "You copied the reminder yesterday"} · ${what}`,
+            waitingOn: { name: r.name, status: "" },
+          }
+        : {}),
+    };
+  };
+  const rested = all.filter((r) => r.copied_at);
+  const due = all.filter((r) => !r.copied_at);
+  const acts = [...due.slice(0, due.length > REMIND_ROWS ? REMIND_ROWS - 1 : REMIND_ROWS).map(row), ...rested.map(row)];
+  if (due.length > REMIND_ROWS) {
+    const rest = due.slice(REMIND_ROWS - 1);
+    acts.push({
+      id: "remind_expert:more",
+      kind: "remind_expert",
+      title: `${rest.length} more experts to remind`,
+      objectLabel: rest.map((r) => r.name).join(", "),
+      rfpId: null,
+      rfpName: null,
+      // The latest of them, so the row sits after the named ones.
+      dueAt: rest.flatMap((r) => r.asks.map((a) => a.due_at)).sort().at(-1)!,
+      dueLabel: null,
+      evidenceSummary: `You sent requests to ${rest.length} more experts that are late or due within a day. Copy a reminder for each expert.`,
+      href: "/today?act=remind_expert:more",
+      stage: "Today",
+      formKind: "remind_expert",
+      priority: "informational",
+      mine: true,
+    });
+  }
+  return { acts, covered };
 }
 
 /** record_receipt: marked submitted, and no receipt on the record yet. */

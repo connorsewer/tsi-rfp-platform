@@ -448,6 +448,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/today/recheck-actions.ts": {
     makeRecheckPacket: ["writer"],
   },
+  "app/today/remind-actions.ts": {
+    copyExpertReminder: ["writer"],
+  },
   "app/work/actions.ts": {
     assignOwner: ["writer"],
     closeRfpAction: ["superAdmin"],

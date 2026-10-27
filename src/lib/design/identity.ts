@@ -28,7 +28,7 @@ export const PLACE_HUE: Record<NavPlace["icon"], TileHue> = {
 const KIND_GROUPS: Record<Exclude<IdentityHue, "slate">, readonly ActKind[]> = {
   teal: ["classify_intake", "routed_intake", "crm_match", "crm_create"],
   violet: ["decide_gates", "record_decision", "approve_plan", "recheck_override", "approve_dispatch", "sign_off_final_qa", "authorize_submission"],
-  cyan: ["assign_owner", "assign_writers", "assign_tier", "draft_assigned", "comment_for_you", "directory_gaps", "waiting_sme", "waiting_buyer", "sign_in_locked", "feedback_answered"],
+  cyan: ["assign_owner", "assign_writers", "assign_tier", "draft_assigned", "comment_for_you", "directory_gaps", "waiting_sme", "waiting_buyer", "sign_in_locked", "feedback_answered", "remind_expert"],
   orchid: ["library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "check_freshness"],
 };
 const KIND_HUE = new Map<ActKind, IdentityHue>(Object.entries(KIND_GROUPS).flatMap(([hue, kinds]) => kinds.map((k) => [k, hue as IdentityHue] as const)));
