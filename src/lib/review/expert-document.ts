@@ -16,6 +16,7 @@ import { makeExpertRequest, openDeskFor } from "./expert-desk";
 import { openPageFor, pageLapsed } from "./expert-page";
 import { gateQuestion } from "./gate-ask";
 import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
+import { dueRefusal } from "./due-choice";
 
 /**
  * D-270. A file, or one heading's section of it, sent whole to one expert (Nikki, 21 Oct: IT should
@@ -206,9 +207,11 @@ export type DocumentSendResult = { ok: true; result: DocumentSent } | { ok: fals
  */
 export function sendDocument(
   db: Db,
-  input: { rfp_id: string; target: DocumentTarget; person_id: string; actor_id: string; others?: OthersRows; ask_kind?: AskKind; now?: Date },
+  input: { rfp_id: string; target: DocumentTarget; person_id: string; actor_id: string; others?: OthersRows; ask_kind?: AskKind; due?: string | null; now?: Date },
 ): DocumentSendResult {
   if (!input.actor_id) return { ok: false, message: "Sending to an expert needs a named person." };
+  const refused = input.due ? dueRefusal(input.due) : null;
+  if (refused) return { ok: false, message: refused };
   const closed = closedRefusal(db, input.rfp_id, "changed");
   if (closed) return { ok: false, message: closed };
   const planned = planDocumentSend(db, input);
@@ -303,7 +306,7 @@ export function sendDocument(
           related_object_id: drafted.sme_question_id,
           metadata: { domain: drafted.domain, routing: "picked", recipient_name: plan.person.name, requirement_id: r?.requirement_id ?? null, ...(a.gate_id ? { gate_id: a.gate_id } : {}), from: "document", expert_document_id: document.expert_document_id },
         });
-        const approved = approveDispatch(db, { sme_question_id: drafted.sme_question_id, approved_by: input.actor_id });
+        const approved = approveDispatch(db, { sme_question_id: drafted.sme_question_id, approved_by: input.actor_id, due: input.due });
         if (!approved.ok) throw new Error(approved.error);
         due_at ??= approved.question.due_at;
         const link = makeExpertRequest(db, { target_type: "sme_question", target_id: drafted.sme_question_id, reviewer_person_id: plan.person.person_id, requested_by: input.actor_id, requested_action: words.subject, due_at: approved.question.due_at, now: input.now });

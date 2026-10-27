@@ -24,6 +24,7 @@ import {
 } from "@/lib/domain/schema";
 import type { CitedClaim } from "@/lib/domain/source-reference";
 import { retrieveForRequirement } from "@/lib/retrieve/retrieve";
+import { writeNoteVersion } from "@/lib/export/matrix-notes";
 import { BRANDED, COMPANY } from "@/lib/rfp/entity";
 import { libraryScope } from "./library-scope";
 import { ownAnswerIds } from "@/lib/retrieve/own-answers";
@@ -65,6 +66,11 @@ export interface DraftInput {
     /** `vet` reads the new words before they are proposed; a reason it returns proposes nothing and comes back as the skip's reason. */
     propose?: { batch_id: string; actor_id: string; reason: string; source?: ChangeSource; vet?: (words: string) => string | null };
   };
+  /**
+   * D-298: draft a compliance matrix row's notes instead of an answer. The same read and call; the
+   * words land in `matrix_notes`, never in `response_items`, and a decline isn't kept.
+   */
+  note?: true;
 }
 
 export interface DraftResult {
@@ -299,7 +305,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const stale_source_ids = frozen.stale.map((s) => s.content_item_id);
   if (frozen.sources.length === 0) {
     const reason = `${NO_RELEVANT_SOURCE}${stale_source_ids.length ? ` ${stale_source_ids.length} retrieved items changed since the snapshot.` : ""}`;
-    if (!revising) recordDecline(db, input, { reason_code: "no_relevant_source", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: null });
+    if (!revising && !input.note) recordDecline(db, input, { reason_code: "no_relevant_source", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: null });
     return {
       status: "cannot_complete_safely",
       reason,
@@ -346,7 +352,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
     const failure = run.output.failure;
     // The decline is kept, so a batch run skips this question instead of paying for it again.
     const reason = failure?.summary?.trim() || "The model returned no draft.";
-    if (!revising) recordDecline(db, input, { reason_code: failure?.reason_code ?? "no_draft", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id });
+    if (!revising && !input.note) recordDecline(db, input, { reason_code: failure?.reason_code ?? "no_draft", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id });
     return {
       status: "skipped",
       reason,
@@ -379,6 +385,21 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
     checksum: byId.get(content_item_id)?.content_hash ?? null,
   }));
   const unsupported_inferences = [...result.unsupported_inferences, ...unsupported, ...blanks, ...asides];
+
+  if (input.note) {
+    const written = writeNoteVersion(db, {
+      rfp_id: input.rfp_id,
+      requirement_id: input.requirement_id,
+      note_text: response_text,
+      source_content_item_ids: cited,
+      claims,
+      ai_run_id: run.ai_run_id,
+      by: turnPerson(),
+      correlation_id: input.correlation_id,
+    });
+    if (!written.ok) return { status: "skipped", reason: written.error, ...empty, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, stale_source_ids, ...usage };
+    return { status: "ok", ...empty, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, rejected_source_ids: rejected, stale_source_ids, ...usage };
+  }
 
   const proposing = revising && input.revise?.propose;
   if (proposing) {

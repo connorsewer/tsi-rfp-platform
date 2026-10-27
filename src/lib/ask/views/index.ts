@@ -26,6 +26,7 @@ import { insightsView } from "./insights";
 import { intakeView } from "./intake";
 import { intakeItemView } from "./intake-item";
 import { libraryView } from "./library";
+import { matrixView } from "./matrix";
 import { libraryChangesView } from "./library-changes";
 import { libraryCompareView } from "./library-compare";
 import { libraryEntryView } from "./library-entry";
@@ -86,6 +87,7 @@ export const VIEWS: readonly View[] = [
   librarySearchView,
   libraryUsedView,
   libraryView,
+  matrixView,
   orgActivityView,
   overviewView,
   packageView,

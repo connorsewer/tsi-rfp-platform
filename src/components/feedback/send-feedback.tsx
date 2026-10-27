@@ -125,7 +125,7 @@ export function SendFeedback() {
       const res = await fetch("/api/feedback", { method: "POST", body: form });
       r = (await res.json()) as Sent;
     } catch {
-      r = { ok: false, message: "That feedback wasn't sent: the connection dropped. Try again." };
+      r = { ok: false, message: "That feedback wasn't sent: the connection was lost. Try again." };
     }
     setSending(false);
     if (!r.ok) return setError(r.message);

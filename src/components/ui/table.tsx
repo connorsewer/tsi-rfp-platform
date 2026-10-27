@@ -118,7 +118,7 @@ function Table({
   /** Rows are being picked: a stacked row shows its box. */
   picking?: boolean
   /** The norms the header says (`TableHead norm`), said again over a stacked table's rows on a phone, where the header is gone. */
-  norms?: ReadonlyArray<{ column: string; usual: string }>
+  norms?: ReadonlyArray<{ column: string; usual: string; /** The caption in a page's own words, in place of "<column>: <usual> unless marked". */ say?: string }>
 }) {
   const stacked = React.useMemo(() => (stack ? { picking } : null), [stack, picking])
   const tableRef = React.useRef<HTMLTableElement | null>(null)
@@ -178,7 +178,7 @@ function Table({
       >
         {stack && norms && norms.length > 0 && (
           <caption data-slot="table-norms" className="hidden px-4 pt-2 pb-1 text-left text-meta text-tertiary [caption-side:top] max-sm:block">
-            {norms.map((n) => `${n.column}: ${n.usual} unless marked`).join(" · ")}
+            {norms.map((n) => n.say ?? `${n.column}: ${n.usual} unless marked`).join(" · ")}
           </caption>
         )}
         {children}

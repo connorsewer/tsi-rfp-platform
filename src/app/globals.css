@@ -180,6 +180,17 @@
   --text-figure-lg: 30px;
   --text-figure-lg--line-height: 36px;
   --text-figure-lg--letter-spacing: -0.015em;
+  /* D-292 (PR 4): a screen's lead, the answer to "what needs me here?", the largest type on the screen (DESIGN.md rule 3, PR 4); 21/27 on a phone */
+  --text-lead: 24px;
+  --text-lead--line-height: 30px;
+  --text-lead--letter-spacing: -0.015em;
+  --text-lead-sm: 21px;
+  --text-lead-sm--line-height: 27px;
+  --text-lead-sm--letter-spacing: -0.012em;
+  /* A count beside a lead: one step under it, so the lead still wins a squint */
+  --text-figure-sm: 22px;
+  --text-figure-sm--line-height: 28px;
+  --text-figure-sm--letter-spacing: -0.01em;
 
   /* Roles that aren't verdicts (design audit DS-06, DS-07, DS-12) */
   --color-track: var(--track);
@@ -221,6 +232,10 @@
 :root {
   /* The page gutter: <main>'s side padding, 16 px on a phone and 28 px from sm up (D-206). A page that bleeds to the frame's edge uses the same value negated. */
   --page-gutter: 1rem;
+  /* D-307: the one page edge. Everything that starts a line of the page (a title, a tab, a list's rows, a pane's
+     content) sits this far from the work panel's edge: 28 px, 16 on a phone or in a pane narrower than 36rem.
+     Parts inside a page use px-(--gutter), never a width of their own. */
+  --gutter: 1rem;
   /* Neutrals: cool gray on TSI's blue hue (257), very low chroma */
   --gray-0: oklch(1 0 0);
   --gray-25: oklch(0.988 0.002 257);
@@ -709,15 +724,26 @@ body:has([data-pulse]:not([hidden] *)) [data-slot="skeleton"] {
 @media (min-width: 40rem) {
   :root {
     --page-gutter: 1.75rem;
+    --gutter: 1.75rem;
+  }
+}
+
+/* D-307: a page drawn edge to edge in a pane under 36rem (beside Ask) keeps the phone's 16 px edge, in the
+   places (data-bleed) and in the RFP frame (data-page-bleed), as the RFP header and #work drop to 16 px there. */
+@container (width < 36rem) {
+  [data-bleed],
+  [data-page-bleed] {
+    --gutter: 1rem;
   }
 }
 
 /*
- * P6 (audit U3-28): the RFP frame's side gutter. 28 px (D-206), growing on very wide screens so the
- * header, stage bar and page content sit in a 96rem column while borders still run edge to edge.
+ * The RFP frame's side gutter: the one page edge (D-307), 28 px at every width. It no longer grows on a wide
+ * screen (P6, audit U3-28): the header and stage bar moved inward there while edge-to-edge pages did not, so a
+ * page had two left edges. Wide RFP pages now sit left, as every place does.
  */
 @utility px-rfp {
-  padding-inline: max(1.75rem, calc(50% - 46.5rem));
+  padding-inline: 1.75rem;
 }
 
 /*

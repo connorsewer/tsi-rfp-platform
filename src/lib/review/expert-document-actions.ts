@@ -8,6 +8,8 @@ import { expert_documents, people, sme_questions } from "@/lib/domain/schema";
 import { emailLink, linkNote } from "@/lib/email/send";
 import { emailOn } from "@/lib/email/setting";
 import { monthDay } from "@/lib/format/date";
+import { policy } from "@/config/policy";
+import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
 import { makeExpertRequest } from "./expert-desk";
 import { planDocumentSend, sendDocument, type AskKind, type DocumentPlan, type DocumentTarget, type OthersRows } from "./expert-document";
 import { closeDocument } from "./expert-document-view";
@@ -27,6 +29,7 @@ const SendInput = z.object({
   sme_person_id: z.string().min(1).describe("The person on People who reviews it."),
   others: z.enum(["add", "move"]).nullish().describe("Rows someone else owns: add puts them on this person's link too and keeps their owner; move makes this person their owner; or null for add."),
   ask_kind: z.enum(["answer_and_confirm", "confirm_only"]).nullish().describe("answer_and_confirm (the default): questions to answer and gates to confirm, row by row; confirm_only: one confirm for the whole range, nothing to answer; or null for answer_and_confirm."),
+  due: dueInput,
 });
 type SendInput = z.output<typeof SendInput>;
 
@@ -79,8 +82,10 @@ export const EXPERT_DOCUMENT_ACTIONS = {
       const s = sendSummary(planned.plan, i.others ?? "add", i.ask_kind ?? "answer_and_confirm");
       if (!s.total) return refuse("invalid_input", "Nothing there is open to send.");
       const how = emailOn(db) ? "emailed" : "shown once to send yourself";
+      const refused = i.due ? dueRefusal(i.due) : null;
+      if (refused) return refuse("invalid_input", refused);
       return {
-        says: `${s.says} A new link is ${how}.`,
+        says: `${s.says} ${dueSentence(sendDueAt(i.due, policy.sme.default_question_due_days.value))} A new link is ${how}.`,
         shows: { document: planned.plan.title, to: planned.plan.person.name, items: s.total },
         versions: { [`expert_documents:${i.rfp_id}:${i.sme_person_id}`]: digest(planned.plan.items.length, planned.plan.owned_elsewhere.length, planned.plan.already.length) },
       };
@@ -90,7 +95,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
     run: async (i, { db, principal }) => {
       const target = targetOf(i);
       if (!target) return { ok: false, message: "Pick a file or a heading, not both." };
-      const sent = sendDocument(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id, actor_id: principal.actor_id, others: i.others ?? "add", ask_kind: i.ask_kind ?? "answer_and_confirm" });
+      const sent = sendDocument(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id, actor_id: principal.actor_id, others: i.others ?? "add", ask_kind: i.ask_kind ?? "answer_and_confirm", due: i.due });
       if (!sent.ok) return { ok: false, message: sent.message };
       const r = sent.result;
       const first = r.person.name.split(" ")[0];

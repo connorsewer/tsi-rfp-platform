@@ -8,6 +8,7 @@ import { activityView } from "@/lib/activity/activity-view";
 import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
+import { linkMatrixRow } from "@/lib/export/matrix";
 import { assignTaskOwner } from "@/lib/decide/kickoff";
 import { editTask } from "@/lib/decide/plan-edits";
 import { HAND_TASK_TYPE } from "@/lib/decide/plan-edits";
@@ -323,6 +324,16 @@ const CASES: Record<
   destinations_confirm: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: null }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   // D-261: how a heading prints goes back to what it was.
   heading_print_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.scope.requirement_id, print: "hidden" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  // D-298: the compliance matrix's switch, a row's print tick, and a link taken off.
+  matrix_switch: { input: (s) => ({ rfp_id: s.rfp_id, on: true, after_requirement_id: s.pricing.requirement_id }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`] },
+  matrix_print: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, print: false }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`] },
+  matrix_unlink: {
+    before: async (s) => {
+      expect(linkMatrixRow(s.db, atButton(), { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, answered_by: s.collections.requirement_id }).ok).toBe(true);
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, link_id: s.db.select().from(S.requirement_links).get()!.link_id }),
+    pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`],
+  },
   // D-248: a read of the instructions takes its suggestions back with it.
   destinations_read: {
     before: async (s) => {

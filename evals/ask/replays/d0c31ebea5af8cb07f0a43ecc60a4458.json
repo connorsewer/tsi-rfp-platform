@@ -1,0 +1,73 @@
+{
+ "key": "d0c31ebea5af8cb07f0a43ecc60a4458",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ccc0dc5a6b65453006ae062bb3f4c87d19835b8752e83077f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ccc0dc5a6b65453006ae062bb3f4c87d19835b8752e83077f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ccc0dc5a6b65453006ae062bb3f4c87d19835b8752e83077f",
+   "delta": "Deadline: none specified for this request. Press the card to save your preference for future conversations. It has not been saved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ccc0dc5a6b65453006ae062bb3f4c87d19835b8752e83077f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ccc0dc5a6b65453006ae062bb3f4c87d19835b8752e83077f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13292,
+     "noCache": 3,
+     "cacheRead": 13148,
+     "cacheWrite": 141
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13292,
+     "input_tokens_details": {
+      "cache_write_tokens": 141,
+      "cached_tokens": 13148
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13322
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ccc0dc5a6b65453006ae062ba7a2c87d18e7dad048dc602b3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

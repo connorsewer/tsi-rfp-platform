@@ -207,6 +207,8 @@ export type AnswerDestination = (typeof ANSWER_DESTINATION)[number];
  * inside the response only (TSI Heading 1-3, which the templates' table of contents leaves out), or not at all.
  */
 export const HEADING_PRINT = ["contents", "inside", "hidden"] as const;
+/** D-298. The compliance matrix's Comply column: TSI complies, or complies with an exception its notes say. Never a bare No. */
+export const MATRIX_COMPLY = ["yes", "exception"] as const;
 export type HeadingPrint = (typeof HEADING_PRINT)[number];
 /** D-250: where an exhibit goes out: an appendix of our Word response, or a file we upload to the buyer separately. */
 export const EXHIBIT_PLACE = ["appendix", "upload"] as const;
@@ -437,7 +439,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.addendum_requirements_read", "package_item.addendum_answers_read", "package_item.text_extracted", "package_item.scan_read", "package.inventory_recorded",
   "portal_checklist.attested", "package.completeness_changed", "package.missing_handled", "package.missing_reopened",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
-  "requirement_gate.disposition_recorded", "requirement_gate.added", "requirement_gate.removed", "requirement_gate.category_changed", "requirement.destination_set", "requirement.heading_print_set", "requirement.owner_assigned", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
+  "requirement_gate.disposition_recorded", "requirement_gate.added", "requirement_gate.removed", "requirement_gate.category_changed", "requirement.destination_set", "requirement.heading_print_set", "requirement.owner_assigned", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "requirement.matrix_link_confirmed", "requirement.matrix_link_removed", "requirement.matrix_print_set", "requirement.matrix_comply_set", "rfp.matrix_switched", "matrix_note.drafted", "matrix_note.edited", "matrix_note.approved", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
   "requirement.added", "requirement.edited", "requirement.removed", "requirement.text_confirmed", "requirements.reread", "requirements.ligatures_fixed", "requirements.confirmed", "requirements.places_read", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "required_artifact.sorted", "required_artifact.kind_changed", "required_artifact.edited", "required_artifact.unmerged", "exhibit.place_set", "package_item.corrected",
   "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden", "decision.team_note_added", "decision.team_note_withdrawn",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "kickoff.questions_changed", "task.owner_assigned", "task.status_changed",
@@ -465,7 +467,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "agent_key.created", "agent_key.revoked", "agent_key.changed", "agent_request.created", "agent_request.decided",
   "agent_hook.set", "agent_hook.removed", "agent_routine.set", "agent_routine.removed",
   "zoho.rfps_imported", "crm.fields_written", "crm.record_linked", "crm.record_created", "crm.match_suggested", "crm.match_decided", "portal_watch.ran",
-  "crm.write_switched", "crm.owned_writes_switched", "crm.future_held",
+  "crm.write_switched", "crm.owned_writes_switched", "crm.future_held", "crm.write_refused",
   "account.invited", "account.activated", "account.role_changed", "account.turned_off", "account.signed_out_everywhere",
   "policy.approved", "policy.changed", "policy.reset",
   "email.sent", "email.failed", "email.setting_changed",

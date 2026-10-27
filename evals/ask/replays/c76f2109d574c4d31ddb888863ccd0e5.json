@@ -1,0 +1,73 @@
+{
+ "key": "c76f2109d574c4d31ddb888863ccd0e5",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d75cc558a4816fc006ae062f4265c87d1963cded87e0e5ad6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d75cc558a4816fc006ae062f4265c87d1963cded87e0e5ad6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d75cc558a4816fc006ae062f4265c87d1963cded87e0e5ad6",
+   "delta": "Press the card to record your pursue decision for the Denver Health RFP. Enter your rationale there as “strong fit for our healthcare collections team.” The decision has not been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d75cc558a4816fc006ae062f4265c87d1963cded87e0e5ad6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d75cc558a4816fc006ae062f4265c87d1963cded87e0e5ad6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7589,
+     "noCache": 3,
+     "cacheRead": 7345,
+     "cacheWrite": 241
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7589,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cached_tokens": 7345
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7661
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d75cc558a4816fc006ae062f37fb487d18212ff7d1d56cca6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -8,6 +8,7 @@ import { FormError } from "@/components/tsi/form-error";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ExpertDue, useUsualDueDay } from "@/components/write/expert-due";
 import { LinkBox } from "@/components/write/link-box";
 
 export type GateAskPacket = { path: string; expires_at: string; reviewer: string; gates: number; emailed_to: string | null };
@@ -20,7 +21,7 @@ export type AskableGate = { id: string; name: string; expert: { id: string; name
  * One press: a call per person, in order. A person's refusal doesn't stop the rest; gates already out to the person
  * picked are left out before asking. Returns what was said, the new links, and the sentence for what didn't go.
  */
-export async function pressGates(rfpId: string, byPerson: Map<string, AskableGate[]>, ask: GateAskAct, nameOf: (id: string) => string): Promise<{ said: string[]; packets: GateAskPacket[]; refused: string[] }> {
+export async function pressGates(rfpId: string, byPerson: Map<string, AskableGate[]>, ask: GateAskAct, nameOf: (id: string) => string, due?: string): Promise<{ said: string[]; packets: GateAskPacket[]; refused: string[] }> {
   const said: string[] = [];
   const packets: GateAskPacket[] = [];
   const refused: string[] = [];
@@ -32,6 +33,7 @@ export async function pressGates(rfpId: string, byPerson: Map<string, AskableGat
     const fd = new FormData();
     fd.set("requirement_ids", going.map((r) => r.id).join(","));
     fd.set("sme_person_id", person);
+    if (due) fd.set("due", due);
     const r = await ask(rfpId, fd);
     if (!r.ok) {
       refused.push(`${going.length === 1 ? `Gate ${going[0].name}` : `Gates ${labels(going.map((g) => g.name))}`} didn't go to ${nameOf(person)}: ${r.message}`);
@@ -86,6 +88,9 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
   const unpicked = groups.filter((g) => !whoFor(g.key)).flatMap((g) => g.gates);
   const missing = byPerson.size === 0 ? "Pick who to ask." : null;
   const still = unpicked.length ? ` ${unpicked.length === 1 ? `Gate ${unpicked[0].name} still needs` : `Gates ${labels(unpicked.map((g) => g.name))} still need`} someone.` : "";
+  // D-300: when the experts' answers are due, picked as the links go.
+  const usualDue = useUsualDueDay();
+  const [due, setDue] = useState("");
   const verb = emailOn ? "Email" : "Make";
   const gates = rows.length === 1 ? "1 gate" : `${rows.length} gates`;
   const title = `${gates === "1 gate" ? "Ask an expert about a gate" : `Ask experts about ${gates}`}`;
@@ -94,7 +99,7 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
   const submit = () => {
     setError(null);
     start(async () => {
-      const { said, packets, refused } = await pressGates(rfpId, byPerson, ask, nameOf);
+      const { said, packets, refused } = await pressGates(rfpId, byPerson, ask, nameOf, due || usualDue);
       router.refresh();
       const message = said.join(" ") + still;
       if (refused.length) setError(refused.join(" "));
@@ -121,6 +126,7 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
             setError(null);
             setSent(null);
             setChosen({});
+            setDue("");
             setOpen(true);
           }}
         >
@@ -182,6 +188,7 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
                   );
                 })}
               </ul>
+              <ExpertDue value={due || usualDue} onChange={setDue} />
               {left > 0 && <p className="text-meta text-pretty text-muted-foreground">{left === 1 ? "1 other picked row isn't sent" : `${left} other picked rows aren't sent`}: not an open gate.</p>}
               {error && <FormError>{error}</FormError>}
               <DialogFooter>

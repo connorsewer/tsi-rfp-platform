@@ -66,6 +66,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     replacePreview: ["reader"],
     undoBulk: ["writer"],
   },
+  "app/content/facts/actions.ts": {
+    addFactAction: ["superAdmin"],
+  },
   "app/content/review/actions.ts": {
     recordReview: ["writer"],
   },
@@ -179,6 +182,16 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     assignOwnerGroup: ["writer"],
     assignQuestionOwner: ["writer"],
     undoOwnerGroup: ["writer"],
+  },
+  "app/rfps/[rfp_id]/drafting/matrix/actions.ts": {
+    approveMatrixNoteAction: ["writer"],
+    complyMatrixRowAction: ["writer"],
+    draftMatrixNotesAction: ["writer"],
+    editMatrixNoteAction: ["writer"],
+    linkMatrixRowAction: ["writer"],
+    printMatrixRowAction: ["writer"],
+    switchMatrixAction: ["writer"],
+    unlinkMatrixRowAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts": {
     checkAsksAction: ["writer"],

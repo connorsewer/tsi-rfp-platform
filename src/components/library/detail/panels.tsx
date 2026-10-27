@@ -167,7 +167,7 @@ function DocumentCard({ item, now = new Date(), replace, correct }: { item: Item
         <ul className="mt-3 flex flex-col gap-1 border-t border-border pt-3 text-table text-muted-foreground">
           {m.superseded_by && (
             <li>
-              A newer version is on file.{" "}
+              A newer version is in the library.{" "}
               <Link href={`/content/${m.superseded_by}`} className="text-foreground underline underline-offset-2 focus-visible:focus-ring">
                 Open the current version
               </Link>
@@ -605,7 +605,7 @@ export function EntryNotices({
               Replaced by <TextLink href={`/content/${replacedBy.id}`}>{replacedBy.title}</TextLink>. Drafting uses that one.
             </>
           ) : item.metadata?.superseded_by ? (
-            "A newer version of this document is on file."
+            "A newer version of this document is in the library."
           ) : (
             "Replaced. The newer entry isn't linked yet."
           )}
