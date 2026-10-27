@@ -156,7 +156,7 @@ export function WordDesk({ rfpId, mine, sections, all, notes, upload }: { rfpId:
                   <Checkbox className="mt-0.5" checked={withNotes} onCheckedChange={(v) => setWithNotes(v === true)} />
                   <span className="flex flex-col">
                     Put the margin notes in as Word comments
-                    <span className="text-meta text-tertiary">Sentences without a source, and statements TSI can&rsquo;t make, stay marked in the Word file.</span>
+                    <span className="text-meta text-tertiary">Sentences without a source, and statements TSI&rsquo;s records do not support, stay marked in the Word file.</span>
                   </span>
                 </label>
               )}

@@ -164,7 +164,7 @@ export function ReviewLinkForm({
           {heading && <h2 className="text-title-sm font-semibold">Is this answer correct?</h2>}
           {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
           <p className="text-body text-pretty text-muted-foreground">
-            Our checks found a statement in the answer that TSI can&rsquo;t make, so you can&rsquo;t approve it here. {clearedBy ? `${clearedBy} fixes it in Signet` : "The person who sent you this link fixes it in Signet"}. Tell us what to change.
+            Our checks found a statement in this answer that TSI&rsquo;s records do not support, so you can&rsquo;t approve it here. {clearedBy ? `${clearedBy} fixes it in Signet` : "The person who sent you this link fixes it in Signet"}. Tell us what to change.
           </p>
           <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" onClick={() => setWrong(true)}>
             Tell us what to change

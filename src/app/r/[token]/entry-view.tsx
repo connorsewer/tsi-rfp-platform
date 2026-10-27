@@ -414,7 +414,7 @@ export function ReviewEntry({
         <ReplyBar
           line={
             blocked
-              ? `${blocked === 1 ? "One statement" : `${blocked} statements`} in this answer can't be made. ${firstName(requester)} must fix ${blocked === 1 ? "it" : "them"} before anyone can approve the answer.`
+              ? `${blocked === 1 ? "One statement in this answer is" : `${blocked} statements in this answer are`} not supported by TSI's records. ${firstName(requester)} must fix ${blocked === 1 ? "it" : "them"} before anyone can approve the answer.`
               : "Is this answer correct?"
           }
           act={blocked ? "Say what to change" : "Review this answer"}
