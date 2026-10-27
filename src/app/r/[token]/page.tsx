@@ -76,7 +76,7 @@ function PacketIndex({ db, packet, entries }: { db: Db; packet: string; entries:
       </header>
       <p className="text-body text-pretty">
         {recheck
-          ? "These library answers are due for their periodic recheck. Open each one: approve it if it still holds, or edit it if something changed. Each takes a minute."
+          ? "These library answers are due for their periodic recheck. Open each one: approve it if it is still correct, or edit it if something changed. Each takes a minute."
           : `${ask ? `${ask} ` : ""}Open each one: approve it if it holds, or edit it if something needs to change.`}
       </p>
       <Card id="entries-h" title="Entries" meta={`${done} of ${entries.length} done`}>

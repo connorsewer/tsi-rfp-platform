@@ -1,4 +1,5 @@
 import path from "node:path";
+import { applyFills, hasLost, planFills } from "@/lib/text/lost-letters";
 import { runPdfWorker, type PdfWorkerLimits } from "../text/pdf";
 import { OCR_ENGINE, ocrPdfPages, readOcrCache, writeOcrCache, type NotReadWhy, type OcrPage } from "./ocr";
 import { misplacedRuns, passagesFromPdfRuns, type PdfPageRuns } from "./pdf-layout";
@@ -86,13 +87,33 @@ async function readScans(filePath: string, all: PdfPageRuns[], opts: PdfReaderOp
   return { report, pages, picture, engine: true };
 }
 
+/** D-310: a ligature drawn with no Unicode comes over as U+FFFD; the file's words fill each gap that makes one sure word. */
+export function withLettersFilled<T extends { pages: PdfPageRuns[] }>(m: T): T {
+  if (!m.pages.some((p) => p.runs.some((r) => hasLost(r.str)))) return m;
+  // Each run is read after the one before it, so a gap at a run's start opens a sentence only after a full stop.
+  const runs = m.pages.flatMap((p) => p.runs);
+  const lead = new Map<PdfPageRuns["runs"][number], string>();
+  let before = "";
+  for (const r of runs) {
+    lead.set(r, !before || /[.!?]\s*$/.test(before) ? "" : "a ");
+    if (r.str.trim()) before = r.str;
+  }
+  const inContext = (r: PdfPageRuns["runs"][number]) => lead.get(r)! + r.str;
+  const plan = planFills(runs.map(inContext));
+  const fill = (r: PdfPageRuns["runs"][number]) => {
+    const text = applyFills(inContext(r), plan).text.slice(lead.get(r)!.length);
+    return text === r.str ? r : { ...r, str: text };
+  };
+  return { ...m, pages: m.pages.map((p) => ({ ...p, runs: p.runs.map(fill) })) };
+}
+
 /** Every PDF passage from the runs pdf.js reports, cut by position and font (`pdf-layout.ts`). */
 export function pdfReader(opts: PdfReaderOptions = {}): LayoutReader {
   const scans = opts.scans ?? scanReadOn();
   return {
     name: PDF_LAYOUT_READER,
     async read(filePath: string): Promise<PassageRead> {
-      const m = await runPdfWorker<{ pages: PdfPageRuns[]; page_count: number; capped: boolean }>(WORKER, filePath, opts.limits);
+      const m = withLettersFilled(await runPdfWorker<{ pages: PdfPageRuns[]; page_count: number; capped: boolean }>(WORKER, filePath, opts.limits));
       const scanned = scans ? await readScans(filePath, m.pages, opts) : undefined;
       const pages = scanned?.pages ?? m.pages;
       const passages = passagesFromPdfRuns(pages);

@@ -279,8 +279,8 @@ export function ExpertPageLink({ db, page, token, entry, doc = null }: { db: Db;
         </p>
         <p className="text-meta text-pretty text-tertiary">
           Everything TSI asks you, on any RFP, comes to this one link, so keep it. Open each item and reply in your own
-          words. No account is needed. Only TSI sees your replies, and nothing here reaches the buyer. The date moves out
-          each time TSI sends you more.
+          words. No account is needed. Only TSI sees your replies, and nothing here reaches the buyer. Each time TSI sends you
+          more, the end date moves later.
         </p>
       </header>
       {waitingOn.map((s) => (
@@ -297,7 +297,7 @@ export function ExpertPageLink({ db, page, token, entry, doc = null }: { db: Db;
         </Card>
       ))}
       {!waitingOn.length && (
-        <Notice level={2} title="You're all caught up.">
+        <Notice level={2} title="Nothing is waiting for you.">
           Anything TSI sends you next shows here.
         </Notice>
       )}
