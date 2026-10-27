@@ -1466,7 +1466,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   drafts.push(...remind.acts);
 
   // "Mine": the RFP's lead, owner or a writer on it, the person's own acts (marked where they're made), or the keeper's upkeep.
-  const leads = new Map(rfps.map((r) => [r.rfp_id, isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe)] as const));
+  // With sign-in off the viewer is the team queue, which is on every RFP, so its acts there are its own (local and demo runs).
+  const team = viewer.ids.includes(TEAM_QUEUE);
+  const leads = new Map(rfps.map((r) => [r.rfp_id, team || isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe)] as const));
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
   return drafts
     .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role))
