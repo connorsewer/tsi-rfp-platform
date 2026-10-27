@@ -795,11 +795,12 @@ export function RequirementsView({
                     )}
                   </TableCell>
                   {/* Narrow panes wrap the whole requirement instead of cutting it to a few words; wide ones keep one line and the detail holds the rest. */}
-                  <TableCell stack="body" className="max-w-0 @2xl:whitespace-nowrap">
-                    {/* The words keep 12rem before a mark sits beside them: in a narrow column the marks wrap under the words, never squeeze them out (Nikki, Oakland CC). */}
+                  <TableCell stack="body" className="max-w-0">
+                    {/* The words keep 12rem before a mark sits beside them: in a narrow column the marks wrap under the words, never squeeze them out (Nikki, Oakland CC). The column is its own container, so a column squeezed by the panes beside it (under 20rem, about 30 letters) shows three lines, not a few letters. */}
+                    <span className="@container/req block">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("min-w-0 flex-1 basis-48 text-pretty @2xl:truncate max-sm:line-clamp-3", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>
+                      <span className={cn("min-w-0 flex-1 basis-48 text-pretty max-sm:line-clamp-3 @max-[20rem]/req:line-clamp-3 @max-[20rem]/req:hyphens-auto @2xl:@min-[20rem]/req:truncate", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>
                         {r.text}
                         {/* A heading's marks go on a quiet line under its title, so neither cuts the other at any width. */}
                         {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || (r.goes && r.goes.from !== "file" && r.goes.value !== "word")) && (
@@ -823,9 +824,10 @@ export function RequirementsView({
                       {/* D-243: where the answer goes, only on a row going somewhere other than our Word response. */}
                       {r.kind !== "heading" && <PlaceMark goes={r.goes} />}
                       {/* D-261: a heading that won't go in the table of contents says so, after its title above. */}
-                      <LibraryMark library={r.library} />
+                      <LibraryMark library={r.library} className="@max-[20rem]/req:shrink" />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
                       {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Writer"}: ${r.owner.name}`} size="sm" className="self-center" />}
+                    </span>
                     </span>
                   </TableCell>
                   {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}

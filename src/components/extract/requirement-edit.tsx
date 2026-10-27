@@ -846,7 +846,7 @@ export function MovePicked({ rfpId, ids, headings, move, unmove, onDone }: { rfp
           <DropdownMenuGroup>
             <DropdownMenuLabel>{`Move ${ids.length === 1 ? "the row" : `${ids.length} rows`} to the end of:`}</DropdownMenuLabel>
             {choices.map((h) => (
-              <DropdownMenuItem key={h.id} onClick={() => go(h.id)} style={{ paddingLeft: `${0.5 + ((h.heading_level ?? 1) - 1) * 1}rem` }}>
+              <DropdownMenuItem key={h.id} onClick={() => go(h.id)} className="pointer-coarse:min-h-11" style={{ paddingLeft: `${0.5 + ((h.heading_level ?? 1) - 1) * 1}rem` }}>
                 <span className="truncate">{headingLine(h)}</span>
               </DropdownMenuItem>
             ))}

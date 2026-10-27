@@ -43,9 +43,10 @@ export interface MovePlan {
   levels: LevelChange[];
 }
 
-const named = (r: Pick<Requirement, "source_label" | "ordinal">) => r.source_label ?? `#${r.ordinal + 1}`;
 /** A heading as the menu and the toast name it: its number and words, clipped. */
 export const headingName = (h: Pick<Requirement, "requirement_text" | "source_label">) => clipAtWord(headingWords(h), 60);
+/** A row as the toast names it: a heading by its words, any other row by its label or "#N". */
+const named = (r: Pick<Requirement, "source_label" | "ordinal" | "kind" | "requirement_text">) => (isHeading(r) ? headingName(r) : (r.source_label ?? `#${r.ordinal + 1}`));
 
 /** Every row of the RFP, removed ones too, in the order the list reads, with the order they were written. */
 function allRows(db: Db, rfp_id: string): Row[] {
@@ -71,23 +72,23 @@ export function planMove(db: Db, input: { rfp_id: string; requirement_ids: reado
   const all = allRows(db, input.rfp_id);
   const live = all.filter((r) => r.status !== REMOVED_STATUS);
   const under = live.find((r) => r.requirement_id === input.under);
-  if (!under) return "That heading is gone. Reload and try again.";
+  if (!under) return "That heading is gone. Reload the page and try again.";
   if (!isHeading(under)) return "Rows move under a heading. Pick a heading.";
-  if (ids.includes(under.requirement_id)) return "A heading can't move under itself. Unpick it, or pick another heading.";
+  if (ids.includes(under.requirement_id)) return "A heading cannot move under itself. Clear its tick, or choose another heading.";
   const picked = new Set(ids);
   const moved = live.filter((r) => picked.has(r.requirement_id));
-  if (moved.length !== ids.length) return "One of those rows is gone. Reload and try again.";
+  if (moved.length !== ids.length) return "One of those rows is gone. Reload the page and try again.";
   const inside = headingPaths(live).get(under.requirement_id)?.find((h) => picked.has(h.requirement_id));
-  if (inside) return `${headingName(under)} sits under ${headingName(inside)}, which you picked. A heading can't move under its own rows. Pick a heading outside it.`;
+  if (inside) return `${headingName(under)} sits under ${headingName(inside)}, which you picked. A heading cannot move under its own rows. Choose a heading outside it.`;
 
   // A heading moved with the rows goes one level under the heading, the moved headings keeping their levels among themselves.
   const movedHeadings = moved.filter(isHeading);
   const top = Math.min(...movedHeadings.map(levelOf));
   const shift = movedHeadings.length ? Math.max(levelOf(under) + 1 - top, 0) : 0;
   const deepest = HEADING_LEVELS[HEADING_LEVELS.length - 1];
-  if (movedHeadings.length && levelOf(under) >= deepest) return `${headingName(under)} is a level ${deepest} heading, the deepest there is, so a heading can't go under it. Unpick the headings, or pick a heading higher up.`;
+  if (movedHeadings.length && levelOf(under) >= deepest) return `${headingName(under)} is a level ${deepest} heading, the deepest there is, so a heading cannot go under it. Clear the ticks on the headings, or choose a heading at level 1, 2 or 3.`;
   // Headings nested among the moved rows keep their nesting, so they can't sink past the deepest level.
-  if (Math.max(...movedHeadings.map(levelOf)) + shift > deepest) return `The headings you picked nest too deep to go under ${headingName(under)}: Signet has ${deepest} heading levels. Pick a heading higher up, or move fewer levels of headings.`;
+  if (Math.max(...movedHeadings.map(levelOf)) + shift > deepest) return `The headings you picked nest too deep to go under ${headingName(under)}: Signet has ${deepest} heading levels. Choose a heading at a higher level, or move fewer levels of headings.`;
   const levelAfter = new Map(movedHeadings.map((h) => [h.requirement_id, levelOf(h) + shift] as const));
   const levels: LevelChange[] = movedHeadings.flatMap((h) => (levelAfter.get(h.requirement_id) === levelOf(h) ? [] : [[h.requirement_id, h.heading_level, levelAfter.get(h.requirement_id)!] as LevelChange]));
 
@@ -118,7 +119,7 @@ export function planMove(db: Db, input: { rfp_id: string; requirement_ids: reado
     .map((r) => ({ ...r, ordinal: ordinalAfter.get(r.requirement_id) ?? r.ordinal, heading_level: levelAfter.get(r.requirement_id) ?? r.heading_level }));
   const placed = headingPaths(after);
   const outside = moved.find((r) => !placed.get(r.requirement_id)?.some((h) => h.requirement_id === under.requirement_id));
-  if (outside) return `${named(outside)} wouldn't sit under ${headingName(under)} there, so nothing moved. Pick the rows again without it.`;
+  if (outside) return `${named(outside)} would not sit under ${headingName(under)} there, so nothing moved. Choose the rows again without it.`;
   if (!ordinals.length && !levels.length) return `${moved.length === 1 ? `${named(moved[0])} is` : "They are"} already at the end of ${headingName(under)}.`;
   return { under, moved, ordinals, levels };
 }
@@ -201,7 +202,7 @@ export function unmoveRequirements(db: Db, principal: Principal, input: { rfp_id
     .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.batch), eq(workflow_events.event_type, "requirement.moved")))
     .orderBy(desc(workflow_events.sequence))
     .get() as WorkflowEventRow | undefined;
-  if (!e) return { ok: false, message: "There's no move to undo." };
+  if (!e) return { ok: false, message: "There is no move to undo." };
   const undone = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)

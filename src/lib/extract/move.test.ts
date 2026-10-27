@@ -77,15 +77,15 @@ describe("moveRequirements", () => {
     const move = (rows: string[], under: string) => moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: rows, under, actor_id: "nikki.parker" }).message;
     expect(move([], s.answers.requirement_id)).toBe("Pick the rows to move first.");
     expect(move(ids(s.experience), s.introQ.requirement_id)).toBe("Rows move under a heading. Pick a heading.");
-    expect(move(ids(s.answers, s.experience), s.answers.requirement_id)).toBe("A heading can't move under itself. Unpick it, or pick another heading.");
+    expect(move(ids(s.answers, s.experience), s.answers.requirement_id)).toBe("A heading cannot move under itself. Clear its tick, or choose another heading.");
     expect(move(ids(s.trainingQ), s.training.requirement_id)).toBe("C is already at the end of 3.0 Training and Implementation.");
-    expect(move(["nope"], s.answers.requirement_id)).toBe("One of those rows is gone. Reload and try again.");
+    expect(move(["nope"], s.answers.requirement_id)).toBe("One of those rows is gone. Reload the page and try again.");
     s.db.update(requirements).set({ heading_level: 4 }).where(eq(requirements.requirement_id, s.training.requirement_id)).run();
-    expect(move(ids(s.intro), s.training.requirement_id)).toBe("3.0 Training and Implementation is a level 4 heading, the deepest there is, so a heading can't go under it. Unpick the headings, or pick a heading higher up.");
+    expect(move(ids(s.intro), s.training.requirement_id)).toBe("3.0 Training and Implementation is a level 4 heading, the deepest there is, so a heading cannot go under it. Clear the ticks on the headings, or choose a heading at level 1, 2 or 3.");
     // 5.0 holds 1 Agency Qualifications at level 3: under a level 3 heading the pair would need levels 4 and 6.
-    expect(move(ids(s.specs, s.quals), s.method.requirement_id)).toBe("2 Collection Methodology sits under 5.0 Project Specifications, which you picked. A heading can't move under its own rows. Pick a heading outside it.");
+    expect(move(ids(s.specs, s.quals), s.method.requirement_id)).toBe("2 Collection Methodology sits under 5.0 Project Specifications, which you picked. A heading cannot move under its own rows. Choose a heading outside it.");
     s.db.update(requirements).set({ heading_level: 3 }).where(eq(requirements.requirement_id, s.answers.requirement_id)).run();
-    expect(move(ids(s.specs, s.quals), s.answers.requirement_id)).toBe("The headings you picked nest too deep to go under 2.0 Answers to Detailed Questions: Signet has 4 heading levels. Pick a heading higher up, or move fewer levels of headings.");
+    expect(move(ids(s.specs, s.quals), s.answers.requirement_id)).toBe("The headings you picked nest too deep to go under 2.0 Answers to Detailed Questions: Signet has 4 heading levels. Choose a heading at a higher level, or move fewer levels of headings.");
     expect(s.db.select().from(workflow_events).all()).toHaveLength(0);
     expect(planMove(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.experience), under: s.answers.requirement_id })).toMatchObject({ moved: [{ requirement_id: s.experience.requirement_id }] });
   });
