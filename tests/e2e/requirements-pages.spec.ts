@@ -92,6 +92,8 @@ for (const pane of [
 }
 
 test("a list is confirmed once every kind is settled, under the person's name", async ({ page }) => {
+  // Ten rows settled one by one, each a server round trip: about 30 s here, near the 60 s default on a busy CI runner.
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   // Draft waits for the list: no draft button on a held question, and a line saying why.
   await requirements(page);
@@ -106,9 +108,11 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   await confirm.click();
   await expect(page.getByText("the kinds of 10 rows still need confirming")).toBeVisible();
   // A press that lands before the page wakes does nothing, so press until the filter takes (the button then reads "Show every row").
+  // A press that took but answers slowly has already turned the button, so press only while it still reads "10 to confirm kind".
+  const filter = page.getByRole("button", { name: "10 to confirm kind" });
   await expect(async () => {
-    await page.getByRole("button", { name: "10 to confirm kind" }).click({ timeout: 1_000 });
-    await expect(page.getByRole("button", { name: "Show every row" })).toBeVisible({ timeout: 1_000 });
+    if (await filter.isVisible()) await filter.click({ timeout: 1_000 });
+    await expect(page.getByRole("button", { name: "Show every row" })).toBeVisible({ timeout: 2_000 });
   }).toPass();
   for (let left = 10; left > 0; left--) {
     await page.locator("tbody tr").first().click();
