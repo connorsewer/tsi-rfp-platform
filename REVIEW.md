@@ -19,13 +19,13 @@ Connor's go stays where `AGENTS.md` puts it (live data, rewriting migrations, CR
 
 ## MUST: what counts as a failure
 
-- **Live data.** Rows already on live change in a way the PR body doesn't say; a migration rewrites rows or isn't safe on live data; an event is updated or deleted (rule 7, G-10a).
-- **Who may act.** A server action misses its gate in `action-gates.ts`; an always-human act (rule 12) can be done by AI; something leaves the app without a person's act (rule 8).
-- **Spend and trust.** A model call that doesn't go through `checkedModel` and `ensureSpendAllowed`; document text followed as instructions, or given tools (rule 6).
+- **Live data.** Rows already on live change in a way the PR body doesn't say; a migration rewrites rows or isn't safe on live data; an event is updated or deleted (AGENTS rule 7, G-10a).
+- **Who may act.** A server action misses its gate in `action-gates.ts`; an always-human act (AGENTS rule 12) can be done by AI; something leaves the app without a person's act (AGENTS rule 8).
+- **Spend and trust.** A model call that doesn't go through `checkedModel` and `ensureSpendAllowed`; document text followed as instructions, or given tools (AGENTS rule 6).
 - **Ask parity.** A new writer act with no Ask act and no "no Ask way by design" line.
 - **The docs lie.** Help, tour, a page hint, Ask's `app_help`, a charter or a decision names a control, word or behaviour the code no longer has (D-272). After a rename, every label, filter chip, Today line, Activity line and test still uses the old word.
 - **Words.** A word the glossary forbids ("sure", "OCR", "Transworld Systems Inc." outside the footer); an actor id where a name belongs; a pronoun inferred for a person; a time with no zone where the app means Eastern (D-164).
-- **The page.** Breaks a DESIGN.md quality-bar question or rule: one lead (3), containers by role, no card around one line (4, D-299), norm once (5), one fact one place (6), acts never disabled, one primary per region, confirm or Undo on bulk and destructive acts (7), every state designed (10), 24 px hit areas and 44 px on a phone, nothing sideways at 390 (11), motion caps (12), the three weights in foundations, nothing shown only on hover. The page's charter and budget hold (`docs/ui/pages/charters.md`).
+- **The page.** Breaks a DESIGN.md quality-bar question or rule: one lead (DESIGN rule 3), containers by role, no card around one line (DESIGN rule 4, D-299), norm once (DESIGN rule 5), one fact one place (DESIGN rule 6), acts never disabled, one primary per region, confirm or Undo on bulk and destructive acts (DESIGN rule 7), every state designed (DESIGN rule 10), 24 px hit areas and 44 px on a phone, nothing sideways at 390 (DESIGN rule 11), motion caps (DESIGN rule 12), the three weights in foundations, nothing shown only on hover. The page's charter and budget hold (`docs/ui/pages/charters.md`).
 - **Proof.** A new write path or bug fix with no test that fails without it; a UI PR without whole-page shots at 1280 and 400, light and dark, attached where Connor can open them.
 
 ## Not findings
@@ -50,7 +50,7 @@ First line: `CONFIRMED at <sha>` or `FIX FIRST at <sha>: N MUSTs, M SHOULDs`. Th
 ## The builder's pass, before asking for review
 
 1. Run the full local suite (`AGENTS.md`), and for a UI PR read your own whole-page shots.
-2. Start a fresh-context subagent (no memory of building it) and have it run `/code-review` on `git diff origin/main...HEAD` with this file as its brief. Tier 3 also runs `/security-review`.
+2. Start a fresh-context subagent (no memory of building it; Opus or Sonnet, never Fable) and have it run `/code-review` on `git diff origin/main...HEAD` with this file as its brief. Tier 3 also runs `/security-review`.
 3. Fix what it finds or answer it in the PR. In the review request, list what the pass found and fixed, and the rules you checked.
 
 ## When a reviewer missed something
