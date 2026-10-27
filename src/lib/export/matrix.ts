@@ -451,7 +451,7 @@ export interface PrintedMatrixRow {
  * D-298, part C. What the Word file prints for the compliance matrix, or null while the matrix is off.
  * Only included rows; only approved notes and a Comply a person set that still holds. Never a draft, an
  * unset or stale Comply, a hold line, or any gap or partial word: those stay on the matrix page, and
- * Submit's printed_matrix item holds the response until they're settled.
+ * Submit's printed_matrix item blocks Submit until they're settled.
  */
 export function printedMatrix(db: Db, rfp_id: string): { after_requirement_id: string | null; rows: PrintedMatrixRow[] } | null {
   const m = buyerMatrix(db, rfp_id);
