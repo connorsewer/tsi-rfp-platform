@@ -231,6 +231,10 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   destinations_confirm: { row: "the first row placed", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-261: how a heading prints lands on the heading's row.
   heading_print_set: { row: "the heading", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  // D-298: a matrix row's print tick and a link taken off land on the row; the switch is the RFP's, so nothing lights.
+  matrix_print: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
+  matrix_unlink: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
+  matrix_switch: null,
   // D-248: a read suggests places across the RFP, not on one row, so nothing lights; the rows show what it suggests.
   destinations_read: null,
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.

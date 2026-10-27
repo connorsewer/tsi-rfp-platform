@@ -10,6 +10,9 @@ import { sendTargets } from "@/lib/review/expert-document-targets";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { people } from "@/lib/domain/schema";
+import { matrixSettings } from "@/lib/export/matrix";
+import { switchMatrixAction } from "../drafting/matrix/actions";
+import { writingTeam } from "@/lib/write/owners";
 
 export const metadata = { title: "Requirements · Signet" };
 export const dynamic = "force-dynamic";
@@ -21,7 +24,10 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
   const { rfp_id } = await params;
   const canWrite = await seesRfpEdits(getDb(), rfp_id);
   // D-205: who an owner can be, as Draft's picker lists them: the signed-in person first.
-  const owners = canWrite ? [{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...getDb().select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all()] : [];
+  const you = { id: signed.actorId, name: `${signed.name} (you)`, department: null };
+  const owners = canWrite ? [you, ...getDb().select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all()] : [];
+  // D-302: a question's Writer comes from the writing team; an instruction's person and an expert can be anyone.
+  const writers = canWrite ? [you, ...writingTeam(getDb()).filter((p) => p.id !== signed.personId)] : [];
   // D-270: the files and sections sent whole to experts, and, for a writer, what Send to an expert can send.
   const docs = documentStatuses(getDb(), rfp_id).map((d) => ({
     id: d.document.expert_document_id,
@@ -37,6 +43,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
     finished_note: d.document.finished_note,
     closed_at: d.document.closed_at,
   }));
+  const matrix = matrixSettings(getDb(), rfp_id);
   return (
     <RequirementsView
       rfpId={rfp_id}
@@ -50,9 +57,11 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       confirmWords={canWrite ? confirmWordsAction : undefined}
       gated={draftHolds(getDb(), rfp_id)}
       people={owners}
+      writers={writers}
       // A viewer sees the list without the acts (the acts refuse a viewer anyway).
       edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, join: joinWithNextAction, split: splitRowAction, unsplit: unsplitRowAction, joinRows: joinRowsAction, unjoinRows: unjoinRowsAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, markGate: markGateAction, unmarkGate: unmarkGateAction, gateCategory: gateCategoryAction, askExperts: askGateExpertsAction, place: setDestinationAction, confirmPlaces: confirmDestinationsAction, readPlaces: readPlacesAction, unreadPlaces: undoReadPlacesAction, unconfirmPlaces: undoConfirmPlacesAction, printHeading: setHeadingPrintAction }}
       emailOn={canWrite && emailOn(getDb())}
+      matrix={{ on: matrix.on, after: matrix.after?.label ?? null, ...(canWrite ? { switchOn: switchMatrixAction } : {}) }}
       experts={canWrite ? { targets: sendTargets(getDb(), rfp_id), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
     />
   );

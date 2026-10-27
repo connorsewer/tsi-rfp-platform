@@ -41,6 +41,7 @@ import type { ActKind } from "@/lib/today/acts";
 /** One Lucide icon per act kind (DESIGN.md Iconography). Waiting items show the person instead. */
 export const ACT_ICON: Record<ActKind, LucideIcon> = {
   assign_owner: UserRound,
+  assign_writers: UserRound,
   confirm_fields: ListChecks,
   decide_gates: Scale,
   record_decision: Scale,

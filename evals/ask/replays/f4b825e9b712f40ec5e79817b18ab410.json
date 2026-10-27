@@ -1,0 +1,73 @@
+{
+ "key": "f4b825e9b712f40ec5e79817b18ab410",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_035b67239fe3abbc006ae062fcdd7c87d1a2d9918fffa28b1d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035b67239fe3abbc006ae062fcdd7c87d1a2d9918fffa28b1d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_035b67239fe3abbc006ae062fcdd7c87d1a2d9918fffa28b1d",
+   "delta": "Lakeview’s outcome is already recorded as lost by Sadie Adams. [[/rfps/⟨id:1⟩/submission/debrief]] Fill in and press the card to record the outcome again under your name. It won’t change until you press it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_035b67239fe3abbc006ae062fcdd7c87d1a2d9918fffa28b1d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035b67239fe3abbc006ae062fcdd7c87d1a2d9918fffa28b1d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8033,
+     "noCache": 3,
+     "cacheRead": 7791,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8033,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cached_tokens": 7791
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8107
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_035b67239fe3abbc006ae062fc0e5887d1aa0f2d7ba3c1f9b7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

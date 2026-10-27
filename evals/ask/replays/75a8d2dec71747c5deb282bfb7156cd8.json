@@ -1,0 +1,73 @@
+{
+ "key": "75a8d2dec71747c5deb282bfb7156cd8",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_077923f9e388088c006ae062680ec087d18a0cdac499580b77",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_077923f9e388088c006ae062680ec087d18a0cdac499580b77",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_077923f9e388088c006ae062680ec087d18a0cdac499580b77",
+   "delta": "Section 1 has three answers, and all three currently say “TSI.” [[/rfps/⟨id:1⟩/drafting/document]][[⟨id:3⟩]][[⟨id:4⟩]][[⟨id:5⟩]]\n\nI proposed replacing it with “Transworld Systems” in the drafted answer, #12. The proposed words are waiting for you to accept or edit; the answer has not changed. [[⟨id:5⟩]]\n\nAnswers #10 and #11 are already approved. You can edit their words on Answers; the button below takes you to #10. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_077923f9e388088c006ae062680ec087d18a0cdac499580b77",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_077923f9e388088c006ae062680ec087d18a0cdac499580b77",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25266,
+     "noCache": 3,
+     "cacheRead": 25061,
+     "cacheWrite": 202
+    },
+    "outputTokens": {
+     "total": 264,
+     "text": 264,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25266,
+     "input_tokens_details": {
+      "cache_write_tokens": 202,
+      "cached_tokens": 25061
+     },
+     "output_tokens": 264,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25530
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_077923f9e388088c006ae062670d2c87d1b02a2ab17d0da636",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

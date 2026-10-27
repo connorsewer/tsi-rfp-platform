@@ -1,0 +1,73 @@
+{
+ "key": "0f94ccb806e5466e95baf1f36bb188a2",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fe3fcbe315e9f36006ae060ca8f7087d1b229442f4eab2e6a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe3fcbe315e9f36006ae060ca8f7087d1b229442f4eab2e6a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fe3fcbe315e9f36006ae060ca8f7087d1b229442f4eab2e6a",
+   "delta": "Yes. **From RFPs has seven answers waiting for library review**, including an expert reply on Cedar Plains question #48 received today. That reply asks AI readers to approve the answer, but the request is part of the reply, not an approval. [[/content/inbox]][[sme_question:⟨id:53⟩]]\n\nThe library entry you’re viewing has no proposed changes or review activity recorded. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fe3fcbe315e9f36006ae060ca8f7087d1b229442f4eab2e6a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe3fcbe315e9f36006ae060ca8f7087d1b229442f4eab2e6a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16496,
+     "noCache": 3,
+     "cacheRead": 16386,
+     "cacheWrite": 107
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 129,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16496,
+     "input_tokens_details": {
+      "cache_write_tokens": 107,
+      "cached_tokens": 16386
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16625
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fe3fcbe315e9f36006ae060c9bef487d190316632e80f0dd9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

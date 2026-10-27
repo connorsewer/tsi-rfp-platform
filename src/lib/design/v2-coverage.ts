@@ -27,6 +27,7 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "rfps/[rfp_id]/drafting/document": "v2",
   "rfps/[rfp_id]/drafting/changes": "v2",
   "rfps/[rfp_id]/drafting/proposal": "v2",
+  "rfps/[rfp_id]/drafting/matrix": "v2",
   "rfps/[rfp_id]/review/final-qa": "v2",
   "rfps/[rfp_id]/export": "v2",
   "rfps/[rfp_id]/submission": "v2",

@@ -45,7 +45,7 @@ const TAB =
  */
 /** Fold steps, least first: 1 readings to icons, 2 stage counts, 3 stage labels. */
 const MAX_FOLD = 3;
-export function StageBar({ rfpId, facts, counts, status, background = [] }: { rfpId: string; facts: StageFacts; counts: SubCounts; status?: React.ReactNode; background?: readonly string[] }) {
+export function StageBar({ rfpId, facts, counts, status, background = [], has = {} }: { rfpId: string; facts: StageFacts; counts: SubCounts; status?: React.ReactNode; background?: readonly string[]; /** Views most RFPs don't have (`SubView.only`), shown while the RFP has them. */ has?: { matrix?: boolean } }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const rest = pathname.split("/").slice(3).filter(Boolean);
@@ -125,7 +125,8 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
         {status}
       </div>
     ) : null;
-  const views = active && active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null;
+  const subs = active?.sub.filter((v) => !v.only || has[v.only] || v === activeSub) ?? [];
+  const views = active && subs.length > 1 ? { label: `${active.label} views`, items: subs } : null;
   return (
     <>
       {/* D-285: on a phone the stages scroll away with the header; where the stage has no views row they stay at the top instead. */}

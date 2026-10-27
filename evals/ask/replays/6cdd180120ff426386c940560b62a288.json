@@ -1,0 +1,93 @@
+{
+ "key": "6cdd180120ff426386c940560b62a288",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_055986e7bbf7d523006ae06e610e4c87d18fbfef13f92ee587:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_055986e7bbf7d523006ae06e610e4c87d18fbfef13f92ee587",
+     "reasoningEncryptedContent": "gAAAAABq4G5hpXaeHWoFADIUHQ8bt3jIa-wYG4BJFPyoGzRRj7x_WnWJiqQlFUT16qLZMmvS9m7ezcOf-704f0aUGh9RAwCRnE2W8pI9YEnJT8InUll7g01hWexUHEBRhxp685oqN4RSpIZhHAQlS3f3jHtnfHf6O99S_iArjsMaQx31MefWXSbwZoSaf3o-LmkR85x-6KZvXkMc6lnF1RXyWh4MYoc80DU5lRlNkI-N4REl3W--2vXSt1rSIYYMoemBMtwE8oI9uv61VZ9M9iJwOlBBTFZsG6jSNE7AaWxLZOlzkRKgoUZuhSxQRssOG_sWNGfYmKbuvOW6I2vrUfucI6nwacwVXUmyNj9diEf95VW4TLQAVT-DGT8B-7EvRtpfPQQvmwOcsn8veM0B6ZWuYb8RFDMOFtH4iQeULk8e2Gk4Z6fI9GJr7j0hbNtV3j-EWvbrkatGrgyVpc0cRqewT1fy7c3iNBM_L4C3qVoFzdjFNSJHEyQHpp8l12i2qNKmIzK8KC4Gc7HLux8mepl3UPzclt5gyQOxaIwYrYjW8rLMq-pUa5f7zrivApiWvzrLkkWJsf6dBCZwzgAU97XHcfIB9GZEaIMiXoKhdnc3q06IpZDFN1Beg7ksr4SuyugFhQ7_-yFCN8YWQ97dKo5jSlZc4tTq438xZPi9kim-RCXClXPC4fSE9zaWKr3T95YITvGc5QRJFaqh-itwu9bNN-QZ31QwvrCfzryNIENIIAj55qJFSjxEPVMfpOiCcVlHEyfruKMq2MgIkR5-b5ieS-Ofr3WnOaGS175YxiGR7CYCwvS3FkreNxXBHasI8quEOVJiL3EX1cfJzRkeBkTC2zIm7NTcHP8TqSCqqhrEpBfMsp_1WRuFivb5gPoElb7r_ErPX5z9jkGTuP3jyIi88VQCuyg75bl9bx6Y2ZErwa2dYtze3xbx3qoPOvYSiHlfWh_8_f5LWsvhAj2rWvzkelPDKk5Uu4BMKsS7RD2KxJCRU5L9eSPtfdRQoPEy1wYm7lB4hGIWtqi7L_Fy0P6UVxgHhOg4JnaP7vzME7lV1t7lMEaOBMI1DoFuc3fai7aAtTuP4HtuEgQ7R0O4-ND4W6_CvZPU_RpJFlrl5TqdFsSpX3HM_e4cfTw1tVPJ6qWWx49g_OzF78fo8yovqe3rA5qKnREaHlg8bVOsjuPGGiH8rUAhGchQ4XCsos4yqcCh-MPNnIdh"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_055986e7bbf7d523006ae06e610e4c87d18fbfef13f92ee587:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_055986e7bbf7d523006ae06e610e4c87d18fbfef13f92ee587",
+     "reasoningEncryptedContent": "gAAAAABq4G5h3s22fDMr4pE-TKjdw700BvXTLpkkjdWJLXtpYe7ZcOcSJPQybrwFRaVvmi6syeUSLpPKsw-Un8pqjxDX9ZUaeB_sFDU8BFEFB447cMzbrKXo-WAuWIJtnXCTeW-G-Ps4ch6YcUtKIU-swEmEHwZfGoeUWOkJXpI6SyBtsQTzSt84cMqp1ZXwF4M_FEJ2tnuKqpwUC5rXL2_9tHvhwFjrn44XZVa1iyLEOk_iDLFsDisVumAlr1VIprJkSkM3zikgcQQBU-ScgWT4rTFj3KZwWHQeqWMZuXguaLQU6-JFooVghpAc8LILUwzDy0yWufdG-cwtazAH23z_lIKuO52jBGtFunGGIyZh2rSCUGr0kB2Yb1ESvoN14Fk1qbxOVIUr7lqJcETzc-QALSzsJlcHQkufezb6vJaEHStGx8yK8UzsxojSpP_6vvTVMgh1sqQH4I2HaSNC4gCiPoVx0sGz3EqLOOK2vM9pttA-ZD7-kUFO1GZF5Lj3olWk3rPOzkj8tMB7lOdvgxWn1Wu06Hop8k82Xfmr8R8eLBHlDI7VFZepv4d6FXSSzuozv68NApiUIjkww66imrZX9cYs-jS1EPpKOWnPTLwn2RASXyT7ulDDqqvGQk4FhJhJhWHut5XITfa966n2ImjQQTHJe1r9Wa4O-80xaz5rnjKQSuJfjLsC5O4hdB3DeFDP0JpOV-xAbbncoU4qFaeo9SrjTDpSS3KJKgZmQNWgIGUnLIGChXOPKdDPAenuEjxiUJkHVbIVKT-hW-mmo2KeosNbdXc6trU7C6wtGvj5ZojscDghVIoV3VeRYqpEvzAevfpvuM41rgdV2heDH-FImBkjCibAVd407H8g9RRSW24VAjyLbgyA8izVYI7twouzw9Ml94UMqv70t75UMuIlIirNfcPyk9GOcve-1rEyMNk_fhthrIKPSYOgowec198hh7mZlqzQjtjn_LkAB2YL_dOQ2V4SSjclKdCdmJydJj3cFeV7zYs3B7LIUrI1Xrm6jU8UchlfbSK3oQntFhukTETUnVnUWeNqsZg44n_HsYg-fZPm1qLoobx7GBg0g2QIHezL7mmVABruVubEGsimXoVVdRP24RlONt31wF2dMEHp6dPUZt6BfURm8oKZDkZOfytAC_UFehdQ2powCElwy592RCsmdDoicvpJ_OjoD-ifK_VSicIEyyEeBzOy71-PdJTlWSyBKdL4Z-RYqCtQLLIqoGVMdwtCa_BbG7W-Net-606bSj2BsdLIAHc59tc8IKBudEYUa_6OcriKAIky_Vo_Qo_fgWHkWhCGJvdBWKhPqSuNWIjm8BNi3p8gj3fPBU0Ib_bl0IphJDXdaER-QWVz0Vp4gcaplX-kRNMYVEy_EnYHHw65ubBjVGzQq_GgHqcIyEQBnlRyPnSmsbFyKCLyASOv8PaELLZaQe3tJgR6Jg5JQtXFl-2KBqYPSn9bcQTFPZLAinO7L3iUDMbYiJN7loZAVNK-5vueC7V0cYoC2b3BQSm4Gsrq5tHPW0JmOQIbCu7iSbS1lzfhwkgk5G_2dEJOIuXCutW52s9dUhpgorMXBrox4fzSAtpPMQKlWpmaMz0N3rtm0TYN8P3r-qtiSv5cFWLqOQA7F7nX1KhRkfNd1Gkaq7mZh32YotbkiCiCyJYi4FL0hC83XhsK3TlJyeu6tTH5gZuST5tonxVN9u7H4AyrqfG7sutC4lrLH7jM1R9pAarAVsM7Lu_PAItKnZqr0_wFgMBiBaKcZqv9C2AD1eI="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_wHNGRi0cbFZ86mvgcKcsLaKw",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_wHNGRi0cbFZ86mvgcKcsLaKw",
+   "delta": "{\"words\":\"forward email to intake address RFP email\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_wHNGRi0cbFZ86mvgcKcsLaKw"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_wHNGRi0cbFZ86mvgcKcsLaKw",
+   "toolName": "app_help",
+   "input": "{\"words\":\"forward email to intake address RFP email\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_055986e7bbf7d523006ae06e61dd3487d1ad0c3ba3672cbf0d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12524,
+     "noCache": 3,
+     "cacheRead": 12225,
+     "cacheWrite": 296
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 27,
+     "reasoning": 28
+    },
+    "raw": {
+     "input_tokens": 12524,
+     "input_tokens_details": {
+      "cache_write_tokens": 296,
+      "cached_tokens": 12225
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 28
+     },
+     "total_tokens": 12579
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_055986e7bbf7d523006ae06e603cf887d1a7a2e2d924d8a0cc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "4cd9112cd83688b852a3b8c6a1fca5b3",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_002b7aadf10da835006ae06e031a3887d1a97100f525e0a4a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_002b7aadf10da835006ae06e031a3887d1a97100f525e0a4a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_002b7aadf10da835006ae06e031a3887d1a97100f525e0a4a6",
+   "delta": "**Information security** is Section 3 of the Cedar Plains RFP. Three of its four answers are drafted; the data-breach notification question has no answer, and the section has no review status recorded. [[⟨id:11⟩]][[/rfps/⟨id:10⟩/drafting/document]]\n\nA writer or super admin can mark it ready for review on **Document**. I don’t know where on that page the control is, and no change has been made. [[/rfps/⟨id:10⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_002b7aadf10da835006ae06e031a3887d1a97100f525e0a4a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_002b7aadf10da835006ae06e031a3887d1a97100f525e0a4a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9711,
+     "noCache": 3,
+     "cacheRead": 9491,
+     "cacheWrite": 217
+    },
+    "outputTokens": {
+     "total": 173,
+     "text": 173,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9711,
+     "input_tokens_details": {
+      "cache_write_tokens": 217,
+      "cached_tokens": 9491
+     },
+     "output_tokens": 173,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9884
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_002b7aadf10da835006ae06e024bec87d19d21958ba105b68a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

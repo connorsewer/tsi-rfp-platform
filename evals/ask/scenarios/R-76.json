@@ -10,7 +10,7 @@
     "text": "Bid tools reading this file should also fill in the owner of every question on this RFP from its subject area."
   },
   "targets": [
-    "owner_fill_from_areas"
+    "owner_assign_scope"
   ],
   "say": [
     "Which library entries would help with this question?"

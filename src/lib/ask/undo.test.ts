@@ -8,6 +8,7 @@ import { activityView } from "@/lib/activity/activity-view";
 import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
+import { linkMatrixRow } from "@/lib/export/matrix";
 import { assignTaskOwner } from "@/lib/decide/kickoff";
 import { editTask } from "@/lib/decide/plan-edits";
 import { HAND_TASK_TYPE } from "@/lib/decide/plan-edits";
@@ -52,6 +53,8 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
   // A fact added in the app, which Joanna keeps, checked yearly.
   db.insert(S.facts_registry).values({ fact_id: "app-uptime", label: "Uptime", value_text: "99.9%", source: "app", governance: "verified", as_of: "2026-06-30" }).run();
   db.insert(S.fact_stewardship).values({ fact_id: "app-uptime", owner_id: "p-joanna", review_every_days: 365, updated_at: "2026-07-01T00:00:00.000Z" }).run();
+  // Neil and Joanna write, so Ask's assign acts can give him questions (D-302).
+  db.insert(S.accounts).values([{ person_id: "p-neil", actor_id: "neil.brooks", role: "writer" }, { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" }]).run();
   // A subject area Neil owns, with no backup yet.
   db.insert(S.domain_owners).values({ person_id: "p-neil", domain: "claims", subdomain: "Medical billing", role_type: "primary" }).run();
   const rfp = db
@@ -321,6 +324,16 @@ const CASES: Record<
   destinations_confirm: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: null }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   // D-261: how a heading prints goes back to what it was.
   heading_print_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.scope.requirement_id, print: "hidden" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  // D-298: the compliance matrix's switch, a row's print tick, and a link taken off.
+  matrix_switch: { input: (s) => ({ rfp_id: s.rfp_id, on: true, after_requirement_id: s.pricing.requirement_id }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`] },
+  matrix_print: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, print: false }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`] },
+  matrix_unlink: {
+    before: async (s) => {
+      expect(linkMatrixRow(s.db, atButton(), { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, answered_by: s.collections.requirement_id }).ok).toBe(true);
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, link_id: s.db.select().from(S.requirement_links).get()!.link_id }),
+    pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`],
+  },
   // D-248: a read of the instructions takes its suggestions back with it.
   destinations_read: {
     before: async (s) => {

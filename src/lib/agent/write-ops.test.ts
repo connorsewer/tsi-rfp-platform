@@ -693,6 +693,7 @@ describe("the log says the agent did it, under the call's correlation id; a pers
   it("set_question_owner: the whole batch under the call's id", async () => {
     const { db, ctx, rfp, question } = seed();
     const maya = db.insert(S.people).values({ name: "Maya Chen" }).returning().get();
+    db.insert(S.accounts).values({ person_id: maya.person_id, actor_id: "maya.chen", role: "writer" }).run();
     const [q1, q2, q3] = [1, 2, 3].map((n) => question(rfp.rfp_id, n));
     const r = (await runOp(ctx, "set_question_owner", { rfp_id: rfp.rfp_id, requirement_ids: [q1.requirement_id, q2.requirement_id], owner_id: maya.person_id })) as { ok: true; correlation_id: string };
     expect(r).toMatchObject({ ok: true, changed: 2 });

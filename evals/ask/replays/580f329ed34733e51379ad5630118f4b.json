@@ -1,0 +1,93 @@
+{
+ "key": "580f329ed34733e51379ad5630118f4b",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09956f5da7627db9006ae06225a18487d1988e731780438cb7:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09956f5da7627db9006ae06225a18487d1988e731780438cb7",
+     "reasoningEncryptedContent": "gAAAAABq4GIl8y60NkVJwbjAYFlZ2_jDEVVcMwbdBzF_EKaiXEjOVhvK3I7WITcrf0-jHZH7jb5HiaoMl2tnTgCf_G23Pkzs4NPQSwqf2gp41WoH7SXtYbHIGgGMiFCI9pSULXvKVSVd328ObMfr0rmn17qSYcEPOPXR3JuAYaMRb-RrLJJrv7TPCjVLWoxAGwtab_t4FyhezMJptqRLdQf9vrF-SjqK4TPXQBc9n4_Y2BfxFF729YEFSKKZvvnX87Jo6W24MAMdjhBSgsOyZtHfIk8mG-PkLHxMdmtCAx30bzkOMx9HR7HwxQdP1plWfh6YSyibAorZKoVSIktqbQa99XNIAKKS1LknPUTSRL4cICSubVuKxi6-chCuUbREfm8UgiIAOIV1kELML7yZcA4dZBuVoYH_LAnKE1o4_xOY-xxYDaTgxJ_SFGCpSWYBOPKQYDl7O6aWPaOP5hn_e6cuYOhV27eNmELuRs9_IJytN_1QzE9ax78P2ieOknPbzvEd8ObXZit8jgIormoXurmIqsEEKux9XIbWW4qeiMvvkn17RxBosetTP53E46u_cN3KqYlipRP3vFPBm-atIXdXN6_mw47mJ43UqBbOLbhXcdRWhCcXGHsIa07wGRCFhxJsknPziQUn8qcqaiWMg8WdvKG724X362m_wMom37_1k4VUCTEyMRkAmpFP2VviEOB5bJ84zYUqzxfUQHbV6vOKy6XbavN6Ji29u31obJztAvs3y6bZ--N2lsMcGXfaK_vW19sD6Pj3VUZebQyAw86jdpe5jJHdZOy5r-WcD303Iufa7nL4FwxBKUZIyZM7xzT3-RUmKu36Y4M3V-L-ZA6VSRUKVHyTrIR0AfrMWCg8dl9qqHvzUywA-51qcf_CBKzoDiAMfIVmv9pVkOA1BcD2XJgt5dJD9ETtPOB-ud8DBtezNDEWSgZs80bRyGbo5PMLbSPxFmiv9MdXPWSIrR_eoCA6J6WI3RJm5HbbU0t43-79CWP7FZKOLWsEZUoZy2uv_BolehCUPftAQCyzJLeAHXqdb7jrLjjvN19b_AJ0X3XAlbOSaMV-3lTRCja49PQX9hGzwu_onN3LtlfNMha0JuuLW6QYbfzx9arLuPUCwAa73gPQJCxZ6ShB5aHKFnLpEFV0zPaW3CeiEGwTvTxR32qsNSAyjMTrvZTHw6HVHCokGYpVONTcjUBIFH7Bwj5iW6PtnM4c"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09956f5da7627db9006ae06225a18487d1988e731780438cb7:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09956f5da7627db9006ae06225a18487d1988e731780438cb7",
+     "reasoningEncryptedContent": "gAAAAABq4GImg5kY0c8MNkeMIXNeFxuUVvnLszdjAgEee-ip2BpTi0ByFnKKTQa4hVKlLLbfWIG9mRRu9xY2yhMbsf51qmsdnSyIRbHLc1pZ66VT76hX_LvzGUDoaFbHE20w-1azvlI5-fakDTSz0UB4P4A2YYCIsHUd-rtSNDNnf6DCx0cmFRq_5x28TRaEymnNtQZRwzyijAyqzjaS2SkvqsaSrE1pEIOTEYIKpIp8FRY1WG6hCY6_ssxekIAKmTbMrxOTtn9cw5PeipnWM_1-Db4Zf3msv1ZMW0_ehps2en1Ul9z9ecuJa-CsQ9RtL9kiuLtuXE_qrmldLAdLPrrWNC-NOjurtapLgj9YLuDhjsGpSjNJT84l1WqCRB2oyer-jfFE7qBoBxFbZQ4WXDSQUj8xw54nQKHy7S9h50iDYiJbCraYSagYlhGpVRL3vZHkm9eDT-RcErSa3HfDKMo02LQQvScvb6ALSih7vLFBNCFY_mm42jGmqIbypVeNgpqfyeW9OAZhCB31d4GJU3ZAlqIV14LtnBJqKQRCV-uNtN04nUBOtwEG-sQ4iiauARiselDMZSflfLSTD-YKuK3P3RX7IsXxV1NZNzsGJVhzln6Z4VXeuyQFlSa5MId6NL3YnUx5C48qS35cwKhQ0rKJYTuf9o-6n2jAHcNBQT0AF3oLfA9f9HcVQBEc_3Q-L17js5OjMzyFyomGDNwgb7p2538atsF_1orqNHEpC7Sa5SmhupZqVm45i1aJ-53gyLFYJOvw8cjI7xHYU8WNu42fGJZD8hfaReJEoUeCRhKXlPVqEDwxvd4YFXoqUvmbYp7SPOSKAMuS7Z3aPthdrjBo6XUOz4VX-pZj_IyqnFeBCDSz9XRSXroRUuc-u_b_76nW5YTWdc7b2r64vpdicITKfQubGIqhbApwRXuzZ0Vi4zFxSN2WvKzBe54UqWFP-Vsia9OqRwC0q7fjkwefUiMbLLr2OB9wwPadJbIPkOU1FYedXq6M0jJijr6IonP2NDcGBhvAz3Dd9u5YqA-RvUcPPVyAorPe4n0ia7tGy_v1rvavttAErItIxWRxfafXQT8-wXp6PCCThPagHmLzm3TlkfwInatVS5pqaxiAWanl_OdKDX5Vph7_l1BKOCUAPv4_X50FhmDOZxxIH2GxtQaOPwVMCaraDkNjukv8o5SodxWBortNqT_Um27tKgtu_DNLczjBHzxcM74pRBPaAw_1RYzR5301IA9xrwYgL4Hn5IIhKcUo2JD-e3aEKCQcDYoELSUOv43qXphq0mZy9tPr8cbYIP9lXZwGT48qgeK43TPWSxhFIdBPOZREprptvDw-nlf1FT8_zivQKO7lKNGV0o0x94PIbh6o5FYHVBJXB64vMNepowhYUvqU1cq0FBLSLeX5hLLsJke1ScNM-a-Ed7i-XPLTo_Cp9rzUl3BFS6vycZINeIy1K_BVDWXHDBjBm176UoyPfB-HA_PUcLehZKM4-O9ueMInDjptP4NQAF6k4NLsDSuEYGHCiLc4sHCojkrgqCXAnWqWm6JDbEqHeEdhJgkwHnbWW1tB9CvLeQZfIdm3EpZ1yVtwfc_XOpPWnS7dgFAPlU6fd8tYdjoCNTyHJas4N7YJQ6_20moMx4skgAWf3rxWpaK_8FFsXjgI8lcr1v3F607lz5Mm5oEVp2W4IU91VQDOzuvaYXwnIqAFzIPYD590U_gdhRq6b7LeTDuI_YgF7vUiH5M-wmr4zwSCugrmtMalkqQVOhwXXNJWp6W94tM="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_qd9rPxkfbCz4S2owPB18jD5k",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_qd9rPxkfbCz4S2owPB18jD5k",
+   "delta": "{\"words\":\"open RFP plan and assign page\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_qd9rPxkfbCz4S2owPB18jD5k"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_qd9rPxkfbCz4S2owPB18jD5k",
+   "toolName": "app_help",
+   "input": "{\"words\":\"open RFP plan and assign page\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_09956f5da7627db9006ae06226274487d1af324314229de572"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4954,
+     "noCache": 3,
+     "cacheRead": 4100,
+     "cacheWrite": 851
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 26,
+     "reasoning": 29
+    },
+    "raw": {
+     "input_tokens": 4954,
+     "input_tokens_details": {
+      "cache_write_tokens": 851,
+      "cached_tokens": 4100
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 29
+     },
+     "total_tokens": 5009
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09956f5da7627db9006ae0622421b087d18a670f66bff1440a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

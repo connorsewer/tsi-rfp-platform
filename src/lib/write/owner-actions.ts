@@ -5,24 +5,21 @@ import { defineAction } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
-import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { latestStepJob, startStep } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { closedRefusal } from "@/lib/draft/draft";
-import { isJobLive } from "@/lib/extract/jobs";
 import { count } from "@/lib/format/count";
 import { actorName } from "@/lib/shell/people";
-import { assignQuestionOwners, questionsInScope, undoOwnerBatch, type OwnerScope } from "./owners";
+import { assignQuestionOwners, questionsInScope, undoOwnerBatch, writerRefusal, type OwnerScope } from "./owners";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
  * Requirement owners, defined once: the Draft page's owner picker, Plan's bulk
- * assign, its Undo and Fill from areas serve these through `serverAction` in
+ * assign and its Undo serve these through `serverAction` in
  * `app/rfps/[rfp_id]/drafting/owner-actions.ts`, and Triage's owner through
  * `app/rfps/[rfp_id]/requirements/actions.ts`; Ask runs the same definitions. A person's own
- * assign, one question or a group, comes back with Undo this turn (`lib/draft/drafting-undo.ts`);
- * the fill places owners by its own reading, so it can't be undone and says so on its card. The
+ * assign, one question or a group, comes back with Undo this turn (`lib/draft/drafting-undo.ts`).
+ * D-302: nothing sets a Writer by itself; a question's area expert is only suggested. The
  * page's Undo for a bulk assign stays the page's: the batch it takes back is in no view.
  */
 type Said = { ok: boolean; message: string };
@@ -69,6 +66,8 @@ function assignPreview(db: Db, i: { rfp_id: string; owner_id?: string | null }, 
   if (scope.kind === "rows" && questions.length !== new Set(scope.requirement_ids).size) return nope("Only questions and instructions on this RFP take an owner. Read the Requirements page again for their ids.");
   if (!questions.length) return nope(scope.kind === "unassigned" ? "Every question already has a writer." : "No questions in that group.");
   const changing = questions.filter((q) => (q.proposed_domain_owner_id ?? null) !== owner);
+  const notWriter = writerRefusal(db, owner, principal.actor_id, changing);
+  if (notWriter) return nope(notWriter);
   const noun = scope.kind === "rows" ? "requirement" : "question";
   const role = roleOf(scope);
   if (!changing.length) return nope(owner ? `${questions.length === 1 ? `That ${noun} already has` : `Those ${noun}s already have`} that ${role}.` : `Nothing to clear. No ${role} is set.`);
@@ -93,7 +92,6 @@ function assign(db: Db, principal: Principal, i: { rfp_id: string; owner_id?: st
   return { ok: true, message: owner ? `Assigned ${what} to ${nameOf(db, owner, principal)}.${kept}` : `Cleared the ${roleOf(scope)} of ${what}.`, batch: result.correlation_id };
 }
 
-const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
 
 export const OWNER_ACTIONS = {
   owner_assign: defineAction({
@@ -181,37 +179,6 @@ export const OWNER_ACTIONS = {
       const result = undoOwnerBatch(db, { rfp_id: i.rfp_id, correlation_id: i.batch, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };
       return { ok: true, message: `Put ${count(result.changed, "question")} back with ${result.changed === 1 ? "its" : "their"} previous writer.` };
-    },
-  }),
-
-  /** "Fill from areas": never overwrites an owner a person chose. A background step (D-067) charged to the person who starts it. */
-  owner_fill_from_areas: defineAction({
-    name: "owner_fill_from_areas",
-    title: "Fill writers from subject areas",
-    describe: "Gives each question without a writer to the expert who owns its subject area, or to the RFP's writer when no expert does, in a background run.",
-    class: "do",
-    who: "writer",
-    undo: "none",
-    input: z.object({ rfp_id }),
-    preview: (i, { db }) => {
-      const closed = closedRefusal(db, i.rfp_id, "changed");
-      if (closed) return nope(closed);
-      if (isJobLive(latestStepJob(db, i.rfp_id, "owner_fill"))) return nope("The owner fill is already running.");
-      const open = questionsInScope(db, i.rfp_id, { kind: "unassigned" });
-      if (!open.length) return nope("Every question already has a writer.");
-      return {
-        says: `Give the ${count(open.length, "question")} without a writer to their subject area's expert, or to the RFP's writer`,
-        shows: { questions: open.length },
-        versions: { [`owners:${i.rfp_id}`]: digest(open.map((q) => q.requirement_id)) },
-      };
-    },
-    lasting: "The owners it places stay until someone changes them on the Draft page.",
-    rfp: onRfp,
-    refresh: rfpAndToday,
-    run: async (i, { db, principal, gateway }): Promise<Said> => {
-      // The fill acts for whoever started it.
-      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "owner_fill", { actor_id: principal.actor_id });
-      return { ok: r.ok, message: r.message };
     },
   }),
 };

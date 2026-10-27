@@ -62,7 +62,8 @@ function seed(lifecycle_state: (typeof S.rfp_opportunities.$inferInsert)["lifecy
   };
   const nikki = person("Nikki Parker", NIKKI);
   const joanna = person("Joanna Neal", JOANNA);
-  const dani = person("Dani Smathers", null);
+  // D-302: Dani takes questions here, so she writes; an expert is never a question's Writer.
+  const dani = person("Dani Smathers", "dani.smathers");
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections RFP", issuer_name: "City of Regina", lifecycle_state }).returning().get();
   const q = db
     .insert(S.requirements)
@@ -518,6 +519,9 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       final_qa_sign_off: { ...any, note: "Read every answer against the RFP." },
       instruction_confirm: { ...any, requirement_id: "q-1", how: "Cover letter, page 2" },
       submission_no_artifacts: { ...any, note: "Section 5 lists no forms." },
+      // D-298: Comply and a link on the compliance matrix are a person's word.
+      matrix_comply: { ...any, requirement_id: "q-1", comply: "yes" },
+      matrix_link: { ...any, requirement_id: "q-1", answered_by: "q-2" },
       outcome_record: { ...any, deal_status: null, final_outcome: "won", outcome_reason: "", client_feedback: "" },
       outcome_resolve_mismatch: { ...any, final_outcome: "won", rationale: "The award letter says so." },
       extracted_field_confirm: { ...any, extracted_field_id: "f-1", human_value: "City of Regina" },
@@ -525,8 +529,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       rfp_requirements_confirm: { ...any, package_item_id: "f-1" },
       // Rows read from a scanned page, checked against the page by a person.
       requirement_words_confirm: { ...any, requirement_ids: ["q-1"] },
-      // D-235: open gates to their experts, from Requirements.
-      gate_ask_experts: { ...any, requirement_ids: ["q-1"], sme_person_id: null },
+      // D-235: open gates to an expert, from Requirements (D-302: a person picks who).
+      gate_ask_experts: { ...any, requirement_ids: ["q-1"], sme_person_id: "p-1" },
       // D-270: a file sent whole to an expert, and a new link for it, from Requirements.
       expert_document_send: { ...any, package_item_id: "f-1", heading_requirement_id: null, sme_person_id: "p-1", others: null, ask_kind: null },
       expert_document_new_link: { ...any, expert_document_id: "d-1" },
