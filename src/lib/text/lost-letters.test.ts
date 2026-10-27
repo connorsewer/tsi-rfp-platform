@@ -116,6 +116,20 @@ describe("D-311 lost letters read from the font", () => {
     expect(fillFile(vote)).toEqual(["information and section, then Zetikon"]);
   });
 
+  it("keeps the words the glyphs filled as evidence for a word two fills would fit", () => {
+    const items = [t("the informa?on, no?ce, applica?on and loca?on", "Calibri#415", "Calibri#415", "Calibri#415", "Calibri#415"), t("our sta?ng is good")];
+    expect(fillFile(items)[1]).toBe("our stating is good");
+    expect(fillFile(items.map((i) => ({ text: i.text })))[1]).toBe("our stating is good");
+  });
+
+  it("reads a long text with one gap in one pass", () => {
+    const long = `${"a".repeat(100_000)} ${gap("informa?on")}`;
+    const start = performance.now();
+    expect(lostWords(long)).toEqual([gap("informa?on")]);
+    expect(fillLostLetters(long).endsWith("information")).toBe(true);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
   it("fills in the word's case, mends a doubled t, and leaves lone gaps", () => {
     const items = [t("INFORMA?ON. ?tle and Ze?kon, aten?on to ?", "F#1", "F#1", "F#1", "F#1", "F#1"), t("informa?on, sec?on", "F#1", "F#1")];
     expect(fillFile(items)).toEqual([`INFORMATION. Title and Zetikon, attention to ${G}`, "information, section"]);
@@ -135,9 +149,10 @@ describe("D-311 lost letters read from the font", () => {
     const glyph = (unicode: string, originalCharCode: number) => ({ unicode, originalCharCode });
     const page = { commonObjs: { get: (n: string) => ({ name: n === "g_f1" ? "ABCDEF+Calibri" : "Other" }) } };
     const items = [{ str: gap("informa?on") }, { str: "plain" }, { str: gap("a?er ?") }];
+    // A form that sets its own font hands the page's font back when it ends.
     const ops = {
-      fnArray: [OPS.setFont, OPS.showText, OPS.setFont, OPS.showSpacedText],
-      argsArray: [["g_f1", 10], [[glyph("a", 97), glyph(G, 415)]], ["g_f2", 10], [[glyph(G, 332), -120, glyph(G, 9)]]],
+      fnArray: [OPS.setFont, OPS.paintFormXObjectBegin, OPS.setFont, OPS.paintFormXObjectEnd, OPS.showText, OPS.setFont, OPS.showSpacedText],
+      argsArray: [["g_f1", 10], [], ["g_f2", 10], [], [[glyph("a", 97), glyph(G, 415)]], ["g_f2", 10], [[glyph(G, 332), -120, glyph(G, 9)]]],
     };
     const keys = lostGlyphs(page, items, ops);
     expect(keys).toEqual(["Calibri#415", "Other#332", "Other#9"]);

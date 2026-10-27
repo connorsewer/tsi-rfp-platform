@@ -497,15 +497,15 @@ export function lostLettersOf(db: Db, ids: string[]): Map<string, FileReadView["
     .where(and(inArray(document_passages.package_item_id, ids), sql`instr(${document_passages.text}, char(65533)) > 0`))
     .orderBy(asc(document_passages.package_item_id), asc(document_passages.ordinal))
     .all();
-  const byFile = new Map<string, Array<{ page: number | null; word: string; at: number }>>();
+  const byFile = new Map<string, Map<string, { page: number | null; word: string; at: number }>>();
   rows.forEach((p, at) => {
-    const seen = byFile.get(p.file) ?? [];
-    for (const word of lostWords(p.text)) if (!seen.some((w) => w.word === word)) seen.push({ page: p.page, word, at });
+    const seen = byFile.get(p.file) ?? new Map<string, { page: number | null; word: string; at: number }>();
+    for (const word of lostWords(p.text)) if (!seen.has(word)) seen.set(word, { page: p.page, word, at });
     byFile.set(p.file, seen);
   });
-  for (const [file, all] of byFile) {
-    if (!all.length) continue;
-    const words = all.sort((a, b) => (a.page ?? Infinity) - (b.page ?? Infinity) || a.at - b.at).map(({ page, word }) => ({ page, word }));
+  for (const [file, seen] of byFile) {
+    if (!seen.size) continue;
+    const words = [...seen.values()].sort((a, b) => (a.page ?? Infinity) - (b.page ?? Infinity) || a.at - b.at).map(({ page, word }) => ({ page, word }));
     out.set(file, { words: words.slice(0, LOST_SHOWN), more: Math.max(0, words.length - LOST_SHOWN) });
   }
   return out;

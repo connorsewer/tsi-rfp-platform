@@ -3,7 +3,7 @@
 // the page's operators carry it as `originalCharCode`. The k-th U+FFFD in the page's text is the k-th one the
 // operators draw, so each gap gets a key, "<font>#<code>", that `lost-letters.ts` turns back into its letters.
 // Plain JS on purpose: the PDF threads load this file as is, outside the Next build.
-import { OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { AnnotationMode, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 const LOST = "�";
 const SHOW_TEXT = new Set([OPS.showText, OPS.showSpacedText, OPS.nextLineShowText, OPS.nextLineSetSpacingShowText]);
@@ -31,16 +31,23 @@ export function lostGlyphs(page, items, ops) {
   if (!want) return null;
   const keys = [];
   let font = "";
+  // A saved state, or a form drawn inside the page, takes its font back with it when it ends.
+  const stack = [];
   for (let k = 0; k < ops.fnArray.length; k++) {
     const op = ops.fnArray[k];
     const args = ops.argsArray[k];
-    if (op === OPS.setFont) font = fontName(page, args[0]);
+    if (op === OPS.save || op === OPS.paintFormXObjectBegin) stack.push(font);
+    else if (op === OPS.restore || op === OPS.paintFormXObjectEnd) font = stack.pop() ?? font;
+    else if (op === OPS.setFont) font = fontName(page, args[0]);
     else if (SHOW_TEXT.has(op) && Array.isArray(args?.[0])) {
       for (const g of args[0]) if (g && typeof g === "object" && g.unicode === LOST) keys.push(`${font}#${g.originalCharCode}`);
     }
   }
   return keys.length === want ? keys : null;
 }
+
+/** The page's operators without its form fields and notes, which its text leaves out too: what `lostGlyphs` counts against. */
+export const textOperators = (page) => page.getOperatorList({ annotationMode: AnnotationMode.DISABLE });
 
 /** Hands each text item's gaps their keys, in order: `out[i]` for item i, or absent when it has none. */
 export function keysByItem(items, keys) {

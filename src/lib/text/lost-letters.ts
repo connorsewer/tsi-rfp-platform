@@ -67,8 +67,14 @@ function wordList(): Words {
 
 export const hasLost = (s: string | null | undefined): s is string => !!s && s.includes(LOST);
 
-/** One word with gaps: the letters and gaps between two non-letters ("informa�on", "An�Kickback"). */
-const TOKEN = /[\p{L}\uFFFD]*\uFFFD[\p{L}\uFFFD]*/gu;
+/**
+ * Each word with gaps: the letters and gaps between two non-letters ("informa�on", "An�Kickback"). Every run of
+ * letters is matched and the ones without a gap dropped, which reads a long text in one pass (a pattern that
+ * must hold a gap backtracks over every long run of letters).
+ */
+function* gapped(text: string) {
+  for (const m of text.matchAll(ANY)) if (m[0].includes(LOST)) yield m;
+}
 /** "An�Kickback" is two words to the list. */
 const PART = /(?<=\p{Ll}\uFFFD*)(?=\p{Lu})/u;
 
@@ -164,6 +170,8 @@ export interface FillPlan {
   words: Map<string, string | null>;
   /** Words with no gap printed with one "t" for "tt": "writen" → "written". Only in texts that show gaps. */
   doubled: Map<string, string>;
+  /** The fills the sure words used, which settle a word two fills would fit. */
+  used: Set<string>;
 }
 
 /** A wrapped line or a colon opens no sentence; a text's own start does (a passage reader passes the run before as context). */
@@ -173,19 +181,19 @@ const sentenceOpens = (text: string, at: number) => /(^|[.!?]\s+)$/.test(text.sl
  * Reads every word with gaps in `texts` and decides each one's fill. The texts are read together so
  * the fills their sure words use can settle a word two fills would fit.
  */
-export function planFills(texts: Iterable<string | null | undefined>): FillPlan {
+export function planFills(texts: Iterable<string | null | undefined>, usedBefore: Iterable<string> = []): FillPlan {
   const all = [...texts];
   const parts = new Map<string, Candidate[]>();
   const keys = new Set<string>();
   for (const text of all) {
     if (!hasLost(text)) continue;
-    for (const m of text.matchAll(TOKEN)) {
+    for (const m of gapped(text)) {
       keys.add(key(m[0], sentenceOpens(text, m.index!)));
       for (const p of m[0].split(PART)) if (p.includes(LOST) && !parts.has(p)) parts.set(p, []);
     }
   }
   if (parts.size <= MAX_PARTS) for (const p of parts.keys()) parts.set(p, solve(p, wordList()));
-  const used = new Set<string>();
+  const used = new Set<string>(usedBefore);
   for (const found of parts.values()) if (found.length === 1) for (const f of found[0].fills) used.add(f);
   const pick = (found: Candidate[]): Candidate | null => {
     if (found.length === 1) return found[0];
@@ -215,7 +223,7 @@ export function planFills(texts: Iterable<string | null | undefined>): FillPlan 
 
   // Only a file whose sure fills show it drops ligatures has shown it prints "tt" this way.
   const doubled = [...plan.values()].filter(Boolean).length >= MEND_AFTER ? mendsIn(all) : new Map<string, string>();
-  return { words: plan, doubled };
+  return { words: plan, doubled, used };
 }
 
 /** Each word with no gap in `texts` printed with one "t" for "tt", with its mend. */
@@ -303,7 +311,7 @@ export interface GlyphText {
 /** Each gap of a text with its key: the gap's place in the word and the key (or none). */
 function* gapsOf(text: string, glyphs: ReadonlyArray<string> | undefined) {
   let g = 0;
-  for (const m of text.matchAll(TOKEN)) {
+  for (const m of gapped(text)) {
     const keys: Array<string | undefined> = [];
     for (const c of m[0]) if (c === LOST) keys.push(glyphs?.[g++]);
     yield { token: m[0], at: m.index!, keys };
@@ -380,14 +388,16 @@ export function fillFile(items: GlyphText[]): string[] {
   // sure words, or gaps its glyphs filled.
   const gaps = (all: string[]) => all.reduce((n, t) => n + t.split(LOST).length - 1, 0);
   const proof = [...first.words.values()].filter(Boolean).length >= MEND_AFTER || gaps(texts) - gaps(glyphed) >= MEND_AFTER;
-  const plan: FillPlan = { words: planFills(glyphed).words, doubled: proof ? mendsIn(glyphed) : new Map() };
+  // The fills the glyphs and the first read's sure words used still settle a word two fills would fit.
+  const second = planFills(glyphed, [...first.used, ...letters.values()]);
+  const plan: FillPlan = { ...second, doubled: proof ? mendsIn(glyphed) : new Map() };
   return glyphed.map((t) => applyFills(t, plan).text);
 }
 
 /** D-311: the words in a text that still have a lost letter, in order (a lone gap is a lost bullet, not a word). */
 export function lostWords(text: string): string[] {
   if (!hasLost(text)) return [];
-  return [...text.matchAll(TOKEN)].map((m) => m[0]).filter((w) => w.replace(/\uFFFD/g, "").length >= MIN_LETTERS);
+  return [...gapped(text)].map((m) => m[0]).filter((w) => w.replace(/\uFFFD/g, "").length >= MIN_LETTERS);
 }
 
 /** One text read on its own. */

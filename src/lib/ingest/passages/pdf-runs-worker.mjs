@@ -3,7 +3,7 @@
 // Plain JS on purpose: the thread loads this file as is, outside the Next build.
 import { OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { readPdfInThread } from "../text/pdf-worker-guard.mjs";
-import { keysByItem, lostGlyphs } from "../text/pdf-lost-glyphs.mjs";
+import { keysByItem, lostGlyphs, textOperators } from "../text/pdf-lost-glyphs.mjs";
 
 const BOLD = /bold|black|heavy|semibold|demibold|extrabold|ultrabold/i;
 
@@ -114,7 +114,10 @@ await readPdfInThread({ maxImageSize: 1, verbosity: 0, fontExtraProperties: true
         return fonts.get(name);
       };
       // D-311: which glyph drew each lost letter, so its letters can be read from the file's other words.
-      const lost = keysByItem(content.items, lostGlyphs(page, content.items, ops));
+      // A form field drawn with a gap is in the operators but not the text: then the page's own operators are read again without them.
+      let keys = lostGlyphs(page, content.items, ops);
+      if (!keys && content.items.some((item) => "str" in item && item.str.includes("\uFFFD"))) keys = lostGlyphs(page, content.items, await textOperators(page));
+      const lost = keysByItem(content.items, keys);
       const runs = [];
       let chars = 0;
       content.items.forEach((item, i) => {
