@@ -621,7 +621,7 @@ export async function applyCrmWriteBack(
 export function writeSummary(r: CrmWriteResult): string {
   const parts = [
     r.records ? `${r.fields} ${r.fields === 1 ? "field" : "fields"} on ${r.records} ${r.records === 1 ? "record" : "records"} written` : "nothing to write",
-    r.held && `${r.held} not written to the CRM yet (each one shows its reason on Settings › CRM)`,
+    r.held && `${r.held} not yet written to the CRM (each one shows its reason on Settings › CRM)`,
     r.blueprint.length && `${r.blueprint.length} ${r.blueprint.length === 1 ? "change" : "changes"} refused by the CRM's Blueprint (${r.blueprint[0].name}: ${r.blueprint[0].fields.join(", ")})`,
     r.failed.length && `${r.failed.length} the CRM turned down (${r.failed[0].name}: ${r.failed[0].message})`,
   ].filter(Boolean);
