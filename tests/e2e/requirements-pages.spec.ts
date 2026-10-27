@@ -105,11 +105,13 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   const confirm = page.getByRole("button", { name: /^Confirm \d+ rows$/ });
   await confirm.click();
   await expect(page.getByText("the kinds of 10 rows still need confirming")).toBeVisible();
-  // A press that lands before the page wakes does nothing, so press until the filter takes (the button then reads "Show every row").
+  // A press that lands before the page wakes does nothing, so press until the filter takes. The address says when it has:
+  // a press that took but draws late is never pressed again, which would turn the filter back off.
   await expect(async () => {
-    await page.getByRole("button", { name: "10 to confirm kind" }).click({ timeout: 1_000 });
-    await expect(page.getByRole("button", { name: "Show every row" })).toBeVisible({ timeout: 1_000 });
+    if (!new URL(page.url()).searchParams.get("check")) await page.getByRole("button", { name: "10 to confirm kind" }).click({ timeout: 1_000 });
+    expect(new URL(page.url()).searchParams.get("check")).toBe("differ");
   }).toPass();
+  await expect(page.getByRole("button", { name: "Show every row" })).toBeVisible();
   for (let left = 10; left > 0; left--) {
     await page.locator("tbody tr").first().click();
     await page.getByRole("group", { name: "Settle the kind" }).getByRole("button").first().click();
