@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import { requirement_gates, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { linkMatrixRow, printedMatrix, setMatrixComply, switchMatrix } from "../matrix";
+import { buyerMatrix, linkMatrixRow, printedMatrix, setMatrixComply, setMatrixPrint, switchMatrix } from "../matrix";
 import { approveNote, writeNoteVersion } from "../matrix-notes";
 import { proposalBody } from "./build";
 import { fillProposal, matrixTable, type BodyItem, type ProposalFields } from "./fill";
@@ -122,5 +122,44 @@ describe("the compliance matrix in Word (D-298)", () => {
     const xml = matrixTable([{ id: "r", section: "4.2", requirement: "A transition plan.", comply: "Yes", where: [{ ref: "Exhibit D", target_id: "x" }], notes: null }], new Set());
     expect(xml).toContain("Exhibit D");
     expect(xml).not.toContain("PAGEREF");
+  });
+
+  it("keeps a numbered child at the same level inside the chosen heading, as the outline nests it", () => {
+    const s = setup();
+    // "10" and "10.2" both read as level 1: 10 still holds 10.2, so the matrix goes after 10.2's question.
+    const sub = s.db.insert(requirements).values({ rfp_id: s.rfp_id, ordinal: 6.5, category: "general", kind: "heading", heading_level: 1, source_label: "10.2", requirement_text: "Fees", normalized_requirement: "Fees", mandatory_level: "mandatory" }).returning().get();
+    s.db.insert(requirements).values({ rfp_id: s.rfp_id, ordinal: 6.6, category: "general", kind: "question", source_label: "10.2.1", requirement_text: "List any other fees.", normalized_requirement: "List any other fees.", mandatory_level: "mandatory" }).run();
+    switchMatrix(s.db, NIKKI, { rfp_id: s.rfp_id, on: true, after_requirement_id: s.pricing.requirement_id });
+    const order = shape(proposalBody(s.db, s.rfp_id, "latest"));
+    expect(order.indexOf("MATRIX")).toBe(order.indexOf("10.2.1") + 1);
+    expect(order.indexOf(`H2 10.2 ${sub.requirement_text}`)).toBeLessThan(order.indexOf("MATRIX"));
+  });
+
+  it("leaves the matrix out when every row is left out", () => {
+    const s = setup();
+    switchMatrix(s.db, NIKKI, { rfp_id: s.rfp_id, on: true });
+    for (const r of [s.skip, s.payments, s.recalls, s.cs4, s.price, s.last]) setMatrixPrint(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: r.requirement_id, print: false });
+    expect(printedMatrix(s.db, s.rfp_id)!.rows).toEqual([]);
+    expect(shape(proposalBody(s.db, s.rfp_id, "latest"))).not.toContain("MATRIX");
+  });
+
+  it("leaves RFP section empty for a row the RFP gave no number, and holds Submit for an exception without approved notes", () => {
+    const s = setup();
+    const bare = s.db.insert(requirements).values({ rfp_id: s.rfp_id, ordinal: 1.5, category: "general", kind: "instruction", requirement_text: "Monthly reporting by tier.", normalized_requirement: "Monthly reporting by tier.", mandatory_level: "mandatory" }).returning().get();
+    switchMatrix(s.db, NIKKI, { rfp_id: s.rfp_id, on: true });
+    expect(printedMatrix(s.db, s.rfp_id)!.rows.find((r) => r.id === bare.requirement_id)!.section).toBe("");
+    linkMatrixRow(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.recalls.requirement_id, answered_by: s.cs4.requirement_id });
+    const before = buyerMatrix(s.db, s.rfp_id).notes_open;
+    setMatrixComply(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.recalls.requirement_id, comply: "exception" });
+    writeNoteVersion(s.db, { rfp_id: s.rfp_id, requirement_id: s.recalls.requirement_id, note_text: "A draft nobody approved.", by: null, correlation_id: "c" });
+    expect(buyerMatrix(s.db, s.rfp_id).notes_open).toBe(before + 1);
+    approveNote(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.recalls.requirement_id, version: 1 });
+    expect(buyerMatrix(s.db, s.rfp_id).notes_open).toBe(before);
+  });
+
+  it("prints the RFP's own words as they are, a * included", () => {
+    const xml = matrixTable([{ id: "r", section: "2.1", requirement: "Report *all* placements.", comply: null, where: [], notes: null }], new Set());
+    expect(xml).toContain("Report *all* placements.");
+    expect(xml).not.toContain("<w:i/>");
   });
 });

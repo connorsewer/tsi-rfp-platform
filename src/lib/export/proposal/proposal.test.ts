@@ -487,6 +487,8 @@ describe("an RFP's proposal", () => {
   it("comes back from Word unchanged with the compliance matrix in it (D-298)", async () => {
     const { db, rfp_id } = seed();
     switchMatrix(db, { person_id: "p-nikki", actor_id: "nikki", role: "writer", via: "button", correlation_id: "c" }, { rfp_id, on: true });
+    // An empty matrix isn't written at all, so every row goes in.
+    db.update(S.requirements).set({ matrix_print: true }).where(eq(S.requirements.rfp_id, rfp_id)).run();
     const { buffer } = await buildProposal(db, rfp_id);
     const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
     expect(xml).toContain("Compliance Matrix");

@@ -9,7 +9,7 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { document_passages, people, required_artifacts, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { namesSummary, summaryKind } from "@/lib/draft/summary";
-import { headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
+import { headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { destinations, leavesWord } from "@/lib/extract/destinations";
 import { uploadedExhibits } from "@/lib/exhibits/exhibit-place";
@@ -505,22 +505,22 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   const places = destinations(db, rfp_id);
   // D-298: the compliance matrix goes after everything under the heading the team chose, or at the end.
   const matrix = printedMatrix(db, rfp_id);
-  let matrixAt: { level: number; open: boolean } | null = null;
-  const placeMatrix = () => {
-    if (!matrix) return;
-    body.push({ kind: "matrix", level: matrixLevel, rows: matrix.rows });
-    matrixAt = null;
-    placed = true;
-  };
+  // The chosen heading's section ends at the first heading outside it, as the outline nests it ("3" holds "3.1" at one level).
+  const under = matrix ? headingPaths(rows) : null;
+  let inChosen = false;
   let placed = false;
   let matrixLevel = 1;
+  const placeMatrix = () => {
+    placed = true;
+    // With every row left out there is nothing to show the buyer: no heading over an empty table.
+    if (matrix?.rows.length) body.push({ kind: "matrix", level: matrixLevel, rows: matrix.rows });
+  };
   for (const q of rows) {
     if (matrix && !placed && isHeading(q)) {
-      if (matrixAt?.open && levelOf(q) <= matrixAt.level) placeMatrix();
-      else if (q.requirement_id === matrix.after_requirement_id) {
+      if (q.requirement_id === matrix.after_requirement_id) {
+        inChosen = true;
         matrixLevel = levels.get(q.requirement_id) ?? levelOf(q);
-        matrixAt = { level: levelOf(q), open: true };
-      }
+      } else if (inChosen && !under?.get(q.requirement_id)?.some((h) => h.requirement_id === matrix.after_requirement_id)) placeMatrix();
     }
     if (isHeading(q) || q.kind !== "question") continue;
     if (leavesWord(places.get(q.requirement_id))) continue;

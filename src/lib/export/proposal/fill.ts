@@ -558,7 +558,8 @@ export function matrixTable(rows: PrintedMatrixRow[], anchored: Set<string>): st
       : [protoParagraph(text, [])];
     const cells = [
       protoParagraph(text, [{ text: xmlChars(r.section) }]),
-      protoParagraph(text, cellRuns(xmlChars(r.requirement))),
+      // The RFP's own words print as they are: a "*" in them is the buyer's, not emphasis.
+      protoParagraph(text, xmlChars(r.requirement).split("\n").map((line, i) => ({ text: line, ...(i ? { br: true } : {}) }))),
       protoParagraph(text, [{ text: r.comply ?? "" }]),
       where.join(""),
       protoParagraph(text, cellRuns(xmlChars(r.notes ?? ""))),

@@ -262,6 +262,8 @@ export function unlinkMatrixRow(db: Db, principal: Principal, input: { rfp_id: s
 export interface BuyerMatrixRow {
   id: string;
   ref: string;
+  /** False when the RFP gave the row no number and `ref` is Signet's own "#N", which the buyer's RFP doesn't have. */
+  labelled: boolean;
   /** The nearest heading above the row, as the RFP reads it. */
   section: { requirement_id: string; label: string } | null;
   requirement: string;
@@ -285,7 +287,7 @@ export interface BuyerMatrix {
   rows: BuyerMatrixRow[];
   /** Printing rows answered nowhere yet: no link, no question of their own, no notes. */
   nowhere: number;
-  /** Printing rows whose notes wait for approval or are missing although nothing else answers them. */
+  /** Printing rows whose notes wait for approval or are missing although nothing else answers them, or beside an exception. */
   notes_open: number;
   /** Printing rows whose Yes no longer holds: their gate is undecided or not met (D-271). */
   stale_yes: number;
@@ -295,6 +297,7 @@ export interface BuyerMatrix {
 export function buyerMatrix(db: Db, rfp_id: string): BuyerMatrix {
   const all = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
   const ref = refOf(db, rfp_id);
+  const fix = labelFixer(db, rfp_id);
   const links = matrixLinks(db, rfp_id);
   const notes = latestNotes(db, rfp_id);
   const gates = new Map(db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().map((g) => [g.requirement_id, g] as const));
@@ -314,6 +317,7 @@ export function buyerMatrix(db: Db, rfp_id: string): BuyerMatrix {
     rows.push({
       id: r.requirement_id,
       ref: ref(r),
+      labelled: fix(r.source_label) != null,
       section,
       requirement: r.requirement_text,
       kind: r.kind as "question" | "instruction",
@@ -332,7 +336,7 @@ export function buyerMatrix(db: Db, rfp_id: string): BuyerMatrix {
     settings: matrixSettings(db, rfp_id),
     rows,
     nowhere: printing.filter((r) => r.place === "none").length,
-    notes_open: printing.filter((r) => r.kind === "instruction" && !r.links.length && r.note?.status !== "approved").length,
+    notes_open: printing.filter((r) => ((r.kind === "instruction" && !r.links.length) || r.comply === "exception") && r.note?.status !== "approved").length,
     stale_yes: printing.filter((r) => r.comply_stale).length,
   };
 }
@@ -458,7 +462,7 @@ export function printedMatrix(db: Db, rfp_id: string): { after_requirement_id: s
       .filter((r) => r.print)
       .map((r) => ({
         id: r.id,
-        section: r.ref,
+        section: r.labelled ? r.ref : "",
         requirement: r.requirement,
         comply: r.comply && !r.comply_stale ? complyWords(r.comply) : null,
         where: r.kind === "question" ? [{ ref: r.ref, target_id: r.id }] : r.links.map((l) => ({ ref: l.ref, target_id: l.answered_by })),
