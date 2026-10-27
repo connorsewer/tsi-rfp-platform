@@ -78,6 +78,7 @@ export const approveQuestionDispatch = serverAction("sme_question_send", (rfp_id
   rfp_id,
   sme_question_id: field(formData, "sme_question_id"),
   sme_person_id: String(formData.get("sme_person_id") ?? "") || null,
+  due: String(formData.get("due") ?? "") || null,
 }));
 
 /** A person moves when a question is due, before or after the link is made. */

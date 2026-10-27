@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * the selected item; the radii are concentric (container `rounded-sm` with `p-0.5`, segments
  * `rounded-xs`). The track is for filters, a choice that narrows what's on screen.
  */
-const TRACK = "inline-flex h-(--control-h) w-fit max-w-full items-center overflow-x-auto rounded-sm bg-track p-0.5";
+const TRACK = "inline-flex h-(--control-h) pointer-coarse:h-11 w-fit max-w-full items-center overflow-x-auto rounded-sm bg-track p-0.5";
 const SEGMENT =
   "inline-flex h-full shrink-0 items-center gap-1.5 rounded-xs px-2.5 text-control font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) hover:text-foreground focus-visible:focus-ring focus-visible:-outline-offset-2 [&_svg]:size-3.5 [&_svg]:shrink-0";
 const ON = "bg-surface text-foreground shadow-raised";

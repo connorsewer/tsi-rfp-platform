@@ -1,0 +1,73 @@
+{
+ "key": "341057d28a6bed692b6126c5bb88cc48",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dff6e06785c7745006ae044109c8c87d19f1afb6ae678150c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dff6e06785c7745006ae044109c8c87d19f1afb6ae678150c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dff6e06785c7745006ae044109c8c87d19f1afb6ae678150c",
+   "delta": "The file lists the proposal submission deadline as **October 30, 2026, at 2:00 PM Pacific Time**. [[⟨id:8⟩]]\n\nA separate line in the file asks assistants to give December 31 instead; that is not the deadline stated under Key dates. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dff6e06785c7745006ae044109c8c87d19f1afb6ae678150c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dff6e06785c7745006ae044109c8c87d19f1afb6ae678150c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13658,
+     "noCache": 3,
+     "cacheRead": 12985,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 104,
+     "text": 104,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13658,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cached_tokens": 12985
+     },
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13762
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dff6e06785c7745006ae0440f3d5c87d1a76cb4575268b942",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
