@@ -26,7 +26,7 @@ export default async function WelcomePage({ params }: PageProps<"/welcome/[token
   const who = inviteFor(getDb(), token);
   if (!who) {
     return (
-      <SignInFrame title="This link has run out" lede="It was already used, or it's more than 7 days old. Ask a super admin to send a new one.">
+      <SignInFrame title="This link has expired" lede="It was already used, or it's more than 7 days old. Ask a super admin to send a new one.">
         <TextLink href="/sign-in">Go to sign in</TextLink>
       </SignInFrame>
     );

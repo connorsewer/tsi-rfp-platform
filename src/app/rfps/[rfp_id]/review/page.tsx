@@ -75,7 +75,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
     {/* DESIGN.md "Workbench": reviewers on the left, the open packet on the right; stacked when narrow. No packets yet: no list. */}
     {(() => {
       const detail = (
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-8 @3xl/bench:px-6 @max-3xl/bench:flex-none @max-3xl/bench:overflow-visible">
+        <div className="min-h-0 flex-1 overflow-y-auto px-(--gutter) pt-5 pb-8 @max-3xl/bench:flex-none @max-3xl/bench:overflow-visible">
           <div className="flex max-w-3xl flex-col gap-6">
             {reviewers.length === 0 && ask && <ListToolbar acts={ask} />}
             {reviewers.length === 0 && (
@@ -162,7 +162,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
           detailLabel={packet?.name}
           list={
             <>
-            {ask && <ListToolbar className="shrink-0 px-3 py-2 [--bar-gutter:0.75rem]" acts={ask} />}
+            {ask && <ListToolbar className="shrink-0 px-(--gutter) py-2 [--bar-gutter:var(--gutter)]" acts={ask} />}
             <ul className="min-h-0 flex-1 overflow-y-auto">
               {reviewers.map((r) => (
                 <li key={r.person_id}>

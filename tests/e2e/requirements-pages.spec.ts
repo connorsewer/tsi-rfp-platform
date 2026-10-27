@@ -152,7 +152,7 @@ test("with rows picked, Edit says it changes the open row only and points to Mar
   await expect(page.getByRole("toolbar", { name: "Change the picked requirements" }).getByRole("button", { name: "Mark as" })).toBeVisible();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/^Saving changes this (question|heading) only\. For the 2 rows picked in the list, close this and use Mark as on the bar above the list\.$/)).toBeVisible();
+  await expect(dialog.getByText(/^Save updates only this (question|heading|instruction|lead-in|row)\. To change the 2 rows you picked in the list, close this and use Mark as on the bar above the list\.$/)).toBeVisible();
   // Under Kind too, since that is the field a person goes to.
   await expect(dialog.getByText("This row only. To change Kind on the 2 picked rows, use Mark as.", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();

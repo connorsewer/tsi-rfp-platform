@@ -13,7 +13,7 @@ export default function ContentItemNotFound() {
         icon={SearchX}
         as="h1"
         title="This library entry isn't here"
-        body="It may have been removed, or the link was copied short."
+        body="It may have been removed, or part of the link may be missing."
         action={
           <Button variant="secondary" render={<Link href="/content" />} nativeButton={false}>
             Back to the Library
