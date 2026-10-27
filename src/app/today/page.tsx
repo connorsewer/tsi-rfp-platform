@@ -248,7 +248,7 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
         <DetailScroll>
           {head}
           {card && (
-            <div className="mt-4 px-4">
+            <div className="mt-4">
               <StageChecks rfpId={act.rfpId} {...card} confirm={confirmChecks} setMethod={setMethodAction} />
             </div>
           )}
@@ -449,7 +449,7 @@ function NothingOpen({ view, needs, first }: { view: TodayView; needs: number; f
   // The needs view with rows beside it is missing a selection: one sentence, and the first row as its act.
   if (view === "needs" && needs > 0 && first)
     return (
-      <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10">
+      <div className="flex flex-1 flex-col items-start justify-center gap-2 px-(--gutter) py-10">
         <p className="text-table text-muted-foreground">Pick an act to read it.</p>
         <TextLink href={first} scroll={false} replace className="text-table">
           Open the first act
@@ -457,7 +457,7 @@ function NothingOpen({ view, needs, first }: { view: TodayView; needs: number; f
       </div>
     );
   return (
-    <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10">
+    <div className="flex flex-1 flex-col items-start justify-center gap-2 px-(--gutter) py-10">
       <p className="text-table text-muted-foreground">{view === "done" ? "Acts you record today collect here." : needs > 0 ? "Nothing open." : "Nothing waits on you."}</p>
       {needs > 0 ? (
         <TextLink href={todayHref("needs")} className="text-table">
@@ -475,7 +475,7 @@ function NothingOpen({ view, needs, first }: { view: TodayView; needs: number; f
 function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
   const text = view === "needs" ? "Nothing needs you right now." : view === "waiting" ? "Nothing is waiting on anyone else." : "You haven't recorded anything today.";
   return (
-    <div className="px-4 py-8 text-table">
+    <div className="px-(--gutter) py-8 text-table">
       <p className="text-foreground">{text}</p>
       {/* DESIGN.md Empty states: every view's empty line ends in the one act. */}
       {(
@@ -491,8 +491,8 @@ function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
 }
 
 const ROLE_LINE: Record<Me["role"], string> = {
-  super_admin: "You run the workspace: the team, the rules the AI works to, and every RFP from intake to debrief. What needs you lands here, in the order it's due.",
-  writer: "You'll draft, review and approve answers. What needs you lands here on Today, in the order it's due, and you act on it right here.",
+  super_admin: "You run the workspace: the team, the rules the AI works to, and every RFP from intake to debrief. Your work is listed here, soonest due first.",
+  writer: "You'll draft, review and approve answers. Your work is listed here on Today, soonest due first. You can do each task on this page.",
   viewer: "You can see every RFP, the library and how bids are going. Nothing you open here can be changed by accident.",
 };
 

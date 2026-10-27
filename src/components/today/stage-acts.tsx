@@ -167,7 +167,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
               <CopyText text={`${row.subject}\n\n${row.body}`} className="ml-auto" />
             </div>
             <p className="text-meta text-muted-foreground">
-              To {row.person ? `${row.person.name}${row.person.department ? `, ${row.person.department}` : ""}` : "nobody on file for this domain"}
+              To {row.person ? `${row.person.name}${row.person.department ? `, ${row.person.department}` : ""}` : "nobody is listed for this subject area"}
               {row.requirement_label && <> · about <ReqLabel>{row.requirement_label}</ReqLabel></>}
               {row.due_at ? ` · due ${formatDateTime(row.due_at)}` : ""}
             </p>

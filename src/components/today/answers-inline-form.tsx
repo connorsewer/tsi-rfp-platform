@@ -167,7 +167,7 @@ export function AnswersInlineForm({
             </p>
           ) : (
             <p className={HELP}>
-              No flags: every number resolves, every citation holds and no claim is blocked.
+              No flags: every number matches a fact, every source supports the answer and no statement is blocked.
               {item.binding ? " It commits TSI to terms the buyer can hold it to, so read them before approving." : ""}
             </p>
           )}

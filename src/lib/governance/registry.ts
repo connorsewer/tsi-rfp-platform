@@ -61,6 +61,30 @@ export interface Proof {
   approver: string | null;
 }
 
+const FIGURE_RED = /^("[^"]*" is not what the registry says for ([^:]+): registry says .+?)( \([^()]*\))?\.((?: It supersedes the registry row, which says [^.]+\.)?)$/;
+
+/**
+ * Cohesion pick D2 (10-26): one proof word per fact. A figure check stores the fact's proof as it
+ * stood when the answer was checked ("D1 overlay, pending sign-off"), so a fact signed off since kept
+ * reading "waiting for sign-off" on From RFPs and the expert page while Facts said Verified. This
+ * puts the registry's word now in its place: "pending sign-off" or "needs verification" while Facts
+ * says so, nothing once it is settled. A source that isn't the registry ("kept for this RFP") stays.
+ */
+export function withCurrentProof(db: Db): <F extends { kind: string; verdict: string; detail: string }>(flags: F[]) => F[] {
+  let byLabel: Map<string, RegistryViewRow> | null = null;
+  return (flags) =>
+    flags.map((f) => {
+      const m = f.kind === "number_check" && f.verdict === "red" ? FIGURE_RED.exec(f.detail) : null;
+      if (!m || (m[3] && !/registry|overlay/i.test(m[3]))) return f;
+      byLabel ??= new Map(registryOverlayView(db).filter((r) => !r.superseded_by).map((r) => [r.label, r] as const));
+      const row = byLabel.get(m[2]);
+      if (!row) return f;
+      const kind = proofOf(row).kind;
+      const word = kind === "pending" ? " (pending sign-off)" : kind === "needs_verification" ? " (needs verification)" : "";
+      return { ...f, detail: `${m[1]}${word}.${m[4]}` };
+    });
+}
+
 /** The registry's Proof status column (and the overlay's pending text) in the words the page uses. */
 export function proofOf(row: Pick<RegistryViewRow, "governance" | "pending_sign_off">): Proof {
   const g = row.governance.trim().toLowerCase();

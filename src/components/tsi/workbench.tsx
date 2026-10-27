@@ -46,7 +46,7 @@ export function Workbench({
       <aside
         aria-label={listLabel}
         className={cn(
-          "@container min-w-0 shrink-0 flex-col border-divider @3xl/bench:flex @3xl/bench:w-[360px] @3xl/bench:border-r",
+          "@container min-w-0 shrink-0 flex-col border-divider [--row-x:var(--gutter)] @3xl/bench:flex @3xl/bench:w-[360px] @3xl/bench:border-r",
           narrow === "detail" ? "hidden" : "flex w-full",
           narrow === "stack" && "@max-3xl/bench:border-b @3xl/bench:min-h-0",
           wide && "@5xl/bench:w-[420px]",
@@ -66,7 +66,7 @@ export function Workbench({
 
 /** The detail's scroller with the gutter and measure every workbench shares. */
 export function WorkbenchPane({ stack = false, children }: { stack?: boolean; children: React.ReactNode }) {
-  return <div className={cn("min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-8 @3xl/bench:px-6", stack && "@max-3xl/bench:flex-none @max-3xl/bench:overflow-visible")}>{children}</div>;
+  return <div className={cn("min-h-0 flex-1 overflow-y-auto px-(--gutter) pt-5 pb-8", stack && "@max-3xl/bench:flex-none @max-3xl/bench:overflow-visible")}>{children}</div>;
 }
 
 /** A section's title inside a workbench: a label at 600, the same over every rule. */
@@ -144,7 +144,7 @@ export function WorkbenchSection({ title, aside, id, first = false, className, c
   );
 }
 
-const ROW = "grid items-start gap-3 border-b border-divider px-4 py-2.5 outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2";
+const ROW = "grid items-start gap-3 border-b border-divider px-(--row-x,1rem) py-2.5 outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2";
 
 /**
  * One queue row for every workbench list: the title at 500 (600 only for an unread row, with its dot),

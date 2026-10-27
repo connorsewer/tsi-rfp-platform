@@ -184,7 +184,7 @@ function MatrixLine({ rfpId, row: r, confirm, placement, none }: { rfpId: string
               });
             }}
           >
-            <Input value={how} onChange={(e) => setHow(e.target.value)} placeholder="Where the response meets it, e.g. Cover letter, page 2" className="h-7 min-w-0 flex-1 basis-60" autoFocus />
+            <Input value={how} onChange={(e) => setHow(e.target.value)} placeholder="Where the response meets it, for example Cover letter, page 2" className="h-7 min-w-0 flex-1 basis-60" autoFocus />
             <SubmitButton missing={how.trim() ? null : "Say where the response meets it."} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
               Confirm
             </SubmitButton>

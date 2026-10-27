@@ -26,7 +26,7 @@ export function WeightSliders({
   const scored = DIMENSIONS.filter((d) => typeof scores[d] === "number");
 
   if (scored.length === 0) {
-    return <p className="text-table text-pretty text-muted-foreground">The judge didn&rsquo;t score this package, so there is nothing to re-weight.</p>;
+    return <p className="text-table text-pretty text-muted-foreground">The scoring step didn&rsquo;t score this package, so there is nothing to change here.</p>;
   }
 
   const moved = DIMENSIONS.some((d) => weights[d] !== initialWeights[d]);

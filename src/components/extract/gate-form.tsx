@@ -61,7 +61,7 @@ export function GateForm({
   const notesId = useId();
   const differs = differsFromSuggestion(suggested, disposition);
 
-  const missing = !disposition ? "Choose a disposition." : !notes.trim() ? (differs ? "Say why this differs from the suggestion." : "Say what settled it.") : null;
+  const missing = !disposition ? "Choose a disposition." : !notes.trim() ? (differs ? "Say why this differs from the suggestion." : "Say how it was decided.") : null;
 
   const submit = () => {
     if (missing || pending) return;
@@ -143,7 +143,7 @@ export function GateForm({
         <label htmlFor={notesId} className="text-table">
           {differs ? "Why this differs from the suggestion" : "Rationale"}
         </label>
-        <Textarea id={notesId} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-16" placeholder="What settled it: a document, a person, a policy" />
+        <Textarea id={notesId} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-16" placeholder="How it was decided: a document, a person, a policy" />
       </div>
       {error && (
         <FormError>

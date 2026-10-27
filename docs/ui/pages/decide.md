@@ -77,7 +77,7 @@ Decision, with the pursue form open (SGI after the fact: recorded pursue over a 
 | Loading | Section skeletons for 1 to 3 only |
 | AI job running | `JobStatus` "Reading the analysis" on the header; existing version stays readable |
 | Error | Job error under the button: "The package didn't generate: <message>" |
-| Partial data | A dimension with no factors: "No factors came back. That isn't the same as no risk." |
+| Partial data | A dimension with no factors: "The check found no factors. This does not mean there is no risk." |
 | Not decidable | Lifecycle outside `decision_pending` / `work_started_decision_pending`: form replaced by the record and "A decision is recorded only while one is pending." |
 | Decided | SGI: section 1 shows the solid pursue chip, Override Tag and both values |
 | Permission-limited | Viewer sees "Nikki Parker decides" or the named decision owner, never a disabled form |

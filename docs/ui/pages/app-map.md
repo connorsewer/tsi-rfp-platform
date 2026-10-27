@@ -63,7 +63,7 @@ Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activit
 16. **Review › Expert questions** owns expert questions, recording the expert's answer and, in its Reviewer packets view (`?view=packets`), the packets sent. The expert's own page is the packet at `/r/[token]`.
 17. **Plan & assign › Buyer Q&A** (D-251, moved from Review) owns the questions to ask the buyer and the questions deadline.
 18. **Review › Final QA** owns the last whole-response read and its sign-off.
-19. **Submit › Checklist** owns readiness, the authorization act, the receipt and the compliance matrix.
+19. **Submit › Checklist** owns readiness, the authorization act, the receipt and the compliance matrix. While the deadline is behind an open RFP it also leads with "Did this go out?", the same form Today holds, since Overview, the stage bar and RFPs send that move here (cohesion pick D1, 10-26).
 20. **Submit › Export** (Submit's tabs run Export, Exhibits, Checklist) owns the buyer's Word and Excel files, the working copy and the CRM file. The branded proposal's file is here too (D-251); Draft › Proposal says "Continue to Export". The header Export menu is a shortcut that opens the same list. Changes read back from a returned Word copy are reviewed on `export/changes/[import_id]`.
 21. **Submit › Exhibits** (D-251) owns TSI's own attachments and forms, each tied to a requirement. The Requirements filter, Plan's card and the Submit checklist point to it.
 22. **Debrief** owns the outcome and the debrief marks. If no receipt is on the record it points to the Submit checklist.

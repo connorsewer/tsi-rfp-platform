@@ -151,7 +151,7 @@ export function AuthorizationForm({
         <p className="text-muted-foreground">
           {/* The fingerprint an auditor matches against the files sent; the first 16 characters, in the line's own type. Before an export there is nothing to take it over. */}
           {files.length === 0 ? (
-            "No fingerprint yet: nothing exported."
+            "Nothing exported yet."
           ) : (
             <>
               Package fingerprint <span className="text-foreground tabular-nums">{checksum.slice(0, 16)}</span>, taken over {files.join(", ")}.
@@ -349,7 +349,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
       )}
       <Text id={`${ids}-reason`} name="outcome_reason" title={<>{outcome === "lost" ? "More detail" : "Why"} <Optional /></>} value={reason} onChange={setReason} placeholder="Awarded on price and Canadian footprint." />
       <Text id={`${ids}-feedback`} name="client_feedback" title={<>Client feedback <Optional /></>} value={feedback} onChange={setFeedback} placeholder="What the client said in the award letter or debrief call." />
-      <p className={HELP}>The RFP closes when the CRM&rsquo;s disposition matches the final outcome. If they disagree, it&rsquo;s filed as a mismatch for a person to resolve.</p>
+      <p className={HELP}>The RFP closes when the CRM&rsquo;s disposition matches the final outcome. If they disagree, a person decides which one is correct.</p>
       <ActFooter act="Record outcome" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
