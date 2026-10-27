@@ -637,6 +637,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   plan_save_kickoff_answers: (r) => r && `/rfps/${r}/plan`,
   // Every plan asks them, so they land on the list of RFPs, as the act refreshes.
   plan_set_kickoff_questions: () => "/rfps",
+  // D-304: the reminder rests on Today, where its row is.
+  expert_reminder_copy: () => "/today",
   library_place_change: () => "/content",
   fact_place_change: () => "/content/facts",
   fact_value_remove: () => "/content/facts",

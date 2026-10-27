@@ -1,7 +1,7 @@
 import { AutoRefresh } from "@/components/extract/auto-refresh";
 import { ActSettle } from "@/components/today/act-settle";
 import { AfterAct } from "@/components/tsi/human-act";
-import { monthDayTime, weekdayMonthDay } from "@/lib/format/date";
+import { monthDayTime, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
 import Link from "next/link";
@@ -71,9 +71,16 @@ import { ACT_REQUEST_HINT, openRequestViews } from "@/lib/agent/requests";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
 import { OutsideWords } from "@/components/tsi/outside-words";
 import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
-import { shownMe, myActs } from "@/lib/shell/me";
-import { signInOn } from "@/lib/shell/actor";
-import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts";
+import { shownMe, myActs, myViewer } from "@/lib/shell/me";
+import { expertReminders, reminderText, remindersFor } from "@/lib/review/reminders";
+import { senderName } from "@/lib/review/reminder-actions";
+import { dueWords as dueWordsAt } from "@/lib/review/due-choice";
+import { hasOpenPage } from "@/lib/review/expert-page";
+import { ExpertRemind } from "@/components/today/expert-remind";
+import { copyExpertReminder } from "./remind-actions";
+import { newExpertPageAction } from "@/app/settings/people/actions";
+import { signInOn, TEAM_QUEUE } from "@/lib/shell/actor";
+import { asViewer, doneToday, nextDueDate, type Act, type DoneAct, type Viewer } from "@/lib/today/acts";
 import { TODAY_VIEWS, facetKey, todayQueue } from "@/lib/today/queue";
 import { answersInReview, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
 import { daysLeft } from "@/lib/time/zone";
@@ -147,7 +154,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
 /** Acts that send a writer to write: the pane shows the RFP's brief beside them. */
 const WRITING_ACTS = new Set<Act["kind"]>(["draft_assigned", "section_returned"]);
 
-function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }: { act: Act; now: Date; actor: string; actorId: string; nextHref: string; canAddPeople?: boolean }) {
+function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople = false, viewer, acts }: { act: Act; now: Date; actor: string; actorId: string; personId: string; nextHref: string; canAddPeople?: boolean; viewer: string | Viewer; acts: Act[] }) {
   const db = getDb();
   const frame = act.rfpId ? rfpFrame(db, act.rfpId) : null;
   const head = <DetailHead act={act} frame={frame} now={now} />;
@@ -349,6 +356,25 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
           </ActBar>
         </>
       );
+    }
+  }
+  if (act.formKind === "remind_expert") {
+    // D-304: this person's reminders; the "more" row holds the ones past the first few.
+    const v = asViewer(viewer);
+    const mine = v.ids.includes(TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, v.ids, now);
+    const shownIds = new Set(acts.filter((a) => a.kind === "remind_expert" && a.id !== "remind_expert:more").map((a) => a.id));
+    const picked = act.id === "remind_expert:more" ? mine.filter((r) => !shownIds.has(`remind_expert:${r.person_id}`)) : mine.filter((r) => `remind_expert:${r.person_id}` === act.id);
+    const sender = senderName(db, { actor_id: actorId, person_id: personId });
+    if (picked.length) {
+      const items = picked.map((r) => ({
+        person_id: r.person_id,
+        name: r.name,
+        text: reminderText(db, r, sender, now),
+        asks: r.asks.map((a) => ({ rfp_name: a.rfp_name, what: a.what, due: dueWordsAt(a.due_at), overdue: a.overdue })),
+        copied: r.copied_at ? `You copied the reminder on ${weekdayMonthDay(r.copied_at)} at ${timeOfDay(r.copied_at)}.` : null,
+        linkOpens: hasOpenPage(db, r.person_id, now),
+      }));
+      return <ExpertRemind items={items} head={head} actor={actor} copy={copyExpertReminder} make={newExpertPageAction} />;
     }
   }
   if (act.formKind === "readonly" || (act.formKind === "stage_form" && act.waitingOn)) {
@@ -664,7 +690,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         <ActSettle key={selectedAct.id}>
           {/* D-100: a record here moves on at once and waits for Undo; each form names what it recorded. */}
           <AfterAct href={nextHref} actId={selectedAct.id} object={selectedAct.rfpName ?? (selectedAct.objectLabel.split(" · ")[0] || undefined)}>
-            <ActDetail act={selectedAct} now={now} actor={actor} actorId={signed.actorId} nextHref={nextHref} canAddPeople={await seesSuperAdminEdits()} />
+            <ActDetail act={selectedAct} now={now} actor={actor} actorId={signed.actorId} personId={signed.personId} nextHref={nextHref} canAddPeople={await seesSuperAdminEdits()} viewer={await myViewer()} acts={await myActs()} />
           </AfterAct>
         </ActSettle>
       ) : selectedDone ? (
