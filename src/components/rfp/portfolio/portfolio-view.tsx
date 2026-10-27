@@ -1,12 +1,14 @@
 "use client";
 
-import { Columns3, Download, Layers, Plus, Search, X } from "lucide-react";
+import { Columns3, Layers, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useKeys } from "@/components/shell/keymap";
+import { ExportButton } from "@/components/tsi/export-button";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -16,7 +18,6 @@ import { Segmented } from "@/components/tsi/sub-nav";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { OwnerForm } from "@/components/work/owner-form";
 import { addPersonFromPicker } from "@/app/settings/people/actions";
 import { setNextStepAction } from "@/app/work/actions";
@@ -187,18 +188,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
           className="w-full @2xl:hidden"
         />
         {/* X-8, rule 16: Find gives up width first, so Columns and Export CSV stay at the row's end at 1280. */}
-        <label className="relative min-w-0 flex-1 @max-2xl:basis-0 @2xl:min-w-40 @2xl:max-w-72 @3xl:ml-2">
-          <span className="sr-only">Find an RFP by name, issuer or solicitation number</span>
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            ref={filterRef}
-            value={p.q}
-            onChange={(e) => void setP({ q: e.target.value || null })}
-            onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setP({ q: null }))}
-            placeholder="Find…"
-            className="h-(--control-h) pr-2 pl-7"
-          />
-        </label>
+        <FindField ref={filterRef} value={p.q} onChange={(q) => void setP({ q })} label="Find an RFP by name, issuer or solicitation number" className="@max-2xl:basis-0 @3xl:ml-2" />
         {stage && (
           <button
             type="button"
@@ -215,11 +205,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
             <ColumnsMenu shown={p.cols} onToggle={(c, on) => void setP({ cols: on ? [...p.cols, c] : p.cols.filter((x) => x !== c) })} />
           </span>
           {/* On a phone it sits beside the search as an icon, not alone on a row. */}
-          <Button variant="ghost" size="sm" onClick={exportCsv} disabled={!shown.length} aria-label="Export CSV">
-            <Download aria-hidden />
-            <span className="@max-2xl:hidden">Export CSV</span>
-            <span className="@2xl:hidden">Export</span>
-          </Button>
+          <ExportButton onClick={exportCsv} shown={shown.length} noun="RFPs" />
         </span>
       </div>
 
