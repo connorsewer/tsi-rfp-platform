@@ -37,7 +37,7 @@ import { closedHow, labelInSentence } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { daysLeft, dayInZone, teamZone } from "@/lib/time/zone";
-import { compareActs, openActs, type Act, type ActGroup } from "@/lib/today/acts";
+import { compareActs, isMyMove, openActs, type Act, type ActGroup } from "@/lib/today/acts";
 import { peopleNames } from "@/lib/people/roster";
 import { keyDates } from "@/lib/rfp/key-dates";
 
@@ -267,7 +267,7 @@ export interface OverviewOptions {
   /** The frame the page already read (`rfpFrameForPage`), so it isn't read twice. */
   frame?: RfpFrame;
   /** The viewer's own open acts: the ones Next up marks as theirs. */
-  yours?: ReadonlyArray<Pick<Act, "id" | "rfpId" | "group">>;
+  yours?: ReadonlyArray<Pick<Act, "id" | "rfpId" | "group" | "mine">>;
   now?: Date;
 }
 
@@ -873,7 +873,7 @@ function teamActs(db: Db, frame: RfpFrame, now: Date): Act[] {
 
 function nextUp(db: Db, frame: RfpFrame, yours: OverviewOptions["yours"] & object, now: Date, roster: Map<string, string>): RfpOverview["next"] {
   const rfp_id = frame.rfp.rfp_id;
-  const mine = new Set(yours.filter((a) => a.rfpId === rfp_id && a.group !== "waiting").map((a) => a.id));
+  const mine = new Set(yours.filter((a) => a.rfpId === rfp_id && isMyMove(a)).map((a) => a.id));
   const acts = teamActs(db, frame, now).sort(compareActs);
   const open = acts.filter((a) => a.group !== "waiting");
   const waiting = acts.filter((a) => a.group === "waiting");

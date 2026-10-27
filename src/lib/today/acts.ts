@@ -96,6 +96,14 @@ export type ActKind = (typeof ACT_KINDS)[number];
 /** D-259: a reminder of the buyer's date lives on Today only: never "Waiting on you" nor where an RFP lands. */
 export const isReminder = (a: Pick<Act, "reminder">): boolean => !!a.reminder;
 
+/**
+ * "Your move" (D-289, D-299 follow-up): an act that is the person's and not waiting on someone else. One test for Overview's
+ * lead, the RFP header's chip and the rail's Your RFPs, so they never disagree. `mine` is Today's (the RFP's owner, lead or a
+ * writer on it, or an act that is the person's own), so a writer who isn't on an RFP sees its team acts in Today's Needs me
+ * but never as their move.
+ */
+export const isMyMove = (a: Pick<Act, "mine" | "group">): boolean => !!a.mine && a.group !== "waiting";
+
 export type ActGroup = "overdue" | "due_today" | "this_week" | "later" | "anytime" | "waiting";
 
 export const ACT_GROUPS: ReadonlyArray<{ key: ActGroup; label: string }> = [
@@ -1458,7 +1466,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   drafts.push(...remind.acts);
 
   // "Mine": the RFP's lead, owner or a writer on it, the person's own acts (marked where they're made), or the keeper's upkeep.
-  const leads = new Map(rfps.map((r) => [r.rfp_id, isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe)] as const));
+  // With sign-in off the viewer is the team queue, which is on every RFP, so its acts there are its own (local and demo runs).
+  const team = viewer.ids.includes(TEAM_QUEUE);
+  const leads = new Map(rfps.map((r) => [r.rfp_id, team || isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe)] as const));
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
   return drafts
     .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role))
