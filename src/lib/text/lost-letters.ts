@@ -19,6 +19,11 @@ import path from "node:path";
  *   3,000 different gapped words has no usable text, and nothing in it is guessed at.
  * - Case follows the word: "INFORMA�ON" fills in capitals, and a gap that opens a sentence (the text's start,
  *   or after a full stop) opens it with a capital.
+ *
+ * D-311. A PDF still knows which glyph drew each gap (`pdf-lost-glyphs.mjs`), so a reader passes each gap's key.
+ * The file's sure words say what each glyph stands for, and then every gap that glyph drew is filled, names and
+ * rare words too ("Ha�ield"). Calibri's glyphs are known before any word is read. A glyph the words disagree on,
+ * or that no word and no table names, is left to the word list.
  */
 
 export const LOST = "\uFFFD";
@@ -209,20 +214,24 @@ export function planFills(texts: Iterable<string | null | undefined>): FillPlan 
   }
 
   // Only a file whose sure fills show it drops ligatures has shown it prints "tt" this way.
+  const doubled = [...plan.values()].filter(Boolean).length >= MEND_AFTER ? mendsIn(all) : new Map<string, string>();
+  return { words: plan, doubled };
+}
+
+/** Each word with no gap in `texts` printed with one "t" for "tt", with its mend. */
+function mendsIn(texts: Iterable<string | null | undefined>): Map<string, string> {
   const doubled = new Map<string, string>();
-  if ([...plan.values()].filter(Boolean).length >= MEND_AFTER) {
-    const seen = new Set<string>();
-    for (const text of all) {
-      if (!text) continue;
-      for (const [w] of text.matchAll(WORD)) {
-        if (seen.has(w) || !/t/i.test(w)) continue;
-        seen.add(w);
-        const to = mendT(w, wordList());
-        if (to) doubled.set(w, to);
-      }
+  const seen = new Set<string>();
+  for (const text of texts) {
+    if (!text) continue;
+    for (const [w] of text.matchAll(WORD)) {
+      if (seen.has(w) || !/t/i.test(w)) continue;
+      seen.add(w);
+      const to = mendT(w, wordList());
+      if (to) doubled.set(w, to);
     }
   }
-  return { words: plan, doubled };
+  return doubled;
 }
 
 /** A word with no gap, for the "tt" mend. */
@@ -271,6 +280,114 @@ export function applyFills(text: string, plan: FillPlan): Filled {
     filled,
     unsure,
   };
+}
+
+/** D-311: Calibri's ligature glyphs that its ToUnicode maps to U+FFFD, by the glyph's number in the font. */
+const CALIBRI = /^Calibri(-Bold|-Italic|-BoldItalic)?$/;
+const CALIBRI_GLYPHS: Record<string, string> = { "415": "ti", "332": "ft", "427": "tti", "414": "tf" };
+/** A glyph with no table entry needs this many sure words, all agreeing, before its letters are trusted. */
+const GLYPH_VOTES = 2;
+
+/** A key's letters from the table, for a font the table knows. */
+function knownGlyph(key: string): string | undefined {
+  const at = key.lastIndexOf("#");
+  return CALIBRI.test(key.slice(0, at)) ? CALIBRI_GLYPHS[key.slice(at + 1)] : undefined;
+}
+
+/** One text a reader took, with the key of each of its gaps in order (`"<font>#<glyph>"`), when the file gave them. */
+export interface GlyphText {
+  text: string;
+  glyphs?: ReadonlyArray<string>;
+}
+
+/** Each gap of a text with its key: the gap's place in the word and the key (or none). */
+function* gapsOf(text: string, glyphs: ReadonlyArray<string> | undefined) {
+  let g = 0;
+  for (const m of text.matchAll(TOKEN)) {
+    const keys: Array<string | undefined> = [];
+    for (const c of m[0]) if (c === LOST) keys.push(glyphs?.[g++]);
+    yield { token: m[0], at: m.index!, keys };
+  }
+}
+
+/** What each glyph stands for in one file: the fills its sure one-gap words used, all agreeing, or the table's. */
+export function glyphLetters(items: GlyphText[], plan: FillPlan): Map<string, string> {
+  const votes = new Map<string, Map<string, number>>();
+  const seen = new Set<string>();
+  for (const { text, glyphs } of items) {
+    if (!glyphs?.length) continue;
+    for (const { token, at, keys } of gapsOf(text, glyphs)) {
+      for (const k of keys) if (k) seen.add(k);
+      if (keys.length !== 1 || !keys[0]) continue;
+      const to = plan.words.get(key(token, sentenceOpens(text, at)));
+      if (!to) continue;
+      const i = token.indexOf(LOST);
+      const fill = to.slice(i, i + to.length - token.length + 1);
+      // A word the list mended another way too (a doubled "t") says nothing of this glyph.
+      if (!(FILLS as readonly string[]).includes(fill.toLowerCase()) || (token.slice(0, i) + fill + token.slice(i + 1)).toLowerCase() !== to.toLowerCase()) continue;
+      const v = votes.get(keys[0]) ?? new Map<string, number>();
+      v.set(fill.toLowerCase(), (v.get(fill.toLowerCase()) ?? 0) + 1);
+      votes.set(keys[0], v);
+    }
+  }
+  const out = new Map<string, string>();
+  for (const k of seen) {
+    const v = [...(votes.get(k) ?? new Map<string, number>())];
+    const known = knownGlyph(k);
+    if (v.length > 1) continue;
+    if (v.length === 1 && (v[0][1] >= GLYPH_VOTES || v[0][0] === known)) out.set(k, v[0][0]);
+    else if (!v.length && known) out.set(k, known);
+  }
+  return out;
+}
+
+/** Fills the gaps whose glyph `letters` knows, in the word's case. The rest stay for the word list. */
+export function fillGlyphs(text: string, glyphs: ReadonlyArray<string> | undefined, letters: Map<string, string>): string {
+  if (!glyphs?.length || !letters.size || !hasLost(text)) return text;
+  let out = "";
+  let last = 0;
+  for (const { token, at, keys } of gapsOf(text, glyphs)) {
+    const plain = token.replace(/\uFFFD/g, "");
+    if (plain.length < MIN_LETTERS || !keys.some((k) => k && letters.has(k))) continue;
+    const caps = plain.length > 1 && plain === plain.toUpperCase();
+    let g = 0;
+    let word = "";
+    for (const [i, c] of [...token].entries()) {
+      const fill = c === LOST ? letters.get(keys[g++] ?? "") : undefined;
+      if (!fill) word += c;
+      else if (caps) word += fill.toUpperCase();
+      else if (i === 0 && sentenceOpens(text, at)) word += fill[0].toUpperCase() + fill.slice(1);
+      else word += fill;
+    }
+    out += text.slice(last, at) + word;
+    last = at + token.length;
+  }
+  return out + text.slice(last);
+}
+
+/**
+ * One file's texts, filled: the gaps its glyphs tell first, then the word list on what is left, with the
+ * "tt" mend the first read found. Returns each text filled, in order.
+ */
+export function fillFile(items: GlyphText[]): string[] {
+  const texts = items.map((t) => t.text);
+  if (!texts.some(hasLost)) return texts;
+  const first = planFills(texts);
+  const letters = glyphLetters(items, first);
+  if (!letters.size) return texts.map((t) => applyFills(t, first).text);
+  const glyphed = items.map((t) => fillGlyphs(t.text, t.glyphs, letters));
+  // The words the glyphs filled ("aten�on" is now "atention") are mended too, once the file shows it drops ligatures:
+  // sure words, or gaps its glyphs filled.
+  const gaps = (all: string[]) => all.reduce((n, t) => n + t.split(LOST).length - 1, 0);
+  const proof = [...first.words.values()].filter(Boolean).length >= MEND_AFTER || gaps(texts) - gaps(glyphed) >= MEND_AFTER;
+  const plan: FillPlan = { words: planFills(glyphed).words, doubled: proof ? mendsIn(glyphed) : new Map() };
+  return glyphed.map((t) => applyFills(t, plan).text);
+}
+
+/** D-311: the words in a text that still have a lost letter, in order (a lone gap is a lost bullet, not a word). */
+export function lostWords(text: string): string[] {
+  if (!hasLost(text)) return [];
+  return [...text.matchAll(TOKEN)].map((m) => m[0]).filter((w) => w.replace(/\uFFFD/g, "").length >= MIN_LETTERS);
 }
 
 /** One text read on its own. */

@@ -103,6 +103,7 @@ export function FileLists({
               )}
             </div>
             {r.scan && <ScanLine rfpId={rfpId} scan={r.scan} canReread={canReread} />}
+            {r.lost_letters && <LostLetters lost={r.lost_letters} />}
             {r.confirmed ? (
               // A person's mark reads neutral, never green.
               <p className="flex items-center gap-1 text-meta">
@@ -168,6 +169,31 @@ function ScanLine({ rfpId, scan, canReread }: { rfpId: string; scan: NonNullable
         </details>
       )}
     </div>
+  );
+}
+
+/**
+ * D-311. Words the reader still has a lost letter in, folded under the file's line like its scanned pages: each word
+ * once with its page, and what a person does about them. No button and no hold on Confirm; Ask has no way to it by design.
+ */
+export function LostLetters({ lost }: { lost: NonNullable<FileReadView["lost_letters"]> }) {
+  const n = lost.words.length + lost.more;
+  return (
+    <details className="group text-meta text-muted-foreground">
+      <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring pointer-coarse:min-h-11 pointer-coarse:py-2.5">
+        {n === 1 ? "1 word has a letter Signet could not read" : `${n} words have letters Signet could not read`}
+      </summary>
+      <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5">
+        {lost.words.map((w) => (
+          <li key={w.word}>
+            {w.page != null && <>page {w.page}: </>}
+            <span className="text-foreground">{w.word}</span>
+          </li>
+        ))}
+        {lost.more > 0 && <li>and {count(lost.more, "more word")}</li>}
+      </ul>
+      <p className="mt-1 ml-4 max-w-measure">Check these words against the page. In the rows, the missing letters show as {"\uFFFD"}.</p>
+    </details>
   );
 }
 
