@@ -118,7 +118,8 @@ describe("D-304 expert reminders", () => {
     try {
       expect(expertReminders(db, now).map((r) => r.remind)).toEqual([writer.person_id]);
     } finally {
-      process.env.SIGN_IN = was;
+      if (was === undefined) delete process.env.SIGN_IN;
+      else process.env.SIGN_IN = was;
     }
   });
 
