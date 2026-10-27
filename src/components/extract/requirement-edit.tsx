@@ -19,6 +19,8 @@ import { MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "@/lib/extract/details";
 import { FormError } from "@/components/tsi/form-error";
 import { useUndo } from "@/components/shell/undo";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; gate_id?: string; reopened?: boolean }>;
 
@@ -610,9 +612,10 @@ const andList = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(
  * D-209: "Make this a gate", on a question, an instruction or (D-284) boilerplate, which keeps its kind: the open row from its pane, or the picked rows from
  * the bar. The dialog names every row it will make a gate. Each gate starts open, with no suggestion, and is
  * decided on its own form like any other. D-240: a row recorded Not a gate (`again`) opens that gate again,
- * with the decision kept on the record; Undo is offered only for the gates the press made new.
+ * with the decision kept on the record; Undo is offered only for the gates the press made new. D-309: `link` opens the
+ * same dialog from a link with those words, under a taken-off gate's line.
  */
-export function MakeGate({ rfpId, rows, mark, unmark, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void }) {
+export function MakeGate({ rfpId, rows, mark, unmark, onDone, link }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void; link?: string }) {
   const first = rows[0]?.category ?? "other";
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(first);
@@ -669,20 +672,22 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone }: { rfpId: string;
       onDone?.();
     });
   };
+  const opener = () => {
+    setPicked(first);
+    setError(null);
+    setOpen(true);
+  };
   return (
     <>
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        onClick={() => {
-          setPicked(first);
-          setError(null);
-          setOpen(true);
-        }}
-      >
-        {rows.length === 1 ? "Make a gate" : `Make ${rows.length} gates`}
-      </Button>
+      {link ? (
+        <button type="button" onClick={opener} className={cn(LINK_ALONE, "w-fit text-table max-sm:py-3")}>
+          {link}
+        </button>
+      ) : (
+        <Button type="button" size="sm" variant="ghost" onClick={opener}>
+          {rows.length === 1 ? "Make a gate" : `Make ${rows.length} gates`}
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <form
