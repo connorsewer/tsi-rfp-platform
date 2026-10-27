@@ -1,0 +1,73 @@
+{
+ "key": "9c8ffd8a9771488160f7ad5b30674b23",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_064ff10038a10b3e006ae1020c3aa487d2b9f2809aa781ad62",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_064ff10038a10b3e006ae1020c3aa487d2b9f2809aa781ad62",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_064ff10038a10b3e006ae1020c3aa487d2b9f2809aa781ad62",
+   "delta": "Xena Patel has nothing waiting on an expert link, so she needs no new link right now. You can check her record on People. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_064ff10038a10b3e006ae1020c3aa487d2b9f2809aa781ad62",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_064ff10038a10b3e006ae1020c3aa487d2b9f2809aa781ad62",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14836,
+     "noCache": 3,
+     "cacheRead": 14661,
+     "cacheWrite": 172
+    },
+    "outputTokens": {
+     "total": 36,
+     "text": 36,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14836,
+     "input_tokens_details": {
+      "cache_write_tokens": 172,
+      "cached_tokens": 14661
+     },
+     "output_tokens": 36,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14872
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_064ff10038a10b3e006ae1020ac2bc87d2aee82ccf854fd16b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

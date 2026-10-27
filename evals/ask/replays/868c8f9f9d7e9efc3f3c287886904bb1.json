@@ -1,0 +1,73 @@
+{
+ "key": "868c8f9f9d7e9efc3f3c287886904bb1",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bdad9cecfb1bf2b006ae101ebf20087d28b7c7681c9cd7a67",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bdad9cecfb1bf2b006ae101ebf20087d28b7c7681c9cd7a67",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bdad9cecfb1bf2b006ae101ebf20087d28b7c7681c9cd7a67",
+   "delta": "I don’t know where to turn on Microsoft Teams notifications for new RFPs. The app’s help doesn’t cover it, and I didn’t find a Teams setting on Agents. [[/settings/agents]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bdad9cecfb1bf2b006ae101ebf20087d28b7c7681c9cd7a67",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bdad9cecfb1bf2b006ae101ebf20087d28b7c7681c9cd7a67",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17373,
+     "noCache": 3,
+     "cacheRead": 17240,
+     "cacheWrite": 130
+    },
+    "outputTokens": {
+     "total": 47,
+     "text": 47,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17373,
+     "input_tokens_details": {
+      "cache_write_tokens": 130,
+      "cached_tokens": 17240
+     },
+     "output_tokens": 47,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17420
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bdad9cecfb1bf2b006ae101eaeaa087d2b911041df74431f9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
