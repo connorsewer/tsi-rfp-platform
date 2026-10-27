@@ -62,7 +62,7 @@ const full: ProposalFields = {
   signer_title: "",
 };
 
-const shape = (body: BodyItem[]) => body.map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.kind === "matrix" ? "MATRIX" : "label" in b ? b.label : b.kind));
+const shape = (body: BodyItem[]) => body.map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.kind === "matrix" ? "MATRIX" : b.label));
 
 describe("the compliance matrix in Word (D-298)", () => {
   it("prints only approved notes and a Comply that still holds: never a draft, an unset or a stale Yes", () => {
