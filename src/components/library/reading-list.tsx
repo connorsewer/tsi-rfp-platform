@@ -215,7 +215,7 @@ const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_s
 /** `pickable` keeps the box strip's width, so the heading lines up with the questions under it. */
 function GroupHeading({ label, count, pickable }: { label: string; count: number; pickable: boolean }) {
   return (
-    <div className="group/heading sticky top-0 z-[2] flex h-[33px] @xl:top-11 items-center gap-2 border-y border-border bg-surface-subtle px-6 text-table font-semibold text-muted-foreground @max-xl:px-4">
+    <div className="group/heading sticky top-0 z-[2] flex h-[33px] @xl:top-11 items-center gap-2 border-y border-border bg-surface-subtle px-(--gutter) text-table font-semibold text-muted-foreground">
       {pickable && <span aria-hidden className="-ml-3 w-5 shrink-0 @max-xl:hidden" />}
       <span>{label}</span>
       <span className="font-normal text-tertiary tabular-nums">{fmt(count)}</span>
@@ -287,7 +287,7 @@ function ReadingRow({ row, index, total, itemIndex, measure, names, words, from,
       onClick={() => onSelect(row.id)}
       onDoubleClick={() => onOpen(row.id)}
       className={cn(
-        "group relative flex cursor-default gap-3 border-b border-border px-6 py-3.5 hover:bg-surface-hover @max-xl:px-4 [[data-density=compact]_&]:py-2.5",
+        "group relative flex cursor-default gap-3 border-b border-border px-(--gutter) py-3.5 hover:bg-surface-hover [[data-density=compact]_&]:py-2.5",
         "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-focus",
         selected && "bg-surface-selected shadow-[inset_2px_0_0_var(--activity)] hover:bg-surface-selected",
         !selected && picked && "bg-selection hover:bg-selection",

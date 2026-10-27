@@ -5,7 +5,7 @@ import { createContext, useContext, useState } from "react";
 import { cn } from "@/lib/utils";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 
-const BAR = cn(LINK_ALONE, "flex h-10 shrink-0 items-center gap-1 border-b border-border bg-surface px-3 text-table focus-visible:-outline-offset-2 @2xl:hidden");
+const BAR = cn(LINK_ALONE, "flex h-10 shrink-0 items-center gap-1 border-b border-border bg-surface px-(--gutter) text-table focus-visible:-outline-offset-2 @2xl:hidden");
 
 /** D-100: the list says when it's moving to another answer, so the answer pane can show it's waiting. */
 const MovingContext = createContext<(moving: boolean) => void>(() => {});

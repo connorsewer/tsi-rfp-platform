@@ -43,7 +43,7 @@ export function QueueHead({ dateLine, view, counts, facets, facet, mine }: { dat
   const all = { key: "", label: "All", count: facets.reduce((n, f) => n + f.count, 0) };
   const chips = [all, ...(mine ? [{ key: MINE, label: "Mine", count: mine }] : []), ...facets];
   return (
-    <div className="px-4 pt-5 pb-3">
+    <div className="px-(--gutter) pt-5 pb-3">
       <PageHeader
         title="Today"
         meta={dateLine}
@@ -62,7 +62,7 @@ export function QueueHead({ dateLine, view, counts, facets, facet, mine }: { dat
 /** D-206: a queue group is a card with a header band, its count at the inline end. */
 function GroupCard({ label, count, children }: { label: string; count: number; children: React.ReactNode }) {
   return (
-    <Card id={`group-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} title={label} meta={count} className="mx-3 mb-3">
+    <Card id={`group-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} title={label} meta={count} className="mx-(--gutter) mb-3 [--row-x:1rem]">
       <ul className="-mb-px">{children}</ul>
     </Card>
   );
@@ -178,7 +178,7 @@ export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: s
 export function OrderRule() {
   const groups = ACT_GROUPS.map((g) => g.label.toLowerCase()) as string[];
   return (
-    <details className="group px-4 pt-4 pb-5 text-meta text-muted-foreground">
+    <details className="group px-(--gutter) pt-4 pb-5 text-meta text-muted-foreground">
       <summary className="cursor-default list-none rounded-xs hover:text-foreground focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
         How this is ordered
       </summary>
