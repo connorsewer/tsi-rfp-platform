@@ -27,7 +27,8 @@ const rows: Array<{ text: string; page: number; style: Record<string, unknown> }
   { text: "Describe your approach to collections for delinquent water accounts.", page: 3, style: picture(94, []) },
   { text: "Provide three references from utilities of a similar size within the last five years.", page: 4, style: picture(81, [{ word: "utilities", conf: 66 }]) },
   { text: "Proof of insurance of at least $2,000,000 must accompany the response.", page: 6, style: { ocr: { source: "layer", confidence: null, doubtful: [], digit_tokens: 1 } } },
-  { text: "A typed line on a page that was never a scan.", page: 8, style: {} },
+  // D-311: a word whose letter the reader lost, named under the file's line.
+  { text: "A typed line on a page that was never a scan, signed by Ha\uFFFDield.", page: 8, style: {} },
 ];
 rows.forEach((r, i) => {
   const passage_id = `${file}-p${i}`;

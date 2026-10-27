@@ -2,7 +2,7 @@ import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { isLive } from "@/lib/rfp/lifecycle";
 import { rfpShortName } from "@/lib/rfp/short-name";
-import { asViewer, dueWords, type Act, type ActGroup, type Viewer } from "@/lib/today/acts";
+import { asViewer, dueWords, isMyMove, type Act, type ActGroup, type Viewer } from "@/lib/today/acts";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 
 /**
@@ -36,7 +36,7 @@ export function railRfps(db: Db, who: string | Viewer, acts: Act[], now: Date = 
   const rank = new Map<string, number>();
   const dueNow = new Set<string>();
   for (const a of acts) {
-    if (!a.mine || !a.rfpId || a.group === "waiting") continue;
+    if (!isMyMove(a) || !a.rfpId) continue;
     rank.set(a.rfpId, Math.min(rank.get(a.rfpId) ?? NO_ACT, RANK[a.group] ?? NO_ACT));
     if (a.dueNow) dueNow.add(a.rfpId);
   }
