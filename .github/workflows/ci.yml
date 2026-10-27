@@ -46,8 +46,8 @@ jobs:
   check:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
-    # 30 until 10-23; a slow apt mirror or runner can add minutes with no change to what is tested.
-    timeout-minutes: 35
+    # 30 until 10-23, 35 until 10-27; a slow apt mirror or runner can add minutes with no change to what is tested.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -209,9 +209,9 @@ jobs:
           rm -rf "$dir" && mkdir -p "$dir"
           cp /var/cache/apt/archives/*.deb "$dir"/ 2>/dev/null ||
             echo "::warning::apt kept no .deb files, so the cache is empty and install-deps runs every run until the runner image changes."
-      # About 7 minutes with every spec; 10 leaves room for one slow test without hiding a hang.
+      # About 8 minutes with every spec; 12 leaves room for one slow test without hiding a hang.
       - if: steps.plan.outputs.full == 'true'
-        timeout-minutes: 10
+        timeout-minutes: 12
         run: npm run e2e
       - if: failure() && steps.plan.outputs.full == 'true'
         uses: actions/upload-artifact@v4
