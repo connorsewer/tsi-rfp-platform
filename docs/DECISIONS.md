@@ -274,6 +274,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-296 | 2026-10-26 | A future RFP deleted here comes in once the CRM says it's live | here | Amends D-145, D-266 |
 | D-297 | 2026-10-26 | Requirements shows every gate beside the file, names who made it, and filters by whose gate it is | here | Follows D-209, D-240, D-271 |
 | D-301 | 2026-10-26 | An RFP's deal owner is the CRM deal's owner, kept current by the sync | here | Amends D-242, D-268 |
+| D-305 | 2026-10-26 | Plain English on every page | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1838,3 +1839,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Not done.** No Gate Y/N column (it says "No" on most rows and nothing about state or who), no separate "Made by" column, no saved views (filters already live in the page's link), and no AI pass for missed gates until the filter proves thin.
 - Ask: the filter is a view, so no Ask way by design; Ask already reads a gate and who made it. A help topic ("check who made the gates") names the filter.
 - `src/components/extract/requirements-view.tsx`, `src/components/tsi/facet-menu.tsx` (a choice's count), `src/lib/tour/help.ts`.
+
+## D-305 · 2026-10-26 · Plain English on every page
+- **Why.** Connor (26 Oct): every page's copy, tooltips and explanations must be direct and easy to read. Neil and Joanna, two of the writers, read English as a second language. The audit (https://claude.ai/artifact/BkGT76FoVeMK1QHr9xdbze, 93 findings) found idioms ("lands here", "on its own", "kept in step", "your move"), words with a second everyday meaning ("print", "ship", "park", "drop", "hold", "settle"), jargon ("attestation", "page furniture", "extraction") and sentences of 50 words and more.
+- **The rule.** One idea per sentence, about 20 words at most. Common words, no idioms. No word with a second everyday meaning where a plain one exists. Say what happens, in the order it happens. Name Signet, not its internal steps ("when Signet reads the RFP", not "extraction"). The glossary words stay: expert, deal owner, writer, exhibits, CRM, Confirm words, never "sure". "Stale" stays (Connor).
+- **Order.** Small PRs, one area each, kept out of files open PRs change. PR 1 Today, Intake, Triage and the RFP list (this change). PR 2 Library, Settings, Insights and Submit. PR 3 the expert and review pages and Draft, after #794. PR 4 the heading "print" words, the tour and help topics, and the renames of named choices ("Park", "Add to an RFP on file", "over the suggestion", "Candidate blocker", "Record gate disposition"), after #795 and #788, with its Ask re-record. PR 5 a plain-English line in Ask's manual, with its re-record. PR 6 a test that fails on a banned phrase in UI copy.
+- **PR 1.** Copy only, no behaviour: Today's welcome and ordering tip, Intake's empty state, Activity, Decision's empty lines, Files and checks' confirmation hints, the requirement editor (its title and Save name the row's Kind, so an instruction no longer reads "Correct this question"; "Save updates only this…" replaces "Saving changes this…"), gate notes ("How it was decided"), copy toasts and the not-found pages. No Ask key moves: none of these strings is read by Ask.
+- Markdown here and `docs/ui/patterns/words.md`; `src/app/{today,intake,not-found.tsx,welcome,content/[id]}`, `src/app/rfps/[rfp_id]/{decision,package}/page.tsx`, `src/components/{today,intake,decide,extract,activity,rfp/portfolio}/…` and one e2e line.

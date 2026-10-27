@@ -333,8 +333,8 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                       : gap
                         ? `Adds "${gap}" to the known gaps. The earlier record is kept.`
                         : filesSinceAttest > 0
-                          ? "Files arrived after the last attestation. Starts from the last record; the earlier ones are kept."
-                          : "Starts from the last record. A new attestation is a new row; the earlier ones are kept."
+                          ? "Files arrived after the checks were last confirmed. This starts from the last record, and earlier records are kept."
+                          : "This starts from the last record. Each confirmation is saved as a new record, and earlier records are kept."
                   }
                 />
               </div>

@@ -491,8 +491,8 @@ function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
 }
 
 const ROLE_LINE: Record<Me["role"], string> = {
-  super_admin: "You run the workspace: the team, the rules the AI works to, and every RFP from intake to debrief. What needs you lands here, in the order it's due.",
-  writer: "You'll draft, review and approve answers. What needs you lands here on Today, in the order it's due, and you act on it right here.",
+  super_admin: "You run the workspace: the team, the rules the AI works to, and every RFP from intake to debrief. Your work is listed here, soonest due first.",
+  writer: "You'll draft, review and approve answers. Your work is listed here on Today, soonest due first. You can do each task on this page.",
   viewer: "You can see every RFP, the library and how bids are going. Nothing you open here can be changed by accident.",
 };
 
