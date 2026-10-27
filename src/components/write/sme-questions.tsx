@@ -191,8 +191,8 @@ export function ApproveDispatch({
       <ExpertDue value={day || usualDue} onChange={setDay} />
       <p className={HELP}>
         {row.link.has
-          ? `When you approve, the question goes on ${row.person ? `${firstName(row.person.name)}\u2019s` : "the expert\u2019s"} expert link. They already have this link. Nothing is sent.`
-          : `When you approve, the app makes ${row.person ? `${firstName(row.person.name)}\u2019s` : "the expert\u2019s"} expert link. They can answer on any device. ${emailOn ? "The app emails them the question and the link." : "Nothing is sent. You copy the link and send it yourself."}`}
+          ? `When you approve, the question goes on ${row.person ? `${firstName(row.person.name)}\u2019s expert link` : "their link"}. They already have this link. Nothing is sent.`
+          : `When you approve, the app makes ${row.person ? `${firstName(row.person.name)}\u2019s expert link` : "their link"}. They can answer on any device. ${emailOn ? "The app emails them the question and the link." : "Nothing is sent. You copy the link and send it yourself."}`}
         {due.status === "pending_approval" && (
           <>
             {" "}
