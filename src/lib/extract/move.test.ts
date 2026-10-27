@@ -82,6 +82,10 @@ describe("moveRequirements", () => {
     expect(move(["nope"], s.answers.requirement_id)).toBe("One of those rows is gone. Reload and try again.");
     s.db.update(requirements).set({ heading_level: 4 }).where(eq(requirements.requirement_id, s.training.requirement_id)).run();
     expect(move(ids(s.intro), s.training.requirement_id)).toBe("3.0 Training and Implementation is a level 4 heading, the deepest there is, so a heading can't go under it. Unpick the headings, or pick a heading higher up.");
+    // 5.0 holds 1 Agency Qualifications at level 3: under a level 3 heading the pair would need levels 4 and 6.
+    expect(move(ids(s.specs, s.quals), s.method.requirement_id)).toBe("2 Collection Methodology sits under 5.0 Project Specifications, which you picked. A heading can't move under its own rows. Pick a heading outside it.");
+    s.db.update(requirements).set({ heading_level: 3 }).where(eq(requirements.requirement_id, s.answers.requirement_id)).run();
+    expect(move(ids(s.specs, s.quals), s.answers.requirement_id)).toBe("The headings you picked nest too deep to go under 2.0 Answers to Detailed Questions: Signet has 4 heading levels. Pick a heading higher up, or move fewer levels of headings.");
     expect(s.db.select().from(workflow_events).all()).toHaveLength(0);
     expect(planMove(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.experience), under: s.answers.requirement_id })).toMatchObject({ moved: [{ requirement_id: s.experience.requirement_id }] });
   });
@@ -102,6 +106,20 @@ describe("moveRequirements", () => {
     const again = moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.trainingQ), under: s.specs.requirement_id, actor_id: "nikki.parker" });
     moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.trainingQ), under: s.answers.requirement_id, actor_id: "nikki.parker" });
     expect(unmoveRequirements(s.db, nikki, { rfp_id: s.rfp_id, batch: again.batch! })).toEqual({ ok: false, message: "The list has changed around those rows since, so they stay where they are now." });
+  });
+
+  it("isn't taken back once a row is added beside the moved ones, and puts back a heading with no level stored", () => {
+    const s = setup();
+    s.db.update(requirements).set({ heading_level: null }).where(eq(requirements.requirement_id, s.intro.requirement_id)).run();
+    const r = moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.intro, s.introQ), under: s.answers.requirement_id, actor_id: "nikki.parker" });
+    expect(unmoveRequirements(s.db, nikki, { rfp_id: s.rfp_id, batch: r.batch! }).ok).toBe(true);
+    expect(level(s.db, s.intro.requirement_id)).toBeNull();
+
+    const r2 = moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.trainingQ), under: s.specs.requirement_id, actor_id: "nikki.parker" });
+    // Added below the moved row: it shares its ordinal, so no moved row's ordinal changes, but the list does.
+    const moved = s.db.select().from(requirements).where(eq(requirements.requirement_id, s.trainingQ.requirement_id)).get()!;
+    s.db.insert(requirements).values({ rfp_id: s.rfp_id, ordinal: moved.ordinal, requirement_text: "Added below.", normalized_requirement: "Added below.", category: "general", kind: "question", mandatory_level: "mandatory", source_reference_ids: [] }).run();
+    expect(unmoveRequirements(s.db, nikki, { rfp_id: s.rfp_id, batch: r2.batch! }).message).toBe("The list has changed around those rows since, so they stay where they are now.");
   });
 });
 

@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "@/lib/extract/details";
+import { headingWords } from "@/lib/extract/heading-words";
 import { FormError } from "@/components/tsi/form-error";
 import { useUndo } from "@/components/shell/undo";
 import { LINK_ALONE } from "@/components/tsi/text-link";
@@ -803,11 +804,8 @@ export function TakeOffGate({ rfpId, gateId, name, unmark }: { rfpId: string; ga
   );
 }
 
-/** A heading as the move menu names it: its number, then its words, as the response writes it. */
-const headingLine = (h: { source_label: string | null; text: string }) => {
-  const n = h.source_label?.trim();
-  return n && !h.text.startsWith(n) ? `${n} ${h.text}` : h.text;
-};
+/** A heading as the move menu names it: as the response writes it, and as the toast names it. */
+const headingLine = (h: { source_label: string | null; text: string }) => headingWords({ requirement_text: h.text, source_label: h.source_label });
 
 /**
  * D-313. "Move under…" on the picked rows' bar: every heading in the list, indented by its level, and

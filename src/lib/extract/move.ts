@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { and, asc, desc, eq, getTableColumns, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
@@ -33,12 +33,14 @@ type Requirement = typeof requirements.$inferSelect;
 type Row = Requirement & { rowid: number };
 /** [requirement id, before, after]. */
 export type Change = [string, number, number];
+/** [requirement id, before, after]; a heading added by hand may have no level stored. */
+export type LevelChange = [string, number | null, number | null];
 
 export interface MovePlan {
   under: Requirement;
   moved: Requirement[];
   ordinals: Change[];
-  levels: Change[];
+  levels: LevelChange[];
 }
 
 const named = (r: Pick<Requirement, "source_label" | "ordinal">) => r.source_label ?? `#${r.ordinal + 1}`;
@@ -55,6 +57,12 @@ function allRows(db: Db, rfp_id: string): Row[] {
     .all();
 }
 
+/** The order of every row, in a few characters: a move's Undo runs only while the list reads as the move left it. */
+function orderPrint(db: Db, rfp_id: string): string {
+  const order = allRows(db, rfp_id).map((r) => `${r.requirement_id}:${r.ordinal}`).join(",");
+  return createHash("sha256").update(order).digest("hex").slice(0, 16);
+}
+
 /** What a move would change, or why it can't be made, in a sentence. */
 export function planMove(db: Db, input: { rfp_id: string; requirement_ids: readonly string[]; under: string }): string | MovePlan {
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
@@ -69,6 +77,8 @@ export function planMove(db: Db, input: { rfp_id: string; requirement_ids: reado
   const picked = new Set(ids);
   const moved = live.filter((r) => picked.has(r.requirement_id));
   if (moved.length !== ids.length) return "One of those rows is gone. Reload and try again.";
+  const inside = headingPaths(live).get(under.requirement_id)?.find((h) => picked.has(h.requirement_id));
+  if (inside) return `${headingName(under)} sits under ${headingName(inside)}, which you picked. A heading can't move under its own rows. Pick a heading outside it.`;
 
   // A heading moved with the rows goes one level under the heading, the moved headings keeping their levels among themselves.
   const movedHeadings = moved.filter(isHeading);
@@ -76,8 +86,10 @@ export function planMove(db: Db, input: { rfp_id: string; requirement_ids: reado
   const shift = movedHeadings.length ? Math.max(levelOf(under) + 1 - top, 0) : 0;
   const deepest = HEADING_LEVELS[HEADING_LEVELS.length - 1];
   if (movedHeadings.length && levelOf(under) >= deepest) return `${headingName(under)} is a level ${deepest} heading, the deepest there is, so a heading can't go under it. Unpick the headings, or pick a heading higher up.`;
-  const levelAfter = new Map(movedHeadings.map((h) => [h.requirement_id, Math.min(levelOf(h) + shift, deepest)] as const));
-  const levels: Change[] = movedHeadings.flatMap((h) => (levelAfter.get(h.requirement_id) === levelOf(h) ? [] : [[h.requirement_id, levelOf(h), levelAfter.get(h.requirement_id)!] as Change]));
+  // Headings nested among the moved rows keep their nesting, so they can't sink past the deepest level.
+  if (Math.max(...movedHeadings.map(levelOf)) + shift > deepest) return `The headings you picked nest too deep to go under ${headingName(under)}: Signet has ${deepest} heading levels. Pick a heading higher up, or move fewer levels of headings.`;
+  const levelAfter = new Map(movedHeadings.map((h) => [h.requirement_id, levelOf(h) + shift] as const));
+  const levels: LevelChange[] = movedHeadings.flatMap((h) => (levelAfter.get(h.requirement_id) === levelOf(h) ? [] : [[h.requirement_id, h.heading_level, levelAfter.get(h.requirement_id)!] as LevelChange]));
 
   // The heading's section without the moved rows: the rows go after its last row.
   const rest = live.filter((r) => !picked.has(r.requirement_id));
@@ -112,7 +124,7 @@ export function planMove(db: Db, input: { rfp_id: string; requirement_ids: reado
 }
 
 /** Sets each row's ordinal and level to one side of the changes: `to` for the move, `from` for its undo. */
-function apply(db: Db, ordinals: readonly Change[], levels: readonly Change[], side: 1 | 2) {
+function apply(db: Db, ordinals: readonly Change[], levels: readonly LevelChange[], side: 1 | 2) {
   for (const c of ordinals) db.update(requirements).set({ ordinal: c[side] }).where(eq(requirements.requirement_id, c[0])).run();
   for (const c of levels) db.update(requirements).set({ heading_level: c[side] }).where(eq(requirements.requirement_id, c[0])).run();
 }
@@ -127,6 +139,7 @@ export function moveRequirements(db: Db, input: { rfp_id: string; requirement_id
   const correlation_id = randomUUID();
   db.transaction((tx) => {
     apply(txDb(tx), plan.ordinals, plan.levels, 2);
+    const order = orderPrint(txDb(tx), input.rfp_id);
     recordEvent(tx, {
       rfp_id: input.rfp_id,
       event_type: "requirement.moved",
@@ -135,27 +148,29 @@ export function moveRequirements(db: Db, input: { rfp_id: string; requirement_id
       correlation_id,
       related_object_type: "requirement",
       related_object_id: plan.under.requirement_id,
-      metadata: { under: plan.under.requirement_id, moved: plan.moved.map((r) => r.requirement_id), ordinals: plan.ordinals, levels: plan.levels },
+      metadata: { under: plan.under.requirement_id, moved: plan.moved.map((r) => r.requirement_id), ordinals: plan.ordinals, levels: plan.levels, order },
     });
   });
   return { ok: true, message: sentence(plan), batch: correlation_id };
 }
 
-const changes = (v: unknown): Change[] | null => (Array.isArray(v) && v.every((c) => Array.isArray(c) && c.length === 3 && typeof c[0] === "string" && typeof c[1] === "number" && typeof c[2] === "number") ? (v as Change[]) : null);
+const changes = <C extends Change | LevelChange>(v: unknown, ok: (x: unknown) => boolean): C[] | null => (Array.isArray(v) && v.every((c) => Array.isArray(c) && c.length === 3 && typeof c[0] === "string" && ok(c[1]) && ok(c[2])) ? (v as C[]) : null);
+const isNumber = (x: unknown) => typeof x === "number";
 
 /**
- * A move goes back while every row it touched still holds the ordinal and level it left: the rows
- * read where they did before. Its reverse is a move too, with each change's sides swapped.
+ * A move goes back while the list reads as the move left it (no row added, moved or renumbered since)
+ * and every heading it touched holds the level it left. Its reverse is a move too, sides swapped.
  */
 export const reverseMoved: Reverser = (db, e, by): Reversal => {
   const m = (e.metadata ?? {}) as Record<string, unknown>;
-  const ordinals = changes(m.ordinals);
-  const levels = changes(m.levels);
-  if (!ordinals || !levels) return { ok: false, why: "The record doesn't say where the rows were before, so they stay where they are now." };
+  const ordinals = changes<Change>(m.ordinals, isNumber);
+  const levels = changes<LevelChange>(m.levels, (x) => x === null || isNumber(x));
+  if (!ordinals || !levels || typeof m.order !== "string") return { ok: false, why: "The record doesn't say where the rows were before, so they stay where they are now." };
   const now = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, e.rfp_id ?? "")).all().map((r) => [r.requirement_id, r] as const));
-  const moved = ordinals.some(([id, , to]) => now.get(id)?.ordinal !== to) || levels.some(([id, , to]) => now.get(id)?.heading_level !== to);
+  const moved = orderPrint(db, e.rfp_id ?? "") !== m.order || ordinals.some(([id, , to]) => now.get(id)?.ordinal !== to) || levels.some(([id, , to]) => now.get(id)?.heading_level !== to);
   if (moved) return { ok: false, why: "The list has changed around those rows since, so they stay where they are now." };
   apply(db, ordinals, levels, 1);
+  const order = orderPrint(db, e.rfp_id ?? "");
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
     event_type: "requirement.moved",
@@ -167,6 +182,7 @@ export const reverseMoved: Reverser = (db, e, by): Reversal => {
       moved: m.moved,
       ordinals: ordinals.map(([id, from, to]) => [id, to, from]),
       levels: levels.map(([id, from, to]) => [id, to, from]),
+      order,
       undo: true,
       ...reverses(e, by),
     },
