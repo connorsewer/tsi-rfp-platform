@@ -276,6 +276,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-301 | 2026-10-26 | An RFP's deal owner is the CRM deal's owner, kept current by the sync | here | Amends D-242, D-268 |
 | D-305 | 2026-10-26 | Plain English on every page | here |  |
 | D-307 | 2026-10-26 | One page edge: every page starts 28 px from the work panel, left-aligned at every width (Connor) | here | Amends P6 (audit U3-28) |
+| D-308 | 2026-10-27 | A change the CRM's Blueprint refuses is held, not sent again every sync | here | Amends D-139 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -349,6 +350,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Gate.** Settings › CRM › Write to the CRM shows every field before anything is sent, and a person's first write starts it. After that each five-minute sync writes what changed, as `crm.sync`. `CRM_WRITE=off` stops the timed writes.
 - **Not yet.** The Analyst and Reason for Pass fields (people need CRM user ids; D-140). Zoho workflows on the RFP module run on these writes as they would on a person's edit.
 - **Needs from Connor.** A refresh token with `ZohoCRM.modules.ALL`. Until then the preview reads, and Write says the token is missing a permission.
+- **Amended by D-308:** a field the CRM refuses because the record is in a Blueprint step is held until the CRM's own value for it changes, instead of being sent again on every sync.
 
 ## D-140 · 2026-09-25 · CRM phase 3 held back: creating records and the people fields
 - **Reconstructed.** The number was named in #249 (D-139, CRM write-back) as the home for what phase 2 left out, but no entry was written. This one is put together on 2026-10-09 from #249 and #253 and the D-136 and D-139 entries they changed.
@@ -1854,6 +1856,14 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **How.** One CSS variable, `--gutter` (globals.css), and parts use `px-(--gutter)`, never a width of their own: the workbench list column and detail pane (Today, Library › To review, an intake item, Review), Draft's answer list and its answer, Intake, Library › Entries. `px-rfp` is 28 px flat. `tests/e2e/edges.spec.ts` checks every page's title and content edge at 1,280, 1,920 and 390 px. The rule is in `docs/ui/patterns/layout.md`.
 - **Still to come (same decision, PR 2).** One gap of 20 px under the tabs on every page (edge-to-edge toolbars use 16 today) and one section gap (16, 24 and 32 px in use; the 40 px token is unused); it waits on the open PRs that touch those toolbars.
 - No migration, no schema change, no Ask change.
+
+## D-308 · 2026-10-27 · A change the CRM's Blueprint refuses is held, not sent again every sync
+- **Why.** Lansing (26 Oct): Nikki marked it a Pass in the CRM. Signet then tried to set the record's Status to "Pass". The record sits in a Blueprint step, so the CRM only lets its Blueprint button change Status. The CRM answered RECORD_IN_BLUEPRINT, and Signet sent the same write every five minutes, so Settings › CRM showed an error on every sync.
+- **What changes.** When the CRM refuses a write with RECORD_IN_BLUEPRINT, Signet records `crm.write_refused` with the field the CRM named and the CRM's value for it then. If the CRM names no field, Status is held, since a Blueprint step governs it (every field sent, if Status wasn't one). Holds add up across syncs, and a later successful write of a field ends its hold. Lansing's live refusal names the field: `RECORD_IN_BLUEPRINT on Status_Determining_In_Progress`. The plan then lists that field under held, with the reason "The CRM's Blueprint step does not allow this change. Signet will try again when the CRM's value for this field changes". The record's other fields go on the next write. The sync reports the refusal once as held, not as an error.
+- **When it ends.** Once the CRM's value for the field changes (someone moves the record with the Blueprint's button), the hold no longer applies, and Signet writes the field again if it still differs.
+- **Lansing now.** Connor (27 Oct) chose both: Nikki finishes the Blueprint step on Lansing, and this hold stops a repeat.
+- No migration, no schema change. One event type, `crm.write_refused` (coordinator approved). No Ask way by design: the sync does this on its own, and Settings › CRM shows the held field.
+- `src/lib/crm/{adapter,zoho,write-back}.ts` and the write-back tests.
 
 ## D-299 · 2026-10-26 · Sections keep their cards; only a screen's lead sits unboxed
 - **What.** Connor picked "Lead unboxed, sections keep boxes" on the card in the unified UI plan thread (10-26), over "Keep boxes everywhere" and "Bare sections, as planned". The cards give the app its structure, so DESIGN.md rule 4's bare sections are dropped: a section is a card, a `card-gap` apart, and a screen's lead (rule 3) is the one thing with no card. No card around a single line still holds: a held run with no counts is plain text under Overview's lead.
