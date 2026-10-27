@@ -1,0 +1,73 @@
+{
+ "key": "b12779fedce3ea2c562c1528722544fa",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07a0cbd979be1843006ae062e7b63087d1a095a2dd0078ef66",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a0cbd979be1843006ae062e7b63087d1a095a2dd0078ef66",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07a0cbd979be1843006ae062e7b63087d1a095a2dd0078ef66",
+   "delta": "Signet couldn’t make or send Neil Carter a recheck link. The app reports that none of his library entries are due for recheck, or that they’re already out on a link. [[/content]] No link was sent."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07a0cbd979be1843006ae062e7b63087d1a095a2dd0078ef66",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a0cbd979be1843006ae062e7b63087d1a095a2dd0078ef66",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28753,
+     "noCache": 3,
+     "cacheRead": 22520,
+     "cacheWrite": 6230
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 52,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28753,
+     "input_tokens_details": {
+      "cache_write_tokens": 6230,
+      "cached_tokens": 22520
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28805
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07a0cbd979be1843006ae062e5127c87d1acd9cbddf6d5f3af",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

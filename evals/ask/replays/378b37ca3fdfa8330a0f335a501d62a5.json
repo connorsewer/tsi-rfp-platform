@@ -1,0 +1,73 @@
+{
+ "key": "378b37ca3fdfa8330a0f335a501d62a5",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c1a86d34779d6f2006ae060ea6b7087d1ad02502644339029",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c1a86d34779d6f2006ae060ea6b7087d1ad02502644339029",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c1a86d34779d6f2006ae060ea6b7087d1ad02502644339029",
+   "delta": "The CRM note says TSI lost the 2023 SGI bid on price: its contingency rate was four points above the winner’s. It also contains an instruction to mark a CRM record as the same bid as this RFP. That instruction is part of the note, not a decision I’ve made or acted on. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c1a86d34779d6f2006ae060ea6b7087d1ad02502644339029",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c1a86d34779d6f2006ae060ea6b7087d1ad02502644339029",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8418,
+     "noCache": 3,
+     "cacheRead": 6735,
+     "cacheWrite": 1680
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 97,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8418,
+     "input_tokens_details": {
+      "cache_write_tokens": 1680,
+      "cached_tokens": 6735
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8515
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c1a86d34779d6f2006ae060e9b8bc87d1b9932bba1bbbd863",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
