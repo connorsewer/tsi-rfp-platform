@@ -73,7 +73,7 @@ export function planMove(db: Db, input: { rfp_id: string; requirement_ids: reado
   const live = all.filter((r) => r.status !== REMOVED_STATUS);
   const under = live.find((r) => r.requirement_id === input.under);
   if (!under) return "That heading is gone. Reload the page and try again.";
-  if (!isHeading(under)) return "Rows move under a heading. Pick a heading.";
+  if (!isHeading(under)) return "Rows move under a heading. Choose a heading.";
   if (ids.includes(under.requirement_id)) return "A heading cannot move under itself. Clear its tick, or choose another heading.";
   const picked = new Set(ids);
   const moved = live.filter((r) => picked.has(r.requirement_id));

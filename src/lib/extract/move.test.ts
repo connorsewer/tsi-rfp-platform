@@ -76,7 +76,7 @@ describe("moveRequirements", () => {
     const s = setup();
     const move = (rows: string[], under: string) => moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: rows, under, actor_id: "nikki.parker" }).message;
     expect(move([], s.answers.requirement_id)).toBe("Pick the rows to move first.");
-    expect(move(ids(s.experience), s.introQ.requirement_id)).toBe("Rows move under a heading. Pick a heading.");
+    expect(move(ids(s.experience), s.introQ.requirement_id)).toBe("Rows move under a heading. Choose a heading.");
     expect(move(ids(s.answers, s.experience), s.answers.requirement_id)).toBe("A heading cannot move under itself. Clear its tick, or choose another heading.");
     expect(move(ids(s.trainingQ), s.training.requirement_id)).toBe("C is already at the end of 3.0 Training and Implementation.");
     expect(move(["nope"], s.answers.requirement_id)).toBe("One of those rows is gone. Reload the page and try again.");
