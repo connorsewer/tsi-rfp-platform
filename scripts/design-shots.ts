@@ -144,14 +144,16 @@ const MEASURE = (): Measured => {
     if (size <= 12) tiny += chars;
     if (cs.color === muted || cs.color === tertiary) grey += chars;
   }
-  const top = (el: Element | null) => (el ? el.getBoundingClientRect().top + window.scrollY : null);
+  // No helper function in here: tsx names functions with a helper the page doesn't have.
+  const row = document.querySelector("main tbody tr, main [data-row]");
+  const act = document.querySelector('main [data-slot="button"].bg-primary');
   return {
     styles: styles.size,
     small: all ? small / all : 0,
     tiny: all ? tiny / all : 0,
     grey: all ? grey / all : 0,
-    rowY: top(document.querySelector("main tbody tr, main [data-row]")),
-    actY: top(document.querySelector('main [data-slot="button"].bg-primary')),
+    rowY: row ? row.getBoundingClientRect().top + window.scrollY : null,
+    actY: act ? act.getBoundingClientRect().top + window.scrollY : null,
   };
 };
 
@@ -239,7 +241,7 @@ const MEASURE = (): Measured => {
   const y = (n: number | null) => (n === null ? "    -" : String(Math.round(n)).padStart(5));
   console.log(`\n${"page".padEnd(44)} width styles  <=13  <=12  grey  row y  act y`);
   for (const m of metrics.filter((m) => m.theme === "light"))
-    console.log(`${m.page.slice(0, 43).padEnd(44)} ${String(m.width).padStart(5)} ${String(m.styles).padStart(6)} ${pct(m.small)} ${pct(m.tiny)} ${pct(m.grey)} ${y(m.rowY)}  ${y(m.actY)}`);
+    console.log(`${m.page.replace(/^\/rfps\/[^/]+\//, "rfp › ").slice(0, 43).padEnd(44)} ${String(m.width).padStart(5)} ${String(m.styles).padStart(6)} ${pct(m.small)} ${pct(m.tiny)} ${pct(m.grey)} ${y(m.rowY)}  ${y(m.actY)}`);
   for (const k of known) console.log(`note: ${k.table} ${k.to - k.from >= 0 ? "+" : ""}${k.to - k.from} (${k.from} → ${k.to}): ${KNOWN_WRITES[k.table].why}; first after ${firstSeen.get(k.table) ?? "the last page"}`);
   console.log(`${pages.length} pages, 4 shots each, in ${out}`);
   if (unexpected.length) {
