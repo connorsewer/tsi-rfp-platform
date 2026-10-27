@@ -96,6 +96,14 @@ export type ActKind = (typeof ACT_KINDS)[number];
 /** D-259: a reminder of the buyer's date lives on Today only: never "Waiting on you" nor where an RFP lands. */
 export const isReminder = (a: Pick<Act, "reminder">): boolean => !!a.reminder;
 
+/**
+ * "Your move" (D-289, D-299 follow-up): an act that is the person's and not waiting on someone else. One test for Overview's
+ * lead, the RFP header's chip and the rail's Your RFPs, so they never disagree. `mine` is Today's (the RFP's owner, lead or a
+ * writer on it, or an act that is the person's own), so a writer who isn't on an RFP sees its team acts in Today's Needs me
+ * but never as their move.
+ */
+export const isMyMove = (a: Pick<Act, "mine" | "group">): boolean => !!a.mine && a.group !== "waiting";
+
 export type ActGroup = "overdue" | "due_today" | "this_week" | "later" | "anytime" | "waiting";
 
 export const ACT_GROUPS: ReadonlyArray<{ key: ActGroup; label: string }> = [

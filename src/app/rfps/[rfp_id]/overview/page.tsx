@@ -12,6 +12,7 @@ import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { rfpOverview } from "@/lib/rfp/overview";
 import { labelInSentence } from "@/lib/rfp/state-words";
 import { myActs } from "@/lib/shell/me";
+import { isMyMove } from "@/lib/today/acts";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +45,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   if (!ov) notFound();
   const move = ov.closed ? null : yourMove(ov.next);
   // The rest of the person's queue on this RFP is Today's: the lead counts it and links there.
-  const more = move ? acts.filter((a) => a.rfpId === rfp_id && a.group !== "waiting" && a.id !== move.id).length : 0;
+  const more = move ? acts.filter((a) => a.rfpId === rfp_id && isMyMove(a) && a.id !== move.id).length : 0;
   // With no move of theirs, the RFP's next open act leads, quiet, as a link; waiting on others, that line does.
   const next = !move && !ov.closed ? (ov.next.items[0] ?? null) : null;
   // The system's word, only while nobody has decided; once someone has, the decision's row says it.
@@ -55,8 +56,8 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   // Closed, a held run says only how it ended, which the lead already says.
   const runSaid = !!ov.run && !(ov.closed && ov.run.sentence === ov.run.lead);
   const progress = ov.run && ov.run.total > 0 ? { approved: ov.run.approved.at(-1)?.[1] ?? 0, drafted: ov.run.drafted.at(-1)?.[1] ?? 0, total: ov.run.total } : null;
-  // D-288: past due reads "Late", as the header's chip does.
-  const when = (item: { when: string; detail: string | null }) => [item.when === "Overdue" ? "Late" : item.when, item.detail].filter(Boolean).join(" · ") || null;
+  // D-288: "Late" is the deadline's word (the header's chip); an act past its date is "Overdue", as Today says it.
+  const when = (item: { when: string; detail: string | null }) => [item.when, item.detail].filter(Boolean).join(" · ") || null;
   let i = 0;
   return (
     <PageFrame width="full" className="@container/ov gap-card-gap @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_theme(--spacing-side-column)] @4xl:items-start">
