@@ -22,7 +22,7 @@ import path from "node:path";
  *
  * D-311. A PDF still knows which glyph drew each gap (`pdf-lost-glyphs.mjs`), so a reader passes each gap's key.
  * The file's sure words say what each glyph stands for, and then every gap that glyph drew is filled, names and
- * rare words too ("Ha�ield"). Calibri's glyphs are known before any word is read. A glyph the words disagree on,
+ * rare words too ("Ha�ield"). Calibri's glyphs are known from a table once one of them agrees with the file's words. A glyph the words disagree on,
  * or that no word and no table names, is left to the word list.
  */
 
@@ -338,10 +338,13 @@ export function glyphLetters(items: GlyphText[], plan: FillPlan): Map<string, st
       votes.set(keys[0], v);
     }
   }
+  // The table is trusted only once the file's own words agree with it on one Calibri glyph: a subset that
+  // numbers its glyphs another way never has "5\uFFFDkg" read as "5tikg".
+  const tableHolds = [...votes].some(([k, v]) => v.size === 1 && knownGlyph(k) !== undefined && v.has(knownGlyph(k)!));
   const out = new Map<string, string>();
   for (const k of seen) {
     const v = [...(votes.get(k) ?? new Map<string, number>())];
-    const known = knownGlyph(k);
+    const known = tableHolds ? knownGlyph(k) : undefined;
     if (v.length > 1) continue;
     if (v.length === 1 && (v[0][1] >= GLYPH_VOTES || v[0][0] === known)) out.set(k, v[0][0]);
     else if (!v.length && known) out.set(k, known);

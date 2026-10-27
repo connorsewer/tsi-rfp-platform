@@ -101,16 +101,18 @@ describe("D-311 lost letters read from the font", () => {
     expect(fillFile(items)).toEqual(["The information in section 4", "Signed by Zetikon"]);
   });
 
-  it("trusts a glyph only on two agreeing words, or Calibri's own table", () => {
+  it("trusts a glyph only on two agreeing words, or Calibri's own table once the file's words agree with it", () => {
     const one = [t("The informa?on", "Arial#7"), t("Signed by Ze?kon", "Arial#7")];
     expect(glyphLetters(one, planFills(one.map((i) => i.text))).size).toBe(0);
     expect(fillFile(one)[1]).toBe(gap("Signed by Ze?kon"));
     // Two words that read the same glyph two ways leave it to the word list.
     const split = [t("informa?on sec?on a?er so?ware", "Arial#7", "Arial#7", "Arial#7", "Arial#7")];
     expect(glyphLetters(split, planFills(split.map((i) => i.text))).size).toBe(0);
-    // Calibri's ligatures are known before any word is read; a font the table doesn't name is not.
-    const calibri = [t("Ha?ield and Ze?kon", "Calibri#415", "Calibri#332"), t("Ze?kon", "Calibri-Light#415")];
-    expect(fillFile(calibri)).toEqual(["Hatiield and Zeftkon", gap("Ze?kon")]);
+    // Calibri's table holds once one of its glyphs agrees with the file's words; a font the table doesn't name never does.
+    const calibri = [t("The informa?on: Ha?ield and Ze?kon", "Calibri#415", "Calibri#415", "Calibri#332"), t("Ze?kon", "Calibri-Light#415")];
+    expect(fillFile(calibri)).toEqual(["The information: Hatiield and Zeftkon", gap("Ze?kon")]);
+    // A subset that numbers its glyphs another way, with no word to show it, is left to the word list.
+    expect(fillFile([t("Rate 5?kg and Ze?kon", "Calibri#415", "Calibri#332")])).toEqual([gap("Rate 5?kg and Ze?kon")]);
     // The file's words outvote the table.
     const vote = [t("informa?on and sec?on, then Ze?kon", "Calibri#332", "Calibri#332", "Calibri#332")];
     expect(fillFile(vote)).toEqual(["information and section, then Zetikon"]);
