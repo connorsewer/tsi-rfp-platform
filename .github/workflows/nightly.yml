@@ -38,7 +38,7 @@ jobs:
           LOAD_JSON: ${{ runner.temp }}/load.json
       - name: Keep the numbers
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: load-results
           path: ${{ runner.temp }}/load.json
