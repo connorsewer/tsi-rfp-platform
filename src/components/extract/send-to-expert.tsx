@@ -92,6 +92,8 @@ export function SendToExpert({
   const head = target ? targetHead(targets, target) : null;
   const fileRows = target?.package_item_id ? (targets.files.find((f) => f.id === target.package_item_id)?.rows ?? 0) : null;
   const whole = fileRows === 0;
+  // D-312: a section with nothing to answer or decide goes as one gate row under its heading.
+  const section = !!target?.heading_requirement_id && targets.headings.find((h) => h.id === target.heading_requirement_id)?.asks === false;
 
   const count = useMemo(() => {
     if (!target || !person) return null;
@@ -107,7 +109,7 @@ export function SendToExpert({
 
   const held = !!person && !!target && targets.held.some((h) => h.person_id === person.id && (target.heading_requirement_id ? h.heading_requirement_id === target.heading_requirement_id : !h.heading_requirement_id && h.package_item_id === target.package_item_id));
   const owners = count ? [...new Set(count.elsewhere.map((r) => r.owner!.name))] : [];
-  const nothing = !!count && !whole && count.rows.length === 0;
+  const nothing = !!count && !whole && !section && count.rows.length === 0;
 
   const reset = () => {
     setDue("");
@@ -160,6 +162,7 @@ export function SendToExpert({
   const summary = (() => {
     if (!count || !person) return null;
     if (whole) return { head: `${who} gets the whole document to read, with one question`, body: `"Can TSI accept it as written?" It goes on the compliance matrix as a mandatory row, open until someone decides it.` };
+    if (section) return { head: `${who} gets the whole section to read, with one question`, body: `"Can TSI accept it as written?" Nothing in this section is a gate or a question, so one gate row is added under its heading. It goes on the compliance matrix as a mandatory row, open until someone decides it.` };
     if (ask === "confirm_only") return { head: `${who} gets one question for all of it`, body: `"Can TSI meet everything in this section?" ${who} sees its rows to read, answers nothing else, and owns none of them.` };
     const total = count.gates + count.questions + count.already.length;
     const parts = [count.gates ? `${plural(count.gates, "gate")} (${who} will see "Can TSI meet this?")` : null, count.questions ? plural(count.questions, "question") : null, count.already.length ? `${plural(count.already.length, "item")} already on their link` : null].filter(Boolean);
@@ -280,7 +283,7 @@ export function SendToExpert({
                 </SelectContent>
               </Select>
             </div>
-            {person && !whole && (
+            {person && !whole && !section && (
               <div className="grid gap-1.5">
                 <span className="text-table font-semibold">What {who} does</span>
                 <RadioGroup value={ask} onValueChange={(v) => setAsk(v === "confirm_only" ? "confirm_only" : "answer_and_confirm")} className="gap-2">
@@ -303,7 +306,7 @@ export function SendToExpert({
             )}
             {held && <FormError>{title} is already on {person!.name}&rsquo;s link. Close that review first to send it again.</FormError>}
             {nothing && <FormError>Nothing there is open to send: every gate is decided.</FormError>}
-            {count && !held && !whole && ask === "answer_and_confirm" && count.elsewhere.length > 0 && (
+            {count && !held && !whole && !section && ask === "answer_and_confirm" && count.elsewhere.length > 0 && (
               <div className="grid gap-2 rounded-md border border-border p-3">
                 <p className="text-table text-pretty">
                   <b className="font-semibold">

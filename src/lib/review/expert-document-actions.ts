@@ -44,6 +44,8 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 /** What the send would put on the person's link, in the words the dialog and the card share. */
 export function sendSummary(plan: DocumentPlan, others: OthersRows, ask_kind: AskKind = "answer_and_confirm"): { total: number; gates: number; questions: number; says: string } {
   const first = plan.person.name.split(" ")[0];
+  // D-312: nothing in the section to answer or decide, so it goes as one gate row under its heading.
+  if (plan.adds_gate) return { total: 1, gates: 1, questions: 0, says: `Nothing in ${plan.title} is a gate or a question, so add one gate row under its heading, "${plan.adds_gate.replace(/"/g, "").replace(/\.$/, "")}", owned by ${plan.person.name}, and put it on their expert link with the section's rows to read.` };
   if (ask_kind === "confirm_only" && plan.mode === "items") {
     const open = plan.items.length + plan.owned_elsewhere.length + plan.already.length;
     return { total: open ? 1 : 0, gates: open ? 1 : 0, questions: 0, says: `Ask ${plan.person.name} one thing on their expert link: can TSI meet everything in ${plan.title}? ${first} sees its rows for context and answers nothing else; no row changes owner.` };
