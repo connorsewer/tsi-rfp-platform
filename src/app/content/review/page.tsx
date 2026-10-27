@@ -145,7 +145,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         {!detail || !item ? (
           <EmptyState icon={ClipboardCheck} hue="orchid"
             variant="panel"
-            title={queue.counts.all ? "That entry isn't in this queue any more." : "The review queue is clear. Imported, sent back and stale entries land here."}
+            title={queue.counts.all ? "That entry isn't in this queue any more." : "The review queue is clear. Imported, sent back and stale entries show here."}
             action={ids.length ? <TextLink href={href(ids[0])}>Open the first in the queue</TextLink> : <TextLink href="/content">Open the Library</TextLink>}
           />
         ) : (
