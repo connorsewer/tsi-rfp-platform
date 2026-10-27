@@ -27,6 +27,9 @@ const MAX_FIELDS = 50;
 const MUST_READ = new Set(["id", FUTURE_FIELD]);
 /** D-138. What the sync reads from each RFP's linked deal, under the column names it keeps them as. */
 const DEAL_FIELDS = [
+  // D-301: the deal's owner is the deal owner. The RFP's own Deal Owner field is a multi-user
+  // lookup, which the CRM leaves out of a record list, so it never reached the sync.
+  ["Owner", "Deal Owner"],
   ["Stage", "Deal Stage"],
   ["Closed_Reason_Detail", "Deal Closed Reason"],
   ["Reason_for_Passing_on_Deal", "Deal Pass Reason"],

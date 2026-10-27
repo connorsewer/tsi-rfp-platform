@@ -68,7 +68,7 @@ const wordsIn = (parts: DiffPart[], kind: DiffPart["kind"]) => parts.filter((p) 
 function stateOf(row: ChangeRow): string {
   if (row.decision === "accepted") return "Accepted";
   if (row.decision === "rejected") return "Rejected";
-  if (row.blocked.length) return "Can't accept as is";
+  if (row.blocked.length) return "Can't accept without changes";
   if (row.current_text !== null) return `The ${noun(row)} moved on`;
   return `+${wordsIn(row.parts, "add")} −${wordsIn(row.parts, "del")} words`;
 }

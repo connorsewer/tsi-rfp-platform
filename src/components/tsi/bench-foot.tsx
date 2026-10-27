@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
  * names the form with `form=`. With no slot on the page the footer stays where it is written.
  */
 export function BenchFootSlot() {
-  return <div data-bench-foot className="sticky bottom-0 z-10 shrink-0 border-t border-border bg-surface px-4 py-2.5 empty:hidden @3xl/bench:px-6 @max-xl:[&_kbd]:hidden" />;
+  return <div data-bench-foot className="sticky bottom-0 z-10 shrink-0 border-t border-border bg-surface px-(--gutter) py-2.5 empty:hidden @max-xl:[&_kbd]:hidden" />;
 }
 
 const still = () => () => {};

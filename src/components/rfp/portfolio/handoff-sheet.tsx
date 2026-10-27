@@ -50,7 +50,7 @@ export function HandoffSheet({ rfpName, card, open, onOpenChange, next }: { rfpN
       await navigator.clipboard.writeText(`${rfpName}\n${card.text}`);
       toast("Handoff card copied.");
     } catch {
-      toast.error("The browser blocked the copy. Select the four sentences and copy them by hand.");
+      toast.error("The browser did not let Signet copy the text. Select the four sentences and copy them yourself.");
     }
   }
 
