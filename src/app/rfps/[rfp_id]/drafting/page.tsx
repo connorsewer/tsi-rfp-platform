@@ -251,7 +251,7 @@ export default async function WriteAnswersPage({
           <p key={n.key} className="mt-1 text-table text-pretty text-gov-unverified">
             The library text this cites changed after it was {n.approved ? "approved" : "written"}: {c.title.replace(/[.\s]+$/, "")}, version {c.version}
             {c.changed_by ? ` by ${c.changed_by}` : ""}.{" "}
-            {n.approved ? "If it still holds, send it back and approve it again; if not, redraft it." : "Read it against the new version before you approve it."}
+            {n.approved ? "If it is still correct, send it back and approve it again. If not, redraft it." : "Read it against the new version before you approve it."}
           </p>
         );
       }

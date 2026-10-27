@@ -414,11 +414,11 @@ export function ReviewEntry({
         <ReplyBar
           line={
             blocked
-              ? `${blocked} ${blocked === 1 ? "claim is" : "claims are"} blocked. ${firstName(requester)} clears ${blocked === 1 ? "it" : "them"} before anyone can approve.`
-              : "Does this answer hold up?"
+              ? `${blocked === 1 ? "One statement" : `${blocked} statements`} in this answer can't be made. ${firstName(requester)} must fix ${blocked === 1 ? "it" : "them"} before anyone can approve the answer.`
+              : "Is this answer correct?"
           }
           act={blocked ? "Say what to change" : "Review this answer"}
-          title={blocked ? "Say what to change" : "Does this answer hold up?"}
+          title={blocked ? "Say what to change" : "Is this answer correct?"}
         >
           <ReviewLinkForm
             heading={false}
