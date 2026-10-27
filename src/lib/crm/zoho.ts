@@ -190,7 +190,11 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
         batch.forEach((u, j) => {
           const a = json?.data?.[j];
           const ok = a?.code === "SUCCESS";
-          answers.push(ok ? { id: u.id, ok } : { id: u.id, ok, message: a ? `${a.code ?? "error"}${a.details?.api_name ? ` on ${a.details.api_name}` : ""}` : "no answer" });
+          answers.push(
+            ok
+              ? { id: u.id, ok }
+              : { id: u.id, ok, message: a ? `${a.code ?? "error"}${a.details?.api_name ? ` on ${a.details.api_name}` : ""}` : "no answer", code: a?.code, field: a?.details?.api_name },
+          );
         });
       }
       return answers;
