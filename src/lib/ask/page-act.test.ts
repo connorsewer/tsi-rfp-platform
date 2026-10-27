@@ -39,24 +39,19 @@ describe("the page's own next act among the empty state's suggestions (D3)", () 
     }
   });
 
-  it("says how many the act would take, in the act's own terms, on Plan, Draft and Q&A", async () => {
+  it("says how many the act would take, in the act's own terms, on Draft and Q&A, and nothing on Plan (D-302)", async () => {
     const { db, rfp_id } = setup();
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/plan`, rfp_id)).toBe("Assign the 3 questions with no writer by subject area");
+    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/plan`, rfp_id)).toBeNull();
     expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/drafting?q=1#a`, rfp_id)).toBe("Draft the 3 questions that have no draft yet");
     expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/qa`, rfp_id)).toBe("Suggest questions to ask the buyer");
   });
 
-  it("says one question as one, and nothing once the act has nothing left to take", async () => {
-    const { db, rfp_id, questions } = setup();
-    db.update(S.requirements).set({ proposed_domain_owner_id: "p-joanna" }).where(eq(S.requirements.requirement_id, questions[0].requirement_id)).run();
-    db.update(S.requirements).set({ proposed_domain_owner_id: "p-joanna" }).where(eq(S.requirements.requirement_id, questions[1].requirement_id)).run();
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/plan`, rfp_id)).toBe("Assign the question with no writer by subject area");
-    db.update(S.requirements).set({ proposed_domain_owner_id: "p-joanna" }).where(eq(S.requirements.requirement_id, questions[2].requirement_id)).run();
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/plan`, rfp_id)).toBeNull();
+  it("says one question as one", () => {
+    expect(PAGE_ACT["/rfps/[rfp_id]/drafting"].says({ answers: 1 })).toBe("Draft the question that has no draft yet");
+    expect(PAGE_ACT["/rfps/[rfp_id]/drafting"].says({ answers: 0 })).toBeNull();
   });
 
   it("groups a long count, as the pages do", () => {
-    expect(PAGE_ACT["/rfps/[rfp_id]/plan"].says({ questions: 1240 })).toBe("Assign the 1,240 questions with no writer by subject area");
     expect(PAGE_ACT["/rfps/[rfp_id]/drafting"].says({ answers: 1240 })).toBe("Draft the 1,240 questions that have no draft yet");
   });
 
@@ -64,10 +59,10 @@ describe("the page's own next act among the empty state's suggestions (D3)", () 
     const { db, rfp_id } = setup();
     expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/requirements`, rfp_id)).toBeNull();
     expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}`, rfp_id)).toBeNull();
-    expect(await pageAct(db, JOANNA, `/rfps/another/plan`, rfp_id)).toBeNull();
-    expect(await pageAct(db, { ...JOANNA, role: "viewer" }, `/rfps/${rfp_id}/plan`, rfp_id)).toBeNull();
+    expect(await pageAct(db, JOANNA, `/rfps/another/drafting`, rfp_id)).toBeNull();
+    expect(await pageAct(db, { ...JOANNA, role: "viewer" }, `/rfps/${rfp_id}/drafting`, rfp_id)).toBeNull();
     vi.stubEnv("ASK_ACTS", "off");
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/plan`, rfp_id)).toBeNull();
+    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/drafting`, rfp_id)).toBeNull();
   });
 
   it("gives nothing on a closed RFP, or on someone else's practice RFP (D-132)", async () => {

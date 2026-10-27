@@ -6,9 +6,8 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, type ActResult, RecordsAs } from "@/components/tsi/human-act";
+import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, type ActResult } from "@/components/tsi/human-act";
 import { useUndo } from "@/components/shell/undo";
-import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { LINK_ALONE } from "@/components/tsi/text-link";
@@ -21,9 +20,9 @@ export interface OwnerPerson {
 }
 
 /**
- * Write › Answers, list header. Who writes what: the owner count, and a sheet with the two
- * bulk acts (fill from domain owners; give a section or every unassigned question to one
- * person). The per-question picker sits on the selected answer.
+ * Write › Answers, list header. Who writes what: the owner count, and a sheet with the bulk
+ * act (give a section or every question without a writer to one person). D-302: nothing fills
+ * Writers by itself. The per-question picker sits on the selected answer.
  */
 export function OwnerSheet({
   rfpId,
@@ -34,7 +33,6 @@ export function OwnerSheet({
   people,
   assignGroup,
   undoGroup,
-  fill,
   open: openProp,
   onOpenChange,
 }: {
@@ -49,7 +47,6 @@ export function OwnerSheet({
   assignGroup: (rfp_id: string, formData: FormData) => Promise<ActResult & { batch?: string }>;
   /** Puts a group assign back; the toast offers it as Undo. */
   undoGroup: (rfp_id: string, batch: string) => Promise<ActResult>;
-  fill: (rfp_id: string) => Promise<ActResult>;
   /** Opened from the list's menu, the sheet has no row of its own. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -62,7 +59,6 @@ export function OwnerSheet({
   const [owner, setOwner] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [filling, startFill] = useTransition();
   const router = useRouter();
   const ids = useId();
   const reset = () => {
@@ -85,7 +81,6 @@ export function OwnerSheet({
       router.refresh();
     });
 
-  const size = group === "all" ? total : group === "unassigned" ? unassigned : (sections.find((s) => `section:${s.section}` === group)?.count ?? 0);
   const missing = !group ? "Choose which questions." : !owner ? "Choose a person." : null;
   const assignedCount = total - unassigned;
 
@@ -102,43 +97,11 @@ export function OwnerSheet({
         )}
         <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">
-            <SheetTitle>Question writers</SheetTitle>
+            <SheetTitle>Assign writer</SheetTitle>
             <SheetDescription className="text-table">
-              Who writes each answer. {count(unassigned, "question")} of {total} {unassigned === 1 ? "has" : "have"} no writer. Each change goes on the record with your name.
+              Who writes each answer. {unassigned === total ? "No question has a writer yet." : `${count(unassigned, "question")} of ${total} ${unassigned === 1 ? "has" : "have"} no writer.`} Each change goes on the record with your name.
             </SheetDescription>
           </SheetHeader>
-
-          <section aria-labelledby={`${ids}-fill`} className="flex flex-col gap-2 border-b border-border px-5 py-4">
-            <h3 id={`${ids}-fill`} className="text-table font-semibold">
-              Fill from domain owners
-            </h3>
-            <p className={HELP}>
-              Gives each question without a writer to the expert who owns its domain, read from the question&apos;s category. Questions that already have a writer keep them. A question whose domain has nobody on file stays unassigned.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={unassigned === 0}
-                pending={filling}
-                onClick={() =>
-                  startFill(async () => {
-                    const r = await fill(rfpId);
-                    if (!r.ok) {
-                      setError(r.message);
-                      return;
-                    }
-                    toast(r.message);
-                    router.refresh();
-                  })
-                }
-              >
-                Fill {count(unassigned, "question")} from domain owners
-              </Button>
-              <RecordsAs actorName={actorName} className="text-meta" />
-            </div>
-          </section>
 
           <form
             aria-labelledby={`${ids}-group-h`}
@@ -173,7 +136,7 @@ export function OwnerSheet({
                 ]}
               />
               {(group === "all" || group.startsWith("section:")) && (
-                <p className={HELP}>{group === "all" ? "Includes questions that already have a writer, suggested or chosen." : "Every question in the section, including ones that already have a writer."}</p>
+                <p className={HELP}>{group === "all" ? "Includes questions that already have a writer." : "Every question in the section, including ones that already have a writer."}</p>
               )}
             </div>
             <div className="flex flex-col gap-1.5">
@@ -194,7 +157,7 @@ export function OwnerSheet({
               </label>
               <Textarea id={`${ids}-reason`} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-14" />
             </div>
-            <ActFooter act={size > 0 ? `Assign ${count(size, "question")}` : "Assign questions"} actorName={actorName} pending={pending} missing={missing} error={error} />
+            <ActFooter act="Assign writer" actorName={actorName} pending={pending} missing={missing} error={error} />
           </form>
         </SheetContent>
       </Sheet>

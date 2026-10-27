@@ -32,6 +32,17 @@ export function labelFixer(db: Db, rfp_id: string): <T extends string | null>(la
 }
 
 /**
+ * One question as a save message names it: its label as the pages show it ("4.01"), or "#12" where
+ * it has none. A toast outlives a move to the next question (Nikki, 10-26), so it says which one it
+ * was about. Null for a row that isn't there.
+ */
+export function questionName(db: Db, requirement_id: string): string | null {
+  const r = db.select({ rfp_id: requirements.rfp_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
+  if (!r) return null;
+  return labelFixer(db, r.rfp_id)(r.label) ?? `#${r.ordinal + 1}`;
+}
+
+/**
  * The label as the RFP prints it, for the Word files: "5." and "A." keep their mark, "(b)" its
  * brackets, where the stored label is the number as a person says it ("5", "A", "b"). Read off the
  * row's first passage, so a row a person added or relabelled prints its label as stored.

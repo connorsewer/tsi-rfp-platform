@@ -8,8 +8,8 @@ import { requirements, rfp_opportunities } from "@/lib/domain/schema";
  * The reverse of Drafting's two field changes, for Undo this turn
  * (`@/lib/actions/reverse`): a question's owner and the RFP's drafting notes. Each goes back by the
  * same kind of event, before and after swapped, and only while the field still holds what the act
- * left. The owners Fill from areas placed are its own run's (`rule` other than "manual"), so Undo
- * never takes them: that act can't be undone and says so on its card.
+ * left. Owners the retired Fill from areas placed (`rule` other than "manual", before D-302) were
+ * its own run's, so Undo never takes them.
  */
 
 const meta = (e: WorkflowEventRow) => (e.metadata ?? {}) as Record<string, unknown>;

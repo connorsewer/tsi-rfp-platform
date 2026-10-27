@@ -13,6 +13,7 @@ import { hiddenPractice } from "@/lib/tour/practice-scope";
  */
 export const NEXT_MOVE = {
   assign_owner: "Who could own this RFP?",
+  assign_writers: "Which questions on this RFP have no writer yet?",
   confirm_fields: "Which fields on this RFP still need confirming?",
   draft_assigned: "Which sections of this RFP are mine to draft?",
   section_returned: "What came back on my sections of this RFP?",
@@ -30,6 +31,7 @@ export const NEXT_MOVE = {
  */
 export const NO_NEXT_MOVE: Readonly<Record<Exclude<ActKind, keyof typeof NEXT_MOVE>, string>> = {
   decide_gates: "always-human: a gate is a person's call",
+  remind_expert: "across RFPs, not this RFP: Ask gives the reminder through expert_reminder_copy",
   comment_for_you: "a person's own words: the reply to a comment is theirs to write",
   record_decision: "always-human: whether to pursue",
   assign_tier: "always-human: tier assignment",
