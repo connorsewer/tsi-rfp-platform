@@ -1061,8 +1061,13 @@ function Detail({
               )}
               {g.notes && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
             </p>
-            {/* D-240: Make a gate opens this gate again and the record keeps the Not a gate decision. A picked set uses the bar. */}
-            {edit?.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} link="Make it a gate again" />}
+            {g.experts.length > 0 && <GateExperts experts={g.experts} rfpId={rfpId} />}
+            {/* D-240: Make a gate opens this gate again and the record keeps the Not a gate decision. The link names this row, so it shows with rows picked too. */}
+            {!GATEABLE_KINDS.includes(row.kind) ? null : edit?.markGate ? (
+              <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} link="Make it a gate again" />
+            ) : (
+              <WhoCan action="app/rfps/[rfp_id]/requirements/actions.ts markGateAction" act="make gates" />
+            )}
           </div>
         ) : g && (
           <div className="flex min-w-0 flex-col gap-3">

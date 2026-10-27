@@ -680,7 +680,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link }: { rfpId: s
   return (
     <>
       {link ? (
-        <button type="button" onClick={opener} className={cn(LINK_ALONE, "w-fit text-table max-sm:py-3")}>
+        <button type="button" onClick={opener} className={cn(LINK_ALONE, "inline-flex min-h-6 w-fit items-center text-table max-sm:min-h-11")}>
           {link}
         </button>
       ) : (
