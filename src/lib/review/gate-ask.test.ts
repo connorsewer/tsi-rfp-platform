@@ -4,12 +4,12 @@ import { runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
 import { openDb, type Db } from "@/lib/domain/db";
-import { expert_desks, people, requirement_gates, requirements, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { domain_owners, expert_desks, people, requirement_gates, requirements, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { askOnGates, gateQuestion, planGateAsk } from "./gate-ask";
 import { recordAnswer } from "./sme";
 
-// D-235: open gates go from Triage to the experts who own their rows, as expert questions on each person's one link.
+// D-235: open gates go from Triage to an expert, as expert questions on each person's one link. D-302: a person names who.
 
 const ACT = REGISTRY.gate_ask_experts as unknown as ActionDef;
 const NIKKI: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "gate-ask-1" };
@@ -44,19 +44,20 @@ function seed() {
 }
 
 describe("gates to their experts (D-235)", () => {
-  it("puts each owner's gates on one link for the RFP, approved under the presser's name", () => {
+  it("puts each expert's gates on one link for the RFP, approved under the presser's name", () => {
     const { db, rfp, dana, lee, row } = seed();
-    const a = row("4.1", dana.person_id);
-    const b = row("4.2", dana.person_id);
-    const c = row("4.3", lee.person_id);
-    const r = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [c.requirement_id, a.requirement_id, b.requirement_id], actor_id: "nikki.parker" });
-    if (!r.ok) throw new Error(r.message);
+    const a = row("4.1", null);
+    const b = row("4.2", lee.person_id);
+    const c = row("4.3", null);
+    const r = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [b.requirement_id, a.requirement_id], sme_person_id: dana.person_id, actor_id: "nikki.parker" });
+    const r2 = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [c.requirement_id], sme_person_id: lee.person_id, actor_id: "nikki.parker" });
+    if (!r.ok || !r2.ok) throw new Error("not sent");
     expect(r.skipped).toEqual([]);
-    expect(r.sent.map((s) => [s.name, s.labels])).toEqual([
+    expect([...r.sent, ...r2.sent].map((s) => [s.name, s.labels])).toEqual([
       ["Dana Reyes", ["4.1", "4.2"]],
       ["Lee Park", ["4.3"]],
     ]);
-    expect(r.sent.every((s) => s.path?.startsWith("/r/"))).toBe(true);
+    expect([...r.sent, ...r2.sent].every((s) => s.path?.startsWith("/r/"))).toBe(true);
     expect(db.select().from(expert_desks).all()).toHaveLength(2);
     const qs = db.select().from(sme_questions).all();
     expect(qs).toHaveLength(3);
@@ -77,30 +78,29 @@ describe("gates to their experts (D-235)", () => {
     expect(q.body).toContain("Can TSI meet this as written?");
   });
 
-  it("leaves out a decided gate, a row that isn't a gate, one with no owner and one already out, saying why", () => {
+  it("leaves out a decided gate, a row that isn't a gate and one already out, saying why", () => {
     const { db, rfp, dana, row } = seed();
     const ids = [row("1", dana.person_id, "decided"), row("2", dana.person_id, "not_a_gate"), row("3", dana.person_id, null), row("4", null), row("5", dana.person_id)].map((r) => r.requirement_id);
-    const first = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: ids, actor_id: "nikki.parker" });
+    const first = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: ids, sme_person_id: dana.person_id, actor_id: "nikki.parker" });
     if (!first.ok) throw new Error(first.message);
-    expect(first.sent.map((s) => s.labels)).toEqual([["5"]]);
+    expect(first.sent.map((s) => s.labels)).toEqual([["4", "5"]]);
     expect(first.skipped).toEqual([
       { label: "1", why: "decided" },
       { label: "2", why: "not_a_gate" },
       { label: "3", why: "not_a_gate" },
-      { label: "4", why: "no_owner" },
     ]);
     // Pressing again sends nothing twice.
-    const again = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: ids, actor_id: "nikki.parker" });
+    const again = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: ids, sme_person_id: dana.person_id, actor_id: "nikki.parker" });
     if (!again.ok) throw new Error(again.message);
     expect(again.sent).toEqual([]);
     expect(again.skipped.at(-1)).toEqual({ label: "5", why: "already_asked" });
-    expect(db.select().from(sme_questions).all()).toHaveLength(1);
+    expect(db.select().from(sme_questions).all()).toHaveLength(2);
   });
 
   it("adds to a link the expert already has, showing no new one", () => {
     const { db, rfp, dana, row } = seed();
-    const first = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [row("1", dana.person_id).requirement_id], actor_id: "nikki.parker" });
-    const second = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [row("2", dana.person_id).requirement_id], actor_id: "nikki.parker" });
+    const first = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [row("1", dana.person_id).requirement_id], sme_person_id: dana.person_id, actor_id: "nikki.parker" });
+    const second = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [row("2", dana.person_id).requirement_id], sme_person_id: dana.person_id, actor_id: "nikki.parker" });
     if (!first.ok || !second.ok) throw new Error("not sent");
     expect(first.sent[0].path).toMatch(/^\/r\//);
     expect(second.sent[0].path).toBeNull();
@@ -115,10 +115,18 @@ describe("gates to their experts (D-235)", () => {
     expect(planGateAsk(db, { rfp_id: rfp.rfp_id, requirement_ids: [], sme_person_id: null })).toMatchObject({ ok: false });
   });
 
+  it("never falls back to the row's Writer: with nobody picked it refuses (D-302)", () => {
+    const { db, rfp, dana, row } = seed();
+    const ids = [row("1", dana.person_id).requirement_id];
+    expect(planGateAsk(db, { rfp_id: rfp.rfp_id, requirement_ids: ids, sme_person_id: null })).toEqual({ ok: false, message: "Pick who to ask." });
+    expect(askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: ids, actor_id: "nikki.parker" })).toEqual({ ok: false, message: "Pick who to ask." });
+    expect(db.select().from(sme_questions).all()).toHaveLength(0);
+  });
+
   it("shows on the gate who has it, then what they answered", () => {
     const { db, rfp, dana, row } = seed();
     const r = row("4.1", dana.person_id);
-    askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [r.requirement_id], actor_id: "nikki.parker" });
+    askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [r.requirement_id], sme_person_id: dana.person_id, actor_id: "nikki.parker" });
     const gateOf = () => requirementsView(db, rfp.rfp_id).rows.find((x) => x.id === r.requirement_id)!.gate!;
     expect(gateOf().experts).toMatchObject([{ person_id: dana.person_id, name: "Dana Reyes", status: "out", answer: null }]);
     const q = db.select().from(sme_questions).get()!;
@@ -134,22 +142,25 @@ describe("gate_ask_experts", () => {
   afterEach(() => vi.unstubAllEnvs());
   it("says who gets what on the card before anything goes", async () => {
     const { db, rfp, dana, lee, row } = seed();
-    const ids = [row("4.1", dana.person_id), row("4.2", dana.person_id), row("4.3", lee.person_id), row("4.4", null)].map((r) => r.requirement_id);
-    const drawn = await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: ids }, { db, principal: NIKKI });
-    expect(drawn).toMatchObject({ says: "Send 2 gates to Dana Reyes, 1 gate to Lee Park as expert questions, under your name, on their expert links. A new link is shown once to paste. Left out: 4.4 (no owner)." });
+    const ids = [row("4.1", dana.person_id), row("4.2", lee.person_id), row("4.3", null), row("4.4", null, "decided")].map((r) => r.requirement_id);
+    const drawn = await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: ids, sme_person_id: dana.person_id }, { db, principal: NIKKI });
+    expect(drawn).toMatchObject({ says: "Send 3 gates to Dana Reyes as expert questions, under your name, on their expert links. A new link is shown once to paste. Left out: 4.4 (already decided)." });
     expect(db.select().from(sme_questions).all()).toHaveLength(0);
   });
 
   it("refuses when nothing picked can go", async () => {
-    const { db, rfp, row } = seed();
-    const drawn = await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: [row("4.4", null).requirement_id] }, { db, principal: NIKKI });
-    expect(drawn).toMatchObject({ message: "Nothing to send. Left out: 4.4 (no owner)." });
+    const { db, rfp, dana, row } = seed();
+    const drawn = await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: [row("4.4", null, "decided").requirement_id], sme_person_id: dana.person_id }, { db, principal: NIKKI });
+    expect(drawn).toMatchObject({ message: "Nothing to send. Left out: 4.4 (already decided)." });
+    expect(await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: [row("4.5", dana.person_id).requirement_id] }, { db, principal: NIKKI })).toMatchObject({ message: "Pick who to ask." });
   });
 
   it("hands the button each new link, and keeps every link from Ask", async () => {
     const { db, rfp, dana, lee, row } = seed();
+    // Insurance reads as legal, and Lee covers it: Ask may send there.
+    db.insert(domain_owners).values({ person_id: lee.person_id, domain: "legal", role_type: "primary" }).run();
     const ids = [row("4.1", dana.person_id), row("4.2", lee.person_id)].map((r) => r.requirement_id);
-    const pressed = (await runAction(ACT, NIKKI, { rfp_id: rfp.rfp_id, requirement_ids: [ids[0]] }, { db })) as { ok: boolean; message: string; packets: Array<{ path: string; reviewer: string; gates: number }> };
+    const pressed = (await runAction(ACT, NIKKI, { rfp_id: rfp.rfp_id, requirement_ids: [ids[0]], sme_person_id: dana.person_id }, { db })) as { ok: boolean; message: string; packets: Array<{ path: string; reviewer: string; gates: number }> };
     expect(pressed.ok).toBe(true);
     expect(pressed.packets).toMatchObject([{ reviewer: "Dana Reyes", gates: 1 }]);
     expect(pressed.packets[0].path).toMatch(/^\/r\//);
@@ -157,8 +168,22 @@ describe("gate_ask_experts", () => {
     vi.stubEnv("ASK", "on");
     vi.stubEnv("CSP", "enforce");
     vi.stubEnv("ASK_ACTS", "on");
-    const asked = await runAction(ACT, { ...NIKKI, via: "ask", correlation_id: "gate-ask-2" }, { rfp_id: rfp.rfp_id, requirement_ids: [ids[1]] }, { db });
+    const asked = await runAction(ACT, { ...NIKKI, via: "ask", correlation_id: "gate-ask-2" }, { rfp_id: rfp.rfp_id, requirement_ids: [ids[1]], sme_person_id: lee.person_id }, { db });
     expect(asked).toMatchObject({ ok: true });
     expect(asked).not.toHaveProperty("packets");
+  });
+
+  it("from Ask, sends a gate only to its suggested expert, never to someone the person didn't see suggested (D-302)", async () => {
+    const { db, rfp, dana, lee, row } = seed();
+    db.insert(domain_owners).values({ person_id: lee.person_id, domain: "legal", role_type: "primary" }).run();
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+    const ask = { ...NIKKI, via: "ask" as const, correlation_id: "gate-ask-3" };
+    const id = row("4.1", null).requirement_id;
+    expect(await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: [id], sme_person_id: dana.person_id }, { db, principal: ask })).toMatchObject({ message: "Nothing to send. Left out: 4.1 (not the gate's suggested expert, so a person picks on Requirements)." });
+    // The page's own press may send it to anyone the person picks.
+    expect(await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: [id], sme_person_id: dana.person_id }, { db, principal: NIKKI })).toMatchObject({ says: expect.stringContaining("1 gate to Dana Reyes") });
+    expect(await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: [id], sme_person_id: lee.person_id }, { db, principal: ask })).toMatchObject({ says: expect.stringContaining("1 gate to Lee Park") });
   });
 });

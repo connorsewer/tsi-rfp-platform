@@ -92,7 +92,7 @@ No change anyone sees, except that closed RFPs refuse writes in every area conve
 - Each converted Plan action refuses a closed RFP (C3).
 - `closedOk` is allowed only on reopen, debrief and outcome.
 - A turned-off account can't run a job's action.
-- A job's action runs as the person in its payload, never as the demo actor. Plan & assign's `owner_fill` step is the first one moved off `DEMO_ACTOR_ID`.
+- A job's action runs as the person in its payload, never as the demo actor. Plan & assign's `owner_fill` step was the first one moved off `DEMO_ACTOR_ID` (retired by D-302).
 - Every refusal matches the one shape, and a refusal that asks for the admin password still carries `admin`.
 
 ## Step 0b: the rest of the foundation

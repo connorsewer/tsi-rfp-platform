@@ -9,6 +9,8 @@ import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
+import { coverLookup } from "@/lib/write/owners";
+import { label as areaLabel } from "@/lib/rfp/labels";
 import { latestCoverage, type CoverageLevel } from "@/lib/library/coverage";
 import { isJobLive } from "@/lib/extract/jobs";
 import { DOUBTFUL_UNDER } from "@/lib/ingest/passages/scan-bands";
@@ -103,6 +105,11 @@ export interface RequirementView {
    * owner confirms TSI can comply.
    */
   owner: { id: string; name: string } | null;
+  /**
+   * D-302: who the app suggests asking, by the row's subject area (`questionCover`), on a row that takes an
+   * owner; null where nobody is on file. Only a suggestion: the ask dialogs pre-pick it and a person confirms.
+   */
+  expert: { id: string; name: string; area: string } | null;
   /**
    * Parsing step 2: what the second, independent read called this row when the two reads differ
    * on whether it is a question. Listed as a question until a person settles it; null otherwise.
@@ -296,6 +303,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const cite = citer(db, [...reqs, ...gates, ...artifacts].flatMap((r) => r.source_reference_ids));
 
   const roster = peopleNames(db);
+  const coverOf = coverLookup(db, rfp_id);
   const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
   const read = latestCoverage(db, rfp_id);
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
@@ -355,6 +363,10 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       kind_from: carriedKind(lessons, { text: r.requirement_text, kind: r.kind }, (id) => actorName(id, roster), shortDay),
       taught: taughtLines(lessons, { text: r.requirement_text, kind: r.kind, reads_differ: r.second_read_kind ?? null, gate: g ? { system: !!g.ai_run_id } : null }, (id) => actorName(id, roster), shortDay),
       owner: r.proposed_domain_owner_id && OWNABLE_KINDS.includes(r.kind) ? { id: r.proposed_domain_owner_id, name: actorName(r.proposed_domain_owner_id, roster) } : null,
+      expert: (() => {
+        const c = OWNABLE_KINDS.includes(r.kind) ? coverOf(r) : null;
+        return c?.ask ? { id: c.ask.person_id, name: c.ask.name, area: c.subject ?? areaLabel(c.domain) } : null;
+      })(),
       file: fileOf.get(r.requirement_id) ?? null,
       passages: r.passage_ids ?? [],
       passage_gone: gone.has(r.requirement_id),

@@ -258,24 +258,12 @@ describe("the owner fill runs as a person", () => {
   }
   const ownerEventsOf = (db: Db) => db.select().from(workflow_events).all().filter((e) => e.event_type === "requirement.owner_assigned");
 
-  it("records the person in the job's payload, never the demo actor", async () => {
+  it("an old fill job finishes without setting a Writer (D-302)", async () => {
     const { db, rfp_id, gateway } = drafting();
     expect(startStep(db, gateway, rfp_id, "owner_fill", { actor_id: "joanna.neal" }).ok).toBe(true);
     await settle(db, rfp_id);
     expect(latestStepJob(db, rfp_id, "owner_fill")!.status).toBe("succeeded");
-    const events = ownerEventsOf(db);
-    expect(events.length).toBeGreaterThan(0);
-    expect(events.every((e) => e.actor_id === "joanna.neal")).toBe(true);
-  });
-
-  it("stops for a turned-off account, and for a job with nobody on it, writing nothing", async () => {
-    for (const payload of [{ actor_id: "pat.gone" }, {}]) {
-      const { db, rfp_id, gateway } = drafting();
-      expect(startStep(db, gateway, rfp_id, "owner_fill", payload).ok).toBe(true);
-      await settle(db, rfp_id);
-      expect(latestStepJob(db, rfp_id, "owner_fill")!.status).toBe("failed");
-      expect(ownerEventsOf(db)).toEqual([]);
-    }
+    expect(ownerEventsOf(db)).toEqual([]);
   });
 
   it("charges a run to the person who starts it, with the Ask turn it came from", () => {
@@ -293,13 +281,13 @@ describe("the owner fill runs as a person", () => {
     chargeTo({ owner: "neil.brooks", via: "ask", turn_id: "turn-2" }, () => startStep(other.db, other.gateway, other.rfp_id, "owner_fill", { actor_id: "joanna.neal" }));
     expect(latestStepJob(other.db, other.rfp_id, "owner_fill")!.payload).toEqual({ actor_id: "joanna.neal", spend_owner: "joanna.neal", via: "ask" });
     const chain = drafting();
-    startStep(chain.db, chain.gateway, chain.rfp_id, "owner_fill", { after: "plan_approved" });
-    expect(latestStepJob(chain.db, chain.rfp_id, "owner_fill")!.payload).toEqual({ after: "plan_approved" });
+    startStep(chain.db, chain.gateway, chain.rfp_id, "owner_fill", { after: "tier_assigned" });
+    expect(latestStepJob(chain.db, chain.rfp_id, "owner_fill")!.payload).toEqual({ after: "tier_assigned" });
   });
 
-  it("approving the plan hands the approver to the fill", () => {
+  it("approving the plan starts no fill: a person sets each Writer (D-302)", () => {
     const { db, rfp_id, gateway } = drafting();
-    expect(continueChain(db, gateway, rfp_id, "plan_approved", { actor_id: "joanna.neal" })).toBe("owner_fill");
-    expect(latestStepJob(db, rfp_id, "owner_fill")!.payload).toMatchObject({ after: "plan_approved", actor_id: "joanna.neal" });
+    expect(continueChain(db, gateway, rfp_id, "tier_assigned", { actor_id: "joanna.neal" })).not.toBe("owner_fill");
+    expect(latestStepJob(db, rfp_id, "owner_fill")).toBeFalsy();
   });
 });
