@@ -5,7 +5,10 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { document_chunks, document_passages, document_reads, extracted_fields, package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { withLettersFilled } from "@/lib/ingest/passages/pdf";
 import type { PdfPageRuns } from "@/lib/ingest/passages/pdf-layout";
-import { applyFills, fillLostLetters, planFills } from "./lost-letters";
+import { applyFills, fillFile, fillGlyphs, fillLostLetters, glyphLetters, lostWords, planFills } from "./lost-letters";
+import { lostLettersOf } from "@/lib/extract/requirements-view";
+import { keysByItem, lostGlyphs } from "@/lib/ingest/text/pdf-lost-glyphs.mjs";
+import { OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { applyLostLetters, LOST_LETTERS_FILLED, planLostLetters, planRows } from "./lost-letters-fix";
 
 const G = "\uFFFD";
@@ -84,6 +87,101 @@ describe("D-310 lost letters", () => {
     // A file with no gaps is handed back as it came.
     const clean = { pages: [{ page: 1, runs: [run("plain")] }] as unknown as PdfPageRuns[] };
     expect(withLettersFilled(clean)).toBe(clean);
+  });
+});
+
+describe("D-311 lost letters read from the font", () => {
+  /** Texts with "?" for each gap and the key of each, in order. */
+  const t = (text: string, ...glyphs: string[]) => ({ text: gap(text), glyphs });
+
+  it("learns each glyph from the file's sure words and fills every gap it drew, names too", () => {
+    const items = [t("The informa?on in sec?on 4", "Arial#7", "Arial#7"), t("Signed by Ze?kon", "Arial#7")];
+    const letters = glyphLetters(items, planFills(items.map((i) => i.text)));
+    expect(letters).toEqual(new Map([["Arial#7", "ti"]]));
+    expect(fillFile(items)).toEqual(["The information in section 4", "Signed by Zetikon"]);
+  });
+
+  it("trusts a glyph only on two agreeing words, or Calibri's own table once the file's words agree with it", () => {
+    const one = [t("The informa?on", "Arial#7"), t("Signed by Ze?kon", "Arial#7")];
+    expect(glyphLetters(one, planFills(one.map((i) => i.text))).size).toBe(0);
+    expect(fillFile(one)[1]).toBe(gap("Signed by Ze?kon"));
+    // Two words that read the same glyph two ways leave it to the word list.
+    const split = [t("informa?on sec?on a?er so?ware", "Arial#7", "Arial#7", "Arial#7", "Arial#7")];
+    expect(glyphLetters(split, planFills(split.map((i) => i.text))).size).toBe(0);
+    // Calibri's table holds once one of its glyphs agrees with the file's words; a font the table doesn't name never does.
+    const calibri = [t("The informa?on: Ha?ield and Ze?kon", "Calibri#415", "Calibri#415", "Calibri#332"), t("Ze?kon", "Calibri-Light#415")];
+    expect(fillFile(calibri)).toEqual(["The information: Hatiield and Zeftkon", gap("Ze?kon")]);
+    // A subset that numbers its glyphs another way, with no word to show it, is left to the word list.
+    expect(fillFile([t("Rate 5?kg and Ze?kon", "Calibri#415", "Calibri#332")])).toEqual([gap("Rate 5?kg and Ze?kon")]);
+    // The file's words outvote the table.
+    const vote = [t("informa?on and sec?on, then Ze?kon", "Calibri#332", "Calibri#332", "Calibri#332")];
+    expect(fillFile(vote)).toEqual(["information and section, then Zetikon"]);
+  });
+
+  it("keeps the words the glyphs filled as evidence for a word two fills would fit", () => {
+    const items = [t("the informa?on, no?ce, applica?on and loca?on", "Calibri#415", "Calibri#415", "Calibri#415", "Calibri#415"), t("our sta?ng is good")];
+    expect(fillFile(items)[1]).toBe("our stating is good");
+    expect(fillFile(items.map((i) => ({ text: i.text })))[1]).toBe("our stating is good");
+  });
+
+  it("reads a long text with one gap in one pass", () => {
+    const long = `${"a".repeat(100_000)} ${gap("informa?on")}`;
+    const start = performance.now();
+    expect(lostWords(long)).toEqual([gap("informa?on")]);
+    expect(fillLostLetters(long).endsWith("information")).toBe(true);
+    expect(performance.now() - start).toBeLessThan(2000);
+  });
+
+  it("fills in the word's case, mends a doubled t, and leaves lone gaps", () => {
+    const items = [t("INFORMA?ON. ?tle and Ze?kon, aten?on to ?", "F#1", "F#1", "F#1", "F#1", "F#1"), t("informa?on, sec?on", "F#1", "F#1")];
+    expect(fillFile(items)).toEqual([`INFORMATION. Title and Zetikon, attention to ${G}`, "information, section"]);
+    expect(fillGlyphs(gap("no keys: Ze?kon"), undefined, new Map([["F#1", "ti"]]))).toBe(gap("no keys: Ze?kon"));
+  });
+
+  it("lets the passage reader and the page-text reader fill the same file the same way", () => {
+    const run = (str: string, glyphs?: string[]) => ({ str, x: 0, y: 0, w: 10, h: 10, font: "F", size: 10, bold: false, ...(glyphs ? { glyphs } : {}) }) as unknown as PdfPageRuns["runs"][number];
+    const runs = [run(gap("The informa?on and sec?on"), ["F#1", "F#1"]), run(gap("for Ze?kon."), ["F#1"])];
+    const out = withLettersFilled({ pages: [{ page: 1, runs }] as unknown as PdfPageRuns[] });
+    expect(out.pages[0].runs.map((r) => r.str)).toEqual(["The information and section", "for Zetikon."]);
+    expect(out.pages[0].runs.every((r) => !("glyphs" in r))).toBe(true);
+    expect(fillFile([{ text: gap("The informa?on and sec?on for Ze?kon."), glyphs: ["F#1", "F#1", "F#1"] }])).toEqual(["The information and section for Zetikon."]);
+  });
+
+  it("matches each gap to the glyph the page's operators drew it with, or to none when the counts differ", () => {
+    const glyph = (unicode: string, originalCharCode: number) => ({ unicode, originalCharCode });
+    const page = { commonObjs: { get: (n: string) => ({ name: n === "g_f1" ? "ABCDEF+Calibri" : "Other" }) } };
+    const items = [{ str: gap("informa?on") }, { str: "plain" }, { str: gap("a?er ?") }];
+    // A form that sets its own font hands the page's font back when it ends.
+    const ops = {
+      fnArray: [OPS.setFont, OPS.paintFormXObjectBegin, OPS.setFont, OPS.paintFormXObjectEnd, OPS.showText, OPS.setFont, OPS.showSpacedText],
+      argsArray: [["g_f1", 10], [], ["g_f2", 10], [], [[glyph("a", 97), glyph(G, 415)]], ["g_f2", 10], [[glyph(G, 332), -120, glyph(G, 9)]]],
+    };
+    const keys = lostGlyphs(page, items, ops);
+    expect(keys).toEqual(["Calibri#415", "Other#332", "Other#9"]);
+    expect(keysByItem(items, keys)).toEqual(new Map([[0, ["Calibri#415"]], [2, ["Other#332", "Other#9"]]]));
+    expect(lostGlyphs(page, [{ str: gap("??") }], ops)).toBeNull();
+    expect(lostGlyphs(page, [{ str: "none" }], ops)).toBeNull();
+  });
+
+  it("lists a file's words that still have a lost letter, each once, by page and place", () => {
+    expect(lostWords(gap("? Ze?kon and sta?ng, Ze?kon"))).toEqual([gap("Ze?kon"), gap("sta?ng"), gap("Ze?kon")]);
+    const { db, rfp_id, file } = setup();
+    const at = (i: number, page: number, text: string) =>
+      db.insert(document_passages).values({ passage_id: `p${i}`, package_item_id: file, rfp_id, ordinal: i, shape: "paragraph", text, label: null, body_start: 0, page, locator: `page ${page}`, anchor: [], style: {}, char_count: text.length }).run();
+    at(0, 4, gap("sta?ng and Ha?ield"));
+    at(1, 9, gap("E?ngham and sta?ng"));
+    at(2, 9, "no gaps here");
+    at(3, 2, gap("? a lone bullet"));
+    for (let i = 0; i < 11; i++) at(10 + i, 12, gap(`W${String.fromCharCode(97 + i)}?xx`));
+    const lost = lostLettersOf(db, [file]).get(file)!;
+    expect(lost.words.slice(0, 3)).toEqual([
+      { page: 4, word: gap("sta?ng") },
+      { page: 4, word: gap("Ha?ield") },
+      { page: 9, word: gap("E?ngham") },
+    ]);
+    expect(lost.words).toHaveLength(10);
+    expect(lost.more).toBe(4);
+    expect(lostLettersOf(db, ["other"]).size).toBe(0);
   });
 });
 
