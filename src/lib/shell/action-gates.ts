@@ -184,6 +184,16 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     fillOwnersFromDomains: ["writer"],
     undoOwnerGroup: ["writer"],
   },
+  "app/rfps/[rfp_id]/drafting/matrix/actions.ts": {
+    approveMatrixNoteAction: ["writer"],
+    complyMatrixRowAction: ["writer"],
+    draftMatrixNotesAction: ["writer"],
+    editMatrixNoteAction: ["writer"],
+    linkMatrixRowAction: ["writer"],
+    printMatrixRowAction: ["writer"],
+    switchMatrixAction: ["writer"],
+    unlinkMatrixRowAction: ["writer"],
+  },
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts": {
     checkAsksAction: ["writer"],
     confirmSummaryWordsAction: ["writer"],

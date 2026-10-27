@@ -91,7 +91,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
       {/* On phones only the stage's views stay at the top (StageBar); the stages and the working line scroll away with the header. The frame's scroll padding keeps a row scrolled into view clear of that pinned row. */}
       <div className="sticky top-0 z-20 shrink-0 bg-surface @max-xl:contents">
         {/* A closed RFP runs no steps, so the stage bar carries no working line. */}
-        <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} background={lensFor(signed.role, frame.facts).background} status={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : <ChainLine status={status} act={stopAct} />} />
+        <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} has={{ matrix: frame.rfp.matrix_on }} background={lensFor(signed.role, frame.facts).background} status={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : <ChainLine status={status} act={stopAct} />} />
       </div>
       {/* D-198: "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}
       <div id="work" tabIndex={-1} aria-label="Work" className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 @max-xl:order-2 pb-10 outline-none @xl:px-rfp has-[[data-page-bleed]]:p-0 @xl:has-[[data-page-bleed]]:overflow-hidden @max-xl:not-has-[[data-page-panes]]:flex-none @max-xl:not-has-[[data-page-panes]]:overflow-visible @max-xl:has-[[data-page-panes]]:overflow-hidden">

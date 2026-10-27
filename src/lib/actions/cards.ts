@@ -645,6 +645,9 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   proposal_save_choices: (r) => r && `/rfps/${r}/drafting/proposal`,
   proposal_summary_redraft: (r) => r && `/rfps/${r}/drafting/proposal`,
   draft_all: (r) => r && `/rfps/${r}/drafting`,
+  // D-298: drafting a matrix's notes and editing one row's notes land on the matrix.
+  matrix_notes_draft: (r) => r && `/rfps/${r}/drafting/matrix`,
+  matrix_note_edit: (r) => r && `/rfps/${r}/drafting/matrix`,
   draft_all_stop: (r) => r && `/rfps/${r}/drafting`,
   answer_reuse_last_time: (r) => r && `/rfps/${r}/drafting`,
   answer_run_checks: (r) => r && `/rfps/${r}/drafting`,
