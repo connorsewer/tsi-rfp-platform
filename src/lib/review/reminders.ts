@@ -4,6 +4,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { accounts, expert_documents, people, requirement_gates, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { AWAITING_STATES, CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { firstName } from "@/lib/text/first-name";
+import { signInOn } from "@/lib/shell/actor";
 import { readInstant } from "@/lib/time/zone";
 import { dueWords } from "./due-choice";
 import { hasOpenPage } from "./expert-page";
@@ -49,11 +50,12 @@ const pastDeadline = (rfp: { submission_deadline: string | null; submission_time
   return !!at && at.getTime() < now.getTime();
 };
 
-/** Whether an id can still take the row: no account (sign-in off), or a writer who hasn't left. */
+/** Whether an id can still take the row: a writer who hasn't left, or, with sign-in off, anyone (no accounts). */
 function canTake(db: Db, id: string | null | undefined): boolean {
   if (!id) return false;
   const account = db.select().from(accounts).where(or(eq(accounts.actor_id, id), eq(accounts.person_id, id))).get();
-  return !account || (account.role !== "viewer" && !account.turned_off_at);
+  if (!account) return !signInOn();
+  return account.role !== "viewer" && !account.turned_off_at;
 }
 
 /** Who a reminder for this ask is for, or null for nobody (see above). */
@@ -115,16 +117,18 @@ export function expertReminders(db: Db, now: Date = new Date()): ExpertReminder[
   return [...out.values()].sort((a, b) => a.asks[0].due_at.localeCompare(b.asks[0].due_at));
 }
 
-/** When this person last copied a reminder for this expert. */
-function lastCopy(db: Db, actor: string, person_id: string): string | null {
-  return (
-    db
-      .select({ at: workflow_events.event_at })
-      .from(workflow_events)
-      .where(and(eq(workflow_events.event_type, "expert.reminder_copied"), eq(workflow_events.actor_id, actor), eq(workflow_events.related_object_id, person_id)))
-      .orderBy(desc(workflow_events.sequence))
-      .get()?.at ?? null
-  );
+/**
+ * When the row's owner last copied a reminder for this expert. The owner can be an actor id (the approver) or a
+ * person id (the Writer), so the copy records whom it was for (`metadata.remind`); older copies match on actor.
+ */
+function lastCopy(db: Db, remind: string, person_id: string): string | null {
+  const copies = db
+    .select({ at: workflow_events.event_at, actor: workflow_events.actor_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "expert.reminder_copied"), eq(workflow_events.related_object_id, person_id)))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  return copies.find((c) => (c.metadata as { remind?: string } | null)?.remind === remind || c.actor === remind)?.at ?? null;
 }
 
 /** The reminders for one person (by any of their ids). */
@@ -143,7 +147,7 @@ export function reminderText(db: Db, r: ExpertReminder, sender: string, now: Dat
 }
 
 /** Records that a person copied a reminder for an expert. Nothing is sent. */
-export function recordReminderCopy(db: Db, input: { actor_id: string; person_id: string; sme_question_ids: string[]; now?: Date }) {
+export function recordReminderCopy(db: Db, input: { actor_id: string; person_id: string; sme_question_ids: string[]; remind?: string; now?: Date }) {
   return recordEvent(db, {
     correlation_id: `remind-${input.person_id}`,
     rfp_id: null,
@@ -155,6 +159,6 @@ export function recordReminderCopy(db: Db, input: { actor_id: string; person_id:
     reason: null,
     related_object_type: "person",
     related_object_id: input.person_id,
-    metadata: { sme_question_ids: input.sme_question_ids, sent: false },
+    metadata: { sme_question_ids: input.sme_question_ids, remind: input.remind ?? input.actor_id, sent: false },
   });
 }

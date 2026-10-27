@@ -52,7 +52,7 @@ export const REMINDER_ACTIONS = {
     run: (i, { db, principal }) => {
       const r = reminderFor(db, principal, i.person_id);
       if (!r) return { ok: false, message: "Nothing you sent this person is late or due within a day." };
-      recordReminderCopy(db, { actor_id: principal.actor_id, person_id: r.person_id, sme_question_ids: r.asks.map((a) => a.sme_question_id) });
+      recordReminderCopy(db, { actor_id: principal.actor_id, person_id: r.person_id, sme_question_ids: r.asks.map((a) => a.sme_question_id), remind: r.remind });
       return { ok: true, message: `You copied the reminder for ${r.name}. Nothing was sent. Paste it into your own email or text message.`, text: reminderText(db, r, senderName(db, principal)) };
     },
   }),

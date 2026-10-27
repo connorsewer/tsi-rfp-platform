@@ -154,7 +154,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
 /** Acts that send a writer to write: the pane shows the RFP's brief beside them. */
 const WRITING_ACTS = new Set<Act["kind"]>(["draft_assigned", "section_returned"]);
 
-function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false, viewer, acts }: { act: Act; now: Date; actor: string; actorId: string; nextHref: string; canAddPeople?: boolean; viewer: string | Viewer; acts: Act[] }) {
+function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople = false, viewer, acts }: { act: Act; now: Date; actor: string; actorId: string; personId: string; nextHref: string; canAddPeople?: boolean; viewer: string | Viewer; acts: Act[] }) {
   const db = getDb();
   const frame = act.rfpId ? rfpFrame(db, act.rfpId) : null;
   const head = <DetailHead act={act} frame={frame} now={now} />;
@@ -364,7 +364,7 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false, v
     const mine = v.ids.includes(TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, v.ids, now);
     const shownIds = new Set(acts.filter((a) => a.kind === "remind_expert" && a.id !== "remind_expert:more").map((a) => a.id));
     const picked = act.id === "remind_expert:more" ? mine.filter((r) => !shownIds.has(`remind_expert:${r.person_id}`)) : mine.filter((r) => `remind_expert:${r.person_id}` === act.id);
-    const sender = senderName(db, { actor_id: actorId, person_id: v.ids.find((id) => id !== actorId) ?? "" });
+    const sender = senderName(db, { actor_id: actorId, person_id: personId });
     if (picked.length) {
       const items = picked.map((r) => ({
         person_id: r.person_id,
@@ -690,7 +690,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         <ActSettle key={selectedAct.id}>
           {/* D-100: a record here moves on at once and waits for Undo; each form names what it recorded. */}
           <AfterAct href={nextHref} actId={selectedAct.id} object={selectedAct.rfpName ?? (selectedAct.objectLabel.split(" · ")[0] || undefined)}>
-            <ActDetail act={selectedAct} now={now} actor={actor} actorId={signed.actorId} nextHref={nextHref} canAddPeople={await seesSuperAdminEdits()} viewer={await myViewer()} acts={await myActs()} />
+            <ActDetail act={selectedAct} now={now} actor={actor} actorId={signed.actorId} personId={signed.personId} nextHref={nextHref} canAddPeople={await seesSuperAdminEdits()} viewer={await myViewer()} acts={await myActs()} />
           </AfterAct>
         </ActSettle>
       ) : selectedDone ? (

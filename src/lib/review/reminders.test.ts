@@ -92,6 +92,36 @@ describe("D-304 expert reminders", () => {
     expect(openActs(db, viewer, new Date(Date.parse(copied.event_at) + 25 * HOUR)).find((x) => x.id === `remind_expert:${dani.person_id}`)?.group).toBe("overdue");
   });
 
+  it("rests the row for the RFP's Writer after the Writer copies it", () => {
+    const { db, rfp, person, ask } = setup();
+    const writer = person("Joanna Budish");
+    db.insert(accounts).values({ person_id: writer.person_id, actor_id: "joanna.budish", role: "writer" }).run();
+    const gone = person("Pat Left");
+    db.insert(accounts).values({ person_id: gone.person_id, actor_id: "pat.left", role: "writer", turned_off_at: now.toISOString() }).run();
+    const dani = person("Dani Smathers");
+    const q = ask(rfp("With a writer", [writer.person_id]).rfp_id, dani.person_id, "One", HOUR, "pat.left");
+    const [r] = expertReminders(db, now);
+    expect(r.remind).toBe(writer.person_id);
+    // The Writer signs in as joanna.budish; the row is theirs by person id.
+    recordReminderCopy(db, { actor_id: "joanna.budish", person_id: dani.person_id, sme_question_ids: [q.sme_question_id], remind: r.remind });
+    const at = new Date(Date.parse(db.select().from(workflow_events).all().find((e) => e.event_type === "expert.reminder_copied")!.event_at) + HOUR);
+    expect(expertReminders(db, at)[0].copied_at).not.toBeNull();
+  });
+
+  it("with sign-in on, an approver with no account doesn't take the row: the Writer does", () => {
+    const { db, rfp, person, ask } = setup();
+    const writer = person("Joanna Budish");
+    db.insert(accounts).values({ person_id: writer.person_id, actor_id: "joanna.budish", role: "writer" }).run();
+    ask(rfp("With a writer", [writer.person_id]).rfp_id, person("Dani Smathers").person_id, "One", HOUR, "no.account");
+    const was = process.env.SIGN_IN;
+    process.env.SIGN_IN = "on";
+    try {
+      expect(expertReminders(db, now).map((r) => r.remind)).toEqual([writer.person_id]);
+    } finally {
+      process.env.SIGN_IN = was;
+    }
+  });
+
   it("shows at most five rows, the rest as one", () => {
     const { db, rfp, person, ask } = setup();
     const a = rfp("Saskatchewan");
