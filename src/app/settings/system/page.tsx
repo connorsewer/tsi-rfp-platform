@@ -538,7 +538,7 @@ export default async function SystemSettingsPage() {
               )}
             </SettingRow>
             <SettingRow label="Weekly sweep">
-              <Tip plain text="Updates the word index, vectors and fact links so they match the library, and counts the facts that need a person. Runs automatically once a week."><span className="tabular-nums">
+              <Tip plain text="Updates the word index, search index and fact links so they match the library, and counts the facts that need a person. Runs automatically once a week."><span className="tabular-nums">
                 {swept ? `Last ran ${monthDayYear(swept.at)}` : "Not run yet"}
               </span></Tip>
             </SettingRow>

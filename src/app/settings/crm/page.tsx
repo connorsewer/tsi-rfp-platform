@@ -86,7 +86,7 @@ export default async function CrmSettingsPage() {
                   ? `Off. The sync still reads the CRM every five minutes but writes nothing until ${whoWrites} turns writing back on.`
                   : writing
                     ? "On. Each sync also writes what the app owns: the stage, the outcome a person recorded, the submission date and the bid's dates. If someone changed a field in the CRM after the app wrote it, the app doesn't overwrite it. A person decides."
-                    : `The app can write what it owns to the CRM: the stage, the outcome a person recorded, the submission date and the bid's dates. See it field by field first; the first write starts it (${whoWrites} makes it), and after that each sync keeps them the same.`
+                    : `The app can write what it owns to the CRM: the stage, the outcome a person recorded, the submission date and the bid's dates. See it field by field first; the first write starts it (${whoWrites} makes it), and after that each sync updates the CRM so it matches the app.`
             }
           >
             <div className="grid max-w-2xl gap-3">

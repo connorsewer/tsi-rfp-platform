@@ -71,7 +71,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
             Write a merged version
           </Button>
           <p className="min-w-0 basis-full text-meta text-pretty text-muted-foreground @2xl:basis-0 @2xl:flex-1">
-            Keeping one retires the other as replaced by it. If you keep both, the library check stops showing them as a pair. Nothing is deleted.
+            Keeping one marks the other as replaced by it. If you keep both, the library check stops showing them as a pair. Nothing is deleted.
           </p>
         </div>
       )}
@@ -80,7 +80,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
         <Card id="merge-h" title="Merged answer" bodyClassName="flex flex-col gap-2 p-4">
           <p className="text-meta text-pretty text-muted-foreground">
             Starts from this entry&apos;s words. Saving writes version {c.a.version + 1} of this entry
-            {["approved_trusted", "approved_with_conditions"].includes(c.a.trust_status) ? ", which goes back to review since the approval covered the old words," : ""} and retires the other as replaced by it.
+            {["approved_trusted", "approved_with_conditions"].includes(c.a.trust_status) ? ", which goes back to review since the approval covered the old words," : ""} and marks the other as replaced by it.
           </p>
           <RichTextEditor ariaLabelledBy="merge-h" autoFocus value={merged} onChange={setMerged} contentClassName="min-h-48" />
           <div className="flex items-center gap-2">

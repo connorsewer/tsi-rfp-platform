@@ -128,7 +128,7 @@ function ViewForm({ mode, views, acts, names, counts, onClose }: { mode: ViewDia
         <DialogDescription className="text-pretty">
           {mode.kind === "archive"
             ? `It leaves the View menu for everyone${mode.view.assigneeName ? `, ${mode.view.assigneeName} included` : ""}. The entries and their owners stay as they are.`
-            : "A view saves filters, not entries. New entries that match are added, and entries that are done are removed. Owners don't change."}
+            : "A view saves filters, not entries. New entries that match are added, and entries that no longer match are removed. Owners don't change."}
         </DialogDescription>
       </DialogHeader>
       {kept.length > 0 && (
