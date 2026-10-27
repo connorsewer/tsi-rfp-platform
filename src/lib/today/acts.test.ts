@@ -86,6 +86,9 @@ function seed() {
     { rfp_id: sgi.rfp_id, requirement_id: reqs[0].requirement_id, domain: "infosec", sme_person_id: dani.person_id, subject: "Confirmation needed: MFA coverage", body: "b", status: "awaiting_response", dispatch_approved_by: NIKKI, due_at: at(1) },
     { rfp_id: sgi.rfp_id, requirement_id: reqs[1].requirement_id, domain: "infosec", sme_person_id: dani.person_id, subject: "Service accounts", body: "b", status: "pending_dispatch_approval", due_at: at(3) },
   ]).run();
+  // D-304: an ask Nikki sent that is due within a day, so Lee's Remind row is hers.
+  const lee = db.insert(S.people).values({ name: "Lee Park" }).returning().get();
+  db.insert(S.sme_questions).values({ rfp_id: sgi.rfp_id, domain: "infosec", sme_person_id: lee.person_id, subject: "Backups", body: "b", status: "awaiting_response", dispatch_approved_by: NIKKI, due_at: at(0, 18) }).run();
 
   // Decide stage, one RFP per step.
   const deciding = rfp({ rfp_name: "Deciding", lifecycle_state: "decision_pending", work_started_before_decision: true });
@@ -435,6 +438,23 @@ describe("owners and final QA", () => {
     expect(act.objectLabel).toBe("SGI RFP 26-26 · 4.03");
     expect(act.href).toMatch(/\/drafting\/document#q-[0-9a-f-]+$/);
     expect(openActs(db, "writer.two", NOW).some((a) => a.kind === "draft_assigned")).toBe(false);
+  });
+
+  it("asks for a writer while drafting questions have none, and nothing fills them by itself (D-302)", () => {
+    const { db, sgi } = seed();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    db.update(S.requirements).set({ proposed_domain_owner_id: null }).where(eq(S.requirements.rfp_id, sgi.rfp_id)).run();
+    const n = db.select().from(S.requirements).all().filter((r) => r.rfp_id === sgi.rfp_id && r.kind === "question").length;
+    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)!;
+    expect(act.title).toBe(`Assign a writer to ${n === 1 ? "1 question" : `${n} questions`}`);
+    expect(act.href).toBe(`/rfps/${sgi.rfp_id}/plan#who-h`);
+    // A writer not on the RFP doesn't see it; one named on it does.
+    const two = { ids: ["writer.two"], keeper: false, role: "writer" as const };
+    expect(openActs(db, two, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(false);
+    db.update(S.rfp_opportunities).set({ rfp_lead_id: "writer.two" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    expect(openActs(db, two, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(true);
+    db.update(S.requirements).set({ proposed_domain_owner_id: NIKKI }).where(eq(S.requirements.rfp_id, sgi.rfp_id)).run();
+    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(false);
   });
 
   it("offers Start when every question is approved and Sign off while in QA", () => {

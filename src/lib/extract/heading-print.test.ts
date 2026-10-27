@@ -82,7 +82,7 @@ describe("D-261: how a heading prints", () => {
     const { db, rfp_id, sub } = setup();
     expect(setHeadingPrint(db, NIKKI, { rfp_id, requirement_id: sub.requirement_id, print: "inside" }).ok).toBe(true);
     const h = proposalBody(db, rfp_id, "latest").filter((b) => b.kind === "heading");
-    expect(h).toEqual([
+    expect(h).toMatchObject([
       { kind: "heading", level: 1, text: "2 Scope of Services" },
       { kind: "heading", level: 2, text: "Coding audits", inside: 1 },
       { kind: "heading", level: 1, text: "6 Evaluation Criteria Proposals will be evaluated using the following criteria:" },

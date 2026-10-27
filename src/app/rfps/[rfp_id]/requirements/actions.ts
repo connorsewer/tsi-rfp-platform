@@ -68,7 +68,7 @@ export const editRequirementAction = serverAction("requirement_edit", (rfp_id: s
 /** D-209: a question or an instruction made a gate by hand. */
 export const markGateAction = serverAction("gate_add", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), gate_category: field(formData, "gate_category") || null }));
 
-/** D-235: open gates to the experts who own their rows, one link per person. The ids come comma-separated in `requirement_ids`. */
+/** D-235, D-302: open gates to the person picked, on their one link. The ids come comma-separated in `requirement_ids`. */
 export const askGateExpertsAction = serverAction("gate_ask_experts", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean),
