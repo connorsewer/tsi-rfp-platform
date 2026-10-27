@@ -46,7 +46,7 @@ export async function extractText(
     ({ page_count, capped } = r);
     // D-281: Calibri's "ti", "tf" and "tt" as lookalike letters, cleaned as the passages are (D-260).
     // D-310: the same ligatures lost to U+FFFD, filled from the file's own words as the passages are.
-    const plan = planFills(r.chunks.map((c) => c.text));
+    const plan = planFills(r.chunks.map((c) => unligature(c.text)));
     chunks = r.chunks.map((c) => {
       const text = applyFills(unligature(c.text), plan).text;
       return text === c.text ? c : { ...c, text, char_count: text.length };

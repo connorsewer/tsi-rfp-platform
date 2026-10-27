@@ -24,6 +24,8 @@ export interface RowFix {
   rfp_id: string;
   /** Column → [as stored, as filled]. Only columns that change. */
   columns: Record<string, [string, string]>;
+  /** Every column the plan read, as stored: the row is written only if all still match. */
+  read: Record<string, string | null>;
   /** document_passages: the new body_start. */
   body_start?: number;
   /** document_passages: the file, whose read's counts move by `added`. */
@@ -104,7 +106,7 @@ function fixRow(r: Read, plan: FillPlan, into: RfpFill): RowFix | null {
     }
   }
   if (!Object.keys(columns).length) return null;
-  return { table: r.table, id: r.id, rfp_id: r.rfp_id, columns, added, ...(r.table === "document_passages" ? { body_start, package_item_id: r.package_item_id } : {}) };
+  return { table: r.table, id: r.id, rfp_id: r.rfp_id, columns, read: r.values, added, ...(r.table === "document_passages" ? { body_start, package_item_id: r.package_item_id } : {}) };
 }
 
 /** Reads every stored row holding a lost letter and decides each one's fill. Writes nothing. */
@@ -151,7 +153,7 @@ const KEY: Record<RowFix["table"], string> = {
 
 /**
  * Writes the plan in one transaction, with one `requirements.lost_letters_filled` event per RFP. Each row is
- * written only if every column still holds what the plan read, so a person's edit since then wins and the
+ * written only if every column the plan read still holds it, so a person's edit since then wins and the
  * row is counted as skipped. Running it again finds nothing to write: only the words it left unsure.
  */
 export function applyLostLetters(db: Db, sqlite: BetterSqlite3.Database, plan: LostLettersPlan, actor: { actor_type: "system" | "user"; actor_id: string }): { written: number; skipped: number } {
@@ -163,8 +165,9 @@ export function applyLostLetters(db: Db, sqlite: BetterSqlite3.Database, plan: L
       const done: RowFix[] = [];
       for (const row of rfp.rows) {
         const cols = Object.keys(row.columns);
-        const now = sqlite.prepare(`SELECT ${cols.join(", ")} FROM ${row.table} WHERE ${KEY[row.table]} = ?`).get(row.id) as Record<string, string | null> | undefined;
-        if (!now || cols.some((c) => now[c] !== row.columns[c][0])) {
+        const readCols = Object.keys(row.read);
+        const now = sqlite.prepare(`SELECT ${readCols.join(", ")} FROM ${row.table} WHERE ${KEY[row.table]} = ?`).get(row.id) as Record<string, string | null> | undefined;
+        if (!now || readCols.some((c) => now[c] !== row.read[c])) {
           skipped++;
           continue;
         }

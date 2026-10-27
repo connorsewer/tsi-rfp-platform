@@ -12,17 +12,27 @@ import path from "node:path";
  * - Two candidates are settled by the file: the fills its sure words used. A file whose other gaps are all
  *   "ti" reads "sta�ng" as "stating".
  * - The same printer can also print a "tt" as one "t" ("aten�on" for "attention", "writen" for "written").
- *   In a gap's word a "t" is doubled when no fill alone makes a word. In a file that shows gaps, a word with
- *   no gap that isn't a word is mended the same way when doubling one "t" makes exactly one common word,
- *   unless it is a word itself ("later" stays, never "latter").
- * - Case follows the word: "INFORMA�ON" fills in capitals, and a gap that opens a word after a full stop or a
- *   line start opens it with a capital.
+ *   In a one-gap word a "t" is doubled when no fill alone makes a word. In a file whose sure fills show it
+ *   drops ligatures, a lower-case word with no gap that isn't a word is mended the same way when doubling
+ *   one "t" makes exactly one common word, unless it is a word itself ("later" stays, never "latter").
+ * - A gap with fewer than two letters around it is a lost bullet or symbol and stays. A file with more than
+ *   3,000 different gapped words has no usable text, and nothing in it is guessed at.
+ * - Case follows the word: "INFORMA�ON" fills in capitals, and a gap that opens a sentence (the text's start,
+ *   or after a full stop) opens it with a capital.
  */
 
 export const LOST = "\uFFFD";
 const FILLS = ["ti", "ft", "tti", "tf", "tt", "fi", "fl", "ff", "ffi", "ffl"] as const;
 /** More gaps than this in one word is not a word to guess at. */
 const MAX_GAPS = 3;
+/** A gap with fewer letters around it is a lost bullet or symbol, not a word ("\uFFFD Provide", never "Ti Provide"). */
+const MIN_LETTERS = 2;
+/** Nor is a filled word shorter than this ("a\uFFFD b" never "aft b"; "le\uFFFD" is "left"). */
+const MIN_WORD = 4;
+/** More words with gaps than this in one file is a font with no text at all, not lost ligatures: none is guessed at. */
+const MAX_PARTS = 3000;
+/** The "tt" mend needs this many sure fills first: proof the file's font drops ligatures. */
+const MEND_AFTER = 3;
 /** Words found only in the long list rank last: a common word beats a rare one. */
 const COMMON = 70;
 
@@ -65,12 +75,12 @@ interface Candidate {
 
 function candidates(part: string, list: Words): Candidate[] {
   const gaps = [...part].filter((c) => c === LOST).length;
-  if (!gaps || gaps > MAX_GAPS) return [];
+  if (!gaps || gaps > MAX_GAPS || part.length - gaps < MIN_LETTERS) return [];
   const out: Candidate[] = [];
   const walk = (at: string, fills: string[]) => {
     const i = at.indexOf(LOST);
     if (i === -1) {
-      const rank = list.ranks.get(at.toLowerCase());
+      const rank = at.length >= MIN_WORD ? list.ranks.get(at.toLowerCase()) : undefined;
       if (rank !== undefined) out.push({ word: at, rank, fills });
       return;
     }
@@ -83,7 +93,7 @@ function candidates(part: string, list: Words): Candidate[] {
 /** What the list says of one part: one word, several, or none. A "t" is doubled only when nothing else fits. */
 function solve(part: string, list: Words): Candidate[] {
   let found = candidates(part, list);
-  if (!found.length) {
+  if (!found.length && part.split(LOST).length === 2) {
     const seen = new Set<string>();
     for (const doubled of tDoubled(part)) {
       for (const c of candidates(doubled, list)) {
@@ -114,10 +124,10 @@ function tDoubled(word: string): string[] {
 /** A word with no gap printed with one "t" for "tt": its one common mend, or null. */
 function mendT(word: string, list: Words): string | null {
   const lower = word.toLowerCase();
-  if (word.length < 4 || word === word.toUpperCase() || list.ranks.has(lower) || list.keep.has(lower)) return null;
+  // A capital may be a name or a brand ("Twiter"), which no word list knows.
+  if (word.length < 4 || word !== lower || list.ranks.has(lower) || list.keep.has(lower)) return null;
   const found = [...new Set(tDoubled(lower))].filter((d) => (list.ranks.get(d) ?? Infinity) <= COMMON);
-  if (found.length !== 1) return null;
-  return word[0] === lower[0] ? found[0] : found[0][0].toUpperCase() + found[0].slice(1);
+  return found.length === 1 ? found[0] : null;
 }
 
 /** The fill in the word's own case. */
@@ -151,7 +161,8 @@ export interface FillPlan {
   doubled: Map<string, string>;
 }
 
-const sentenceOpens = (text: string, at: number) => /(^|[.!?:]\s+|\n\s*)$/.test(text.slice(Math.max(0, at - 4), at));
+/** A wrapped line or a colon opens no sentence; a text's own start does (a passage reader passes the run before as context). */
+const sentenceOpens = (text: string, at: number) => /(^|[.!?]\s+)$/.test(text.slice(Math.max(0, at - 4), at));
 
 /**
  * Reads every word with gaps in `texts` and decides each one's fill. The texts are read together so
@@ -165,9 +176,10 @@ export function planFills(texts: Iterable<string | null | undefined>): FillPlan 
     if (!hasLost(text)) continue;
     for (const m of text.matchAll(TOKEN)) {
       keys.add(key(m[0], sentenceOpens(text, m.index!)));
-      for (const p of m[0].split(PART)) if (p.includes(LOST) && !parts.has(p)) parts.set(p, solve(p, wordList()));
+      for (const p of m[0].split(PART)) if (p.includes(LOST) && !parts.has(p)) parts.set(p, []);
     }
   }
+  if (parts.size <= MAX_PARTS) for (const p of parts.keys()) parts.set(p, solve(p, wordList()));
   const used = new Set<string>();
   for (const found of parts.values()) if (found.length === 1) for (const f of found[0].fills) used.add(f);
   const pick = (found: Candidate[]): Candidate | null => {
@@ -196,9 +208,9 @@ export function planFills(texts: Iterable<string | null | undefined>): FillPlan 
     plan.set(k, sure ? out : null);
   }
 
-  // Only a file that shows the gaps has shown it prints "tt" this way.
+  // Only a file whose sure fills show it drops ligatures has shown it prints "tt" this way.
   const doubled = new Map<string, string>();
-  if (keys.size) {
+  if ([...plan.values()].filter(Boolean).length >= MEND_AFTER) {
     const seen = new Set<string>();
     for (const text of all) {
       if (!text) continue;

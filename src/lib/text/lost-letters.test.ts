@@ -26,11 +26,24 @@ describe("D-310 lost letters", () => {
     expect(fillLostLetters(gap("aten?on to atemp?ng"))).toBe("attention to attempting");
   });
 
-  it("mends a word printed with one t for tt, only in a file that shows gaps, and never a real word", () => {
-    expect(fillLostLetters(gap("Leter of no?ce: writen and permited, later and biter"))).toBe("Letter of notice: written and permitted, later and biter");
-    // No gap, no sign the file prints "tt" this way: a misspelling stays the writer's.
+  it("mends a word printed with one t for tt, only once the file's fills show it drops ligatures, and never a real word or a name", () => {
+    expect(fillLostLetters(gap("The no?ce, informa?on and a?er: writen and permited, later and biter, Twiter"))).toBe("The notice, information and after: written and permitted, later and biter, Twiter");
+    // Fewer than three sure fills, or none: a misspelling stays the writer's.
+    expect(fillLostLetters(gap("writen no?ce"))).toBe("writen notice");
     expect(fillLostLetters("writen notice")).toBe("writen notice");
-    expect(fillLostLetters(gap("WRITEN no?ce"))).toBe("WRITEN notice");
+  });
+
+  it("leaves a lost bullet or symbol alone, and gives a wrapped line or a colon no capital", () => {
+    expect(fillLostLetters(gap("? Provide the service, the ? bullet, a? b, 5 ? 6, ???"))).toBe(gap("? Provide the service, the ? bullet, a? b, 5 ? 6, ???"));
+    expect(fillLostLetters(gap("le? and a?er"))).toBe("left and after");
+    expect(fillLostLetters(gap("within the\n?me period. Note: ?me"))).toBe("within the\ntime period. Note: time");
+  });
+
+  it("guesses at nothing in a file with thousands of different gapped words", () => {
+    const letters = (i: number) => [i % 26, Math.floor(i / 26) % 26, Math.floor(i / 676)].map((k) => "abcdefghijklmnopqrstuvwxyz"[k]).join("");
+    const junk = Array.from({ length: 3001 }, (_, i) => `${letters(i)}?x`).join(" ");
+    const text = gap(`${junk} informa?on`);
+    expect(fillLostLetters(text)).toBe(text);
   });
 
   it("leaves a word marked when no fill makes one, or two fills could and the file doesn't say which", () => {
@@ -58,9 +71,16 @@ describe("D-310 lost letters", () => {
 
   it("fills a PDF's runs before passages are cut, reading the whole file together", () => {
     const run = (str: string) => ({ str, x: 0, y: 0, w: 10, h: 10, font: "F", size: 10, bold: false }) as unknown as PdfPageRuns["runs"][number];
-    const m = { pages: [{ page: 1, runs: [run(gap("informa?on")), run("plain")] }, { page: 2, runs: [run(gap("sta?ng"))] }] as unknown as PdfPageRuns[] };
+    const m = { pages: [{ page: 1, runs: [run(gap("informa?on")), run("plain"), run(gap("?me ends.")), run(" ")] }, { page: 2, runs: [run(gap("?me and sta?ng"))] }] as unknown as PdfPageRuns[] };
     const out = withLettersFilled(m);
-    expect(out.pages.map((p) => p.runs.map((r) => r.str))).toEqual([["information", "plain"], ["stating"]]);
+    // A run opens a sentence only after a run that ends one.
+    expect(out.pages.map((p) => p.runs.map((r) => r.str))).toEqual([["information", "plain", "time ends.", " "], ["Time and stating"]]);
+    // The passage reader and the page-text reader read the same file the same way, "tt" mend included.
+    const words = [gap("The no?ce, informa?on and a?er."), "Give writen notice."];
+    const runs = withLettersFilled({ pages: [{ page: 1, runs: words.map(run) }] as unknown as PdfPageRuns[] });
+    const page = words.join(" ");
+    expect(runs.pages[0].runs.map((r) => r.str).join(" ")).toBe(applyFills(page, planFills([page])).text);
+    expect(runs.pages[0].runs[1].str).toBe("Give written notice.");
     // A file with no gaps is handed back as it came.
     const clean = { pages: [{ page: 1, runs: [run("plain")] }] as unknown as PdfPageRuns[] };
     expect(withLettersFilled(clean)).toBe(clean);

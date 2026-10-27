@@ -61,16 +61,16 @@ function report(sqlite: Database.Database, plan: LostLettersPlan): string[] {
       const list = (ws: typeof all) => `${ws.slice(0, 25).map(([from, w]) => `${shown(from)} → ${w.to} (${w.n})`).join(", ")}${ws.length > 25 ? `, and ${ws.length - 25} more` : ""}`;
       out.push(`## ${names.get(r.rfp_id) ?? "(no name)"} (${r.rfp_id})`);
       out.push(`- Rows to change: ${n(c.requirements, "question")}, ${n(c.document_passages, "passage")}, ${n(c.document_chunks, "page text", "page texts")}, ${n(c.extracted_fields, "field")}.`);
-      out.push(`- Gaps filled: ${n(words.length, "different word")}, ${n(uses(words), "time")} in all.`);
+      out.push(`- ${apply ? "Gaps filled" : "Gaps to fill"}: ${n(words.length, "different word")}, ${n(uses(words), "time")} in all.`);
       if (words.length) out.push(`  Before → after (times): ${list(words)}`);
-      out.push(`- One "t" printed for "tt", mended: ${n(tt.length, "different word")}, ${n(uses(tt), "time")} in all.`);
+      out.push(`- Words with one "t" where the file has "tt" (${apply ? "fixed" : "to fix"}): ${n(tt.length, "different word")}, ${n(uses(tt), "time")} in all.`);
       if (tt.length) out.push(`  Before → after (times): ${list(tt)}`);
       const unsure = [...r.unsure].sort((a, b) => b[1] - a[1]);
-      out.push(unsure.length ? `- Left with the gap (no single sure word): ${unsure.slice(0, 25).map(([w, k]) => `${shown(w)} (${k})`).join(", ")}${unsure.length > 25 ? `, and ${unsure.length - 25} more` : ""}` : "- Left with the gap: none.");
+      out.push(unsure.length ? `- Not filled (more than one possible word, or none): ${unsure.slice(0, 25).map(([w, k]) => `${shown(w)} (${k})`).join(", ")}${unsure.length > 25 ? `, and ${unsure.length - 25} more` : ""}` : "- Not filled (more than one possible word, or none): none.");
       out.push("");
     }
   }
-  out.push(`Left alone: ${n(plan.untouched.answers, "answer version")} and ${n(plan.untouched.library, "library entry", "library entries")} hold a lost letter too.`);
+  out.push(`Not changed: ${n(plan.untouched.answers, "answer version")} and ${n(plan.untouched.library, "library entry", "library entries")} also have a lost letter.`);
   return out;
 }
 
@@ -80,7 +80,7 @@ async function main() {
     console.error(ROOT_ON_LIVE_DB);
     process.exit(1);
   }
-  const sqlite = new Database(file, { fileMustExist: true });
+  const sqlite = new Database(file, { fileMustExist: true, readonly: !apply });
   sqlite.pragma("foreign_keys = ON");
   sqlite.pragma("busy_timeout = 10000");
   const db = drizzle(sqlite, { schema }) as unknown as Db;
