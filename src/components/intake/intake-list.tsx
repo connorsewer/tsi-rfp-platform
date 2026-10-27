@@ -169,7 +169,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
           })}
           {shown.length === 0 && (
             <li>
-              <EmptyState icon={needle ? Search : Inbox} hue={PLACE_HUE.intake} className="px-4 py-6" title={noMatch ?? "Nothing is waiting on a person."} />
+              <EmptyState icon={needle ? Search : Inbox} hue={PLACE_HUE.intake} className="px-(--gutter) py-6" title={noMatch ?? "Nothing is waiting on a person."} />
             </li>
           )}
         </ul>
@@ -178,7 +178,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
   if (compact) {
     return (
       <div className="flex min-h-0 flex-col">
-        <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2">
+        <div className="flex shrink-0 items-center gap-2 border-b border-border px-(--gutter) py-2">
           {tabs}
           {find}
         </div>
@@ -189,7 +189,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
 
   return (
     <div className="@container flex min-h-0 flex-1 flex-col">
-      <div className="flex max-w-lg shrink-0 flex-wrap items-center gap-3 px-4 pb-3 @xl:px-7">
+      <div className="flex max-w-lg shrink-0 flex-wrap items-center gap-3 px-(--gutter) pb-3">
         {tabs}
         {find}
       </div>
