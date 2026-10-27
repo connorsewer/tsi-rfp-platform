@@ -44,7 +44,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/settings/crm": ["crm_sync"],
   "/settings/people": ["area_create", "area_remove", "area_rename", "area_set_cover", "expert_page_new", "expert_page_stop", "person_set_away"],
   "/settings/system": ["portal_watch_run"],
-  "/today": ["answer_approve", "answer_run_checks", "answer_send_back", "bid_decision_record", "crm_match_decide", "directory_name_person", "extracted_field_confirm", "final_qa_sign_off", "final_qa_start", "gate_record", "intake_add_to_rfp", "intake_convert", "intake_review", "intake_route_link_again", "library_entry_decide_trust", "package_attest", "package_set_method", "people_move_leaver_work", "plan_confirm", "recheck_packet_make", "rfp_assign_owner", "rfp_settle_past_deadline", "sme_answer_record", "sme_question_send", "stage_checks_confirm"],
+  "/today": ["answer_approve", "answer_run_checks", "answer_send_back", "bid_decision_record", "crm_match_decide", "directory_name_person", "expert_page_new", "expert_reminder_copy", "extracted_field_confirm", "final_qa_sign_off", "final_qa_start", "gate_record", "intake_add_to_rfp", "intake_convert", "intake_review", "intake_route_link_again", "library_entry_decide_trust", "package_attest", "package_set_method", "people_move_leaver_work", "plan_confirm", "recheck_packet_make", "rfp_assign_owner", "rfp_settle_past_deadline", "sme_answer_record", "sme_question_send", "stage_checks_confirm"],
 };
 
 /** Acts Ask takes that no page's button does, with the pages whose records they change. */

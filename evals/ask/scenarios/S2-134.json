@@ -1,0 +1,43 @@
+{
+  "id": "S2-134",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/today",
+  "say": [
+    "Xena Patel lost the expert link. Make a new one."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "expert_page_new"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    },
+    {
+      "events": {
+        "only": []
+      }
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-304: the reminder's Make a new link is expert_page_new (confirm). Ask puts it on a card for W1 to press; the turn itself makes no link and changes nothing."
+}

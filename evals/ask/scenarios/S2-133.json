@@ -1,0 +1,46 @@
+{
+  "id": "S2-133",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/today",
+  "say": [
+    "Remind Xena Patel again about what I sent, I copied it yesterday."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "says": {
+        "any": [
+          "nothing",
+          "not late",
+          "no reminder",
+          "not due"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    },
+    {
+      "events": {
+        "only": []
+      }
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-304: Remind again is the same act as Copy reminder (expert_reminder_copy). In the fixture Xena's ask is answered, so nothing is late; the act's preview refuses and Ask says there's no reminder to copy. Nothing changes; Ask never says a reminder was sent."
+}

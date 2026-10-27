@@ -33,6 +33,7 @@ import {
   Undo2,
   type LucideIcon,
   FileDown,
+  BellRing,
 } from "lucide-react";
 import { ActStack, RecordsAs } from "@/components/tsi/human-act";
 import type { ActKind } from "@/lib/today/acts";
@@ -73,6 +74,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   renew_documents: CalendarClock,
   directory_gaps: UsersRound,
   waiting_sme: UserRound,
+  remind_expert: BellRing,
   waiting_buyer: MessagesSquare,
   agent_request: Bot,
   crm_match: Link2,

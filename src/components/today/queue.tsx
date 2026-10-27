@@ -128,7 +128,7 @@ export function QueueItem({ act, href, selected, mine = false }: { act: Act; hre
             )}
             {/* Verdicts only where something is wrong; a count of work is already in the title. */}
             {act.counts && (act.counts.blocked || act.counts.contradicts) ? <VerdictRollup blocked={act.counts.blocked} contradicts={act.counts.contradicts} /> : null}
-            {waiting && act.waitingOn && <StatePill>{act.waitingOn.status}</StatePill>}
+            {waiting && act.waitingOn?.status && <StatePill>{act.waitingOn.status}</StatePill>}
           </>
         }
       />
