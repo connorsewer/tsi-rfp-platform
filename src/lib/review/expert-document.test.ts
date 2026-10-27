@@ -5,6 +5,7 @@ import { expert_desks, expert_documents, package_items, people, requirement_gate
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
 import { inDocumentOrder } from "@/lib/extract/outline";
 import { askOnGates } from "./gate-ask";
+import { sendTargets } from "./expert-document-targets";
 import { planDocumentSend, sendDocument, wholeFileText } from "./expert-document";
 
 // D-270: a file, or a heading's section of it, sent whole to one expert, on their one link, in the document's order.
@@ -239,7 +240,8 @@ describe("send a document to an expert (D-270)", () => {
     row("heading", "7.4", "Insurance");
     const plan = planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: s73.requirement_id }, person_id: mike.person_id });
     if (!plan.ok) throw new Error(plan.message);
-    expect(plan.plan.adds_gate).toBe(wholeFileText("7.3 Data Security"));
+    expect(plan.plan.adds_gate).toEqual({ text: wholeFileText("7.3 Data Security"), title: "7.3 Data Security" });
+    expect(sendTargets(db, rfp.rfp_id).headings.map((h) => [h.name, h.section])).toEqual([["Data Security", "adds"], ["Insurance", null]]);
     // Sent as "only confirm", it still asks the one question.
     const sent = sendDocument(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: s73.requirement_id }, person_id: mike.person_id, actor_id: "nikki.parker", ask_kind: "confirm_only" });
     if (!sent.ok) throw new Error(sent.message);
@@ -252,13 +254,29 @@ describe("send a document to an expert (D-270)", () => {
     expect([q.requirement_id, q.subject]).toEqual([added.requirement_id, "7.3 Data Security: can TSI accept it as written?"]);
     const m = complianceMatrix(db, rfp.rfp_id);
     expect(m.blocking.map((r) => [r.requirement, r.note])).toEqual([[wholeFileText("7.3 Data Security"), "Gate not decided"]]);
-    // A second expert on the same section is asked the same row, in the same words, and no second row is added.
-    const toJoel = sendDocument(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: s73.requirement_id }, person_id: joel.person_id, actor_id: "nikki.parker" });
+    // A second expert on the same section is asked the same row, in the same words, even as "only confirm",
+    // and no second row is added.
+    expect(sendTargets(db, rfp.rfp_id).headings[0].section).toBe("has");
+    const toJoel = sendDocument(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: s73.requirement_id }, person_id: joel.person_id, actor_id: "nikki.parker", ask_kind: "confirm_only" });
     if (!toJoel.ok) throw new Error(toJoel.message);
+    expect(toJoel.result.document.ask_kind).toBe("answer_and_confirm");
     expect(db.select().from(requirements).all().filter((r) => r.kind === "instruction")).toHaveLength(1);
     const joelQ = db.select().from(sme_questions).all().find((x) => x.sme_person_id === joel.person_id)!;
     expect([joelQ.requirement_id, joelQ.subject]).toEqual([added.requirement_id, "7.3 Data Security: can TSI accept it as written?"]);
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, added.requirement_id)).get()?.proposed_domain_owner_id).toBe(mike.person_id);
+  });
+
+  it("refuses a heading with nothing under it, and asks a whole file's row under the last heading as a gate (D-312)", () => {
+    const { db, rfp, mike, file, row } = seed();
+    const reserved = row("heading", "7.5", "Reserved");
+    expect(planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: reserved.requirement_id }, person_id: mike.person_id })).toEqual({ ok: false, message: "Nothing is under that heading to send." });
+    const terms = file("Terms");
+    const whole = sendDocument(db, { rfp_id: rfp.rfp_id, target: { package_item_id: terms.package_item_id }, person_id: mike.person_id, actor_id: "nikki.parker" });
+    if (!whole.ok) throw new Error(whole.message);
+    // The file's row went in last, so 7.5 holds it; it is not the section's own row.
+    const plan = planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: reserved.requirement_id }, person_id: mike.person_id });
+    if (!plan.ok) throw new Error(plan.message);
+    expect([plan.plan.adds_gate, plan.plan.section_gates, plan.plan.one_ask]).toEqual([null, {}, false]);
   });
 
   it("refuses a person who isn't on People and a file on another RFP", () => {

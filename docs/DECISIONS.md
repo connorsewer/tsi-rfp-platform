@@ -280,6 +280,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-305 | 2026-10-26 | Plain English on every page | here |  |
 | D-307 | 2026-10-26 | One page edge: every page starts 28 px from the work panel, left-aligned at every width (Connor) | here | Amends P6 (audit U3-28) |
 | D-308 | 2026-10-27 | A change the CRM's Blueprint refuses is held, not sent again every sync | here | Amends D-139 |
+| D-312 | 2026-10-27 | A section with nothing to decide goes to an expert as one gate row | here | Amends D-270 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1924,8 +1925,8 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 
 ## D-312 · 2026-10-27 · A section with nothing to decide goes to an expert as one gate row
 - **Why.** Nikki (UCLA): section 7.3 is a heading with Boilerplate rows (a) to (c), and she wanted one expert to say TSI can meet it. "Send this section to an expert…" refused it: "Nothing under that heading takes an answer or a decision." Connor approved (27 Oct).
-- **What changes.** When nothing under a heading is a gate or a question, in any state, the send adds one mandatory instruction row first under the heading, "Accept "<heading>" as written.", owned by the expert, so it becomes their gate (D-209), the way a file not read already goes (D-270). The expert reads "<heading>: can TSI accept it as written?" with the section's rows below it. The compliance matrix holds the row open until the gate is decided (D-271).
+- **What changes.** When rows are under a heading but none is a gate or a question, in any state, the send adds one mandatory instruction row under the heading, "Accept "<heading>" as written.", owned by the expert, so it becomes their gate (D-209), the way a file not read already goes (D-270). The expert reads "<heading>: can TSI accept it as written?" with the section's rows below it. The compliance matrix holds the row open until the gate is decided (D-271). A heading with nothing under it still refuses: "Nothing is under that heading to send."
 - **One ask.** "Only confirm we can comply" asks the same one question, so the dialog hides that choice for such a section and the send records it as answer and confirm.
-- **A second expert.** Sending the same section to someone else finds the row: it goes on their link too, in the same words, owner kept ("Add X too"); no second row.
+- **A second expert.** Sending the same section to someone else finds the row (an unnumbered instruction whose own heading's words it names): it goes on their link too, in the same words, owner kept; no second row. A whole file's row is never read as a section's.
 - **What stays.** A section whose gates are all decided or recorded Not a gate still refuses: every gate is decided. The row is hand-added, so it belongs to no file: a later send of the whole file does not include it.
 - **Ask.** The existing act `expert_document_send`; its card says the row it adds. Red-team row R-304. The act's description is unchanged, so no replays move. No migration, schema, enum or contracts change. `src/lib/review/{expert-document,expert-document-actions,expert-document-targets}.ts`, `src/components/extract/send-to-expert.tsx`, `evals/ask/scenarios/R-304.json`.

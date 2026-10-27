@@ -70,7 +70,11 @@ export interface DocumentPlan {
   /** Gates someone already decided: shown as read-only. */
   decided: string[];
   /** D-312: a section with nothing to answer or decide: the one gate row the send adds under its heading. */
-  adds_gate: string | null;
+  adds_gate: { text: string; title: string } | null;
+  /** D-312: rows an earlier send added for a section, by id, with their heading's words: asked in the section's words. */
+  section_gates: Record<string, string>;
+  /** D-312: the send asks one thing about a section of boilerplate, so "only confirm" asks it the same way. */
+  one_ask: boolean;
 }
 
 const OPEN = ["pending_dispatch_approval", "approved_for_dispatch", "awaiting_response", "overdue"] as const;
@@ -112,8 +116,21 @@ export function sectionQuestion(title: string): { subject: string; body: string 
 /** The row a whole file goes as, when it wasn't read for requirements, and a section with nothing to decide (D-312). */
 export const wholeFileText = (title: string) => `Accept "${title}" as written.`;
 
-/** The file or section an "Accept <title> as written" row names, so a later send asks it in the same words. */
-const acceptedTitle = (r: Row): string | null => (r.kind === "instruction" && !r.source_label ? (/^Accept "(.+)" as written\.$/.exec(r.requirement_text)?.[1] ?? null) : null);
+/**
+ * D-312: the rows a section send added, by id, with their heading's words: an unnumbered instruction
+ * whose own heading reads the same as its "Accept <heading> as written" (a whole file's row never does).
+ */
+export function sectionGates<T extends Row>(rows: T[], label: (h: T) => string | null): Map<string, string> {
+  const paths = headingPaths(rows);
+  const found = new Map<string, string>();
+  for (const r of rows) {
+    if (r.kind !== "instruction" || r.source_label) continue;
+    const h = paths.get(r.requirement_id)?.at(-1);
+    const words = h ? headingWords(h, label) : null;
+    if (words && r.requirement_text === wholeFileText(words)) found.set(r.requirement_id, words);
+  }
+  return found;
+}
 
 function fileName(db: Db, package_item_id: string): string | null {
   const f = db.select({ name: package_items.normalized_display_name, original: package_items.original_filename, rfp: package_items.rfp_id }).from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
@@ -154,15 +171,20 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
     .all()
     .find((d) => !d.closed_at && (range.heading ? d.heading_requirement_id === range.heading.requirement_id : !d.heading_requirement_id && d.package_item_id === range.package_item_id));
   if (held) return { ok: false, message: `${range.title} is already on ${person.name}'s link. Close that review first to send it again.` };
-  const base = { title: range.title, package_item_id: range.package_item_id, heading_requirement_id: range.heading?.requirement_id ?? null, person, rows: range.rows, adds_gate: null };
+  const fix = labelFixer(db, input.rfp_id);
+  const section_gates = Object.fromEntries(sectionGates(range.rows, (x) => fix(x.source_label)));
+  const base = { title: range.title, package_item_id: range.package_item_id, heading_requirement_id: range.heading?.requirement_id ?? null, person, rows: range.rows, adds_gate: null, section_gates, one_ask: false };
   // D-284: boilerplate a person made a gate stays boilerplate and is asked like any gate.
   const gateable = range.rows.filter((r) => GATEABLE_KINDS.includes(r.kind));
   const gates = gateable.length ? new Map(db.select().from(requirement_gates).where(inArray(requirement_gates.requirement_id, gateable.map((r) => r.requirement_id))).all().map((g) => [g.requirement_id, g] as const)) : new Map<string, typeof requirement_gates.$inferSelect>();
   const ownable = gateable.filter((r) => OWNABLE_KINDS.includes(r.kind) || gates.has(r.requirement_id));
-  const fix = labelFixer(db, input.rfp_id);
   if (!ownable.length) {
+    if (range.heading && !range.rows.some((r) => r.kind !== "heading")) return { ok: false, message: "Nothing is under that heading to send." };
     // D-312: a section of boilerplate goes as one gate row under its heading, like a file not read.
-    if (range.heading) return { ok: true, plan: { ...base, mode: "items", items: [], owned_elsewhere: [], already: [], decided: [], adds_gate: wholeFileText(headingWords(range.heading, (x) => fix(x.source_label))) } };
+    if (range.heading) {
+      const title = headingWords(range.heading, (x) => fix(x.source_label));
+      return { ok: true, plan: { ...base, mode: "items", items: [], owned_elsewhere: [], already: [], decided: [], adds_gate: { text: wholeFileText(title), title }, one_ask: true } };
+    }
     return { ok: true, plan: { ...base, mode: "whole_file", items: [], owned_elsewhere: [], already: [], decided: [] } };
   }
   const out = new Set(
@@ -174,7 +196,7 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
       .map((q) => q.id),
   );
   const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
-  const plan: DocumentPlan = { ...base, mode: "items", items: [], owned_elsewhere: [], already: [], decided: [] };
+  const plan: DocumentPlan = { ...base, mode: "items", items: [], owned_elsewhere: [], already: [], decided: [], one_ask: ownable.every((r) => r.requirement_id in section_gates) };
   for (const r of ownable) {
     const label = fix(r.source_label) ?? `#${r.ordinal + 1}`;
     const g = gates.get(r.requirement_id);
@@ -235,7 +257,7 @@ export function sendDocument(
   const plan = planned.plan;
   const others = input.others ?? "add";
   // A section that goes as one gate row asks one thing whichever way it was sent (D-312).
-  const ask_kind: AskKind = plan.adds_gate ? "answer_and_confirm" : (input.ask_kind ?? "answer_and_confirm");
+  const ask_kind: AskKind = plan.one_ask ? "answer_and_confirm" : (input.ask_kind ?? "answer_and_confirm");
   const confirming = ask_kind === "confirm_only" && plan.mode === "items";
   const moving = others !== "leave" ? plan.owned_elsewhere.map((o) => ({ requirement: o.requirement, label: o.label, kind: (o.requirement.kind === "question" ? "question" : "gate") as DocumentItem["kind"] })) : [];
   if (confirming && !plan.items.length && !plan.owned_elsewhere.length && !plan.already.length) return { ok: false, message: "Nothing there is open to confirm: every gate is decided." };
@@ -255,8 +277,8 @@ export function sendDocument(
         const row = db.select().from(requirements).where(eq(requirements.requirement_id, added.requirement_id)).get()!;
         items = [{ requirement: row, label: "Whole document", kind: "gate" }];
       } else if (plan.adds_gate && plan.heading_requirement_id) {
-        // D-312: first under the heading, so the section holds it and the matrix shows it there.
-        const added = addRequirement(db, { rfp_id: input.rfp_id, actor_id: input.actor_id, text: plan.adds_gate, label: null, mandatory_level: "mandatory", kind: "instruction", after: plan.heading_requirement_id });
+        // D-312: under the heading, so the section holds it and the matrix shows it there.
+        const added = addRequirement(db, { rfp_id: input.rfp_id, actor_id: input.actor_id, text: plan.adds_gate.text, label: null, mandatory_level: "mandatory", kind: "instruction", after: plan.heading_requirement_id });
         if (!added.ok || !added.requirement_id) throw new Error(added.ok ? "The row wasn't added." : added.message);
         const row = db.select().from(requirements).where(eq(requirements.requirement_id, added.requirement_id)).get()!;
         items = [{ requirement: row, label: "Whole section", kind: "gate" }];
@@ -306,8 +328,8 @@ export function sendDocument(
         : items.map((it) => {
             const r = it.requirement;
             const gate = gates.get(r.requirement_id);
-            const accepted = plan.mode === "items" ? acceptedTitle(r) : null;
-            const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : accepted ? sectionQuestion(accepted) : it.kind === "gate" ? gateQuestion(it.label, r.requirement_text) : documentQuestion(it.label, r.requirement_text);
+            const section = plan.adds_gate?.title ?? plan.section_gates[r.requirement_id];
+            const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : section ? sectionQuestion(section) : it.kind === "gate" ? gateQuestion(it.label, r.requirement_text) : documentQuestion(it.label, r.requirement_text);
             return { requirement: r, words, domain: gate?.gate_category ?? r.category, gate_id: gate?.gate_id ?? null };
           });
       for (const a of asks) {
