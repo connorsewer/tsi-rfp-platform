@@ -390,7 +390,7 @@ export function BuyerQaView({
   const copy = () =>
     void navigator.clipboard.writeText(questionsToSend(qa.drafts, rfpName)).then(
       () => toast("Copied as a numbered list. Send it the way the RFP asks, then mark them sent."),
-      () => toast.error("The browser blocked the copy."),
+      () => toast.error("The browser did not let Signet copy the text."),
     );
 
   return (

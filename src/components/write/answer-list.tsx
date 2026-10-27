@@ -219,11 +219,11 @@ export function AnswerList({
 
   const renderEntry = (entry: Entry) =>
     entry.kind === "section" ? (
-      <div className="flex h-8 items-end bg-surface px-4 pb-1.5 text-meta font-semibold text-tertiary" role="presentation">
+      <div className="flex h-8 items-end bg-surface px-(--gutter) pb-1.5 text-meta font-semibold text-tertiary" role="presentation">
         {entry.title}
       </div>
     ) : entry.kind === "subsection" ? (
-      <div className="flex h-7 items-end px-4 pb-1 text-meta text-tertiary" role="presentation">
+      <div className="flex h-7 items-end px-(--gutter) pb-1 text-meta text-tertiary" role="presentation">
         <span className="truncate" title={entry.title}>
           {entry.title}
         </span>
@@ -240,7 +240,7 @@ export function AnswerList({
       >
         Skip to the answer
       </a>
-      <div className="shrink-0 space-y-2 border-b border-border p-3">
+      <div className="shrink-0 space-y-2 border-b border-border px-(--gutter) py-3">
         {status && <p className="text-pretty text-meta text-tertiary tabular-nums">{status}</p>}
         <label className="relative block">
           <span className="sr-only">Find a question by its label or words</span>
@@ -294,7 +294,7 @@ export function AnswerList({
           q ? (
             <EmptyState
               icon={Search}
-              className="px-4 py-6"
+              className="px-(--gutter) py-6"
               title="Nothing matches."
               action={
                 <button type="button" onClick={() => void setQ("")} className={LINK_ALONE}>
@@ -305,7 +305,7 @@ export function AnswerList({
           ) : approveView && filter === "review" ? null : (
             <EmptyState
               icon={PenLine}
-              className="px-4 py-6"
+              className="px-(--gutter) py-6"
               title={EMPTY_FILTER[filter]}
               body={counts.todraft > 0 && filter !== "todraft" ? `${notDrafted(counts.todraft)}.` : undefined}
               action={counts.todraft > 0 && filter !== "todraft" ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
@@ -353,7 +353,7 @@ function ListRow({ row, href, selected, tabStop, onGo }: { row: AnswerRow; href:
         onGo(row.requirement_id);
       }}
       className={cn(
-        "grid min-h-row grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-border px-4 py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
+        "grid min-h-row grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-border px-(--gutter) py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
         selected && "row-selected hover:bg-surface-selected",
         moved && !selected && "animate-land",
       )}

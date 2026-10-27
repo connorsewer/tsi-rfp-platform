@@ -84,8 +84,8 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
           {row.note && <span className="block">{row.note}</span>}
           <span className="mt-2 block">
             {p.on
-              ? `From tonight, the nightly cleanup after 4 a.m. deletes them for good. ${today} Nothing it deletes can be brought back.`
-              : `The nightly cleanup is off on this server, so nothing is deleted until whoever runs the server turns it on. From then it deletes them for good. ${today}`}
+              ? `From tonight, the nightly cleanup after 4 a.m. deletes them permanently. ${today} Nothing it deletes can be brought back.`
+              : `The nightly cleanup is off on this server, so nothing is deleted until whoever runs the server turns it on. From then it deletes them permanently. ${today}`}
           </span>
         </>
       ),

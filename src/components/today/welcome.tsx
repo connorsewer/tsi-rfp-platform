@@ -71,7 +71,7 @@ export function Welcome({
   }, [legacy]);
   if (closed || touring || legacy) return null;
   return (
-    <section aria-labelledby="welcome-title" className="border-b border-border px-4 py-4">
+    <section aria-labelledby="welcome-title" className="border-b border-border px-(--gutter) py-4">
       <div className="flex items-start gap-2">
         <h2 id="welcome-title" className="min-w-0 flex-1 text-body font-semibold">
           Welcome, {name}
@@ -148,7 +148,7 @@ export function TourResume({ href, where }: { href: string; where: string }) {
   const [closed, setClosed] = useState(false);
   if (closed) return null;
   return (
-    <div className="flex items-center gap-2 border-b border-border px-4 py-2 text-table">
+    <div className="flex items-center gap-2 border-b border-border px-(--gutter) py-2 text-table">
       <Compass aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 text-muted-foreground">
         <TextLink inline href={href}>
@@ -175,7 +175,7 @@ export function TourOffer({ title, minutes, href }: { title: string; minutes: nu
   const [closed, setClosed] = useState(false);
   if (closed) return null;
   return (
-    <div className="flex items-center gap-2 border-b border-border px-4 py-2 text-table">
+    <div className="flex items-center gap-2 border-b border-border px-(--gutter) py-2 text-table">
       <Compass aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 text-muted-foreground">
         <TextLink inline href={href}>
@@ -201,7 +201,7 @@ export function TourOffer({ title, minutes, href }: { title: string; minutes: nu
 /** ⌘K "Practice on a sample RFP" when there's none yet, or "Start the practice over". */
 export function PracticeOffer({ again, minutes }: { again: boolean; minutes: number }) {
   return (
-    <section aria-labelledby="practice-title" className="border-b border-border px-4 py-4">
+    <section aria-labelledby="practice-title" className="border-b border-border px-(--gutter) py-4">
       <h2 id="practice-title" className="text-body font-semibold">
         {again ? "Start the practice over" : "Practice on a sample RFP"}
       </h2>

@@ -84,7 +84,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
       detailLabel={row.subject_line ?? "No subject"}
       list={
         <>
-          <PageHeader className="shrink-0 px-4 pt-5 pb-3" title="Intake" />
+          <PageHeader className="shrink-0 px-(--gutter) pt-5 pb-3" title="Intake" />
           <IntakeList rows={list} selectedId={intake_event_id} compact />
         </>
       }

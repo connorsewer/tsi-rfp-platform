@@ -141,6 +141,18 @@ A script that opens the live database as root says so in one warning line. Files
 
 The `check` job's 30-minute ceiling (`.github/workflows/ci.yml`) is for the scanned-page tests, which run the real engine (`vitest.config.ts` runs those two files one at a time in their own project). CI runs them as their own step (`vitest run --project scans`, 8-minute limit) after the rest (`--project unit`). If the scans step runs over about 3 minutes, or the `check` job's total passes 25 minutes (5 under the 30-minute ceiling), whichever step grew, act: move the scanned-page tests to a job of their own behind a path filter, or trim what the slower step runs. `npm test` still runs both projects for local runs.
 
+## Rolling back live (today, while live deploys `main`)
+
+`rollback.yml` works only once live deploys the `production` branch (below). Until then, a bad release is undone in Railway, then on `main`. Whoever notices tells the coordinator first, which holds the merge slot.
+
+1. **A flag, if the change is behind one.** Railway › tsi-rfp-platform › Variables: set it `off` and deploy the staged change. That is a restart (about 2.5 minutes of 502s), no build.
+2. **Otherwise, the last good deployment.** Railway › tsi-rfp-platform › Deployments › the last one marked Success before the bad one › ⋯ › Rollback (Redeploy on older Railway menus). It reuses that deployment's image, so there is no build; expect the same 2.5-minute gap. Check `/api/health` answers 200 and the deployment shown as Active is the one you picked (health alone doesn't prove which build is up).
+3. **Migrations stay.** The database keeps every migration the bad release applied; the older code runs against the newer tables. That holds because migrations only add (`AGENTS.md`). A release whose migration rewrote rows can't be rolled back this way: restore a backup instead (Backups, above), with Connor.
+4. **Revert on `main` before anything else merges.** The next merge redeploys `main`, bad change included. The thread that owned the PR opens a revert PR (`git revert -m 1 <merge sha>`), tier 2, and takes the slot first. Railway Rollback is a stopgap until that merge deploys.
+5. **Record it.** A row in `docs/reviews/escapes.md` if a reviewer could have seen it in the diff, and a line in the week's retro either way.
+
+Who presses: Connor, or a thread with his go for that rollback. Practise it once at a quiet time, so the first rollback isn't during an incident.
+
 ## Staging copy (D-104)
 
 Planned (D-104): once the one-time setup below is done, merges no longer restart the live site. `main` deploys to a **staging** copy; the live site deploys the `production` branch, which moves only when someone runs **Actions › Promote to live**.

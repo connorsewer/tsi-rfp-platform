@@ -45,7 +45,7 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
           value={progress.approvedShare}
           format={{ style: "percent", maximumFractionDigits: 0 }}
           href={h.total ? "/content?trust=approved_trusted,approved_with_conditions" : undefined}
-          sub={h.total ? `${fmt(progress.approved)} of ${fmt(progress.total)} can be used as is` : "Items are approved in Review"}
+          sub={h.total ? `${fmt(progress.approved)} of ${fmt(progress.total)} can be used without changes` : "Items are approved in Review"}
         />
         <Tile
           label="Review overdue"

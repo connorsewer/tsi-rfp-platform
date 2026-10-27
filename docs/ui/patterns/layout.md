@@ -2,6 +2,14 @@
 
 Pattern file under [DESIGN.md](../../DESIGN.md) v3 (D-295). DESIGN.md rule 11. The text below moved from DESIGN.md v2 word for word, with the v2 rule numbers kept in brackets (a "rule N" inside the moved text is v2's numbering; DESIGN.md section 7 maps it); where an approved ruling changes it, a **Changing** line says what changes and which PR lands it. Until that PR merges, the app follows the text as written. Where this file and DESIGN.md disagree, DESIGN.md wins and this file is fixed.
 
+## One page edge (D-307)
+
+Every page starts on one edge: 28 px from the work panel (16 on a phone, and in a pane under 36rem beside Ask), at every width. The title, the views row, a list's rows and filter, a toolbar, a card, a table's first column, an empty state's icon and a detail pane's content all start there. A wide screen does not move the page inward: tables run to the panel's edge, card pages stop at `content-max` and leave the rest on the right.
+
+- The edge is one CSS variable, `--gutter` (globals.css). A part that pads itself (a list column, a pane, an edge-to-edge toolbar) uses `px-(--gutter)`, never a number of its own. A row inside a card keeps the card's 16 px; a list column sets `--row-x` for its `QueueRow`s.
+- Nothing centres itself in its pane: Overview and Draft's answer sit on the edge like every other page, with their reading width capped.
+- `tests/e2e/edges.spec.ts` checks every page's title and content edge at 1,280, 1,920 and 390 px.
+
 ## Beside Ask and on a phone
 
 - (v2 rule 5) **Shell beside Ask.** When the dock opens and the page pane would fall under 640 px, the rail folds to 52 px and unfolds when the dock closes. A fold or unfold the person makes while the dock is open wins until it closes.

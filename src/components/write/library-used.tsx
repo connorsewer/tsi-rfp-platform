@@ -59,7 +59,7 @@ function CopyLink({ path }: { path: string }) {
         void navigator.clipboard
           .writeText(`${window.location.origin}${path}`)
           .then(() => toast("Link copied."))
-          .catch(() => toast.error("The browser blocked the copy."));
+          .catch(() => toast.error("The browser did not let Signet copy the text."));
       }}
     >
       <Copy aria-hidden />
@@ -179,7 +179,7 @@ function SendSheet({
                         void navigator.clipboard
                           .writeText(`${window.location.origin}${l.path}`)
                           .then(() => toast("Link copied."))
-                          .catch(() => toast.error("The browser blocked the copy."));
+                          .catch(() => toast.error("The browser did not let Signet copy the text."));
                       }}
                     >
                       <Copy aria-hidden />
