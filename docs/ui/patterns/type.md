@@ -29,3 +29,8 @@ Geist for everything, Geist Mono for identifiers. Geist loads through `next/font
 
 - The desktop scale: content (`table`, `body`) 14/20, `meta` 13/18, `label-xs` (caption) 12/16, page titles 28/34. `rfp-title` stays 22.
 - **Control role.** `text-control` (13/18) sets the label of a control on chrome: `Button`, tabs, toggles, a select's trigger and items, menu items and the rail's items. Fields keep the content size (what a person types is content). A control a page builds by hand moves to `text-control` in PR 6, with the guard.
+
+## Since D-292 (PR 4)
+
+- **Lead role.** `text-lead` (24/30) carries a screen's lead, the answer to "what needs me here?"; on a phone or a narrow pane `text-lead-sm` (21/27). Overview's move is the first to use it.
+- **Counts beside a lead** take `figure-sm` (22/28), a step under the lead. `figure` (28) stays where no lead competes; `figure-lg` (30) is for Insights tiles only.
