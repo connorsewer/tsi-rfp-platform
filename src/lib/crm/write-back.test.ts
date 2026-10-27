@@ -100,6 +100,44 @@ describe("CRM write-back (D-139)", () => {
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.fields_written")).all().at(-1)).toMatchObject({ actor_type: "integration", actor_id: "crm.sync" });
   });
 
+  it("holds a field the CRM's Blueprint turns down instead of sending it every sync, until the CRM's value moves (D-308)", async () => {
+    const db = openDb(":memory:");
+    const crm = fakeCrm([LIVE]);
+    const write = crm.adapter.updateRfps;
+    // Like Lansing: the record sits in a Blueprint step, so its Status can't be set from outside.
+    crm.adapter.updateRfps = async (updates) => {
+      if (updates.some((u) => "Status_Determining_In_Progress" in u.fields)) {
+        crm.sent.push([...updates]);
+        return updates.map((u) => ({ id: u.id, ok: false, message: "RECORD_IN_BLUEPRINT on Status_Determining_In_Progress", code: "RECORD_IN_BLUEPRINT", field: "Status_Determining_In_Progress" }));
+      }
+      return write(updates);
+    };
+    await runCrmSync(db, crm.adapter, "connor");
+    const rfp = rfpOf(db, "900002");
+    work(db, rfp.rfp_id);
+    db.update(rfp_opportunities).set({ lifecycle_state: "final_qa", submission_deadline: "2026-10-05T20:00:00.000Z" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+
+    const r = await applyCrmWriteBack(db, crm.adapter, planCrmWriteBack(db, (await crm.adapter.readRfps()).rows), "connor");
+    expect(r).toMatchObject({ records: 0, failed: [], blueprint: [{ name: "Valley Transit Fines", fields: ["Status"] }] });
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.write_refused")).get()).toMatchObject({ rfp_id: rfp.rfp_id, metadata: expect.objectContaining({ crm: { Status_Determining_In_Progress: "Determining Whether to Respond" } }) });
+
+    // The next write holds Status for a person and still sends the record's other fields.
+    const next = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    expect(next.rows[0].held).toEqual([expect.objectContaining({ label: "Status", reason: expect.stringContaining("Blueprint step does not allow this change") })]);
+    expect(await applyCrmWriteBack(db, crm.adapter, next, "connor")).toMatchObject({ records: 1, failed: [], blueprint: [] });
+    expect(crm.sent.at(-1)).toEqual([{ id: "900002", fields: { Due_Date: "2026-10-05T20:00:00+00:00" } }]);
+    // The timer sends nothing more, and reports no error.
+    const sent = crm.sent.length;
+    expect(await autoCrmSync(db, crm.adapter, { write: true })).toMatchObject({ ok: true });
+    expect(crm.sent).toHaveLength(sent);
+
+    // Once someone moves the record on in the CRM, Signet tries again.
+    crm.records[0].Status = "In Progress - Analyst Assigned";
+    crm.adapter.updateRfps = write;
+    const again = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    expect(again.rows[0].changes).toEqual([expect.objectContaining({ label: "Status", to: "In Progress - Final Review" })]);
+  });
+
   it("stops writing while a super admin has it switched off in the app, and starts again when it's on", async () => {
     const db = openDb(":memory:");
     const crm = fakeCrm([LIVE]);
@@ -284,6 +322,6 @@ describe("CRM write-back (D-139)", () => {
     expect(bodies).toHaveLength(2);
     expect((bodies[0] as { data: unknown[] }).data[0]).toEqual({ id: "0", Status_Determining_In_Progress: "Submitted" });
     expect(answers.filter((x) => x.ok)).toHaveLength(100);
-    expect(answers.at(-1)).toEqual({ id: "bad", ok: false, message: "INVALID_DATA on Due_Date" });
+    expect(answers.at(-1)).toEqual({ id: "bad", ok: false, message: "INVALID_DATA on Due_Date", code: "INVALID_DATA", field: "Due_Date" });
   });
 });
