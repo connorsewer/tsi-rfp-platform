@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { definitions } from "@/lib/actions/registry";
 import { openDb } from "@/lib/domain/db";
-import { content_items, practice_rfps, requirements, response_items, rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
+import { accounts, content_items, intake_events, people, practice_rfps, requirements, response_items, rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openReadOnly } from "./open";
 import { untrusted } from "./ops";
@@ -44,6 +44,17 @@ describe("agent ops", () => {
     expect(await runOp(ctx, "get_rfp", { rfp_id: "none" })).toEqual({ error: "No RFP none." });
     await expect(runOp(ctx, "approve_answer", {})).rejects.toThrow(/No operation named approve_answer/);
     await expect(runOp(ctx, "get_rfp", {})).rejects.toThrow();
+  });
+
+  it("reads a writer's plate as their Today shows it: no unrouted intake queue (Connor 10-21)", async () => {
+    const db = openDb(":memory:");
+    db.insert(intake_events).values({ source_channel: "shared_mailbox", subject_line: "New RFP" }).run();
+    const neil = db.insert(people).values({ name: "Neil Carter" }).returning().get();
+    db.insert(accounts).values({ person_id: neil.person_id, actor_id: "neil.carter", role: "writer" }).run();
+    const ctx = { db, gateway: noGateway, agent: localAgent({ write: true, env: {} }) };
+    const kinds = async (person_id: string) => ((await runOp(ctx, "whats_on_my_plate", { person_id })) as Array<{ kind: string }>).map((a) => a.kind);
+    expect(await kinds("neil.carter")).not.toContain("classify_intake");
+    expect(await kinds("nikki.parker")).toContain("classify_intake");
   });
 
   it("never shows an agent a practice RFP, or anything on one (D-132)", async () => {

@@ -159,7 +159,7 @@ export function AddDocument({
               <DialogDescription className="text-table text-pretty">
                 {replaces
                   ? `“${replaces.title}” will be marked replaced by the new copy, so drafts and submission checks use the new one.`
-                  : "It lands on its shelf unreviewed, with its text searchable. What it is comes from the file name; correct anything that's off."}
+                  : "It is added to the library as not reviewed, and its text can be searched. Signet fills in the details from the file name. Correct anything that is wrong."}
               </DialogDescription>
             </DialogHeader>
 

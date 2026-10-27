@@ -503,7 +503,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 
     const pkg = db.select().from(triage_decision_packages).where(eq(triage_decision_packages.rfp_id, rfp.rfp_id)).orderBy(desc(triage_decision_packages.version)).get();
     const decision = db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfp.rfp_id)).orderBy(desc(bid_decisions.decided_at), sql`rowid desc`).get();
-    if (pkg && !decision) {
+    // Connor 10-21: a pursue decision nobody on the RFP owns is a super admin's; a writer sees it once the RFP is theirs.
+    const onIt = isMe(rfp.opportunity_owner_id) || isMe(rfp.rfp_lead_id) || rfp.proposal_writer_ids.some(isMe);
+    if (pkg && !decision && (viewer.role !== "writer" || onIt)) {
       drafts.push({
         ...base,
         id: `record_decision:${rfp.rfp_id}`,
@@ -1091,7 +1093,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 
   // classify_intake: one act for the whole intake queue, read or not (I-01), until a person decides.
   const received = db.select().from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all();
-  if (received.length > 0) {
+  // Connor 10-21: the unrouted queue is Nikki's and the super admins'; a writer sees an item once it is routed to them (routed_intake).
+  if (received.length > 0 && viewer.role !== "writer") {
     const oldest = received[0];
     drafts.push({
       id: "classify_intake:queue",

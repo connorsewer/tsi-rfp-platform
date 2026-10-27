@@ -13,6 +13,7 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 | Token | Light | Dark |
 |---|---|---|
 | page-gutter | `1rem` |  |
+| gutter | `1rem` |  |
 | gray-0 | `oklch(1 0 0)` | `oklch(0.175 0.014 257)` |
 | gray-25 | `oklch(0.988 0.002 257)` | `oklch(0.16 0.012 257)` |
 | gray-50 | `oklch(0.975 0.003 257)` | `oklch(0.235 0.014 257)` |

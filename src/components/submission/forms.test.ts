@@ -37,9 +37,9 @@ describe("AuthorizationForm", () => {
     expect(linked).not.toContain("82 of 83 open.");
   });
 
-  it("says there is no fingerprint yet before anything is exported", () => {
+  it("says nothing is exported yet before anything is exported", () => {
     const none = renderToStaticMarkup(createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, unmet: [], checksum: "3f9c".repeat(16), files: [], submit }));
-    expect(none).toContain("No fingerprint yet: nothing exported.");
+    expect(none).toContain("Nothing exported yet.");
     expect(none).not.toContain("3f9c3f9c");
   });
 });

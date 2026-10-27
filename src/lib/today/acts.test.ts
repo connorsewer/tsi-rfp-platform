@@ -334,6 +334,17 @@ describe("openActs", () => {
     expect(acts[0].objectLabel).toBe("Library · Nikki Parker assigned it to you");
   });
 
+  it("keeps the unrouted intake queue and pursue decisions nobody on the RFP owns off a writer's Today (Connor 10-21)", () => {
+    const { db, deciding } = seed();
+    const kinds = (v: Parameters<typeof openActs>[1]) => openActs(db, v, NOW).map((a) => a.kind);
+    const writer = { ids: ["writer.one"], keeper: false, role: "writer" as const };
+    expect(kinds(writer)).not.toContain("classify_intake");
+    expect(kinds(writer)).not.toContain("record_decision");
+    expect(kinds({ ids: [NIKKI], keeper: true, role: "super_admin" as const })).toEqual(expect.arrayContaining(["classify_intake", "record_decision"]));
+    db.update(S.rfp_opportunities).set({ proposal_writer_ids: ["writer.one"] }).where(eq(S.rfp_opportunities.rfp_id, deciding.rfp_id)).run();
+    expect(kinds(writer)).toContain("record_decision");
+  });
+
   it("leaves out closed RFPs, settled gates and the owner act before the package is in", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);

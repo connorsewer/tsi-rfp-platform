@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { E2E } from "../../playwright.config";
 import { checkA11y } from "./axe";
+import { findRepeats } from "./norm";
 
 /**
  * The pages people use every day, signed in as the first super admin, each read by axe once its
@@ -26,6 +27,8 @@ async function visit(page: Page, url: string) {
   await expect(page.locator("#main").getByRole("heading", { level: 1 }).first()).toBeVisible();
   // A track or chip row shows as a select where it wouldn't fit, once the page has measured it.
   await page.waitForFunction(() => !document.querySelector('[data-slot="fit"]:not([data-measured])'));
+  // Plan PR 7: every table says a column's usual value once (tests/e2e/norm.ts).
+  expect(await findRepeats(page), `${url}: a column repeats one value`).toEqual([]);
 }
 
 test("Today", async ({ page }, testInfo) => {
@@ -57,6 +60,10 @@ test("Library: home, a search and one entry", async ({ page }, testInfo) => {
   await checkA11y(page, "/content/[id]", testInfo);
 });
 
+test("the tables that state a norm: Facts, Fields and Library used", async ({ page }) => {
+  for (const url of ["/content/facts", `/rfps/${SGI}/extraction`, `/rfps/${SGI}/drafting/library`]) await visit(page, url);
+});
+
 test("People, Settings and My feedback", async ({ page }, testInfo) => {
   for (const url of ["/people", "/settings", "/settings/system", "/feedback"]) {
     await visit(page, url);
@@ -72,7 +79,7 @@ test("approving a retention value warns what it deletes first", async ({ page },
   await page.getByRole("dialog").getByRole("button", { name: /^Approve/ }).click();
   const warning = page.getByRole("alertdialog", { name: /^Delete unanswered review links after 30 days\?$/ });
   await expect(warning).toBeVisible();
-  await expect(warning).toContainText("for good");
+  await expect(warning).toContainText("permanently");
   await checkA11y(page, "/policy (retention warning)", testInfo);
   await warning.getByRole("button", { name: "Keep it waiting" }).click();
   await expect(warning).toBeHidden();
