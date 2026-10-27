@@ -135,9 +135,9 @@ export function TrackRecordList({ record, lineOfBusiness, lessons, lossThemes, l
                     {count(l.answers, "answer")} used
                   </TextLink>
                 ) : l.from_crm ? (
-                  "from the CRM, no answers on file"
+                  "from the CRM, no answers in Signet"
                 ) : (
-                  "no approved answers on file"
+                  "no approved answers in Signet"
                 )}
               </span>
               {why && <span className="text-pretty text-muted-foreground">Why: {why}</span>}

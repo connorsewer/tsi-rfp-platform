@@ -70,7 +70,7 @@ export default async function IntakePage() {
         </p>
       )}
       {rows.length === 0 ? (
-        <EmptyState icon={Inbox} hue="teal" variant="panel" className="px-(--gutter)" title="Nothing in the queue" body="Mail to the shared RFP mailbox lands here as it arrives." />
+        <EmptyState icon={Inbox} hue="teal" variant="panel" className="px-(--gutter)" title="Nothing in the queue" body="Emails to the shared RFP mailbox show here when they arrive." />
       ) : (
         <IntakeList rows={rows} sharedSource={sharedSource} />
       )}

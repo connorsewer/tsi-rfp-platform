@@ -166,7 +166,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <Card id="package-h" title="Decision package" bodyClassName="px-4">
             <EmptyState icon={Scale}
               variant="panel"
-              title="No decision package yet. Generate it once extraction has run; passing on the bid doesn't need one."
+              title="No decision package yet. Generate it after Signet has read the RFP. You don't need one to pass on the bid."
               action={canWrite ? generate : <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage" act="generate the package" />}
             />
             {firstNoteLink && <div className="pb-4">{firstNoteLink}</div>}
@@ -454,7 +454,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                   )}
                 </p>
               )}
-              <Lines lines={gateLines} empty="No candidate blocker and no condition came back. A gate never closes an RFP on its own; a person reads it." />
+              <Lines lines={gateLines} empty="The check found no candidate blocker and no condition. A gate never closes an RFP by itself. A person decides." />
             </Section>
 
             <Section n={4} id="s-fit" title="Fit and risk" ev={firstCite(attrLines, feasLines, riskLines)} aside={risk.level && <span className="text-meta text-muted-foreground">{label(risk.level)} risk</span>}>
@@ -462,18 +462,18 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-table font-semibold">
                   Attractiveness {reading(attr.level, "attractiveness")}
                 </h3>
-                <Lines lines={attrLines} empty="No factors came back. That isn't the same as no factors." />
+                <Lines lines={attrLines} empty="The check found no factors. This does not mean there are none." />
               </div>
               <div className="flex flex-col gap-1.5 border-t border-divider pt-2.5">
                 <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-table font-semibold">
                   Delivery feasibility {reading(feas.level, "delivery_feasibility")}
                   {typeof feas.days_remaining === "number" && <span className="text-meta font-normal text-muted-foreground tabular-nums">{feas.days_remaining} days to the deadline</span>}
                 </h3>
-                <Lines lines={feasLines} empty="No factors came back. That isn't the same as feasible." />
+                <Lines lines={feasLines} empty="The check found no factors. This does not mean the work is feasible." />
               </div>
               <div className="flex flex-col gap-1.5 border-t border-divider pt-2.5">
                 <h3 className="text-table font-semibold">Risk</h3>
-                <Lines lines={riskLines} empty="No factors came back. That isn't the same as no risk." />
+                <Lines lines={riskLines} empty="The check found no factors. This does not mean there is no risk." />
               </div>
               <ContractTermsList rfpId={rfp_id} terms={terms} />
             </Section>
@@ -566,7 +566,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                   <Plain items={pkg.missing_information} empty="Nothing was flagged as missing." />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <h3 className="text-meta font-semibold text-muted-foreground">Assumptions this rests on</h3>
+                  <h3 className="text-meta font-semibold text-muted-foreground">Assumptions behind this suggestion</h3>
                   <Plain items={pkg.material_assumptions} empty="No assumptions were declared." />
                 </div>
               </div>

@@ -293,7 +293,7 @@ export function IntakeDecisionFields({
               Due date <Optional /> {tag(!!d.due && d.due === item.convert.due)}
             </span>
             <DatePicker value={d.due} onChange={d.setDue} className="w-full" />
-            {item.convert.due_said && d.due === item.convert.due && <span className={HELP}>From &ldquo;{item.convert.due_said}&rdquo;. Extraction sets the exact time from the package.</span>}
+            {item.convert.due_said && d.due === item.convert.due && <span className={HELP}>From &ldquo;{item.convert.due_said}&rdquo;. Signet sets the exact time when it reads the RFP&rsquo;s files.</span>}
           </label>
         </div>
       )}
