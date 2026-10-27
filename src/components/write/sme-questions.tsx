@@ -71,7 +71,7 @@ async function copyQuestion(r: SmeRow) {
     toast("Copied. Send it from your own mail.");
   } catch {
     toast.error(
-      "The browser blocked the copy. Select the text and copy it by hand.",
+      "The browser did not let Signet copy the text. Select the text and copy it yourself.",
     );
   }
 }
