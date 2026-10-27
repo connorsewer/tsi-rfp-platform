@@ -138,6 +138,42 @@ describe("CRM write-back (D-139)", () => {
     expect(again.rows[0].changes).toEqual([expect.objectContaining({ label: "Status", to: "In Progress - Final Review" })]);
   });
 
+  it("adds up Blueprint holds across syncs, holds Status when the CRM names no field, and ends a hold once the field is written (D-308)", async () => {
+    const db = openDb(":memory:");
+    const crm = fakeCrm([LIVE]);
+    const write = crm.adapter.updateRfps;
+    let refuse: (u: CrmUpdate) => string | undefined | null = () => null;
+    crm.adapter.updateRfps = async (updates) => {
+      const no = updates.map((u) => [u, refuse(u)] as const).filter(([, f]) => f !== null);
+      if (!no.length) return write(updates);
+      crm.sent.push([...updates]);
+      return no.map(([u, field]) => ({ id: u.id, ok: false, message: "RECORD_IN_BLUEPRINT", code: "RECORD_IN_BLUEPRINT", field: field ?? undefined }));
+    };
+    await runCrmSync(db, crm.adapter, "connor");
+    const rfp = rfpOf(db, "900002");
+    work(db, rfp.rfp_id);
+    db.update(rfp_opportunities).set({ lifecycle_state: "final_qa", submission_deadline: "2026-10-05T20:00:00.000Z" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    const plan = async () => planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    const heldLabels = async () => (await plan()).rows[0].held.filter((h) => h.reason.includes("Blueprint")).map((h) => h.label);
+
+    // No field named: only Status is held, so Due Date goes next time.
+    refuse = () => undefined;
+    expect(await applyCrmWriteBack(db, crm.adapter, await plan(), "connor")).toMatchObject({ blueprint: [{ fields: ["Status"] }] });
+    expect(await heldLabels()).toEqual(["Status"]);
+
+    // A second refusal, of Due Date, keeps the Status hold too.
+    refuse = (u) => ("Due_Date" in u.fields ? "Due_Date" : null);
+    await applyCrmWriteBack(db, crm.adapter, await plan(), "connor");
+    expect(await heldLabels()).toEqual(["Status", "Due Date"]);
+
+    // The CRM's Status moves; Signet writes it, and that write ends its hold for good.
+    refuse = () => null;
+    crm.records[0].Status = "In Progress - Analyst Assigned";
+    expect(await applyCrmWriteBack(db, crm.adapter, await plan(), "connor")).toMatchObject({ records: 1, failed: [] });
+    crm.records[0].Status = "Determining Whether to Respond";
+    expect(await heldLabels()).toEqual(["Due Date"]);
+  });
+
   it("stops writing while a super admin has it switched off in the app, and starts again when it's on", async () => {
     const db = openDb(":memory:");
     const crm = fakeCrm([LIVE]);

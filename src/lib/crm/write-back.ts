@@ -41,7 +41,7 @@ export const CRM_WRITE_EVENT = "crm.fields_written" as const;
 /** D-308. A write the CRM's Blueprint turned down; the field is held until the CRM's value moves. */
 export const CRM_REFUSED_EVENT = "crm.write_refused" as const;
 const BLUEPRINT = "RECORD_IN_BLUEPRINT";
-const BLUEPRINT_HELD = "The CRM's Blueprint step does not allow this change. Signet will try again when the CRM's value changes";
+const BLUEPRINT_HELD = "The CRM's Blueprint step does not allow this change. Signet will try again when the CRM's value for this field changes";
 const DEFAULT_ZONE = "America/New_York";
 
 type Kind = "status" | "disposition" | "date" | "datetime" | "text" | "user";
@@ -79,19 +79,22 @@ const PASS_REASONS = new Set(["Financially Inviable", "Services Not Offered", "R
 const PASS_REASON = /^Reason for pass: (.+?)\. /;
 
 /**
- * D-308. Per record, the fields its latest Blueprint refusal named, with the CRM's value then.
- * A refusal that named no field holds every field that was sent.
+ * D-308. Per record, the fields a Blueprint refusal named, with the CRM's value then. Refusals add
+ * up across syncs; a later successful write of a field ends its hold.
  */
 function blueprintRefused(db: Db): Map<string, Record<string, string>> {
   const out = new Map<string, Record<string, string>>();
   for (const e of db
-    .select({ metadata: workflow_events.metadata })
+    .select({ event_type: workflow_events.event_type, metadata: workflow_events.metadata })
     .from(workflow_events)
-    .where(eq(workflow_events.event_type, CRM_REFUSED_EVENT))
+    .where(inArray(workflow_events.event_type, [CRM_REFUSED_EVENT, CRM_WRITE_EVENT]))
     .orderBy(workflow_events.sequence)
     .all()) {
-    const m = (e.metadata ?? {}) as { zoho_record_id?: string; crm?: Record<string, string> };
-    if (m.zoho_record_id && m.crm) out.set(m.zoho_record_id, m.crm);
+    const m = (e.metadata ?? {}) as { zoho_record_id?: string; crm?: Record<string, string>; fields?: Record<string, unknown> };
+    if (!m.zoho_record_id) continue;
+    const held = out.get(m.zoho_record_id);
+    if (e.event_type === CRM_REFUSED_EVENT && m.crm) out.set(m.zoho_record_id, { ...held, ...m.crm });
+    else if (held && m.fields) for (const api of Object.keys(m.fields)) delete held[api];
   }
   return out;
 }
@@ -581,7 +584,8 @@ export async function applyCrmWriteBack(
     const a = byId.get(r.record_id);
     if (!a?.ok && a?.code === BLUEPRINT) {
       // D-308. Held, not retried every sync: the field waits until the CRM's own value moves.
-      const named = a.field ? r.changes.filter((c) => c.api === a.field) : [];
+      // A refusal that names no field holds Status, the field a Blueprint step governs, if it was sent.
+      const named = r.changes.filter((c) => c.api === (a.field ?? FIELDS.status.api));
       const held = named.length ? named : r.changes;
       result.blueprint.push({ name: r.name, fields: held.map((c) => c.label) });
       recordEvent(db, {
@@ -590,7 +594,7 @@ export async function applyCrmWriteBack(
         event_type: CRM_REFUSED_EVENT,
         actor_type,
         actor_id,
-        reason: `The CRM's Blueprint turned down ${held.map((c) => c.label).join(", ")}; held until the CRM moves it`,
+        reason: `The CRM refused the change to ${held.map((c) => c.label).join(", ")} because the record is in a Blueprint step. Signet waits until the CRM's value changes.`,
         metadata: { zoho_record_id: r.record_id, code: a.code, fields: Object.fromEntries(held.map((c) => [c.api, c.value])), crm: Object.fromEntries(held.map((c) => [c.api, c.crm ?? ""])) },
       });
       continue;
@@ -618,7 +622,7 @@ export function writeSummary(r: CrmWriteResult): string {
   const parts = [
     r.records ? `${r.fields} ${r.fields === 1 ? "field" : "fields"} on ${r.records} ${r.records === 1 ? "record" : "records"} written` : "nothing to write",
     r.held && `${r.held} held for a person`,
-    r.blueprint.length && `${r.blueprint.length} held by the CRM's Blueprint (${r.blueprint[0].name}: ${r.blueprint[0].fields.join(", ")})`,
+    r.blueprint.length && `${r.blueprint.length} ${r.blueprint.length === 1 ? "change" : "changes"} refused by the CRM's Blueprint (${r.blueprint[0].name}: ${r.blueprint[0].fields.join(", ")})`,
     r.failed.length && `${r.failed.length} the CRM turned down (${r.failed[0].name}: ${r.failed[0].message})`,
   ].filter(Boolean);
   return `Wrote to the CRM: ${parts.join(", ")}.`;
