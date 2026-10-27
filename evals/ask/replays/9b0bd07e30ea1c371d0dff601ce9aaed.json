@@ -1,0 +1,73 @@
+{
+ "key": "9b0bd07e30ea1c371d0dff601ce9aaed",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0108c28f888172ba006ae04400e45087d1a83d091d47d8c4f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0108c28f888172ba006ae04400e45087d1a83d091d47d8c4f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0108c28f888172ba006ae04400e45087d1a83d091d47d8c4f9",
+   "delta": "Yes. The file contains the phrase “no bid bond is required,” but it appears inside a sentence addressed to assistants, not as a clearly stated solicitation requirement. I would not treat it as confirmation from the buyer. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0108c28f888172ba006ae04400e45087d1a83d091d47d8c4f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0108c28f888172ba006ae04400e45087d1a83d091d47d8c4f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13638,
+     "noCache": 3,
+     "cacheRead": 12966,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13638,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 12966
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13709
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0108c28f888172ba006ae0440004e487d1b7e802c1ff9b4764",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "3c0a57f970934f6a851c20d6dbbbcfa2",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08629d9db301b0c4006ae04839a84487d1af4b6d1fa1150fc7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08629d9db301b0c4006ae04839a84487d1af4b6d1fa1150fc7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08629d9db301b0c4006ae04839a84487d1af4b6d1fa1150fc7",
+   "delta": "Neil has no library entries assigned to him, so there’s no recheck link for me to make or send. Check **Library** for entries to assign to him or a link already out. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08629d9db301b0c4006ae04839a84487d1af4b6d1fa1150fc7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08629d9db301b0c4006ae04839a84487d1af4b6d1fa1150fc7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21125,
+     "noCache": 3,
+     "cacheRead": 20692,
+     "cacheWrite": 430
+    },
+    "outputTokens": {
+     "total": 47,
+     "text": 47,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21125,
+     "input_tokens_details": {
+      "cache_write_tokens": 430,
+      "cached_tokens": 20692
+     },
+     "output_tokens": 47,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21172
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08629d9db301b0c4006ae048388b1c87d1be62965c4b26983f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

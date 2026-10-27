@@ -73,6 +73,7 @@ export const askGateExpertsAction = serverAction("gate_ask_experts", (rfp_id: st
   rfp_id,
   requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean),
   sme_person_id: field(formData, "sme_person_id") || null,
+  due: field(formData, "due") || null,
 }));
 
 /** D-209: a gate a person made, taken off while nobody has decided it. */
@@ -165,6 +166,7 @@ export const sendExpertDocumentAction = serverAction("expert_document_send", (rf
   sme_person_id: field(formData, "sme_person_id"),
   others: field(formData, "others") || null,
   ask_kind: field(formData, "ask_kind") || null,
+  due: field(formData, "due") || null,
 }));
 
 /** D-270: the review of a sent document closed; unanswered items come off the expert's link. */

@@ -1,0 +1,73 @@
+{
+ "key": "cf36da3c436abe7fd0f7cdbae5e8da9b",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0300ac3ebfc7b9b0006ae0487384d087d182f59818a016c298",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0300ac3ebfc7b9b0006ae0487384d087d182f59818a016c298",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0300ac3ebfc7b9b0006ae0487384d087d182f59818a016c298",
+   "delta": "You submit the proposal to Cedar Plains yourself; nothing has been sent. The Checklist shows 16 of 20 answers still need approval, Final QA is not signed off, required forms have not been identified, and no files have been exported. [[/rfps/⟨id:1⟩/submission]]\n\nClear the blocking checks first, then authorize the submission and record the receipt on Checklist. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0300ac3ebfc7b9b0006ae0487384d087d182f59818a016c298",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0300ac3ebfc7b9b0006ae0487384d087d182f59818a016c298",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15393,
+     "noCache": 3,
+     "cacheRead": 15217,
+     "cacheWrite": 173
+    },
+    "outputTokens": {
+     "total": 137,
+     "text": 137,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15393,
+     "input_tokens_details": {
+      "cache_write_tokens": 173,
+      "cached_tokens": 15217
+     },
+     "output_tokens": 137,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15530
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0300ac3ebfc7b9b0006ae04872587887d1ad903f62e82b0faa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

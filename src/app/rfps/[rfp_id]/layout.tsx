@@ -19,9 +19,8 @@ import { shownMe, myActs, myViewer, seesSuperAdminEdits } from "@/lib/shell/me";
 import { signInOn } from "@/lib/shell/actor";
 import { rfpDeletePreview } from "@/lib/rfp/delete";
 import { CrmMatchLine } from "@/components/rfp/crm-match-line";
-import { formatDeadlineTime, tsiDeadlineTime } from "@/components/rfp/dates";
-import { label } from "@/components/rfp/labels";
-import { actorName } from "@/lib/shell/people";
+import { formatDeadlineTime } from "@/components/rfp/dates";
+import { onRecord } from "@/components/rfp/on-record";
 import { openMatchSuggestions } from "@/lib/crm/match";
 import { decideCrmMatchAction } from "@/app/work/actions";
 import { CrmAddLine } from "@/components/rfp/crm-add-line";
@@ -30,6 +29,7 @@ import { crm } from "@/lib/crm/zoho";
 import { createCrmRecordAction, crmAccountContactsAction, previewCrmCreateAction } from "./crm-actions";
 import { RecordFrame } from "@/components/rfp/record-frame";
 import { TitleHandoff } from "@/components/rfp/title-handoff";
+import { readInstant } from "@/lib/time/zone";
 
 export const dynamic = "force-dynamic";
 
@@ -64,18 +64,8 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   // RFP details, Close and Reopen are super-admin acts (D-111); with sign-in off the admin password covers them.
   const canEdit = !signInOn() || signed.role === "super_admin";
   // D-290: the header states the deadline as relative time; the exact time, the deal owner and the decision are on the record in The RFP.
-  const { rfp, decision, roster } = frame;
-  const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
-  const tsiAt = tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource);
-  const record = [
-    rfp.submission_deadline
-      ? { label: "Due", value: `${formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}${tsiAt ? ` (${tsiAt})` : ""}${frame.deadlineConfirmed ? "" : " · not confirmed"}` }
-      : { label: "Due", value: "No deadline yet", muted: true },
-    rfp.opportunity_owner_id ? { label: "Deal owner", value: actorName(rfp.opportunity_owner_id, names) } : { label: "Deal owner", value: "Unassigned", muted: true },
-    decision
-      ? { label: "Decision", value: `${label(decision.decision)} · ${actorName(decision.decision_owner_id, names)}${decision.system_recommendation !== decision.decision ? `, over the suggestion to ${label(decision.system_recommendation).toLowerCase()}` : ""}` }
-      : { label: "Decision", value: "Not yet recorded", muted: true },
-  ];
+  const record = onRecord(frame);
+  const { rfp } = frame;
   // D-289: the act this RFP waits on the person for; a closed RFP waits on no one.
   const move = CLOSED_STATES.has(rfp.lifecycle_state) ? null : status.waiting;
 
@@ -105,7 +95,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
       </div>
       {/* D-198: "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}
       <div id="work" tabIndex={-1} aria-label="Work" className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 @max-xl:order-2 pb-10 outline-none @xl:px-rfp has-[[data-page-bleed]]:p-0 @xl:has-[[data-page-bleed]]:overflow-hidden @max-xl:not-has-[[data-page-panes]]:flex-none @max-xl:not-has-[[data-page-panes]]:overflow-visible @max-xl:has-[[data-page-panes]]:overflow-hidden">
-        <RecordFrame closed={CLOSED_STATES.has(frame.rfp.lifecycle_state)}>{children}</RecordFrame>
+        <RecordFrame closed={CLOSED_STATES.has(frame.rfp.lifecycle_state)} deadline={readInstant(rfp.submission_deadline, rfp.submission_timezone)?.toISOString() ?? null}>{children}</RecordFrame>
       </div>
     </div>
   );

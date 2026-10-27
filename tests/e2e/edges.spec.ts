@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { E2E } from "../../playwright.config";
 
 /**
@@ -31,17 +31,17 @@ const PAGES = [
   ...STAGES.map((s) => `/rfps/${SGI}/${s}`),
 ];
 
-const RFP_PAGES = PAGES.filter((p) => p.startsWith("/rfps/"));
-
-const WIDTHS = [
-  { name: "laptop", viewport: { width: 1280, height: 900 }, gutter: 28, ask: false, pages: PAGES },
-  { name: "wide monitor", viewport: { width: 1920, height: 1000 }, gutter: 28, ask: false, pages: PAGES },
-  { name: "phone", viewport: { width: 390, height: 844 }, gutter: 16, ask: false, pages: PAGES },
-  // Ask docked at its widest beside an RFP. The pane left is about 41rem, so every part keeps 28 px together; under
-  // 36rem the header, #work and edge-to-edge pages would all take 16 px together (globals.css). Below about 1,190 px
-  // Ask opens over the page instead of beside it.
-  { name: "Ask docked", viewport: { width: 1280, height: 900 }, gutter: 28, ask: true, pages: RFP_PAGES },
+// Each page loads once and is read at every width in turn: the layout is CSS (media and container queries), so a
+// resize redraws it as a fresh load would, at a third of the time (#800 added two minutes to CI's e2e step).
+const SIZES = [
+  { name: "laptop", viewport: { width: 1280, height: 900 }, gutter: 28 },
+  { name: "wide monitor", viewport: { width: 1920, height: 1000 }, gutter: 28 },
+  { name: "phone", viewport: { width: 390, height: 844 }, gutter: 16 },
 ] as const;
+
+// Ask docked at its widest beside an RFP, on a page of each kind: a card page, a split list, the document, an
+// edge-to-edge table, a list beside its detail and a reading page. Below about 1,190 px Ask opens over the page instead.
+const DOCKED = ["overview", "drafting", "drafting/document", "requirements", "review", "submission"].map((s) => `/rfps/${SGI}/${s}`);
 
 /** Where the page's title and its content start, in px from the work panel's left edge. */
 async function edges(page: Page) {
@@ -84,38 +84,76 @@ async function edges(page: Page) {
   });
 }
 
-for (const w of WIDTHS) {
-  test(`every page starts on one edge: ${w.name}`, async ({ browser }) => {
-    test.setTimeout(w.pages.length * 15_000);
-    const context = await browser.newContext({ storageState: E2E.storageState, viewport: w.viewport, reducedMotion: "reduce" });
-    await context.addCookies([
-      { name: "tsi_rail", value: "expanded", url: E2E.baseURL },
-      { name: "tsi_ev_width", value: "560", url: E2E.baseURL },
-    ]);
-    const page = await context.newPage();
-    const off: string[] = [];
-    for (const path of w.pages) {
-      await test.step(path, async () => {
-        const response = await page.goto(path, { waitUntil: "load" });
-        expect(response?.status(), `${path} answered`).toBeLessThan(400);
-        await expect(page.locator("#main")).toBeVisible();
-        if (w.ask) {
-          // ⌘J, pressed again until the page has hydrated and takes it (narrow.spec.ts).
-          await expect(async () => {
-            if (!(await page.getByRole("button", { name: "Close Ask" }).isVisible())) await page.keyboard.press("ControlOrMeta+j");
-            await expect(page.getByRole("button", { name: "Close Ask" }), "Ask is docked").toBeVisible({ timeout: 1_000 });
-          }).toPass();
-        }
-        await page.evaluate(() => document.fonts.ready);
-        // A streamed page fills in after load: read once its title and content are both on screen.
-        let e = await edges(page);
-        await expect.poll(async () => ((e = await edges(page)), Number.isFinite(e.content) && Number.isFinite(e.title))).toBe(true);
-        // The title and the content both start on the gutter (2 px allowed for a glyph's side bearing).
-        if (Math.abs(e.title - w.gutter) > 2) off.push(`${path}: title at ${e.title}px`);
-        if (Math.abs(e.content - w.gutter) > 2) off.push(`${path}: content starts at ${e.content}px`);
-      });
-    }
-    await context.close();
-    expect(off, `pages off the ${w.gutter}px edge`).toEqual([]);
-  });
+/** Opens a page in a context with the rail open and Ask's dock at its widest. */
+async function open(browser: Browser, viewport: { width: number; height: number }) {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport, reducedMotion: "reduce" });
+  await context.addCookies([
+    { name: "tsi_rail", value: "expanded", url: E2E.baseURL },
+    { name: "tsi_ev_width", value: "560", url: E2E.baseURL },
+  ]);
+  return { context, page: await context.newPage() };
 }
+
+async function go(page: Page, path: string) {
+  const response = await page.goto(path, { waitUntil: "load" });
+  expect(response?.status(), `${path} answered`).toBeLessThan(400);
+  await expect(page.locator("#main")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** Reads the page's edges until its title and content are both on the gutter, or for 5 s, then notes any that is
+ * off it (2 px allowed for a glyph's side bearing). A streamed page fills in after load and the rail folds beside Ask
+ * after it opens, so the first read can be early. `gutter` reads the pane it is checked against. */
+async function check(page: Page, where: string, gutter: (pane: number) => number, off: string[]) {
+  let miss: string[] = [];
+  const read = async () => {
+    const [e, pane] = await Promise.all([edges(page), page.locator("#main").evaluate((m) => m.getBoundingClientRect().width)]);
+    const g = gutter(pane);
+    miss = [];
+    if (!Number.isFinite(e.title) || Math.abs(e.title - g) > 2) miss.push(`${where}: title at ${e.title}px (pane ${Math.round(pane)}px, gutter ${g})`);
+    if (!Number.isFinite(e.content) || Math.abs(e.content - g) > 2) miss.push(`${where}: content starts at ${e.content}px (pane ${Math.round(pane)}px, gutter ${g})`);
+    return miss.length;
+  };
+  await expect.poll(read, { timeout: 5_000 }).toBe(0).catch(() => off.push(...miss));
+}
+
+test("every page starts on one edge, on a laptop, a wide monitor and a phone", async ({ browser }) => {
+  test.setTimeout(PAGES.length * 8_000);
+  const { context, page } = await open(browser, SIZES[0].viewport);
+  const off: string[] = [];
+  for (const path of PAGES) {
+    await test.step(path, async () => {
+      await page.setViewportSize(SIZES[0].viewport);
+      await go(page, path);
+      for (const size of SIZES) {
+        await page.setViewportSize(size.viewport);
+        // Two frames: the resize lays out, then any part that measures itself settles.
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        await check(page, `${path} (${size.name})`, () => size.gutter, off);
+      }
+    });
+  }
+  await context.close();
+  expect(off, "pages off the edge").toEqual([]);
+});
+
+test("with Ask docked, a page of each kind keeps one edge", async ({ browser }) => {
+  test.setTimeout(DOCKED.length * 15_000);
+  const { context, page } = await open(browser, { width: 1280, height: 900 });
+  const off: string[] = [];
+  for (const path of DOCKED) {
+    await test.step(path, async () => {
+      await go(page, path);
+      // ⌘J, pressed again until the page has hydrated and takes it (narrow.spec.ts).
+      await expect(async () => {
+        if (!(await page.getByRole("button", { name: "Close Ask" }).isVisible())) await page.keyboard.press("ControlOrMeta+j");
+        await expect(page.getByRole("button", { name: "Close Ask" }), "Ask is docked").toBeVisible({ timeout: 1_000 });
+      }).toPass();
+      // The pane beside Ask is about 41rem once the rail folds (28 px); while the rail is open it can fall under
+      // 36rem, where the header, #work and the page all take 16 px together.
+      await check(page, path, (pane) => (pane < 576 ? 16 : 28), off);
+    });
+  }
+  await context.close();
+  expect(off, "pages off the edge with Ask docked").toEqual([]);
+});

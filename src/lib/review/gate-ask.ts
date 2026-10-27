@@ -8,6 +8,7 @@ import { rfpLob } from "@/lib/people/directory";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { makeExpertRequest, type DeskRow } from "./expert-desk";
 import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
+import { dueRefusal } from "./due-choice";
 
 /**
  * D-235. Open gates to the experts who own them, from Triage (Nikki, 10-15 call). Each gate becomes an
@@ -123,8 +124,10 @@ export function planGateAsk(db: Db, input: { rfp_id: string; requirement_ids: st
   return { ok: true, items, skipped };
 }
 
-export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: string[]; actor_id: string; sme_person_id?: string | null; now?: Date }): GateAskResult {
+export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: string[]; actor_id: string; sme_person_id?: string | null; due?: string | null; now?: Date }): GateAskResult {
   if (!input.actor_id) return { ok: false, message: "Sending gates to experts needs a named person." };
+  const refused = input.due ? dueRefusal(input.due) : null;
+  if (refused) return { ok: false, message: refused };
   const plan = planGateAsk(db, input);
   if (!plan.ok) return plan;
   const lob = rfpLob(db, input.rfp_id);
@@ -151,7 +154,7 @@ export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: str
           related_object_id: drafted.sme_question_id,
           metadata: { domain, routing: input.sme_person_id ? "picked" : "row_owner", recipient_name: person.name, requirement_id: r.requirement_id, gate_id: g.gate_id, from: "gate" },
         });
-        const approved = approveDispatch(db, { sme_question_id: drafted.sme_question_id, approved_by: input.actor_id });
+        const approved = approveDispatch(db, { sme_question_id: drafted.sme_question_id, approved_by: input.actor_id, due: input.due });
         if (!approved.ok) throw new Error(approved.error);
         const link = makeExpertRequest(db, {
           target_type: "sme_question",

@@ -23,6 +23,10 @@ export interface CrmUpdateAnswer {
   ok: boolean;
   /** Why the CRM turned it down, in a sentence. */
   message?: string;
+  /** The CRM's own code for a refusal, such as RECORD_IN_BLUEPRINT. */
+  code?: string;
+  /** The field the CRM named in its refusal, by api name. */
+  field?: string;
 }
 
 export interface CrmAdapter {

@@ -1,4 +1,5 @@
 import { and, eq, gt, inArray, lt } from "drizzle-orm";
+import { dueWords } from "@/lib/review/due-choice";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { accounts, people, review_requests, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
@@ -64,7 +65,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export function composeLinkEmail(input: LinkEmail & { url: string; to_name: string; from_name: string; rfp: string | null }): { subject: string; text: string } {
   const n = input.count ?? 1;
   const hi = `Hi ${firstName(input.to_name)},`;
-  const due = input.due_at ? `It's due ${weekdayMonthDay(input.due_at)}. ` : "";
+  const due = input.due_at ? `It's due by ${dueWords(input.due_at)}. ` : "";
   const expiry = input.expires_at ? `The link is for you alone and works until ${monthDay(input.expires_at)}.` : "The link is for you alone.";
   const close = `${due}${expiry} Reply to this email to reach ${input.from_name}.\n\nSignet`;
   const topic = input.topic?.trim();

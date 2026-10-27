@@ -1,0 +1,73 @@
+{
+ "key": "668c82a87ca86bacc3c91a6779c0ded2",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0103d84942ecc78f006ae047aea96087d1a38cae68f5f0a569",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0103d84942ecc78f006ae047aea96087d1a38cae68f5f0a569",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0103d84942ecc78f006ae047aea96087d1a38cae68f5f0a569",
+   "delta": "If the email has already arrived in **Intake**, open its item and choose **Outcome › Convert to an RFP**. [[/intake]]\n\nIf it is a saved email file that is not there, go to **Intake** and press **Import emails…**. To record it by hand instead, press **New intake**. [[/intake]]\n\nYou can also start directly on **RFPs** with **Add RFP**, but the Intake route keeps the incoming email with the record. [[/rfps]][[/intake]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0103d84942ecc78f006ae047aea96087d1a38cae68f5f0a569",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0103d84942ecc78f006ae047aea96087d1a38cae68f5f0a569",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13117,
+     "noCache": 3,
+     "cacheRead": 13024,
+     "cacheWrite": 90
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 117,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13117,
+     "input_tokens_details": {
+      "cache_write_tokens": 90,
+      "cached_tokens": 13024
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13234
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0103d84942ecc78f006ae047ad0f1087d1ac38610d940db4ff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
