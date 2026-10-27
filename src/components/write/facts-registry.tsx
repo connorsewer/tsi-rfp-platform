@@ -89,7 +89,7 @@ function unitSuffix(r: RegistryRow): string | null {
  * source and proof, so a writer can see why a number check came back amber or red.
  * Read-only: the registry is rebuilt from the KB, and sign-off happens outside the app.
  */
-export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summary = "line" }: { rfpId: string | null; rows: RegistryRow[]; proposals: FactProposal[]; people: Array<{ person_id: string; name: string }>; asks?: React.ReactNode; /** "none" when the page's title row already says the count line. */ summary?: "line" | "none" }) {
+export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, summary = "line" }: { rfpId: string | null; rows: RegistryRow[]; proposals: FactProposal[]; people: Array<{ person_id: string; name: string }>; asks?: React.ReactNode; /** D-303: Library › Facts's "Add a fact", a super admin's, at the toolbar's end. */ add?: React.ReactNode; /** "none" when the page's title row already says the count line. */ summary?: "line" | "none" }) {
   const [p, setP] = useQueryStates({ proof: parseAsString, check: parseAsString, q: parseAsString, used: parseAsString, view: parseAsString, ev: parseAsString }, { history: "replace" });
   const proposed = p.view === "proposed";
   const [cursor, setCursor] = useState<string | null>(null);
@@ -179,6 +179,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
               className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
             />
           </label>
+          {add && <div className="ml-auto">{add}</div>}
         </div>
         {asks}
       </div>

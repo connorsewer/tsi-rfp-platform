@@ -45,6 +45,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/onboarding-actions.ts welcomeShownAction": TOUR,
   "app/onboarding-actions.ts welcomedAction": TOUR,
   "app/policy/actions.ts approvePolicyAction": "approving the policy is a super admin's word, and AI never approves",
+  "app/content/facts/actions.ts addFactAction": "adding a fact to the registry is a super admin's word on TSI's record, never an AI act (D-303)",
   "app/policy/actions.ts changePolicyAction": ADMIN,
   "app/policy/actions.ts resetPolicyAction": ADMIN,
   "app/policy/actions.ts retentionPreviewAction": PREVIEW,

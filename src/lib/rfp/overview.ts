@@ -259,6 +259,8 @@ export interface RfpOverview {
   noticed: Finding[];
   next: { items: NextItem[]; more: number; waiting: string | null };
   done: DoneItem[];
+  /** When the bid decision was recorded, by its event (the record's own time can be the import's). */
+  decidedAt: string | null;
 }
 
 export interface OverviewOptions {
@@ -311,6 +313,7 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
     noticed: closed ? [] : noticed(db, frame, now),
     next: closed ? { items: [], more: 0, waiting: null } : nextUp(db, frame, opts.yours ?? [], now, roster),
     done: done(events, root, who),
+    decidedAt: [...events].reverse().find((e) => e.event_type === "bid_decision.recorded" || e.event_type === "bid_decision.revised")?.event_at ?? frame.decision?.decided_at ?? null,
   };
 }
 
