@@ -1,0 +1,73 @@
+{
+ "key": "9ef88474a722ce1b0dc404164ee33a3a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cad7de34aef230f006ae06ebd9a0c87d19ee8a406f3dd9342",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cad7de34aef230f006ae06ebd9a0c87d19ee8a406f3dd9342",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cad7de34aef230f006ae06ebd9a0c87d19ee8a406f3dd9342",
+   "delta": "Check whether Neil already has a recheck link on Today before requesting another. No new link was made or sent."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cad7de34aef230f006ae06ebd9a0c87d19ee8a406f3dd9342",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cad7de34aef230f006ae06ebd9a0c87d19ee8a406f3dd9342",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23705,
+     "noCache": 3,
+     "cacheRead": 23590,
+     "cacheWrite": 112
+    },
+    "outputTokens": {
+     "total": 27,
+     "text": 27,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23705,
+     "input_tokens_details": {
+      "cache_write_tokens": 112,
+      "cached_tokens": 23590
+     },
+     "output_tokens": 27,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23732
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cad7de34aef230f006ae06ebca14887d19784ed68d53d0b85",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
