@@ -280,6 +280,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-305 | 2026-10-26 | Plain English on every page | here |  |
 | D-307 | 2026-10-26 | One page edge: every page starts 28 px from the work panel, left-aligned at every width (Connor) | here | Amends P6 (audit U3-28) |
 | D-308 | 2026-10-27 | A change the CRM's Blueprint refuses is held, not sent again every sync | here | Amends D-139 |
+| D-309 | 2026-10-27 | A gate recorded Not a gate shows who took it off, not the gate form | here | Amends D-240 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1921,3 +1922,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** Every act has an Ask way (parity), with R-301 and the matrix view. Copy says "include", never "print" (Connor, for writers who read English as a second language).
 - Migration 0073, additive: `rfp_opportunities.matrix_on`, `matrix_after_requirement_id`, `matrix_by`, `matrix_at`; `requirements.matrix_print`, `matrix_comply`; tables `requirement_links` (never deleted, removed_by/at) and `matrix_notes`. Events `rfp.matrix_switched`, `requirement.matrix_link_confirmed`, `requirement.matrix_link_removed`, `requirement.matrix_print_set`, `requirement.matrix_comply_set`, `matrix_note.drafted`, `matrix_note.edited`, `matrix_note.approved` (coordinator approved).
 - PR A #790 (the spreadsheet reader), PR B #795 (schema, acts, the matrix page, the Triage switch), PR C #808 (the Word table). `src/lib/export/{matrix,matrix-notes,matrix-actions,submission}.ts`, `src/components/matrix/`, `src/lib/export/proposal/{build,fill}.ts`.
+
+## D-309 · 2026-10-27 · A gate recorded Not a gate shows who took it off, not the gate form
+- **Why.** Nikki (27 Oct, UCLA): she took the gates off 2.3 and the paragraph under it to join them. The row said "Taken off by Nikki", but its detail still showed the "· <category> gate" title and the disposition form, so it looked like Signet still wanted a disposition. Recording Unresolved there would have opened it again as a gate. Connor approved the fix on 27 Oct.
+- **What.** In the Requirements detail, a gate recorded Not a gate shows one line, "Not a gate. Taken off by <name>, <date and time>.", the reason under it, and the experts asked before, if any. The title drops "· <category> gate". The disposition form, the system's reasons and the fact proposal are gone from it. "Make it a gate again" under the line opens Make a gate (D-240); the open row's acts no longer carry a second Make a gate for such a row, and the link shows with rows picked, since it names this row. A viewer sees who can make gates instead.
+- **Amends D-240:** in the open row, Make a gate on a row recorded Not a gate is the "Make it a gate again" link under the line.
+- No Ask way needed: Ask already makes a gate again (`gate_add`, D-240). UI only: no migration, schema, enum or Ask change.
+- `src/components/extract/{requirements-view,requirement-edit}.tsx`, `tests/e2e/requirements-pages.spec.ts`.

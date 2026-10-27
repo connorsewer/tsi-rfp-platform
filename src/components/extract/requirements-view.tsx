@@ -932,6 +932,8 @@ function Detail({
 }) {
   const zone = useZone();
   const g = row.gate;
+  // D-309: a gate recorded Not a gate is no longer one, so the detail says who took it off instead of the gate's form.
+  const off = g?.disposition === "not_a_gate";
   const heading = row.kind === "heading";
   // D-221: a lead-in prints as written and takes no answer, so it shows no response format, limit or answer slot.
   const lead = row.kind === "lead_in";
@@ -945,7 +947,7 @@ function Detail({
       title={
         <>
           <span className={cn(!(heading && !row.source_label) && "font-mono")}>{heading && !row.source_label ? kindLabel(row) : row.label}</span>
-          {g && <span className="font-normal text-muted-foreground"> · {label(g.category)} gate</span>}
+          {g && !off && <span className="font-normal text-muted-foreground"> · {label(g.category)} gate</span>}
         </>
       }
     >
@@ -1034,7 +1036,7 @@ function Detail({
                 }}
               />
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
-              {canGate(row) && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} />}
+              {!g && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} />}
               {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} startOpen={act === "join"} />}
               {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} startOpen={act === "split"} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
@@ -1046,7 +1048,28 @@ function Detail({
           </div>
           {row.library && <LibraryDetail library={row.library} />}
         </div>
-        {g && (
+        {g && off ? (
+          <div className="flex min-w-0 flex-col gap-2">
+            <p className="max-w-measure text-table text-pretty">
+              <b className="font-semibold">Not a gate.</b>
+              {g.decided_by && (
+                <>
+                  {" "}
+                  Taken off by {g.decided_by}
+                  {g.decided_at ? `, ${formatDateTime(g.decided_at, zone)}` : ""}.
+                </>
+              )}
+              {g.notes && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
+            </p>
+            {g.experts.length > 0 && <GateExperts experts={g.experts} rfpId={rfpId} />}
+            {/* D-240: Make a gate opens this gate again and the record keeps the Not a gate decision. The link names this row, so it shows with rows picked too. */}
+            {!GATEABLE_KINDS.includes(row.kind) ? null : edit?.markGate ? (
+              <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} link="Make it a gate again" />
+            ) : (
+              <WhoCan action="app/rfps/[rfp_id]/requirements/actions.ts markGateAction" act="make gates" />
+            )}
+          </div>
+        ) : g && (
           <div className="flex min-w-0 flex-col gap-3">
             {edit && ((edit.gateCategory && g.recategorizable) || (edit.unmarkGate && g.removable)) && (
               <div className="-ml-2 flex flex-wrap items-center gap-1">
