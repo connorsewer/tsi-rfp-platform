@@ -1,7 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { AutoRefresh } from "@/components/extract/auto-refresh";
 import { MatrixView } from "@/components/matrix/matrix-view";
-import { PageFrame, PageHeader } from "@/components/tsi/page-header";
+import { PageFrame } from "@/components/tsi/page-header";
 import { getDb } from "@/lib/domain/db";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { estimatedDraftCostUsd } from "@/lib/draft/batch";
@@ -48,8 +48,8 @@ export default async function MatrixPage({ params }: PageProps<"/rfps/[rfp_id]/d
   return (
     <PageFrame width="full">
       <AutoRefresh active={!!drafting} />
+      {/* No title of its own, like Draft's other views: the stage bar's lit tab names the page. */}
       <div className="flex flex-col gap-6">
-        <PageHeader title="Compliance matrix" />
         <MatrixView
           rfpId={rfp_id}
           on={m.settings.on}
