@@ -594,7 +594,8 @@ function placeOf(pathname: string, search: string): string {
 }
 
 /** A row or card Ask named that this page doesn't show now: a row most often because a filter hides it. */
-const notShown = (card: string | null) => (card ? `The ${card} card is not on this page now.` : "That row is not shown on this page. If the list has a filter, clear the filter and press the button again.");
+const notShown = (row: boolean, card: string | null) =>
+  row ? "That row is not shown on this page. If the list has a filter, clear the filter and press the button again." : card ? `“${card}” is not on this page now.` : "That part of the page is not shown now.";
 
 /** The card a link names after `#`, as the page spells the id. */
 function hashOf(url: URL): string {
@@ -610,7 +611,7 @@ function hashOf(url: URL): string {
  * The press lights the row Ask named, or the card it named by title or by `#`, once the page is there.
  * On that page already, it only brings that row or card into view and lights it, or says it isn't shown
  * now; naming neither, it lights the page's main act, so the press is never a link to where the person
- * already is. D-330: its words name what it shows ("Show the Milestones card"), so two buttons to one
+ * already is. D-330: its words name what it shows ("Show “Milestones”"), so two buttons to one
  * page read apart.
  */
 function OpenLink({ href, page, row, card }: { href: string; page: string; row: string | null; card: string | null }) {
@@ -620,20 +621,31 @@ function OpenLink({ href, page, row, card }: { href: string; page: string; row: 
   const url = new URL(href, "http://app.local");
   const here = placeOf(pathname, search.toString()) === placeOf(url.pathname, url.search);
   const spot = row ?? (card ? titledSpot(card) : hashOf(url) || null);
-  // The card's heading as this page shows it; read once the page is drawn, and again when it changes.
+  // The card's heading as this page shows it, read again as the page draws or changes (data streaming in, a filter).
+  // A row wins over a card: the press lights the row.
   const [heading, setHeading] = useState<string | null>(null);
+  const query = search.toString();
   useEffect(() => {
-    if (!here) return;
-    const read = () => setHeading(cardShown(spot));
+    if (!here || row) return;
+    let frame = 0;
+    const read = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setHeading(cardShown(spot)));
+    };
     read();
-    const later = window.setTimeout(read, 1_000);
-    return () => window.clearTimeout(later);
-  }, [here, spot, pathname]);
+    const main = document.getElementById("main");
+    const seen = main ? new MutationObserver(read) : null;
+    if (main) seen!.observe(main, { childList: true, subtree: true });
+    return () => {
+      seen?.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [here, row, spot, pathname, query]);
   if (here) {
-    const named = heading ?? card;
+    const named = row ? null : (heading ?? card);
     return (
-      <Button size="sm" variant="outline" onClick={() => (spot ? land(spot, () => toast(notShown(card))) : landMain())} className="self-start">
-        {named ? `Show the ${named} card` : row ? "Show the row" : `Show on ${page}`}
+      <Button size="sm" variant="outline" onClick={() => (spot ? land(spot, () => toast(notShown(!!row, card))) : landMain())} className="self-start">
+        {named ? `Show “${named}”` : row ? "Show the row" : `Show on ${page}`}
       </Button>
     );
   }
@@ -645,7 +657,7 @@ function OpenLink({ href, page, row, card }: { href: string; page: string; row: 
       nativeButton={false}
       className="self-start"
     >
-      {card ? `Open the ${card} card on ${page}` : `Open ${page}`}
+      {card && !row ? `Open “${card}” on ${page}` : `Open ${page}`}
     </Button>
   );
 }

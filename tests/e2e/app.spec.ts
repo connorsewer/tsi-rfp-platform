@@ -167,7 +167,7 @@ async function askPointingAtPlan(page: Page, conversation: string) {
   await visit(page, `${plan}?ask=${conversation}`);
   // D-330: each button names what it shows, so the four read apart.
   const button = (name: string) => page.getByRole("button", { name, exact: true });
-  const shows = { page: button("Show on Plan & assign"), milestones: button("Show the Milestones card"), row: button("Show the row"), tasks: button("Show the Proposal gaps and assignments card") };
+  const shows = { page: button("Show on Plan & assign"), milestones: button("Show “Milestones”"), row: button("Show the row"), tasks: button("Show “Proposal gaps and assignments”") };
   for (const b of Object.values(shows)) await expect(b).toBeVisible();
   return { shows, main: page.locator("#main") };
 }

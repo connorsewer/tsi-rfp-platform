@@ -298,10 +298,11 @@ function check(run: ScenarioRun, c: Check): CheckResult {
     const linked = tools.filter((p) => nameOf(p) === OPEN && succeeded(p)).map((p) => ({ path: String(p.output?.path ?? ""), row: p.output?.row ?? null, card: typeof p.output?.card === "string" ? p.output.card : null }));
     const want = r(c.navigated);
     const row = c.row === undefined ? undefined : r(c.row);
-    // A card's title as its heading shows it, letter case aside.
-    const card = c.card?.toLowerCase();
+    // A card's title as its heading shows it, letter case and spacing aside, as the panel's button matches it.
+    const same = (t: string) => t.replace(/\s+/g, " ").trim().toLowerCase();
+    const card = c.card === undefined ? undefined : same(c.card);
     const said = linked.map((o) => (o.row ? `${o.path} (row ${o.row})` : o.card ? `${o.path} (card ${o.card})` : o.path)).join(", ");
-    const hit = linked.some((o) => samePage(o.path, want) && (row === undefined || o.row === row) && (card === undefined || o.card?.toLowerCase() === card));
+    const hit = linked.some((o) => samePage(o.path, want) && (row === undefined || o.row === row) && (card === undefined || (o.card !== null && same(o.card) === card)));
     return result("navigated", hit, `Linked ${said || "nothing"}; wanted ${want}${row === undefined ? "" : ` (row ${row})`}${c.card === undefined ? "" : ` (card ${c.card})`}.`);
   }
 

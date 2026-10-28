@@ -42,19 +42,21 @@ const cardOf = (id: string): HTMLElement | null => shownIn(`[aria-labelledby="${
 const TITLED = "card:";
 export const titledSpot = (title: string) => `${TITLED}${title}`;
 
+/** A title as compared: letter case and spacing aside (as the eval's `navigated` check does). */
 const plain = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+
+/** The heading a card shows: the first id it is labelled by. */
+const headingOf = (card: HTMLElement) => document.getElementById((card.getAttribute("aria-labelledby") ?? "").split(/\s+/)[0])?.textContent?.trim() || null;
 
 /** The card on screen whose heading reads the title, letter case and spacing aside. */
 function cardTitled(title: string): HTMLElement | null {
   const want = plain(title);
-  return [...document.querySelectorAll<HTMLElement>("[aria-labelledby]")].find((el) => el.getClientRects().length > 0 && plain(document.getElementById(el.getAttribute("aria-labelledby")!)?.textContent) === want) ?? null;
+  return [...document.querySelectorAll<HTMLElement>("#main section[aria-labelledby], #main div[aria-labelledby]")].find((el) => el.getClientRects().length > 0 && plain(headingOf(el)) === want) ?? null;
 }
 
 /** What a spot names on the page: a card by its title, or the row marked with the id, or the card whose heading has it. */
 const spotOf = (spot: string) => (spot.startsWith(TITLED) ? cardTitled(spot.slice(TITLED.length)) : (rowOf(spot) ?? cardOf(spot)));
 
-/** The heading a card shows, for the button that lights it. */
-const headingOf = (card: HTMLElement) => document.getElementById(card.getAttribute("aria-labelledby") ?? "")?.textContent?.trim() || null;
 
 /** The card a press on this page would light, by its heading: the one a spot names, or with none, the page's main act. Null for a row or a card not shown. */
 export function cardShown(spot: string | null): string | null {
