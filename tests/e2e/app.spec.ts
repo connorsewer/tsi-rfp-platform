@@ -147,11 +147,10 @@ test("Today's Ask field sends the person's words to Ask", async ({ page }) => {
   await expect(field).toBeVisible();
 });
 
-test("Ask's button to the page the person is on brings what it names into view", async ({ page }) => {
-  // A saved conversation, served by the test, whose answer points at Plan & assign twice: the page alone, and its Milestones card by `#`.
-  const conversation = "e2e-show-on-plan";
+/** A saved conversation, served by the test, whose answer points at Plan & assign: the page alone, its Milestones card by `#`, and a row it doesn't show. */
+async function askPointingAtPlan(page: Page, conversation: string) {
   const plan = `/rfps/${SGI}/plan`;
-  const open = (id: string, path: string) => ({ role: "assistant", part: { type: "tool-page_open", toolCallId: id, state: "output-available", input: { path }, output: { ok: true, path, page: "Plan & assign", row: null } } });
+  const open = (id: string, path: string, row: string | null = null) => ({ role: "assistant", part: { type: "tool-page_open", toolCallId: id, state: "output-available", input: { path }, output: { ok: true, path, page: "Plan & assign", row } } });
   await page.route(`**/api/ask?conversation=${conversation}*`, async (route) => {
     const base = await (await route.fetch({ url: `${E2E.baseURL}/api/ask` })).json();
     const at = "2026-10-28T13:30:00.000Z";
@@ -159,17 +158,21 @@ test("Ask's button to the page the person is on brings what it names into view",
       json: {
         ...base,
         conversation: { conversation_id: conversation, title: "Where is the tier set", scope: "rfp", rfp_id: SGI, marked_at: null, updated_at: at },
-        turns: [{ turn_id: "ask.e2e.1", status: "done", note: null, started_at: at, finished_at: at, replaces_turn_id: null, parts: [{ role: "user", part: { type: "text", text: "Where do I set the tier?" } }, open("c1", plan), open("c2", `${plan}#timeline-h`)] }],
+        turns: [{ turn_id: "ask.e2e.1", status: "done", note: null, started_at: at, finished_at: at, replaces_turn_id: null, parts: [{ role: "user", part: { type: "text", text: "Where do I set the tier?" } }, open("c1", plan), open("c2", `${plan}#timeline-h`), open("c3", plan, "no-such-row")] }],
         earlier: false,
         sources: {},
       },
     });
   });
-  await page.setViewportSize({ width: 1280, height: 600 });
   await visit(page, `${plan}?ask=${conversation}`);
-  const main = page.locator("#main");
   const shows = page.getByRole("button", { name: "Show on Plan & assign" });
-  await expect(shows).toHaveCount(2);
+  await expect(shows).toHaveCount(3);
+  return { shows, main: page.locator("#main") };
+}
+
+test("Ask's button to the page the person is on brings what it names into view", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  const { shows, main } = await askPointingAtPlan(page, "e2e-show-on-plan");
   const milestones = main.getByRole("heading", { name: "Milestones" });
 
   // Naming no row or card, it brings the page's main act into view, or with none (this RFP is past its tier), the page's first card.
@@ -183,6 +186,32 @@ test("Ask's button to the page the person is on brings what it names into view",
   await expect(milestones).not.toBeInViewport();
   await shows.nth(1).click();
   await expect(milestones).toBeInViewport();
+
+  // Naming a row the page doesn't show now, it says so rather than lighting something else.
+  await shows.nth(2).click();
+  await expect(page.getByText("It is not shown on this page now. If the list has a filter, clear it and press again.")).toBeVisible();
+});
+
+test("on a phone, what Ask's button names comes into view above the Ask sheet", async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 860 });
+  const { shows, main } = await askPointingAtPlan(page, "e2e-show-on-plan-phone");
+  const sheet = page.locator('aside[aria-label="Ask"]');
+  // The sheet is modal on a phone, so the page under it is out of the accessibility tree: the card is found by its heading's id.
+  const milestones = main.locator("#timeline-h");
+  await shows.nth(1).click();
+  await expect(async () => {
+    const card = (await milestones.boundingBox())!;
+    const top = (await sheet.boundingBox())!.y;
+    expect(card.y).toBeGreaterThanOrEqual(0);
+    expect(card.y + card.height).toBeLessThanOrEqual(top);
+    // Nothing of the page's own (the RFP's pinned tabs) covers it; only the sheet's backdrop is over it.
+    const over = await milestones.evaluate((h) => {
+      const r = h.getBoundingClientRect();
+      const hit = document.elementsFromPoint(r.left + 4, r.top + r.height / 2).find((e) => document.getElementById("main")!.contains(e));
+      return !!hit && h.contains(hit);
+    });
+    expect(over).toBe(true);
+  }).toPass();
 });
 
 test.describe("a review link, signed out", () => {

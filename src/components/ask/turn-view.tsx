@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { memo, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useZone } from "@/components/shell/zone";
 import type { CardView } from "@/lib/actions/cards";
@@ -591,6 +592,9 @@ function placeOf(pathname: string, search: string): string {
   return `${pathname}${q ? `?${q}` : ""}`;
 }
 
+/** A row or card Ask named that this page doesn't show now, most often because a filter hides it. */
+const NOT_SHOWN = "It is not shown on this page now. If the list has a filter, clear it and press again.";
+
 /** The card a link names after `#`, as the page spells the id. */
 function hashOf(url: URL): string {
   try {
@@ -604,8 +608,8 @@ function hashOf(url: URL): string {
  * The page Ask pointed at, for the person to press. The conversation stays open beside it.
  * The press lights the row Ask named, or the card its link names by `#`, once the page is there.
  * On that page already, it reads "Show on" and only brings that row or card into view and lights
- * it; naming neither, it lights the page's main act, so the press is never a link to where the
- * person already is.
+ * it, or says it isn't shown now; naming neither, it lights the page's main act, so the press is
+ * never a link to where the person already is.
  */
 function OpenLink({ href, page, row }: { href: string; page: string; row: string | null }) {
   const [ask] = useQueryState("ask");
@@ -616,7 +620,7 @@ function OpenLink({ href, page, row }: { href: string; page: string; row: string
   const spot = row ?? (hashOf(url) || null);
   if (here)
     return (
-      <Button size="sm" variant="outline" onClick={() => (spot ? land(spot) : landMain())} className="self-start">
+      <Button size="sm" variant="outline" onClick={() => (spot ? land(spot, () => toast(NOT_SHOWN)) : landMain())} className="self-start">
         Show on {page}
       </Button>
     );

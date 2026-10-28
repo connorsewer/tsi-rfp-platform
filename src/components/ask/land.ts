@@ -66,7 +66,60 @@ function fade(el: HTMLElement) {
   el.addEventListener("animationend", () => el.classList.remove("animate-land"), { once: true });
 }
 
-const scrollTo = (el: HTMLElement) => el.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
+/** Ask is open as a sheet over the page's lower part (a phone): the full width, starting part way down. */
+function askIsSheet(): boolean {
+  const r = shownIn('aside[aria-label="Ask"]')?.getBoundingClientRect();
+  return !!r && r.top > 0 && r.top < window.innerHeight && r.left < 1 && r.width >= window.innerWidth - 1;
+}
+
+/** The nearest ancestor that scrolls the page, else the window's own. */
+function scrollerOf(el: HTMLElement): HTMLElement {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const y = getComputedStyle(p).overflowY;
+    if ((y === "auto" || y === "scroll") && p.scrollHeight > p.clientHeight) return p;
+  }
+  return document.documentElement;
+}
+
+/** Where the page's view starts: the scroller's top, under the bars its scroll padding keeps rows clear of (the RFP's tabs on a phone). */
+function viewTop(scroller: HTMLElement): number {
+  const top = scroller === document.documentElement ? 0 : Math.max(0, scroller.getBoundingClientRect().top);
+  return top + (parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0);
+}
+
+/** Scrollers given room at their foot so their last card can rise above the sheet, and the padding each had before. */
+const lifted = new Map<HTMLElement, string>();
+let liftWatch = 0;
+
+/** Gives a scroller `px` more room at its foot, taken off again once Ask is no longer a sheet. */
+function lift(scroller: HTMLElement, px: number) {
+  const pad = scroller === document.documentElement ? document.body : scroller;
+  if (!lifted.has(pad)) lifted.set(pad, pad.style.paddingBottom);
+  pad.style.paddingBottom = `${parseFloat(getComputedStyle(pad).paddingBottom) + px}px`;
+  if (liftWatch) return;
+  liftWatch = window.setInterval(() => {
+    if (askIsSheet()) return;
+    for (const [el, was] of lifted) el.style.paddingBottom = was;
+    lifted.clear();
+    window.clearInterval(liftWatch);
+    liftWatch = 0;
+  }, 500);
+}
+
+/**
+ * Brings a row or card into view, to the nearest edge. With Ask a sheet over the page's lower part (a phone), the
+ * nearest edge is behind the sheet, so it goes to the top of the page's view instead, above the sheet, with room
+ * made at the page's foot when it is near the end.
+ */
+function scrollTo(el: HTMLElement) {
+  const behavior = reduced() ? "auto" : "smooth";
+  if (!askIsSheet()) return el.scrollIntoView({ block: "nearest", behavior });
+  const scroller = scrollerOf(el);
+  const by = el.getBoundingClientRect().top - viewTop(scroller) - 8;
+  const room = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+  if (by > room) lift(scroller, Math.ceil(by - room));
+  scroller.scrollBy({ top: by, behavior });
+}
 
 /** Calls `then` with the row once it is on the page, looking each frame for a while; `missed` if it never comes. */
 function whenMounted(id: string, then: (el: HTMLElement) => void, missed: () => void = () => {}): () => void {
@@ -82,15 +135,15 @@ function whenMounted(id: string, then: (el: HTMLElement) => void, missed: () => 
   return () => cancelAnimationFrame(frame);
 }
 
-/** A press lights its row on this page: brought into view if it isn't, then the fade. A row or card that never shows lights the page's main act instead, so the press is never nothing. */
-export function land(id: string) {
+/** A press lights its row on this page: brought into view if it isn't, then the fade; `missed` if it never shows. */
+export function land(id: string, missed?: () => void) {
   whenMounted(
     id,
     (el) => {
       scrollTo(el);
       fade(el);
     },
-    landMain,
+    missed,
   );
 }
 
