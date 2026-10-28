@@ -64,7 +64,7 @@ export type Piece =
   | { kind: "block-says"; says: string }
   | { kind: "block-waiting" }
   | { kind: "refused"; says: string }
-  | { kind: "open"; href: string; page: string; row: string | null; card: string | null };
+  | { kind: "open"; href: string; page: string; row: string | null; card: string | null; rfp: string | null };
 
 /**
  * An act the app refused, as the app said it. The model reads the same sentence and says
@@ -77,11 +77,11 @@ function refusedOf(p: ToolPart): string | null {
 }
 
 /** A page Ask points at is a link for the person to press, named by its title, with the row it lights there. Ask never moves the page itself. */
-function openOf(p: ToolPart): { href: string; page: string; row: string | null; card: string | null } | null {
-  const o = p.output as { ok?: unknown; path?: unknown; page?: unknown; row?: unknown; card?: unknown } | undefined;
+function openOf(p: ToolPart): { href: string; page: string; row: string | null; card: string | null; rfp: string | null } | null {
+  const o = p.output as { ok?: unknown; path?: unknown; page?: unknown; row?: unknown; card?: unknown; rfp?: unknown } | undefined;
   const href = p.state === "output-available" && o?.ok && typeof o.path === "string" ? appHref(o.path) : null;
   const text = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
-  return href && typeof o?.page === "string" && o.page ? { href, page: o.page, row: text(o.row), card: text(o.card) } : null;
+  return href && typeof o?.page === "string" && o.page ? { href, page: o.page, row: text(o.row), card: text(o.card), rfp: text(o.rfp) } : null;
 }
 
 /** Each source's number, by where the turn first cites it, so a source cited again keeps its number. */
@@ -299,7 +299,7 @@ export const TurnView = memo(function TurnView({
             {piece.says}
           </p>
         ) : piece.kind === "open" ? (
-          <OpenLink key={i} href={piece.href} page={piece.page} row={piece.row} card={piece.card} />
+          <OpenLink key={i} href={piece.href} page={piece.page} row={piece.row} card={piece.card} rfp={piece.rfp} />
         ) : (
           <ClarifyView key={i} q={piece.q} latest={mine && latest} idle={idle} answered={answered} send={actions.send} />
         ),
@@ -614,7 +614,7 @@ function hashOf(url: URL): string {
  * already is. D-330: its words name what it shows ("Show “Milestones”"), so two buttons to one
  * page read apart.
  */
-function OpenLink({ href, page, row, card }: { href: string; page: string; row: string | null; card: string | null }) {
+function OpenLink({ href, page, row, card, rfp }: { href: string; page: string; row: string | null; card: string | null; rfp: string | null }) {
   const [ask] = useQueryState("ask");
   const pathname = usePathname();
   const search = useSearchParams();
@@ -644,7 +644,7 @@ function OpenLink({ href, page, row, card }: { href: string; page: string; row: 
   if (here) {
     const named = row ? null : (heading ?? card);
     return (
-      <Button size="sm" variant="outline" onClick={() => (spot ? land(spot, () => toast(notShown(!!row, card))) : landMain())} className="self-start">
+      <Button size="sm" variant="outline" onClick={() => (spot ? land(spot, () => toast(notShown(!!row, card))) : landMain())} className="h-auto min-h-7 max-w-full self-start py-1 text-left whitespace-normal">
         {named ? `Show “${named}”` : row ? "Show the row" : `Show on ${page}`}
       </Button>
     );
@@ -655,12 +655,15 @@ function OpenLink({ href, page, row, card }: { href: string; page: string; row: 
       variant="outline"
       render={<Link href={keepAsk(href, ask)} onClick={() => spot && landAfter(href, spot)} />}
       nativeButton={false}
-      className="self-start"
+      className="h-auto min-h-7 max-w-full self-start py-1 text-left whitespace-normal"
     >
-      {card && !row ? `Open “${card}” on ${page}` : `Open ${page}`}
+      {`${card && !row ? `Open “${card}” on ${page}` : `Open ${page}`}${rfp && rfpIn(url.pathname) !== rfpIn(pathname) ? ` for ${rfp}` : ""}`}
     </Button>
   );
 }
+
+/** The RFP a path is under (`/rfps/<id>/…`), so a button to another RFP's page names that RFP (D-330). */
+const rfpIn = (pathname: string) => /^\/rfps\/([^/?#]+)/.exec(pathname)?.[1] ?? null;
 
 /** A Word copy Ask handed the person: their own click downloads it, through the route, under their session. */
 function WordLink({ copy }: { copy: WordCopy }) {

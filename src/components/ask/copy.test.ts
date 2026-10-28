@@ -47,7 +47,7 @@ describe("Copy the answer", () => {
     const shown: Piece[] = [
       { kind: "text", text: "Done.", cited: new Set() },
       { kind: "refused", says: "Only the RFP owner can assign tiers." },
-      { kind: "open", href: "/rfps/r1/plan", page: "Plan & assign", row: null, card: null },
+      { kind: "open", href: "/rfps/r1/plan", page: "Plan & assign", row: null, card: null, rfp: null },
       { kind: "download", href: "/api/x", label: "Word copy", holds: "3 sections" } as Piece,
       { kind: "block-waiting" },
     ];
