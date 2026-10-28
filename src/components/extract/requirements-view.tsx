@@ -369,7 +369,7 @@ export function RequirementsView({
         (!p.file || r.file === p.file) &&
         (!p.owner || (p.owner === NO_OWNER ? !r.owner : r.owner?.id === p.owner)) &&
         (!p.gate || gateOrigin(r) === p.gate) &&
-        words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
+        words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
     );
   }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.gate, p.q]);
   // D-235: the people who own a row on this RFP, A to Z, for the Owner filter.
