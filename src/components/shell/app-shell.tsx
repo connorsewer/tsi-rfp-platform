@@ -589,7 +589,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
           >
             <SheetTitle className="sr-only">{tabs.find((t) => t.id === shown)?.label ?? "Evidence"}</SheetTitle>
             {!wide && (
-              <div {...sheetDrag.handle} className="shrink-0 touch-none py-1.5">
+              <div {...sheetDrag.handle} className="flex h-11 shrink-0 touch-none items-center">
                 <span aria-hidden className="mx-auto block h-1 w-9 rounded-full bg-border-strong" />
               </div>
             )}
