@@ -161,7 +161,8 @@ export default async function WriteAnswersPage({
             className="px-0"
             title="Nothing waiting for approval."
             body={todraft ? `${notDrafted(todraft)}.` : undefined}
-            action={todraft ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
+            // Drafting is Draft's work: the link goes there, not to a To approve list filtered to drafts.
+            action={todraft ? <TextLink href={`/rfps/${rfp_id}/drafting?filter=todraft`}>Go to Draft</TextLink> : undefined}
           />
         )}
       </div>

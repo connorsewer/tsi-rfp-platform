@@ -82,13 +82,15 @@ export function AuthorizationForm({
   methodWords?: string | null;
   unmet: Array<{ label: string; detail: string }>;
   checksum: string;
-  files: string[];
+  /** What the authorization covers, each with its export time already in words (null for an exhibit, which no export makes). */
+  files: Array<{ name: string; exportedAt: string | null }>;
   submit: Submit;
 }) {
   const ids = useId();
   const [method, setMethod] = useState("");
   const [version, setVersion] = useState("v1");
-  const [conditions, setConditions] = useState("");
+  // One line per unmet item, so each condition names the item it is for.
+  const [conditions, setConditions] = useState(() => conditionLines(unmet));
   const [rationale, setRationale] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(
@@ -108,9 +110,13 @@ export function AuthorizationForm({
       },
     },
   );
+  const written = writtenConditions(conditions);
+  const leftEmpty = emptyConditionLine(conditions, unmet);
   const missing = !method
     ? "Choose how it's being submitted."
-    : unmet.length > 0 && !conditions.trim()
+    : leftEmpty
+      ? `In Conditions, write who agreed to "${leftEmpty}" and how, or delete its line.`
+      : unmet.length > 0 && !written
       ? `Write a condition for the ${unmet.length === 1 ? "unmet item" : `${unmet.length} unmet items`}.`
       : !rationale.trim()
         ? "Say why it's ready."
@@ -127,7 +133,7 @@ export function AuthorizationForm({
         const fd = new FormData();
         fd.set("submission_method", method);
         fd.set("package_version", version.trim() || "v1");
-        fd.set("conditions", conditions);
+        fd.set("conditions", written);
         fd.set("rationale", rationale.trim());
         run(fd, setError);
       }}
@@ -148,16 +154,28 @@ export function AuthorizationForm({
             </ul>
           </>
         )}
-        <p className="text-muted-foreground">
-          {/* The fingerprint an auditor matches against the files sent; the first 16 characters, in the line's own type. Before an export there is nothing to take it over. */}
-          {files.length === 0 ? (
-            "Nothing exported yet."
-          ) : (
-            <>
-              Package fingerprint <span className="text-foreground tabular-nums">{checksum.slice(0, 16)}</span>, taken over {files.join(", ")}.
-            </>
-          )}
-        </p>
+        {/* What the press covers, at the point of decision: the files and when each was exported, under the version typed below. */}
+        {files.length === 0 ? (
+          <p className="text-muted-foreground">Nothing is exported yet, so this authorization covers no files.</p>
+        ) : (
+          <>
+            <p>
+              Package {version.trim() || "v1"} covers {files.length === 1 ? "1 file" : `${files.length} files`}:
+            </p>
+            <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
+              {files.map((f) => (
+                <li key={f.name} className="min-w-0 text-pretty">
+                  <span className="break-all">{f.name}</span>
+                  <span className="text-muted-foreground">{f.exportedAt ? `, exported ${f.exportedAt}` : ", exhibit sent with the Word document"}</span>
+                </li>
+              ))}
+            </ul>
+            {/* The fingerprint an auditor matches against the files sent; the first 16 characters, in the line's own type. */}
+            <p className="text-muted-foreground">
+              Package fingerprint <span className="text-foreground tabular-nums">{checksum.slice(0, 16)}</span>
+            </p>
+          </>
+        )}
       </div>
       <div className="flex flex-wrap items-start gap-x-4 gap-y-4">
         <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1.5">
@@ -185,7 +203,7 @@ export function AuthorizationForm({
         id={`${ids}-conditions`}
         name="conditions"
         title={unmet.length > 0 ? "Conditions" : <>Conditions <Optional /></>}
-        help={unmet.length > 0 ? "One per line. A condition is the only way past an unmet item, and it stays on the record." : "One per line. They stay on the record."}
+        help={unmet.length > 0 ? "One line for each unmet item: after its name, write who agreed to it and how. A condition is the only way past an unmet item, and it stays on the record." : "One per line. They stay on the record."}
         value={conditions}
         onChange={setConditions}
         placeholder="Who agreed to each unmet item, and how"
@@ -197,9 +215,33 @@ export function AuthorizationForm({
           Readiness still has blocking items. To authorize anyway, write a condition for each in Conditions.
         </p>
       )}
-      <ActFooter act="Authorize submission" primary={primary} variant={unmet.length > 0 ? "secondary" : undefined} actorName={actorName} note=", for this exact package. You submit it yourself." pending={pending} missing={missing} error={error} />
+      <ActFooter act="Authorize submission" primary={primary} variant={unmet.length > 0 ? "secondary" : undefined} actorName={actorName} note={files.length === 0 ? ", for a package with no files yet. You submit it yourself." : ", for the files listed above. You submit it yourself."} pending={pending} missing={missing} error={error} />
     </form>
   );
+}
+
+/** Conditions starts with one "Item:" line per unmet item. */
+function conditionLines(unmet: Array<{ label: string }>): string {
+  return unmet.map((u) => `${u.label}: `).join("\n");
+}
+
+/** An unmet item's own line still holding only its name, or null. */
+function emptyConditionLine(conditions: string, unmet: Array<{ label: string }>): string | null {
+  const labels = new Set(unmet.map((u) => u.label));
+  for (const line of conditions.split("\n")) {
+    const m = /^(.+):\s*$/.exec(line.trim());
+    if (m && labels.has(m[1])) return m[1];
+  }
+  return null;
+}
+
+/** The conditions as sent: blank lines out, and a line that is only an item's name (one that was met since the form opened). */
+function writtenConditions(conditions: string): string {
+  return conditions
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !/^[^:]+:$/.test(l))
+    .join("\n");
 }
 
 /** submit.md "Record the receipt": proof it landed, from wherever the person submitted. */

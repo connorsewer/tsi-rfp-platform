@@ -32,6 +32,22 @@ export function questionApproval(db: Db, rfp_id: string): { questions: number; u
   return { questions: questions.length, unapproved: questions.filter((q) => !approved.has(q.id) && !(q.type === "file_upload" && filled.has(q.id))).length };
 }
 
+/**
+ * The questions with no draft yet, counted the way Draft's list counts "to draft" (filterOf): no
+ * answer or one not started, and a File upload question with an empty slot. Final QA's gate names
+ * this count when it is above zero, so its link goes to Draft, not to an empty To approve.
+ */
+export function questionsNotDrafted(db: Db, rfp_id: string): number {
+  const questions = db
+    .select({ id: requirements.requirement_id, type: requirements.response_type })
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
+    .all();
+  const latest = latestResponses(db, rfp_id);
+  const filled = tiedRequirementIds(db, rfp_id);
+  return questions.filter((q) => (q.type === "file_upload" ? !filled.has(q.id) : !latest.has(q.id) || latest.get(q.id)!.status === "not_started")).length;
+}
+
 /** Final QA can start from here: drafting and the review states before it. */
 const STARTABLE: readonly RfpLifecycleState[] = ["drafting", "owner_review", "domain_review"];
 /** A sign-off counts from final QA on. */
