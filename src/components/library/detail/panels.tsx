@@ -616,7 +616,7 @@ export function EntryNotices({
           Through a review link, {shortDate(verdict.at)}: {verdictLine(verdict)}
           {verdict.version && verdict.version !== item.version ? ` The entry is now at version ${item.version}.` : ""}{" "}
           {expertHold(item.metadata as Record<string, unknown> | null) ? "Drafts leave it out until the owner records a decision." : "Nothing changes until the owner records a decision."}{" "}
-          <TextLink href="?decide=1" scroll={false}>
+          <TextLink inline href="?decide=1" scroll={false}>
             Record it
           </TextLink>
         </p>
