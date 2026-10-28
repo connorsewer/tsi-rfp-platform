@@ -94,6 +94,8 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
   const verb = emailOn ? "Email" : "Make";
   const gates = rows.length === 1 ? "1 gate" : `${rows.length} gates`;
   const title = `${gates === "1 gate" ? "Ask an expert about a gate" : `Ask experts about ${gates}`}`;
+  // Written out whole, so the help can name the button as it shows (lib/tour/labels.test.ts).
+  const open1 = emailOn ? (rows.length === 1 ? "Email link for 1 gate" : `Email links for ${rows.length} gates`) : rows.length === 1 ? "Make link for 1 gate" : `Make links for ${rows.length} gates`;
   const press = byPerson.size === 1 ? `${verb} link for ${nameOf([...byPerson.keys()][0])}` : byPerson.size > 1 ? `${verb} ${byPerson.size} links` : `${verb} links`;
   const options = people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }));
   const submit = () => {
@@ -130,7 +132,7 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
             setOpen(true);
           }}
         >
-          {verb} {rows.length === 1 ? "link for 1 gate" : `links for ${rows.length} gates`}
+          {open1}
         </Button>
       )}
       <Dialog open={open} onOpenChange={close}>
