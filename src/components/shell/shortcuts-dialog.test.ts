@@ -44,4 +44,18 @@ describe("the shortcuts sheet", () => {
       { title: "Everywhere", keys: [["[", "Collapse or expand the rail"], ["]", "Move into the panel on the right, or back to the page"]] },
     ]);
   });
+
+  // WCAG 2.1.4: with single keys off, the sheet lists only what still works, so ⌘/ stays for the sheet itself.
+  it("leaves single keys out when they are turned off", () => {
+    const entries = [
+      entry({ keys: "? | mod+/", label: "The keys that work on this page", group: "Everywhere", layer: "global" }),
+      entry({ keys: "g t", label: "Go to Today", group: "Everywhere", layer: "global" }),
+      entry({ keys: "j", label: "Next section", group: "This page", layer: "page" }),
+      entry({ keys: "escape", label: "Leave editing", group: "This page", layer: "page" }),
+    ];
+    expect(liveGroups(entries, false)).toEqual([
+      { title: "This page", keys: [["Esc", "Leave editing"]] },
+      { title: "Everywhere", keys: [["⌘/", "The keys that work on this page"]] },
+    ]);
+  });
 });

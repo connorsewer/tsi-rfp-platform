@@ -332,9 +332,10 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
               className="flex flex-col gap-1 border-b border-border py-3 text-table outline-none transition-colors duration-(--dur-1) hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2"
             >
               <span className="truncate">{r.short_name}</span>
-              <span className="truncate text-meta text-muted-foreground">
-                {r.issuer_name}
-                {r.submission_deadline ? ` · ${dueInLabel(r.submission_deadline, now, r.submission_timezone)}` : ""}
+              {/* The due words lead and never cut; only the buyer's name gives way on a narrow screen. */}
+              <span className="flex min-w-0 gap-1 text-meta text-muted-foreground">
+                {r.submission_deadline && <span className="shrink-0 whitespace-nowrap">{dueInLabel(r.submission_deadline, now, r.submission_timezone)} ·</span>}
+                <span className="min-w-0 truncate">{r.issuer_name}</span>
               </span>
               <span className="flex min-w-0 items-center gap-2">
                 <LifecyclePill state={r.lifecycle_state} className="shrink-0" />

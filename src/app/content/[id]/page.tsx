@@ -164,7 +164,8 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
     <PageFrame>
       <PageHeader
         title={
-          <span className="line-clamp-3 @2xl:line-clamp-2" title={item.title}>
+          // The whole question, never clamped: this page is the one place it is read in full.
+          <span className="text-pretty">
             {/* The area prefix quiet, as in the list and the preview (D-258). */}
             {heading.prefix && <span className="font-normal text-tertiary">{heading.prefix} · </span>}
             {heading.question}

@@ -379,7 +379,8 @@ export function ReviewEntry({
                             icon={trust.icon}
                           />
                         )}
-                        <span className="line-clamp-4 text-pretty whitespace-pre-line text-muted-foreground">
+                        {/* Whole, never clamped: a source the answer does not cite has no sheet to read the rest in. */}
+                        <span className="text-pretty whitespace-pre-line text-muted-foreground">
                           {s.excerpt}
                         </span>
                       </span>

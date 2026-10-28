@@ -662,14 +662,16 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                   variant="secondary"
                   size="sm"
                   pending={drafting || summaryDraft.running}
-                  disabled={dirty || (!!summaryDraft.why && !summaryDraft.running)}
-                  onClick={() =>
+                  disabled={dirty}
+                  onClick={() => {
+                    // Acts are never disabled: while drafting cannot run yet, the press says why beside the button.
+                    if (summaryDraft.why && !summaryDraft.running) return setDraftError(summaryDraft.why);
                     startDrafting(async () => {
                       const r = await redraft(rfpId);
                       setDraftError(r.ok ? null : r.message);
                       if (r.ok) router.refresh();
-                    })
-                  }
+                    });
+                  }}
                 >
                   {summaryDraft.running ? "Drafting…" : summaryDraft.writer === "signet" ? "Redraft from the answers" : "Draft from the answers"}
                 </Button>
@@ -691,11 +693,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                   </button>
                 )}
                 </div>
-                <p className="text-meta text-pretty text-muted-foreground">
+                {/* After a press the reason shows as the error beside the button, so it is not said twice. */}
+                {!(summaryDraft.why && draftError === summaryDraft.why) && <p className="text-meta text-pretty text-muted-foreground">
                   {summaryDraft.running
                     ? "Signet is drafting the summary from the answers. It shows above when it's done."
                     : (summaryDraft.why ?? `Charged to you. ${summaryDraft.writer === "signet" ? "It replaces Signet's draft above." : "It fills the lead and summary above."}`)}
-                </p>
+                </p>}
                 {(draftError ?? (summaryDraft.last && !summaryDraft.last.ok ? summaryDraft.last.message : null)) && <FormError>{draftError ?? summaryDraft.last!.message}</FormError>}
               </div>
             )}
