@@ -21,6 +21,7 @@ import { isActionRefusal } from "./refusal";
 import { serverAction } from "./server";
 
 const addTask = serverAction("plan_add_task", (rfp_id: string, title: string, due: string) => ({ rfp_id, title, due }));
+const confirmList = serverAction("rfp_requirements_confirm", (rfp_id: string, package_item_id: string) => ({ rfp_id, package_item_id }));
 const setQuestions = serverAction("plan_set_kickoff_questions", (_rfp_id: string, questions: { id: string | null; text: string }[]) => ({ questions }));
 
 function rfp(lifecycle_state: "drafting" | "won_closed") {
@@ -48,6 +49,13 @@ describe("serverAction", () => {
     const rfp_id = rfp("won_closed");
     const r = await addTask(rfp_id, "Book the courier", "2026-11-18");
     expect(r).toMatchObject({ ok: false, code: "rfp_closed" });
+    expect(isActionRefusal(r)).toBe(true);
+    expect(jar.refreshed).toEqual([]);
+  });
+
+  it("sends no fresh page when the act itself refuses, so a filter picked meanwhile stays (#816)", async () => {
+    const r = await confirmList(rfp("drafting"), "no-such-file");
+    expect(r).toMatchObject({ ok: false });
     expect(isActionRefusal(r)).toBe(true);
     expect(jar.refreshed).toEqual([]);
   });

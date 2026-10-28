@@ -109,18 +109,12 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   await expect(page.getByText("the kinds of 10 rows still need confirming")).toBeVisible();
   // A press that lands before the page wakes does nothing, so press until the filter takes (the button then reads "Show every row").
   // A press that took but answers slowly has already turned the button, so press only while it still reads "10 to confirm kind".
-  // Filtering adds the "Showing … only · Show every file" line above the list. On a slow runner a row click aimed
-  // before that line drew landed on "Show every file" and cleared the filter (CI trace, 27 Oct), so each round waits
-  // for the line, and puts the filter back if anything cleared it.
-  const filtered = async () =>
-    expect(async () => {
-      const filter = page.getByRole("button", { name: / to confirm kind$/ });
-      if (await filter.isVisible()) await filter.click({ timeout: 1_000 });
-      await expect(page.getByRole("button", { name: "Show every row" })).toBeVisible({ timeout: 2_000 });
-      await expect(page.getByRole("button", { name: "Show every file" })).toBeVisible({ timeout: 2_000 });
-    }).toPass();
+  const filter = page.getByRole("button", { name: "10 to confirm kind" });
+  await expect(async () => {
+    if (await filter.isVisible()) await filter.click({ timeout: 1_000 });
+    await expect(page.getByRole("button", { name: "Show every row" })).toBeVisible({ timeout: 2_000 });
+  }).toPass();
   for (let left = 10; left > 0; left--) {
-    await filtered();
     await page.locator("tbody tr").first().click();
     await page.getByRole("group", { name: "Settle the kind" }).getByRole("button").first().click();
     await expect(page.getByText(left > 1 ? `Confirm the ${left - 1} kind` : "Check the rows against the RFP's pages, then confirm.")).toBeVisible();

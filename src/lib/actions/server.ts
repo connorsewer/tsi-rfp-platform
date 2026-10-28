@@ -4,7 +4,7 @@ import type { z } from "zod";
 import { superAdmin, writer } from "@/lib/shell/me";
 import { refreshOf, runAction, type ActionDef, type Who } from "./define";
 import type { PrincipalResult } from "./principal";
-import type { ActionRefusal } from "./refusal";
+import { isActionRefusal, type ActionRefusal } from "./refusal";
 import { REGISTRY, type ActionName, type Registry } from "./registry";
 
 /**
@@ -36,11 +36,11 @@ export function serverAction<N extends ActionName, A extends unknown[]>(name: N,
   return async (...args: A): Promise<ResultOf<N> | ActionRefusal> => {
     const who = await principalFromRequest(def.who, def.name);
     if (!who.ok) return who;
-    const result = await runAction(def, who.principal, toInput(...args), {
-      ran: (input) => {
-        for (const path of refreshOf(def, input)) revalidatePath(path, "layout");
-      },
-    });
+    let ran: { input: unknown } | undefined;
+    const result = await runAction(def, who.principal, toInput(...args), { ran: (input) => (ran = { input }) });
+    // A refused act changed nothing, so the page is not sent again. A refresh here was applied by the browser at the
+    // address from before the press, which dropped any filter chosen while the act was on its way (Requirements, #816).
+    if (ran && !isActionRefusal(result)) for (const path of refreshOf(def, ran.input)) revalidatePath(path, "layout");
     return result as ResultOf<N> | ActionRefusal;
   };
 }
