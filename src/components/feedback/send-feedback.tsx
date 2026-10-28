@@ -142,7 +142,7 @@ export function SendFeedback() {
   return (
     <>
       <Tip text="Tell the team something's broken, or what you'd like">
-        <Button type="button" variant="ghost" size="sm" pending={taking} onClick={() => void start()} aria-label="Send feedback" className={cn(HIT_AREA, "pointer-coarse:h-7")}>
+        <Button type="button" variant="ghost" size="sm" pending={taking} onClick={() => void start()} aria-label="Send feedback" className={cn(HIT_AREA, "pointer-coarse:h-7 pointer-coarse:min-h-0")}>
           <MessageSquarePlus aria-hidden />
           <span className="hidden md:inline">Feedback</span>
         </Button>

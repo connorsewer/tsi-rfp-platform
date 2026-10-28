@@ -1,6 +1,5 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
-import { HIT_Y } from "@/components/ui/hit-area"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
@@ -22,7 +21,7 @@ const variants = cva(
         destructive: SECONDARY,
         link: "text-link underline-offset-2 hover:underline",
       },
-            size: {
+      size: {
         default:
           "h-(--control-h) gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         xs: "h-6 gap-1 rounded-sm px-2 text-control in-data-[slot=button-group]:rounded-sm has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
@@ -37,13 +36,12 @@ const variants = cva(
       },
     },
     /**
-     * On a touch screen every size is 44 px tall (the default through --control-h; sm and lg by a minimum, so a
-     * caller's h-auto still wraps) and an icon button 44 px square; xs keeps its look with a 44 px tall press area.
-     * A link-look button sits in a line of text, so it keeps its size there.
+     * On a touch screen every size but xs is 44 px tall (the default through --control-h; sm and lg by a minimum, so a
+     * caller's h-auto still wraps) and an icon button 44 px square. A link-look button sits in a line of text, so it keeps
+     * its size there. xs stays 24 px: it sits in tight rows, where a taller press area would reach the next row.
      */
     compoundVariants: [
       { variant: ["default", "secondary", "outline", "ghost", "destructive"], size: ["sm", "lg"], class: "pointer-coarse:min-h-11" },
-      { variant: ["default", "secondary", "outline", "ghost", "destructive"], size: "xs", class: HIT_Y },
     ],
     defaultVariants: {
       variant: "default",

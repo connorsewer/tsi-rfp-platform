@@ -79,7 +79,7 @@ export function ComplianceMatrix({
           </button>
         )}
       </details>
-      <a href={downloadHref} className={cn(LINK_ALONE, "absolute top-2 right-0 text-meta")}>
+      <a href={downloadHref} className={cn(LINK_ALONE, "absolute top-2 right-0 text-meta pointer-coarse:after:hidden")}>
         Download .xlsx
       </a>
     </div>
