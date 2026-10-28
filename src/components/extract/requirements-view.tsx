@@ -40,7 +40,7 @@ import { CheckCoverageInMore, coverageWords, LibraryCoverage, LibraryMark, Libra
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
 import { gateFormProps } from "@/lib/extract/gate-choices";
-import { AddArtifact, AssignPickedTo, GateCategory, JoinPicked, JoinWithNext, MakeGate, MarkPickedAs, MovePicked, RemoveRequirement, RequirementDialog, SplitRow, TakeOffGate } from "./requirement-edit";
+import { AddArtifact, AssignPickedTo, GateCategory, JoinPicked, JoinWithNext, MakeGate, MarkPicked, MovePicked, RemoveRequirement, RequirementDialog, SplitRow, TakeOffGate } from "./requirement-edit";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
 import { ConfirmPlaces, PlaceLine, PlaceMark } from "./answer-place";
@@ -73,6 +73,8 @@ export interface EditActs {
   addArtifact: Act;
   /** Several rows' kind at once. */
   kinds: Act;
+  /** D-306: How required on the picked rows. */
+  levels?: Act;
   /** D-174: the row below joined into this one. */
   join: Act;
   /** D-262: one row cut in two at a word, in its own words. */
@@ -672,9 +674,9 @@ export function RequirementsView({
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
             {edit.moveRows && <MovePicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} move={edit.moveRows} unmove={edit.unmoveRows} onDone={() => setPicked(new Set())} />}
             {picked.size > 1 && edit.joinRows && <JoinPicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} join={edit.joinRows} unjoin={edit.unjoinRows} onDone={() => setPicked(new Set())} />}
-            {/* Mark as leads on a narrow page, where the rest of the bar scrolls sideways. */}
+            {/* Mark as and How required lead on a narrow page, where the rest of the bar scrolls sideways. */}
             <span className="order-first shrink-0 @2xl:order-last">
-              <MarkPickedAs rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level }))} change={edit.kinds} onDone={() => setPicked(new Set())} />
+              <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory }))} change={edit.kinds} setLevels={edit.levels} onDone={() => setPicked(new Set())} />
             </span>
           </span>
           )}

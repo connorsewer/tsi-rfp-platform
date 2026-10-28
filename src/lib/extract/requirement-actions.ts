@@ -11,7 +11,7 @@ import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
 import { unjoinRows, unsplitRow } from "./requirement-undo";
 import { MOVE_MOST, moveRequirements, unmoveRequirements } from "./move";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
@@ -391,6 +391,28 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => changeRequirementKinds(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-306: several rows' "How required" at once, from the pick bar's How required menu. Mandatory
+   * decides the Submit compliance matrix and what blocks Submit, so Ask puts it on a card a person presses.
+   */
+  requirement_set_levels: defineAction({
+    name: "requirement_set_levels",
+    title: "Set How required on requirements",
+    describe: "Sets How required on several requirements at once; Mandatory rows are the ones the Submit compliance matrix checks, so a person confirms it.",
+    class: "show",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page."),
+      mandatory_level: z.enum(MANDATORY_LEVEL).describe(`How required they are: one of ${MANDATORY_LEVEL.join(", ")}.`),
+    }),
+    preview: (i, { db }) => P.levelsPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => changeRequirementLevels(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /**
