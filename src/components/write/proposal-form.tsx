@@ -664,11 +664,13 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                   variant="secondary"
                   size="sm"
                   pending={drafting || summaryDraft.running}
-                  disabled={dirty}
                   onClick={() => {
                     // Acts are never disabled: while drafting cannot run yet, the press says why beside the button.
-                    if (summaryDraft.why && !summaryDraft.running) return setWhyPressed(true);
+                    if (summaryDraft.running) return;
+                    if (summaryDraft.why) return setWhyPressed(true);
                     startDrafting(async () => {
+                      // Other fields changed on the page are saved first, as Continue to Export does.
+                      if (dirty && !(await persist())) return;
                       const r = await redraft(rfpId);
                       setDraftError(r.ok ? null : r.message);
                       if (r.ok) router.refresh();

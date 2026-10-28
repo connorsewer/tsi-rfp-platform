@@ -184,7 +184,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
       />
       {/* A paragraph-long question is cut in the heading; the whole of it opens here, by keyboard too. */}
       {item.title.length > LONG_QUESTION && (
-        <details className="group/q -mt-2 max-w-measure text-table">
+        <details className="group/q -mt-5 max-w-measure text-table">
           <summary className={cn(LINK_ALONE, "w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
             <span className="group-open/q:hidden">Show the whole question</span>
             <span className="hidden group-open/q:inline">Hide the whole question</span>
