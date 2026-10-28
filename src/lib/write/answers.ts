@@ -11,6 +11,7 @@ import { routingFor } from "@/lib/draft/confidence";
 import { policy } from "@/config/policy";
 import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/lib/tsi/governance-map";
+import { withCurrentProof } from "@/lib/governance/registry";
 import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
@@ -183,7 +184,8 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       status: item.status,
       response_text: item.response_text,
       claims: item.claims,
-      flags: item.governance_flags as GovernanceFlag[],
+      // The registry's proof word now, not the one stored when the answer was checked, so Checks and Facts agree.
+      flags: withCurrentProof(db)(item.governance_flags as GovernanceFlag[]),
       confidence: item.confidence_profile ?? null,
       unsupported_inferences: item.unsupported_inferences,
       edited_by: item.edited_by,

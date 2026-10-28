@@ -34,6 +34,7 @@ import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar"
 import { MatrixSwitchLine } from "@/components/matrix/matrix-switch-line";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { ROLE } from "@/lib/design/roles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArtifactRow } from "./artifact-row";
@@ -232,11 +233,23 @@ function GateCell({ gate, narrow = false, usualClass }: { gate: RequirementView[
   // The usual suggestion is said once in the count line; only a row that differs, or has an expert out, says more.
   // An expert who can't meet it comes first, then who made the gate, so a reviewer sees whose call it was.
   const asked = askedLine(gate);
-  const more = asked?.cannot || !gate.made_by ? (asked?.text ?? (gate.classification === usualClass ? null : `suggests ${encode("gate_classification", gate.classification).label.toLowerCase()}`)) : null;
+  const told = asked?.cannot || !gate.made_by ? asked?.text : undefined;
+  // The system's read is a suggestion, so it reads as one: the class, then the dashed "suggested" tag (DESIGN rule 2).
+  const suggestion = !told && !gate.made_by && gate.classification !== usualClass ? encode("gate_classification", gate.classification).label : null;
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
       <span className="text-muted-foreground">Open</span>
-      {more ? <span className={cn("truncate text-meta @max-2xl:hidden", asked?.cannot ? "font-semibold text-attention" : "text-tertiary")}>{more}</span> : <GateBy gate={gate} className="@max-2xl:hidden" />}
+      {told ? (
+        <span className={cn("truncate text-meta @max-2xl:hidden", asked?.cannot ? "font-semibold text-attention" : "text-tertiary")}>{told}</span>
+      ) : suggestion ? (
+        <span className="flex min-w-0 items-center gap-1.5 self-center text-meta text-muted-foreground @max-2xl:hidden">
+          <span aria-hidden className="text-tertiary">·</span>
+          <span className="truncate">{suggestion}</span>
+          <SuggestedTag />
+        </span>
+      ) : (
+        <GateBy gate={gate} className="@max-2xl:hidden" />
+      )}
     </span>
   );
 }
@@ -819,7 +832,8 @@ export function RequirementsView({
                       {r.gate && (
                         // A phone has it beside the label; the outer span keeps the viewport rule apart from the pane's.
                         <span className="contents max-sm:hidden">
-                          <span className="order-last hidden min-w-0 basis-full overflow-hidden @max-2xl:flex">
+                          {/* Queried on the table's frame, not this column's: the gate drops under the words only when the Gate column itself is hidden. */}
+                          <span className="order-last hidden min-w-0 basis-full overflow-hidden @max-2xl/table:flex">
                             <GateCell gate={r.gate} narrow />
                           </span>
                         </span>

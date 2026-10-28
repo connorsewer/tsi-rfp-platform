@@ -41,6 +41,7 @@ import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { monthDay } from "@/lib/format/date";
+import { packageDaysLeft } from "@/lib/decide/package-words";
 import { actorName } from "@/lib/shell/people";
 import { triageAttested } from "@/lib/ingest/stage-checks";
 import { submitTier } from "../plan/actions";
@@ -467,7 +468,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               <div className="flex flex-col gap-1.5 border-t border-divider pt-2.5">
                 <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-table font-semibold">
                   Delivery feasibility {reading(feas.level, "delivery_feasibility")}
-                  {typeof feas.days_remaining === "number" && <span className="text-meta font-normal text-muted-foreground tabular-nums">{feas.days_remaining} days to the deadline</span>}
+                  {typeof feas.days_remaining === "number" && <span className="text-meta font-normal text-muted-foreground tabular-nums">{packageDaysLeft(feas.days_remaining, pkg.generated_at)}</span>}
                 </h3>
                 <Lines lines={feasLines} empty="The check found no factors. This does not mean the work is feasible." />
               </div>

@@ -763,7 +763,7 @@ function DropHere() {
   );
 }
 
-const ICON_BUTTON = "inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring";
+const ICON_BUTTON = "inline-grid size-7 pointer-coarse:size-11 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring";
 
 /**
  * A turn's place in the conversation, and the anchor MessageScroller pins its question to. A turn

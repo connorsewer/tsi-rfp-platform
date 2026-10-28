@@ -157,7 +157,8 @@ function Table({
       // Once full-width rows span only the columns on screen; the browser checks read widths after it.
       data-measured={measured || undefined}
       className={cn(
-        "@container relative w-full",
+        // Named, so a cell inside its own container can still ask how wide the table is (`@max-2xl/table:`).
+        "@container/table relative w-full",
         scroll === "pane" ? "min-h-0 flex-1 overflow-auto" : scroll === "x" && "overflow-x-auto",
         frameClassName
       )}

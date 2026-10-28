@@ -237,7 +237,7 @@ export function AnswerList({
     <nav aria-label="Answers" className="relative flex h-full min-h-0 flex-col border-r border-border bg-surface">
       <a
         href="#answer"
-        className={cn(LINK_ALONE, "sr-only z-20 rounded-sm bg-surface px-3 py-1.5 text-table shadow-raised focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2")}
+        className={cn(LINK_ALONE, "sr-only absolute z-20 rounded-sm bg-surface px-3 py-1.5 text-table shadow-raised focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2")}
       >
         Skip to the answer
       </a>

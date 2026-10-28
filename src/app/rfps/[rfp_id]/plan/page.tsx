@@ -236,7 +236,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
     <PageFrame className="gap-card-gap">
       {/* The page's main act sits at the top, where the page opens, not under the timeline. */}
       {milestones.length > 0 && canConfirm && (
-        <Card id="confirm-h" title="Confirm tier and plan" className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
+        <Card id="confirm-h" title="Confirm tier and plan" attrs={{ "data-main-act": "" }} className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
           {planRunning ? (
             <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it&rsquo;s back.</p>
           ) : (
@@ -282,7 +282,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
       {/* D-220. Past confirming with no tier on record (an RFP the CRM brought in planning): the tier is the page's main act. */}
       {canSetTier && !tier && !closed && (
-        <Card id="tier-h" title="Set the support tier" className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
+        <Card id="tier-h" title="Set the support tier" attrs={{ "data-main-act": "" }} className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
           <p className="text-table text-pretty text-muted-foreground">
             The plan is approved, but no tier is on record.
           </p>

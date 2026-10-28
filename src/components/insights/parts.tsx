@@ -102,9 +102,10 @@ export const Key = ({ color, children }: { color: string; children: React.ReactN
 export type BarSegment = { value: number; className?: string; color?: string };
 
 /**
- * The one bar row every Insights list uses. Label, an 8 px bar, then the printed
- * value, on one grid, so rows line up across cards. Segments sit 2 px apart and only the last one
- * ends round. With `href` the whole row is the link; without, it is a plain row with no hover.
+ * The one bar row every Insights list uses. Label, an 8 px bar, then the printed value. The row is a
+ * subgrid of its BarList, so every row's bar track is the same width and a bar's length is its number
+ * (a row sized on its own would give a long value a shorter track). Segments sit 2 px apart and only
+ * the last one ends round. With `href` the whole row is the link; without, it is a plain row with no hover.
  */
 export function BarRow({
   label,
@@ -116,7 +117,6 @@ export function BarRow({
   title,
   quiet,
   marker,
-  labelWidth = "9rem",
 }: {
   label: React.ReactNode;
   value: React.ReactNode;
@@ -131,7 +131,6 @@ export function BarRow({
   quiet?: boolean;
   /** A reference line across the bar, as a share of `max` (0 to 1). */
   marker?: number;
-  labelWidth?: string;
 }) {
   const shown = segments.filter((s) => s.value > 0);
   const total = shown.reduce((n, s) => n + s.value, 0);
@@ -155,16 +154,15 @@ export function BarRow({
       <span className="min-w-8 text-right text-meta text-muted-foreground tabular-nums">{value}</span>
     </>
   );
-  const cls = "grid grid-cols-[minmax(0,var(--bar-label))_minmax(0,1fr)_auto] items-center gap-3 rounded-xs px-2 py-1.5";
-  const style = { "--bar-label": labelWidth } as React.CSSProperties;
+  const cls = "col-span-3 grid grid-cols-subgrid items-center rounded-xs px-2 py-1.5";
   return (
-    <Tip plain text={title}><li>
+    <Tip plain text={title}><li className="col-span-3 grid grid-cols-subgrid">
       {href ? (
-        <Link href={href} aria-label={ariaLabel} style={style} className={cn(cls, "outline-none hover:bg-surface-hover focus-visible:focus-ring")}>
+        <Link href={href} aria-label={ariaLabel} className={cn(cls, "outline-none hover:bg-surface-hover focus-visible:focus-ring")}>
           {row}
         </Link>
       ) : (
-        <div style={style} className={cls} role={ariaLabel ? "img" : undefined} aria-label={ariaLabel}>
+        <div className={cls} role={ariaLabel ? "img" : undefined} aria-label={ariaLabel}>
           {row}
         </div>
       )}
@@ -172,8 +170,20 @@ export function BarRow({
   );
 }
 
-export const BarList = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <ul aria-label={label} className="-mx-2 flex flex-col">
+/**
+ * The grid the rows of one bar list share: label, bar track, value. The value column is as wide as the
+ * widest value, so every track is the same width. `twoUp` sets the rows in two columns from @4xl, each
+ * with its own three tracks.
+ */
+export const BarList = ({ label, labelWidth = "9rem", twoUp = false, children }: { label: string; labelWidth?: string; twoUp?: boolean; children: React.ReactNode }) => (
+  <ul
+    aria-label={label}
+    style={{ "--bar-label": labelWidth } as React.CSSProperties}
+    className={cn(
+      "-mx-2 grid grid-cols-[minmax(0,var(--bar-label))_minmax(0,1fr)_auto] gap-x-3",
+      twoUp && "@4xl:grid-cols-[minmax(0,var(--bar-label))_minmax(0,1fr)_auto_1.5rem_minmax(0,var(--bar-label))_minmax(0,1fr)_auto] @4xl:[&>li:nth-child(even)]:col-start-5",
+    )}
+  >
     {children}
   </ul>
 );

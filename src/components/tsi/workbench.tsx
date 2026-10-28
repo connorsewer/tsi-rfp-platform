@@ -90,7 +90,7 @@ export function WorkbenchHead({ title, meta, aside, id, ref, className }: { titl
 type StepTo = { href: string } | { onClick: () => void };
 
 /** A touch press area of 44 px around a 28 px button, drawn by nothing. */
-const TOUCH = "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-2";
+const TOUCH = "relative pointer-coarse:size-7 pointer-coarse:after:absolute pointer-coarse:after:-inset-2";
 
 /**
  * Deciding one item: the line above the item's title that says which queue it is in and where, with the
