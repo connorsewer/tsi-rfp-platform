@@ -221,7 +221,11 @@ export const FindField = forwardRef<
         <button
           type="button"
           aria-label={`Clear ${label}`}
-          onClick={() => onChange(null)}
+          onClick={(e) => {
+            // The button leaves with the words, so focus goes back to the field, not the page.
+            e.currentTarget.closest("label")?.querySelector("input")?.focus();
+            onChange(null);
+          }}
           className="relative -mr-1 grid size-5 shrink-0 place-items-center rounded-xs text-tertiary hover:text-foreground focus-visible:focus-ring pointer-coarse:after:absolute pointer-coarse:after:-inset-3"
         >
           <X aria-hidden className="size-3.5" />
