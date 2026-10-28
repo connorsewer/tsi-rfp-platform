@@ -122,6 +122,10 @@ describe("the insights view", () => {
     const team = await read(db, "/insights?view=team");
     expect(team.data).toMatchObject({ view: "team", open_tasks: 0 });
     expect(sourcesIn(team.data)).toEqual([]);
+
+    const fix = await read(db, "/insights?view=fix");
+    expect(fix.data).toMatchObject({ view: "fix" });
+    expect((fix.data as { groups: Array<{ kind: string }> }).groups.map((g) => g.kind)).toEqual(["no_result", "crm_differs", "past_deadline", "no_writer", "no_value"]);
   });
 });
 

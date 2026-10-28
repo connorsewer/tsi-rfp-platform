@@ -1,5 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { insight_tables } from "@/lib/domain/schema";
+import { dataToFix } from "@/lib/insights/data-fix";
 import { leadershipInsights } from "@/lib/insights/leadership";
 import { libraryInsights } from "@/lib/insights/library";
 import { teamInsights } from "@/lib/insights/team";
@@ -10,15 +11,16 @@ import { defineView } from "../view";
 import { entryWords } from "./library";
 import { linesOf } from "./lines";
 
-/** The page's three views, in its tabs' order; the first is where it opens. */
-const INSIGHTS = ["leadership", "library", "team"] as const;
+/** The page's views, in its tabs' order; the first is where it opens. */
+const INSIGHTS = ["leadership", "library", "team", "fix"] as const;
 
 const NO_REASON = "No reason recorded";
 
 /**
  * Insights, opened on `?view=` as the page is: Leadership (the pipeline, the funnel, what is due,
  * how bids turned out), Library (trust, recheck dates, the most used answers, the questions the
- * library couldn't answer) or Team (bids per analyst, open work, expert replies). The questions
+ * library couldn't answer), Team (bids per analyst, open work, expert replies) or Data to fix (D-326:
+ * the records that make those numbers wrong, each with the page that fixes it). The questions
  * the library couldn't answer are the buyer's, a pass reason can be the CRM's own words, and an
  * unreviewed import's title is its document's: all come back marked. While Ask's tables are on, Mine
  * lists the tables the person kept there (D-191), each by its id and the page it fills from, so Ask
@@ -52,6 +54,14 @@ export const insightsView = defineView({
       };
     }
     if (view === "team") return { view, ...teamInsights(db) };
+    if (view === "fix") {
+      const d = dataToFix(db);
+      return {
+        view,
+        total: d.total,
+        groups: d.groups.map((g) => ({ kind: g.key, title: g.title, why: g.why, act: g.act, who_can_fix: g.who, rows: g.rows.map((r) => ({ rfp_id: r.rfp_id, rfp: r.rfp, due: r.due, days_past: r.days_past, deal_owner: r.owner, fix_at: r.href })) })),
+      };
+    }
     const d = leadershipInsights(db);
     return {
       view,
