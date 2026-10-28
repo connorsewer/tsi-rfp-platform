@@ -334,7 +334,7 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
               <span className="truncate">{r.short_name}</span>
               {/* The due words lead and never cut; only the buyer's name gives way on a narrow screen. */}
               <span className="flex min-w-0 gap-1 text-meta text-muted-foreground">
-                {r.submission_deadline && <span className="shrink-0 whitespace-nowrap">{dueInLabel(r.submission_deadline, now, r.submission_timezone)} ·</span>}
+                {r.submission_deadline && <span className="shrink-0 whitespace-nowrap">{dueInLabel(r.submission_deadline, now, r.submission_timezone)}{r.issuer_name ? " ·" : ""}</span>}
                 <span className="min-w-0 truncate">{r.issuer_name}</span>
               </span>
               <span className="flex min-w-0 items-center gap-2">

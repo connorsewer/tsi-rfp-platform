@@ -31,7 +31,13 @@ export function clearPref(name: string) {
 /** Client only. The preference's value in this browser, if one was set. */
 export function readPref(name: string): string | undefined {
   const hit = document.cookie.split("; ").find((c) => c.startsWith(`${name}=`));
-  return hit === undefined ? undefined : decodeURIComponent(hit.slice(name.length + 1));
+  if (hit === undefined) return undefined;
+  try {
+    return decodeURIComponent(hit.slice(name.length + 1));
+  } catch {
+    // A value someone hand-edited badly reads as unset, so the default comes back.
+    return undefined;
+  }
 }
 
 /** Client only. One year, whole site. */

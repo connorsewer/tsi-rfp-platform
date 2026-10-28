@@ -85,7 +85,7 @@ function MetaLine({ text, full }: { text: string; full?: string | null }) {
     <span className="block overflow-hidden">
       <span className="-ml-3 flex flex-wrap">
         {text.split(" · ").map((part, i) => (
-          <Tip key={i} plain text={i === 0 && full && part.endsWith("…") ? full : undefined}>
+          <Tip key={i} plain text={i === 0 && full && part.endsWith("…") && full.startsWith(part.slice(0, -1).trimEnd()) ? full : undefined}>
             <span className="min-w-0 pl-3 text-pretty before:-ml-3 before:inline-block before:w-3 before:text-center before:content-['·']">{part}</span>
           </Tip>
         ))}
