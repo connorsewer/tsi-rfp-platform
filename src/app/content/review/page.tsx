@@ -20,6 +20,7 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { Card } from "@/components/tsi/card";
 import { PageHeader } from "@/components/tsi/page-header";
 import { QueueRow, Workbench, WorkbenchHead, WorkbenchPane, WorkbenchStep } from "@/components/tsi/workbench";
+import { WorkbenchFold } from "@/components/tsi/workbench-fold";
 import { BenchFootSlot } from "@/components/tsi/bench-foot";
 import { TextLink } from "@/components/tsi/text-link";
 import { createItemReviewLink, saveContentEdit } from "../[id]/actions";
@@ -115,6 +116,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
             />
           }
         />
+        {/* On a phone the open entry comes first: the queue folds to one line (UI review PR 10). */}
+        <WorkbenchFold fold={!!item && !!detail} count={fmt(ids.length)}>
         <ol className="min-h-0 flex-1 overflow-y-auto border-t border-border @max-3xl/bench:max-h-64">
           {start > 0 && <li className="px-(--gutter) py-2 text-meta text-tertiary">{fmt(start)} before this</li>}
           {shown.map((r) => (
@@ -138,6 +141,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
           ))}
           {start + WINDOW < ids.length && <li className="px-(--gutter) py-2 text-meta text-tertiary">{fmt(ids.length - start - WINDOW)} more after these</li>}
         </ol>
+        </WorkbenchFold>
         </>
       }
     >

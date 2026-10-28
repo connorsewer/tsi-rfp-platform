@@ -3,7 +3,7 @@ import { ClockAlert } from "lucide-react";
 import Link from "next/link";
 import { deadlineShort } from "@/lib/format/deadline";
 import { Meter } from "@/components/tsi/meter";
-import { LifecyclePill } from "@/components/rfp/lifecycle-pill";
+import { LifecyclePill, lifecycleWord } from "@/components/rfp/lifecycle-pill";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { DueRow, LeadershipInsights } from "@/lib/insights/leadership";
 import { SCHEDULE_WORD } from "@/lib/rfp/portfolio-views";
@@ -128,7 +128,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
 
 function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
   return (
-    // On a phone each RFP is a phone row (D-286): its name on its own line, the due words and schedule under it.
+    // On a phone each RFP is a phone row (D-286): its name on its own line, the due words, its state and answers, and schedule under it.
     <Table fixed stack inset="card" frameClassName="border-t border-divider" aria-label={label}>
       <TableHeader>
         <TableRow>
@@ -161,6 +161,10 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
                 {/* Late is said here once, whole: the Schedule cell stays empty for a late RFP. */}
                 <span className={cn("block text-meta whitespace-nowrap max-sm:inline max-sm:before:content-['_·_']", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
                   {dueWords(r.days)}
+                </span>
+                {/* State and Answers approved drop on a phone, so the row says them here, as one more line. */}
+                <span className="hidden text-meta text-muted-foreground max-sm:block">
+                  {[r.lifecycle_state ? lifecycleWord(r.lifecycle_state) : null, r.answers === 0 ? "No answers yet" : `${r.approved} of ${r.answers} answers approved`].filter(Boolean).join(" · ")}
                 </span>
               </TableCell>
               <TableCell hide="2xl">

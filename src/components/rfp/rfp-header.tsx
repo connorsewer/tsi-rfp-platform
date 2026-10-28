@@ -107,10 +107,11 @@ export function RfpHeader({
       <div className="flex min-h-0 flex-col overflow-hidden px-4 pt-4 pb-3 @xl:px-rfp @xl:group-data-condensed/head:py-0">
         {/* D-198 rule 2, revised by D-290: one row and no facts line. The deadline is relative time in the attention chip,
             with both clocks on hover; the deal owner and the decision are on the record in The RFP. */}
-        <div className="flex min-w-0 items-start gap-x-3 gap-y-1.5 @max-xl:flex-wrap">
+        <div className="flex min-w-0 items-start gap-x-3 gap-y-1.5 @max-xl:flex-wrap @max-xl:items-center">
           {/* The name and its chips wrap within their own cluster, so The RFP, More and Export never take a line of their own
-              beside a pane; on a phone they sit on their own line under the name and its chips. */}
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 @max-xl:basis-full">
+              beside a pane. Narrower than @xl the cluster opens up (contents): the name takes the first line, and the chips and then
+              The RFP, More and Export flow after it from the left edge, so the acts join the last chip line when it has room (UI review PR 10). */}
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 @max-xl:contents">
             {/* X-13: a long name takes one line beside the chips at @3xl and up, cut mid-word so it fills its room (the full name is the title);
                 it keeps 20rem at least, and where the chips would leave it less the last of them wrap to a second line. Narrower it takes
                 the whole row and the chips wrap under it. D-285: on a phone it is one line, and the top bar takes it over once it scrolls away. */}
@@ -156,7 +157,7 @@ export function RfpHeader({
             )}
             {move && <YourMoveChip move={move} />}
           </div>
-          <span className="ml-auto flex shrink-0 items-center gap-3">
+          <span data-rfp-acts className="ml-auto flex shrink-0 items-center gap-3 @max-xl:ml-0">
             {/* The CRM record's number and status, the deal owner and the decision live in The RFP. */}
             {theRfp}
             <RfpMoreMenu

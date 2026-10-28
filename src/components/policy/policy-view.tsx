@@ -137,7 +137,8 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
           <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find a policy value" />
         </div>
       </div>
-      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label={allPending ? "Policy values, all pending approval" : "Policy values"}>
+      {/* On a phone each value is a phone row (D-286): the setting and what it moves, then the value, then who approves it. */}
+      <Table scroll="pane" fixed stack inset="page" frameClassName="border-t border-border" aria-label={allPending ? "Policy values, all pending approval" : "Policy values"}>
         <TableHeader sticky>
           <TableRow>
             <TableHead className="w-[280px] @max-2xl:w-[40%]">Setting</TableHead>
@@ -186,7 +187,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                           }}
                           className="scroll-mt-10"
                         >
-                          <TableRowHead top className="whitespace-normal">
+                          <TableRowHead top stack="lead" className="whitespace-normal">
                             {can ? (
                               <button
                                 type="button"
@@ -208,16 +209,20 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                             {/* D-255: what moves when the value moves, always in view. */}
                             {r.effect && <span className="mt-0.5 block pl-[1.125rem] text-meta font-normal text-pretty text-muted-foreground">{r.effect}</span>}
                           </TableRowHead>
-                          <TableCell top className="max-w-0 whitespace-normal tabular-nums">
+                          <TableCell top stack="meta" className="max-w-0 whitespace-normal tabular-nums max-sm:pl-[1.125rem]! max-sm:text-foreground">
                             <span className="block text-pretty break-words">{r.value}</span>
                             {r.proposed && <span className="block text-meta text-muted-foreground">Proposed {r.proposed}</span>}
                             {/* A value waiting on approval shows Approve and Change without opening the row. */}
                             {edit && !r.approved && <PolicyDecision row={r} acts={edit} />}
                           </TableCell>
-                          <TableCell top>
+                          <TableCell top stack="meta" className="max-sm:pl-[1.125rem]!">
                             {r.status === "pending_approval" ? (
                               normPending ? (
-                                r.approver
+                                <>
+                                  {/* The phone row has no header, so it names what the name is. */}
+                                  <span className="hidden max-sm:inline">Approver: </span>
+                                  {r.approver}
+                                </>
                               ) : (
                                 <PendingApproval approver={r.approver} href={`/policy#${r.path}`} className="@max-2xl:whitespace-normal" />
                               )
@@ -226,7 +231,10 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                                 <span className="text-muted-foreground">Approved by {r.approved?.by ?? r.approver}</span>
                               </>
                             ) : (
-                              r.approved?.by ?? r.approver
+                              <>
+                                <span className="hidden max-sm:inline">Approved by </span>
+                                {r.approved?.by ?? r.approver}
+                              </>
                             )}
                           </TableCell>
                           <TableCell top hide="4xl" className="max-w-0 text-muted-foreground">

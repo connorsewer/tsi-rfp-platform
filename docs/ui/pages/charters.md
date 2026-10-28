@@ -133,7 +133,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Record trust decision (goes to Library › To review with this entry selected). If a reason is required and missing, the press says so.
 - **Regions, in order:**
   - Tab row kept, Entries lit; title row with the question (up to three lines at 400) and a facts line with trust only.
-  - Answer card: Edit, Copy answer and Record trust decision in the band; the answer below.
+  - Answer card: Edit, Copy answer and Record trust decision in the band; the answer below. On a phone the band holds Record trust decision only, and Edit and Copy answer wait in More (UI review PR 10).
   - Opened from a cleanup list (D-258 part 4): a bar under the title with the list's name (back to it), where the entry sits ("entry 2 of 5", or "Settled, off the list · 4 left" once its flag is settled) and Previous and Next. Next is the primary only once the entry is settled.
   - One History section, closed, its band saying what it holds ("Cited in 2 drafts · 1 review"); open, it lists Cited in drafts, Drafts that looked at it and Reviews (D-256 names them for what they hold), each saying so in one sentence when empty.
   - Side card "About this entry": Details (Owner, Topic, Line of business, Type), Use (Used, From), Dates, Review (Recheck, who else reviews), then Library cleanup: every cleanup flag the entry carries, by its filter name, open or settled with who settled it and when, above what the cleanup pass found.
