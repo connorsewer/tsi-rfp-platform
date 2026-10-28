@@ -108,7 +108,7 @@ export function dataToFix(db: Db, now = new Date()): DataToFix {
     {
       key: "crm_differs",
       title: "Results the CRM does not match",
-      why: "Signet has won or lost, but the CRM has no result or a different one. The win rate counts a bid only when both agree.",
+      why: "Signet records a win or a loss, but the CRM has no result or a different one. The win rate counts a bid only when both agree.",
       act: "Open the result",
       who: "writer",
       gate: GATES.outcome,
@@ -117,8 +117,8 @@ export function dataToFix(db: Db, now = new Date()): DataToFix {
     },
     {
       key: "past_deadline",
-      title: "Open RFPs past their deadline",
-      why: "The deadline passed and the RFP is still open. The live count and the due list still show it.",
+      title: "Late RFPs that are still open",
+      why: "The deadline passed, and the RFP is still open. The live count and the due list still show it.",
       act: "Did this go out?",
       who: "super_admin",
       gate: GATES.pastDeadline,
@@ -128,7 +128,7 @@ export function dataToFix(db: Db, now = new Date()): DataToFix {
     {
       key: "no_writer",
       title: "Live RFPs with no writer",
-      why: "Bids by analyst on Team counts each bid under its writer, or its lead when there is no writer. These have neither, so it leaves them out.",
+      why: "Bids by analyst on Team does not count these.",
       act: "Name a writer",
       who: "super_admin",
       gate: GATES.details,

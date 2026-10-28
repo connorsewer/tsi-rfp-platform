@@ -23,18 +23,22 @@ export function InsightsFreshness({ readAt, crmAt }: { readAt: string; crmAt: st
     const readMs = new Date(readAt).getTime();
     const arrived = Date.now();
     const sinceRead = () => readMs + (Date.now() - arrived);
-    const tick = window.setInterval(() => setNow({ readAt, at: sinceRead() }), 15_000);
-    const read = window.setInterval(() => {
-      if (document.visibilityState === "visible") router.refresh();
-    }, REFRESH_MS);
-    const back = () => {
-      if (document.visibilityState === "visible" && sinceRead() - readMs > REFRESH_MS) router.refresh();
+    // One read per arrival: the timer and coming back to the tab both ask here, and once asked,
+    // nothing asks again until the new read arrives (and this effect starts over with it).
+    let asked = false;
+    const readIfOld = () => {
+      if (asked || document.visibilityState !== "visible" || sinceRead() - readMs < REFRESH_MS) return;
+      asked = true;
+      router.refresh();
     };
-    document.addEventListener("visibilitychange", back);
+    const tick = window.setInterval(() => {
+      setNow({ readAt, at: sinceRead() });
+      readIfOld();
+    }, 15_000);
+    document.addEventListener("visibilitychange", readIfOld);
     return () => {
       window.clearInterval(tick);
-      window.clearInterval(read);
-      document.removeEventListener("visibilitychange", back);
+      document.removeEventListener("visibilitychange", readIfOld);
     };
   }, [router, readAt]);
 

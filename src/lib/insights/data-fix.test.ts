@@ -82,4 +82,11 @@ describe("dataToFix", () => {
     expect(noResultCount(db, NOW)).toBe(names(db, "no_result").length);
     expect(noResultCount(db, NOW)).toBe(2);
   });
+
+  it("reads a deadline with no zone as Eastern before measuring the 90 days", () => {
+    const db = openDb(":memory:");
+    // 4 PM Eastern on 30 Jul is 20:00Z, two hours inside the 90 days before NOW; read as UTC it would be outside.
+    rfp(db, "Zone-less", "awaiting_outcome", { submission_deadline: "2026-07-30T16:00" });
+    expect(noResultCount(db, NOW)).toBe(0);
+  });
 });
