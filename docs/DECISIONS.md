@@ -283,8 +283,8 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-309 | 2026-10-27 | A gate recorded Not a gate shows who took it off, not the gate form | here | Amends D-240 |
 | D-310 | 2026-10-27 | Letters a PDF lost to U+FFFD are filled from the word they belong to, on read and by a script Connor runs | here | Follows D-281 |
 | D-311 | 2026-10-27 | A lost letter is read from the glyph that drew it; Files names the words still missing a letter | here | Follows D-310 |
-| D-313 | 2026-10-27 | Move under…: picked rows move under a heading earlier or later in the list | here | Amends D-174 |
 | D-312 | 2026-10-27 | A section with nothing to decide goes to an expert as one gate row | here | Amends D-270 |
+| D-313 | 2026-10-27 | Move under…: picked rows move under a heading earlier or later in the list | here | Amends D-174 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
