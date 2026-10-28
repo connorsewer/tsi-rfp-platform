@@ -60,8 +60,8 @@ const INSET = {
 } as const
 
 /**
- * D-286 phone rows: what each part of a `stack` table is on a phone (`max-sm`, the screen). The phone sizes are the type
- * review's (content 15/22, meta 14/20, ruling C17); they stay here until the type scale gives them names.
+ * D-286 phone rows: what each part of a `stack` table is on a phone (`max-sm`, the screen). Content and meta take the
+ * phone ramp's sizes from the scale itself (content 15/22, meta 14/20, PR 6); the body keeps the reading size.
  */
 const STACKED = {
   table: "max-sm:block",
@@ -73,7 +73,7 @@ const STACKED = {
   cell: "max-sm:h-auto max-sm:max-w-none max-sm:border-0 max-sm:p-0! max-sm:shadow-none!",
   lead: "max-sm:col-start-2 max-sm:block max-sm:text-body",
   body: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-(length:--text-reading) max-sm:leading-[22px]",
-  meta: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-body max-sm:text-muted-foreground",
+  meta: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-meta max-sm:text-muted-foreground",
   pick: "max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:block max-sm:pr-3! max-sm:pt-0.5!",
   drop: "max-sm:hidden",
 } as const

@@ -151,19 +151,19 @@
      text-title, text-rfp-title, text-page-title, text-figure, text-figure-lg. cn knows these (src/lib/utils.ts). */
   --text-label-xs: 12px;
   --text-label-xs--line-height: 16px;
-  --text-meta: 13px;
-  --text-meta--line-height: 18px;
+  --text-meta: var(--phone-meta, 13px);
+  --text-meta--line-height: var(--phone-meta-lh, 18px);
   /* D-292: content is 14 on a desktop; the labels of controls on chrome sit one step under it. */
-  --text-control: 13px;
-  --text-control--line-height: 18px;
-  --text-table: 14px;
-  --text-table--line-height: 20px;
-  --text-body: 14px;
-  --text-body--line-height: 20px;
+  --text-control: var(--phone-control, 13px);
+  --text-control--line-height: var(--phone-control-lh, 18px);
+  --text-table: var(--phone-content, 14px);
+  --text-table--line-height: var(--phone-content-lh, 20px);
+  --text-body: var(--phone-content, 14px);
+  --text-body--line-height: var(--phone-content-lh, 20px);
   --text-reading: 15px;
   --text-reading--line-height: 24px;
-  --text-title-sm: 16px;
-  --text-title-sm--line-height: 22px;
+  --text-title-sm: var(--phone-section, 16px);
+  --text-title-sm--line-height: var(--phone-section-lh, 22px);
   --text-title: 18px;
   --text-title--line-height: 24px;
   --text-title--letter-spacing: -0.005em;
@@ -171,8 +171,8 @@
   --text-rfp-title: 22px;
   --text-rfp-title--line-height: 28px;
   --text-rfp-title--letter-spacing: -0.01em;
-  --text-page-title: 28px;
-  --text-page-title--line-height: 34px;
+  --text-page-title: var(--phone-page, 28px);
+  --text-page-title--line-height: var(--phone-page-lh, 34px);
   --text-page-title--letter-spacing: -0.02em;
   --text-figure: 28px;
   --text-figure--line-height: 32px;
@@ -725,6 +725,27 @@ body:has([data-pulse]:not([hidden] *)) [data-slot="skeleton"] {
   :root {
     --page-gutter: 1.75rem;
     --gutter: 1.75rem;
+  }
+}
+
+/*
+ * D-292 (PR 6): the phone ramp. Under 40rem (a phone, as use-phone.ts and `max-sm` mean it) content, controls,
+ * meta, section and page titles take one step up, as the type review measured iOS apps in the same category do:
+ * content 15/22, control and meta 14/20, section 17/24, page 26/32. The caption (12/16), the reading size, the
+ * RFP's name and the figures keep their desktop values. A narrow pane on a desktop (beside Ask) stays desktop.
+ */
+@media (width < 40rem) {
+  :root {
+    --phone-content: 15px;
+    --phone-content-lh: 22px;
+    --phone-control: 14px;
+    --phone-control-lh: 20px;
+    --phone-meta: 14px;
+    --phone-meta-lh: 20px;
+    --phone-section: 17px;
+    --phone-section-lh: 24px;
+    --phone-page: 26px;
+    --phone-page-lh: 32px;
   }
 }
 

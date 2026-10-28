@@ -20,7 +20,7 @@ export function SettingRow({
   help?: React.ReactNode;
   /** The id of the control in the value column. */
   htmlFor?: string;
-  /** The control, or the value as text. */
+  /** The control, or the value as text: the value is ink, the words that name it are the label (grey is for labels, PR 6). */
   children: React.ReactNode;
   className?: string;
 }) {
@@ -31,7 +31,7 @@ export function SettingRow({
         <Label {...(htmlFor ? { htmlFor } : {})}>{label}</Label>
         {help && <span className="text-meta text-pretty text-muted-foreground">{help}</span>}
       </div>
-      <div className="min-w-0 text-pretty text-muted-foreground">{children}</div>
+      <div className="min-w-0 text-pretty text-foreground">{children}</div>
     </li>
   );
 }

@@ -119,10 +119,11 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
     <>
       <RailBlock id="preflight-h" label={closed ? "When it closed" : "Before you export"}>
         {questions === 0 ? (
-          <p className="text-title-sm font-semibold text-muted-foreground">No questions extracted yet</p>
+          <p className="text-table font-semibold text-muted-foreground">No questions extracted yet</p>
         ) : (
           <>
-            <p className="text-title-sm font-semibold tabular-nums">
+            {/* X-12 (PR 6): a side card's first line is a value at 600, not the page's lead. */}
+            <p className="text-table font-semibold tabular-nums">
               {approvedCount.toLocaleString()} of {countLocale(questions, "question")} approved
               {!closed && emptySlots > 0 ? ` · ${countLocale(emptySlots, "empty cell")}` : ""}
             </p>

@@ -55,7 +55,7 @@ export function FacetChips({ chips, label }: { chips: FacetChip[]; label: string
               aria-current={f.on ? "page" : undefined}
               className={cn(
                 // max-w-full: a chip as long as a buyer's name truncates at the pane's edge instead of pushing the page sideways.
-                "inline-flex h-6 max-w-full min-w-0 shrink-0 items-center gap-1 rounded-full border px-2 text-meta whitespace-nowrap outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
+                "inline-flex h-6 max-w-full min-w-0 shrink-0 items-center gap-1 rounded-full border px-2 text-control whitespace-nowrap outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
                 f.on ? "border-border-strong bg-surface font-medium text-foreground" : "border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
               )}
             >

@@ -333,7 +333,7 @@ function Answer({
         {!print && <LeadInNote rows={a.lead_in} className="mb-1" />}
         <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
-          <span className="min-w-0 text-pretty">{a.question}</span>
+          <span className="min-w-0 text-pretty wrap-break-word">{a.question}</span>
           {!print && (
             <span className="ml-auto flex shrink-0 items-baseline gap-2">
               {a.owner_name && <span className={a.mine ? "text-activity" : undefined}>{a.mine ? "You" : a.owner_name}</span>}
