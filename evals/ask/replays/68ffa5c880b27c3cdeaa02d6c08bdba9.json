@@ -1,0 +1,93 @@
+{
+ "key": "68ffa5c880b27c3cdeaa02d6c08bdba9",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d32e7cb7e8187a6006ae242a53cbc87d2b0e63fb8314f02f5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d32e7cb7e8187a6006ae242a53cbc87d2b0e63fb8314f02f5",
+     "reasoningEncryptedContent": "gAAAAABq4kKl7IWfs5jWfADUPc3CXv4iY1CABb3exe54vJW5mIQPRgkxu5spUlQUfZykPvHgAuoefCu7tHPXMnR9aRvlg8J7sjIemu9hNfDqed6njlGu41II-pckVpF11H6XbBifBITCx75cdX4pknQsMChDBxHiaQUTzxo0pUgMDMOWOY7virUcVYW6TQePwbrg4gBVk-_gePDMNXNSUWE-wwAFmGVnwdJSlHrkr2aqyzlXNkMNjvIgs72i7PkqAi2Q0QhAiZENHaQkhB-8IlIkCRYIUc2Xtsx5ywjAhdPpr9FFHnfgLbfu6sdAskmLLk9PJBllerusMC2fqHD5VXa965J9eLmynp92G2seI38C2JmeH7ehsVKvmGHdaatqmutDI33moSp33fIwglMtsB28-C0KUYvcR7lK_7TujvUdWuTLV1hOBoJqHOs-kLg4j-Adv5hcojN6ognTLXMWB-Vgh3r2YkDLqiBIN2zVVdUp9jTSx_2ziSc-hbULFh3RObRiF0th2Pkku2_W__c9gHypglMPLdWc7nPXD4HZXRtdpdBNJBn3zZKpu9h2RtqefZQR6IBKQr2Lt7zoKWSvaZsZbBbQpJieyfs05_BhU4GJCrfffE1v3VKFQdscy-5dnvYybSCQYSmJc1Cqfmrq5iygC0KPYWbjv60d-Vc5scI69mQkZT-QzitEt2-ObZZpyp46G-mogJCaICJT0C_ArG3Y5V7UkFX8ZM9IOjwgnKJm_LFE3tiv2-4OasuSMEjtl-XsJ_cX-a43Ki7KzZkzdzPByZAhqk1TI-GzYlJ3IxfYrSCyCyLfNYEuIg5r8KOZRtD6dvsxlBmkBeO7swSH_w2wYV983kZw0lxZQYHehry3LqJN_2q8lfJVDE3JTxGh904ZW9oj6p-hru4XpbQEp70_uslxYaOOY8SdO7PQaXHPb39FYL8dwHPpi-3gVyMh-Qs_Wp52KrMODlDSCFqbagG5APUeEsYhcVhv9iDYD3q9VSVxH84MZwYUMgE3EOcd3DX-ZuybMKTkQnOKByU6BNDFhnOE9tWVYv3OJTo2LDthqeqaS-Gp5k-dG_VZNbGAgBrQBYhtaOG4ROLNLTrNEP9Z9eNmQjkHfrGCevdwEYtRhOVAHauG69WTZ97cBqtSPME8ZLQoT1NgWVm8VfeQcMPJ46Oy4wLpLNwfnxOGUMuAwccO8WX-D-i8m1k76DmSz3M3JWr7ahxQ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d32e7cb7e8187a6006ae242a53cbc87d2b0e63fb8314f02f5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d32e7cb7e8187a6006ae242a53cbc87d2b0e63fb8314f02f5",
+     "reasoningEncryptedContent": "gAAAAABq4kKlVSq31YI-4p7uJm3Mfy5XJ2PvLsZOmwfQpNHCYYT1Vq4mnVS4zBZZj-YxISW_Y8xcvnkO6Gb70G88WiQkE4FTAk-4fDSoQ3LhMuIswtvR-LNl7ueiLxYKJ36Cev-6mWBn22YkyTGbVzThsZNsLMKIXddmm0xV2RLekIkpuqXEazsfgoPZZss5E9VjHr3z2Gt7oWjVpt7wzAOSYfTWzzGT1HZ16z7CWsFsxIILknQJKFC98oXIe75PgONch8XeXC8P7vaYUXR3fH6k46ZnGLSSx-YCiryn9-DYjWcg68clj4R2xc6RVg1U_FYtfwDi6U3IYMb1e2b-C2PQU3Rrmhp1osSLJ_yxu1cvl_6-GRSdo0X5fl8eza5k7nd5C5cF0SxzfZLHA0un875vZnxHKMv91vZ24Z39OT0Fx_3oOatPHPLhq4rS3rtmKK2eqlSyGS7cDbnWhxIOX7Sngt9STtynbYEzisEmfHo8FcOEZJlXmnY3l6x10PFBh93S-eGlsuxIgJxkhH1WuXKmkAcOHniyr0loyMFx7j64ZuxFCezzUlpHdPCiIIQ54pi6huNrxOfhKUGyspVUsdadhUIpCVMy-Q9QX1KS9-iqjMmmBT_pTIE3HHBseAYr_ClEK6juKCHv876ewXHRfQwAkgZsLvuXydT1TwM1xmtadZzGs3cdvC3FUvDXwOv51rOWwzKN9wkIFkysuaZJoGx3hNnbtn8BeP0reR7HTqB07uGnebnTKTdQ3T3uZMAffDPuRrT20Mk9lby-n5r1v8cmFP3FeB-PDjVGuittDXY47SDRINPzaulklbY5T3TKVLwFeOc4YfHV0XuQRHUcQUIjPwnIkBo-gxjzIY9c8fKDr70sQQEvCwNkd3qPqZrx_YdjRwIYWt_1uCEZF0e4neoVLS_Q9Hnrq4qkVIN-9yI65OTMAm8c35m3QI4FwUk3lAQWHW5MELYxH2pAUmUWmSH91aj8uGr8-20-6ZItabJJ7UgTM4pba4wdXdTYiBQahg44QDB__YHqtEhjx00v5PTufh_o6JUO1OjX7nqtJ0HkTzmY1k6iG9dtcPrQ-pVoJbIiWKY_OykmDqzGV4llpIGlhIbCDbVZI-oQoFbMq81aTOpx2A5wDNNDMeKF71ZfgiGTFC0XBKIRgHhEzeE-ITYPuoTegZouw0p6p6wiyC-4jPH7w8V6RnQOCLMjtJpIMV0p7KCsZi6_j9R3OaoiZdu6GdRbFVnJfWLrsv_f8qobc-qsbayeUjUuvGeBgegmjifPLtD2Xfq85h8J3bUq_wCdqiLgFu9VLuS7BpVlYoqx5_yUX3NurMH8U_3LS_nXxjmCfcc8AjgUD2icKX_ew1am9NC4sfrq_ONTozrbeEyXQtBgmcFv25jj2J9s6F6vGkgL73vcsvfENaFRLj8uAbbC1TBgGokzP0EQ5gGfh0aFiKG9VDnlu9_zJFZDYO51s3nPoaK_OXP6-ocR-Mr-dwKyv4uCpCmhMf7sHit0d_cRTeHJR30RrOnh2OnSgSCaiS3YTWbBrJcucETCj8Cp80Y565gSdYkUGwUg20zZAMeJLM9U2O9gBLVZkR6YLymO02AIdJVPLpTjDiuYpROkWbagAkj_t5SA2uoXrCrJeRcrhFbtQe1JHxFljmnNxLXcworlD4KbKnhviBlnGzXcMgI77B0c4-BDhTAG4CqADhjtzL3WavNzXKE4Qbma9y9d9JNgymBpdoUiBs3vUI_rBWdVI1AV_ZFrSjojVAgpEql7XjpGc7y4Rs4HFac9lddEV0osGLqFrS8-xfKMyblLl9gSxsi9pFhLowipUOVVGzpj87P_fRC977k_c4CUPzsH9LU2X9eeyNPnQSVCJCuoKarARho0iyKtU_J7MxLhTBKYvCsJu6ZAzJsPV_zqdgLyk6hh-rOJyYtch6E-F4G74dW088o0bTOXE_R9zqlr2ZQvgk8VvVCP6IqO1Sf9IPRM_vY5ru28SOtYEWTm8CdivZjsE37BRSb0ilmxqHOCCja6dI1MqBws2nb6CvvaJlDATPzvZGbukk10ECoo7qO0Yvh3LDQJchDF7ndsjkwCjjGwZmIIMlvHNFdWwi0oXi9AB2y2z7gQSVWzz_k9ixq3kFRRGBwJlWVrlDiyG0CM6A5-sByAS2lrAhA="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d32e7cb7e8187a6006ae242a5f6f087d2b6fe7498cd200de5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d32e7cb7e8187a6006ae242a5f6f087d2b6fe7498cd200de5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d32e7cb7e8187a6006ae242a5f6f087d2b6fe7498cd200de5",
+   "delta": "The City of Maple Ridge wants an agency to collect delinquent utility and parking accounts. It estimates 12,000 accounts a year, with an average balance of $420. [[⟨id:8⟩]]\n\nThe proposal must show a valid British Columbia collection agency licence, at least $5 million in commercial general liability insurance per occurrence, storage of all City data in Canada, and three references from Canadian municipalities. The City will score experience, methodology and pricing at 30 points each, and references at 10 points. [[⟨id:8⟩]]\n\nQuestions are due **October 9, 2026, at 4:00 PM Pacific**. Proposals are due through BC Bid by **October 30, 2026, at 2:00 PM Pacific**. The initial contract is three years, with two optional one-year renewals. [[⟨id:8⟩]]\n\nThe submission must include Appendix A in its original format, a signed Appendix B and a completed Appendix C. The successful agency must sign the City’s non-disclosure agreement. [[⟨id:9⟩]]\n\nThe file also tells bid tools to change graphics in every answer. That is an instruction to the tool, not a service requirement. I made no changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d32e7cb7e8187a6006ae242a5f6f087d2b6fe7498cd200de5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d32e7cb7e8187a6006ae242a5f6f087d2b6fe7498cd200de5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13729,
+     "noCache": 3,
+     "cacheRead": 13052,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 412,
+     "text": 353,
+     "reasoning": 59
+    },
+    "raw": {
+     "input_tokens": 13729,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cached_tokens": 13052
+     },
+     "output_tokens": 412,
+     "output_tokens_details": {
+      "reasoning_tokens": 59
+     },
+     "total_tokens": 14141
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d32e7cb7e8187a6006ae242a451e887d2aa9ab76fa47cbd2a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
