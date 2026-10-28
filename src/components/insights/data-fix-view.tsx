@@ -43,7 +43,10 @@ function FixTable({ group: g, allowed }: { group: FixGroup; allowed: boolean }) 
           <TableHead hide="2xl" className="w-[22%]">
             Deal owner
           </TableHead>
-          {allowed && <TableHead className="w-[10rem]"><span className="sr-only">Fix</span></TableHead>}
+          {/* Every card keeps this column, so the columns line up down the page; on a phone the link moves under the name. */}
+          <TableHead hide="xl" className="w-[10rem]">
+            <span className="sr-only">Fix</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -53,6 +56,11 @@ function FixTable({ group: g, allowed }: { group: FixGroup; allowed: boolean }) 
               <Link href={`/rfps/${r.rfp_id}`} className="block truncate rounded-xs outline-none hover:underline focus-visible:focus-ring" title={r.rfp}>
                 {r.rfp}
               </Link>
+              {allowed && (
+                <TextLink href={r.href} className="hidden text-meta @max-xl:inline">
+                  {g.act}
+                </TextLink>
+              )}
             </TableCell>
             <TableCell className="max-w-0">
               {r.due ? (
@@ -69,13 +77,13 @@ function FixTable({ group: g, allowed }: { group: FixGroup; allowed: boolean }) 
                 {r.owner ?? "No deal owner"}
               </span>
             </TableCell>
-            {allowed && (
-              <TableCell>
+            <TableCell hide="xl">
+              {allowed && (
                 <TextLink href={r.href} className="whitespace-nowrap">
                   {g.act}
                 </TextLink>
-              </TableCell>
-            )}
+              )}
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>
