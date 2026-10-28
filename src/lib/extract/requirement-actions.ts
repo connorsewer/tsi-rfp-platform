@@ -120,7 +120,7 @@ export const REQUIREMENT_ACTIONS = {
   gate_remove: defineAction({
     name: "gate_remove",
     title: "Remove a requirement as a gate",
-    describe: "Removes a gate a person made, while nobody has recorded a disposition on it. The row stays on the list as a requirement.",
+    describe: "Removes a gate a person made while nobody has recorded a disposition on it, and keeps the row on the list as a requirement.",
     class: "do",
     who: "writer",
     undo: "reversed",
