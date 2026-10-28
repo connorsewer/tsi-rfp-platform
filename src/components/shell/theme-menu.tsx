@@ -36,7 +36,7 @@ export function ThemeMenu({ className }: { className?: string }) {
     <DropdownMenu>
       <Tip text={"Theme"}><DropdownMenuTrigger
         aria-label={`Theme: ${LABEL[choice]}`}
-        className={cn("inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring data-popup-open:bg-surface-hover", className)}
+        className={cn("inline-grid size-7 pointer-coarse:size-11 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring data-popup-open:bg-surface-hover", className)}
       >
         <Icon aria-hidden className="size-4" />
       </DropdownMenuTrigger></Tip>

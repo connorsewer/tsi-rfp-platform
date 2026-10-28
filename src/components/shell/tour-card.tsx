@@ -207,7 +207,7 @@ export function TourCard() {
           <span className="min-w-0 truncate text-meta text-muted-foreground tabular-nums">
             {ch.title} · {tour.step + 1} of {ch.steps.length}
           </span>
-          <button type="button" onClick={end} aria-label="End the tour" className="-m-1.5 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
+          <button type="button" onClick={end} aria-label="End the tour" className="relative -m-1.5 inline-grid size-7 shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-2 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
             <X aria-hidden className="size-3.5" />
           </button>
         </div>

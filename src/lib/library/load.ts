@@ -15,6 +15,14 @@ import { OPENING_READ, openingOf } from "./reading";
 /** Long enough for any real question; the few paragraph-long titles are cut to keep the list payload small. */
 const TITLE_MAX = 240;
 
+/** A cut title ends on a word with "…", so it never reads as the whole question. One character past the limit is read to tell. */
+export function listTitle(read: string): string {
+  if (read.length <= TITLE_MAX) return read;
+  const cut = read.slice(0, TITLE_MAX);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > TITLE_MAX / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.-]+$/, "")}…`;
+}
+
 /** One list per database, kept while its fingerprint holds. A new fingerprint replaces it. */
 const listed = new WeakMap<Db, { fingerprint: string; rows: LibraryRow[] }>();
 
@@ -41,7 +49,7 @@ function readLibraryRows(db: Db): LibraryRow[] {
   const rows = db
     .select({
       id: content_items.content_item_id,
-      title: sql<string>`substr(${content_items.title}, 1, ${TITLE_MAX})`,
+      title: sql<string>`substr(${content_items.title}, 1, ${TITLE_MAX + 1})`,
       trust: content_items.trust_status,
       lob: content_items.line_of_business_tags,
       topic: content_items.domain_tags,
@@ -84,7 +92,7 @@ function readLibraryRows(db: Db): LibraryRow[] {
     .map(({ storedShelf, flagsJson, content_hash, ...read }) => {
       // D-256: Used is Responsive's count plus each bid sent since, and Last used the later of the two.
       const use = usedOf({ usage_count: read.used, last_used_at: read.lastUsed }, sent.get(read.id));
-      const r = { ...read, used: use.total || read.used, lastUsed: use.last };
+      const r = { ...read, title: listTitle(read.title), used: use.total || read.used, lastUsed: use.last };
       const m = JSON.parse(flagsJson) as {
         refine: Record<string, unknown>;
         enrichment: Record<string, unknown>;
@@ -101,7 +109,7 @@ function readLibraryRows(db: Db): LibraryRow[] {
       const open = openCleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash });
       const row: LibraryRow = {
         ...r,
-        opening: openingOf(r.opening, r.title),
+        opening: openingOf(r.opening, read.title),
         lob: r.lob ?? [],
         topic: r.topic ?? [],
         shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),

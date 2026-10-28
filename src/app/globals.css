@@ -396,6 +396,14 @@
   --cell-px: 8px;
 }
 
+/* On a touch screen a field or button is 44 px tall at either density (layout.md › Hit areas, D-293). */
+@media (pointer: coarse) {
+  :root,
+  [data-density="compact"] {
+    --control-h: 44px;
+  }
+}
+
 /*
  * Dark theme (DESIGN.md Themes). One source: `data-theme="dark"` on <html>.
  * The inline script in src/app/layout.tsx (src/components/shell/theme.ts) resolves the saved

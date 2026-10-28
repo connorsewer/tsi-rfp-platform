@@ -63,6 +63,15 @@ export function matches(e: KeyLike, chord: Chord): boolean {
   return e.shiftKey === chord.shift;
 }
 
+/**
+ * True for a binding that starts with one character key and no ⌘, Ctrl or Option ("j", "?", "g t", "1").
+ * These are what the single-key switch on the `?` sheet turns off (WCAG 2.1.4); Enter, Esc and the arrows stay.
+ */
+export function isSingleKey(keys: string): boolean {
+  const first = parseKeys(keys)[0];
+  return !!first && !first.mod && !first.alt && first.key.length === 1;
+}
+
 /** True for a key the page may use while the cursor is in a text field: a ⌘ or Ctrl chord, or Esc. */
 export function worksWhileTyping(chord: Chord): boolean {
   return chord.mod || chord.key === "escape";

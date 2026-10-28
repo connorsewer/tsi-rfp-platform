@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Properties } from "@/components/rfp/overview/brief";
 import { onRecord } from "@/components/rfp/on-record";
 import { Measures } from "@/components/rfp/overview/measures";
-import { Lead, RecentActivity, yourMove } from "@/components/rfp/overview/next-done";
+import { Lead, leadSub, RecentActivity, yourMove } from "@/components/rfp/overview/next-done";
 import { Noticed } from "@/components/rfp/overview/noticed";
 import { RunChartView, RunSentence, runHeld } from "@/components/rfp/overview/run-chart";
 import { PageFrame } from "@/components/tsi/page-header";
@@ -56,19 +56,17 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   // Closed, a held run says only how it ended, which the lead already says.
   const runSaid = !!ov.run && !(ov.closed && ov.run.sentence === ov.run.lead);
   const progress = ov.run && ov.run.total > 0 ? { approved: ov.run.approved.at(-1)?.[1] ?? 0, drafted: ov.run.drafted.at(-1)?.[1] ?? 0, total: ov.run.total } : null;
-  // D-288: past due reads "Late", as the header's chip does, so one page never says the same state two ways.
-  const when = (item: { when: string; detail: string | null }) => [item.when === "Overdue" ? "Late" : item.when, item.detail].filter(Boolean).join(" · ") || null;
   let i = 0;
   return (
     <PageFrame width="full" className="@container/ov gap-card-gap @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_theme(--spacing-side-column)] @4xl:items-start">
       <div className="@container flex min-w-0 flex-col gap-card-gap">
         <div {...settle(i++)} className={cn(SETTLE, "empty:hidden")}>
           {move ? (
-            <Lead yours label="Your next step" title={move.title} sub={when(move)} act={{ label: `Open ${move.where}`, href: move.href, primary: true }} more={more} />
+            <Lead yours label="Your next step" title={move.title} sub={leadSub(move)} act={{ label: `Open ${move.where}`, href: move.href, primary: true }} more={more} />
           ) : ov.closed ? (
             <Lead yours={false} label="Outcome" title={ov.verdict.word} sub={ov.verdict.by} />
           ) : next ? (
-            <Lead yours={false} label="Next on this RFP" title={next.title} sub={when(next)} act={{ label: `Open ${next.where}`, href: next.href, primary: false }} />
+            <Lead yours={false} label="Next on this RFP" title={next.title} sub={leadSub(next)} act={{ label: `Open ${next.where}`, href: next.href, primary: false }} />
           ) : ov.next.waiting ? (
             <Lead yours={false} label="Waiting on others" title={ov.next.waiting} />
           ) : null}

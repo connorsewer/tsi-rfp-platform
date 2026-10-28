@@ -16,7 +16,6 @@ export function ExportButton({ onClick, shown, noun }: { onClick: () => void; sh
       type="button"
       variant="outline"
       size="sm"
-      className="pointer-coarse:h-11"
       onClick={() => (shown === 0 ? toast(`Nothing to export: no ${noun} are shown.`) : onClick())}
     >
       <Download aria-hidden />

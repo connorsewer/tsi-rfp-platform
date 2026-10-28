@@ -41,9 +41,6 @@ function State({ r }: { r: IntakeListRow }) {
   return <span className="text-muted-foreground">{label(r.state)}</span>;
 }
 
-/** The rows the count line's "not read" counts: open, and the classifier hasn't read them. The dot and weight mark exactly these. */
-const notRead = (r: IntakeListRow) => r.open && r.classification === "unclassified" && !r.failed;
-
 const SHOW = ["open", "all"] as const;
 
 /**
@@ -145,18 +142,22 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                   href={href(r.id)}
                   selected={on}
                   className={cn(!on && r.id === cursor && "bg-surface-hover")}
-                  unread={notRead(r)}
                   title={r.subject}
                   titleAttr={r.subject}
                   trailing={<span className="tabular-nums">{day(r.received, zone)}</span>}
                   meta={
-                    <span className="block truncate" title={r.sender ?? undefined}>
-                      {r.sender ?? label(r.channel)}
-                      {/* Unread is the norm, said in the count line; only a read or decided item adds its word. */}
-                      {(() => {
-                        const word = r.converted ? "Converted" : r.review_outcome ? (r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)) : r.failed || r.classification === "unclassified" ? null : label(r.classification);
-                        return word ? ` · ${word}` : "";
-                      })()}
+                    <span className="flex min-w-0 items-center gap-1">
+                      <span className="truncate" title={r.sender ?? undefined}>
+                        {r.sender ?? label(r.channel)}
+                      </span>
+                      {/* The same words as the desktop table's System read cell: a decided item's outcome, "Not read", or Signet's read marked suggested. */}
+                      {r.converted || r.review_outcome ? (
+                        <span className="shrink-0">· {r.converted ? "Converted" : r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome!)}</span>
+                      ) : (
+                        <span className="flex min-w-0 shrink-0 items-center gap-1">
+                          · <ClassificationChip classification={r.classification} unavailable={r.failed} />
+                        </span>
+                      )}
                     </span>
                   }
                 />
@@ -200,7 +201,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                 Source
               </TableHead>
             )}
-            {/* One word and "suggested", only for a row the classifier has read; the unread norm is said in the count line. */}
+            {/* One word and "suggested" for a row the classifier has read, "Not read" for one it has not. */}
             <TableHead className="w-[220px]">System read</TableHead>
             {show === "all" && (
               <TableHead hide="5xl" className="w-[180px]">
@@ -216,8 +217,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                 {day(r.received, zone)}
               </TableCell>
               <TableRowHead top className="max-w-0">
-                <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", notRead(r) && "font-semibold")}>
-                  {notRead(r) && <span aria-label="Not read by Signet yet" className="size-1.5 shrink-0 rounded-full bg-activity" />}
+                <Link href={href(r.id)} className="flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring">
                   <span className="truncate" title={r.subject}>{r.subject}</span>
                 </Link>
                 {sharedSource && r.sender && <span className="block truncate text-meta font-normal text-muted-foreground" title={r.sender}>{r.sender}</span>}
@@ -235,7 +235,8 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                 </TableCell>
               )}
               <TableCell top className="max-w-0">
-                {(r.failed || r.classification !== "unclassified") && <ClassificationChip classification={r.classification} unavailable={r.failed} />}
+                {/* "Not read" is the count line's word for a row the classifier has not read; blue stays for what waits on you. */}
+                <ClassificationChip classification={r.classification} unavailable={r.failed} />
                 {/* A small muted cue under the word: how sure, and how past bids like this went. */}
                 {!r.failed && r.classification !== "unclassified" && <ConfidenceMeter value={r.confidence} score={false} className="mt-0.5 flex" />}
                 <FitCell fit={r.fit} className="mt-0.5" />
