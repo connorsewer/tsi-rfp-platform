@@ -162,9 +162,10 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
                 <span className={cn("block text-meta whitespace-nowrap max-sm:inline max-sm:before:content-['_·_']", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
                   {dueWords(r.days)}
                 </span>
-                {/* State and Answers approved drop on a phone, so the row says them here, as one more line. */}
-                <span className="hidden text-meta text-muted-foreground max-sm:block">
-                  {[r.lifecycle_state ? lifecycleWord(r.lifecycle_state) : null, r.answers === 0 ? "No answers yet" : `${r.approved} of ${r.answers} answers approved`].filter(Boolean).join(" · ")}
+                {/* When the State and Answers approved columns drop (the same widths), the row says them here, as one more line. */}
+                <span className="hidden text-meta text-muted-foreground @max-2xl:block">
+                  {r.lifecycle_state && <span className="after:content-['_·_'] @xl:after:content-none">{lifecycleWord(r.lifecycle_state)}</span>}
+                  <span className="@xl:hidden">{r.answers === 0 ? "No answers yet" : `${r.approved} of ${r.answers} answers approved`}</span>
                 </span>
               </TableCell>
               <TableCell hide="2xl">

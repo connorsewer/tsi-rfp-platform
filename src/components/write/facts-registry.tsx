@@ -235,6 +235,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
                     {/* Below 2xl the Value column steps aside, so the number moves under the name; on a phone it wraps whole. */}
                     <span className={cn("hidden truncate tabular-nums @max-2xl:block max-sm:whitespace-normal", r.superseded_by && "text-muted-foreground")} title={r.value_text}>
                       {r.value_text}
+                      {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
                     </span>
                     {/* Below 4xl the Source column steps aside too: its word and note stay as a quiet line. */}
                     <span className="hidden items-baseline gap-2 text-meta text-muted-foreground @max-4xl:flex">

@@ -23,6 +23,7 @@ import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { Card } from "@/components/tsi/card";
+import { cn } from "@/lib/utils";
 
 
 /** The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
@@ -153,10 +154,11 @@ export function ContentEditor({
   const byline = latest && history.length > 1 ? `${latest.how} by ${latest.who}, ${latest.at}` : null;
 
   // The acts end the Answer card's band (rule 10: Edit ghost, Copy answer secondary, the decision primary, the rest in More).
-  // On a phone the band holds the title and the decision only: Edit and Copy answer move into More, so the band stays one row.
-  const phone = usePhone();
-  const fold = phone && !!actions;
-  const more = (review || (editable && wordHref) || (fold && (editable || copy))) && (
+  // On a phone a writer's band holds the title and the decision only: Edit and Copy answer move into More, so the band stays
+  // one row. The band hides them by CSS (no shift on the first paint); More lists them once the page knows it is a phone.
+  const foldable = !!actions && editable;
+  const fold = usePhone() && foldable;
+  const more = (review || (editable && wordHref) || fold) && (
     <DropdownMenu>
       <Tip text="More">
         <DropdownMenuTrigger aria-label="More for this entry" render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground data-popup-open:bg-surface-hover" />}>
@@ -199,13 +201,13 @@ export function ContentEditor({
   );
   const bar = (editable || copy || actions || review || (editable && wordHref)) && !editing && (
     <>
-      {editable && !fold && (
-        <Tip text="Edit · E"><Button variant="ghost" size="sm" onClick={open}>
+      {editable && (
+        <Tip text="Edit · E"><Button variant="ghost" size="sm" onClick={open} className={cn(foldable && "max-sm:hidden")}>
           <Pencil aria-hidden />
           Edit
         </Button></Tip>
       )}
-      {copy && !fold && <CopyAnswerButton body={body} trustStatus={copy.trustStatus} conditions={copy.conditions} />}
+      {copy && <CopyAnswerButton body={body} trustStatus={copy.trustStatus} conditions={copy.conditions} className={cn(foldable && "max-sm:hidden")} />}
       {actions && <span className="flex items-center gap-2">{actions}</span>}
       {/* Rule 10: Send for review and the Word copy wait in More, not beside the entry's decision. */}
       {more}

@@ -110,7 +110,7 @@ export function RfpHeader({
         <div className="flex min-w-0 items-start gap-x-3 gap-y-1.5 @max-xl:flex-wrap @max-xl:items-center">
           {/* The name and its chips wrap within their own cluster, so The RFP, More and Export never take a line of their own
               beside a pane. Narrower than @xl the cluster opens up (contents): the name takes the first line, and the chips and then
-              The RFP, More and Export flow after it from the left edge, so the acts join the last chip line when it has room (UI review PR 10). */}
+              The RFP, More and Export flow after it from the left edge, so the acts join the last chip line when it has room. */}
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 @max-xl:contents">
             {/* X-13: a long name takes one line beside the chips at @3xl and up, cut mid-word so it fills its room (the full name is the title);
                 it keeps 20rem at least, and where the chips would leave it less the last of them wrap to a second line. Narrower it takes

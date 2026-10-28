@@ -50,6 +50,11 @@ test("on a phone, To review opens on the entry and folds the queue", async ({ br
   await show.click();
   await expect(queue).toBeVisible();
   await expect(page.getByRole("button", { name: "Hide the list" })).toHaveAttribute("aria-expanded", "true");
+  // Opening another entry from the list folds it again, so that entry's answer starts on the first screen too.
+  const before = page.url();
+  await queue.locator("li a").nth(1).click();
+  await expect.poll(() => page.url()).not.toBe(before);
+  await expect(queue).toBeHidden();
 
   // The entry's own page: the Answer band holds the decision, and Edit and Copy answer wait in More.
   await page.getByRole("link", { name: "Full record" }).click();

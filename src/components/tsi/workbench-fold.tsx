@@ -5,10 +5,10 @@ import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * A `narrow="stack"` workbench's list, folded while an item is open (UI review PR 10). A pane narrower than 48rem would
+ * A `narrow="stack"` workbench's list, folded while an item is open. A pane narrower than 48rem would
  * stack the whole queue above the item, so the item's words and its decision start below the fold. Folded, the queue is
  * one line ("Show the list · 76") and the item's own step line ("To review · 1 of 76") keeps Previous and Next.
- * A wide pane always shows the list beside the item.
+ * A wide pane always shows the list beside the item. The host keys it on the open item, so the list folds again after a step.
  */
 export function WorkbenchFold({ fold, count, children }: { fold: boolean; count: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
