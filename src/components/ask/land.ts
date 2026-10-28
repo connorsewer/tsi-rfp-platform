@@ -14,6 +14,10 @@ import type { ShownTurn } from "./use-ask";
  *
  * A row on another page waits here, in this tab's memory, never in the URL or storage, and lands
  * once when a page that marks it renders.
+ *
+ * A link can name a card instead of a row, by its heading's id (`/rfps/…/plan#tier-h`): the whole card
+ * lights. A press on the page the person is on that names neither lights the page's main act, the card
+ * marked `data-main-act`, or else the page's first card, so the press always shows where to look.
  */
 
 /** How long a row has to mount after a navigation or a refresh (a long list, a page loading). */
@@ -25,10 +29,17 @@ const KEEP_MS = 30 * 60_000;
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** The row a page marks with this id: the one drawn on screen when a page draws it twice (a list and a table). */
-export function rowOf(id: string): HTMLElement | null {
-  return [...document.querySelectorAll<HTMLElement>(`[data-row="${CSS.escape(id)}"]`)].find((el) => el.getClientRects().length > 0) ?? null;
-}
+/** The first element matching on screen: the one drawn when a page draws it twice (a list and a table). */
+const shownIn = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)].find((el) => el.getClientRects().length > 0) ?? null;
+
+/** The row a page marks with this id. */
+export const rowOf = (id: string): HTMLElement | null => shownIn(`[data-row="${CSS.escape(id)}"]`);
+
+/** A card a link names by its heading's id: only a card that heading labels, never any element that has the id. */
+const cardOf = (id: string): HTMLElement | null => shownIn(`[aria-labelledby="${CSS.escape(id)}"]`);
+
+/** What an id names on the page: the row marked with it, or the card whose heading has it. */
+const spotOf = (id: string) => rowOf(id) ?? cardOf(id);
 
 let shimmering = false;
 let held: HTMLElement[] = [];
@@ -55,14 +66,67 @@ function fade(el: HTMLElement) {
   el.addEventListener("animationend", () => el.classList.remove("animate-land"), { once: true });
 }
 
-const scrollTo = (el: HTMLElement) => el.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" });
+/** Ask is open as a sheet over the page's lower part (a phone): the full width, starting part way down. */
+function askIsSheet(): boolean {
+  const r = shownIn('aside[aria-label="Ask"]')?.getBoundingClientRect();
+  return !!r && r.top > 0 && r.top < window.innerHeight && r.left < 1 && r.width >= window.innerWidth - 1;
+}
+
+/** The nearest ancestor that scrolls the page, else the window's own. */
+function scrollerOf(el: HTMLElement): HTMLElement {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const y = getComputedStyle(p).overflowY;
+    if ((y === "auto" || y === "scroll") && p.scrollHeight > p.clientHeight) return p;
+  }
+  return document.documentElement;
+}
+
+/** Where the page's view starts: the scroller's top, under the bars its scroll padding keeps rows clear of (the RFP's tabs on a phone). */
+function viewTop(scroller: HTMLElement): number {
+  const top = scroller === document.documentElement ? 0 : Math.max(0, scroller.getBoundingClientRect().top);
+  return top + (parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0);
+}
+
+/** Scrollers given room at their foot so their last card can rise above the sheet, and the padding each had before. */
+const lifted = new Map<HTMLElement, string>();
+let liftWatch = 0;
+
+/** Gives a scroller `px` more room at its foot, taken off again once Ask is no longer a sheet. */
+function lift(scroller: HTMLElement, px: number) {
+  const pad = scroller === document.documentElement ? document.body : scroller;
+  if (!lifted.has(pad)) lifted.set(pad, pad.style.paddingBottom);
+  pad.style.paddingBottom = `${parseFloat(getComputedStyle(pad).paddingBottom) + px}px`;
+  if (liftWatch) return;
+  liftWatch = window.setInterval(() => {
+    if (askIsSheet()) return;
+    for (const [el, was] of lifted) el.style.paddingBottom = was;
+    lifted.clear();
+    window.clearInterval(liftWatch);
+    liftWatch = 0;
+  }, 500);
+}
+
+/**
+ * Brings a row or card into view, to the nearest edge. With Ask a sheet over the page's lower part (a phone), the
+ * nearest edge is behind the sheet, so it goes to the top of the page's view instead, above the sheet, with room
+ * made at the page's foot when it is near the end.
+ */
+function scrollTo(el: HTMLElement) {
+  const behavior = reduced() ? "auto" : "smooth";
+  if (!askIsSheet()) return el.scrollIntoView({ block: "nearest", behavior });
+  const scroller = scrollerOf(el);
+  const by = el.getBoundingClientRect().top - viewTop(scroller) - 8;
+  const room = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+  if (by > room) lift(scroller, Math.ceil(by - room));
+  scroller.scrollBy({ top: by, behavior });
+}
 
 /** Calls `then` with the row once it is on the page, looking each frame for a while; `missed` if it never comes. */
 function whenMounted(id: string, then: (el: HTMLElement) => void, missed: () => void = () => {}): () => void {
   const until = performance.now() + MOUNT_MS;
   let frame = 0;
   const look = () => {
-    const el = rowOf(id);
+    const el = spotOf(id);
     if (el) return then(el);
     if (performance.now() < until) frame = requestAnimationFrame(look);
     else missed();
@@ -71,12 +135,27 @@ function whenMounted(id: string, then: (el: HTMLElement) => void, missed: () => 
   return () => cancelAnimationFrame(frame);
 }
 
-/** A press lights its row on this page: brought into view if it isn't, then the fade. */
-export function land(id: string) {
-  whenMounted(id, (el) => {
-    scrollTo(el);
-    fade(el);
-  });
+/** A press lights its row on this page: brought into view if it isn't, then the fade; `missed` if it never shows. */
+export function land(id: string, missed?: () => void) {
+  whenMounted(
+    id,
+    (el) => {
+      scrollTo(el);
+      fade(el);
+    },
+    missed,
+  );
+}
+
+/**
+ * A press on the page the person is on that names no row or card: the page's main act (the first card shown
+ * marked `data-main-act`), else the page's first card, the top of what the page shows under its header.
+ */
+export function landMain() {
+  const el = shownIn("[data-main-act]") ?? shownIn("#main section[aria-labelledby]");
+  if (!el) return;
+  scrollTo(el);
+  fade(el);
 }
 
 interface Slot {
