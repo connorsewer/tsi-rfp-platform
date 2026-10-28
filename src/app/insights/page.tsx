@@ -10,6 +10,7 @@ import { INSIGHTS_VIEWS as VIEWS } from "@/components/insights/views";
 import { askBlocksOn } from "@/lib/ask/flag";
 import { getDb } from "@/lib/domain/db";
 import { dataToFix } from "@/lib/insights/data-fix";
+import { noResultCount } from "@/lib/insights/no-result";
 import { crmSyncedAt } from "@/lib/insights/freshness";
 import { myTables } from "@/lib/insights/kept";
 import { leadershipInsights } from "@/lib/insights/leadership";
@@ -59,7 +60,7 @@ function render(key: ViewKey, db: ReturnType<typeof getDb>, leadership: ReturnTy
     case "team":
       return <TeamView data={teamInsights(db)} />;
     default:
-      return <LeadershipView data={leadership ?? leadershipInsights(db)} noResult={dataToFix(db).groups.find((g) => g.key === "no_result")?.rows.length ?? 0} />;
+      return <LeadershipView data={leadership ?? leadershipInsights(db)} noResult={noResultCount(db)} />;
   }
 }
 

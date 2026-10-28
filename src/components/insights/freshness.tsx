@@ -15,15 +15,20 @@ const REFRESH_MS = 60_000;
  */
 export function InsightsFreshness({ readAt, crmAt }: { readAt: string; crmAt: string | null }) {
   const router = useRouter();
-  const [now, setNow] = useState<number | null>(null);
+  const [now, setNow] = useState<{ readAt: string; at: number } | null>(null);
 
   useEffect(() => {
-    const tick = window.setInterval(() => setNow(Date.now()), 15_000);
+    // Time on screen is measured on this browser's clock from when this read arrived, so a browser
+    // clock that is off from the server's never makes the numbers look older or newer than they are.
+    const readMs = new Date(readAt).getTime();
+    const arrived = Date.now();
+    const sinceRead = () => readMs + (Date.now() - arrived);
+    const tick = window.setInterval(() => setNow({ readAt, at: sinceRead() }), 15_000);
     const read = window.setInterval(() => {
       if (document.visibilityState === "visible") router.refresh();
     }, REFRESH_MS);
     const back = () => {
-      if (document.visibilityState === "visible" && Date.now() - new Date(readAt).getTime() > REFRESH_MS) router.refresh();
+      if (document.visibilityState === "visible" && sinceRead() - readMs > REFRESH_MS) router.refresh();
     };
     document.addEventListener("visibilitychange", back);
     return () => {
@@ -33,8 +38,8 @@ export function InsightsFreshness({ readAt, crmAt }: { readAt: string; crmAt: st
     };
   }, [router, readAt]);
 
-  // Until the first tick the server's words stand: it read the numbers just now.
-  const at = now ?? new Date(readAt).getTime();
+  // Until the first tick after each read the server's words stand: it read the numbers just now.
+  const at = now?.readAt === readAt ? now.at : new Date(readAt).getTime();
   return (
     <>
       Updated {agoWords(readAt, at)}

@@ -4,6 +4,8 @@ import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { outcome_records, people, rfp_opportunities } from "@/lib/domain/schema";
 import { winRate } from "@/lib/outcomes/outcomes";
 import { dataToFix, NO_RESULT_AFTER_DAYS, type FixKey } from "./data-fix";
+import { whoCanLine } from "@/lib/shell/who-can-words";
+import { noResultCount } from "./no-result";
 
 const NOW = new Date("2026-10-28T18:00:00Z");
 const inDays = (d: number) => new Date(NOW.getTime() + d * 86_400_000).toISOString();
@@ -40,11 +42,12 @@ describe("dataToFix", () => {
     expect(winRate(db).unsettled).toBe(1);
   });
 
-  it("lists an open RFP past its deadline, and live RFPs with no writer (past triage) or no value", () => {
+  it("lists an open RFP past its deadline, and live RFPs with no writer or lead, or no value", () => {
     const db = openDb(":memory:");
     rfp(db, "Late", "drafting", { submission_deadline: inDays(-9), estimated_total_value_usd: 1, proposal_writer_ids: ["neil.reforsado"] });
-    rfp(db, "In triage", "decision_pending", { submission_deadline: inDays(20), estimated_total_value_usd: 1 });
-    rfp(db, "No writer", "planning", { submission_deadline: inDays(20), estimated_total_value_usd: 1 });
+    // Team counts a bid under its lead when no writer is named, so this one is not a gap.
+    rfp(db, "Lead only", "planning", { submission_deadline: inDays(20), estimated_total_value_usd: 1, rfp_lead_id: "nikki.parker" });
+    rfp(db, "No writer", "decision_pending", { submission_deadline: inDays(20), estimated_total_value_usd: 1 });
     rfp(db, "No value", "drafting", { submission_deadline: inDays(10), proposal_writer_ids: ["neil.reforsado"] });
     rfp(db, "Closed", "lost_closed", { submission_deadline: inDays(-9) });
     expect(names(db, "past_deadline")).toEqual(["Late"]);
@@ -53,8 +56,30 @@ describe("dataToFix", () => {
     expect(dataToFix(db, NOW).total).toBe(3);
   });
 
-  it("names who can fix each kind", () => {
-    const who = Object.fromEntries(dataToFix(openDb(":memory:"), NOW).groups.map((g) => [g.key, g.who]));
-    expect(who).toEqual({ no_result: "writer", crm_differs: "writer", past_deadline: "super_admin", no_writer: "super_admin", no_value: "super_admin" });
+  it("names who can fix each kind, from the gate on the act behind the link", () => {
+    const who = Object.fromEntries(dataToFix(openDb(":memory:"), NOW).groups.map((g) => [g.key, [g.who, whoCanLine(g.gate, g.fix)]]));
+    expect(who).toEqual({
+      no_result: ["writer", "Only writers and super admins can record a result."],
+      crm_differs: ["writer", "Only writers and super admins can change a result."],
+      past_deadline: ["super_admin", "Only a super admin can say whether an RFP went out."],
+      no_writer: ["super_admin", "Only a super admin can name a writer."],
+      no_value: ["super_admin", "Only a super admin can add the value."],
+    });
+  });
+
+  it("counts days past in the RFP's own zone, so a deadline late last night is one day ago", () => {
+    const db = openDb(":memory:");
+    // 11 PM Eastern on 27 Oct is 03:00Z on 28 Oct, fifteen hours before NOW: one calendar day in New York.
+    rfp(db, "Last night", "drafting", { submission_deadline: "2026-10-28T03:00:00Z", submission_timezone: "America/New_York", proposal_writer_ids: ["neil.reforsado"], estimated_total_value_usd: 1 });
+    expect(dataToFix(db, NOW).groups.find((g) => g.key === "past_deadline")!.rows[0].days_past).toBe(1);
+  });
+
+  it("counts the same bids with no result as the narrow count the Leadership tile reads", () => {
+    const db = openDb(":memory:");
+    rfp(db, "Old", "awaiting_outcome", { submission_deadline: inDays(-120) });
+    rfp(db, "Older", "awaiting_outcome", { submission_deadline: inDays(-400) });
+    rfp(db, "Recent", "awaiting_outcome", { submission_deadline: inDays(-30) });
+    expect(noResultCount(db, NOW)).toBe(names(db, "no_result").length);
+    expect(noResultCount(db, NOW)).toBe(2);
   });
 });

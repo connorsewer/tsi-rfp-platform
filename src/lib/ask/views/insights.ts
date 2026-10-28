@@ -1,6 +1,8 @@
 import { desc, eq } from "drizzle-orm";
 import { insight_tables } from "@/lib/domain/schema";
 import { dataToFix } from "@/lib/insights/data-fix";
+import { noResultCount } from "@/lib/insights/no-result";
+import { whoCan } from "@/lib/shell/who-can-words";
 import { leadershipInsights } from "@/lib/insights/leadership";
 import { libraryInsights } from "@/lib/insights/library";
 import { teamInsights } from "@/lib/insights/team";
@@ -59,7 +61,7 @@ export const insightsView = defineView({
       return {
         view,
         total: d.total,
-        groups: d.groups.map((g) => ({ kind: g.key, title: g.title, why: g.why, act: g.act, who_can_fix: g.who, rows: g.rows.map((r) => ({ rfp_id: r.rfp_id, rfp: r.rfp, due: r.due, days_past: r.days_past, deal_owner: r.owner, fix_at: r.href })) })),
+        groups: d.groups.map((g) => ({ kind: g.key, title: g.title, why: g.why, act: g.act, who_can_fix: whoCan(g.gate), rows: g.rows.map((r) => ({ rfp_id: r.rfp_id, rfp: r.rfp, due: r.due, days_past: r.days_past, deal_owner: r.owner, fix_at: r.href })) })),
       };
     }
     const d = leadershipInsights(db);
@@ -79,7 +81,7 @@ export const insightsView = defineView({
       at_risk_in_30_days: d.at_risk_30,
       outcomes: d.win,
       // D-326: bids sent long ago with no result; the win rate leaves them out. Listed on Data to fix.
-      sent_with_no_result: dataToFix(db).groups.find((g) => g.key === "no_result")?.rows.length ?? 0,
+      sent_with_no_result: noResultCount(db),
       quarters: d.quarters,
       cycle: d.cycle,
     };

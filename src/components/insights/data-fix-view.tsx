@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { DataToFix, FixGroup } from "@/lib/insights/data-fix";
 import { PLACE_HUE } from "@/lib/design/identity";
 import { monthDayYear } from "@/lib/format/date";
+import { whoCanLine } from "@/lib/shell/who-can-words";
 import { ChartCard } from "./parts";
 
 /**
@@ -21,7 +22,7 @@ export function DataFixView({ data, can }: { data: DataToFix; can: { writer: boo
     <div className="flex flex-col gap-10">
       {open.map((g) => {
         const allowed = g.who === "writer" ? can.writer : can.superAdmin;
-        const note = allowed ? g.why : `${g.why} ${g.who === "writer" ? "A writer" : "A super admin"} can fix these.`;
+        const note = allowed ? g.why : `${g.why} ${whoCanLine(g.gate, g.fix)}`;
         return (
           <ChartCard key={g.key} title={`${g.title} (${g.rows.length})`} note={note} table>
             <FixTable group={g} allowed={allowed} />
