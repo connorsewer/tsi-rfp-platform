@@ -425,16 +425,17 @@ export function RequirementsView({
 
   // Every key the list reads goes with the row, not only `req`: a row opened while a filter's own address change was
   // still on its way wrote the address without it, and the list came back unfiltered (the confirm test on a slow CI).
-  // Enter and the row's More menu open rows the same way.
+  // Every place that opens or walks a row goes through `openReq`.
+  const openReq = (req: string | null, more: Partial<typeof p> = {}) => void setP({ ...p, req, ...more });
   const openRow = (id: string | null) => {
     setCursor(id);
-    void setP({ ...p, req: id });
+    openReq(id);
   };
 
   /** A passage picked on the page selects its row, and walks the open row with it as J and K do. */
   const select = (id: string) => {
     setCursor(id);
-    if (p.req) void setP({ req: id });
+    if (p.req) openReq(id);
     document.querySelector(`[data-row="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" });
   };
 
@@ -444,7 +445,7 @@ export function RequirementsView({
     const next = matches[Math.max(0, Math.min(matches.length - 1, i < 0 ? 0 : i + step))];
     setCursor(next.id);
     // With the sheet open, J and K walk the open row too, so gates can be settled in a run.
-    if (p.req) void setP({ req: next.id, act: null });
+    if (p.req) openReq(next.id, { act: null });
     document.querySelector(`[data-row="${next.id}"]`)?.scrollIntoView({ block: "nearest" });
   };
   const at = open ? matches.findIndex((r) => r.id === open.id) : -1;
@@ -460,7 +461,7 @@ export function RequirementsView({
         label: "Open the selected requirement",
         run: (e) => {
           if (!active || activatable(e.target)) return false;
-          openRow(active);
+          openReq(active);
         },
       },
       {
@@ -864,7 +865,7 @@ export function RequirementsView({
                   </TableCell>
                   {edit && (
                     <TableCell hide="xl" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
-                      <RowMore row={r} below={data.rows[data.rows.findIndex((x) => x.id === r.id) + 1] ?? null} edit={edit} onPick={(act) => { setCursor(r.id); void setP({ ...p, req: r.id, act }); }} onSend={experts?.send && experts.targets && r.kind === "heading" ? () => void setP({ send: `heading:${r.id}` }) : undefined} />
+                      <RowMore row={r} below={data.rows[data.rows.findIndex((x) => x.id === r.id) + 1] ?? null} edit={edit} onPick={(act) => { setCursor(r.id); openReq(r.id, { act }); }} onSend={experts?.send && experts.targets && r.kind === "heading" ? () => void setP({ send: `heading:${r.id}` }) : undefined} />
                     </TableCell>
                   )}
                 </TableRow>
