@@ -163,11 +163,10 @@ export function askTools(ctx: ToolContext): ToolSet {
       const pathname = pathOf(path);
       const hit = viewAt(pathname, views);
       if (!hit) return failed(`There's no page at ${pathname}.`, "Open a page from the manual's list, with real ids from an earlier result.");
-      // D-132: someone else's practice RFP has no page to open, as its page 404s.
-      const rfpId = hit.params.rfp_id;
-      if (rfpId && hiddenRfp(ctx.db, rfpId, ctx.principal.actor_id)) return failed(`There's no page at ${pathname}.`, "Open a page from the manual's list, with real ids from an earlier result.");
       // The RFP's short name, so a button to another RFP's page says which RFP it opens (D-330).
-      const of = rfpId ? ctx.db.select({ rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get() : undefined;
+      // D-132: someone else's practice RFP has none, as an id that was never there.
+      const rfpId = hit.params.rfp_id;
+      const of = rfpId && !hiddenRfp(ctx.db, rfpId, ctx.principal.actor_id) ? ctx.db.select({ rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get() : undefined;
       const shown = { page: hit.view.title, row: row ?? null, card: card?.trim() || null, ...(of ? { rfp: rfpShortName(of) } : {}) };
       // "The RFP" is the panel an RFP's header opens: its own address lands on the RFP's stage, and `rfp=1` opens the panel there, ahead of any `#`.
       if (hit.view.route === "/rfps/[rfp_id]" && !/[?&]rfp=/.test(path)) {

@@ -117,10 +117,10 @@ describe("Ask's tools", () => {
     // D-330: the panel's `rfp=1` goes ahead of a `#`, which stays last.
     expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}#stage-h` })).toMatchObject({ path: `/rfps/${rfp.rfp_id}?rfp=1#stage-h` });
     expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}?x=1#stage-h` })).toMatchObject({ path: `/rfps/${rfp.rfp_id}?x=1&rfp=1#stage-h` });
-    // D-132: someone else's practice RFP has no page to open, and its name never shows.
+    // D-132: someone else's practice RFP's name never shows, as an id that was never there (practice.test.ts).
     const practice = db.insert(S.rfp_opportunities).values({ rfp_name: "Practice", issuer_name: "Practice County", lifecycle_state: "drafting" }).returning().get();
     db.insert(S.practice_rfps).values({ rfp_id: practice.rfp_id, actor_id: "someone.else" }).run();
-    expect(await run(tools.page_open, { path: `/rfps/${practice.rfp_id}/plan` })).toMatchObject({ ok: false, error: `There's no page at /rfps/${practice.rfp_id}/plan.` });
+    expect(await run(tools.page_open, { path: `/rfps/${practice.rfp_id}/plan` })).not.toHaveProperty("rfp");
     expect(await run(tools.page_open, { path: "/today" })).not.toHaveProperty("rfp");
   });
 

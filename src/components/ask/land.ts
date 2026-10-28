@@ -21,7 +21,9 @@ import type { ShownTurn } from "./use-ask";
  */
 
 /** How long a row has to mount after a navigation or a refresh (a long list, a page loading). */
-const MOUNT_MS = 1_500;
+export const MOUNT_MS = 1_500;
+/** How long a page a press opened has to draw what it names before Ask says it isn't there. */
+const ARRIVE_MS = 5_000;
 /** A press that navigates lands on arrival or not at all, so a later visit never scrolls. */
 const PRESS_MS = 10_000;
 /** A row an act changed on another page lands the next time that page opens, within this. */
@@ -146,8 +148,8 @@ function scrollTo(el: HTMLElement) {
 }
 
 /** Calls `then` with the row once it is on the page, looking each frame for a while; `missed` if it never comes. */
-function whenMounted(id: string, then: (el: HTMLElement) => void, missed: () => void = () => {}): () => void {
-  const until = performance.now() + MOUNT_MS;
+function whenMounted(id: string, then: (el: HTMLElement) => void, missed: () => void = () => {}, ms = MOUNT_MS): () => void {
+  const until = performance.now() + ms;
   let frame = 0;
   const look = () => {
     const el = spotOf(id);
@@ -190,6 +192,8 @@ interface Slot {
   /** From a press: scroll to it. From an act: wait until the person scrolls to it. */
   scroll: boolean;
   until: number;
+  /** From a press: what to say when the page opens without it. */
+  missed?: () => void;
   stop?: () => void;
 }
 
@@ -220,7 +224,14 @@ function watch(s: Slot) {
       });
       seen.observe(el);
     },
-    () => (s.stop = undefined),
+    () => {
+      s.stop = undefined;
+      if (!s.scroll) return;
+      landed(s);
+      s.missed?.();
+    },
+    // A page just opened may still be loading its data, so a press waits longer before it says the spot isn't there.
+    s.scroll ? ARRIVE_MS : MOUNT_MS,
   );
   s.stop = () => {
     looking();
@@ -237,10 +248,10 @@ function arrive(pathname: string) {
   for (const s of slots) if (on(s, pathname) && !s.stop) watch(s);
 }
 
-/** A press that navigates: its row lands when the page it goes to renders. */
-export function landAfter(path: string, id: string) {
+/** A press that navigates: its row lands when the page it goes to renders; `missed` if that page never shows it. */
+export function landAfter(path: string, id: string, missed?: () => void) {
   const pathname = new URL(path, window.location.origin).pathname;
-  slots = [...slots.filter((s) => !(s.scroll && s.id === id)), { path: pathname, exact: true, id, scroll: true, until: Date.now() + PRESS_MS }];
+  slots = [...slots.filter((s) => !(s.scroll && s.id === id)), { path: pathname, exact: true, id, scroll: true, until: Date.now() + PRESS_MS, missed }];
   arrive(window.location.pathname);
 }
 

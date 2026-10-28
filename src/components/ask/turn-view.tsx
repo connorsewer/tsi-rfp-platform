@@ -27,7 +27,7 @@ import { cardSays, endingWords, needsYou } from "./announce";
 import { FlagForm } from "./flag-turn";
 import { answerText } from "./copy";
 import { citedSources, Sources } from "./sources";
-import { cardShown, land, landAfter, landMain, titledSpot } from "./land";
+import { cardShown, land, landAfter, landMain, MOUNT_MS, titledSpot } from "./land";
 import { leftIn, TurnChanges } from "./turn-changes";
 import { KIND_WORD } from "./tray";
 import { UndoTurn } from "./undo-turn";
@@ -627,10 +627,16 @@ function OpenLink({ href, page, row, card, rfp }: { href: string; page: string; 
   const query = search.toString();
   useEffect(() => {
     if (!here || row) return;
+    // Each frame while the page draws (as a press waits for its row), then on each change under #main.
     let frame = 0;
+    const until = performance.now() + MOUNT_MS;
     const read = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setHeading(cardShown(spot)));
+      frame = requestAnimationFrame(() => {
+        const shown = cardShown(spot);
+        setHeading(shown);
+        if (!shown && performance.now() < until) read();
+      });
     };
     read();
     const main = document.getElementById("main");
@@ -643,9 +649,11 @@ function OpenLink({ href, page, row, card, rfp }: { href: string; page: string; 
   }, [here, row, spot, pathname, query]);
   if (here) {
     const named = row ? null : (heading ?? card);
+    // A `#` card not drawn yet never reads as the page alone, so two buttons never say the same.
+    const hashed = !!spot && !row && !card;
     return (
       <Button size="sm" variant="outline" onClick={() => (spot ? land(spot, () => toast(notShown(!!row, card))) : landMain())} className="h-auto min-h-7 max-w-full self-start py-1 text-left whitespace-normal">
-        {named ? `Show “${named}”` : row ? "Show the row" : `Show on ${page}`}
+        {named ? `Show “${named}”` : row ? "Show the row" : hashed ? "Show the part of the page" : `Show on ${page}`}
       </Button>
     );
   }
@@ -653,7 +661,7 @@ function OpenLink({ href, page, row, card, rfp }: { href: string; page: string; 
     <Button
       size="sm"
       variant="outline"
-      render={<Link href={keepAsk(href, ask)} onClick={() => spot && landAfter(href, spot)} />}
+      render={<Link href={keepAsk(href, ask)} onClick={() => spot && landAfter(href, spot, () => toast(notShown(!!row, card)))} />}
       nativeButton={false}
       className="h-auto min-h-7 max-w-full self-start py-1 text-left whitespace-normal"
     >
