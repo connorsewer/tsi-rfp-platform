@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { accounts, people, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
@@ -22,6 +22,10 @@ function setup() {
 }
 
 describe("D-304 expert reminders", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("groups the late and nearly due asks by expert across RFPs, for the person who sent them", () => {
     const { db, rfp, person, ask } = setup();
     const a = rfp("Saskatchewan");
@@ -83,6 +87,9 @@ describe("D-304 expert reminders", () => {
     // Someone else still sees it waiting.
     expect(openActs(db, { ids: ["neil.brooks"], keeper: false }, now).some((x) => x.id === `waiting_sme:${q.sme_question_id}`)).toBe(true);
 
+    // The copy is stamped with the real clock: pin it, or a copy after 11 PM Chicago time reads "yesterday" an hour later.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
     recordReminderCopy(db, { actor_id: "nikki.parker", person_id: dani.person_id, sme_question_ids: [q.sme_question_id] });
     const copied = db.select().from(workflow_events).all().find((e) => e.event_type === "expert.reminder_copied")!;
     expect(copied.metadata).toMatchObject({ sent: false });
