@@ -170,7 +170,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
               <DialogTitle>{editing ? `Correct this ${noun}` : below ? `Add below ${below.name}` : `Add a ${noun}`}</DialogTitle>
               <DialogDescription>
                 {others
-                  ? `Save updates only this ${noun}. To change the ${picked === 1 ? "row" : `${picked} rows`} you picked in the list, close this and use Mark as on the bar above the list.`
+                  ? `Save updates only this ${noun}. To change the ${picked === 1 ? "row" : `${picked} rows`} you picked in the list, close this and use Mark as or Set requirement level on the bar above the list.`
                   : editing
                   ? "Saved under your name. If Signet reads the RFP again, your change stays."
                   : below
@@ -190,11 +190,11 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
                   <ChoiceSelect value={v.heading_level} onValueChange={set("heading_level")} options={HEADING_OPTIONS} />
                 </FormField>
               ) : (
-                <FormField label="How required">
+                <FormField label="Requirement level">
                   <ChoiceSelect value={v.mandatory_level} onValueChange={set("mandatory_level")} options={LEVEL_OPTIONS} />
                 </FormField>
               )}
-              <FormField label="Kind" hint={others ? `This row only. To change Kind on ${pickedRows}, use Mark as.` : undefined}>
+              <FormField label="Type" hint={others ? `This row only. To change Type on ${pickedRows}, use Mark as.` : undefined}>
                 <ChoiceSelect value={v.kind} onValueChange={set("kind")} options={KIND_OPTIONS} />
               </FormField>
             </div>
@@ -617,8 +617,8 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
             </div>
           </div>
           <div className="min-h-0 overflow-y-auto">
-            {group("Kind", MARK_OPTIONS.map((o) => ({ key: o.label, label: o.label, run: () => mark(o.value, o.level) })))}
-            {setLevels && group("How required", LEVEL_OPTIONS.map((o) => ({ key: o.value, label: o.label, run: () => setLevel(o.value) })))}
+            {group("Type", MARK_OPTIONS.map((o) => ({ key: o.label, label: o.label, run: () => mark(o.value, o.level) })))}
+            {setLevels && group("Requirement level", LEVEL_OPTIONS.map((o) => ({ key: o.value, label: o.label, run: () => setLevel(o.value) })))}
           </div>
         </SheetContent>
       </Sheet>
@@ -630,7 +630,7 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
       {setLevels && (
         <DropdownMenu>
           <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm", variant: "outline" })}>
-            Set How required
+            Set requirement level
             <ChevronDown aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-auto min-w-40">
@@ -735,7 +735,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link }: { rfpId: s
       else failed.push(res.message);
     }
     if (failed.length) return { ok: false, message: failed.join(" ") };
-    return { ok: true, message: off.length === 1 ? `${rows.find((r) => r.id === off[0])?.name ?? "It"} is no longer a gate.` : `${off.length} gates taken off.` };
+    return { ok: true, message: off.length === 1 ? `${rows.find((r) => r.id === off[0])?.name ?? "It"} is no longer a gate.` : `${off.length} rows removed as gates.` };
   };
   const submit = () => {
     setError(null);
@@ -793,7 +793,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link }: { rfpId: s
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
               <DialogDescription>
-                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A must-have that can rule TSI out."} It stays open until someone records a disposition before the pursue decision. Recorded under your name.
+                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A requirement that can make TSI not eligible."} It stays open until someone records a disposition before the pursue decision. Recorded under your name.
               </DialogDescription>
               {plain.length > 0 && (
                 <p className="text-table text-pretty">
@@ -874,19 +874,19 @@ export function TakeOffGate({ rfpId, gateId, name, unmark }: { rfpId: string; ga
           setOpen(true);
         }}
       >
-        Take off this gate
+        Remove as a gate
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Take {name} off the gates?</AlertDialogTitle>
+            <AlertDialogTitle>Remove {name} as a gate?</AlertDialogTitle>
             <AlertDialogDescription>It stays on the list as a requirement. The record keeps that it was a gate.</AlertDialogDescription>
           </AlertDialogHeader>
           {error && <FormError>{error}</FormError>}
           <AlertDialogFooter>
             <AlertDialogCancel>Keep the gate</AlertDialogCancel>
             <Button pending={pending} onClick={() => run(unmark, { gate_id: gateId }, () => setOpen(false))}>
-              Take it off
+              Remove as a gate
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

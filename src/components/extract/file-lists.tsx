@@ -61,7 +61,7 @@ export function FileLists({
         const mine = checking && (checking.file ?? r.package_item_id) === r.package_item_id ? checking.mode : null;
         const coverage = r.complete ? "read whole" : r.message ? r.message : unread ? `${unread.toLocaleString()} of ${count(r.passages, "passage")} not read yet` : "not read whole";
         // What comes before a confirm. Rows read once keep a read from being whole, so they can't be confirmed away.
-        const first = !r.complete ? (canReread ? "Read the RFP again to finish reading it, then confirm." : "It can be confirmed once it is read whole.") : r.to_confirm > 0 ? `Confirm the ${count(r.to_confirm, "kind")} first.` : r.scan && r.scan.words_open > 0 ? `Check the words of ${count(r.scan.words_open, "row")} first.` : null;
+        const first = !r.complete ? (canReread ? "Read the RFP again to finish reading it, then confirm." : "It can be confirmed once it is read whole.") : r.to_confirm > 0 ? `Confirm the ${count(r.to_confirm, "type")} first.` : r.scan && r.scan.words_open > 0 ? `Check the words of ${count(r.scan.words_open, "row")} first.` : null;
         const quiet = [
           r.earlier ? `Read again since ${r.earlier.by} confirmed it on ${formatDeadlineTime(r.earlier.at, null, null, zone)}.` : "",
           confirm ? (first ?? "Check the rows against the RFP's pages, then confirm.") : "Not confirmed yet. Only writers confirm the list.",
@@ -83,7 +83,7 @@ export function FileLists({
                   onClick={() => onCheck("differ", r.package_item_id)}
                   className="rounded-xs font-semibold text-gov-unverified underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring"
                 >
-                  {mine === "differ" ? "Show every row" : `${r.to_confirm} to confirm kind`}
+                  {mine === "differ" ? "Show every row" : `${r.to_confirm} to confirm type`}
                 </button>
               )}
               {r.scan && (r.scan.words_open > 0 || mine === "words") && (

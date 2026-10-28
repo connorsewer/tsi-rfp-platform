@@ -129,7 +129,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/requirements",
     title: "Requirements",
-    body: "Every line the AI pulled from the RFP: a question, an instruction, boilerplate or a heading at one of four levels. Only questions go to Draft, under their headings. Edit, Add below or Join a split question, or tick several and use Mark as.",
+    body: "Every line the AI pulled from the RFP: a question, an instruction, boilerplate or a heading at one of four levels. Only questions go to Draft, under their headings. Edit, Add below or Join a split question, or select rows and use Mark as.",
     anchor: "main table, main [role='table']",
     names: ["Edit", "Add below", "Join", "Mark as"],
   },
@@ -142,7 +142,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/decision",
     title: "Decision",
-    body: "The decision package weighs fit, risk, effort and the gates that could rule TSI out, and suggests whether to pursue and at what tier. A person makes the call and says why.",
+    body: "The decision package weighs fit, risk, effort and the gates that can make TSI not eligible, and suggests whether to pursue and at what tier. A person makes the call and says why.",
     anchor: "[data-stage='triage']",
     next: "Record pursue decision moves it to Plan & assign",
     names: ["Record pursue decision"],

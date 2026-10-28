@@ -171,6 +171,7 @@ export function ConfirmPlaces({ rfpId, waiting, suggested, said, instructions, c
       </DropdownMenuSub>
     ),
     !!waiting || canRead,
+    waiting ? { n: waiting, words: "to confirm" } : undefined,
   );
   if (!waiting && !canRead) return null;
   return (

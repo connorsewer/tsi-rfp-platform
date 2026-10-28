@@ -15,16 +15,21 @@ const PHONE_ROW =
 /** Where an act past the first waits below a tablet's width: its own button hides there and its item shows in More. */
 const IN_MORE = "@max-3xl/bar:hidden";
 
-type Register = (key: number, item: () => ReactNode) => () => void;
-const Slot = createContext<{ key: number; register: Register } | null>(null);
+/** A count an act's button shows that someone has to act on: 62 and "to confirm". */
+export type ToolbarFlag = { n: number; words: string };
+type Waiting = { item: () => ReactNode; flag?: ToolbarFlag };
+type Register = (key: number, item: () => ReactNode, flag?: ToolbarFlag) => () => void;
+const Slot = createContext<{ key: number; register: Register; squeezed: boolean } | null>(null);
 
 /**
  * For an act drawn in a `ListToolbar`'s `acts`: past the first, below a tablet's width it waits in the toolbar's
  * More menu (rule 10). `item` draws it there (a `DropdownMenuItem` that opens what its button opens, so the dialog
  * stays with the act and outlives the menu). Returns the class for the act's own button, empty where it isn't in a
- * toolbar or is the first act. An act that doesn't call this always keeps its button.
+ * toolbar or is the first act. An act that doesn't call this always keeps its button. `flag` is a count the act's
+ * button shows that someone has to act on ("62 to confirm"): while the act waits in More, More's own button shows
+ * the number (its full words in its name), so the count is never out of sight (D-305).
  */
-export function useToolbarAct(item: () => ReactNode, on = true): string {
+export function useToolbarAct(item: () => ReactNode, on = true, flag?: ToolbarFlag): string {
   const slot = useContext(Slot);
   const ref = useRef(item);
   useLayoutEffect(() => {
@@ -32,8 +37,13 @@ export function useToolbarAct(item: () => ReactNode, on = true): string {
   });
   const key = slot?.key;
   const register = slot?.register;
-  useLayoutEffect(() => (register && key !== undefined && on ? register(key, () => ref.current()) : undefined), [register, key, on]);
-  return slot && on ? IN_MORE : "";
+  const n = flag?.n;
+  const words = flag?.words;
+  useLayoutEffect(
+    () => (register && key !== undefined && on ? register(key, () => ref.current(), n !== undefined && words ? { n, words } : undefined) : undefined),
+    [register, key, on, n, words],
+  );
+  return slot && on ? (slot.squeezed ? "hidden" : IN_MORE) : "";
 }
 
 /** An act that has no button in the toolbar row, only an item in More below a tablet's width (the row says it elsewhere). */
@@ -56,14 +66,17 @@ function flat(node: ReactNode): ReactNode[] {
  * (`useToolbarAct`). With no Find it is one row at every width: the acts close the filters' row, and a track
  * that won't fit beside them becomes a select.
  *
+ * D-305: a wide row that still runs past its edge with Find at its narrowest (long filter names, a long act) puts
+ * every act past the first in More, as a narrower bar does; it takes them back once the row has the room it needed.
+ *
  * D-285: at a phone's width Find and its acts come first, and the views and facets are one row that scrolls
  * sideways to the pane's edges (the track stays a track there), as Jira and GitHub do on a phone.
  */
 export function ListToolbar({ filters, find, acts, className }: { filters?: ReactNode; find?: ReactNode; acts?: ReactNode; className?: string }) {
   const list = flat(acts);
-  const [more, setMore] = useState<Map<number, () => ReactNode>>(() => new Map());
-  const register = useCallback<Register>((key, item) => {
-    setMore((m) => new Map(m).set(key, item));
+  const [more, setMore] = useState<Map<number, Waiting>>(() => new Map());
+  const register = useCallback<Register>((key, item, flag) => {
+    setMore((m) => new Map(m).set(key, { item, flag }));
     return () =>
       setMore((m) => {
         const next = new Map(m);
@@ -71,22 +84,64 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
         return next;
       });
   }, []);
+  const row = useRef<HTMLDivElement>(null);
+  // The width the whole row needed when it last ran past its edge; null while every act has its button. The acts come
+  // back only once the row is that wide again, never at the width that just sent them to More, so the bar can't flip
+  // between the two at one width.
+  const [need, setNeed] = useState<number | null>(null);
+  const fit = useCallback(() => {
+    const el = row.current;
+    if (!el) return;
+    if (getComputedStyle(el).flexDirection !== "row") return setNeed(null);
+    const width = el.clientWidth;
+    const content = el.scrollWidth;
+    setNeed((was) => (was === null ? (content > width + 1 ? content : null) : width >= was ? null : was));
+  }, []);
+  // The row's box resizes with the window; a chip that grows (a facet's value picked) only changes what is in it, so
+  // the row is measured again after every render too. Each measure sets state only when the answer changes.
+  useLayoutEffect(() => {
+    if (more.size > 0) fit();
+  });
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!el || more.size === 0) return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fit, more.size]);
+  const squeezed = need !== null;
   const drawn = list.map((act, i) =>
     i === 0 ? (
       act
     ) : (
-      <Slot.Provider key={isValidElement(act) && act.key != null ? act.key : i} value={{ key: i, register }}>
+      <Slot.Provider key={isValidElement(act) && act.key != null ? act.key : i} value={{ key: i, register, squeezed }}>
         {act}
       </Slot.Provider>
     ),
   );
+  const flags = [...more.values()].flatMap((w) => (w.flag ? [w.flag] : []));
   const menu = more.size > 0 && (
-    <span className="contents @3xl/bar:hidden">
-      <MoreMenu>
+    <span className={cn("contents", !squeezed && "@3xl/bar:hidden")}>
+      <MoreMenu
+        label={
+          flags.length > 0 ? (
+            <>
+              More
+              {flags.map((f) => (
+                <span key={f.words} className="font-semibold tabular-nums">
+                  <span className="sr-only">, </span>
+                  {f.n}
+                  <span className="sr-only"> {f.words}</span>
+                </span>
+              ))}
+            </>
+          ) : undefined
+        }
+      >
         {[...more.entries()]
           .sort(([a], [b]) => a - b)
-          .map(([key, item]) => (
-            <Fragment key={key}>{item()}</Fragment>
+          .map(([key, w]) => (
+            <Fragment key={key}>{w.item()}</Fragment>
           ))}
       </MoreMenu>
     </span>
@@ -110,7 +165,7 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
     <div className={cn("@container/bar", className)}>
       {/* On a phone Find shows first (column-reverse); the page order keeps the views first, as a wide bar shows them and
           its keyboard users meet them. */}
-      <div className="flex flex-col gap-2 @max-xl/bar:flex-col-reverse @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
+      <div ref={row} className="flex flex-col gap-2 @max-xl/bar:flex-col-reverse @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
         {filters && <PhoneRow>{filters}</PhoneRow>}
         <div className="flex min-w-0 items-center gap-2 @3xl/bar:contents">
           {find}
