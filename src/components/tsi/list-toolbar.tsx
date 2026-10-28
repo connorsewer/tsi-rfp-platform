@@ -194,7 +194,7 @@ export const FindField = forwardRef<
       data-shrink
       className={cn(
         "flex h-(--control-h) pointer-coarse:h-11 items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus",
-        fit === "row" ? "max-w-[280px] min-w-36 flex-1 @3xl/bar:ml-auto @max-xl/bar:max-w-none @max-xl/bar:min-w-24" : "w-full",
+        fit === "row" ? "min-w-24 flex-1 @3xl/bar:ml-auto @3xl/bar:max-w-[280px] @3xl/bar:min-w-36" : "w-full",
         className,
       )}
     >

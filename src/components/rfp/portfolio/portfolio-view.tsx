@@ -188,7 +188,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
           className="w-full @2xl:hidden"
         />
         {/* X-8, rule 16: Find gives up width first, so Columns and Export CSV stay at the row's end at 1280. */}
-        <FindField ref={filterRef} value={p.q} onChange={(q) => void setP({ q })} label="Find an RFP by name, issuer or solicitation number" className="@max-2xl:basis-0 @3xl:ml-2" />
+        <FindField ref={filterRef} value={p.q} onChange={(q) => void setP({ q })} label="Find an RFP by name, issuer or solicitation number" className="min-w-0 @max-2xl:basis-0 @2xl:min-w-40 @2xl:max-w-72 @3xl:ml-2" />
         {stage && (
           <button
             type="button"
@@ -204,7 +204,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
           <span className="contents @max-2xl:hidden">
             <ColumnsMenu shown={p.cols} onToggle={(c, on) => void setP({ cols: on ? [...p.cols, c] : p.cols.filter((x) => x !== c) })} />
           </span>
-          {/* On a phone it sits beside the search as an icon, not alone on a row. */}
+          {/* On a phone it sits beside Find and says "Export", not alone on a row. */}
           <ExportButton onClick={exportCsv} shown={shown.length} noun="RFPs" />
         </span>
       </div>
