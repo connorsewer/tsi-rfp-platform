@@ -26,7 +26,7 @@ const COUNT = "text-meta font-normal text-muted-foreground tabular-nums";
 const TABS = "flex w-full max-w-full min-w-0 items-end gap-5 overflow-x-auto [scrollbar-width:none]";
 const RULE = "shadow-[inset_0_-1px_0_var(--border)]";
 const TAB =
-  "-mb-px inline-flex h-9 shrink-0 items-center gap-1.5 border-b-2 border-transparent text-control font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) hover:text-foreground focus-visible:focus-ring focus-visible:-outline-offset-2 [&_svg]:size-3.5 [&_svg]:shrink-0";
+  "relative -mb-px inline-flex h-9 pointer-coarse:h-11 shrink-0 items-center pointer-coarse:after:absolute pointer-coarse:after:inset-y-0 pointer-coarse:after:left-1/2 pointer-coarse:after:w-[max(100%,2.75rem)] pointer-coarse:after:-translate-x-1/2 gap-1.5 border-b-2 border-transparent text-control font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) hover:text-foreground focus-visible:focus-ring focus-visible:-outline-offset-2 [&_svg]:size-3.5 [&_svg]:shrink-0";
 const TAB_ON = "border-foreground text-foreground";
 
 export interface SubNavItem {

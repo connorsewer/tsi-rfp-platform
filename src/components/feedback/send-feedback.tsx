@@ -9,8 +9,10 @@ import { Segmented } from "@/components/tsi/sub-nav";
 import { TextLink } from "@/components/tsi/text-link";
 import { Tip } from "@/components/tsi/tip";
 import { Button } from "@/components/ui/button";
+import { HIT_AREA } from "@/components/ui/hit-area";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 
 /**
  * D-239. Send feedback: a note to the team about Signet, from any page. Opening it takes a picture of
@@ -140,7 +142,7 @@ export function SendFeedback() {
   return (
     <>
       <Tip text="Tell the team something's broken, or what you'd like">
-        <Button type="button" variant="ghost" size="sm" pending={taking} onClick={() => void start()} aria-label="Send feedback">
+        <Button type="button" variant="ghost" size="sm" pending={taking} onClick={() => void start()} aria-label="Send feedback" className={cn(HIT_AREA, "pointer-coarse:h-7")}>
           <MessageSquarePlus aria-hidden />
           <span className="hidden md:inline">Feedback</span>
         </Button>

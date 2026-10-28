@@ -317,7 +317,7 @@ export function Composer({
             </span>
             <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-0 flex items-start gap-2 px-2.5 py-2 text-body text-muted-foreground", canAttach ? "pr-20" : "pr-11")}>
               <span className="line-clamp-2 min-w-0">{shown}</span>
-              <button type="button" tabIndex={-1} onClick={() => onGhost(shown)} className="pointer-events-auto mt-0.5 shrink-0 rounded-xs focus-visible:focus-ring">
+              <button type="button" tabIndex={-1} onClick={() => onGhost(shown)} className="pointer-events-auto relative mt-0.5 shrink-0 rounded-xs focus-visible:focus-ring pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-3">
                 <kbd className="kbd pointer-coarse:hidden">Tab</kbd>
                 <span className="hidden rounded-xs border border-border px-1.5 text-meta pointer-coarse:inline">Use</span>
               </button>
@@ -358,7 +358,7 @@ export function Composer({
           aria-label="Stop (Esc)"
           onClick={onStop}
           inert={!stopping}
-          className={cn(SWAP, "rounded-full after:absolute after:-inset-1", !stopping && "opacity-0")}
+          className={cn(SWAP, "rounded-full after:absolute after:-inset-1 pointer-coarse:size-8 pointer-coarse:after:-inset-1.5", !stopping && "opacity-0")}
         >
           <Square aria-hidden className="size-3 fill-current" />
         </Button>
