@@ -32,7 +32,7 @@ Requirements with the Gates filter on, a gate open in the side sheet and a citat
 |        | System suggests: Unresolved  ▮▮▮ High 0.82  [1] [2]         |                      |
 |        | Disposition ( ) Pass ( ) Fail ( ) Exception approved ...    |                      |
 |        | Rationale [                     ]  Records as Nikki Parker  |                      |
-|        | [Record gate disposition ⌘↵]                                |                      |
+|        | [Record gate decision ⌘↵]                                |                      |
 +--------+-------------------------------------------------------------+----------------------+
 ```
 - Files: completeness line + attest form on the left, file `DataTable` on the right; "Show extracted text" moves to the evidence panel (`?ev=chunk:<package_item_id>:<locator>`).
@@ -60,7 +60,7 @@ Requirements with the Gates filter on, a gate open in the side sheet and a citat
 | Reqs | Filters | `ToggleGroup` + `FacetFilter` | `FilterChips` | `?kind=`, `?mandatory=`, `?filter=gates|artifacts` | One filter pattern (AUDIT: three styles today) |
 | Reqs | Table | `DataTable` | `requirements/page.tsx` | `requirements`: source_label (mono), answer_slot, requirement_text, kind, mandatory_level, response_type, category, character_limit, parent_requirement_id | Mandatory level is a Tag, not red/green |
 | Reqs | Gate column | `GovernanceChip` dashed "suggested", or solid with name | `CLASSIFICATION_VERDICT`, `DISPOSITION_VERDICT` | `requirement_gates.system_classification`, `final_disposition`, `decided_by` | Solid chip replaces the suggestion once decided |
-| Gate sheet | Record gate disposition | `HumanActForm` in `Sheet` | `components/extract/gate-form.tsx` | `recordGateDisposition`: gate_id, final_disposition, notes, decided_by | `RadioGroup`, no default (today defaults to current value). Rationale required |
+| Gate sheet | Record gate decision | `HumanActForm` in `Sheet` | `components/extract/gate-form.tsx` | `recordGateDisposition`: gate_id, final_disposition, notes, decided_by | `RadioGroup`, no default (today defaults to current value). Rationale required |
 | Gate sheet | Evidence summary | text + `CitationRef` + `ConfidenceMeter` | requirements page gates list | `system_rationale`, `gate_category`, `confidence`, citations | |
 | Gate sheet | Propose a fact (D-194 3e) | link standing alone, then a form | `components/extract/propose-fact.tsx` | `proposeFactAction` (`fact_propose`): gate_id, statement, holder, said_by | Only on a certification, insurance, licensing, security, compliance, privacy or auditing gate the system reads as unresolved or likely fail and nobody has decided (`proposable()`). What's true; What holds it (TSI, a TSI platform or system, a vendor or partner; no default); Who said so (optional); "Proposed as" above "Send for confirmation". Waits on Facts under Proposed facts for a super admin to add |
 | Reqs | Artifacts | rows under the Artifacts filter | submission artifacts panel | `required_artifacts`: name, provided, citations | SGI has 0; empty copy below |
@@ -92,10 +92,10 @@ Requirements with the Gates filter on, a gate open in the side sheet and a citat
 | ? | Shortcuts |
 
 ## Always-human rule
-Gate dispositions of `exception_approved` or `equivalent_control_accepted` on legal, contractual, compliance, certification or security gates (SGI: 17 security, 3 geography/compliance, 1 regulatory/compliance, 1 certification) are "legal exceptions" and "high-risk compliance and certification claims". The sheet uses `HumanActForm`: suggestion dashed and never preselected, required rationale, "Records as Nikki Parker", button "Record gate disposition", and an override reason when the disposition differs from the suggestion (e.g. suggested unresolved, recorded pass). Attestation and field confirmation use the same form shape though they aren't on rule 12.
+Gate dispositions of `exception_approved` or `equivalent_control_accepted` on legal, contractual, compliance, certification or security gates (SGI: 17 security, 3 geography/compliance, 1 regulatory/compliance, 1 certification) are "legal exceptions" and "high-risk compliance and certification claims". The sheet uses `HumanActForm`: suggestion dashed and never preselected, required rationale, "Records as Nikki Parker", button "Record gate decision", and an override reason when the disposition differs from the suggestion (e.g. suggested unresolved, recorded pass). Attestation and field confirmation use the same form shape though they aren't on rule 12.
 
 ## Copy
-- Buttons: "Run inventory", "Run extraction", "Attest this package", "Confirm value", "Record gate disposition", "Show text".
+- Buttons: "Run inventory", "Run extraction", "Attest this package", "Confirm value", "Record gate decision", "Show text".
 - Completeness line: "Extraction can start." / "Extraction starts after a person attests the package."
 - Artifacts empty: "No artifact named yet. Signed forms and pricing sheets appear here once the instructions name them."
 - Gate help: "The system suggests. A person decides, with a reason."

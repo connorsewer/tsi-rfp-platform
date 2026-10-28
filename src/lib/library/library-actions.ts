@@ -509,7 +509,7 @@ function pairPreview(db: Db, i: { a: string; b: string }): Preview {
         options: [
           { value: "keep_a", label: `Keep ${a}`, hint: `Retires ${b} as replaced by it.` },
           { value: "keep_b", label: `Keep ${b}`, hint: `Retires ${a} as replaced by it.` },
-          { value: "keep_both", label: "Keep both", hint: "Stops the cleanup pass pairing them. Nothing is deleted." },
+          { value: "keep_both", label: "Keep both", hint: "Stops the library check pairing them. Nothing is deleted." },
           { value: "merge", label: "Write a merged version", hint: `Writes version ${c.a.version + 1} of ${a}${back} and retires ${b} as replaced by it.` },
         ],
       },
@@ -1259,7 +1259,7 @@ export const LIBRARY_ACTIONS = {
         options: [
           { value: "keep_a", label: "Keep this entry", hint: "Retires the other as replaced by it." },
           { value: "keep_b", label: "Keep the other entry", hint: "Retires this entry as replaced by it." },
-          { value: "keep_both", label: "Keep both", hint: "Stops the cleanup pass pairing them. Nothing is deleted." },
+          { value: "keep_both", label: "Keep both", hint: "Stops the library check pairing them. Nothing is deleted." },
           { value: "merge", label: "Write a merged version", hint: "Writes this entry's next version and retires the other as replaced by it." },
         ],
       },

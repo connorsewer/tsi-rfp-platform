@@ -302,7 +302,7 @@ export function gatePreview(db: Db, i: { rfp_id: string; gate_id: string }): Pre
   if (!g || !r) return nope(NO_GATE);
   const now = g.final_disposition !== "unresolved" ? encode("gate_disposition", g.final_disposition).label.toLowerCase() : null;
   return {
-    says: `Record a disposition on ${named(r)}'s ${lowerLabel(g.gate_category)} gate${now ? `, beside the ${now} recorded now,` : ""} under your name`,
+    says: `Record a decision on ${named(r)}'s ${lowerLabel(g.gate_category)} gate${now ? `, beside the ${now} recorded now,` : ""} under your name`,
     shows: { requirement: named(r), gate: label(g.gate_category), suggested: encode("gate_classification", g.system_classification).label, recorded: now },
     // The gate keeps no version: a digest of what the card read of it, and of the requirement it is on.
     versions: { [`requirement_gates:${g.gate_id}`]: digest(g.system_classification, g.final_disposition, g.decided_by, g.decided_at, g.decision_notes), ...rowVersion(r) },
@@ -435,8 +435,8 @@ export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: str
   if (category !== own && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
   return {
     says: had
-      ? `Make ${named(r)} a gate again in ${lowerLabel(category)}: it was recorded Not a gate, and opens until someone records its disposition`
-      : `Make ${named(r)} a gate in ${lowerLabel(category)}, open until someone records its disposition`,
+      ? `Make ${named(r)} a gate again in ${lowerLabel(category)}: it was recorded Not a gate, and opens until someone records its decision`
+      : `Make ${named(r)} a gate in ${lowerLabel(category)}, open until someone records its decision`,
     shows: { requirement: named(r), gate: label(category) },
     versions: had ? { ...rowVersion(r), ...gateVersion(had) } : rowVersion(r),
     from: "buyer_file",

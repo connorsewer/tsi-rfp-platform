@@ -67,7 +67,7 @@ describe("Accept and approve (D-250)", () => {
     seed("approved");
     flags.next = [{ kind: "promise_expansion", verdict: "red", claim_text: "every day of the year", detail: "Not in the contract." }];
     const r = await press();
-    expect(r).toMatchObject({ ok: true, message: "Accepted as version 2. A check flagged a claim in it, so approve it on Review with your reason." });
+    expect(r).toMatchObject({ ok: true, message: "Accepted as version 2. A check found a statement in it that may not be correct, so approve it on Review with your reason." });
     expect(currentResponse(db, requirement_id)!.status).not.toBe("approved");
   });
 

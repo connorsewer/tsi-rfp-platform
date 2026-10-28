@@ -60,7 +60,7 @@ describe("the intake list's view", () => {
     expect(sourcesIn(open.data)).toEqual(["portal_listing", "intake_email"]);
 
     const all = await read(db, "/intake?show=all", { ...nikki, role: "viewer" });
-    expect((all.data as { items: unknown[] }).items).toMatchObject([{ outcome: null }, { outcome: null }, { outcome: { outcome: "parked", said: "Park" } }]);
+    expect((all.data as { items: unknown[] }).items).toMatchObject([{ outcome: null }, { outcome: null }, { outcome: { outcome: "parked", said: "Keep for later" } }]);
   });
 });
 

@@ -344,7 +344,7 @@ export function ActionBar(props: ActionBarProps) {
       return;
     }
     if (mode === "approve" && !reason.trim()) {
-      act.setError("Say why this can ship as written. The reason is kept with the approval.");
+      act.setError("Say why this can go to the buyer as written. The reason is kept with the approval.");
       return;
     }
     // D-100: with a next answer to read, the approval is held for Undo and
@@ -499,7 +499,7 @@ export function ActionBar(props: ActionBarProps) {
               </li>
             ))}
           </ul>
-          <InlineForm bare label="Why this can ship as written" value={reason} onChange={setReason} error={act.error} />
+          <InlineForm bare label="Why this can go to the buyer as written" value={reason} onChange={setReason} error={act.error} />
         </div>
       )}
       {mode === "edit" && (act.error || (early && !dirty)) && (

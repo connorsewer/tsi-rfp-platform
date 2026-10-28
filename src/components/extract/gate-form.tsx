@@ -61,7 +61,7 @@ export function GateForm({
   const notesId = useId();
   const differs = differsFromSuggestion(suggested, disposition);
 
-  const missing = !disposition ? "Choose a disposition." : !notes.trim() ? (differs ? "Say why this differs from the suggestion." : "Say how it was decided.") : null;
+  const missing = !disposition ? "Choose a decision." : !notes.trim() ? (differs ? "Say why this differs from the suggestion." : "Say how it was decided.") : null;
 
   const submit = () => {
     if (missing || pending) return;
@@ -93,7 +93,7 @@ export function GateForm({
   const formRef = useRef<HTMLFormElement>(null);
   useKeys(
     [
-      { keys: "mod+enter", label: "Record the gate disposition", enabled: keys, run: () => formRef.current?.requestSubmit() },
+      { keys: "mod+enter", label: "Record the gate decision", enabled: keys, run: () => formRef.current?.requestSubmit() },
       ...GATE_FINAL_DISPOSITION.map((d, i) => ({
         keys: String(i + 1),
         label: i === 0 ? `Pick a disposition (1 to ${GATE_FINAL_DISPOSITION.length})` : undefined,
@@ -152,7 +152,7 @@ export function GateForm({
       )}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <SubmitButton missing={missing} pending={pending} keys={keys ? "⌘↵" : null}>
-          Record gate disposition
+          Record gate decision
         </SubmitButton>
         <RecordsAs actorName={actorName} className="text-meta" />
       </div>

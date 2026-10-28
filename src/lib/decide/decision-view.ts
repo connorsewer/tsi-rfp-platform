@@ -23,7 +23,7 @@ const DECIDE_EVENTS = [
 ] as const;
 
 export interface FactorLine {
-  /** "Factor", "Concern", "Risk", "Candidate blocker", "Condition": the word leads the line. */
+  /** "Factor", "Concern", "Risk", "Possible blocker", "Condition": the word leads the line. */
   kind: string;
   text: string;
   /** `chunk:<package_item_id>:<locator>` for each package citation, with its locator as the label. */

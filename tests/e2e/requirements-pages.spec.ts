@@ -169,7 +169,7 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
   await page.locator("tbody tr", { hasText: "TAXES: FAU is a public body" }).click();
   await page.getByRole("button", { name: "Make a gate", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Make it a gate" }).click();
-  const record = page.getByRole("button", { name: "Record gate disposition" });
+  const record = page.getByRole("button", { name: "Record gate decision" });
   await expect(record).toBeVisible();
   await page.getByRole("radio", { name: "Not a gate" }).check();
   await page.getByRole("textbox", { name: /^(Rationale|Why this differs from the suggestion)/ }).fill("Joined into the row above.");

@@ -24,7 +24,7 @@ export interface OwnerFormProps {
   roster: Array<{ person_id: string; name: string; writes?: boolean }>;
   /** Renders the trigger as a small link ("Assign", "Change") for one-line headers. */
   compact?: boolean;
-  /** No trigger of its own: `?assign=1` opens it (the RFP frame's, D-198, reached from Who's on it, the More menu and Today). */
+  /** No trigger of its own: `?assign=1` opens it (the RFP frame's, D-198, reached from Who works on it, the More menu and Today). */
   bare?: boolean;
   /** Controlled, with no trigger of its own (the portfolio's row menu and O key open it). */
   open?: boolean;
@@ -163,7 +163,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, rost
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{writer_id === undefined ? "Deal owner and lead" : "Who's on it"}</DialogTitle>
+          <DialogTitle>{writer_id === undefined ? "Deal owner and lead" : "Who works on it"}</DialogTitle>
           <DialogDescription>
             {writer_id === undefined
               ? "The salesperson who owns the deal, and who runs the response. Recorded with your name on the audit trail."

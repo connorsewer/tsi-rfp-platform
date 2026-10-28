@@ -98,7 +98,7 @@ export function composeLinkEmail(input: LinkEmail & { url: string; to_name: stri
     case "recheck":
       return {
         subject: `${plural(n, "library answer")} ${n === 1 ? "is" : "are"} due for a recheck`,
-        text: `${hi}\n\n${plural(n, "library answer")} you own ${n === 1 ? "is" : "are"} due for a recheck. For each one, approve it if it still holds or edit it if something changed.\n\nOpen ${n > 1 ? "them" : "it"} here: ${input.url}\n\n${close}`,
+        text: `${hi}\n\n${plural(n, "library answer")} you own ${n === 1 ? "is" : "are"} due for a recheck. For each one, approve it if it is still correct or edit it if something changed.\n\nOpen ${n > 1 ? "them" : "it"} here: ${input.url}\n\n${close}`,
       };
   }
 }
