@@ -1,9 +1,9 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useRef, useState } from "react";
 import { useKeys } from "@/components/shell/keymap";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { PendingApproval } from "@/components/tsi/pending-approval";
@@ -14,6 +14,7 @@ import type { FactProposal } from "@/lib/facts/proposals";
 import type { StewardState, Stewardship } from "@/lib/facts/stewardship";
 import { monthDay } from "@/lib/format/date";
 import type { FactLinkCount } from "@/lib/library/fact-links";
+import { ROLE } from "@/lib/design/roles";
 import { registryFacts } from "@/lib/facts/registry-facts";
 import { FactProposals } from "./fact-proposals";
 import { cn } from "@/lib/utils";
@@ -151,7 +152,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-2 px-4 pt-4 pb-3 @xl:px-7">
-        {summary === "line" && <p className="text-table text-muted-foreground">{registryFacts(rows)}</p>}
+        {summary === "line" && <p className={ROLE.count}>{usedHere ? registryFacts(rows.filter((r) => r.used.length > 0), "used in this RFP") : registryFacts(rows)}</p>}
         <div className="flex flex-wrap items-center gap-2">
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
           {(proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
@@ -168,17 +169,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
               labelFor={(k) => (k === "used" ? `Used in this RFP · ${usedCount}` : `Proposed from the library · ${proposals.length}`)}
             />
           )}
-          <label className="relative">
-            <span className="sr-only">Find a fact</span>
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <input
-              ref={findRef}
-              value={p.q ?? ""}
-              onChange={(e) => void setP({ q: e.target.value || null })}
-              placeholder="Find…"
-              className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
-            />
-          </label>
+          <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find a fact" />
           {add && <div className="ml-auto">{add}</div>}
         </div>
         {asks}

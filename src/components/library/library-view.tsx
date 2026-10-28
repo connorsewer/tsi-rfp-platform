@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { PageHeader } from "@/components/tsi/page-header";
 import { useAddActs, type AddActsProps } from "./add-menu";
 import { DraftAnswerLink } from "./draft-answer-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
-import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cleanupListWords } from "@/lib/library/cleanup-lists";
 import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, hasFilters, parseLibraryParams, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type LibrarySort, type Queue } from "@/lib/library/facets";
@@ -421,22 +421,20 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
     ) : null;
 
   const searchBox = (hideNarrow: boolean) => (
-    <div role="search" className={cn("relative w-72 min-w-28 shrink @max-xl:order-first @max-xl:w-auto @max-xl:basis-full", hideNarrow && "@max-xl:hidden")}>
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tertiary" />
-      <Input
+    <div role="search" className={cn("w-72 min-w-28 shrink @max-xl:order-first @max-xl:w-auto @max-xl:basis-full", hideNarrow && "@max-xl:hidden")}>
+      <FindField
         ref={searchRef}
-        type="search"
-        aria-label="Search the library"
-        placeholder="Search"
+        fit="pane"
+        label="Search the library"
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(v) => setText(v ?? "")}
+        // Escape clears what's typed first, then a second Escape leaves the field.
         onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            if (text) setText("");
-            else e.currentTarget.blur();
+          if (e.key === "Escape" && text) {
+            setText("");
+            e.preventDefault();
           }
         }}
-        className="h-8 pr-2 pl-8 text-table [&::-webkit-search-cancel-button]:hidden"
       />
     </div>
   );
@@ -449,6 +447,8 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
           meta={
             <>
               {countGrouped(total, "entry", "entries")}
+              {/* X-9 (PR 6b): one count line, the review counts in it, not a second line under it. */}
+              {total > 0 && <HealthStrip inline health={health} progress={progress} />}
               {lastImport ? ` · last import ${lastImport}` : " · no import recorded"}
               {/* Something waiting stays in sight: the facts line carries it, not the More menu. */}
               {pendingChanges && (
@@ -487,14 +487,8 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
           }
         />
 
-        {total > 0 && (
-          <>
-            {/* The cleanup item ends the counts line; the search sits in the table's toolbar. */}
-            <div className="-mt-1">
-              <HealthStrip health={health} progress={progress} tail={cleanup} />
-            </div>
-          </>
-        )}
+        {/* The AI cleanup's running line and its confirm, under the count line; nothing while it is idle. */}
+        {total > 0 && cleanup && <div className="-mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-meta empty:hidden">{cleanup}</div>}
       </div>
 
       {total === 0 ? (
