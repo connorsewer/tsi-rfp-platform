@@ -341,7 +341,7 @@ export function Composer({
             <Tooltip>
               <TooltipTrigger
                 render={
-                  <Button type="button" size="icon-sm" variant="ghost" aria-label="Attach a file" onClick={() => picker.current?.click()} className="absolute right-10 bottom-2 text-muted-foreground">
+                  <Button type="button" size="icon-sm" variant="ghost" aria-label="Attach a file" onClick={() => picker.current?.click()} className="absolute right-10 bottom-2 text-muted-foreground pointer-coarse:right-11.5 pointer-coarse:size-8">
                     <Paperclip aria-hidden className="size-4" />
                   </Button>
                 }

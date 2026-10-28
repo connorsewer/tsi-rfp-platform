@@ -312,7 +312,8 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                         {r.home && (
                           <>
                             {" · "}
-                            <TextLink href={r.home.href}>{r.home.stage}</TextLink>
+                            {/* Right under the event's own button, so its press area stays drawn size. */}
+                            <TextLink href={r.home.href} className="pointer-coarse:after:hidden">{r.home.stage}</TextLink>
                           </>
                         )}
                       </span>

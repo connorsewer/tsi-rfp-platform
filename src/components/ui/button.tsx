@@ -22,13 +22,12 @@ const variants = cva(
         destructive: SECONDARY,
         link: "text-link underline-offset-2 hover:underline",
       },
-      /** On a touch screen each size is 44 px tall (the default through --control-h), and an icon button 44 px square; xs keeps its look with a 44 px tall press area. */
-      size: {
+            size: {
         default:
           "h-(--control-h) gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: `${HIT_Y} h-6 gap-1 rounded-sm px-2 text-control in-data-[slot=button-group]:rounded-sm has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3`,
-        sm: "h-7 pointer-coarse:h-11 gap-1 rounded-sm px-2.5 text-control in-data-[slot=button-group]:rounded-sm has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 pointer-coarse:h-11 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        xs: "h-6 gap-1 rounded-sm px-2 text-control in-data-[slot=button-group]:rounded-sm has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-7 gap-1 rounded-sm px-2.5 text-control in-data-[slot=button-group]:rounded-sm has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         icon: "size-8 pointer-coarse:size-11",
         "icon-xs":
           "size-6 pointer-coarse:size-11 rounded-sm in-data-[slot=button-group]:rounded-sm [&_svg:not([class*='size-'])]:size-3",
@@ -37,6 +36,15 @@ const variants = cva(
         "icon-lg": "size-9 pointer-coarse:size-11",
       },
     },
+    /**
+     * On a touch screen every size is 44 px tall (the default through --control-h; sm and lg by a minimum, so a
+     * caller's h-auto still wraps) and an icon button 44 px square; xs keeps its look with a 44 px tall press area.
+     * A link-look button sits in a line of text, so it keeps its size there.
+     */
+    compoundVariants: [
+      { variant: ["default", "secondary", "outline", "ghost", "destructive"], size: ["sm", "lg"], class: "pointer-coarse:min-h-11" },
+      { variant: ["default", "secondary", "outline", "ghost", "destructive"], size: "xs", class: HIT_Y },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

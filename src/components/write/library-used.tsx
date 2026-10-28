@@ -536,7 +536,7 @@ export function LibraryUsedView({
                 <TableCell top className="max-w-0">
                   <span className="flex flex-wrap gap-x-2 tabular-nums">
                     {r.cited_by.map((c) => (
-                      <TextLink inline key={c.requirement_id} className="inline-flex min-h-6 items-center pointer-coarse:min-h-11" href={`/rfps/${rfpId}/drafting?requirement=${c.requirement_id}`}>
+                      <TextLink key={c.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${c.requirement_id}`}>
                         {c.label}
                       </TextLink>
                     ))}
