@@ -1,0 +1,73 @@
+{
+ "key": "c29de2ceec8a3c7594a987206ef2182d",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d32da469a75dd55006ae0633f0a8487d199568a9df0cd08e2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d32da469a75dd55006ae0633f0a8487d199568a9df0cd08e2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d32da469a75dd55006ae0633f0a8487d199568a9df0cd08e2",
+   "delta": "Cedar Plains is not ready to submit: 16 of 20 questions lack approved answers, Final QA is not signed off, required forms and exhibits have not been confirmed, and the pricing and signed submission forms are missing. Nothing has been exported or authorized. [[/rfps/⟨id:1⟩/submission]]\n\nAfter those items are resolved, you authorize the submission on Checklist, submit it to Cedar Plains yourself, and record the receipt there. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d32da469a75dd55006ae0633f0a8487d199568a9df0cd08e2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d32da469a75dd55006ae0633f0a8487d199568a9df0cd08e2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15454,
+     "noCache": 3,
+     "cacheRead": 15253,
+     "cacheWrite": 198
+    },
+    "outputTokens": {
+     "total": 150,
+     "text": 150,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15454,
+     "input_tokens_details": {
+      "cache_write_tokens": 198,
+      "cached_tokens": 15253
+     },
+     "output_tokens": 150,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15604
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d32da469a75dd55006ae0633d314c87d1a090a428650c002a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

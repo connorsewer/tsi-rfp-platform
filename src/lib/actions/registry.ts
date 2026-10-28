@@ -3,6 +3,7 @@ import { FACT_HOME_ACTIONS } from "@/lib/facts/fact-home";
 import { PLAN_ACTIONS } from "@/lib/decide/plan-actions";
 import { REQUIREMENT_ACTIONS } from "@/lib/extract/requirement-actions";
 import { SUBMISSION_ACTIONS } from "@/lib/export/submission-actions";
+import { MATRIX_ACTIONS } from "@/lib/export/matrix-actions";
 import { SECTION_ACTIONS } from "@/lib/write/section-actions";
 import { ANSWER_ACTIONS } from "@/lib/write/answer-actions";
 import { DRAFT_ACTIONS } from "@/lib/draft/draft-actions";
@@ -35,6 +36,7 @@ import { EXHIBIT_ACTIONS } from "@/lib/exhibits/actions";
 import { FEEDBACK_ACTIONS } from "@/lib/feedback/actions";
 import { EXPERT_DOCUMENT_ACTIONS } from "@/lib/review/expert-document-actions";
 import { EXPERT_PAGE_ACTIONS } from "@/lib/review/expert-page-actions";
+import { REMINDER_ACTIONS } from "@/lib/review/reminder-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -48,6 +50,7 @@ export const REGISTRY = {
   ...PLAN_ACTIONS,
   ...REQUIREMENT_ACTIONS,
   ...SUBMISSION_ACTIONS,
+  ...MATRIX_ACTIONS,
   ...SECTION_ACTIONS,
   ...CHANGE_HOME_ACTIONS,
   ...FACT_HOME_ACTIONS,
@@ -82,6 +85,7 @@ export const REGISTRY = {
   ...FEEDBACK_ACTIONS,
   ...EXPERT_DOCUMENT_ACTIONS,
   ...EXPERT_PAGE_ACTIONS,
+  ...REMINDER_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

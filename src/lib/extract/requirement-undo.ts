@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, lt, or, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
 import { reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/reverse";
@@ -7,9 +7,10 @@ import { txDb } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
-import { answer_comments, answer_outcome_marks, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, answer_outcome_marks, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { DETAIL_FIELDS } from "./details";
+import { reverseMoved } from "./move";
 import { REMOVED_STATUS } from "./outline";
 import { normalize } from "./requirements";
 
@@ -45,6 +46,8 @@ function workOn(db: Db, id: string): boolean {
     any(db.select({ id: sme_questions.sme_question_id }).from(sme_questions).where(eq(sme_questions.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: answer_comments.comment_id }).from(answer_comments).where(eq(answer_comments.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: requirement_gates.gate_id }).from(requirement_gates).where(eq(requirement_gates.requirement_id, id)).limit(1).all()) ||
+    any(db.select({ id: matrix_notes.note_id }).from(matrix_notes).where(eq(matrix_notes.requirement_id, id)).limit(1).all()) ||
+    any(db.select({ id: requirement_links.link_id }).from(requirement_links).where(or(eq(requirement_links.requirement_id, id), eq(requirement_links.answered_by_requirement_id, id))).limit(1).all()) ||
     any(db.select({ id: answer_outcome_marks.requirement_id }).from(answer_outcome_marks).where(eq(answer_outcome_marks.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.parent_requirement_id, id)).limit(1).all())
   );
@@ -234,6 +237,7 @@ export const REQUIREMENT_REVERSERS = {
   "requirement.added": reverseAdded,
   "requirement.edited": reverseEdited,
   "requirement.removed": reverseRemoved,
+  "requirement.moved": reverseMoved,
   "required_artifact.added": reverseFormAdded,
   "required_artifact.removed": reverseFormRemoved,
   "required_artifact.provided": reverseProvision,

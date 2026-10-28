@@ -353,8 +353,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const rail = (
     <>
       <RailBlock id="proposal-what" label="This file">
-        <p className="text-title-sm font-semibold tabular-nums">
-          {/* Rule 6: the drafted count is the stage bar's; this card says only what is left. */}
+        <p className="text-table font-semibold tabular-nums">
+          {/* X-12 (PR 6): a side card's first line is a value at 600, not the page's lead. Rule 6: the drafted count is the stage bar's; this card says only what is left. */}
           {counts.answered < counts.questions ? notDrafted(counts.questions - counts.answered) : counts.questions > 0 ? EVERY_DRAFTED : "No questions to answer"}
         </p>
         <p className="text-table text-pretty text-muted-foreground">

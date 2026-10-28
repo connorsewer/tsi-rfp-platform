@@ -6,7 +6,7 @@
 /** intake.md (WO-UI-28): the outcomes that only record a decision, in the page's order and words. */
 export const INTAKE_OUTCOMES = [
   { value: "routed", label: "Route to an owner" },
-  { value: "parked", label: "Park" },
+  { value: "parked", label: "Keep for later" },
   { value: "deleted_untracked", label: "Close, not tracked" },
   { value: "passed_before_zoho", label: "Close, passed before the CRM" },
 ] as const;
@@ -20,7 +20,7 @@ export const CONVERT_OUTCOME = "converted_to_rfp_opportunity";
 export const ADD_TO_RFP_OUTCOME = "added_to_rfp";
 export const INTAKE_DECISIONS = [
   { value: CONVERT_OUTCOME, label: "Convert to an RFP" },
-  { value: ADD_TO_RFP_OUTCOME, label: "Add to an RFP on file" },
+  { value: ADD_TO_RFP_OUTCOME, label: "Add to an existing RFP" },
   ...INTAKE_OUTCOMES,
 ] as const;
 

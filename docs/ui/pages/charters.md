@@ -246,10 +246,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Open a requirement to review it; its detail opens in the dock (D-105). Add question is the secondary.
 - **Regions, in order:**
   - Count line, once ("84 requirements · 83 questions, 1 instruction · 33 open gates · 31 suggest likely pass").
-  - Toolbar on one row (`ListToolbar`): views (All, Gates; Forms and exhibits once there is one), Kind, How required, Find, then "Goes in: N to confirm" while any answer place waits, Read the RFP again and Add question at the end.
-  - Full-bleed table: Label, Requirement, then Kind, How required and Response, each only when the rows differ, then Gate. A row whose answer goes somewhere other than our Word response carries its place ("Buyer's spreadsheet") as a quiet word in the Requirement cell, not a column; "Goes in" is a toolbar act, not a facet.
+  - Toolbar on one row (`ListToolbar`): views (All, Gates; Forms and exhibits once there is one), Type, Requirement level, Find, then "Goes in: N to confirm" while any answer place waits, Read the RFP again and Add question at the end.
+  - Full-bleed table: No., Requirement, then Type, Requirement level and Answer type, each only when the rows differ, then Gate. A row whose answer goes somewhere other than our Word response carries its place ("Buyer's spreadsheet") as a quiet word in the Requirement cell, not a column; "Goes in" is a toolbar act, not a facet.
 - **Not here:** Forms and exhibits are on Exhibits and are not a segment while the count is 0.
-- **Budget at 1280:** Toolbar on one row with the rail open. Label, Requirement and Gate always; Kind, How required and Response only when they vary. The majority kind and the majority gate are quiet words; only exceptions carry a chip. Labels are mono.
+- **Budget at 1280:** Toolbar on one row with the rail open. No., Requirement and Gate always; Type, Requirement level and Answer type only when they vary. The majority kind and the majority gate are quiet words; only exceptions carry a chip. Labels are mono.
 
 ### Fields · `/rfps/[rfp_id]/extraction`
 - **Job:** Check the fields the system extracted and confirm them.
@@ -288,9 +288,9 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Plan & assign · `/rfps/[rfp_id]/plan`
 - **Job:** Name who owns the response, assign the questions and confirm the project plan.
 - **Who, how often:** The lead, once per RFP and when people change.
-- **Primary act:** Assign questions. If there are none to assign the press says so. The act "Assign a deal owner and lead" has this one name everywhere.
+- **Primary act:** Assign questions, which reads "Assign a writer to N questions" while some have none (D-302). If there are none to assign the press says so. Nothing fills writers by itself. The act "Assign a deal owner and lead" has this one name everywhere.
 - **Regions, in order:**
-  - Who's on it: owner, lead and writer as one line with "Assign a deal owner and lead" when unset, three values and a people table once set; changing them is the header's More menu.
+  - Who works on it: owner, lead and writer as one line with "Assign a deal owner and lead" when unset, three values and a people table once set; changing them is the header's More menu.
   - Project plan: milestones and tasks, "Draft the plan again" ("Replaces the current plan" in its tooltip), Key dates (questions due, then pre-bid meeting, answers posted and award expected when the RFP has them; one found and not confirmed is a dotted suggestion with one "Confirm on Fields" line, D-259) and submission method.
   - Kick-off questions: a count line that opens the form, with the answer fields inline.
   - Proposal gaps and assignments: a table whose Task column keeps its width.
@@ -316,7 +316,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Read; the one act is "Start this answer" on a missing row. Draft all here is the same component as on Answers (one act, Answers owns it), shown as a secondary.
 - **Regions, in order:**
   - Count line ("82 not drafted") with the mandatory-instruction note and the brief's one line (notes, win themes, each a link) in the same band.
-  - Toolbar on one row: Writing or As it prints, Draft all (secondary, its cost in the tooltip).
+  - Toolbar on one row: Writing or As in Word, Draft all (secondary, its cost in the tooltip).
   - The sheet; a missing answer is one quiet "Start this answer" link, with no "Not drafted yet" repeated.
 - **Not here:** The brief (buyer, submit-by, notes, win themes) is Overview's; here it is a link. The drafted count belongs to the stage bar.
 - **Budget at 1280:** Two strata above the first requirement. One secondary act. The sheet marks only drafted rows.
@@ -582,7 +582,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - The proposed answer with numbered sources.
   - The reply form.
 - **Not here:** Nothing about the RFP beyond this question. Recording the answer is Nikki's, on Review › Expert questions ([app-map](app-map.md#journey-e-the-expert)).
-- **Blocked claims (D-253):** while our checks block a claim in the answer, the packet offers no "Approve as written"; one line names the person who sent the link as the one who clears it in Signet, and "Tell us what to change" opens the other outcomes, with no approve outcome: "Say what to change", "We can't support or deliver this" and another subject area. A contradicted claim keeps Approve, which then says "The claim is right". Still to do: mark the flagged claims where they sit in the answer, with "Records as" above the buttons.
+- **Blocked claims (D-253):** while our checks block a claim in the answer, the packet offers no "Approve as written"; one line says the answer has a statement that TSI's records do not support, and names the person who sent the link as the one who fixes it in Signet, and "Tell us what to change" opens the other outcomes, with no approve outcome: "Say what to change", "We can't support or deliver this" and another subject area. A contradicted claim keeps Approve, which then says "The statement is correct". Still to do: mark the flagged claims where they sit in the answer, with "Records as" above the buttons.
 - **Budget at 1280:** One column in reading width. One primary. Every control has a 44 by 44 hit area (rule 11).
 
 ### Feedback · `/feedback`

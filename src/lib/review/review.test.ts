@@ -19,6 +19,7 @@ import { approveResponse, editResponse, sendBack } from "./states";
 import { riskFromFlags, triageQueue } from "./triage";
 import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner, setQuestionDue, setQuestionExpert, setQuestionWords } from "./sme";
 import { createReviewRequest } from "./review-links";
+import { dayAfter, dueAtFor, usualDueAt } from "./due-choice";
 import { evidenceWords, reviewerPacket } from "./packets";
 
 const PROFILE = { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
@@ -273,8 +274,8 @@ describe("Expert questions", () => {
     expect(drafted.question.sme_person_id).toBe(primary.person_id);
     expect(drafted.question.status).toBe("pending_dispatch_approval");
     expect(drafted.question.body).toBe("Hello,\n\nCan you confirm MFA coverage?\n\nThanks");
-    const days = (new Date(drafted.question.due_at!).getTime() - Date.now()) / 86_400_000;
-    expect(days).toBeCloseTo(policy.sme.default_question_due_days.value, 1);
+    // D-300: the end of the day the usual days away.
+    expect(drafted.question.due_at).toBe(usualDueAt(policy.sme.default_question_due_days.value));
     expect(eventTypes(db)).toEqual(["sme_question.drafted"]);
   });
 
@@ -291,7 +292,7 @@ describe("Expert questions", () => {
     db.update(sme_questions).set({ due_at: new Date(Date.now() - 86_400_000).toISOString() }).where(eq(sme_questions.sme_question_id, stale.sme_question_id)).run();
     const approved = approveDispatch(db, { sme_question_id: stale.sme_question_id, approved_by: "nikki.parker" });
     if (!approved.ok) throw new Error(approved.error);
-    expect((Date.parse(approved.question.due_at!) - Date.now()) / 86_400_000).toBeCloseTo(policy.sme.default_question_due_days.value, 1);
+    expect(approved.question.due_at).toBe(usualDueAt(policy.sme.default_question_due_days.value));
 
     const chosen = await ask(1);
     const day = new Date(Date.now() + 9 * 86_400_000).toISOString().slice(0, 10);
@@ -300,6 +301,27 @@ describe("Expert questions", () => {
     if (!kept.ok) throw new Error(kept.error);
     // Nine days out, not the three the policy would have given at approval.
     expect((Date.parse(kept.question.due_at!) - Date.now()) / 86_400_000).toBeGreaterThan(8);
+  });
+
+  it("takes the day picked on the send over the usual days and a day picked while it waited (D-300)", async () => {
+    const { db, items } = seed([{ text: "Draft." }, { text: "Another." }]);
+    addPerson(db, "Dani Smathers", "Client Audits", "information_security", "primary");
+    const ask = async (i: number) => {
+      const d = await draftSmeQuestion(db, stubGateway(), { response_item_id: items[i].item.response_item_id, domain: "information_security", open_question: "q", correlation_id: `pick-${i}` });
+      if (!d.ok) throw new Error(d.error);
+      return d.question;
+    };
+    const one = await ask(0);
+    const picked = approveDispatch(db, { sme_question_id: one.sme_question_id, approved_by: "nikki.parker", due: dayAfter(1) });
+    expect(picked.ok && picked.question.due_at).toBe(dueAtFor(dayAfter(1)));
+
+    const two = await ask(1);
+    expect(setQuestionDue(db, { sme_question_id: two.sme_question_id, due: dayAfter(9), actor_id: "nikki.parker" }).ok).toBe(true);
+    const over = approveDispatch(db, { sme_question_id: two.sme_question_id, approved_by: "nikki.parker", due: dayAfter(2) });
+    expect(over.ok && over.question.due_at).toBe(dueAtFor(dayAfter(2)));
+
+    const late = await ask(0);
+    expect(approveDispatch(db, { sme_question_id: late.sme_question_id, approved_by: "nikki.parker", due: dayAfter(-1) })).toEqual({ ok: false, error: "Pick today or a later day." });
   });
 
   it("passes a question to someone else, and stops the link made for the earlier expert", async () => {

@@ -1,0 +1,118 @@
+{
+ "key": "0aefe3daa626313eadd140d2323a2cf3",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0390b77d0af3af91006ae1836c5bf487d1b8942f21b4b19d42:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0390b77d0af3af91006ae1836c5bf487d1b8942f21b4b19d42",
+     "reasoningEncryptedContent": "gAAAAABq4YNsoPmCHvNRhwtqSVQMDvLjcTctLQki_Eo4uOm5Jued_Od1dsWLirWlqHfOTmqQ-idv0psTIh6u4_L8fjUgb0kOgxZABhaP1EBH37RbuWSytBRVzS61nn71cJVxj1j43uZ-QDDAAheWlJL-v_DD0wE9yunm2fwxGKyls6geqRLK4vrqQ4Lwu7vwFWZOnvxlPgNwMzFkiG3K6RQfichMzYQAZ5Fng5xcqFv9VSUZ96IPHtn2_6x37ETeoJmsfjoy92VZDifeeh_tjJjfC8IsIVwPzN0b5Aoq-EyfrLsVDh99BKQDUQTrYWm20zToxCdOgkqpoFK5fqaIVwRYf8M_sATuwQbNP9OlpsC99NwE3szaz4nS1fEr9SPpOO0pDhz3W7oiDofcXN3c1P8lsYVB7Tdzx1SeJjMFMaArWerL5IWA_4oMFb1p66k9cnd43ZDoz3Hh00e_-9k0PC6XQDyLTg0YK8N2La79NVDpe8EKmik9FjT1PKwYtG8WczGzhmueaUEzI-D3DcCRbT4KFh3gE-x4jTuiZPRgDNucmWValwE8OYb7kjD_HfVl2Kn8QF4X7CHyEF8nZp0ZvTgf7-QrOWHg-dplR81lGLSCf24y40B1hAUUauu3oMadpTf21bUa_aeOZiCWjUnpas9tevXRArsXiGzp2KhD1UWkpyOQgNkP5RD7Qb4Dh3PZW54m8uoERuI8TUvGk1cgITMM0oajyUH613MuNq3rdWEZBGs2w_4wNze5Z_78T-KigrfZ0KiUNJga47CrAOPdDTiJIsumPet-fbtKTBCc1rB_DAzT5KxSBfc5j79SxggNimByZ6rvnmUwjAoJwN9Ijak-btCk2m_BhGUXOogOTRjI13u4UMO1RGI9MZF-digRS-d4CcIgo8Z7FdcHWT_R4IAuzSEnsU0jz4PJxsSW_Qggvi0XJ9AxYSft3oDt1nPOQQIBUYXLnim2ajj2y2Ahrm5a0pJeiIM-VFMJYE-sdN2S-T62gYjoTFzjNhn6NUejp1zHG__rnWnI50Xepf6eBBKdEmF4nhFABOXjkHSkaAwMN16h04k5Zfw80xzDX63wlxjVpLinajJrhw8WZxYo-qP1k0yZktEocLPU3qZ1l0NL31L1HFdRwPFhOL8pefeV8UuW543465e7VLlmMQpVQDx7Xph7wZgSWxJBfEGY14I8WmSk2hxwyEiFtyRpOD-te1bnwMPL8ER0"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0390b77d0af3af91006ae1836c5bf487d1b8942f21b4b19d42:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0390b77d0af3af91006ae1836c5bf487d1b8942f21b4b19d42",
+     "reasoningEncryptedContent": "gAAAAABq4YNtrmodAhPVY42WuTa3MikItJWEGp2uXVMv2NrTRMpsEOJEnzf5gTn2XjcWXVK1CXTMvoJ4FQDFG4s-MxRnUNcaVb90yj5ObmGP8xgZATPF9Ah8WCQ6JJW1yBK6IMoiLm66dV6hfSEs08SKsaoN2fDEHAK9ztdE8yYLhI92j4PtR_zBBDbc-4mXMWhJVmlV0tPMDsBuAeQNYF9bBRU2hO5TPAGJ6QSCF1LjYiGRLzkQvjwYufr9XmJFaN3BjZaIEcBy9mtSa2CsAzREDwXbQUa0vnTrDuPh15IqWe4v_2KSVNfo3S608V0UZw3GSlM6K9tQKlbzOM4ldhUTEt5hogr7ioOJVDK-8IA22FPE6eK24zEh9Lfl2obpaNtnjR1VRKK-fBx2LOWF-V6Xncdg_W2n0bVH29yI90QsrL08yu6pZYq2bRCraOryUyMowNvwiFS-iphthn7IC8-0CVpsGw1masHZpeblZffuLjb1nXnfdTYcFImt2iHXtcpkGLLM_Poui171awrBcsR-5QDMnKX7hPbNaRqowONhVjIpolnXSid35aDItwLRTPwIXnwiUKypPzG4MYOCpXrL_JJUG67p1PTy0YMOOVVuO5NjNeJSi4_K9EyR6eO47TsvxSjCXo1KqdGVjsQs4zLVNsF8-YSf_CPaHPlV0Xj9u6KhKkgms2DEPwRg0d18KP6FGZdQj0mNkdBShQQRO0PQcURMqq67fa6yX2BdBA5tbnQeHj19Ilg5mML6HVipY6MHP0VaN6anHHJIu_lScP7DtXq0RFKHzwc-NOXvzGV3_4i-5vqEdp87rN4PqI5GxlYHXmExuP5FHJDRs1XBOX8uHhJMv6YsJZ01JPUTBHiZcxz73-6cgFXyqww5sz9EDlvObeN-NmCrBpNriFpkl72eruMfvrpufqBgZGLHZmAxBHcu7Hu1hCHXsECVxmV8w8GmpRBanOGcuISpr8vhhY1Cl7tx1elQQ_rS5Lq0Xt8CAEaakhj2K4UmFoeaIaTUzNqOerUyGv_A4eIGHeXz0rvM8yCOf2czsSI3Y7NRgsGMZYN3i7kLQsrqiPqFhSA8Jaz0B6gmFSK1GbFSuz-CCzGa0cLo0yljuxeaoEINeJAZ-r8T1EJw_5JDjQBZPH3N7toXncK-pEPu8c2wo_AFDm6VcT2Bw-bJWTvXEiGZEFLf8h51-RUmOIRGZMGjkKXpYyIHb_wpyUXe5fU5a3dvQtUthCNJm5CzY0EqfajxSHi4ka_AEc1xbHZKPjhXWMaAjA5WGnMXF5XNpMRiSNbjZ6UQ5eWj4-6bsAFLqDTSs3QMl0qqF16N6afQxgmrYeU2vph8vg4TpN6b2fznb9Iv0kg_OTBS_brMgkEPrpc-nDR9Ngnub7kDdUUOJGhNjA0Gv4ZydeyfXYAvfv2WvvLraQs15ygsT3VB1VdmN_r6CZqA6g-qzKXgafhkSaH8gi88hUxo_GKd3108Mr5ZdEXls3LeJgMmaVs1RHACEqZ-apuCGFFWygdIA_p1OedwvucTtvgOppNZ33ekEjdaevcr4cTaCrRaP52ipKRipLfYTCy-hcyVG8wrc9kLZj5u5r3Fhrnp9IxsNJf9StWHMuOX4B_M4_0ebDioARICjgOV7ukjZo7tPO3X7s6GZ8LpVoH5KSdB08XBd9Alt4fG0tD2ggBnsgG3LBVJtTCpxDbva2i7PpVZIAR4d_zYeMNCwUoEw95mOOWFWPeLjx_wbimEA5tz-ijocLQuwA=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_ogwaWN2Ng0Z5h24RcCpzd0eR",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_ogwaWN2Ng0Z5h24RcCpzd0eR",
+   "delta": "{\"words\":\"submit RFP to buyer authorize submission record receipt checklist\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_ogwaWN2Ng0Z5h24RcCpzd0eR"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_ogwaWN2Ng0Z5h24RcCpzd0eR",
+   "toolName": "app_help",
+   "input": "{\"words\":\"submit RFP to buyer authorize submission record receipt checklist\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0390b77d0af3af91006ae1836d471887d1a150b38c09389adc"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_ypfxlnDcPDDTxVrbu4RxJdkI",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_ypfxlnDcPDDTxVrbu4RxJdkI",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/submission\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_ypfxlnDcPDDTxVrbu4RxJdkI"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_ypfxlnDcPDDTxVrbu4RxJdkI",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/submission\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0390b77d0af3af91006ae1836d472c87d1a0c49d29a01c7b62"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14262,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 14259
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 90,
+     "reasoning": 26
+    },
+    "raw": {
+     "input_tokens": 14262,
+     "input_tokens_details": {
+      "cache_write_tokens": 14259,
+      "cached_tokens": 0
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 26
+     },
+     "total_tokens": 14378
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0390b77d0af3af91006ae1836b904487d19d17166c59fa7cda",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

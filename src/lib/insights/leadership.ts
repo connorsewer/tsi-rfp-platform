@@ -97,7 +97,11 @@ export interface LeadershipInsights {
   funnel: Funnel;
   stages: StageCount[];
   due: DueRow[];
+  /** Not yet past the deadline, due inside 30 days. */
   due_30: number;
+  /** Past the deadline and not submitted: counted here, never as due or at risk. */
+  late_30: number;
+  /** Due inside 30 days with the schedule in red, not yet past the deadline. */
   at_risk_30: number;
   win: WinRate;
   quarters: QuarterResult[];
@@ -299,8 +303,9 @@ export function leadershipInsights(db: Db, now = new Date()): LeadershipInsights
     funnel: funnel(db, now),
     stages,
     due,
-    due_30: within30.length,
-    at_risk_30: within30.filter((d) => d.schedule === "red" || d.days < 0).length,
+    due_30: within30.filter((d) => d.days >= 0).length,
+    late_30: within30.filter((d) => d.days < 0).length,
+    at_risk_30: within30.filter((d) => d.schedule === "red" && d.days >= 0).length,
     win: winRate(db),
     quarters: quarters(db, now),
     cycle: cycleTime(db, now),

@@ -8,7 +8,7 @@ const OVERRIDES: Record<string, string> = {
   no_pursue: "Don't pursue",
   conditional_pursue: "Pursue with conditions",
   needs_diligence: "Needs more diligence",
-  park_pending_information: "Park until information arrives",
+  park_pending_information: "Wait until information arrives",
   parked_pending_information: "Parked until information arrives",
   // How an intake arrived: one set of words on every screen.
   shared_mailbox: "Shared RFP mailbox",
@@ -45,6 +45,8 @@ const OVERRIDES: Record<string, string> = {
   return_acknowledgement: "Client acknowledgement",
   shipping_tracking: "Courier tracking",
   manual_attestation: "Our own attestation",
+  // D-314: the gate and requirement category HR gates go under (Nikki, 27 Oct). Routes to Human resources.
+  staffing: "HR and staffing",
   HCRCM: "Healthcare RCM",
   CXBPO: "CX/BPO",
   DEBTNEXT: "DebtNext",
@@ -67,4 +69,9 @@ export function label(value: string | null | undefined): string {
   if (OVERRIDES[value]) return OVERRIDES[value];
   const words = value.replace(/_/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** `label` inside a sentence: lower case, but an acronym such as HR or QA keeps its capitals. */
+export function lowerLabel(value: string | null | undefined): string {
+  return label(value).replace(/\S+/g, (w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()));
 }

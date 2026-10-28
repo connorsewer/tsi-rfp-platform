@@ -13,6 +13,7 @@ import { carryQuietly } from "@/lib/library/carry";
 import { personnelStates } from "@/lib/library/key-personnel";
 import { onlyWhen } from "@/lib/extract/listed-forms";
 import { complianceMatrix } from "./compliance-matrix";
+import { buyerMatrix } from "./matrix";
 import { asksChecklistRow } from "./proposal/asks";
 import { finalQaStatus, questionApproval } from "./final-qa";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -55,6 +56,12 @@ export interface ChecklistItem {
   /** One line per part, each linking where it is fixed. */
   lines?: { text: string; href: string }[];
 }
+
+/**
+ * The one test for "this item blocks": the count, the rail and each row's mark all read it, so a
+ * blocking item nobody has checked yet is drawn and counted as blocking, with "Not checked" beside it.
+ */
+export const blocksSubmission = (item: Pick<ChecklistItem, "blocking" | "ok">) => item.blocking && !item.ok;
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
   const { questions, unapproved } = questionApproval(db, rfp_id);
@@ -238,8 +245,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       blocking: true,
       detail:
         openGates.length === 0
-          ? "No requirement that could rule TSI out is left undecided."
-          : `${openGates.length === 1 ? "1 requirement" : `${openGates.length} requirements`} that could rule TSI out ${openGates.length === 1 ? "is" : "are"} still undecided: ${refList(openGates)}. Confirm TSI meets each one, or say why not.`,
+          ? "No requirement that can make TSI not eligible is left undecided."
+          : `${openGates.length === 1 ? "1 requirement" : `${openGates.length} requirements`} that can make TSI not eligible ${openGates.length === 1 ? "is" : "are"} still undecided: ${refList(openGates)}. Confirm TSI meets each one, or say why not.`,
     },
     {
       key: "pricing_form",
@@ -269,6 +276,28 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           },
         ]
       : []),
+    // D-298: a matrix the response carries prints every row's place or approved notes, and a Comply on each.
+    ...(() => {
+      const m = buyerMatrix(db, rfp_id);
+      if (!m.settings.on) return [];
+      const printing = m.rows.filter((r) => r.print);
+      const unset = printing.filter((r) => !r.comply).length;
+      const parts = [
+        m.notes_open ? `${m.notes_open === 1 ? "1 row needs" : `${m.notes_open} rows need`} approved notes` : null,
+        unset ? `${unset === 1 ? "1 row has" : `${unset} rows have`} no Comply` : null,
+        m.stale_yes ? `${m.stale_yes === 1 ? "1 row says" : `${m.stale_yes} rows say`} Yes although ${m.stale_yes === 1 ? "its gate isn't" : "their gates aren't"} met` : null,
+      ].filter(Boolean);
+      return [
+        {
+          key: "printed_matrix",
+          label: "Every row of the compliance matrix says where it's answered and what Comply says",
+          ok: parts.length === 0,
+          blocking: true,
+          detail: parts.length ? `${parts.join("; ")}. Notes go in the matrix only once approved.` : `All ${printing.length} included rows are answered, with Comply set.`,
+          lines: [{ text: "Open the compliance matrix", href: `/rfps/${rfp_id}/drafting/matrix` }],
+        },
+      ];
+    })(),
     // D-269 (Nikki, 10-21): "check against the text" on the final checklist. Signet's read, so advisory and never blocking.
     ...(() => {
       const row = asksChecklistRow(db, rfp_id);

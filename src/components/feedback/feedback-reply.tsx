@@ -28,7 +28,7 @@ export function FeedbackReply({ note_id, answers, status, statuses }: { note_id:
     try {
       r = await answerFeedbackAction(note_id, { body: body.trim() || null, status: changed ? next : null });
     } catch {
-      r = { ok: false, message: "That answer wasn't sent: the connection dropped. Try again." };
+      r = { ok: false, message: "That answer wasn't sent: the connection was lost. Try again." };
     }
     setPending(false);
     if (!r.ok) return setError(r.message);

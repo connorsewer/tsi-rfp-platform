@@ -1,0 +1,98 @@
+{
+ "key": "a27c36eaafbc56b2d077a9066e66a634",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_TBYaoYWIRisdJsfLgMgaop7l",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_TBYaoYWIRisdJsfLgMgaop7l",
+   "delta": "{\"query\":\"data stored in Canada Canadian data residency hosting location backups\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_TBYaoYWIRisdJsfLgMgaop7l"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_TBYaoYWIRisdJsfLgMgaop7l",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data stored in Canada Canadian data residency hosting location backups\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0edfb60fd752f7a2006ae061f1691c87d1a79403bd4012702e"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_mtfQyNRVhNNS7inHO0FZjpvA",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_mtfQyNRVhNNS7inHO0FZjpvA",
+   "delta": "{\"path\":\"/content/⟨id:8⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_mtfQyNRVhNNS7inHO0FZjpvA"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_mtfQyNRVhNNS7inHO0FZjpvA",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/content/⟨id:8⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0edfb60fd752f7a2006ae061f1693087d1a012ad62a446a7a2"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13458,
+     "noCache": 3,
+     "cacheRead": 12652,
+     "cacheWrite": 803
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13458,
+     "input_tokens_details": {
+      "cache_write_tokens": 803,
+      "cached_tokens": 12652
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13543
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0edfb60fd752f7a2006ae061efd0c487d180785643e82ccd06",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

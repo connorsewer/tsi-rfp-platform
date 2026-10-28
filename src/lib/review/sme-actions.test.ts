@@ -18,6 +18,8 @@ import type { WorkflowEventType } from "@/lib/domain/enums";
 import * as S from "@/lib/domain/schema";
 import { reviewPage } from "./review-page";
 import { inFilter } from "./sme-rows";
+import { dueSentence, usualDueAt } from "./due-choice";
+const DUE_LINE = dueSentence(usualDueAt(3));
 import { approveDispatch } from "./sme";
 
 // An expert question Ask drafts, to the subject area's expert or to someone
@@ -375,7 +377,7 @@ describe("an expert question's due date, link and answer", () => {
     const first = await runAction(SEND, atButton, { rfp_id: s.rfp_id, sme_question_id: one, sme_person_id: null }, { db: s.db });
     expect(first).toMatchObject({ ok: true, path: expect.stringMatching(/^\/r\//) });
     expect(await SEND.preview!({ rfp_id: s.rfp_id, sme_question_id: two, sme_person_id: null }, { db: s.db, principal: atButton })).toMatchObject({
-      says: "Approve sending the expert question to Neil Brooks about 4.2, under your name, and put it on their expert link, which they already have",
+      says: `Approve sending the expert question to Neil Brooks about 4.2, under your name, and put it on their expert link, which they already have. ${DUE_LINE}`,
     });
     const second = await runAction(SEND, atButton, { rfp_id: s.rfp_id, sme_question_id: two, sme_person_id: null }, { db: s.db });
     expect(second).toMatchObject({ ok: true, message: expect.stringContaining("On Neil Brooks's expert link now") });
@@ -406,7 +408,7 @@ describe("an expert question's due date, link and answer", () => {
     const { asAsk } = turnOf(s.db, s.rfp_id);
     expect(SEND.person).toEqual([]);
     expect(await SEND.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db, principal: asAsk })).toMatchObject({
-      says: "Approve sending the expert question to Neil Brooks about 4.2, under your name, and put it on their expert link, shown once to paste",
+      says: `Approve sending the expert question to Neil Brooks about 4.2, under your name, and put it on their expert link, shown once to paste. ${DUE_LINE}`,
       versions: { [`sme_questions:${s.id}`]: expect.any(String) },
     });
     await runAction(SEND, atButton, { rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db });

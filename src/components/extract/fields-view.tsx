@@ -19,6 +19,7 @@ import { Table, TableBody, TableCell, TableFullRow, TableHead, TableHeader, Tabl
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { FieldView } from "@/lib/extract/fields-view";
 import { cn } from "@/lib/utils";
+import { ROLE } from "@/lib/design/roles";
 import { ConfirmForm } from "./confirm-form";
 import { useZone } from "@/components/shell/zone";
 import { fieldKind, pickClock } from "./field-value-input";
@@ -145,10 +146,10 @@ export function FieldsView({
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4 pb-3 @xl:px-7">
-        <p className="text-table text-muted-foreground tabular-nums">
+        <p className={ROLE.count}>
           {read.length
             ? `${read.length - missing} of ${read.length} found · ${confirmed ? `${confirmed} confirmed` : "none confirmed yet"}${needs > missing ? ` · ${needs - missing} to settle` : ""}`
-            : "Only a found field above the confidence bar reaches the RFP on its own."}
+            : "Only a found field above the confidence bar is added to the RFP without a person's check."}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 @2xl:ml-auto">
           {toolbar}

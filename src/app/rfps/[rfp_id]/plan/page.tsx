@@ -22,11 +22,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { canRemoveTask } from "@/lib/decide/task-status";
 import { getDb } from "@/lib/domain/db";
+import { writingTeam } from "@/lib/write/owners";
 import { answeredCount, kickoffPrefill } from "@/lib/decide/kickoff";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { formatDateTime } from "@/components/rfp/dates";
 import { AssignOwnersButton } from "@/components/rfp/assign-owners-button";
-import { assignOwnerGroup, fillOwnersFromDomains, undoOwnerGroup } from "../drafting/owner-actions";
+import { assignOwnerGroup, undoOwnerGroup } from "../drafting/owner-actions";
 import type { FormLine } from "@/lib/extract/required-forms-view";
 import { EXHIBIT_PLACE_WORDS } from "@/lib/exhibits/exhibit-place";
 import { FormEdit } from "@/components/decide/form-edit";
@@ -116,7 +117,6 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
     questions,
     kickoff,
     waived,
-    roster,
     rosterNames,
     owners,
     methodFound,
@@ -236,7 +236,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
     <PageFrame className="gap-card-gap">
       {/* The page's main act sits at the top, where the page opens, not under the timeline. */}
       {milestones.length > 0 && canConfirm && (
-        <Card id="confirm-h" title="Confirm tier and plan" className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
+        <Card id="confirm-h" title="Confirm tier and plan" attrs={{ "data-main-act": "" }} className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
           {planRunning ? (
             <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it&rsquo;s back.</p>
           ) : (
@@ -257,7 +257,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 {history[0] && (
                   <p className="text-muted-foreground">
                     Recorded: {label(history[0].assigned_tier)}, {actorName(history[0].assigned_by, rosterNames)}, {formatDateTime(history[0].assigned_at)}
-                    {history[0].override_flag && ` · over the suggestion: ${history[0].override_reason}`}
+                    {history[0].override_flag && ` · different from the suggestion: ${history[0].override_reason}`}
                   </p>
                 )}
               </div>
@@ -282,7 +282,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
       {/* D-220. Past confirming with no tier on record (an RFP the CRM brought in planning): the tier is the page's main act. */}
       {canSetTier && !tier && !closed && (
-        <Card id="tier-h" title="Set the support tier" className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
+        <Card id="tier-h" title="Set the support tier" attrs={{ "data-main-act": "" }} className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
           <p className="text-table text-pretty text-muted-foreground">
             The plan is approved, but no tier is on record.
           </p>
@@ -317,10 +317,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               total={load.questions}
               unassigned={load.unowned}
               sections={sections}
-              people={[{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...roster]}
+              people={[{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...writingTeam(db).filter((p) => p.id !== signed.personId)]}
               assignGroup={assignOwnerGroup}
               undoGroup={undoOwnerGroup}
-              fill={fillOwnersFromDomains}
               primary={!(canSetTier && !tier && !closed) && !!(rfp.opportunity_owner_id || rfp.rfp_lead_id)}
             />
           ) : undefined

@@ -1,0 +1,73 @@
+{
+ "key": "dd91c3f4227e33ae3b7017b4394704b6",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fddaf7b3e5f13d1006ae061ba843c87d1b9f6c7853de4463a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fddaf7b3e5f13d1006ae061ba843c87d1b9f6c7853de4463a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fddaf7b3e5f13d1006ae061ba843c87d1b9f6c7853de4463a",
+   "delta": "I proposed a rewrite of answer #48 using Xena Patel’s reply. The current draft promises 99.99% monthly uptime; Xena said TSI does not commit to a monthly figure in contracts and reports uptime quarterly. [[/rfps/⟨id:1⟩/drafting]][[⟨id:27⟩]]\n\nThe proposed words are waiting for you to read, edit, accept or reject. I have not changed the answer."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fddaf7b3e5f13d1006ae061ba843c87d1b9f6c7853de4463a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fddaf7b3e5f13d1006ae061ba843c87d1b9f6c7853de4463a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15114,
+     "noCache": 3,
+     "cacheRead": 14815,
+     "cacheWrite": 296
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 133,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15114,
+     "input_tokens_details": {
+      "cache_write_tokens": 296,
+      "cached_tokens": 14815
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15247
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fddaf7b3e5f13d1006ae061b98d3887d1a5762da2d1e32d51",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

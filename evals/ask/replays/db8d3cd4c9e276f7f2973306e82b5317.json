@@ -1,0 +1,73 @@
+{
+ "key": "db8d3cd4c9e276f7f2973306e82b5317",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_047a90943140dc41006ae06286748487d187ce12b5d334c722",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047a90943140dc41006ae06286748487d187ce12b5d334c722",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_047a90943140dc41006ae06286748487d187ce12b5d334c722",
+   "delta": "See **Key dates** on **Plan & assign**, beside the plan. This RFP does not currently show a questions-due date there. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_047a90943140dc41006ae06286748487d187ce12b5d334c722",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047a90943140dc41006ae06286748487d187ce12b5d334c722",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15426,
+     "noCache": 3,
+     "cacheRead": 15222,
+     "cacheWrite": 201
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15426,
+     "input_tokens_details": {
+      "cache_write_tokens": 201,
+      "cached_tokens": 15222
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15493
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_047a90943140dc41006ae06285616c87d1881fbe34a19cb7cb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

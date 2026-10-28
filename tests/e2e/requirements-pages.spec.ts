@@ -92,6 +92,8 @@ for (const pane of [
 }
 
 test("a list is confirmed once every kind is settled, under the person's name", async ({ page }) => {
+  // Ten rows settled one by one, each a server round trip: about 30 s here, near the 60 s default on a busy CI runner.
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   // Draft waits for the list: no draft button on a held question, and a line saying why.
   await requirements(page);
@@ -106,14 +108,16 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   await confirm.click();
   await expect(page.getByText("the kinds of 10 rows still need confirming")).toBeVisible();
   // A press that lands before the page wakes does nothing, so press until the filter takes (the button then reads "Show every row").
+  // A press that took but answers slowly has already turned the button, so press only while it still reads "10 to confirm type".
+  const filter = page.getByRole("button", { name: "10 to confirm type" });
   await expect(async () => {
-    await page.getByRole("button", { name: "10 to confirm kind" }).click({ timeout: 1_000 });
-    await expect(page.getByRole("button", { name: "Show every row" })).toBeVisible({ timeout: 1_000 });
+    if (await filter.isVisible()) await filter.click({ timeout: 1_000 });
+    await expect(page.getByRole("button", { name: "Show every row" })).toBeVisible({ timeout: 2_000 });
   }).toPass();
   for (let left = 10; left > 0; left--) {
     await page.locator("tbody tr").first().click();
-    await page.getByRole("group", { name: "Settle the kind" }).getByRole("button").first().click();
-    await expect(page.getByText(left > 1 ? `Confirm the ${left - 1} kind` : "Check the rows against the RFP's pages, then confirm.")).toBeVisible();
+    await page.getByRole("group", { name: "Choose the type" }).getByRole("button").first().click();
+    await expect(page.getByText(left > 1 ? `Confirm the ${left - 1} type` : "Check the rows against the RFP's pages, then confirm.")).toBeVisible();
   }
   await page.goto(url);
   await expect(page.getByText(/^Records as /)).toBeVisible();
@@ -152,10 +156,41 @@ test("with rows picked, Edit says it changes the open row only and points to Mar
   await expect(page.getByRole("toolbar", { name: "Change the picked requirements" }).getByRole("button", { name: "Mark as" })).toBeVisible();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/^Saving changes this (question|heading) only\. For the 2 rows picked in the list, close this and use Mark as on the bar above the list\.$/)).toBeVisible();
-  // Under Kind too, since that is the field a person goes to.
-  await expect(dialog.getByText("This row only. To change Kind on the 2 picked rows, use Mark as.", { exact: true })).toBeVisible();
+  await expect(dialog.getByText(/^Save updates only this (question|heading|instruction|lead-in|row)\. To change the 2 rows you picked in the list, close this and use Mark as or Set requirement level on the bar above the list\.$/)).toBeVisible();
+  // Under Type too, since that is the field a person goes to.
+  await expect(dialog.getByText("This row only. To change Type on the 2 picked rows, use Mark as.", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
+});
+
+// D-309, Nikki on UCLA: a gate recorded Not a gate says who took it off, with no disposition form, and can be made a gate again.
+test("a gate recorded Not a gate shows who took it off, not the gate form, and can be made a gate again", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  await page.locator("tbody tr", { hasText: "TAXES: FAU is a public body" }).click();
+  await page.getByRole("button", { name: "Make a gate", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Make it a gate" }).click();
+  const record = page.getByRole("button", { name: "Record gate decision" });
+  await expect(record).toBeVisible();
+  await page.getByRole("radio", { name: "Not a gate" }).check();
+  await page.getByRole("textbox", { name: /^(Rationale|Why this differs from the suggestion)/ }).fill("Joined into the row above.");
+  await record.click();
+
+  // "Not a gate. Removed as a gate by <name>, <date and time>." and the reason under it.
+  await expect(page.locator("p", { hasText: /^Not a gate\. Removed as a gate by .+, .+\.\u201cJoined into the row above\.\u201d$/ })).toBeVisible();
+  await expect(record).toBeHidden();
+  // The pane's acts carry no second Make a gate: the line under Not a gate is the one way back.
+  await expect(page.getByRole("button", { name: "Make a gate", exact: true })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Make it a gate again" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText(/recorded as Not a gate\. Its gate opens again/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Make it a gate" }).click();
+  await expect(record).toBeVisible();
+
+  // Back as it was: no gate on the row.
+  await page.getByRole("button", { name: "Remove as a gate" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Remove as a gate" }).click();
+  await expect(page.getByRole("button", { name: "Make a gate", exact: true })).toBeVisible();
 });
 
 // D-282, Nikki's painter: passages picked on the RFP's page pick their rows in the list, for the bar.
@@ -239,6 +274,22 @@ test("Join rows makes picked rows next to each other one, and Undo on its toast 
   await expect(rows).toHaveCount(count);
 });
 
+test("Move under… puts picked rows at the end of a heading's section, and Undo on its toast puts them back (D-313)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const rows = page.locator("tbody tr");
+  const before = await rows.allInnerTexts();
+  await rows.getByRole("checkbox").nth(1).check();
+  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
+  await bar.getByRole("button", { name: "Move under…" }).click();
+  await page.getByRole("menuitem").last().click();
+  await expect(page.getByText(/ moved under /)).toBeVisible();
+  await expect.poll(() => rows.allInnerTexts()).not.toEqual(before);
+  await expect(rows).toHaveCount(before.length);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => rows.allInnerTexts()).toEqual(before);
+});
+
 test("on a phone the list is rows, and picking starts from More or a long press, with the bar at the foot (D-286)", async ({ browser }) => {
   const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
   const page = await context.newPage();
@@ -285,8 +336,8 @@ test("on a phone a filter opens as a bottom sheet, and the open row is a sheet w
   await requirements(page);
 
   // A tap on the chip raises its choices from the foot of the screen; a tap on one picks it and closes the sheet.
-  await page.getByRole("button", { name: /^Kind/ }).tap();
-  const sheet = page.getByRole("dialog", { name: "Kind" });
+  await page.getByRole("button", { name: /^Type/ }).tap();
+  const sheet = page.getByRole("dialog", { name: "Type" });
   await expect(sheet).toBeVisible();
   const box = (await sheet.boundingBox())!;
   expect(box.y + box.height).toBeGreaterThan(844 - 2);
@@ -295,12 +346,12 @@ test("on a phone a filter opens as a bottom sheet, and the open row is a sheet w
   expect((await choice.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await choice.tap();
   await expect(sheet).toBeHidden();
-  await expect(page.getByRole("button", { name: new RegExp(`^Kind ?: ${words}$`) })).toBeVisible();
+  await expect(page.getByRole("button", { name: new RegExp(`^Type ?: ${words}$`) })).toBeVisible();
   // The first choice clears it.
-  await page.getByRole("button", { name: /^Kind/ }).tap();
+  await page.getByRole("button", { name: /^Type/ }).tap();
   await expect(sheet.getByRole("radio", { name: words })).toHaveAttribute("aria-checked", "true");
   await sheet.getByRole("radio").first().tap();
-  await expect(page.getByRole("button", { name: "Kind", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Type", exact: true })).toBeVisible();
 
   // The open row's sheet steps with Previous and Next, as J and K do on a desktop.
   const rows = page.getByRole("table", { name: "Requirements" }).locator("tbody tr[data-row]");

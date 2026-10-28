@@ -19,13 +19,7 @@ const many = (shows: Shows, key: string): number => (typeof shows[key] === "numb
  * (no number, or suggestions already open to read) is null.
  */
 export const PAGE_ACT: Readonly<Record<string, { act: string; says: (shows: Shows) => string | null }>> = {
-  "/rfps/[rfp_id]/plan": {
-    act: "owner_fill_from_areas",
-    says: (s) => {
-      const n = many(s, "questions");
-      return n === 1 ? "Assign the question with no writer by subject area" : n > 1 ? `Assign the ${countGrouped(n, "question")} with no writer by subject area` : null;
-    },
-  },
+  // D-302: Plan has none. A person picks each Writer there; nothing assigns them by subject area.
   "/rfps/[rfp_id]/drafting": {
     act: "draft_all",
     says: (s) => {

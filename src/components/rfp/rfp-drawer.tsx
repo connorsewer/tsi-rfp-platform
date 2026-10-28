@@ -121,7 +121,7 @@ export function RfpDrawer({
           </section>
 
           {record && record.length > 0 && (
-            <Section title="On the record" href={`${root}/plan`} more="Who's on it">
+            <Section title="On the record" href={`${root}/plan`} more="Who works on it">
               <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-3 gap-y-1.5 text-table max-sm:grid-cols-1 max-sm:gap-y-0">
                 {record.map((r) => (
                   <div key={r.label} className="contents">

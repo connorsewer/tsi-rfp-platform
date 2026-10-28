@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 
 /**
  * Text sizes come from the type scale in globals.css (text-meta, text-table, …).
- * A hand-typed size of 11 px or more has a token; only the 9 and 10 px micro labels stay literal.
+ * A hand-typed size of 11 px or more has a token. Under 12 px there is one size, avatar initials at 10 px
+ * (D-292, PR 6: nothing under 12 px but initials, with the name beside them).
  */
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -18,6 +19,17 @@ describe("type scale", () => {
   it("has no hand-typed text size that the scale covers", () => {
     const offenders = sources(join(process.cwd(), "src")).flatMap((file) =>
       [...readFileSync(file, "utf8").matchAll(/text-\[(\d+)px\]/g)].filter((m) => Number(m[1]) >= 11).map((m) => `${file}: ${m[0]}`),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("sets nothing under 12 px but an avatar's initials, and no size in rem or em by hand", () => {
+    const src = join(process.cwd(), "src");
+    const avatar = join("components", "tsi", "avatar.tsx");
+    const offenders = sources(src).flatMap((file) =>
+      [...readFileSync(file, "utf8").matchAll(/text-\[(\d*\.?\d+)(px|rem|em)\]/g)]
+        .filter((m) => m[2] !== "px" || (Number(m[1]) < 12 && !(file.endsWith(avatar) && m[1] === "10")))
+        .map((m) => `${file.slice(src.length + 1)}: ${m[0]}`),
     );
     expect(offenders).toEqual([]);
   });
@@ -100,6 +112,8 @@ describe("type scale", () => {
       // D-288, D-289: the deadline chip and the Your move chip carry control labels, 500 like a tab's.
       "components/tsi/deadline-chip.tsx",
       "components/rfp/your-move-chip.tsx",
+      // PR 6: the control role is 500 by rule 8, so the roles file names it.
+      "lib/design/roles.ts",
     ]);
     const src = join(process.cwd(), "src");
     const offenders = sources(src)

@@ -9,7 +9,8 @@ import { Card } from "@/components/tsi/card";
 /**
  * D-193 section 5: at most three open findings earlier runs stored, newest first, each with what it
  * rests on and the page that owns it. With none open the section isn't drawn. Nothing here acts:
- * "Open" goes to the page where a person handles it, and "Ask about this" pins it to Ask.
+ * "Open" goes to the page where a person handles it, and "Ask about this" pins it to Ask. A card (rule 4, D-299):
+ * the system's read of the RFP, its rows between hairlines.
  */
 export function Noticed({ rfpId, findings }: { rfpId: string; findings: Finding[] }) {
   if (!findings.length) return null;

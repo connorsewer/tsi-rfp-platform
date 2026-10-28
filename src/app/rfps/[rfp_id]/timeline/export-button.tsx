@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { ExportButton } from "@/components/tsi/export-button";
 import { csvCell } from "@/lib/export/csv";
 
 export interface ExportRow {
@@ -50,10 +50,5 @@ export function TimelineExport({ rows, rfpId, withAiRuns }: { rows: readonly Exp
     URL.revokeObjectURL(url);
   }
 
-  return (
-    <Button type="button" variant="outline" size="sm" onClick={download} disabled={rows.length === 0}>
-      Export CSV
-      <span className="sr-only"> of the {rows.length} events shown</span>
-    </Button>
-  );
+  return <ExportButton onClick={download} shown={rows.length} noun="events" />;
 }

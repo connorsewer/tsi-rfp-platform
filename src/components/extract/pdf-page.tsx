@@ -107,7 +107,7 @@ export const MARK_WORDS: Array<[PassageMark, string]> = [
   ["instruction", "Instruction"],
   ["boilerplate", "Boilerplate"],
   ["heading", "Heading"],
-  ["confirm", "Confirm kind"],
+  ["confirm", "Confirm type"],
   ["unlisted", "Not listed"],
   ["unread", "Not read yet"],
 ];

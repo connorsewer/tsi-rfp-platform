@@ -266,7 +266,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
             type="button"
             size="sm"
             variant="outline"
-            onClick={() => void navigator.clipboard.writeText(url).then(() => toast("Link copied."), () => toast.error("The browser blocked the copy."))}
+            onClick={() => void navigator.clipboard.writeText(url).then(() => toast("Link copied."), () => toast.error("The browser did not let Signet copy the text."))}
           >
             <Copy aria-hidden />
             Copy
@@ -407,7 +407,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
               <input type="checkbox" checked={clearDate} onChange={(e) => setClearDate(e.target.checked)} className={CHECKBOX} />
               Clear the date instead
             </label>
-            <p className={HELP}>The entry comes round for review on this date. Approving it later sets the next date from its subject area&rsquo;s cadence.</p>
+            <p className={HELP}>The entry is due for review on this date. Approving it later sets the next date from its subject area&rsquo;s schedule.</p>
           </div>
         )}
 

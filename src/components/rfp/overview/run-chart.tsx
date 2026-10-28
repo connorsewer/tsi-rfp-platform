@@ -28,9 +28,9 @@ export function RunChartView({ run, closed, planHref }: { run: RunChart; closed:
   const title = closed ? "How it ran" : "How far along";
   if (runHeld(run))
     return (
-      <Card id="ov-run" title={title} bodyClassName="px-4 py-3">
-        <RunSentence run={run} />
-      </Card>
+      // Held with no counts to sit under, the run is one sentence, and a single line is never wrapped in a card (rule 4):
+      // it reads as plain text under the lead.
+      <RunSentence run={run} />
     );
   return (
     <Card id="ov-run" title={title} bodyClassName="flex flex-col gap-3 p-4 @xl:p-5">

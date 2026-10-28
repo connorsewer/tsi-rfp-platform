@@ -38,7 +38,7 @@ export interface Cite {
 }
 
 export interface GoNoGoLine {
-  /** "Factor", "Concern", "Candidate blocker", "Condition", "Risk". */
+  /** "Factor", "Concern", "Possible blocker", "Condition", "Risk". */
   kind: string;
   text: string;
   cites: Cite[];
@@ -234,7 +234,7 @@ function allFactors(pkg: DecisionPackageRow) {
   return [
     ...factorLines("Factor", attract.positive_factors),
     ...factorLines("Concern", attract.concerns),
-    ...factorLines("Candidate blocker", gate.blockers),
+    ...factorLines("Possible blocker", gate.blockers),
     ...factorLines("Condition", gate.conditions),
     ...factorLines("Risk", summaryOf(pkg.risk_summary).risks),
     ...factorLines("Factor", summaryOf(pkg.delivery_feasibility_summary).factors),
@@ -344,7 +344,7 @@ function buildGoNoGo(i: GoNoGoInputs): GoNoGoSummary {
       level: levelOf(pkg?.risk_summary),
       gate_classification: typeof gateSummary.classification === "string" ? gateSummary.classification : null,
       gates: gateCounts(i.gates),
-      lines: [...cited("Candidate blocker", gateSummary.blockers, i.files), ...cited("Condition", gateSummary.conditions, i.files), ...cited("Risk", summaryOf(pkg?.risk_summary).risks, i.files)],
+      lines: [...cited("Possible blocker", gateSummary.blockers, i.files), ...cited("Condition", gateSummary.conditions, i.files), ...cited("Risk", summaryOf(pkg?.risk_summary).risks, i.files)],
     },
     effort: {
       level: levelOf(feasible),

@@ -11,8 +11,9 @@ import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
 import { unjoinRows, unsplitRow } from "./requirement-undo";
+import { MOVE_MOST, moveRequirements, unmoveRequirements } from "./move";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
@@ -46,7 +47,7 @@ const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 const fields = {
   text: z.string().describe("The requirement's words, or a heading's own words."),
   label: z.string().nullish().describe("Its number as the RFP gives it (\"3.2.1\"), or null for none."),
-  mandatory_level: z.string().describe(`How required it is: one of ${MANDATORY_LEVEL.join(", ")}.`),
+  mandatory_level: z.string().describe(`Its requirement level: one of ${MANDATORY_LEVEL.join(", ")}.`),
   kind: z.string().describe(`One of ${KINDS.join(", ")}.`),
   heading_level: z.number().int().nullish().describe("The heading's level, 1 to 4, when kind is heading, or null for any other kind."),
 };
@@ -69,15 +70,15 @@ export const REQUIREMENT_ACTIONS = {
   /** The only UI path to a final disposition. A person and a rationale, every time. */
   gate_record: defineAction({
     name: "gate_record",
-    title: "Record a gate's disposition",
-    describe: "Records a person's disposition on one gate requirement, with their rationale.",
+    title: "Record a gate's decision",
+    describe: "Records a person's decision on one gate requirement, with their rationale.",
     class: "confirm",
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, gate_id, final_disposition: z.string(), notes: z.string() }),
     // The disposition and its rationale are the person's, on Ask's card drawn as the page's gate form.
     person: [
-      { name: "final_disposition", label: "Disposition", kind: "choice", required: true, options: GATE_DISPOSITION_OPTIONS },
+      { name: "final_disposition", label: "Decision", kind: "choice", required: true, options: GATE_DISPOSITION_OPTIONS },
       { name: "notes", label: "Rationale", required: true },
     ],
     form: "gate",
@@ -85,14 +86,14 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
-      if (!GATE_FINAL_DISPOSITION.includes(i.final_disposition as GateFinalDisposition)) return { ok: false, message: "Pick a disposition." };
+      if (!GATE_FINAL_DISPOSITION.includes(i.final_disposition as GateFinalDisposition)) return { ok: false, message: "Choose a decision." };
       // package.md: the rationale is required (rule 12 acts carry a reason). decideGate itself still accepts none.
-      if (!i.notes.trim()) return { ok: false, message: "Say what settled it. The rationale stays on the record with your name." };
+      if (!i.notes.trim()) return { ok: false, message: "Say how it was decided. The reason stays on the record with your name." };
       const gate = db.select({ rfp_id: requirement_gates.rfp_id }).from(requirement_gates).where(eq(requirement_gates.gate_id, i.gate_id)).get();
       if (!gate || gate.rfp_id !== i.rfp_id) return { ok: false, message: "That gate is gone. Reload and try again." };
       const result = decideGate(db, { gate_id: i.gate_id, final_disposition: i.final_disposition as GateFinalDisposition, decided_by: principal.actor_id, notes: i.notes });
-      if (!result.ok) return { ok: false, message: result.error ?? "Could not record that disposition." };
-      return { ok: true, message: "Disposition recorded." };
+      if (!result.ok) return { ok: false, message: result.error ?? "Could not record that decision." };
+      return { ok: true, message: "Gate decision recorded." };
     },
   }),
 
@@ -100,7 +101,7 @@ export const REQUIREMENT_ACTIONS = {
   gate_add: defineAction({
     name: "gate_add",
     title: "Make a requirement a gate",
-    describe: "Makes a question or an instruction a gate, open until a person records its disposition.",
+    describe: "Makes a question or an instruction a gate, open until a person records its decision.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -118,8 +119,8 @@ export const REQUIREMENT_ACTIONS = {
   /** D-209: a gate a person made, taken off while nobody has decided it. A gate the system suggested is recorded as not a gate instead. */
   gate_remove: defineAction({
     name: "gate_remove",
-    title: "Take a requirement off the gates",
-    describe: "Takes off a gate a person made, while nobody has recorded a disposition on it.",
+    title: "Remove a requirement as a gate",
+    describe: "Removes a gate a person made while nobody has recorded a decision on it, and keeps the row on the list as a requirement.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -169,8 +170,8 @@ export const REQUIREMENT_ACTIONS = {
   /** D-261: how a heading prints in the Word response; null hands it back to the suggestion. */
   heading_print_set: defineAction({
     name: "heading_print_set",
-    title: "Set how a heading prints",
-    describe: "Sets whether one of the RFP's headings prints in the table of contents, inside the Word response only, or not at all.",
+    title: "Set where a heading goes in the proposal",
+    describe: "Sets whether one of the RFP's headings is in the table of contents, in the Word response only, or not included.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -267,7 +268,7 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => {
       const gate_ids = [...new Set(i.gate_ids.filter(Boolean))];
       if (gate_ids.length === 0) return { ok: false, message: "Pick at least one gate." };
-      if (!i.notes.trim()) return { ok: false, message: "Say what settled them. The rationale stays on every gate with your name." };
+      if (!i.notes.trim()) return { ok: false, message: "Say how they were decided. The reason stays on every gate with your name." };
       const rows = db.select().from(requirement_gates).where(inArray(requirement_gates.gate_id, gate_ids)).all();
       if (rows.length !== gate_ids.length || rows.some((g) => g.rfp_id !== i.rfp_id)) return { ok: false, message: "One of those gates is gone. Reload and try again." };
       if (rows.some((g) => g.system_classification !== "pass_candidate")) return { ok: false, message: "Only gates suggested as pass can be recorded together. Decide the others one at a time." };
@@ -276,7 +277,7 @@ export const REQUIREMENT_ACTIONS = {
       const correlation_id = `${GATE_BATCH_PREFIX}${i.rfp_id}-${Date.now()}`;
       for (const gate_id of gate_ids) {
         const result = decideGate(db, { gate_id, final_disposition: "pass", decided_by: principal.actor_id, notes: i.notes, correlation_id });
-        if (!result.ok) return { ok: false, message: `${recorded} recorded, then: ${result.error ?? "a disposition failed."}` };
+        if (!result.ok) return { ok: false, message: `${recorded} recorded, then: ${result.error ?? "a decision failed."}` };
         recorded += 1;
       }
       return { ok: true, message: `${recorded} ${recorded === 1 ? "gate" : "gates"} recorded as pass.` };
@@ -362,7 +363,7 @@ export const REQUIREMENT_ACTIONS = {
   requirement_edit: defineAction({
     name: "requirement_edit",
     title: "Correct a requirement",
-    describe: "Changes a requirement's words, number, how required it is or its kind, and its category, answer type, limits, weight or answer cell.",
+    describe: "Changes a requirement's words, number, requirement level or type, and its category, answer type, limits, weight or answer cell.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -390,6 +391,28 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => changeRequirementKinds(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-306: several rows' "How required" at once, from the pick bar's How required menu. Mandatory
+   * decides the Submit compliance matrix and what blocks Submit, so Ask puts it on a card a person presses.
+   */
+  requirement_set_levels: defineAction({
+    name: "requirement_set_levels",
+    title: "Set the requirement level on requirements",
+    describe: "Sets the requirement level on several requirements at once; Mandatory rows are the ones the Submit compliance matrix checks, so a person confirms it.",
+    class: "show",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page."),
+      mandatory_level: z.enum(MANDATORY_LEVEL).describe(`Their requirement level: one of ${MANDATORY_LEVEL.join(", ")}.`),
+    }),
+    preview: (i, { db }) => P.levelsPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => changeRequirementLevels(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /**
@@ -572,6 +595,39 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => unsplitRow(db, principal, i),
+  }),
+
+  /** D-313: picked rows moved under a heading, earlier or later in the list, keeping their words, page link and gates. */
+  requirement_move: defineAction({
+    name: "requirement_move",
+    title: "Move rows under a heading",
+    describe: "Moves rows under a heading earlier or later in the list; each keeps its words, number, page link, gates and work.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1).max(MOVE_MOST).describe("Each row's id, from the RFP's Requirements page: the rows to move, in any order; they keep the order they read in."),
+      under: z.string().min(1).describe("The id of the heading to move them under, from the RFP's Requirements page."),
+    }),
+    preview: (i, { db }) => P.movePreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => moveRequirements(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-313: a move taken back from its toast on the page: the rows read where they did. */
+  requirement_move_undo: defineAction({
+    name: "requirement_move_undo",
+    title: "Undo a move",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unmoveRequirements(db, principal, i),
   }),
 
   /** A form or attachment the instructions name that extraction missed. */

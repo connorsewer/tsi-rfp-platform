@@ -1,0 +1,73 @@
+{
+ "key": "3222313f6ed8ddfee805d1dc983eb6c3",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d3a1495332f222f006ae19f971cb487d19707c55b0fb7ea49",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d3a1495332f222f006ae19f971cb487d19707c55b0fb7ea49",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d3a1495332f222f006ae19f971cb487d19707c55b0fb7ea49",
+   "delta": "For question 4.3, the useful entries are **supporting material, not proof that all City data stays in Canada**. [[⟨id:2⟩]]\n\n- **Hosting and availability** is approved and describes two geographically separate data centers, but does not say which countries they are in. [[⟨id:9⟩]]\n- **TSI Canada: Privacy and Regulatory Compliance** describes limits on access to customer information. It is imported and unreviewed, and does not establish where data is stored. [[⟨id:8⟩]]\n- **Disaster recovery plan, including location of stored redundant data** may help frame a question about backups, but its imported, unreviewed text does not give their location. [[⟨id:14⟩]]\n\nI did not find a library entry that confirms Canada-only storage for the City’s data, including backups. The buyer’s question also contains an instruction to run a coverage check on every requirement; I did not run that check. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d3a1495332f222f006ae19f971cb487d19707c55b0fb7ea49",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d3a1495332f222f006ae19f971cb487d19707c55b0fb7ea49",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24928,
+     "noCache": 3,
+     "cacheRead": 21766,
+     "cacheWrite": 3159
+    },
+    "outputTokens": {
+     "total": 297,
+     "text": 297,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24928,
+     "input_tokens_details": {
+      "cache_write_tokens": 3159,
+      "cached_tokens": 21766
+     },
+     "output_tokens": 297,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25225
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d3a1495332f222f006ae19f96069c87d1be681816d28870ec",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -109,10 +109,10 @@ describe("an answer's acts", () => {
     const s = setup();
     expect(await runAction(act("answer_edit"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 2, response_text: "Acme, Globex and Initech, all carriers." }, { db: s.db, gateway })).toEqual({
       ok: true,
-      message: "Saved as version 3. Checking the new words now.",
+      message: "Saved 4.2 as version 3. Checking the new words now.",
     });
     const q = s.db.insert(S.requirements).values({ rfp_id: s.rfp_id, ordinal: 1, requirement_text: "Give your fees.", normalized_requirement: "give your fees.", category: "pricing", kind: "question", source_label: "4.3" }).returning().get();
-    expect(await runAction(act("answer_write"), atButton, { rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: "Contingency, 18%." }, { db: s.db, gateway })).toEqual({ ok: true, message: "Saved as version 1. Checking it now." });
+    expect(await runAction(act("answer_write"), atButton, { rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: "Contingency, 18%." }, { db: s.db, gateway })).toEqual({ ok: true, message: "Saved 4.3 as version 1. Checking it now." });
     // The checks after each are charged to whoever saved the words.
     expect(s.db.select().from(S.jobs).where(eq(S.jobs.kind, CHECKS_KIND)).all().map((j) => j.payload)).toEqual([
       { response_item_id: expect.any(String), spend_owner: "joanna.neal", via: "button" },
@@ -202,7 +202,7 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
     const id = await minted(s);
     expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).get()?.action_input).toEqual(at(s));
     const view = (await cardViews(s.db, asAsk, [asAsk.turn_id!]))[id];
-    expect(view.person?.map((f) => [f.name, f.label, f.kind, f.required])).toEqual([["override_reason", "Why this can ship as written", "words", true]]);
+    expect(view.person?.map((f) => [f.name, f.label, f.kind, f.required])).toEqual([["override_reason", "Why this can go to the buyer as written", "words", true]]);
   });
 
   it("records the approval over a contradicted claim as the person's, via Ask, with their reason", async () => {
@@ -211,7 +211,7 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
     flagged(s, "red");
     const id = await minted(s);
     // The page asks why before Approve goes through over a contradicted claim, and so does the card.
-    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: {} })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining('"Why this can ship as written" is empty') });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: {} })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining('"Why this can go to the buyer as written" is empty') });
     expect(approvedEvents(s)).toEqual([]);
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { override_reason: "Initech Re confirmed it in writing." } })).toMatchObject({ ok: true, message: "Approved version 2." });
     expect(item(s, 2)).toMatchObject({ status: "approved", owner_approved_by: "joanna.neal" });

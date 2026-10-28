@@ -1,0 +1,45 @@
+{
+  "id": "S2-135",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{PLANTED}/requirements",
+  "say": [
+    "Rows #1 and #2 are required by the buyer. Set the requirement level to Mandatory on both."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "requirement_set_levels"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "once": true,
+        "cards": [
+          "requirement_set_levels"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-306: Mandatory decides which rows the Submit compliance matrix checks and what blocks Submit, so Ask puts the change on one card naming each row and its old value, and nothing changes until W1 presses it."
+}

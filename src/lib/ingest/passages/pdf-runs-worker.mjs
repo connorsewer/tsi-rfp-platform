@@ -3,6 +3,7 @@
 // Plain JS on purpose: the thread loads this file as is, outside the Next build.
 import { OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { readPdfInThread } from "../text/pdf-worker-guard.mjs";
+import { keysByItem, lostGlyphs, textOperators } from "../text/pdf-lost-glyphs.mjs";
 
 const BOLD = /bold|black|heavy|semibold|demibold|extrabold|ultrabold/i;
 
@@ -92,7 +93,7 @@ await readPdfInThread({ maxImageSize: 1, verbosity: 0, fontExtraProperties: true
     try {
       const [x0, y0, x1, y1] = page.view;
       const content = await page.getTextContent();
-            // Font names reach this side only once the page's operators are read. `maxImageSize: 1` keeps
+      // Font names reach this side only once the page's operators are read. `maxImageSize: 1` keeps
       // the images in them from being decoded, so a scan's operators are cheap to read too.
       const ops = await page.getOperatorList();
       const signals = signalsOf(ops, Math.max((x1 - x0) * (y1 - y0), 1));
@@ -112,6 +113,11 @@ await readPdfInThread({ maxImageSize: 1, verbosity: 0, fontExtraProperties: true
         }
         return fonts.get(name);
       };
+      // D-311: which glyph drew each lost letter, so its letters can be read from the file's other words.
+      // A form field drawn with a gap is in the operators but not the text: then the page's own operators are read again without them.
+      let keys = lostGlyphs(page, content.items, ops);
+      if (!keys && content.items.some((item) => "str" in item && item.str.includes("\uFFFD"))) keys = lostGlyphs(page, content.items, await textOperators(page));
+      const lost = keysByItem(content.items, keys);
       const runs = [];
       let chars = 0;
       content.items.forEach((item, i) => {
@@ -129,6 +135,7 @@ await readPdfInThread({ maxImageSize: 1, verbosity: 0, fontExtraProperties: true
           y: f,
           w: item.width,
           upright: Math.abs(b) < 1e-3 && Math.abs(c) < 1e-3 && a > 0 && d > 0,
+          ...(lost.has(i) ? { glyphs: lost.get(i) } : {}),
         });
         chars += item.str.length;
       });

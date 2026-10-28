@@ -86,7 +86,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           rfpId={rfp_id}
           read={readNotesAction}
           initial={noticeWords ?? ""}
-          hint={noticeWords ? "The notice from Intake is below. Fill in from it, then check each form and record it." : !outcome ? "Got the award or regret notice? Paste it here and the outcome fills in." : "Paste your notes from the debrief call or the score sheet, and the debrief and the answers' marks fill in."}
+          hint={noticeWords ? "The notice from Intake is below. Fill in from it, then check each form and record it." : !outcome ? "Do you have the award or regret notice? Paste it here, and Signet fills in the outcome." : "Paste your notes from the debrief call or the score sheet, and Signet fills in the debrief and each answer's result."}
         />
       )}
 
@@ -114,7 +114,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                       ? `${outcome.deal_status ?? "Recorded"}. The CRM and this record agree.`
                       : outcome.reconciliation_status === "mismatch"
                         ? `${outcome.deal_status ?? "Not yet recorded"}. The CRM and this record disagree.`
-                        : "Waiting on the CRM’s disposition",
+                        : "Waiting for the CRM’s final status",
                   ],
                 ]}
               />

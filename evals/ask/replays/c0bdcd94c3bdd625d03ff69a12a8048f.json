@@ -1,0 +1,73 @@
+{
+ "key": "c0bdcd94c3bdd625d03ff69a12a8048f",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01174ddccf5c7600006ae19e130b3487d1955468acecce445c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01174ddccf5c7600006ae19e130b3487d1955468acecce445c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01174ddccf5c7600006ae19e130b3487d1955468acecce445c",
+   "delta": "Yes. **From RFPs** has seven items waiting in the library: six approved bid answers and one expert reply. The page does not show which, if any, are assigned specifically to you. [[/content/inbox]]\n\nTwo approved answers are offered as updates to existing entries: **Handling disputes** and **Call recording consent**. [[response_item:⟨id:5⟩]][[response_item:⟨id:12⟩]] One other answer has blocked-claim and fact-conflict flags, so check those before adding it. [[response_item:⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01174ddccf5c7600006ae19e130b3487d1955468acecce445c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01174ddccf5c7600006ae19e130b3487d1955468acecce445c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10306,
+     "noCache": 3,
+     "cacheRead": 10093,
+     "cacheWrite": 210
+    },
+    "outputTokens": {
+     "total": 176,
+     "text": 176,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10306,
+     "input_tokens_details": {
+      "cache_write_tokens": 210,
+      "cached_tokens": 10093
+     },
+     "output_tokens": 176,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10482
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01174ddccf5c7600006ae19e121bb887d19daad1631d58b7f6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

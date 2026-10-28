@@ -86,7 +86,7 @@ export function createRecheckPacket(db: Db, input: { owner_id: string; requested
     content_item_ids: items.map((i) => i.content_item_id),
     reviewer_person_id: input.owner_id,
     requested_by: input.requested_by,
-    ask: (i, n) => `${RECHECK_ASK} is this still accurate and deliverable? Approve it if it still holds; edit it if something changed. It is ${i} of ${n} in your recheck packet.`,
+    ask: (i, n) => `${RECHECK_ASK} is this still accurate and deliverable? Approve it if it is still correct; edit it if something changed. It is ${i} of ${n} in your recheck packet.`,
     due_at: new Date(now.getTime() + 7 * 86_400_000).toISOString(),
     now,
   });

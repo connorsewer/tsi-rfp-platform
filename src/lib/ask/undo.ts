@@ -15,6 +15,7 @@ import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
 import { DESTINATION_REVERSERS } from "@/lib/extract/destinations";
 import { HEADING_PRINT_REVERSERS } from "@/lib/extract/heading-print";
+import { MATRIX_REVERSERS } from "@/lib/export/matrix";
 import { EXHIBIT_PLACE_REVERSERS } from "@/lib/exhibits/exhibit-place";
 import { FORM_REVERSERS } from "@/lib/extract/form-edit";
 import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
@@ -76,6 +77,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...GATE_REVERSERS,
   ...DESTINATION_REVERSERS,
   ...HEADING_PRINT_REVERSERS,
+  ...MATRIX_REVERSERS,
   ...EXHIBIT_PLACE_REVERSERS,
   ...FORM_REVERSERS,
   ...DRAFTING_REVERSERS,
@@ -224,17 +226,18 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Added ${row}`;
     case "requirement.edited":
       if (typeof m.joined === "string") return `Joined ${answer(m.joined)} into ${row}`;
-      return Array.isArray(m.changed) && m.changed.length === 1 && m.changed[0] === "kind" ? `Changed the kind of ${row}` : `Corrected ${row}`;
+      if (Array.isArray(m.changed) && m.changed.length === 1 && m.changed[0] === "mandatory_level") return `Changed the requirement level of ${row}`;
+      return Array.isArray(m.changed) && m.changed.length === 1 && m.changed[0] === "kind" ? `Changed the type of ${row}` : `Corrected ${row}`;
     case "requirement.removed":
       return typeof m.joined_into === "string" ? `Took ${row} off the list, joined into ${answer(m.joined_into)}` : `Removed ${row}`;
     case "requirement_gate.added":
       return `Made ${q} a gate`;
     case "requirement_gate.removed":
-      return `Took ${q} off the gates`;
+      return `Removed ${q} as a gate`;
     case "requirement_gate.category_changed":
       return `Changed the category of ${q}'s gate`;
     case "requirement.heading_print_set":
-      return m.after ? `Changed how ${row} prints` : `Gave ${row} back its suggested way to print`;
+      return m.after ? `Changed where ${row} goes in the proposal` : `Gave ${row} back its suggested place in the proposal`;
     case "requirement.destination_set":
       return m.how === "confirmed" ? `Confirmed where ${row} goes` : m.after ? `Changed where ${row} goes` : `Gave ${row} back its heading's place`;
     case "required_artifact.added":

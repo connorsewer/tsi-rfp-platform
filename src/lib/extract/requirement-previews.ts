@@ -13,12 +13,12 @@ import { docState, libraryDocuments } from "@/lib/library/artifact-match";
 import { latestCoverage } from "@/lib/library/coverage";
 import { currentFiles, personnelKind } from "@/lib/library/key-personnel";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
-import { label } from "@/lib/rfp/labels";
+import { label, lowerLabel } from "@/lib/rfp/labels";
 import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
-import { checkInput, hangsOff, itemWord, KIND_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, type RequirementKind, type SplitInput } from "./edit";
+import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, type RequirementKind, type SplitInput } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
@@ -28,6 +28,7 @@ import { normalize } from "./requirements";
 import { readFilePlan } from "./read-file";
 import { rereadRefusal, touchedRequirementIds } from "./reread";
 import { rowsFromFile } from "./sources";
+import { headingName, planMove } from "./move";
 
 /**
  * What each Requirements act's card says before anyone presses it, and what it
@@ -91,7 +92,7 @@ function detailChanges(set: DetailColumns, moved: Array<keyof DetailColumns>): s
   return moved.map((k) => {
     switch (k) {
       case "category":
-        return `put it under ${label(set.category!).toLowerCase()}`;
+        return `put it under ${lowerLabel(set.category!)}`;
       case "response_type":
         return `make its answer ${label(set.response_type!).toLowerCase()}`;
       case "character_limit":
@@ -138,7 +139,7 @@ export function editPreview(db: Db, i: Fields & RequirementDetails & { rfp_id: s
 }
 
 export function kindsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: number | null }): Preview {
-  if (!(Object.keys(KIND_WORDS) as string[]).includes(i.kind)) return nope("Pick what kind of item they are.");
+  if (!(Object.keys(KIND_WORDS) as string[]).includes(i.kind)) return nope("Choose what type of item they are.");
   const level = levelFor(i.kind, i.heading_level);
   if (level === undefined) return nope("Pick the heading's level: 1 to 4.");
   const ids = [...new Set(i.requirement_ids)];
@@ -152,6 +153,25 @@ export function kindsPreview(db: Db, i: { rfp_id: string; requirement_ids: strin
   return {
     says: `Mark ${moving.length === 1 ? named(moving[0]) : count(moving.length, "requirement")} ${kindWords(i.kind, level)}${held.length ? `; ${held.length} stay${held.length === 1 ? "s" : ""} a question` : ""}`,
     shows: { requirements: moving.map(named), kind: kindWords(i.kind, level), stay: held.map(named) },
+    versions: Object.assign({}, ...found.map(rowVersion)),
+    from: "buyer_file",
+  };
+}
+
+/** D-306: several rows' "How required" at once. A heading keeps its own. */
+export function levelsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; mandatory_level: string }): Preview {
+  if (!(Object.keys(LEVEL_WORDS) as string[]).includes(i.mandatory_level)) return nope("Choose their requirement level.");
+  const ids = [...new Set(i.requirement_ids)];
+  const rows = ids.map((id) => rowOf(db, i.rfp_id, id));
+  if (!ids.length || rows.some((r) => !r)) return nope(NO_ROW);
+  const found = rows as Requirement[];
+  const headings = found.filter((r) => r.kind === "heading");
+  const moving = found.filter((r) => r.kind !== "heading" && r.mandatory_level !== i.mandatory_level);
+  const named_ = LEVEL_WORDS[i.mandatory_level as keyof typeof LEVEL_WORDS];
+  if (!moving.length) return nope(headings.length === found.length ? "Nothing changed: headings keep their own requirement level." : `Nothing changed: ${ids.length === 1 ? "it is" : "they are"} already ${named_}.`);
+  return {
+    says: `Set ${moving.length === 1 ? named(moving[0]) : count(moving.length, "requirement")} to ${named_}`,
+    shows: { requirements: moving.map(named), how_required: named_, before: moving.map((r) => `${named(r)}: ${LEVEL_WORDS[r.mandatory_level]}`) },
     versions: Object.assign({}, ...found.map(rowVersion)),
     from: "buyer_file",
   };
@@ -200,6 +220,22 @@ export function joinRowsPreview(db: Db, i: { rfp_id: string; requirement_ids: re
     says: `Join ${joined.map(named).join(", ")} into ${named(into)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
     shows: { into: named(into), joined: joined.map(named), text },
     versions: Object.assign({}, rowVersion(into), ...joined.map(rowVersion)),
+    from: "buyer_file",
+  };
+}
+
+/** D-313: the rows that move, the heading they go under, and any heading among them that takes a new level. */
+export function movePreview(db: Db, i: { rfp_id: string; requirement_ids: readonly string[]; under: string }): Preview {
+  const plan = planMove(db, i);
+  if (typeof plan === "string") return nope(plan);
+  const { under, moved, levels } = plan;
+  const few = moved.length <= 3;
+  const rows = few ? moved.map(named).join(", ") : `${moved.length} rows, ${moved.slice(0, 3).map(named).join(", ")} and more,`;
+  const relevelled = levels.length ? `. ${count(levels.length, "heading")} among them ${levels.length === 1 ? "becomes" : "become"} level ${[...new Set(levels.map((c) => c[2]))].join(" and ")}, so ${levels.length === 1 ? "it nests" : "they nest"} under it` : "";
+  return {
+    says: `Move ${rows} to the end of ${quoted(headingName(under))}. ${few && moved.length === 1 ? "It keeps its" : "They keep their"} words, page links and gates${relevelled}.`,
+    shows: { under: headingName(under), moved: moved.map(named), levels: levels.map(([id, from, to]) => ({ row: named(moved.find((r) => r.requirement_id === id)!), from, to })) },
+    versions: Object.assign({}, rowVersion(under), ...moved.map(rowVersion)),
     from: "buyer_file",
   };
 }
@@ -266,7 +302,7 @@ export function gatePreview(db: Db, i: { rfp_id: string; gate_id: string }): Pre
   if (!g || !r) return nope(NO_GATE);
   const now = g.final_disposition !== "unresolved" ? encode("gate_disposition", g.final_disposition).label.toLowerCase() : null;
   return {
-    says: `Record a disposition on ${named(r)}'s ${label(g.gate_category).toLowerCase()} gate${now ? `, beside the ${now} recorded now,` : ""} under your name`,
+    says: `Record a decision on ${named(r)}'s ${lowerLabel(g.gate_category)} gate${now ? `, beside the ${now} recorded now,` : ""} under your name`,
     shows: { requirement: named(r), gate: label(g.gate_category), suggested: encode("gate_classification", g.system_classification).label, recorded: now },
     // The gate keeps no version: a digest of what the card read of it, and of the requirement it is on.
     versions: { [`requirement_gates:${g.gate_id}`]: digest(g.system_classification, g.final_disposition, g.decided_by, g.decided_at, g.decision_notes), ...rowVersion(r) },
@@ -399,8 +435,8 @@ export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: str
   if (category !== own && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
   return {
     says: had
-      ? `Make ${named(r)} a gate again in ${label(category).toLowerCase()}: it was recorded Not a gate, and opens until someone records its disposition`
-      : `Make ${named(r)} a gate in ${label(category).toLowerCase()}, open until someone records its disposition`,
+      ? `Make ${named(r)} a gate again in ${lowerLabel(category)}: it was recorded Not a gate, and opens until someone records its decision`
+      : `Make ${named(r)} a gate in ${lowerLabel(category)}, open until someone records its decision`,
     shows: { requirement: named(r), gate: label(category) },
     versions: had ? { ...rowVersion(r), ...gateVersion(had) } : rowVersion(r),
     from: "buyer_file",
@@ -436,9 +472,9 @@ export function gateCategoryPreview(db: Db, i: { rfp_id: string; gate_id: string
   if (!(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
   const locked = categoryLocked(db, found.g);
   if (locked) return nope(locked);
-  if (category === found.g.gate_category) return nope(`Nothing changed: the gate is already in ${label(category).toLowerCase()}.`);
+  if (category === found.g.gate_category) return nope(`Nothing changed: the gate is already in ${lowerLabel(category)}.`);
   return {
-    says: `Change ${named(found.r)}'s gate category to ${label(category).toLowerCase()}`,
+    says: `Change ${named(found.r)}'s gate category to ${lowerLabel(category)}`,
     shows: { requirement: named(found.r), before: label(found.g.gate_category), after: label(category) },
     versions: { ...gateVersion(found.g), ...rowVersion(found.r) },
     from: "buyer_file",
@@ -452,7 +488,7 @@ export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: 
   if (r.kind !== "heading" && r.kind !== "question") return nope("Only a heading or a question has a place its answer goes.");
   if (r.kind === "question" && r.response_type === "file_upload") return nope("It takes a file we upload. Change its answer type to send it somewhere else.");
   const after = i.destination || null;
-  if (after !== null && !isDestination(after)) return nope(`Pick where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
+  if (after !== null && !isDestination(after)) return nope(`Choose where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
   if (after === r.destination) return nope(after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes.");
   return {
     says: after ? `Send ${named(r)}${r.kind === "heading" ? " and the questions under it" : ""} to ${placeInSentence(after)}` : `Give ${named(r)} back its heading's place`,
@@ -466,12 +502,12 @@ export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: 
 export function headingPrintPreview(db: Db, i: { rfp_id: string; requirement_id: string; print: string | null }): Preview {
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
-  if (r.kind !== "heading") return nope("Only a heading has a way it prints. Mark the row a heading first.");
+  if (r.kind !== "heading") return nope("Only a heading has a place in the proposal. Mark the row a heading first.");
   const after = i.print || null;
-  if (after !== null && !isHeadingPrint(after)) return nope(`Pick how it prints: ${HEADING_PRINT.map((p) => PRINT_WORDS[p]).join(", ")}.`);
-  if (after === r.heading_print) return nope(after ? `Nothing changed: it's already ${PRINT_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set how it prints.");
+  if (after !== null && !isHeadingPrint(after)) return nope(`Choose where it goes: ${HEADING_PRINT.map((p) => PRINT_WORDS[p]).join(", ")}.`);
+  if (after === r.heading_print) return nope(after ? `Nothing changed: it's already ${PRINT_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set where it goes.");
   return {
-    says: after ? `Print ${named(r)} ${after === "hidden" ? "nowhere in the proposal" : PRINT_WORDS[after].toLowerCase()}` : `Give ${named(r)} back its suggested way to print`,
+    says: after ? (after === "hidden" ? `Leave ${named(r)} out of the proposal` : `Put ${named(r)} ${PRINT_WORDS[after].toLowerCase()}`) : `Give ${named(r)} back its suggested place in the proposal`,
     shows: { requirement: named(r), before: r.heading_print ? PRINT_WORDS[r.heading_print] : null, after: after ? PRINT_WORDS[after] : null },
     versions: { [`requirements:${r.requirement_id}`]: digest(r.heading_print, r.kind, r.status) },
     from: "buyer_file",

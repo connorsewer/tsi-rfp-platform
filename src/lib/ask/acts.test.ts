@@ -204,6 +204,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_remove: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_join_next: { row: "the requirement joined into", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_join: { row: "the requirement the rows joined into", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_move: { row: "the heading the rows moved under", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_split: { row: "the requirement split", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   artifact_add: { row: "the new form", file: "src/components/extract/artifact-row.tsx", mark: "data-row={a.id}" },
   // Its row is gone once it runs, so nothing lights.
@@ -231,6 +232,10 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   destinations_confirm: { row: "the first row placed", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-261: how a heading prints lands on the heading's row.
   heading_print_set: { row: "the heading", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  // D-298: a matrix row's print tick and a link taken off land on the row; the switch is the RFP's, so nothing lights.
+  matrix_print: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
+  matrix_unlink: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
+  matrix_switch: null,
   // D-248: a read suggests places across the RFP, not on one row, so nothing lights; the rows show what it suggests.
   destinations_read: null,
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.

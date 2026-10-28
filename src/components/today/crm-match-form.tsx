@@ -52,8 +52,9 @@ export function CrmMatchForm({
     <div className="grid content-start gap-0.5 rounded-md border border-border p-3 text-table">
       <p className="text-meta text-muted-foreground">{title}</p>
       <p className="font-semibold text-pretty">{s.name}</p>
-      {s.issuer && <p className="text-muted-foreground">{s.issuer}</p>}
-      <p className="text-muted-foreground">Due {s.due}</p>
+      {/* Grey is for labels (PR 6): the issuer and the due date are what the two sides are compared on, so they are ink. */}
+      {s.issuer && <p>{s.issuer}</p>}
+      <p>Due {s.due}</p>
       {s.extra && <p className="text-muted-foreground">{s.extra}</p>}
     </div>
   );

@@ -163,7 +163,7 @@ export function DocumentView({
           onValueChange={setMode}
           options={[
             { value: "writing", label: "Writing" },
-            { value: "print", label: "As it prints" },
+            { value: "print", label: "As in Word" },
           ]}
         />
         {!print && canWrite && draftAll && !draftAll.running && draftAll.remaining > 0 && (
@@ -333,7 +333,7 @@ function Answer({
         {!print && <LeadInNote rows={a.lead_in} className="mb-1" />}
         <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
-          <span className="min-w-0 text-pretty">{a.question}</span>
+          <span className="min-w-0 text-pretty wrap-break-word">{a.question}</span>
           {!print && (
             <span className="ml-auto flex shrink-0 items-baseline gap-2">
               {a.owner_name && <span className={a.mine ? "text-activity" : undefined}>{a.mine ? "You" : a.owner_name}</span>}
@@ -468,8 +468,8 @@ function useReadingPlace() {
   return page;
 }
 
-/** D-261: a heading that won't print as the others do says so beside its words; As it prints leaves it out or sets it as TSI Heading. */
+/** D-261: a heading that isn't placed as the others are says so beside its words; As in Word leaves it out or sets it as TSI Heading. */
 function PrintTag({ print }: { print: DocumentHeading["print"] }) {
   if (print === "contents") return null;
-  return <span className="ml-2 align-baseline font-sans text-meta font-normal text-tertiary">{print === "hidden" ? "Not printed" : "Not in contents"}</span>;
+  return <span className="ml-2 align-baseline font-sans text-meta font-normal text-tertiary">{print === "hidden" ? "Not included" : "Not in the table of contents"}</span>;
 }

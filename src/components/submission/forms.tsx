@@ -151,7 +151,7 @@ export function AuthorizationForm({
         <p className="text-muted-foreground">
           {/* The fingerprint an auditor matches against the files sent; the first 16 characters, in the line's own type. Before an export there is nothing to take it over. */}
           {files.length === 0 ? (
-            "No fingerprint yet: nothing exported."
+            "Nothing exported yet."
           ) : (
             <>
               Package fingerprint <span className="text-foreground tabular-nums">{checksum.slice(0, 16)}</span>, taken over {files.join(", ")}.
@@ -319,7 +319,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
       <Choices legend="Final outcome" name="final_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${ids}-deal`} className={FIELD_LABEL}>
-          CRM disposition <Optional />
+          CRM final status <Optional />
         </label>
         <ChoiceSelect
           id={`${ids}-deal`}
@@ -349,7 +349,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
       )}
       <Text id={`${ids}-reason`} name="outcome_reason" title={<>{outcome === "lost" ? "More detail" : "Why"} <Optional /></>} value={reason} onChange={setReason} placeholder="Awarded on price and Canadian footprint." />
       <Text id={`${ids}-feedback`} name="client_feedback" title={<>Client feedback <Optional /></>} value={feedback} onChange={setFeedback} placeholder="What the client said in the award letter or debrief call." />
-      <p className={HELP}>The RFP closes when the CRM&rsquo;s disposition matches the final outcome. If they disagree, it&rsquo;s filed as a mismatch for a person to resolve.</p>
+      <p className={HELP}>The RFP closes when the CRM&rsquo;s final status matches the final outcome. If they disagree, a person decides which one is correct.</p>
       <ActFooter act="Record outcome" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
@@ -399,7 +399,7 @@ export function ResolveMismatchForm({
       }}
     >
       <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table text-pretty">
-        The CRM says <b className="font-semibold">{dealStatus ?? "nothing"}</b>. This record says <b className="font-semibold">{disposition ?? "nothing"}</b>. Pick the final outcome and say why.
+        The CRM says <b className="font-semibold">{dealStatus ?? "nothing"}</b>. This record says <b className="font-semibold">{disposition ?? "nothing"}</b>. Choose the final outcome and say why.
       </p>
       <Choices legend="Final outcome" name="resolve_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
       <Text id={`${ids}-rationale`} name="rationale" title="Why" help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor; the disposition was entered early." />

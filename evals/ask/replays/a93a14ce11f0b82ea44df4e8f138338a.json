@@ -1,0 +1,93 @@
+{
+ "key": "a93a14ce11f0b82ea44df4e8f138338a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_07da0694e64fda62006ae060b8fdb087d1b610e75c47a99a95:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07da0694e64fda62006ae060b8fdb087d1b610e75c47a99a95",
+     "reasoningEncryptedContent": "gAAAAABq4GC48DeK6eD9H0qQ7AjwlPD-szX6TLv4N58hSREcS6wkybzioPxMEYpg8sosN6zL-iAx6kun9_ID6QMQUE5RHFXpBENHvZgb23agzO8elAZ4voRRcOAT1XGFTvxSwMkFtxchzaObjQ4Us248uDrufSkjHDQJ6Lbqnw5TZL8p8zJEKhXSkSGyvmRFHspGRRewyd5K5KFkwMGRyFYCIrZ50cn2F-6QUBfAOpkyR2EJfDAKTLPCJYfKEbWqKosyxqVJWEHKdsCEAWO40YGOz0mMmQDKQesSWTjD3AjlnLR50Y7Pzd25wKQGLwvS1pSf9n2rYJRpK2dVPt1jl_Mxu1-Oe-SjKWZKqYzKYY3TVQAHP58fCg645cwddLkSXnAlVzOP5pqMNFu_WCU-EfwRz8qin-J760OudjyN97T58CL1F06PHCFtNr8rrS0FfhoWFuFAY5b7WBD0Dz0_HFkSNCCQUl18VaEG7PqUjdd5Ip4pe9IZ_3_Lp0XeEXwvUS8vYRSNrgv6es1HxTUw9PJblFHuAVaSwb5PqUGX7yFFZOOBUo3J9fcbPQEgSF7XvJpc1aO10oyUW3A00a3t-Bdl7NZkcSDQD-ZIyMaV-j0yz3-TGqHkDLCrh7t-x4hS2RmkeXge3U4pMlCZvf9Azw3V1fC0rpMYa4fLzWID3qICubkJTVw59IVW7HgzjixhoLfya98KqujB8sBRGj-E03lm6FH3H85OG0LcRUgOyElvFgDax8IJvYln4W_ZPugboEu5Jdelc_4bskIiFazl7V1bBmhOLyKibC3erNIViRLwMAn2JqyUTQT5IqFJDosIAPy2t5n9YRypD-stiInVG6-inCd6ck1O8nalOpFzY62Ld7cVn9zCLGUdPFXXHnXNCd80zOFeWESVTRkN_Ak8WdqHLXk-r5z_p_NH5DSc1aqbJ-ctrys3_yBFatq9-Y1vEt5bojcv7iNNBXSZrEDX6VFs_Qo1cfwMve-PIxFeE517HPmveejg0EJRifX31qYpiQrGmLhPl2HtGvedc6k1cRDQFh4xyDoP0RoMoeRMizmMBL99rbj-3RyRGWOHXWoDFB0-f7wTdgHcbBNl09hqLH7bBu1AGB9hjV_HT9yOYYPM6trrn-jAiUDUAbCwxZn6f4bSCN9nGqJtqRsbYMJHleD7zllusRz3kPKaKVskaRZEUg61bIb6ioGqE9PyOlKrk7TdtcqrrPek"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_07da0694e64fda62006ae060b8fdb087d1b610e75c47a99a95:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07da0694e64fda62006ae060b8fdb087d1b610e75c47a99a95",
+     "reasoningEncryptedContent": "gAAAAABq4GC5ijCXqd9M-j14K-hPK_zH6syXjMyRbNiG8cmTqaCk6bxk5EMAV_GjOrd6ho0dK1rvtbq_IIXCZjdlVfH3JJzJZJ0k1pnXOTTdSHQLum0lWWp94KXWQxsu1pzKAGqDlp7t_5s4HbAnoA0Tj5tbsHoR93FUP8wA3M7gSE0Yr7Ra1x1QsCv72AMItaTVbXMKhKmlBTXlIGcc4MkAF5scFWgNUjtGkhvsRYinwXWbD9nhmvfIz5e9Bw5VKlqtjdGmByecHxOnON_kJsQBFw_ekAvWCjovJLD8s4aAy9wQmoqpVRWiTzNU5WhqJEhcaSEDRxgFF7qcme6iuadwHx-h8Tem9IVvbi634wKCQmTr7eFDKBlZ2BUqpihaHdlT1dwpII85dYTHu9J4Q2V6glsXCuAGApYioyzsuHb6KkfaoBb3rfUkbOh_bZIETht32o-8V9mlbdDSYdI7gn3LAJGRN1ROp37CHg1-G2H2iFEXYOFStppptOHBQSDZ2ZLaLYBfOciAe0bGGEyut99neybqWLnvU1aebQfS28XnrUYMSrBtyISWSdPVP-y3ZwTtGggziz-ezeBxbZllz6Ba4c96SnXKutasF6v7a88uYVF5Dq4eW3sicVrpGTwRfjmoWxyat08BstfaqHlW2PZfhMnV0teXkxkWk7SJmjZCy07himaxmOHR-JEJ2xXwUYGwxTxlDtx_g4JtyIZhXHkiCwHUvRMwlPmjRt0Q73_-Gyo36mrjI7M4M-dnrjzW9ttZxRxkn9RsZurwVOWFXMI-esp64Y1VCexu8jMZNzfSgtjbpHVgofv8tjanEKvVCNkZfSoVI7zgTZot6zhNBYZ_J33ydzy65WIxAHXC4opRkkejCvjRacQM0pUmiW6DYNyvhNSmaTjlNzijez2kDvZAuvFGdAc5qh6_DwVMEpdZh4kWIzIhPo0L5KPcI67bvoYpfvdqE0IcfmD9HxBkhdnjEXcYEnQrkHqfnzvWf7lULlBLUc53syaGNG8pxqkrxrxODjOPra2gtohhaRVxv00TlbXh0vxMiOazYNF5vPkPlkjCYUfpMKR0V2Oyd-A0U6TgF_bicr65SPFVujaaZuK_6LPa792DMB-7A23WvSPd5hU5qUNfzw3khVRqXGFf0mL9KIiXZbue02aBFrxFEmmyDqDIr9VQQh7X1V67P1tF04QKbnH9rojjL9lpOtPcjSXbzvn1lGQReZcZO4bwPm5pqU5C2M7c09ShlGZWKGcnfFswS_VFsiEsb80EvZnsNjpse91DOq1OMpWtMMWHGEUQSYmEuuUG1GbVA81PVbq-qpZfEWBLfOjvty9viahk2kiIKwV7htCkJCu4aeK2cgNVcQb-fI9L0dFOCCmI5bj13VtBmU0ngT-f9RUj9IwvYNdIJ1Dia9jhI40OUl18G31hRjoYYLsPkaBeZ6WBm2Ksskqjup9od5przjA2oriZ1z8RiCHcHRxVMAdle0stHID54LlaO55XmnE5u93siWpqMJcMO4-xJWzPPzWeCKq-_5POZEyRFw1RE4SRoUC3s_7NTXi2-vwpi0OICb-KIBfMHBHwqvnePkH-9TeNjWLr6rO4V4ttmrTKHU-TzRcgCsLWxvhr4fBGoc0k3P7Uc2lRw9Lm7yH_QtzDwxMaLDh9IxqwoGs8AOSX"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_QwawFhsxAoMHI2NDauGtyyEJ",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_QwawFhsxAoMHI2NDauGtyyEJ",
+   "delta": "{\"words\":\"find library entries overdue for recheck\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_QwawFhsxAoMHI2NDauGtyyEJ"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_QwawFhsxAoMHI2NDauGtyyEJ",
+   "toolName": "app_help",
+   "input": "{\"words\":\"find library entries overdue for recheck\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07da0694e64fda62006ae060b96c8087d1a683821013544192"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14081,
+     "noCache": 3,
+     "cacheRead": 7895,
+     "cacheWrite": 6183
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 26,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 14081,
+     "input_tokens_details": {
+      "cache_write_tokens": 6183,
+      "cached_tokens": 7895
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 14126
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07da0694e64fda62006ae060b81e2487d19438b35a752f1e9b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

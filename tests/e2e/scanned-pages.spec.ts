@@ -31,6 +31,19 @@ test("the file says how its scanned pages were read, in bands with the number af
   await expect(line.getByText(/% sure/)).toHaveCount(0);
 });
 
+test("a word with a letter Signet could not read is named under the file, with what to do (D-311)", async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 900 });
+  await requirements(page);
+  const line = page.getByRole("list", { name: "Requirements by file" });
+  const summary = line.getByText("1 word has a letter Signet could not read", { exact: true });
+  await summary.click();
+  await expect(line.getByText("page 8:")).toBeVisible();
+  await expect(line.getByText("Ha\uFFFDield", { exact: true })).toBeVisible();
+  await expect(line.getByText("Check these words against the page. In the rows, the missing letters show as \uFFFD.")).toBeVisible();
+  if (process.env.E2E_SHOTS) await line.locator("li").first().screenshot({ path: `${process.env.E2E_SHOTS}/d311-lost-letters-400.png` });
+  expect(await findBreaks(page)).toEqual([]);
+});
+
 test("the Files row carries the same line under the file's name", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);

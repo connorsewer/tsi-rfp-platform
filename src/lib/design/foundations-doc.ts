@@ -31,6 +31,8 @@ export function tokenTables(css: string): string {
   const light = props(block(css, ":root"));
   const dark = props(block(css, ':root[data-theme="dark"]'));
   const scale = props(block(css, "@theme inline"));
+  // D-292 (PR 6): the phone ramp, the values the scale's `var(--phone-…, desktop)` takes under 40rem.
+  const phone = props(block(css, "@media (width < 40rem)"));
   const themed = [...light.keys()].map((k) => `| ${k} | ${cell(light.get(k))} | ${cell(dark.get(k))} |`);
   const darkOnly = [...dark.keys()].filter((k) => !light.has(k)).map((k) => `| ${k} | | ${cell(dark.get(k))} |`);
   const group = (test: (k: string) => boolean) =>
@@ -49,6 +51,7 @@ export function tokenTables(css: string): string {
     ...darkOnly,
     "",
     ...section("Type scale", group((k) => k.startsWith("text-"))),
+    ...section("Type on a phone (under 40rem)", [...phone.entries()].map(([k, v]) => `| ${k} | ${cell(v)} |`)),
     ...section("Radius", group((k) => k.startsWith("radius-"))),
     ...section("Spacing and sizes", group((k) => k.startsWith("spacing-") || k.startsWith("container-"))),
     ...section("Easing", group((k) => k.startsWith("ease-"))),

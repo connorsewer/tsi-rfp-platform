@@ -15,11 +15,11 @@ import { names, waitingHref } from "./chain-line";
  */
 export function YourMoveChip({ move }: { move: { title: string; href: string } }) {
   const pathname = usePathname();
-  // Overview draws the same act as its Your move card, and is no stage's view, so there the chip keeps no room.
+  // Overview leads with the same act (its Your move lead), and is no stage's view, so there the chip keeps no room.
   if (/^\/rfps\/[^/]+\/overview$/.test(pathname)) return null;
   const words = (
     <>
-      <span className="shrink-0">Your move:</span>
+      <span className="shrink-0">Your next step:</span>
       <span className="min-w-0 truncate font-normal" title={move.title}>
         {move.title}
       </span>

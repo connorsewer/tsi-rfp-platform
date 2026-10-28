@@ -26,7 +26,7 @@ import { requirements, response_items, rfp_opportunities } from "@/lib/domain/sc
 import { encodeFlag, plainDetail } from "@/components/tsi/governance-map";
 import { readableCitations } from "@/components/write/citations";
 import { finalQaStatus } from "@/lib/export/final-qa";
-import { latestAuthorization, packageChecksum, submissionChecklist } from "@/lib/export/submission";
+import { blocksSubmission, latestAuthorization, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { documentsToRenew } from "@/lib/library/artifact-match";
 import { smeView } from "@/lib/review/sme-view";
@@ -100,7 +100,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
           </p>
           {pkg.executive_summary && <p className="font-reading text-reading text-pretty">{pkg.executive_summary}</p>}
           <div className="grid gap-3 @xl:grid-cols-2">
-            <Lines title="Blockers and conditions" lines={[...factorLines("Candidate blocker", gate.blockers), ...factorLines("Condition", gate.conditions)]} />
+            <Lines title="Blockers and conditions" lines={[...factorLines("Possible blocker", gate.blockers), ...factorLines("Condition", gate.conditions)]} />
             <Lines title="For it" lines={factorLines("Factor", attr.positive_factors)} />
             <Lines title="Against it" lines={[...factorLines("Concern", attr.concerns), ...factorLines("Risk", risk.risks)]} />
           </div>
@@ -167,7 +167,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
               <CopyText text={`${row.subject}\n\n${row.body}`} className="ml-auto" />
             </div>
             <p className="text-meta text-muted-foreground">
-              To {row.person ? `${row.person.name}${row.person.department ? `, ${row.person.department}` : ""}` : "nobody on file for this domain"}
+              To {row.person ? `${row.person.name}${row.person.department ? `, ${row.person.department}` : ""}` : "nobody is listed for this subject area"}
               {row.requirement_label && <> · about <ReqLabel>{row.requirement_label}</ReqLabel></>}
               {row.due_at ? ` · due ${formatDateTime(row.due_at)}` : ""}
             </p>
@@ -203,7 +203,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
 
     case "authorize_submission": {
       const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get();
-      const unmet = submissionChecklist(db, rfpId).filter((i) => i.blocking && !i.ok);
+      const unmet = submissionChecklist(db, rfpId).filter(blocksSubmission);
       const { checksum, names } = packageChecksum(db, rfpId);
       return (
         <Context>

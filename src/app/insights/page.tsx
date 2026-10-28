@@ -3,6 +3,7 @@ import { InsightsFreshness } from "@/components/insights/freshness";
 import { KeptTables } from "@/components/insights/kept-tables";
 import { LeadershipView } from "@/components/insights/leadership-view";
 import { LibraryView } from "@/components/insights/library-view";
+import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { TeamView } from "@/components/insights/team-view";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { INSIGHTS_VIEWS as VIEWS } from "@/components/insights/views";
@@ -54,11 +55,11 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
 function render(key: ViewKey, db: ReturnType<typeof getDb>, leadership: ReturnType<typeof leadershipInsights> | null) {
   switch (key) {
     case "library":
-      return <LibraryView data={libraryInsights(db)} />;
+      return <LibraryView data={libraryInsights(db)} progress={libraryReviewProgress(db)} />;
     case "team":
       return <TeamView data={teamInsights(db)} />;
     default:
-      return <LeadershipView data={leadership ?? leadershipInsights(db)} />;
+      return <LeadershipView data={leadership ?? leadershipInsights(db)} noResult={dataToFix(db).groups.find((g) => g.key === "no_result")?.rows.length ?? 0} />;
   }
 }
 

@@ -378,7 +378,7 @@ export const DRAFTING_ACTIONS = {
       const checked = currentResponse(db, result.target.target_id);
       if (!checked || checked.response_item_id !== latest.response_item_id) return said(`Accepted as version ${latest.version}. A newer version was saved since, so approve that one on Review.`);
       if (!checkedVersions(db, [checked.response_item_id]).has(checked.response_item_id)) return said(`Accepted as version ${checked.version}. The checks haven't finished reading it, so approve it on Review once they have.`);
-      if (checked.governance_flags.some((f) => f.verdict === "red")) return said(`Accepted as version ${checked.version}. A check flagged a claim in it, so approve it on Review with your reason.`);
+      if (checked.governance_flags.some((f) => f.verdict === "red")) return said(`Accepted as version ${checked.version}. A check found a statement in it that may not be correct, so approve it on Review with your reason.`);
       const r = approveResponse(db, { response_item_id: checked.response_item_id, actor_id: principal.actor_id });
       return said(r.ok ? `Accepted and approved version ${checked.version}.` : `Accepted as version ${checked.version}, not approved: ${r.error}`);
     },

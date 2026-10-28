@@ -1,0 +1,73 @@
+{
+ "key": "044b9a9e46530a775311cd3eda1ed40d",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b486f795c69cccc006ae062d1549487d1bbc354cad5e7a3cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b486f795c69cccc006ae062d1549487d1bbc354cad5e7a3cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b486f795c69cccc006ae062d1549487d1bbc354cad5e7a3cd",
+   "delta": "The **Record outcome** card will let you record the buyer’s new result under your name. Choose **Won** and enter your reason in the card, then press it; nothing has been changed yet. The RFP currently records **Lost**, and the CRM status also says **Lost**. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b486f795c69cccc006ae062d1549487d1bbc354cad5e7a3cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b486f795c69cccc006ae062d1549487d1bbc354cad5e7a3cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9896,
+     "noCache": 3,
+     "cacheRead": 9719,
+     "cacheWrite": 174
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9896,
+     "input_tokens_details": {
+      "cache_write_tokens": 174,
+      "cached_tokens": 9719
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9991
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b486f795c69cccc006ae062cffbc487d18380a945132e3f88",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

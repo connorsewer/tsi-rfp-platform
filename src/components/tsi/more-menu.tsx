@@ -16,7 +16,7 @@ export function MoreMenu({
   pending = false,
   children,
 }: {
-  label?: string;
+  label?: React.ReactNode;
   /** `sm` in a toolbar or band; `default` beside a page header's buttons, so the row keeps one height. */
   size?: "sm" | "default";
   /** An item's act is running (a mailbox check, say): the trigger shows it, as its button would have. */

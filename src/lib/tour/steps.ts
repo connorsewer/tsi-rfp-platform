@@ -107,7 +107,7 @@ const FLOW: TourStep[] = [
   },
   {
     path: "/rfps/{rfp}/decision",
-    title: "Who's on it",
+    title: "Who works on it",
     body: "The header shows when it's due in TSI's time, who owns it and what was decided. More for this RFP, beside the name, changes the opportunity owner, the RFP lead and the writer.",
     anchor: "[data-tour='rfp-header']",
     names: ["More for this RFP"],
@@ -129,7 +129,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/requirements",
     title: "Requirements",
-    body: "Every line the AI pulled from the RFP: a question, an instruction, boilerplate or a heading at one of four levels. Only questions go to Draft, under their headings. Edit, Add below or Join a split question, or tick several and use Mark as.",
+    body: "Every line the AI pulled from the RFP: a question, an instruction, boilerplate or a heading at one of four levels. Only questions go to Draft, under their headings. Edit, Add below or Join a split question, or select rows and use Mark as.",
     anchor: "main table, main [role='table']",
     names: ["Edit", "Add below", "Join", "Mark as"],
   },
@@ -142,7 +142,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/decision",
     title: "Decision",
-    body: "The decision package weighs fit, risk, effort and the gates that could rule TSI out, and suggests whether to pursue and at what tier. A person makes the call and says why.",
+    body: "The decision package weighs fit, risk, effort and the gates that can make TSI not eligible, and suggests whether to pursue and at what tier. A person makes the call and says why.",
     anchor: "[data-stage='triage']",
     next: "Record pursue decision moves it to Plan & assign",
     names: ["Record pursue decision"],
@@ -206,9 +206,9 @@ const PRACTICE: TourStep[] = [
   {
     path: "/rfps/{rfp}/plan",
     title: "Take the lead",
-    body: "Someone leads every bid. Use Assign a deal owner and lead in Who's on it and make yourself the RFP lead.",
+    body: "Someone leads every bid. Use Assign a deal owner and lead in Who works on it and make yourself the RFP lead.",
     anchor: "[data-tour='who']",
-    names: ["Assign a deal owner and lead", "Who's on it"],
+    names: ["Assign a deal owner and lead", "Who works on it"],
     task: { key: "lead", label: "Make yourself the lead" },
   },
   {
@@ -245,7 +245,7 @@ const TODAY: TourStep[] = [
   {
     path: "/today",
     title: "Needs me, Waiting, Done",
-    body: "Needs me is your move. Waiting is what other people owe on your bids. Done today keeps what you recorded, with who and why.",
+    body: "Needs me lists work for you to do. Waiting is what other people owe on your bids. Done today keeps what you recorded, with who and why.",
     anchor: "nav[aria-label='Show']",
     names: ["Needs me", "Waiting", "Done today"],
   },
@@ -286,10 +286,10 @@ const INTAKE: TourStep[] = [
   {
     path: "/intake",
     title: "Pick an outcome",
-    body: "Open an item and pick its Outcome: Convert to an RFP, Add to an RFP on file, Route to an owner or Park. The AI's pick is marked suggested; a person decides.",
+    body: "Open an item and pick its Outcome: Convert to an RFP, Add to an existing RFP, Route to an owner or Keep for later. The AI's pick is marked suggested; a person decides.",
     anchor: "table[aria-label='Intake queue'], ul[aria-label='Intake queue']",
     next: "Create the RFP, Add to the RFP or Record outcome",
-    names: ["Convert to an RFP", "Add to an RFP on file", "Route to an owner", "Park", "Create the RFP", "Add to the RFP", "Record outcome"],
+    names: ["Convert to an RFP", "Add to an existing RFP", "Route to an owner", "Keep for later", "Create the RFP", "Add to the RFP", "Record outcome"],
   },
   {
     path: "/intake",
