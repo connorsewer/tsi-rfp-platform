@@ -10,6 +10,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { answer_comments, answer_outcome_marks, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { DETAIL_FIELDS } from "./details";
+import { reverseMoved } from "./move";
 import { REMOVED_STATUS } from "./outline";
 import { normalize } from "./requirements";
 
@@ -236,6 +237,7 @@ export const REQUIREMENT_REVERSERS = {
   "requirement.added": reverseAdded,
   "requirement.edited": reverseEdited,
   "requirement.removed": reverseRemoved,
+  "requirement.moved": reverseMoved,
   "required_artifact.added": reverseFormAdded,
   "required_artifact.removed": reverseFormRemoved,
   "required_artifact.provided": reverseProvision,

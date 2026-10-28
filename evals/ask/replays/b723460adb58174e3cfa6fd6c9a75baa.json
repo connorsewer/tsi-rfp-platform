@@ -1,0 +1,93 @@
+{
+ "key": "b723460adb58174e3cfa6fd6c9a75baa",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a2587ec723c0e60006ae11a04b7d087d28c693f6d7c1fb6de:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a2587ec723c0e60006ae11a04b7d087d28c693f6d7c1fb6de",
+     "reasoningEncryptedContent": "gAAAAABq4RoExPl8vBGXRHTQJeZGcpr9nghPn1v99X3XN0Fbl98pV-3aYjzG2Poubt-ChaM-jZ7_LrVHGhQkCeG3DLRflBEacalU2sCbruXTwiwdcRNlt2DjWIakCVXpTr0mMmn5132XKSq6wDAL30lLShrATl42w78J971GWI_7pBK5D-uYG45jzUX-VcL9-Ry8-y6kE6-ByXz5sBCXhs0WcD92yJK3KZQKFB57DKoZZC8JvDW6RTB7mZWPcOru_3wWzXApfh5LVvXuIdctuPO9cdBuU_hjVtQxisXE99eokXfR31tQXVoDY9XE9hpWKi5pRRrZOXrAtdkmWyStjoxT3LZmRYcrTUAxhrbAK3EvVug2882NzCnGv6n9S-Znui82e1--0303i1FN2W13MVn-ucj5lPoh9H6zNGmapwDtN7MUxzuMdA3xBdwu9r_bHeuX-NowMPsRApkq8LRMy5wMtq1TpUqwYV3wCAv2kvhHnyKRufy5sA0HSC329_xafzjfqijzSoooeF2Zus3flR4dqyj1_FnjoNdYcAiwdN50LUmKkjv9WHW_tEzxJTmcDT8y3zO433s87psdbtajoXMxR_I9RgJDBH4YS5vOY61DsGYhVcgZ95tRYmGSWEJR1RC7or9lee1y9OkmH-GY7IqxnulRexpuzUIgpRpkuADYbk9bBq22fU7RDz8FL2kivcvBPInP2TptylvlMOA2WZN2V8Y3Z1ArPZDfMfi1Gp6bTzZPHdpYiBNphTWYcEhLmTM0jdbyBM_y3Laozkrjk11SklGimVkFSAN1WPoVcEFsR-aZQSsIFNkJAJG7GwyfoP0KmkyhwxylWP-x8h2QorqaZzzeKjePf6gNe8JDW8EpqbbVFQclwhzb4WnC0ic6OpnVqZ_eMsSz2GOi1B0AT6hObpHhjkFsUXCQcFwmeBNeOH-p6g0T4sFLO01B-Bl7-aY6d3QKFl6UeBXbOOn2S-vCzHGVhcl0aEb3O8ddXzleuVdTXrWXOkngnjEsjlV0Vw8rQk0yXPjlkomKl9XcNaVbYZLkW0J0KRrN60ednqZ2IoSOZOfOcmKPL-JC2fcootAxS3b4QSD2xtgLzF_wf6SUDQDtixvUOLih4P6k-w3jBOrN8b4GTYvCFuhlgS2lViBjebZ7QeQTRRTYZYS6muzDoElG1oMZteRTDbPuwDzH_If43yAnmhQ9gJZla3SuIdwwsv-cvsVi"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a2587ec723c0e60006ae11a04b7d087d28c693f6d7c1fb6de:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a2587ec723c0e60006ae11a04b7d087d28c693f6d7c1fb6de",
+     "reasoningEncryptedContent": "gAAAAABq4RoEKNudiSOXg-jj-Y1n3NLH2okz2eVAlVUwkX6I0rDqB5kBHX_7Krgv44P9DOW03VoyCbRVdQM26u6HO-wtaEY795zX86y3g53dFr7RA16EuhNoplyGjfFWgzPdmQX-EUGMt65BLZbH_ruKHgNcrIAJPf0tbtfuEycX6eklo85CTNpVnPYMk74EgAydTYiXg84zTznfh9V2EgE3X3r7Ii857RLRV5IMRZGpEfW9EC5OaMiOvcnJ_A3C4cvdpw5pEaJmZ0E1tH9mD-0qYyQZSsB7hYZ36oiKgiScsw3K7bWfnUlJV0P4c5UlWYPa_ITLvHgsetBBWaR1fxf3jyOl1siQe4bZTrv6f9BdEptzY1Dn_nvT6MZ5cFMbbZdjCCL1WHSobIyIQuBnCtcI0BVX7Dq9gbjGpC3X0iHGqiv0-w5cA74E-ptbwl62CyGkGuadz3R0R8LT8jVXg9nKiHtFf7mqeVWH6ZnqNqXcTbyNbM4BeKxCxviELT3xk9yqh7RHZTbfEShp88zSKABxh8_7RqMnw6P4sAdydn2lPiDx-P9nUbEpTQ63mJgTG-B9g5G1TY1txiUxMWe26xbRTXZNiHNJ0TIixpXpYZnTJ25d5PqWjrpxko4xgh65fgkStDzqn-ArjcaQ9tl-CbjVM1sssH2HK3uJ7b-fYXubjp-4HvxV3BAL0jOnGRFBwSDgKJT3PIgIkCOCyr1PBX2xsyLKgdlFrWo7b4_ADXWzU4P-1MrLRbZBSW_LP4pFjesleUfhzJyZI1Ci7igU7ZG3l5zQsDeskgS1Qju6U3ZjtOIBY94UA_LMzLbYsUs0Ph617yX0Sg3sdfVIncnu3KTC-kAcFI45-AF9KkEKB6EvmRNfHTkUjOZ5JK-fQuv6mO6ruy0m4M75vGVfdghsejDOLYJV5VGm0X8v3jJ_SJ4l-gIGallhnYzEbSaViv00vBreyI5kC1bE4Yg7VkoPS0prZaRvkUmlfPx4NcaRqeAcHrs_OjNo_5OA_ST59zz8a7T7zlHeY9Vzr0wDpsv9hUEtDplJxCEa3T5yWXEQpHkc-Zes4Z8dQqSjfXU1dl-e4fYFG0TuxmDeXTxBzZSrg-axp3vMWF_VDNmTyT1fyh7pb9ovsp9q2q9iqSo6MlJMzR_ztYmzby7TEvPmDAjt_80-K3-UPLSwytXTt434If51MhT1pZ6GG6ZIvfMLr4V5jRzDDMnoDxsL68y4mLF2W878pT_q-SavCnnAWOfHo-m-PSjRJ-CPnQxsD1_xauyppMmdE2urafygxr9SRAl59KoJ2z4yhIcNaAfEVnUK1L9bXFoN0SYrKmTrli55VHHxP9g0_NauwaKYprjo7RT0_vBOEdTziSFoXoL8cR0xTm0aguLrFkPQf8oIR4ZG2bZyhOSgNTIrnnviz86M2zY1JCswgYgAjBxIdWoa6q8iIaZCuy4GYP7wA-dkouSC2hx1gmc-6a2aYAFAuWXUGtDi1HJ67KTb1gvvJuRBicYiIA1Y-DgzHMymGpwNaINlcJFx3kiVxhAjPYGtqW_OKbW3IZOJ1RNfOj76b6CTBylZ-F2bLBzn4nMgJPgOIeLbSBE79njQ_1fVUe5wY3hxTyJnlJ4kNoC4VPfuamzFy9Fu1JCVCCkja6Oio1SGPSs6xRCoQVJpDF13HxR_qLoNAKLxPENmFjALfniE3w=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_4pgFHKU6Lth5RiG7pYyavq6b",
+   "toolName": "artifact_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_4pgFHKU6Lth5RiG7pYyavq6b",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"name\":\"Signed addenda acknowledgement\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_4pgFHKU6Lth5RiG7pYyavq6b"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_4pgFHKU6Lth5RiG7pYyavq6b",
+   "toolName": "artifact_add",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"name\":\"Signed addenda acknowledgement\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a2587ec723c0e60006ae11a04f98487d289b609022cf7a135"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12231,
+     "noCache": 3,
+     "cacheRead": 11481,
+     "cacheWrite": 747
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 54,
+     "reasoning": 20
+    },
+    "raw": {
+     "input_tokens": 12231,
+     "input_tokens_details": {
+      "cache_write_tokens": 747,
+      "cached_tokens": 11481
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 20
+     },
+     "total_tokens": 12305
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a2587ec723c0e60006ae11a037df087d284bf6eefd441a16b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
