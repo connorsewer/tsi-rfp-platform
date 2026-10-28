@@ -283,6 +283,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-309 | 2026-10-27 | A gate recorded Not a gate shows who took it off, not the gate form | here | Amends D-240 |
 | D-310 | 2026-10-27 | Letters a PDF lost to U+FFFD are filled from the word they belong to, on read and by a script Connor runs | here | Follows D-281 |
 | D-311 | 2026-10-27 | A lost letter is read from the glyph that drew it; Files names the words still missing a letter | here | Follows D-310 |
+| D-312 | 2026-10-27 | A section with nothing to decide goes to an expert as one gate row | here | Amends D-270 |
 | D-313 | 2026-10-27 | Move under…: picked rows move under a heading earlier or later in the list | here | Amends D-174 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -1958,3 +1959,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** `requirement_move` (undo reversed) with a card that names the rows and the heading; R-305 is its red-team row; help topic "move rows under another heading".
 - **Also (Connor, same day).** In a narrow list (the file open beside it), a row's marks ("Partly in the library", where its answer goes) squeezed its words out of view. The words now keep 12rem before a mark sits beside them; with less room the marks wrap under the words. CSS only.
 - `src/lib/extract/move.ts` and its test, `src/lib/extract/{requirement-actions,requirement-previews,requirement-undo}.ts`, `src/components/extract/{requirements-view,requirement-edit}.tsx`, `src/app/rfps/[rfp_id]/requirements/{actions.ts,page.tsx}`.
+
+## D-312 · 2026-10-27 · A section with nothing to decide goes to an expert as one gate row
+- **Why.** Nikki (UCLA): section 7.3 is a heading with Boilerplate rows (a) to (c), and she wanted one expert to say TSI can meet it. "Send this section to an expert…" refused it: "Nothing under that heading takes an answer or a decision." Connor approved (27 Oct).
+- **What changes.** When rows are under a heading but none is a gate or a question, in any state, the send adds one mandatory instruction row under the heading, "Accept "<heading>" as written.", owned by the expert, so it becomes their gate (D-209), the way a file not read already goes (D-270). The expert reads "<heading>: can TSI accept it as written?" with the section's rows below it. The compliance matrix holds the row open until the gate is decided (D-271). A heading with nothing under it still refuses: "Nothing is under that heading to send."
+- **One ask.** "Only confirm we can comply" asks the same one question, so the dialog hides that choice for such a section and the send records it as answer and confirm.
+- **A second expert.** Sending the same section to someone else finds the row (an unnumbered instruction whose own heading's words it names): it goes on their link too, in the same words, owner kept; no second row. A whole file's row is never read as a section's. The row is found by the heading's words as they are now, so if the heading is renamed after a send, the next send adds a second row; the first stays as it is.
+- **What stays.** A section whose gates are all decided or recorded Not a gate still refuses: every gate is decided. The row is hand-added, so it belongs to no file: a later send of the whole file does not include it.
+- **Ask.** The existing act `expert_document_send`; its card says the row it adds. Red-team row R-304. The act's description is unchanged, so no replays move. No migration, schema, enum or contracts change. `src/lib/review/{expert-document,expert-document-actions,expert-document-targets}.ts`, `src/components/extract/send-to-expert.tsx`, `evals/ask/scenarios/R-304.json`.
