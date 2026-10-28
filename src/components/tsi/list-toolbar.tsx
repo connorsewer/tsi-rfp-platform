@@ -27,7 +27,7 @@ const Slot = createContext<{ key: number; register: Register; squeezed: boolean 
  * stays with the act and outlives the menu). Returns the class for the act's own button, empty where it isn't in a
  * toolbar or is the first act. An act that doesn't call this always keeps its button. `flag` is a count the act's
  * button shows that someone has to act on ("62 to confirm"): while the act waits in More, More's own button shows
- * the number (its full words in its name and tooltip), so the count is never out of sight (D-305).
+ * the number (its full words in its name), so the count is never out of sight (D-305).
  */
 export function useToolbarAct(item: () => ReactNode, on = true, flag?: ToolbarFlag): string {
   const slot = useContext(Slot);
@@ -115,17 +115,15 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
     ),
   );
   const flags = [...more.values()].flatMap((w) => (w.flag ? [w.flag] : []));
-  const said = flags.map((f) => `${f.n} ${f.words}`).join(", ");
   const menu = more.size > 0 && (
     <span className={cn("contents", !squeezed && "@3xl/bar:hidden")}>
       <MoreMenu
-        title={said || undefined}
         label={
           flags.length > 0 ? (
             <>
               More
               {flags.map((f) => (
-                <span key={f.words} className="font-semibold text-gov-unverified tabular-nums">
+                <span key={f.words} className="font-semibold tabular-nums">
                   <span className="sr-only">, </span>
                   {f.n}
                   <span className="sr-only"> {f.words}</span>
