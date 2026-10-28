@@ -90,8 +90,10 @@ describe("leadershipInsights", () => {
     answer(db, soon.rfp_id, 1, []);
     answer(db, soon.rfp_id, 2, []);
     expect(leadershipInsights(db, NOW).due.find((d) => d.rfp_id === soon.rfp_id)).toMatchObject({ approved: 0, answers: 2 });
-    expect(r.due_30).toBe(3);
-    expect(r.at_risk_30).toBe(2); // Soon: inside 72 hours before drafting. Late: past its deadline.
+    // A late RFP is counted as late, never as due or at risk: the tile and its list agree.
+    expect(r.due_30).toBe(2);
+    expect(r.late_30).toBe(1);
+    expect(r.at_risk_30).toBe(1); // Soon: inside 72 hours before drafting.
   });
 
   it("counts calendar days on the RFP's own clock, as the RFPs list does", () => {

@@ -19,8 +19,13 @@ import { Tip } from "@/components/tsi/tip";
  * Insights › Leadership. Four numbers, then three panels. Kept deliberately small: every panel
  * answers a question leadership asks weekly, and a panel with nothing to show says so plainly.
  */
+/** "Late 6 days" (D-288's word, as the RFP header's chip says it), "Today", "In 3 days". */
+export const dueWords = (days: number) => (days < 0 ? `Late ${-days} ${days === -1 ? "day" : "days"}` : days === 0 ? "Today" : `In ${days} ${days === 1 ? "day" : "days"}`);
+
 export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
   const decided = d.win.won + d.win.lost;
+  // A late RFP is counted as late (leadership.ts), so the tile and the list under it agree.
+  const tile = { due: d.due_30, late: d.late_30, atRisk: d.at_risk_30 };
   const nextDue = d.due.find((r) => r.days >= 0);
   const anyOutcome = d.quarters.some((q) => q.won + q.lost > 0);
 
@@ -42,20 +47,20 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
         />
         <Tile
           label="Due in 30 days"
-          value={d.due_30}
+          value={tile.due}
           sub={
-            d.due_30 === 0 ? (
+            tile.due === 0 && tile.late === 0 ? (
               "Nothing due this month"
             ) : (
               <>
-                {d.at_risk_30 > 0 ? (
+                {tile.late > 0 && (
                   <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                     <ClockAlert aria-hidden className="size-3" />
-                    {d.at_risk_30} at risk
+                    {tile.late} late
                   </span>
-                ) : (
-                  "None at risk"
                 )}
+                {tile.late > 0 && tile.due > 0 && " · "}
+                {tile.due > 0 && (tile.atRisk > 0 ? <span className="font-semibold text-foreground">{tile.atRisk} at risk</span> : "None at risk")}
                 {nextDue && ` · next ${deadlineShort(nextDue.submission_deadline, null)}`}
               </>
             )
@@ -114,16 +119,17 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
         </div>
       )}
 
-      <ChartCard title="Due in the next 30 days" note="Approved counts the latest version of each answer." table empty={d.due.length === 0 && "Nothing due"}>
-        <DueTable rows={d.due} />
+      <ChartCard title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note="Approved counts the latest version of each answer." table empty={d.due.length === 0 && "Nothing due"}>
+        <DueTable rows={d.due} label={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} />
       </ChartCard>
     </div>
   );
 }
 
-function DueTable({ rows }: { rows: DueRow[] }) {
+function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
   return (
-    <Table fixed inset="card" frameClassName="border-t border-divider" aria-label="Due in the next 30 days">
+    // On a phone each RFP is a phone row (D-286): its name on its own line, the due words and schedule under it.
+    <Table fixed stack inset="card" frameClassName="border-t border-divider" aria-label={label}>
       <TableHeader>
         <TableRow>
           <TableHead>RFP</TableHead>
@@ -143,17 +149,18 @@ function DueTable({ rows }: { rows: DueRow[] }) {
           const schedule = r.schedule;
           return (
             <TableRow key={r.rfp_id}>
-              <TableCell className="max-w-0">
-                <Link href={`/rfps/${r.rfp_id}`} className="block truncate rounded-xs outline-none hover:underline focus-visible:focus-ring" title={r.short_name}>
+              <TableCell stack="lead" className="max-w-0">
+                <Link href={`/rfps/${r.rfp_id}`} className="block truncate rounded-xs outline-none hover:underline focus-visible:focus-ring max-sm:whitespace-normal" title={r.short_name}>
                   {r.short_name}
                 </Link>
               </TableCell>
-              <TableCell className="max-w-0">
-                <span className="block">
+              <TableCell stack="meta" className="max-w-0">
+                <span className="block max-sm:inline">
                   {deadlineShort(r.submission_deadline, r.submission_timezone)}
                 </span>
-                <span className={cn("block truncate text-meta", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
-                  {late ? `Overdue by ${-r.days} ${r.days === -1 ? "day" : "days"}` : r.days === 0 ? "Today" : `In ${r.days} ${r.days === 1 ? "day" : "days"}`}
+                {/* Late is said here once, whole: the Schedule cell stays empty for a late RFP. */}
+                <span className={cn("block text-meta whitespace-nowrap max-sm:inline max-sm:before:content-['_·_']", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
+                  {dueWords(r.days)}
                 </span>
               </TableCell>
               <TableCell hide="2xl">
@@ -166,11 +173,11 @@ function DueTable({ rows }: { rows: DueRow[] }) {
                   <Meter value={r.approved} max={r.answers} label={`${r.short_name}: answers approved`} valueText={`${r.approved} of ${r.answers}`} barClassName="w-16" />
                 )}
               </TableCell>
-              <TableCell>
-                {late || (schedule && schedule !== "green") ? (
-                  <Tip plain text={late || !schedule ? "The deadline has passed." : RISK_EXPLAIN[schedule]}><span className="inline-flex items-center gap-1 text-meta whitespace-nowrap">
+              <TableCell stack="meta">
+                {late ? null : schedule && schedule !== "green" ? (
+                  <Tip plain text={RISK_EXPLAIN[schedule]}><span className="inline-flex items-center gap-1 text-meta whitespace-nowrap">
                     <ClockAlert aria-hidden className="size-3 shrink-0" />
-                    {late || !schedule ? "Overdue" : SCHEDULE_WORD[schedule]}
+                    {SCHEDULE_WORD[schedule]}
                   </span></Tip>
                 ) : schedule ? (
                   <Tip plain text={RISK_EXPLAIN[schedule]}><span className="text-meta whitespace-nowrap text-muted-foreground">
