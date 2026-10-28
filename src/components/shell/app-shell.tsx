@@ -583,7 +583,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
             // Opened as a sheet, Ask takes focus on itself (no ring, no keyboard popping up), not on its first header control.
             initialFocus={() => (shown === "ask" ? (document.querySelector<HTMLElement>('aside[aria-label="Ask"]') ?? true) : true)}
             style={wide ? undefined : sheetDrag.style}
-            className={cn("gap-0 p-0", !wide && "pb-[env(safe-area-inset-bottom)]", wide ? cn("data-[side=right]:sm:max-w-none", full ? "data-[side=right]:w-screen" : "data-[side=right]:w-[min(420px,90vw)]") : full ? "data-[side=bottom]:h-dvh data-[side=bottom]:rounded-none" : "data-[side=bottom]:h-[70dvh]")}
+            className={cn("gap-0 p-0", !wide && "pb-[env(safe-area-inset-bottom)]", wide ? cn("data-[side=right]:sm:max-w-none", full ? "data-[side=right]:w-screen" : "data-[side=right]:w-[min(420px,90vw)]") : full ? "data-[side=bottom]:h-dvh" : "data-[side=bottom]:h-[70dvh]", full && "data-[side=bottom]:rounded-none")}
           >
             <SheetTitle className="sr-only">{tabs.find((t) => t.id === shown)?.label ?? "Evidence"}</SheetTitle>
             {!wide && (
