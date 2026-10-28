@@ -605,7 +605,7 @@
     background: var(--surface);
     white-space: nowrap;
   }
-  /* Draft › Document "As it prints": the page as the brand template sets it, on paper in either theme. */
+  /* Draft › Document "As in Word": the page as the brand template sets it, on paper in either theme. */
   .paper {
     --paper-ink: oklch(0.24 0.08 258);
     /* The templates' TSI Heading blue, deepened to 4.9:1 on the white paper, for headings that print inside the response only (D-261). */

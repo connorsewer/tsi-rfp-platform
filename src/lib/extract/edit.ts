@@ -60,8 +60,8 @@ export function checkInput(input: RequirementInput): string | null {
   if (!input.text.trim()) return heading ? "Write the heading first." : "Write the question first.";
   if (input.text.trim().length > 8000) return "That's too long for one question. Split it into parts.";
   if (heading && input.text.trim().length > 300) return "That's long for a heading. Keep it to the heading's own words.";
-  if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return "Pick how required it is.";
-  if (!(KINDS as readonly string[]).includes(input.kind)) return "Pick what kind of item it is.";
+  if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return "Pick its requirement level.";
+  if (!(KINDS as readonly string[]).includes(input.kind)) return "Pick what type of item it is.";
   if (levelFor(input.kind, input.heading_level) === undefined) return "Pick the heading's level: 1 to 4.";
   return null;
 }
@@ -285,8 +285,8 @@ export const LEVEL_WORDS: Record<MandatoryLevel, string> = { mandatory: "Mandato
  * is not a requirement, so it keeps its own and the message says how many.
  */
 export function changeRequirementLevels(db: Db, input: { rfp_id: string; requirement_ids: string[]; mandatory_level: string; actor_id: string }): EditResult {
-  if (!input.actor_id) return { ok: false, message: "Changing How required needs a named person." };
-  if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return { ok: false, message: "Pick how required they are." };
+  if (!input.actor_id) return { ok: false, message: "Changing the requirement level needs a named person." };
+  if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return { ok: false, message: "Pick their requirement level." };
   const level = input.mandatory_level as MandatoryLevel;
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
   if (ids.length === 0) return { ok: false, message: "Pick at least one requirement." };

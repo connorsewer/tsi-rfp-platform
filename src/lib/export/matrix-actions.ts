@@ -151,7 +151,7 @@ export const MATRIX_ACTIONS = {
     input: z.object({
       rfp_id,
       on: z.boolean(),
-      after_requirement_id: z.string().min(1).nullish().describe("The heading the matrix prints after, from the RFP's Requirements page, or null for the end of the response; left out keeps the place it has."),
+      after_requirement_id: z.string().min(1).nullish().describe("The heading the matrix goes after, from the RFP's Requirements page, or null for the end of the response; left out keeps the place it has."),
     }),
     preview: (i, { db }) => switchPreview(db, i),
     rfp: onRfp,

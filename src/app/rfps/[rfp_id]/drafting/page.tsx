@@ -473,7 +473,8 @@ export default async function WriteAnswersPage({
                   <h2 id="question" className="text-title-sm font-semibold text-pretty">
                     {r.text}
                   </h2>
-                  <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-table">
+                  {/* D-305: on a phone each act on this line (Assign, Ask the buyer, Ask an expert, Comment) is 44 px tall. */}
+                  <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-table pointer-coarse:items-center pointer-coarse:[&_button]:inline-flex pointer-coarse:[&_button]:min-h-11 pointer-coarse:[&_button]:items-center">
                     <div className="flex items-baseline gap-2">
                       <span className="shrink-0 text-muted-foreground">Writer</span>
                       <OwnerPicker

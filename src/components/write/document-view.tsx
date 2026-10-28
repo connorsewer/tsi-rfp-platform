@@ -163,7 +163,7 @@ export function DocumentView({
           onValueChange={setMode}
           options={[
             { value: "writing", label: "Writing" },
-            { value: "print", label: "As it prints" },
+            { value: "print", label: "As in Word" },
           ]}
         />
         {!print && canWrite && draftAll && !draftAll.running && draftAll.remaining > 0 && (
@@ -468,8 +468,8 @@ function useReadingPlace() {
   return page;
 }
 
-/** D-261: a heading that won't print as the others do says so beside its words; As it prints leaves it out or sets it as TSI Heading. */
+/** D-261: a heading that isn't placed as the others are says so beside its words; As in Word leaves it out or sets it as TSI Heading. */
 function PrintTag({ print }: { print: DocumentHeading["print"] }) {
   if (print === "contents") return null;
-  return <span className="ml-2 align-baseline font-sans text-meta font-normal text-tertiary">{print === "hidden" ? "Not printed" : "Not in contents"}</span>;
+  return <span className="ml-2 align-baseline font-sans text-meta font-normal text-tertiary">{print === "hidden" ? "Not included" : "Not in contents"}</span>;
 }

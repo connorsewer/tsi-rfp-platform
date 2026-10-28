@@ -115,7 +115,7 @@ describe("a table (B-05: cell truth and row visibility)", () => {
     });
     expect(block).toMatchObject({ kind: "table", title: "The table", page: "Requirements", opens: requirements() });
     // DRAFT's AI drafts nobody has edited keep their questions the buyer's, so the column says whose words they are.
-    expect(block.columns.map((c) => c.label)).toEqual(["No.", "Requirement, buyer's words", "Response"]);
+    expect(block.columns.map((c) => c.label)).toEqual(["No.", "Requirement, buyer's words", "Answer type"]);
   });
 
   it("shows the page's own filters, and its count of everything the list holds", async () => {

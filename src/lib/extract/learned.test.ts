@@ -191,7 +191,7 @@ describe("taughtLines", () => {
 
   it("says Not suggested only while the row has no gate, and a made gate only on the system's gate", () => {
     const off = lessons({ gates: new Map([[sameKey(COVER), { ...from, gate: false, how: "off" as const }]]) });
-    expect(taughtLines(off, { text: COVER, kind: "question", reads_differ: null, gate: null }, name, day)).toEqual(["Not suggested as a gate because Nikki Parker took the same words off the gates on FAU Custodial, Oct 14."]);
+    expect(taughtLines(off, { text: COVER, kind: "question", reads_differ: null, gate: null }, name, day)).toEqual(["Not suggested as a gate because Nikki Parker removed the same words as a gate on FAU Custodial, Oct 14."]);
     expect(taughtLines(off, { text: COVER, kind: "question", reads_differ: null, gate: { system: false } }, name, day)).toEqual([]);
     const made = lessons({ gates: new Map([[sameKey(COVER), { ...from, gate: true, how: "made" as const }]]) });
     expect(taughtLines(made, { text: COVER, kind: "question", reads_differ: null, gate: { system: false } }, name, day)).toEqual([]);

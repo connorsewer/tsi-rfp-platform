@@ -148,7 +148,7 @@ export function FieldsView({
         <p className="text-table text-muted-foreground tabular-nums">
           {read.length
             ? `${read.length - missing} of ${read.length} found · ${confirmed ? `${confirmed} confirmed` : "none confirmed yet"}${needs > missing ? ` · ${needs - missing} to settle` : ""}`
-            : "Only a found field above the confidence bar reaches the RFP on its own."}
+            : "Only a found field above the confidence bar is added to the RFP without a person's check."}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 @2xl:ml-auto">
           {toolbar}

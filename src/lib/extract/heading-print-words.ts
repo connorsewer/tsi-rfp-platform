@@ -4,8 +4,8 @@ import { monthDay } from "@/lib/format/date";
 /** D-261: the words the Requirements sheet, Draft and Ask use for how a heading prints. Safe for the page to import. */
 export const PRINT_WORDS: Record<HeadingPrint, string> = {
   contents: "In the table of contents",
-  inside: "Inside the response only",
-  hidden: "Not printed",
+  inside: "In the response only",
+  hidden: "Not included",
 };
 
 export const isHeadingPrint = (v: unknown): v is HeadingPrint => (HEADING_PRINT as readonly unknown[]).includes(v);
@@ -28,7 +28,7 @@ export interface HeadingPrintView {
 /** The sentence under the setting on a heading's sheet: who set it, or why it is what it is. */
 export function printLine(p: HeadingPrintView, zone: string): string {
   const when = (at: string | null) => (at ? `, ${monthDay(at, zone)}` : "");
-  const empty = p.empty && p.value !== "hidden" ? " No question sits under it yet, so it won't print until one does." : "";
+  const empty = p.empty && p.value !== "hidden" ? " No question is under it yet, so it is not in the response until a question is added." : "";
   if (p.from === "own") return `Set by ${p.by ?? "a person"}${when(p.at)}.${empty}`;
   if (p.from === "carried") return `${p.by ?? "A person"} set the same heading that way on ${p.rfp_name ?? "another RFP"}${when(p.at)}.${empty}`;
   return `Suggested: ${p.reason.charAt(0).toLowerCase()}${p.reason.slice(1)}${empty}`;

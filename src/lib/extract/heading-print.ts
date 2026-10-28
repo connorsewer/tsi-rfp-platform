@@ -158,15 +158,15 @@ export function setHeadingPrint(db: Db, principal: Principal, input: { rfp_id: s
     .where(and(eq(requirements.requirement_id, input.requirement_id), eq(requirements.rfp_id, input.rfp_id)))
     .get();
   if (!r || r.status === "not_applicable") return { ok: false, message: "That heading is no longer on the list. Reload and try again." };
-  if (!isHeading(r)) return { ok: false, message: "Only a heading has a way it prints. Mark the row a heading first." };
+  if (!isHeading(r)) return { ok: false, message: "Only a heading has a place in the proposal. Mark the row a heading first." };
   const after = input.print || null;
-  if (after !== null && !isHeadingPrint(after)) return { ok: false, message: `Pick how it prints: ${HEADING_PRINT.map((p) => PRINT_WORDS[p]).join(", ")}.` };
-  if (after === r.heading_print) return { ok: false, message: after ? `Nothing changed: it's already ${PRINT_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set how it prints." };
+  if (after !== null && !isHeadingPrint(after)) return { ok: false, message: `Pick where it goes: ${HEADING_PRINT.map((p) => PRINT_WORDS[p]).join(", ")}.` };
+  if (after === r.heading_print) return { ok: false, message: after ? `Nothing changed: it's already ${PRINT_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set where it goes." };
   write(db, principal, r, after, after ? "changed" : "cleared");
   if (!after) return { ok: true, message: "It goes back to the suggestion." };
   return {
     ok: true,
-    message: after === "hidden" ? "It won't print. Its questions print under the heading above." : after === "inside" ? "It prints inside the response, out of the table of contents." : "It prints in the table of contents.",
+    message: after === "hidden" ? "It is left out of the response. Its questions go under the heading above." : after === "inside" ? "It is in the response but not in the table of contents." : "It is in the table of contents.",
   };
 }
 
@@ -175,7 +175,7 @@ const reverseHeadingPrint: Reverser = (db, e, by) => {
   const m = (e.metadata ?? {}) as { before?: HeadingPrint | null; after?: HeadingPrint | null };
   const r = e.related_object_id ? db.select().from(requirements).where(eq(requirements.requirement_id, e.related_object_id)).get() : undefined;
   if (!r || r.status === "not_applicable") return { ok: false, why: "That heading is no longer on the list, so there is nothing to put back." };
-  if ((r.heading_print ?? null) !== (m.after ?? null)) return { ok: false, why: "How it prints has changed since, so it stays as it is now." };
+  if ((r.heading_print ?? null) !== (m.after ?? null)) return { ok: false, why: "Where it goes has changed since, so it stays as it is now." };
   db.update(requirements).set({ heading_print: m.before ?? null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
