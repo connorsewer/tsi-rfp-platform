@@ -76,7 +76,7 @@ export function PassReasons({ funnel: f }: { funnel: Funnel }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
     <div className="flex flex-col gap-3">
-      <BarList label="Passed bids by reason">
+      <BarList label="Passed bids by reason" labelWidth="13rem">
         {rows.map((r) => {
           const quiet = r.reason === "No reason recorded";
           return (
@@ -84,7 +84,6 @@ export function PassReasons({ funnel: f }: { funnel: Funnel }) {
               key={r.reason}
               label={r.reason}
               title={"title" in r ? r.title : r.reason}
-              labelWidth="13rem"
               quiet={quiet}
               max={max}
               segments={[{ value: r.count, className: quiet ? "bg-data-3" : undefined }]}

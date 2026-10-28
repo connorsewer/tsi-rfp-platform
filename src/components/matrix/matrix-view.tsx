@@ -7,7 +7,7 @@ import { useCanWrite } from "@/components/shell/who-can";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { Segmented } from "@/components/tsi/sub-nav";
-import { LINK_INLINE } from "@/components/tsi/text-link";
+import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 import { usePhone } from "@/components/tsi/use-phone";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableGroupRow, TableHead, TableHeader, Tab
 import { Textarea } from "@/components/ui/textarea";
 import type { BuyerMatrixRow, Comply, MatrixLink } from "@/lib/export/matrix";
 import { count } from "@/lib/format/count";
+import { placeLead } from "@/lib/export/matrix-lead";
 import { cn } from "@/lib/utils";
 import { ROLE } from "@/lib/design/roles";
 
@@ -105,13 +106,13 @@ export function MatrixView({
 
   const panel = open && <RowPanel key={open.id} rfpId={rfpId} row={open} answerers={answerers} acts={acts} canWrite={canWrite} onClose={() => setOpenId(null)} />;
 
-  return (
-    <div className="flex flex-col gap-5">
-      <Switch rfpId={rfpId} on={on} after={after} places={places} acts={acts} canWrite={canWrite} />
+  // Off, the matrix is a preview behind one link, with no act that spends on it (DESIGN rule 3: the switch leads).
+  const body = (
+    <>
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p className="text-title-sm font-semibold text-balance">{nowhere ? `${count(nowhere, "row")} ${nowhere === 1 ? "has" : "have"} no answer yet` : "Every included row has a place in the response"}</p>
-          {canWrite && <DraftNotes rfpId={rfpId} toDraft={toDraft} cost={cost} drafting={drafting} acts={acts} />}
+          <p className="text-title-sm font-semibold text-balance">{placeLead(nowhere)}</p>
+          {canWrite && (on || !!drafting) && <DraftNotes rfpId={rfpId} toDraft={toDraft} cost={cost} drafting={drafting} acts={acts} />}
         </div>
         <p className={ROLE.count}>
           {count(rows.length, "row")} · {printing} included{usualComply ? "" : " · Comply is set row by row"}
@@ -148,6 +149,20 @@ export function MatrixView({
           {phone && panel}
         </SheetContent>
       </Sheet>
+    </>
+  );
+
+  return (
+    <div className="flex flex-col gap-5">
+      <Switch rfpId={rfpId} on={on} after={after} places={places} acts={acts} canWrite={canWrite} />
+      {on ? (
+        body
+      ) : (
+        <details className="group/preview flex flex-col">
+          <summary className={cn(LINK_ALONE, "w-fit cursor-pointer select-none group-open/preview:mb-5")}>See what it would show</summary>
+          <div className="flex flex-col gap-5">{body}</div>
+        </details>
+      )}
     </div>
   );
 }

@@ -57,6 +57,12 @@ export interface ChecklistItem {
   lines?: { text: string; href: string }[];
 }
 
+/**
+ * The one test for "this item blocks": the count, the rail and each row's mark all read it, so a
+ * blocking item nobody has checked yet is drawn and counted as blocking, with "Not checked" beside it.
+ */
+export const blocksSubmission = (item: Pick<ChecklistItem, "blocking" | "ok">) => item.blocking && !item.ok;
+
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
   const { questions, unapproved } = questionApproval(db, rfp_id);
   const qa = finalQaStatus(db, rfp_id);
