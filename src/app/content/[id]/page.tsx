@@ -61,6 +61,11 @@ import { DOC_TYPES, type DocType } from "@/lib/retrieve/import/document-classify
 import { isRetired } from "@/lib/domain/trust-sets";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
+
+/** Past this many characters the heading cuts the question, so the page offers the whole of it. */
+const LONG_QUESTION = 160;
 
 export const dynamic = "force-dynamic";
 
@@ -164,8 +169,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
     <PageFrame>
       <PageHeader
         title={
-          // The whole question, never clamped: this page is the one place it is read in full.
-          <span className="text-pretty">
+          <span className="line-clamp-3 @2xl:line-clamp-2">
             {/* The area prefix quiet, as in the list and the preview (D-258). */}
             {heading.prefix && <span className="font-normal text-tertiary">{heading.prefix} · </span>}
             {heading.question}
@@ -178,6 +182,16 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
           </span>
         }
       />
+      {/* A paragraph-long question is cut in the heading; the whole of it opens here, by keyboard too. */}
+      {item.title.length > LONG_QUESTION && (
+        <details className="group/q -mt-2 max-w-measure text-table">
+          <summary className={cn(LINK_ALONE, "w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
+            <span className="group-open/q:hidden">Show the whole question</span>
+            <span className="hidden group-open/q:inline">Hide the whole question</span>
+          </summary>
+          <p className="mt-2 text-pretty whitespace-pre-line">{heading.question}</p>
+        </details>
+      )}
       {place && <ListBar place={place} />}
       <EntryNotices item={item} conditions={detail.conditions} replacedBy={replacedBy} verdict={verdict} />
       <DetailPage

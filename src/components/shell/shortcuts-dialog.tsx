@@ -65,7 +65,7 @@ export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenC
           </label>
           <p id={ids.hint} className="pl-6 text-meta text-pretty text-muted-foreground">
             Turn these off if a key does something you did not mean, for example with speech input.{" "}
-            <PlatformKeys>{"Keys pressed with ⌘ still work, and ⌘/ opens this list."}</PlatformKeys> This browser keeps your choice.
+            <PlatformKeys>{"Shortcuts such as ⌘K still work, and ⌘/ opens this list."}</PlatformKeys> This browser keeps your choice.
           </p>
         </div>
         <div className="grid max-h-[60dvh] gap-4 overflow-y-auto">
