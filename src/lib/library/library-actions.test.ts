@@ -310,7 +310,7 @@ describe("two compared entries settled on Ask's always-human card (library_pair_
           options: [
             { value: "keep_a", label: `Keep "${POLICY}"`, hint: `Retires "Information security policy" as replaced by it.` },
             { value: "keep_b", label: `Keep "Information security policy"`, hint: `Retires "${POLICY}" as replaced by it.` },
-            { value: "keep_both", label: "Keep both", hint: "Stops the library check pairing them. Nothing is deleted." },
+            { value: "keep_both", label: "Keep both", hint: "Stops the library check from pairing them. Nothing is deleted." },
             { value: "merge", label: "Write a merged version", hint: `Writes version 2 of "${POLICY}" and retires "Information security policy" as replaced by it.` },
           ],
         },

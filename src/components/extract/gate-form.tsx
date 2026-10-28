@@ -96,7 +96,7 @@ export function GateForm({
       { keys: "mod+enter", label: "Record the gate decision", enabled: keys, run: () => formRef.current?.requestSubmit() },
       ...GATE_FINAL_DISPOSITION.map((d, i) => ({
         keys: String(i + 1),
-        label: i === 0 ? `Pick a disposition (1 to ${GATE_FINAL_DISPOSITION.length})` : undefined,
+        label: i === 0 ? `Choose a decision (1 to ${GATE_FINAL_DISPOSITION.length})` : undefined,
         enabled: keys,
         run: () => setDisposition(d),
       })),

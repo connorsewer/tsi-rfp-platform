@@ -1727,7 +1727,7 @@ function recheckLibrary(db: Db, viewer: Viewer, now: Date): Draft | null {
     dueAt: null,
     dueLabel: "Weekly",
     group: "anytime",
-    evidenceSummary: `Approved answers come round for a recheck on their subject area's cadence, so a price, control or count that changed doesn't keep going out.${flagged ? ` ${flagged === 1 ? "One comes" : `${flagged} come`} round early: marked for rework after a bid, or read as out of date.` : ""} Approve again if it is still correct, which sets the next date; return it to review if something changed.`,
+    evidenceSummary: `Approved answers are checked again on a schedule for their subject area, so a price, control or count that changed is not used by mistake.${flagged ? ` ${flagged === 1 ? "One is" : `${flagged} are`} checked early: marked for rework after a bid, or read as out of date.` : ""} Approve again if it is still correct, which sets the next date; return it to review if something changed.`,
     href: "/content?queue=expiring",
     stage: "Library › Entries",
     formKind: "library_review",
