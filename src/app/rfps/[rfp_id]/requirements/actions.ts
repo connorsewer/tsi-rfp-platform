@@ -68,11 +68,12 @@ export const editRequirementAction = serverAction("requirement_edit", (rfp_id: s
 /** D-209: a question or an instruction made a gate by hand. */
 export const markGateAction = serverAction("gate_add", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), gate_category: field(formData, "gate_category") || null }));
 
-/** D-235: open gates to the experts who own their rows, one link per person. The ids come comma-separated in `requirement_ids`. */
+/** D-235, D-302: open gates to the person picked, on their one link. The ids come comma-separated in `requirement_ids`. */
 export const askGateExpertsAction = serverAction("gate_ask_experts", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean),
   sme_person_id: field(formData, "sme_person_id") || null,
+  due: field(formData, "due") || null,
 }));
 
 /** D-209: a gate a person made, taken off while nobody has decided it. */
@@ -122,6 +123,11 @@ export const unjoinRowsAction = serverAction("requirement_join_undo", (rfp_id: s
 /** D-262: the split taken back from its toast. */
 export const unsplitRowAction = serverAction("requirement_split_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
+/** D-313: the picked rows moved under a heading, with the page's Undo. */
+export const moveRowsAction = serverAction("requirement_move", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), under: field(formData, "under") }));
+
+export const unmoveRowsAction = serverAction("requirement_move_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
 /** A form or attachment the instructions name that extraction missed. */
 export const addArtifactAction = serverAction("artifact_add", (rfp_id: string, formData: FormData) => ({ rfp_id, name: field(formData, "name") }));
 
@@ -167,6 +173,7 @@ export const sendExpertDocumentAction = serverAction("expert_document_send", (rf
   sme_person_id: field(formData, "sme_person_id"),
   others: field(formData, "others") || null,
   ask_kind: field(formData, "ask_kind") || null,
+  due: field(formData, "due") || null,
 }));
 
 /** D-270: the review of a sent document closed; unanswered items come off the expert's link. */

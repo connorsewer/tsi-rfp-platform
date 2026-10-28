@@ -63,6 +63,7 @@ import {
   Gaps,
 } from "@/components/write/answer-sections";
 import { getDb } from "@/lib/domain/db";
+import { writingTeam } from "@/lib/write/owners";
 import { AskBuyer } from "@/components/write/ask-buyer";
 import { askBuyerAction } from "../qa/actions";
 import { expertLine } from "@/lib/draft/batch";
@@ -173,7 +174,8 @@ export default async function WriteAnswersPage({
   const me = signed.name;
   // A viewer reads the answers; every act on them is a writer's (ListActs says so once).
   // The actor can take questions themself; that is what the Mine filter matches.
-  const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...roster];
+  // D-302: a question's Writer comes from the writing team, never an expert.
+  const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...writingTeam(db).filter((p) => p.id !== signed.personId)];
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
 
   // The list's filter can fold into a select, so the exception a person must see stays on the count line.
@@ -251,7 +253,7 @@ export default async function WriteAnswersPage({
           <p key={n.key} className="mt-1 text-table text-pretty text-gov-unverified">
             The library text this cites changed after it was {n.approved ? "approved" : "written"}: {c.title.replace(/[.\s]+$/, "")}, version {c.version}
             {c.changed_by ? ` by ${c.changed_by}` : ""}.{" "}
-            {n.approved ? "If it still holds, send it back and approve it again; if not, redraft it." : "Read it against the new version before you approve it."}
+            {n.approved ? "If it is still correct, send it back and approve it again. If not, redraft it." : "Read it against the new version before you approve it."}
           </p>
         );
       }
@@ -451,7 +453,7 @@ export default async function WriteAnswersPage({
                 id="answer"
                 tabIndex={-1}
                 aria-labelledby="question"
-                className="mx-auto flex max-w-[760px] flex-col gap-4 px-4 pt-5 pb-10 outline-none @2xl:px-8"
+                className="flex max-w-[760px] flex-col gap-4 px-(--gutter) pt-5 pb-10 outline-none"
               >
                 <header className="flex flex-col gap-1.5">
                   <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-table text-muted-foreground">

@@ -9,6 +9,10 @@ export const ACT_PAGE: Record<string, string> = {
   plan_set_tier: "/rfps/[rfp_id]/plan",
   submission_authorize: "/rfps/[rfp_id]/submission",
   submission_record_receipt: "/rfps/[rfp_id]/submission",
+  // D-298: Comply and a link are confirm acts on the matrix; approving its notes is a line act there.
+  matrix_comply: "/rfps/[rfp_id]/drafting/matrix",
+  matrix_link: "/rfps/[rfp_id]/drafting/matrix",
+  matrix_note_approve: "/rfps/[rfp_id]/drafting/matrix",
   go_no_go_link: "/rfps/[rfp_id]/decision/summary",
   go_no_go_unlink: "/rfps/[rfp_id]/decision/summary",
   go_no_go_note: "/rfps/[rfp_id]/decision/summary",
@@ -28,6 +32,7 @@ export const ACT_PAGE: Record<string, string> = {
   destinations_read_undo: "/rfps/[rfp_id]/requirements",
   requirement_split_undo: "/rfps/[rfp_id]/requirements",
   requirement_join_undo: "/rfps/[rfp_id]/requirements",
+  requirement_move_undo: "/rfps/[rfp_id]/requirements",
   destinations_confirm_undo: "/rfps/[rfp_id]/requirements",
   change_accept_approve: "/rfps/[rfp_id]/drafting/changes",
   change_decide: "/rfps/[rfp_id]/drafting/changes",
@@ -117,6 +122,7 @@ export const ACT_PAGE: Record<string, string> = {
 const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/plan": "Plan & assign",
   "/rfps/[rfp_id]/submission": "Checklist",
+  "/rfps/[rfp_id]/drafting/matrix": "Compliance matrix",
   "/rfps/[rfp_id]/decision/summary": "Go/no-go summary",
   "/rfps/[rfp_id]/review": "Expert questions",
   "/rfps/[rfp_id]/requirements": "Requirements",

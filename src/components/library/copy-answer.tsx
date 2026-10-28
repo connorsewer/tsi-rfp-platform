@@ -30,7 +30,7 @@ export function CopyAnswerButton({
         void navigator.clipboard
           .writeText(c.text)
           .then(() => toast(c.notice, c.detail ? { description: c.detail } : undefined))
-          .catch(() => toast.error("The browser blocked the copy."));
+          .catch(() => toast.error("The browser did not let Signet copy the text."));
       }}
     >
       <Copy aria-hidden />

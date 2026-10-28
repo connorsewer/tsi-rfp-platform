@@ -218,6 +218,9 @@ describe("Today's directory acts", () => {
     db.insert(S.domain_owners).values({ person_id: "p-walt", domain: "claims", role_type: "primary", effective_to: "2026-10-01T00:00:00.000Z" }).run();
     db.insert(S.domain_owners).values({ person_id: "p-neil", domain: "claims", role_type: "primary" }).run();
     const q = db.insert(S.requirements).values({ rfp_id, requirement_text: "Describe your claims process.", normalized_requirement: "describe your claims process", category: "other", ordinal: 1, kind: "question", proposed_domain_owner_id: "p-walt" }).returning().get();
+    // D-302: an expert who covers the area is never a question's Writer.
+    expect(await mintCard(db, def("people_move_leaver_work"), JOANNA, { person_id: "p-walt" })).toMatchObject({ ok: false, message: expect.stringContaining("need a writer from the writing team") });
+    db.insert(S.accounts).values({ person_id: "p-neil", actor_id: "neil.brooks", role: "writer" }).run();
     const card = await mintCard(db, def("people_move_leaver_work"), JOANNA, { person_id: "p-walt" });
     expect(card).toMatchObject({ ok: true, says: "Give 1 question of Walt Okafor's to Neil Brooks across 1 RFP" });
     if (!card.ok) return;

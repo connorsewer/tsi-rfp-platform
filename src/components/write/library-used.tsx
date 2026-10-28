@@ -59,7 +59,7 @@ function CopyLink({ path }: { path: string }) {
         void navigator.clipboard
           .writeText(`${window.location.origin}${path}`)
           .then(() => toast("Link copied."))
-          .catch(() => toast.error("The browser blocked the copy."));
+          .catch(() => toast.error("The browser did not let Signet copy the text."));
       }}
     >
       <Copy aria-hidden />
@@ -179,7 +179,7 @@ function SendSheet({
                         void navigator.clipboard
                           .writeText(`${window.location.origin}${l.path}`)
                           .then(() => toast("Link copied."))
-                          .catch(() => toast.error("The browser blocked the copy."));
+                          .catch(() => toast.error("The browser did not let Signet copy the text."));
                       }}
                     >
                       <Copy aria-hidden />
@@ -510,7 +510,7 @@ export function LibraryUsedView({
                       </span>
                     )}
                     {r.losses_only && (
-                      <Tip plain text={"Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework."}><span className="mt-0.5 block text-meta text-attention">
+                      <Tip plain text={"Used by approved answers on lost bids, and never on a win or marked for reuse. Consider rewriting it."}><span className="mt-0.5 block text-meta text-attention">
                         In {r.losses_only} lost bids, no wins
                       </span></Tip>
                     )}
@@ -532,7 +532,7 @@ export function LibraryUsedView({
                     </span>
                   )}
                   {r.losses_only && (
-                    <Tip plain text={"Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework."}><span className="mt-0.5 block text-meta text-attention">
+                    <Tip plain text={"Used by approved answers on lost bids, and never on a win or marked for reuse. Consider rewriting it."}><span className="mt-0.5 block text-meta text-attention">
                       In {r.losses_only} lost bids, no wins
                     </span></Tip>
                   )}

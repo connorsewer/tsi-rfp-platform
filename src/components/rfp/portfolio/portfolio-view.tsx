@@ -80,7 +80,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
         navigator.clipboard
           .writeText(`${window.location.origin}/rfps/${id}`)
           .then(() => toast("Link copied."))
-          .catch(() => toast.error("The browser blocked the copy."));
+          .catch(() => toast.error("The browser did not let Signet copy the text."));
       },
     }),
     [canWrite],

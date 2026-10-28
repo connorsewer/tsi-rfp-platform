@@ -95,7 +95,7 @@ describe("a row marked Lead-in (D-221)", () => {
 
   it("goes into the proposal word for word with no answer, and stays off the compliance matrix", () => {
     const { db, rfp_id } = seedMarked();
-    expect(proposalBody(db, rfp_id, "latest").map((b) => `${b.kind}: ${b.text}`)).toEqual([
+    expect(proposalBody(db, rfp_id, "latest").map((b) => `${b.kind}: ${"text" in b ? b.text : ""}`)).toEqual([
       "heading: Claims Submission",
       "lead_in: The Contractor shall:",
       "question: Prepare and submit electronic claims.",

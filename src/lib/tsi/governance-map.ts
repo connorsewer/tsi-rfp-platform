@@ -264,12 +264,14 @@ export function flagLines(flags: Array<{ kind: string; verdict: string; detail: 
 /**
  * A check's detail in the reviewer's words. Stored details name
  * decision records ("D3") and registry sources ("D1 overlay, pending sign-off"); the
- * reader needs who decides and whether the figure is signed off, not our ids.
+ * reader needs who decides and whether the figure is signed off, not our ids. A stored sign-off is as
+ * old as the check: a page that reads the registry puts the proof now in its place first (withCurrentProof,
+ * cohesion D2), in the same words as this one.
  */
 export function plainDetail(detail: string): string {
   return insiderWords(trustDetail(detail))
     .replace(/ \(registry\)/g, "")
-    .replace(/ \((?:D\d+|demo) overlay, pending sign-off\)/gi, " (a newer figure, waiting for sign-off)")
+    .replace(/ \((?:D\d+|demo) overlay, pending sign-off\)/gi, " (pending sign-off)")
     .replace(/ \((?:D\d+|demo) overlay\)/gi, " (a newer figure)")
     .replace(/\(D\d+, ([^()]+) \(([^)]+)\)\)/g, "(set by $1, $2)")
     .replace(/\(D\d+, ([^)]+)\)/g, "(set by $1)")

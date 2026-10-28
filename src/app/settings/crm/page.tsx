@@ -85,8 +85,8 @@ export default async function CrmSettingsPage() {
                 : writing && sw.off
                   ? `Off. The sync still reads the CRM every five minutes but writes nothing until ${whoWrites} turns writing back on.`
                   : writing
-                    ? "On. Each sync also writes what the app owns: the stage, the outcome a person recorded, the submission date and the bid's dates. A field changed in the CRM since the app wrote it is held."
-                    : `The app can write what it owns to the CRM: the stage, the outcome a person recorded, the submission date and the bid's dates. See it field by field first; the first write starts it (${whoWrites} makes it), and after that each sync keeps them in step.`
+                    ? "On. Each sync also writes what the app owns: the stage, the outcome a person recorded, the submission date and the bid's dates. If someone changed a field in the CRM after the app wrote it, the app doesn't overwrite it. A person decides."
+                    : `The app can write what it owns to the CRM: the stage, the outcome a person recorded, the submission date and the bid's dates. See it field by field first; the first write starts it (${whoWrites} makes it), and after that each sync updates the CRM so it matches the app.`
             }
           >
             <div className="grid max-w-2xl gap-3">
@@ -94,7 +94,7 @@ export default async function CrmSettingsPage() {
               {/* D-249. Signet's own fields have their own switch, off until a super admin has seen them in the preview. */}
               <p className="text-table text-pretty text-muted-foreground">
                 {owned
-                  ? "Signet's own fields are written too: Proposal Lead, RFP Analyst, Complexity (from the support tier), First Draft Ready Date and Reason for Pass. A value the CRM already holds differently is held for a person."
+                  ? "Signet's own fields are written too: Proposal Lead, RFP Analyst, Complexity (from the support tier), First Draft Ready Date and Reason for Pass. If the CRM already has a different value, the app doesn't overwrite it. A person decides."
                   : "Signet's own fields aren't written yet: Proposal Lead, RFP Analyst, Complexity (from the support tier), First Draft Ready Date and Reason for Pass. The preview lists them as waiting."}
               </p>
               {admin && !sw.env_off && <CrmOwnedWritesSwitch on={owned} />}

@@ -1,4 +1,5 @@
 import path from "node:path";
+import { fillFile, hasLost } from "@/lib/text/lost-letters";
 import { runPdfWorker, type PdfWorkerLimits } from "../text/pdf";
 import { OCR_ENGINE, ocrPdfPages, readOcrCache, writeOcrCache, type NotReadWhy, type OcrPage } from "./ocr";
 import { misplacedRuns, passagesFromPdfRuns, type PdfPageRuns } from "./pdf-layout";
@@ -86,13 +87,37 @@ async function readScans(filePath: string, all: PdfPageRuns[], opts: PdfReaderOp
   return { report, pages, picture, engine: true };
 }
 
+/**
+ * D-310: a ligature drawn with no Unicode comes over as U+FFFD; the file's words fill each gap that makes one sure word.
+ * D-311: each gap's glyph (the worker's `glyphs`) fills every gap that glyph drew once the file's words say what it is.
+ */
+export function withLettersFilled<T extends { pages: PdfPageRuns[] }>(m: T): T {
+  if (!m.pages.some((p) => p.runs.some((r) => hasLost(r.str)))) return m;
+  // Each run is read after the one before it, so a gap at a run's start opens a sentence only after a full stop.
+  const runs = m.pages.flatMap((p) => p.runs);
+  const lead = new Map<PdfPageRuns["runs"][number], string>();
+  let before = "";
+  for (const r of runs) {
+    lead.set(r, !before || /[.!?]\s*$/.test(before) ? "" : "a ");
+    if (r.str.trim()) before = r.str;
+  }
+  const filled = fillFile(runs.map((r) => ({ text: lead.get(r)! + r.str, glyphs: r.glyphs })));
+  const to = new Map(runs.map((r, k) => [r, filled[k].slice(lead.get(r)!.length)] as const));
+  const fill = (r: PdfPageRuns["runs"][number]) => {
+    if (!r.glyphs && to.get(r) === r.str) return r;
+    const { glyphs: _, ...rest } = r;
+    return { ...rest, str: to.get(r)! };
+  };
+  return { ...m, pages: m.pages.map((p) => ({ ...p, runs: p.runs.map(fill) })) };
+}
+
 /** Every PDF passage from the runs pdf.js reports, cut by position and font (`pdf-layout.ts`). */
 export function pdfReader(opts: PdfReaderOptions = {}): LayoutReader {
   const scans = opts.scans ?? scanReadOn();
   return {
     name: PDF_LAYOUT_READER,
     async read(filePath: string): Promise<PassageRead> {
-      const m = await runPdfWorker<{ pages: PdfPageRuns[]; page_count: number; capped: boolean }>(WORKER, filePath, opts.limits);
+      const m = withLettersFilled(await runPdfWorker<{ pages: PdfPageRuns[]; page_count: number; capped: boolean }>(WORKER, filePath, opts.limits));
       const scanned = scans ? await readScans(filePath, m.pages, opts) : undefined;
       const pages = scanned?.pages ?? m.pages;
       const passages = passagesFromPdfRuns(pages);

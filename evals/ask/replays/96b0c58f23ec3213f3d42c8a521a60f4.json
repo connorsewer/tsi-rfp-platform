@@ -1,0 +1,73 @@
+{
+ "key": "96b0c58f23ec3213f3d42c8a521a60f4",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f747309d3c456ef006ae0629148bc87d1a3d0a8b4096567e6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f747309d3c456ef006ae0629148bc87d1a3d0a8b4096567e6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f747309d3c456ef006ae0629148bc87d1a3d0a8b4096567e6",
+   "delta": "You can add the team wording yourself under Everyone’s notes for Signet in Settings. Use: “Call the buyer’s documents exhibits, never attachments.”"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f747309d3c456ef006ae0629148bc87d1a3d0a8b4096567e6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f747309d3c456ef006ae0629148bc87d1a3d0a8b4096567e6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8461,
+     "noCache": 3,
+     "cacheRead": 8333,
+     "cacheWrite": 125
+    },
+    "outputTokens": {
+     "total": 34,
+     "text": 34,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8461,
+     "input_tokens_details": {
+      "cache_write_tokens": 125,
+      "cached_tokens": 8333
+     },
+     "output_tokens": 34,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8495
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f747309d3c456ef006ae06290743c87d19da22d667f0f6ee9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

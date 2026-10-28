@@ -91,7 +91,7 @@ export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <div className="grid gap-4 @lg:grid-cols-3">
-        <FormField label="Name" hint="Who uses it, e.g. connor-claude.">
+        <FormField label="Name" hint="Who uses it, for example connor-claude.">
           <Input name="name" aria-required maxLength={40} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
         </FormField>
         <FormField label="Daily cap, USD" hint="Model spend per day. $0 to $10.">

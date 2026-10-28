@@ -11,17 +11,20 @@ import { FormField } from "@/components/tsi/form-field";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "@/lib/extract/details";
+import { headingWords } from "@/lib/extract/heading-words";
 import { FormError } from "@/components/tsi/form-error";
 import { useDragSheet } from "@/components/tsi/drag-sheet";
 import { usePhone } from "@/components/tsi/use-phone";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useUndo } from "@/components/shell/undo";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; gate_id?: string; reopened?: boolean }>;
 
@@ -54,6 +57,7 @@ const KIND_OPTIONS = [
   { value: "boilerplate", label: "Boilerplate" },
   { value: "heading", label: "Heading" },
 ];
+const KIND_NOUN: Record<string, string> = { question: "question", instruction: "instruction", lead_in: "lead-in", heading: "heading" };
 const LEVEL_OPTIONS = MANDATORY_LEVEL.map((v) => ({ value: v, label: label(v) }));
 /** D-174: the outline levels, as Word names them. */
 const HEADING_OPTIONS = ["1", "2", "3", "4"].map((v) => ({ value: v, label: `Heading ${v}` }));
@@ -130,7 +134,8 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
   const set = (k: Exclude<keyof RequirementDraft, "details">) => (x: string) => setV((s) => ({ ...s, [k]: x }));
   const setDetail = (k: keyof RequirementDetailsDraft) => (x: string) => setV((s) => ({ ...s, details: { ...s.details!, [k]: x } }));
   const heading = v.kind === "heading";
-  const noun = heading ? "heading" : "question";
+  /** The dialog names the row by its Kind, so an instruction never reads as a question. */
+  const noun = KIND_NOUN[v.kind] ?? "row";
   const details = editing && !heading ? v.details : undefined;
   const pickedRows = picked === 1 ? "the picked row" : `the ${picked} picked rows`;
   const others = editing && picked > 0;
@@ -165,12 +170,12 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
               <DialogTitle>{editing ? `Correct this ${noun}` : below ? `Add below ${below.name}` : `Add a ${noun}`}</DialogTitle>
               <DialogDescription>
                 {others
-                  ? `Saving changes this ${noun} only. For the ${picked === 1 ? "row" : `${picked} rows`} picked in the list, close this and use Mark as on the bar above the list.`
+                  ? `Save updates only this ${noun}. To change the ${picked === 1 ? "row" : `${picked} rows`} you picked in the list, close this and use Mark as on the bar above the list.`
                   : editing
-                  ? "Recorded under your name. Running extraction again won't undo it."
+                  ? "Saved under your name. If Signet reads the RFP again, your change stays."
                   : below
                     ? "It goes just under that row, and no other row's number changes. Recorded under your name."
-                    : "For one the extraction missed. Give it a number and it goes where that number falls. Recorded under your name."}
+                    : "For one Signet missed when it read the RFP. Give it a number and it goes in that place in the list. Saved under your name."}
               </DialogDescription>
             </DialogHeader>
             <FormField label={heading ? "The heading, as the RFP words it" : "What the RFP asks"}>
@@ -196,7 +201,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
             {details && (
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField label="Category" hint="Routes its owner and its gate.">
+                  <FormField label="Category" hint="Decides which expert gets it and who decides its gate.">
                     <ChoiceSelect value={details.category} onValueChange={setDetail("category")} options={categoryOptions(values?.details?.category)} />
                   </FormField>
                   <FormField label="Answer type">
@@ -269,7 +274,7 @@ export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemove
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
-            <AlertDialogDescription>It leaves the question list, drafting and the exports. The record keeps it, and running extraction again won&rsquo;t add it back.</AlertDialogDescription>
+            <AlertDialogDescription>It leaves the question list, drafting and the exports. The record keeps it. If Signet reads the RFP again, it won&rsquo;t add it back.</AlertDialogDescription>
           </AlertDialogHeader>
           {error && (
             <FormError>
@@ -699,9 +704,10 @@ const andList = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(
  * D-209: "Make this a gate", on a question, an instruction or (D-284) boilerplate, which keeps its kind: the open row from its pane, or the picked rows from
  * the bar. The dialog names every row it will make a gate. Each gate starts open, with no suggestion, and is
  * decided on its own form like any other. D-240: a row recorded Not a gate (`again`) opens that gate again,
- * with the decision kept on the record; Undo is offered only for the gates the press made new.
+ * with the decision kept on the record; Undo is offered only for the gates the press made new. D-309: `link` opens the
+ * same dialog from a link with those words, under a taken-off gate's line.
  */
-export function MakeGate({ rfpId, rows, mark, unmark, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void }) {
+export function MakeGate({ rfpId, rows, mark, unmark, onDone, link }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void; link?: string }) {
   const first = rows[0]?.category ?? "other";
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(first);
@@ -758,20 +764,22 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone }: { rfpId: string;
       onDone?.();
     });
   };
+  const opener = () => {
+    setPicked(first);
+    setError(null);
+    setOpen(true);
+  };
   return (
     <>
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        onClick={() => {
-          setPicked(first);
-          setError(null);
-          setOpen(true);
-        }}
-      >
-        {rows.length === 1 ? "Make a gate" : `Make ${rows.length} gates`}
-      </Button>
+      {link ? (
+        <button type="button" onClick={opener} className={cn(LINK_ALONE, "inline-flex min-h-6 w-fit items-center text-table max-sm:min-h-11")}>
+          {link}
+        </button>
+      ) : (
+        <Button type="button" size="sm" variant="ghost" onClick={opener}>
+          {rows.length === 1 ? "Make a gate" : `Make ${rows.length} gates`}
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <form
@@ -785,7 +793,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone }: { rfpId: string;
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
               <DialogDescription>
-                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A must-have that can rule TSI out on its own."} It stays open until someone records a disposition before the pursue decision. Recorded under your name.
+                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A must-have that can rule TSI out."} It stays open until someone records a disposition before the pursue decision. Recorded under your name.
               </DialogDescription>
               {plain.length > 0 && (
                 <p className="text-table text-pretty">
@@ -884,5 +892,58 @@ export function TakeOffGate({ rfpId, gateId, name, unmark }: { rfpId: string; ga
         </AlertDialogContent>
       </AlertDialog>
     </>
+  );
+}
+
+/** A heading as the move menu names it: as the response writes it, and as the toast names it. */
+const headingLine = (h: { source_label: string | null; text: string }) => headingWords({ requirement_text: h.text, source_label: h.source_label });
+
+/**
+ * D-313. "Move under…" on the picked rows' bar: every heading in the list, indented by its level, and
+ * the rows go to the end of the one picked, earlier or later in the list. They keep their words, page
+ * link and gates. A refusal says why in a toast; a move comes with Undo.
+ */
+export function MovePicked({ rfpId, ids, headings, move, unmove, onDone }: { rfpId: string; ids: string[]; headings: Array<{ id: string; source_label: string | null; text: string; heading_level: number | null }>; move: Act; unmove?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; onDone: () => void }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const { offer } = useUndo();
+  const picked = new Set(ids);
+  const choices = headings.filter((h) => !picked.has(h.id));
+  // Rule 9: never greyed out; a press while one runs does nothing.
+  const go = (under: string) => {
+    if (pending) return;
+    const fd = new FormData();
+    fd.set("requirement_ids", ids.join(","));
+    fd.set("under", under);
+    start(async () => {
+      const r: { ok: boolean; message: string; batch?: string } = await move(rfpId, fd);
+      const batch = r.batch;
+      if (r.ok && unmove && batch) offer({ message: r.message, undo: async () => { const u = await unmove(rfpId, batch); router.refresh(); return u; } });
+      else toast(r.message, r.ok ? undefined : { duration: 10_000 });
+      if (r.ok) onDone();
+      router.refresh();
+    });
+  };
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-busy={pending || undefined} className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "max-sm:border-border-strong max-sm:bg-surface max-sm:text-foreground max-sm:shadow-raised")}>
+        Move under…
+        <ChevronDown aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="max-h-96 w-auto max-w-[min(28rem,calc(100vw-2rem))] min-w-56 overflow-y-auto">
+        {choices.length === 0 ? (
+          <p className="px-2 py-1.5 text-meta text-muted-foreground">There are no headings to move them under. Mark a row as a heading first.</p>
+        ) : (
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{`Move ${ids.length === 1 ? "the row" : `${ids.length} rows`} to the end of:`}</DropdownMenuLabel>
+            {choices.map((h) => (
+              <DropdownMenuItem key={h.id} onClick={() => go(h.id)} className="pointer-coarse:min-h-11" style={{ paddingLeft: `${0.5 + ((h.heading_level ?? 1) - 1) * 1}rem` }}>
+                <span className="truncate">{headingLine(h)}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

@@ -5,19 +5,22 @@ import { domain_owners, people, requirement_gates, requirements, sme_questions }
 import { recordEvent } from "@/lib/domain/events";
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { rfpLob } from "@/lib/people/directory";
+import { coverLookup } from "@/lib/write/owners";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { makeExpertRequest, type DeskRow } from "./expert-desk";
 import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
+import { dueRefusal } from "./due-choice";
 
 /**
- * D-235. Open gates to the experts who own them, from Triage (Nikki, 10-15 call). Each gate becomes an
- * expert question on its owner's one link (D-212, D-273): "can TSI meet this as written?". The
+ * D-235. Open gates to an expert, from Triage (Nikki, 10-15 call). Each gate becomes an
+ * expert question on the named person's one link (D-212, D-273): "can TSI meet this as written?". The
  * question's words are the app's, never a model's, so a gate goes out exactly as the RFP put it. The
  * person who presses approves sending, as on Review. The expert's answer comes back on the question
  * and shows on the gate; deciding the gate stays a person's act on its own form.
  *
- * A gate already decided, one with no owner, and one already out to the same person and still open
- * are left out, with the reason, so pressing twice sends nothing twice.
+ * D-302: the press always names the person; the dialog pre-picks the suggested expert and nothing falls
+ * back to the row's Writer. A gate already decided, and one already out to the same person and still
+ * open, are left out, with the reason, so pressing twice sends nothing twice.
  */
 
 export interface GateAskSent {
@@ -40,7 +43,7 @@ export interface GateAskSent {
 
 export interface GateAskSkipped {
   label: string;
-  why: "decided" | "no_owner" | "already_asked" | "not_a_gate";
+  why: "decided" | "already_asked" | "not_a_gate" | "not_suggested";
 }
 
 export type GateAskResult = { ok: true; sent: GateAskSent[]; skipped: GateAskSkipped[] } | { ok: false; message: string };
@@ -69,11 +72,17 @@ const OPEN = ["pending_dispatch_approval", "approved_for_dispatch", "awaiting_re
 type Planned = { requirement: typeof requirements.$inferSelect; gate: typeof requirement_gates.$inferSelect; person: typeof people.$inferSelect; label: string };
 
 /** What a press would send and leave out, read without writing: the card says it before anything goes. */
-export function planGateAsk(db: Db, input: { rfp_id: string; requirement_ids: string[]; sme_person_id?: string | null }): { ok: true; items: Planned[]; skipped: GateAskSkipped[] } | { ok: false; message: string } {
+export function planGateAsk(
+  db: Db,
+  /** `suggested_only`: Ask and agents send a gate only to its suggested expert, never to someone the person didn't see suggested (D-302). */
+  input: { rfp_id: string; requirement_ids: string[]; sme_person_id?: string | null; suggested_only?: boolean },
+): { ok: true; items: Planned[]; skipped: GateAskSkipped[] } | { ok: false; message: string } {
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
   if (!ids.length) return { ok: false, message: "Pick at least one gate." };
-  const to = input.sme_person_id ? db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get() : null;
-  if (input.sme_person_id && !to) return { ok: false, message: "That person isn't on People." };
+  // D-302: a person always names who is asked. The row's Writer is never the fallback.
+  if (!input.sme_person_id) return { ok: false, message: "Pick who to ask." };
+  const to = db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get();
+  if (!to) return { ok: false, message: "That person isn't on People." };
   const rows = db
     .select()
     .from(requirements)
@@ -90,6 +99,7 @@ export function planGateAsk(db: Db, input: { rfp_id: string; requirement_ids: st
       .map((g) => [g.requirement_id, g]),
   );
   const fix = labelFixer(db, input.rfp_id);
+  const suggestedOf = coverLookup(db, input.rfp_id);
   const items: Planned[] = [];
   const skipped: GateAskSkipped[] = [];
   for (const r of rows) {
@@ -103,10 +113,9 @@ export function planGateAsk(db: Db, input: { rfp_id: string; requirement_ids: st
       skipped.push({ label, why: "decided" });
       continue;
     }
-    const person_id = to?.person_id ?? r.proposed_domain_owner_id;
-    const person = person_id ? (to ?? db.select().from(people).where(eq(people.person_id, person_id)).get()) : null;
-    if (!person) {
-      skipped.push({ label, why: "no_owner" });
+    const person = to;
+    if (input.suggested_only && suggestedOf(r)?.ask?.person_id !== person.person_id) {
+      skipped.push({ label, why: "not_suggested" });
       continue;
     }
     const out = db
@@ -123,8 +132,10 @@ export function planGateAsk(db: Db, input: { rfp_id: string; requirement_ids: st
   return { ok: true, items, skipped };
 }
 
-export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: string[]; actor_id: string; sme_person_id?: string | null; now?: Date }): GateAskResult {
+export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: string[]; actor_id: string; sme_person_id?: string | null; suggested_only?: boolean; due?: string | null; now?: Date }): GateAskResult {
   if (!input.actor_id) return { ok: false, message: "Sending gates to experts needs a named person." };
+  const refused = input.due ? dueRefusal(input.due) : null;
+  if (refused) return { ok: false, message: refused };
   const plan = planGateAsk(db, input);
   if (!plan.ok) return plan;
   const lob = rfpLob(db, input.rfp_id);
@@ -149,9 +160,9 @@ export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: str
           new_state: "pending_dispatch_approval",
           related_object_type: "sme_question",
           related_object_id: drafted.sme_question_id,
-          metadata: { domain, routing: input.sme_person_id ? "picked" : "row_owner", recipient_name: person.name, requirement_id: r.requirement_id, gate_id: g.gate_id, from: "gate" },
+          metadata: { domain, routing: "picked", recipient_name: person.name, requirement_id: r.requirement_id, gate_id: g.gate_id, from: "gate" },
         });
-        const approved = approveDispatch(db, { sme_question_id: drafted.sme_question_id, approved_by: input.actor_id });
+        const approved = approveDispatch(db, { sme_question_id: drafted.sme_question_id, approved_by: input.actor_id, due: input.due });
         if (!approved.ok) throw new Error(approved.error);
         const link = makeExpertRequest(db, {
           target_type: "sme_question",

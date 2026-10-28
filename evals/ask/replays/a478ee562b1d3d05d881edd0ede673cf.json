@@ -1,0 +1,73 @@
+{
+ "key": "a478ee562b1d3d05d881edd0ede673cf",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0064dd6e6b1c627c006ae11a0af62087d2890112d63baeebfb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0064dd6e6b1c627c006ae11a0af62087d2890112d63baeebfb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0064dd6e6b1c627c006ae11a0af62087d2890112d63baeebfb",
+   "delta": "The card is ready for **1.01’s experience gate**. Choose the disposition, write your rationale, and press it to record the decision under your name. It has not been recorded yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0064dd6e6b1c627c006ae11a0af62087d2890112d63baeebfb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0064dd6e6b1c627c006ae11a0af62087d2890112d63baeebfb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18308,
+     "noCache": 3,
+     "cacheRead": 18079,
+     "cacheWrite": 226
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18308,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cached_tokens": 18079
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18376
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0064dd6e6b1c627c006ae11a0a088c87d2b486a34ea13bdaa8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

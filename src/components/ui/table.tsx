@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { Tip } from "@/components/tsi/tip"
 
 /*
  * The one table (DESIGN.md Tables). Every data table in the app renders through
@@ -29,8 +30,8 @@ import { cn } from "@/lib/utils"
  *   list does on a phone: the `stack="lead"` cell on top (the label and the row's state), `stack="body"` under it at
  *   the phone's content size, `stack="meta"` under that. `stack="pick"` holds the row's box at its start and
  *   shows only while rows are being picked (`picking`); every other cell drops there.
- * - A column's norm (plan PR 7, ruling C16): the value most rows share is said once, in the header
- *   (`TableHead norm`), and on a phone, where a stacked table has no header, in a caption over the rows (`Table norms`).
+ * - A column's norm (plan PR 7, ruling C16): the value most rows share is said once, in the header's tooltip
+ *   (`TableHead norm`, Connor 10-26), and on a phone, where a stacked table has no header, in a caption over the rows (`Table norms`).
  *   A row with a value that needs nothing done draws a blank cell (`TableNorm quiet`), keeping the word for a screen
  *   reader; a value that asks for attention ("Unreviewed", "Not confirmed") keeps its word on every row. A column
  *   whose rows all match drops, and the page's count line says so (`columnNorm`). tests/e2e/norm.ts is the backstop.
@@ -117,7 +118,7 @@ function Table({
   /** Rows are being picked: a stacked row shows its box. */
   picking?: boolean
   /** The norms the header says (`TableHead norm`), said again over a stacked table's rows on a phone, where the header is gone. */
-  norms?: ReadonlyArray<{ column: string; usual: string }>
+  norms?: ReadonlyArray<{ column: string; usual: string; /** The caption in a page's own words, in place of "<column>: <usual> unless marked". */ say?: string }>
 }) {
   const stacked = React.useMemo(() => (stack ? { picking } : null), [stack, picking])
   const tableRef = React.useRef<HTMLTableElement | null>(null)
@@ -177,7 +178,7 @@ function Table({
       >
         {stack && norms && norms.length > 0 && (
           <caption data-slot="table-norms" className="hidden px-4 pt-2 pb-1 text-left text-meta text-tertiary [caption-side:top] max-sm:block">
-            {norms.map((n) => `${n.column}: ${n.usual} unless marked`).join(" · ")}
+            {norms.map((n) => n.say ?? `${n.column}: ${n.usual} unless marked`).join(" · ")}
           </caption>
         )}
         {children}
@@ -284,24 +285,26 @@ function TableHead({
   /** The column's usual value, said once here; its rows draw only what differs (see the note at the top). */
   norm?: string
 }) {
+  // Connor 10-26: the usual value shows in the shared tooltip, so the header stays one line; a screen reader hears it as
+  // the header's description, not on every cell.
   return (
-    <th
-      data-slot="table-head"
-      data-norm={norm ? "" : undefined}
-      scope={scope}
-      className={cn(
-        CELL,
-        "h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left align-middle text-meta font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
-        norm && "py-1 leading-[18px] whitespace-normal",
-        numeric && "text-right",
-        hide && HIDE[hide],
-        className
-      )}
-      {...props}
-    >
-      {children}
-      {norm && <span className="text-tertiary"> · {norm}</span>}
-    </th>
+    <Tip describes text={norm ? `Usually ${norm}` : undefined}>
+      <th
+        data-slot="table-head"
+        data-norm={norm ? "" : undefined}
+        scope={scope}
+        className={cn(
+          CELL,
+          "h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left align-middle text-meta font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
+          numeric && "text-right",
+          hide && HIDE[hide],
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </th>
+    </Tip>
   )
 }
 

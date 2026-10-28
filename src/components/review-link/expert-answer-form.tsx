@@ -90,7 +90,7 @@ export function ExpertAnswerForm({ firstName, gate = false, record }: { firstNam
       <SubmitButton missing={missing} pending={pending} keys={null} primary={false} className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" hintClassName="text-table">
         Send my answer
       </SubmitButton>
-      <p className="text-table text-muted-foreground">It goes on the record under your name. The team shapes it into the RFP answer; nothing you write is sent to the buyer as is.</p>
+      <p className="text-table text-muted-foreground">It is saved under your name. The TSI team uses it to write the RFP answer. What you write is not sent to the buyer without changes.</p>
     </form>
   );
 }

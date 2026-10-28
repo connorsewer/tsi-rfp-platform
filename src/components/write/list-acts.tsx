@@ -82,7 +82,7 @@ export function ListActs({
         <AlertDialogHeader>
           <AlertDialogTitle>Approve {count(clean, "clean answer")}?</AlertDialogTitle>
           <AlertDialogDescription>
-            Each one had its checks run on this version with every claim supported, clears every confidence line in the policy, has no open question or unsupported inference, cites no library text that changed, and fits its limit. Each is approved on its own record, as you. Flagged answers are never in this set.
+            Signet lists an answer here only when: the checks ran on this version; every statement has a source; it meets every confidence level in the policy; it has no open question; its library sources did not change; and it fits the length limit. Each answer is approved separately, under your name. An answer with a warning is never in this list.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

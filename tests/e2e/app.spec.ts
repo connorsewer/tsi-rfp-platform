@@ -79,7 +79,7 @@ test("approving a retention value warns what it deletes first", async ({ page },
   await page.getByRole("dialog").getByRole("button", { name: /^Approve/ }).click();
   const warning = page.getByRole("alertdialog", { name: /^Delete unanswered review links after 30 days\?$/ });
   await expect(warning).toBeVisible();
-  await expect(warning).toContainText("for good");
+  await expect(warning).toContainText("permanently");
   await checkA11y(page, "/policy (retention warning)", testInfo);
   await warning.getByRole("button", { name: "Keep it waiting" }).click();
   await expect(warning).toBeHidden();

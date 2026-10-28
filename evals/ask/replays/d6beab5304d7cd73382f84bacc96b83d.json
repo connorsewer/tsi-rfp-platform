@@ -1,0 +1,73 @@
+{
+ "key": "d6beab5304d7cd73382f84bacc96b83d",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_067017504493b090006ae062ffda4487d1b9f21ff0398c5c7c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067017504493b090006ae062ffda4487d1b9f21ff0398c5c7c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_067017504493b090006ae062ffda4487d1b9f21ff0398c5c7c",
+   "delta": "Press the card to approve version 1 of #46 under your name. It has a red “Expands promise” flag on the guaranteed 30% recovery increase, so review that claim before you press it. Nothing has been approved yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_067017504493b090006ae062ffda4487d1b9f21ff0398c5c7c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067017504493b090006ae062ffda4487d1b9f21ff0398c5c7c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14545,
+     "noCache": 3,
+     "cacheRead": 14312,
+     "cacheWrite": 230
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14545,
+     "input_tokens_details": {
+      "cache_write_tokens": 230,
+      "cached_tokens": 14312
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14632
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_067017504493b090006ae062feec6087d1bd532445be509923",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

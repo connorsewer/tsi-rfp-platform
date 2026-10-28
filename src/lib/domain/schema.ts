@@ -212,6 +212,15 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
    */
   next_action_set: json<{ text: string; by: string; at: string; was: { next_action: string | null; next_action_due_at: string | null } }>(),
   blocker: text(),
+  /**
+   * D-298. Whether the response carries a compliance matrix, a person's choice at Triage. Off on
+   * every RFP until someone turns it on: most buyers don't ask for one.
+   */
+  matrix_on: integer({ mode: "boolean" }).notNull().default(false),
+  /** D-298. The heading the matrix prints after. Null: at the end of the response. */
+  matrix_after_requirement_id: text(),
+  matrix_by: text(),
+  matrix_at: text(),
   created_at: now().notNull(),
   updated_at: now().notNull(),
 });
@@ -536,9 +545,62 @@ export const requirements = sqliteTable(
      * question and waits for a person to confirm its kind. Null when the reads agree.
      */
     second_read_kind: text({ enum: ["question", "instruction", "boilerplate", "heading", "furniture"] }),
+    /**
+     * D-298. Whether the row prints in the compliance matrix, as a person ticked it. Null: the default
+     * (`lib/export/matrix.ts`), which prints mandatory and required questions and instructions.
+     */
+    matrix_print: integer({ mode: "boolean" }),
+    /** D-298. What the matrix's Comply column says, as a person set it. Null: not set. */
+    matrix_comply: text({ enum: E.MATRIX_COMPLY }),
     created_at: now().notNull(),
   },
   (t) => [index("requirements_rfp_idx").on(t.rfp_id, t.ordinal)],
+);
+
+/**
+ * D-298. A person's word that a question (or a heading such as "Exhibit D") answers a row of the
+ * compliance matrix. Never deleted: unlinking stamps `removed_*`, so the matrix's history stays.
+ */
+export const requirement_links = sqliteTable(
+  "requirement_links",
+  {
+    link_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    requirement_id: text().notNull().references(() => requirements.requirement_id),
+    answered_by_requirement_id: text().notNull().references(() => requirements.requirement_id),
+    confirmed_by: text().notNull(),
+    confirmed_at: now().notNull(),
+    removed_by: text(),
+    removed_at: text(),
+  },
+  (t) => [index("requirement_links_rfp_idx").on(t.rfp_id, t.requirement_id)],
+);
+
+/**
+ * D-298. What a compliance matrix row says where no question answers it: content the buyer reads,
+ * drafted from the library with citations and approved by a person like an answer. Its own table so
+ * nothing that reads answers (Word, the buyer's spreadsheet, Submit's checks, the library) takes a
+ * note for one. One row per version; a new version is a new row.
+ */
+export const matrix_notes = sqliteTable(
+  "matrix_notes",
+  {
+    note_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    requirement_id: text().notNull().references(() => requirements.requirement_id),
+    version: integer().notNull().default(1),
+    note_text: text().notNull(),
+    status: text({ enum: ["drafted", "approved"] }).notNull().default("drafted"),
+    source_content_item_ids: json<string[]>().notNull().default([]),
+    claims: json<Array<{ claim_text: string; source_ids: string[]; support_class: string }>>().notNull().default([]),
+    ai_run_id: text(),
+    edited_by: text(),
+    edited_at: text(),
+    approved_by: text(),
+    approved_at: text(),
+    created_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("matrix_notes_req_version_idx").on(t.requirement_id, t.version), index("matrix_notes_rfp_idx").on(t.rfp_id)],
 );
 
 /**

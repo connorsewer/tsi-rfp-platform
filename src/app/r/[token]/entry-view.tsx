@@ -1,4 +1,5 @@
 import { LeadInNote } from "@/components/write/lead-in-note";
+import { dueWords } from "@/lib/review/due-choice";
 import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { weekdayMonthDay } from "@/lib/format/date";
 import {
@@ -115,7 +116,7 @@ function PromiseLine({
   replyBy: string | null;
 }) {
   const facts = [
-    replyBy ? `Reply by ${weekdayMonthDay(replyBy)}` : null,
+    replyBy ? `Reply by ${dueWords(replyBy)}` : null,
     rfp?.rfp_name ?? null,
     rfp?.submission_deadline && !isPast(rfp.submission_deadline)
       ? `RFP due ${formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone)}`
@@ -413,11 +414,11 @@ export function ReviewEntry({
         <ReplyBar
           line={
             blocked
-              ? `${blocked} ${blocked === 1 ? "claim is" : "claims are"} blocked. ${firstName(requester)} clears ${blocked === 1 ? "it" : "them"} before anyone can approve.`
-              : "Does this answer hold up?"
+              ? `${blocked === 1 ? "One statement in this answer is" : `${blocked} statements in this answer are`} not supported by TSI's records. ${firstName(requester)} must fix ${blocked === 1 ? "it" : "them"} before anyone can approve the answer.`
+              : "Is this answer correct?"
           }
           act={blocked ? "Say what to change" : "Review this answer"}
-          title={blocked ? "Say what to change" : "Does this answer hold up?"}
+          title={blocked ? "Say what to change" : "Is this answer correct?"}
         >
           <ReviewLinkForm
             heading={false}

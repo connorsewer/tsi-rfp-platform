@@ -637,6 +637,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   plan_save_kickoff_answers: (r) => r && `/rfps/${r}/plan`,
   // Every plan asks them, so they land on the list of RFPs, as the act refreshes.
   plan_set_kickoff_questions: () => "/rfps",
+  // D-304: the reminder rests on Today, where its row is.
+  expert_reminder_copy: () => "/today",
   library_place_change: () => "/content",
   fact_place_change: () => "/content/facts",
   fact_value_remove: () => "/content/facts",
@@ -645,6 +647,9 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   proposal_save_choices: (r) => r && `/rfps/${r}/drafting/proposal`,
   proposal_summary_redraft: (r) => r && `/rfps/${r}/drafting/proposal`,
   draft_all: (r) => r && `/rfps/${r}/drafting`,
+  // D-298: drafting a matrix's notes and editing one row's notes land on the matrix.
+  matrix_notes_draft: (r) => r && `/rfps/${r}/drafting/matrix`,
+  matrix_note_edit: (r) => r && `/rfps/${r}/drafting/matrix`,
   draft_all_stop: (r) => r && `/rfps/${r}/drafting`,
   answer_reuse_last_time: (r) => r && `/rfps/${r}/drafting`,
   answer_run_checks: (r) => r && `/rfps/${r}/drafting`,
@@ -652,7 +657,6 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   drafting_check_consistency: (r) => r && `/rfps/${r}/drafting`,
   drafting_notes_apply: (r) => r && `/rfps/${r}/drafting`,
   owner_assign_scope: (r) => r && `/rfps/${r}/drafting`,
-  owner_fill_from_areas: (r) => r && `/rfps/${r}/drafting`,
   go_no_go_make: (r) => r && `/rfps/${r}/decision`,
   rfp_read_again: (r) => r && `/rfps/${r}/requirements`,
   rfp_read_file: (r) => r && `/rfps/${r}/package`,

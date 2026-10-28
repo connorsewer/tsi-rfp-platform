@@ -4,6 +4,7 @@ import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { switchMatrix } from "../matrix";
 import { importEditedDocument, readTaggedDocx } from "../upload";
 import { PLACEHOLDER, parseTag } from "../word-tags";
 import { EARLY_DRAFT_NOTE, NO_PERSON_SALUTATION, saveSummaryChoice, summaryOf, summaryPagesIn, summaryRead, summarySaidBy, buildProposal, proposalTitle, cleanChoices, defaultAnswers, placeholderField, proposalBody, proposalDate, proposalOpen, proposalSettings, proposalTakeable, recordProposalDownload, rfpNumber, saveProposalSettings, FIELD_KEYS } from "./build";
@@ -377,7 +378,7 @@ describe("an RFP's proposal", () => {
   it("lays the response out in the RFP's order with its headings, questions only, exhibits sent with the bid", async () => {
     const { db, rfp_id } = seed();
     const body = proposalBody(db, rfp_id, "latest");
-    expect(body.map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.label))).toEqual(["H1 Company", "4.01", "4.02", "H1 Pricing", "4.03"]);
+    expect(body.map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : "label" in b ? b.label : b.kind))).toEqual(["H1 Company", "4.01", "4.02", "H1 Pricing", "4.03"]);
     const approved = proposalBody(db, rfp_id, "approved").filter((b) => b.kind === "question");
     expect(approved.map((b) => b.kind === "question" && parseTag(b.answer.tag)?.version)).toEqual([0, 2, 0]);
     const built = await buildProposal(db, rfp_id);
@@ -396,7 +397,7 @@ describe("an RFP's proposal", () => {
     row(12, { requirement_text: "Collect and verify provider credentialing documentation.", passage_ids: ["pb"] });
     row(13, { requirement_text: "Describe your onboarding.", source_label: "3.1.2", passage_ids: ["pn"] });
     const body = proposalBody(db, rfp_id, "latest");
-    expect(body.slice(5).map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : `${b.kind === "question" && b.bullet ? "• " : ""}${b.text}`))).toEqual([
+    expect(body.slice(5).map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : `${b.kind === "question" && b.bullet ? "• " : ""}${"text" in b ? b.text : b.kind}`))).toEqual([
       "H4 3 Provider Credentialing and Enrollment Services",
       "H5 3.1 Initial Credentialing",
       "• Collect and verify provider credentialing documentation.",
@@ -444,7 +445,7 @@ describe("an RFP's proposal", () => {
     row(14, { kind: "heading", heading_level: 1, requirement_text: "Pricing Notes", source_label: "6" });
     row(15, { requirement_text: "Describe your rates.", source_label: "6.1" });
     const body = proposalBody(db, rfp_id, "latest");
-    expect(body.slice(5).map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.kind === "question" ? [b.label, b.text].filter(Boolean).join("  ") : b.text))).toEqual([
+    expect(body.slice(5).map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.kind === "question" ? [b.label, b.text].filter(Boolean).join("  ") : "text" in b ? b.text : b.kind))).toEqual([
       "H1 5. Proposal Requirements",
       "H2 A. Organizational Overview",
       "Description of the organization.",
@@ -481,6 +482,17 @@ describe("an RFP's proposal", () => {
     zip.file("word/document.xml", xml.replace(">Supervisors<", ">Team supervisors<"));
     const edited = await importEditedDocument(db, { rfp_id, file_name: "p2.docx", buffer: await zip.generateAsync({ type: "nodebuffer" }), actor_id: "nikki" });
     expect(edited).toMatchObject({ ok: true, changed: 1 });
+  });
+
+  it("comes back from Word unchanged with the compliance matrix in it (D-298)", async () => {
+    const { db, rfp_id } = seed();
+    switchMatrix(db, { person_id: "p-nikki", actor_id: "nikki", role: "writer", via: "button", correlation_id: "c" }, { rfp_id, on: true });
+    // An empty matrix isn't written at all, so every row goes in.
+    db.update(S.requirements).set({ matrix_print: true }).where(eq(S.requirements.rfp_id, rfp_id)).run();
+    const { buffer } = await buildProposal(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    expect(xml).toContain("Compliance Matrix");
+    expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki" })).toMatchObject({ ok: true, found: 3, changed: 0 });
   });
 
   it("keeps only what a person changed, so the app's own values keep flowing", () => {

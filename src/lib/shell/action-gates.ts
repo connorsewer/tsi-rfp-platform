@@ -66,6 +66,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     replacePreview: ["reader"],
     undoBulk: ["writer"],
   },
+  "app/content/facts/actions.ts": {
+    addFactAction: ["superAdmin"],
+  },
   "app/content/review/actions.ts": {
     recordReview: ["writer"],
   },
@@ -178,8 +181,17 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/rfps/[rfp_id]/drafting/owner-actions.ts": {
     assignOwnerGroup: ["writer"],
     assignQuestionOwner: ["writer"],
-    fillOwnersFromDomains: ["writer"],
     undoOwnerGroup: ["writer"],
+  },
+  "app/rfps/[rfp_id]/drafting/matrix/actions.ts": {
+    approveMatrixNoteAction: ["writer"],
+    complyMatrixRowAction: ["writer"],
+    draftMatrixNotesAction: ["writer"],
+    editMatrixNoteAction: ["writer"],
+    linkMatrixRowAction: ["writer"],
+    printMatrixRowAction: ["writer"],
+    switchMatrixAction: ["writer"],
+    unlinkMatrixRowAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts": {
     checkAsksAction: ["writer"],
@@ -294,6 +306,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     joinRowsAction: ["writer"],
     setLevelsAction: ["writer"],
     unjoinRowsAction: ["writer"],
+    moveRowsAction: ["writer"],
+    unmoveRowsAction: ["writer"],
     markGateAction: ["writer"],
     newExpertDocumentLinkAction: ["writer"],
     confirmListAction: ["writer"],
@@ -436,6 +450,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/today/recheck-actions.ts": {
     makeRecheckPacket: ["writer"],
+  },
+  "app/today/remind-actions.ts": {
+    copyExpertReminder: ["writer"],
   },
   "app/work/actions.ts": {
     assignOwner: ["writer"],
