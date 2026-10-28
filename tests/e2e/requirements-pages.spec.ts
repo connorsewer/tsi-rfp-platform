@@ -109,12 +109,18 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   await expect(page.getByText("the kinds of 10 rows still need confirming")).toBeVisible();
   // A press that lands before the page wakes does nothing, so press until the filter takes (the button then reads "Show every row").
   // A press that took but answers slowly has already turned the button, so press only while it still reads "10 to confirm kind".
-  const filter = page.getByRole("button", { name: "10 to confirm kind" });
-  await expect(async () => {
-    if (await filter.isVisible()) await filter.click({ timeout: 1_000 });
-    await expect(page.getByRole("button", { name: "Show every row" })).toBeVisible({ timeout: 2_000 });
-  }).toPass();
+  // Filtering adds the "Showing … only · Show every file" line above the list. On a slow runner a row click aimed
+  // before that line drew landed on "Show every file" and cleared the filter (CI trace, 27 Oct), so each round waits
+  // for the line, and puts the filter back if anything cleared it.
+  const filtered = async () =>
+    expect(async () => {
+      const filter = page.getByRole("button", { name: / to confirm kind$/ });
+      if (await filter.isVisible()) await filter.click({ timeout: 1_000 });
+      await expect(page.getByRole("button", { name: "Show every row" })).toBeVisible({ timeout: 2_000 });
+      await expect(page.getByRole("button", { name: "Show every file" })).toBeVisible({ timeout: 2_000 });
+    }).toPass();
   for (let left = 10; left > 0; left--) {
+    await filtered();
     await page.locator("tbody tr").first().click();
     await page.getByRole("group", { name: "Settle the kind" }).getByRole("button").first().click();
     await expect(page.getByText(left > 1 ? `Confirm the ${left - 1} kind` : "Check the rows against the RFP's pages, then confirm.")).toBeVisible();
@@ -272,6 +278,22 @@ test("Join rows makes picked rows next to each other one, and Undo on its toast 
   await expect(rows).toHaveCount(count - 1);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(rows).toHaveCount(count);
+});
+
+test("Move under… puts picked rows at the end of a heading's section, and Undo on its toast puts them back (D-313)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const rows = page.locator("tbody tr");
+  const before = await rows.allInnerTexts();
+  await rows.getByRole("checkbox").nth(1).check();
+  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
+  await bar.getByRole("button", { name: "Move under…" }).click();
+  await page.getByRole("menuitem").last().click();
+  await expect(page.getByText(/ moved under /)).toBeVisible();
+  await expect.poll(() => rows.allInnerTexts()).not.toEqual(before);
+  await expect(rows).toHaveCount(before.length);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => rows.allInnerTexts()).toEqual(before);
 });
 
 test("on a phone the list is rows, and picking starts from More or a long press, with the bar at the foot (D-286)", async ({ browser }) => {

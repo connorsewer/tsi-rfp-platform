@@ -125,9 +125,9 @@ const MARK: Partial<Record<CoverageLevel, string>> = {
 };
 
 /** Only rows that differ from "an approved answer" carry a mark. */
-export function LibraryMark({ library }: { library: RequirementView["library"] }) {
+export function LibraryMark({ library, className }: { library: RequirementView["library"]; className?: string }) {
   const words = library ? MARK[library.level] : undefined;
-  return words ? <span className="shrink-0 text-meta text-tertiary">{words}</span> : null;
+  return words ? <span className={cn("shrink-0 text-meta text-tertiary", className)}>{words}</span> : null;
 }
 
 const LEAD: Record<CoverageLevel, string> = {
