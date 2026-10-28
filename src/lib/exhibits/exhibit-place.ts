@@ -112,7 +112,7 @@ export function setExhibitPlace(db: Db, principal: Principal, input: { rfp_id: s
   if (!a || a.rfp_id !== input.rfp_id || a.merged_into) return { ok: false, message: "That exhibit is no longer on the list. Reload and try again." };
   if (a.kind !== "document") return { ok: false, message: "Only an exhibit goes in as an appendix or an upload. Move it to Exhibits first." };
   const after = input.goes_in || null;
-  if (after !== null && !isPlace(after)) return { ok: false, message: "Pick where it goes: a Word appendix, or a file we upload." };
+  if (after !== null && !isPlace(after)) return { ok: false, message: "Choose where it goes: a Word appendix, or a file we upload." };
   if (after === a.goes_in) return { ok: false, message: after ? `Nothing changed: ${a.name} already goes in as ${after === "upload" ? "a file we upload" : "a Word appendix"}.` : "Nothing changed: nobody had set where it goes." };
   db.update(required_artifacts).set({ goes_in: after }).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
   appendEvent(db, principal, {

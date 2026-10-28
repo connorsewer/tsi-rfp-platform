@@ -63,14 +63,14 @@ function useWidth<T extends HTMLElement>() {
 
 const KIND_MARK: Record<string, PassageMark> = { question: "question", instruction: "instruction", boilerplate: "boilerplate", heading: "heading" };
 
-const MARK_WORD: Record<PassageMark, string> = { question: "question", instruction: "instruction", boilerplate: "boilerplate", heading: "heading", confirm: "confirm its kind", unlisted: "not in the list", unread: "not read yet" };
+const MARK_WORD: Record<PassageMark, string> = { question: "question", instruction: "instruction", boilerplate: "boilerplate", heading: "heading", confirm: "confirm its type", unlisted: "not in the list", unread: "not read yet" };
 
 /** Each passage as the page shows it: the kind of the row it is in now (people's corrections included), or why it isn't listed. */
 function overlaysOf(src: SourcePages, rows: ReadonlyMap<string, RequirementView>): Overlay[] {
   return src.passages.map((p) => {
     const r = p.row ? rows.get(p.row) : undefined;
     const mark: PassageMark = r ? (r.reads_differ ? "confirm" : (KIND_MARK[r.kind] ?? "boilerplate")) : p.mark === "unread" ? "unread" : "unlisted";
-    const says = r ? `${r.label}: ${r.reads_differ ? "confirm its kind" : wordFor(r.kind).toLowerCase()}` : mark === "unread" ? "Not read yet" : "Not in the list";
+    const says = r ? `${r.label}: ${r.reads_differ ? "confirm its type" : wordFor(r.kind).toLowerCase()}` : mark === "unread" ? "Not read yet" : "Not in the list";
     return { id: p.id, mark, boxes: p.boxes, row: r ? r.id : null, says, name: p.words ? `${says}, ${p.words}` : says };
   });
 }

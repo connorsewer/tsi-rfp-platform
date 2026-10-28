@@ -239,8 +239,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       blocking: true,
       detail:
         openGates.length === 0
-          ? "No requirement that could rule TSI out is left undecided."
-          : `${openGates.length === 1 ? "1 requirement" : `${openGates.length} requirements`} that could rule TSI out ${openGates.length === 1 ? "is" : "are"} still undecided: ${refList(openGates)}. Confirm TSI meets each one, or say why not.`,
+          ? "No requirement that can make TSI not eligible is left undecided."
+          : `${openGates.length === 1 ? "1 requirement" : `${openGates.length} requirements`} that can make TSI not eligible ${openGates.length === 1 ? "is" : "are"} still undecided: ${refList(openGates)}. Confirm TSI meets each one, or say why not.`,
     },
     {
       key: "pricing_form",

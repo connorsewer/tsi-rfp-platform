@@ -117,7 +117,7 @@ const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] a
  */
 const GATE_ORIGINS = ["signet", "person", "taken_off", "none"] as const;
 type GateOrigin = (typeof GATE_ORIGINS)[number];
-const GATE_ORIGIN_WORDS: Record<GateOrigin, string> = { signet: "Signet suggested", person: "By a person", taken_off: "Taken off", none: "No gate" };
+const GATE_ORIGIN_WORDS: Record<GateOrigin, string> = { signet: "Signet suggested", person: "By a person", taken_off: "Removed as a gate", none: "No gate" };
 const gateOrigin = (r: RequirementView): GateOrigin => (!r.gate ? "none" : r.gate.disposition === "not_a_gate" ? "taken_off" : r.gate.made_by ? "person" : "signet");
 
 /** "Heading 2" for a heading, the kind's own word otherwise. */
@@ -208,8 +208,8 @@ function GateCell({ gate, narrow = false, usualClass }: { gate: RequirementView[
   // A suggestion a person took off is no longer a gate, so it carries no verdict chip: the words say what happened and who.
   if (gate.disposition === "not_a_gate")
     return (
-      <span className={cn("truncate text-muted-foreground", narrow && "text-meta")} title={gate.decided_by ? `Not a gate: taken off by ${gate.decided_by}` : "Not a gate"}>
-        {gate.decided_by ? `Taken off by ${firstName(gate.decided_by)}` : "Not a gate"}
+      <span className={cn("truncate text-muted-foreground", narrow && "text-meta")} title={gate.decided_by ? `Not a gate: removed as a gate by ${gate.decided_by}` : "Not a gate"}>
+        {gate.decided_by ? `Removed by ${firstName(gate.decided_by)}` : "Not a gate"}
       </span>
     );
   if (gate.disposition !== "unresolved" || gate.decided_by) {
@@ -255,7 +255,7 @@ const GOV_TEXT: Record<GovFamily, string> = {
  */
 /** What the other read called a row that stays a question, as words in "the other as …". */
 /** A kind in words, as a read gave it. */
-const A_KIND: Record<string, string> = { question: "a question to answer", instruction: "an instruction", lead_in: "a lead-in", boilerplate: "boilerplate", heading: "a heading", furniture: "page furniture" };
+const A_KIND: Record<string, string> = { question: "a question to answer", instruction: "an instruction", lead_in: "a lead-in", boilerplate: "boilerplate", heading: "a heading", furniture: "page numbers or headers" };
 
 /**
  * D-286: a finger held on a row for half a second calls `onLong` with the row's `data-row`. Only touch counts (a
@@ -516,7 +516,7 @@ export function RequirementsView({
   // A phone row marks only its kind (beside the label), so only Kind's norm is said over the rows there.
   // D-297: most gates are Signet's suggestions, so the Gate column names a person only where one made the gate.
   const gateNorm = originCounts.signet > originCounts.person ? "Signet suggested" : undefined;
-  const norms = [...(varies.kind && norm.kind ? [{ column: "Kind", usual: norm.kind }] : []), ...(gateNorm && gateCount > 0 ? [{ column: "Gate", usual: gateNorm }] : [])];
+  const norms = [...(varies.kind && norm.kind ? [{ column: "Type", usual: norm.kind }] : []), ...(gateNorm && gateCount > 0 ? [{ column: "Gate", usual: gateNorm }] : [])];
 
   return (
     <div data-page-bleed className="@container/page flex h-full min-h-0 flex-col">
@@ -533,7 +533,7 @@ export function RequirementsView({
                 {f.unresolved === 0 ? `${gateCount} ${gateCount === 1 ? "gate" : "gates"}` : f.unresolved === gateCount ? `${gateCount} open ${gateCount === 1 ? "gate" : "gates"}` : `${f.unresolved} of ${gateCount} gates open`}
               </TooltipTrigger>
               <TooltipContent side="bottom" className="max-w-sm text-meta">
-                A gate is a must-have that can rule TSI out on its own, like a license, a bond or a certification. A person passes or fails each one before the pursue decision.
+                A gate is a requirement that can make TSI not eligible. Examples: a license, a bond or a certification. A person passes or fails each one before the pursue decision.
               </TooltipContent>
             </Tooltip>
             {suggests && <span className="@max-3xl/page:hidden"> · {suggests}</span>}
@@ -559,7 +559,7 @@ export function RequirementsView({
             </Tooltip>
           )}
         </div>
-        {/* One line per file, with who confirmed its list; its "to confirm kind" filters to that file's rows the two reads differ on, and "Show every row" then to all of that file's rows. */}
+        {/* One line per file, with who confirmed its list; its "to confirm type" filters to that file's rows the two reads differ on, and "Show every row" then to all of that file's rows. */}
         <FileLists
           rfpId={rfpId}
           reads={data.reads}
@@ -590,10 +590,10 @@ export function RequirementsView({
                 {p.filter !== "artifacts" && (
                   <>
                     {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
-                    <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
+                    <FacetMenu name="Type" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
                     {/* D-297: whose gate a row is. Picking one puts the view back on All, so the two never contradict. */}
                     <FacetMenu name="Gate" value={p.gate} options={GATE_ORIGINS} labelFor={(v) => GATE_ORIGIN_WORDS[v as GateOrigin]} count={(v) => originCounts[v as GateOrigin]} onChange={(v) => void setP({ gate: v as GateOrigin | null, filter: v ? null : p.filter })} />
-                    <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
+                    <FacetMenu name="Requirement level" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
                     {owners.length > 0 && <FacetMenu name="Writer" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
                     {data.coverage?.at && (
                       <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
@@ -675,7 +675,7 @@ export function RequirementsView({
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
             {edit.moveRows && <MovePicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} move={edit.moveRows} unmove={edit.unmoveRows} onDone={() => setPicked(new Set())} />}
             {picked.size > 1 && edit.joinRows && <JoinPicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} join={edit.joinRows} unjoin={edit.unjoinRows} onDone={() => setPicked(new Set())} />}
-            {/* Mark as and How required lead on a narrow page, where the rest of the bar scrolls sideways. */}
+            {/* Mark as and Set requirement level lead on a narrow page, where the rest of the bar scrolls sideways. */}
             <span className="order-first shrink-0 @2xl:order-last">
               <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory }))} change={edit.kinds} setLevels={edit.levels} onDone={() => setPicked(new Set())} />
             </span>
@@ -709,24 +709,24 @@ export function RequirementsView({
                   />
                 </TableHead>
               )}
-              <TableHead className="w-[88px] @2xl:w-[76px]">Label</TableHead>
+              <TableHead className="w-[88px] @2xl:w-[76px]">No.</TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
               {varies.kind && (
                 <TableHead hide="2xl" className="w-[124px]" norm={norm.kind}>
-                  Kind
+                  Type
                 </TableHead>
               )}
               {varies.mandatory && (
-                <TableHead hide="2xl" className="w-[120px]" norm={norm.mandatory}>
-                  How required
+                <TableHead hide="2xl" className="w-[140px]" norm={norm.mandatory}>
+                  Requirement level
                 </TableHead>
               )}
               {varies.response && (
                 <TableHead hide="3xl" className={cn("w-[112px]", paged && "@5xl/page:hidden")} norm={norm.response}>
-                  Response
+                  Answer type
                 </TableHead>
               )}
-              {/* D-297: the verdict drops last, so the Gate column stays beside the file too, narrower, and Response gives way first. */}
+              {/* D-297: the verdict drops last, so the Gate column stays beside the file too, narrower, and Answer type gives way first. */}
               <TableHead hide="2xl" className={cn("w-[236px]", paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
               {edit && (
                 // The detail holds the same acts, so a pane too narrow for the column drops it.
@@ -815,7 +815,7 @@ export function RequirementsView({
                       </span>
                       {/* Below @2xl the marker drops under the text rather than squeezing it. */}
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
-                      {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm kind</span>}
+                      {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm type</span>}
                       {r.gate && (
                         // A phone has it beside the label; the outer span keeps the viewport rule apart from the pane's.
                         <span className="contents max-sm:hidden">
@@ -946,7 +946,7 @@ function Detail({
   const heading = row.kind === "heading";
   // D-221: a lead-in prints as written and takes no answer, so it shows no response format, limit or answer slot.
   const lead = row.kind === "lead_in";
-  const meta = [heading ? null : label(row.mandatory), heading || lead ? null : responseWord(row.response), !lead && row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, !lead && row.slot ? `Answer slot ${row.slot}` : null, lead ? "Printed as written, no answer" : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
+  const meta = [heading ? null : label(row.mandatory), heading || lead ? null : responseWord(row.response), !lead && row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, !lead && row.slot ? `Answer slot ${row.slot}` : null, lead ? "Included word for word, no answer" : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
   return (
     <Dock
       label={`${row.label} detail`}
@@ -999,19 +999,19 @@ function Detail({
               {row.kind === "boilerplate" && row.kind_from ? (
                 // D-252: boilerplate carried from another RFP, where the reader would have sent the row to Draft.
                 <p>
-                  <b className="font-semibold text-gov-unverified">Confirm its kind.</b> Marked boilerplate because {row.kind_from}, but this RFP&apos;s read has it as {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}.{" "}
-                  {edit ? "Pick the one it is." : "It stays boilerplate, off the compliance matrix, until a writer picks its kind."}
+                  <b className="font-semibold text-gov-unverified">Confirm its type.</b> Marked boilerplate because {row.kind_from}, but this RFP&apos;s read has it as {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}.{" "}
+                  {edit ? "Choose the one it is." : "It stays boilerplate, off the compliance matrix, until a writer chooses its type."}
                 </p>
               ) : row.kind === "boilerplate" ? (
                 // D-208: only the check on boilerplate's own words leaves a boilerplate row marked (a split reads as a question).
                 <p>
-                  <b className="font-semibold text-gov-unverified">Confirm its kind.</b> It reads as boilerplate, but it tells the bidder what to do{obligationPhrase(row.text) ? <>: &ldquo;{obligationPhrase(row.text)!.replace(/[.!?]+$/, "")}&rdquo;</> : ""}.{" "}
-                  {edit ? "Pick the one it is, or tick its row and use Mark as for a question." : "It stays boilerplate, off the compliance matrix, until a writer picks its kind."}
+                  <b className="font-semibold text-gov-unverified">Confirm its type.</b> It reads as boilerplate, but it tells the bidder what to do{obligationPhrase(row.text) ? <>: &ldquo;{obligationPhrase(row.text)!.replace(/[.!?]+$/, "")}&rdquo;</> : ""}.{" "}
+                  {edit ? "Choose the one it is, or select its row and use Mark as for a question." : "It stays boilerplate, off the compliance matrix, until a writer chooses its type."}
                 </p>
               ) : (
               <p>
-                <b className="font-semibold text-gov-unverified">Confirm its kind.</b> The two reads of the RFP differ: one read this as {A_KIND[row.kind] ?? label(row.kind).toLowerCase()}, the other as{" "}
-                {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}. {edit ? "Pick the one it is, or tick its row and use Mark as for another kind." : `It stays ${A_KIND[row.kind] ?? label(row.kind).toLowerCase()} until a writer picks its kind.`}
+                <b className="font-semibold text-gov-unverified">Confirm its type.</b> The two reads of the RFP differ: one read this as {A_KIND[row.kind] ?? label(row.kind).toLowerCase()}, the other as{" "}
+                {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}. {edit ? "Choose the one it is, or select its row and use Mark as for another type." : `It stays ${A_KIND[row.kind] ?? label(row.kind).toLowerCase()} until a writer chooses its type.`}
               </p>
               )}
               {edit && <SettleKind rfpId={rfpId} row={row} change={edit.kinds} />}
@@ -1064,7 +1064,7 @@ function Detail({
               {g.decided_by && (
                 <>
                   {" "}
-                  Taken off by {g.decided_by}
+                  Removed as a gate by {g.decided_by}
                   {g.decided_at ? `, ${formatDateTime(g.decided_at, zone)}` : ""}.
                 </>
               )}
@@ -1242,7 +1242,7 @@ function SettleKind({ rfpId, row, change }: { rfpId: string; row: RequirementVie
     });
   };
   return (
-    <div role="group" aria-label="Settle the kind" className="flex flex-wrap items-center gap-2">
+    <div role="group" aria-label="Choose the type" className="flex flex-wrap items-center gap-2">
       <span className="text-muted-foreground">Is it</span>
       {choices.map((k) => (
         <Button key={k} type="button" size="sm" variant="outline" disabled={pending} onClick={() => pick(k)}>
@@ -1295,7 +1295,7 @@ function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; b
       <DropdownMenuContent align="end" className="w-auto min-w-44">
         {canSplit && <DropdownMenuItem onClick={() => onPick("split")}>Split…</DropdownMenuItem>}
         {canJoin && <DropdownMenuItem onClick={() => onPick("join")}>Join with next…</DropdownMenuItem>}
-        {prints && <DropdownMenuItem onClick={() => onPick(null)}>How it prints…</DropdownMenuItem>}
+        {prints && <DropdownMenuItem onClick={() => onPick(null)}>In the proposal…</DropdownMenuItem>}
         {/* D-270: the heading's whole section, as its detail's link sends it. */}
         {onSend && <DropdownMenuItem onClick={onSend}>Send this section to an expert…</DropdownMenuItem>}
       </DropdownMenuContent>

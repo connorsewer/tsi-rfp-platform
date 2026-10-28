@@ -175,9 +175,9 @@ export const requirementsPageView = defineView({
       columns: {
         label: { label: "No.", type: "id" },
         text: { label: "Requirement", type: "outside" },
-        kind: { label: "Kind", type: "state" },
-        mandatory: { label: "Mandatory", type: "state" },
-        response: { label: "Response", type: "state" },
+        kind: { label: "Type", type: "state" },
+        mandatory: { label: "Requirement level", type: "state" },
+        response: { label: "Answer type", type: "state" },
         gate: { label: "Gate", type: "state", at: ["gate", "decided"] },
         library: { label: "Library", type: "state" },
         owner: { label: "Owner", type: "text" },

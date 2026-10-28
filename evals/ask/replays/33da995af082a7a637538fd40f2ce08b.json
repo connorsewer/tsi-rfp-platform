@@ -1,0 +1,93 @@
+{
+ "key": "33da995af082a7a637538fd40f2ce08b",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_00a833808826c7bd006ae182c2a6e887d287adfeb553bd1940:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00a833808826c7bd006ae182c2a6e887d287adfeb553bd1940",
+     "reasoningEncryptedContent": "gAAAAABq4YLC9lrHrGYvAdwUFxHXCscHLfuSBnnM4TF2_OsQ5MY-lFZOA0Rm7LeOzjDeG3uvPRXo9HvjZ4RQoh3w-KdpeffLDCkg6sHfei5zLyvmgizBS4H1bXw9I5B7_Fo6qZOq_PPm7L8LQiadO_Z9MzvSlYFbJow2BpwDL2LIE8wiDNXOdrIKYrx0OKGOPkZQM8AEuR1pTq0H0IwHm3d4761pOprK-LPuTLjQDljxM3rnVXvT5mgXVUTnLIv9LEpXEsdeW3t81TVcGUcXrntAd4iyCcz_0VCrOC9fBS59gxmiRwP2RUgG1QavR_wyGdT2M8EGZaSL6ZGTq-Sdc6D7isuGB5-_Qlb_r9sS76P3CDfS2us4qRPIifoH1slZjET6KeMCQF9FzRU2edqlhKMau3CI_Qk4N4S3Q7rtoZyrZ28cqcBS1FAf5UrZXrQyL5QIZEz4Ett_VII_h_ux_uts2wEJGARZsm5aoDyskqsTFd9UanMcYtUQ3uHhmZPVG_-MhjNHZA-62N5RRxT2xs4UY3BGwFHVOKErKb-z-a_Du4tNTp_jowZXlmouMAefVOBXfOWZPD6bcOZrE9YeS30MnqtHoKtuFqJ6KN1tANmCmpxSgnkvjjLpsXZ-eGm2JSlpmNKPrkyDKPWy77gjlSOUR2LMjY7zt0ljPTQ6xjlZC_S4E6AUBMW64KjzkOiXs57vgfuSs-gCr14pGkmZgLnRcP2bC8o1G1TFxvSvWmIR8vK7cUG3ZlbEDNzM9Qjd-7EKWEiAGISPANuWJjkvEa66IWfUN-zMhzHPleThfeyfTxxKEEZts5yGhWLwCVPdcMzlYcajzGeTS15tx5ocxIkIjYL1pw4i62p2Br9c8hP-3GBip-ijazz2gTx8AnAXH5RXfgIufzI0Bp3vPWn0aU0cWz07CeWNSTGw1l5RZF7eoaZpHQMKbY92GCH_BvIoHG19ypCseNr3kdNcOgvSKJq67Yo01uAJA2P8PC8oiV9tdfjsCpGS7hRMmTI53pk6XIUV2obXDl9PPuJGPS-kv6w-JSs3aiufHjE2aTwPcPqDxZOhusqZR0jArpsnpnsrmW9PMN3RduyGhMPPOojKszjbYoXh1SQWHaQRFAI_833_pGNuhgxGzHHobCMs4mZU4axtDShflnzufBI7qV5qU32eeMq5-9LTRmE30fGHsElFbuL6u9V7dEwEJoCrI_6XcPQo7pGszbMe"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_00a833808826c7bd006ae182c2a6e887d287adfeb553bd1940:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00a833808826c7bd006ae182c2a6e887d287adfeb553bd1940",
+     "reasoningEncryptedContent": "gAAAAABq4YLCxWQAqpMvMqpByED9r6R8vLq12NBpFu83EC9OtVDgc3Tq6scsc3I-ZVLrZTt3jGhP7-QOXvP2Q5ykQLVi-FBv8YQPA7U18kymGaM5sCiz_RMJv66CrmoI1Kfvt7EnYgSgjws3Zuw0VLacq7tv8j48DN5p4dlushAXfldvaBcxaBpt__vq-IDQsoprdtwxZg1DB1V3CR42Mc76IYPjOaIFVExM51m293QdEUphEMSdyjo6OXxLrB0hl5vVIQgV2Bha48bt21b7-8WmDHGi7Lg2sDARSP6cn28zM_8UryNvXuLPwGfzHuN5lp_BWyXRi67xrO0EdcKLscXRH_jr-LSCdRZGB67fV5U06bHfjBot_C_CicaaVSBkLTC5l8kt0xLo-jkBaKwtBB4TdAyj-pFzTd9C_BFbHxLmBqRaboWf7oxafjnLJ-AbiXo19xNgJ4wO-qQ71nbxREHmAe0e_4XrAjdJugXZ338nfaU5eeCSdIaBXu8MUOZ1pRewiot6yh8Sp3NazdHFI6NMjkw0PpU0F0zXYfhKNIQBfIBynKpBwdJD3A4L9MXrxXyBi1DMtKQMpQ-9i6xK3k5brZnKCcCi2pvh6C8yqiJYYXldMH9RHg-uFwiQocmCISsQnp351FcU9ttj1VwN9t_-L8GvsaxjAdDkgyU8bJr-e7stFqt8B3BXVT7EHNN0jevkiGYSm8BHF5Aoc34KZkMjpW1ZaqHvKrNY4Kr9uPLNSKojR36wHTci1XeCCcf3I7rZP8WtWl-Hk1F7asdS6tdIc8SuWg05q5plBZj-sbcvK3TvMRMyF829mFEEaw04lQwTAbrRV2cBfZ7cibEqBRYfrQ07qS_42sGB0RRcK_95FYIZxZCCAVdbDOYDUELGYkAgG6mH_3WlMAIxr8xjpnty-8twcTcmmnUGyuaRsYuTMuAp2GF9ZkAqrGcVh6yBy1e2nGfrX5GqU1yVJ_bPEjgRx0qQE1mF6E_4sSof-MkQhC3sooDsrPwEE4qwbx9CU6X_VjunMbhAEJstyEF-ukfk-DGXuq4jsDB7RZNncUIz_vAtzdcQuCON7lfbOvAsocYeE_lbfNxKp4qlog986Cn5kKaauC1iGcSIFUDeyR-JQWXzBp2Q6V59ssE7EP15WJf2bppTz3oUvz0qB5ERTpJISbK7BRfqxI2zFqtGCcSMFBs74PjcmYgeBar4-fK-AMSAkkQ7xIN246YA-eWtlQDW135K8N3kc5g2EXGo_wo1bHg_cHuTuN1h8i9qr6hiXVLp8MuujVBsSRSuYTwUL2sqwrw01u-r4iv4uZxTyLlBnyDPSIOEPMpp3dYOIZWaa_O43qz3kEmLoQT5t0jscCim2zBhM3NEeOpl_0SaaR4DfT6DIQCnUQFyqPTY8QuGNPI97OdA_-yjmhaiDnUioeVprmHMRaSvm8a_uGYVI4l74lmCm55sB6L-YWRSdaFi5uyImhTNTZjYRbDR-hAUwTUWuw82QXlHLKXQkjBLpvkWSLArwDBJmEaWURHym6vcs-zt5Si4agqx3iU5E5GXvYhGWgTlOkPfMAR_vlHaKzbuUWAM7kpvFJuUiEs_K9t2FlIjjzZ6hJosw144eOv9lPKGxjDw3a-txlGZWitu7PHqGYTYmuVd7LCFMSddwCQSZVbVIlXRaCsJyEbjR_TsRQqujbrjdRMxrtvy0ahWEASWO-wh5zzBRbArONviKOVTimpk0Dt-uu5q"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00a833808826c7bd006ae182c2e97887d28f7a3bbf50db285b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00a833808826c7bd006ae182c2e97887d28f7a3bbf50db285b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00a833808826c7bd006ae182c2e97887d28f7a3bbf50db285b",
+   "delta": "The list covers work needing attention, not the item waiting on SGI or the 11 acts already done. [[/today]][[/today?view=waiting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00a833808826c7bd006ae182c2e97887d28f7a3bbf50db285b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00a833808826c7bd006ae182c2e97887d28f7a3bbf50db285b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8803,
+     "noCache": 3,
+     "cacheRead": 8519,
+     "cacheWrite": 281
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 39,
+     "reasoning": 25
+    },
+    "raw": {
+     "input_tokens": 8803,
+     "input_tokens_details": {
+      "cache_write_tokens": 281,
+      "cached_tokens": 8519
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 25
+     },
+     "total_tokens": 8867
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00a833808826c7bd006ae182c160dc87d2bd8716db2bb28e91",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
