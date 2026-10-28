@@ -287,6 +287,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-312 | 2026-10-27 | A section with nothing to decide goes to an expert as one gate row | here | Amends D-270 |
 | D-313 | 2026-10-27 | Move under…: picked rows move under a heading earlier or later in the list | here | Amends D-174 |
 | D-314 | 2026-10-28 | The Staffing category reads "HR and staffing" | here | Follows D-209 |
+| D-330 | 2026-10-28 | Ask's page button names the card it shows, and Ask can name a card | here | Follows D-272 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1984,3 +1985,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** New act `requirement_set_levels` (show: Ask puts it on a card a person presses, since it moves what blocks Submit; Undo this turn reverses it; S2-135, red team R-303). Each row's change is its own `requirement.edited` event, as one Edit makes, so a re-read keeps it; Undo appends events and never clears the record of who set it.
 - No migration, no schema change, no new event type.
 - `src/lib/extract/{edit.ts,requirement-actions.ts,requirement-previews.ts}`, `src/components/extract/{requirement-edit.tsx,requirements-view.tsx}`, `src/app/rfps/[rfp_id]/requirements/`, `src/lib/tour/help.ts` and their tests.
+
+## D-330 · 2026-10-28 · Ask's page button names the card it shows, and Ask can name a card
+- **Why.** Nikki's note (Oakland CC, Plan & assign): Ask's "Open Plan & assign" did nothing on the page she was on. #824 made the button light a row, a `#` card or the page's main act; two of its buttons could still both read "Show on Plan & assign", and Ask had no way to name a card. Connor: "let's build those two" (28 Oct).
+- **Ask names a card.** `page_open` takes `card`: a card's title as its heading shows it ("Set the support tier", "Milestones"), for when no row fits. The button lights the card whose heading reads that title, letter case and spacing aside. A page link to The RFP keeps its `#` last, after the `rfp=1` the panel opens on. The manual's line says to pass the row, or the card when no row fits.
+- **The button's words.** On the page it names: "Show the <card> card" for a card (by title, by `#`, or the page's main act), "Show the row" for a row, and "Show on <page>" with neither. On another page: "Open the <card> card on <page>", or "Open <page>". A card Ask named that the page doesn't show says "The <card> card is not on this page now."
+- **Ask.** The tool's words and the manual change, so every replay key moves and all are re-recorded (key mover). New scenario S2-136. No act, no migration, schema, enum or contracts change.
+- `src/lib/ask/{tools,manual}.ts`, `src/lib/ask/eval/{scenario,checks}.ts`, `src/components/ask/{land.ts,turn-view.tsx}`, `evals/ask/scenarios/S2-136.json` and their tests.

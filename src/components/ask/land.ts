@@ -38,8 +38,30 @@ export const rowOf = (id: string): HTMLElement | null => shownIn(`[data-row="${C
 /** A card a link names by its heading's id: only a card that heading labels, never any element that has the id. */
 const cardOf = (id: string): HTMLElement | null => shownIn(`[aria-labelledby="${CSS.escape(id)}"]`);
 
-/** What an id names on the page: the row marked with it, or the card whose heading has it. */
-const spotOf = (id: string) => rowOf(id) ?? cardOf(id);
+/** A card Ask names by its title (D-330), as a spot `land` and `landAfter` take beside row and heading ids. */
+const TITLED = "card:";
+export const titledSpot = (title: string) => `${TITLED}${title}`;
+
+const plain = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+
+/** The card on screen whose heading reads the title, letter case and spacing aside. */
+function cardTitled(title: string): HTMLElement | null {
+  const want = plain(title);
+  return [...document.querySelectorAll<HTMLElement>("[aria-labelledby]")].find((el) => el.getClientRects().length > 0 && plain(document.getElementById(el.getAttribute("aria-labelledby")!)?.textContent) === want) ?? null;
+}
+
+/** What a spot names on the page: a card by its title, or the row marked with the id, or the card whose heading has it. */
+const spotOf = (spot: string) => (spot.startsWith(TITLED) ? cardTitled(spot.slice(TITLED.length)) : (rowOf(spot) ?? cardOf(spot)));
+
+/** The heading a card shows, for the button that lights it. */
+const headingOf = (card: HTMLElement) => document.getElementById(card.getAttribute("aria-labelledby") ?? "")?.textContent?.trim() || null;
+
+/** The card a press on this page would light, by its heading: the one a spot names, or with none, the page's main act. Null for a row or a card not shown. */
+export function cardShown(spot: string | null): string | null {
+  if (spot && rowOf(spot)) return null;
+  const card = spot ? spotOf(spot) : shownIn("[data-main-act]");
+  return card?.hasAttribute("aria-labelledby") ? headingOf(card) : null;
+}
 
 let shimmering = false;
 let held: HTMLElement[] = [];

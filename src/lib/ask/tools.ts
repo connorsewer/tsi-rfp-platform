@@ -146,20 +146,30 @@ export function askTools(ctx: ToolContext): ToolSet {
   // Ask never moves the page. This puts "Open <page>" under the answer for the person to press.
   const page_open = tool({
     description:
-      "Put a button under your answer that opens a page in this app when the person presses it, named by the page's title, and lights a row there. Use it when they ask where something is, and after a refusal for the page where the change is made. It never moves the page itself and changes nothing.",
+      "Put a button under your answer that opens a page in this app when the person presses it, named by the page's title, and lights a row or a card there. Use it when they ask where something is, and after a refusal for the page where the change is made. It never moves the page itself and changes nothing.",
     inputSchema: z.object({
       path: AppPath,
       row: z.string().max(200).optional().describe("The id of the row to light when the person presses the button, from an earlier result."),
+      card: z
+        .string()
+        .max(120)
+        .optional()
+        .describe("When no row fits: the title of the card to light on that page, word for word as its heading shows it (a card is a box with a heading, such as \"Set the support tier\" or \"Milestones\"), from the app's help or the page."),
     }),
-    execute: async ({ path, row }) => {
+    execute: async ({ path, row, card }) => {
       // The panel's own rule for a link: a path on this site, never `//` or `/\` to another.
       if (!appHref(path)) return failed("Only pages in this app can be opened.", "Name the page by its path, starting with /.");
       const pathname = pathOf(path);
       const hit = viewAt(pathname, views);
       if (!hit) return failed(`There's no page at ${pathname}.`, "Open a page from the manual's list, with real ids from an earlier result.");
-      // "The RFP" is the panel an RFP's header opens: its own address lands on the RFP's stage, and `rfp=1` opens the panel there.
-      if (hit.view.route === "/rfps/[rfp_id]" && !/[?&]rfp=/.test(path)) return { ok: true as const, path: `${path}${path.includes("?") ? "&" : "?"}rfp=1`, page: hit.view.title, row: row ?? null };
-      return { ok: true as const, path, page: hit.view.title, row: row ?? null };
+      const shown = { page: hit.view.title, row: row ?? null, card: card?.trim() || null };
+      // "The RFP" is the panel an RFP's header opens: its own address lands on the RFP's stage, and `rfp=1` opens the panel there, ahead of any `#`.
+      if (hit.view.route === "/rfps/[rfp_id]" && !/[?&]rfp=/.test(path)) {
+        const at = path.indexOf("#");
+        const [base, hash] = at < 0 ? [path, ""] : [path.slice(0, at), path.slice(at)];
+        return { ok: true as const, path: `${base}${base.includes("?") ? "&" : "?"}rfp=1${hash}`, ...shown };
+      }
+      return { ok: true as const, path, ...shown };
     },
   });
 
