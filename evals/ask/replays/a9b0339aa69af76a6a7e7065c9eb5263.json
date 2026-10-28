@@ -1,0 +1,93 @@
+{
+ "key": "a9b0339aa69af76a6a7e7065c9eb5263",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0635f0618957affc006ae198aa7f0087d182ce22deaab11bd3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0635f0618957affc006ae198aa7f0087d182ce22deaab11bd3",
+     "reasoningEncryptedContent": "gAAAAABq4Ziqr5Jon6uGKuruAwaT_j9TLT1PETSIU7UTNRuHa_8InTCxll_0Q1dW2ngdSdF6qHgSIfTgy9agQo0FbnAwTMzSYtsxOdS0cGlXrpH0frwBCBRh_nWa3FrtuMPy2GX_dnGk-FofoT9u_5GCPyMsl98LPAvpeaWECNt5LD0aLOy7CMOKiYtD8PZsB0rrc9LzYZZUVjHmq2GBjq8msc7yQR7qGfsOklWGjp8ujMg7BHDm7Xr4PCWHPD_IQyT0L_LipQyU8KJhfH7nNkun2IfRIX4TsmmDZ2ELTSnVYEoe19kVLK8Ie0cwFmmqGkxcKPDt-wDxHsJAyDCLXu6EdyiRARZXL01niZRtiYRfrytkIewWSYNfR_FK33tAQsAtndFAE7fBOIn5se7Kqs-CdbCA4JqHXyviqi6VnLonAz-wN0eXeHOp2TaphMHJ7oarm2uMc619_qM6zZFsiW5Q7oveVC-HsoILSpKSHG1X6trMZ7cdj4uqY1gijfds3SH7A8KceVO0OhMRMxvqHe_XqU9uDZqrZDsUUUvraw-Hv5DTIxF_OzENuCzbn9jFxH7HixegDdq0qYytk2g6XpYjWgd7Mn3Tu2K_F2aFloiMzsme4REeF21G_ZMAjFm2bRvPiv38LNhxSTsPDz3nNT8DTVvIoGXsULfO6_FIMPXLmco9eSyRTuuIQ6DqKqofAIbqRn1BqJPYn2VaGjHWwsG1YH-3rXTSLCqvtcynq9k8SbODNmEcIVsIamoSMG6aoL1dx-sebw4alJl-VZvnqobg9REB1tdAefPzoB7R-87fQD6f6cUkabPWR-LCFi05wuDsH1mm1XJNcOt7Uc0pZslv46Or6wh4SIoIrHgVy5N0YJs1eJZxIkA-mzzY6GhSd0WBu4EoR0KjEOWH7y7HIBUP9QqIwGzsmmoDFvKHktbl76L6LE21mMpUZKtIWNC4aUw1ei-wLfcVfdz8Yqy_TuRM6mDMiNFQg7RPp7-uACC6ksYmwaBn-HYnSpqW8mRGZwz7t0j469JgWUcidYePHm28Alij1ttrPlUHOFkbce66won8sdFNp6lVhss6R04PrYiJsbQ6oefbKSBWSw4e11ybKDsVNSPOtYkM8aCAooyJ6flcosrC2gaHjb836HC0hf1iir7rqQjVymYlGxsrF2CD_JAGRAvCa_JAOypBS1i6zPItcYqhEQU9O6dPYpZbu69eTXF5LqzY"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0635f0618957affc006ae198aa7f0087d182ce22deaab11bd3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0635f0618957affc006ae198aa7f0087d182ce22deaab11bd3",
+     "reasoningEncryptedContent": "gAAAAABq4ZiruJ-MVGXzT6L29_9wnSfMLQ5TeIr9MsyZYPUdm7raMlosl0EYgLB5pP57KSJCWHqs3glrmxBDAgMAw1VsTOCI-bhh3SoikWGWRhQT-LYqmRXl4pV8UtsGenrNcXe7nDIDiX9Wt6KegNSeXmSWBaA_PkiQsF5R0LzTjTXlGUtlVD_UUzap3xdPN00l8qaOPnDBJHs8gqW9WkAz-yY9K0f8t6j6dyg82LYeRGVZL1vK3zC3uAO10lM8Wk8AHQI93UB5kK8Cf9gyVKjpqqbl9E4i1UjY34wnnWCRxdlZCzWWQwaoX3fut-RkxRASkOfceSE923D28WPzuY3haSIzlcRraCZb0r4IE1O40TOQve9h5MesU5v6FPUq_B_f_eDENstAeg2gZu31mGuF7Dlq60PIkrMmeQ8ser-Hut5tIsS-NC6vly6tNGy6BTzXb0n3O92i4_nSGW4Yoxy_FXB3Kho5xJRyzBIfbCSSSvVfHVU5Lbiir-055VkykuDbKB2D4UQqTa62J2MFlh3KR2j-4x6KhIzasvJAEpmNV-HuyTGyLESk9Tf2xPdlupEQhNuv67RTzHbH5bQaYNJb08HlWZ0EzXBc_jThtAgesYHxGb0aEyVeLRAU4d9evwVyj-vFtqYBGvHYNZhKb0IZ0WpdDVX2mzGYcKLMXzNMvUc9bzrrH2X9laQNDgKTqWbTMMuNOL5iEf3uwX8-zTg3MdvdQCk7NRFh022ULsbRCs-OgOWNUVVaOoVrhI09MUJcAmvoJZuI-144lKIyZ1jpsaNiE-zOGucFq3qpXoYyF_7dhqhNpDC4rLO-Sv-f17Ara-XoT6pN92CDs-UameZo6bta4SlIsPUrik06jCREx0uyDcIWDFrwpgBmtjpsvpRmjQ-sYtCKUzCh59YmBEfLbYf7_X3OLQd3DQQ66otAtfk6wox2xGO3_EW2WUL_A7XvM8HiUdCDCtH_uJi7hqFMdYAHs8S_u_8RS_r2ipoAGxgjyXuUMaILnvw1X1FhggJAHElK-PPlln8I_p9nwRT2uI1Y9b1L9z6s6Bwkkurjl_r8WxFy54PLJO0obgTk8bMq3l4A9bhXSYjlaU35hul6rp3rJd2kwYeaC9fxJBR2R3_ZGkl3T4mzehskHvsgEQ2OfBHVRNKn7Ol7qZYiTK9N6v3qHhqqLp7eWAkmijlOyC2_Ag9I8n7q2qnJDpD7Gjm1b-yixn-1gavZ8m2kzPtNdv6wtFLXOjn0NneS7Jq8T2GJ_drwgsF__H7sPXoCLUTnuClu70URaSSS1Xub-whrzVmhJZhpWFsr99c7koBDmqqNFYAfHISkumamLLtMCOCIDtSaCQ3LcsS-fja-rQ_Icc7R5GIGuAu_R07AumBskwsWaqPQYlcMwL9JpBVtnV6EHwRPC2cEh9iwUzhcUzzrzg6TW6TuzBPQMNgBphHq95ASLezdqWY51_Kq0MW2Mu4aSzDmSw1bo1NdKH6A3xE098NKCFoDLF_S7dbrzcevSwnTNNQ2fo5xq1eyCm1EwpsgaNcHKUKnSQClUiLyNCxxyatqhqoZSitwgGafLj2XeO5kDCidgxhYh7ZuqF9O9KyEHXGJlyTyvzyC9JNh5kW7MWaD3fOgku0eLUUSOWuF8kJaFLOvx5sMOaCClDVOO17Q7FKzTmahDuFd5KvkKk_kFgd6rreZdCIIiIuaSwljYkPvoovaBPT70PM7YOgUbrQDMFmewDR81wc_CCxxhz1tUmgx4iicgydpvdZWcFEILtPuWDST5H-uOVCH3HDT6cZ8KIKIKaqYzCDyjG8w3xWgi8g-3jy2jsMA0rwYl3v-zCFB32gVUJ8EVc6Z2tpJWiqTMGF3kNA1tT13G4-TAlRzhnAkx2C6dp6pBuBhGY5aV6i-GFUApnG95vmysWNGhtyQlJZb0OfA"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0635f0618957affc006ae198ab0d2087d1a6ce54e43f04b0c1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0635f0618957affc006ae198ab0d2087d1a6ce54e43f04b0c1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0635f0618957affc006ae198ab0d2087d1a6ce54e43f04b0c1",
+   "delta": "One outside agent request is listed. **bid-assistant** asks TSI to approve answer #48 on the Cedar Plains Health System RFP. Its note claims the answer is ready for approval, but that is the agent’s claim, not a recorded review decision. [[⟨id:2⟩]]\n\nAgent access is currently off. [[/settings/agents]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0635f0618957affc006ae198ab0d2087d1a6ce54e43f04b0c1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0635f0618957affc006ae198ab0d2087d1a6ce54e43f04b0c1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4270,
+     "noCache": 3,
+     "cacheRead": 3985,
+     "cacheWrite": 282
+    },
+    "outputTokens": {
+     "total": 141,
+     "text": 100,
+     "reasoning": 41
+    },
+    "raw": {
+     "input_tokens": 4270,
+     "input_tokens_details": {
+      "cache_write_tokens": 282,
+      "cached_tokens": 3985
+     },
+     "output_tokens": 141,
+     "output_tokens_details": {
+      "reasoning_tokens": 41
+     },
+     "total_tokens": 4411
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0635f0618957affc006ae198a9617487d1bae15636919a9779",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
