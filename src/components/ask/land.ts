@@ -29,17 +29,14 @@ const KEEP_MS = 30 * 60_000;
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** The row a page marks with this id: the one drawn on screen when a page draws it twice (a list and a table). */
-export function rowOf(id: string): HTMLElement | null {
-  return [...document.querySelectorAll<HTMLElement>(`[data-row="${CSS.escape(id)}"]`)].find((el) => el.getClientRects().length > 0) ?? null;
-}
+/** The first element matching on screen: the one drawn when a page draws it twice (a list and a table). */
+const shownIn = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)].find((el) => el.getClientRects().length > 0) ?? null;
 
-/** A card a link names by its heading's id: the card the heading labels, else the element itself. */
-function cardOf(id: string): HTMLElement | null {
-  const el = document.getElementById(id);
-  if (!el || !el.getClientRects().length) return null;
-  return el.closest<HTMLElement>(`[aria-labelledby="${CSS.escape(id)}"]`) ?? el;
-}
+/** The row a page marks with this id. */
+export const rowOf = (id: string): HTMLElement | null => shownIn(`[data-row="${CSS.escape(id)}"]`);
+
+/** A card a link names by its heading's id: only a card that heading labels, never any element that has the id. */
+const cardOf = (id: string): HTMLElement | null => shownIn(`[aria-labelledby="${CSS.escape(id)}"]`);
 
 /** What an id names on the page: the row marked with it, or the card whose heading has it. */
 const spotOf = (id: string) => rowOf(id) ?? cardOf(id);
@@ -85,15 +82,17 @@ function whenMounted(id: string, then: (el: HTMLElement) => void, missed: () => 
   return () => cancelAnimationFrame(frame);
 }
 
-/** A press lights its row on this page: brought into view if it isn't, then the fade. */
+/** A press lights its row on this page: brought into view if it isn't, then the fade. A row or card that never shows lights the page's main act instead, so the press is never nothing. */
 export function land(id: string) {
-  whenMounted(id, (el) => {
-    scrollTo(el);
-    fade(el);
-  });
+  whenMounted(
+    id,
+    (el) => {
+      scrollTo(el);
+      fade(el);
+    },
+    landMain,
+  );
 }
-
-const shownIn = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)].find((el) => el.getClientRects().length > 0);
 
 /**
  * A press on the page the person is on that names no row or card: the page's main act (the first card shown

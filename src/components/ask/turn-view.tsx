@@ -591,6 +591,15 @@ function placeOf(pathname: string, search: string): string {
   return `${pathname}${q ? `?${q}` : ""}`;
 }
 
+/** The card a link names after `#`, as the page spells the id. */
+function hashOf(url: URL): string {
+  try {
+    return decodeURIComponent(url.hash.slice(1));
+  } catch {
+    return url.hash.slice(1);
+  }
+}
+
 /**
  * The page Ask pointed at, for the person to press. The conversation stays open beside it.
  * The press lights the row Ask named, or the card its link names by `#`, once the page is there.
@@ -604,7 +613,7 @@ function OpenLink({ href, page, row }: { href: string; page: string; row: string
   const search = useSearchParams();
   const url = new URL(href, "http://app.local");
   const here = placeOf(pathname, search.toString()) === placeOf(url.pathname, url.search);
-  const spot = row ?? (url.hash.slice(1) || null);
+  const spot = row ?? (hashOf(url) || null);
   if (here)
     return (
       <Button size="sm" variant="outline" onClick={() => (spot ? land(spot) : landMain())} className="self-start">
