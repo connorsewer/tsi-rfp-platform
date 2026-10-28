@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Children, createContext, forwardRef, Fragment, isValidElement, useCallback, useContext, useLayoutEffect, useRef, useState, type KeyboardEventHandler, type ReactNode } from "react";
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { cn } from "@/lib/utils";
@@ -193,7 +193,7 @@ export const FindField = forwardRef<
     <label
       data-shrink
       className={cn(
-        "flex h-(--control-h) items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus",
+        "flex h-(--control-h) pointer-coarse:h-11 items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus",
         fit === "row" ? "max-w-[280px] min-w-36 flex-1 @3xl/bar:ml-auto @max-xl/bar:max-w-none @max-xl/bar:min-w-24" : "w-full",
         className,
       )}
@@ -216,6 +216,17 @@ export const FindField = forwardRef<
         placeholder={placeholder}
         className="min-w-0 flex-1 bg-transparent text-table outline-none placeholder:text-tertiary [&::-webkit-search-cancel-button]:hidden"
       />
+      {value ? (
+        // A phone has no Escape key, so a field with words in it shows a clear button; on touch it is 44 px.
+        <button
+          type="button"
+          aria-label={`Clear ${label}`}
+          onClick={() => onChange(null)}
+          className="relative -mr-1 grid size-5 shrink-0 place-items-center rounded-xs text-tertiary hover:text-foreground focus-visible:focus-ring pointer-coarse:after:absolute pointer-coarse:after:-inset-3"
+        >
+          <X aria-hidden className="size-3.5" />
+        </button>
+      ) : null}
     </label>
   );
 });
