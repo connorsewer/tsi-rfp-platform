@@ -189,7 +189,7 @@ test("Ask's button to the page the person is on brings what it names into view",
 
   // Naming a row the page doesn't show now, it says so rather than lighting something else.
   await shows.nth(2).click();
-  await expect(page.getByText("It is not shown on this page now. If the list has a filter, clear it and press again.")).toBeVisible();
+  await expect(page.getByText("That row is not shown on this page. If the list has a filter, clear the filter and press the button again.")).toBeVisible();
 });
 
 test("on a phone, what Ask's button names comes into view above the Ask sheet", async ({ page }) => {
@@ -212,6 +212,17 @@ test("on a phone, what Ask's button names comes into view above the Ask sheet", 
     });
     expect(over).toBe(true);
   }).toPass();
+
+  // The room made at the page's foot goes once the sheet closes.
+  const lifted = await milestones.evaluate((h) => {
+    let p = h.parentElement;
+    while (p && !(getComputedStyle(p).overflowY === "auto" && p.scrollHeight > p.clientHeight)) p = p.parentElement;
+    p?.setAttribute("data-e2e-foot", "");
+    return p?.style.paddingBottom ?? null;
+  });
+  expect(lifted).toMatch(/px$/);
+  await page.getByRole("button", { name: "Close Ask" }).click();
+  await expect.poll(() => page.locator("[data-e2e-foot]").evaluate((p) => p.style.paddingBottom)).toBe("");
 });
 
 test.describe("a review link, signed out", () => {

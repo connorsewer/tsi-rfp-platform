@@ -593,7 +593,7 @@ function placeOf(pathname: string, search: string): string {
 }
 
 /** A row or card Ask named that this page doesn't show now, most often because a filter hides it. */
-const NOT_SHOWN = "It is not shown on this page now. If the list has a filter, clear it and press again.";
+const NOT_SHOWN = "That row is not shown on this page. If the list has a filter, clear the filter and press the button again.";
 
 /** The card a link names after `#`, as the page spells the id. */
 function hashOf(url: URL): string {
