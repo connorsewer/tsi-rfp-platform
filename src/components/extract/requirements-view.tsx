@@ -34,6 +34,7 @@ import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar"
 import { MatrixSwitchLine } from "@/components/matrix/matrix-switch-line";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { ROLE } from "@/lib/design/roles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArtifactRow } from "./artifact-row";
 import { CheckCoverageInMore, coverageWords, LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
@@ -207,7 +208,7 @@ function GateCell({ gate, narrow = false, usualClass }: { gate: RequirementView[
   // A suggestion a person took off is no longer a gate, so it carries no verdict chip: the words say what happened and who.
   if (gate.disposition === "not_a_gate")
     return (
-      <span className={cn("truncate text-muted-foreground", narrow && "text-meta max-sm:text-body")} title={gate.decided_by ? `Not a gate: taken off by ${gate.decided_by}` : "Not a gate"}>
+      <span className={cn("truncate text-muted-foreground", narrow && "text-meta")} title={gate.decided_by ? `Not a gate: taken off by ${gate.decided_by}` : "Not a gate"}>
         {gate.decided_by ? `Taken off by ${firstName(gate.decided_by)}` : "Not a gate"}
       </span>
     );
@@ -224,7 +225,7 @@ function GateCell({ gate, narrow = false, usualClass }: { gate: RequirementView[
   if (narrow)
     return (
       <span className="flex min-w-0 items-baseline gap-1.5">
-        <span className="shrink-0 text-meta text-muted-foreground max-sm:text-body">Open gate</span>
+        <span className="shrink-0 text-meta text-muted-foreground">Open gate</span>
         <GateBy gate={gate} />
       </span>
     );
@@ -522,7 +523,7 @@ export function RequirementsView({
       <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 @xl:px-7">
         {/* Rule 16: one count line. In a narrow pane it keeps the counts a reader acts on and folds the rest (the suggestion
             most open gates carry and the library coverage) into an info tip; Check library coverage moves to the toolbar's More. */}
-        <div className="flex flex-wrap items-center gap-x-1 gap-y-1 text-table text-muted-foreground tabular-nums @max-3xl/page:flex-nowrap">
+        <div className={cn(ROLE.count, "flex flex-wrap items-center gap-x-1 gap-y-1 @max-3xl/page:flex-nowrap")}>
           <span className="min-w-0">
             {/* Counts a reader acts on, in plain words. */}
             {f.requirements} requirements · {f.questions} to answer ·{" "}

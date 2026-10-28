@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { ExhibitView } from "@/lib/exhibits/read";
 import { cn } from "@/lib/utils";
+import { ROLE } from "@/lib/design/roles";
 import { RequirementFind, type QuestionOption } from "./requirement-find";
 import { useExhibitActs } from "./use-exhibit-acts";
 
@@ -100,7 +101,7 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
       ) : (
         <>
           <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @xl:px-7">
-            <p className="text-table text-muted-foreground tabular-nums">
+            <p className={ROLE.count}>
               <span className="text-foreground">{rows.length - answerOnly === 1 ? "1 exhibit" : `${rows.length - answerOnly} exhibits`}</span>
               {answerOnly > 0 && <> · {answerOnly === 1 ? "1 graphic only in an answer" : `${answerOnly} graphics only in answers`}</>}
               {loose > 0 && (

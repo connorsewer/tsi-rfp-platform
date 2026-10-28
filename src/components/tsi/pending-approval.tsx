@@ -27,13 +27,14 @@ export function PendingApproval({
     <Tip text={title}><Link
       href={href}
       className={cn(
-        // The shared ring, and a 24 px hit area (WCAG 2.5.8) around the one-line marker.
-        "relative inline-flex items-center gap-1 border-b border-dotted border-border-strong text-meta whitespace-nowrap text-muted-foreground outline-none after:absolute after:-inset-x-1 after:-inset-y-1 after:content-[''] hover:text-foreground focus-visible:focus-ring",
+        // The shared ring, and a 24 px hit area (WCAG 2.5.8) around the one-line marker; on a phone (meta 14) it wraps
+        // rather than run past the pane.
+        "relative inline-flex max-w-full items-center gap-1 border-b border-dotted border-border-strong text-meta whitespace-nowrap text-muted-foreground max-sm:whitespace-normal outline-none after:absolute after:-inset-x-1 after:-inset-y-1 after:content-[''] hover:text-foreground focus-visible:focus-ring",
         className,
       )}
     >
       <Scale aria-hidden className="size-3.5 shrink-0" />
-      {text}
+      <span className="min-w-0">{text}</span>
     </Link></Tip>
   );
 }

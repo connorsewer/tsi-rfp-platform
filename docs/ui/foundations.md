@@ -147,26 +147,26 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 |---|---|
 | text-label-xs | `12px` |
 | text-label-xs--line-height | `16px` |
-| text-meta | `13px` |
-| text-meta--line-height | `18px` |
-| text-control | `13px` |
-| text-control--line-height | `18px` |
-| text-table | `14px` |
-| text-table--line-height | `20px` |
-| text-body | `14px` |
-| text-body--line-height | `20px` |
+| text-meta | `var(--phone-meta, 13px)` |
+| text-meta--line-height | `var(--phone-meta-lh, 18px)` |
+| text-control | `var(--phone-control, 13px)` |
+| text-control--line-height | `var(--phone-control-lh, 18px)` |
+| text-table | `var(--phone-content, 14px)` |
+| text-table--line-height | `var(--phone-content-lh, 20px)` |
+| text-body | `var(--phone-content, 14px)` |
+| text-body--line-height | `var(--phone-content-lh, 20px)` |
 | text-reading | `15px` |
 | text-reading--line-height | `24px` |
-| text-title-sm | `16px` |
-| text-title-sm--line-height | `22px` |
+| text-title-sm | `var(--phone-section, 16px)` |
+| text-title-sm--line-height | `var(--phone-section-lh, 22px)` |
 | text-title | `18px` |
 | text-title--line-height | `24px` |
 | text-title--letter-spacing | `-0.005em` |
 | text-rfp-title | `22px` |
 | text-rfp-title--line-height | `28px` |
 | text-rfp-title--letter-spacing | `-0.01em` |
-| text-page-title | `28px` |
-| text-page-title--line-height | `34px` |
+| text-page-title | `var(--phone-page, 28px)` |
+| text-page-title--line-height | `var(--phone-page-lh, 34px)` |
 | text-page-title--letter-spacing | `-0.02em` |
 | text-figure | `28px` |
 | text-figure--line-height | `32px` |
@@ -183,6 +183,21 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 | text-figure-sm | `22px` |
 | text-figure-sm--line-height | `28px` |
 | text-figure-sm--letter-spacing | `-0.01em` |
+
+### Type on a phone (under 40rem)
+
+| Token | Value |
+|---|---|
+| phone-content | `15px` |
+| phone-content-lh | `22px` |
+| phone-control | `14px` |
+| phone-control-lh | `20px` |
+| phone-meta | `14px` |
+| phone-meta-lh | `20px` |
+| phone-section | `17px` |
+| phone-section-lh | `24px` |
+| phone-page | `26px` |
+| phone-page-lh | `32px` |
 
 ### Radius
 

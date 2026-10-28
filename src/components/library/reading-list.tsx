@@ -318,8 +318,9 @@ function ReadingRow({ row, index, total, itemIndex, measure, names, words, from,
         <div className="min-w-0">
           {/* A question cut at two lines shows whole in a tooltip (the preview and the page show it too). */}
           {row.title.length > 140 ? <Tip text={row.title}>{link}</Tip> : link}
+          {/* C7 (PR 6): the preview sits a step under the question, Literata at 14 (14 on a phone too, where the question is 15). */}
           {(row.snippet || row.opening) && (
-            <p className={cn("mt-1 line-clamp-2 max-w-[96ch] font-reading text-reading text-muted-foreground [[data-density=compact]_&]:line-clamp-1", previewing && "line-clamp-1")}>
+            <p className={cn("mt-1 line-clamp-2 max-w-[96ch] font-reading text-table leading-5.5 text-muted-foreground max-sm:text-meta max-sm:leading-5.5 [[data-density=compact]_&]:line-clamp-1", previewing && "line-clamp-1")}>
               {row.snippet ? (
                 <>
                   {row.near && <span className="font-sans text-meta text-tertiary">Some of the words · </span>}

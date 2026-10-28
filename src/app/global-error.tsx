@@ -24,7 +24,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
             <button
               type="button"
               onClick={() => (stale ? window.location.reload() : retry())}
-              className="inline-flex h-(--control-h) items-center rounded-sm bg-primary px-3 text-table font-medium text-primary-foreground outline-none focus-visible:focus-ring"
+              className="inline-flex h-(--control-h) items-center rounded-sm bg-primary px-3 text-control font-medium text-primary-foreground outline-none focus-visible:focus-ring"
             >
               {stale ? "Reload page" : "Try again"}
             </button>

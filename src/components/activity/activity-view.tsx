@@ -19,6 +19,7 @@ import type { ActivityRow, AiWorkRow } from "@/lib/activity/activity-view";
 import { ACTOR_KIND_LABEL, familyLabel } from "@/lib/activity/events";
 import { FindField, ListToolbar } from "@/components/tsi/list-toolbar";
 import { cn } from "@/lib/utils";
+import { ROLE } from "@/lib/design/roles";
 import { dayInZone } from "@/lib/time/zone";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
@@ -148,7 +149,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
       <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @xl:px-7">
         {/* The rule that makes the record worth trusting is said on the page, not on hover; in a narrow pane, where the count
             line must stay one line (rule 16), it and the fact-checker note fold into an info tip at its end. */}
-        <p className="flex min-w-0 items-center gap-x-1 text-table text-muted-foreground tabular-nums">
+        <p className={cn(ROLE.count, "flex min-w-0 items-center gap-x-1")}>
           <span className="min-w-0">
             <span className="text-foreground">
               {rows.length} {rows.length === 1 ? "event" : "events"}

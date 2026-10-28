@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { ROLE } from "@/lib/design/roles";
 import Link from "next/link";
 import type { LibraryHealth } from "@/lib/library/load";
 import { reviewCount, type LibraryReviewProgress } from "@/lib/library/progress";
@@ -35,7 +37,7 @@ export function HealthStrip({ health: h, progress, tail }: { health: LibraryHeal
     ) : null,
   ].filter(Boolean);
   return (
-    <div aria-label="Library health" className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-table text-muted-foreground tabular-nums">
+    <div aria-label="Library health" className={cn(ROLE.count, "flex flex-wrap items-baseline gap-x-1.5 gap-y-1")}>
       {parts.map((p, i) => (
         <span key={i} className="contents">
           {i > 0 && <span aria-hidden>·</span>}

@@ -3,6 +3,7 @@ import { PageHint } from "@/components/shell/page-hint";
 import { PlaceTile } from "@/components/shell/place-tile";
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { cn } from "@/lib/utils";
+import { ROLE } from "@/lib/design/roles";
 
 /**
  * One page frame, two widths (DESIGN.md rule 2): `full` for tables, dashboards and read-and-act
@@ -75,7 +76,7 @@ export function PageHeader({
           {tile && <PlaceTile />}
           <div className="flex min-w-0 flex-col gap-0.5">
             <h1 className={cn("font-semibold text-balance", small ? "text-title-sm" : "text-page-title")}>{title}</h1>
-            {meta && <p className="text-table text-muted-foreground tabular-nums">{meta}</p>}
+            {meta && <p className={ROLE.count}>{meta}</p>}
           </div>
         </div>
         {primary ? (
