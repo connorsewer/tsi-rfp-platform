@@ -333,7 +333,8 @@
   --accent-foreground: var(--text);
   --destructive: var(--gov-contradicts);
   --border: oklch(0.905 0.007 257);
-  --input: var(--border-strong);
+  /* A control's edge needs 3:1 on every surface it sits on (WCAG 1.4.11); border-strong is for rules. */
+  --input: oklch(0.62 0.015 257);
   --ring: var(--focus);
   --radius: 12px;
   --chart-1: var(--ink);
@@ -442,8 +443,8 @@
   --surface-selected: var(--blue-50);
   --border: var(--gray-200);
   --border-strong: var(--gray-300);
-  /* S-16: a control's edge needs 3:1 on the card (WCAG 1.4.11); border-strong (1.6:1) is for rules, so fields, radios and checkboxes draw with this. */
-  --input: var(--gray-400);
+  /* S-16: a control's edge needs 3:1 on every surface it sits on (WCAG 1.4.11); border-strong (1.6:1) is for rules, so fields, radios and checkboxes draw with this. */
+  --input: oklch(0.54 0.016 257);
   /* APCA, not only WCAG 2: secondary Lc 70 and tertiary Lc 52 on the panel, where 0.75 and 0.66 read faint (D-292). */
   --text: oklch(0.94 0.005 257);
   --text-secondary: oklch(0.82 0.012 257);

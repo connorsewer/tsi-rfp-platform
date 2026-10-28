@@ -525,18 +525,12 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     </ul>
                     <p className="mt-1.5">
                       Nothing to send for these. They stay under{" "}
-                      <TextLink href={`/rfps/${rfp_id}/requirements?filter=artifacts`}>Forms and exhibits</TextLink>, where you can take one off the list.
+                      <TextLink inline href={`/rfps/${rfp_id}/requirements?filter=artifacts`}>Forms and exhibits</TextLink>, where you can take one off the list.
                     </p>
                   </details>
                 )}
               </>
           </Card>}
-          {!showForms && (
-            <p className="text-table text-pretty text-muted-foreground @4xl:order-last">
-              Extraction found no named forms. Signature, copy count and seal requirements are written down on the kick-off call; TSI&rsquo;s own files are on <TextLink href={`/rfps/${rfp_id}/exhibits`}>Exhibits</TextLink>.
-            </p>
-          )}
-
           <Card id="timeline-h" title="Milestones" meta={milestones.length} bodyClassName="px-4 py-2">
             <ol className="flex flex-col text-table">
               {milestones.map((m) => (
@@ -559,6 +553,11 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               ))}
             </ol>
           </Card>
+          {!showForms && (
+            <p className="text-table text-pretty text-muted-foreground">
+              Extraction found no named forms. Signature, copy count and seal requirements are written down on the kick-off call; TSI&rsquo;s own files are on <TextLink inline href={`/rfps/${rfp_id}/exhibits`}>Exhibits</TextLink>.
+            </p>
+          )}
           </div>
         </>
       )}

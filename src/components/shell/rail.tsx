@@ -121,7 +121,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
                       aria-label={narrow ? `${item.label}${showCount ? `, ${count}` : ""}` : undefined}
                       className={cn(
                         "flex h-8 items-center gap-2 rounded-sm px-1.5 text-control text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
-                        active && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface",
+                        active && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface forced-colors:outline forced-colors:outline-1",
                         narrow && "justify-center px-0",
                       )}
                     >
@@ -290,7 +290,7 @@ function RailRow({
         aria-label={[name, meta, waiting && WAITING_WORDS].filter(Boolean).join(", ")}
         className={cn(
           "flex h-8 items-center gap-2 rounded-sm px-1.5 text-control text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
-          current && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface",
+          current && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface forced-colors:outline forced-colors:outline-1",
         )}
       >
         <span aria-hidden className="grid size-4 shrink-0 place-items-center">

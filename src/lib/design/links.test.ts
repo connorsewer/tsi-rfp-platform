@@ -51,6 +51,24 @@ describe("links", () => {
     expect(offenders).toEqual([]);
   });
 
+  // axe's link-in-text-block only sees the pages the e2e run opens; this reads the source. A TextLink with words of the
+  // sentence right before it ("are on <TextLink") or right after it ("</TextLink>, where") is in a sentence, so it says `inline`.
+  it("marks a TextLink inside a sentence inline", () => {
+    const offenders: string[] = [];
+    for (const path of sources(src)) {
+      if (!path.endsWith(".tsx")) continue;
+      const text = readFileSync(path, "utf8");
+      for (const m of text.matchAll(/<TextLink\b((?:=>|[^>])*)>[\s\S]*?<\/TextLink>/g)) {
+        if (/\binline\b/.test(m[1])) continue;
+        const before = text.slice(Math.max(0, m.index - 40), m.index);
+        const after = text.slice(m.index + m[0].length, m.index + m[0].length + 3);
+        const inSentence = (/(?:[A-Za-z,]|&\w+;) $/.test(before) && !/\breturn $/.test(before)) || /^[,.;]? [a-z]/.test(after);
+        if (inSentence) offenders.push(`${path.slice(src.length + 1)}:${text.slice(0, m.index).split("\n").length}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it("keeps the Ask window's list to files that still need it", () => {
     const stale = [...ASK_PENDING].filter((file) => !HAND_WRITTEN.test(readFileSync(join(src, file), "utf8")));
     expect(stale).toEqual([]);

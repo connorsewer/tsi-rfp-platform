@@ -79,12 +79,15 @@ export function PageHeader({
             {meta && <p className={ROLE.count}>{meta}</p>}
           </div>
         </div>
-        {primary ? (
-          <>
-            <div className="order-3 shrink-0">{primary}</div>
-            {/* `ml-auto`: wide, the More menu and the secondary sit beside the primary at the row's end, not mid-row. */}
-            {rest && <div className="order-2 ml-auto flex flex-wrap items-center gap-2 @max-md:order-4 @max-md:basis-full">{rest}</div>}
-          </>
+        {primary && rest ? (
+          // The More menu and the secondary come before the primary in the source as on screen, so Tab runs left to right;
+          // narrow, the three wrap together under the title. `ml-auto` keeps them at the row's end when wide.
+          <div className="ml-auto flex flex-wrap items-center gap-2 @max-md:basis-full">
+            {rest}
+            <div className="shrink-0">{primary}</div>
+          </div>
+        ) : primary ? (
+          <div className="shrink-0">{primary}</div>
         ) : (
           rest && <div className="flex shrink-0 flex-wrap items-center gap-2">{rest}</div>
         )}

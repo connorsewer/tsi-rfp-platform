@@ -602,7 +602,7 @@ export function EntryNotices({
         <p>
           {replacedBy ? (
             <>
-              Replaced by <TextLink href={`/content/${replacedBy.id}`}>{replacedBy.title}</TextLink>. Drafting uses that one.
+              Replaced by <TextLink inline href={`/content/${replacedBy.id}`}>{replacedBy.title}</TextLink>. Drafting uses that one.
             </>
           ) : item.metadata?.superseded_by ? (
             "A newer version of this document is in the library."

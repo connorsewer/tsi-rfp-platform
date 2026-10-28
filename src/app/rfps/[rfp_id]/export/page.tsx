@@ -292,7 +292,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             </ul>
             {questionnaires.length === 0 && !closed && (
               <Quiet>
-                No questionnaire in the package. If the buyer sent a response workbook, add it on <TextLink href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>.
+                No questionnaire in the package. If the buyer sent a response workbook, add it on <TextLink inline href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>.
               </Quiet>
             )}
           </Section>
