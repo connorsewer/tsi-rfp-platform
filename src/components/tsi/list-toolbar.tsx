@@ -89,21 +89,26 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
   // back only once the row is that wide again, never at the width that just sent them to More, so the bar can't flip
   // between the two at one width.
   const [need, setNeed] = useState<number | null>(null);
+  const fit = useCallback(() => {
+    const el = row.current;
+    if (!el) return;
+    if (getComputedStyle(el).flexDirection !== "row") return setNeed(null);
+    const width = el.clientWidth;
+    const content = el.scrollWidth;
+    setNeed((was) => (was === null ? (content > width + 1 ? content : null) : width >= was ? null : was));
+  }, []);
+  // The row's box resizes with the window; a chip that grows (a facet's value picked) only changes what is in it, so
+  // the row is measured again after every render too. Each measure sets state only when the answer changes.
+  useLayoutEffect(() => {
+    if (more.size > 0) fit();
+  });
   useLayoutEffect(() => {
     const el = row.current;
     if (!el || more.size === 0) return;
-    const check = () => {
-      const wide = getComputedStyle(el).flexDirection === "row";
-      if (!wide) return setNeed(null);
-      if (need === null) {
-        if (el.scrollWidth > el.clientWidth + 1) setNeed(el.scrollWidth);
-      } else if (el.clientWidth >= need) setNeed(null);
-    };
-    check();
-    const ro = new ResizeObserver(check);
+    const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [need, more.size]);
+  }, [fit, more.size]);
   const squeezed = need !== null;
   const drawn = list.map((act, i) =>
     i === 0 ? (
