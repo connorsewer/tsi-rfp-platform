@@ -26,7 +26,7 @@ import { cardSays, endingWords, needsYou } from "./announce";
 import { FlagForm } from "./flag-turn";
 import { answerText } from "./copy";
 import { citedSources, Sources } from "./sources";
-import { land, landAfter } from "./land";
+import { land, landAfter, landMain } from "./land";
 import { leftIn, TurnChanges } from "./turn-changes";
 import { KIND_WORD } from "./tray";
 import { UndoTurn } from "./undo-turn";
@@ -593,8 +593,10 @@ function placeOf(pathname: string, search: string): string {
 
 /**
  * The page Ask pointed at, for the person to press. The conversation stays open beside it.
- * The press lights the row Ask named once the page is there. On that page already, it
- * reads "Show on" and only brings the row into view and lights it.
+ * The press lights the row Ask named, or the card its link names by `#`, once the page is there.
+ * On that page already, it reads "Show on" and only brings that row or card into view and lights
+ * it; naming neither, it lights the page's main act, so the press is never a link to where the
+ * person already is.
  */
 function OpenLink({ href, page, row }: { href: string; page: string; row: string | null }) {
   const [ask] = useQueryState("ask");
@@ -602,9 +604,10 @@ function OpenLink({ href, page, row }: { href: string; page: string; row: string
   const search = useSearchParams();
   const url = new URL(href, "http://app.local");
   const here = placeOf(pathname, search.toString()) === placeOf(url.pathname, url.search);
-  if (here && row)
+  const spot = row ?? (url.hash.slice(1) || null);
+  if (here)
     return (
-      <Button size="sm" variant="outline" onClick={() => land(row)} className="self-start">
+      <Button size="sm" variant="outline" onClick={() => (spot ? land(spot) : landMain())} className="self-start">
         Show on {page}
       </Button>
     );
@@ -612,7 +615,7 @@ function OpenLink({ href, page, row }: { href: string; page: string; row: string
     <Button
       size="sm"
       variant="outline"
-      render={<Link href={keepAsk(href, ask)} onClick={() => row && landAfter(href, row)} />}
+      render={<Link href={keepAsk(href, ask)} onClick={() => spot && landAfter(href, spot)} />}
       nativeButton={false}
       className="self-start"
     >

@@ -14,6 +14,10 @@ import type { ShownTurn } from "./use-ask";
  *
  * A row on another page waits here, in this tab's memory, never in the URL or storage, and lands
  * once when a page that marks it renders.
+ *
+ * A link can name a card instead of a row, by its heading's id (`/rfps/…/plan#tier-h`): the whole card
+ * lights. A press on the page the person is on that names neither lights the page's main act, the card
+ * marked `data-main-act`, or else the page's first card, so the press always shows where to look.
  */
 
 /** How long a row has to mount after a navigation or a refresh (a long list, a page loading). */
@@ -29,6 +33,16 @@ const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matc
 export function rowOf(id: string): HTMLElement | null {
   return [...document.querySelectorAll<HTMLElement>(`[data-row="${CSS.escape(id)}"]`)].find((el) => el.getClientRects().length > 0) ?? null;
 }
+
+/** A card a link names by its heading's id: the card the heading labels, else the element itself. */
+function cardOf(id: string): HTMLElement | null {
+  const el = document.getElementById(id);
+  if (!el || !el.getClientRects().length) return null;
+  return el.closest<HTMLElement>(`[aria-labelledby="${CSS.escape(id)}"]`) ?? el;
+}
+
+/** What an id names on the page: the row marked with it, or the card whose heading has it. */
+const spotOf = (id: string) => rowOf(id) ?? cardOf(id);
 
 let shimmering = false;
 let held: HTMLElement[] = [];
@@ -62,7 +76,7 @@ function whenMounted(id: string, then: (el: HTMLElement) => void, missed: () => 
   const until = performance.now() + MOUNT_MS;
   let frame = 0;
   const look = () => {
-    const el = rowOf(id);
+    const el = spotOf(id);
     if (el) return then(el);
     if (performance.now() < until) frame = requestAnimationFrame(look);
     else missed();
@@ -77,6 +91,19 @@ export function land(id: string) {
     scrollTo(el);
     fade(el);
   });
+}
+
+const shownIn = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)].find((el) => el.getClientRects().length > 0);
+
+/**
+ * A press on the page the person is on that names no row or card: the page's main act (the first card shown
+ * marked `data-main-act`), else the page's first card, the top of what the page shows under its header.
+ */
+export function landMain() {
+  const el = shownIn("[data-main-act]") ?? shownIn("#main section[aria-labelledby]");
+  if (!el) return;
+  scrollTo(el);
+  fade(el);
 }
 
 interface Slot {

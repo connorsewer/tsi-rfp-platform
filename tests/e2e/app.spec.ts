@@ -147,6 +147,44 @@ test("Today's Ask field sends the person's words to Ask", async ({ page }) => {
   await expect(field).toBeVisible();
 });
 
+test("Ask's button to the page the person is on brings what it names into view", async ({ page }) => {
+  // A saved conversation, served by the test, whose answer points at Plan & assign twice: the page alone, and its Milestones card by `#`.
+  const conversation = "e2e-show-on-plan";
+  const plan = `/rfps/${SGI}/plan`;
+  const open = (id: string, path: string) => ({ role: "assistant", part: { type: "tool-page_open", toolCallId: id, state: "output-available", input: { path }, output: { ok: true, path, page: "Plan & assign", row: null } } });
+  await page.route(`**/api/ask?conversation=${conversation}*`, async (route) => {
+    const base = await (await route.fetch({ url: `${E2E.baseURL}/api/ask` })).json();
+    const at = "2026-10-28T13:30:00.000Z";
+    await route.fulfill({
+      json: {
+        ...base,
+        conversation: { conversation_id: conversation, title: "Where is the tier set", scope: "rfp", rfp_id: SGI, marked_at: null, updated_at: at },
+        turns: [{ turn_id: "ask.e2e.1", status: "done", note: null, started_at: at, finished_at: at, replaces_turn_id: null, parts: [{ role: "user", part: { type: "text", text: "Where do I set the tier?" } }, open("c1", plan), open("c2", `${plan}#timeline-h`)] }],
+        earlier: false,
+        sources: {},
+      },
+    });
+  });
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await visit(page, `${plan}?ask=${conversation}`);
+  const main = page.locator("#main");
+  const shows = page.getByRole("button", { name: "Show on Plan & assign" });
+  await expect(shows).toHaveCount(2);
+  const milestones = main.getByRole("heading", { name: "Milestones" });
+
+  // Naming no row or card, it brings the page's main act into view, or with none (this RFP is past its tier), the page's first card.
+  const first = main.locator("section[aria-labelledby]").first();
+  await milestones.scrollIntoViewIfNeeded();
+  await expect(first).not.toBeInViewport();
+  await shows.first().click();
+  await expect(first).toBeInViewport();
+
+  // Naming a card by `#`, it brings that card into view.
+  await expect(milestones).not.toBeInViewport();
+  await shows.nth(1).click();
+  await expect(milestones).toBeInViewport();
+});
+
 test.describe("a review link, signed out", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
