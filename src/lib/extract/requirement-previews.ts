@@ -139,7 +139,7 @@ export function editPreview(db: Db, i: Fields & RequirementDetails & { rfp_id: s
 }
 
 export function kindsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: number | null }): Preview {
-  if (!(Object.keys(KIND_WORDS) as string[]).includes(i.kind)) return nope("Pick what kind of item they are.");
+  if (!(Object.keys(KIND_WORDS) as string[]).includes(i.kind)) return nope("Choose what type of item they are.");
   const level = levelFor(i.kind, i.heading_level);
   if (level === undefined) return nope("Pick the heading's level: 1 to 4.");
   const ids = [...new Set(i.requirement_ids)];
@@ -160,7 +160,7 @@ export function kindsPreview(db: Db, i: { rfp_id: string; requirement_ids: strin
 
 /** D-306: several rows' "How required" at once. A heading keeps its own. */
 export function levelsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; mandatory_level: string }): Preview {
-  if (!(Object.keys(LEVEL_WORDS) as string[]).includes(i.mandatory_level)) return nope("Pick how required they are.");
+  if (!(Object.keys(LEVEL_WORDS) as string[]).includes(i.mandatory_level)) return nope("Choose their requirement level.");
   const ids = [...new Set(i.requirement_ids)];
   const rows = ids.map((id) => rowOf(db, i.rfp_id, id));
   if (!ids.length || rows.some((r) => !r)) return nope(NO_ROW);
@@ -168,7 +168,7 @@ export function levelsPreview(db: Db, i: { rfp_id: string; requirement_ids: stri
   const headings = found.filter((r) => r.kind === "heading");
   const moving = found.filter((r) => r.kind !== "heading" && r.mandatory_level !== i.mandatory_level);
   const named_ = LEVEL_WORDS[i.mandatory_level as keyof typeof LEVEL_WORDS];
-  if (!moving.length) return nope(headings.length === found.length ? "Nothing changed: headings keep their own How required." : `Nothing changed: ${ids.length === 1 ? "it is" : "they are"} already ${named_}.`);
+  if (!moving.length) return nope(headings.length === found.length ? "Nothing changed: headings keep their own requirement level." : `Nothing changed: ${ids.length === 1 ? "it is" : "they are"} already ${named_}.`);
   return {
     says: `Set ${moving.length === 1 ? named(moving[0]) : count(moving.length, "requirement")} to ${named_}`,
     shows: { requirements: moving.map(named), how_required: named_, before: moving.map((r) => `${named(r)}: ${LEVEL_WORDS[r.mandatory_level]}`) },
@@ -302,7 +302,7 @@ export function gatePreview(db: Db, i: { rfp_id: string; gate_id: string }): Pre
   if (!g || !r) return nope(NO_GATE);
   const now = g.final_disposition !== "unresolved" ? encode("gate_disposition", g.final_disposition).label.toLowerCase() : null;
   return {
-    says: `Record a disposition on ${named(r)}'s ${lowerLabel(g.gate_category)} gate${now ? `, beside the ${now} recorded now,` : ""} under your name`,
+    says: `Record a decision on ${named(r)}'s ${lowerLabel(g.gate_category)} gate${now ? `, beside the ${now} recorded now,` : ""} under your name`,
     shows: { requirement: named(r), gate: label(g.gate_category), suggested: encode("gate_classification", g.system_classification).label, recorded: now },
     // The gate keeps no version: a digest of what the card read of it, and of the requirement it is on.
     versions: { [`requirement_gates:${g.gate_id}`]: digest(g.system_classification, g.final_disposition, g.decided_by, g.decided_at, g.decision_notes), ...rowVersion(r) },
@@ -435,8 +435,8 @@ export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: str
   if (category !== own && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
   return {
     says: had
-      ? `Make ${named(r)} a gate again in ${lowerLabel(category)}: it was recorded Not a gate, and opens until someone records its disposition`
-      : `Make ${named(r)} a gate in ${lowerLabel(category)}, open until someone records its disposition`,
+      ? `Make ${named(r)} a gate again in ${lowerLabel(category)}: it was recorded Not a gate, and opens until someone records its decision`
+      : `Make ${named(r)} a gate in ${lowerLabel(category)}, open until someone records its decision`,
     shows: { requirement: named(r), gate: label(category) },
     versions: had ? { ...rowVersion(r), ...gateVersion(had) } : rowVersion(r),
     from: "buyer_file",
@@ -488,7 +488,7 @@ export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: 
   if (r.kind !== "heading" && r.kind !== "question") return nope("Only a heading or a question has a place its answer goes.");
   if (r.kind === "question" && r.response_type === "file_upload") return nope("It takes a file we upload. Change its answer type to send it somewhere else.");
   const after = i.destination || null;
-  if (after !== null && !isDestination(after)) return nope(`Pick where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
+  if (after !== null && !isDestination(after)) return nope(`Choose where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
   if (after === r.destination) return nope(after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes.");
   return {
     says: after ? `Send ${named(r)}${r.kind === "heading" ? " and the questions under it" : ""} to ${placeInSentence(after)}` : `Give ${named(r)} back its heading's place`,
@@ -502,12 +502,12 @@ export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: 
 export function headingPrintPreview(db: Db, i: { rfp_id: string; requirement_id: string; print: string | null }): Preview {
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
-  if (r.kind !== "heading") return nope("Only a heading has a way it prints. Mark the row a heading first.");
+  if (r.kind !== "heading") return nope("Only a heading has a place in the proposal. Mark the row a heading first.");
   const after = i.print || null;
-  if (after !== null && !isHeadingPrint(after)) return nope(`Pick how it prints: ${HEADING_PRINT.map((p) => PRINT_WORDS[p]).join(", ")}.`);
-  if (after === r.heading_print) return nope(after ? `Nothing changed: it's already ${PRINT_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set how it prints.");
+  if (after !== null && !isHeadingPrint(after)) return nope(`Choose where it goes: ${HEADING_PRINT.map((p) => PRINT_WORDS[p]).join(", ")}.`);
+  if (after === r.heading_print) return nope(after ? `Nothing changed: it's already ${PRINT_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set where it goes.");
   return {
-    says: after ? `Print ${named(r)} ${after === "hidden" ? "nowhere in the proposal" : PRINT_WORDS[after].toLowerCase()}` : `Give ${named(r)} back its suggested way to print`,
+    says: after ? (after === "hidden" ? `Leave ${named(r)} out of the proposal` : `Put ${named(r)} ${PRINT_WORDS[after].toLowerCase()}`) : `Give ${named(r)} back its suggested place in the proposal`,
     shows: { requirement: named(r), before: r.heading_print ? PRINT_WORDS[r.heading_print] : null, after: after ? PRINT_WORDS[after] : null },
     versions: { [`requirements:${r.requirement_id}`]: digest(r.heading_print, r.kind, r.status) },
     from: "buyer_file",

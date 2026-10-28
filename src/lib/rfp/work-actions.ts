@@ -239,7 +239,7 @@ export const WORK_ACTIONS = {
   rfp_assign_owner: defineAction({
     name: "rfp_assign_owner",
     title: "Set an RFP's deal owner, lead or writer",
-    describe: "Sets an RFP's deal owner (the salesperson on the deal), RFP lead or writer, as Change on Plan & assign's Who's on it card does, keeping whoever isn't named.",
+    describe: "Sets an RFP's deal owner (the salesperson on the deal), RFP lead or writer, as Change on Plan & assign's Who works on it card does, keeping whoever isn't named.",
     class: "do",
     who: "writer",
     undo: "reversed",

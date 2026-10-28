@@ -143,7 +143,7 @@ export const OWNER_ACTIONS = {
   owner_assign_scope: defineAction({
     name: "owner_assign_scope",
     title: "Assign a group of questions",
-    describe: "Names one writer for a group of questions (those without a writer, all, or a section's), as Assign questions on Plan & assign's Who's on it card does.",
+    describe: "Names one writer for a group of questions (those without a writer, all, or a section's), as Assign questions on Plan & assign's Who works on it card does.",
     class: "show",
     who: "writer",
     undo: "reversed",

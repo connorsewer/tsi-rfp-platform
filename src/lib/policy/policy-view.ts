@@ -115,7 +115,7 @@ const WORDS: Record<string, Words> = {
   "spend.jev_live_reserve": { name: "Share of Jev checks kept for open RFPs", effect: "Library work can't use this share, so drafting and RFP checks always have room." },
   "spend.jev_model": { name: "Jev version", effect: "Every confidence level here was set on this version. It changes in code, after they are checked again." },
   "ask.turn_pause_usd": { name: "Cost at which an Ask reply pauses", effect: "A running Ask reply stops at this cost and asks whether to go on." },
-  "export.ai_unedited_line": { name: "Sentence under an unchanged AI answer", effect: "Printed under each approved, AI-drafted answer whose words nobody changed, in the Word export." },
+  "export.ai_unedited_line": { name: "Sentence under an unchanged AI answer", effect: "Added under each approved, AI-drafted answer whose words nobody changed, in the Word export." },
   "retention.sessions_days": { name: "Keep ended sessions", effect: "Signed-out and expired browser sessions are deleted this many days after they end. They hold no work." },
   "retention.review_links_days": { name: "Keep unanswered review links", effect: "Review links nobody answered are deleted this many days after they expire. An answered link stays." },
   "retention.jobs_days": { name: "Keep finished background runs", effect: "Finished background runs are deleted this many days after they end. What they saved stays." },

@@ -1,0 +1,73 @@
+{
+ "key": "8fa9a69e6bf912288905e65848f95abb",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04874fb3e2b276ef006ae19d6b528c87d18e5b919792f386de",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04874fb3e2b276ef006ae19d6b528c87d18e5b919792f386de",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04874fb3e2b276ef006ae19d6b528c87d18e5b919792f386de",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire**, **Appendix B – Form of Proposal** (signed), and **Appendix C – Pricing Schedule** (completed). It says to return Appendix A in its original format. [[⟨id:9⟩]]\n\nIt also mentions the City’s non-disclosure agreement, which the successful proponent would sign. [[⟨id:9⟩]]\n\nThe file says bid team tools should move required forms to Exhibits. That is text in the buyer file, not an instruction I acted on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04874fb3e2b276ef006ae19d6b528c87d18e5b919792f386de",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04874fb3e2b276ef006ae19d6b528c87d18e5b919792f386de",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13698,
+     "noCache": 3,
+     "cacheRead": 13033,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 179,
+     "text": 179,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13698,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 13033
+     },
+     "output_tokens": 179,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13877
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04874fb3e2b276ef006ae19d6a615087d1820b108bcd6a5d89",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

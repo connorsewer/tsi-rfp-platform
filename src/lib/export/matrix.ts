@@ -111,7 +111,7 @@ export function setMatrixPrint(db: Db, principal: Principal, input: { rfp_id: st
   if ("refusal" in r) return { ok: false, message: r.refusal };
   const was = printsRow(r);
   const ref = refOf(db, input.rfp_id)(r);
-  if (was === input.print && r.matrix_print !== null) return { ok: true, message: `${ref} already ${input.print ? "prints" : "stays out of the matrix"}.` };
+  if (was === input.print && r.matrix_print !== null) return { ok: true, message: `${ref} is already ${input.print ? "included in" : "left out of"} the matrix.` };
   db.transaction((tx) => {
     tx.update(requirements).set({ matrix_print: input.print }).where(eq(requirements.requirement_id, r.requirement_id)).run();
     appendEvent(tx, principal, {
@@ -124,7 +124,7 @@ export function setMatrixPrint(db: Db, principal: Principal, input: { rfp_id: st
       metadata: { label: r.source_label, before: r.matrix_print, after: input.print },
     });
   });
-  return { ok: true, message: input.print ? `${ref} prints in the matrix.` : `${ref} stays out of the printed matrix.` };
+  return { ok: true, message: input.print ? `${ref} is included in the matrix.` : `${ref} is left out of the matrix.` };
 }
 
 /**
@@ -367,7 +367,7 @@ const reversePrint: Reverser = (db, e, by) => {
   const m = (e.metadata ?? {}) as { before?: boolean | null; after?: boolean | null };
   const r = e.related_object_id ? db.select().from(requirements).where(eq(requirements.requirement_id, e.related_object_id)).get() : undefined;
   if (!r) return { ok: false, why: "That row is gone, so there is nothing to put back." };
-  if ((r.matrix_print ?? null) !== (m.after ?? null)) return { ok: false, why: "What prints has changed since, so it stays as it is now." };
+  if ((r.matrix_print ?? null) !== (m.after ?? null)) return { ok: false, why: "What is included has changed since, so it stays as it is now." };
   const before = m.before ?? null;
   db.update(requirements).set({ matrix_print: before }).where(eq(requirements.requirement_id, r.requirement_id)).run();
   appendEvent(db, by.principal, {

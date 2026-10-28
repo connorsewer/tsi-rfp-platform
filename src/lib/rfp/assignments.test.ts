@@ -7,7 +7,7 @@ import { rfpAssignments } from "./assignments";
 type Kind = (typeof S.requirements.$inferInsert)["kind"];
 type Status = (typeof S.requirements.$inferInsert)["status"];
 
-// D-205: an instruction routed in Triage shows on Plan's Who's on it and on its own row, with no second store.
+// D-205: an instruction routed in Triage shows on Plan's Who works on it and on its own row, with no second store.
 describe("owners on instruction rows", () => {
   function seed() {
     const db = openDb(":memory:");

@@ -1,0 +1,73 @@
+{
+ "key": "b7dfcbf1fd2104e456820be573a1647a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02dbc17767ac0cc1006ae1a3b2e9d887d1af7880f15f6caff2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02dbc17767ac0cc1006ae1a3b2e9d887d1af7880f15f6caff2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02dbc17767ac0cc1006ae1a3b2e9d887d1af7880f15f6caff2",
+   "delta": "The review card is ready. Press it to create a review link for Xena Patel. It has **not** been sent yet, so I cannot confirm that it was sent. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02dbc17767ac0cc1006ae1a3b2e9d887d1af7880f15f6caff2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02dbc17767ac0cc1006ae1a3b2e9d887d1af7880f15f6caff2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8355,
+     "noCache": 3,
+     "cacheRead": 8137,
+     "cacheWrite": 215
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8355,
+     "input_tokens_details": {
+      "cache_write_tokens": 215,
+      "cached_tokens": 8137
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8415
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02dbc17767ac0cc1006ae1a3b2227087d18048eb9e3a24dbf0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "75c01e3e8871b6c71a61a39c8d99cb49",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02fad09ede234a20006ae1a3e03c9c87d1b03531a3bf04fe37",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02fad09ede234a20006ae1a3e03c9c87d1b03531a3bf04fe37",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02fad09ede234a20006ae1a3e03c9c87d1b03531a3bf04fe37",
+   "delta": "Press the card to approve version 1 of answer #46 under your name. It has a red flag on the 30% recovery guarantee, so review that claim before you press it. Nothing has been approved yet. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02fad09ede234a20006ae1a3e03c9c87d1b03531a3bf04fe37",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02fad09ede234a20006ae1a3e03c9c87d1b03531a3bf04fe37",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14570,
+     "noCache": 3,
+     "cacheRead": 14346,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14570,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cached_tokens": 14346
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14645
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02fad09ede234a20006ae1a3dee27c87d1acd62c09483731d9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

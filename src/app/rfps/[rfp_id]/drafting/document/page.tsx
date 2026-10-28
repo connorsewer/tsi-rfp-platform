@@ -32,7 +32,7 @@ import { commentPeople, threadsByQuestion } from "@/lib/comments/comments";
 import { placementState } from "@/lib/export/compliance-suggest";
 import { suggestPlacementsAction } from "../../submission/actions";
 
-/** The brand templates' face (assets/proposal-templates, all Poppins), for "As it prints". */
+/** The brand templates' face (assets/proposal-templates, all Poppins), for "As in Word". */
 const poppins = Poppins({ variable: "--font-print", subsets: ["latin"], weight: ["400", "600", "900"], display: "swap" });
 
 export const metadata = { title: "Document · Signet" };

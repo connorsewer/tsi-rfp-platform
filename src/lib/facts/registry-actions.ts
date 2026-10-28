@@ -170,7 +170,7 @@ export const REGISTRY_ACTIONS = {
   fact_confirm: defineAction({
     name: "fact_confirm",
     title: "Confirm a fact is still true",
-    describe: "Records, under the person's name, that a registry fact's value was checked today and still holds.",
+    describe: "Records, under the person's name, that a registry fact's value was checked today and is still correct.",
     class: "confirm",
     who: "super_admin",
     undo: "none",

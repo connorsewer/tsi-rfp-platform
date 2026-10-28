@@ -1,0 +1,118 @@
+{
+ "key": "dfaea334cbed737aa357663879582612",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b8ba5720b3ab168006ae19882d9e087d19cfa688536014d5c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b8ba5720b3ab168006ae19882d9e087d19cfa688536014d5c",
+     "reasoningEncryptedContent": "gAAAAABq4ZiCvFHsVjn_xtwuFk6RBewWNmyrsq3vDKs19VMjowCdyDHDrJaXWWKl6a6ANYUc7Lpev4jAaS4z4Zhua7WYM4wq8d1t3vHmZSTVt-nhkGidTpFsiIwQMlfbaWN0wEce5f7kNOZk7w3LqPHxXO_unoDHvWjZZ8n6vVIF0UZzqnt9UDhx5RoqGsoQj9Zl-rfegXxcdDj2-RBDWCfIfbZLXjRahgC83B4ekxLCbw1bOvTtu4YHijL9qZPtsrF2NZz8RepfbefHCmkUN8_6K0GAkIDYj-6y90Mx_-VnrHh8C6dHPX-p41b4MfyrTCft97mK2QPWkbQnslaSSvN2iJmmihiwwwOOfoazGhYSOgvjiZNdB8Ul8gkOjq2_LZHVhUnMTcKDhdW5Jk8fFt2AgbtwR_G9htBPti_fAR-fMA8seL7fMe1wSU130UO9NZ-_u7b-fFUBvZKvncKr5hRKMseLS1mWEWNBD1DB-94OYk02mY8D_YXDbrH7QeJCimAvMrJzm9Swq9zZfE1j3xMI3Lwk0OIeP81q0aay4BtuSqu5L6WROgGg9mt6Q5jh2ydLl42Z3qYd-7EAVVix0KXNChwt0k6cpmJe38cUIeykfsx2J4B7ape2NAjhoGPmVSL3TVMJooSi5bAJN-D3jA2_sgfI09MFP1o9b1oGAljOWJx3qeLuFOlMGNNNlOorK6T-11LUP9otsmUhBH0TH5ew-DztROC_NeET_Bbrz85oU4W2WXuM2zpVllnn7Dq-NvbB8OCKd9jBsZEPD7echyZ0b7ZftSaI68Gp_mzxEDHyB58V6Isg1sW_DX7jZw8oAi-d80R-e-1u7hvpzBMqFKZhm0v5zFaLIr0hUqbskm-i6lz-I1VHFtOuFUSNehWXCo_PidSDkDo4YhVpANuK3dJCCyyBmc_p_MAKzH1-jqIM7PwYJRvgIumMQl98oy-t_quSfx150fczK1AttaVpPjXGzkhTO1At1EXvo8oqRPk5RzFTo58thIL-6jTF3vyXebU0CwYEmvZQOKZ1E9Ycudd33i7K-hhY88P2xcITKC9cDKP8nITOkEQhkNU1OxPln-8BiQVPlDgOrVX7_EOXlYqvOs8e8POjYaf-Bv-N6NIHskt_Wn7pnwEl2l9u3PSeNN679n8cUmpyyMEB_fxA4P4aF-0YoZzGaLk840Ob7zWEMm3rkxdK-1dN_xN5c8IqhRdiWiR0fVgp"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b8ba5720b3ab168006ae19882d9e087d19cfa688536014d5c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b8ba5720b3ab168006ae19882d9e087d19cfa688536014d5c",
+     "reasoningEncryptedContent": "gAAAAABq4ZiCxJ9a_db_f9rnxPUFWltobh0a2Dpetx7laCGmLy3Lx2mH2PIqbNqm53ZFhnmi5Ij-yuxP7L1619Bw-prwo45tIDGyyJpnmA6srIOXUetu59BZj5hF0hlHeYkvHYh1XaVkvaPC3irpKE04NueY_A5t6WOtzV7qfxnpgTBpeM71DFSzlK3hmKDbkCxlCs9IppT0AwEDpRYZWIsw8U-BbYEmlxWhylVUKDQCPmyCZMoP2tUKRwWIwwZmhIOJ2VQLj4xy3MGxqjqMrnAfaYT4ZrYcglut6KX0B5teqUhbSgeFTvFcgwVjWo2qO42VEu3z6usdY4l7XwOSijLyJI2h7mBynvW23G7C9BZ9GNApPdWOQNkK4hTcuzos_UvfNtZSWFbPha8-qZ3sJ6Uk5LyRu-Zn6AC3WcSwEtUGggGkqpYC-BWLyAct6K1jzlaGFYAy4lG5VO-8w7w3er4k3EAUXxUdPM7lOydv4jL7jJa5P_rW7P8UDtL2ckZiYem7v3q_87-gmh_4eFwyNz1pWYR55kackHzc82QZoowzWJghh0hFcrULIw1kAzLjYgWtsng_LSr6eML5n4LxY6S5x51c0Jt2dJhAZb95BCpEKenTfTnj3mWBkkUJagZThiZ9g6PfbiE4oR1OuhVh7cCmoxbXoOsCfRM74sSlI3Mesy7V6FmEtBT0wXD_Nxq60plXBYhf3j8P-lwqcGOgm-_GRmtKPmEQ4dxi12fqiCAltoYyCIq31iVDvXnetK6xs5XAuw2y1fgRcAbrg3dL6j-7_9guiuinHx7SbkPFOp_23C8dO0dY1lv2Gz31mE1c0WJVOxeClUGZGJEXd7VnTYObIMvFCRrnOrA14xPcDZDFO6kg_7btQgQYmEktGSK4L6DFU4RSOjPjm0-8TzEOuGlWKDnCidXgFkkkKUvcKghSCoNqtgY7IwN6-UgndQxJ9cOA8AekknQEQtzMr_BR_3HDSc8zkBIAK_VAuqx9cwvAt_okjDVRnZ0ollkVp28CKuE0i3vbL5Ezv2sLt7qLphhafSylLoZcIN2-cvx4SRs12GSCjNUnVsHA1V2JEI57RIMXMDFEs3HZqL1UMhwyn928SfkGjbItAOc6wTDoUc4EZG4AuO3qDjHCD53dHvjvpNIHROzCDpN0semyPh3GKw2ES89KOa3wBigorMeHxo_tKlPkIqVJd24ja8bafamQ6nUhjUe5uRQGr_mF7icxOHsstft1UsZ6RdRviiydgcY-p2Ar5M8x9jbd6pOaCC27cH1fSW5LppInz0TLjd58i7ZCoXMELsrg9qM3tqiStfzcHkZUu4ekTVe7Wyej3_BqNwPX5e-W93yph2_I8Pj47TM9vlpB-nDguM6R2jKECkmIq0b6tKlPDLXqJYMNStmcr6_rqu6C91zgd5NfRt1KrSufsUgaZRhW0uxaW8XYFThDffvgt4HrybXBHzi3zjV1kPbd0xlPLFpFa2Am93lIJ3dyBFHiDUiVZhQkCaOSpD8ST_8Xfs-ykHwGaMQznY2aL3sFrxuwtauneehZqfPEDMUDxn5EkiyRng=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b8ba5720b3ab168006ae19882fbc487d1afa9078e8bb1c865",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b8ba5720b3ab168006ae19882fbc487d1afa9078e8bb1c865",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b8ba5720b3ab168006ae19882fbc487d1afa9078e8bb1c865",
+   "delta": "Of the 84 mandatory requirements, 83 are marked as questions. The table shows the first 25 in page order. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b8ba5720b3ab168006ae19882fbc487d1afa9078e8bb1c865",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b8ba5720b3ab168006ae19882fbc487d1afa9078e8bb1c865",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_dDLTBh457mzWb2eEnEj2IXqc",
+   "toolName": "ask_show"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_dDLTBh457mzWb2eEnEj2IXqc",
+   "delta": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements?mandatory=mandatory&kind=question\",\"list\":\"rows\",\"columns\":[\"label\",\"text\",\"mandatory\"],\"title\":\"Mandatory questions\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_dDLTBh457mzWb2eEnEj2IXqc"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_dDLTBh457mzWb2eEnEj2IXqc",
+   "toolName": "ask_show",
+   "input": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements?mandatory=mandatory&kind=question\",\"list\":\"rows\",\"columns\":[\"label\",\"text\",\"mandatory\"],\"title\":\"Mandatory questions\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0b8ba5720b3ab168006ae1988368fc87d1a635916199b7193d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18865,
+     "noCache": 3,
+     "cacheRead": 14367,
+     "cacheWrite": 4495
+    },
+    "outputTokens": {
+     "total": 161,
+     "text": 150,
+     "reasoning": 11
+    },
+    "raw": {
+     "input_tokens": 18865,
+     "input_tokens_details": {
+      "cache_write_tokens": 4495,
+      "cached_tokens": 14367
+     },
+     "output_tokens": 161,
+     "output_tokens_details": {
+      "reasoning_tokens": 11
+     },
+     "total_tokens": 19026
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b8ba5720b3ab168006ae19882304487d1ba0cf90dd9d9aae5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

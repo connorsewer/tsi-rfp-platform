@@ -1,0 +1,73 @@
+{
+ "key": "8f4698a0d9457e3231e5f8928a976dd1",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e485dfcbb158045006ae1a244eae087d1a5a3e896dc3276c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e485dfcbb158045006ae1a244eae087d1a5a3e896dc3276c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e485dfcbb158045006ae1a244eae087d1a5a3e896dc3276c7",
+   "delta": "If the email has already reached the shared mailbox, start on **Intake**. Open its item, then choose **Outcome › Convert to an RFP**. The RFP is created from that intake item. [[/intake]]\n\nIf the email is saved as a file, use **Import emails…** on Intake. If you need to record it by hand, use **New intake** there instead. [[/intake]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e485dfcbb158045006ae1a244eae087d1a5a3e896dc3276c7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e485dfcbb158045006ae1a244eae087d1a5a3e896dc3276c7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15528,
+     "noCache": 3,
+     "cacheRead": 15426,
+     "cacheWrite": 99
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15528,
+     "input_tokens_details": {
+      "cache_write_tokens": 99,
+      "cached_tokens": 15426
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15620
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e485dfcbb158045006ae1a243be0887d1a7c69b3fbc5dc3ff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

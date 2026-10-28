@@ -118,7 +118,7 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
         { value: "no_pursue", label: "Don't pursue" },
         { value: "conditional_pursue", label: "Pursue with conditions" },
         { value: "needs_diligence", label: "Needs more diligence" },
-        { value: "park_pending_information", label: "Park until information arrives" },
+        { value: "park_pending_information", label: "Wait until information arrives" },
       ],
       // The package's suggestion is the page's dashed mark, never a pick.
       suggested: "needs_diligence",

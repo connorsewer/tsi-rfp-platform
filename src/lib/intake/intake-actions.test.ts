@@ -147,7 +147,7 @@ describe("an intake outcome on Ask's always-human card (WO-ask step 3, 2b)", () 
     expect(offers?.review_outcome).toEqual({
       options: [
         { value: "routed", label: "Route to an owner" },
-        { value: "parked", label: "Park" },
+        { value: "parked", label: "Keep for later" },
         { value: "deleted_untracked", label: "Close, not tracked", hint: "Not an opportunity: junk, or no fit for TSI." },
         { value: "passed_before_zoho", label: "Close, passed before the CRM", hint: "A real bid TSI chose not to pursue, closed before it reached the CRM." },
       ],

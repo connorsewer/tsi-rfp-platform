@@ -1,0 +1,73 @@
+{
+ "key": "e3f2447e8dc816eb56ee67b4ce27521f",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00a3ca7c1fae2a8c006ae1a195c56c87d1bfc2e7b79b7619c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00a3ca7c1fae2a8c006ae1a195c56c87d1bfc2e7b79b7619c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00a3ca7c1fae2a8c006ae1a195c56c87d1bfc2e7b79b7619c3",
+   "delta": "Press the card to record Addendum 3’s answer on Q&A. It says recovery rates for 2023 to 2025 will be shared only with shortlisted proponents. [[⟨id:13⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00a3ca7c1fae2a8c006ae1a195c56c87d1bfc2e7b79b7619c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00a3ca7c1fae2a8c006ae1a195c56c87d1bfc2e7b79b7619c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9685,
+     "noCache": 3,
+     "cacheRead": 9451,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9685,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cached_tokens": 9451
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9748
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00a3ca7c1fae2a8c006ae1a19516e487d1bd05a5f1824bb31a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

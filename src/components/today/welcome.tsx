@@ -151,7 +151,7 @@ export function TourResume({ href, where }: { href: string; where: string }) {
     <div className="flex items-center gap-2 border-b border-border px-(--gutter) py-2 text-table">
       <Compass aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 text-muted-foreground">
-        <TextLink inline href={href}>
+        <TextLink inline href={href} className="pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
           Continue the tour
         </TextLink>{" "}
         · {where}
@@ -162,7 +162,7 @@ export function TourResume({ href, where }: { href: string; where: string }) {
           setClosed(true);
           void forgetTourAction();
         }}
-        className="-mr-1.5 h-7 shrink-0 rounded-sm px-2 text-meta font-medium text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
+        className="-mr-1.5 h-7 shrink-0 rounded-sm px-2 text-meta font-medium text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring pointer-coarse:h-11"
       >
         Hide
       </button>
@@ -178,7 +178,7 @@ export function TourOffer({ title, minutes, href }: { title: string; minutes: nu
     <div className="flex items-center gap-2 border-b border-border px-(--gutter) py-2 text-table">
       <Compass aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 text-muted-foreground">
-        <TextLink inline href={href}>
+        <TextLink inline href={href} className="pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
           Begin the tour of Signet
         </TextLink>{" "}
         · {title}
@@ -190,7 +190,7 @@ export function TourOffer({ title, minutes, href }: { title: string; minutes: nu
           setClosed(true);
           void welcomedAction();
         }}
-        className="-mr-1.5 h-7 shrink-0 rounded-sm px-2 text-meta font-medium text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
+        className="-mr-1.5 h-7 shrink-0 rounded-sm px-2 text-meta font-medium text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring pointer-coarse:h-11"
       >
         Hide
       </button>

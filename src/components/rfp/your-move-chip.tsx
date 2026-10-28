@@ -19,7 +19,7 @@ export function YourMoveChip({ move }: { move: { title: string; href: string } }
   if (/^\/rfps\/[^/]+\/overview$/.test(pathname)) return null;
   const words = (
     <>
-      <span className="shrink-0">Your move:</span>
+      <span className="shrink-0">Your next step:</span>
       <span className="min-w-0 truncate font-normal" title={move.title}>
         {move.title}
       </span>

@@ -163,7 +163,7 @@ describe("go/no-go summary", () => {
     addPackage(db, rfp_id, item_id);
     const s = goNoGoSummary(db, rfp_id, NOW);
     expect(s.fit.lines).toEqual([{ kind: "Factor", text: "Patient billing is TSI's core healthcare work.", cites: [{ ev: `chunk:${item_id}:page 14`, label: "page 14", file: "Solicitation.pdf" }] }]);
-    expect(s.risks.lines.map((l) => l.kind)).toEqual(["Candidate blocker", "Risk"]);
+    expect(s.risks.lines.map((l) => l.kind)).toEqual(["Possible blocker", "Risk"]);
     expect(s.effort.lines[0]!.cites[0]!.label).toBe("Questions, row 2");
     expect(JSON.stringify(s)).not.toContain("UNCITED PROSE");
   });

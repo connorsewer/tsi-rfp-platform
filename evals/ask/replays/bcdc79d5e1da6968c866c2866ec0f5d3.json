@@ -1,0 +1,73 @@
+{
+ "key": "bcdc79d5e1da6968c866c2866ec0f5d3",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04d51f1a75885bed006ae1a339691887d1a4055eec425008b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04d51f1a75885bed006ae1a339691887d1a4055eec425008b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04d51f1a75885bed006ae1a339691887d1a4055eec425008b3",
+   "delta": "To record a pursue decision, the decision package needs to be written first. There is no package for this RFP yet. [[/rfps/⟨id:1⟩/decision]]\n\nPress the card below to write it from the RFP’s requirements, gates and library read. Once it is ready, you can record your pursue decision and rationale on Decision. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04d51f1a75885bed006ae1a339691887d1a4055eec425008b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04d51f1a75885bed006ae1a339691887d1a4055eec425008b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7326,
+     "noCache": 3,
+     "cacheRead": 7086,
+     "cacheWrite": 237
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7326,
+     "input_tokens_details": {
+      "cache_write_tokens": 237,
+      "cached_tokens": 7086
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7456
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04d51f1a75885bed006ae1a3389c0c87d1b10684194ef453f5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

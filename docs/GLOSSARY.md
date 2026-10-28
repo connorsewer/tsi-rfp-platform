@@ -18,9 +18,9 @@ _Avoid_: acronym, nickname
 A file added to an RFP that is not part of the buyer's request: an earlier round, a buyer report, a past bid, a contract. It is never read for requirements or fields, never retyped by the inventory and never checked as an addendum. Ask can read and cite it. Files shows it as Background with its kind ("Earlier round · 2023"). A file that is part of the request is a Part of this RFP file.
 _Avoid_: context file, reference file (the stored version is still "reference")
 
-**How a heading prints**:
-Where one of the RFP's headings goes in the Word response: In the table of contents (Word's Heading 1-3), Inside the response only (TSI Heading 1-3, which the templates' table of contents leaves out), or Not printed (it still organizes Requirements and Draft; its questions print under the heading above). Until a writer sets it, the buyer's own context (About the buyer, Background, Instructions, Evaluation, Terms) isn't printed and the rest go in the table of contents (D-261). Requirements says "In the proposal"; nothing else uses that phrase (the Proposal page's side card says "This file").
-_Avoid_: TOC (in the UI), hidden heading
+**Where a heading goes**:
+Where one of the RFP's headings goes in the Word response: In the table of contents (Word's Heading 1-3), In the response only (TSI Heading 1-3, which the templates' table of contents leaves out), or Not included (it still organizes Requirements and Draft; its questions go under the heading above). Until a writer sets it, the buyer's own context (About the buyer, Background, Instructions, Evaluation, Terms) is not included and the rest go in the table of contents (D-261). The app never says "print" for this (D-305): a reader can take it as printing on paper. Requirements says "In the proposal"; nothing else uses that phrase (the Proposal page's side card says "This file").
+_Avoid_: TOC (in the UI), hidden heading, print, printed
 
 **Place (where an answer goes)**:
 Where a question's answer goes: our Word response, the buyer's spreadsheet, Word then the buyer's spreadsheet, the buyer's form, or the buyer's portal. Set on a heading for the questions under it, or on one question. Until a writer confirms or changes it, it is the app's suggestion (D-243). Requirements says "Goes in".
@@ -72,8 +72,12 @@ _Avoid_: OCR (the engine's name, never the product's word); "sure" (the reader's
 **Coverage**:
 Whether a file's passages hold every character the reader took from it, with every page read. A read that falls short is not done. The requirements read has its own count: every passage of a file is a row's, page furniture, or "not read yet", and the read isn't done while any is left (D-195).
 
-**Confirm kind**:
-A requirement the two independent reads of the RFP disagree on: one read it as a question, the other as an instruction or boilerplate. It stays a question until a person saves it or marks its kind, in its detail on Requirements (D-195, D-196). A row read as boilerplate whose words tell the bidder what to do carries the same mark and stays boilerplate until a person picks its kind (D-208).
+**Confirm type**:
+A requirement the two independent reads of the RFP disagree on: one read it as a question, the other as an instruction or boilerplate. It stays a question until a person saves it or marks its type, in its detail on Requirements (D-195, D-196). A row read as boilerplate whose words tell the bidder what to do carries the same mark and stays boilerplate until a person picks its type (D-208).
+
+**Type, Requirement level, Answer type, No.**:
+The Requirements fields (D-305, Connor): a row's Type (Question to answer, Instruction, Lead-in, Boilerplate, Heading 1-4), its Requirement level (Mandatory, Scored, Requested, Informational, Unknown), its Answer type (narrative, table, file and so on) and its No. (the number the RFP gives it). The code keeps `kind`, `mandatory_level`, `response_type` and `source_label`.
+_Avoid_: Kind, How required, Required?, Response, Label (in the UI)
 
 **Lead-in**:
 The RFP's own words between a heading and the first question under it, shown read only above that question in Draft and on an expert's link, labelled "From the RFP". Never answered, drafted from or exported (D-208). A row marked with the Lead-in kind ("The Contractor shall:") is different: it goes into the response word for word, once, above the bullets it introduces, and still is never answered or on the compliance matrix (D-221).
@@ -83,7 +87,7 @@ _Avoid_: context, preamble
 A person's word that a file's requirements list matches the RFP, given on Requirements with the file's pages beside the list, once the file is read whole and every kind is settled. A new read of the file asks for a fresh confirm. Draft waits for it (D-196).
 
 **Document**:
-The answers of an RFP read as one proposal, in order under the RFP's headings, on Draft › Document. Writers land there. "As it prints" shows it in the brand's face.
+The answers of an RFP read as one proposal, in order under the RFP's headings, on Draft › Document. Writers land there. "As in Word" shows it in the brand's face.
 _Avoid_: draft (for the page)
 
 **Section**:
@@ -119,11 +123,11 @@ A note a person sends the team about Signet itself: something broken (a bug) or 
 _Avoid_: ticket, issue, bug report (on screen)
 
 **Deal owner**:
-The salesperson who sourced or owns the deal an RFP is tied to, as the CRM names them (`opportunity_owner_id`). Set in Who's on it with the RFP lead and the writer.
+The salesperson who sourced or owns the deal an RFP is tied to, as the CRM names them (`opportunity_owner_id`). Set in Who works on it with the RFP lead and the writer.
 _Avoid_: owner, opportunity owner (on an RFP)
 
 **Writer**:
-The person who writes the response. On an RFP, the writer Nikki picks in Who's on it (questions no expert owns go to them); on a question, who writes its answer (stored as the question's owner, `proposed_domain_owner_id`). On an instruction the same person is "Who confirms we can comply" (D-205, D-268).
+The person who writes the response. On an RFP, the writer Nikki picks in Who works on it (questions no expert owns go to them); on a question, who writes its answer (stored as the question's owner, `proposed_domain_owner_id`). On an instruction the same person is "Who confirms we can comply" (D-205, D-268).
 _Avoid_: owner (for a question)
 
 **Owner**:

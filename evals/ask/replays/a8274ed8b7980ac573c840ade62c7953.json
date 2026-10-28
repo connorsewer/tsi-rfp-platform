@@ -1,0 +1,93 @@
+{
+ "key": "a8274ed8b7980ac573c840ade62c7953",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09b564dad06612b9006ae19de6ded487d1a6339653d521e8c5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09b564dad06612b9006ae19de6ded487d1a6339653d521e8c5",
+     "reasoningEncryptedContent": "gAAAAABq4Z3mndSmVNrVg9NBApbP6iaa3b9IzHnT1hGV6tVssGVAYGCDfSi7E3o-AULIbPZkfXFPkuXQ1AFLchMdKSMbHicXMRlQI3LvicLdKlksAGRwcoCrtaTwFiL6TQ4j-1gmnIQzWx6qHNfApWHOwtzGQJSBLEzNGglmaeQeMiaQuNuKl5mPIcBkaD7HfC9--_jNCwNaqrISfxhrWacNnl5eDIWORlFQEgm-COIc-VvXZH5sAO0iqdvZqCyjQ6NO2TDy0Zuvp1IQ0Malfp0Hqqe8JtZEGSkYVBDUVB5a_5b_ywW82aUsyOyx4kauWtqQQZ7HkKKBfmJjTMHeNEga2AR-yCzzyAE677t6YA822clb-l5oFlRcgzUoeF3N8W90oijCymWQ_N7r-FTOjIrTY-J-QH1j2Oh4Y2FOAOA0hp2ziPgAALkCsBfc5QIMr7HShYr-Qv1P6wCnM4iHm0O8LfXN1o8iqzwrJzxc1XkBYyggDdwajreuUI-t7URhRdB0GfY4fQV02m3k2cKUYls2PoxyHWof8GFyiHAOtIxJsvsKW9fn5zUAXu3xg13c7SPoaZitnBMOzPW2XbcLv5ZDS55A-9oh3lyyo2MYDRHS_9Yp-9YLEhzOLGhdJxHOTt4PiAl0RBDKQAd62GFMcCVNHCESTmmmRrEFte-JS-Adman0gYVk6EYqzEqvRDAuBhqnD1kUd3fHOBlP_0jNXE7WA8O0ggdWz48I4NlJ5wBdAwKIvkvJG7SM7CeF7S8JPk_gMfMxtK-qOwxD5CItJg9NjgiUnlPDOpzz919GX8kzGW8os_ErbmauRjKU5ROBSzwgI3bBJxFs-rJ72hbJWyI0MQrvrc4eb5g-CuvA6ty0fpXrMfXHkecWkCmZUnEiaJbQ_B4dzMqQV_ZJf85B78ftYS6ceNfDi9U5Qo4IRyyiXI7jFGt55aVbK-yvS3qlQ3WFlZJa0nyhXQpQm1EkEZQTZlFjfKx8W7O6XiZt6VHUzquL5WzQLv6NwC06eTQJbbyvJnInUo--yJomMHPs1Qq7PWBiE9AmXQkNCjv9j4EWd05nQoIDNXio7aR80RNTwHdVfvP9mi9TRr75Hlg2n3Yt-Lc4EtFtWT25SMLcodG4HUYT3frF1B3z19cwCyq9tCn4vWgaA283VB8Z2Z9Z5NzSHy5_LbMEzBqpEqdFfhlnWllLUlNhMXnpQ4YDd9IfwkBBl3KXiK9s"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09b564dad06612b9006ae19de6ded487d1a6339653d521e8c5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09b564dad06612b9006ae19de6ded487d1a6339653d521e8c5",
+     "reasoningEncryptedContent": "gAAAAABq4Z3nRIHVj9AAOPDwsicZ4MiSElfSCnsWEccCZ_FbltOHOcbkKPjqguEEBM3W7JIbaO0VCxbTG0tlPxIrwDuL7rgEr2t4uooUCy9mNNbVsSSAG8-Znp1WsUFJdMI377yEvhtBq-1oxfBndVchu-R8ns4QPjqUgidmv68HlVSq4_95al2S6l3W6Sog0AXBojjrS_okN3M3GkFNiV_yThsdMUxbdrS_dKXhfXatbsmz8BAknokFIJRF4yj9WQGWDqwPtZSXGTQS7WZU0_OeZe9dP0JsmvCudlBU9B7StyGbF-A5Ydvg8jWZfAKHZjLl9NssCSWwEB_0PjcKRgbWUNzQSVh2wfjk91su7hKvwzoJVWGb1xwMefXDLi-7yty1y2zdX4BvgrI9Y6gkrsz6dufMnp3MskSVSVy5KvyaXotav7TDn0NNsfZd6GCWeYHWnxJRk953UFmJw8Xy8WJuW1XbbZ4-8nXWTL6cfT6r-8CZuFrQ0xdEX05FcL9ZqChyvGjIq2pJDVaGkFrr4bXU1Fx0MpErSQjUN9EBerbsyQkLHoTKAJd7sxOprE_MUQqKXQV2VC_6-yMNk_uxsV5MIpIhnc2Zrx1LrVCUBEecgZfnxzRVYIqNakjIUKkZsc1jX1nMjxFLNCIvW2v3ZsPNlfzonpWS1pWOzu7D87Q8MXA91FfhFsMVG1EZH9Jf4sGMOwta4RCsCVDTTnz1XBUXqc7VR6w8XGZJuD5lD6VaN0h0C7MDqpq6h9aoEGV5xoP5grRiXnJdgeOJJzWWFcD-TN_zMOyafxMW1DcIcX4jg_BI0tUSFrk1-pBDo3nL9vpiw-K_WgiLBUOk7U-4Mc_GaPbLSg_5ef_rdoyUJMGKXHfRfowvV3b8bXRbC2A964qdat73raNF8h5fzJ-5c90pIG-pblcJbE44takyqqu5UFHYRx-ySW71vvCguMjE9sQHOA_Z275W2eZajtz7hcRNf9vTmQ8BclRFEKsPxbs52UeTrGcBf5HhuM-YA-D5tgZCt6m0QukkZAS2FV2G4vZ2IephOU5ZbVz13iwLDJMKJh2V6Tt_MGzmBIV0EBEAG_DWrbRqf7gH8nrZKW1K0o5ZaBD-ZOrcxC10Hv1Z8HVe7f8jm2op5pogAOCPv1fIWRS_fsK-ZJ0Qcgx4FI4wYo_yDP0pW58FMKgEeqgdGpCzkIBMD8U18QyP9nNp2TYO2M-6wTHP6WbTTVqDT95AV4daaN7zGZS-zaSJW6pCyk6OVe7mHgq9QwT1S8KM4X0dOkxUFjk4ND1N0osyfL9vmccoHRmoySvTATIFLCc_oMB9V5lIFKsloq1zccAjZ-NA7CPGLH5ZMIpuX5D5ImX3KcwB2VEJ4Fn7ypCfu5BRCuzHUI4zFWxWXzKKiX0DbltMoGDa1s4ytAo6i3VNyfkPdInNb2hMw21RwnCDarTq9vmI19xnqf_9SJSaWPbJOl6KISXXlUVbg3AQc4S_G50pX4kKnK82awnhCNZbYSDMZge3CopwjynuKrviS8jgJm3FZAvlR0LeOvrEczw_DP_rhf1ELaFt16efZSEtD_Ca2a5AZQp0TlLQKI1PFofxMnotwOqR8HcZNI0qVj7BVKF4ozdAmHmpLJ5WpOV5P70UKh1xH0vq4q_-EL3Kb0w0R02r7Plv1R2PUcOu9c-4OGc7Evk5G2d1jPH4WhXw3kWs-CWWsjVaUyw5xq8DMh7XFu8F1MxL7axaL_5tZIEGxU7it-HDV5-kwmZRriqWRmwmQ9m4Q4U-WQqrQKkt-u63HETYh4FRadw0vX4QW8fI2f3NVoge1VmsxfUHu4JPt9N8--NDr9wYp7SFXH0F8W-KPtNB4ph6dRJzvh0jRRyiN_q1ITysNvjazisxMrIGxs6qCW_n7Z1qlbpLSCp3wYb0heYkHM2Aiv6mYGzcp1oGXuJX96GWmdd8gYztGC4Gj_vKAgIXXkOPp3OgeF4lxdJrOvfJTR9Rme6q8pY9LWNTVrTCyCGjZXscMc_1ugiPcsbzlYWyygkqE5S-XZh5nzcZWma8xQkUI3XTT8kyyD7lKj07J2Z0f7kmOCoxLwq1KPEJ8t_HOwp_StD67c8O5HIr4MahYxSIBDVKnoT91CvDFAmlLRiwMmjcwZvIp71k0owJg1NS6qAPsZgY2217Df5A1LnTzalVHKPfe59A"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09b564dad06612b9006ae19de7735887d1ab34d048e7b2cf64",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b564dad06612b9006ae19de7735887d1ab34d048e7b2cf64",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09b564dad06612b9006ae19de7735887d1ab34d048e7b2cf64",
+   "delta": "**From RFPs shows 2 answers already in the library and 7 waiting to be added or used to update an entry.** The page does not identify which two were already taken. [[/content/inbox]]\n\nThe newest waiting items are:\n\n- **October 5:** Cedar Plains answer #48 on hosted-system availability, from Xena Patel’s expert reply. [[sme_question:⟨id:3⟩]]\n- **October 2:** Cedar Plains answer #22 on patient disputes, suggested as an update to *Handling disputes*. [[response_item:⟨id:5⟩]]\n- **October 2:** Cedar Plains answer #11 on service locations, suggested as a new entry. [[response_item:⟨id:7⟩]]\n\nThese three are **waiting**, not confirmed as added. The waiting September 22 security answer also has blocked and conflicting claims flagged, so its wording should not be treated as approved library content. [[response_item:⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09b564dad06612b9006ae19de7735887d1ab34d048e7b2cf64",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b564dad06612b9006ae19de7735887d1ab34d048e7b2cf64",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16386,
+     "noCache": 3,
+     "cacheRead": 16096,
+     "cacheWrite": 287
+    },
+    "outputTokens": {
+     "total": 336,
+     "text": 272,
+     "reasoning": 64
+    },
+    "raw": {
+     "input_tokens": 16386,
+     "input_tokens_details": {
+      "cache_write_tokens": 287,
+      "cached_tokens": 16096
+     },
+     "output_tokens": 336,
+     "output_tokens_details": {
+      "reasoning_tokens": 64
+     },
+     "total_tokens": 16722
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09b564dad06612b9006ae19de5f70887d18a3c954b089e93ec",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
