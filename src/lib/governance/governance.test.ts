@@ -134,7 +134,7 @@ describe("numberCheck", () => {
     const { db } = seed();
     const unsure = await numberCheck(db, stubGateway({ choices: ["Company headcount"], confidence: 0.4 }), "TSI employs 4,900 employees across the country.", "test");
     expect(unsure.flags[0].verdict).toBe("amber");
-    expect(unsure.flags[0].detail).toContain("wasn't sure");
+    expect(unsure.flags[0].detail).toContain("could not confirm");
     const sure = await numberCheck(db, stubGateway({ choices: ["Company headcount"], confidence: 0.95 }), "TSI employs 4,900 employees across the country.", "test");
     expect(sure.flags[0].verdict).toBe("red");
   });

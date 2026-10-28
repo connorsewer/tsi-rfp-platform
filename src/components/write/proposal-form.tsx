@@ -412,7 +412,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             ))}
           </ul>
           <p className="text-meta text-pretty text-muted-foreground">
-            {asks?.letter?.stale || asks?.summary?.stale ? "From Signet's last read; the words changed since. " : "Signet's read of the saved words. "}It never holds up the file.
+            {asks?.letter?.stale || asks?.summary?.stale ? "From Signet's last read; the words changed since. " : "Signet's read of the saved words. "}It never stops you from making the file.
           </p>
         </RailBlock>
       )}

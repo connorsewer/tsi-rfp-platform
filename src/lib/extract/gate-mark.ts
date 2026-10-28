@@ -96,15 +96,15 @@ export function removable(db: Writer, g: Gate): string | null {
     .where(and(eq(workflow_events.event_type, "requirement_gate.added"), eq(workflow_events.related_object_id, g.gate_id)))
     .get();
   if (!made) return "The system suggested this gate. Record it as Not a gate, with your reason, instead.";
-  if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so it stays. Record a different disposition instead.";
-  if (openProposalsByGate(db as Db, g.rfp_id).has(g.gate_id)) return "A fact proposed on this gate is waiting for a super admin, so it stays until that's settled.";
+  if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so it stays. Record a different decision instead.";
+  if (openProposalsByGate(db as Db, g.rfp_id).has(g.gate_id)) return "A fact proposed on this gate is waiting for a super admin, so it stays until a super admin decides the fact.";
   return null;
 }
 
 /** Null when a person can change the gate's category; otherwise why not. A decision or an open fact proposal was made on the category it has. */
 export function categoryLocked(db: Writer, g: Gate): string | null {
-  if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so its category stays. Record a different disposition first if it was wrong.";
-  if (openProposalsByGate(db as Db, g.rfp_id).has(g.gate_id)) return "A fact proposed on this gate is waiting for a super admin, so its category stays until that's settled.";
+  if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so its category stays. Record a different decision first if it was wrong.";
+  if (openProposalsByGate(db as Db, g.rfp_id).has(g.gate_id)) return "A fact proposed on this gate is waiting for a super admin, so its category stays until a super admin decides the fact.";
   return null;
 }
 
@@ -159,7 +159,7 @@ export function markGate(db: Db, input: { rfp_id: string; requirement_id: string
   const category = categoryFor(r, input.gate_category);
   if (!category) return { ok: false, message: "Pick a category from the list." };
   const gate = insertGate(db, r, category, { actor_id: input.actor_id, correlation_id: randomUUID(), via: "row" });
-  return { ok: true, message: `${named(r)} is a gate now, waiting on a disposition.`, gate_id: gate.gate_id };
+  return { ok: true, message: `${named(r)} is a gate now, waiting on a decision.`, gate_id: gate.gate_id };
 }
 
 /** The category a reopened gate takes: the one picked, else the gate's own. */
@@ -188,7 +188,7 @@ function reopenGate(db: Db, r: Requirement, g: Gate, picked: string | null | und
     related_object_id: g.gate_id,
     metadata: { requirement_id: r.requirement_id, source_label: r.source_label, gate_category: category, via_gate: "row", reopened: g },
   });
-  return { ok: true, message: `${named(r)} is a gate again, waiting on a disposition.`, gate_id: g.gate_id, reopened: true };
+  return { ok: true, message: `${named(r)} is a gate again, waiting on a decision.`, gate_id: g.gate_id, reopened: true };
 }
 
 /** Takes a gate a person made off again, while nobody has decided it. The record keeps both events. */
