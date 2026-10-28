@@ -85,6 +85,8 @@ export const gateCategoryAction = serverAction("gate_set_category", (rfp_id: str
 /** Several requirements' kind at once: the ids come comma-separated in `requirement_ids`. */
 export const changeKindsAction = serverAction("requirement_set_kinds", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), kind: field(formData, "kind"), heading_level: level(formData) }));
 
+export const setLevelsAction = serverAction("requirement_set_levels", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), mandatory_level: field(formData, "mandatory_level") }));
+
 export const rereadAction = serverAction("rfp_read_again", (rfp_id: string) => ({ rfp_id }));
 
 /** D-205: one owner for the rows picked, or the open row; an empty `owner_id` clears it. The ids come comma-separated in `requirement_ids`. */
@@ -120,6 +122,11 @@ export const unjoinRowsAction = serverAction("requirement_join_undo", (rfp_id: s
 
 /** D-262: the split taken back from its toast. */
 export const unsplitRowAction = serverAction("requirement_split_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
+/** D-313: the picked rows moved under a heading, with the page's Undo. */
+export const moveRowsAction = serverAction("requirement_move", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), under: field(formData, "under") }));
+
+export const unmoveRowsAction = serverAction("requirement_move_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
 /** A form or attachment the instructions name that extraction missed. */
 export const addArtifactAction = serverAction("artifact_add", (rfp_id: string, formData: FormData) => ({ rfp_id, name: field(formData, "name") }));

@@ -11,6 +11,7 @@ import { rfpLines, type Lines } from "./lines";
 import { DESTINATION_WORDS, type Destination } from "@/lib/extract/destinations";
 import { PRINT_WORDS, type HeadingPrintView } from "@/lib/extract/heading-print-words";
 import { documentStatuses } from "@/lib/review/expert-document-view";
+import { label } from "@/lib/rfp/labels";
 
 /**
  * D-261: how a heading prints in the Word response, said only when it isn't the table of contents or a person
@@ -203,7 +204,7 @@ export const requirementsPageView = defineView({
         (!kind || r.kind === kind) &&
         (!mandatory || r.mandatory === mandatory) &&
         (!library || r.library?.level === library) &&
-        words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
+        words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
     );
     const open = filter === "artifacts" ? undefined : data.rows.find((r) => r.id === search.get("req"));
     const f = data.facts;

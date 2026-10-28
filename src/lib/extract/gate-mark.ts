@@ -9,7 +9,7 @@ import { recordEvent, type WorkflowEventRow } from "@/lib/domain/events";
 import { requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
 import type { Tx } from "@/lib/domain/tx";
 import { openProposalsByGate } from "@/lib/facts/propose";
-import { label } from "@/lib/rfp/labels";
+import { lowerLabel } from "@/lib/rfp/labels";
 import { REQUIREMENT_CATEGORIES } from "./details";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
 import { REMOVED_STATUS } from "./outline";
@@ -224,7 +224,7 @@ export function setGateCategory(db: Db, input: { rfp_id: string; gate_id: string
   if (!isCategory(category)) return { ok: false, message: "Pick a category from the list." };
   const locked = categoryLocked(db, g);
   if (locked) return { ok: false, message: locked };
-  if (category === g.gate_category) return { ok: false, message: `Nothing changed: the gate is already in ${label(category).toLowerCase()}.` };
+  if (category === g.gate_category) return { ok: false, message: `Nothing changed: the gate is already in ${lowerLabel(category)}.` };
   db.update(requirement_gates).set({ gate_category: category }).where(eq(requirement_gates.gate_id, g.gate_id)).run();
   recordEvent(db, {
     rfp_id: g.rfp_id,
@@ -238,7 +238,7 @@ export function setGateCategory(db: Db, input: { rfp_id: string; gate_id: string
     related_object_id: g.gate_id,
     metadata: { requirement_id: g.requirement_id, before: g.gate_category, after: category },
   });
-  return { ok: true, message: `The gate's category is now ${label(category).toLowerCase()}.`, gate_id: g.gate_id };
+  return { ok: true, message: `The gate's category is now ${lowerLabel(category)}.`, gate_id: g.gate_id };
 }
 
 /**

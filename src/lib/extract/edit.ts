@@ -276,6 +276,59 @@ export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirem
   return { ok: true, message: parts.join(" ") };
 }
 
+/** D-306: the "How required" words, for messages. */
+export const LEVEL_WORDS: Record<MandatoryLevel, string> = { mandatory: "Mandatory", scored: "Scored", requested: "Requested", informational: "Informational", unknown: "Unknown" };
+
+/**
+ * D-306. Several requirements' "How required" at once, as Mark as does for the kind. Each change is
+ * its own `requirement.edited` event, so a re-read keeps it and Undo this turn reverses it. A heading
+ * is not a requirement, so it keeps its own and the message says how many.
+ */
+export function changeRequirementLevels(db: Db, input: { rfp_id: string; requirement_ids: string[]; mandatory_level: string; actor_id: string }): EditResult {
+  if (!input.actor_id) return { ok: false, message: "Changing How required needs a named person." };
+  if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return { ok: false, message: "Pick how required they are." };
+  const level = input.mandatory_level as MandatoryLevel;
+  const ids = [...new Set(input.requirement_ids.filter(Boolean))];
+  if (ids.length === 0) return { ok: false, message: "Pick at least one requirement." };
+  const correlation_id = randomUUID();
+  let changed = 0;
+  let headings = 0;
+  let gone = 0;
+  for (const id of ids) {
+    const r = requirementFor(db, input.rfp_id, id);
+    if (!r) {
+      gone++;
+      continue;
+    }
+    if (r.kind === "heading") {
+      headings++;
+      continue;
+    }
+    if (r.mandatory_level === level) continue;
+    db.update(requirements).set({ mandatory_level: level }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
+    recordEvent(db, {
+      rfp_id: input.rfp_id,
+      event_type: "requirement.edited",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      correlation_id,
+      related_object_type: "requirement",
+      related_object_id: r.requirement_id,
+      metadata: { changed: ["mandatory_level"], before, after: { ...before, mandatory_level: level } },
+    });
+    changed++;
+  }
+  const named = LEVEL_WORDS[level];
+  const rows = (n: number) => (n === 1 ? "1 row" : `${n} rows`);
+  const same = ids.length - changed - headings - gone;
+  const already = same ? `${same === 1 ? "1 was" : `${same} were`} already ${named}.` : "";
+  const skipped = headings ? `${headings === 1 ? "1 heading was" : `${headings} headings were`} not changed.` : "";
+  const removed = gone ? `${gone} ${gone === 1 ? "was" : "were"} removed by someone else.` : "";
+  if (!changed) return { ok: false, message: ["Nothing changed.", already, skipped, removed].filter(Boolean).join(" ") };
+  return { ok: true, message: [`Set ${rows(changed)} to ${named}.`, already, skipped, removed].filter(Boolean).join(" ") };
+}
+
 export function removeRequirement(db: Db, input: { rfp_id: string; requirement_id: string; actor_id: string; reason?: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Removing a question needs a named person." };
   const r = requirementFor(db, input.rfp_id, input.requirement_id);

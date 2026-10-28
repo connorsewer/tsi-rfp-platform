@@ -41,7 +41,7 @@ import { CheckCoverageInMore, coverageWords, LibraryCoverage, LibraryMark, Libra
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
 import { gateFormProps } from "@/lib/extract/gate-choices";
-import { AddArtifact, AssignPickedTo, GateCategory, JoinPicked, JoinWithNext, MakeGate, MarkPickedAs, RemoveRequirement, RequirementDialog, SplitRow, TakeOffGate } from "./requirement-edit";
+import { AddArtifact, AssignPickedTo, GateCategory, JoinPicked, JoinWithNext, MakeGate, MarkPicked, MovePicked, RemoveRequirement, RequirementDialog, SplitRow, TakeOffGate } from "./requirement-edit";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
 import { ConfirmPlaces, PlaceLine, PlaceMark } from "./answer-place";
@@ -74,6 +74,8 @@ export interface EditActs {
   addArtifact: Act;
   /** Several rows' kind at once. */
   kinds: Act;
+  /** D-306: How required on the picked rows. */
+  levels?: Act;
   /** D-174: the row below joined into this one. */
   join: Act;
   /** D-262: one row cut in two at a word, in its own words. */
@@ -82,6 +84,8 @@ export interface EditActs {
   /** D-282: a run of picked rows made one, and its toast's Undo. */
   joinRows?: Act;
   unjoinRows?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
+  moveRows?: Act;
+  unmoveRows?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
   /** D-194 3e: a fact proposed on a gate unmet for lack of TSI evidence. */
   propose?: Act;
   /** Read the requirements again, replacing the rows nobody has worked on. */
@@ -368,7 +372,7 @@ export function RequirementsView({
         (!p.file || r.file === p.file) &&
         (!p.owner || (p.owner === NO_OWNER ? !r.owner : r.owner?.id === p.owner)) &&
         (!p.gate || gateOrigin(r) === p.gate) &&
-        words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
+        words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
     );
   }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.gate, p.q]);
   // D-235: the people who own a row on this RFP, A to Z, for the Owner filter.
@@ -669,10 +673,11 @@ export function RequirementsView({
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={assignable} assign={edit.owner} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
+            {edit.moveRows && <MovePicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} move={edit.moveRows} unmove={edit.unmoveRows} onDone={() => setPicked(new Set())} />}
             {picked.size > 1 && edit.joinRows && <JoinPicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} join={edit.joinRows} unjoin={edit.unjoinRows} onDone={() => setPicked(new Set())} />}
-            {/* Mark as leads on a narrow page, where the rest of the bar scrolls sideways. */}
+            {/* Mark as and How required lead on a narrow page, where the rest of the bar scrolls sideways. */}
             <span className="order-first shrink-0 @2xl:order-last">
-              <MarkPickedAs rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level }))} change={edit.kinds} onDone={() => setPicked(new Set())} />
+              <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory }))} change={edit.kinds} setLevels={edit.levels} onDone={() => setPicked(new Set())} />
             </span>
           </span>
           )}
@@ -793,10 +798,12 @@ export function RequirementsView({
                     )}
                   </TableCell>
                   {/* Narrow panes wrap the whole requirement instead of cutting it to a few words; wide ones keep one line and the detail holds the rest. */}
-                  <TableCell stack="body" className="max-w-0 @2xl:whitespace-nowrap">
-                    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 @2xl:flex-nowrap">
+                  <TableCell stack="body" className="max-w-0">
+                    {/* The words keep 12rem before a mark sits beside them: in a narrow column the marks wrap under the words, never squeeze them out (Nikki, Oakland CC). The column is its own container, so a column squeezed by the panes beside it (under 20rem, about 30 letters) shows three lines, not a few letters. */}
+                    <span className="@container/req block">
+                    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("min-w-0 flex-1 text-pretty @2xl:truncate max-sm:line-clamp-3", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>
+                      <span className={cn("min-w-0 flex-1 basis-48 text-pretty max-sm:line-clamp-3 @max-[20rem]/req:line-clamp-3 @max-[20rem]/req:hyphens-auto @2xl:@min-[20rem]/req:truncate", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>
                         {r.text}
                         {/* A heading's marks go on a quiet line under its title, so neither cuts the other at any width. */}
                         {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || (r.goes && r.goes.from !== "file" && r.goes.value !== "word")) && (
@@ -820,9 +827,10 @@ export function RequirementsView({
                       {/* D-243: where the answer goes, only on a row going somewhere other than our Word response. */}
                       {r.kind !== "heading" && <PlaceMark goes={r.goes} />}
                       {/* D-261: a heading that won't go in the table of contents says so, after its title above. */}
-                      <LibraryMark library={r.library} />
+                      <LibraryMark library={r.library} className="@max-[20rem]/req:shrink" />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
                       {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Writer"}: ${r.owner.name}`} size="sm" className="self-center" />}
+                    </span>
                     </span>
                   </TableCell>
                   {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}

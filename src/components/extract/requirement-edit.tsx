@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Pencil, Plus } from "lucide-react";
+import { ChevronDown, Pencil, Plus, X } from "lucide-react";
 import { Avatar } from "@/components/tsi/avatar";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -11,13 +11,17 @@ import { FormField } from "@/components/tsi/form-field";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "@/lib/extract/details";
+import { headingWords } from "@/lib/extract/heading-words";
 import { FormError } from "@/components/tsi/form-error";
+import { useDragSheet } from "@/components/tsi/drag-sheet";
+import { usePhone } from "@/components/tsi/use-phone";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useUndo } from "@/components/shell/undo";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
@@ -525,45 +529,133 @@ export function JoinPicked({ rfpId, ids, join, unjoin, onDone }: { rfpId: string
 /** "Mark as" choices: the kinds, with a heading at each of its levels (D-174). */
 const MARK_OPTIONS = [...KIND_OPTIONS.filter((o) => o.value !== "heading").map((o) => ({ ...o, level: "" })), ...HEADING_OPTIONS.map((o) => ({ value: "heading", label: o.label, level: o.value }))];
 
+/** D-306: the picked rows' "How required" set back: one act per value they had before, since each act sets one. */
+async function levelsBack(rfpId: string, rows: ReadonlyArray<{ id: string; mandatory: string }>, set: Act): Promise<{ ok: boolean; message: string }> {
+  const groups = new Map<string, string[]>();
+  for (const r of rows) groups.set(r.mandatory, [...(groups.get(r.mandatory) ?? []), r.id]);
+  const failed: string[] = [];
+  for (const [level, ids] of groups) {
+    const fd = new FormData();
+    fd.set("requirement_ids", ids.join(","));
+    fd.set("mandatory_level", level);
+    const r = await set(rfpId, fd);
+    if (!r.ok) failed.push(r.message);
+  }
+  if (failed.length) return { ok: false, message: failed.join(" ") };
+  return { ok: true, message: rows.length === 1 ? "Put back as it was." : `Put ${rows.length} back as they were.` };
+}
+
+type PickedRow = { id: string; kind: string; heading_level: number | null; mandatory: string };
+
 /**
- * The picked rows' kind, in one go: "Mark as" Question to answer, Instruction, Boilerplate or
- * Heading 1 to 4. A refusal or a partial change comes back as a toast in a sentence.
+ * The picked rows' kind and "How required", in one go: "Mark as" Question to answer, Instruction, Boilerplate or
+ * Heading 1 to 4, and (D-306) "How required" Mandatory to Unknown. Each change offers Undo on its toast. A refusal or a
+ * partial change comes back as a toast in a sentence. On a phone both lists share one bottom sheet (D-287).
  */
-export function MarkPickedAs({ rfpId, rows, change, onDone }: { rfpId: string; rows: Array<{ id: string; kind: string; heading_level: number | null }>; change: Act; onDone: () => void }) {
+export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: string; rows: PickedRow[]; change: Act; setLevels?: Act; onDone: () => void }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
-  // Rule 9: the trigger never greys out; a press while one runs does nothing.
+  const phone = usePhone();
+  const [open, setOpen] = useState(false);
+  const drag = useDragSheet({ onDown: () => setOpen(false) });
+  const finish = (r: { ok: boolean; message: string }, undo: (() => Promise<{ ok: boolean; message: string }>) | null) => {
+    if (r.ok && undo) offer({ message: r.message, undo });
+    else toast(r.message);
+    if (r.ok) onDone();
+    router.refresh();
+  };
+  // Rule 9: the triggers never grey out; a press while one runs does nothing.
   const mark = (kind: string, level: string) => {
     if (pending) return;
+    setOpen(false);
     const fd = new FormData();
     fd.set("requirement_ids", rows.map((r) => r.id).join(","));
     fd.set("kind", kind);
     fd.set("heading_level", level);
     // Undo puts back the rows this press could change: the ones not already the kind picked.
     const before = rows.filter((r) => r.kind !== kind || (kind === "heading" && String(r.heading_level ?? 1) !== level));
-    start(async () => {
-      const r = await change(rfpId, fd);
-      if (r.ok && before.length) offer({ message: r.message, undo: () => kindsBack(rfpId, before, change) });
-      else toast(r.message);
-      if (r.ok) onDone();
-      router.refresh();
-    });
+    start(async () => finish(await change(rfpId, fd), before.length ? () => kindsBack(rfpId, before, change) : null));
   };
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm" })}>
-        Mark as
-        <ChevronDown aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto min-w-48">
-        {MARK_OPTIONS.map((o) => (
-          <DropdownMenuItem key={o.label} onClick={() => mark(o.value, o.level)}>
+  const setLevel = (level: string) => {
+    if (pending || !setLevels) return;
+    setOpen(false);
+    const fd = new FormData();
+    fd.set("requirement_ids", rows.map((r) => r.id).join(","));
+    fd.set("mandatory_level", level);
+    // Undo puts each row this press could change back to its own value. A heading keeps its own, so it never changes.
+    const before = rows.filter((r) => r.kind !== "heading" && r.mandatory !== level);
+    start(async () => finish(await setLevels(rfpId, fd), before.length ? () => levelsBack(rfpId, before, setLevels) : null));
+  };
+
+  if (phone) {
+    const row = "flex h-11 w-full items-center rounded-sm px-2 text-left text-body outline-none hover:bg-surface-hover focus-visible:focus-ring";
+    const group = (title: string, items: Array<{ key: string; label: string; run: () => void }>) => (
+      <div role="group" aria-label={title} className="border-t border-border px-2 py-2">
+        <p className="px-2 pb-1 text-meta font-semibold text-muted-foreground">{title}</p>
+        {items.map((o) => (
+          <button key={o.key} type="button" className={row} onClick={o.run}>
             {o.label}
-          </DropdownMenuItem>
+          </button>
         ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </div>
+    );
+    return (
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm" })}>
+          Mark as
+          <ChevronDown aria-hidden />
+        </SheetTrigger>
+        <SheetContent side="bottom" showCloseButton={false} style={drag.style} className="max-h-[80dvh] gap-0 rounded-t-lg pb-[env(safe-area-inset-bottom)]">
+          <div {...drag.handle} className="shrink-0 touch-none">
+            <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-border-strong" />
+            <div className="flex items-center gap-2 py-1 pr-1 pl-4">
+              <SheetTitle className="min-w-0 flex-1 truncate">{rows.length === 1 ? "Mark the picked row" : `Mark ${rows.length} picked rows`}</SheetTitle>
+              <SheetClose aria-label="Close" className="inline-grid size-11 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring">
+                <X aria-hidden className="size-4" />
+              </SheetClose>
+            </div>
+          </div>
+          <div className="min-h-0 overflow-y-auto">
+            {group("Kind", MARK_OPTIONS.map((o) => ({ key: o.label, label: o.label, run: () => mark(o.value, o.level) })))}
+            {setLevels && group("How required", LEVEL_OPTIONS.map((o) => ({ key: o.value, label: o.label, run: () => setLevel(o.value) })))}
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  return (
+    <span className="flex items-center gap-1">
+      {setLevels && (
+        <DropdownMenu>
+          <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm", variant: "outline" })}>
+            Set How required
+            <ChevronDown aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-auto min-w-40">
+            {LEVEL_OPTIONS.map((o) => (
+              <DropdownMenuItem key={o.value} onClick={() => setLevel(o.value)}>
+                {o.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm" })}>
+          Mark as
+          <ChevronDown aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-auto min-w-48">
+          {MARK_OPTIONS.map((o) => (
+            <DropdownMenuItem key={o.label} onClick={() => mark(o.value, o.level)}>
+              {o.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </span>
   );
 }
 
@@ -800,5 +892,58 @@ export function TakeOffGate({ rfpId, gateId, name, unmark }: { rfpId: string; ga
         </AlertDialogContent>
       </AlertDialog>
     </>
+  );
+}
+
+/** A heading as the move menu names it: as the response writes it, and as the toast names it. */
+const headingLine = (h: { source_label: string | null; text: string }) => headingWords({ requirement_text: h.text, source_label: h.source_label });
+
+/**
+ * D-313. "Move under…" on the picked rows' bar: every heading in the list, indented by its level, and
+ * the rows go to the end of the one picked, earlier or later in the list. They keep their words, page
+ * link and gates. A refusal says why in a toast; a move comes with Undo.
+ */
+export function MovePicked({ rfpId, ids, headings, move, unmove, onDone }: { rfpId: string; ids: string[]; headings: Array<{ id: string; source_label: string | null; text: string; heading_level: number | null }>; move: Act; unmove?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; onDone: () => void }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const { offer } = useUndo();
+  const picked = new Set(ids);
+  const choices = headings.filter((h) => !picked.has(h.id));
+  // Rule 9: never greyed out; a press while one runs does nothing.
+  const go = (under: string) => {
+    if (pending) return;
+    const fd = new FormData();
+    fd.set("requirement_ids", ids.join(","));
+    fd.set("under", under);
+    start(async () => {
+      const r: { ok: boolean; message: string; batch?: string } = await move(rfpId, fd);
+      const batch = r.batch;
+      if (r.ok && unmove && batch) offer({ message: r.message, undo: async () => { const u = await unmove(rfpId, batch); router.refresh(); return u; } });
+      else toast(r.message, r.ok ? undefined : { duration: 10_000 });
+      if (r.ok) onDone();
+      router.refresh();
+    });
+  };
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-busy={pending || undefined} className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "max-sm:border-border-strong max-sm:bg-surface max-sm:text-foreground max-sm:shadow-raised")}>
+        Move under…
+        <ChevronDown aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="max-h-96 w-auto max-w-[min(28rem,calc(100vw-2rem))] min-w-56 overflow-y-auto">
+        {choices.length === 0 ? (
+          <p className="px-2 py-1.5 text-meta text-muted-foreground">There are no headings to move them under. Mark a row as a heading first.</p>
+        ) : (
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{`Move ${ids.length === 1 ? "the row" : `${ids.length} rows`} to the end of:`}</DropdownMenuLabel>
+            {choices.map((h) => (
+              <DropdownMenuItem key={h.id} onClick={() => go(h.id)} className="pointer-coarse:min-h-11" style={{ paddingLeft: `${0.5 + ((h.heading_level ?? 1) - 1) * 1}rem` }}>
+                <span className="truncate">{headingLine(h)}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

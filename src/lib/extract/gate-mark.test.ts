@@ -123,6 +123,13 @@ describe("setGateCategory (D-209)", () => {
     expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "nonsense", actor_id: NIKKI }).ok).toBe(false);
   });
 
+  it("names Staffing as HR and staffing, with HR in capitals (D-314)", () => {
+    const { db, rfp_id, question } = setup();
+    const { gate_id } = markGate(db, { rfp_id, requirement_id: question.requirement_id, gate_category: "security", actor_id: NIKKI });
+    expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "staffing", actor_id: NIKKI }).message).toBe("The gate's category is now HR and staffing.");
+    expect(gateOf(db, question.requirement_id)?.gate_category).toBe("staffing");
+  });
+
   it("keeps the category of a gate someone decided", () => {
     const { db, rfp_id, question } = setup();
     const { gate_id } = markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: NIKKI });

@@ -11,8 +11,9 @@ import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
 import { unjoinRows, unsplitRow } from "./requirement-undo";
+import { MOVE_MOST, moveRequirements, unmoveRequirements } from "./move";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
@@ -393,6 +394,28 @@ export const REQUIREMENT_ACTIONS = {
   }),
 
   /**
+   * D-306: several rows' "How required" at once, from the pick bar's How required menu. Mandatory
+   * decides the Submit compliance matrix and what blocks Submit, so Ask puts it on a card a person presses.
+   */
+  requirement_set_levels: defineAction({
+    name: "requirement_set_levels",
+    title: "Set How required on requirements",
+    describe: "Sets How required on several requirements at once; Mandatory rows are the ones the Submit compliance matrix checks, so a person confirms it.",
+    class: "show",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page."),
+      mandatory_level: z.enum(MANDATORY_LEVEL).describe(`How required they are: one of ${MANDATORY_LEVEL.join(", ")}.`),
+    }),
+    preview: (i, { db }) => P.levelsPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => changeRequirementLevels(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
    * "Read the RFP again", on Files and Requirements. The files, fields, requirements and forms
    * are read again with the current reader, keeping what a person confirmed (requirements as D-168).
    * D-182: charged to the person who starts it (fork 5).
@@ -572,6 +595,39 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => unsplitRow(db, principal, i),
+  }),
+
+  /** D-313: picked rows moved under a heading, earlier or later in the list, keeping their words, page link and gates. */
+  requirement_move: defineAction({
+    name: "requirement_move",
+    title: "Move rows under a heading",
+    describe: "Moves rows under a heading earlier or later in the list; each keeps its words, number, page link, gates and work.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1).max(MOVE_MOST).describe("Each row's id, from the RFP's Requirements page: the rows to move, in any order; they keep the order they read in."),
+      under: z.string().min(1).describe("The id of the heading to move them under, from the RFP's Requirements page."),
+    }),
+    preview: (i, { db }) => P.movePreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => moveRequirements(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-313: a move taken back from its toast on the page: the rows read where they did. */
+  requirement_move_undo: defineAction({
+    name: "requirement_move_undo",
+    title: "Undo a move",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unmoveRequirements(db, principal, i),
   }),
 
   /** A form or attachment the instructions name that extraction missed. */

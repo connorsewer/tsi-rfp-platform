@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { expert_desks, expert_documents, package_items, people, requirement_gates, requirements, review_requests, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
+import { inDocumentOrder } from "@/lib/extract/outline";
 import { askOnGates } from "./gate-ask";
+import { sendTargets } from "./expert-document-targets";
 import { planDocumentSend, sendDocument, wholeFileText } from "./expert-document";
 
 // D-270: a file, or a heading's section of it, sent whole to one expert, on their one link, in the document's order.
@@ -228,6 +230,53 @@ describe("send a document to an expert (D-270)", () => {
     const m = complianceMatrix(db, rfp.rfp_id);
     expect(m.blocking.map((r) => [r.requirement, r.note])).toEqual([[wholeFileText("Terms and Conditions"), "Gate not decided"]]);
     expect(db.select().from(expert_documents).all()).toHaveLength(1);
+  });
+
+  it("sends a section with nothing to answer or decide as one gate row under its heading (D-312)", () => {
+    const { db, rfp, mike, joel, row } = seed();
+    const s73 = row("heading", "7.3", "Data Security");
+    row("boilerplate", "(a)", "Supplier will keep Institutional Information confidential.");
+    row("boilerplate", "(b)", "Supplier will return all data at the end of the Agreement.");
+    row("heading", "7.4", "Insurance");
+    const plan = planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: s73.requirement_id }, person_id: mike.person_id });
+    if (!plan.ok) throw new Error(plan.message);
+    expect(plan.plan.adds_gate).toEqual({ text: wholeFileText("7.3 Data Security"), title: "7.3 Data Security" });
+    expect(sendTargets(db, rfp.rfp_id).headings.map((h) => [h.name, h.section])).toEqual([["Data Security", "adds"], ["Insurance", null]]);
+    // Sent as "only confirm", it still asks the one question.
+    const sent = sendDocument(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: s73.requirement_id }, person_id: mike.person_id, actor_id: "nikki.parker", ask_kind: "confirm_only" });
+    if (!sent.ok) throw new Error(sent.message);
+    expect([sent.result.document.mode, sent.result.document.ask_kind, sent.result.sent]).toEqual(["items", "answer_and_confirm", 1]);
+    // It sits first under 7.3, so the section holds it and the matrix keeps it open.
+    const added = inDocumentOrder(db, rfp.rfp_id)[1];
+    expect([added.requirement_text, added.kind, added.mandatory_level, added.proposed_domain_owner_id]).toEqual([wholeFileText("7.3 Data Security"), "instruction", "mandatory", mike.person_id]);
+    expect(db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, added.requirement_id)).get()?.final_disposition).toBe("unresolved");
+    const q = db.select().from(sme_questions).get()!;
+    expect([q.requirement_id, q.subject]).toEqual([added.requirement_id, "7.3 Data Security: can TSI accept it as written?"]);
+    const m = complianceMatrix(db, rfp.rfp_id);
+    expect(m.blocking.map((r) => [r.requirement, r.note])).toEqual([[wholeFileText("7.3 Data Security"), "Gate not decided"]]);
+    // A second expert on the same section is asked the same row, in the same words, even as "only confirm",
+    // and no second row is added.
+    expect(sendTargets(db, rfp.rfp_id).headings[0].section).toBe("has");
+    const toJoel = sendDocument(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: s73.requirement_id }, person_id: joel.person_id, actor_id: "nikki.parker", ask_kind: "confirm_only" });
+    if (!toJoel.ok) throw new Error(toJoel.message);
+    expect(toJoel.result.document.ask_kind).toBe("answer_and_confirm");
+    expect(db.select().from(requirements).all().filter((r) => r.kind === "instruction")).toHaveLength(1);
+    const joelQ = db.select().from(sme_questions).all().find((x) => x.sme_person_id === joel.person_id)!;
+    expect([joelQ.requirement_id, joelQ.subject]).toEqual([added.requirement_id, "7.3 Data Security: can TSI accept it as written?"]);
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, added.requirement_id)).get()?.proposed_domain_owner_id).toBe(mike.person_id);
+  });
+
+  it("refuses a heading with nothing under it, and asks a whole file's row under the last heading as a gate (D-312)", () => {
+    const { db, rfp, mike, file, row } = seed();
+    const reserved = row("heading", "7.5", "Reserved");
+    expect(planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: reserved.requirement_id }, person_id: mike.person_id })).toEqual({ ok: false, message: "Nothing is under that heading to send." });
+    const terms = file("Terms");
+    const whole = sendDocument(db, { rfp_id: rfp.rfp_id, target: { package_item_id: terms.package_item_id }, person_id: mike.person_id, actor_id: "nikki.parker" });
+    if (!whole.ok) throw new Error(whole.message);
+    // The file's row went in last, so 7.5 holds it; it is not the section's own row.
+    const plan = planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: reserved.requirement_id }, person_id: mike.person_id });
+    if (!plan.ok) throw new Error(plan.message);
+    expect([plan.plan.adds_gate, plan.plan.section_gates, plan.plan.one_ask]).toEqual([null, {}, false]);
   });
 
   it("refuses a person who isn't on People and a file on another RFP", () => {

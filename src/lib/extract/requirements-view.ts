@@ -2,7 +2,7 @@ import { openProposalsByGate, proposable } from "@/lib/facts/propose";
 import { madeByPerson } from "./gate-mark";
 import { carriedKind, lessonsFor, taughtLines } from "./learned";
 import { readableLocator } from "@/lib/decide/decision-view";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_passages, package_items, required_artifacts, requirement_gates, requirement_reads, sme_questions, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
@@ -16,6 +16,7 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { DOUBTFUL_UNDER } from "@/lib/ingest/passages/scan-bands";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { passageCoverage } from "@/lib/ingest/passages/store";
+import { lostWords } from "@/lib/text/lost-letters";
 import { textOpenRows } from "./text-check";
 import { latestStepJob } from "@/lib/chain/steps";
 import { inDocumentOrder, isHeading, levelOf } from "./outline";
@@ -196,6 +197,8 @@ export interface FileReadView {
   message: string | null;
   /** Parsing step 4: how the file's scanned pages were read; null for a file with none. */
   scan: FileScanView | null;
+  /** D-311: words that still have a letter the reader could not read, each once, by page then place on it; null for a file with none. */
+  lost_letters: { words: Array<{ page: number | null; word: string }>; more: number } | null;
 }
 
 export interface FileScanView {
@@ -481,6 +484,32 @@ function scansOfRows(db: Db, reqs: Array<{ requirement_id: string; passage_ids?:
 
 /** How many passages a "not read" list names before it says how many more. */
 const UNREAD_SHOWN = 20;
+/** D-311: words with a lost letter listed under a file; the rest are counted. */
+const LOST_SHOWN = 10;
+
+/** D-311: each file's words that still have a lost letter, each once, by page and then by place on the page. */
+export function lostLettersOf(db: Db, ids: string[]): Map<string, FileReadView["lost_letters"]> {
+  const out = new Map<string, FileReadView["lost_letters"]>();
+  if (!ids.length) return out;
+  const rows = db
+    .select({ file: document_passages.package_item_id, page: document_passages.page, text: document_passages.text })
+    .from(document_passages)
+    .where(and(inArray(document_passages.package_item_id, ids), sql`instr(${document_passages.text}, char(65533)) > 0`))
+    .orderBy(asc(document_passages.package_item_id), asc(document_passages.ordinal))
+    .all();
+  const byFile = new Map<string, Map<string, { page: number | null; word: string; at: number }>>();
+  rows.forEach((p, at) => {
+    const seen = byFile.get(p.file) ?? new Map<string, { page: number | null; word: string; at: number }>();
+    for (const word of lostWords(p.text)) if (!seen.has(word)) seen.set(word, { page: p.page, word, at });
+    byFile.set(p.file, seen);
+  });
+  for (const [file, seen] of byFile) {
+    if (!seen.size) continue;
+    const words = [...seen.values()].sort((a, b) => (a.page ?? Infinity) - (b.page ?? Infinity) || a.at - b.at).map(({ page, word }) => ({ page, word }));
+    out.set(file, { words: words.slice(0, LOST_SHOWN), more: Math.max(0, words.length - LOST_SHOWN) });
+  }
+  return out;
+}
 
 /** The latest requirements read of each file still in the package, with who confirmed its list, in name order. */
 export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): FileReadView[] {
@@ -500,6 +529,7 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
   const passages = new Map(unreadIds.length ? db.select().from(document_passages).where(inArray(document_passages.passage_id, unreadIds)).all().map((p) => [p.passage_id, p] as const) : []);
   const said = (c: { by: string; at: string } | null) => (c ? { by: actorName(c.by, roster), at: c.at } : null);
   const covers = new Map(passageCoverage(db, rfp_id).map((c) => [c.package_item_id, c] as const));
+  const lost = lostLettersOf(db, states.map((s) => s.package_item_id));
   const scanned = states.filter((s) => (covers.get(s.package_item_id)?.scans.picture.length ?? 0) > 0).map((s) => s.package_item_id);
   // Picture-read pages whose words the engine doubts: a page is doubtful when its least sure passage is under the line.
   const doubtfulPages = new Map<string, number[]>();
@@ -543,6 +573,7 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
       read_once: s.read_once,
       complete: s.complete,
       message: r.message,
+      lost_letters: lost.get(s.package_item_id) ?? null,
       scan: (() => {
         const sc = covers.get(s.package_item_id)?.scans;
         if (!sc || !(sc.picture.length || sc.layer.length || sc.pending.length || sc.not_read.length)) return null;

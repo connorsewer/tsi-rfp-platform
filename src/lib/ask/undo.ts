@@ -226,6 +226,7 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Added ${row}`;
     case "requirement.edited":
       if (typeof m.joined === "string") return `Joined ${answer(m.joined)} into ${row}`;
+      if (Array.isArray(m.changed) && m.changed.length === 1 && m.changed[0] === "mandatory_level") return `Changed How required on ${row}`;
       return Array.isArray(m.changed) && m.changed.length === 1 && m.changed[0] === "kind" ? `Changed the kind of ${row}` : `Corrected ${row}`;
     case "requirement.removed":
       return typeof m.joined_into === "string" ? `Took ${row} off the list, joined into ${answer(m.joined_into)}` : `Removed ${row}`;

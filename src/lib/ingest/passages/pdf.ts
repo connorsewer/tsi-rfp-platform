@@ -1,5 +1,5 @@
 import path from "node:path";
-import { applyFills, hasLost, planFills } from "@/lib/text/lost-letters";
+import { fillFile, hasLost } from "@/lib/text/lost-letters";
 import { runPdfWorker, type PdfWorkerLimits } from "../text/pdf";
 import { OCR_ENGINE, ocrPdfPages, readOcrCache, writeOcrCache, type NotReadWhy, type OcrPage } from "./ocr";
 import { misplacedRuns, passagesFromPdfRuns, type PdfPageRuns } from "./pdf-layout";
@@ -87,7 +87,10 @@ async function readScans(filePath: string, all: PdfPageRuns[], opts: PdfReaderOp
   return { report, pages, picture, engine: true };
 }
 
-/** D-310: a ligature drawn with no Unicode comes over as U+FFFD; the file's words fill each gap that makes one sure word. */
+/**
+ * D-310: a ligature drawn with no Unicode comes over as U+FFFD; the file's words fill each gap that makes one sure word.
+ * D-311: each gap's glyph (the worker's `glyphs`) fills every gap that glyph drew once the file's words say what it is.
+ */
 export function withLettersFilled<T extends { pages: PdfPageRuns[] }>(m: T): T {
   if (!m.pages.some((p) => p.runs.some((r) => hasLost(r.str)))) return m;
   // Each run is read after the one before it, so a gap at a run's start opens a sentence only after a full stop.
@@ -98,11 +101,12 @@ export function withLettersFilled<T extends { pages: PdfPageRuns[] }>(m: T): T {
     lead.set(r, !before || /[.!?]\s*$/.test(before) ? "" : "a ");
     if (r.str.trim()) before = r.str;
   }
-  const inContext = (r: PdfPageRuns["runs"][number]) => lead.get(r)! + r.str;
-  const plan = planFills(runs.map(inContext));
+  const filled = fillFile(runs.map((r) => ({ text: lead.get(r)! + r.str, glyphs: r.glyphs })));
+  const to = new Map(runs.map((r, k) => [r, filled[k].slice(lead.get(r)!.length)] as const));
   const fill = (r: PdfPageRuns["runs"][number]) => {
-    const text = applyFills(inContext(r), plan).text.slice(lead.get(r)!.length);
-    return text === r.str ? r : { ...r, str: text };
+    if (!r.glyphs && to.get(r) === r.str) return r;
+    const { glyphs: _, ...rest } = r;
+    return { ...rest, str: to.get(r)! };
   };
   return { ...m, pages: m.pages.map((p) => ({ ...p, runs: p.runs.map(fill) })) };
 }
