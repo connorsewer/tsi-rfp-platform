@@ -60,9 +60,10 @@ describe("links", () => {
       const text = readFileSync(path, "utf8");
       for (const m of text.matchAll(/<TextLink\b((?:=>|[^>])*)>[\s\S]*?<\/TextLink>/g)) {
         if (/\binline\b/.test(m[1])) continue;
-        const before = text.slice(Math.max(0, m.index - 40), m.index);
+        // Look back past spaces, line breaks and JSX's {" "} to the sentence's last character.
+        const before = text.slice(Math.max(0, m.index - 80), m.index).replace(/(?:\s|\{" "\})+$/, " ");
         const after = text.slice(m.index + m[0].length, m.index + m[0].length + 3);
-        const inSentence = (/(?:[A-Za-z,]|&\w+;) $/.test(before) && !/\breturn $/.test(before)) || /^[,.;]? [a-z]/.test(after);
+        const inSentence = (/(?:[A-Za-z,.;]|&\w+;) $/.test(before) && !/\breturn $/.test(before)) || /^[,.;]? [a-z]/.test(after);
         if (inSentence) offenders.push(`${path.slice(src.length + 1)}:${text.slice(0, m.index).split("\n").length}`);
       }
     }

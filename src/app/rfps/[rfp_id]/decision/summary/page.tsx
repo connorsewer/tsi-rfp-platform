@@ -61,7 +61,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
             )
           ) : (
             <Quiet>
-              It opens once the decision package is made or a decision is recorded. <TextLink href={`/rfps/${rfp_id}/decision`}>Go to Decision</TextLink>
+              It opens once the decision package is made or a decision is recorded. <TextLink inline href={`/rfps/${rfp_id}/decision`}>Go to Decision</TextLink>
             </Quiet>
           )}
         </Card>

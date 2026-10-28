@@ -313,14 +313,16 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     },
     [roomy, setAskv],
   );
-  // On a phone the dock is a bottom sheet with a grabber (D-287): down takes full size back to the panel, then closes; up goes full.
+  // On a phone the dock is a bottom sheet with a grabber (D-287). On Ask, down takes full size back to the panel, then closes;
+  // up goes full. On Evidence, down closes Evidence only, as Esc does there.
   const sheetDrag = useDragSheet({
     onDown: () => {
+      if (shown === "evidence") return closePanel();
       if (full) return sizeAsk("dock", "click");
       closePanel();
       closeAsk();
     },
-    onUp: askOpen && !full ? () => sizeAsk("full", "click") : undefined,
+    onUp: shown === "ask" && !full ? () => sizeAsk("full", "click") : undefined,
   });
 
   const tabs: DockTab[] = [
