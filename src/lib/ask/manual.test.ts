@@ -65,7 +65,7 @@ describe("Ask's manual", () => {
     // recording a gate's disposition have.
     // D-196: confirming a requirements list has no card, so it shares Requirements' line.
     expect(writer).toContain("- Undo a Confirm all, undo a read of the instructions, record the suggested passes, confirm the requirements list or confirm a scanned row's words: a writer or a super admin, on Requirements.");
-    expect(writer).not.toContain("Record a gate's disposition");
+    expect(writer).not.toContain("Record a gate's decision");
     expect(writer).toContain("- Change the kick-off questions: a super admin, on Plan & assign.");
     // Approving an answer is on the card, so it is not on Answers' line.
     expect(writer).toContain("edit an answer's words or write an answer in your own words: a writer or a super admin, on Answers.");

@@ -387,7 +387,7 @@ export const SUBMISSION_ACTIONS = {
   outcome_record: defineAction({
     name: "outcome_record",
     title: "Record an RFP's outcome",
-    describe: "Records a person's final outcome for the RFP beside the CRM's disposition, closing it when the two agree.",
+    describe: "Records a person's final outcome for the RFP beside the CRM's final status, closing it when the two agree.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -396,7 +396,7 @@ export const SUBMISSION_ACTIONS = {
     // Every field is the person's, in the outcome form's order and words; the CRM's side is theirs to pick or leave unset.
     person: [
       { name: "final_outcome", label: "Final outcome", kind: "choice", required: true, options: OUTCOME_OPTIONS },
-      { name: "deal_status", label: "CRM disposition", kind: "choice", options: CRM_DISPOSITIONS.map((d) => ({ value: d, label: d })) },
+      { name: "deal_status", label: "CRM final status", kind: "choice", options: CRM_DISPOSITIONS.map((d) => ({ value: d, label: d })) },
       { name: "outcome_reason", label: "Why", kind: "words" },
       { name: "client_feedback", label: "Client feedback", kind: "words" },
     ],
@@ -414,7 +414,7 @@ export const SUBMISSION_ACTIONS = {
           row.reconciliation_status === "mismatch"
             ? "Recorded as a mismatch: the CRM and this record disagree. Resolve it below."
             : row.reconciliation_status === "pending_confirmation"
-              ? `Outcome recorded: ${label(row.final_outcome ?? "unknown")}. The RFP closes once the CRM's disposition is recorded and matches.`
+              ? `Outcome recorded: ${label(row.final_outcome ?? "unknown")}. The RFP closes once the CRM's final status is recorded and matches.`
               : `Outcome recorded: ${label(row.final_outcome ?? "unknown")}.`,
       };
     },
@@ -424,7 +424,7 @@ export const SUBMISSION_ACTIONS = {
   outcome_resolve_mismatch: defineAction({
     name: "outcome_resolve_mismatch",
     title: "Resolve an outcome mismatch",
-    describe: "Records a person's final outcome over a CRM disposition that disagrees, with why; both sources stay on the record.",
+    describe: "Records a person's final outcome over a CRM final status that disagrees, with why; both sources stay on the record.",
     class: "confirm",
     who: "writer",
     undo: "none",

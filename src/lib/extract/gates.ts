@@ -217,7 +217,7 @@ export interface DecideGateResult {
 /** The only writer of a gate's decision. Make a gate on a row recorded Not a gate clears one back to open (D-240, `markGate`). */
 export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
   const decided_by = input.decided_by.trim();
-  if (!decided_by) return { ok: false, error: "A disposition needs the person who decided it." };
+  if (!decided_by) return { ok: false, error: "A gate decision needs the person who made it." };
   if (!GATE_FINAL_DISPOSITION.includes(input.final_disposition)) return { ok: false, error: "Unknown disposition." };
 
   const gate = db.select().from(requirement_gates).where(eq(requirement_gates.gate_id, input.gate_id)).get();

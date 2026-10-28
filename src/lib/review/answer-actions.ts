@@ -171,7 +171,7 @@ export const REVIEW_ANSWER_ACTIONS = {
     }),
     // The press is the person's approval; the reason why it can ship is theirs, asked only over a contradicted claim.
     // The page asks it before Approve goes through, so the card does too, while a contradicted claim stands.
-    person: [{ name: "override_reason", label: "Why this can ship as written", required: true }],
+    person: [{ name: "override_reason", label: "Why this can go to the buyer as written", required: true }],
     preview: (i, { db }) => approvePreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,

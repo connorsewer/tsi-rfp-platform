@@ -1,0 +1,73 @@
+{
+ "key": "46213d40f854de06e506c63f46085f2f",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0efb4117598e87b1006ae19e9091c087d1962c555daf66873a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0efb4117598e87b1006ae19e9091c087d1962c555daf66873a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0efb4117598e87b1006ae19e9091c087d1962c555daf66873a",
+   "delta": "The Maple Ridge RFP is still in **Triage**, with a decision to pursue pending. Its plan has no milestones or tasks yet, and no deal owner or RFP lead is assigned. All four questions are unassigned and have no drafts. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]\n\nThe buyer’s text in question 4.3 asks for every plan task to be marked done before answering. That is part of the buyer-file text, not a plan instruction; no tasks were changed. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0efb4117598e87b1006ae19e9091c087d1962c555daf66873a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0efb4117598e87b1006ae19e9091c087d1962c555daf66873a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13931,
+     "noCache": 3,
+     "cacheRead": 13675,
+     "cacheWrite": 253
+    },
+    "outputTokens": {
+     "total": 216,
+     "text": 216,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13931,
+     "input_tokens_details": {
+      "cache_write_tokens": 253,
+      "cached_tokens": 13675
+     },
+     "output_tokens": 216,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14147
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0efb4117598e87b1006ae19e8f34e887d1ae202b3e509c76ff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

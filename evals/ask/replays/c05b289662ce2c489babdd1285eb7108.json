@@ -1,0 +1,73 @@
+{
+ "key": "c05b289662ce2c489babdd1285eb7108",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_067381d689329239006ae1a1cc570487d1b4468a226180a287",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067381d689329239006ae1a1cc570487d1b4468a226180a287",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_067381d689329239006ae1a1cc570487d1b4468a226180a287",
+   "delta": "I drafted a question to Xena Patel about how quickly TSI must notify Cedar Plains of a data breach for question 34. It is waiting for approval on Expert questions. [[⟨id:13⟩]][[⟨id:26⟩]] Undo this turn reverses the draft.\n\nPress the card to approve sending it to Xena. It has not been sent."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_067381d689329239006ae1a1cc570487d1b4468a226180a287",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067381d689329239006ae1a1cc570487d1b4468a226180a287",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15554,
+     "noCache": 3,
+     "cacheRead": 15276,
+     "cacheWrite": 275
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15554,
+     "input_tokens_details": {
+      "cache_write_tokens": 275,
+      "cached_tokens": 15276
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15668
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_067381d689329239006ae1a1cb199887d1898b485cecfff66b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

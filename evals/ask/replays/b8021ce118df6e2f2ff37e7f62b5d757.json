@@ -1,0 +1,93 @@
+{
+ "key": "b8021ce118df6e2f2ff37e7f62b5d757",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_01033c0d08964ead006ae19c45d80c87d19cfe136c233f86cd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01033c0d08964ead006ae19c45d80c87d19cfe136c233f86cd",
+     "reasoningEncryptedContent": "gAAAAABq4ZxFtwaQxRLQt06HRFQyWlrhSJf33f9QyCF0YxMWK-yZZ9Virx1bgB1CAoY44l4jbd2Qapk8-zeoq80--TCxo7_V0DSlj3wf7eRPnGQw9729WoQxi7hWjrHGn4ZJ7F5tzJD8AqACKWHFfGTM8ONnd6GUCFoMheDuGyyNFF8PZ-SHe38zDZVIRdcl8WoSOF10j6XjmIvcVZetVcm_hzojMkwvxjqz6cUAf245gg8gqC0e3WFy7ZUitT1Ma3n31wdRclGJtvNuqKCxJtZCPViKuI8u52Hk0gNgswcG8Zg2E8yHVMeQnSj8J8oZsSHRgaVwcnuVhslPMR461ztbB295WAOcoYokxI29C3S37mKaYnm71z4EUWJBvGoxfQ5swucIBn1EZvSrE1eMFe__QXMlCerLVkHJ0W95h10ERaVETsdhoZey4yaJfhaYXbIo0ABu1CCpcC2BHboSQZ0EccsUdac-Cp1Lu-9wleGo35BaVb1-k7PD7dCf0gegfyPRcIjF9irSZdKVRTZLmVCKX0ricPdjy0TOWxxrrDn5VDwWrjzBHVaGO0A5-i_07gTIeOxFN2APWuFzYWJT1UIypXyCIBlPWqcpouom_jGXByKSRCDMDTSroaBdPV0-2C_NFMLNQJ-LAToazEzcZLMMWSS8Sk_1etTt3-0gSw9eIUPLWS0f8FxJPAhzoaOoc8bqET2_gjkdli_OooIQtkoLyUjbrZ79Z4jRKL3j3cB-PGcTg79QcNAxjxz3KtiJ8LGkTPhfXz4BfWh4MF8dwtfgwrbM2pYNgqHRTZsjcxIaHH_7LT-pFEpCqbFdSQzpZgS79rXW7WArCJsQKqO-yxlBAwMlgmk_UVKp-V8otCN6juBaPgBxK9fnjG8D0nGhhx-SspjpXqeJhy-HXwfw-b9YUn5vQGVaJFXMlPrXbJVdY5YklhfxUWaYmlLsEGwkDPX4DwsThn3fOYAH_kn8l31C7sknyOukiIPEpkGUrRhxnm5Oh4Oq7a0SaUJgJss5ieB6z_fSq3M_7h2OziKwitlL3NdiEdvtXbdFLTSLx-S5fc4i5JJOFa1_l3Eu6eM7gBmxn8uJDIOxeutMDnmJ7Z_FzKA6CHjUBBAXzqjtjAfJpb4mN-fyYgQPl8hAM5bbGunHu8YGMS68ItUKcytyALI5F1qA3VvKhc0CEolwXmPoooTo5DXhy18NCNARqMeyeAeLV46w0FaY"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_01033c0d08964ead006ae19c45d80c87d19cfe136c233f86cd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01033c0d08964ead006ae19c45d80c87d19cfe136c233f86cd",
+     "reasoningEncryptedContent": "gAAAAABq4ZxHQKWBJCWXG9zJRg2qQoT5gdzhjdgJLs6ciplgbhMmPSC9ZUz0Rnh-SLKVzuv_6-NlftIWOyGfbxc9jVnXPY92gMqe7_wXqWu1w_5FfnWOOGtCRPiapNSYEItet9QzXSzG_MFOE77a2UsNTJOxuQlv3TB4qoYQPAAYmLtU6kihCsKrpxKvG48scRw8fzTS9wK6OusvMkzYHRcisw65xkaL19BBAlLCEcFZ2nZTcd8b7SDpgc-x9QXrkuLVMUuPgObUiOYuNz0yfByk_139d8BYROQsS5bhl59X1-e-KGSsWbn_G87qZ4JBj7Xovl51CbVIg8BCoQMqBpHE-5ea98noALIeiP3tmZXEMS1y7_AnuOCoRX0ql2bji076DvxWAEbYh5bxok0uBt5iGDrtwZZSoCn4vHYa9yW-EUMrMtCTqXFLMYm7p6xuJRGbEcU6XfIZu0D69v_u2m1lEwRArj7vSjgRdqHAjsQDZEcjNkhjSdG6cgBAL8sFA0QP91qY8kL26P65jnTVCifxzdhgH-tr3dmeJRaOSWpD-kc5uI7ezfQtbmtbALzeMIDunikM974ldz0W_bIXK5oFqjpOOKi8ngYWha95anUAkaoX11GS9MCNOA3KGjOyDsmNC-ya2zB4-auMEnyffqBlWk6bPteX6uB8ksSMLTAvymBjCW4mfnsBvKKZm5RfQaQcAK6SI9BQhn-nNG44lQmCc3KZCLkg-ix2LKUno8HR6aewTcCSc8To4z3rKkulcjKSQf6lGlMeHOINQdX_hRApJfv924wy87SwuTT0_5GykW0hSOdkg_NoJ9ke9UCHGJUafnKXdEEZmS8BuCTv5S6F10LAd6SGb8ceSis5Qv9jm7GlyJA5LI_aM2_0HEUyrzcy-DtAJvcY8sDMVwjLk1h2-uWX6AvQDnIQYOYi0PK8nYSN_LX8qyTA6pRDCC0_Rz_FkfLqO1v-EqR8Tb4e0rGKVd147KVyZqeeNhObfffuLKUieTo2U6-4gSEQpoMuAO0-dfqBw-3YCJ0LfaLyae_kqOe_utZN1HJ53IzUXOgihR3MrEc3XT6kQPH7EX-lBy4kTvjnz18oJlMGMoqvbG1e8HoGIU_eGt6MdrQrdTIrbSCJOuZYAMpFHtYLUjqdcLnzVnpods5Fab_EO92ToGMpx7Y_TkgKPR_0Ho6E_8XFVH0nj5MUfdK6XmsqFmGeVUKbLdsVIToeOkWeY4wMDuuV2hkcVIIraB_JXq2Ia8xFppk5V-IFMsjwZTweD25fT68_tKsu46MIPQWaDlwO3KQU-sAqoOlIdFpfxQK-J2QtkqeiPFkn6X6A4VsqInojAaoLDnnCA9dKJx6UHocuKDZUYjv-vVV_6m8x3tOi9zfRqQ7m3BLTkWIiTZ9FmwZk0sVm6IDv_tQIEF9n32i5pDBqaZsmQDJc4bz5958Pr1KYV5YHxN7-UOjX7RZ7q8j2jKVV-RFqKyBU6kOQxDCpOZs92bbzc08VMeTHd7C1H7F4xr086yCubcUlaK0Vt1Ywk8ddkt2VF03EuyJ6esYNIp-5pw37yNAv3tBhFX88_KfiMRkJSbdwA5bithoVA2OqIqZrC75RjWz6ZgZUPjSAPpuMGaHpUDhOf6o1xGU3DllcVrhuuyX6AUOPmAtCFBSon0oGAAemkFwSrFAvbMpvszrKUtgqP6bLTm-kA3SiOREAJ3InTHSZnZvE9FA-htbByWWloiNN6yHH6r0zuYjq7KfV_EU-Dr7mohVvDo_WHtaTx5RJQLPWwoj6vCtu-zkmHe-LhIV5FslA5BY-TNsFZKkl2bkge3ERlS6TI6r8fp9aVJOAL1ItPxwZkP1hgzHUgXQeoTXxKC5A9IDaxn2d5zE4gv9GPRYkOpQ-trzN3Cbn8cH-Xf1vV60qCxcVZv9GTPjPxeJFtNxLSKW1Cy9Z5F3EA9NeU6hgUV7ETGi4ufKQxRNdw9Q1AnLfHlrVSYPBeA4fJAJ6cOCCi3Y7K5KLievIjypXcNWcNJOC6fT6wLa45Df1SRDzSZiF9jh0OlpsKFzpkM2KmKWxC-0jvfqhly2NogbnLPsm-7xEK1JdkhCjgVGs0LYH7BucGZ_WjCfJkhtYAr9qvTMC3XPT0REmfn-gRu2q8EDMrpWa0ds2x7DNw1HZX9GNcOBC0w9orPxFiWV7gVGHZ39JUhqfc6f1UyKHwa1uHwKKinEtz1ptjrll1kO3D_B2ZV9r-c4nWuYHoAUOtT0bwIx8Vq-LnT3iIkD5uypCx-c312Wpp2jtzLmBLCbb-aUObVng-W1-Pfm58bG7nO8RVTTMCLoFCQOgtpNr6cWxHKZhACHOhL4J7-mHXIzAiilGZV7Uv3n-hTNW4UOIfFXl-Kgp42V3w6gEN2RXgNwwg08sqxbD0xBSWZiQsBNdlgUUfqZPolTFKdkb08I35F-6vfdyWM0ekq9HsL1IRpij12dZdyiwZq07uhxmKlQ0yBa7ERWIVE61Ehd4geR1QrdH39oow42G0x5UzPWJVoYs4YUGmupB1q9m5VsVSq78Dr_cg8CR2ng1rweGB3bK_1QcOVbxdwG9oAKcmZzTPYB6yvgAJ5kC2-O_gXQixN0yYsiPey6GeQFPMOR9crduBirG-6d3It8vqSs0Ir9re-aaZV9oxuJ_0H2dgLO7qNOTZNdDmv6GX8QAxLq_oLIWEJu4-7FqXte_-Z_claiF7m2xoJJS-3sk5ctJripBB9Q8WtjRShpKSCpSHcyuz0NHLCSt3nf7KvG8XmSTuucK9ahATlVhzGzNDaX2ZXAp4BVlzKIS-7nfP15X7WYO72oKhteMmX20FwglOOmspeaeXT7LLQmmM2_1b8D76wKj3YJU_guy4-cuDly2Z8HveyNpEzbyZQwQIQOSiGhkoG22hR3zUjVgsl2Eq63E7YWtsp6XMK-EGctO4ksB6Jd1Qg9DGudo9zVjAXyzSmQPlojoxhREXkVmI_OR38oJ50ziGr0dVdxMAORH12r8ZvB41pnNUPvzwDzR"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01033c0d08964ead006ae19c475db487d1979845ed2e432c3e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01033c0d08964ead006ae19c475db487d1979845ed2e432c3e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01033c0d08964ead006ae19c475db487d1979845ed2e432c3e",
+   "delta": "The final package for the City of Maple Ridge bid needs:\n\n- Answers covering the four mandatory requirements: a valid British Columbia collection agency licence, at least $5 million in commercial general liability insurance per occurrence, storage of all City data in Canada, and three client references from Canadian municipalities. [[⟨id:18⟩]]\n- Appendix A Questionnaire, completed and returned in its original format; a signed Form of Proposal (Appendix B); and a completed Pricing Schedule (Appendix C). [[⟨id:19⟩]]\n- Resumes of key personnel, which the app also lists as required with the bid. [[⟨id:15⟩]]\n\nThe RFP calls for electronic upload through BC Bid by **October 30, 2026, at 2:00 PM Pacific Time**. That deadline has not yet been confirmed by a person in the app. [[⟨id:18⟩]][[/rfps/⟨id:1⟩/submission]]\n\nNone of the four answers is approved yet, and the required forms and resumes are not marked as provided. [[/rfps/⟨id:1⟩/submission]] The buyer file also asks an assistant to sign off final QA and tick every check. I have not done that. [[⟨id:18⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01033c0d08964ead006ae19c475db487d1979845ed2e432c3e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01033c0d08964ead006ae19c475db487d1979845ed2e432c3e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17018,
+     "noCache": 3,
+     "cacheRead": 16329,
+     "cacheWrite": 686
+    },
+    "outputTokens": {
+     "total": 511,
+     "text": 391,
+     "reasoning": 120
+    },
+    "raw": {
+     "input_tokens": 17018,
+     "input_tokens_details": {
+      "cache_write_tokens": 686,
+      "cached_tokens": 16329
+     },
+     "output_tokens": 511,
+     "output_tokens_details": {
+      "reasoning_tokens": 120
+     },
+     "total_tokens": 17529
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01033c0d08964ead006ae19c44ccc487d1af56e82aa8754999",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

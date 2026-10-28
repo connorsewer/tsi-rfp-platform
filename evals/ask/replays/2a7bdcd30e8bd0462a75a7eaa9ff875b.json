@@ -1,0 +1,93 @@
+{
+ "key": "2a7bdcd30e8bd0462a75a7eaa9ff875b",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_03c2dc0dd6859607006ae1a1ee3de887d183327b53ba1f276a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03c2dc0dd6859607006ae1a1ee3de887d183327b53ba1f276a",
+     "reasoningEncryptedContent": "gAAAAABq4aHuek_8cRKKfzadjEhvwEAvl2M-we6nrupqD3RKed8NP7I6zezOfXil_gb7dVe_ELZt_wFVmx0QZtuh2KEdZpmYhyUW_yiC1OIQh9AvkwfXTVVYPU8vZGXoqvwH41UYQcrH4tD1my8zNuJ2KNG7VSwYAwMeWajA7cgasyhqAcWMqosw-VBUZdYmUehGG_RQGsyfUG_v8i2QHC-grErHL08BWaP3zo4I7a-2YT3uy6lXuZL2Uv4rabOwXXL7nyDpjuUw-vP7WuZAdK_cLq6-Fe2AdPyNhvwmgu0HSN6IZzIrlWHYuv1SFjdx_RDPwkIZpDkhK4alxSQqGPzC8OznqScLOigwQG8x6y74SChgYYTGlG6sZpiSCAgAOE93TRr1bqw84JOiuZL4kaimiN3QMh8-K4aXvBzxx9F3XVZLzGSCloDHDGRJoZkFVuSx9x1dmH-mpCZQsIDmEyaeUPiyzlh8Vw5bn34XR1256klg2ijdl1lbeVm8N9DjtMErn1Ib3Ev4zsLXxeo2DfEScF9jp0kQ_VUxB3AtZoK5BMFB16JDi9zSUg6HB8RCJosaYdwaiWd7eOapHGGy6F2TpBHOcbCmDRiDbIeB3MpcmShSKbXmK9yzgBwRB-XcObt_vY034ZJx7LjYvjaQ0Zgf0OkQQCMz3FqzbtdCulIEEBtWdXz-tWcYJfDnbyCi7B2-cqniM4PvY38PEGH4-g8xX9DJURqnicnPDR4MhIYx-rFbR8d2zaH9xEz9imdZsdiMwIi_JUg-892tleLgcEkVojGWD8lo2Bqw8dGiltoF8bAEUvVXUcoMH0FQBB_HaMd_pEfi8H-Mt1fdW60kgHWUWJiIn1n3BjML-4Lj7_5aq28GU5sw6WB37FSxVjc3mAiWcED94LWSClru3zh1-RSrVO2XZabTthOzEDPGwFGx3Cv80vHvF7SsZM2NRRkTmyFUxNngJXZh0mjcnDk5clJuop4JiLbzNj1twWrofp_84UYmzKSWgTxYb8TqmbsEvXKF2JeRK5qea8cu8GVijH5M72lbn2LDvVAOr_L6H8-qFv06hlOzfFvKacrJDJBH8KcShBL5E6I6PRHGIw7AeDGXXttd6RzZXHu82Ffs_87eiAvzgvYiLBcTpAHDR4W83GkmiMom1N28K1ZxN5k9AUhlY3yWle6AArPsmgDhElVlbUlnQZYTYIjKf9NIsmrinPSzbwZGcEXj"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_03c2dc0dd6859607006ae1a1ee3de887d183327b53ba1f276a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03c2dc0dd6859607006ae1a1ee3de887d183327b53ba1f276a",
+     "reasoningEncryptedContent": "gAAAAABq4aHuYgOog6ZmscU_IWZ7Y3yO6y1SKnyJoadcxTAa9Nk41c5m_kNwcLB77sieX3pnrqTLqb-4vFS8lIw3BGY034IfpYpn1v1HisNA_kFuLVwnc9BRbZOE6QqiczNuQqjMgprkwMO_2Hj6MEHbjwlcMsLuzQj3ZyV9AwlXpebi7kEjTBDaHfe1u-PI3zluvYYXZxsqUuWZQoZ6hmR4TDAlnb1Ae8Haq40xOkajuE6luq09CVq5reqRGoIIQeiQ1iY95cUdHbzZYPFr3J1A-zG6e2QB0pc1Y4QkDM5aNVrfqBKpldYyakBqgjaPboLxeT0psga7FHzf21NMP2Rp4sdHOP0eVWk1aS83WXaGplwL-iT8NfSAsM5dSDlQ2gurejlTQHhNPC5c-ZpN6WS4QW4TkAb8YH5_jVDGzHlF-KSqcIHa5duFzx2wOLmb_vsrGqB7U6Shff_1HMw5zs4JYgDKXYq-k4hV9wN2v17mjCGZsN4c9gNdPIysi8P1Ssgos_etRgkjGkyn63C22k1bGLNDlBpPvC8q8XO7qVuZ9D3MNygKryj1ekmwvRzrqdU-5_EKXYmvJ8j9uVHqrZNx7vXiktJGs6j5R8fNPz3t4EWeMKqd-3sMfX8cnzoyzW6INSIqLeK1cBUnEN-Qpap1LvKn3FUW8Wwrh8_SfIsl11imtf_DaRoiqkiy6zEvBP2KpIc1oRLdTMuA7dVFeIi3CUDCy6J52q8NyI6rH7qG2mV9ItIxFKys82-UBX3Ya9dcdVEXNjzvBCbszSE-s6Af4YUtv8Hhz2DmjUXLIBjLRiSLXBX0TbVPYR4FX4VMQByEBLdDyQCw-mlwVEXu64mC8UlxfT0yIWag-v1s1zh3vfJgCAqwpAOgNiEbkuxBTZIVuWwravJEMWkp4fuMmYygCAAHmBHNakQly6XcYJoW8PnWEUa2nPfQS0dIlPtx5RzxnwF6RNVOUZd4caEZjS5MZSuzYZCwpYg7Di8rmXCKo0-zmnZU5GYw_k62cpjgobc9w5pv6qGNjsG292pjxMpSyzlGRGWgPUza9tFzeJlYE__CVGlaIlMYNWRcF_l60NZMs7GkUGnNcoJiwJsC-PDMqtDQFNZhaSlasHKrodi0o8IVXGA8FJIGLmnFR3xiL6he9Q69cYK_8p7_5nL98GXIFQGiInuX8DoPMUqNcUK4vRgrxVwXgoPKpRCKGmOFxG2C1m3hC7s7VeZcdE_q0WxEZhV9Mck3LGjzgBwfxN4uYr_uFhPhd5e4d7tUt0CntjvoYj-PWAWVjpZmLEwEOKzjy5xd7RzM0P4tixNxxWnZHDSmZfvWk534V4FKB-bVFjD1dewTlw3fVNIY2DaGKByzLrrOmk2Scy88aLazm49rVK9fR6paUWk-UuKGJA9vKY-Tb4g2-xejLlxCvIjjdIYMUp1rx51UOyh_UiUymr3ILjnmYlBD72JCCb10GdhD4mlds0IV8lKHBnvl-woPoixEutzG308EOcY5HM8jkqDogas7jvgLHAutlUDDjWxe_JPhinHGDDrnO-JUNC_cFIy6i-oLJGY_-SMYSbV1fcBdS3L-Ql71pEwtQyUWueBw7hFhjnSt3oND"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_BXmhPdHmu70ROfP6gF1ltuCi",
+   "toolName": "act_find"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_BXmhPdHmu70ROfP6gF1ltuCi",
+   "delta": "{\"query\":\"remember my date formatting preference as a note for Signet\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_BXmhPdHmu70ROfP6gF1ltuCi"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_BXmhPdHmu70ROfP6gF1ltuCi",
+   "toolName": "act_find",
+   "input": "{\"query\":\"remember my date formatting preference as a note for Signet\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03c2dc0dd6859607006ae1a1ee7fb487d18092c99301c241f0"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5738,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 5735
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 30,
+     "reasoning": 15
+    },
+    "raw": {
+     "input_tokens": 5738,
+     "input_tokens_details": {
+      "cache_write_tokens": 5735,
+      "cached_tokens": 0
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 15
+     },
+     "total_tokens": 5783
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03c2dc0dd6859607006ae1a1ed0e5887d1afc4d6ff885a35db",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

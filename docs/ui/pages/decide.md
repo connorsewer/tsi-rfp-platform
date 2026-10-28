@@ -24,7 +24,7 @@ Decision, with the pursue form open (SGI after the fact: recorded pursue over a 
 |        |   ▮▮▮ High 0.90 · Suggested tier: white glove · v1       |                        |
 |        |   Final decision: pursue, Nikki Parker, Sep 22  Override |                        |
 |        | 2 Decide by Sep 24 · SLA 48 h  Pending approval: CRO      |                        |
-|        | 3 Candidate blockers and conditions (from 33 gates)       |                        |
+|        | 3 Possible blockers and conditions (from 33 gates)       |                        |
 |        | 4 Attractiveness  unknown · judge 2.81 of 5               |                        |
 |        | 5 Feasibility unknown · 2.38 · 6 Risk high                |                        |
 |        | 7 Support tier  · 8 Missing information and assumptions   |                        |

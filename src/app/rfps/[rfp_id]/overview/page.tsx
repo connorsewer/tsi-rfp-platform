@@ -64,7 +64,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
       <div className="@container flex min-w-0 flex-col gap-card-gap">
         <div {...settle(i++)} className={cn(SETTLE, "empty:hidden")}>
           {move ? (
-            <Lead yours label="Your move" title={move.title} sub={when(move)} act={{ label: `Open ${move.where}`, href: move.href, primary: true }} more={more} />
+            <Lead yours label="Your next step" title={move.title} sub={when(move)} act={{ label: `Open ${move.where}`, href: move.href, primary: true }} more={more} />
           ) : ov.closed ? (
             <Lead yours={false} label="Outcome" title={ov.verdict.word} sub={ov.verdict.by} />
           ) : next ? (

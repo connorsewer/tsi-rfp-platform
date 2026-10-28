@@ -14,7 +14,7 @@ export function RunExtraction({
   rfpId,
   start,
   running,
-  label = "Run extraction",
+  label = "Read the files",
 }: {
   rfpId: string;
   start: (rfp_id: string) => Promise<ExtractActionResult>;

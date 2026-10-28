@@ -257,7 +257,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 {history[0] && (
                   <p className="text-muted-foreground">
                     Recorded: {label(history[0].assigned_tier)}, {actorName(history[0].assigned_by, rosterNames)}, {formatDateTime(history[0].assigned_at)}
-                    {history[0].override_flag && ` · over the suggestion: ${history[0].override_reason}`}
+                    {history[0].override_flag && ` · different from the suggestion: ${history[0].override_reason}`}
                   </p>
                 )}
               </div>

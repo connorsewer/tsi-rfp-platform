@@ -61,7 +61,7 @@ const EVENT_WORDS: Record<string, string> = {
   "predecision_work.authorized": "Pre-decision work authorized",
   "bid_decision.recorded": "Bid decision recorded",
   "support_tier.assigned": "Support tier assigned",
-  "support_tier.overridden": "Support tier assigned over the suggestion",
+  "support_tier.overridden": "Support tier assigned, different from the suggestion",
 };
 const TASK_WORDS: Record<string, string> = { "AI-TASK-006": "Decision package", "AI-TASK-007": "Tier recommendation" };
 
@@ -203,7 +203,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const runEv = pkgRun ? `run:${pkgRun.id}` : undefined;
   const firstCite = (...groups: ReturnType<typeof factorLines>[]) => groups.flat().find((l) => l.cites.length)?.cites[0]?.ev ?? runEv;
 
-  const gateLines = [...factorLines("Candidate blocker", gate.blockers), ...factorLines("Condition", gate.conditions)];
+  const gateLines = [...factorLines("Possible blocker", gate.blockers), ...factorLines("Condition", gate.conditions)];
   const attrLines = [...factorLines("Factor", attr.positive_factors), ...factorLines("Concern", attr.concerns)];
   const feasLines = factorLines("Factor", feas.factors);
   const riskLines = factorLines("", risk.risks);
@@ -262,7 +262,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             <p className="text-title-sm font-semibold">{label(final.decision)}</p>
             <p className="text-meta text-muted-foreground">
               Recorded by {who(final.decision_owner_id)} · {eventTime(decidedAt(0))}
-              {final.override_flag && <> · over the suggestion of {lower(final.system_recommendation)}</>}
+              {final.override_flag && <> · different from the suggestion of {lower(final.system_recommendation)}</>}
             </p>
             <p className="text-table text-pretty">{final.rationale}</p>
             {final.override_reason && final.override_reason !== final.rationale && <Quiet>Override reason: {final.override_reason}</Quiet>}
@@ -442,7 +442,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               )}
             </Section>
 
-            <Section n={3} id="s-gates" title="Candidate blockers and conditions" ev={firstCite(gateLines)}>
+            <Section n={3} id="s-gates" title="Possible blockers and conditions" ev={firstCite(gateLines)}>
               {gate.classification && (
                 <p className="flex flex-wrap items-center gap-2 text-table">
                   Across the gates: <GovernanceChip {...encode("gate_classification", gate.classification)} suggested />
@@ -454,7 +454,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                   )}
                 </p>
               )}
-              <Lines lines={gateLines} empty="The check found no candidate blocker and no condition. A gate never closes an RFP by itself. A person decides." />
+              <Lines lines={gateLines} empty="The check found no possible blocker and no condition. A gate never closes an RFP by itself. A person decides." />
             </Section>
 
             <Section n={4} id="s-fit" title="Fit and risk" ev={firstCite(attrLines, feasLines, riskLines)} aside={risk.level && <span className="text-meta text-muted-foreground">{label(risk.level)} risk</span>}>
@@ -504,7 +504,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                     <span className="text-muted-foreground">
                       {" "}
                       · {who(t.assigned_by)} · {eventTime(tierAt(i))}
-                      {t.override_flag && " · over the suggestion"}
+                      {t.override_flag && " · different from the suggestion"}
                     </span>
                   </p>
                   {t.override_flag && <Quiet>The suggestion was {lower(t.recommended_tier)}. {t.override_reason}</Quiet>}

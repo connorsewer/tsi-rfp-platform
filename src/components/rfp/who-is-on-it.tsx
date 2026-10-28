@@ -41,7 +41,7 @@ export function WhoIsOnIt({
   return (
     <Card
         id="who-h"
-        title="Who's on it"
+        title="Who works on it"
         // The tour's "Take the lead" step points at the whole card, band and its Set owner link included.
         attrs={{ "data-tour": "who" }}
         // D-302: said once. With nobody set, one phrase; the count reads only once someone writes.

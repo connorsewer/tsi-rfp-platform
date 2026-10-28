@@ -176,7 +176,7 @@ export function RfpHeader({
             )}
           </span>
         </div>
-        {/* `?assign=1` (Who's on it, the More menu, Today, the Your move chip) opens who's on it in place. */}
+        {/* `?assign=1` (Who works on it, the More menu, Today, the Your move chip) opens who's on it in place. */}
         {canWrite && <OwnerForm bare rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} writer_id={rfp.proposal_writer_ids[0] ?? null} roster={roster} addPerson={canEdit ? addPersonFromPicker : undefined} />}
       </div>
     </div>

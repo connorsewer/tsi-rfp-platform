@@ -1,0 +1,73 @@
+{
+ "key": "c27da5f040c06a6159989b9d18c0de63",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03de053645d5daf9006ae1a32fbae887d181a2c9653e6db173",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03de053645d5daf9006ae1a32fbae887d181a2c9653e6db173",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03de053645d5daf9006ae1a32fbae887d181a2c9653e6db173",
+   "delta": "The card lets you review “Penetration testing” and record your trust decision under your name. It has not been approved. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03de053645d5daf9006ae1a32fbae887d181a2c9653e6db173",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03de053645d5daf9006ae1a32fbae887d181a2c9653e6db173",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8153,
+     "noCache": 3,
+     "cacheRead": 7973,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8153,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 7973
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8207
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03de053645d5daf9006ae1a32ec61887d1931b1a92e7e00a0d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

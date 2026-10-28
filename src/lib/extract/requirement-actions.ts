@@ -70,15 +70,15 @@ export const REQUIREMENT_ACTIONS = {
   /** The only UI path to a final disposition. A person and a rationale, every time. */
   gate_record: defineAction({
     name: "gate_record",
-    title: "Record a gate's disposition",
-    describe: "Records a person's disposition on one gate requirement, with their rationale.",
+    title: "Record a gate's decision",
+    describe: "Records a person's decision on one gate requirement, with their rationale.",
     class: "confirm",
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, gate_id, final_disposition: z.string(), notes: z.string() }),
     // The disposition and its rationale are the person's, on Ask's card drawn as the page's gate form.
     person: [
-      { name: "final_disposition", label: "Disposition", kind: "choice", required: true, options: GATE_DISPOSITION_OPTIONS },
+      { name: "final_disposition", label: "Decision", kind: "choice", required: true, options: GATE_DISPOSITION_OPTIONS },
       { name: "notes", label: "Rationale", required: true },
     ],
     form: "gate",
@@ -86,14 +86,14 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
-      if (!GATE_FINAL_DISPOSITION.includes(i.final_disposition as GateFinalDisposition)) return { ok: false, message: "Pick a disposition." };
+      if (!GATE_FINAL_DISPOSITION.includes(i.final_disposition as GateFinalDisposition)) return { ok: false, message: "Choose a decision." };
       // package.md: the rationale is required (rule 12 acts carry a reason). decideGate itself still accepts none.
       if (!i.notes.trim()) return { ok: false, message: "Say how it was decided. The reason stays on the record with your name." };
       const gate = db.select({ rfp_id: requirement_gates.rfp_id }).from(requirement_gates).where(eq(requirement_gates.gate_id, i.gate_id)).get();
       if (!gate || gate.rfp_id !== i.rfp_id) return { ok: false, message: "That gate is gone. Reload and try again." };
       const result = decideGate(db, { gate_id: i.gate_id, final_disposition: i.final_disposition as GateFinalDisposition, decided_by: principal.actor_id, notes: i.notes });
-      if (!result.ok) return { ok: false, message: result.error ?? "Could not record that disposition." };
-      return { ok: true, message: "Disposition recorded." };
+      if (!result.ok) return { ok: false, message: result.error ?? "Could not record that decision." };
+      return { ok: true, message: "Gate decision recorded." };
     },
   }),
 
@@ -101,7 +101,7 @@ export const REQUIREMENT_ACTIONS = {
   gate_add: defineAction({
     name: "gate_add",
     title: "Make a requirement a gate",
-    describe: "Makes a question or an instruction a gate, open until a person records its disposition.",
+    describe: "Makes a question or an instruction a gate, open until a person records its decision.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -120,7 +120,7 @@ export const REQUIREMENT_ACTIONS = {
   gate_remove: defineAction({
     name: "gate_remove",
     title: "Remove a requirement as a gate",
-    describe: "Removes a gate a person made while nobody has recorded a disposition on it, and keeps the row on the list as a requirement.",
+    describe: "Removes a gate a person made while nobody has recorded a decision on it, and keeps the row on the list as a requirement.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -277,7 +277,7 @@ export const REQUIREMENT_ACTIONS = {
       const correlation_id = `${GATE_BATCH_PREFIX}${i.rfp_id}-${Date.now()}`;
       for (const gate_id of gate_ids) {
         const result = decideGate(db, { gate_id, final_disposition: "pass", decided_by: principal.actor_id, notes: i.notes, correlation_id });
-        if (!result.ok) return { ok: false, message: `${recorded} recorded, then: ${result.error ?? "a disposition failed."}` };
+        if (!result.ok) return { ok: false, message: `${recorded} recorded, then: ${result.error ?? "a decision failed."}` };
         recorded += 1;
       }
       return { ok: true, message: `${recorded} ${recorded === 1 ? "gate" : "gates"} recorded as pass.` };

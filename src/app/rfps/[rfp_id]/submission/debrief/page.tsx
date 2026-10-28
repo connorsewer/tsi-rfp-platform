@@ -114,7 +114,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                       ? `${outcome.deal_status ?? "Recorded"}. The CRM and this record agree.`
                       : outcome.reconciliation_status === "mismatch"
                         ? `${outcome.deal_status ?? "Not yet recorded"}. The CRM and this record disagree.`
-                        : "Waiting on the CRM’s disposition",
+                        : "Waiting for the CRM’s final status",
                   ],
                 ]}
               />

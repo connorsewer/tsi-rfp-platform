@@ -356,7 +356,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         {receipt && (
           <Quiet>
             {outcome ? `Outcome: ${label(outcome.final_outcome).toLowerCase()}. ` : ""}The outcome is recorded on <TextLink href={debriefHref}>Debrief</TextLink>
-            {outcome ? ", with the CRM's disposition beside it." : "."}
+            {outcome ? ", with the CRM's final status beside it." : "."}
           </Quiet>
         )}
         </div>

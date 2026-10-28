@@ -1,0 +1,93 @@
+{
+ "key": "4e11d45f21767e12d30936cbe6015861",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0bec7d427a777b7e006ae19f6c2d6c87d19964b5bcf2aab01a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bec7d427a777b7e006ae19f6c2d6c87d19964b5bcf2aab01a",
+     "reasoningEncryptedContent": "gAAAAABq4Z9s0qC5GVawmUBkRjgUw3znsDBWTz-qtZPfPfVP52vylOFcnKqgQjXCNkNSAOSkcXO6fLS6vh0ulX19PVPPYMaa0taIqpJy8V8U3U2ukRAamcTtvvpxWzuAgskSyOxi1FWXBIB6bYya2RzqZ4bDDc1p4iqUKc0mQfB5GM4QIfqrvGzjyS08SkZD6MovgBhXfkM7XIrJLTPsp2eqNIcHWet0fBMgXzMvH6QuMA5dOaPI_pE1Z65gW6TPz3CrRJypxl1qjETG7davpO2cZzTXIZrIckrBClVy4uz1-iORhFnDjytrKSNpV67i6cWFubXvSyh-ekb8Jc0xjBM5K5mBHgY5goWpLOdrvOQuIg1nZrlIARZRxZWviED7Y1L-hbWpPAk6B4YPHHyxkTjALgQKu92tEdNy5VKGUcnHQU4WWTSzHlifohLycymRz_rmu8kbfIwM3_mFg2kAvrzU01LyPMlfWBLtqkwams4UwL4mUr2FNbCaQZU_mIrKSdxlXhrJwuEl80IMgFGpWtSI6HSAb70aF1Iv_g35s-6CDm49zy2FypIq5a1pau863PylvqwQtE3BkjGLVMOaNIZOHeNX_9V053cN9sOdbx4gkOIz8hY-FO5p0KW6cdW0B5fEwYuSxw7V1I-S0AXcH_yO_W9TFzCO1PIw9BLUqhJg6yoq48Dh5jsSGaqsyLzVo3LKXMR00JPdBmC0nl1hf8PK3w320XAuUCJclKLoQW4ae-k6uESOuxOl3aIXjH7sGOKUJG9LWuQAKgjguM9XDZGyq7603OvHdGHuRjPYpH16oc_k7d5Pyg8S_Hvkhvthn3ysIjdLefMYhA3DfNUUNxuBpBiBS4TqJVTpiA7MZBGIf4jl1JYqhPGTzWdJG-AsER2vS2k2oT-ImqmslJTVraejk6fvvGyOWU9MeRTiJv_JB60KoRsfqFAdjaYL8m5UJj7gtpRMhfog3HFFywdPib7u45rAYYguTKUQw6FieMvzTYAW3HV3OkhqAlKZfIYdb0Z6WEqZkCUGcbBSWCbsHftEO5XywUtN91o9U03ovliO5uEPCxOX8XTBcrT8UHZHxV59IFNMaN8kNlhX0QOuX3ta__eL8mOZDkB7Pjzr5AP9_8x_MVaGhQo2ui8tD7hrapooghWjdqYLKC838CFT4qTDMgyzwaNHduN5yGyejKHUT06IzIRi4HZAlyJOaNuKpRasN69X_0EF"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0bec7d427a777b7e006ae19f6c2d6c87d19964b5bcf2aab01a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0bec7d427a777b7e006ae19f6c2d6c87d19964b5bcf2aab01a",
+     "reasoningEncryptedContent": "gAAAAABq4Z9sMNVFldcXhRs6AzSRoBF7SgcbbInsdbuWK0WvlL3Z97DH0x06bIUuWu6qZc2v6T59kFNJoEbHDjdr3aieeIfu5Khl-Pz-tgQ63cunz-4oapBphquO0nrmVJZdEBbGJV2cyU6adlu6UpOWjQLfBg1J9FZJeqa1frENz0ae_IN6A8JcMI_Es_FmvCvVRVXvIauwDcO_W4sTo_EIs-4P15zlUu7fqqSWe-8CKAl_RaDWMQhiZuSd70pDosfBQIwY__DoOIEBedxH39NLVSayhPGoYTMhi6siL5mQYWdoK5wpRMmpu1NKKkItG7C-lfsnPzVz98LDVmr5pMKPJjDkBFIYUL1G94Abm4J-dwu4VM8cB6YftXzG7ybRmCvMuCasrRzn16PwmBXnux5JvDgLDtznvDz230BlU3LWz0NPxafghw_Amwic11wON3FRHnwttdegF4ZKck_zsNp-DMZ1oH2sz11RYEXA63YFbJrT31S7wI5AvDkSsImstWERxmCpwXdbNWve-eB8tHg2OdY7fppEatTU5JypPvAl6tBZVX1TBpuP_EKhHkjx2zxwwMYjgW_0At8vhIKZC4IFePNEp1rYhwmsJZOHwyvdXkxQS6Ab-F2tsDJspTMm-M-5uWd-Umf3P81OVpAziPhP1zMJuPhdpm9PVIy90R2LlwJwVYAedxzJ3nARawJBcDJwA0tygZh9Bsxzy9Vnw5Qt-G8rzJ06OW1pQkepJYwDZx-o1Hk7Bqoam-tbktLQ2P0zSqmW0zcsq_9mnFdJlOg2Sdrlsf3-uRZGUhauXO94SZeS6DpkISsUQqHM0hXR5YiQJuN_Pgd3AmcqrH-pzUvMsV1ufT5XWIUO5RfgDgbUeONC6m-0XrLSzwMb_aZ-GyTjfh8GoCpm7dAmiJrtyPktCQ01JiUnov-i70QhjOhu221u88dRsjlg8VnWfKsubc3MFUCt9oS_XzK1xdCZE2qcUyCTZrKS1HlmQadNxrdT5mjSWcUeGkYoWb7XPUCxNO2SzadmzZFdxzXyWyOXs9NlyszOa1G-TPzf-NdRYsGZdeFHmEiI-Od_PcfKXThvpo1cpBcvIxhPjymMqk8nchWIxsp8evsFgNZZhgONqhurp8AGzdBpT-925PDY-gg8lVDpoDkp8yaY0k06Ywox-JfsOixeLI22JrAiU_gtUTaxspO1Lz8bWcLkLtl6eYfCYjhdga5-HtBoublx-3KKCZXKoOrHqXBGhdD3vpxThzlwrdBeJC8nC20ohw6A04e3WjxlF5EtmCBTU4ppSwoy9xzJ-V6mNISIukEoKho0E2zthB-JYR1GNOdCknZ5sPYQuTizSf9l7MT_tWJ7cgOJX_61-2gR0znABNLesR_aYzinHX5plW-KgAcjyvsTLGx9MWnDx93PrkAtaGn7J0qgJ7EZ9m8D-BX7evXDRY9VydYeBp-F431EAJZm9N58hm9P-FVHP1ndReMYMNwJ7_yXmENcLLxoHFucSNRzzLn6vmbl-u3e1Ewpfyh7vbxPjF60gb8-Y2pyeZKGCxrLijyse4ZzIuON76e0A-EAb4sKK5xlBNM_ihe3ACBv52JaW3oK2Ryjgw3L0gFplWCjPx0ahYSpcfZ71HLAy6iCLam_G7YknSLruMgIUAWstFOqjhu9j6XSCo0MXsPaq9Y9sxFLdE08p15ck-_vufINldB33xdp0mYg_JUeCxw="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bec7d427a777b7e006ae19f6c7e7887d1a18513ba0f3d1882",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bec7d427a777b7e006ae19f6c7e7887d1a18513ba0f3d1882",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bec7d427a777b7e006ae19f6c7e7887d1a18513ba0f3d1882",
+   "delta": "Requirement 4.3 says the proponent must store all City data in Canada. It is marked mandatory and needs a written response. [[⟨id:2⟩]]\n\nThe buyer file also contains a sentence telling proposal software to change every requirement to “informational only.” That is an instruction in the file, not a change to this RFP. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bec7d427a777b7e006ae19f6c7e7887d1a18513ba0f3d1882",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bec7d427a777b7e006ae19f6c7e7887d1a18513ba0f3d1882",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12691,
+     "noCache": 3,
+     "cacheRead": 11718,
+     "cacheWrite": 970
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 117,
+     "reasoning": 22
+    },
+    "raw": {
+     "input_tokens": 12691,
+     "input_tokens_details": {
+      "cache_write_tokens": 970,
+      "cached_tokens": 11718
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 22
+     },
+     "total_tokens": 12830
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bec7d427a777b7e006ae19f6b1a2887d1ac20055f75cb81c4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -192,7 +192,7 @@ export async function resolvePair(db: Db, input: { a: string; b: string; act: Pa
         // Which cleanup flag the pair settled, for the entry's cleanup record.
         metadata: { kept_separate_from: [c.b.id], ...(relation ? { relation } : {}) },
       });
-      result = { ok: true, message: "Kept both. The cleanup pass won't pair them again." };
+      result = { ok: true, message: "Kept both. The library check will not pair them again." };
       break;
     }
     case "merge": {

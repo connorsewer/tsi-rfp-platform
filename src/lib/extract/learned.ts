@@ -170,7 +170,7 @@ export function taughtLines(
   if (k && !row.reads_differ && A_KIND[row.kind]) out.push(`Marked ${A_KIND[row.kind]} because ${k}.`);
   const g = lessons.gates.get(key);
   if (g && !g.gate && !row.gate) out.push(`Not suggested as a gate because ${name(g.by)} ${g.how === "off" ? "removed the same words as a gate" : "recorded the same words as not a gate"} ${on(g)}.`);
-  if (g && g.gate && row.gate?.system) out.push(`Suggested as a gate because ${name(g.by)} ${g.how === "made" ? "made the same words a gate" : "recorded a disposition on the same words"} ${on(g)}.`);
+  if (g && g.gate && row.gate?.system) out.push(`Suggested as a gate because ${name(g.by)} ${g.how === "made" ? "made the same words a gate" : "recorded a decision on the same words"} ${on(g)}.`);
   return out;
 }
 

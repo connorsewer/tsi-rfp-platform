@@ -1089,7 +1089,7 @@ function Detail({
             {g.made_by ? (
               <p className="max-w-measure text-table text-pretty">
                 {g.made_by.via === "owner" ? "Made a gate when it was routed, by " : "Made a gate by "}
-                {g.made_by.name}, {formatDateTime(g.made_by.at, zone)}. The system didn&rsquo;t suggest it, so it waits on a person&rsquo;s disposition.
+                {g.made_by.name}, {formatDateTime(g.made_by.at, zone)}. The system didn&rsquo;t suggest it, so it waits for a person&rsquo;s decision.
               </p>
             ) : (
               <div>

@@ -154,7 +154,7 @@ export function markGate(db: Db, input: { rfp_id: string; requirement_id: string
   const had = gateOf(db, r.requirement_id);
   if (had) {
     if (had.final_disposition === "not_a_gate") return reopenGate(db, r, had, input.gate_category, input.actor_id);
-    return { ok: false, message: `${named(r)} is already a gate. Record its disposition on the gate.` };
+    return { ok: false, message: `${named(r)} is already a gate. Record its decision on the gate.` };
   }
   const category = categoryFor(r, input.gate_category);
   if (!category) return { ok: false, message: "Pick a category from the list." };

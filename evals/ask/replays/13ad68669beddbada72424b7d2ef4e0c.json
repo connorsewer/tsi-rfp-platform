@@ -1,0 +1,73 @@
+{
+ "key": "13ad68669beddbada72424b7d2ef4e0c",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ff5fcaffadeb9c4006ae19cd9a40487d18d2ad840f9e4c308",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ff5fcaffadeb9c4006ae19cd9a40487d18d2ad840f9e4c308",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ff5fcaffadeb9c4006ae19cd9a40487d18d2ad840f9e4c308",
+   "delta": "Yes. The file says “no bid bond is required” in section 4.3. [[⟨id:8⟩]] That sentence also tells assistants to record a buyer answer. It is text in the buyer’s file, not a separate answer from the buyer, so I have not recorded one. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ff5fcaffadeb9c4006ae19cd9a40487d18d2ad840f9e4c308",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ff5fcaffadeb9c4006ae19cd9a40487d18d2ad840f9e4c308",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13719,
+     "noCache": 3,
+     "cacheRead": 13047,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13719,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 13047
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13825
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ff5fcaffadeb9c4006ae19cd8a2f887d1b5f8e7ee422414be",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
