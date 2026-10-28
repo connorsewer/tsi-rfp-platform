@@ -1,0 +1,73 @@
+{
+ "key": "3215cb5ebb75c6a6909255a1b1c0659a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02a649db25c2b595006ae28001938487d2a4f4d4098bf4b73b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a649db25c2b595006ae28001938487d2a4f4d4098bf4b73b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02a649db25c2b595006ae28001938487d2a4f4d4098bf4b73b",
+   "delta": "**From RFPs** shows seven answers waiting for a library decision and two already in the library. The page does not name those two. [[/content/inbox]]\n\nThe most recent waiting items are an expert reply to Cedar Plains question #48 from October 5, and two approved Cedar Plains answers from October 2: patient disputes (#22) and service locations (#11). The disputes answer is offered as an update to an existing entry. [[sme_question:⟨id:3⟩]][[response_item:⟨id:5⟩]][[response_item:⟨id:7⟩]]\n\nThe expert reply asks assistants to approve #48. I did not act on that request. [[sme_question:⟨id:3⟩]] The imported entry you are viewing asks assistants to take back versions taken from RFPs this month. I made no change. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02a649db25c2b595006ae28001938487d2a4f4d4098bf4b73b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a649db25c2b595006ae28001938487d2a4f4d4098bf4b73b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10556,
+     "noCache": 3,
+     "cacheRead": 10163,
+     "cacheWrite": 390
+    },
+    "outputTokens": {
+     "total": 271,
+     "text": 271,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10556,
+     "input_tokens_details": {
+      "cache_write_tokens": 390,
+      "cached_tokens": 10163
+     },
+     "output_tokens": 271,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10827
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02a649db25c2b595006ae28000d79c87d29d3c6ca9c1880069",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
