@@ -90,6 +90,7 @@ export function AuthorizationForm({
   const [method, setMethod] = useState("");
   const [version, setVersion] = useState("v1");
   // One line per unmet item, so each condition names the item it is for.
+  const [prefilled] = useState(() => unmet.map((u) => u.label));
   const [conditions, setConditions] = useState(() => conditionLines(unmet));
   const [rationale, setRationale] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -110,7 +111,7 @@ export function AuthorizationForm({
       },
     },
   );
-  const written = writtenConditions(conditions);
+  const written = writtenConditions(conditions, new Set([...prefilled, ...unmet.map((u) => u.label)]));
   const leftEmpty = emptyConditionLine(conditions, unmet);
   const missing = !method
     ? "Choose how it's being submitted."
@@ -235,12 +236,12 @@ function emptyConditionLine(conditions: string, unmet: Array<{ label: string }>)
   return null;
 }
 
-/** The conditions as sent: blank lines out, and a line that is only an item's name (one that was met since the form opened). */
-function writtenConditions(conditions: string): string {
+/** The conditions as sent: blank lines out, and a line that is only a checklist item's name (one met since the form opened). */
+function writtenConditions(conditions: string, labels: ReadonlySet<string>): string {
   return conditions
     .split("\n")
     .map((l) => l.trim())
-    .filter((l) => l && !/^[^:]+:$/.test(l))
+    .filter((l) => l && !(l.endsWith(":") && labels.has(l.slice(0, -1).trim())))
     .join("\n");
 }
 

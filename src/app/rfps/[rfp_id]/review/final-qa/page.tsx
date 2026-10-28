@@ -13,7 +13,7 @@ import { StatePill } from "@/components/tsi/state-pill";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { beforeDrafting, finalQaStatus, questionsNotDrafted } from "@/lib/export/final-qa";
+import { beforeDrafting, finalQaStatus, qaStartable, questionsNotDrafted } from "@/lib/export/final-qa";
 import { notDrafted } from "@/lib/write/not-drafted";
 import { lastEvent } from "@/lib/export/paths";
 import { responseRead } from "@/lib/export/response-read";
@@ -54,9 +54,12 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
   // Gated: one line bare on the page edge, as To approve draws its gate (no card around one line), naming the step that comes first.
   if (qa.state === "not_ready") {
     const draftHref = `/rfps/${rfp_id}/drafting`;
-    const undrafted = qa.unapproved > 0 ? questionsNotDrafted(db, rfp_id) : 0;
+    // Only while Final QA could start: past it, the reason says where the RFP stands instead.
+    const undrafted = qa.unapproved > 0 && qaStartable(rfp.lifecycle_state) ? questionsNotDrafted(db, rfp_id) : 0;
     return (
       <PageFrame width="reading">
+        {/* The tour's Final QA step points at this id in every state. */}
+        <div id="s-final-qa">
         {qa.questions === 0 || beforeDrafting(rfp.lifecycle_state) ? (
           <EmptyState icon={BadgeCheck} className="px-0" title="Nothing to check until answers are drafted." action={<TextLink href={draftHref}>Go to Draft</TextLink>} />
         ) : undrafted > 0 ? (
@@ -71,6 +74,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
             action={qa.unapproved > 0 ? <TextLink href={`/rfps/${rfp_id}/review/approve`}>Open To approve</TextLink> : undefined}
           />
         )}
+        </div>
       </PageFrame>
     );
   }

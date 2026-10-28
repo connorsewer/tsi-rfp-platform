@@ -50,6 +50,10 @@ export function questionsNotDrafted(db: Db, rfp_id: string): number {
 
 /** Final QA can start from here: drafting and the review states before it. */
 const STARTABLE: readonly RfpLifecycleState[] = ["drafting", "owner_review", "domain_review"];
+/** Final QA starts from this state once every question is approved. */
+export function qaStartable(state: RfpLifecycleState): boolean {
+  return STARTABLE.includes(state);
+}
 /** A sign-off counts from final QA on. */
 const AFTER_START: readonly RfpLifecycleState[] = ["final_qa", "submission_ready", "submitted", "awaiting_outcome", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"];
 
