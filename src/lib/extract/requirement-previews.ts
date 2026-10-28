@@ -13,7 +13,7 @@ import { docState, libraryDocuments } from "@/lib/library/artifact-match";
 import { latestCoverage } from "@/lib/library/coverage";
 import { currentFiles, personnelKind } from "@/lib/library/key-personnel";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
-import { label } from "@/lib/rfp/labels";
+import { label, lowerLabel } from "@/lib/rfp/labels";
 import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
@@ -92,7 +92,7 @@ function detailChanges(set: DetailColumns, moved: Array<keyof DetailColumns>): s
   return moved.map((k) => {
     switch (k) {
       case "category":
-        return `put it under ${label(set.category!).toLowerCase()}`;
+        return `put it under ${lowerLabel(set.category!)}`;
       case "response_type":
         return `make its answer ${label(set.response_type!).toLowerCase()}`;
       case "character_limit":
@@ -283,7 +283,7 @@ export function gatePreview(db: Db, i: { rfp_id: string; gate_id: string }): Pre
   if (!g || !r) return nope(NO_GATE);
   const now = g.final_disposition !== "unresolved" ? encode("gate_disposition", g.final_disposition).label.toLowerCase() : null;
   return {
-    says: `Record a disposition on ${named(r)}'s ${label(g.gate_category).toLowerCase()} gate${now ? `, beside the ${now} recorded now,` : ""} under your name`,
+    says: `Record a disposition on ${named(r)}'s ${lowerLabel(g.gate_category)} gate${now ? `, beside the ${now} recorded now,` : ""} under your name`,
     shows: { requirement: named(r), gate: label(g.gate_category), suggested: encode("gate_classification", g.system_classification).label, recorded: now },
     // The gate keeps no version: a digest of what the card read of it, and of the requirement it is on.
     versions: { [`requirement_gates:${g.gate_id}`]: digest(g.system_classification, g.final_disposition, g.decided_by, g.decided_at, g.decision_notes), ...rowVersion(r) },
@@ -416,8 +416,8 @@ export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: str
   if (category !== own && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
   return {
     says: had
-      ? `Make ${named(r)} a gate again in ${label(category).toLowerCase()}: it was recorded Not a gate, and opens until someone records its disposition`
-      : `Make ${named(r)} a gate in ${label(category).toLowerCase()}, open until someone records its disposition`,
+      ? `Make ${named(r)} a gate again in ${lowerLabel(category)}: it was recorded Not a gate, and opens until someone records its disposition`
+      : `Make ${named(r)} a gate in ${lowerLabel(category)}, open until someone records its disposition`,
     shows: { requirement: named(r), gate: label(category) },
     versions: had ? { ...rowVersion(r), ...gateVersion(had) } : rowVersion(r),
     from: "buyer_file",
@@ -453,9 +453,9 @@ export function gateCategoryPreview(db: Db, i: { rfp_id: string; gate_id: string
   if (!(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
   const locked = categoryLocked(db, found.g);
   if (locked) return nope(locked);
-  if (category === found.g.gate_category) return nope(`Nothing changed: the gate is already in ${label(category).toLowerCase()}.`);
+  if (category === found.g.gate_category) return nope(`Nothing changed: the gate is already in ${lowerLabel(category)}.`);
   return {
-    says: `Change ${named(found.r)}'s gate category to ${label(category).toLowerCase()}`,
+    says: `Change ${named(found.r)}'s gate category to ${lowerLabel(category)}`,
     shows: { requirement: named(found.r), before: label(found.g.gate_category), after: label(category) },
     versions: { ...gateVersion(found.g), ...rowVersion(found.r) },
     from: "buyer_file",
