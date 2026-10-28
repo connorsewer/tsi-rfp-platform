@@ -76,7 +76,8 @@ export default async function SuggestedOwnersPage() {
         <Card
           id="unmapped-h"
           title="Topics with no expert"
-          meta={countGrouped(uncovered.length, "topic")}
+          // X-9 (PR 6b): with no matches, the page's count line already says "13 topics with no expert yet"; the band doesn't say it twice.
+          meta={s.groups.length ? countGrouped(uncovered.length, "topic") : undefined}
           actions={<Link href="/settings/people" className={buttonVariants({ variant: "outline", size: "sm" })}>Open the expert list</Link>}
         >
           <ul className="divide-y divide-divider text-table">

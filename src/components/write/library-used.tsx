@@ -1,9 +1,10 @@
 "use client";
 
 import { Optional } from "@/components/tsi/form-field";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { groupedNumber } from "@/lib/format/count";
 import { monthDay } from "@/lib/format/date";
-import { Copy, RotateCcw, Search } from "lucide-react";
+import { Copy, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useRef, useState, useTransition } from "react";
@@ -406,17 +407,7 @@ export function LibraryUsedView({
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Trust" value={p.trust} options={trusts} onChange={(v) => void setP({ trust: v })} labelFor={trustWord} />
           {topics.length > 0 && <FacetMenu name="Topic" value={p.topic} options={topics} onChange={(v) => void setP({ topic: v })} />}
-          <label className="relative">
-            <span className="sr-only">Find an entry</span>
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <input
-              ref={findRef}
-              value={p.q ?? ""}
-              onChange={(e) => void setP({ q: e.target.value || null })}
-              placeholder="Find…"
-              className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
-            />
-          </label>
+          <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find an entry" />
           <div className="ml-auto flex items-center gap-2">
             {!allApproved && (
               <>

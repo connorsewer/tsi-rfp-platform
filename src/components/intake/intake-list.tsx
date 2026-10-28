@@ -2,6 +2,7 @@
 
 import { Inbox, Search } from "lucide-react";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { PLACE_HUE } from "@/lib/design/identity";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,7 +14,6 @@ import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { label } from "@/components/rfp/labels";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { Segmented } from "@/components/tsi/sub-nav";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { IntakeListRow } from "@/lib/intake/intake-view";
 import { outcomeLabel } from "@/lib/intake/outcomes";
@@ -131,11 +131,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
   );
 
   const find = (
-    <label className="relative min-w-0 flex-1">
-      <span className="sr-only">Find a notice by subject or sender</span>
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-      <Input ref={findRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find…" className={cn("pl-7", compact ? "h-7" : "h-(--control-h)")} />
-    </label>
+    <FindField ref={findRef} fit="pane" value={q} onChange={(v) => setQ(v ?? "")} label="Find a notice by subject or sender" className="min-w-0 flex-1" />
   );
 
   // One list of two-line rows: the queue beside the detail, and the whole queue on a phone.
