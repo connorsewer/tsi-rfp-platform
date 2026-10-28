@@ -468,7 +468,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · suggested ${suggestion}`,
         dueAt: gateMilestone?.planned_at ?? null,
         dueLabel: null,
-        evidenceSummary: `${count(gates.length, "requirement")} could rule TSI out if they aren't met. The system suggests ${suggestion}. None counts as decided until a person records a disposition with a reason.`,
+        evidenceSummary: `${count(gates.length, "requirement")} can make TSI not eligible if they are not met. The system suggests ${suggestion}. None counts as decided until a person records a disposition with a reason.`,
         href: `${root}/requirements`,
         stage: "Triage › Requirements",
         formKind: "decide_gates",

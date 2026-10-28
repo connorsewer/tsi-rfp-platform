@@ -26,7 +26,7 @@ export function PrintMark({ prints }: { prints: RequirementView["prints"] }) {
   return (
     <span className={cn("shrink-0 text-meta @max-2xl:order-last @max-2xl:basis-full", prints.from === "own" ? "text-muted-foreground" : "text-tertiary")}>
       {prints.from === "own" ? "" : "Suggested: "}
-      {prints.value === "hidden" ? (prints.from === "own" ? "Not included" : "not included") : prints.from === "own" ? "Not in contents" : "not in contents"}
+      {prints.value === "hidden" ? (prints.from === "own" ? "Not included" : "not included") : prints.from === "own" ? "Not in the table of contents" : "not in the table of contents"}
     </span>
   );
 }

@@ -532,7 +532,7 @@ export function RequirementsView({
                 {f.unresolved === 0 ? `${gateCount} ${gateCount === 1 ? "gate" : "gates"}` : f.unresolved === gateCount ? `${gateCount} open ${gateCount === 1 ? "gate" : "gates"}` : `${f.unresolved} of ${gateCount} gates open`}
               </TooltipTrigger>
               <TooltipContent side="bottom" className="max-w-sm text-meta">
-                A gate is a must-have that can rule TSI out. Examples: a license, a bond or a certification. A person passes or fails each one before the pursue decision.
+                A gate is a requirement that can make TSI not eligible. Examples: a license, a bond or a certification. A person passes or fails each one before the pursue decision.
               </TooltipContent>
             </Tooltip>
             {suggests && <span className="@max-3xl/page:hidden"> · {suggests}</span>}
@@ -999,18 +999,18 @@ function Detail({
                 // D-252: boilerplate carried from another RFP, where the reader would have sent the row to Draft.
                 <p>
                   <b className="font-semibold text-gov-unverified">Confirm its type.</b> Marked boilerplate because {row.kind_from}, but this RFP&apos;s read has it as {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}.{" "}
-                  {edit ? "Pick the one it is." : "It stays boilerplate, off the compliance matrix, until a writer picks its type."}
+                  {edit ? "Choose the one it is." : "It stays boilerplate, off the compliance matrix, until a writer chooses its type."}
                 </p>
               ) : row.kind === "boilerplate" ? (
                 // D-208: only the check on boilerplate's own words leaves a boilerplate row marked (a split reads as a question).
                 <p>
                   <b className="font-semibold text-gov-unverified">Confirm its type.</b> It reads as boilerplate, but it tells the bidder what to do{obligationPhrase(row.text) ? <>: &ldquo;{obligationPhrase(row.text)!.replace(/[.!?]+$/, "")}&rdquo;</> : ""}.{" "}
-                  {edit ? "Pick the one it is, or select its row and use Mark as for a question." : "It stays boilerplate, off the compliance matrix, until a writer picks its type."}
+                  {edit ? "Choose the one it is, or select its row and use Mark as for a question." : "It stays boilerplate, off the compliance matrix, until a writer chooses its type."}
                 </p>
               ) : (
               <p>
                 <b className="font-semibold text-gov-unverified">Confirm its type.</b> The two reads of the RFP differ: one read this as {A_KIND[row.kind] ?? label(row.kind).toLowerCase()}, the other as{" "}
-                {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}. {edit ? "Pick the one it is, or select its row and use Mark as for another type." : `It stays ${A_KIND[row.kind] ?? label(row.kind).toLowerCase()} until a writer picks its type.`}
+                {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}. {edit ? "Choose the one it is, or select its row and use Mark as for another type." : `It stays ${A_KIND[row.kind] ?? label(row.kind).toLowerCase()} until a writer chooses its type.`}
               </p>
               )}
               {edit && <SettleKind rfpId={rfpId} row={row} change={edit.kinds} />}

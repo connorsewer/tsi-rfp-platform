@@ -209,7 +209,7 @@ export function setDestination(db: Db, principal: Principal, input: { rfp_id: st
   if (!carries(r)) return { ok: false, message: "Only a heading or a question has a place its answer goes." };
   if (takesFile(r)) return { ok: false, message: "It takes a file we upload. Change its answer type to send it somewhere else." };
   const after = input.destination || null;
-  if (after !== null && !isDestination(after)) return { ok: false, message: `Pick where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.` };
+  if (after !== null && !isDestination(after)) return { ok: false, message: `Choose where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.` };
   if (after === r.destination) return { ok: false, message: after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes." };
   write(db, principal, r, after, after ? "changed" : "cleared");
   const under = isHeading(r) ? " for the questions under it that have no place of their own" : "";

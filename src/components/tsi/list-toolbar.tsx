@@ -16,7 +16,7 @@ const PHONE_ROW =
 const IN_MORE = "@max-3xl/bar:hidden";
 
 type Register = (key: number, item: () => ReactNode) => () => void;
-const Slot = createContext<{ key: number; register: Register } | null>(null);
+const Slot = createContext<{ key: number; register: Register; squeezed: boolean } | null>(null);
 
 /**
  * For an act drawn in a `ListToolbar`'s `acts`: past the first, below a tablet's width it waits in the toolbar's
@@ -33,7 +33,7 @@ export function useToolbarAct(item: () => ReactNode, on = true): string {
   const key = slot?.key;
   const register = slot?.register;
   useLayoutEffect(() => (register && key !== undefined && on ? register(key, () => ref.current()) : undefined), [register, key, on]);
-  return slot && on ? IN_MORE : "";
+  return slot && on ? (slot.squeezed ? "hidden" : IN_MORE) : "";
 }
 
 /** An act that has no button in the toolbar row, only an item in More below a tablet's width (the row says it elsewhere). */
@@ -56,6 +56,9 @@ function flat(node: ReactNode): ReactNode[] {
  * (`useToolbarAct`). With no Find it is one row at every width: the acts close the filters' row, and a track
  * that won't fit beside them becomes a select.
  *
+ * D-305: a wide row that still runs past its edge with Find at its narrowest (long filter names, a long act) puts
+ * every act past the first in More, as a narrower bar does; it takes them back once the row has the room it needed.
+ *
  * D-285: at a phone's width Find and its acts come first, and the views and facets are one row that scrolls
  * sideways to the pane's edges (the track stays a track there), as Jira and GitHub do on a phone.
  */
@@ -71,17 +74,36 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
         return next;
       });
   }, []);
+  const row = useRef<HTMLDivElement>(null);
+  // The width the whole row needed when it last ran past its edge; null while every act has its button.
+  const [need, setNeed] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!el || more.size === 0) return;
+    const check = () => {
+      const wide = getComputedStyle(el).flexDirection === "row";
+      if (!wide) return setNeed(null);
+      if (need === null) {
+        if (el.scrollWidth > el.clientWidth + 1) setNeed(el.scrollWidth);
+      } else if (el.clientWidth >= need) setNeed(null);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [need, more.size]);
+  const squeezed = need !== null;
   const drawn = list.map((act, i) =>
     i === 0 ? (
       act
     ) : (
-      <Slot.Provider key={isValidElement(act) && act.key != null ? act.key : i} value={{ key: i, register }}>
+      <Slot.Provider key={isValidElement(act) && act.key != null ? act.key : i} value={{ key: i, register, squeezed }}>
         {act}
       </Slot.Provider>
     ),
   );
   const menu = more.size > 0 && (
-    <span className="contents @3xl/bar:hidden">
+    <span className={cn("contents", !squeezed && "@3xl/bar:hidden")}>
       <MoreMenu>
         {[...more.entries()]
           .sort(([a], [b]) => a - b)
@@ -110,7 +132,7 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
     <div className={cn("@container/bar", className)}>
       {/* On a phone Find shows first (column-reverse); the page order keeps the views first, as a wide bar shows them and
           its keyboard users meet them. */}
-      <div className="flex flex-col gap-2 @max-xl/bar:flex-col-reverse @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
+      <div ref={row} className="flex flex-col gap-2 @max-xl/bar:flex-col-reverse @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
         {filters && <PhoneRow>{filters}</PhoneRow>}
         <div className="flex min-w-0 items-center gap-2 @3xl/bar:contents">
           {find}

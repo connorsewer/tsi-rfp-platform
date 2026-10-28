@@ -142,7 +142,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/decision",
     title: "Decision",
-    body: "The decision package weighs fit, risk, effort and the gates that could rule TSI out, and suggests whether to pursue and at what tier. A person makes the call and says why.",
+    body: "The decision package weighs fit, risk, effort and the gates that can make TSI not eligible, and suggests whether to pursue and at what tier. A person makes the call and says why.",
     anchor: "[data-stage='triage']",
     next: "Record pursue decision moves it to Plan & assign",
     names: ["Record pursue decision"],

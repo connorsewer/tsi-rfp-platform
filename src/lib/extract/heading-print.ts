@@ -160,7 +160,7 @@ export function setHeadingPrint(db: Db, principal: Principal, input: { rfp_id: s
   if (!r || r.status === "not_applicable") return { ok: false, message: "That heading is no longer on the list. Reload and try again." };
   if (!isHeading(r)) return { ok: false, message: "Only a heading has a place in the proposal. Mark the row a heading first." };
   const after = input.print || null;
-  if (after !== null && !isHeadingPrint(after)) return { ok: false, message: `Pick where it goes: ${HEADING_PRINT.map((p) => PRINT_WORDS[p]).join(", ")}.` };
+  if (after !== null && !isHeadingPrint(after)) return { ok: false, message: `Choose where it goes: ${HEADING_PRINT.map((p) => PRINT_WORDS[p]).join(", ")}.` };
   if (after === r.heading_print) return { ok: false, message: after ? `Nothing changed: it's already ${PRINT_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set where it goes." };
   write(db, principal, r, after, after ? "changed" : "cleared");
   if (!after) return { ok: true, message: "It goes back to the suggestion." };
