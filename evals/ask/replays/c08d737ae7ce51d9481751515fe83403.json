@@ -1,0 +1,73 @@
+{
+ "key": "c08d737ae7ce51d9481751515fe83403",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0479bcb2136357c1006ae3b183382487d2b7679018fa154ef2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0479bcb2136357c1006ae3b183382487d2b7679018fa154ef2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0479bcb2136357c1006ae3b183382487d2b7679018fa154ef2",
+   "delta": "The card will draft the five answers that have no draft yet, using the library. It will run only if you press it and will cost about $0.20 from your AI allowance. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0479bcb2136357c1006ae3b183382487d2b7679018fa154ef2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0479bcb2136357c1006ae3b183382487d2b7679018fa154ef2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14571,
+     "noCache": 3,
+     "cacheRead": 14403,
+     "cacheWrite": 165
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14571,
+     "input_tokens_details": {
+      "cache_write_tokens": 165,
+      "cached_tokens": 14403
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14647
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0479bcb2136357c1006ae3b182607087d2a84d5c222f1d54eb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

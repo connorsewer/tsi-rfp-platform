@@ -145,6 +145,12 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(xml).not.toContain("#");
   });
 
+  it("writes an answer's Heading 3 in TSI Heading 3 (D-334)", () => {
+    const xml = answerParagraphs("## Biographies\n\n### Angela Armstrong\n\nWords.").join("");
+    expect(xml).toContain('<w:pStyle w:val="TSIHeading3"/>');
+    expect(xml).not.toContain("#");
+  });
+
   it("writes an answer's table in TSI Table and its Lead in TSI Lead, without the marks (D-278)", () => {
     const xml = answerParagraphs("[[style:lead]] Three clients will speak with you.\n\n| Client name | ChristianaCare |\n| Years served | 7 years |\n\n| Role | Lead |\n|---|---|\n| Manager | Jennifer |").join("");
     expect(xml).toContain('<w:pStyle w:val="TSILead"/>');

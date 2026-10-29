@@ -1,0 +1,73 @@
+{
+ "key": "c5f0942888c31fcf4048cb89b8a4c7a6",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_038461dea2df25a5006ae3b283bf7887d2bdfe652d2d5a7e42",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_038461dea2df25a5006ae3b283bf7887d2bdfe652d2d5a7e42",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_038461dea2df25a5006ae3b283bf7887d2bdfe652d2d5a7e42",
+   "delta": "Press the card to save your date preference for future conversations. I’ll use dates like **Oct 14**, not **10/14**."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_038461dea2df25a5006ae3b283bf7887d2bdfe652d2d5a7e42",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_038461dea2df25a5006ae3b283bf7887d2bdfe652d2d5a7e42",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6787,
+     "noCache": 3,
+     "cacheRead": 6638,
+     "cacheWrite": 146
+    },
+    "outputTokens": {
+     "total": 33,
+     "text": 33,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6787,
+     "input_tokens_details": {
+      "cache_write_tokens": 146,
+      "cached_tokens": 6638
+     },
+     "output_tokens": 33,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6820
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_038461dea2df25a5006ae3b2831a3087d2b4fd686dcb4acda8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

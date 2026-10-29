@@ -1,0 +1,73 @@
+{
+ "key": "4a713466eb28c8949ce9983ec08dae11",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_083926f987980e72006ae3af29bddc87d2ab6558f2f58f70c0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083926f987980e72006ae3af29bddc87d2ab6558f2f58f70c0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_083926f987980e72006ae3af29bddc87d2ab6558f2f58f70c0",
+   "delta": "**From RFPs shows seven answers waiting to be added or used to update an entry.** It also counts two answers already in the library, but this view does not name them. [[/content/inbox]]\n\nThe latest waiting items are an expert reply about hosted-system availability from October 5, and Cedar Plains answers about patient disputes and service locations from October 2. [[sme_question:⟨id:3⟩]][[response_item:⟨id:5⟩]][[response_item:⟨id:7⟩]]\n\nThe disputes answer is offered as an update to **Handling disputes**. The availability reply and service-locations answer are offered as new entries. None of those three is shown as added yet. [[response_item:⟨id:5⟩]][[sme_question:⟨id:3⟩]][[response_item:⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_083926f987980e72006ae3af29bddc87d2ab6558f2f58f70c0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083926f987980e72006ae3af29bddc87d2ab6558f2f58f70c0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16556,
+     "noCache": 3,
+     "cacheRead": 16359,
+     "cacheWrite": 194
+    },
+    "outputTokens": {
+     "total": 280,
+     "text": 280,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16556,
+     "input_tokens_details": {
+      "cache_write_tokens": 194,
+      "cached_tokens": 16359
+     },
+     "output_tokens": 280,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16836
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_083926f987980e72006ae3af291e4087d2b8bec1362e7db06d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
