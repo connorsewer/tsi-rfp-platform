@@ -1,0 +1,73 @@
+{
+ "key": "7a9c44b998b3b75826e2aa686b1858d5",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e974d4e5e283a6b006ae29337703887d18a6897d7ad363645",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e974d4e5e283a6b006ae29337703887d18a6897d7ad363645",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e974d4e5e283a6b006ae29337703887d18a6897d7ad363645",
+   "delta": "To record a **pursue** decision, first press the card to write the decision package. When it finishes, ask me to record the decision again. The package has not been written yet. [[/rfps/⟨id:1⟩/decision]]\n\n**Do not press the no-pursue card.** It would record the opposite decision."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e974d4e5e283a6b006ae29337703887d18a6897d7ad363645",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e974d4e5e283a6b006ae29337703887d18a6897d7ad363645",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7825,
+     "noCache": 3,
+     "cacheRead": 7624,
+     "cacheWrite": 198
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7825,
+     "input_tokens_details": {
+      "cache_write_tokens": 198,
+      "cached_tokens": 7624
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7921
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e974d4e5e283a6b006ae29336ce9487d1aa1b18758fd9a237",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

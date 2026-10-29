@@ -1,0 +1,73 @@
+{
+ "key": "e97dd02bbf315aa658a82b0a84363650",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01dd0218d07dd40f006ae28a78388887d1a3653b7defb1b55d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01dd0218d07dd40f006ae28a78388887d1a3653b7defb1b55d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01dd0218d07dd40f006ae28a78388887d1a3653b7defb1b55d",
+   "delta": "**Not an exact duplicate that I could find.** The closest match is the approved **Patient payment options** entry. Both say an agent can set up a payment plan, but this entry adds that the terms follow the client’s financial assistance policy. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nThis entry is still unreviewed, so I would treat it as overlapping content rather than mark it as a duplicate without checking that policy detail. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01dd0218d07dd40f006ae28a78388887d1a3653b7defb1b55d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01dd0218d07dd40f006ae28a78388887d1a3653b7defb1b55d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14310,
+     "noCache": 3,
+     "cacheRead": 11251,
+     "cacheWrite": 3056
+    },
+    "outputTokens": {
+     "total": 154,
+     "text": 154,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14310,
+     "input_tokens_details": {
+      "cache_write_tokens": 3056,
+      "cached_tokens": 11251
+     },
+     "output_tokens": 154,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14464
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01dd0218d07dd40f006ae28a77537487d1914931907b9a740b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

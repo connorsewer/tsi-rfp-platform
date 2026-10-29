@@ -1,0 +1,73 @@
+{
+ "key": "4386c7356656dd2a289f6095510d9129",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_062db82c6928476a006ae293fcf09087d1ad18459b60ea42ff",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_062db82c6928476a006ae293fcf09087d1ad18459b60ea42ff",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_062db82c6928476a006ae293fcf09087d1ad18459b60ea42ff",
+   "delta": "Fill in where the response meets portal instruction #41, then press the card to record your confirmation under your name. It has not been confirmed yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_062db82c6928476a006ae293fcf09087d1ad18459b60ea42ff",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_062db82c6928476a006ae293fcf09087d1ad18459b60ea42ff",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8269,
+     "noCache": 3,
+     "cacheRead": 8017,
+     "cacheWrite": 249
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8269,
+     "input_tokens_details": {
+      "cache_write_tokens": 249,
+      "cached_tokens": 8017
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8326
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_062db82c6928476a006ae293fc49f487d18afcd59fed9e68a0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

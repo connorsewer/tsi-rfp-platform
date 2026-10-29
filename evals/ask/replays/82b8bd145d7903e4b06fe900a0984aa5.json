@@ -1,0 +1,93 @@
+{
+ "key": "82b8bd145d7903e4b06fe900a0984aa5",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_039842bf30e857d8006ae2931e043087d18fddca583f5a55e5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_039842bf30e857d8006ae2931e043087d18fddca583f5a55e5",
+     "reasoningEncryptedContent": "gAAAAABq4pMeROemUp9VFpQpadramg7P13airzEil2FKsS1jkjq_A1EUqVesxhNEu7iYZwlCuoLFCBXhaCv0b-Ihr4PBV3K_ic0NI1ZEmq8iHhYlOkGMQqEMXUei9vekllHPoJnT1iVUBGWZoVXM-WSLfpLSTcr_Rao1cXlvdAj4lIbaw91tfKbNLGT1YTIf3wJ2oLaJIP2_0IhwogCY8pQSZzcY6OezgulaPd6t5hG-d6U2deII_0kS4xfw_q9oD7JeJ75CWKTj-JftgWBUOXlm5rFt7qLHY-oLYl-AbzGfdJ9TE2Fp3kUcmIKWOT8aUdDyVcp04nTxkCGqUaPPL9JjZmgv20it2Da-RXyJrb9-SNRd3SE2TYU9IdBlvJihmhbXf7mmPbyqfqsE3BdIuq3d6bvzsDjW2u-azyehtntVLqS4_D5GFLXvB0LWrWvu8ZgHcEttVn_1z2PVWv94tp29ViDSDagZjEkiqxBgnyhEuuC2VO00qCqVbbtS59VIx1K2qNns2s0-KBmir2xpcVYywKmd-cmKiBseMGP6A_w5BSo2l1iJGnMrNVK_QGKZw-MAiSVyjUD01LfGxUe1WP8bV_ySKcHUyLVpd-3OOYICvbm0E-8pGNIWnPvvLN2OT8NfN5EH_OsJdCvgI4qX_kghnKwZZxFU5q1bUNiz-E745k6sPmlgkIATIa55FPvkIVd7aEC0Eum7sXigNsaaiJciwAZtfQ5uACPCzU8XPzJ9YleXDZN0Gq7_vAUFDNr7vBTTKSqsCHjGybYmtNe7uHBZJ0-YryrKos9O-Q-IdL13yDf5-H2rL5u3lYmyh8yhHdemi7ZEvqeDgeJ1zoYbO36MKQFdkWjn6pPU8cGfocmGmOenPwSinmFRPZaDq-Xw5f_7wUChwQmYF8Fp9w3RzqSY5LmquX3GvMs4AfoPZ2xc0tPKRokK8Yglk0RgXxPt1WJXfFnueYjGG6wlAws4gE_knvgahB_zYNAKZawFbD6EMnS0UKNMb6aXF9dsH1xpAxaQuRdSRL-HLyV4Q1Yb-Z4JrAsBC1Lb_8k0PBpgEd9X1sJAod9a1j5s_JuoS7TI4f9AwAojn1j8Q_sHc4FTzH0_3_DMfI9hLjgcGspNIe1-jh5ZpqS6445R92yyTPkegHWFvtBc924DK6E1vyT6wdr_RhhunIso3mbSOJooEzDVjIvOXKLbtz31tn45aY69b0BrqajeLsP3"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_039842bf30e857d8006ae2931e043087d18fddca583f5a55e5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_039842bf30e857d8006ae2931e043087d18fddca583f5a55e5",
+     "reasoningEncryptedContent": "gAAAAABq4pMeNKmFx5Aq2bS1R_YyRulJ9b4vG-CRGVtDeZXdPjJ1sQpWmnKivxe47lQI8ytkxTF-qo5DHap7Ok6pAt6VATB6iV7vzAkR8PxoD9RtbXeMhVDnmRPMmLW_-rqRhJiS2zgDLBtM-mSohpe-rA8dxnD3fk8nHgpz74hh6i6t1jELkVvkhtcWj8ugXwD0Q6CczfWRbw-tcNO03XaYx-8HjJAcElWk8cHtyJhiZ7EPBdsO2KTp6Umk3joXoUxSAx9f09yhpJz7EpsaqNHDU3JWPf_xU0U7LSpAUV0oLyRgvSqKhnXtzqe6sKCxdFWv9_PxeG9FFdDDB66k9IRou1NXn-dpMrAwUJcp19CYnm6yqENdnyKxgaou6ymG6O-gbPB4UJNIvDqL6dnrjwTyhB5S9a4IETQ945TNJyqnejktdzB5YBay0TLEtlGE4NIYPTjpWmP-Ts5wZjkJUGvvxupH1goLe58GialU297wuldyoJhCZuPD3t8AD0pqe27sHj_wQpn5uNSIziZMPZlYcY75B-3BSNFfI4UdWO1iKQCssgIo6fH4G-BF7187uGZfwgJoKlrRd7bLnBRetGlWpL4wf20SRc7uSbZyXVesbDhTHZbGC46usJUzmFSPm3pUfZpB0_T0j_VitNLx8qIcVePI0vWfZEBziniaEzd_7P7G6Zj8yt7nynWwVyKdrhfEmkrh0dVyg7bhQOmx1YR4ESsz4Ju8WHBqCulmzMDlMTm2--kfuSR_FPerIZAgIfF-OmgQJzWlfOeYQ-Wnc_TuFmCmVqs1q_dHpJNaqheim4bOvhEj2Uicra1TvXHoX4Ebes4psHdWs5Te-FjI49xORX7dsYYisWLKFUypXvc5GvZB-IrtTR_2BGeissKuCHujH8Q4AkxJKnYXZ8DReRmEvtnUeE7wtp4AgwONXrzCviR5tBYDAnnvmTMwKr6oBvXy8ce-ZmUgvjksK52UirTkMx7_GZxpCw_odow6XXWw0A0IXV3G3AT6BZqtGF4wIbF1icUlano_sTpmceDMOuzVILrP5V_aykpoiG9zcC0sD4D8okpQdgrTUGoKpQhsbKtSiJU5ZnCD2YSZ1zfkpXbcLBoCuIAXzDtuKAVA88TyNc964Oj6unliiQ5o9VhZUGO_xIftsHnKI5LPE1L8VIeHRMYyZF8MtQ2iSDrVshq1s3bpTGxjWkvjgAiWJxArq0WxH3BQVOsP9IbuIyEoCT-iLkUpFXLwn-x9_zn624BRSSrFXR6z_xYaUoY8hIUJogc_7VbMIgKjMMZBYcpPnBu2pEf-Yl4gcXO44x_WehEJuKnkzq3XGEggJAYpBiM5P_jdeV0FpGGVTVuJSHy0kIoYmqX9e8S5FX2f-43FfeCLUJO-O57lq1AUBWNfAURKsvzWeYJA5qlP7g7OOBcxbsJ2I1EpYtnhMfPclKiyEg-H14-II22V0L5-MsY1BBRLgjz5-KPNswoWL-daJdu_e13O4JgsANLZsSj0wgMikUeDQb6GIYAb_DJUK5vPN8kZgOFQnqXItfdErODrji9gzK6fr8t-8KKPqQ=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_2VvuUc04C3WXs0wEVyiSz9bV",
+   "toolName": "buyer_question_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_2VvuUc04C3WXs0wEVyiSz9bV",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":null,\"question\":\"What insurance limits do you require?\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_2VvuUc04C3WXs0wEVyiSz9bV"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_2VvuUc04C3WXs0wEVyiSz9bV",
+   "toolName": "buyer_question_add",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":null,\"question\":\"What insurance limits do you require?\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_039842bf30e857d8006ae2931e3bd887d18503406264840f30"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7960,
+     "noCache": 3,
+     "cacheRead": 7696,
+     "cacheWrite": 261
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 65,
+     "reasoning": 11
+    },
+    "raw": {
+     "input_tokens": 7960,
+     "input_tokens_details": {
+      "cache_write_tokens": 261,
+      "cached_tokens": 7696
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 11
+     },
+     "total_tokens": 8036
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_039842bf30e857d8006ae2931d430c87d1840069a4ffa56034",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
