@@ -1,10 +1,9 @@
 
 import { ClipboardCheck, PenLine } from "lucide-react";
 import { Card } from "@/components/tsi/card";
-import { AnswerExhibits, TieAnExhibit, UploadSlot } from "@/components/exhibits/answer-exhibits";
+import { AnswerExhibits, UploadSlot } from "@/components/exhibits/answer-exhibits";
 import { exhibitsOf, figuresOf, questionsOf } from "@/lib/exhibits/read";
 import { AnswerFigures, FiguresProvider } from "@/components/exhibits/answer-figure";
-import { PutAGraphic } from "@/components/exhibits/put-graphic";
 import { plainText } from "@/lib/text/rich";
 import { Spinner } from "@/components/ui/spinner";
 import { weekdayMonthDay } from "@/lib/format/date";
@@ -34,10 +33,9 @@ import { count } from "@/lib/format/count";
 import { type OwnerPerson } from "@/components/write/owner-sheet";
 import { ListActs } from "@/components/write/list-acts";
 import { DrafterReads } from "@/components/write/drafter-reads";
-import { WriteSplit } from "@/components/write/write-split";
+import { AnswerStepArrows, NextUndrafted, WriteSplit } from "@/components/write/write-split";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
-import { RedraftButton } from "@/components/write/redraft-button";
 import { RevisedLine, ReviseButton, RevisionNotes, type NoteLine } from "@/components/write/revise-answer";
 import { kindsPhrase } from "@/lib/draft/revise";
 import { ExpertThread, type AnswerReview, type ExpertAsk } from "@/components/write/expert-thread";
@@ -363,6 +361,17 @@ export default async function WriteAnswersPage({
     reused ? `From ${sourceWords(reused)}` : null,
   ].filter(Boolean) as string[];
 
+  // The marks on the answer's words: the body draws them, and the editor keeps them while the words are edited.
+  const marks = item
+    ? [
+        ...item.flags
+          .filter((f) => f.verdict === "blocked" || f.verdict === "red")
+          .map((f) => ({ phrase: flagPhrase(f), tone: f.verdict === "blocked" ? ("blocked" as const) : ("contradicts" as const), detail: f.detail })),
+        // Sentences no source backs, so the reviewer reads those first.
+        ...unbackedSentences(item.flags).map((f) => ({ phrase: f.phrase, tone: "unbacked" as const, detail: f.detail })),
+      ]
+    : [];
+
   const overrides: OverriddenFlag[] = (item?.flags ?? [])
     .filter(
       (f): f is typeof f & { verdict: "blocked" | "red" } =>
@@ -448,7 +457,7 @@ export default async function WriteAnswersPage({
           <div className="min-h-0 min-w-0 flex-1" />
         ) : (
         <ActsProvider key={item?.response_item_id ?? selectedId} text={item?.response_text ?? ""} domain={cover?.domain ?? null}>
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="@container/col flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="relative min-h-0 flex-1 overflow-y-auto">
               <article
                 id="answer"
@@ -457,7 +466,8 @@ export default async function WriteAnswersPage({
                 className="flex max-w-[760px] flex-col gap-4 px-(--gutter) pt-5 pb-10 outline-none"
               >
                 <header className="flex flex-col gap-1.5">
-                  <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-table text-muted-foreground">
+                  <div className="flex items-start gap-3">
+                  <p className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-0.5 text-table text-muted-foreground">
                     {meta.map((m, i) => (
                       <span
                         key={i}
@@ -469,6 +479,9 @@ export default async function WriteAnswersPage({
                       </span>
                     ))}
                   </p>
+                  {/* J and K walk the list; these are the same steps for a mouse or a finger. Navigation, so no Ask way by design. */}
+                  <AnswerStepArrows className="-my-0.5" />
+                  </div>
                   {/* The RFP header owns the page's h1. */}
                   <LeadInNote rows={leadInOf(db, rfp_id, r.requirement_id)} />
                   <h2 id="question" className="text-title-sm font-semibold text-pretty">
@@ -596,16 +609,12 @@ export default async function WriteAnswersPage({
                           </span>
                         )}
                         <span className="flex-1" />
-                        {/* The answer's own acts read as one quiet toolbar; blue is kept for links that go somewhere. */}
-                        <span role="group" aria-label="Answer actions" className="flex flex-wrap items-center gap-x-3 gap-y-1 [&_.text-link]:text-muted-foreground [&_.text-link:hover]:text-foreground">
+                                {/* Revise is the card's one act, a link; the version picker is drawn as a select. */}
+                        <span role="group" aria-label="Answer actions" className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {revision && canWrite && <RevisedLine rfpId={rfp_id} responseItemId={item.response_item_id} fromVersion={revision.from_version} what={kindsPhrase(revision.kinds)} undo={undoRevision} />}
                         {canWrite && isLatest && asksForChange.length === 0 && <ReviseButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} />}
-                        {canWrite && item.version === detail.latestVersion && (
-                          <RedraftButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} run={draftOneAnswer} />
-                        )}
-                        {canWrite && <TieAnExhibit key={`tie-${r.requirement_id}`} rfpId={rfp_id} req={reqOption} others={otherExhibits} questions={questionsOf(db, rfp_id)} />}
-                        {canWrite && item.version === detail.latestVersion && <PutAGraphic key={`put-${r.requirement_id}`} rfpId={rfp_id} requirementId={r.requirement_id} label={reqOption.label} text={item.response_text} />}
-                        {takesWord(signed.role) && (
+                        {/* A writer finds Redraft, Tie an exhibit, Put a graphic in and Word copy in the bar's More; with no bar, Word copy stays here. */}
+                        {takesWord(signed.role) && !canWrite && (
                           <a
                             href={`/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}`}
                             download
@@ -631,34 +640,14 @@ export default async function WriteAnswersPage({
                           show as &ldquo;source&rdquo;.
                         </p>
                       )}
-                      <EditableBody characterLimit={r.character_limit} sourceSet={detail.sourceSet} figures={{ rfpId: rfp_id, figures }}>
+                      <EditableBody characterLimit={r.character_limit} sourceSet={detail.sourceSet} figures={{ rfpId: rfp_id, figures }} flagged={marks}>
                         <AnswerFigures requirementId={r.requirement_id} text={item.response_text} canWrite={canWrite && item.version === detail.latestVersion}>
                         <AnswerBody
                           text={item.response_text}
                           responseItemId={item.response_item_id}
                           sourceSet={detail.sourceSet}
                           passages={detail.passages}
-                          flagged={[
-                            ...item.flags
-                              .filter(
-                                (f) =>
-                                  f.verdict === "blocked" || f.verdict === "red",
-                              )
-                              .map((f) => ({
-                                phrase: flagPhrase(f),
-                                tone:
-                                  f.verdict === "blocked"
-                                    ? ("blocked" as const)
-                                    : ("contradicts" as const),
-                                detail: f.detail,
-                              })),
-                            // Sentences no source backs, so the reviewer reads those first.
-                            ...unbackedSentences(item.flags).map((f) => ({
-                              phrase: f.phrase,
-                              tone: "unbacked" as const,
-                              detail: f.detail,
-                            })),
-                          ]}
+                          flagged={marks}
                         />
                         </AnswerFigures>
                       </EditableBody>
@@ -679,14 +668,25 @@ export default async function WriteAnswersPage({
                         )
                       }
                     />
-                    <Claims detail={detail} checked={checked} />
-                    <Confidence detail={detail} />
+                    {/* Claims and Confidence are a closer read than Checks: folded under it until opened. */}
+                    <details className="group/fold flex flex-col">
+                      <summary className="flex w-fit cursor-default list-none items-center gap-1 rounded-xs text-table text-muted-foreground hover:text-foreground focus-visible:focus-ring pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
+                        Claims and confidence
+                        <span aria-hidden className="inline-block transition-transform duration-(--dur-1) ease-out-ui group-open/fold:rotate-90">›</span>
+                      </summary>
+                      <div className="mt-3 flex flex-col gap-4">
+                        <Claims detail={detail} checked={checked} />
+                        <Confidence detail={detail} />
+                      </div>
+                    </details>
                     <Gaps
                       inferences={item.unsupported_inferences}
                       questions={detail.openQuestions}
                     />
                   </>
                 )}
+                {/* The next question with no draft: the pinned bar holds it where the bar has room; here when there is no bar or it is narrow. */}
+                <NextUndrafted className={item && canWrite ? "hidden @max-xl/col:inline-flex" : undefined} />
               </article>
             </div>
 
@@ -717,6 +717,12 @@ export default async function WriteAnswersPage({
                 drafterWords={approveView && aiUntouched}
                 people={roster}
                 createLink={createReviewLink.bind(null, rfp_id, item.response_item_id)}
+                extras={{
+                  redraft: { cost: perDraft ? `about ${usd(perDraft)}` : null, run: draftOneAnswer },
+                  tie: { req: reqOption, others: otherExhibits, questions: questionsOf(db, rfp_id) },
+                  graphic: { text: item.response_text },
+                  ...(takesWord(signed.role) ? { wordHref: `/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}` } : {}),
+                }}
               />
             )}
           </div>

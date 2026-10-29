@@ -53,7 +53,7 @@ export function citationAtoms(sourceSet: ReadonlyArray<{ content_item_id: string
       const at = m.index ?? 0;
       if (at > last) out.push(text.slice(last, at));
       const ranks = m[1].split(/[;,]/).map((id) => rankById.get(id.trim()));
-      out.push({ raw: m[0], label: ranks.every((r) => r !== undefined) ? ranks.join(", ") : "source" });
+      out.push({ raw: m[0], label: ranks.every((r) => r !== undefined) ? [...ranks].sort((a, b) => a! - b!).join(", ") : "source" });
       last = at + m[0].length;
     }
     if (last < text.length) out.push(text.slice(last));

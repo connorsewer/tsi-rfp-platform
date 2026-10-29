@@ -793,7 +793,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link }: { rfpId: s
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
               <DialogDescription>
-                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A requirement that can make TSI not eligible."} It stays open until someone records a disposition before the pursue decision. Recorded under your name.
+                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A requirement that can make TSI not eligible."} It stays open until someone records a decision before the pursue decision. Recorded under your name.
               </DialogDescription>
               {plain.length > 0 && (
                 <p className="text-table text-pretty">

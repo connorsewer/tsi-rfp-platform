@@ -98,7 +98,7 @@ export const GUIDE_PLACES: GuidePlace[] = [
   { chapter: "today", label: "Today", why: "Where your day starts: every act waiting on you, across every RFP and the library, with its form right there." },
   { chapter: "library", label: "Library", why: "TSI's approved answers. Drafts come from here, and approved answers from bids flow back in." },
   { chapter: "people", label: "People", why: "Who owns each subject, and who covers while they're away. Expert questions follow this." },
-  { chapter: "crm", label: "CRM", why: "Every RFP is linked to its CRM record. Dates and outcomes stay in step on their own." },
+  { chapter: "crm", label: "CRM", why: "Every RFP is linked to its CRM record. Dates and outcomes stay the same in both, with no work from you." },
   { chapter: "insights", label: "Insights", why: "Win rate, what's due, library health and where work waits, for leaders and the team." },
   { chapter: "admin", label: "Settings", why: "The team and roles, the rules the AI works to, the CRM connection, agents and the system." },
 ];
