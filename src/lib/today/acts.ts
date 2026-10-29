@@ -384,7 +384,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · deadline was ${shortDate(rfp.submission_deadline!)}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `The deadline was ${shortDate(rfp.submission_deadline!)}, and the app still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Say what happened, and its fields, gates and answers stop asking for work.`,
+        evidenceSummary: `The deadline was ${shortDate(rfp.submission_deadline!)}, and the app still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Record what happened, and its fields, gates and answers stop asking for work.`,
         href: `${root}/submission`,
         stage: "Submit",
         formKind: "past_deadline",

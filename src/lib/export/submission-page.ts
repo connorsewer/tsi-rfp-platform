@@ -30,7 +30,7 @@ export function submissionPage(db: Db, rfp_id: string) {
   const authorization = latestAuthorization(db, rfp_id);
   const receipt = latestReceipt(db, rfp_id);
   const outcome = latestOutcome(db, rfp_id);
-  const { checksum, files, names } = packageChecksum(db, rfp_id);
+  const { checksum, files, names, contents } = packageChecksum(db, rfp_id);
   const added = addedProposalsFor(db, rfp_id);
   // A check with nothing to check yet reads "Not yet" and stays out of the count.
   const counted = checklist.filter((i) => !i.vacuous && !i.advisory);
@@ -49,7 +49,7 @@ export function submissionPage(db: Db, rfp_id: string) {
               : !outcome
                 ? "record_outcome"
                 : null;
-  return { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, names, counted, met, next, added };
+  return { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, names, contents, counted, met, next, added };
 }
 
 export type SubmissionPage = NonNullable<ReturnType<typeof submissionPage>>;

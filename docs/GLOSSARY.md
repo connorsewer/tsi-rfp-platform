@@ -153,7 +153,7 @@ The Library's review queue and its one count: every entry in review or stale, th
 _Avoid_: waiting (for a library count), pending, in the queue
 
 **Not drafted**:
-The answers still to write, said one way on every page that counts them: "82 not drafted" (`notDrafted`). The stage bar says how many are drafted; no other page says "x of y" for it.
+The answers still to write, said one way on every page that counts them: "82 not drafted" (`notDrafted`). The stage bar says how many are drafted; no other page says "x of y" for it. That short form is for count lines (Draft's list, Document, Proposal, Export). An empty state that must stand alone as a sentence says "82 questions are not drafted yet." (Final QA's gate).
 _Avoid_: not written, without a draft, still open, still need a draft
 
 **Checks**:

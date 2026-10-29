@@ -93,7 +93,7 @@ export function PastDeadlineForm({
       ) : inline ? (
         <>
           {fields}
-          <ActFooter act="Record" actorName={actorName} pending={false} missing={choice ? null : "Pick what happened."} error={error} />
+          <ActFooter act="Record what happened" actorName={actorName} pending={false} missing={choice ? null : "Choose what happened."} error={error} />
         </>
       ) : (
         <>
@@ -107,8 +107,8 @@ export function PastDeadlineForm({
             )}
           </DetailScroll>
           <ActBar actor={actorName}>
-            <SubmitButton missing={choice ? null : "Pick what happened."}>
-              Record
+            <SubmitButton missing={choice ? null : "Choose what happened."}>
+              Record what happened
             </SubmitButton>
           </ActBar>
         </>
