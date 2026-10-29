@@ -115,8 +115,13 @@ test("a list is confirmed once every kind is settled, under the person's name", 
     await expect(page.getByRole("button", { name: "Show every row" })).toBeVisible({ timeout: 2_000 });
   }).toPass();
   for (let left = 10; left > 0; left--) {
-    await page.locator("tbody tr").first().click();
-    await page.getByRole("group", { name: "Choose the type" }).getByRole("button").first().click();
+    const row = page.locator("tbody tr").first();
+    const no = (await row.getByRole("checkbox").getAttribute("aria-label"))!.replace(/^Pick /, "");
+    await row.click();
+    // The detail names the row just pressed before its type is chosen, so a detail left on the last row fails here, not on a timeout.
+    const detail = page.getByRole("region", { name: `${no} detail`, exact: true });
+    await expect(detail).toBeVisible();
+    await detail.getByRole("group", { name: "Choose the type" }).getByRole("button").first().click();
     await expect(page.getByText(left > 1 ? `Confirm the ${left - 1} type` : "Check the rows against the RFP's pages, then confirm.")).toBeVisible();
   }
   await page.goto(url);
