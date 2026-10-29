@@ -72,19 +72,22 @@ export function PageHeader({
   return (
     <header className={cn("flex flex-col gap-3", className)}>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className={cn("flex min-w-0 items-center gap-3", primary && "@max-md:grow @max-md:basis-0")}>
+        <div className={cn("flex min-w-0 items-center gap-3", primary && !rest && "@max-md:grow @max-md:basis-0")}>
           {tile && <PlaceTile />}
           <div className="flex min-w-0 flex-col gap-0.5">
             <h1 className={cn("font-semibold text-balance", small ? "text-title-sm" : "text-page-title")}>{title}</h1>
             {meta && <p className={ROLE.count}>{meta}</p>}
           </div>
         </div>
-        {primary ? (
-          <>
-            <div className="order-3 shrink-0">{primary}</div>
-            {/* `ml-auto`: wide, the More menu and the secondary sit beside the primary at the row's end, not mid-row. */}
-            {rest && <div className="order-2 ml-auto flex flex-wrap items-center gap-2 @max-md:order-4 @max-md:basis-full">{rest}</div>}
-          </>
+        {primary && rest ? (
+          // The More menu and the secondary come before the primary in the source as on screen, so Tab runs left to right;
+          // they share the title's row while they fit and wrap together under it when they do not. `ml-auto` keeps them at the row's end.
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {rest}
+            <div className="shrink-0">{primary}</div>
+          </div>
+        ) : primary ? (
+          <div className="shrink-0">{primary}</div>
         ) : (
           rest && <div className="flex shrink-0 flex-wrap items-center gap-2">{rest}</div>
         )}

@@ -165,7 +165,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               {flags.length > 0 && (
                 <p className="text-table">
                   {flags.map((f) => CLEANUP_LABELS[f as CleanupFlag]).join(" · ")}.{" "}
-                  <TextLink href={`/content/${item.content_item_id}`}>See what the checks found</TextLink>
+                  <TextLink inline href={`/content/${item.content_item_id}`}>See what the checks found</TextLink>
                 </p>
               )}
             </header>
