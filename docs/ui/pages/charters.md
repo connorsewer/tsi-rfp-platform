@@ -26,7 +26,8 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### RFP header
 - **Job:** Name the RFP and show its standing facts: tier and line of business, deadline with countdown, owner, decision word, The RFP.
 - **Not here:** Counts (files, requirements, drafted) and inline acts (rule 3). The header shows tier and deadline as values; the tier act and the SLA are Decision's.
-- **Budget:** Two rows at every width; the name truncates to one line at 1024 and up.
+- **Budget:** Two rows at every width (D-332). Row 1 is the name alone, two lines at most with "…" (the full name is its title and accessible name). Row 2 is the facts and acts: the deadline chip (and "not confirmed" while it is), tier, line of business, Your next step (D-289: in the facts row, under the name), then The RFP, More and Export at the right.
+- **Folds:** Where the pane is narrower than @4xl (about 900 px), The RFP and Export move into More (Export as a headed group). On a phone (narrower than @xl) More sits beside the name and holds tier and line of business (its first line, under the full name), "Deadline not confirmed. Confirm it on Fields" while it is, The RFP and Export as a headed group (no menu inside a menu); row 2 is the deadline and Your next step, and an unconfirmed deadline's words may push Your next step to a line of its own. More and Your next step answer a 44 px press; the deadline chip is not pressable.
 
 ### Stage bar
 - **Job:** The RFP's map: where it is, where the person is, what comes next.
@@ -226,7 +227,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Everyone on the RFP, on arrival; anyone with nothing to do in the current stage lands here.
 - **Primary act:** The "your move" button, if the person has one (rule 3). If it is blocked the press explains. Otherwise the page acts on nothing.
 - **Regions, in order:**
-  - Decision card: the RFP's full name leads as the brief line (the header cuts it to one line), with the issuer if the name omits it and Submit by; then the recorded decision as the one figure, with who and when; last, one line for the analysis ("Risk high · Changed since the Sep 21 package · Open Decision", the one link), led by "Suggested: <word>" while nobody has decided. No read well, confidence or reasoning: those are Decision's. No separate Brief or Analysis card.
+  - Decision card: the RFP's full name leads as the brief line where the header clamps it (two lines at most, D-332), with the issuer if the name omits it and Submit by; then the recorded decision as the one figure, with who and when; last, one line for the analysis ("Risk high · Changed since the Sep 21 package · Open Decision", the one link), led by "Suggested: <word>" while nobody has decided. No read well, confidence or reasoning: those are Decision's. No separate Brief or Analysis card.
   - Where it stands: the KPIs on one figure size, in a grid that never leaves an orphan row (5 on one row from @xl, 6 as 3+3), one computed run count.
   - How far along: the run chart; while held (until a drafted or approved line has two points) its sentence is a footer line of Where it stands.
   - Side column: Your move (one card, ending "N more of yours on this RFP · Today"), Recent activity (five lines).

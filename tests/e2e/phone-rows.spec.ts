@@ -66,18 +66,26 @@ test("on a phone, To review opens on the entry and folds the queue", async ({ br
   await page.context().close();
 });
 
-test("on a phone, the RFP header's acts start at the page's left edge", async ({ browser }) => {
+test("on a phone, the RFP header is the name with More beside it, then the deadline and Your next step (D-332)", async ({ browser }) => {
   const page = await phone(browser, `/rfps/${SGI}/requirements`);
   const header = page.locator('[data-tour="rfp-header"]');
-  // The acts follow the last chip on its line when they fit, else start a line of their own at the name's edge: never pushed right.
-  const place = await header.locator("[data-rfp-acts]").evaluate((acts) => {
-    const box = acts.getBoundingClientRect();
-    const name = document.querySelector("[data-rfp-title]")!.getBoundingClientRect();
-    const before = acts.previousElementSibling ?? acts.parentElement!.previousElementSibling;
-    const last = (before?.lastElementChild ?? before)!.getBoundingClientRect();
-    return { x: box.x, nameX: name.x, sameLine: Math.abs(box.top - last.top) < box.height, gap: box.x - last.right };
-  });
-  if (place.sameLine) expect(place.gap, "the acts sit right after the chips").toBeLessThan(16);
-  else expect(Math.round(place.x), "the acts line up with the name").toBe(Math.round(place.nameX));
+  const title = header.locator("[data-rfp-title]");
+  const more = header.getByRole("button", { name: "More for this RFP" });
+  // More sits on the name's first line, at the right; the name keeps two lines at most.
+  const [name, dots] = [(await title.boundingBox())!, (await more.boundingBox())!];
+  expect(Math.abs(dots.y - name.y), "More is on the name's row").toBeLessThan(name.height);
+  expect(dots.x, "More is right of the name").toBeGreaterThanOrEqual(name.x + name.width - 1);
+  const lines = await title.evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)));
+  expect(lines, "the name takes two lines at most").toBeLessThanOrEqual(2);
+  // Tier, line of business, The RFP and Export fold into More; the deadline stays in the header.
+  await expect(header.locator("[data-deadline]")).toBeVisible();
+  await expect(header.locator("[data-rfp-facts]")).toBeHidden();
+  await expect(header.getByRole("button", { name: "Export" })).toBeHidden();
+  const full = (await title.getAttribute("title"))!;
+  await more.click();
+  const menu = page.getByRole("menu");
+  // The full name the header clamps is More's first line.
+  await expect(menu.getByText(full, { exact: true })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "The RFP" })).toBeVisible();
   await page.context().close();
 });
