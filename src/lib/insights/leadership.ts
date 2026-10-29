@@ -10,7 +10,10 @@ import type { RiskLevel } from "@/lib/shell/prioritize";
 import { AWAITING_STATES, states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
-import { sentLongAgo } from "./no-result";
+import { inRange, keeps, lastQuarters, NO_FILTER, periodRange, previousRange, scopeOf, type InsightsFilter, type Range } from "./filter";
+import { noResultCount, sentLongAgo } from "./no-result";
+
+export { lastQuarters } from "./filter";
 
 /**
  * Insights › Leadership. Read-only rollups over what the app already records: where the open
@@ -107,23 +110,14 @@ export interface LeadershipInsights {
   win: WinRate;
   quarters: QuarterResult[];
   cycle: CycleTime;
-}
-
-/** Calendar quarter label, e.g. "Q3 2026". */
-function quarterLabel(d: Date): string {
-  return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`;
-}
-
-/** The last `n` calendar quarters, oldest first, ending with the one `now` falls in. */
-export function lastQuarters(now: Date, n = 4): Array<{ label: string; start: number; end: number }> {
-  const out: Array<{ label: string; start: number; end: number }> = [];
-  const q = Math.floor(now.getUTCMonth() / 3);
-  for (let i = n - 1; i >= 0; i--) {
-    const start = new Date(Date.UTC(now.getUTCFullYear(), (q - i) * 3, 1));
-    const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 3, 1));
-    out.push({ label: quarterLabel(start), start: start.getTime(), end: end.getTime() });
-  }
-  return out;
+  /** D-327: the period just before the chosen one, for the comparison lines; null on All time. */
+  before: { win: WinRate; cycle: CycleTime } | null;
+  /** D-327: with a company chosen, RFPs that have none (left out, never hidden). */
+  no_company: number;
+  /** D-327: no RFP matches Company. */
+  none_match: boolean;
+  /** Bids sent long ago with no result, for the win rate tile (D-326), with Company applied. */
+  no_result: number;
 }
 
 export function median(values: number[]): number | null {
@@ -157,7 +151,8 @@ function answerProgress(db: Db): Map<string, { approved: number; answers: number
   return out;
 }
 
-function cycleTime(db: Db, now: Date): CycleTime {
+/** Submitted in `range`, or in the 12 months to now when the period is All time (the tile's own window). */
+function cycleTime(db: Db, now: Date, ids: Set<string> | null = null, range: Range | null = null): CycleTime {
   const rfps = db
     .select({ rfp_id: rfp_opportunities.rfp_id, created_at: rfp_opportunities.created_at, received: intake_events.received_datetime })
     .from(rfp_opportunities)
@@ -170,24 +165,24 @@ function cycleTime(db: Db, now: Date): CycleTime {
     const prev = firstReceipt.get(r.rfp_id);
     if (!prev || r.at < prev) firstReceipt.set(r.rfp_id, r.at);
   }
-  const yearAgo = now.getTime() - 365 * DAY;
+  const span = range ?? { start: now.getTime() - 365 * DAY, end: Infinity };
   const days: number[] = [];
   for (const r of rfps) {
     const end = firstReceipt.get(r.rfp_id);
-    if (!end) continue;
+    if (!end || !keeps(ids, r.rfp_id)) continue;
     const endMs = new Date(end).getTime();
     const startMs = new Date(r.received ?? r.created_at).getTime();
-    if (Number.isNaN(endMs) || Number.isNaN(startMs) || endMs < yearAgo || endMs < startMs) continue;
+    if (Number.isNaN(endMs) || Number.isNaN(startMs) || endMs < span.start || endMs >= span.end || endMs < startMs) continue;
     days.push(Math.round((endMs - startMs) / DAY));
   }
   return { median_days: median(days), submitted: days.length };
 }
 
-function quarters(db: Db, now: Date): QuarterResult[] {
+function quarters(db: Db, now: Date, ids: Set<string> | null = null): QuarterResult[] {
   const qs = lastQuarters(now).map((q) => ({ ...q, won: 0, lost: 0 }));
-  // Settled outcomes only, like the win rate.
+  // Settled outcomes only, like the win rate. Its own timeline: Company applies, Period does not (D-327).
   for (const o of countedOutcomes(db).values()) {
-    if (!o.confirmed_at) continue;
+    if (!o.confirmed_at || !keeps(ids, o.rfp_id)) continue;
     const t = new Date(o.confirmed_at).getTime();
     const q = qs.find((x) => t >= x.start && t < x.end);
     if (q) q[o.final_outcome]++;
@@ -200,9 +195,22 @@ const SUBMITTED = WENT_OUT_STATES;
 const PASS_REASON = /^Reason for pass: ([^.]+)\./;
 
 /** Received, pursued, submitted, won; with the pass reasons and the submitted bids still unheard. */
-export function funnel(db: Db, now = new Date()): Funnel {
-  // D-132: practice RFPs stay out. D-145: an RFP entered twice counts once.
-  const rfps = db.select().from(rfp_opportunities).where(and(notPractice(rfp_opportunities.rfp_id), notDuplicate(rfp_opportunities.rfp_id))).all();
+export function funnel(db: Db, now = new Date(), ids: Set<string> | null = null, range: Range | null = null): Funnel {
+  // D-132: practice RFPs stay out. D-145: an RFP entered twice counts once. D-327: Company, and Period by the date received.
+  const received = new Map(
+    db
+      .select({ rfp_id: rfp_opportunities.rfp_id, at: intake_events.received_datetime })
+      .from(rfp_opportunities)
+      .leftJoin(intake_events, sql`${intake_events.intake_event_id} = ${rfp_opportunities.intake_event_id}`)
+      .all()
+      .map((r) => [r.rfp_id, r.at] as const),
+  );
+  const rfps = db
+    .select()
+    .from(rfp_opportunities)
+    .where(and(notPractice(rfp_opportunities.rfp_id), notDuplicate(rfp_opportunities.rfp_id)))
+    .all()
+    .filter((r) => keeps(ids, r.rfp_id) && inRange(range, received.get(r.rfp_id) ?? r.created_at));
   const step = (key: FunnelStep["key"], label: string, rows: typeof rfps): FunnelStep => {
     const vals = rows.map((r) => r.estimated_total_value_usd).filter((v): v is number => typeof v === "number");
     return { key, label, count: rows.length, value_usd: vals.reduce((a, b) => a + b, 0), valued: vals.length };
@@ -241,8 +249,13 @@ export function funnel(db: Db, now = new Date()): Funnel {
   };
 }
 
-export function leadershipInsights(db: Db, now = new Date()): LeadershipInsights {
-  const rows = portfolioRows(db, now).filter((r) => OPEN_STATES.has(r.lifecycle_state));
+export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter = NO_FILTER): LeadershipInsights {
+  const scope = scopeOf(db, f);
+  const ids = scope.ids;
+  const range = periodRange(f.period, now);
+  const prev = previousRange(f.period, now);
+  // Live work is as of now: Company applies, Period does not (D-327).
+  const rows = portfolioRows(db, now).filter((r) => OPEN_STATES.has(r.lifecycle_state) && keeps(ids, r.rfp_id));
   const values = new Map(
     db
       .select({ rfp_id: rfp_opportunities.rfp_id, v: rfp_opportunities.estimated_total_value_usd })
@@ -297,14 +310,19 @@ export function leadershipInsights(db: Db, now = new Date()): LeadershipInsights
         valued: working.reduce((a, g) => a + g.valued, 0),
       };
     })(),
-    funnel: funnel(db, now),
+    funnel: funnel(db, now, ids, range),
     stages,
     due,
     due_30: within30.filter((d) => d.days >= 0).length,
     late_30: within30.filter((d) => d.days < 0).length,
     at_risk_30: within30.filter((d) => d.schedule === "red" && d.days >= 0).length,
-    win: winRate(db),
-    quarters: quarters(db, now),
-    cycle: cycleTime(db, now),
+    // Results by the date each was confirmed.
+    win: winRate(db, (o) => keeps(ids, o.rfp_id) && inRange(range, o.confirmed_at)),
+    quarters: quarters(db, now, ids),
+    cycle: cycleTime(db, now, ids, range),
+    before: prev ? { win: winRate(db, (o) => keeps(ids, o.rfp_id) && inRange(prev, o.confirmed_at)), cycle: cycleTime(db, now, ids, prev) } : null,
+    no_company: scope.no_company,
+    none_match: ids !== null && ids.size === 0,
+    no_result: noResultCount(db, now, ids),
   };
 }

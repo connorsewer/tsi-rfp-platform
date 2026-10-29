@@ -45,14 +45,23 @@ describe("AuthorizationForm", () => {
     expect(html).toContain("for the files listed above");
   });
 
-  it("starts Conditions with one line per unmet item", () => {
-    expect(html).toMatch(/<textarea[^>]*>Every question is approved: <\/textarea>/);
+  it("says the blocker rule once, over the checks it names, with Conditions left empty (S-17)", () => {
+    const listed = renderToStaticMarkup(
+      createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, unmet: [{ label: "Every question is approved", detail: "82 of 83 open." }, { label: "Final QA is signed off", detail: "Not started." }], unmetListedAt: "#s-ready", checksum: "3f9c".repeat(16), files: [], submit }),
+    );
+    expect(listed).toContain("2 checks are not met. To authorize anyway, write who agreed to submit without them, and how.");
+    expect(listed.match(/agreed to submit without/g)).toHaveLength(1);
+    expect(listed).toContain("Final QA is signed off");
+    expect(listed).toMatch(/<textarea[^>]*placeholder="Who agreed, and how"[^>]*><\/textarea>/);
+    expect(listed).toContain("Why submit without them");
+    expect(listed).not.toContain("Why it&#x27;s ready");
   });
 
-  it("says nothing is exported yet before anything is exported, on top and in the record line", () => {
+  it("says nothing is exported yet once, in the record line", () => {
     const none = renderToStaticMarkup(createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, unmet: [], checksum: "3f9c".repeat(16), files: [], submit }));
-    expect(none).toContain("Nothing is exported yet, so this authorization covers no files.");
+    expect(none).not.toContain("covers no files");
     expect(none).toContain("for a package with no files yet");
+    expect(none).toContain("Why it&#x27;s ready");
     expect(none).not.toContain("this exact package");
     expect(none).not.toContain("3f9c3f9c");
   });

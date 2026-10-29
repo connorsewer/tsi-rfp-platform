@@ -26,6 +26,7 @@ export function Tile({
   format,
   unit,
   sub,
+  more,
   href,
 }: {
   label: string;
@@ -34,6 +35,8 @@ export function Tile({
   format?: Format;
   unit?: string;
   sub: React.ReactNode;
+  /** D-327: lines that stand apart under the sub line (what a Period counts by, the period before), each on its own line. */
+  more?: (string | null | false)[];
   href?: string;
 }) {
   const body = (
@@ -54,6 +57,11 @@ export function Tile({
         </span>
       )}
       <span className="text-meta text-pretty text-muted-foreground">{sub}</span>
+      {more?.filter(Boolean).map((m) => (
+        <span key={m as string} className="text-meta text-pretty text-muted-foreground">
+          {m}
+        </span>
+      ))}
     </>
   );
   const cls = "flex min-w-0 flex-col gap-1 @3xl:px-5 @3xl:first:pl-0";
