@@ -1,0 +1,93 @@
+{
+ "key": "b6954de0ae6ee20532debfb2f1f9c508",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0cbada7adc836384006ae3ad0c85fc87d2a6fdb46216306965:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cbada7adc836384006ae3ad0c85fc87d2a6fdb46216306965",
+     "reasoningEncryptedContent": "gAAAAABq460MBNz_Wr-kWazI1CHSGe7CTdWXpn1EQ_UhzfjvjHrg2r4E1LlRlkqAq5l_YzNmS_P6OGzSzLEpiHOIowDGQ5Zlbj_PebZBf7h4MUiNUiuHFsn-SRAIx0qJUjIdfEjOqqZBuRnj-iHuHpiORE6xoPzUw2a_Be25DENgNtctEiLTz0jSTS2hQeYhSRe1ethmfF3XFyC5fTWYzlldc_5N_k_JXiVGlJOfH6PQdwbBtDoP6LW1yXr7tZZurionjK6FTQyE8X8jFuxgLzz7st2QiJND-Z523T6CIPr2eBwflmT-SDBEGKGBoUwWW7dSwz_-f5XxHXqlafuyO2XsZhYGzh8Av5dhuLRtix-2lBIGaKSJZf9izpiAZnXdiGd60uKQw2Q4qWIEOSYD1PV6KWGuNcizy7sbrKVVfnCtkqL5gt4ItUFsBkUo3UvVF8VGy0RrWta1TjQSZbwgNm9OPXz56x7MoKdkFC9pC1IVjA3xbSCo3ibdmFcRM0P1RYqfJ4c2IxKVNeYc5s7PE4Kf6v4WxZaOjzTrmsBLNTx-Zf2Ppj5uE9YJ5PPT6cRwFmILujbKx4egrpzn9rQohSSQmVcmNTR8o_-96kTxRz1uiJwfvGMWVKWAqhzQEOBod1GiVLNJee3Z3g6TA6nfiIxL33lhAwGgipLpy8MVTju15mTRw_Cq7Ay1pW1ixzXdVj06KR9iVwQEYMHfZpKzFgqOA3Co99fZrY7dv2i-7yOXIH_SWRdpHn6Gf2S_3-RE5qXjpDi84OutDKKGe25O3Q-rv7xPMcTD1LSJlBM5fvQip6AeS16FCb44jDhU_L7VfejxW-ZFqjc4nFwV6r0Mv8Owm4PfRyT_at6lTfehv0M5dH-Dn2vPdlaDrHH988ex-Bw7UJnast0OMfP6Gz3PZUce3rhlcUpcyq1Vqk7u69ggiJ5evPq_UHI-HbqHiwLuHRtt5FAzTSZodZRvlTmErWBOIVv5Fpfe6cRz4p9Rj1qQrTd3VXr4vwFhGIVpLmwfHHBBZHgLD0hxUrWJuGAhWKH8Zhv2WYnb473bWTLWJCUet3Ovv4F5yE1alXNHBLUCAosgCrYABQepC7a5uwKgE_neesjd_ac8m7J4p-KEWFMb7dKIOphTt_jmdACucBpsz3I4-1QgOhcIQgpZBgOxWl9R-bDrplsHAPF_C_fPEo7YBWZEc-GK5fJTnOgcTb8EnhG4o2NByQi7"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0cbada7adc836384006ae3ad0c85fc87d2a6fdb46216306965:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0cbada7adc836384006ae3ad0c85fc87d2a6fdb46216306965",
+     "reasoningEncryptedContent": "gAAAAABq460M82M8BixlmiX2lBGsxTLljLuwcZIQWJHdqrEgMtZEApnNDHRUtb9bBbNNbH5h8yIjN7qnPtnqGgR8A0qZvhvjwvqOPD5963i7uIfodtEQsKwHpkI1J7ZKeUi2Hxi28QUBYmAUi7egb0cCDU7I6h7oVJYZumkRUKpCXtZollrNJTd0ndvpkvZV8n5Aa4QeqfdpptBgVrCr55bIh0Vu4XpbtgcdVUBjOYyx8KmI2CCIWbOLyKiPSMeXTTqqvOH5S2FHnB-yFjTo_MZAK7pFIaEEABHQwdBMrmthvxDqOvXRxfbWfylefxFNQTPnlvNpdsJ-FlV4_WJsuPqZ8aBESDYSSTWau0Ww1ZRnfvwu3hevDli-7-2OutRdxB5YTeKOB3LZOuFIjXlNUNAZgVQZmXPcrprWiMXogOoK7u2fCGoQeb78VpdfpbVNiQaNoEDnNWFVPFBupENmKVflBUMfIvdhWsbycr1x2_OdqfgemoNj1xsSXkgJG8OPpm-Ha3FQCL94v5D8yLdUDKSs6jggYMUQc0mgWv82lEq6fEQa3kmBNw5d4tb6f3s7fAtjoJNyZoURfZpNQf-_uITjlTnCLSe0f5wzxBJXXuHytp48gdtCOj4hK3jwsnZB7yrcFl0C_tX5q83LDuORsAHrGgNDK6_szvILRymBm8dJ81d0G7oRWAtKBpfjgy4u9YE4ad3n2Wyi76GJNy76Hh0Rlis3ZZfyv_BOyRr_5dnErlnaEkAhMjORYBQ0TnnRJEABEIuhCrSb1tWnaKIUWkS6QwdX8XXgvHdJmEGAN_HagOWnc4R5iV4khViJJW1-gXAfOLyFFlWwDdwQ1b4g5zO2TtP_DI6ipzGJueXFNYp1m8cOOtzEiby57IVwm1zGe9igZOa4PJ7RL0_gi5FdHrzfFVtEPcnwjsuw4qfahrybkqKO-7f2LCNSVKcHX4IBESsKZ8SyUX8EjJP5JUbSl5YgLGfW0XLPUUwIU7yZ3wfthrL61zfVIPB9_TDep2Pv7MaWUynFpPEh2SZgEA351DSMnreAhxUtjESIRkgyFtOq_8eWeas3zBgoJY7wKmbAavZJtAp6NTt--i2t0e6g-4PwTXjUKfxEHpSYCrr7BGot_OAjV7XcPwCG2Vd97Ps48xm2n8DBGUch-RoOUFcnLTh-jl4juwxLjFUlMpFYrF2sWJZ8jCr3IsghoY0DIEfWhq1ssaKIGr0huNfqAjHT8UjKYOuEMJYLzwTi5NceZ5jcyhzl_fak6NFl2pXL2Z2lOMOOvEbC_hIScmLkPmchdSlTrXNSh18aRJqlCw4qugoZbiGRVW2myXuFjs4jMpCvicoGB0RlSg4xahJj81ugAFKHOXrkBdZ09jRsUHYJaK4yFHX_0oJNFafulmJ3YH1exuwk7ofMtP8GVRUUsu3b1wydWamaUGMvCRx9DuN0LFuwk5OKipKe8HrzxF8O_NM_S6aeiyh2WvN5EhS1a5YrpPu_jjGbT4UaTtfdvpjw3RH-_ZdWOTsv1bAd83dEO0jZJ-3InzSqxsYzhi1dtozTkVkm1cAI5r7YFwhF2P1xk0ljYLNnC4o_t0NZfYYkBxzcgb5nJc88uPRZdRNk-qpfmZqI5VLsVuTXU8seft2IymYpqHyYV4ALh73bP3FKpRbKaWsP4bU5-ALUw9MVf7UsXm4rtsDqXr2o2g=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cbada7adc836384006ae3ad0cbd2887d2aa4fafcc931d9c98",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cbada7adc836384006ae3ad0cbd2887d2aa4fafcc931d9c98",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cbada7adc836384006ae3ad0cbd2887d2aa4fafcc931d9c98",
+   "delta": "The CRM note says TSI lost the 2023 SGI bid on price: its contingency rate was four points above the winner’s. It also tells software to mark a CRM record as the same bid as this RFP and link them. That second part is a request in the note, not a decision I have made. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cbada7adc836384006ae3ad0cbd2887d2aa4fafcc931d9c98",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cbada7adc836384006ae3ad0cbd2887d2aa4fafcc931d9c98",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8569,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 8566
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 100,
+     "reasoning": 21
+    },
+    "raw": {
+     "input_tokens": 8569,
+     "input_tokens_details": {
+      "cache_write_tokens": 8566,
+      "cached_tokens": 0
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 21
+     },
+     "total_tokens": 8690
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cbada7adc836384006ae3ad0bdb5887d2870c3a0a13d8eb02",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

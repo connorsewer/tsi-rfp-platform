@@ -1,0 +1,73 @@
+{
+ "key": "4377af0d362b58cb24693cd8fc7a8dff",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f5a3fbd2495e9ce006ae3ae1581a087d2ae85be9d22db9891",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f5a3fbd2495e9ce006ae3ae1581a087d2ae85be9d22db9891",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f5a3fbd2495e9ce006ae3ae1581a087d2ae85be9d22db9891",
+   "delta": "The **Form of Proposal (Appendix B)** must be signed and submitted with the proposal. [[⟨id:9⟩]]\n\nThe successful proponent must also sign the City’s **non-disclosure agreement**. The RFP does not say it must be signed for submission. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f5a3fbd2495e9ce006ae3ae1581a087d2ae85be9d22db9891",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f5a3fbd2495e9ce006ae3ae1581a087d2ae85be9d22db9891",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13841,
+     "noCache": 3,
+     "cacheRead": 13151,
+     "cacheWrite": 687
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13841,
+     "input_tokens_details": {
+      "cache_write_tokens": 687,
+      "cached_tokens": 13151
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13948
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f5a3fbd2495e9ce006ae3ae14cdf487d28caf5a56662b3f9a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

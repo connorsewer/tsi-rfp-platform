@@ -1,0 +1,73 @@
+{
+ "key": "02f1d708ec6306107c89924e6e795c42",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_099209e477f0a507006ae3b129859087d294ae42f6be07d1c0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_099209e477f0a507006ae3b129859087d294ae42f6be07d1c0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_099209e477f0a507006ae3b129859087d294ae42f6be07d1c0",
+   "delta": "**2026 win rate by line of business:** Healthcare RCM is **0%**, with no wins and one loss. [[/rfps/⟨id:8⟩]][[/rfps/⟨id:8⟩/submission/debrief]]\n\nNo other line of business has a recorded win or loss in 2026, so there is no win rate to report for those lines. [[/insights]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_099209e477f0a507006ae3b129859087d294ae42f6be07d1c0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_099209e477f0a507006ae3b129859087d294ae42f6be07d1c0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10641,
+     "noCache": 3,
+     "cacheRead": 9784,
+     "cacheWrite": 854
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 121,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10641,
+     "input_tokens_details": {
+      "cache_write_tokens": 854,
+      "cached_tokens": 9784
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10762
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_099209e477f0a507006ae3b128db0087d2b78986ea3d524b29",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
