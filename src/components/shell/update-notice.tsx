@@ -1,7 +1,8 @@
 "use client";
 
 import { RefreshCw } from "lucide-react";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { isMissingAction, readBuild } from "@/lib/log/stale-build";
 
@@ -27,6 +28,8 @@ function show(next: Exclude<Notice, null>) {
   // One line: a held act outranks a found build, and a second of either changes nothing.
   if (notice === "held" || notice === next) return;
   notice = next;
+  // A held act's button keeps its pending look for good; globals.css takes its spinner away.
+  if (next === "held") document.documentElement.dataset.updateHeld = "";
   listeners.forEach((fn) => fn());
 }
 
@@ -113,26 +116,83 @@ export function UpdateNotice({ build }: { build: string }) {
     };
   }, [build]);
 
+  const host = useOpenModal(state !== null);
   return (
-    <div role="status" aria-live="polite" className="sticky top-0 z-30 shrink-0">
-      {state && (
-        <div
-          data-update-notice={state}
-          className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 border-b border-border bg-surface-selected px-3 py-1.5 text-meta text-foreground"
-        >
-          <span className="flex min-w-0 items-start gap-2 text-pretty">
-            <RefreshCw aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-            <span>
-              {state === "held"
-                ? "Signet was updated. Your last change was not saved. Copy any text you typed, then reload the page."
-                : "Signet was updated. Reload the page to continue."}
-            </span>
-          </span>
-          <Button type="button" variant="secondary" size="sm" onClick={() => window.location.reload()}>
-            Reload page
-          </Button>
-        </div>
-      )}
+    <>
+      <div role="status" aria-live="polite" className="sticky top-0 z-30 shrink-0">
+        {state && <Line state={state} className="justify-center border-b border-border px-3 py-1.5" />}
+      </div>
+      {state && host && createPortal(<ModalLine state={state} />, host)}
+    </>
+  );
+}
+
+const WORDS: Record<Exclude<Notice, null>, string> = {
+  held: "Signet was updated. Your last change was not saved. Copy any text you typed, then reload the page.",
+  found: "Signet was updated. Reload the page to continue.",
+};
+
+function Line({ state, className }: { state: Exclude<Notice, null>; className: string }) {
+  return (
+    <div data-update-notice={state} className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 bg-surface-selected text-meta text-foreground ${className}`}>
+      <span className="flex min-w-0 items-start gap-2 text-pretty">
+        <RefreshCw aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+        <span>{WORDS[state]}</span>
+      </span>
+      {/* size sm is 44 px tall on a touch screen (pointer-coarse:min-h-11 in button.tsx). */}
+      <Button type="button" variant="secondary" size="sm" onClick={() => window.location.reload()}>
+        Reload page
+      </Button>
     </div>
   );
+}
+
+/** The same line inside an open dialog or sheet, whose modal makes the page behind it, and the line above, inert. */
+function ModalLine({ state }: { state: Exclude<Notice, null> }) {
+  // A live region announces what arrives after it is there, so the words follow it in a moment.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setReady(true), 50);
+    return () => window.clearTimeout(t);
+  }, []);
+  return (
+    <div role="status" aria-live="polite">
+      {ready && <Line state={state} className="rounded-sm border border-border px-3 py-2" />}
+    </div>
+  );
+}
+
+const MODALS = '[data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="alert-dialog-content"]';
+
+/** A box at the top of the dialog or sheet open now, the last one opened, moved as they open and close. */
+function useOpenModal(active: boolean): HTMLElement | null {
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    let box: HTMLElement | null = null;
+    const place = () => {
+      const open = [...document.querySelectorAll<HTMLElement>(MODALS)].filter((m) => !m.hasAttribute("data-closed") && !m.hasAttribute("data-ending-style"));
+      const top = open.at(-1) ?? null;
+      if (box?.parentElement === top) return;
+      box?.remove();
+      box = null;
+      if (top) {
+        box = document.createElement("div");
+        box.dataset.updateNoticeHost = "";
+        // Clear of the close button in the top corner.
+        box.className = "pr-8";
+        top.prepend(box);
+      }
+      setHost(box);
+    };
+    place();
+    const watch = new MutationObserver(place);
+    watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-closed", "data-ending-style"] });
+    return () => {
+      watch.disconnect();
+      box?.remove();
+      setHost(null);
+    };
+  }, [active]);
+  return host;
 }

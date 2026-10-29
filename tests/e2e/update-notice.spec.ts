@@ -69,9 +69,40 @@ test.describe("a review link, signed out", () => {
     await expect(reason).toHaveValue("Is the 2024 figure still current?");
     await expect(page.getByText("This page didn’t load")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Signet was updated" })).toHaveCount(0);
-    // A second press of the same act changes nothing: one line.
-    await page.getByRole("button", { name: /^Record your review/ }).click({ force: true });
-    await expect(page.getByText(HELD)).toHaveCount(1);
+    // The sheet is modal, so the page's own line is inert behind it: the same line shows in the sheet, announced there.
+    const sheet = page.getByRole("dialog");
+    await expect(sheet.getByRole("status")).toContainText(HELD);
+    // A second press of the same act changes nothing: one line in the sheet, its button not spinning.
+    await sheet.getByRole("button", { name: /^Record your review/ }).click({ force: true });
+    await expect(sheet.getByText(HELD)).toHaveCount(1);
+    await expect(sheet.locator('[data-pending] [data-slot="spinner"]')).toBeHidden();
+    // Reload page is reached and pressed from the keyboard inside the sheet.
+    const reload = sheet.getByRole("button", { name: "Reload page" });
+    await expect(async () => {
+      await page.keyboard.press("Tab");
+      await expect(reload).toBeFocused({ timeout: 200 });
+    }).toPass({ timeout: 10_000 });
+    await Promise.all([page.waitForEvent("load"), page.keyboard.press("Enter")]);
+    await expect(page.getByText(HELD)).toHaveCount(0);
+  });
+
+  test("in the open sheet, Reload page takes a pointer press and is 44 px tall on a touch screen", async ({ browser }) => {
+    const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: { width: 400, height: 860 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    const path = fs.readFileSync(E2E.reviewLinkFile, "utf8").trim();
+    await page.goto(E2E.baseURL + path);
+    await page.getByRole("button", { name: "Say what to change" }).click();
+    await page.getByRole("radio", { name: "Say what to change" }).check();
+    await page.getByRole("textbox", { name: /^Reason/ }).fill("Is the 2024 figure still current?");
+    await expect(async () => {
+      await page.evaluate(() => void fetch(location.href, { method: "POST", headers: { "next-action": "00deadbeef" }, body: "[]" }));
+      await expect(page.getByRole("dialog").getByText(HELD)).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+    const reload = page.getByRole("dialog").getByRole("button", { name: "Reload page" });
+    expect((await reload.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await Promise.all([page.waitForEvent("load"), reload.click()]);
+    await expect(page.getByText(HELD)).toHaveCount(0);
+    await context.close();
   });
 });
 
