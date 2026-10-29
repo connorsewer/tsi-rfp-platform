@@ -63,7 +63,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
           <EmptyState icon={BadgeCheck} className="px-0" title="Nothing to check until answers are drafted." action={<TextLink href={draftHref}>Go to Draft</TextLink>} />
         ) : undrafted > 0 ? (
           // What keeps approval from finishing is the drafting, so the link goes to Draft, not to an empty To approve.
-          <EmptyState icon={BadgeCheck} className="px-0" title={undrafted === 1 ? "1 question is not drafted yet." : `${undrafted.toLocaleString()} questions are not drafted yet.`} body="Final QA starts when every question is approved." action={<TextLink href={`${draftHref}?filter=todraft`}>Go to Draft</TextLink>} />
+          <EmptyState icon={BadgeCheck} className="px-0" title={undrafted === 1 ? "1 answer is not drafted yet." : `${undrafted.toLocaleString()} answers are not drafted yet.`} body="Final QA starts when every answer is approved." action={<TextLink href={`${draftHref}?filter=todraft`}>Go to Draft</TextLink>} />
         ) : (
           <EmptyState
             icon={BadgeCheck}

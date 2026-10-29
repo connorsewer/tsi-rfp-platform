@@ -66,7 +66,7 @@ export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: 
   if (isClosed(rfp.lifecycle_state)) return { ok: false, message: "This RFP is already closed." };
   const { to, label } = CLOSE_REASONS[kind];
   const keep = kind === "duplicate" && input.keep_rfp_id ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.keep_rfp_id)).get() : undefined;
-  if (kind === "duplicate" && input.keep_rfp_id && (!keep || keep.rfp_id === rfp.rfp_id)) return { ok: false, message: "Pick the RFP this one copies." };
+  if (kind === "duplicate" && input.keep_rfp_id && (!keep || keep.rfp_id === rfp.rfp_id)) return { ok: false, message: "Choose the RFP this one copies." };
   // The CRM link follows the RFP kept, unless that one has its own.
   const moveCrm = Boolean(keep && rfp.zoho_rfp_record_id && !keep.zoho_rfp_record_id);
   try {

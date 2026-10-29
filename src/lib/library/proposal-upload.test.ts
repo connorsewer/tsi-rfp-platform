@@ -127,7 +127,7 @@ describe("adding a submitted proposal (D-254)", () => {
     const file = await proposal(RESPONSE);
     expect(await add(db, file, { file_name: "TSI Response.pdf" })).toMatchObject({ ok: false, message: expect.stringContaining(".docx") });
     expect(await add(db, file, { buyer: "  " })).toMatchObject({ ok: false, message: "Say which buyer it went to." });
-    expect(await add(db, file, { sent_on: "2026-11-30" })).toMatchObject({ ok: false, message: "The date it was sent can't be in the future." });
+    expect(await add(db, file, { sent_on: "2026-11-30" })).toMatchObject({ ok: false, message: "The date it was sent cannot be in the future." });
     expect(await add(db, Buffer.from("not a zip"))).toMatchObject({ ok: false });
     expect(await add(db, await proposal([p("Just a title page.")]))).toMatchObject({ ok: false, message: expect.stringContaining("No answers") });
     expect(db.select().from(S.shipped_answers).all()).toHaveLength(0);

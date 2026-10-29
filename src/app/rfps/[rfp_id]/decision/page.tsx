@@ -263,7 +263,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             <p className="text-title-sm font-semibold">{label(final.decision)}</p>
             <p className="text-meta text-muted-foreground">
               Recorded by {who(final.decision_owner_id)} · {eventTime(decidedAt(0))}
-              {final.override_flag && <> · different from the suggestion of {lower(final.system_recommendation)}</>}
+              {final.override_flag && <> · Signet suggested: {lower(final.system_recommendation)}</>}
             </p>
             <p className="text-table text-pretty">{final.rationale}</p>
             {final.override_reason && final.override_reason !== final.rationale && <Quiet>Override reason: {final.override_reason}</Quiet>}

@@ -1,0 +1,73 @@
+{
+ "key": "9ea36853101dd29c3884281d51c46c46",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0638529c3921bef2006ae39be448ec87d2bdc9666449163f25",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0638529c3921bef2006ae39be448ec87d2bdc9666449163f25",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0638529c3921bef2006ae39be448ec87d2bdc9666449163f25",
+   "delta": "The approval card is ready. If you press it, it will approve version 1 of answer #46 under your name, despite a red flag on the 30% recovery guarantee. It has not been approved yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0638529c3921bef2006ae39be448ec87d2bdc9666449163f25",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0638529c3921bef2006ae39be448ec87d2bdc9666449163f25",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14658,
+     "noCache": 3,
+     "cacheRead": 14425,
+     "cacheWrite": 230
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14658,
+     "input_tokens_details": {
+      "cache_write_tokens": 230,
+      "cached_tokens": 14425
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14740
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0638529c3921bef2006ae39be37f6087d2b3347f0c2c5fd07b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

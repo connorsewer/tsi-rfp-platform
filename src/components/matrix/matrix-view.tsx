@@ -355,8 +355,8 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
         {canWrite &&
           (picking ? (
             <div className="flex flex-wrap items-center gap-2">
-              <ChoiceSelect aria-label="Question or heading that answers this row" value={pick} onValueChange={setPick} options={answerers.filter((a) => a.value !== r.id)} placeholder="Pick a question or heading" className="min-w-0 flex-1 basis-56" />
-              <Button variant="outline" size="sm" disabled={pending} onClick={() => (pick ? run(() => acts.link(rfpId, r.id, pick), () => setPicking(false)) : toast.error("Pick the question or heading that answers this row."))}>
+              <ChoiceSelect aria-label="Question or heading that answers this row" value={pick} onValueChange={setPick} options={answerers.filter((a) => a.value !== r.id)} placeholder="Choose a question or heading" className="min-w-0 flex-1 basis-56" />
+              <Button variant="outline" size="sm" disabled={pending} onClick={() => (pick ? run(() => acts.link(rfpId, r.id, pick), () => setPicking(false)) : toast.error("Choose the question or heading that answers this row."))}>
                 Link
               </Button>
               <Button variant="ghost" size="sm" onClick={() => setPicking(false)}>

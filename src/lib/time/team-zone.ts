@@ -28,7 +28,7 @@ export function loadTeamZone(db: Db): string {
 
 export function saveTeamZone(db: Db, zone: string, actor_id: string, now = new Date()): { ok: true } | { ok: false; message: string } {
   const picked = pickableZone(zone);
-  if (!picked) return { ok: false, message: "Pick a time zone from the list." };
+  if (!picked) return { ok: false, message: "Choose a time zone from the list." };
   const from = storedTeamZone(db).zone;
   const value: StoredTeamZone = { zone: picked, changed_by: actor_id, changed_at: now.toISOString() };
   putSetting(db, KEY, value, value.changed_at!);

@@ -206,7 +206,7 @@ describe("packageFor", () => {
     const p = packageFor(n, matchNotice(n)!, history, now);
     expect(p.why[0]).toBe("Matched the Collections search (ARM) on “debt collection” and “collection services”.");
     expect(p.watch.join(" ")).toMatch(/in 5 days/);
-    expect(p.watch.join(" ")).toMatch(/can't bid as the prime/);
+    expect(p.watch.join(" ")).toMatch(/cannot bid as the prime/);
     expect(p.watch.join(" ")).toMatch(/not for a priced proposal/);
   });
   it("names VetVantage on a veteran set-aside, TSI Canada on a Canadian buyer", () => {

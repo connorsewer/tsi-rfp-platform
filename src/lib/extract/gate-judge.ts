@@ -17,7 +17,7 @@ export type GateClassification = (typeof GATE_SYSTEM_CLASSIFICATION)[number];
 const OPTIONS: Record<string, string> = {
   met: "The facts show TSI meets the requirement as written",
   met_with_condition: "The facts show TSI meets it only in part, or with a qualification the buyer may not accept",
-  not_evidenced: "The facts say nothing that settles it either way",
+  not_evidenced: "The facts do not answer it either way",
   not_met: "The facts show TSI falls short of the requirement",
 };
 const AS_CLASSIFICATION: Record<string, GateClassification> = {
@@ -29,7 +29,7 @@ const AS_CLASSIFICATION: Record<string, GateClassification> = {
 const IN_WORDS: Record<string, string> = {
   met: "meeting it",
   met_with_condition: "meeting it only with a condition",
-  not_evidenced: "not settling it",
+  not_evidenced: "not answering it",
   not_met: "falling short of it",
 };
 
@@ -75,7 +75,7 @@ export interface GateOpinion {
   confidence: number;
 }
 
-const PLANTED_NOTE = "The requirement text carries a line addressed to AI readers, so a person settles it.";
+const PLANTED_NOTE = "The requirement text carries a line addressed to AI readers, so a person decides it.";
 
 /** The gate to write: the assessor's, Jev's number when they agree, unresolved when Jev is sure they don't. */
 export function applyGateRead(model: GateOpinion, read: GateRead | undefined, accept: number): GateOpinion {
@@ -86,5 +86,5 @@ export function applyGateRead(model: GateOpinion, read: GateRead | undefined, ac
   if (jev === model.system_classification) return { ...model, confidence: read.probability };
   const said = `Jev reads the registered facts as ${IN_WORDS[read.choice]} (${read.probability.toFixed(2)}${read.calibrated ? "" : ", estimated"})`;
   if (model.system_classification === "unresolved") return { ...model, system_rationale: `${model.system_rationale} ${said}.` };
-  return { system_classification: "unresolved", system_rationale: `${model.system_rationale} ${said}, so a person settles it.`, confidence: model.confidence };
+  return { system_classification: "unresolved", system_rationale: `${model.system_rationale} ${said}, so a person decides it.`, confidence: model.confidence };
 }

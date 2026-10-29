@@ -198,7 +198,7 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
     expect(p.says).toBe('Record a revised pursue decision on SGI Benefits Admin in place of "Pursue", which stays on the record, from its decision package of Oct 9, under your name');
     expect(p.form).toEqual({ ...pursueForm(decisionView(db, rfp_id)!), actLabel: "Record revised decision" });
     db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
-    expect(await refused(REVISE, db, { rfp_id, decision_package_id: pkg_id }, nikki)).toBe("The plan has started, so the decision can't be revised here. Close the RFP, or reopen it, from its details.");
+    expect(await refused(REVISE, db, { rfp_id, decision_package_id: pkg_id }, nikki)).toBe("The plan has started, so the decision cannot be revised here. Close the RFP, or reopen it, from its details.");
     // A writer gets no revision card at all: it is a super admin's act.
     expect(await mintCard(db, REVISE, joanna, { rfp_id, decision_package_id: pkg_id })).toMatchObject({ ok: false, code: "not_allowed" });
   });
@@ -256,7 +256,7 @@ describe("the pursue decision's card is made empty and filled only by the person
     const { db, rfp_id, pkg_id } = setup();
     const id = await minted(db, RECORD, { rfp_id, decision_package_id: pkg_id });
     const exec = { ...theirs, decision_source: "executive_override" };
-    expect(await press(db, pressedBy(joanna), { card_id: id, decision: "accepted", edits: exec })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Executive who decided". Pick one and press again.' });
+    expect(await press(db, pressedBy(joanna), { card_id: id, decision: "accepted", edits: exec })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Executive who decided". Choose one and press again.' });
     expect(await press(db, pressedBy(joanna), { card_id: id, decision: "accepted", edits: { ...exec, decision_owner_id: "p-ghost" } })).toMatchObject({ ok: false, message: expect.stringMatching(/^That press didn't count: the card doesn't offer that change/) });
     expect(decisions(db, rfp_id)).toEqual([]);
     expect(await press(db, pressedBy(joanna), { card_id: id, decision: "accepted", edits: { ...exec, decision_owner_id: "p-dana" } })).toMatchObject({ ok: true });
@@ -268,7 +268,7 @@ describe("the pursue decision's card is made empty and filled only by the person
     const id = await minted(db, RECORD, { rfp_id, decision_package_id: pkg_id });
     const at = (edits: Record<string, unknown>) => press(db, pressedBy(joanna), { card_id: id, decision: "accepted", edits });
     const { decision: _d, ...unpicked } = theirs;
-    expect(await at(unpicked)).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Decision". Pick one and press again.' });
+    expect(await at(unpicked)).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Decision". Choose one and press again.' });
     expect(await at({ ...theirs, rationale: "  " })).toMatchObject({ ok: false, message: 'Nothing was recorded: the card\'s field "Rationale" is empty. Fill it in and press again.' });
     // `committee_decision` is in the enum for older rows, never offered.
     for (const edits of [{ ...theirs, decision_source: "committee_decision" }, { ...theirs, evidence_reference_ids: ["package:other:gates"] }, { ...theirs, decision_package_id: null }])

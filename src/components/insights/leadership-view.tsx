@@ -96,7 +96,7 @@ export function LeadershipView({ data: d, noResult = 0, period = "all" }: { data
           more={[period !== "all" && "By date confirmed", d.before && before(period, pct(d.before.win.rate))]}
         />
         <Tile
-          label="Intake to submission"
+          label="Days from intake to submission"
           value={d.cycle.median_days === null ? null : Math.round(d.cycle.median_days)}
           unit="days"
           sub={d.cycle.submitted > 0 ? `Median of ${d.cycle.submitted} ${d.cycle.submitted === 1 ? "submission" : "submissions"} ${CYCLE_SPAN[period]}` : "Measured once a submission receipt is recorded"}
@@ -131,7 +131,7 @@ export function LeadershipView({ data: d, noResult = 0, period = "all" }: { data
           <ChartCard download={{ view: "leadership", card: "funnel" }} title="From received to won" note={period !== "all" ? "Counted by the date each RFP was received" : undefined}>
             <FunnelChart funnel={d.funnel} />
           </ChartCard>
-          <ChartCard download={{ view: "leadership", card: "pass-reasons" }} title="Why bids are passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision${period !== "all" ? ". Counted by the date each RFP was received" : ""}`} empty={d.funnel.passed === 0 && "None passed yet"}>
+          <ChartCard download={{ view: "leadership", card: "pass-reasons" }} title="Why bids were passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision${period !== "all" ? ". Counted by the date each RFP was received" : ""}`} empty={d.funnel.passed === 0 && "None passed yet"}>
             <PassReasons funnel={d.funnel} />
           </ChartCard>
         </div>

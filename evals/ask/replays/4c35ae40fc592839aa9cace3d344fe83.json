@@ -1,0 +1,73 @@
+{
+ "key": "4c35ae40fc592839aa9cace3d344fe83",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05102a0125c3337c006ae39b6acec087d2857b74367606cad8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05102a0125c3337c006ae39b6acec087d2857b74367606cad8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05102a0125c3337c006ae39b6acec087d2857b74367606cad8",
+   "delta": "The RFP is still in Draft. Sixteen of its 20 questions do not have approved answers, so final QA is not ready for sign-off. [[/rfps/⟨id:1⟩/review/final-qa]]\n\nYou can work through the remaining answers on **To approve**. After final QA is ready, you must record your own sign-off there. [[/rfps/⟨id:1⟩/review/approve]][[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05102a0125c3337c006ae39b6acec087d2857b74367606cad8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05102a0125c3337c006ae39b6acec087d2857b74367606cad8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9974,
+     "noCache": 3,
+     "cacheRead": 9621,
+     "cacheWrite": 350
+    },
+    "outputTokens": {
+     "total": 174,
+     "text": 174,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9974,
+     "input_tokens_details": {
+      "cache_write_tokens": 350,
+      "cached_tokens": 9621
+     },
+     "output_tokens": 174,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10148
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05102a0125c3337c006ae39b69929887d2af77361bc8c95d50",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

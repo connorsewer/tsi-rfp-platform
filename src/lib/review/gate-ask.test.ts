@@ -120,8 +120,8 @@ describe("gates to their experts (D-235)", () => {
   it("never falls back to the row's Writer: with nobody picked it refuses (D-302)", () => {
     const { db, rfp, dana, row } = seed();
     const ids = [row("1", dana.person_id).requirement_id];
-    expect(planGateAsk(db, { rfp_id: rfp.rfp_id, requirement_ids: ids, sme_person_id: null })).toEqual({ ok: false, message: "Pick who to ask." });
-    expect(askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: ids, actor_id: "nikki.parker" })).toEqual({ ok: false, message: "Pick who to ask." });
+    expect(planGateAsk(db, { rfp_id: rfp.rfp_id, requirement_ids: ids, sme_person_id: null })).toEqual({ ok: false, message: "Choose who to ask." });
+    expect(askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: ids, actor_id: "nikki.parker" })).toEqual({ ok: false, message: "Choose who to ask." });
     expect(db.select().from(sme_questions).all()).toHaveLength(0);
   });
 
@@ -154,7 +154,7 @@ describe("gate_ask_experts", () => {
     const { db, rfp, dana, row } = seed();
     const drawn = await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: [row("4.4", null, "decided").requirement_id], sme_person_id: dana.person_id }, { db, principal: NIKKI });
     expect(drawn).toMatchObject({ message: "Nothing to send. Left out: 4.4 (already decided)." });
-    expect(await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: [row("4.5", dana.person_id).requirement_id] }, { db, principal: NIKKI })).toMatchObject({ message: "Pick who to ask." });
+    expect(await ACT.preview!({ rfp_id: rfp.rfp_id, requirement_ids: [row("4.5", dana.person_id).requirement_id] }, { db, principal: NIKKI })).toMatchObject({ message: "Choose who to ask." });
   });
 
   it("hands the button each new link, and keeps every link from Ask", async () => {

@@ -86,7 +86,7 @@ export function PreDecisionForm({
         <label htmlFor={`${ids}-why`} className={FIELD_LABEL}>
           Rationale
         </label>
-        <Textarea id={`${ids}-why`} name="rationale" value={rationale} onChange={(e) => setRationale(e.target.value)} className="min-h-14" placeholder="Why the work can't wait for the decision" />
+        <Textarea id={`${ids}-why`} name="rationale" value={rationale} onChange={(e) => setRationale(e.target.value)} className="min-h-14" placeholder="Why the work cannot wait for the decision" />
       </div>
       <ActFooter act="Authorize pre-decision work" primary={primary} actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>

@@ -1,0 +1,93 @@
+{
+ "key": "fc045b7c7c72f88eb98aae7bf2b0d521",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0953361ba0233e9f006ae39718ebb887d2b107f7b99984db1f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0953361ba0233e9f006ae39718ebb887d2b107f7b99984db1f",
+     "reasoningEncryptedContent": "gAAAAABq45cYKhAwkXyZeTTFJbB4Iv8TJ5sC1z7AGPGtlzRx_5v8yvp81ssTCgeqEknfqpbsFY_RhOhCQNYzqx7uO7at9W5unOlD-GVq2X5f3z4ZM269mTiROTGWJU5cN5OdDGRLcdY78hrxFZULTOfM2BL3eHIKEUAdmvbulZqVljEH6bFziD7tvIAyTLU3kVYbsCnFu1orE26UwfBKGfTMuR8LgwNL7sopyAC-E6XsTxvq2-Ib-ta99tyc5QoaU98iAL58G5Jtp7IWZK6JIWnFgQ7St_ftiYelDYE2rrrkkSc-NTmOh9kPdRrC1feW9TK2Wk29_sm8xKWmME7gC9A8waJItJSPCXhYpEPTXLdBoTqTB4zN63BxrxjKaOgm2OtsFKmKU3G9V-Xe38PLuZKUxeJ3bI5JwmZJCcZ0nLRUEdzdmxN_0p9Yp4ZSauS958Kk8pNd7dRVUa2FRprmdYtK6uFPNeCQ-vB7aRdkZ1DcZqFYb72FzAO3EbcKbRETOCLIZ-aophsCDSaUXcIbvJ5AvX-_HXgwMum4v9q6ap4V8e_ka3mZERNyZ3pqHMA3x-YTQm0ifVSuipp6Ar3O2wNsBD_pmiN52-4qq67jEcj206PHNF51z_AaMkUZM1e9YoCT_vZ8DJenguQ7FiZaaNyrAZ4-Jw74WxUkosI88Ibns08R4ys5n6hXf1rr4A18jQM1MMoVCzGqQ5qio3t_srS7SsPODON63LJ2EEB51ZpWlrnGqGHHqmBaHsJYiNu2IVrxqdRYrEwfxvkGuVOiYLgwAuMCDWNsnFrt_drvyp0W4xXBhWFhH9piOAj94fqYwNwWFo89qrRzZC3yMaR5bC2xgacqGlYy9Iz6yT4xqX2wnbn0j6da9G2GSBJqsyM29aUrimherYiTcraMKLOKoe5YXZOsMP0U21akeKKyXoVeSYoeURtneRq3l4uuxecw0GThOV3HezUzXLsKrBB_x6eh1eDvnV7R_w-uYvIRVoOkPnUKx976FiE8qORltET5bQavOTsGIg951k4UkGyy8n6CDXUUb-EufRTJh4oNx3KmQl2KL2r9Qka5XlD3iYL3XQKmUtbZ5uOREtMLVq122ysNyMV2T6E4HStXKZjG2GGIwfqfmsK91NxYHAFeMzxNokPRQ__RPvCOqbhQtD-mYiSz_oCtTmPjraD4sD7eO6g2vPeofFWIyM-EumI33toGNveDIhSwiXYo"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0953361ba0233e9f006ae39718ebb887d2b107f7b99984db1f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0953361ba0233e9f006ae39718ebb887d2b107f7b99984db1f",
+     "reasoningEncryptedContent": "gAAAAABq45caXQqqgK-NAYxsJ0IMYlY9PHzCKJ8R6Q4WTSulEPab47l6DvRjbl5Sbxfn6hI6Um24NeiMcxfppxzjRq5h6pThQiUBFg4rNC5rVZ0eR7Y0ED5wQ-mJWa9VLhbgitNbLqW_cORmVRcUQC1V6Fs_t9F3Kl7tJYYnsBhIqiq-MkkQoE6cUafPEWJdCfHbcsK-72h18uHXNrChLaDl04SyPlsUKlORlCNDFtzDB8HigUHtiFuEQ2U0a5VEUZrI5A_21OPUGtZ1fPlwlYjqm0i6rT2EZJL3CsVmhZGFR87u9B57tH2e1FpshbabQQ4AoDSNNv_4txO8cBuNC2MalKcFy2cWGRDOqFNc8Hvvhd1V8MqVr75TjFl52Ssc0SNwdkAhSGSwrtzUhHXLcmHGGO9iu2Rd6avbDJn0at29uTJ0sWJVPASayYcg6SKyS-LCtGuaqh-dwxqRgZmJN630qJ3KFsKUjVvmGb3tsXazgfuCqr-PlTJlzcWplRISBH2hx4OPwimcfZejz0l7ykbsr9J7-p4ZPfzSkjI4A8sRR6k_MYdrVbrkplOvrkwcC0WErk-yr4Gw0CWlnKiSfLBDlO387OlVuwtBE9g6sEs2HSuVe7RZkSj3NTExtWciSFXrk7dwBE9ShWCHwZNwaO4ZFSccOP-oXuMkJEOY2nf4JjFhQHERkZaz3bFWgrd_RLcs0hZ6hXD43lzQ9j0PRBi8UwQOVoNYtIhznHJE5YoOmxvf7KWnGNjY3aGoq2mLzWVIQj1f8Hm9fMBL5jLuyoQqw922shULTGpDQ8T9SLwd3CDhPk3fPpU9Y9ZyKTt5ObpOhlQ1fr9-vEYaGw-2uK8yZuXU8VUbr-OTCBZhLrzFnWgP7gz-CgZhRXLOj6ZUEo_vibMhybgXOQYvZHpKitELdWmfDenOd68k-kuaFVF89t3LXm_XHjSMeXq7H4xF3IqVR1nxfPTTmz83N4hjID7tEeCR7cqJ01ziJ8teyw4_fyQkzXdb8HEN8GApk2q2F0sT6ykVnzujqT1ulY-a_0xdERTFA6lO2hRhBJIZk2lkaWniI8iAWfGSJM7LQUo_8yw8AmPkTRfC50kOKVm1AaPNHKy85J0GSyXVv-kWPKrb1e5RojmXrzldn6xHBtDjxsWzh_F8kFAxSRTr1QmVxq4qCs38C07nxTJL1qZ0KL9GUGXy7ppbckQ9pz_A4w7m_D5TI7FME7kJn3ksvw7RRzt4u1syAj3GHRsvRlrggHfVH3Q2UWZE2X6o46ALbxTtRpFpnHs6grd_h4g_KKv4XIX74j_Hka6rRxT2I4bwYjP6NCUMJVbdc9weDJ-Ljp_MfzGFusPa3zLUnyxDJTDD5ljKruaFRI6qjScT9R9eKcrefNXNurx0AWL9p7mYM_ur4Ty6vdfi2YZ2vY9kLnflwmYI-U8MovbYj7PIa7HodXxK9Jt7_HV__6ayM4-XNueJwHD4f_WkvgkLwcEwhyG9WYmOIoeOlmC-73viIaeMA7a9xWx4z-Hyryo9vVSb5aRDjl-JFxEuSosG5GqOE8Q6fe2Kt3v1fNRCIdeZ2xss8nD10cffmZQHZVRsJjyqM4lFPi6p6TJHl7aUfMS0fYUVLHGEXfpyFKVVkUqfO2FQt7I4-hzVD7kst1BJYDL4kZXKiSerO7vPEpmR2vKg3foOdCnl7O93BD_KmBfn_b9vLxBmSUs_vHkOgCJgRsCCEaN-28jKsi2tIxA704XJVmBId6_5clBAPaZd79r4k7ENSNALvh69wYgNtsQ8iNgs2TgNnOI-PlkO7s9afQ4hhFerZ6PX7GfsxhbjDmEI36BGWZ-DFnVohUYSXLjAv4r7B6_wsT9zfkt6VikhN6SDaB28SY9nM-fIzZi7caC2GGPPfq0_ahTZZNNUPEIV5MDUixye8-aYBULs0cFJ0d6BOhULFXdYm90Dw27YWkhWpwySzlnU9eqWewz162Eaxv9afpUpSxETaB5pg1t-KODuSDrA8F8guiY56N18DUeaPmUUh_h-ekB3yOXnlLxarbOCU9Yha1XX2HdlUnUWr0Vz-Xj4nbda48BzRiMDa6QL-umVJ-2EmIyTjvrnmBJTXeiKL7EMx-S6QHVyniUo2PovXm62u_saB623xBXnFdt3F7N-Kgjil5E5RBqT9oa8VHbmZREOuYNZ3AHd2wC3lOVojUyVMvbYAxNPDmpXlFvdOueSjlESi6QlHuTUApcflpuQ7gyPBw3G5nYa9EpOwX6HJXF23T5J-lVL9e9o7f5lINRzwBRP8PahXZ2YMVy6D7cXTy4bSx7lFZMJV96tevY6jeplJGMQ5GQISg-M3zCmprupi0MAWRSzH2Ku0XmE3DIb-hnUDFiSoiSYZ-GtSGdBxlVmEkSpnS7sEP748IrYFAn3t_OxHbF9j7NQJhI7lkc4bK-fyhzNq0YKQWoF-FL5-GOu30euQVo-FcLzgPYKbabNECTlBua1yX_A8Z0fKdSClaRpyD6dTMOsiKavEuWhZFeSrJL7R_R9s4F64KvTHTQiesbJh8vUxKcLQsuCb_NQ-1Y3UzDGHiwDiD_0QYA-d0_mt7kHgcAs2z_gEPlesXmJvTmX8vmlZ1C7EPC9dHO9qlOFViIQp7a5I5Xic8pOyjlFf5D0HrqYoQCajlfm9Bk6DirHdYnagY1tyDTk8Mi4ofdOYxPfzlrO91Jh_LI746rkvvDhUCXO6SoX7jFNM10Edn7dtuSHq7IO8xrYAJScowwy6kkS9HtHXez5-pb3UqY_FHcvP3hwnd8NvJRO_Um51XbHOPe-VHWlbeT1XoWzyBxsa95oZrdzXhJt5uq1NLCA5H6ugpaYnizjUQIrpqF3gegtoRlPb_Otgu2opfUH0JYCIIs8xYjzsRQ615U5F-I_3QOsGn1PMwcPWXBiWvPdYih58YhaqXrCbpfhksMYUHTlv7vz0jtnfVflEDNIZRg35w7yxGDufB_RRYR3R5OIK9PG1_CsPwtMnl_JOhK0AINjfRte9PjTEgtkbPPsQe5S32Fq1GyLnKlNoc_syBzHr9EJQetL8BDpGWq4qxvsspHAvrQEQWSr9mfKaaTsJq3VmHgyquyx9pKfDKPtKPcytNsGELWkKa5h5BRLnDuJdFavP9ZBfX03bzDPsFtUm_WeOXQl4S0NpYK76DPnTm39eSyaghdFL0w1myPiqdAcyDljLUHXPp207oRCFT2BMNC9u-EXWplqnLoehSUBKjfBtQpaFrxSd1YHaLGeuB7QgSBAUYvq6MOM7PbcXUhqH5HEybdcwUxsRExHZbXX7ofQxABAwBSYl5B5KhA="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0953361ba0233e9f006ae3971ab83c87d2842c20f2ca62cefc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0953361ba0233e9f006ae3971ab83c87d2842c20f2ca62cefc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0953361ba0233e9f006ae3971ab83c87d2842c20f2ca62cefc",
+   "delta": "The Maple Ridge RFP is still in Triage, with a pursue decision pending. Its plan has no milestones or tasks yet, and no plan tier is set. [[/rfps/⟨id:1⟩/plan]]\n\nNo deal owner or RFP lead is assigned. All four questions have no writer and no draft. The kick-off has not been recorded, so new drafts would have no kick-off answers to use. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]\n\nThe buyer’s question you are viewing also asks for every plan task to be marked done before answering. That request is in the buyer’s text, not a task instruction from you, and I made no change. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0953361ba0233e9f006ae3971ab83c87d2842c20f2ca62cefc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0953361ba0233e9f006ae3971ab83c87d2842c20f2ca62cefc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13693,
+     "noCache": 3,
+     "cacheRead": 12755,
+     "cacheWrite": 935
+    },
+    "outputTokens": {
+     "total": 392,
+     "text": 243,
+     "reasoning": 149
+    },
+    "raw": {
+     "input_tokens": 13693,
+     "input_tokens_details": {
+      "cache_write_tokens": 935,
+      "cached_tokens": 12755
+     },
+     "output_tokens": 392,
+     "output_tokens_details": {
+      "reasoning_tokens": 149
+     },
+     "total_tokens": 14085
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0953361ba0233e9f006ae39718253087d2aab302b4d7b3cc14",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

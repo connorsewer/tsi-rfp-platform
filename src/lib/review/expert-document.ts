@@ -149,7 +149,7 @@ export function rangeOf(db: Db, rfp_id: string, target: DocumentTarget): { ok: t
     return { ok: true, rows: all.filter((r) => files.get(r.requirement_id) === target.package_item_id), title: name, package_item_id: target.package_item_id, heading: null };
   }
   const heading = all.find((r) => r.requirement_id === target.heading_requirement_id);
-  if (!heading || heading.kind !== "heading") return { ok: false, message: "Pick a heading on this RFP's requirements." };
+  if (!heading || heading.kind !== "heading") return { ok: false, message: "Choose a heading on this RFP's requirements." };
   const paths = headingPaths(all);
   const rows = all.filter((r) => r.requirement_id === heading.requirement_id || (paths.get(r.requirement_id) ?? []).some((h) => h.requirement_id === heading.requirement_id));
   const file = files.get(heading.requirement_id) ?? null;

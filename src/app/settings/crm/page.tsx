@@ -18,8 +18,8 @@ export const metadata = { title: "CRM · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 const WHAT_IT_DOES = [
-  ["Live bids", "Land at their stage"],
-  ["Closed bids", "Bring their outcome"],
+  ["Live bids", "Go to the stage they are in"],
+  ["Closed bids", "Bring in their outcome"],
   ["A newer export", "Updates the same records"],
   ["Work in the app", "Is never overwritten"],
 ] as const;

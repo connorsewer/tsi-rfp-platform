@@ -174,7 +174,7 @@ export async function sendReminders(db: Db, deps: EmailDeps = {}): Promise<numbe
     const r = await m.send({
       to: person.email,
       subject: `Reminder: the ${what} from ${from.name} was due ${monthDay(open[0].due_at!)}`,
-      text: `Hi ${firstName(person.name)},\n\nThe ${what} ${from.name} sent you on ${monthDay(e.event_at)} was due ${weekdayMonthDay(open[0].due_at!)} and is still open. The link is in that email and works until ${monthDay(open[0].expires_at)}. Reply to this email if you can't get to it.\n\nSignet`,
+      text: `Hi ${firstName(person.name)},\n\nThe ${what} ${from.name} sent you on ${monthDay(e.event_at)} was due ${weekdayMonthDay(open[0].due_at!)} and is still open. The link is in that email and works until ${monthDay(open[0].expires_at)}. Reply to this email if you cannot get to it.\n\nSignet`,
       replyTo: from.email,
     });
     record(db, { type: "system", id: "email.sendReminders" }, r.ok, { kind: "reminder", person_id: person.person_id, review_ids: open.map((o) => o.review_id), rfp_id: e.rfp_id, reminder_of: e.event_id, message: r.ok ? undefined : r.message });

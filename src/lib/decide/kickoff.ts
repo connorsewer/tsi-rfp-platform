@@ -178,7 +178,7 @@ export function kickoffPrefill(db: Db, rfp_id: string, questions: readonly Kicko
     const basis = [themes.bids && count(themes.bids, "past bid"), themes.scoring && "the scoring weights"].filter(Boolean).join(" and ");
     found.set("themes", themes.themes.length
       ? { text: winThemesAnswer(themes.themes), from: `Drafted with the plan from ${basis}` }
-      : { text: "", from: basis ? "The plan drafted no themes from what's on file" : "No debrief, outcome note or scoring weight is on file for bids like this, so no themes were drafted" });
+      : { text: "", from: basis ? "The plan drafted no themes from what is saved" : "No debrief, outcome note or scoring weight is saved for bids like this, so no themes were drafted" });
   }
 
   // D-117: the problem, the pain points, what the buyer asks for and their own words, drafted with the plan from the RFP.
@@ -221,7 +221,7 @@ export function recordKickoffAnswers(
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, error: "A person has to record the kick-off answers." };
   if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()) {
-    return { ok: false, error: "That RFP isn't on file." };
+    return { ok: false, error: "That RFP cannot be found." };
   }
   const questions = kickoffQuestions(db);
   const clean = (a: unknown) => (typeof a === "string" ? a.trim().slice(0, 4000) : "");

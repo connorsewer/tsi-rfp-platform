@@ -31,7 +31,7 @@ export function GuideDialog() {
         <header className="shrink-0 border-b border-border px-5 pt-5 pb-4 sm:px-6">
           <DialogTitle className="text-title">How the app works</DialogTitle>
           <DialogDescription className="mt-1 max-w-[60ch] text-table text-pretty text-muted-foreground">
-            How an RFP moves from the first email to the outcome, who does each part and where. Pick a stage to read about it, or take a tour.
+            How an RFP moves from the first email to the outcome, who does each part and where. Choose a stage to read about it, or take a tour.
           </DialogDescription>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">

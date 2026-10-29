@@ -212,7 +212,7 @@ describe("removeRequirement", () => {
     db.insert(sme_questions).values({ rfp_id, requirement_id: requirement_id!, domain: "security", subject: "S", body: "B" }).run();
     expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" })).toEqual({
       ok: false,
-      message: "It has a draft answer and an expert question that depend on it, so it can't be removed.",
+      message: "It has a draft answer and an expert question that depend on it, so it cannot be removed.",
     });
     expect(db.select().from(requirements).get()!.kind).toBe("question");
   });

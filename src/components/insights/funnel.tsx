@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Funnel } from "@/lib/insights/leadership";
 import { cn } from "@/lib/utils";
 import { BarList, BarRow } from "./parts";
+import { passReasonLabel } from "@/lib/crm/pass-reasons";
 
 const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%` : "None yet");
 
@@ -72,7 +73,7 @@ export function PassReasons({ funnel: f }: { funnel: Funnel }) {
   const given = f.pass_reasons.filter((r) => r.reason !== "No reason recorded");
   const shown = given.slice(0, REASONS_SHOWN);
   const rest = given.slice(REASONS_SHOWN);
-  const rows = [...shown, ...(rest.length ? [{ reason: `Other reasons (${rest.length})`, count: rest.reduce((n, r) => n + r.count, 0), title: rest.map((r) => `${r.reason}: ${r.count}`).join("\n") }] : []), ...unexplained];
+  const rows = [...shown, ...(rest.length ? [{ reason: `Other reasons (${rest.length})`, count: rest.reduce((n, r) => n + r.count, 0), title: rest.map((r) => `${passReasonLabel(r.reason)}: ${r.count}`).join("\n") }] : []), ...unexplained];
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
     <div className="flex flex-col gap-3">
@@ -82,8 +83,8 @@ export function PassReasons({ funnel: f }: { funnel: Funnel }) {
           return (
             <BarRow
               key={r.reason}
-              label={r.reason}
-              title={"title" in r ? r.title : r.reason}
+              label={passReasonLabel(r.reason)}
+              title={"title" in r ? r.title : passReasonLabel(r.reason)}
               quiet={quiet}
               max={max}
               segments={[{ value: r.count, className: quiet ? "bg-data-3" : undefined }]}

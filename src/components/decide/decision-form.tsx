@@ -12,6 +12,7 @@ import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEn
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
+import { PASS_REASONS, passReasonLabel } from "@/lib/crm/pass-reasons";
 
 // The lanes live in lib, where the always-human card reads them too.
 export { LANES };
@@ -24,9 +25,6 @@ const ACT_WORDS: Record<string, string> = {
   needs_diligence: "Record needs more diligence",
   park_pending_information: "Record park",
 };
-
-/** The CRM's "Reason for Pass" values (Zoho's RFP module). */
-const PASS_REASONS = ["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Can't Meet"] as const;
 
 export interface PersonOption {
   id: string;
@@ -187,7 +185,7 @@ export function DecisionForm({
             value={passReason}
             onValueChange={setPassReason}
             placeholder="Choose the reason the CRM records"
-            options={PASS_REASONS.map((r) => ({ value: r, label: r }))}
+            options={PASS_REASONS.map((r) => ({ value: r, label: passReasonLabel(r) }))}
             className="max-w-sm"
           />
         </div>

@@ -4,7 +4,7 @@ export type VerdictWord = "meets" | "cannot";
 
 export const VERDICT_LABEL: Record<VerdictWord, string> = {
   meets: "We meet this",
-  cannot: "We can't as written",
+  cannot: "We cannot meet this as written",
 };
 
 /** What a "We meet this" with no words of its own keeps as the expert's answer. */

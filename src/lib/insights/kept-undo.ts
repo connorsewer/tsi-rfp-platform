@@ -28,7 +28,7 @@ const reverseKept: Reverser = (db, e, by) => {
 
 const reverseRemoved: Reverser = (db, e, by) => {
   const row = (e.metadata as { row?: Snapshot } | null)?.row;
-  if (!row || row.actor_id !== by.principal.actor_id) return { ok: false, why: "That table can't be put back." };
+  if (!row || row.actor_id !== by.principal.actor_id) return { ok: false, why: "That table cannot be put back." };
   if (rowOf(db, row.table_id)) return { ok: false, why: "That table is already back on your Insights." };
   const kept = db.select({ id: insight_tables.table_id }).from(insight_tables).where(eq(insight_tables.actor_id, row.actor_id)).all().length;
   if (kept >= TABLES_MAX) return { ok: false, why: `Insights already holds ${TABLES_MAX} of your tables. Remove one, then add this one again.` };

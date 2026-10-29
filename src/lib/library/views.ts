@@ -65,7 +65,7 @@ const no = (message: string): Done => ({ ok: false, message });
 
 /** A super admin gives a view to anyone; a writer keeps their own views to themselves or nobody. */
 function mayAssign(actor: ViewActor, assigneeId: string | null): string | null {
-  if (actor.role === "viewer") return "A viewer can't change the Library's views.";
+  if (actor.role === "viewer") return "A viewer cannot change the Library's views.";
   if (actor.role === "writer" && assigneeId && assigneeId !== actor.person_id) return "Only a super admin assigns a view to someone else.";
   return null;
 }
@@ -107,7 +107,7 @@ export function checkView(db: Db, input: { name: string; params: unknown; assign
   if (!name) return "Give the view a name.";
   if (name.length > VIEW_NAME_MAX) return `Keep the name to ${VIEW_NAME_MAX} characters.`;
   const params = cleanParams(input.params);
-  if (!hasFilters(parseLibraryParams(params).filters)) return "Pick at least one filter first: a view with none is All entries.";
+  if (!hasFilters(parseLibraryParams(params).filters)) return "Choose at least one filter first: a view with none is All entries.";
   if (input.assignee_id && !assignableName(db, input.assignee_id)) return NOT_ASSIGNABLE;
   const views = listViews(db);
   if (views.some((v) => v.id !== except && v.name.toLowerCase() === name.toLowerCase())) return `There is a view called “${name}” already.`;
@@ -153,7 +153,7 @@ export function assignView(db: Db, input: { view_id: string; assignee_id: string
 export function checkArchive(db: Db, input: { view_id: string }, actor: ViewActor): string | null {
   const view = activeView(db, input.view_id);
   if (!view) return "That view is gone: someone archived it.";
-  if (actor.role === "viewer") return "A viewer can't change the Library's views.";
+  if (actor.role === "viewer") return "A viewer cannot change the Library's views.";
   if (actor.role === "writer" && view.created_by !== actor.actor_id) return "Only a super admin archives someone else's view.";
   return null;
 }

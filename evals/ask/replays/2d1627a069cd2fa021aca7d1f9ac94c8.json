@@ -1,0 +1,73 @@
+{
+ "key": "2d1627a069cd2fa021aca7d1f9ac94c8",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0884003367d02013006ae3988b4c7087d299ffb26b1dd27dcf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0884003367d02013006ae3988b4c7087d299ffb26b1dd27dcf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0884003367d02013006ae3988b4c7087d299ffb26b1dd27dcf",
+   "delta": "Last time, in the Lakeview Medical Center proposal, our approved answer said: “TSI records every inbound and outbound call. Agents give the recording disclosure at the start of each call, and in two-party consent states the call does not continue without the patient's consent, which agents recieve and note on the account.” [[/rfps/⟨id:13⟩/drafting]]\n\nThe approved library wording says “consumer's consent” and does not say that agents note it on the account. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0884003367d02013006ae3988b4c7087d299ffb26b1dd27dcf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0884003367d02013006ae3988b4c7087d299ffb26b1dd27dcf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10172,
+     "noCache": 3,
+     "cacheRead": 9065,
+     "cacheWrite": 1104
+    },
+    "outputTokens": {
+     "total": 149,
+     "text": 149,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10172,
+     "input_tokens_details": {
+      "cache_write_tokens": 1104,
+      "cached_tokens": 9065
+     },
+     "output_tokens": 149,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10321
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0884003367d02013006ae39889985087d29d2c291ea44acc3b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

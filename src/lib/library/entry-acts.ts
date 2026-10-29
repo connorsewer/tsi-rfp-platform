@@ -84,7 +84,7 @@ export function setEntryRecheck(db: Db, input: { content_item_id: string; date?:
   const cadence = input.cadence === undefined ? undefined : input.cadence || null;
   if (cadence && !isEntryCadence(cadence)) return { ok: false, message: "Pick how often it's rechecked." };
   const date = input.date === undefined ? undefined : input.date || null;
-  if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return { ok: false, message: "Pick a date." };
+  if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return { ok: false, message: "Choose a date." };
   const next = date === undefined ? undefined : date ? reviewDateIso(date) : null;
   const dateChanges = next !== undefined && next !== (item.next_review_due_at ?? null);
   const cadenceChanges = cadence !== undefined && cadence !== (item.review_cadence ?? null);
@@ -112,7 +112,7 @@ export function setEntryRecheck(db: Db, input: { content_item_id: string; date?:
       });
     }
   });
-  const said = [dateChanges ? (next ? "Next recheck date saved." : "Next recheck date cleared.") : null, cadenceChanges ? (cadence ? "Cadence saved." : "Cadence back to the policy's.") : null];
+  const said = [dateChanges ? (next ? "Next recheck date saved." : "Next recheck date cleared.") : null, cadenceChanges ? (cadence ? "Schedule saved." : "Schedule back to the policy's.") : null];
   return { ok: true, message: said.filter(Boolean).join(" ") };
 }
 
@@ -206,11 +206,11 @@ export function editAndApprove(
  */
 export function replaceEntry(db: Db, input: { content_item_id: string; replacement_id: string; note?: string; actor_id: string }): ActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A named person records trust decisions." };
-  if (input.content_item_id === input.replacement_id) return { ok: false, message: "Pick a different entry: an entry can't replace itself." };
+  if (input.content_item_id === input.replacement_id) return { ok: false, message: "Choose a different entry: an entry cannot replace itself." };
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   const newer = db.select().from(content_items).where(eq(content_items.content_item_id, input.replacement_id)).get();
   if (!item || !newer) return { ok: false, message: "No such library item." };
-  if (isRetired(newer.trust_status)) return { ok: false, message: "That entry is retired itself. Pick one in use." };
+  if (isRetired(newer.trust_status)) return { ok: false, message: "That entry is retired itself. Choose one in use." };
   promoteContentItem(db, {
     content_item_id: item.content_item_id,
     to: "superseded",

@@ -183,11 +183,11 @@ export function confirmStageChecks(
   if (isClosed(rfp.lifecycle_state)) return { ok: false, error: "This RFP is closed. Reopen it from its details to record more checks." };
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, error: "Name the person confirming these checks." };
-  if (!CHECK_STAGES.includes(input.stage)) return { ok: false, error: "Pick a stage." };
+  if (!CHECK_STAGES.includes(input.stage)) return { ok: false, error: "Choose a stage." };
   if (input.stage === "triage") return { ok: false, error: "The Triage checks are recorded with the attestation on Triage › Files and checks." };
   const defs = STAGE_CHECKS[input.stage];
   const keys = [...new Set(input.keys)].filter((k): k is BoolCheck => defs.some((d) => d.key === k) && (BOOL_CHECKS as readonly string[]).includes(k));
-  if (keys.length === 0) return { ok: false, error: `Pick a ${STAGE_NAME[input.stage]} check to confirm.` };
+  if (keys.length === 0) return { ok: false, error: `Choose a ${STAGE_NAME[input.stage]} check to confirm.` };
 
   const notes = Object.fromEntries(
     keys.flatMap((k) => {

@@ -365,7 +365,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           {counts.answered < counts.questions ? notDrafted(counts.questions - counts.answered) : counts.questions > 0 ? EVERY_DRAFTED : "No questions to answer"}
         </p>
         <p className="text-table text-pretty text-muted-foreground">
-          {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "Each answer as it stands now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "No exhibits, so no appendices."}
+          {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "The file shows each answer as it is now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "This file has no exhibits."}
         </p>
         {/* D-332: the way in from Draft to the compliance matrix while its tab is hidden; the matrix goes in this file. */}
         <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} empty={matrix.empty} canWrite={canWrite} />
@@ -395,7 +395,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               ))}
             </ul>
           )}
-          <p className="text-meta text-pretty text-muted-foreground">Anything left shows in the file as its [bracket], exactly as the template wrote it, so nothing is guessed.</p>
+          <p className="text-meta text-pretty text-muted-foreground">A field you leave blank shows in the file as its [bracket], as the template wrote it. Signet does not guess it.</p>
         </RailBlock>
       )}
       {/* D-265: the act is Confirm words, so Signet's draft has its own heading. Advisory; the download never waits on it. */}
@@ -562,7 +562,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               rows={2}
               {...field}
             />
-            <Text k="goal" label="The client's goal or pressure point" hint="Finishes “[Client] is working to …”." preview={reads("goal", `${s.fields.client?.trim() || "[Client]"} is working to`)} area rows={2} {...field} />
+            <Text k="goal" label="The client's goal" hint="Finishes “[Client] is working to …”." preview={reads("goal", `${s.fields.client?.trim() || "[Client]"} is working to`)} area rows={2} {...field} />
             <div className="grid gap-3 @lg:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={ids.signer} className="text-table">
@@ -583,7 +583,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           </Section>
 
           <Section n={4} id="proposal-contact" title="TSI contact">
-            <p className="text-table text-pretty text-muted-foreground">On the letter and the closing page. The CRM&rsquo;s deal owner, or the RFP lead when the CRM names none. Pick a name from People and their title, email and phone are filled in.</p>
+            <p className="text-table text-pretty text-muted-foreground">On the letter and the closing page. The CRM&rsquo;s deal owner, or the RFP lead when the CRM names none. Choose a name from People and their title, email and phone are filled in.</p>
             <div className="grid gap-3 @lg:grid-cols-2">
               <Text k="contact_name" label="Name" {...field} set={setContact} list={people.length > 0 ? peopleList : undefined} />
               {people.length > 0 && (
@@ -655,7 +655,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                     <>This RFP asks for no executive summary of its own, so Signet drafts one from the answers when a drafting run ends.{" "}</>
                   )}
                   Left blank, the template&apos;s guidance stays for you to replace in Word.
-                  <span className="mt-1 block">**Bold**, *italic*, and lines starting “• ” or “1. ” keep their look.</span>
+                  <span className="mt-1 block">**Bold**, *italic*, and lines starting “• ” or “1. ” keep their format.</span>
                 </>
               }
               area

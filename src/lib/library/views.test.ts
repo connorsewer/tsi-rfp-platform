@@ -41,7 +41,7 @@ describe("D-264 saved Library views", () => {
     expect(listViews(db)).toEqual([expect.objectContaining({ name: "ARM facts to check", params: ARM, assigneeId: joanna.person_id, assigneeName: "Joanna Reyes", createdByName: "Nikki Parker" })]);
   });
 
-  it("refuses a view with no filters, no name, a taken name, or a person who can't sign in to write", () => {
+  it("refuses a view with no filters, no name, a taken name, or a person who cannot sign in to write", () => {
     const { db, nikki, vic, dana, gone } = setup();
     expect(saveView(db, { name: "Everything", params: { sort: "used" }, assignee_id: null }, nikki)).toMatchObject({ ok: false, message: expect.stringContaining("at least one filter") });
     expect(saveView(db, { name: "  ", params: ARM, assignee_id: null }, nikki)).toMatchObject({ ok: false, message: "Give the view a name." });
@@ -51,7 +51,7 @@ describe("D-264 saved Library views", () => {
     expect(assignablePeople(db).map((p) => p.name)).toEqual(["Joanna Reyes", "Neil Ortiz", "Nikki Parker"]);
   });
 
-  it("a writer keeps their views to themselves or nobody, and can't touch someone else's", () => {
+  it("a writer keeps their views to themselves or nobody, and cannot touch someone else's", () => {
     const { db, nikki, joanna, neil } = setup();
     expect(saveView(db, { name: "Mine", params: ARM, assignee_id: neil.person_id }, joanna)).toMatchObject({ ok: false, message: "Only a super admin assigns a view to someone else." });
     const own = saveView(db, { name: "Mine", params: ARM, assignee_id: joanna.person_id }, joanna);
@@ -69,7 +69,7 @@ describe("D-264 saved Library views", () => {
 
   it("a viewer changes nothing", () => {
     const { db, nikki, vic } = setup();
-    expect(saveView(db, { name: "Peek", params: ARM, assignee_id: null }, vic)).toMatchObject({ ok: false, message: "A viewer can't change the Library's views." });
+    expect(saveView(db, { name: "Peek", params: ARM, assignee_id: null }, vic)).toMatchObject({ ok: false, message: "A viewer cannot change the Library's views." });
     const r = saveView(db, { name: "ARM", params: ARM, assignee_id: null }, nikki);
     if (!r.ok) throw new Error("setup");
     expect(archiveView(db, { view_id: r.id }, vic)).toMatchObject({ ok: false });

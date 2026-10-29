@@ -440,7 +440,7 @@ export const FACT_HOME_ACTIONS = {
     name: "fact_propose",
     title: "Propose a fact on a gate",
     describe:
-      "Proposes a new registry fact, and what holds it, on a gate TSI's evidence can't meet yet, for a super admin to confirm on Facts.",
+      "Proposes a new registry fact, and what holds it, on a gate TSI's evidence cannot meet yet, for a super admin to confirm on Facts.",
     class: "do",
     who: "writer",
     undo: "reversed",

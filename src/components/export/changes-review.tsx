@@ -68,7 +68,7 @@ const wordsIn = (parts: DiffPart[], kind: DiffPart["kind"]) => parts.filter((p) 
 function stateOf(row: ChangeRow): string {
   if (row.decision === "accepted") return "Accepted";
   if (row.decision === "rejected") return "Rejected";
-  if (row.blocked.length) return "Can't accept without changes";
+  if (row.blocked.length) return "Cannot accept without changes";
   if (row.current_text !== null) return `The ${noun(row)} moved on`;
   return `+${wordsIn(row.parts, "add")} −${wordsIn(row.parts, "del")} words`;
 }
@@ -330,7 +330,7 @@ function ChangeCard({
       {row.blocked.length > 0 && row.decision === "pending" && (
         <div className="rounded-sm border border-gov-blocked/30 bg-gov-blocked/10 px-3 py-2 text-table text-pretty">
           <p className="font-semibold text-gov-blocked">
-            {`This change adds ${row.blocked.length === 1 ? "a claim" : "claims"} TSI can't make: ${row.blocked.map((c) => `“${c}”`).join(", ")}.`}
+            {`This change adds ${row.blocked.length === 1 ? "a claim" : "claims"} TSI cannot make: ${row.blocked.map((c) => `“${c}”`).join(", ")}.`}
           </p>
           <p className="text-muted-foreground">Edit {row.blocked.length === 1 ? "it" : "them"} out before accepting, or reject the change. Accept all leaves it.</p>
         </div>
@@ -465,7 +465,7 @@ export function ChangesReview({
   const blockedCount = open.filter((r) => r.blocked.length > 0).length;
   const left = [
     movedOn ? `the ${movedOn} that moved on since; read ${movedOn === 1 ? "it" : "each"} first` : null,
-    blockedCount ? `the ${blockedCount} that would add a claim TSI can't make; edit ${blockedCount === 1 ? "it" : "each"} out or reject ${blockedCount === 1 ? "it" : "them"}` : null,
+    blockedCount ? `the ${blockedCount} that would add a claim TSI cannot make; edit ${blockedCount === 1 ? "it" : "each"} out or reject ${blockedCount === 1 ? "it" : "them"}` : null,
   ].filter(Boolean);
 
   const onDecide = (id: string, run: () => Promise<void>) => {

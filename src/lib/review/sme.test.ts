@@ -67,7 +67,7 @@ describe("Expert question due date", () => {
     const { db, q } = seed();
     expect(setQuestionDue(db, { sme_question_id: q.sme_question_id, due: "2026-09-22", actor_id: "nikki.parker", now: T0 })).toEqual({ ok: false, error: "Pick today or a later day." });
     expect(setQuestionDue(db, { sme_question_id: q.sme_question_id, due: "2026-09-23", actor_id: "nikki.parker", now: T0 }).ok).toBe(true);
-    expect(setQuestionDue(db, { sme_question_id: q.sme_question_id, due: "Friday", actor_id: "nikki.parker", now: T0 })).toEqual({ ok: false, error: "Pick a due date." });
+    expect(setQuestionDue(db, { sme_question_id: q.sme_question_id, due: "Friday", actor_id: "nikki.parker", now: T0 })).toEqual({ ok: false, error: "Choose a due date." });
     expect(setQuestionDue(db, { sme_question_id: q.sme_question_id, due: "2026-09-30", actor_id: " ", now: T0 }).ok).toBe(false);
     const answered = seed("answered");
     expect(setQuestionDue(answered.db, { sme_question_id: answered.q.sme_question_id, due: "2026-09-30", actor_id: "nikki.parker", now: T0 })).toEqual({
