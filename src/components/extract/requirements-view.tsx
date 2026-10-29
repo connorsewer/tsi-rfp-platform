@@ -45,6 +45,7 @@ import { AddArtifact, AssignPickedTo, GateCategory, JoinPicked, JoinWithNext, Ma
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
 import { ConfirmPlaces, PlaceLine, PlaceMark } from "./answer-place";
+import { DESTINATION_WORDS, placeInSentence, placeShows, usualPlace } from "@/lib/extract/destination-words";
 import { PrintLine, PrintMark } from "./heading-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
@@ -529,8 +530,12 @@ export function RequirementsView({
   // D-297: most gates are Signet's suggestions, so the Gate column names a person only where one made the gate.
   const gateNorm = originCounts.signet > originCounts.person ? "Signet suggested" : undefined;
   // D-332 E-21: one plain line at every width, saying only what the blank cells mean.
+  // D-332 E-21: the place most rows go is said once; only the rows that go somewhere else carry a place. Our Word response is
+  // the place a row goes when nothing says otherwise, so it needs no line.
+  const place = useMemo(() => usualPlace(data.rows), [data.rows]);
   const norms = [
     ...(varies.kind && norm.kind ? [{ column: "Type", usual: norm.kind, say: `Type is ${norm.kind} unless the row shows a different type` }] : []),
+    ...(place !== "word" ? [{ column: "Goes in", usual: DESTINATION_WORDS[place], say: `Goes in ${placeInSentence(place)} unless the row shows a different place` }] : []),
     ...(gateNorm && gateCount > 0 ? [{ column: "Gate", usual: gateNorm, say: "Each gate is a suggestion from Signet unless a person is named" }] : []),
   ];
 
@@ -819,12 +824,14 @@ export function RequirementsView({
                     <span className="@container/req block">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("min-w-0 flex-1 basis-48 text-pretty max-sm:line-clamp-3 @max-[20rem]/req:line-clamp-3 @max-[20rem]/req:hyphens-auto @2xl:@min-[20rem]/req:truncate", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>
-                        {r.text}
+                      <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>
+                        {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
+                            row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
+                        <span className="line-clamp-2 max-sm:line-clamp-3">{r.text}</span>
                         {/* A heading's marks go on a quiet line under its title, so neither cuts the other at any width. */}
-                        {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || (r.goes && r.goes.from !== "file" && r.goes.value !== "word")) && (
+                        {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || placeShows(r.goes, place)) && (
                           <span className="block truncate font-normal [&>span]:mr-2">
-                            <PlaceMark goes={r.goes} />
+                            <PlaceMark goes={r.goes} usual={place} />
                             <PrintMark prints={r.prints} />
                           </span>
                         )}
@@ -841,8 +848,8 @@ export function RequirementsView({
                           </span>
                         </span>
                       )}
-                      {/* D-243: where the answer goes, only on a row going somewhere other than our Word response. */}
-                      {r.kind !== "heading" && <PlaceMark goes={r.goes} />}
+                      {/* D-243, D-332 E-21: where the answer goes, only on a row going somewhere other than the usual place. */}
+                      {r.kind !== "heading" && <PlaceMark goes={r.goes} usual={place} />}
                       {/* D-261: a heading that won't go in the table of contents says so, after its title above. */}
                       <LibraryMark library={r.library} className="@max-[20rem]/req:shrink" />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
