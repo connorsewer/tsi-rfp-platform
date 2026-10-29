@@ -193,7 +193,7 @@ export function applyLostLetters(db: Db, sqlite: BetterSqlite3.Database, plan: L
         event_type: LOST_LETTERS_FILLED,
         actor_type: actor.actor_type,
         actor_id: actor.actor_id,
-        reason: "The RFP's file drew some letter pairs with no text behind them, so its words were stored with gaps; each gap that makes one sure word now holds its letters.",
+        reason: "The RFP's file drew some letter pairs with no text behind them, so its words were stored with gaps; each gap that can only be one word now holds its letters.",
         related_object_type: "rfp",
         related_object_id: rfp.rfp_id,
         metadata: {

@@ -4,6 +4,7 @@ import { useQueryState } from "nuqs";
 import { useEffect, useId, useMemo, useRef } from "react";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
+import type { EditorMark } from "@/components/tsi/rich-text-editor";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useKeys } from "@/components/shell/keymap";
@@ -53,6 +54,11 @@ const MARK_CLASS: Record<MarkTone, string> = {
   unbacked: "underline decoration-gov-unverified decoration-dashed decoration-1 underline-offset-4",
   comment: "underline decoration-tertiary decoration-dotted decoration-[1.5px] underline-offset-4",
 };
+
+/** The body's check marks for the editor, so the words keep them while they are edited. */
+export function editorMarks(flagged: ReadonlyArray<{ phrase: string; tone: MarkTone; detail?: string }> | undefined): EditorMark[] {
+  return (flagged ?? []).map((f) => ({ phrase: f.phrase, className: MARK_CLASS[f.tone], reason: f.detail ? plainDetail(f.detail) : undefined }));
+}
 
 export interface BodyProps {
   text: string;

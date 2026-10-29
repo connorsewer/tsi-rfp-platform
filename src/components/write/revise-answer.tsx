@@ -111,7 +111,7 @@ export function ReviseButton({ rfpId, requirementId, cost, revise }: { rfpId: st
   });
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <Tip text="Write the next version from this one, changing what you say. This version stays.">
+      <Tip text="Tell the AI what to change, and it writes the next version from this one. This version stays.">
         <PopoverTrigger render={<button type="button" className={LINK} />}>Revise</PopoverTrigger>
       </Tip>
       <PopoverContent align="end" className="w-80">

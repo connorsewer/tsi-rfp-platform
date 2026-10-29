@@ -58,7 +58,7 @@ interface Words {
 const WORDS: Record<string, Words> = {
   "intake.triage_accept": { name: "How confident Signet must be to label an Intake notice", effect: "Below this, the notice keeps no label and a person reads it.", stricter: "higher" },
   "decision.loss_theme_accept": { name: "How confident Signet must be to file a loss under a theme", effect: "Below this, the loss isn't counted under any theme on Insights.", stricter: "higher" },
-  "decision.gate_judge_accept": { name: "How confident Signet must be to judge a must-have requirement", effect: "Below this, the requirement is left for the person assessing the bid.", stricter: "higher" },
+  "decision.gate_judge_accept": { name: "How confident Signet must be to judge a gate", effect: "Below this, the requirement is left for the person assessing the bid.", stricter: "higher" },
   "decision.field_copy_accept": { name: "How confident Signet must be to fill an RFP field from its files", effect: "Below this, the field waits for a person to confirm it.", stricter: "higher" },
   "decision.reference_file_accept": { name: "How confident Signet must be that a file is reference only", effect: "At or above this, the file isn't read for questions and requirements.", stricter: "higher" },
   "decision.contract_position_accept": { name: "How confident Signet must be to label TSI's stance on a contract term", effect: "Below this, the keyword guess stands. Legal still decides.", stricter: "higher" },

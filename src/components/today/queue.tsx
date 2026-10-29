@@ -91,7 +91,7 @@ function MetaLine({ text, full }: { text: string; full?: string | null }) {
 }
 
 /** `mine`: the row is in Needs me, so everything on it is the person's own (rule 3). */
-export function QueueItem({ act, href, selected, mine = false }: { act: Act; href: string; selected: boolean; mine?: boolean }) {
+export function QueueItem({ act, href, selected, mine = false, picked = true }: { act: Act; href: string; selected: boolean; mine?: boolean; /** False when the first act is open only because nothing was picked: a pane too narrow to show it beside the list lights no row. */ picked?: boolean }) {
   const Icon = ACT_ICON[act.kind];
   const waiting = act.group === "waiting";
   const dueTip = act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined;
@@ -101,6 +101,7 @@ export function QueueItem({ act, href, selected, mine = false }: { act: Act; hre
         href={href}
         replace
         selected={selected}
+        className={selected && !picked ? UNPICKED : undefined}
         tabIndex={selected ? 0 : -1}
         tile={waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="md" decorative className="mt-0.5 ml-0.5" /> : <IconTile icon={Icon} hue={actHue(act.kind)} />}
         title={act.title}
@@ -133,7 +134,10 @@ export function QueueItem({ act, href, selected, mine = false }: { act: Act; hre
   );
 }
 
-export function ActQueue({ acts, view, selectedId, facet }: { acts: Act[]; view: TodayView; selectedId: string | null; facet: string | null }) {
+/** The first act's row, lit only where its act shows beside the list. */
+const UNPICKED = "@max-3xl/bench:bg-transparent! @max-3xl/bench:shadow-none! @max-3xl/bench:hover:bg-surface-hover!";
+
+export function ActQueue({ acts, view, selectedId, facet, picked = true }: { acts: Act[]; view: TodayView; selectedId: string | null; facet: string | null; picked?: boolean }) {
   const groups = ACT_GROUPS.map((g) => ({ ...g, acts: acts.filter((a) => a.group === g.key) })).filter((g) => g.acts.length > 0);
   return (
     <>
@@ -141,7 +145,7 @@ export function ActQueue({ acts, view, selectedId, facet }: { acts: Act[]; view:
         <GroupCard key={g.key} label={g.label} count={g.acts.length}>
           {g.acts.map((a) => (
             <HideWhileHeld key={a.id} id={`act:${a.id}`}>
-              <QueueItem act={a} href={todayHref(view, a.id, facet)} selected={a.id === selectedId} mine={view === "needs"} />
+              <QueueItem act={a} href={todayHref(view, a.id, facet)} selected={a.id === selectedId} mine={view === "needs"} picked={picked} />
             </HideWhileHeld>
           ))}
         </GroupCard>
@@ -150,7 +154,7 @@ export function ActQueue({ acts, view, selectedId, facet }: { acts: Act[]; view:
   );
 }
 
-export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: string | null }) {
+export function DoneQueue({ done, selectedId, picked = true }: { done: DoneAct[]; selectedId: string | null; picked?: boolean }) {
   return (
     <GroupCard label="Recorded by you today" count={done.length}>
         {done.map((d) => (
@@ -159,6 +163,7 @@ export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: s
               href={todayHref("done", d.id)}
               replace
               selected={d.id === selectedId}
+              className={d.id === selectedId && !picked ? UNPICKED : undefined}
               tile={<span aria-hidden className="size-[26px]" />}
               title={d.title}
               titleClassName=""

@@ -1,15 +1,17 @@
 "use client";
 
-import { Node, mergeAttributes, textblockTypeInputRule } from "@tiptap/core";
+import { Extension, Node, mergeAttributes, textblockTypeInputRule } from "@tiptap/core";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
-import { NodeSelection } from "@tiptap/pm/state";
+import { NodeSelection, Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
+import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import type { Node as PmNode } from "@tiptap/pm/model";
 import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useId, useLayoutEffect, useMemo, useRef } from "react";
 import { exhibitFileUrl, type FigureInfo } from "@/lib/exhibits/read";
 import { docToMd, hasMergedCells, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
@@ -41,6 +43,77 @@ const Citation = Node.create({
   ],
   renderText: ({ node }) => node.attrs.raw,
 });
+
+/** Words the editor draws a mark over, as the page draws them in read mode: a check's verdict on a claim. */
+export interface EditorMark {
+  phrase: string;
+  className: string;
+  /** What the check found, shown on hover and under the editor while the caret is in the words. */
+  reason?: string;
+}
+
+const MARKS = new PluginKey<DecorationSet>("marks");
+
+/**
+ * Each phrase wherever it still stands in a paragraph, matched without case and never overlapping.
+ * A mark goes the moment its words change, so the writer sees the fix land.
+ */
+function markDecorations(doc: PmNode, marks: readonly EditorMark[]): DecorationSet {
+  const decorations: Decoration[] = [];
+  doc.descendants((node, pos) => {
+    if (!node.isTextblock) return true;
+    // The block's text with each character's place in the document; an atom (a citation) is one character.
+    let text = "";
+    const at: number[] = [];
+    node.forEach((child, offset) => {
+      const piece = child.isText ? (child.text ?? "") : "\uFFFC";
+      for (let i = 0; i < piece.length; i++) at.push(pos + 1 + offset + (child.isText ? i : 0));
+      text += piece;
+    });
+    // Lowered one character at a time, so a letter that lowers to two keeps every later place in step.
+    const lower = Array.from(text, (ch) => (ch.toLowerCase().length === ch.length ? ch.toLowerCase() : ch)).join("");
+    // As markPhrases draws the body: the earliest match wins, and on a tie the mark listed first.
+    const hits: Array<{ from: number; to: number; order: number }> = [];
+    marks.forEach((m, order) => {
+      const needle = m.phrase.trim().toLowerCase();
+      if (needle.length < 3) return;
+      for (let from = lower.indexOf(needle); from >= 0; from = lower.indexOf(needle, from + needle.length)) hits.push({ from, to: from + needle.length, order });
+    });
+    hits.sort((a, b) => a.from - b.from || a.order - b.order);
+    let cursor = 0;
+    for (const { from, to, order } of hits) {
+      if (from < cursor) continue;
+      cursor = to;
+      const m = marks[order];
+      decorations.push(Decoration.inline(at[from], at[to - 1] + 1, { class: m.className, ...(m.reason ? { title: m.reason } : {}) }, { reason: m.reason }));
+    }
+    return false;
+  });
+  return DecorationSet.create(doc, decorations);
+}
+
+function markExtension(marks: readonly EditorMark[]) {
+  return Extension.create({
+    name: "checkMarks",
+    addProseMirrorPlugins: () => [
+      new Plugin<DecorationSet>({
+        key: MARKS,
+        state: {
+          init: (_, state) => markDecorations(state.doc, marks),
+          apply: (tr, old) => (tr.docChanged ? markDecorations(tr.doc, marks) : old),
+        },
+        props: { decorations: (state) => MARKS.getState(state) },
+      }),
+    ],
+  });
+}
+
+/** The reason of the mark the caret is in, so a tap or the keyboard reaches it as a hover does. */
+function reasonAt(state: EditorState): string | null {
+  const { from } = state.selection;
+  const hit = MARKS.getState(state)?.find(from, from, (spec) => !!spec.reason)[0];
+  return (hit?.spec.reason as string | undefined) ?? null;
+}
 
 /** The RFP's graphics an answer can show, for the editor to draw (D-233). */
 export interface EditorFigures {
@@ -423,6 +496,7 @@ export function RichTextEditor({
   autoFocus,
   atoms,
   figures,
+  marks,
   className,
   contentClassName = "min-h-80",
 }: {
@@ -437,6 +511,8 @@ export function RichTextEditor({
   atoms?: AtomSplit;
   /** An answer's graphics, which show as blocks that move but can't be typed into (D-233). */
   figures?: EditorFigures;
+  /** Words to mark while editing, with what was found in them. */
+  marks?: readonly EditorMark[];
   className?: string;
   contentClassName?: string;
 }) {
@@ -447,10 +523,13 @@ export function RichTextEditor({
   // The editor is made once, so its graphics are the ones it opened with.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const figure = useMemo(() => (figures ? figureNode(figures) : null), []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const marked = useMemo(() => (marks?.length ? markExtension(marks) : null), []);
+  const reasonId = useId();
   const pasted = useRef(false);
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [KIT, LineBreak, AnswerHeading, AnswerLead, ...AnswerTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : [])],
+    extensions: [KIT, LineBreak, AnswerHeading, AnswerLead, ...AnswerTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), ...(marked ? [marked] : [])],
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {
@@ -460,7 +539,7 @@ export function RichTextEditor({
         "aria-multiline": "true",
         ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
         ...(ariaLabelledBy ? { "aria-labelledby": ariaLabelledBy } : {}),
-        ...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {}),
+        ...(ariaDescribedBy || marked ? { "aria-describedby": [ariaDescribedBy, marked ? reasonId : null].filter(Boolean).join(" ") } : {}),
         class: cn("px-3 py-2 font-reading text-base leading-6 outline-none pointer-fine:text-reading", contentClassName),
       },
     },
@@ -497,6 +576,17 @@ export function RichTextEditor({
       {editor ? <Toolbar editor={editor} /> : <div aria-hidden className="h-9 border-b border-border" />}
       {editor && <TableBar editor={editor} />}
       <EditorContent editor={editor} />
+      {marked && <MarkReason id={reasonId} editor={editor} />}
     </div>
+  );
+}
+
+/** Under the text, what the check found in the words the caret is in; nothing while it is elsewhere. */
+function MarkReason({ id, editor }: { id: string; editor: Editor | null }) {
+  const reason = useEditorState({ editor, selector: ({ editor: e }) => (e ? reasonAt(e.state) : null) });
+  return (
+    <p id={id} aria-live="polite" className="border-t border-divider px-3 py-1.5 text-meta text-pretty text-muted-foreground empty:hidden">
+      {reason}
+    </p>
   );
 }

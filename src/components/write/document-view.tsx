@@ -4,7 +4,7 @@ import { FileText } from "lucide-react";
 import { AnswerFigures } from "@/components/exhibits/figure-slot";
 import Link from "next/link";
 import { useQueryState } from "nuqs";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { AnswerBody, itemRef } from "@/components/write/answer-body";
 import { useDockOpen } from "@/components/shell/right-dock";
@@ -40,6 +40,8 @@ const TONE_DOT: Record<NoteTone, string> = {
   contradicts: "bg-gov-contradicts",
   unbacked: "bg-gov-unverified",
 };
+
+const ORDER_LINE = "Shown in the order of the buyer's file. The Answers list is in number order.";
 
 const anchor = (s: DocumentSection) => `section-${s.requirement_id ?? "opening"}`;
 
@@ -79,9 +81,12 @@ export function DocumentView({
   threads = {},
   me = "You",
   people = [],
+  outOfNumberOrder = false,
 }: {
   rfpId: string;
   sections: DocumentSection[];
+  /** The buyer's file puts the questions out of number order, which Answers follows: the page says so once. */
+  outOfNumberOrder?: boolean;
   template: string;
   canWrite: boolean;
   draftCost: string | null;
@@ -153,6 +158,7 @@ export function DocumentView({
           {countLine}
         </p>
         {brief && !print && <WriterBriefCard inline brief={brief} yours={yours} lead={countLine} className={cn(outline && "@4xl:hidden")} />}
+        {outOfNumberOrder && <p className="text-meta text-tertiary">{ORDER_LINE}</p>}
         {/* D-202: a DebtNext or VetVantage bid drafts from a narrower library, said once under Draft all. */}
         {!print && canWrite && instructions && <InstructionCheck rfpId={rfpId} state={instructions.state} check={instructions.check} />}
       </div>
@@ -230,7 +236,7 @@ export function DocumentView({
                 </p>
               )}
               <div className={cn("flex flex-col gap-6", (s.title || print) && "mt-4")}>
-                {s.blocks.map((b) =>
+                {s.blocks.map((b, i) =>
                   b.kind === "heading" ? (
                     print && b.print === "hidden" ? null : (
                       <h3 key={b.requirement_id} className={cn("mt-2", print ? cn("text-title-sm font-semibold", b.print === "inside" ? "text-[color:var(--paper-accent)]" : "text-[color:var(--paper-ink)]") : "font-reading text-title font-semibold")}>
@@ -245,8 +251,10 @@ export function DocumentView({
                       {b.text}
                     </p>
                   ) : (
+                    <Fragment key={b.requirement_id}>
+                    {/* With no headings set, the labels' sections head the page as Answers names them; the Word file has no such heading, so As in Word leaves them out. */}
+                    {!print && b.group && b.group !== groupBefore(s.blocks, i) && <h3 className="mt-2 font-reading text-title font-semibold">{b.group}</h3>}
                     <Answer
-                      key={b.requirement_id}
                       rfpId={rfpId}
                       a={b}
                       threads={threads[b.requirement_id] ?? []}
@@ -266,14 +274,16 @@ export function DocumentView({
                             version={b.item.version}
                             approved={b.status === "approved"}
                             sourceSet={b.item.sourceSet}
+                            flagged={b.item.notes}
                             save={save}
                             onDone={() => setEditing(null)}
                           />
                         ) : null
                       }
                       onEdit={save && canWrite && !print ? () => setEditing(b.requirement_id) : undefined}
-                      start={canWrite && !print ? <AnswerStart rfpId={rfpId} requirementId={b.requirement_id} cost={draftCost} declined={b.declined} held={b.held} heldWords={b.held_words} heldList={b.held_list} answersHref={answersHref(b.requirement_id)} /> : null}
+                      start={canWrite && !print ? <AnswerStart rfpId={rfpId} requirementId={b.requirement_id} label={b.label} cost={draftCost} declined={b.declined} held={b.held} heldWords={b.held_words} heldList={b.held_list} answersHref={answersHref(b.requirement_id)} /> : null}
                     />
+                    </Fragment>
                   ),
                 )}
               </div>
@@ -466,6 +476,15 @@ function useReadingPlace() {
     };
   }, []);
   return page;
+}
+
+/** The labels' section of the answer before this one in its section, if any. */
+function groupBefore(blocks: DocumentSection["blocks"], i: number): string | undefined {
+  for (let j = i - 1; j >= 0; j--) {
+    const b = blocks[j];
+    if (b.kind === "answer") return b.group;
+  }
+  return undefined;
 }
 
 /** D-261: a heading that isn't placed as the others are says so beside its words; As in Word leaves it out or sets it as TSI Heading. */
