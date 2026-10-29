@@ -1,0 +1,73 @@
+{
+ "key": "5f9fc0b4a1874bc5936a58e1eb61580e",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0320a6e7af09bb3b006ae35f2f496887d28948dbf986f14767",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0320a6e7af09bb3b006ae35f2f496887d28948dbf986f14767",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0320a6e7af09bb3b006ae35f2f496887d28948dbf986f14767",
+   "delta": "I proposed a rewrite that removes the 99.99% monthly guarantee and uses Xena Patel’s clarification that TSI reports uptime quarterly, without making a monthly contractual commitment. [[⟨id:2⟩]] It also keeps the supported hosting details and leaves out the ISO 27001 certification claim, which conflicts with the verified Facts registry. [[⟨id:24⟩]][[demo-d3-certifications]]\n\nThe proposed words are waiting for you to review. The answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0320a6e7af09bb3b006ae35f2f496887d28948dbf986f14767",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0320a6e7af09bb3b006ae35f2f496887d28948dbf986f14767",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18506,
+     "noCache": 3,
+     "cacheRead": 18049,
+     "cacheWrite": 454
+    },
+    "outputTokens": {
+     "total": 136,
+     "text": 136,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18506,
+     "input_tokens_details": {
+      "cache_write_tokens": 454,
+      "cached_tokens": 18049
+     },
+     "output_tokens": 136,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18642
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0320a6e7af09bb3b006ae35f2e350c87d28fe184e9eb670569",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

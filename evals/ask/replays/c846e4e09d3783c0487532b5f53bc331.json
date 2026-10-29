@@ -1,0 +1,73 @@
+{
+ "key": "c846e4e09d3783c0487532b5f53bc331",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_hygeEioGhkJoexTevhvzctpL",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_hygeEioGhkJoexTevhvzctpL",
+   "delta": "{\"path\":\"/settings\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_hygeEioGhkJoexTevhvzctpL"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_hygeEioGhkJoexTevhvzctpL",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/settings\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06ffb085e5ecff37006ae35f814f1c87d2ab0af462b4a89a21"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5241,
+     "noCache": 3,
+     "cacheRead": 5071,
+     "cacheWrite": 167
+    },
+    "outputTokens": {
+     "total": 19,
+     "text": 19,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5241,
+     "input_tokens_details": {
+      "cache_write_tokens": 167,
+      "cached_tokens": 5071
+     },
+     "output_tokens": 19,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5260
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06ffb085e5ecff37006ae35f80774887d2aec1f333c4ef21de",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -481,7 +481,7 @@ function measures(db: Db, frame: RfpFrame, spend: RfpOverview["spend"], now: Dat
       key: "mandatory",
       figure: n(met),
       of: `/ ${n(mandatory.length)}`,
-      label: "Mandatory met",
+      label: "Mandatory requirements met",
       sub: met < mandatory.length ? `${n(mandatory.length - met)} open` : null,
       // The list of mandatory rows, on Submit; `submission/matrix` is the spreadsheet download, not a page.
       href: `${root}/submission#s-matrix`,
