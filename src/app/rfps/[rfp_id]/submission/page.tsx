@@ -31,6 +31,7 @@ import { submissionMethodsIn } from "@/lib/extract/submission-method";
 import { count } from "@/lib/format/count";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { PastDeadlineForm } from "@/components/today/past-deadline-form";
+import { OpenOnHash } from "@/components/submission/open-on-hash";
 import { settlePastDeadlineAction } from "@/app/work/actions";
 
 export const metadata = { title: "Checklist · Signet" };
@@ -63,7 +64,8 @@ function Later({ open, summary, children }: { open: boolean; summary: string; ch
 
 /**
  * S-16: while "Did this go out?" leads, everything that assumes the bid has not gone out folds under one line that says
- * where Signet's record stands. Opening it shows the same sections in the same order; a link to one of them opens it too.
+ * where Signet's record stands. Opening it shows the same sections in the same order; a link to one of them opens it too
+ * (OpenOnHash, so Safari does what Chrome does).
  */
 function Rest({ fold, line, children }: { fold: boolean; line: string; children: React.ReactNode }) {
   if (!fold) return <>{children}</>;
@@ -73,9 +75,10 @@ function Rest({ fold, line, children }: { fold: boolean; line: string; children:
         <span className="text-pretty text-muted-foreground">{line}</span>
         <span className={LINK_ALONE}>
           <span className="group-open/rest:hidden">Show Readiness, Authorize and Receipt</span>
-          <span className="hidden group-open/rest:inline">Hide them</span>
+          <span className="hidden group-open/rest:inline">Hide Readiness, Authorize and Receipt</span>
         </span>
       </summary>
+      <OpenOnHash id="s-rest" />
       <div className="mt-card-gap flex flex-col gap-card-gap">{children}</div>
     </details>
   );

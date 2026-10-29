@@ -49,11 +49,11 @@ describe("AuthorizationForm", () => {
     const listed = renderToStaticMarkup(
       createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, unmet: [{ label: "Every question is approved", detail: "82 of 83 open." }, { label: "Final QA is signed off", detail: "Not started." }], unmetListedAt: "#s-ready", checksum: "3f9c".repeat(16), files: [], submit }),
     );
-    expect(listed).toContain("2 checks are not met. To authorize anyway, say who agreed to go ahead without them, and how.");
-    expect(listed.match(/agreed to go ahead/g)).toHaveLength(1);
+    expect(listed).toContain("2 checks are not met. To authorize anyway, write who agreed to submit without them, and how.");
+    expect(listed.match(/agreed to submit without/g)).toHaveLength(1);
     expect(listed).toContain("Final QA is signed off");
     expect(listed).toMatch(/<textarea[^>]*placeholder="Who agreed, and how"[^>]*><\/textarea>/);
-    expect(listed).toContain("Why go ahead");
+    expect(listed).toContain("Why submit without them");
     expect(listed).not.toContain("Why it&#x27;s ready");
   });
 

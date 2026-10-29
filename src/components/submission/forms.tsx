@@ -110,16 +110,16 @@ export function AuthorizationForm({
     },
   );
   const written = writtenConditions(conditions, new Set(unmet.map((u) => u.label)));
-  // While checks are unmet the press says why it goes ahead without them, not that the package is ready (S-17).
+  // While checks are unmet the press says why it is submitted without them, not that the package is ready (S-17).
   const blocked = unmet.length > 0;
   // One written condition is enough (authorizeSubmission's rule); a line that is only an item's name is not one.
   const missing = !method
     ? "Choose how it's being submitted."
     : blocked && !written
-      ? "In Conditions, write who agreed to go ahead and how."
+      ? "In Conditions, write who agreed to submit without them, and how."
       : !rationale.trim()
         ? blocked
-          ? "Say why it can go ahead."
+          ? "Say why it can be submitted."
           : "Say why it's ready."
         : null;
 
@@ -203,7 +203,7 @@ export function AuthorizationForm({
       {blocked && unmetListedAt && (
         <div className="flex flex-col gap-1.5 text-table">
           <p className="text-pretty">
-            {unmet.length === 1 ? "1 check is" : `${unmet.length} checks are`} not met. To authorize anyway, say who agreed to go ahead without {unmet.length === 1 ? "it" : "them"}, and how.
+            {unmet.length === 1 ? "1 check is" : `${unmet.length} checks are`} not met. To authorize anyway, write who agreed to submit without {unmet.length === 1 ? "it" : "them"}, and how.
           </p>
           <ul className="flex list-disc flex-col gap-0.5 pl-4 text-muted-foreground marker:text-tertiary">
             {unmet.map((u) => (
@@ -227,10 +227,10 @@ export function AuthorizationForm({
       <ReasonField
         id={`${ids}-rationale`}
         name="rationale"
-        label={blocked ? "Why go ahead" : "Why it's ready"}
+        label={blocked ? "Why submit without them" : "Why it's ready"}
         value={rationale}
         onChange={setRationale}
-        placeholder={blocked ? "Why it can go without them" : "What makes this package ready"}
+        placeholder={blocked ? "Why this can be submitted with these checks not met" : "What makes this package ready"}
       />
       <ActFooter act="Authorize submission" primary={primary} variant={unmet.length > 0 ? "secondary" : undefined} actorName={actorName} note={files.length === 0 ? ", for a package with no files yet. You submit it yourself." : ", for the files listed above. You submit it yourself."} pending={pending} missing={missing} error={error} />
     </form>
