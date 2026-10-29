@@ -294,6 +294,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-332 | 2026-10-29 | Design check-in batch. Pick 2: the compliance matrix has one home, its switch on Draft; the Submit list is called "Mandatory requirements" | here | Amends D-298, D-030 |
 | D-332 | 2026-10-29 | Design check-in batch. Pick 3: Requirements rows take two lines, and the place most rows go is said once | here | Amends D-243 |
 | D-335 | 2026-10-29 | A page left open across a deploy says to reload, and keeps what was typed | here | Follows D-107 |
+| D-336 | 2026-10-29 | Expert questions are short and plain: a yes, a number or a name first | here | Amends D-005 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -2050,3 +2051,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **The error screen stays a fallback** for a missing script file or a reply from a deploy mid-swap, with "Signet was updated" and "Reload the page. If you were saving a change, make it again."
 - **Ask.** No Ask way by design: reloading is the browser's act. Ask's send is a route (`/api/ask`), which the new build answers, so it is not held; any act Ask's cards run as a server action is held like any other.
 - `src/components/shell/update-notice.tsx`, `src/lib/shell/build-id.ts`, `src/app/api/build/route.ts`, `src/lib/log/stale-build.ts`, `tests/e2e/update-notice.spec.ts`.
+
+## D-336 · 2026-10-29 · Expert questions are short and plain: a yes, a number or a name first
+- **Why.** Michael's demo (29 Oct): experts in operations answer what is easy to answer, so a long, technical ask comes back as an attached policy. Live questions ran to 90 words and asked for "current governed evidence". Of 34 expert questions on open RFPs, one had an answer. First step of the plan to depend less on experts (D-337 to D-339 follow).
+- **The drafter (AI-TASK-011 1.2.0).** The body opens with the question, asked so it can be answered with yes or no, a number, a name or a date where the need allows, with at most one open question after it and one sentence on why the buyer needs it. Plain English for someone who has not read the RFP; at most 80 words; a subject of 10 words or fewer that names the topic. No due date in the body (the expert's page shows it), no request for paragraphs, and none of the team's own words (governed, evidence, source, snapshot, citation, drafter, library entry, SME). Record ids were already taken out on the way in (`expertQuestionText`, D-270).
+- **Held by the eval, not refused.** `plainQuestionProblems` (`lib/governance/expert-text.ts`) names what makes a question hard to read; nothing is refused on it, since a person approves every question before it goes. Ask's `asked` check takes `plain: true` and fails a drafted question that has any; S2-11 and S2-137 carry it.
+- **Ask.** Ask's `sme_question_draft` runs the same drafter, so its questions change with no new act. A line in Ask's manual on editing a question waits for D-337, whose new act moves every replay anyway.
+- `src/lib/ai-gateway/tasks/sme-question-drafter.ts`, `src/lib/governance/expert-text.ts`, `src/lib/ask/eval/checks.ts`, `evals/ask/scenarios/S2-137.json`.

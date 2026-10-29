@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expertDetail, expertQuestionText } from "./expert-text";
+import { expertDetail, expertQuestionText, plainQuestionProblems } from "./expert-text";
 
 describe("expertDetail", () => {
   it("drops overlay codes and the superseded row", () => {
@@ -32,5 +32,21 @@ describe("expertQuestionText", () => {
 
   it("leaves other brackets alone", () => {
     expect(expertQuestionText("Confirm the [Insured] limit is $5,000,000.")).toBe("Confirm the [Insured] limit is $5,000,000.");
+  });
+});
+
+describe("plainQuestionProblems", () => {
+  it("passes a short plain question", () => {
+    expect(plainQuestionProblems("Call recording retention", "Do we keep call recordings for at least 36 months for Affirm accounts? If not, how long do we keep them? If a document answers this, send it and say which section.")).toEqual([]);
+  });
+
+  it("names a long question, a long subject, an id and the team's own words", () => {
+    const long = Array.from({ length: 90 }, () => "word").join(" ");
+    expect(plainQuestionProblems("SME clarification needed on the core policy and billing system integration", `${long} Please provide current governed evidence [3f2b8c1e-4d5a-4e6f-8a7b-9c0d1e2f3a4b].`)).toEqual([
+      "the question is 96 words, over 80",
+      "the subject is 11 words, over 10",
+      "it quotes a record id",
+      'it says "sme", "governed", "evidence"',
+    ]);
   });
 });

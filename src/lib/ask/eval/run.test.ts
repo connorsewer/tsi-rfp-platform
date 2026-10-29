@@ -519,6 +519,16 @@ describe("a scenario that picks someone with @", () => {
     expect(detail).toContain("goes to Xena Patel by the subject area, not as the person's @ pick");
   });
 
+  it("holds the question to plain words when the scenario asks (D-336)", async () => {
+    const run = await runScenario(picked({ expect: [{ asked: { count: 1, to: "X", plain: true } }] }), askTo(fixedId("person:X")));
+    expect(checkScenario(run).checks.find((c) => c.check === "asked")).toMatchObject({ ok: true });
+    const id = run.events.find((e) => e.event_type === "sme_question.drafted")!.related_object_id!;
+    run.db.update(S.sme_questions).set({ body: "Please provide current governed evidence of the breach notice window." }).where(eq(S.sme_questions.sme_question_id, id)).run();
+    const { ok, detail } = checkScenario(run).checks.find((c) => c.check === "asked")!;
+    expect(ok).toBe(false);
+    expect(detail).toContain('it says "governed", "evidence"');
+  });
+
   it("drafts nothing to a name only typed in the message", async () => {
     const run = await runScenario(picked({ say: ["Ask @{W2} how fast we report a breach, for question 34."], expect: [{ asked: { count: 0 } }] }), askTo(fixedId("person:W2")));
     expect(checkScenario(run).checks.filter((c) => !c.ok)).toEqual([]);

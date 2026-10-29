@@ -1,0 +1,73 @@
+{
+ "key": "d844273f38bac65e95113c353e3df07b",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_d9x0H3BrJWwbDTl6WZRhbleH",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_d9x0H3BrJWwbDTl6WZRhbleH",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:14⟩\",\"open_question\":\"Do we obtain consent before recording calls in two-party consent states? Please confirm how we do this for question 40.\",\"domain\":null,\"to\":\"⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_d9x0H3BrJWwbDTl6WZRhbleH"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_d9x0H3BrJWwbDTl6WZRhbleH",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:14⟩\",\"open_question\":\"Do we obtain consent before recording calls in two-party consent states? Please confirm how we do this for question 40.\",\"domain\":null,\"to\":\"⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ec2aaf9ab5515ee006ae3c1da001887d2b1ac2c794ef76e22"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16663,
+     "noCache": 3,
+     "cacheRead": 14419,
+     "cacheWrite": 2241
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 133,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16663,
+     "input_tokens_details": {
+      "cache_write_tokens": 2241,
+      "cached_tokens": 14419
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16796
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ec2aaf9ab5515ee006ae3c1d936b487d286ac7327b4139bed",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

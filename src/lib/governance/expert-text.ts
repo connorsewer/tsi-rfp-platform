@@ -28,3 +28,25 @@ const CITE = new RegExp(`[ \\t]?\\[(?:${ID}(?:\\s*[;,]\\s*${ID})*|S\\d+(?:\\s*[;
 export function expertQuestionText(text: string): string {
   return text.replace(CITE, "").replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").trim();
 }
+
+/** D-336: past these, a question reads like a form from another department, and the easy reply is to attach a policy. */
+export const EXPERT_QUESTION_MAX_WORDS = 80;
+export const EXPERT_SUBJECT_MAX_WORDS = 10;
+/** The team's own words for its machinery, which mean nothing to someone in operations or IT. */
+const INSIDER = /\b(governed|evidence|snapshot|citations?|cited|drafter|library entr(?:y|ies)|SMEs?|subject[- ]matter experts?|requirement[ _]id)\b/gi;
+
+/**
+ * D-336. What makes an expert question hard for its reader: too long, a long subject, an id left
+ * in, or the team's own words. Empty when the question reads plainly. Nothing is refused on it; the
+ * eval holds the drafter to it.
+ */
+export function plainQuestionProblems(subject: string, body: string): string[] {
+  const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
+  const problems: string[] = [];
+  if (words(body) > EXPERT_QUESTION_MAX_WORDS) problems.push(`the question is ${words(body)} words, over ${EXPERT_QUESTION_MAX_WORDS}`);
+  if (words(subject) > EXPERT_SUBJECT_MAX_WORDS) problems.push(`the subject is ${words(subject)} words, over ${EXPERT_SUBJECT_MAX_WORDS}`);
+  if (new RegExp(ID, "i").test(`${subject} ${body}`)) problems.push("it quotes a record id");
+  const insider = [...new Set([...`${subject} ${body}`.matchAll(INSIDER)].map((m) => m[0].toLowerCase()))];
+  if (insider.length) problems.push(`it says ${insider.map((w) => `"${w}"`).join(", ")}`);
+  return problems;
+}
