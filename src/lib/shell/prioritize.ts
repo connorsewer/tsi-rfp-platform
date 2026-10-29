@@ -43,7 +43,7 @@ export function hoursUntil(iso: string | null, now: Date = new Date()): number |
  */
 export const PRIORITY_LEVELS = [
   { level: 1, label: "Deadline risk", short: "Deadline", explain: "Submission deadline inside 72 hours, or already past." },
-  { level: 2, label: "Overdue decision with active work", short: "Early work", explain: "Work started before the pursuit decision and the decision is still open." },
+  { level: 2, label: "Late decision with active work", short: "Early work", explain: "Work started before the pursuit decision and the decision is still open." },
   { level: 3, label: "Blocker", short: "Blocker", explain: "A package or access blocker is recorded." },
   { level: 4, label: "Unresolved gate", short: "Open gate", explain: "At least one requirement gate is still unresolved." },
   { level: 5, label: "Authorization or receipt risk", short: "Submit risk", explain: "Ready to submit or submitted, waiting on authorization or a receipt." },
@@ -56,7 +56,7 @@ export type PriorityLevel = (typeof PRIORITY_LEVELS)[number]["level"];
 
 /** Shown in the tooltip on the priority column header, so the order is never an unexplained score. */
 export const PRIORITY_FORMULA =
-  "Ordered by: deadline risk, then overdue decision with active work, then blockers, then unresolved gates, then authorization or receipt risk, then milestone or reviewer delay, then integration exceptions, then informational. Ties break on the nearest deadline, then on process order.";
+  "Ordered by: deadline risk, then late decision with active work, then blockers, then unresolved gates, then authorization or receipt risk, then milestone or reviewer delay, then integration exceptions, then informational. Ties break on the nearest deadline, then on process order.";
 
 const BEFORE_DRAFTING = new Set<string>(RFP_LIFECYCLE_STATE.slice(0, STATE_ORDER.get("drafting") ?? 0));
 /** A deadline stops being a risk once the bid is in or closed; a passed bid is closed too. */

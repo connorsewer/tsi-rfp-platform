@@ -131,7 +131,7 @@ export type Priority = (typeof PRIORITIES)[number];
 
 export const PRIORITY_LABEL: Record<Priority, string> = {
   deadline_risk: "deadline risk",
-  overdue_decision: "overdue decision with active work",
+  overdue_decision: "late decision with active work",
   package_blocker: "package blocker",
   critical_gate: "critical gate",
   authorization: "authorization or receipt",
@@ -1725,7 +1725,7 @@ function recheckLibrary(db: Db, viewer: Viewer, now: Date): Draft | null {
   const flagged = items.filter((i) => i.why).length;
   const overdue = items.filter((i) => i.overdue && !i.why).length;
   const soon = items.length - flagged - overdue;
-  const parts = [flagged && `${flagged} flagged`, overdue && `${overdue} past due`, soon && `${soon} due within ${policy.library.review_due_window_days.value} days`].filter(Boolean);
+  const parts = [flagged && `${flagged} flagged`, overdue && `${overdue} late`, soon && `${soon} due within ${policy.library.review_due_window_days.value} days`].filter(Boolean);
   return {
     id: viewer.keeper ? "recheck_library:library" : `recheck_library:${viewer.ids[0]}`,
     kind: "recheck_library",
