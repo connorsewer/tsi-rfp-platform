@@ -287,6 +287,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-312 | 2026-10-27 | A section with nothing to decide goes to an expert as one gate row | here | Amends D-270 |
 | D-313 | 2026-10-27 | Move under…: picked rows move under a heading earlier or later in the list | here | Amends D-174 |
 | D-314 | 2026-10-28 | The Staffing category reads "HR and staffing" | here | Follows D-209 |
+| D-326 | 2026-10-28 | Insights says how fresh its numbers are, reads them again each minute, and lists the records that make them wrong | here | Follows D-290 |
 | D-330 | 2026-10-28 | Ask's page button names the card it shows, and Ask can name a card | here | Follows D-272 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -1985,6 +1986,13 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** New act `requirement_set_levels` (show: Ask puts it on a card a person presses, since it moves what blocks Submit; Undo this turn reverses it; S2-135, red team R-303). Each row's change is its own `requirement.edited` event, as one Edit makes, so a re-read keeps it; Undo appends events and never clears the record of who set it.
 - No migration, no schema change, no new event type.
 - `src/lib/extract/{edit.ts,requirement-actions.ts,requirement-previews.ts}`, `src/components/extract/{requirement-edit.tsx,requirements-view.tsx}`, `src/app/rfps/[rfp_id]/requirements/`, `src/lib/tour/help.ts` and their tests.
+
+## D-326 · 2026-10-28 · Insights says how fresh its numbers are, reads them again each minute, and lists the records that make them wrong
+- **Why.** Connor (28 Oct) asked for Insights to be up to the minute and its data to be right, and approved the review's plan. Live counts that day: 59 bids sent had no result, 38 of them more than 90 days past their deadline, so the win rate (12 won of 40 settled) counted 40 of 99 bids sent; one open RFP was 9 days past its deadline. The page read the database on every load, but an open tab never read it again, and its facts line said only the date.
+- **Freshness.** The facts line under each Insights title says "Updated just now · CRM synced 3 minutes ago". The CRM part shows once a person has started the sync; after a restart it comes from the background record, so it can read up to ten minutes old. While the tab is on screen the page reads its numbers again every minute, and at once when the person returns to a tab left for more than a minute. No cache and no live connection: the data changes in minutes.
+- **Data to fix.** A fourth tab lists five kinds of gap: bids sent more than 90 days ago with no result; won or lost results the CRM does not match yet (the win rate's "unsettled"); open RFPs past their deadline; live RFPs past triage with no writer; live RFPs with no estimated value. Each card says which number the gap bends. Each row links to the page that fixes it: the outcome form on Debrief (a writer's), "Did this go out?" on Submit, or Edit RFP details (a super admin's, D-088, D-111). A person who cannot do the act sees the list without the links and is told who can. The tab shows even when nothing is wrong, then says so.
+- **Ask.** Ask's Insights view reads `?view=fix` the same way. The acts stay the pages' own (`outcome_record`, the past-deadline close, the details save); nothing new is defined.
+- No migration, no schema change, no live data change. `src/lib/insights/{data-fix,freshness,ago}.ts`, `src/components/insights/{data-fix-view,freshness}.tsx`, `src/app/insights/page.tsx`, `src/lib/ask/views/insights.ts`, `src/lib/tour/help.ts`.
 
 ## D-330 · 2026-10-28 · Ask's page button names the card it shows, and Ask can name a card
 - **Why.** Nikki's note (Oakland CC, Plan & assign): Ask's "Open Plan & assign" did nothing on the page she was on. #824 made the button light a row, a `#` card or the page's main act; two of its buttons could still both read "Show on Plan & assign", and Ask had no way to name a card. Connor: "let's build those two" (28 Oct).

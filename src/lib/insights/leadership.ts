@@ -10,6 +10,7 @@ import type { RiskLevel } from "@/lib/shell/prioritize";
 import { AWAITING_STATES, states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
+import { sentLongAgo } from "./no-result";
 
 /**
  * Insights › Leadership. Read-only rollups over what the app already records: where the open
@@ -216,11 +217,7 @@ export function funnel(db: Db, now = new Date()): Funnel {
   const lost = rfps.filter((r) => r.lifecycle_state === "lost_closed");
 
   const awaiting = rfps.filter((r) => AFTER_SUBMISSION.has(r.lifecycle_state));
-  const cutoff = now.getTime() - 90 * DAY;
-  const over90 = awaiting.filter((r) => {
-    const t = r.submission_deadline ? new Date(r.submission_deadline).getTime() : NaN;
-    return !Number.isNaN(t) && t < cutoff;
-  }).length;
+  const over90 = awaiting.filter((r) => sentLongAgo(r, now)).length;
 
   const passedIds = new Set(rfps.filter((r) => r.lifecycle_state === "no_pursue_closed").map((r) => r.rfp_id));
   const latest = new Map<string, string>();

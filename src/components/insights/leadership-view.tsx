@@ -6,6 +6,7 @@ import { Meter } from "@/components/tsi/meter";
 import { LifecyclePill } from "@/components/rfp/lifecycle-pill";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { DueRow, LeadershipInsights } from "@/lib/insights/leadership";
+import { NO_RESULT_AFTER_DAYS } from "@/lib/insights/no-result";
 import { SCHEDULE_WORD } from "@/lib/rfp/portfolio-views";
 import { RISK_EXPLAIN } from "@/lib/shell/prioritize";
 import { cn } from "@/lib/utils";
@@ -22,7 +23,7 @@ import { Tip } from "@/components/tsi/tip";
 /** "Late 6 days" (D-288's word, as the RFP header's chip says it), "Today", "In 3 days". */
 export const dueWords = (days: number) => (days < 0 ? `Late ${-days} ${days === -1 ? "day" : "days"}` : days === 0 ? "Today" : `In ${days} ${days === 1 ? "day" : "days"}`);
 
-export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
+export function LeadershipView({ data: d, noResult = 0 }: { data: LeadershipInsights; /** D-326: bids sent long ago with no result, which the rate leaves out. */ noResult?: number }) {
   const decided = d.win.won + d.win.lost;
   // A late RFP is counted as late (leadership.ts), so the tile and the list under it agree.
   const tile = { due: d.due_30, late: d.late_30, atRisk: d.at_risk_30 };
@@ -69,14 +70,17 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
         <Tile
           label="Win rate"
           value={d.win.rate}
-          href={decided > 0 ? "/rfps?view=closed" : undefined}
+          // D-326: while bids sent long ago have no result, the tile opens Data to fix, where they are listed.
+          href={noResult > 0 || d.win.unsettled > 0 ? "/insights?view=fix" : decided > 0 ? "/rfps?view=closed" : undefined}
           format={{ style: "percent", maximumFractionDigits: 0 }}
           sub={
-            decided > 0
-              ? `${d.win.won} won of ${decided} settled${d.win.unsettled > 0 ? ` · ${d.win.unsettled} waiting on the CRM` : ""}`
-              : d.win.unsettled > 0
-                ? `${d.win.unsettled} waiting on the CRM`
-                : "Starts with the first recorded award"
+            [
+              decided > 0 ? `${d.win.won} won of ${decided} settled` : d.win.unsettled === 0 && noResult === 0 ? "Starts with the first recorded award" : null,
+              d.win.unsettled > 0 ? `${d.win.unsettled} waiting on the CRM` : null,
+              noResult > 0 ? `${noResult} with no result after ${NO_RESULT_AFTER_DAYS} days` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")
           }
         />
         <Tile
