@@ -93,6 +93,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Read. The one secondary is Export in the header (D-327): a summary workbook or every RFP behind the numbers. Each card with rows has Download, a quiet button in its band, for its own sheet. Tiles that open a list carry a chevron.
 - **Regions, in order:**
   - Tab row Leadership, Library, Team, Data to fix; title row with one facts line ("As of Oct 16 · 3 live RFPs").
+  - Leadership and Team: the filter row (D-327), facet menus Period, Company and, on Team, Writer, in the URL; Clear filters while one is set. Under it, sentences only when they apply: what Period leaves alone, and what the filter leaves out ("1 RFP with no company is left out."). A filter nothing matches is one sentence with Clear filters, never a page of zeros. Data to fix says it is not filtered; Library has no row.
   - KPI strip of four figures.
   - Cards: Where the open RFPs are, From received to won, Wins and losses by quarter, Why bids are passed. A card with nothing yet is band plus one sentence, and the grid pairs up the cards that have data.
   - Due in the next 30 days.

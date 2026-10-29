@@ -164,7 +164,7 @@ export function quarterTip(now: Date): string {
 }
 
 /** The facets' choices: the companies RFPs carry (and "No company" while one has none), and the writing team. */
-export function filterChoices(db: Db, view: string): { period: Record<string, string>; company: Record<string, string>; writer?: Record<string, string> } {
+export function filterChoices(db: Db, view: string, chosen: InsightsFilter = NO_FILTER): { period: Record<string, string>; company: Record<string, string>; writer?: Record<string, string> } {
   const rows = db
     .select({ entity: rfp_opportunities.entity })
     .from(rfp_opportunities)
@@ -172,12 +172,14 @@ export function filterChoices(db: Db, view: string): { period: Record<string, st
     .all();
   const have = new Set(rows.map((r) => r.entity));
   const company: Record<string, string> = {};
-  for (const e of ENTITY) if (have.has(e)) company[e] = companyLabel(e);
+  // The company in the URL stays a choice even when no RFP carries it, so the menu names it, never its code.
+  for (const e of ENTITY) if (have.has(e) || chosen.company === e) company[e] = companyLabel(e);
   if (have.has(null)) company.none = companyLabel("none");
   const period = { "12m": PERIOD_LABEL["12m"], quarter: PERIOD_LABEL.quarter };
   if (view !== "team") return { period, company };
   const writer: Record<string, string> = {};
   for (const p of writingTeam(db)) writer[p.id] = p.name;
+  if (chosen.writer && chosen.writer !== "none" && !writer[chosen.writer]) writer[chosen.writer] = peopleNames(db).get(chosen.writer) ?? "Not on the people list";
   writer.none = "No writer";
   return { period, company, writer };
 }

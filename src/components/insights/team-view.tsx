@@ -50,7 +50,7 @@ export function TeamView({ data: d, period = "all" }: { data: TeamInsights; /** 
           label="Expert reply time"
           value={d.reply_median_days}
           unit={d.reply_median_days === 1 ? "day" : "days"}
-          sub={[d.answered ? `Median of ${count(d.answered, "answer")}` : "Measured once an expert answers", period !== "all" ? "Counted by the date answered" : null].filter(Boolean).join(" · ")}
+          sub={[d.answered ? `Median of ${count(d.answered, "answer")}` : "Measured once an expert answers", period !== "all" ? "By date answered" : null].filter(Boolean).join(" · ")}
         />
         <Tile label="Reviews waiting" value={d.reviews_waiting} sub={d.reviews_waiting ? "Open review links not yet answered" : "No review link is open"} />
       </Tiles>

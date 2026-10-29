@@ -87,7 +87,7 @@ export function LeadershipView({ data: d, noResult = 0, period = "all" }: { data
               decided > 0 ? `${d.win.won} won of ${decided} settled` : d.win.unsettled === 0 && noResult === 0 ? "Starts with the first recorded award" : null,
               d.win.unsettled > 0 ? `${d.win.unsettled} waiting on the CRM` : null,
               noResult > 0 ? `${noResult} with no result after ${NO_RESULT_AFTER_DAYS} days` : null,
-              period !== "all" ? "Counted by the date the result was confirmed" : null,
+              period !== "all" ? "By date confirmed" : null,
               d.before && before(period, pct(d.before.win.rate)),
             ]
               .filter(Boolean)
@@ -100,7 +100,7 @@ export function LeadershipView({ data: d, noResult = 0, period = "all" }: { data
           unit="days"
           sub={[
             d.cycle.submitted > 0 ? `Median of ${d.cycle.submitted} ${d.cycle.submitted === 1 ? "submission" : "submissions"} ${CYCLE_SPAN[period]}` : "Measured once a submission receipt is recorded",
-            period !== "all" ? "Counted by the submission date" : null,
+            period !== "all" ? "By submission date" : null,
             d.before && before(period, d.before.cycle.median_days === null ? null : `${Math.round(d.before.cycle.median_days)} days`),
           ]
             .filter(Boolean)

@@ -64,7 +64,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
         <InsightsFilterRow
           view={view.key}
           value={{ period: filter.period === "all" ? null : filter.period, company: filter.company, writer: filter.writer }}
-          choices={filterChoices(db, view.key)}
+          choices={filterChoices(db, view.key, filter)}
           quarterTip={quarterTip(now)}
           showing={`Showing: ${filterWords(db, filter)}`}
           notes={filterNotes(filter, { no_company: scoped.no_company, no_writer: team?.no_writer, unlinked: team?.unlinked })}
