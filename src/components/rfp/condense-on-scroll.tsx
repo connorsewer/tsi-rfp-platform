@@ -24,7 +24,10 @@ export function CondenseOnScroll({ className, children }: { className?: string; 
     // release, and comes after its click.
     let pressing = false;
     let held: boolean | null = null;
+    // What the header was last asked to be, drawn, held or not yet drawn.
+    let asked = false;
     const fold = (to: boolean) => {
+      asked = to;
       if (pressing) held = to;
       else setCondensed(to);
     };
@@ -34,13 +37,17 @@ export function CondenseOnScroll({ className, children }: { className?: string; 
       if (el.scrollTop <= 4) fold(false);
       else if (el.scrollTop > 32 && el.scrollHeight - el.clientHeight > 200) fold(true);
     };
+    let later = 0;
     const onDown = () => {
       pressing = true;
-      held = null;
-      // A fold asked for just before the press may not be drawn yet: keep the header as the person sees it.
-      setCondensed(!!ref.current?.hasAttribute("data-condensed"));
+      // A second press before the last one's change is drawn (a double click) holds that change too.
+      window.clearTimeout(later);
+      // A fold asked for just before the press may not be drawn yet: keep the header as the person sees it, and make
+      // the change after the release.
+      const drawn = !!ref.current?.hasAttribute("data-condensed");
+      held = asked === drawn ? null : asked;
+      setCondensed(drawn);
     };
-    let later = 0;
     const onUp = () => {
       if (!pressing) return;
       pressing = false;
@@ -52,11 +59,17 @@ export function CondenseOnScroll({ className, children }: { className?: string; 
     frame.addEventListener("pointerdown", onDown, { capture: true, passive: true });
     window.addEventListener("pointerup", onUp, { capture: true, passive: true });
     window.addEventListener("pointercancel", onUp, { capture: true, passive: true });
+    // A release the page never hears (the window loses focus, the tab is hidden) must not leave the header stuck.
+    const onHide = () => document.visibilityState === "hidden" && onUp();
+    window.addEventListener("blur", onUp);
+    document.addEventListener("visibilitychange", onHide);
     return () => {
       frame.removeEventListener("scroll", onScroll, { capture: true });
       frame.removeEventListener("pointerdown", onDown, { capture: true });
       window.removeEventListener("pointerup", onUp, { capture: true });
       window.removeEventListener("pointercancel", onUp, { capture: true });
+      window.removeEventListener("blur", onUp);
+      document.removeEventListener("visibilitychange", onHide);
       window.clearTimeout(later);
     };
   }, []);
