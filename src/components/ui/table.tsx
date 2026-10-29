@@ -351,8 +351,9 @@ function TableRowHead({
   top = false,
   stack,
   ...props
-}: React.ComponentProps<"th"> & CellProps & { top?: boolean; /** As `TableCell stack`. */ stack?: TableStack }) {
+}: React.ComponentProps<"th"> & CellProps & { top?: boolean; /** As `TableCell stack`; in a stacked table a row head with none is the row's lead, so it never drops. */ stack?: TableStack }) {
   const stacked = React.useContext(Stacked)
+  const place = stack ?? (stacked ? "lead" : undefined)
   return (
     <th
       data-slot="table-row-head"
@@ -362,10 +363,10 @@ function TableRowHead({
         "h-(--row-h) border-b border-border px-(--cell-px) py-1.5 text-left font-normal",
         top ? "align-top" : "align-middle",
         hide && HIDE[hide],
-        stacked && [STACKED.cell, !stack || (stack === "pick" && !stacked.picking) ? STACKED.drop : STACKED[stack]],
+        stacked && [STACKED.cell, !place || (place === "pick" && !stacked.picking) ? STACKED.drop : STACKED[place]],
         className
       )}
-      data-stack={stacked && stack ? stack : undefined}
+      data-stack={stacked && place ? place : undefined}
       {...props}
     />
   )
