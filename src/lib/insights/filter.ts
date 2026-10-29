@@ -6,6 +6,7 @@ import { label } from "@/lib/rfp/labels";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { peopleNames } from "@/lib/people/roster";
+import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { writingTeam } from "@/lib/write/owners";
 import { PERIOD_LABEL, PERIODS, type Period } from "./filter-words";
 
@@ -138,33 +139,44 @@ export function filterWords(db: Db, f: InsightsFilter): string {
 }
 
 /** Calendar quarter label, e.g. "Q3 2026". */
-function quarterLabel(d: Date): string {
-  return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`;
+function quarterLabel(year: number, month0: number): string {
+  return `Q${Math.floor(month0 / 3) + 1} ${year}`;
 }
 
-/** The last `n` calendar quarters, oldest first, ending with the one `now` falls in. */
-export function lastQuarters(now: Date, n = 4): Array<{ label: string; start: number; end: number }> {
+/** The last `n` calendar quarters, oldest first, ending with the one `now` falls in, on the team's clock (D-164). */
+export function lastQuarters(now: Date, n = 4, zone = teamZone()): Array<{ label: string; start: number; end: number }> {
+  const [y, m] = dayInZone(now, zone).split("-").map(Number);
+  const q = Math.floor((m - 1) / 3);
+  // Midnight on the team's clock on the first of a month, as an instant.
+  const first = (year: number, month0: number) => {
+    const d = new Date(Date.UTC(year, month0, 1));
+    return zonedWallToUtc(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-01`, "00:00:00", zone);
+  };
   const out: Array<{ label: string; start: number; end: number }> = [];
-  const q = Math.floor(now.getUTCMonth() / 3);
   for (let i = n - 1; i >= 0; i--) {
-    const start = new Date(Date.UTC(now.getUTCFullYear(), (q - i) * 3, 1));
-    const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 3, 1));
-    out.push({ label: quarterLabel(start), start: start.getTime(), end: end.getTime() });
+    const s = new Date(Date.UTC(y, (q - i) * 3, 1));
+    out.push({ label: quarterLabel(s.getUTCFullYear(), s.getUTCMonth()), start: first(s.getUTCFullYear(), s.getUTCMonth()).getTime(), end: first(s.getUTCFullYear(), s.getUTCMonth() + 3).getTime() });
   }
   return out;
 }
 
 const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+/** "Oct to Dec". */
+function quarterMonths(now: Date): string {
+  const m = (Number(lastQuarters(now, 1)[0].label[1]) - 1) * 3;
+  return `${MONTH[m].slice(0, 3)} to ${MONTH[m + 2].slice(0, 3)}`;
+}
+
 /** The Period facet's tooltip: which months "This quarter" is. */
 export function quarterTip(now: Date): string {
   const q = lastQuarters(now, 1)[0];
-  const m = new Date(q.start).getUTCMonth();
-  return `This quarter is ${MONTH[m]} to ${MONTH[m + 2]} ${new Date(q.start).getUTCFullYear()}, counted to today.`;
+  const m = (Number(q.label[1]) - 1) * 3;
+  return `This quarter is ${MONTH[m]} to ${MONTH[m + 2]} ${q.label.slice(3)}, counted to today.`;
 }
 
 /** The facets' choices: the companies RFPs carry (and "No company" while one has none), and the writing team. */
-export function filterChoices(db: Db, view: string, chosen: InsightsFilter = NO_FILTER): { period: Record<string, string>; company: Record<string, string>; writer?: Record<string, string> } {
+export function filterChoices(db: Db, view: string, chosen: InsightsFilter = NO_FILTER, now = new Date()): { period: Record<string, string>; company: Record<string, string>; writer?: Record<string, string> } {
   const rows = db
     .select({ entity: rfp_opportunities.entity })
     .from(rfp_opportunities)
@@ -175,7 +187,8 @@ export function filterChoices(db: Db, view: string, chosen: InsightsFilter = NO_
   // The company in the URL stays a choice even when no RFP carries it, so the menu names it, never its code.
   for (const e of ENTITY) if (have.has(e) || chosen.company === e) company[e] = companyLabel(e);
   if (have.has(null)) company.none = companyLabel("none");
-  const period = { "12m": PERIOD_LABEL["12m"], quarter: PERIOD_LABEL.quarter };
+  // A phone has no hover, so the quarter's months are in the choice itself (Design).
+  const period = { "12m": PERIOD_LABEL["12m"], quarter: `${PERIOD_LABEL.quarter} (${quarterMonths(now)})` };
   if (view !== "team") return { period, company };
   const writer: Record<string, string> = {};
   for (const p of writingTeam(db)) writer[p.id] = p.name;

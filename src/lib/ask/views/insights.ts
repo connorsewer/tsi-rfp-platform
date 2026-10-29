@@ -27,7 +27,8 @@ const NO_REASON = "No reason recorded";
  * unreviewed import's title is its document's: all come back marked. While Ask's tables are on, Mine
  * lists the tables the person kept there (D-191), each by its id and the page it fills from, so Ask
  * can take one off (`insights_remove_table`, D-217); the rows are the page's, read again. Leadership and Team take the
- * filter row's `period`, `company` and `writer` as the page does (D-327).
+ * filter row's `period` (12m, quarter), `company` (an entity code, or none) and, on Team, `writer` (a writer's person id,
+ * or none) as the page does (D-327).
  */
 export const insightsView = defineView({
   route: "/insights",

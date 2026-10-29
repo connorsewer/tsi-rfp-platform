@@ -56,14 +56,15 @@ export function InsightsFilterRow({
             <FacetMenu name="Period" value={value.period} options={Object.keys(choices.period)} labelFor={words(choices.period)} anyLabel="All time" tip={quarterTip} onChange={(v) => set("period", v)} />
             <FacetMenu name="Company" value={value.company} options={Object.keys(choices.company)} labelFor={words(choices.company)} anyLabel="All companies" onChange={(v) => set("company", v)} />
             {choices.writer && <FacetMenu name="Writer" value={value.writer} options={Object.keys(choices.writer)} labelFor={words(choices.writer)} anyLabel="All writers" onChange={(v) => set("writer", v)} />}
-            {filtered && (
-              <TextLink href={`${path}?view=${view}`} scroll={false} className="shrink-0 px-1 text-control">
-                Clear filters
-              </TextLink>
-            )}
           </>
         }
       />
+      {/* Its own line under the row, so a phone's sideways-scrolling row never cuts it off (Design). */}
+      {filtered && (
+        <TextLink href={`${path}?view=${view}`} scroll={false} className="self-start text-control">
+          Clear filters
+        </TextLink>
+      )}
       {notes.map((n) => (
         <p key={n} className="text-meta text-muted-foreground">
           {n}

@@ -43,8 +43,9 @@ describe("Insights filter row (D-327)", () => {
 
   it("spans a period and the one before it", () => {
     expect(periodRange("all", NOW)).toBeNull();
-    expect(new Date(periodRange("quarter", NOW)!.start).toISOString()).toBe("2026-10-01T00:00:00.000Z");
-    expect(new Date(previousRange("quarter", NOW)!.start).toISOString()).toBe("2026-07-01T00:00:00.000Z");
+    // The team's clock (D-164): midnight Oct 1 in Chicago is 05:00Z.
+    expect(new Date(periodRange("quarter", NOW)!.start).toISOString()).toBe("2026-10-01T05:00:00.000Z");
+    expect(new Date(previousRange("quarter", NOW)!.start).toISOString()).toBe("2026-07-01T05:00:00.000Z");
     expect(previousRange("12m", NOW)!.end).toBe(periodRange("12m", NOW)!.start);
     expect(quarterTip(NOW)).toBe("This quarter is October to December 2026, counted to today.");
   });
