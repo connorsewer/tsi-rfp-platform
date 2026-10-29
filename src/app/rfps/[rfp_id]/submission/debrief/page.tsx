@@ -25,6 +25,8 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { ThumbsUp, Trophy } from "lucide-react";
 import { WhoCan } from "@/components/shell/who-can";
 import { RecordFrame } from "@/components/rfp/record-frame";
+import { pastDeadline } from "@/lib/rfp/past-deadline";
+import { isClosed } from "@/lib/rfp/lifecycle";
 
 export const metadata = { title: "Debrief · Signet" };
 export const dynamic = "force-dynamic";
@@ -59,7 +61,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
   const canEdit = signed.role !== "viewer";
   const page = debriefPage(db, rfp_id, canEdit);
   if (!page) notFound();
-  const { roster, outcome, resolution, all, awardReads, debrief, answers, marked, receipt, notes, leftToFill, outcomeOnly } = page;
+  const { rfp, roster, outcome, resolution, all, awardReads, debrief, answers, marked, receipt, notes, leftToFill, outcomeOnly } = page;
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
   const p = notes?.proposal;
@@ -161,8 +163,11 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                 className="py-0"
                 title="No outcome yet. It's recorded here once the receipt is in."
                 action={
-                  // A receipt needs an authorization first, so the link names the step that is open now.
-                  latestAuthorization(db, rfp_id) ? (
+                  // S-18: one next step, the header's. Past the deadline it is "Did this go out?" on Submit; before it, a receipt
+                  // needs an authorization first, so the link names the step that is open now.
+                  !isClosed(rfp.lifecycle_state) && pastDeadline(rfp, new Date()) ? (
+                    <TextLink href={`/rfps/${rfp_id}/submission#s-sent`}>Did this go out? Answer it on Submit</TextLink>
+                  ) : latestAuthorization(db, rfp_id) ? (
                     <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Record the receipt on Submit</TextLink>
                   ) : (
                     <TextLink href={`/rfps/${rfp_id}/submission#s-authorize`}>Authorize the submission on Submit</TextLink>

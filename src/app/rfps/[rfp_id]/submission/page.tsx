@@ -62,6 +62,26 @@ function Later({ open, summary, children }: { open: boolean; summary: string; ch
 }
 
 /**
+ * S-16: while "Did this go out?" leads, everything that assumes the bid has not gone out folds under one line that says
+ * where Signet's record stands. Opening it shows the same sections in the same order; a link to one of them opens it too.
+ */
+function Rest({ fold, line, children }: { fold: boolean; line: string; children: React.ReactNode }) {
+  if (!fold) return <>{children}</>;
+  return (
+    <details id="s-rest" className="group/rest">
+      <summary className="flex w-fit cursor-pointer list-none flex-col gap-0.5 text-table select-none [&::-webkit-details-marker]:hidden">
+        <span className="text-pretty text-muted-foreground">{line}</span>
+        <span className={LINK_ALONE}>
+          <span className="group-open/rest:hidden">Show Readiness, Authorize and Receipt</span>
+          <span className="hidden group-open/rest:inline">Hide them</span>
+        </span>
+      </summary>
+      <div className="mt-card-gap flex flex-col gap-card-gap">{children}</div>
+    </details>
+  );
+}
+
+/**
  * docs/ui/pages/submit.md (WO-UI-26). Submit › Checklist: readiness, then the human acts around
  * submission in order, with a rail that holds the verdict, what is on the record and the next act.
  * Final QA is done on Review › Final QA and the outcome on Debrief; this page links
@@ -266,9 +286,10 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   return (
     <PageFrame width="full">
       <SectionKeys
-        acts={pastSubmission ? [] : [{ key: "a", label: "Authorize the submission", target: "#authorize-form" }]}
+        acts={pastSubmission || overdue ? [] : [{ key: "a", label: "Authorize the submission", target: "#authorize-form" }]}
       />
-      <StageColumns rail={rail} railLabel="Readiness and the next act">
+      {/* X-17: past the deadline the page's one act is card 1, so no rail stacks above it on a phone. */}
+      <StageColumns rail={overdue ? null : rail} railLabel="Readiness and the next act">
         <div className="flex flex-col gap-card-gap">
         {overdue && (
           <Section n={1} id="s-sent" title="Did this go out?">
@@ -281,6 +302,16 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             )}
           </Section>
         )}
+        <Rest
+          fold={overdue}
+          line={
+            authorization
+              ? `Authorized in Signet by ${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}.`
+              : unmet.length > 0
+                ? `Not authorized in Signet: ${unmet.length} blocking ${unmet.length === 1 ? "check" : "checks"} not met.`
+                : "Not authorized in Signet."
+          }
+        >
         <Section
           n={1 + shift}
           id="s-ready"
@@ -381,6 +412,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             {outcome ? ", with the CRM's final status beside it." : "."}
           </Quiet>
         )}
+        </Rest>
         </div>
       </StageColumns>
     </PageFrame>
