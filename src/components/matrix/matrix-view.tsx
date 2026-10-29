@@ -119,7 +119,7 @@ export function MatrixView({
         </p>
       </div>
       <div className={cn("grid min-w-0 gap-6", open && !phone && "@3xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:grid-cols-[minmax(0,1fr)_22.5rem]")}>
-        <Table stack inset="none" className="min-w-0" norms={normWord ? [{ column: "Comply", usual: normWord, say: `Comply: ${normWord}, except rows that show another word` }] : undefined}>
+        <Table stack inset="none" className="min-w-0" norms={normWord ? [{ column: "Comply", usual: normWord, say: `Comply is ${normWord} unless the row shows a different answer` }] : undefined}>
           <TableHeader>
             <TableRow>
               <TableHead>Requirement</TableHead>
