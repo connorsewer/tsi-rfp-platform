@@ -292,6 +292,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-327 | 2026-10-29 | Insights exports to Excel: a summary of a view's cards, every RFP behind them, or one card | here | Follows D-326 |
 | D-332 | 2026-10-29 | Design check-in batch. Pick 1: late and due, one way: one late mark, one set of words, one due-soon window, one rule for whether an expert question still counts | here | Amends D-288 |
 | D-332 | 2026-10-29 | Design check-in batch. Pick 2: the compliance matrix has one home, its switch on Draft; the Submit list is called "Mandatory requirements" | here | Amends D-298, D-030 |
+| D-332 | 2026-10-29 | Design check-in batch. Pick 3: Requirements rows take two lines, and the place most rows go is said once | here | Amends D-243 |
 | D-335 | 2026-10-29 | A page left open across a deploy says to reload, and keeps what was typed | here | Follows D-107 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -2033,6 +2034,14 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **The Submit list.** D-030's list is called "Mandatory requirements" everywhere a person reads it: the Checklist row and its list, the Excel file ("… - Mandatory requirements.xlsx"), the Overview tile "Mandatory requirements met", Final QA, the addendum and instruction checks, and Ask's act descriptions. Code ids stay (`compliance_matrix` item key, `get_compliance_matrix` tool).
 - **Ask.** `matrix_switch` leaves the Requirements page's act list; the act is unchanged on Draft › Compliance matrix. The help topic and act words change, so the replays are re-recorded (key mover).
 - No migration, no schema change. `src/components/matrix/{matrix-view,matrix-switch-line}.tsx`, `src/components/write/proposal-form.tsx`, `src/components/submission/compliance-matrix.tsx`, `src/lib/export/{submission,compliance-matrix,final-qa,submission-actions}.ts`, `src/lib/tour/help.ts`, `docs/ui/pages/{charters,app-map,shell}.md`.
+
+## D-332 · 2026-10-29 · Design check-in batch. Pick 3: Requirements rows fit the width
+- **Why.** The 10-29 design check-in (E-16, E-21): at every laptop width a requirement wrapped its whole text, up to 5 lines, because the one-line branch measured the cell's own container (506 px at 1280) and only turned on near 1,900 px. On SGI, 62 of 84 rows said "Buyer's spreadsheet" one by one. Connor approved the pick and the shots (29 Oct).
+- **Two lines.** The requirement's words take at most 2 lines at every width and 3 on a phone, ending in "…" between words. The clamp is CSS only, so the whole text stays in the row for a screen reader, in its title, and in the detail a click or tap opens (D-105). At 1280 SGI's list goes from 6,850 to 4,792 px.
+- **The place, once.** `usualPlace` (`src/lib/extract/destination-words.ts`) is the place most question rows go; a tie keeps our Word response. When it is not our Word response, the norm line over the rows says "Goes in the buyer's spreadsheet unless the row shows a different place", and only the rows that go somewhere else carry a place, on a quiet line under the words. When most rows go in our Word response nothing changes (D-243).
+- **E-17** (texts cut mid-word) comes from the prototype fixture data, not the reader; its fixture fix is its own PR.
+- **Ask.** Ask reads requirement rows from the view data, not these marks: not a key mover. No new act: no Ask way by design, as nothing is written.
+- `src/components/extract/{requirements-view,answer-place}.tsx`, `src/lib/extract/destination-words.ts`, `docs/ui/pages/charters.md`.
 
 ## D-335 · 2026-10-29 · A page left open across a deploy says to reload, and keeps what was typed
 - **Why.** After #840 and #842 deployed, a Drafting page open across the swap pressed an act about 7 minutes later, got "Failed to find Server Action" and fell to the error screen; whatever was typed went with it. Every merge is a release (D-104), so anyone with a page open meets this.
