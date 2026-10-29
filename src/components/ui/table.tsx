@@ -30,11 +30,13 @@ import { Tip } from "@/components/tsi/tip"
  *   list does on a phone: the `stack="lead"` cell on top (the label and the row's state), `stack="body"` under it at
  *   the phone's content size, `stack="meta"` under that. `stack="pick"` holds the row's box at its start and
  *   shows only while rows are being picked (`picking`); every other cell drops there.
- * - A column's norm (plan PR 7, ruling C16): the value most rows share is said once, in the header's tooltip
- *   (`TableHead norm`, Connor 10-26), and on a phone, where a stacked table has no header, in a caption over the rows (`Table norms`).
+ * - A column's norm (plan PR 7, ruling C16): the value most rows share is said once, in one plain line over the rows at
+ *   every width (`Table norms`, D-332 X-22), and again in the header's tooltip (`TableHead norm`, Connor 10-26), so a sighted
+ *   reader on a computer is not left with an empty column and a word only a hover shows.
  *   A row with a value that needs nothing done draws a blank cell (`TableNorm quiet`), keeping the word for a screen
- *   reader; a value that asks for attention ("Unreviewed", "Not confirmed") keeps its word on every row. A column
- *   whose rows all match drops, and the page's count line says so (`columnNorm`). tests/e2e/norm.ts is the backstop.
+ *   reader. A value that asks for attention ("Unreviewed", "Not confirmed") is never a silent blank: the count line
+ *   names it with its count ("72 not reviewed yet", D-332 L-18), or it keeps its word on every row. A column whose rows all
+ *   match drops, and the page's count line says so (`columnNorm`). tests/e2e/norm.ts is the backstop.
  */
 
 /** Container widths a column can drop below. Tailwind v4 named container sizes. */
@@ -58,6 +60,9 @@ const INSET = {
   page: "[&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4 @xl:[&_tr>*:first-child]:pl-7 @xl:[&_tr>*:last-child]:pr-7",
   card: "[&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4",
 } as const
+
+/** The norm line starts where the first column's words do. */
+const CAPTION_INSET = { none: "", page: "px-4 @xl:px-7", card: "px-4" } as const
 
 /**
  * D-286 phone rows: what each part of a `stack` table is on a phone (`max-sm`, the screen). Content and meta take the
@@ -119,8 +124,8 @@ function Table({
   stack?: boolean
   /** Rows are being picked: a stacked row shows its box. */
   picking?: boolean
-  /** The norms the header says (`TableHead norm`), said again over a stacked table's rows on a phone, where the header is gone. */
-  norms?: ReadonlyArray<{ column: string; usual: string; /** The caption in a page's own words, in place of "<column>: <usual> unless marked". */ say?: string }>
+  /** The norms the header says (`TableHead norm`), said once in a line over the rows at every width. */
+  norms?: ReadonlyArray<{ column: string; usual: string; /** The line in a page's own words, in place of "<column> is <usual> unless the row shows a different value". */ say?: string }>
 }) {
   const stacked = React.useMemo(() => (stack ? { picking } : null), [stack, picking])
   const tableRef = React.useRef<HTMLTableElement | null>(null)
@@ -179,9 +184,9 @@ function Table({
         )}
         {...props}
       >
-        {stack && norms && norms.length > 0 && (
-          <caption data-slot="table-norms" className="hidden px-4 pt-2 pb-1 text-left text-meta text-tertiary [caption-side:top] max-sm:block">
-            {norms.map((n) => n.say ?? `${n.column}: ${n.usual} unless marked`).join(" · ")}
+        {norms && norms.length > 0 && (
+          <caption data-slot="table-norms" className={cn("pt-2 pb-1 text-left text-meta text-muted-foreground [caption-side:top]", CAPTION_INSET[inset], stack && "max-sm:block")}>
+            {norms.map((n) => n.say ?? `${n.column} is ${n.usual} unless the row shows a different value`).join(" · ")}
           </caption>
         )}
         {children}

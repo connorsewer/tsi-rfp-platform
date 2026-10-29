@@ -1,0 +1,73 @@
+{
+ "key": "eb67a668e1d3a6300280fd6ae37f3fdb",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e52e045e8c30035006ae35e3254e887d29e9f0b5457705c88",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e52e045e8c30035006ae35e3254e887d29e9f0b5457705c88",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e52e045e8c30035006ae35e3254e887d29e9f0b5457705c88",
+   "delta": "It is **not an exact duplicate**. “Patient payment options” already says patients can set up a payment plan with an agent, but this entry adds that the terms follow the client’s financial assistance policy. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nThe other entry is approved; this one is unreviewed. I would treat them as overlapping entries, not fold this one into the other without reviewing that policy detail. [[⟨id:1⟩]][[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e52e045e8c30035006ae35e3254e887d29e9f0b5457705c88",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e52e045e8c30035006ae35e3254e887d29e9f0b5457705c88",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11481,
+     "noCache": 3,
+     "cacheRead": 9608,
+     "cacheWrite": 1870
+    },
+    "outputTokens": {
+     "total": 176,
+     "text": 176,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11481,
+     "input_tokens_details": {
+      "cache_write_tokens": 1870,
+      "cached_tokens": 9608
+     },
+     "output_tokens": 176,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11657
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e52e045e8c30035006ae35e31243487d2924be80397e0d1c7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

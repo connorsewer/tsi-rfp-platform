@@ -1,0 +1,73 @@
+{
+ "key": "139c5e8d084c78a14b4e0f4890c4c69e",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a96ca5760fa37c1006ae35fb80a6087d283421fce3fca3df2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a96ca5760fa37c1006ae35fb80a6087d283421fce3fca3df2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a96ca5760fa37c1006ae35fb80a6087d283421fce3fca3df2",
+   "delta": "#34 is the fourth question in **Information security**, directly below #33 on Document. It has no draft answer yet. [[/rfps/⟨id:1⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a96ca5760fa37c1006ae35fb80a6087d283421fce3fca3df2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a96ca5760fa37c1006ae35fb80a6087d283421fce3fca3df2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6255,
+     "noCache": 3,
+     "cacheRead": 6024,
+     "cacheWrite": 228
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6255,
+     "input_tokens_details": {
+      "cache_write_tokens": 228,
+      "cached_tokens": 6024
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6319
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a96ca5760fa37c1006ae35fb6f1d087d2b75da6e2472f4709",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

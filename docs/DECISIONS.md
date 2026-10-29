@@ -273,7 +273,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-295 | 2026-10-24 | DESIGN.md v3: a short constitution of twelve rules, patterns in their own files, frozen for 30 days | here | Supersedes the twenty rules of D-198, D-206 |
 | D-296 | 2026-10-26 | A future RFP deleted here comes in once the CRM says it's live | here | Amends D-145, D-266 |
 | D-297 | 2026-10-26 | Requirements shows every gate beside the file, names who made it, and filters by whose gate it is | here | Follows D-209, D-240, D-271 |
-| D-298 | 2026-10-26 | A compliance matrix per RFP: rows linked to where they're answered, and a table in the response's Word file | here | Follows D-250, D-261, D-271 |
+| D-298 | 2026-10-26 | A compliance matrix per RFP: rows linked to where they're answered, and a table in the response's Word file | here | Follows D-250, D-261, D-271, amended by D-332 |
 | D-301 | 2026-10-26 | An RFP's deal owner is the CRM deal's owner, kept current by the sync | here | Amends D-242, D-268 |
 | D-302 | 2026-10-26 | Nothing fills a question's Writer by itself; the subject area's expert is only suggested | here | Amends D-149, D-235, D-270 |
 | D-303 | 2026-10-26 | Library › Facts gets "Add a fact" for a super admin | here | Follows D-101 |
@@ -290,6 +290,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-326 | 2026-10-28 | Insights says how fresh its numbers are, reads them again each minute, and lists the records that make them wrong | here | Follows D-290 |
 | D-330 | 2026-10-28 | Ask's page button names the card it shows, and Ask can name a card | here | Follows D-272 |
 | D-327 | 2026-10-29 | Insights exports to Excel: a summary of a view's cards, every RFP behind them, or one card | here | Follows D-326 |
+| D-332 | 2026-10-29 | Design check-in batch. Pick 2: the compliance matrix has one home, its switch on Draft; the Submit list is called "Mandatory requirements" | here | Amends D-298, D-030 |
 | D-333 | 2026-10-29 | A Checkbox question's boxes are marked on Answers and print marked in the response | here | Follows D-243 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -1925,7 +1926,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 
 ## D-298 · 2026-10-26 · A compliance matrix per RFP: rows linked to where they're answered, and a table in the response's Word file
 - **Why.** Nikki (26 Oct), on New Jersey Natural Gas AR Collection: the buyer wants a compliance matrix that maps every Scope item in sections 1 to 9 to where the response answers it, and it goes in the response NJNG receives. The call with Nikki, Sarah and Neil (26 Oct) set the shape. Connor approved the plan, the mockups and the shots (26 Oct).
-- **Opt in, per RFP.** Triage has a switch: "has a compliance matrix", with the heading it goes after. Off by default. The team can change the place at any time.
+- **Opt in, per RFP.** (Amended by D-332: the switch is on Draft › Compliance matrix; Requirements and Proposal link to it.) Triage has a switch: "has a compliance matrix", with the heading it goes after. Off by default. The team can change the place at any time.
 - **Rows.** Every question and instruction is a row. Each row has an include tick: mandatory, scored and requested rows are included by default; dates and instructions to bidders are usually left out by a person. A question answers itself. An instruction is answered by a link to a question or heading (Signet suggests, a person confirms), or by its notes.
 - **Notes** are drafted, cited and approved like an answer. Signet may draft them; only a person's button approves them (`matrix_note.approved`, never the AI).
 - **Comply** is set by a person: Yes, or "Yes, with exception" with notes that say how. Never a bare No. A Yes stops counting when the row's gate is undecided or not met (D-271), and the page says so ("Yes, but its gate isn't met").
@@ -2011,6 +2012,14 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** No Ask way by design: a file is for the person to keep, and Ask reads the same numbers from the views already.
 - **Filter row (part 2).** Leadership and Team have Period (All time, the default, so today's numbers stay put; Last 12 months; This quarter), Company (the companies RFPs carry, and No company) and, on Team, Writer (the writing team, and No writer). The choices live in the URL; a value the page does not know reads as no filter. Company and Writer pick the RFPs every number reads; Period counts only how bids turned out, each by its own date: results by the date confirmed, the funnel and pass reasons by the date received, time to submit by the submission date, expert replies by the date answered, Bids by analyst by the deadline. Live work is as of today, and the page says so. Wins and losses by quarter keeps its last 4 quarters. With a period chosen the Win rate and Intake to submission tiles add the period before ("12 months before: 25%", or "none yet"). The export, a card's Download and Ask's Insights view follow the filter and name it. `src/lib/insights/filter.ts`, `src/components/insights/filter-row.tsx`.
 - Pressing a bar to see its RFPs follows in a later PR under D-327. `src/lib/insights/export.ts`, `src/app/insights/export/route.ts`, `src/components/insights/export.tsx`.
+
+## D-332 · 2026-10-29 · Design check-in batch. Pick 2: the compliance matrix has one home
+- **Why.** The 10-29 design check-in (findings X-15, W-15, W-16, E-18) found two things named "compliance matrix": the D-298 table that goes in the response, and the D-030 list of mandatory rows on Submit › Checklist. The D-298 switch was drawn twice, on Triage › Requirements and on Draft. Connor approved the pick on 29 Oct.
+- **One switch.** Draft › Compliance matrix owns it. Off, the page shows one sentence and one button: "The response has no compliance matrix. Include it only when the buyer asks for one." with "Include a compliance matrix". Remove keeps the page open; its tab shows while the RFP has a matrix or while the page is open.
+- **Ways in.** Requirements has one quiet line under its count line, and Draft › Proposal's "This file" card has the same line: whether the response has a matrix and where, with "Open it", "Include one", or for a person who cannot write "See what it would show" (44 px on touch). When every row is left out the line says the response has none, as the Word file shows none.
+- **The Submit list.** D-030's list is called "Mandatory requirements" everywhere a person reads it: the Checklist row and its list, the Excel file ("… - Mandatory requirements.xlsx"), the Overview tile "Mandatory requirements met", Final QA, the addendum and instruction checks, and Ask's act descriptions. Code ids stay (`compliance_matrix` item key, `get_compliance_matrix` tool).
+- **Ask.** `matrix_switch` leaves the Requirements page's act list; the act is unchanged on Draft › Compliance matrix. The help topic and act words change, so the replays are re-recorded (key mover).
+- No migration, no schema change. `src/components/matrix/{matrix-view,matrix-switch-line}.tsx`, `src/components/write/proposal-form.tsx`, `src/components/submission/compliance-matrix.tsx`, `src/lib/export/{submission,compliance-matrix,final-qa,submission-actions}.ts`, `src/lib/tour/help.ts`, `docs/ui/pages/{charters,app-map,shell}.md`.
 
 ## D-333 · 2026-10-29 · A Checkbox question's boxes are marked on Answers and print marked in the response
 - **Why.** Joanna (State of Oregon, 17a): the question's Answer type was Checkbox, but the export showed "All ☐ None ☐ Some ☐" with no box marked. Checkbox was only a label; nothing in the app read it but the drafter, which got no rule for it. Connor approved the fix on 29 Oct.

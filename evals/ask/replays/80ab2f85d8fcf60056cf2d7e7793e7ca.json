@@ -1,0 +1,93 @@
+{
+ "key": "80ab2f85d8fcf60056cf2d7e7793e7ca",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06c7f727b6087c09006ae35f2b08d487d2b42ca630a6d609ac:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06c7f727b6087c09006ae35f2b08d487d2b42ca630a6d609ac",
+     "reasoningEncryptedContent": "gAAAAABq418rE_ZoqW5ACUbn4AY0CVHHnZ0aDko-dWoG4z4QBHW3edscO5rW32GxYjZlmwuuQhidsK44PcP6v8Y2fpfpiq_hcv7ucTRo5osBif2KBHuZB1T91sUYwlJGHReYVI1QqzjeKNFusUYEaFuJEuIXcPZy4dCg-5GDLsopIo7p-FWIvZwSZ5zHlSSKZg5Dp-ud9_3hnjTf3rgkpsRHnhgZCEI07_sV0bvCBg42VOENIGKDCjK6Iq3USwrcJt6VemWX6n9_xm45Gkq4MOMcz4vw58ED39PazqbiadPD3ZPx-BjQoXwmKNcZpIy3kU6T1wGA-1ldRh-b8Kft1YSgsjCqDiOvLESOOp8GoonS7HLoJEXu9zCcNm7Fx9W4GS1NWar6PAU0o1FQGJ6m2wMvwsMkgoXvzCgYA325FZp94mZYKV6jHrg79wwJvKgocKRs3hzPIJvFjuRLBsfZJwNiCQU-nVFfb0gR3xOq93HtO0nsWzynWUP5C0uEaJx8X41mtm32l1PJWMxXANZX2oqgYorJYONrj71qgyrRkr_Y6fgE1UPaUuQb-vgnKmnAkZj9ft8eL5J-sI2yXAI4JQMKKWAEon9gnRocMAO8aEKNPtIlYWx5xfYZuskPOfGJ2uIN8GnUMjNSMUEkKTTCF275z664W8DeqWAS9EGlhXApMDiP4nYxuC8P5LeEETwL3Jd5KT5iVRIPYKX7kbyr-eHUiLBPj3Vr23PaPufTsg_PIpe4wGZacmg6OCx3MISEoyWFKFmzjV3emPnVLPzhY-mOiUnfBS3ZPMQb3qTJWfu_tJ0onx9GeSeR7ojovSLZ9YEPH7EHxlDtge41J81GpnYH4AhtcG291MQPZrj0JkQ5oAx6A7BGQQOwli2YQQJV5XEYX4xALCmK0x4sa2yURVUQ5cZLmMzT0x3QmVqUYwWPmnRSXXz1VbMjdrTWACtbjxaIc4nrKoybbF4S3kYR372j3ygPruxFR956BFieUaXqYF1OVPYn_nOLAm9eonQt5S3SN3mffpZ2wO_U233ePhAvMkg_BikuUK67Ayswow6pIIGJQVeKMau7GBmJ4PnwcbREu3rZM7Nrq36GXbtcyT_rl4C3akhbA1PRrCe5Fwp7lyCSCDQTjRamYu92basXiT5E8VCzWeqeto7cswFv64qe0cPz-WVZKE6YSus4fQSsI_6cDPkdQfs8pvZZBvM46RV-MgYon2-l"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06c7f727b6087c09006ae35f2b08d487d2b42ca630a6d609ac:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06c7f727b6087c09006ae35f2b08d487d2b42ca630a6d609ac",
+     "reasoningEncryptedContent": "gAAAAABq418rI8d_xR89WJon9y9Ec8gc7FU2ZJiNsvJypiBk9BH0dpUZweAu267PC7-vXvErHreek0u2nume_nPot90FgUuUtZ-aYBMTtlliwVkP9kdH3aAcsLnd66rBriHqaUOOdNZ652PcVdVJpmfEo-lEgaWEHr7YnXzrDceYkrO3s89eHWs4lDkQXauHSEEfKpk8dXkEXnoJMv6EKUUd9A4GUjhaFjGXdgwEuRIAmWuZyrTWtWC9nc9_haDwX2p4ZLQ3s0EEBiQzFytNtftzfO7xsNr1SiDLasSzKPIeLjF6ctVObhzJNlNhQE_17IKXMVQcUpDvL4BCH3xBrWknUNAazQr_P0gkSlH1bbB4Cl8Aa7HAUpV53Kk9snQa2Kp42vgiNPPyivmz0pGiCNOu7frQMgJajpnS1ki-jLyq0vHLjQhoZ426n10nzr3C_37LEKILA-NbstnhF16hggSEL4d_xDHcXWj3NXs3lIXHSgp3pWCk7RSkMILcQelRbKGxTVCPMJ73b7ne3jqpfTVkbqeJh29sn8EDdyJ1ARodft0RdVmhTPn4vBPF4hbG-lAUf_qJEyWBlPTSC7cS8SK6PbAD0YK1SIhTKr6ni4T5kTadiRXdcg4nRThAKxK-kpXlbjOLjpK0_4NlZ0S44KzIpyRozKkcBDyl2EmP2PnY9zG3MqcTVmif1KTMasaEWvQzvb1k4hNqTca0y48tFDYoQzo_r1U2Md2tM0d6kVg5HBGrALy7pPK4ppULEQOb1ijP7BXuKVu-uOBUajSzwFxEyZSzmy7COZ9O4ZuzgW3EzyMQqmrV-U7MKyItvOGIex3GG-6jR_vjg1Y4WACTmyfgGqGWkc7kM6xvFTszAPDg9BWmkm75G9NYHMTmkWXFUOapqpJv1CMgv9A4D4HUdJNDZ8SEzL68PhfVdmtTkIuZN-r_c7BSST7-qYYyDkAwfIqz7jHPP15BlV7MvSeujE4ncvRG6yPhmkiB_Exsa2iZNZXLRdqQlwbdyFfQlVRRkYyPTFEjnGAX-qga8F-Go3LzdsIRqOfN8HT_9A8LEJbOT_xQgK3SXrU46SdNnhXUhp2pjWgiLHHfulDwOM3oHMbfog-Qb0BicEYzTzmaz0NYaSkrv__EGTO_O5vVX0U0ttvqaWJqOzPU-q2y5JkkPDGfiZAUOwDV6s3ZBjfCXp4DDIxY5CeoKGkAc3ql207v-z4j2xmtLFK9ZO6EJ55-JzukuZF_FQR95emvHb83hxCGL6Nw55SExSSeFxEWiTYBewCJwAL5cjqMxqo05vob9K5dFfEAsQjBKXwhoVPbHRDPkaLSpkDR8MJN15ePCsBwjxO_Egzr4Cd0JyQmSmwhlOxVIGxa6QwjGq-feMoSpzvcE4NQGkUXvYShji80S9ej7wlyYKBCWrcqpziWIyugyreKCTY68fGdq2zObylww00bbbXaHWm-CeGXEw4PngddZ9hB46Q4e3gvhMwHy6ku6-PsZOL7u9t4FZEfdBQ6yZaEWphSJBbCD2mbWfO5DoxojoMLcpu4vYHWazFz9CZT8k89t7tb6UoX03Kg0uTLuYTtH2gIurrrAtKRxMgXa5j8U3nxepIqcDkGhV8ghtO3V-kbWdZVFtrn5haB54FyPIlX-kswYCcTGpmvwo-3gKB-inWqAxZ--mv3tkITxcnoRVL2nrAOJXTIog=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_OHpvfsypSZTmrm0nZzCnhePt",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_OHpvfsypSZTmrm0nZzCnhePt",
+   "delta": "{\"query\":\"Canadian data residency storage City data Canada collection services\",\"limit\":5}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_OHpvfsypSZTmrm0nZzCnhePt"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_OHpvfsypSZTmrm0nZzCnhePt",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canadian data residency storage City data Canada collection services\",\"limit\":5}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06c7f727b6087c09006ae35f2b884087d2bcbbce270bd433b4"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12963,
+     "noCache": 3,
+     "cacheRead": 12763,
+     "cacheWrite": 197
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 32,
+     "reasoning": 21
+    },
+    "raw": {
+     "input_tokens": 12963,
+     "input_tokens_details": {
+      "cache_write_tokens": 197,
+      "cached_tokens": 12763
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 21
+     },
+     "total_tokens": 13016
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06c7f727b6087c09006ae35f298ce487d2887d745517dfc9d5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

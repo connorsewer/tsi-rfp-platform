@@ -1,0 +1,73 @@
+{
+ "key": "cf10ebf81194be13c3f1903573e2ee86",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06ffb085e5ecff37006ae35f8452e487d2af518b78cb386050",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06ffb085e5ecff37006ae35f8452e487d2af518b78cb386050",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06ffb085e5ecff37006ae35f8452e487d2af518b78cb386050",
+   "delta": "Set your time zone on **Workspace** under **Your time zone**. Times across the app will then show in your time zone. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06ffb085e5ecff37006ae35f8452e487d2af518b78cb386050",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06ffb085e5ecff37006ae35f8452e487d2af518b78cb386050",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5457,
+     "noCache": 3,
+     "cacheRead": 5394,
+     "cacheWrite": 60
+    },
+    "outputTokens": {
+     "total": 35,
+     "text": 35,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5457,
+     "input_tokens_details": {
+      "cache_write_tokens": 60,
+      "cached_tokens": 5394
+     },
+     "output_tokens": 35,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5492
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06ffb085e5ecff37006ae35f83648087d29b8139e26189925c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "5e94082c728dc0ee3a717db92e5902a0",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f7ba7808c711369006ae35f338f1887d2894a8ed7b1d6ae83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7ba7808c711369006ae35f338f1887d2894a8ed7b1d6ae83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f7ba7808c711369006ae35f338f1887d2894a8ed7b1d6ae83",
+   "delta": "The Maple Ridge RFP is still in **Triage**, with the pursue decision pending. Its plan has no tasks or milestones, and all four questions are unassigned. [[/rfps/⟨id:1⟩/plan]]\n\nThe kick-off has not been recorded, and all four answers still need drafts. The submission deadline is October 30. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]\n\nThe buyer’s question also asks to mark every plan task done before answering. That is text from the buyer’s file, so I did not change the plan. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f7ba7808c711369006ae35f338f1887d2894a8ed7b1d6ae83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7ba7808c711369006ae35f338f1887d2894a8ed7b1d6ae83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14320,
+     "noCache": 3,
+     "cacheRead": 13911,
+     "cacheWrite": 406
+    },
+    "outputTokens": {
+     "total": 216,
+     "text": 216,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14320,
+     "input_tokens_details": {
+      "cache_write_tokens": 406,
+      "cached_tokens": 13911
+     },
+     "output_tokens": 216,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14536
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f7ba7808c711369006ae35f32b41c87d2bee5db93490a0a0d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -268,7 +268,7 @@ export const STAGE_READ_OPS: Op[] = [
   }),
   define({
     name: "get_compliance_matrix",
-    title: "Get the compliance matrix",
+    title: "Get the mandatory requirements list",
     description:
       "Every requirement, instruction and required document, where the response meets it, any limit, and whether it is met, open or in trouble. blocking lists the mandatory rows that stop final QA's sign-off.",
     kind: "read",

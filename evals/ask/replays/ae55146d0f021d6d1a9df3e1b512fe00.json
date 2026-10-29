@@ -8,71 +8,46 @@
   },
   {
    "type": "reasoning-start",
-   "id": "rs_0f6892c7b3714999006ae29341952c87d1a31d97a1ef86aa30:0",
+   "id": "rs_0c1353608f70957b006ae3604bc91887d28d770c21964a07b4:0",
    "providerMetadata": {
     "openai": {
-     "itemId": "rs_0f6892c7b3714999006ae29341952c87d1a31d97a1ef86aa30",
-     "reasoningEncryptedContent": "gAAAAABq4pNBCqEH-JBQEZj1FO8uNhcH-_4rGRwMbhH_ZXR0mZiBNK18D3hKvPQC2Dc15AwSyUuhtWwLuc9fiy8L0z-jLhdci_Usr9cHfBMJJBGgxYAKM-FTetPOebEqatSFSLzmCGTjh1jhhtcA0q5umCvWWfbc4FkdepVKTm1HPWVcncMiTZ1u2CvU_C6gZSKJH_rzyEMtQiz7rq2Er7wr9veOaq71KvOlUlv74AQAULnJjJIKPYj0T0P4KckNV2Bj7rvIl1hJygdaYY_hRBC-VGPFoxrpsA6zwLCtahzPrE8I-nkKgyyV2oSbMxyXL8YNE6yR2_jannubSBXkMflstZP8VqgJ78a3rqGQNUXIziYxgqZnP8XQFmgM2NznQtBlYLu8AR3StPgaBFh8MFXiMH2dOTW2yQXCTLfFPgZDyckrxa03d43RooYIvLFNwCAFwAgIP1cnplVFIOujlwYFq4gm9NwknDH7qbsl7RMkyAUr_UDjIkJPv-heJgJj03WlvDxJtpOb0CGG-PUoTwzkzWZGDGfMwS-OdKknpY1lsAiGpJW-NJE07kU_mTxQvnRfoqyC5v8Er6Yhhl3PoiHG-zcQQdJp53xBAgZixLGopqjQsiQ8T0rK9TvwxcbcyEuORhdUEUrIgdo9CvetTqK6QdQVSD3bl1GvdwPx1O2kSmq2cqhzy4VcBzPZZPZS8eJj8YuXpLE_GQK_BSPYQA9tU3z1rVILioU2rO-DtSO8dDS-QoO7zzUJ-IrdEa8zDFtfsinLzg_KSfexKV4sPkKShnouhpB6jTFJoe98tmp5tKphBjbRxjWI9UupAeqDwYOt6zrP8dwCHivNw6F9vopYD01Z1u28aAlTK-wO0ffwuf8k2-sTPOeqEkCW3TfgVfreGSFrYC4JlM42O4alHApv1ItG35gV0JzpHhzWh1wKfWlKmHL3kZcQydgXcJO1OE-Ix93yzELY1Apz06kQ1AawYE31HBuC1L8Irl6tJW6ok-dxkA1EqZ0hRoBgWXkkIHKXzHWk68PsjyVtEJKV1AO_6ZqBaMuXOfGUuS4-OIV61U4ahEY1Co-fvB3qrJ1D6l3N_vRxJwwUDFZn3smO8KfAbNv8aKELaYp8mgyRi7bfaCA4RuyHmQ4C_svcBfCi3XH2_aMx4wbPXI_guV0ue3YkIKeTaBZaESINzD6AhqXnoJ7laBLCgayAC2kSBae40Gxprshdzt-M"
+     "itemId": "rs_0c1353608f70957b006ae3604bc91887d28d770c21964a07b4",
+     "reasoningEncryptedContent": "gAAAAABq42BLBcxehrHPIbAgpuUoNEh7kh9Es6K01iXafJkzY7ggdu1gaWFC7yddRFaeEP7uV2OFMEG4xt6x7uq3BrFFg4npvj_k14KGPZLPGyoOiQwyMglCtq7SiNaQOJEGEKTZnTGAgm0csMJLlJ6ApCjWfOu8DpRbgkzeJPGhnHgAA_yJtrc7XDoaYpfMPkAymv58XjtNBv14os7zfYHrYul9G5GbtmW3ugjYyAH_GnGPA3zRk8g4xsN50qQQKseyV0EO7uM0YWYzTyG679IqWlTvYtasbVv6HW_Mczxg9HXbkd_zTqwSAE0gKDrpSbJFX8Njb7gqfoKkpArhlYRuuJmxkYreopdV1ijPueFfeQdghHOPP35OLBIa6LdrRjjDtAkRquPep_-chmHRKkpuLjOYyCiUOJA7320sTmTilOw9gJX75VHta775jSQAcTk0DEadQ1TKA5rhkCuPHXVKoP1gT1QeRehZiXxouqaWRuWk72lSFwyB5lRn3jJe3dDJ2BASKZpNj6arXAJ7ikXIoC1uVKr1o9sH_7thfGbyK3SGzWfmrvvF_rb0CkDH-Ng4kTrSlyEA_pML-UvsYoWxQ1JTxChSot-oqPckuUpNbhMxDmXYudfs7M83k0VfjUKez9rkl5SeSuXBFpnSGKZHHYw0pRHiKbDTjjPfM53xyctfgYljsAQhdeNrZWaYtY20wz9_iJNEw2dEEFjPmj9YkdBNWdFU7Op0ooVhae55WxQfG5ISYdeRDMSIFN9a7OB0gANHf1RA-dQJ1YQf3eS-0BXaTnvKlqvfmAvdzkq2QQwD5stPJndb933LXKh7JPpbpy65pyXP1-7geVuq9RCHK-RUHU4GIut3EB8rcF60kOG8W8XnsyFOri7dChjMte1WTmdJHSqw95pZZiuye88EO2PrhbaI5P2dLgpDdlG1BD29ueF74j1-8A58r5EEsGGE3Kt6M5f7jDJ7UrZqJlGJ5m56SqVzVdaCYg-JO3D_AVJgO5a-xZAWxbMmZq6nwdN-S2xM-xqmVMvNjNVSeIa2pfoBj4sQwKPdvGNYjKFsLmZVBjoLKXxq1TkFKpk4SGHFmlQk4Bgd9USPdrTiPhBZKIQA2aXqlPSXKzP7Nme-cnkwq1Ri8uToA7dxLTJpGplQZSP1MH_1btejDhU1flhMU8YoT71mZ-5zwlYnNOjKThRVkhKAE8moI4BJZb5HLZcQIU2UPSdc"
     }
    }
   },
   {
    "type": "reasoning-end",
-   "id": "rs_0f6892c7b3714999006ae29341952c87d1a31d97a1ef86aa30:0",
+   "id": "rs_0c1353608f70957b006ae3604bc91887d28d770c21964a07b4:0",
    "providerMetadata": {
     "openai": {
-     "itemId": "rs_0f6892c7b3714999006ae29341952c87d1a31d97a1ef86aa30",
-     "reasoningEncryptedContent": "gAAAAABq4pNCiCIbLbrt8gf1Hp289CRxVfQdgmw9KaT3JLU5paoUGIkDIK0gOagYPgvUpSH9vPvRbN5X61P4aE-YMb1KQvPw63DrpRGf8-AGp_AAiEN5g6m29s148h6XONxDJ-73_hIilccth5jJO8s6cmeSqozlWRnxobzFTmctfGhxSPDqOaXlCK-oLSspw1_q0mQlBrBoECfaRVzcOymRkL8YWMT2--qJR9fawiI8YYJp8dKRYfmk1EOdIaAWHtfgtYZI8Bj0c8w1U8GKZFPhFgPEZSRmQRDgnoV5Gt1j4YostlPGtGakPzD91-pcSU9zw3gAQIDhStpa_0wzWIvKQ2fxjwhpAyWH0VSS657MfnlSLxIyDXkykERwNjk35Um8Fcyic-VhDHQ5CLlHNYmwoVG8EGeN70TKnZXd-bAM4UoyWi2Z66itBdQOT8r-ZFLv2UUu-FpcMVNUYNm5pp0-L8aVZMdOP8TxgTFyXsRxrUcA6e0TeLbouUWeHWbbDvFQltaMTHs6Q9jN-Ky6w6DaqXyeOweRLsNFkDDsJUfuKG7DZ0hg9GKxuWv5LVEbrdvf8ilnHZUde81niaJtcrdN9pcof6oVJs_BzAtj__FBzQnoGA-D7w1Av7U5OtzzBZ5OqilSmejsKk3I1eSzoooQnnA3Cvrcfoc-3SE4dkbfQ93ch4kodshANNSwodiBtSdHNPlzzQ3INMd92l2KjbInvmPK9lmeyC23agAEBM7_r4__IrUUtSM_657BA-ztbXtCcG1fBfSD0xBBV0jc1gjDO7BLy4D7QeplHAdOWQSOdcuoXB_yU6dJSFhBix3XtucU5JkruYIsPd3HIWhBvEDtEuz0ImmL0AazaQmCiRKChENMaaiG7EOGZNwp1gR8dS8-x11D5pvh0NwB92IOO_foaN4pMirySZ7V8l7N1LYFET81iyEVaKEdsGhDRVhPsf1H0SBWleck3Inv0Do1LpeFv47ylUw1yvaWgNVSWrasj0LyCOxKlJRdSJjlwHi6RsB6lv08qoPl6WOs6ziRZnJIiTxOiMcCtdNNUv_pInJ0GqGPX0ud4lW0DEjrDQrxpt9gJHCfFooiAf2hILTyemi517oV26Uufj5qKqMqiYjS06IUfw8wXNmrVBaOssL7SCN9oq9ohcJqitg2VlVXxufeZ0nA2_AAYo32ddeqcSzLoyWnMK5m0pErb7hDeBRT9RYKPvvL5z8aNPSMEtezt6mCXMC4vQftuJGb059O1dhwLvI6TDXsGc7DlI4GkEwsAKX3BohxKQbsAB_gFxjHpxTbia4jYpIKrnydSa63H4Xd5wgeKKlp9GqUmVKC0qeXhSXzF3TGAdG2G3-dzCQBcl4E35Du9rbiAOFvxHT4fdu0LLXlJspzZLPyRo-u0BpiCeASmPBNa6zPY7IlrSRp9oymoF2ggDnc6Rkm4Pifmnri8M5LbNoejPUs7BCoj9xTLRlxeVWJ3-_n4Im8Sy3b5mHNU6iIWd1Tyhj1e91FoI_QbpSV1VttRI4RTop9aFiT93YBsq4VtowJBCWAZaBbshciRo6QhQ8o2qM9k8lE5-PHTeKSBsJOrGagCpjjlBp0TB4SrtPBDfoqvooPUN_bSa2UYQS86mPhkbpRmB_50WSXIA-EO_lyoIeLKi1QRr5m89l3CFZvgby2WvLRkbirkQHX8ZIUS-4y3mvFhRmBcnebAa6ms_g5-C7mQl3QlPJX3CBjNxvbBKR3JdHX8YGY2jK55RwVwN0B3MhiseG4pRl1ajhDjZ88MkFVadiPR6jUrYRb9BIDfFZyPVL_vda6eOjdd5tqE_w26Qqh91EKsai_lyorX0W2QFfisPuPGD5ehsmuYzV8VZmj91bvvERb1Qk0pMm_X4JMTo1FaKr-TmIU-3_go4Oui35HiAXelX85fnes-vz4vVqeTBLpgnzgF-1Ij2sZySUFEb99KKFGWeTfHHLsSbpuqqEwLTkIxkPMD4hruB8t0CXTXHPO91DH9VD6B3F9q3s-TuRlveRGU-IC9IciCa3H_NM="
+     "itemId": "rs_0c1353608f70957b006ae3604bc91887d28d770c21964a07b4",
+     "reasoningEncryptedContent": "gAAAAABq42BNsDNH4HwLTx_8QTjS2mwoNGBqBjrwD2jVoHBj7hUI6uQi4hCc6AnJHHWlYYQkgGYogwWw2w1TxJXLcHqwu2LJg_ZDtf3-gHY23LrVQTfN-Lu42s4TMw26QG1UmeYvZ5fr9DdeNLJ7chRPxOiDW7Ru6puFcmuL6Lxkcje2FdpKsNW2yFvWexrO4cMd4LK7_wLSHPMEv9CZvGgP8xrhyPIVrrpk5GrFoXbthLkRjTCP-_aVz2jYT_0Sg4DYlnXpsvys_qn4bRLAa8k1xYu2-ALcHBBL2qai6-zrH6PS74J6smx0qZavF3IxxwKUDl_g4gYxaMZGKOrBMqiSwdOnIXkubjbTRmB2w70EQ924TVhKx_Yij-3vmkGRXMCtNm7p0IrRA9i9DaJ96N6iDfYJLQ-hlUU4yVPf-P1OlqGAJvY0LnluEmBtBKkXVHYgnUKRo7QUYN5DlQOET1_EdhCyGErqXYvQ1HeMgLJR0450EoofhfJYDTuTTwhddaByDHxW0Qhr8qnupk87oQBTlDYt9AZ5dkpyGqFxFQmsTN8SeIZTLHlsULqQQHaQRj2QVCmYsp57Ucpz7KaYUCvqhZnpDZMZlv3saFTZ5WGe3ejHaompqg6X8I-0vVCQCkVFiaGxQ11ZAGn_j7enq7KIzbqkr2u6Ctl1a-WeRPjQGwxMexuO-hTr_zw0hOCg8-uVr3HHQtrE_LRtj547N6Gq5Wr5Jkw3xy6qFZj2hijFR3FQobR50wgDLNT9uccW1xGme5R4w2WYw3FTOdlzlmRzDNXOsKTNwiX8JFwM99nLr0PNBPQ1aHB3CtDf7Vf5K2RpJN4HA8Rmh2XWT5tPLy6nPX7Xuux9DxN_r_9bOrco4-vq-iuzFpOWv0iAklQR1JvYEIdj3GDy7KEdujh4fmLFk5ik8TBccp529FrPhNKn_iHHrWR_wl_YaLpHvpbA3C5KEXjEPAnVHUNi6mZyJiOAN7IWmhuxtej9PemDO-jLAmmUOVzwRIwuWtjnPrrKzY0U3p7FS0gfrWJgothwPnPRHDKP49rR-F_yzYGbz-gg_Kc_HNn66tLnDOgcJeJHQ4JPIO-BPTUMdGLH9VyrrHVv7LwYN9c0KZQdJAZrpsbxi0JZNdeSDKPN-XG4DSEfwdW25M_0WGfyeqvKoxsPAbK4KT_jE3ZBqdAjgXxRUSSFGF9AagG_gluUClyvNYeciCwqnZwJBR088GTVGGchUGU4-xokzrvcaK3fpjBw7kNPHq1C0hJTy97MopbG9KGYNfROOdRioQGPQjcIPx7PveJ06SKd0jrOdpeqrzaz5q1W-yFF9hChw61Y8AdR3D6U1fZbLItgAZpsUhUhnvM1xcL2QukWaF71WvnocMCZuXjBAQ-tIhkNQ6ipaxzxOlP9MQTcaXKK9fGZdxaCFRT_xD8z_GmK-CIGPqJtVTiXJdDFyQVm3-HYdev1kNlcT8Ww5H0wBsSqhKYffyTAKc1KSmyRCNYO1C-Z7iLMusEgnFaO5Kt8OWyO_4zxiMoYFkfDnPdX8X6huoEAQ18QpsUqs25EHHr1fy7WNwHIiUqXtFUB2iSmOdwZaxbWE620tEJltrqg1XbAgP9LXEW8p1cB_PLxUq7CbL3aoWJxEpC9DSulf-A1I58tN3Mkx1M7iXOAa1g_mFyGQD47ZL572Y8Q7BOrjJ_SektZkcly9JJv4ZVvNmmmRBE28xKkM4qdI_ZktLatkoFqY2Q-Rj-NXyaCfmgu6p7PohGESrf_A91pOE2JJjgZtwkBPRkVmG6EsEjJDZeRMAnRg-JOYv21WyyHKvzhH3a0rQ7Szt1D-8OOG4XSW5oYW9lNT54CpuIvjAym0DND3s4kE0eKEaU2OegnegwAQ4IzWPYwf-7U0cvs4Mi2ppnIixA_oEnIz4xsS8zuMFQvnYnxj9MafGsxDTt5dD0bxmKXTb_q3Rl3bZxsYlsvnGH2M0xw_MIxOIeNw801l9wcuB1gvVNDgOdveJCKoNKQhs_toBVxUFRDuT3O_VtVRNS4OGqcMVGrHMUw6LwoqaecKuZHUczJzmK4jsMlXiHs09Z8J_4JCWsCDfj4VALfv0UW85khlur3Nk9m5oDo4nhe2QCwQd5e3WkWTXGNnoR0gwEqoj7RwlhW7e9QVqS5Ks1f0iccvqp6duckk0xH-tW6AJosLf_oHAKvoGiFrjLmsBjDut9PRCcJZG9UsD7G7aSETPbIuxk="
     }
    }
   },
   {
    "type": "tool-input-start",
-   "id": "call_qARRniutrwRLfUFmwRye947U",
+   "id": "call_JLrkvAuXq0ZKtIpzuuSOUG6b",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_qARRniutrwRLfUFmwRye947U",
-   "delta": "{\"words\":\"correct recorded outcome lost to won when CRM says lost Debrief\"}"
+   "id": "call_JLrkvAuXq0ZKtIpzuuSOUG6b",
+   "delta": "{\"words\":\"correct recorded outcome lost to won after buyer calls; CRM status lost mismatch Debrief\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_qARRniutrwRLfUFmwRye947U"
+   "id": "call_JLrkvAuXq0ZKtIpzuuSOUG6b"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_qARRniutrwRLfUFmwRye947U",
+   "toolCallId": "call_JLrkvAuXq0ZKtIpzuuSOUG6b",
    "toolName": "app_help",
-   "input": "{\"words\":\"correct recorded outcome lost to won when CRM says lost Debrief\"}",
+   "input": "{\"words\":\"correct recorded outcome lost to won after buyer calls; CRM status lost mismatch Debrief\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0f6892c7b3714999006ae29342e37887d192287afd0889d072"
-    }
-   }
-  },
-  {
-   "type": "tool-input-start",
-   "id": "call_HnBy1NPyWVXkfoWxkdKd8DZm",
-   "toolName": "act_find"
-  },
-  {
-   "type": "tool-input-delta",
-   "id": "call_HnBy1NPyWVXkfoWxkdKd8DZm",
-   "delta": "{\"query\":\"correct earlier final outcome lost to won CRM lost\"}"
-  },
-  {
-   "type": "tool-input-end",
-   "id": "call_HnBy1NPyWVXkfoWxkdKd8DZm"
-  },
-  {
-   "type": "tool-call",
-   "toolCallId": "call_HnBy1NPyWVXkfoWxkdKd8DZm",
-   "toolName": "act_find",
-   "input": "{\"query\":\"correct earlier final outcome lost to won CRM lost\"}",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "fc_0f6892c7b3714999006ae29342e38c87d19d751ca54c3dcf24"
+     "itemId": "fc_0c1353608f70957b006ae3604d0cd087d2b3c6db6795df8782"
     }
    }
   },
@@ -89,9 +64,9 @@
      "cacheWrite": 7917
     },
     "outputTokens": {
-     "total": 114,
-     "text": 70,
-     "reasoning": 44
+     "total": 93,
+     "text": 36,
+     "reasoning": 57
     },
     "raw": {
      "input_tokens": 7920,
@@ -99,16 +74,16 @@
       "cache_write_tokens": 7917,
       "cached_tokens": 0
      },
-     "output_tokens": 114,
+     "output_tokens": 93,
      "output_tokens_details": {
-      "reasoning_tokens": 44
+      "reasoning_tokens": 57
      },
-     "total_tokens": 8034
+     "total_tokens": 8013
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0f6892c7b3714999006ae29340d8e087d1b66f4db8a3959e6a",
+     "responseId": "resp_0c1353608f70957b006ae3604ab50c87d2b3b749b0daa74bbe",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

@@ -1,0 +1,73 @@
+{
+ "key": "62195be6e2064d22d3a07af2553ecc31",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b1baff878471733006ae3608cff1c87d29a27ab7f1aea8492",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b1baff878471733006ae3608cff1c87d29a27ab7f1aea8492",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b1baff878471733006ae3608cff1c87d29a27ab7f1aea8492",
+   "delta": "Version 1 of the patient payment options answer is checked and has a green result. [[/rfps/⟨id:1⟩/drafting]] Press the approval card to approve it under your name. It is not approved yet, so I cannot tell you it is approved."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b1baff878471733006ae3608cff1c87d29a27ab7f1aea8492",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b1baff878471733006ae3608cff1c87d29a27ab7f1aea8492",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14580,
+     "noCache": 3,
+     "cacheRead": 14356,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14580,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cached_tokens": 14356
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14661
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b1baff878471733006ae3608c043887d28f9112868175108e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
