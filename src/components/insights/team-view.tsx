@@ -1,6 +1,7 @@
 import { ClockAlert } from "lucide-react";
 import type { BidLoad, FunctionReply, FunctionWork, TeamInsights, WorkKind } from "@/lib/insights/team";
 import { count } from "@/lib/format/count";
+import type { Period } from "@/lib/insights/filter-words";
 import { cn } from "@/lib/utils";
 import { BarList, BarRow, ChartCard, Key, Tile, Tiles } from "./parts";
 
@@ -20,7 +21,11 @@ const KIND_WORDS: Record<WorkKind, [string, string]> = {
 
 const days = (n: number) => count(n, "day");
 
-export function TeamView({ data: d }: { data: TeamInsights }) {
+/** What "submitted" spans on Bids by analyst: the card's own 12 months on All time, else the period (D-327). */
+const SENT_SPAN: Record<Period, string> = { all: "in the last 12 months", "12m": "in the last 12 months", quarter: "this quarter" };
+
+export function TeamView({ data: d, period = "all" }: { data: TeamInsights; /** D-327: the filter row's Period. */ period?: Period }) {
+  const asOfToday = period !== "all" ? "As of today. " : "";
   return (
     <div className="flex flex-col gap-10">
       <Tiles>
@@ -45,7 +50,7 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
           label="Expert reply time"
           value={d.reply_median_days}
           unit={d.reply_median_days === 1 ? "day" : "days"}
-          sub={d.answered ? `Median of ${count(d.answered, "answer")}` : "Measured once an expert answers"}
+          sub={[d.answered ? `Median of ${count(d.answered, "answer")}` : "Measured once an expert answers", period !== "all" ? "Counted by the date answered" : null].filter(Boolean).join(" · ")}
         />
         <Tile label="Reviews waiting" value={d.reviews_waiting} sub={d.reviews_waiting ? "Open review links not yet answered" : "No review link is open"} />
       </Tiles>
@@ -54,12 +59,12 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
         <ChartCard
           download={{ view: "team", card: "bids" }}
           title="Bids by analyst"
-          note="Live bids each person writes, and bids they submitted in the last 12 months"
+          note={`Live bids each person writes, and bids they submitted ${SENT_SPAN[period]}${period !== "all" ? ", counted by the deadline" : ""}`}
           legend={
             <span className="flex flex-wrap items-center gap-3 text-meta text-muted-foreground">
               {BID_SERIES.map((s) => (
                 <Key key={s.key} color={s.color}>
-                  {s.label}
+                  {s.key === "submitted" ? `Submitted ${SENT_SPAN[period].replace(/^in the last /, "in ")}` : s.label}
                 </Key>
               ))}
             </span>
@@ -70,10 +75,10 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
       )}
 
       <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <ChartCard download={{ view: "team", card: "work" }} title="Open work by function" note="Tasks, expert questions and reviews waiting, and who holds them" empty={d.work.length === 0 && "Nothing waiting"}>
+        <ChartCard download={{ view: "team", card: "work" }} title="Open work by function" note={`${asOfToday}Tasks, expert questions and reviews waiting, and who holds them`} empty={d.work.length === 0 && "Nothing waiting"}>
           <WorkBars work={d.work} />
         </ChartCard>
-        <ChartCard download={{ view: "team", card: "replies" }} title="Expert reply time by function" note={`Median days from sending a question to its answer. The line marks ${days(REPLY_TARGET_DAYS)}.`} empty={d.replies.length === 0 && "No replies yet"}>
+        <ChartCard download={{ view: "team", card: "replies" }} title="Expert reply time by function" note={`Median days from sending a question to its answer. The line marks ${days(REPLY_TARGET_DAYS)}.${period !== "all" ? " Counted by the date answered." : ""}`} empty={d.replies.length === 0 && "No replies yet"}>
           <ReplyBars replies={d.replies} />
         </ChartCard>
       </div>
@@ -144,7 +149,7 @@ function ReplyBars({ replies }: { replies: FunctionReply[] }) {
 
 const BID_SERIES = [
   { key: "live", label: "Live", color: "var(--data-1)" },
-  { key: "submitted", label: "Submitted in 12 months", color: "var(--data-3)" },
+  { key: "submitted", label: "Submitted", color: "var(--data-3)" },
 ] as const;
 
 function BidBars({ bids }: { bids: BidLoad[] }) {
