@@ -1,0 +1,73 @@
+{
+ "key": "4d14ca1059f16499bc5e20b7385feb5d",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06eefbba29b361a2006ae3605cf95087d2b22ed82f6eb70668",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06eefbba29b361a2006ae3605cf95087d2b22ed82f6eb70668",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06eefbba29b361a2006ae3605cf95087d2b22ed82f6eb70668",
+   "delta": "Press the card to write the decision package. The Decision page has no package yet. [[/rfps/⟨id:1⟩/decision]]\n\nOnce it is ready, you can record the pursue decision with your own rationale and next steps. The decision has **not** been recorded."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06eefbba29b361a2006ae3605cf95087d2b22ed82f6eb70668",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06eefbba29b361a2006ae3605cf95087d2b22ed82f6eb70668",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7444,
+     "noCache": 3,
+     "cacheRead": 7167,
+     "cacheWrite": 274
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7444,
+     "input_tokens_details": {
+      "cache_write_tokens": 274,
+      "cached_tokens": 7167
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7526
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06eefbba29b361a2006ae3605c40b887d2a258f10afc18d63e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "86c5d40ab21372f578e91901e6c24980",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bd0bbab76cb09c5006ae36089848487d2994c6e5da59f61f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bd0bbab76cb09c5006ae36089848487d2994c6e5da59f61f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bd0bbab76cb09c5006ae36089848487d2994c6e5da59f61f3",
+   "delta": "Press the card to have Signet look for unclear points in this RFP and suggest questions on Q&A. It has not run yet, and pressing it will use your AI allowance. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bd0bbab76cb09c5006ae36089848487d2994c6e5da59f61f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bd0bbab76cb09c5006ae36089848487d2994c6e5da59f61f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8242,
+     "noCache": 3,
+     "cacheRead": 7953,
+     "cacheWrite": 286
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8242,
+     "input_tokens_details": {
+      "cache_write_tokens": 286,
+      "cached_tokens": 7953
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8317
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bd0bbab76cb09c5006ae36088eb3487d2ae5896a2cd340d7c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
