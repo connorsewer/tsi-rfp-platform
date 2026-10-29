@@ -7,15 +7,20 @@ import { cn } from "@/lib/utils";
  * now, so the act never sits below the reading. Under 56rem the rail stacks above; it comes first in
  * the source too, so the keyboard and a screen reader meet it where the eye does. The rail has no
  * scroller of its own: the page scrolls, and the rail rides along.
+ *
+ * A page whose one act sits in its main column (Checklist past the deadline, X-17) passes no rail: the act leads at every
+ * width, and the column keeps the width it has beside a rail, so the cards don't jump when the rail comes back.
  */
-export function StageColumns({ rail, railLabel, children }: { rail: React.ReactNode; railLabel: string; children: React.ReactNode }) {
+export function StageColumns({ rail, railLabel, children }: { rail: React.ReactNode | null; railLabel: string; children: React.ReactNode }) {
   return (
     <div className="grid items-start gap-card-gap @4xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <aside aria-label={railLabel} className="min-w-0 @4xl:sticky @4xl:top-0 @4xl:col-start-2 @4xl:row-start-1 @4xl:self-start @4xl:pb-4">
-        <Card as="div" bodyClassName="flex flex-col gap-4 p-4">
-          {rail}
-        </Card>
-      </aside>
+      {rail !== null && (
+        <aside aria-label={railLabel} className="min-w-0 @4xl:sticky @4xl:top-0 @4xl:col-start-2 @4xl:row-start-1 @4xl:self-start @4xl:pb-4">
+          <Card as="div" bodyClassName="flex flex-col gap-4 p-4">
+            {rail}
+          </Card>
+        </aside>
+      )}
       <div className="flex min-w-0 flex-col gap-card-gap @4xl:col-start-1 @4xl:row-start-1">{children}</div>
     </div>
   );
