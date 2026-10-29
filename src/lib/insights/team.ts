@@ -64,7 +64,8 @@ export function bidLoad(db: Db, now = new Date(), ids: Set<string> | null = null
     const sent = SENT.has(r.lifecycle_state) && !Number.isNaN(due) && due >= span.start && due < span.end && due <= now.getTime();
     if (!live && !sent) continue;
     for (const id of holders) {
-      const name = names.get(id) ?? id;
+      // Design MUST 6: a name, never an id.
+      const name = names.get(id) ?? "Not on the people list";
       const b = load.get(name) ?? { name, live: 0, due_soon: 0, submitted_12m: 0 };
       if (live) {
         b.live++;

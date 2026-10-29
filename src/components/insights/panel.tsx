@@ -3,7 +3,7 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { InsightsPanel as Panel, PanelRow } from "@/lib/insights/panel";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { TextLink } from "@/components/tsi/text-link";
@@ -49,6 +49,8 @@ export function InsightsPanel({ panel, closeHref, clearHref }: { panel: Panel; c
     else router.replace(closeHref, { scroll: false });
   };
   const drag = useDragSheet({ onDown: close });
+  // The panel opens on its words, not on Close: the person reads first, and Tab reaches Close next.
+  const head = useRef<HTMLDivElement>(null);
   // Leaving by any road (Back, Escape, Close), the row that opened it takes focus again.
   useEffect(() => {
     const key = panel.key;
@@ -75,10 +77,13 @@ export function InsightsPanel({ panel, closeHref, clearHref }: { panel: Panel; c
         style={phone ? drag.style : undefined}
         className={phone ? "max-h-[85dvh] gap-0" : "gap-0"}
         aria-label={`${panel.card}: ${panel.title}`}
+        initialFocus={head}
       >
         <div {...(phone ? drag.handle : {})} className="flex shrink-0 items-start gap-2 border-b border-border py-3 pr-2 pl-4 touch-none">
           {phone && <span aria-hidden className="absolute top-2 left-1/2 block h-1 w-9 -translate-x-1/2 rounded-full bg-border-strong" />}
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-2">{header}</div>
+          <div ref={head} tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-0.5 pt-2 outline-none">
+            {header}
+          </div>
           <SheetClose aria-label="Close" className="inline-grid size-11 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring">
             <X aria-hidden className="size-4" />
           </SheetClose>
