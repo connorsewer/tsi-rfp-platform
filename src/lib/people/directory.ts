@@ -373,7 +373,7 @@ export function markLeft(db: Db, input: { person_id: string; actor_id: string },
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
   if (!p) return { ok: false, message: "That person is not in the roster." };
   const rows = db.select().from(domain_owners).where(and(eq(domain_owners.person_id, p.person_id), isNull(domain_owners.effective_to))).all();
-  if (!rows.length) return { ok: false, message: `${p.name} does not cover any subject area, so there's nothing to hand over.` };
+  if (!rows.length) return { ok: false, message: `${p.name} does not cover any subject area, so there is nothing to hand over.` };
   db.update(domain_owners).set({ effective_to: now.toISOString() }).where(inArray(domain_owners.domain_owner_id, rows.map((r) => r.domain_owner_id))).run();
   logEvent(db, { event_type: "person.left", actor_id: input.actor_id, previous_state: "current", new_state: "left", related_object_type: "person", related_object_id: p.person_id, metadata: { name: p.name, ended: rows.map((r) => r.domain_owner_id) } });
   const areas = rows.filter((r) => r.role_type === "primary").length;

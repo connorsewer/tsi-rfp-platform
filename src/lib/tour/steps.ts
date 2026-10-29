@@ -229,7 +229,7 @@ const PRACTICE: TourStep[] = [
   {
     path: "/rfps/{rfp}/submission",
     title: "That's the loop",
-    body: "Submit gathers the export, authorization and receipt. You've done what a real bid asks of you. Start the practice over from ⌘K whenever you like.",
+    body: "Submit gathers the export, authorization and receipt. You have done what a real bid asks of you. Start the practice over from ⌘K whenever you like.",
     anchor: "[data-stage='submit']",
     names: ["Start the practice over"],
   },
@@ -378,7 +378,7 @@ const INSIGHTS: TourStep[] = [
   {
     path: "/insights?view=library",
     title: "Library",
-    body: "How much of the library is approved, what's due a review, the most used answers and the questions it could not answer.",
+    body: "How much of the library is approved, what is due a review, the most used answers and the questions it could not answer.",
     anchor: "nav[aria-label='Insights views'] a[href='/insights?view=library']",
   },
   {

@@ -135,7 +135,7 @@ describe("a hand close and a passed deadline on Ask's always-human card (WO-ask 
     expect(view.person?.[0].options).toEqual([
       { value: "withdrawn", label: "We withdrew" },
       { value: "cancelled", label: "The issuer cancelled it" },
-      { value: "duplicate", label: "It's a duplicate", hint: "It will not count as a bid." },
+      { value: "duplicate", label: "This is a duplicate", hint: "It will not count as a bid." },
     ]);
     expect(view.person?.[2].options).toEqual([{ value: kept, label: "WR Berkley TPA RFP" }]);
     // With no other RFP to keep, the card doesn't ask, as the form doesn't.

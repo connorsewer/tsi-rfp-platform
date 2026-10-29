@@ -48,7 +48,7 @@ describe("runAction", () => {
     const { db, rfp_id } = setup();
     expect(await runAction(noteDef, as("viewer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed" });
     const admin = defineAction({ ...noteDef, name: "test_admin_note", who: "super_admin" });
-    expect(await runAction(admin, as("writer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed", message: "That change was not made: it's a super admin's to make. A super admin can make it on its page." });
+    expect(await runAction(admin, as("writer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed", message: "That change was not made: it is a super admin's to make. A super admin can make it on its page." });
     expect(await runAction(admin, as("super_admin"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: true });
   });
 

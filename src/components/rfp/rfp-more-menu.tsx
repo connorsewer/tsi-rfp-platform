@@ -28,7 +28,7 @@ type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 const REASONS = [
   { value: "withdrawn", label: "We withdrew" },
   { value: "cancelled", label: "The issuer cancelled it" },
-  { value: "duplicate", label: "It's a duplicate", hint: "It will not count as a bid." },
+  { value: "duplicate", label: "This is a duplicate", hint: "It will not count as a bid." },
 ] as const;
 
 /** D-145: what a super admin's Delete says goes with the RFP. */

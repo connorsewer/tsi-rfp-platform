@@ -17,7 +17,7 @@ describe("what the drafts will read (D-194 3d)", () => {
   it("counts the kick-off answers that go to drafting, the notes and the drafted themes, and says so in one sentence", () => {
     const { db, rfp_id } = seed();
     const of = kickoffQuestions(db).filter((q) => !KICKOFF_NOT_FOR_DRAFTING.has(q.id)).length;
-    expect(drafterReadsSentence(drafterReads(db, rfp_id)!)).toBe(`They'll read no kick-off answers and no drafting notes. Record the kick-off first so the drafts read it.`);
+    expect(drafterReadsSentence(drafterReads(db, rfp_id)!)).toBe(`They will read no kick-off answers and no drafting notes. Record the kick-off first so the drafts read it.`);
 
     // Competitors don't go to drafting, so they don't count.
     recordKickoffAnswers(db, { rfp_id, actor_id: "nikki.parker", answers: { problem: "Wait times.", solution: "Local staff.", competitors: "Acme" } });
@@ -25,7 +25,7 @@ describe("what the drafts will read (D-194 3d)", () => {
     const r = drafterReads(db, rfp_id)!;
     expect(r).toEqual({ kickoff: { answered: 2, of }, notes: false, themes: 3, waived: false });
     const w = drafterReadsWords(r);
-    expect(w.reads).toBe(`They'll read 2 of ${of} kick-off answers, 3 win themes and no drafting notes.`);
+    expect(w.reads).toBe(`They will read 2 of ${of} kick-off answers, 3 win themes and no drafting notes.`);
     expect(w.advice?.link).toBe("kick-off");
 
     // A kick-off waived at confirm isn't asked for again.
@@ -40,7 +40,7 @@ describe("what the drafts will read (D-194 3d)", () => {
     db.update(S.rfp_opportunities).set({ drafting_notes: "Plain words." }).run();
     db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id, event_type: "project_plan.generated", actor_type: "system", actor_id: "ai", metadata: { win_themes: [{ theme: "A", drawn_from: "x" }] } }).run();
     const w = drafterReadsWords(drafterReads(db, rfp_id)!);
-    expect(w).toEqual({ reads: "They'll read the kick-off and the drafting notes.", advice: null });
+    expect(w).toEqual({ reads: "They will read the kick-off and the drafting notes.", advice: null });
   });
 
   it("lists what one drafting run read, from the prompt it was sent", () => {

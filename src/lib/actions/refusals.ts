@@ -104,7 +104,7 @@ export function movedOn(read: Record<string, number | string> | null, now: Recor
 export const REFUSALS = {
   ask_acts_off: () => ({ code: "not_allowed", did: "That change was not made", why: "Signet does not make changes here", next: "Make it on the page, with its own button." }),
   role_writer: () => ({ code: "not_allowed", did: "That change was not made", why: "your role reads this but does not change it", next: "A writer or a super admin can make it." }),
-  role_super_admin: () => ({ code: "not_allowed", did: "That change was not made", why: "it's a super admin's to make", next: "A super admin can make it on its page." }),
+  role_super_admin: () => ({ code: "not_allowed", did: "That change was not made", why: "it is a super admin's to make", next: "A super admin can make it on its page." }),
   // D-132: an RFP no row has and someone else's practice RFP read alike.
   act_rfp_missing: () => ({ code: "invalid_input", did: "That change was not made", why: "that RFP cannot be found", next: "Open it from RFPs and make the change there." }),
   // A person an act names who isn't on People.
@@ -191,7 +191,7 @@ export const REFUSALS = {
   card_person_missing: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the card's field "${a.field}" is empty`, next: "Fill it in and press again." }),
   /** The same, for a choice nothing is picked in, or a box the act needs ticked. */
   card_person_unpicked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `nothing is picked for "${a.field}"`, next: "Choose one and press again." }),
-  card_person_unticked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the box "${a.field}" is not ticked`, next: "Tick it if it's so, and press again." }),
+  card_person_unticked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the box "${a.field}" is not selected`, next: "Select the box if this is true, and press again." }),
   /** The person unchecked every record a card listed: nothing is left to run on. */
   card_items_none: () => ({ code: "invalid_input", did: "Nothing was recorded", why: "every item on the card is unchecked", next: "Check at least one, or dismiss the card." }),
 
@@ -278,15 +278,15 @@ export const REFUSALS = {
   // Ask's tables kept on Insights (D-191)
   insight_full: (a: { max: number }) => ({ code: "invalid_input", did: "That table was not added", why: `Insights holds ${a.max} of your tables`, next: "Remove one first." }),
   insight_unshown: (a: { says: string }) => ({ code: "invalid_input", did: "That table was not added", why: "its page cannot show it now", next: a.says }),
-  insight_missing: () => ({ code: "not_allowed", did: "That table was not removed", why: "it is not one of yours, or it's already gone", next: "Open Insights again to see your tables." }),
+  insight_missing: () => ({ code: "not_allowed", did: "That table was not removed", why: "it is not one of yours, or it is already gone", next: "Open Insights again to see your tables." }),
   // D-218: a file attached in Ask that isn't the person's, or whose bytes are gone, reads alike.
   ask_file_missing: () => ({ code: "invalid_input", did: "That file was not added", why: "it is not one of the files you attached in Ask", next: "Attach it again, then ask once more." }),
-  insight_kept: (a: { title: string }) => ({ code: "invalid_input", did: "That table was not added again", why: `it's already on your Insights as ${a.title}`, next: "Open Insights, Mine, to see it." }),
+  insight_kept: (a: { title: string }) => ({ code: "invalid_input", did: "That table was not added again", why: `it is already on your Insights as ${a.title}`, next: "Open Insights, Mine, to see it." }),
   // D-215: notes for Ask. D-223: in a conversation that read outside text, only everyone's refuse.
   ask_note_words: (a: { did: string; why: string }) => ({ code: "invalid_input", did: a.did, why: a.why, next: "Write it as one short line, then try again." }),
   ask_note_same: (a: { did: string; for: string; group: string }) => ({ code: "invalid_input", did: a.did, why: `Signet already has that note ${a.for}`, next: `Open Settings, ${a.group}, to see it.` }),
   ask_notes_full: (a: { max: number; for: string; group: string }) => ({ code: "invalid_input", did: "That note was not kept", why: `Signet keeps ${a.max} notes ${a.for}`, next: `Remove one in Settings, ${a.group}, first.` }),
-  ask_note_missing: () => ({ code: "not_allowed", did: "That note was not changed", why: "it is not one of your notes or the team's, or it's already gone", next: "Open Settings to see the notes Signet reads." }),
+  ask_note_missing: () => ({ code: "not_allowed", did: "That note was not changed", why: "it is not one of your notes or the team's, or it is already gone", next: "Open Settings to see the notes Signet reads." }),
   ask_note_outside: (a: { did: string }) => ({
     code: "not_allowed",
     did: a.did,
@@ -294,7 +294,7 @@ export const REFUSALS = {
     next: "Add or change it yourself in Settings, Everyone's notes for Signet.",
   }),
 
-  feedback_empty: () => ({ code: "invalid_input", did: "That feedback was not sent", why: "it has no words", next: "Say what's wrong or what you'd like, then send it." }),
+  feedback_empty: () => ({ code: "invalid_input", did: "That feedback was not sent", why: "it has no words", next: "Say what is wrong or what you would like, then send it." }),
   feedback_long: (a: { max: number }) => ({ code: "invalid_input", did: "That was not sent", why: `feedback is ${a.max.toLocaleString("en-US")} characters at most`, next: "Say it shorter, or send it as two notes." }),
   feedback_picture: () => ({ code: "invalid_input", did: "That feedback was not sent", why: "the screenshot is not a PNG or JPEG of 10 MB or less", next: "Take the screenshot again, or send the note without it." }),
   feedback_missing: () => ({ code: "not_allowed", did: "Nothing was done", why: "that feedback is not yours to answer, or it no longer exists", next: "Open My feedback to see your notes." }),

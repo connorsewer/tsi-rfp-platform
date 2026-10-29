@@ -22,7 +22,7 @@ import { txDb } from "@/lib/domain/tx";
 export const CLOSE_REASONS = {
   withdrawn: { to: "withdrawn_closed", label: "We withdrew" },
   cancelled: { to: "cancelled_closed", label: "The issuer cancelled it" },
-  duplicate: { to: "cancelled_closed", label: "It's a duplicate" },
+  duplicate: { to: "cancelled_closed", label: "This is a duplicate" },
 } as const satisfies Record<string, { to: RfpLifecycleState; label: string }>;
 export type CloseReason = keyof typeof CLOSE_REASONS;
 

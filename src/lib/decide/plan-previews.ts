@@ -315,7 +315,7 @@ export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
   if (t.approved) return nope(last ? `Confirmed: ${label(last.assigned_tier).toLowerCase()} tier, recorded by ${actorName(last.assigned_by)}. The plan is the plan of record.` : "Confirmed. The plan is the plan of record.");
   if (!t.pursued) return nope("The tier and plan are confirmed once the RFP is pursued.");
   if (!t.milestones.length)
-    return nope(t.planRunning ? "The plan is being drafted. You confirm the tier and the plan together when it's back." : "The plan is not drafted yet. Draft it on Plan & assign, then confirm.");
+    return nope(t.planRunning ? "The plan is being drafted. You confirm the tier and the plan together when it is back." : "The plan is not drafted yet. Draft it on Plan & assign, then confirm.");
   if (!t.suggested) return nope("Run the tier recommendation before assigning a tier.");
   if (t.planRunning) return nope(`The plan is being redrawn for the ${label(t.tier ?? t.suggested).toLowerCase()} tier. Confirm it on Plan & assign when it's back.`);
   return {

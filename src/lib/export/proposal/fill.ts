@@ -739,7 +739,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const summary = input.no_summary ? "" : (short ? f.summary.replace(CLIENT_TOKEN, short) : f.summary).trim();
   if (input.no_summary) {
     const next = indexOrThrow(blocks, (b) => isHeading1(b, "proposal response"), "Proposal response heading", exec + 1);
-    if (blocks.slice(exec, next).some(hasSectionBreak)) throw new Error("This template's executive summary is not where it's expected.");
+    if (blocks.slice(exec, next).some(hasSectionBreak)) throw new Error("This template's executive summary is not where it is expected.");
     blocks.splice(exec, next - exec);
   } else {
     const instr = blocks.findIndex((b, i) => i > exec && isInstruction(b));
@@ -758,7 +758,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   const response = indexOrThrow(blocks, (b) => isHeading1(b, "proposal response"), "Proposal response heading");
   const appendices = indexOrThrow(blocks, (b) => isHeading1(b, "appendices"), "Appendices heading", response + 1);
-  if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section is not where it's expected.");
+  if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section is not where it is expected.");
   controlId = 7100;
   bookmarkId = 9100;
   const note: Block[] = input.draft ? [{ kind: "p", xml: protoParagraph(protos.body, [{ text: xmlChars(input.draft), bold: true }]) }] : [];

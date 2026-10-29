@@ -433,7 +433,7 @@ describe("cardViews", () => {
   it("says when the act is a super admin's or the RFP has closed since (oversight L1 on #384)", async () => {
     const { db, turn_id, card_id } = await onTurn();
     const admins = defineAction({ ...final, who: "super_admin" });
-    expect((await cardViews(db, joanna, [turn_id], () => admins as unknown as ActionDef))[card_id].held).toBe("That change was not made: it's a super admin's to make. A super admin can make it on its page.");
+    expect((await cardViews(db, joanna, [turn_id], () => admins as unknown as ActionDef))[card_id].held).toBe("That change was not made: it is a super admin's to make. A super admin can make it on its page.");
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
     expect((await views(db, joanna, [turn_id]))[card_id].held).toBe("Nothing on this RFP changes: it's closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.");
   });

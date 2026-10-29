@@ -436,7 +436,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           title={planRunning ? "The plan is being drafted" : closed ? "No plan was drafted" : "No plan yet"}
           body={
             planRunning
-              ? "It's back-planned from the deadline for the suggested tier. You confirm the tier and the plan together when it's back."
+              ? "It's back-planned from the deadline for the suggested tier. You confirm the tier and the plan together when it is back."
               : closed
                 ? "This RFP closed before a plan was drafted."
                 : pursued
