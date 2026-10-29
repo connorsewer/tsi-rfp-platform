@@ -55,6 +55,9 @@ export function InsightsPanel({ panel, closeHref, clearHref }: { panel: Panel; c
   useEffect(() => {
     const key = panel.key;
     return () => {
+      try {
+        sessionStorage.removeItem(PRESSED);
+      } catch {}
       requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-open-key="${CSS.escape(key)}"]`)?.focus());
     };
   }, [panel.key]);
@@ -91,7 +94,8 @@ export function InsightsPanel({ panel, closeHref, clearHref }: { panel: Panel; c
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-2">
           {panel.total === 0 ? (
             <div className="flex flex-col gap-2 py-4">
-              <p className="text-body">No RFPs match this filter.</p>
+              {/* A filter that leaves nothing says so with the way back; with none set, a stale row just has nothing. */}
+              <p className="text-body">{clearHref ? "No RFPs match this filter." : "Nothing is listed for this row."}</p>
               {clearHref && (
                 <TextLink href={clearHref} scroll={false} className="self-start text-control">
                   Clear filters

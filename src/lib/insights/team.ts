@@ -74,7 +74,7 @@ export function bidLoad(db: Db, now = new Date(), ids: Set<string> | null = null
       if (sent) b.submitted_12m++;
       // Live first, soonest deadline first; then the ones sent, latest first.
       const dueOn = Number.isNaN(due) ? null : monthDay(r.submission_deadline!, teamZone());
-      keep(m, `bids:${name}`, { rfp_id: r.rfp_id, note: live ? `Live · ${dueOn ? `due ${dueOn}` : "no deadline"}` : `Submitted · due ${dueOn}`, weight: live ? 2e13 - (Number.isNaN(due) ? 1e13 : due) : due });
+      keep(m, `bids:${name}`, { rfp_id: r.rfp_id, note: `${live ? "Live" : "Submitted"} · ${dueOn ? `deadline ${dueOn}` : "no deadline"}`, weight: live ? 2e13 - (Number.isNaN(due) ? 1e13 : due) : due });
       load.set(name, b);
     }
   }
@@ -150,9 +150,12 @@ export function teamInsights(db: Db, now = new Date(), f: InsightsFilter = NO_FI
   const add = (kind: WorkKind, personId: string | null, fallback: string | null, rfp_id: string | null, since: string) => {
     const person = personId ? roster.get(personId) : undefined;
     const fn = person?.dept?.trim() || functionFor(fallback);
-    const waited = Math.max(0, Math.floor((now.getTime() - new Date(since).getTime()) / DAY)) || 0;
+    const from = new Date(since).getTime();
+    const waited = Math.max(0, Math.floor((now.getTime() - from) / DAY)) || 0;
     const who = person ? person.name : personId ? "Not on the people list" : null;
-    keep(m, `work:${fn}`, { rfp_id, note: [KIND_WORD[kind], who, `Waiting ${count(waited, "day")}`].filter(Boolean).join(" · "), weight: waited });
+    // A task not started yet is not waiting: it says when it starts.
+    const when = from > now.getTime() ? `Starts ${monthDay(since, teamZone())}` : `Waiting ${count(waited, "day")}`;
+    keep(m, `work:${fn}`, { rfp_id, note: [KIND_WORD[kind], who, when].filter(Boolean).join(" · "), weight: waited });
     const w = byFn.get(fn) ?? { fn, people: [], counts: { tasks: 0, sme: 0, reviews: 0 }, total: 0, load: new Map<string, number>() };
     w.counts[kind]++;
     w.total++;

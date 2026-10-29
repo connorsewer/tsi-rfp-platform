@@ -35,7 +35,7 @@ test("a key the page does not know opens nothing; a stale one says nothing match
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.goto("/insights?view=team&open=work:Nobody%20here");
-  await expect(page.getByRole("dialog").getByText("No RFPs match this filter.")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Nothing is listed for this row.")).toBeVisible();
 });
 
 test.describe("on a phone", () => {
