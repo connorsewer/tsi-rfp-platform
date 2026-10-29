@@ -31,7 +31,7 @@ export interface DocItem {
   kind: "gate" | "question";
   answer: string | null;
   answered_at: string | null;
-  /** D-271: on a gate, the expert's own "We meet this" or "We can't as written"; a gate item is done only with one. */
+  /** D-271: on a gate, the expert's own "We meet this" or "We cannot meet this as written"; a gate item is done only with one. */
   verdict: Verdict | null;
   /** Withdrawn when the review was closed, or passed to someone else. */
   open: boolean;

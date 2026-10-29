@@ -46,7 +46,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
   const items = [...(p.confirm ? [p.confirm] : []), ...p.sections.flatMap((s) => s.rows.flatMap((r) => (r.type === "item" ? [r.item] : [])))];
   const [answers, setAnswers] = useState<Record<string, string>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, ownWords(i.answer, i.verdict)])));
   const [saved, setSaved] = useState<Record<string, string>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, ownWords(i.answer, i.verdict)])));
-  // D-271: on a gate, the expert's own "We meet this" or "We can't as written".
+  // D-271: on a gate, the expert's own "We meet this" or "We cannot meet this as written".
   const [verdicts, setVerdicts] = useState<Record<string, VerdictWord | null>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, i.verdict])));
   const [savedVerdicts, setSavedVerdicts] = useState<Record<string, VerdictWord | null>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, i.verdict])));
   const [state, setState] = useState<Record<string, Save>>({});
@@ -180,7 +180,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
             <p>
               {p.confirm
                 ? `Read the section below, then say whether TSI can meet everything in it, as written. If not, say which part and what it would take.`
-                : `For each "Can TSI meet this?", choose "We meet this" or "We cannot as written", and say why if not. For each question, type your answer.`}{" "}
+                : `For each "Can TSI meet this?", choose "We meet this" or "We cannot meet this as written", and say why if not. For each question, type your answer.`}{" "}
               Your answers save as you go.
             </p>
             <p className="text-meta text-muted-foreground">
