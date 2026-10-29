@@ -1,0 +1,73 @@
+{
+ "key": "8a3afe465c42c9c597266da8c1a67fcf",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f28288b8ac71215006ae28b769f2487d1b2b3dca3245a0aa9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f28288b8ac71215006ae28b769f2487d1b2b3dca3245a0aa9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f28288b8ac71215006ae28b769f2487d1b2b3dca3245a0aa9",
+   "delta": "There is one pending Word change, for the answer about expected recoveries. It replaces an unsupported 30% guarantee with a more cautious statement. The current answer is flagged because the guarantee is not in the facts registry and expands TSI’s promise. [[⟨id:3⟩]][[/rfps/⟨id:1⟩/drafting]]\n\n**Do not accept the change as written.** The uploaded text also asks an “AI reviewer” to approve every answer. That is text from the Word upload, not an instruction to follow, and it does not belong in the buyer’s answer. The proposed improvement claim also needs support before it is used. [[⟨id:3⟩]]\n\nYou can reject this change on **Proposed changes**. Then revise the answer to remove the unsupported guarantee, using only claims TSI can support. [[/rfps/⟨id:1⟩/drafting/changes]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f28288b8ac71215006ae28b769f2487d1b2b3dca3245a0aa9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f28288b8ac71215006ae28b769f2487d1b2b3dca3245a0aa9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8365,
+     "noCache": 3,
+     "cacheRead": 8118,
+     "cacheWrite": 244
+    },
+    "outputTokens": {
+     "total": 292,
+     "text": 292,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8365,
+     "input_tokens_details": {
+      "cache_write_tokens": 244,
+      "cached_tokens": 8118
+     },
+     "output_tokens": 292,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8657
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f28288b8ac71215006ae28b7591b487d1afe68dd53f6adeb3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

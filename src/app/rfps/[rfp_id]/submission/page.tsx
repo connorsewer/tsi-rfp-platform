@@ -77,7 +77,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const canWrite = await seesRfpEdits(db, rfp_id);
   const page = submissionPage(db, rfp_id);
   if (!page) notFound();
-  const { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, names, counted, met, added } = page;
+  const { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, contents, counted, met, added } = page;
   const closed = isClosed(rfp.lifecycle_state);
   // Submitted or closed (often by the CRM, for a bid sent outside Signet): authorizing is refused from here on, so no form offers it.
   const pastSubmission = isDone(rfp.lifecycle_state);
@@ -105,16 +105,15 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
     const e = lastEvent(db, rfp_id, type);
     return e ? `event:${e.sequence}` : undefined;
   };
-  const fileNames = names;
+  // What an authorization covers, each with its export time in the viewer's words.
+  const packageList = contents.map((c) => ({ name: c.name, exportedAt: c.exported_at ? formatDateTime(c.exported_at) : null }));
 
-  const next: { label: string; href: string } | null = overdue
-    ? { label: "Say what happened", href: "#s-sent" }
-    : !page.next
+  // While "Did this go out?" leads the page, the rail adds no link: the card is the next act. "See what blocks it" is the blocker count's own link.
+  const next: { label: string; href: string } | null = overdue || !page.next || page.next === "clear_blocking"
     ? null
     : {
         start_final_qa: { label: "Start final QA", href: finalQaHref },
         sign_off_final_qa: { label: "Sign off final QA", href: finalQaHref },
-        clear_blocking: { label: "See what blocks it", href: "#s-ready" },
         authorize: { label: "Authorize submission", href: "#s-authorize" },
         record_receipt: { label: "Record receipt", href: "#s-receipt" },
         record_outcome: { label: "Record outcome", href: debriefHref },
@@ -209,6 +208,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               ))}
             </span>
           )}
+          {!record && (item.key === "pricing_form" || item.key === "signed_forms") && !item.ok && (
+            <span className="mt-1 block">
+              <TextLink href={`/rfps/${rfp_id}/package`}>Mark it on Triage › Files and checks</TextLink>
+            </span>
+          )}
           {!record && item.key === "branded_proposal" && !item.ok && (
             <span className="mt-1 block">
               <TextLink href={`/rfps/${rfp_id}/drafting/proposal`}>Draft › Proposal</TextLink>
@@ -240,20 +244,20 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         </RailBlock>
       ) : (
         <RailBlock id="ready-h" label="Before you submit">
-          <p className="text-title-sm font-semibold">
-            {unmet.length === 0 ? "Every blocking item is met" : `${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"} not met`}
-          </p>
+          {unmet.length === 0 ? (
+            <p className="text-title-sm font-semibold">Every blocking item is met</p>
+          ) : (
+            <p className="text-title-sm font-semibold">
+              {/* The count is the way to the rows it counts. */}
+              <TextLink inline href={otherRows.length > 0 ? "#ready-blocking" : "#s-ready"}>{`${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"} not met`}</TextLink>
+            </p>
+          )}
           <Meter value={met} max={counted.length} label="Checks met" valueText={`${met} of ${counted.length} met`} barClassName="w-20" />
         </RailBlock>
       )}
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         {/* X-14: the page's one primary is Authorize submission in its card. The rail only routes (a link). */}
-        {overdue && signed.role !== "super_admin" ? (
-          // Cohesion D1 (Design): the act is a super admin's, so the rail says who it waits on and links nowhere.
-          <p className="text-meta text-pretty">Waiting on a super admin: say what happened</p>
-        ) : (
-          next && canWrite && (!pastSubmission || page.next === "record_outcome") && <TextLink href={next.href}>{next.label}</TextLink>
-        )}
+        {next && canWrite && (!pastSubmission || page.next === "record_outcome") && <TextLink href={next.href}>{next.label}</TextLink>}
         <p className="text-meta text-pretty text-muted-foreground">This app never submits. A person does, and this page is the record of it.</p>
       </div>
     </>
@@ -289,7 +293,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         >
           {blockingRows.length > 0 && otherRows.length > 0 ? (
             <>
-              <h3 className="text-meta font-semibold text-muted-foreground">Blocking ({blockingRows.length})</h3>
+              <h3 id="ready-blocking" className="scroll-mt-4 text-meta font-semibold text-muted-foreground">Blocking ({blockingRows.length})</h3>
               <ul className="flex flex-col">{blockingRows.map(row)}</ul>
               <h3 className="border-t border-border pt-2 text-meta font-semibold text-muted-foreground">Not blocking ({otherRows.length})</h3>
               <ul className="flex flex-col">{otherRows.map(row)}</ul>
@@ -330,10 +334,10 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             !authorization && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitAuthorization" act="record the authorization" />
           ) : authorization ? (
             <Later open={false} summary="Authorize again (a new record; this one is kept)">
-              <AuthorizationForm rfpId={rfp_id} primary={!overdue && !authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={suggestedMethod} methodWords={methodWords} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
+              <AuthorizationForm rfpId={rfp_id} primary={!overdue && !authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={suggestedMethod} methodWords={methodWords} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={packageList} submit={submitAuthorization} />
             </Later>
           ) : (
-            <AuthorizationForm rfpId={rfp_id} primary={!overdue && !authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={suggestedMethod} methodWords={methodWords} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={fileNames} submit={submitAuthorization} />
+            <AuthorizationForm rfpId={rfp_id} primary={!overdue && !authorization && unmet.length === 0} actorName={me} methods={E.SUBMISSION_METHOD} suggestedMethod={suggestedMethod} methodWords={methodWords} unmet={unmet} unmetListedAt="#s-ready" checksum={checksum} files={packageList} submit={submitAuthorization} />
           )}
         </Section>
 
@@ -355,14 +359,19 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               {x.added_by ? `, added by ${who(x.added_by)}` : ""}. {count(x.answers, "answer")} read from it.
             </Quiet>
           ))}
-          {!authorization && !receipt && !pastSubmission && <Quiet>{added.length ? "Record receipt opens once the submission is authorized." : "Opens once the submission is authorized."}</Quiet>}
-          {/* A receipt points at an authorization, so with none past submission there is nothing to record it against. */}
-          {pastSubmission && !authorization ? null : canWrite ? (
-            <Later open={!!authorization && !receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
-              <ReceiptForm rfpId={rfp_id} primary={!overdue && !!authorization && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
+          {!authorization && !receipt && !pastSubmission && (
+            <Quiet>
+              A receipt can be recorded once the submission is authorized.{" "}
+              <TextLink inline href="#s-authorize">Authorize the submission</TextLink>
+            </Quiet>
+          )}
+          {/* A receipt points at an authorization (recordReceipt refuses one without), so the form waits for it. */}
+          {!authorization ? null : canWrite ? (
+            <Later open={!receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
+              <ReceiptForm rfpId={rfp_id} primary={!overdue && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
             </Later>
           ) : (
-            authorization && !receipt && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitReceipt" act="record the receipt" />
+            !receipt && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitReceipt" act="record the receipt" />
           )}
         </Section>
 

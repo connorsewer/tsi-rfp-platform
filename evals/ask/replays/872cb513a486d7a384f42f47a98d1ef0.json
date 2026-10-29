@@ -1,0 +1,73 @@
+{
+ "key": "872cb513a486d7a384f42f47a98d1ef0",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_002c61df5ebefc3f006ae289e3045887d1a35ab3b2384fd345",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_002c61df5ebefc3f006ae289e3045887d1a35ab3b2384fd345",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_002c61df5ebefc3f006ae289e3045887d1a35ab3b2384fd345",
+   "delta": "There is one expert question, so a table would not help. Xena Patel’s question about availability for Requirement 48 is marked **answered**. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_002c61df5ebefc3f006ae289e3045887d1a35ab3b2384fd345",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_002c61df5ebefc3f006ae289e3045887d1a35ab3b2384fd345",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6093,
+     "noCache": 3,
+     "cacheRead": 5899,
+     "cacheWrite": 191
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6093,
+     "input_tokens_details": {
+      "cache_write_tokens": 191,
+      "cached_tokens": 5899
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6150
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_002c61df5ebefc3f006ae289e24cc087d1a86e490ea0a15c50",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

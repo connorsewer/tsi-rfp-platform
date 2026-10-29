@@ -387,18 +387,25 @@ export function latestOutcome(db: Db, rfp_id: string) {
  * part of the package. A latest file that is gone from disk is left out, not replaced by an older one.
  */
 export function packageFiles(db: Db, rfp_id: string): string[] {
+  return packageExports(db, rfp_id).map((f) => f.path);
+}
+
+/** The package files above, each with the time its export event was recorded. */
+function packageExports(db: Db, rfp_id: string): Array<{ path: string; at: string }> {
   const events = db
     .select()
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["export.docx_created", "export.xlsx_filled"])))
     .orderBy(desc(workflow_events.sequence))
     .all();
-  const latest = new Map<string, unknown>();
+  const latest = new Map<string, { path: unknown; at: string }>();
   for (const e of events) {
     const key = e.event_type === "export.docx_created" ? "docx" : `xlsx:${e.related_object_id}`;
-    if (!latest.has(key)) latest.set(key, e.metadata.path);
+    if (!latest.has(key)) latest.set(key, { path: e.metadata.path, at: e.event_at });
   }
-  return [...latest.values()].filter((f): f is string => typeof f === "string" && fs.existsSync(f)).sort();
+  return [...latest.values()]
+    .filter((f): f is { path: string; at: string } => typeof f.path === "string" && fs.existsSync(f.path))
+    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
 /**
@@ -406,20 +413,21 @@ export function packageFiles(db: Db, rfp_id: string): string[] {
  * above, then the exhibits tied to a requirement that go beside the Word document, as "Exhibit 2 - name.pdf".
  * A picture goes out inside the Word document, which the export makes again when the picture changes.
  */
-export function packageContents(db: Db, rfp_id: string): Array<{ path: string; name: string }> {
-  const files = packageFiles(db, rfp_id).map((f) => ({ path: f, name: path.basename(f) }));
+export function packageContents(db: Db, rfp_id: string): Array<{ path: string; name: string; exported_at: string | null }> {
+  const files = packageExports(db, rfp_id).map((f) => ({ path: f.path, name: path.basename(f.path), exported_at: f.at }));
+  // An exhibit goes out as it was attached; no export makes it, so it has no export time.
   const exhibits = packageExhibits(db, rfp_id)
     .filter((e) => e.kind !== "image")
-    .map((e) => ({ path: e.stored_path, name: e.file_name }));
+    .map((e) => ({ path: e.stored_path, name: e.file_name, exported_at: null }));
   return [...files, ...exhibits];
 }
 
 /** sha256 over the package files' own checksums: the package version this authorization covers. */
-export function packageChecksum(db: Db, rfp_id: string): { checksum: string; files: string[]; names: string[] } {
+export function packageChecksum(db: Db, rfp_id: string): { checksum: string; files: string[]; names: string[]; contents: Array<{ name: string; exported_at: string | null }> } {
   const contents = packageContents(db, rfp_id);
   const digest = crypto.createHash("sha256");
   for (const { path: file } of contents) digest.update(`${file}:${crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")}\n`);
-  return { checksum: digest.digest("hex"), files: contents.map((c) => c.path), names: contents.map((c) => c.name) };
+  return { checksum: digest.digest("hex"), files: contents.map((c) => c.path), names: contents.map((c) => c.name), contents: contents.map(({ name, exported_at }) => ({ name, exported_at })) };
 }
 
 /**

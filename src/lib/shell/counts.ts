@@ -5,6 +5,7 @@ import { inboxCount } from "@/lib/library/inbox";
 import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { asViewer, openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DONE_STATES } from "@/lib/rfp/lifecycle";
+import { dataToFix } from "@/lib/insights/data-fix";
 
 /** Rail counts (docs/ui/pages/shell.md). Plain counts; Today reuses the Today queue's own rule. */
 export interface RailCounts {
@@ -13,6 +14,8 @@ export interface RailCounts {
   intake: number;
   review: number;
   inbox: number;
+  /** D-326: the rows on Insights › Data to fix. */
+  fix: number;
 }
 
 /** What the RFPs list opens on (isLive): sent bids waiting to hear aren't work, so they don't count. */
@@ -65,6 +68,26 @@ export function railActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   return acts;
 }
 
+const fixMemo = new WeakMap<Db, { key: string; n: number }>();
+
+/**
+ * The Data to fix total for the Insights tab, worked out again only when an RFP, an outcome or a
+ * workflow event is written, or the minute turns (deadlines pass with the clock), not on every shell poll.
+ */
+export function fixCount(db: Db, now: Date = new Date()): number {
+  const r = db.get<Record<string, string | number | null>>(sql`select
+    (select coalesce(max(sequence), 0) from workflow_events) as ev,
+    (select max(rowid) from rfp_opportunities) as rfps,
+    (select max(updated_at) from rfp_opportunities) as touched,
+    (select max(rowid) from outcome_records) as outcomes`);
+  const key = `${Object.values(r ?? {}).join("|")}|${now.toISOString().slice(0, 16)}`;
+  const hit = fixMemo.get(db);
+  if (hit && hit.key === key) return hit.n;
+  const n = dataToFix(db, now).total;
+  fixMemo.set(db, { key, n });
+  return n;
+}
+
 export const todayCount = (db: Db, who: string | Viewer, now: Date = new Date()): number => dueCount(railActs(db, who, now));
 
 /** `acts` is the request's own Today list when the caller already has it. */
@@ -80,5 +103,6 @@ export function railCounts(db: Db, actorId: string | Viewer, now: Date = new Dat
     review: libraryReviewProgress(db).toReview,
     // D-028: approved and expert answers waiting to be offered to the library.
     inbox: inboxCount(db),
+    fix: fixCount(db, now),
   };
 }

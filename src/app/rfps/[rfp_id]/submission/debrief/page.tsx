@@ -6,6 +6,7 @@ import { DebriefForm, MarkAnswerForm } from "@/components/submission/debrief-for
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { lastEvent } from "@/lib/export/paths";
+import { latestAuthorization } from "@/lib/export/submission";
 import { OutcomeForm, ResolveMismatchForm } from "@/components/submission/forms";
 import * as E from "@/lib/domain/enums";
 import { submitMismatchResolution, submitOutcome } from "../actions";
@@ -160,7 +161,12 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                 className="py-0"
                 title="No outcome yet. It's recorded here once the receipt is in."
                 action={
-                  <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Record the receipt on Submit</TextLink>
+                  // A receipt needs an authorization first, so the link names the step that is open now.
+                  latestAuthorization(db, rfp_id) ? (
+                    <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Record the receipt on Submit</TextLink>
+                  ) : (
+                    <TextLink href={`/rfps/${rfp_id}/submission#s-authorize`}>Authorize the submission on Submit</TextLink>
+                  )
                 }
               />
             )
