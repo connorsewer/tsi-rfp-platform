@@ -162,7 +162,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                     aria-expanded={groupOpen(g)}
                     disabled={searching}
                     onClick={() => toggleGroup(g)}
-                    className="inline-flex items-center gap-1 rounded-xs text-left outline-none focus-visible:focus-ring"
+                    className="inline-flex items-center gap-1 rounded-xs text-left outline-none focus-visible:focus-ring pointer-coarse:min-h-11"
                   >
                     <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", groupOpen(g) && "rotate-90")} />
                     {GROUP_LABEL[g] ?? g}

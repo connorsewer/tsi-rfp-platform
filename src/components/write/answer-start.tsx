@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { draftOneAnswer } from "@/app/rfps/[rfp_id]/drafting/actions";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,11 @@ export function AnswerStart({ rfpId, requirementId, cost, declined, held, heldWo
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  // The press swaps the link for the start, so focus moves to the start's first control, never to <body>.
+  const first = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (open) first.current?.focus();
+  }, [open]);
   const draft = () =>
     start(async () => {
       const r = await draftOneAnswer(rfpId, requirementId);
@@ -47,7 +52,7 @@ export function AnswerStart({ rfpId, requirementId, cost, declined, held, heldWo
     <div className="flex flex-col gap-2">
       {declined ? <p className="text-table text-pretty text-tertiary">{declined}</p> : <p className="text-table text-tertiary italic">Not drafted yet</p>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-meta">
-        <Button variant="outline" size="sm" onClick={draft} disabled={pending}>
+        <Button ref={first} variant="outline" size="sm" onClick={draft} disabled={pending}>
           {pending && <Spinner />}
           {pending ? "Drafting…" : declined ? "Try drafting again" : "Draft from the library"}
           {!pending && cost && <span className="text-tertiary">{cost}</span>}

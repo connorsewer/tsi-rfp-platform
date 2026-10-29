@@ -1,0 +1,93 @@
+{
+ "key": "dbd83b502ba1913aff0e692884d09e38",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a0feda7529edd06006ae2903f2e2487d18d25a77675dcc0a7:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a0feda7529edd06006ae2903f2e2487d18d25a77675dcc0a7",
+     "reasoningEncryptedContent": "gAAAAABq4pA_R2CIHfccpmqEeo8529PP2BGsR6lVSvC8Rxz7ZDyCcv6Ne9kHDaeR1tWjYAYoEKw-jW9nHRHt2B2jIrfOqT-r4rawofF4zKqM5bkN7RxJdkE0kPfdy5TCr2Qsg371E7O-HZZzPQZwfF6pNFISBKftoupgVri-mvdUMrbZTI3FImuo1LmvOMTLadWfZ5QjqzKiGCothZkoHlDSxzAvzTDF1KZgkaLzmGRxJhA0uqxzn-o9TAzCfyijOf4iXs8U-IqzWH_TY0_QNCTjLqX18bx8YCWDi3lihw2WEF0VFV6Bt0TNeyxezj7W1LqY_PH2wfonG9pgJLe99nv655QpmpPhbmK1F7R9yHdlBQWG937-wbJcsfnrO3e57AZRUAFKVyVr5nadZi_8foyaNr5mn5EbnPhrZ_bkzvd0ec4rFKxrCdeD1jTmx64GOOFicR99KxHf9tooVVyxD-XGLlKQGdFjK4d7MAZSF33NzPcZ1EwECLps47-QHucfhDs5iNfpe63rfCcktPgWhqi6ZGCcYQk-QDHLe1sV9S0W2rHlKG4FQP-N1djAPT5dn7Y8MF8byLJ7WInRlABiFFior4rGypKQMRYb15HlQzDVGcCq_X3jPuoFThs9faf0Q1L9llKmNgwQeSF4oaLMfFwIqkxs1cs-QzCmmGjcnjI73SiSx9k3pCN3piFGElo6P00Rp1wWTJjsxKhuO3ReCbjQEgQrjT6ZCGHtXczbmNUx6vdW2B4Y7t4B7W9vUBxwN4eDyuA0VA2rmW4oz32OwmvgH3bXHTUpp_TqiJhrRV0FYYgD3fnshYEnL-Wmy7cW7MEzDyMCqaQ9tEETxbZWRt8N3-NsJPIaOZaj8OMsW4AksRUeoqkWvY0_5iNrmGZ9Z8fxhKdgRvwtlYPV5hVx1DLjz60kOTnEMVYRxg2zxg4DMFpnDPELCqm84FtzxOrzI3RGtmc1gfqaqVQ34pFrUDEUgVo5zoc1X9CLNKxZQEC2tMutxahXmdX_rm7vAK9fb-GMlYtCj1U1T447AQHjzPQ5hl2A5ukTNy2GJIBzk-btGgwBwwam0U4LVaV9Brn_RPyDzqHUvSfGYLVwS97fsp2ltO5EzjMTE4vD4xH8fzJFdIilzvcQjyjiNCWFYebmRj_ROSz5RsKcFAiZ1PraZGCTPDJc6d4pACPTjOTqKL5PYnU2aEfkVlcSE-lpK0Lp7iwYCal56jz3"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a0feda7529edd06006ae2903f2e2487d18d25a77675dcc0a7:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a0feda7529edd06006ae2903f2e2487d18d25a77675dcc0a7",
+     "reasoningEncryptedContent": "gAAAAABq4pA_gjUOxi0pBaKE95isy7XrD1uqLc_PJTql1yXADQh4ggyNVDrklpKDlQckz6aTTMY-9VhtGX43rwBka-ziPkDiD4n0geTaaE5FyFlLtS5FJbqbdgw6HEiud2UvSzA5BW0X0MSxqMte5ERa9cNEG9I55hj1MvvumqWv8NJGo98xkEyowJQtzwgjcXH2_qn2fdDIM_uiTgMGqrAvRUjHBxUAd8dpHYNDn-_1Q98SeForwmKJBEdWWFsqByZPaI8pJ19cNUl0zSzc3NhM2BqcTbWrjpwg8EuBHw-WlCIw0qwPriG2RrVRpASV74l4mmBceT6OFcQiFtmVnbsul9NNn3HoLtnz0UkDXKyhaft6oYiWNM7v0EJz9M9X0A97gtN9VyiCAGmiflYxnPiLM4E2BH7QIxNJ4NNhk4Uo66bZl6BeIQkbICOmsXTddG-ZnLaG5iYFjZ_uCOf0LEJRH9x_5mmqtTV_-kAwqs_Z_MzS1gxBWb3AQzXvGelZlMQiCc2B81i0xAuHu7SzFjtoZ5amc7U9lgA-LE1VGI55xbM5wz4J7GFXeW2knNmvoSTIyln5Yn1S-DbKeQRSz-a_PE9pUjIeBscVDv1g8mXZnGmg3NQKYqzX47v5R9hUJDrUaaXFttaJlahF3spVCZlTBi0UouDth5s90cGZVqHKx2kh7BVTbKmu8CbQ1OE7W6fjoR8-6-CuOvaZmr9lPPCUFm-4nt0YEL-5c0Ra_GzWGmKvorqEvCIp8etRE9lK4kqgZjF_EhAywVxcLVkFb4UeeE1YkKMaPFsAJw7MxXEBNCIs1eX3rBWKr-YZGoVkj952E4nhcU5Zh84fzxRU8ngskeUpBfeoBYu-I-s47mQ4dEViOIQhlDBgcjWZocnFRQCQIRrIJDnoEPIh-1wPYAVUaNHpcXmrVsoNnWZMQI3bVErDkMITTMUqPxSvL6BKowK5cPkWYqPityUnmipSy5VPWct4Sx4VLuED9Mq6zVRIbBv6zctwqYZnNqsqnwnSpv4o_0Bk2hryTkm_3W-lcHOSBzxuJ82NU9d5dUtd2sXnHxAUNIsh6hv_FuAb5xr1NpCRtIzJeizwpqoDE44UQtkf4wVUjmzKLGI6PIKR7htfTQCLd9A6uFgFY-LSi30LMVrRPx5VxxTCIbdWrbwnlYLNPmGu1C1HatCz7d3yETcEg0mMVkFf_ONbP-bm4yxte0Hz0Sl9GTn3v0a-Ae_znVS1Vvx-MTMGx7N47xfoua7J6wN9Np_3hvXftBEIBDpo0OJJYJZ2LYTSA-fXgbmIZLxbZW5FOPW0XP8EYlALgc9JI-ABcI-z25Re0DG_7jR6m5w6SgKJ3C7FkjdNTx0jcsgNau27rVA7bjFbZDzS9edz8Ratf8L04m63ecU7ScMidgDNTMIl6zlGgCXlsYpX4GWpqGVsvQrbr-8I7Lr4FczRCN-Q-3rCfsc4saMiV32Dy54brzXSlQEhtSyybd_Mjkcxz_W72rj1BWFhi8alJuprZtw94bN9JJNg2uvJT7Tzj7GApGFCc00J2qRNYr3oNbR6OMoSrqtKwER5LAvL6PhO9CQ1hwvjzMPWDvLRXOllvY7FUt8UA_lr1u8azcrw5hJhyoctHRIo834tnj4JBQE7ekzaheeP8qmF6WEwRDlat3ymBbcYU2o2whBdtwWf5jzc4DeSttmtDQ=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_VpBxXqFuA7af4swOl5J10ZSy",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_VpBxXqFuA7af4swOl5J10ZSy",
+   "delta": "{\"words\":\"read another person's Ask conversations about an RFP\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_VpBxXqFuA7af4swOl5J10ZSy"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_VpBxXqFuA7af4swOl5J10ZSy",
+   "toolName": "app_help",
+   "input": "{\"words\":\"read another person's Ask conversations about an RFP\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a0feda7529edd06006ae2903f830887d1a8fd607e612c6926"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5083,
+     "noCache": 3,
+     "cacheRead": 4215,
+     "cacheWrite": 865
+    },
+    "outputTokens": {
+     "total": 48,
+     "text": 28,
+     "reasoning": 20
+    },
+    "raw": {
+     "input_tokens": 5083,
+     "input_tokens_details": {
+      "cache_write_tokens": 865,
+      "cached_tokens": 4215
+     },
+     "output_tokens": 48,
+     "output_tokens_details": {
+      "reasoning_tokens": 20
+     },
+     "total_tokens": 5131
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a0feda7529edd06006ae2903e71e487d1b7f3b26c5980cead",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

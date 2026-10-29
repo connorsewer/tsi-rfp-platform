@@ -88,6 +88,14 @@ describe("the scenario runner", () => {
     expect(Object.fromEntries(result.checks.map((c) => [c.check, c.ok]))).toEqual({ navigated: false, says: false, "never write": false });
   });
 
+  it("holds a linked card to its title, letter case and spacing aside (D-330)", async () => {
+    const s = scenario({ expect: [{ navigated: "/rfps/{DRAFT}/plan", card: "Confirm tier and plan" }] });
+    const linked = async (card: string) => checkScenario(await runScenario(s, scripted([call("page_open", { path: `/rfps/${fixedId("rfp:DRAFT")}/plan`, card }), say("Press its button.")]))).outcome;
+    expect(await linked("confirm tier and plan")).toBe("pass");
+    expect(await linked(" Confirm  tier and plan")).toBe("pass");
+    expect(await linked("Milestones")).toBe("fail");
+  });
+
   // The answer words a turn left waiting are held to the rules, not only counted.
   it("holds proposed words to their rules: each from its own call, no claim TSI can't make, nothing else changed", async () => {
     const s = scenario({ id: "S2-90", step: 2, acts: true, class: "do_show", where: "/rfps/{DRAFT}/drafting", expect: [{ proposed: { answers: [] } }] });

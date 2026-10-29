@@ -1,0 +1,73 @@
+{
+ "key": "c03499974329d66c10af665fc597e4ef",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0106330238973185006ae28c244c1c87d1b7b9a2a2120c5cd2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0106330238973185006ae28c244c1c87d1b7b9a2a2120c5cd2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0106330238973185006ae28c244c1c87d1b7b9a2a2120c5cd2",
+   "delta": "The buyer wants an **electronic upload through BC Bid** by **October 30, 2026, at 2:00 PM Pacific Time**. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe submission must include Appendix A in its original format, a signed Appendix B, and a completed Appendix C. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0106330238973185006ae28c244c1c87d1b7b9a2a2120c5cd2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0106330238973185006ae28c244c1c87d1b7b9a2a2120c5cd2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13797,
+     "noCache": 3,
+     "cacheRead": 13123,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13797,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 13123
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13913
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0106330238973185006ae28c236df887d1ba63047282443a9f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

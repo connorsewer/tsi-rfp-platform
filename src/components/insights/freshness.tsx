@@ -25,10 +25,11 @@ export function InsightsFreshness({ readAt, crmAt }: { readAt: string; crmAt: st
     const sinceRead = () => readMs + (Date.now() - arrived);
     // One read per arrival: the timer and coming back to the tab both ask here, and once asked,
     // nothing asks again until the new read arrives (and this effect starts over with it).
-    let asked = false;
+    // If a read never arrives, ask again after two minutes rather than stop for good.
+    let asked = 0;
     const readIfOld = () => {
-      if (asked || document.visibilityState !== "visible" || sinceRead() - readMs < REFRESH_MS) return;
-      asked = true;
+      if ((asked && Date.now() - asked < 2 * REFRESH_MS) || document.visibilityState !== "visible" || sinceRead() - readMs < REFRESH_MS) return;
+      asked = Date.now();
       router.refresh();
     };
     const tick = window.setInterval(() => {

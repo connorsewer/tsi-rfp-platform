@@ -132,7 +132,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             {!closed && places.toConfirm > 0 && (
               <p className="text-table text-pretty text-muted-foreground">
                 {countLocale(places.toConfirm, "answer")} {places.toConfirm === 1 ? "goes" : "go"} somewhere other than Word on a suggestion nobody has confirmed.{" "}
-                <TextLink href={`/rfps/${rfp_id}/requirements`}>Confirm on Requirements</TextLink>
+                <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Confirm on Requirements</TextLink>
               </p>
             )}
             {/* X-14: the primary is the buyer's file, in its row. While answers are open the route to approve is a link. */}
@@ -187,7 +187,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                       proposalLeft.length > 0 ? (
                         <p className="text-meta text-pretty">
                           {countLocale(proposalLeft.length, "field")} {proposalLeft.length === 1 ? "is still a [bracket]" : "are still [brackets]"} in the file.{" "}
-                          <TextLink href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
+                          <TextLink inline href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
                         </p>
                       ) : (
                         <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
@@ -292,7 +292,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             </ul>
             {questionnaires.length === 0 && !closed && (
               <Quiet>
-                No questionnaire in the package. If the buyer sent a response workbook, add it on <TextLink href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>.
+                No questionnaire in the package. If the buyer sent a response workbook, add it on <TextLink inline href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>.
               </Quiet>
             )}
           </Section>

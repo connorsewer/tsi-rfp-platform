@@ -306,7 +306,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               <p className="text-table">
                 {row.review_outcome === "added_to_rfp" ? "Added to the RFP" : "Converted"} by {who(row.reviewed_by)}
                 {row.reviewed_at ? ` on ${formatDateTime(row.reviewed_at)}` : ""}.{" "}
-                <TextLink href={`/rfps/${row.converted_rfp_id}`}>Open {convertedName ?? "the RFP"}</TextLink>
+                <TextLink inline href={`/rfps/${row.converted_rfp_id}`}>Open {convertedName ?? "the RFP"}</TextLink>
               </p>
             ) : row.review_outcome ? (
               <>

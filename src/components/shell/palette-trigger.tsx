@@ -15,7 +15,7 @@ export function PaletteTrigger() {
         data-tour="search"
         onClick={() => setOpen(true)}
         aria-label="Search or jump to"
-        className="inline-grid size-9 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring md:hidden"
+        className="relative inline-grid size-9 place-items-center rounded-sm pointer-coarse:after:absolute pointer-coarse:after:-inset-1 text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring md:hidden"
       >
         <Search aria-hidden className="size-4" />
       </button>

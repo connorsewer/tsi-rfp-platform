@@ -58,7 +58,6 @@ function CopyButton({ item, copy, quiet }: { item: RemindItem; copy: CopyAct; qu
   return (
     <Button
       variant={quiet ? "outline" : "default"}
-      className="pointer-coarse:min-h-11"
       pending={pending}
       onClick={() =>
         start(async () => {
@@ -137,7 +136,7 @@ function Reminder({ item, copy, make, inline, lead }: { item: RemindItem; copy: 
               ? `If ${item.name} lost their link, make a new one. The old link stops working on every RFP. The new link shows everything waiting for them, and their answers are kept. You see the new link only once, so copy it.`
               : `${item.name}'s link has stopped working. First make a new link, then send it with the reminder. The new link shows everything waiting for them, and their answers are kept. You see it only once, so copy it.`}
           </p>
-          <Button variant={lead && !item.linkOpens ? "default" : "outline"} size="sm" className="pointer-coarse:min-h-11" pending={pending} onClick={newLink}>
+          <Button variant={lead && !item.linkOpens ? "default" : "outline"} size="sm" pending={pending} onClick={newLink}>
             Make a new link
           </Button>
           {error && <FormError>{error}</FormError>}

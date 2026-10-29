@@ -27,14 +27,22 @@ const variants = cva(
         xs: "h-6 gap-1 rounded-sm px-2 text-control in-data-[slot=button-group]:rounded-sm has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
         sm: "h-7 gap-1 rounded-sm px-2.5 text-control in-data-[slot=button-group]:rounded-sm has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
+        icon: "size-8 pointer-coarse:size-11",
         "icon-xs":
-          "size-6 rounded-sm in-data-[slot=button-group]:rounded-sm [&_svg:not([class*='size-'])]:size-3",
+          "size-6 pointer-coarse:size-11 rounded-sm in-data-[slot=button-group]:rounded-sm [&_svg:not([class*='size-'])]:size-3",
         "icon-sm":
-          "size-7 rounded-sm in-data-[slot=button-group]:rounded-sm",
-        "icon-lg": "size-9",
+          "size-7 pointer-coarse:size-11 rounded-sm in-data-[slot=button-group]:rounded-sm",
+        "icon-lg": "size-9 pointer-coarse:size-11",
       },
     },
+    /**
+     * On a touch screen every size but xs is 44 px tall (the default through --control-h; sm and lg by a minimum, so a
+     * caller's h-auto still wraps) and an icon button 44 px square. A link-look button sits in a line of text, so it keeps
+     * its size there. xs stays 24 px: it sits in tight rows, where a taller press area would reach the next row.
+     */
+    compoundVariants: [
+      { variant: ["default", "secondary", "outline", "ghost", "destructive"], size: ["sm", "lg"], class: "pointer-coarse:min-h-11" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

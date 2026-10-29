@@ -4,18 +4,19 @@ import { cn } from "@/lib/utils";
 /**
  * The read-and-act stage pages (Decide, Checklist, Export): the numbered section cards on the
  * left, and a sticky rail card on the right with the verdict, the counts and the act that is open
- * now, so the act never sits below the reading. Under 56rem the rail stacks above. The rail has
- * no scroller of its own: the page scrolls, and the rail rides along.
+ * now, so the act never sits below the reading. Under 56rem the rail stacks above; it comes first in
+ * the source too, so the keyboard and a screen reader meet it where the eye does. The rail has no
+ * scroller of its own: the page scrolls, and the rail rides along.
  */
 export function StageColumns({ rail, railLabel, children }: { rail: React.ReactNode; railLabel: string; children: React.ReactNode }) {
   return (
     <div className="grid items-start gap-card-gap @4xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="flex min-w-0 flex-col gap-card-gap @4xl:order-first">{children}</div>
-      <aside aria-label={railLabel} className="order-first min-w-0 @4xl:sticky @4xl:top-0 @4xl:order-none @4xl:self-start @4xl:pb-4">
+      <aside aria-label={railLabel} className="min-w-0 @4xl:sticky @4xl:top-0 @4xl:col-start-2 @4xl:row-start-1 @4xl:self-start @4xl:pb-4">
         <Card as="div" bodyClassName="flex flex-col gap-4 p-4">
           {rail}
         </Card>
       </aside>
+      <div className="flex min-w-0 flex-col gap-card-gap @4xl:col-start-1 @4xl:row-start-1">{children}</div>
     </div>
   );
 }
