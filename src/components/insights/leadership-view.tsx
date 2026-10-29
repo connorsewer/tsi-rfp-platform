@@ -15,14 +15,14 @@ import { QuarterChart, StageChart } from "./charts";
 import { FunnelChart, PassReasons } from "./funnel";
 import { RECEDE, SERIES } from "./format";
 import { ChartCard, Key, Tile, Tiles } from "./parts";
+import { dueWords } from "@/lib/insights/members";
 import { Tip } from "@/components/tsi/tip";
 
 /**
  * Insights › Leadership. Four numbers, then three panels. Kept deliberately small: every panel
  * answers a question leadership asks weekly, and a panel with nothing to show says so plainly.
  */
-/** "Late 6 days" (D-288's word, as the RFP header's chip says it), "Today", "In 3 days". */
-export const dueWords = (days: number) => (days < 0 ? `Late ${-days} ${days === -1 ? "day" : "days"}` : days === 0 ? "Today" : `In ${days} ${days === 1 ? "day" : "days"}`);
+export { dueWords } from "@/lib/insights/members";
 
 /** D-327, Design MUST 2: "12 months before: 25%", or "none yet" when that period has nothing, never 0%. */
 export const before = (period: Period, v: string | null) => (period === "all" ? null : `${PREVIOUS_LABEL[period]}: ${v ?? "none yet"}`);
