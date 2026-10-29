@@ -914,7 +914,7 @@ export function SmeQuestions({
             {/* D-332: said once for the list, never per row, and only once the deadline has gone by. */}
             {!live && rows.some((r) => r.status === "awaiting_response" || r.status === "overdue" || r.status === "approved_for_dispatch") && (
               <p className="shrink-0 border-t border-border px-(--gutter) py-2 text-meta text-pretty text-muted-foreground">
-                The RFP&rsquo;s deadline has passed, so the open questions no longer hold up any work.
+                The RFP&rsquo;s deadline has passed, so the open questions no longer stop any work.
               </p>
             )}
             <ul
