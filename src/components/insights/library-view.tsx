@@ -115,7 +115,7 @@ export function LibraryView({ data: d, progress: p }: { data: LibraryInsights; p
       </ChartCard>
 
       {d.gaps.length > 0 && (
-        <ChartCard download={{ view: "library", card: "gaps" }} title="Questions the library couldn't answer" note="Drafting found no usable source, or a reviewer sent the answer back for one. Once approved, the answer waits under Library › From RFPs.">
+        <ChartCard download={{ view: "library", card: "gaps" }} title="Questions the library could not answer" note="Drafting found no usable source, or a reviewer sent the answer back for one. Once approved, the answer waits under Library › From RFPs.">
           <GapList groups={d.gaps} />
         </ChartCard>
       )}

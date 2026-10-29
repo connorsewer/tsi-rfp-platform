@@ -206,7 +206,7 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
       },
       {
         key: "gaps",
-        title: "Questions the library couldn't answer",
+        title: "Questions the library could not answer",
         how: "Questions drafting found no usable source for, or a reviewer sent back for one, by subject area.",
         columns: [{ header: "Subject area" }, { header: "Questions", kind: "number" }, { header: "Covered by" }],
         rows: d.gaps.map((g) => [g.domain ? topicLabel(g.domain) : "No subject area", g.count, g.domain ? (g.covered_by ?? "Nobody covers it") : null]),
