@@ -1,0 +1,73 @@
+{
+ "key": "988edc9986255ff68bc38d084f001f67",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0219be8fbec85a5f006ae3b385695c87d281fddff31c948c9c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0219be8fbec85a5f006ae3b385695c87d281fddff31c948c9c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0219be8fbec85a5f006ae3b385695c87d281fddff31c948c9c",
+   "delta": "Press the card to set the proposal to use **approved answers only** and list **Dana Ruiz** as the buyer contact. These choices have not been saved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0219be8fbec85a5f006ae3b385695c87d281fddff31c948c9c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0219be8fbec85a5f006ae3b385695c87d281fddff31c948c9c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7665,
+     "noCache": 3,
+     "cacheRead": 7324,
+     "cacheWrite": 338
+    },
+    "outputTokens": {
+     "total": 37,
+     "text": 37,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7665,
+     "input_tokens_details": {
+      "cache_write_tokens": 338,
+      "cached_tokens": 7324
+     },
+     "output_tokens": 37,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7702
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0219be8fbec85a5f006ae3b3847ce487d2885bb793167fd379",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

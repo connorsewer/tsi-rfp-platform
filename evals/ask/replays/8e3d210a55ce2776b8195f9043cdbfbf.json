@@ -1,0 +1,73 @@
+{
+ "key": "8e3d210a55ce2776b8195f9043cdbfbf",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0073a47980e7be1d006ae3ac0385a487d28a7a4f97f5ee54b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0073a47980e7be1d006ae3ac0385a487d28a7a4f97f5ee54b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0073a47980e7be1d006ae3ac0385a487d28a7a4f97f5ee54b2",
+   "delta": "Question 4.3 asks the bidder to store **all City data in Canada**. It is a mandatory requirement. The question does not specify a particular storage method or ask for an exhibit. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0073a47980e7be1d006ae3ac0385a487d28a7a4f97f5ee54b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0073a47980e7be1d006ae3ac0385a487d28a7a4f97f5ee54b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5212,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 5209
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5212,
+     "input_tokens_details": {
+      "cache_write_tokens": 5209,
+      "cached_tokens": 0
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5288
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0073a47980e7be1d006ae3ac01c67087d2bd3edfb553957ca8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

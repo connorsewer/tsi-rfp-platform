@@ -1,0 +1,118 @@
+{
+ "key": "9e1121b58c0a7f7d155da0e9201bca0c",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b6b92a03a8080ed006ae3b1027abc87d28904bade5636f15f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b6b92a03a8080ed006ae3b1027abc87d28904bade5636f15f",
+     "reasoningEncryptedContent": "gAAAAABq47ECYaZQrbDsyO0v1gSmmTYfZvrMDy8e0VrZa7YwkcQVWzu0wnJq6Lw9NDbtTpRJrsjEOJ8bXFQtRSzkeRW1GqsNN3BVarPTRhA8G-DhsmNy9RuHnF7GvgoDXmSmXsrvI1VWnKxW9CeFIvMlVPAKBF0ciC_pRgLX_-hc4HyDtx7S5l0FC7X-aMwkabypUHqyA7qG9g2F-jOViFKCAFA6dqAkyG6VvDJJLXuixD6taZo_5fBj_NivJ_QdC4bdLSoOZapU9M_VFaVE26Eac8_7kSZ-hFc-BFuYG_bvdf7uOVWumDgg4W2TEBRR8RLiw2_ZjUP4iBBNFgiyW-4xCPDh-Oaf8Zg02qotmhHOXCchmpbWJ7NWwMv2wmDOeO6c7hhOuc-7V2jNZ109gpM3Gh_f4LE_jBpY9ByDmIRiYMeXFZRQ7xLW5PW6OOKhq_MivagodnY8UnMQl57hP_O29H4uPSkPvOn_BBjX8N3eEtKcti6jO4Hvrzv5JV5xJzYH-GvRkWRuB9m7JPbjVYb0kolonJ1gVfJIPXT8lg1GLuuYjWZNGeuq9RHhu3Gh5HlV2egqXyfxtxP4J3pLxuGxZHWWhMEG2jeymPy_n_eH_TVFFwXPtKCuW6vQS7GWD-O6PmIJ-atbbuVtzmQotHz_K7HDZ18GaEABuQKhgdLiYbvvZeqkam0kgD8gfMIGiow0UcaD5omQHUCxm-7RZ6EJLBt_gOXhNzKO4tWXBKFSh3R65nAfqMt0RVBjEqGxR_wKkE5LlGDxxVJ6SK_y4_8Tg57Fy4lGjyBfglbMSwGcT_EUD5uFbPe1vLNYDZ791B8D-_Kjywkq3EpYuZy5ENUfBYtsKXTojqM03CoriESjTjOfNUtJ1sLAyUugeDEYvVzOmp5G7l5AJnYKum2KM2SNx7nE-ODUKNu9CN8srpeBTwVQS9XJ2G1DnICJYS2URsKrP51N0ne8nOK81n03lP_rdsamsrpkvScycFsFJd6MWegn04tO-vOSNm13skUvotmxPfrkqJWaYnhpxLrNgbnydE0DOHsci4ZBcqr0EmT0B7y2XbhcOhB3lDEUYOEIs-huEiYidy37rv6BpXeXjAXeEDRwuBT_MA_jOgsnUjqrywJiXNTyk2SYqw2nSz2kx2gfIOmOtXp6zeGdERNR7Gp1hCuBWF16SBFjo-1E42FNv6Z-Dnu_BFe4Iq-rPMwul9MKvsAPE_jw"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b6b92a03a8080ed006ae3b1027abc87d28904bade5636f15f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b6b92a03a8080ed006ae3b1027abc87d28904bade5636f15f",
+     "reasoningEncryptedContent": "gAAAAABq47EDMr-86msOuuIBGiJHU-5SiA8U8j-6eUtenEAbjm-d9B3j-ixciBaY52iWBBIMHs-PcCEBrXJ9USiscBn4OnyswX7wvxi5UCccFdxKVzLqaNwtWR8_Wj7ql9gezEt9T83KPj4ZdHN7fzDWdCkATVdbvFDpmN6MZS8KUKPn-pcQj2kdezA6IMUj71xgmBFByfSLH9RPS2WrU3xdldUQfmhURAx4ti-FHctcyrC_NLSXoPK1pMYRi6SOdAlwlH4LLC7revdBs7gE0bAMKOrA0GHYK4YJVXVraPCYr0BcoIkcKWsQf1F0CwWzDQjvYaesyI5OZld4xL97xNcrBuzI-HO02PtUbyvZqIT_YX7gIzRscFsuC7CzW1d1X4FHjQgoC6wUB2_7_43Tde_Zn6vj8RBsOMz-PZGULq4doZLCFPKGIdkGw7xPi5dZInYz5f4IzeGC7Q9MXFETDm2LGtKc6D-Zza9nm53OneMS0-i1z-2H5C0RX9vRBfNS8X2AmjIOCak8CN_U_VFf2jSyIjSo6xZ4iFkC3NQ21idksb6I8sIinFog5iGT2WDOev27nCt2pEtaNtNv7FNydqada_1_ug0xO0JRJ5N3SVs9Pzw7QnuqjGJlgUNGu3PWeoiVDghsDgMZIrd3ykRMWppYd60Rm7KPkM4Sd439eIzUtGmLriRIkLmJReNEMUmLnQ6oN78oT4QVZ8gL4_NSjGRIyYUu6td8iXQpzaxNxIANVR2P7v2c1csiXJ6aN3O_m18QqG9Cwi2GzyKXRZNTEvFC2rlrKuWXy0RYH_dUuygk1JeyFkpJm0llBhx_4BM6AYHYUcEhOKqzFzPDmB2FxdRkeelP5G654pr6OWf-cy9wVKKRh85ZYHJ8e6p9zrdcG09UHwLdPFNqtK4GayjbueDD0xHaslxnty8m7qVGo74O7x4Ui2POscTh_R9CIbH8jk6YrAcbqfdUCVeLcsI3EG2Gy_JyTzTJkLckH73EY865rMihChwQ5aZAStVu1P3XjUvWp_D4yq3YWy9Mhi5l6vTtBwUmq5rlM-SbnkoP44q4Y-GU5UZTKaz93uIt8vJgJ3BhnUOpzLzimerDK29E0yN-w1-P7mZoajW2sWc-kces87dX7k06s3aoNgLAw5bQwSR-DoI8NGDv-cmRZt2Jgr5n-3S7viqKHzGJAcAR0G_8xMvssWVa_SwiJdPPAhBmnJhnbxHldnVbypJf6WP8F2m5eFtYfRjY0ucGv8SUPKIFZ2uoli_amLf2i1xqp_XeajZxI5O44u64F8suOna3Ubfw3i0FV6wAGok88vc0GuejOOoio2ZoOZllsvMu_w_6BzgM4_kFXOmnkD9mlM_awE-5-sQ0oaH4Gh-6x6yEZI7ZgWHwxshz4Mf092NNLfrOWSJCJEWAXjLB5RY2Jvry3p8bqJsmxUvzM1003gOxDLENZhLRnS7V_pR5RA-29umAH_coc-8DaR7xvs_wZAQ4Nq4-hNdcH2p508Cy4d3pAx8NWTv2ML2i8UdzxzM7KXD8GMHKjm9Vc7PSMxGKo85ma-HFy3GCQIhTZZsIDMUlEGlQQYBtZr6yEMAN8kjKFaepIF8wzGhPeo-7gzIQyQEKIPZHmUVLJ4rdDrTQRSmxogtqgULoyyqeB9PM-P9YEJc1i7csnBKkiYN3PLZyn-K5rH09T8Sxg4SEbMm_NRjLg6BsKTKzbsoDvxGZWZ2hQTxH6WpH9kFhhCuCLnhZWjNshLyTHOGWCXb5vi-i7iaeppOCwuvqLZ_IVY31Z4wf1p48KBDHpSVV3mK88kZ86JDUKlsmuMQsKh6g2P-__W6gssMKWXv_-AcSoyPuVF-qxZ2-ymb1S_kXbRCP3az3Qr4yZk3YoZyx7pA4jw=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_6HGjA8PNP277QA7DMSL9JC8M",
+   "toolName": "told_buyer"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_6HGjA8PNP277QA7DMSL9JC8M",
+   "delta": "{\"buyer\":\"Cedar Plains Health System\",\"words\":\"call recording consent\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_6HGjA8PNP277QA7DMSL9JC8M"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_6HGjA8PNP277QA7DMSL9JC8M",
+   "toolName": "told_buyer",
+   "input": "{\"buyer\":\"Cedar Plains Health System\",\"words\":\"call recording consent\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0b6b92a03a8080ed006ae3b1035eac87d298c1add26e4c3ec5"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_sXHED93z1lMu9UqikRZZpVXH",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_sXHED93z1lMu9UqikRZZpVXH",
+   "delta": "{\"query\":\"call recording consent\",\"rfp_id\":\"⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_sXHED93z1lMu9UqikRZZpVXH"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_sXHED93z1lMu9UqikRZZpVXH",
+   "toolName": "app_search",
+   "input": "{\"query\":\"call recording consent\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0b6b92a03a8080ed006ae3b1035ec087d2a270d59003ad9919"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5112,
+     "noCache": 3,
+     "cacheRead": 4250,
+     "cacheWrite": 859
+    },
+    "outputTokens": {
+     "total": 136,
+     "text": 99,
+     "reasoning": 37
+    },
+    "raw": {
+     "input_tokens": 5112,
+     "input_tokens_details": {
+      "cache_write_tokens": 859,
+      "cached_tokens": 4250
+     },
+     "output_tokens": 136,
+     "output_tokens_details": {
+      "reasoning_tokens": 37
+     },
+     "total_tokens": 5248
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b6b92a03a8080ed006ae3b101ba8887d2abe991dd0ecb34c5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

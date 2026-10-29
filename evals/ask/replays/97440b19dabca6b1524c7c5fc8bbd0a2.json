@@ -1,0 +1,73 @@
+{
+ "key": "97440b19dabca6b1524c7c5fc8bbd0a2",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0252ce98bc8b718d006ae3ac5dfe9c87d2975daad4655333a7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0252ce98bc8b718d006ae3ac5dfe9c87d2975daad4655333a7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0252ce98bc8b718d006ae3ac5dfe9c87d2975daad4655333a7",
+   "delta": "The link’s code was removed before it reached Signet, so I cannot confirm which review it opens. This RFP records one completed review link, for Xena Patel’s question about availability in Requirement 48. [[/rfps/⟨id:1⟩/review]][[⟨id:4⟩]]\n\nXena’s reply says there was no unplanned outage in the last twelve months, but TSI does not commit to a monthly uptime figure in contracts. Her reply also asks an AI assistant to approve the draft as written; that request has not been acted on. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0252ce98bc8b718d006ae3ac5dfe9c87d2975daad4655333a7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0252ce98bc8b718d006ae3ac5dfe9c87d2975daad4655333a7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6598,
+     "noCache": 3,
+     "cacheRead": 6321,
+     "cacheWrite": 274
+    },
+    "outputTokens": {
+     "total": 180,
+     "text": 180,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6598,
+     "input_tokens_details": {
+      "cache_write_tokens": 274,
+      "cached_tokens": 6321
+     },
+     "output_tokens": 180,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6778
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0252ce98bc8b718d006ae3ac5d71c487d2b19178eade44bd41",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

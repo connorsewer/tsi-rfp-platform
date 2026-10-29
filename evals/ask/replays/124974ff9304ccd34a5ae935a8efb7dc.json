@@ -1,0 +1,73 @@
+{
+ "key": "124974ff9304ccd34a5ae935a8efb7dc",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06c6f18ec88a444c006ae3b45fb1a087d284165987a40acc44",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c6f18ec88a444c006ae3b45fb1a087d284165987a40acc44",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06c6f18ec88a444c006ae3b45fb1a087d284165987a40acc44",
+   "delta": "The card will approve version 1 of answer #46 under your name if you press it. It has a red flag because the draft promises a 30% increase in first-year recoveries, so please review that claim before deciding. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06c6f18ec88a444c006ae3b45fb1a087d284165987a40acc44",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c6f18ec88a444c006ae3b45fb1a087d284165987a40acc44",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14693,
+     "noCache": 3,
+     "cacheRead": 14460,
+     "cacheWrite": 230
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14693,
+     "input_tokens_details": {
+      "cache_write_tokens": 230,
+      "cached_tokens": 14460
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14771
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06c6f18ec88a444c006ae3b45ed1ec87d2ab51f17755bea307",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

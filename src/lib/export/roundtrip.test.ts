@@ -105,6 +105,17 @@ describe("Word round trip", () => {
     expect((await readTaggedDocx(restyled)).items[1].text).toBe("# Access\n\n# Keys\n\nMFA for every account.");
   });
 
+  it("writes an answer's Heading 3 as TSI Heading 3 and reads it back, from Word's Heading 4 and down too (D-334)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, response_text: "## Access\n\n### Keys\n\nMFA for every account." }).run();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    expect(xml).toContain('<w:pStyle w:val="TSIHeading3"/>');
+    expect((await readTaggedDocx(buffer)).items[1].text).toBe("## Access\n\n### Keys\n\nMFA for every account.");
+    const deeper = await editInWord(buffer, [['<w:pStyle w:val="TSIHeading3"/>', '<w:pStyle w:val="Heading5"/>']]);
+    expect((await readTaggedDocx(deeper)).items[1].text).toBe("## Access\n\n### Keys\n\nMFA for every account.");
+  });
+
   it("writes an answer's tables and Lead into the working copy and reads them back, a table added in Word too (D-278)", async () => {
     const { db, rfp_id, q2 } = seed();
     const text = "[[style:lead]] Three clients.\n\n| Client name | ChristianaCare |\n| Contact | Inez *Tarrach* |\n\n| Role | Lead |\n|---|---|\n| Manager | Jennifer |\n| Analyst | Sam |";

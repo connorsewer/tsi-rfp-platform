@@ -101,9 +101,11 @@ describe("a graphic in an answer (D-233)", () => {
 
 describe("headings inside an answer (D-276)", () => {
   const md = "# Qualifications and Expertise\n\n## Healthcare Leadership Biographies\n\n**Angela Armstrong**\nTSI’s Angela Armstrong leads.";
-  it("reads '# ' and '## ' lines as headings, deeper marks as the smaller one, and leaves other #s as words", () => {
+  it("reads '# ', '## ' and '### ' lines as headings, deeper marks as Heading 3 (D-334), and leaves other #s as words", () => {
     expect(parseBlocks(md).map((b) => (b.type === "heading" ? `h${b.level}:${b.text}` : b.type))).toEqual(["h1:Qualifications and Expertise", "h2:Healthcare Leadership Biographies", "p", "p"]);
-    expect(headingOf("### Deeper")).toEqual({ type: "heading", level: 2, text: "Deeper" });
+    expect(headingOf("### Deeper")).toEqual({ type: "heading", level: 3, text: "Deeper" });
+    expect(headingOf("#### Deepest")).toEqual({ type: "heading", level: 3, text: "Deepest" });
+    expect(roundTrip("## Team\n\n### Angela Armstrong\n\nWords.")).toBe("## Team\n\n### Angela Armstrong\n\nWords.");
     expect(headingOf("#1 in the market")).toBeNull();
     expect(headingOf("# ")).toBeNull();
     expect(headingOf("Line with # inside")).toBeNull();

@@ -1,0 +1,73 @@
+{
+ "key": "794924a8d66f3fe46219035823883204",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f1d9c27285ab7aa006ae3b031cc7487d29ebe5e05fb54da78",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1d9c27285ab7aa006ae3b031cc7487d29ebe5e05fb54da78",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f1d9c27285ab7aa006ae3b031cc7487d29ebe5e05fb54da78",
+   "delta": "The **Information security** section is on Cedar Plains’ **Document** page. It has three drafted answers and one question with no answer, and it is not marked ready for review. [[/rfps/⟨id:11⟩/drafting/document]]\n\nA writer or super admin can mark the section ready for review on **Document**. I did not change its status. The page information does not show which control they use."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f1d9c27285ab7aa006ae3b031cc7487d29ebe5e05fb54da78",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1d9c27285ab7aa006ae3b031cc7487d29ebe5e05fb54da78",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10827,
+     "noCache": 3,
+     "cacheRead": 10630,
+     "cacheWrite": 194
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10827,
+     "input_tokens_details": {
+      "cache_write_tokens": 194,
+      "cached_tokens": 10630
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10938
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f1d9c27285ab7aa006ae3b030fcd487d2a2021e8a776353c0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

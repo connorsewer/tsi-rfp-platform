@@ -79,6 +79,9 @@ A requirement the two independent reads of the RFP disagree on: one read it as a
 The Requirements fields (D-305, Connor): a row's Type (Question to answer, Instruction, Lead-in, Boilerplate, Heading 1-4), its Requirement level (Mandatory, Scored, Requested, Informational, Unknown), its Answer type (narrative, table, file and so on) and its No. (the number the RFP gives it). The code keeps `kind`, `mandatory_level`, `response_type` and `source_label`.
 _Avoid_: Kind, How required, Required?, Response, Label (in the UI)
 
+**Lead**:
+An answer's first line set a little larger, in Word's TSI Lead style. Picked from the editor's Style menu, below Heading 3 (D-278, D-334). Different from a Lead-in.
+
 **Lead-in**:
 The RFP's own words between a heading and the first question under it, shown read only above that question in Draft and on an expert's link, labelled "From the RFP". Never answered, drafted from or exported (D-208). A row marked with the Lead-in kind ("The Contractor shall:") is different: it goes into the response word for word, once, above the bullets it introduces, and still is never answered or on the compliance matrix (D-221).
 _Avoid_: context, preamble

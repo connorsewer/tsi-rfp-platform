@@ -262,6 +262,7 @@ export async function brandedDocx(
       paragraphStyles: [
         { id: headingStyle(1).word, name: headingStyle(1).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 26, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } },
         { id: headingStyle(2).word, name: headingStyle(2).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 22, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 200, after: 120 }, keepNext: true } },
+        { id: headingStyle(3).word, name: headingStyle(3).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 21, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 160, after: 80 }, keepNext: true } },
         // D-278: an answer's opening line, as the templates' TSI Lead.
         { id: leadStyle.word, name: leadStyle.wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 24, color: DARK }, paragraph: { spacing: { after: 160 } } },
       ],
