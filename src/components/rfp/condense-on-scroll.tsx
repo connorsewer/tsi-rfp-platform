@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Once the work under the RFP header scrolls, the header folds to its name row, so
- * Draft shows answers instead of 250 px of frame. It opens again when every pane is back at the
+ * Draft shows answers instead of 250 px of frame. It opens again when that pane is back at the
  * top. Phones are left alone: there the whole frame scrolls and the header already scrolls away.
  * Folding only when the pane has room to spare keeps a short page from folding and unfolding as
  * its own height changes.
@@ -19,21 +19,46 @@ export function CondenseOnScroll({ className, children }: { className?: string; 
   useEffect(() => {
     const frame = ref.current?.parentElement;
     if (!frame) return;
-    // D-331: the panes scrolled down, each one. The header opens only once every one is back at the top: one pane back at
-    // the top while the detail or the page beside it is still scrolled would open it, push the list 56 px down between a
-    // press and its release, and lose the press.
-    const down = new Set<HTMLElement>();
+    // D-331: the header never folds or opens between a press and its release. It moves everything under it 56 px, so a
+    // release would land on something else and the press would be lost. A change asked for during a press waits for the
+    // release, and comes after its click.
+    let pressing = false;
+    let held: boolean | null = null;
+    const fold = (to: boolean) => {
+      if (pressing) held = to;
+      else setCondensed(to);
+    };
     const onScroll = (e: Event) => {
       const el = e.target;
       if (!(el instanceof HTMLElement) || el === frame) return;
-      if (el.scrollTop <= 4) down.delete(el);
-      else if (el.scrollTop > 32 && el.scrollHeight - el.clientHeight > 200) down.add(el);
-      // A pane that closed while scrolled (the detail) no longer holds the header folded.
-      for (const pane of down) if (!pane.isConnected) down.delete(pane);
-      setCondensed(down.size > 0);
+      if (el.scrollTop <= 4) fold(false);
+      else if (el.scrollTop > 32 && el.scrollHeight - el.clientHeight > 200) fold(true);
+    };
+    const onDown = () => {
+      pressing = true;
+      held = null;
+      // A fold asked for just before the press may not be drawn yet: keep the header as the person sees it.
+      setCondensed(!!ref.current?.hasAttribute("data-condensed"));
+    };
+    let later = 0;
+    const onUp = () => {
+      if (!pressing) return;
+      pressing = false;
+      const to = held;
+      held = null;
+      if (to !== null) later = window.setTimeout(() => setCondensed(to));
     };
     frame.addEventListener("scroll", onScroll, { capture: true, passive: true });
-    return () => frame.removeEventListener("scroll", onScroll, { capture: true });
+    frame.addEventListener("pointerdown", onDown, { capture: true, passive: true });
+    window.addEventListener("pointerup", onUp, { capture: true, passive: true });
+    window.addEventListener("pointercancel", onUp, { capture: true, passive: true });
+    return () => {
+      frame.removeEventListener("scroll", onScroll, { capture: true });
+      frame.removeEventListener("pointerdown", onDown, { capture: true });
+      window.removeEventListener("pointerup", onUp, { capture: true });
+      window.removeEventListener("pointercancel", onUp, { capture: true });
+      window.clearTimeout(later);
+    };
   }, []);
   useEffect(() => {
     // The header folds only from the @xl container width (36rem); below it a pane's scroll leaves the name in place.
