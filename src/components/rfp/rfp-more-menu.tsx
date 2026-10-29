@@ -23,6 +23,7 @@ import { stageGuideFor } from "@/lib/tour/hints";
 import { tourHref } from "@/lib/tour/steps";
 import { RfpDetailsDialog } from "./details-dialog";
 import { ExportItems, type ExportOffer } from "./export-menu";
+import { shown } from "@/lib/shell/shown";
 import { cn } from "@/lib/utils";
 
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
@@ -65,7 +66,7 @@ function foldedNow(): Folded {
   const head = document.querySelector('[data-tour="rfp-header"]');
   const hidden = (sel: string) => {
     const el = head?.querySelector(sel);
-    return !!el && !el.checkVisibility();
+    return !!el && !shown(el);
   };
   return { facts: hidden("[data-rfp-facts]"), rfp: hidden("[data-rfp-link]"), exports: hidden("[data-export]") };
 }
