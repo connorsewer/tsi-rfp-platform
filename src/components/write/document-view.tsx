@@ -14,7 +14,7 @@ import { DocumentEdit } from "@/components/write/document-edit";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { SectionHandOff } from "@/components/write/section-hand-off";
 import { cn } from "@/lib/utils";
-import { citedIds, stripMarkers } from "@/lib/write/citations";
+import { citedIds, stripMarkersKeepLines } from "@/lib/write/citations";
 import type { AboutNote, DocumentAnswer, DocumentHeading, DocumentNote, DocumentSection, NoteTone } from "@/lib/write/document";
 import { firstOpen } from "@/lib/write/document-start";
 import type { WriterBrief } from "@/lib/write/brief";
@@ -388,7 +388,7 @@ function Answer({
             <AnswerFigures requirementId={a.requirement_id} text={a.item.text} canWrite={canWrite && !print}>
               <AnswerBody
                 quiet
-                text={print ? stripMarkers(a.item.text) : a.item.text}
+                text={print ? stripMarkersKeepLines(a.item.text) : a.item.text}
                 responseItemId={a.item.response_item_id}
                 sourceSet={print ? null : a.item.sourceSet}
                 passages={a.item.passages}

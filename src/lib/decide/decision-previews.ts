@@ -45,7 +45,7 @@ const decisionVersions = (rfp_id: string, state: string, pkg: DecisionPackageRow
  */
 export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id: string | null }, revises: boolean): Preview {
   const rfp = rfpOf(db, i.rfp_id);
-  if (!rfp) return nope("That RFP isn't on file.");
+  if (!rfp) return nope("That RFP cannot be found.");
   const pkg = latestPackage(db, i.rfp_id);
   const final = decisionHistory(db, i.rfp_id)[0] ?? null;
   const named = i.decision_package_id?.trim() || null;
@@ -55,7 +55,7 @@ export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id
   if (revises) {
     if (!final) return nope("There's no decision to revise yet. Record one first.");
     if (canDecide(state)) return nope(`${quoted(label(final.decision))} leaves the RFP waiting on its pursue decision. Record the decision rather than revise it.`);
-    if (!canRevise(state)) return nope("The plan has started, so the decision can't be revised here. Close the RFP, or reopen it, from its details.");
+    if (!canRevise(state)) return nope("The plan has started, so the decision cannot be revised here. Close the RFP, or reopen it, from its details.");
   } else if (pkg ? !canDecide(state) : !!final || !canPassWithoutPackage(state)) {
     return nope(final ? inForce(final) : "No pursue decision is open on this RFP yet.");
   }
@@ -96,7 +96,7 @@ export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id
  */
 export function preDecisionPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = rfpOf(db, i.rfp_id);
-  if (!rfp) return nope("That RFP isn't on file.");
+  if (!rfp) return nope("That RFP cannot be found.");
   const auth = latestAuthorization(db, i.rfp_id);
   const final = decisionHistory(db, i.rfp_id)[0] ?? null;
   if (rfp.lifecycle_state !== "decision_pending") {

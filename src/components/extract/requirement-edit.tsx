@@ -389,7 +389,7 @@ export function SplitRow({ rfpId, row, split, unsplit, startOpen = false }: { rf
     setSecond(row.kind === "heading" ? "boilerplate" : own);
   };
   const go = () => {
-    if (at === null) return setError("Pick the word the second row starts with.");
+    if (at === null) return setError("Choose the word the second row starts with.");
     const a = partKind(first);
     const b = partKind(second);
     const fd = new FormData();

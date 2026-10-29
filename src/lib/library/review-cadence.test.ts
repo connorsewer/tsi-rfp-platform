@@ -69,7 +69,7 @@ describe("rechecks due", () => {
     const db = openDb(":memory:");
     const rates = item(db, "Rates", { domain_tags: ["pricing"], last_reviewed_at: "2026-03-01T00:00:00.000Z" });
     const [act] = openActs(db, DEMO_ACTOR_ID, NOW).filter((a) => a.kind === "recheck_library");
-    expect(act).toMatchObject({ title: "Recheck 1 library answer", objectLabel: "Library · 1 past due", formKind: "library_review" });
+    expect(act).toMatchObject({ title: "Recheck 1 library answer", objectLabel: "Library · 1 late", formKind: "library_review" });
     expect(libraryReviewQueue(db, act.id, DEMO_ACTOR_ID).items.map((i) => i.title)).toEqual(["Rates"]);
 
     expect(recordTrustDecisionCore(db, { content_item_id: rates.content_item_id, choice: "approve_trusted", note: "Rates checked for this year", actor_id: DEMO_ACTOR_ID }).ok).toBe(true);

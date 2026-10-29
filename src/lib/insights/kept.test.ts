@@ -161,30 +161,30 @@ describe("a table kept on Insights (D-191)", () => {
     expect(count("insight_tables")).toBe(before + TABLES_MAX - 1);
   });
 
-  it("says why it can't be shown now, in the page's own words, with nothing else", async () => {
+  it("says why it cannot be shown now, in the page's own words, with nothing else", async () => {
     const { page, views } = testPage();
     const id = await added("V", await drawn("V", { from: "/test/rows", list: "rows", columns: ["label"], limit: 4 }, views), views);
     const shown = async () => kept(await myTables(db, as("V"), { views }), id)!.shown;
 
     page.rows = 2;
-    expect(await shown()).toEqual({ ok: false, says: "Can't show this now: Test page has only 2 rows there, too few for a table." });
+    expect(await shown()).toEqual({ ok: false, says: "Cannot show this now: Test page has only 2 rows there, too few for a table." });
     page.rows = 6;
     page.writersOnly = true;
-    expect(await shown()).toEqual({ ok: false, says: `Can't show this now: ${sentence(REFUSALS.page_missing({ path: "/test/rows" }))}` });
+    expect(await shown()).toEqual({ ok: false, says: `Cannot show this now: ${sentence(REFUSALS.page_missing({ path: "/test/rows" }))}` });
     page.writersOnly = false;
     expect((await shown()).ok).toBe(true);
     // A table that emptied isn't added either.
     page.rows = 3;
     const late = await drawn("V", { from: "/test/rows", list: "rows", columns: ["label"], limit: 5 }, testPage().views);
-    expect(said(await addTable(db, as("V"), { turn_id: late.turn_id, call: late.call }, { views }))).toBe("That table wasn't added: its page can't show it now. Test page has only 3 rows there, too few for a table.");
+    expect(said(await addTable(db, as("V"), { turn_id: late.turn_id, call: late.call }, { views }))).toBe("That table wasn't added: its page cannot show it now. Test page has only 3 rows there, too few for a table.");
   });
 
   it("reads someone else's practice RFP as no page at all (D-132)", async () => {
     const from = `/rfps/${fx.rfps.PRACTICE}/requirements`;
     const id = db.insert(S.insight_tables).values({ actor_id: fx.people.W2.actor_id, title: "Requirements", block: "table", from_path: from, list: "rows", columns: ["label"], rfp_id: fx.rfps.PRACTICE }).returning().get().table_id;
-    expect(kept(await myTables(db, as("W2")), id)!.shown).toEqual({ ok: false, says: `Can't show this now: ${sentence(REFUSALS.page_missing({ path: from }))}` });
+    expect(kept(await myTables(db, as("W2")), id)!.shown).toEqual({ ok: false, says: `Cannot show this now: ${sentence(REFUSALS.page_missing({ path: from }))}` });
     const own = db.insert(S.insight_tables).values({ actor_id: fx.people.W1.actor_id, title: "Requirements", block: "table", from_path: from, list: "rows", columns: ["label"], rfp_id: fx.rfps.PRACTICE }).returning().get().table_id;
-    expect(kept(await myTables(db, as("W1")), own)!.shown).not.toEqual({ ok: false, says: `Can't show this now: ${sentence(REFUSALS.page_missing({ path: from }))}` });
+    expect(kept(await myTables(db, as("W1")), own)!.shown).not.toEqual({ ok: false, says: `Cannot show this now: ${sentence(REFUSALS.page_missing({ path: from }))}` });
   });
 });
 

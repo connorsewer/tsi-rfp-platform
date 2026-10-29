@@ -41,13 +41,13 @@ type CreateIn = z.output<typeof CreateInput>;
 function createShape(i: CreateIn): Omit<CrmCreateInput, "actor_id"> | string {
   if (!isId(i.crm_account_id) || !isId(i.crm_contact_id) || !isId(i.crm_owner_id) || !isId(i.crm_lead_id)) return "That isn't a CRM record.";
   const account = i.crm_account_id ? { id: i.crm_account_id } : i.new_account?.trim() ? { new: i.new_account.trim() } : null;
-  if (!account) return "Pick the CRM account, or name a new one.";
+  if (!account) return "Choose the CRM account, or name a new one.";
   const contact = i.crm_contact_id
     ? { id: i.crm_contact_id }
     : i.contact_last_name?.trim()
       ? { new: { first_name: i.contact_first_name?.trim() || null, last_name: i.contact_last_name.trim(), email: i.contact_email?.trim() || null } }
       : null;
-  if (!contact) return "Pick the contact, or give a new one a last name.";
+  if (!contact) return "Choose the contact, or give a new one a last name.";
   return { rfp_id: i.rfp_id, account, contact, owner_id: i.crm_owner_id ?? null, lead_id: i.crm_lead_id ?? null };
 }
 

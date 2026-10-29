@@ -22,3 +22,20 @@ export function placeInSentence(d: Shown): string {
 }
 
 export const isDestination = (v: unknown): v is AnswerDestination => (ANSWER_DESTINATION as readonly unknown[]).includes(v);
+
+type Placed = { value: Shown; from: string } | null | undefined;
+
+/** D-332 E-21: whether a row says its place. Rows that go to the page's usual place draw nothing; the norm line says it once. */
+export function placeShows<G extends Placed>(goes: G, usual: Shown = "word"): goes is NonNullable<G> {
+  // A File upload question says so in its answer type.
+  return !!goes && goes.from !== "file" && goes.value !== usual;
+}
+
+/** The place most question rows go: our Word response unless more of them go to one other place. */
+export function usualPlace(rows: ReadonlyArray<{ kind: string; goes: Placed }>): Shown {
+  const n = new Map<Shown, number>();
+  for (const r of rows) if (r.kind !== "heading" && r.goes && r.goes.from !== "file") n.set(r.goes.value, (n.get(r.goes.value) ?? 0) + 1);
+  let best: Shown = "word";
+  for (const [v, c] of n) if (c > (n.get(best) ?? 0)) best = v;
+  return best;
+}

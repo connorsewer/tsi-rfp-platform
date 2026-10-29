@@ -125,7 +125,7 @@ describe("Ask's tools", () => {
   });
 
   it("say how to fix a read of a page that isn't there", async () => {
-    expect(await run(tools.page_read, { path: "/nowhere" })).toMatchObject({ ok: false, error: "Signet can't read /nowhere yet.", fix: expect.stringContaining("/rfps/<rfp_id>/plan") });
+    expect(await run(tools.page_read, { path: "/nowhere" })).toMatchObject({ ok: false, error: "Signet cannot read /nowhere yet.", fix: expect.stringContaining("/rfps/<rfp_id>/plan") });
     expect(await run(tools.page_read, { path: `/rfps/${rfp.rfp_id}` })).toMatchObject({ ok: true, path: `/rfps/${rfp.rfp_id}` });
   });
 

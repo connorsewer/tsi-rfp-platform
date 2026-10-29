@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStaleBuild } from "./stale-build";
+import { isMissingAction, isStaleBuild, readBuild } from "./stale-build";
 
 describe("isStaleBuild", () => {
   it("knows a page left open across a deploy", () => {
@@ -13,5 +13,24 @@ describe("isStaleBuild", () => {
   it("leaves every other error alone", () => {
     expect(isStaleBuild({ name: "TypeError", message: "Cannot read properties of undefined" })).toBe(false);
     expect(isStaleBuild(null)).toBe(false);
+  });
+});
+
+describe("isMissingAction", () => {
+  it("knows the answer to a server action the build doesn't have", () => {
+    expect(isMissingAction(new Response(null, { status: 404, headers: { "x-nextjs-action-not-found": "1" } }))).toBe(true);
+    expect(isMissingAction(new Response(null, { status: 404 }))).toBe(false);
+    expect(isMissingAction(new Response("ok"))).toBe(false);
+  });
+});
+
+describe("readBuild", () => {
+  it("takes only a build id", () => {
+    expect(readBuild({ build: "Xk3_9-aZ" })).toBe("Xk3_9-aZ");
+    expect(readBuild({ build: "<html>" })).toBeNull();
+    expect(readBuild({ build: "" })).toBeNull();
+    expect(readBuild({})).toBeNull();
+    expect(readBuild(null)).toBeNull();
+    expect(readBuild("<!doctype html>")).toBeNull();
   });
 });

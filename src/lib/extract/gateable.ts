@@ -5,4 +5,4 @@
 export const GATEABLE_KINDS: readonly string[] = ["question", "instruction", "boilerplate"];
 
 /** Why a row of another kind can't be a gate. */
-export const NOT_GATEABLE = "A heading or a lead-in can't be a gate. Mark its kind first.";
+export const NOT_GATEABLE = "A heading or a lead-in cannot be a gate. Mark its kind first.";

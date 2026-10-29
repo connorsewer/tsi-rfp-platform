@@ -19,6 +19,7 @@ import { companyLabel, filterWords, isFiltered, NO_FILTER, scopeOf, type Insight
 import { leadershipInsights } from "./leadership";
 import { libraryInsights } from "./library";
 import { teamInsights } from "./team";
+import { passReasonLabel } from "@/lib/crm/pass-reasons";
 
 /**
  * Insights as Excel (D-327). Each card on a view is one sheet: the numbers the card draws, with a line on how
@@ -107,10 +108,10 @@ export function viewSheets(db: Db, view: ExportView, now = new Date(), f: Insigh
       },
       {
         key: "pass-reasons",
-        title: "Why bids are passed",
+        title: "Why bids were passed",
         how: "Passed RFPs, by the reason recorded with the decision.",
         columns: [{ header: "Reason" }, { header: "RFPs", kind: "number" }],
-        rows: d.funnel.pass_reasons.map((p) => [p.reason, p.count]),
+        rows: d.funnel.pass_reasons.map((p) => [passReasonLabel(p.reason), p.count]),
       },
       {
         key: "due",
@@ -133,7 +134,7 @@ export function viewSheets(db: Db, view: ExportView, now = new Date(), f: Insigh
         columns: [{ header: "Number" }, { header: "Value", kind: "number" }],
         rows: [
           ["Open tasks", d.open_tasks],
-          ["Overdue tasks", d.overdue_tasks],
+          ["Late tasks", d.overdue_tasks],
           ["Expert questions waiting", d.sme_waiting],
           ["Days the oldest question has waited", d.oldest_wait_days],
           ["Median days for an expert to reply", d.reply_median_days],

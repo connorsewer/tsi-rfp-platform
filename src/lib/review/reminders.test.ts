@@ -82,7 +82,8 @@ describe("D-304 expert reminders", () => {
     const q = ask(a.rfp_id, dani.person_id, "Do you encrypt data at rest?", -2 * HOUR);
     const viewer = { ids: ["nikki.parker"], keeper: false };
     const before = openActs(db, viewer, now);
-    expect(before.find((x) => x.id === `remind_expert:${dani.person_id}`)).toMatchObject({ title: "Remind Dani Smathers", group: "due_today", evidenceSummary: expect.stringMatching(/^A request you sent Dani Smathers is late\./) });
+    // D-332: late since this morning, so it sits in the Late group, as its words say.
+    expect(before.find((x) => x.id === `remind_expert:${dani.person_id}`)).toMatchObject({ title: "Remind Dani Smathers", group: "overdue", evidenceSummary: expect.stringMatching(/^A request you sent Dani Smathers is late\./) });
     expect(before.some((x) => x.id === `waiting_sme:${q.sme_question_id}`)).toBe(false);
     // Someone else still sees it waiting.
     expect(openActs(db, { ids: ["neil.brooks"], keeper: false }, now).some((x) => x.id === `waiting_sme:${q.sme_question_id}`)).toBe(true);

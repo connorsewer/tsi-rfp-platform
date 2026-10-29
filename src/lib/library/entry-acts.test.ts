@@ -100,7 +100,7 @@ describe("an entry's recheck date and cadence", () => {
   it("sets the next recheck date and the entry's own cadence, each as an event with both sides", () => {
     const { db, id } = seed({ trust_status: "approved_trusted", domain_tags: ["legal"], next_review_due_at: "2027-01-10T12:00:00.000Z" });
     const r = setEntryRecheck(db, { content_item_id: id, date: "2026-11-02", cadence: "quarterly", actor_id: "nikki.parker" });
-    expect(r).toMatchObject({ ok: true, message: "Next recheck date saved. Cadence saved." });
+    expect(r).toMatchObject({ ok: true, message: "Next recheck date saved. Schedule saved." });
     const item = itemOf(db, id);
     expect(item).toMatchObject({ next_review_due_at: "2026-11-02T12:00:00.000Z", review_cadence: "quarterly", trust_status: "approved_trusted" });
     expect((item.metadata as { set_in_app: Record<string, { by: string }> }).set_in_app).toMatchObject({ next_review_due_at: { by: "nikki.parker" }, review_cadence: { by: "nikki.parker" } });
@@ -110,7 +110,7 @@ describe("an entry's recheck date and cadence", () => {
 
   it("clears the cadence back to the policy's and leaves the date alone when it isn't given", () => {
     const { db, id } = seed({ trust_status: "approved_trusted", review_cadence: "monthly", next_review_due_at: "2026-10-01T12:00:00.000Z" });
-    expect(setEntryRecheck(db, { content_item_id: id, cadence: null, actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "Cadence back to the policy's." });
+    expect(setEntryRecheck(db, { content_item_id: id, cadence: null, actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "Schedule back to the policy's." });
     expect(itemOf(db, id)).toMatchObject({ review_cadence: null, next_review_due_at: "2026-10-01T12:00:00.000Z" });
     expect(eventsOf(db, "content.review_date_set")).toHaveLength(0);
     expect(eventsOf(db, "content.review_cadence_set")[0]).toMatchObject({ previous_state: "monthly", new_state: null });

@@ -1,3 +1,4 @@
+import { asksLive } from "./deadline-state";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import {
@@ -519,7 +520,8 @@ function measures(db: Db, frame: RfpFrame, spend: RfpOverview["spend"], now: Dat
         figure: n(counts.sme),
         of: null,
         label: counts.sme === 1 ? "Expert question open" : "Expert questions open",
-        sub: counts.sme && age !== null ? `oldest ${count(age, "day")}` : null,
+        // D-332: past the deadline an open question holds nothing up, so its age stops counting (as on Today).
+        sub: counts.sme && !asksLive(rfp, now) ? "the deadline has passed" : counts.sme && age !== null ? `oldest ${count(age, "day")}` : null,
         href: `${root}/review`,
         aria: `${count(counts.sme, "expert question")} open`,
       });

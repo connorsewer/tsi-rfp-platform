@@ -84,7 +84,7 @@ export function DeleteRecord({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this {what}?</AlertDialogTitle>
             <AlertDialogDescription>
-              <span className="font-semibold text-foreground">{name}</span> is erased for everyone and leaves every list, Insights count and AI read at once. It can&apos;t be undone. The history keeps a note of who deleted it and when.
+              <span className="font-semibold text-foreground">{name}</span> is erased for everyone and leaves every list, Insights count and AI read at once. It cannot be undone. The history keeps a note of who deleted it and when.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <form

@@ -11,7 +11,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToolbarAct } from "@/components/tsi/list-toolbar";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
-import { DESTINATION_WORDS } from "@/lib/extract/destination-words";
+import { DESTINATION_WORDS, placeShows, type Shown } from "@/lib/extract/destination-words";
 import type { RequirementView } from "@/lib/extract/requirements-view";
 import { count } from "@/lib/format/count";
 import { monthDay } from "@/lib/format/date";
@@ -72,10 +72,10 @@ function useRun(rfpId: string, place?: Act, unread?: Act, unconfirm?: Act) {
 }
 
 /** The row's marker on the list: Word is where an answer goes by default, so only a row going anywhere else says so. */
-export function PlaceMark({ goes }: { goes: RequirementView["goes"] }) {
-  // A File upload question says so in its answer type.
-  if (!goes || goes.from === "file" || goes.value === "word") return null;
-  return <span className={cn("shrink-0 text-meta @max-2xl:order-last @max-2xl:basis-full", goes.from === "suggested" ? "text-tertiary" : "text-muted-foreground")}>{DESTINATION_WORDS[goes.value]}</span>;
+/** On its own quiet line under the requirement at every width, so it never squeezes the words (D-332 E-21). */
+export function PlaceMark({ goes, usual = "word" }: { goes: RequirementView["goes"]; usual?: Shown }) {
+  if (!placeShows(goes, usual)) return null;
+  return <span className={cn("order-last shrink-0 basis-full text-meta", goes.from === "suggested" ? "text-tertiary" : "text-muted-foreground")}>{DESTINATION_WORDS[goes.value]}</span>;
 }
 
 /** Who placed it, or why the app suggests it, in one sentence under the place. */

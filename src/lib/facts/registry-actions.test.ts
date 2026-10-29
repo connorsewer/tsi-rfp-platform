@@ -58,7 +58,7 @@ describe("who keeps a fact", () => {
   it("refuses what the page refuses, and a change that changes nothing", async () => {
     const { db } = setup();
     const refused = async (input: Record<string, unknown>) => ((await preview("fact_set_owner", db, { fact_id: "headcount", ...input })) as { message: string }).message;
-    expect(await refused({ owner_id: "p-nobody" })).toBe("Pick an owner from the directory.");
+    expect(await refused({ owner_id: "p-nobody" })).toBe("Choose an owner from the directory.");
     expect(await refused({ owner_id: "p-walt", backup_id: "p-walt" })).toBe("The backup has to be someone other than the owner.");
     expect(await refused({ review_every_days: 3 })).toBe("Check it every 7 to 730 days.");
     expect(await refused({})).toBe("That is who keeps Employees now.");

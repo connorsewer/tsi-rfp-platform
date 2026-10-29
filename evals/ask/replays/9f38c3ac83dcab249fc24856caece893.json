@@ -1,0 +1,93 @@
+{
+ "key": "9f38c3ac83dcab249fc24856caece893",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f547cce2a91b4c1006ae3ad4b170487d2b9f273538acddf5f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f547cce2a91b4c1006ae3ad4b170487d2b9f273538acddf5f",
+     "reasoningEncryptedContent": "gAAAAABq461L-NPcEurhTgeNU6ZeSMI8B8F3JbMOZqJBF96pF41an0kWTtVDhvAo8u82U_4PpP0M-LUBLM6OSMXuVNvEpF6hWkku4_gnusvDWLIS5DENHS1-oyQlab3VC0iT1af0rh5KGgSF4XghVVnyvHFXExdCd4E82wTbwl1dRtbgtXlBjEbnI-x6pcB-f8UMbz87Akp9Rx2MCwsSaE0jMYsA9Ac2wwdf3mBpxfKB0NseLRzudR00tTkcuZjgGfrjigsAsrG4pIOKslgM_EGIq1MoDrkFquUHdJr8xT1MvikWhN-R4D1YBUI0q-dO9veDF1iFRwzrZchzGVQoviXigmBrBUfO-z_AOgHXVFbY5MQSZWLqT7nwgX20FHj18h34lVAcTTcexUhtqgF__CGjoBhcJt78FI4_BbcIrWL7buDN_INzsE6cA3meg3CEfgmwILfWcGecZ7kjPuJavHAw58tTe8RqaT82zKDk6Zz7c4fLOOUdawe2527-Duz6Cd-FTdr9ubctYDZFnZNjU7oe9aZyOF3uVE9VRniNuNnUBNGkia9PsH-u6w1GL9IbydOTKxnpjET0OWxVFnDQilc2YbXGUHPGNcpDFvKoYq9yT32d7JdNaC4LEyz7xd5k5qVzdYzswT39B4nUR1U2_nJKIERrx-abwKObb7cSBEbPF9CmeSxmX0Kpg1D70BlLUh3eOQeGN-y4uwtXEwF36GY3ansEmH0VeIkbtccJxM0D5wSpufx0FchtJP6lV6cGw7ZB2Y_pN5RkwP4SHc7dSgTLN-LvspnYrdAoVh6KYKPCQtfZVNAoKtk3-Qkj1kETzMdbKUVmYldutC96iHiflmF9Lh7VCD5rRNqoSFWYIxkG0lmSA-vVyOcwckhqJAMis7SedkieLsRE6I25a0UzicFhNxN3OaMuUDT9m_N7co8pRrqLscZqfc3gJuvSyereznzpHAkvVgtB2pPULGWk7eyvQahcLd6OkPTSwmzkTuPD1oDXc_s2p2Rs29jQTItimKFACKLdDX7nIoNBukF94vaFFNTMZzr4zYFFmosSmkAdBvvJ3nmgsKlpYD9SBOuHAJQV_hFiRE1tjBJ5-XsqwY0TiWIFNm-ZV0-fXthlT29c2vAwVozfFuQc1ywvOZwcKgObJIvPk4B5oe4ryJ9r6XbEOOyv_mMiO-HX0CkFzayd-dd48OJ2GwO58cyNxY-Z7838io6SsLt3"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f547cce2a91b4c1006ae3ad4b170487d2b9f273538acddf5f:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f547cce2a91b4c1006ae3ad4b170487d2b9f273538acddf5f",
+     "reasoningEncryptedContent": "gAAAAABq461LIim2MbNPD8Fn8o556oyju8661DlwgKjwLYJK-fKb2he3JjM3H-f04j8WYivgASinOb9NsMgOUw1IPTAcoLV54xiGTVm_QLiE8lEWU1kldBpW132TLwo9ansZYQ3WzyMwMbN1K5zI24IQONUNu2-ZbNCdMyEVs0FLMHfw8Ydo44JfvDE843j3q7YwsHS6U_LdMm1DJk51X6R935hnsihibMbXPCH-zHEgvd0kzJs1FMAXkgCPwPRN02CBqygtd9UQpZMRfFpgXsdr_AzPyzjvfgNB7hB4F9g-iQqPJ3bDsh2-XpNUYD8QIQc4Ce_ovXfzvGI775hYrQQLQ4vhYWbRhtSwVn-iqt4UWd_aG9Si1q8-uH_Tn97je-7pryWPbdnGQsI-d08JktwMXvff4BOOrYNznbi1xKL__OKuASoaRKHh3btclfGBYoYLBL7qq7qvTaHaein27_LecU-CvQjR_-ajVp5vNIGQxhMptu1nXlskTF9zqXlpcu7oTv2zpebmfycjsg0UFxW_mfauyacRpkooQ2F2q6RxODbPEZ74InqLvvrfG_-GMxNZPfOwk4ty5cERCb6P2ZeYq5GK9ca1nwgBmiMbVD1QSyhfhOeyFZHDJxom5qOLeq6Ia2Y5LS63JJSB07PYMO4NllEIFMei_LW6DhHqkTaWQEzWUBf07BmAhGFaZME3jQU8p5nbL9AUAvdrhmY0PfxgLz8kGoQgmDYqPGug5prTu948KwudWpFosWujWyyEGIIsX3xZVfQrHx2-GzWopGtdIvj9BbcYYdG1cWJzX_6lHTKjVjpLRVJAbhh-0hNRzyijLO7TvaeOSoadUp1CDv66YDvhLgFCwY29w_K3RlIltIkpPnsKCVtx7IghhvxE_1TiPFvxe8s3gudFB9-_MoF43gN1cpDslU5_MGLvz6Tl6X8lhDVwKghU5TISEhBvZ5GkFzXZNqfqriJkvtWNYIx6AiSPhAEvCEazu4lR-FhbOdz3m8xTd33VhlMiboyYpN0peFtdQBuGVAKilHwiG644_vVUXxrfUqrjnQiYRimmJd_JTgwlgK61_PTYmuqbrXbRNcxEF2KwvvUQMXMIiAtNR6R7RNVYS9jvaW5nxg_MPYroEQ1u5GnRQXgrfDpGo3TurwEi7JM6sK4kKjpKS2mAZ3iE4k8HAZzhjg0FbguHvs5jLe02if2Pl5cQiPiSUkIoxC-Cn6qtTstnqVhrBrK3YaFgdNcNjf3EkLmAl_JPXcxMmKpDjIRg7kgLdP8vVC6FfHFLCQ3zlvbgIIizsstMk7RDP9BbJmZfR6ebqkc4XEn5nULcWig8rW8TBRHFb7gsisMVxKpkY1NpderiaLH8DuVLEHP3nkR1RnZ69WRglAnaPNY3n2w0Nv_zPOu_X2xyunw5mPU3F16HzEN6M2Vi1ro1xRQX2t9YYBBD0REYpAhBs7nbrtI2MBK_jccgZbVs7iiint0qHn2H4mcsaag8p7BSAyOLBhjOHiPfII7WEo7UIYrOO5m928GJXGm-Yvvgfz6ehNaTETbmRTME_AQYQ-IPiNNQP-Ewu8supVkv1al1I9mD8vxIgQGh1OYXl81FXocWQ5ds-1fkjrk1YPtfRR27F0o-Mhz2622-r0r6UMzfOxkXnX9decKB3Zt_Q48D-rnvd0Vsy1SxxSKNNQlDrUVs-KthuQ=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_gxiX2QcOUkngpC88TTLaTdvS",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_gxiX2QcOUkngpC88TTLaTdvS",
+   "delta": "{\"words\":\"decide a proposed change from Word on Proposed changes accept reject edit\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_gxiX2QcOUkngpC88TTLaTdvS"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_gxiX2QcOUkngpC88TTLaTdvS",
+   "toolName": "app_help",
+   "input": "{\"words\":\"decide a proposed change from Word on Proposed changes accept reject edit\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f547cce2a91b4c1006ae3ad4b711c87d28e01da27a67fffef"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4628,
+     "noCache": 3,
+     "cacheRead": 4250,
+     "cacheWrite": 375
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 32,
+     "reasoning": 21
+    },
+    "raw": {
+     "input_tokens": 4628,
+     "input_tokens_details": {
+      "cache_write_tokens": 375,
+      "cached_tokens": 4250
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 21
+     },
+     "total_tokens": 4681
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f547cce2a91b4c1006ae3ad4a8f6887d28f7a17b0dc61cbd5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

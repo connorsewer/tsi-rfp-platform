@@ -19,7 +19,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/e
   const row = hiddenRfp(db, rfp_id, gate.me.actorId) ? undefined : db.select().from(word_pictures).where(eq(word_pictures.picture_id, picture_id)).get();
   if (!row || row.rfp_id !== rfp_id || row.document_import_id !== import_id) return text("That picture isn't from this upload.", 404);
   const file = await pictureBytes(db, row);
-  if (!file || (file.mime !== "image/png" && file.mime !== "image/jpeg")) return text("That picture can't be read from the uploaded file.", 404);
+  if (!file || (file.mime !== "image/png" && file.mime !== "image/jpeg")) return text("That picture cannot be read from the uploaded file.", 404);
   return new Response(new Uint8Array(file.bytes), {
     headers: { "Content-Type": file.mime, "Content-Length": String(file.bytes.length), "Content-Disposition": "inline", "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" },
   });

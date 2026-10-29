@@ -1,3 +1,4 @@
+import { LateMark } from "@/components/tsi/deadline-chip";
 import { timeOfDay } from "@/lib/format/date";
 import { PageHeader } from "@/components/tsi/page-header";
 import { SubNav } from "@/components/tsi/sub-nav";
@@ -69,11 +70,6 @@ function GroupCard({ label, count, children }: { label: string; count: number; c
   );
 }
 
-/** DESIGN.md rule 3: overdue and the person's own is the one filled blue chip; overdue work that isn't theirs stays a 600-weight word. */
-function OverdueChip() {
-  return <span className="inline-flex h-5 items-center rounded-xs bg-blue-600 px-1.5 text-label-xs font-medium text-on-you-chip">Overdue</span>;
-}
-
 /**
  * A row's "SGI RFP 26-26 · submission milestone is due Oct 22" line, wrapped part by part on a
  * narrow pane. Each part carries its own leading dot; the box clips the dot of a part that starts
@@ -100,8 +96,6 @@ export function QueueItem({ act, href, selected, mine = false, picked = true }: 
   const Icon = ACT_ICON[act.kind];
   const waiting = act.group === "waiting";
   const dueTip = act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined;
-  // Rule 7: the Overdue group says it once in its header. The chip marks only overdue work met outside that group.
-  const chip = mine && act.dueText === "Overdue" && act.group !== "overdue";
   return (
     <li>
       <QueueRow
@@ -122,9 +116,11 @@ export function QueueItem({ act, href, selected, mine = false, picked = true }: 
                 <Spinner className="size-3.5" />
                 Running
               </span>
-            ) : chip ? (
-              <Tip plain text={dueTip}><span><OverdueChip /></span></Tip>
-            ) : act.group === "overdue" && act.dueText === "Overdue" ? null : (
+            ) : act.late ? (
+              // D-332: the one late mark, with its days (they differ row to row, so the Late group's header can't say them).
+              // Blue when it is the person's own (rule 3).
+              <LateMark size="sm" words={act.dueText} mine={mine} tip={dueTip} />
+            ) : (
               <Tip plain text={dueTip}><span className={cn(act.dueNow && "font-semibold text-foreground")}>
                 {act.dueText}
               </span></Tip>

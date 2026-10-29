@@ -1,5 +1,6 @@
 "use client";
 
+import { LateMark } from "@/components/tsi/deadline-chip";
 import { Ellipsis, Flag, Plus, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
@@ -55,7 +56,7 @@ function useEscToCancel<T extends HTMLElement>(on: boolean, cancel: () => void) 
 
 /** What an edit still needs, in words, or null when it can save. */
 const needs = (title: string, day: string, what: string) =>
-  !title.trim() && !day ? `Name the ${what} and pick a date.` : !title.trim() ? `Name the ${what}.` : !day ? "Pick a date." : null;
+  !title.trim() && !day ? `Name the ${what} and pick a date.` : !title.trim() ? `Name the ${what}.` : !day ? "Choose a date." : null;
 
 /** One save at a time, with the result as a toast and a refresh when it landed. */
 function useSave() {
@@ -85,8 +86,11 @@ export interface PlanTask {
   title: string;
   due_at: string;
   removable: boolean;
-  /** Not complete or cancelled, and its due day has passed (worked out on the server, so the row renders the same on both sides). */
-  overdue?: boolean;
+  /**
+   * Not complete or cancelled, and its due day has passed: its late words ("Late 7 days"), worked out on the server so the
+   * row renders the same on both sides. Null when it isn't late, or when the card's count line already says every task is (rule 5).
+   */
+  late?: string | null;
 }
 
 /**
@@ -161,7 +165,7 @@ export function TaskRow({
           {/* Below 36rem the Due column drops; its date and overdue word come under the name, so a phone still says when. */}
           <div className="text-meta font-normal text-muted-foreground tabular-nums @xl:hidden">
             Due {plannedDay(task.due_at, zone)}
-            {task.overdue && <span className="font-semibold text-foreground"> · overdue</span>}
+            {task.late && <> · <LateMark size="sm" words={task.late} className="align-[-0.2em]" /></>}
           </div>
           {cells.under && <div className="-ml-1 font-normal @xl:hidden">{cells.under}</div>}
         </TableCell>
@@ -173,8 +177,8 @@ export function TaskRow({
         {editing ? null : (
           <>
             {plannedDay(task.due_at, zone)}
-            {/* Rule 8: an overdue word that isn't the person's own is a 600 word, never a chip. */}
-            {task.overdue && <span className="block text-meta font-semibold">Overdue</span>}
+            {/* D-332: the one late mark, under the date. */}
+            {task.late && <LateMark size="sm" words={task.late} className="mt-0.5 flex w-fit" />}
           </>
         )}
       </TableCell>
@@ -272,7 +276,10 @@ export interface PlanMilestone {
   status: string;
   source_deadline: boolean;
   roleText: string | null;
-  late: boolean;
+  /** Planned after the RFP's deadline. */
+  afterDeadline: boolean;
+  /** D-332: open and its day has gone by, as late words; null otherwise, or when the card says every milestone is. */
+  late: string | null;
 }
 
 /**
@@ -341,7 +348,8 @@ export function MilestoneRow({
           {m.title}
           {m.source_deadline && <span className="text-meta">Deadline</span>}
           {m.roleText && <span className="text-meta font-normal text-muted-foreground">{m.roleText}</span>}
-          {m.late && (
+          {m.late && <LateMark size="sm" words={m.late} className="font-medium" />}
+          {m.afterDeadline && (
             <span className="inline-flex items-center gap-1 text-meta font-normal text-muted-foreground">
               <TriangleAlert aria-hidden className="size-3" />
               Past the deadline

@@ -396,7 +396,7 @@ export function setTier(db: Db, input: SetTierInput): SetTierResult {
   const set_by = input.set_by?.trim();
   if (!set_by) throw new Error("Setting the tier needs the person setting it.");
   const rfp = loadRfp(db, input.rfp_id);
-  requireState(rfp, TIER_CHANGE_STATES, "Setting the tier on its own");
+  requireState(rfp, TIER_CHANGE_STATES, "Setting the tier by itself");
   if (rfp.support_tier === input.tier) throw new Error(`The tier is already ${input.tier.replace(/_/g, " ")}.`);
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
   return db.transaction(() => {

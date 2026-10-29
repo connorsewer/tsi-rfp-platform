@@ -64,7 +64,7 @@ function holder(db: Db, row: { owner_id: string | null; owner_role: string | nul
 
 export function drawPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = rfpRow(db, i.rfp_id);
-  if (!rfp) return nope("That RFP isn't on file.");
+  if (!rfp) return nope("That RFP cannot be found.");
   if (!(PLANNABLE_STATES as readonly string[]).includes(rfp.state)) return nope(`Only an RFP being pursued gets a plan. This one is at ${quoted(label(rfp.state))}.`);
   const job = latestStepJob(db, i.rfp_id, "plan");
   if (isJobLive(job)) return nope("The plan is already being drafted. It shows on Plan & assign when it's back.");
@@ -81,7 +81,7 @@ export function drawPreview(db: Db, i: { rfp_id: string }): Preview {
 
 export function sortPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = rfpRow(db, i.rfp_id);
-  if (!rfp) return nope("That RFP isn't on file.");
+  if (!rfp) return nope("That RFP cannot be found.");
   const unsorted = unsortedForms(db, i.rfp_id).map((a) => a.required_artifact_id);
   const stale = staleForms(db, i.rfp_id).map((a) => a.required_artifact_id);
   const n = new Set([...unsorted, ...stale]).size;
@@ -148,7 +148,7 @@ export function formUnmergePreview(db: Db, i: { rfp_id: string; required_artifac
   const r = unmergeOf(db, i);
   if (!r.ok) return nope(r.message);
   return {
-    says: `List ${quoted(r.row.name)} on its own, apart from ${quoted(r.keep.name)}`,
+    says: `List ${quoted(r.row.name)} separately from ${quoted(r.keep.name)}`,
     shows: { document: r.row.name, folded_into: r.keep.name },
     versions: { [`required_artifacts:${r.row.required_artifact_id}`]: digest(r.row.name, r.row.merged_into) },
     from: "buyer_file",
@@ -157,7 +157,7 @@ export function formUnmergePreview(db: Db, i: { rfp_id: string; required_artifac
 
 export function kickoffAnswersPreview(db: Db, i: { rfp_id: string; answers: Record<string, string> }): Preview {
   const rfp = rfpRow(db, i.rfp_id);
-  if (!rfp) return nope("That RFP isn't on file.");
+  if (!rfp) return nope("That RFP cannot be found.");
   const questions = kickoffQuestions(db);
   const items = questions.map((q) => ({ question: q.text, answer: (i.answers[q.id] ?? "").trim() }));
   const answered = items.filter((it) => it.answer).length;
@@ -214,11 +214,11 @@ export function taskStatusPreview(db: Db, i: { rfp_id: string; task_id: string; 
 }
 
 export function addTaskPreview(db: Db, i: { rfp_id: string; title: string; due: string }): Preview {
-  if (!rfpRow(db, i.rfp_id)) return nope("That RFP isn't on file.");
+  if (!rfpRow(db, i.rfp_id)) return nope("That RFP cannot be found.");
   const title = cleanTitle(i.title);
   if (typeof title !== "string") return nope(title.error);
   const due_at = planDay(i.due);
-  if (!due_at) return nope("Pick a due date, as YYYY-MM-DD.");
+  if (!due_at) return nope("Choose a due date, as YYYY-MM-DD.");
   const late = pastDeadline(db, i.rfp_id, due_at);
   if (late) return nope(late);
   return {
@@ -233,7 +233,7 @@ function edits(db: Db, rfp_id: string, row: { title: string; at: string }, i: { 
   const title = cleanTitle(i.title);
   if (typeof title !== "string") return { error: title.error };
   const day = planDay(i.day);
-  if (!day) return { error: `Pick a ${what}, as YYYY-MM-DD.` };
+  if (!day) return { error: `Choose a ${what}, as YYYY-MM-DD.` };
   // Only a moved day is checked: a date the model already wrote stays as it was.
   if (day.slice(0, 10) === plannedDate(row.at)) return { title, at: row.at };
   const late = pastDeadline(db, rfp_id, day);
@@ -309,7 +309,7 @@ export function milestoneStatusPreview(db: Db, i: { rfp_id: string; milestone_id
  */
 export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
-  if (!rfp) return nope("That RFP isn't on file.");
+  if (!rfp) return nope("That RFP cannot be found.");
   const t = tierAndPlan(db, rfp);
   const last = t.history[0];
   if (t.approved) return nope(last ? `Confirmed: ${label(last.assigned_tier).toLowerCase()} tier, recorded by ${actorName(last.assigned_by)}. The plan is the plan of record.` : "Confirmed. The plan is the plan of record.");
@@ -339,7 +339,7 @@ export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
 /** D-220. The tier on its own, after the plan: the card names what it is now and what it was suggested. */
 export function setTierPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
-  if (!rfp) return nope("That RFP isn't on file.");
+  if (!rfp) return nope("That RFP cannot be found.");
   const t = tierAndPlan(db, rfp);
   if (t.pursued) return nope("The tier is confirmed with the plan on Plan & assign. Confirm them together there.");
   if (!(TIER_CHANGE_STATES as readonly string[]).includes(rfp.lifecycle_state)) {

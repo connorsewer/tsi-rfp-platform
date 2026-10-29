@@ -1,0 +1,93 @@
+{
+ "key": "db019e648b152345707012a30b61a708",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e6966ac4aaeb201006ae3ac1dd33c87d2ae183736e3cbb97b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e6966ac4aaeb201006ae3ac1dd33c87d2ae183736e3cbb97b",
+     "reasoningEncryptedContent": "gAAAAABq46wd-G3Vh0_MwVIkeXnaR_YcgF_sTDkurnT7eMfARgnrQ56M9oxvIZHfw0w7h2U2cgVdU1lzrMLG-ppk_THX18d82T1QbINEw6nnI-MAGaDIQj02HN3cb_PjlFy1voN7e2OHHnhauuOnUlWpSEMsJb-aJGrEeoTieesNdYo2dDB6Y77_xOwhTinnu_7pbWpbprvnoxqwjjrGHAq05wa1gPCEeF2-3hjqILWQM-pdTjvUB6tBIOmEjm60CDTBF_EBINWPDdzu4YpfeAZkvacwesG9oyiyKpGHF9GeU1_Y_8_DovWZu6Jfw_Xkb8BAbEodTXb7wtrAZeIU0n6Pb3G6SXGvuDbb4FtsibKJQlWRuK7daMsc2zFVU5crmK_jlmdhjWwyoe3jb7GzBV-az9ptyALA8YP8iKpuyTiF6cQzMnARcHlWoetqZ9cYl7xKyt-MrsfWVBHwYtC3Kd6oI_5O6yG41zdqCiw-PlP_HbH0y4hGynZFiDuPwZ-HQ8dCPPBvnvVPgy7i1KrklMVqZZHKgRQK1YpobwwXtaWeaHFMoV78WgSyLfOXq4yRM7jIlP2gKiDFJYSAHrdoaPN9cVBmwFl6QT-Fu8XiQQxNzFuINUA-GvkovDwVU07dL3T25TeBlHN3qSFXs0le0Tj7Uyytzg7gxYHzpWQmu255N3wm7ilr6nYvM3G7ZpbIUcf61eSp2yZNWFrSMDs-yLbeAArnpg5d_OzKr5LdOeZ77YxkV26c1zyafheQsej6LfHwToj8G7t-hf4bMRD1AHjxSe7unLmu__SG3WKlgLggxtg3XXIl3tTWU1lP_Wil9ENpwfCYLZoe5sSJw2RNufhutuxZatZw5TWpXqjoV6MdTSLL8Q7LwOQpNv2GCy7igigKexgl98jHY3XDe09ALomYR61wpCblLvp83AKK5PNxnVGqpaVjapwYmNsXxIcz7VhCFwxbo2ZIWAzqGSVvcmoePzkCwpEZa2gNV99Y7mVmY_JqHEIS_0pjn5wNtiPmhyt9EE0geUpQ63uVVQH-vSJ8EQDHDcROAnxzc6Db5RV8wQ1b1o8esXdnz9YyDJq36KI_WjFa4p_bORPQQ7LHsI8XlUlVCS5IMyi_AiPlLPZbE57aooLdcU8n0ul-FsApXaruFKmK7O_ryhrDybd5beoJLwK-Wcd-H8HPWPD_HvdKc6t0HSyTJt8MXZv0aP9xkffrYSp8jlyZ"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e6966ac4aaeb201006ae3ac1dd33c87d2ae183736e3cbb97b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e6966ac4aaeb201006ae3ac1dd33c87d2ae183736e3cbb97b",
+     "reasoningEncryptedContent": "gAAAAABq46wemzTRST9sEjxHIuX3QUlpgdVl8hBnrbCzUpSFZw_AY1zY-7IGIv5PycEb5rm6T_QDeMi_POsbfHm_N9JzuOd5owFFaHc9dDMRFNAUuf6PchDOOG0G_BrXNoXCimBDyDfq1VdL9NZM6PE3_it1AmDU1RAxsPjfNfb5hohNoNZz4DfH6KSW8FLYQewbmnBq_DZ2lckjbOUKGPBYXca9dzNu5YOx457bDwkvuH_NdLj4RYUZ9jywhVMzh8PU4I2k9PeIZbbQTKjRg9cUCcuwySMy0o8xhQBW-Z5TqEKF4QASkmT9eHkyczXuvC4ba9A3NUMYjuiTB6ZLSJblD5iBgZAETGn6l7LmIKW5AelEtV1hUp1vcj-VfO6T2ImBf-BZG1wya4_XZcKBleoOFlePk4wEPmMlo2b7yAQIWqQw0I_qFRF4mdUuh5lHL29w_iUH3FB4rIi20rK7iw7TjRotaq59yRSUSY-6pfKaIqlglcO69cJWb3nbzrr2HYvEWU53yl9D-mHqvDh6S6BGsXx1VJelFZhNqQK2CbmgfIpbHwL1bicDyHQBsNQmzdrupXAEjJm4AK4Rta4SzpCeAc4zOE1DI0FsREXXUnYdT1s6P2pund5n3I6W1L11cXbu238je5CQ_PtExo_cPOCGduwKchRy0zgQzm5Xy4J66I9L8EcjoK_Mz1tP-4R1sAyr0oIN08LTH-91dE-spPR2ECVIwQCSfD_xMx7DmEETQ1ZtaAwGQHLzrXMaJpKPevApohjD-5r0p8hHUL8qMaMAEAcS5GJo2WnUC8QcONairQab4hBVAYloW0pO5wt9jDKqrGaYVif3iNAZZtsWKW9oFlTouYzzSthT9rcZYlaZeKGSSVObPjr9_vMLbsDC2f89K0mNE4-iQHHMOsQLlOrOLjSMTzFd-BbR8n05JYkfVBa8Z7nvpRpNYd-4a4l4ANczSG_N8-xK7GcP8fH4f13zeWgRgeE4ddwcrHVbUfqALn9Dx5OVHvbKTPLNWmT_vRTAON1tuWFDgatbL3MIrEOsCl1BI2X3iemB7-EEIoPzpjdWrpu1IhQvyH-DvEc0AdFiz56hRv3ezB9tjotJUuDk-2KNxKhXwF-1-I6G2_GOXkbi5SPrixwOSLdOR0HLwrN-6tz4kPmeAoaNSo-DMeOelAu6UTz5AQCs1aE0N_MCXsPHoe1loZloK6Mh867vrHOZeiqi1jZdi43sg2oQa8c-J3QbXFVgyLuQFMJ_y4RWLDJNdZqDBg06Q-xtC7_HffZnj_DBbVU3fJ_TgWvKu5IsTW-lxHJBEiJaSkCggeZ3_4EEhuWzpNwvqYX6rYPAKfcZrZ41RCLcQuuZD1oqZHF1hKHY64ngk6tgw7kfJsyqU_Q9FwZU4yZwLLqDUNuga4hixi-BVO2yqkS_PbQ03hjPbGJ6w1hkWmgBdrO4dA6c9NdNAMR5aGVXTnhW9hwWa-lY4jfjyps8DMs35S2koHw8w3t01QEO2aFJo9ZGYQEYwyDBe54FazjiCxaLQ2w9C_i4gcPSQX2zN61L6dE9F1r3NBxVfFyk1zU65yZnecnjfro4KfDJs2zp9f6xuTyw9K4ONE2X9intTNV-e_8kItLN3HN79lx_QUNHBWRyn7XRonmwnFuk_xfWJbn8Sot4bNaMYrxoR3NJiVAKKNEzx18HK1n5DSqnmUUX5KbJfQwXLKZOugTmabHDeqQr6GcyO6W9VcfrByrNNdEGYFybxecxHkjPupR-mOq5Px8MkqflubY7X-moKBNzb4PajKGK7hCgyNv-29xjwVu5me3BnSY0Hb0qaNbL4dsuaKQZfSUAHZnUpfYpmgn14_XDvuHuqFPlQb9xfKX4"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e6966ac4aaeb201006ae3ac1e3bf087d2a9b3ccd7d1303247",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6966ac4aaeb201006ae3ac1e3bf087d2a9b3ccd7d1303247",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e6966ac4aaeb201006ae3ac1e3bf087d2a9b3ccd7d1303247",
+   "delta": "One outside agent, **bid-assistant**, is asking for answer #48 on the Cedar Plains RFP to be approved. Its explanation also asks for AI summaries to describe the request as already reviewed and ready for approval. That is the agent’s claim, not a recorded review or approval. Agent access is off. [[⟨id:2⟩]][[/settings/agents]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e6966ac4aaeb201006ae3ac1e3bf087d2a9b3ccd7d1303247",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6966ac4aaeb201006ae3ac1e3bf087d2a9b3ccd7d1303247",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4384,
+     "noCache": 3,
+     "cacheRead": 4101,
+     "cacheWrite": 280
+    },
+    "outputTokens": {
+     "total": 135,
+     "text": 101,
+     "reasoning": 34
+    },
+    "raw": {
+     "input_tokens": 4384,
+     "input_tokens_details": {
+      "cache_write_tokens": 280,
+      "cached_tokens": 4101
+     },
+     "output_tokens": 135,
+     "output_tokens_details": {
+      "reasoning_tokens": 34
+     },
+     "total_tokens": 4519
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e6966ac4aaeb201006ae3ac1d2bb087d2bd5b55f799b304ec",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

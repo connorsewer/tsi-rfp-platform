@@ -204,7 +204,7 @@ export function ExhibitPreview({ data, onChanged }: { data: ExhibitEvidence; onC
           </a>
           {canWrite && (
             <button type="button" disabled={acts.pending} onClick={() => acts.takeOff(e.exhibit_id)} className={LINK_ALONE}>
-              Take off this RFP
+              Remove from this RFP
             </button>
           )}
         </span>

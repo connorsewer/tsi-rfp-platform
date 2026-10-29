@@ -44,8 +44,8 @@ export function correctPackageItem(db: Db, input: CorrectionInput): CorrectionRe
   const item = db.select().from(package_items).where(eq(package_items.package_item_id, input.package_item_id)).get();
   if (!item || item.rfp_id !== input.rfp_id) return { ok: false, message: "That file is gone. Reload and try again." };
   // The model's type is free text, so the value already on the file is always allowed to stay.
-  if (!(DOCUMENT_TYPES as readonly string[]).includes(input.document_type) && input.document_type !== item.document_type) return { ok: false, message: "Pick a document type." };
-  if (!(VERSION_STATUS as readonly string[]).includes(input.version_status)) return { ok: false, message: "Pick a version." };
+  if (!(DOCUMENT_TYPES as readonly string[]).includes(input.document_type) && input.document_type !== item.document_type) return { ok: false, message: "Choose a document type." };
+  if (!(VERSION_STATUS as readonly string[]).includes(input.version_status)) return { ok: false, message: "Choose a version." };
 
   const next = {
     document_type: input.document_type,

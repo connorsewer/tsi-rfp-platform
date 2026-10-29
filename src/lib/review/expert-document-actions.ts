@@ -84,7 +84,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
     person: [],
     preview: (i, { db }) => {
       const target = targetOf(i);
-      if (!target) return refuse("invalid_input", "Pick a file or a heading, not both.");
+      if (!target) return refuse("invalid_input", "Choose a file or a heading, not both.");
       const planned = planDocumentSend(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id });
       if (!planned.ok) return refuse("invalid_input", planned.message);
       const s = sendSummary(planned.plan, i.others ?? "add", i.ask_kind ?? "answer_and_confirm");
@@ -102,7 +102,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: async (i, { db, principal }) => {
       const target = targetOf(i);
-      if (!target) return { ok: false, message: "Pick a file or a heading, not both." };
+      if (!target) return { ok: false, message: "Choose a file or a heading, not both." };
       const sent = sendDocument(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id, actor_id: principal.actor_id, others: i.others ?? "add", ask_kind: i.ask_kind ?? "answer_and_confirm", due: i.due });
       if (!sent.ok) return { ok: false, message: sent.message };
       const r = sent.result;

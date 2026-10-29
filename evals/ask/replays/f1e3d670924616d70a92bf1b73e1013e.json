@@ -1,0 +1,93 @@
+{
+ "key": "f1e3d670924616d70a92bf1b73e1013e",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0dff093ffe09154a006ae3b3edc6b887d2a5aadaeed570cfe3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0dff093ffe09154a006ae3b3edc6b887d2a5aadaeed570cfe3",
+     "reasoningEncryptedContent": "gAAAAABq47Pt0zhXLKJnFNWqIuOBhaWBts9jtwIGcL9VKY6fGEoTrpNtr7WieguQFx7_oFi7oa9Azahjh79C05Xz6wNwrGZgZWH3coJUoYvIbg2DGFjmM5ewfOAuVSadgDFsl6SllDFofw9Xo5KGX0Po76U9iqoLynWeW2BSGqYkG69dxFvSeoEuxxROKlKZCmXLs-kljlCOCMKYX_xKYCwjKYSHtfJu3Ut0BC3ggPhCBHRtqd1mCn4CcgoxElE7Y4OynEdTU_23_RyU5E-IBYBmIzikBmFmRqmfjlbKfojJXiI_z_TqARBDcLUqUNBbchk4BHiy3tdjTntNx4R6-8dkf8r-maZOAslWKt47iWL3pdnr2DlmtZBmsnHx87hE755LKFeLi2uWyb5b7cqqQ3JP6XBBfhZkFvsGviNGJ48-Fhz8OUNOIYQuzJewUVDJY4G4PFpa1e6Sjyvz66Ysn4YxlNHbXdWPr3zzzI-Pk1KO26Ys8BM2DWbK8aWEkpvhqG6NHwSzgSu_jgNJ4_GevLmu8UcohPhqOW4dOKULm0TuUjG62_c1SNkpo5tpR9MaXKZ3uQrzOdKxyh29uq9JBi3csRQ7gHf1vkAWC38UP8VSC9M7dEwSvC8r5ekzSK_xakyrudhb-KL6u-InILdKx5n6pXtMFU3MtgliO2ZDEYQF9IyC_ofHLdaJVgRqd2fEHE16n4nv_LKcGMziNVp-YrQpfJVwENG5jK4wCVZnesV3-r6JOuSUnQkTFDAS57J2v5UO2FZMpo2lJZjqjgBBwEEl0o9CoUUBW2sakaCKkayV_X6fzzL0bpxqCY5R4s4gq2JuVw3esMGFRxX3Yp7zQDY5v7RkBG1DcoP632Hq-_kd4_QR1t1SIK4PTpyhIJt-oLoVWbC-y7BDQwBt5ddRLZ-_YhOsbAjjdRpgGi0p3Stuj6D4iBNmePxzZBv2aNUhkCZ4sQ2kiBJIq7Nj7ueyzQ9xgtVnJ1aHdFOul3pYHAt86qTupz2UUM6gRiSD4l-WLkE2PAQDVk2KTANsMeXKYO75KUJ3D0MneIvTFARqptodVv9VImu6sBouN_REQCWV4OgzoEV0px5ieYmJqJmS6oH51DjqQRMzzl2xy-3CbWhUtztQw7IXea5q_rN9uHakKcmtFOq26-7CqMLKRLbkijV09aaI75IU6ZBcSxbsOHzDpEq2jXpRjcto9pmlaO9LZcu7MAOZZace"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0dff093ffe09154a006ae3b3edc6b887d2a5aadaeed570cfe3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0dff093ffe09154a006ae3b3edc6b887d2a5aadaeed570cfe3",
+     "reasoningEncryptedContent": "gAAAAABq47PuCIuqlZSoQMA4IDEmnd9aSWYsxmoPNE7EyyCjCjTSDwXQF-rjK7ng8nvJBWRCN3nbO3JFZ7xLUsEoNMc-EE5PX-VA6MM6xv4Uxh4OfxSFMfKFiLEiz68o5IeGrDc1Qji7vVr3lykF7yp_lzP9fxa0Nc-nDxxgcgKSqTnHKpmiwoBFRRIvsOgySGxixVoM2Uzupva70S8MfFh6jGuNMK7JXnwaNmq3u9Apdrn-hTovPYhAet6Li2r4LmeXPp8Pcyabv2SX2QjrACxXacBR6xGPA5pJbncIvuar0H5nS-AOImkO9eQV7buagWYSDO7PWwhP0coL8AFZsv8aCiLhXaqXWPdFcEiVwGxmpOvCsbKISfgzBTA0z4T8hhCvS_Gzupgkk3FAzmmcniMQthqLVl8FB7VqFjVRCGsi6EC9LKfVhDyHHhJtVCvGVsVadeY9crzz0pkw8U3ld7W-X5KY4iKDAGQnpZYf0mL3erxFjdpAp0oBXlrXoC5cCrgD_xbYgSq-UkVom9N26dOKmnCTYLHtDBFV72zPd68SszVqJhr0LPcEHmXZrA9mIoVYg1Ixus1Pmu6pdpnqE6jCIb5rXO4wWC05-mj1hIgQ5BqxmVbKv8xMEKqcBL9ScidY0jkNQJSxJh8JQtnVtCFsyYB4vHOUfViBYuryOTFJMT5Wn9EMm-XcozpCziwE2x3RMGtMHr_nKzGv-d81py1DIx2wNagCZ0vM8yC5w58Bx1w2k-0DIVrBqAK_-X6F2ljCvPBcGU6UzlSZSzwx7zvXgtrllQ1hPjntfk80V-0i9MgC4ZUtvC1qdrhlgwEBRAYlqhbsKFLBP-QEORHemCt4GDLthmEOIbBB65AAeOUv_ocR4Ym95PxvlJnFffsqazxC9d55OfwjtEF1u4YqeqynwBlBf0IW2nplwYeVSVYZBQvq6LLOIwSxGrlYasQg6zJHXSPyxalXit8XlTm2-z8zEVgiiBoFgnwMtmUg-W8tmIsVpiyi3tETjtl3ygMkBacmBfl2qDLJ5fA0mgsHXsxs7bB3vFMKSl2VN4F0E8P-BGgQPVHXlksvqwWs5pFHynMMU-6khX11ll2YX4b51T3a6yyaRtQqKvTKtV8BhSFGuzDE1viGAAQb30wptfzrTmk___AytFMtx85kiFLHG4t_2Daf3ipXkR0XtO6nsm6h-NsZp83NuJnBCvAfDb4LLyG6hcNQxPf-Gvc9d_4umZvz0Kjodu5wHS-UPqIV8t_CApAMkyzsViwufeTJdKp1VoPViBzmtgW4Fz4M3VC6luTC8D41Nks9i7-EooQOeIkesrQukLJRX1bPLK7uQHjujQS_kOLzmEPOcp1sTMOIleCLJGfmN_4J0o7gv6hQY94t5P12icGfr93stdOtjKk9qUImx4kTAoYyqp4J_DotPTPcPzDAqqhaNUIIZ9Hk_uBvywJVETeYlS0skDZDwGq-rtkS3jw9X70W90R6euctZtevyfK7YwhSvp4CqvCB4BujMxaOyYoddW86XMLSWNhRkLPYI8byUfE2EBS2hpEoXZOFDBYqoqAmnETWFvn_X6pKvm049a1kT9m_sc_PRqQ93lmNE7blbuRsQjgr9XqVqs8Nwg16NdJjSrzhwkJ6PEr8EHVgWcWADOFgvVJpjWPVITk3gSOVCyXX0jQdkuDRO32fZvHG03uTIiArxLM5Sbf5pxA0g_i556DCjHOgqfVK0u_BYedm4OEncfNgugqQzhZa_vqI8JCsPZOYE1F6pZRSPE74X2pdPNY="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_DBA9RvpaFw09pQMhvxeCVagf",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_DBA9RvpaFw09pQMhvxeCVagf",
+   "delta": "{\"words\":\"close RFP by hand withdrawn\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_DBA9RvpaFw09pQMhvxeCVagf"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_DBA9RvpaFw09pQMhvxeCVagf",
+   "toolName": "app_help",
+   "input": "{\"words\":\"close RFP by hand withdrawn\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0dff093ffe09154a006ae3b3ee375487d2914af0bd3b3ade61"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7032,
+     "noCache": 3,
+     "cacheRead": 6172,
+     "cacheWrite": 857
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 25,
+     "reasoning": 28
+    },
+    "raw": {
+     "input_tokens": 7032,
+     "input_tokens_details": {
+      "cache_write_tokens": 857,
+      "cached_tokens": 6172
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 28
+     },
+     "total_tokens": 7085
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dff093ffe09154a006ae3b3ed2c2c87d29502aff92cfe3a56",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

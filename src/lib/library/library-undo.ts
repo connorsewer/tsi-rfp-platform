@@ -77,7 +77,7 @@ const reverseRetag: Reverser = (db, e, by) => {
   if (!item) return gone(e);
   const m = meta(e) as { field?: string; before?: string[]; after?: string[]; set_in_app_before?: unknown };
   const field = m.field;
-  if (!field || !Array.isArray(m.before) || !Array.isArray(m.after)) return stays(`${named(e)} can't be checked against what was changed, so it stays.`);
+  if (!field || !Array.isArray(m.before) || !Array.isArray(m.after)) return stays(`${named(e)} cannot be checked against what was changed, so it stays.`);
   const now = field === "content_type" ? [item.content_type] : (item[field as TagColumn] ?? []);
   if (canonical(now) !== canonical(m.after)) return changed(e, TAG_WORDS[field] ?? "The tags of");
   const value = field === "content_type" ? m.before[0] : m.before;
@@ -146,7 +146,7 @@ const reverseRestricted: Reverser = (db, e, by) => {
   const item = entryOf(db, e);
   if (!item) return gone(e);
   const m = meta(e) as { before?: unknown; after?: unknown; marks_before?: Marks; marks_after?: Marks };
-  if (!m.marks_before || !m.marks_after) return stays(`${named(e)} can't be checked against what was changed, so it stays.`);
+  if (!m.marks_before || !m.marks_after) return stays(`${named(e)} cannot be checked against what was changed, so it stays.`);
   const current = item.metadata as Meta;
   if (canonical({ restricted: current.restricted ?? null, restricted_lifted: current.restricted_lifted ?? null }) !== canonical(m.marks_after)) return changed(e, "Whether it's restricted,");
   const { restricted: _r, restricted_lifted: _l, ...rest } = current;
@@ -172,7 +172,7 @@ const reverseOneClient: Reverser = (db, e, by) => {
   const item = entryOf(db, e);
   if (!item) return gone(e);
   const m = meta(e) as { mark_before?: unknown; mark_after?: unknown };
-  if (!("mark_before" in m) || !("mark_after" in m)) return stays(`${named(e)} can't be checked against what was changed, so it stays.`);
+  if (!("mark_before" in m) || !("mark_after" in m)) return stays(`${named(e)} cannot be checked against what was changed, so it stays.`);
   const current = item.metadata as Meta;
   if (canonical(current.one_client ?? null) !== canonical(m.mark_after ?? null)) return changed(e, "Whether it reads as written for one client,");
   const { one_client: _o, ...rest } = current;
@@ -194,7 +194,7 @@ const reverseDocumentDetails: Reverser = (db, e, by) => {
   const item = entryOf(db, e);
   if (!item) return gone(e);
   const m = meta(e) as { before?: DocumentSide; after?: DocumentSide; changed?: string[] };
-  if (!m.before || !m.after) return stays(`${named(e)} can't be checked against what was changed, so it stays.`);
+  if (!m.before || !m.after) return stays(`${named(e)} cannot be checked against what was changed, so it stays.`);
   // Everything the save set, marks included, must still read as it left it.
   if (canonical(sideNow(item)) !== canonical(m.after)) return changed(e, "The details of");
   db.update(content_items).set(documentRowFor(item, m.before)).where(eq(content_items.content_item_id, item.content_item_id)).run();
@@ -253,7 +253,7 @@ const reverseSave: Reverser = (db, e, by) => {
   if (!item) return gone(e);
   const m = meta(e) as Saved;
   const saved = m.entry_save;
-  if (!saved || typeof m.version !== "number") return stays(`${named(e)} can't be checked against what was saved, so it stays.`);
+  if (!saved || typeof m.version !== "number") return stays(`${named(e)} cannot be checked against what was saved, so it stays.`);
   const demotion = db
     .select()
     .from(workflow_events)

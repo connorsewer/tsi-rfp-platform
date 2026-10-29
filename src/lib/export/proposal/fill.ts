@@ -633,7 +633,7 @@ const isInstruction = (b: Block) => b.kind === "p" && styleOf(b.xml) === STYLE.i
 
 function indexOrThrow(blocks: Block[], test: (b: Block) => boolean, what: string, from = 0): number {
   const i = blocks.findIndex((b, j) => j >= from && test(b));
-  if (i < 0) throw new Error(`This template has no ${what}, so it can't be filled. Check it still follows the TSI template layout.`);
+  if (i < 0) throw new Error(`This template has no ${what}, so it cannot be filled. Check it still follows the TSI template layout.`);
   return i;
 }
 

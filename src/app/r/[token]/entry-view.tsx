@@ -15,7 +15,7 @@ import { sameStanding, trustLine, usualTrust } from "@/lib/review/source-trust";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { encode } from "@/components/tsi/governance-map";
-import { stripMarkers } from "@/components/write/citations";
+import { stripMarkers, stripMarkersKeepLines } from "@/components/write/citations";
 import { ReviewLinkForm } from "@/components/review-link/review-form";
 import { ExpertAnswerForm } from "@/components/review-link/expert-answer-form";
 import type { Db } from "@/lib/domain/db";
@@ -591,7 +591,7 @@ function ExpertQuestion({
             Our answer so far (version {p.draft.version})
           </summary>
           <div className="flex flex-col gap-4 border-t border-divider p-4 font-reading text-reading text-pretty">
-            <RichBlocks text={stripMarkers(p.draft.text)} blockClassName="" />
+            <RichBlocks text={stripMarkersKeepLines(p.draft.text)} blockClassName="" />
           </div>
         </details>
       )}
@@ -599,7 +599,7 @@ function ExpertQuestion({
       {!done && (
         // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
         <ReplyBar
-          line={p.question.gate ? "Can TSI meet this? Pick one, then say why if it's a no." : "Answer in your own words; a sentence or two is plenty."}
+          line={p.question.gate ? "Can TSI meet this? Choose one, then say why if it's a no." : "Answer in your own words; a sentence or two is plenty."}
           act="Answer"
           title={`Your reply to ${firstName(requester)}`}
         >

@@ -74,7 +74,7 @@ const BASICS: TourStep[] = [
   {
     path: "/people",
     title: "People",
-    body: "The experts behind each subject, with a backup for each. What the library can't answer goes to them as a question.",
+    body: "The experts behind each subject, with a backup for each. What the library cannot answer goes to them as a question.",
     anchor: "main h1",
   },
   {
@@ -239,7 +239,7 @@ const TODAY: TourStep[] = [
   {
     path: "/today",
     title: "Your queue",
-    body: "Every act waiting on you, grouped Overdue, Due today, This week, Later and Anytime. Answers to approve, gates, intake, library reviews: each shows here once it is yours.",
+    body: "Every act waiting on you, grouped Late, Due today, This week, Later and Anytime. Answers to approve, gates, intake, library reviews: each shows here once it is yours.",
     anchor: "[data-queue]",
   },
   {
@@ -252,7 +252,7 @@ const TODAY: TourStep[] = [
   {
     path: "/today",
     title: "One RFP at a time",
-    body: "Pick an RFP to see only its acts, Mine for your own, or Library for the library's upkeep.",
+    body: "Choose an RFP to see only its acts, Mine for your own, or Library for the library's upkeep.",
     anchor: "nav[aria-label^='Filter']",
   },
   {
@@ -285,7 +285,7 @@ const INTAKE: TourStep[] = [
   },
   {
     path: "/intake",
-    title: "Pick an outcome",
+    title: "Choose an outcome",
     body: "Open an item and pick its Outcome: Convert to an RFP, Add to an existing RFP, Route to an owner or Keep for later. The AI's pick is marked suggested; a person decides.",
     anchor: "table[aria-label='Intake queue'], ul[aria-label='Intake queue']",
     next: "Create the RFP, Add to the RFP or Record outcome",
@@ -335,7 +335,7 @@ const LIBRARY: TourStep[] = [
   {
     path: "/content/facts",
     title: "Facts",
-    body: "The numbers and claims TSI states, each with its source. Every draft checks its numbers against these and flags any it can't find.",
+    body: "The numbers and claims TSI states, each with its source. Every draft checks its numbers against these and flags any it cannot find.",
     anchor: "nav[aria-label='Library views'] a[href='/content/facts']",
   },
   {
@@ -372,7 +372,7 @@ const INSIGHTS: TourStep[] = [
   {
     path: "/insights",
     title: "Leadership",
-    body: "Live RFPs, what's due in the next 30 days, the win rate and how long bids take. Win rate counts only settled outcomes, where the app and the CRM agree.",
+    body: "Live RFPs, what's due in the next 30 days, the win rate and how long bids take. Win rate counts only final outcomes, where the app and the CRM agree.",
     anchor: "nav[aria-label='Insights views']",
   },
   {
@@ -419,7 +419,7 @@ const CRM: TourStep[] = [
   {
     path: "/insights",
     title: "Win rate",
-    body: "An outcome counts toward the win rate once the app and the CRM agree on it. A mismatch waits for a person to settle it.",
+    body: "An outcome counts toward the win rate once the app and the CRM agree on it. A mismatch waits for a person to decide it.",
     anchor: "main h1",
   },
 ];
@@ -434,7 +434,7 @@ const ADMIN: TourStep[] = [
   {
     path: "/policy",
     title: "Policy",
-    body: "Every rule the AI works to, like how long an answer stays fresh, waits for a super admin's approval here. Nothing is settled until someone approves it.",
+    body: "Every rule the AI works to, like how long an answer stays fresh, waits for a super admin's approval here. Nothing changes until someone approves it.",
     anchor: "main h1",
   },
   {

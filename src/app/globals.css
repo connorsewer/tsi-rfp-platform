@@ -643,6 +643,33 @@
   }
 }
 
+/* D-334: on the "As in Word" paper, the headings and Lead inside an answer as the templates set them:
+   TSI Heading 1 Poppins Black 12 pt, Heading 2 SemiBold 11 pt, Heading 3 Medium 10 pt, all in the TSI
+   Heading blue; TSI Lead 12 pt in ink. Outside any layer, so it wins over the answer's own type utilities. */
+.paper [data-heading] {
+  font-family: inherit;
+  color: var(--paper-accent);
+  line-height: 20px;
+}
+.paper [data-heading="1"] {
+  font-size: 16px;
+  font-weight: 900;
+}
+.paper [data-heading="2"] {
+  font-size: 15px;
+  font-weight: 600;
+}
+.paper [data-heading="3"] {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.paper [data-lead] {
+  font-family: inherit;
+  color: var(--paper-ink);
+  font-size: 16px;
+  line-height: 22px;
+}
+
 /* DESIGN.md Motion, one pulse per screen: while Ask's working line sweeps (data-pulse) where it
    can be seen, the job tray's spinner and any loading skeleton hold still. A sweep in a dock tab
    that went behind (hidden, still mounted) doesn't count. */
@@ -803,4 +830,12 @@ pre,
 .text-figure,
 .text-figure-lg {
   font-feature-settings: normal;
+}
+
+/* D-335: after a held act (update-notice.tsx) its button never settles; it stays still rather than spin for good. */
+[data-update-held] [data-slot="button"][data-pending] > [data-slot="spinner"] {
+  display: none;
+}
+[data-update-held] [data-slot="button"][data-pending] {
+  cursor: default;
 }

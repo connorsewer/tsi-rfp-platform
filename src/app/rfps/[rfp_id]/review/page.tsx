@@ -8,7 +8,9 @@ import { TextLink } from "@/components/tsi/text-link";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { notFound } from "next/navigation";
-import { dueInLabel } from "@/components/rfp/dates";
+import { deadlineState } from "@/lib/rfp/deadline-state";
+import { monthDay } from "@/lib/format/date";
+import { rfpAsksLive } from "@/lib/rfp/asks-live";
 import { label } from "@/components/rfp/labels";
 import { DraftSmeSheet } from "@/components/write/draft-sme-sheet";
 import { ReviewLinksPanel } from "@/components/write/review-links-panel";
@@ -37,6 +39,13 @@ const H3 = "text-meta font-semibold text-muted-foreground";
  * RFP in one list with dispatch and answer acts, and the reviewer packets view. Stays at
  * /review until the Wave 2 route move (WO-UI-21). Per-answer approval lives in Answers.
  */
+/** A packet's due words; past the RFP's deadline (D-332) its date only, never "late". */
+function packetDue(due: string | null, live: boolean): string {
+  const state = deadlineState(due, null);
+  if (!state) return "No due date";
+  return state.kind === "late" && !live ? `Was due ${monthDay(due!)}` : state.words;
+}
+
 export default async function SmeQuestionsPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/review">) {
   await showViewerTimes();
   const { rfp_id } = await params;
@@ -51,11 +60,13 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
   const ask = canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={page.reqs} domains={page.domains} askTo={page.askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />;
   if (!page.packets) {
     const { rows, roster } = page;
+    const now = new Date();
     return (
       <SmeQuestions
         rfpId={rfp_id}
         rows={rows}
-        nowIso={new Date().toISOString()}
+        nowIso={now.toISOString()}
+        live={rfpAsksLive(db, rfp_id, now)}
         roster={roster}
         approve={approveQuestionDispatch}
         record={recordQuestionAnswer}
@@ -93,7 +104,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                       {packet.department ? <span className="font-normal text-muted-foreground">, {packet.department}</span> : null}
                     </>
                   }
-                  meta={`${packet.items.length} ${packet.items.length === 1 ? "answer" : "answers"} in ${[...new Set(packet.items.flatMap((e) => e.matched_domains))].map((d) => label(d)).join(", ")}. ${dueInLabel(packet.due_at)}.`}
+                  meta={`${packet.items.length} ${packet.items.length === 1 ? "answer" : "answers"} in ${[...new Set(packet.items.flatMap((e) => e.matched_domains))].map((d) => label(d)).join(", ")}. ${packetDue(packet.due_at, rfpAsksLive(db, rfp_id, new Date()))}.`}
                 />
                 {packet.items.map((entry) => (
                   <Card
@@ -170,7 +181,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                     href={`/rfps/${rfp_id}/review?view=packets&person=${r.person_id}`}
                     selected={r.person_id === personId}
                     title={r.name}
-                    meta={r.department ?? "No department on file"}
+                    meta={r.department ?? "No department saved"}
                     trailing={<span className="tabular-nums">{r.item_count} {r.item_count === 1 ? "answer" : "answers"}</span>}
                   />
                 </li>

@@ -432,7 +432,7 @@ export function setAreaPerson(
   input: AreaKey & { role: "primary" | "backup"; person_id: string | null; actor_id: string },
 ): DirectoryActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
-  if (!(input.domain in CONTENT_DOMAIN_KEYWORDS)) return { ok: false, message: "Pick a library topic." };
+  if (!(input.domain in CONTENT_DOMAIN_KEYWORDS)) return { ok: false, message: "Choose a library topic." };
   const area = currentRows(db, input.domain).filter((r) => sameArea(r, input));
   const held = area.filter((r) => r.role_type === input.role);
   const p = input.person_id ? db.select().from(people).where(eq(people.person_id, input.person_id)).get() : null;
@@ -464,7 +464,7 @@ export function setAreaPerson(
 export function addSubjectArea(db: Db, input: AreaKey & { owner_id: string; backup_id: string | null; actor_id: string }): DirectoryActResult {
   const subject = input.subject?.trim().replace(/\s+/g, " ") || null;
   if (!subject) return { ok: false, message: "Name the subject area." };
-  if (!(input.domain in CONTENT_DOMAIN_KEYWORDS)) return { ok: false, message: "Pick a library topic." };
+  if (!(input.domain in CONTENT_DOMAIN_KEYWORDS)) return { ok: false, message: "Choose a library topic." };
   if (!input.owner_id) return { ok: false, message: "Choose an owner." };
   if (input.backup_id && input.backup_id === input.owner_id) return { ok: false, message: "The backup has to be someone other than the owner." };
   const area = { domain: input.domain, subject, line_of_business: input.line_of_business || null };

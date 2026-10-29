@@ -63,7 +63,7 @@ describe("owner suggestions (D-042)", () => {
     expect(suggestOwner(db, { ...s.untagged, metadata: { enrichment: { subject_suggestion: { value: "Information security: policies", probability: 0.8 } } } })?.name).toBe("Dani Smathers");
   });
 
-  it("groups by person and counts what the map can't cover", () => {
+  it("groups by person and counts what the map cannot cover", () => {
     const db = openDb(":memory:");
     seed(db);
     const s = ownerSuggestions(db);
@@ -144,7 +144,7 @@ describe("owner suggestions (D-042)", () => {
     expect(ownerOf(s.mfa.content_item_id)).toBe(s.dani.person_id);
     expect(ownerOf(s.soc.content_item_id)).toBeNull();
     expect(ownerOf(s.audited.content_item_id)).toBeNull();
-    expect(acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker", content_item_ids: [] })).toEqual({ ok: false, message: "Pick at least one entry." });
+    expect(acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker", content_item_ids: [] })).toEqual({ ok: false, message: "Choose at least one entry." });
   });
 });
 

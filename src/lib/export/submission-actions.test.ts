@@ -32,6 +32,6 @@ describe("submission definitions", () => {
     const { db, rfp_id } = rfp("final_qa");
     expect(await runAction(SUBMISSION_ACTIONS.submission_authorize, NIKKI, authorize(rfp_id, { submission_method: "" }), { db })).toMatchObject({ message: "Pick how this is being submitted." });
     expect(await runAction(SUBMISSION_ACTIONS.submission_authorize, NIKKI, authorize(rfp_id, { rationale: " " }), { db })).toMatchObject({ message: "Say why this package is ready to go." });
-    expect(await runAction(SUBMISSION_ACTIONS.submission_record_receipt, NIKKI, { ...receipt(rfp_id), confirmation_type: "" }, { db })).toMatchObject({ message: "Pick what kind of confirmation you have." });
+    expect(await runAction(SUBMISSION_ACTIONS.submission_record_receipt, NIKKI, { ...receipt(rfp_id), confirmation_type: "" }, { db })).toMatchObject({ message: "Choose what kind of confirmation you have." });
   });
 });

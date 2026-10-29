@@ -101,7 +101,7 @@ export function createReviewPacket(
   input: { content_item_ids: string[]; reviewer_person_id: string; requested_by: string; ask: (index: number, count: number) => string; due_at?: string | null; now?: Date },
 ): PacketResult {
   const ids = [...new Set(input.content_item_ids)];
-  if (!ids.length) return { ok: false, message: "Pick the entries to send." };
+  if (!ids.length) return { ok: false, message: "Choose the entries to send." };
   if (ids.length > PACKET_MAX) return { ok: false, message: `One link carries up to ${PACKET_MAX} entries. ${ids.length} are picked.` };
   const token = randomBytes(32).toString("base64url");
   try {

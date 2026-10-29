@@ -223,7 +223,7 @@ export default async function WriteAnswersPage({
     const state = q.answer
       ? `answered ${day(q.answer.at)}`
       : q.overdue
-        ? `overdue${q.due_at ? ` since ${day(q.due_at)}` : ""}`
+        ? `late${q.due_at ? ` since ${day(q.due_at)}` : ""}`
         : q.status === "pending_dispatch_approval" || q.status === "draft"
           ? "drafted, not sent yet"
           : `waiting${q.due_at ? `, due ${day(q.due_at)}` : ""}`;

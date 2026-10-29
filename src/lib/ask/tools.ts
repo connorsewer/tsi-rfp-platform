@@ -195,7 +195,7 @@ export function askTools(ctx: ToolContext): ToolSet {
           who: whoWords(t.who),
           ...(atLeast(ctx.principal.role, t.who) ? {} : { not_you: true }),
         })),
-        note: "A path with [rfp_id] or another [segment] is on each record: put the record's real id in it before you open it. not_you: the person's role can't do it, so say who can.",
+        note: "A path with [rfp_id] or another [segment] is on each record: put the record's real id in it before you open it. not_you: the person's role cannot do it, so say who can.",
       };
     },
   });
@@ -256,7 +256,7 @@ export function askTools(ctx: ToolContext): ToolSet {
   // D-194 3f (from D-154): what TSI sent one buyer in shipped proposals, in full, for "what have we told Denver Health?".
   const told_buyer = tool({
     description:
-      "Everything TSI sent one buyer in past shipped proposals, newest first: each piece is the buyer's question and TSI's answer, with the bid and when it went. Pass words to keep only pieces containing all of them. Use it for what TSI has told a buyer before; use library_search for what TSI may say now. Cite a piece by its entry id, as [[id]], when it has one; otherwise name the bid and date.",
+      "Everything TSI sent one buyer in past sent proposals, newest first: each piece is the buyer's question and TSI's answer, with the bid and when it went. Pass words to keep only pieces containing all of them. Use it for what TSI has told a buyer before; use library_search for what TSI may say now. Cite a piece by its entry id, as [[id]], when it has one; otherwise name the bid and date.",
     inputSchema: z.object({
       buyer: z.string().min(2).max(200).describe("The buyer's name, or part of it."),
       words: z.string().max(200).optional().describe("Words every piece must contain."),
@@ -359,7 +359,7 @@ export function askTools(ctx: ToolContext): ToolSet {
 
   const ask_clarify = tool({
     description:
-      "Ask the person one short question when you can't tell what they mean, such as which RFP, and stop. Offer up to four plain choices and say what you'll do if they skip. Use it at most once a turn, never for an approval, a submission, a send or any other act a person must do themselves.",
+      "Ask the person one short question when you cannot tell what they mean, such as which RFP, and stop. Offer up to four plain choices and say what you'll do if they skip. Use it at most once a turn, never for an approval, a submission, a send or any other act a person must do themselves.",
     inputSchema: z.object({
       question: z.string().min(3).max(200),
       choices: z.array(z.string().min(1).max(80)).min(1).max(4).describe("Plain text, no links. Each choice is sent as the person's next message."),
@@ -369,7 +369,7 @@ export function askTools(ctx: ToolContext): ToolSet {
       if (asked) return failed("You already asked a question this turn.", "Answer with what you have, or end the turn.");
       if ([question, skip, ...choices].some((s) => LINK.test(s))) return failed("A question and its choices are plain text.", "Take out the links and markup.");
       const acts = choices.filter((c) => ON_THE_LINE.test(c));
-      if (acts.length) return failed(`A choice can't offer an act: ${acts.join("; ")}.`, "Offer what the person might mean, such as an RFP or a page, and let them act on the page.");
+      if (acts.length) return failed(`A choice cannot offer an act: ${acts.join("; ")}.`, "Offer what the person might mean, such as an RFP or a page, and let them act on the page.");
       asked = true;
       return { ok: true as const, asked: question, choices, skip };
     },

@@ -147,7 +147,7 @@ describe("a hand close and a passed deadline on Ask's always-human card (WO-ask 
   it("closes as the person says, via Ask, refusing a press with no reason, a reason the form doesn't offer, or no line", async () => {
     const s = setup();
     const id = await minted(s, close);
-    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { note: "Out of scope." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Why it\'s closing". Pick one and press again.' });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { note: "Out of scope." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Why it\'s closing". Choose one and press again.' });
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "lost", note: "Out of scope." } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
     // The line is the run's to ask for: a duplicate needs none.
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "withdrawn" } })).toMatchObject({ ok: false, message: expect.stringContaining("Add a line on why, for the record.") });
@@ -162,7 +162,7 @@ describe("a hand close and a passed deadline on Ask's always-human card (WO-ask 
     const s = setup();
     const kept = another(s);
     const id = await minted(s, close);
-    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "duplicate" } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Keep this one instead". Pick one and press again.' });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "duplicate" } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Keep this one instead". Choose one and press again.' });
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "duplicate", keep_rfp_id: s.rfp_id } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
     // Not a duplicate: the RFP picked earlier isn't asked, so it isn't sent.
     const ran: Record<string, unknown>[] = [];
@@ -200,8 +200,8 @@ describe("a hand close and a passed deadline on Ask's always-human card (WO-ask 
       ["choice", "What happened", "choice", true],
       ["note", "Note", "line", false],
     ]);
-    expect(view.person?.[0].options.map((o) => o.label)).toEqual(["It went out", "We withdrew", "We didn't bid"]);
-    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { note: "Sent on the 14th." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "What happened". Pick one and press again.' });
+    expect(view.person?.[0].options.map((o) => o.label)).toEqual(["It went out", "We withdrew", "We did not bid"]);
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { note: "Sent on the 14th." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "What happened". Choose one and press again.' });
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { choice: "lost" } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
     expect(s.rfpOf()?.lifecycle_state).toBe("drafting");
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { choice: "sent", note: "Sent through the portal on the 14th." } })).toMatchObject({ ok: true });

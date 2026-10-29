@@ -51,7 +51,7 @@ export function PutAGraphic({ rfpId, requirementId, label, text, open, onOpenCha
 
   const putIn = async () => {
     if (!pick && !file) {
-      setError("Pick a graphic first.");
+      setError("Choose a graphic first.");
       return;
     }
     const at = after === END ? null : Number(after);

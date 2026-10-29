@@ -28,7 +28,7 @@ export const usualDueAt = (days: number, now: Date = new Date()): string => dueA
 export function dueRefusal(day: string, now: Date = new Date()): string | null {
   // A real day only: 2026-02-31 doesn't read back as itself.
   const at = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00Z`) : null;
-  if (!at || Number.isNaN(at.getTime()) || at.toISOString().slice(0, 10) !== day) return "Pick a due date.";
+  if (!at || Number.isNaN(at.getTime()) || at.toISOString().slice(0, 10) !== day) return "Choose a due date.";
   // The day ends on TSI's clock, so late on a Central evening today has already ended there.
   return Date.parse(dueAtFor(day)) <= now.getTime() ? "Pick today or a later day." : null;
 }
@@ -55,7 +55,7 @@ export function dueWords(iso: string, zone: string = shownZone()): string {
 /** The `due` input the three send acts share, so Ask picks the day the dialogs do. */
 export const dueInput = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Pick a due date." })
+  .regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Choose a due date." })
   .nullish()
   .describe("The day the expert's answer is due, as YYYY-MM-DD in TSI time: today or later. It ends at the end of that day. Null for the usual days from today; the card states the date either way.");
 

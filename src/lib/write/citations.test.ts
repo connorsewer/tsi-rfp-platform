@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citationAtoms, citationOrder, citedIds, clipPieces, flagPhrase, mapCitationMarkers, markersForEditing, markPhrases, readableCitations, splitLastSentence, stripMarkers } from "./citations";
+import { citationAtoms, citationOrder, citedIds, clipPieces, flagPhrase, mapCitationMarkers, markersForEditing, markPhrases, readableCitations, splitLastSentence, stripMarkers, stripMarkersKeepLines } from "./citations";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -119,5 +119,14 @@ describe("citationAtoms", () => {
     const ids = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222", "33333333-3333-4333-8333-333333333333"];
     const split = citationAtoms(ids.map((content_item_id, i) => ({ content_item_id, rank: [6, 1, 3][i] })));
     expect(split(`Words [${ids.join("; ")}].`)).toEqual(["Words ", { raw: `[${ids.join("; ")}]`, label: "1, 3, 6" }, "."]);
+  });
+});
+
+describe("stripMarkersKeepLines (D-334)", () => {
+  const id = "0d047cc8-4ee1-4ea7-9f29-abc4fd92cd65";
+  it("takes the markers out and keeps headings, Lead, lists and paragraphs on their own lines", () => {
+    const text = `[[style:lead]] TSI protects every account [${id}].\n\n# Access\n\nRole-based access [${id}].\n\n• One\n  • Two [${id}]`;
+    expect(stripMarkersKeepLines(text)).toBe("[[style:lead]] TSI protects every account.\n\n# Access\n\nRole-based access.\n\n• One\n  • Two");
+    expect(stripMarkers(text)).not.toContain("\n");
   });
 });

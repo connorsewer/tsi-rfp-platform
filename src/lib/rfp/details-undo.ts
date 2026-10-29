@@ -48,7 +48,7 @@ export const reverseDetailsEdited: Reverser = Object.assign(
   ((db, e, by) => {
     const { before, after } = sides(e);
     const rfp = e.rfp_id ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, e.rfp_id)).get() : undefined;
-    if (!rfp) return { ok: false, why: "That RFP can't be found, so there is nothing to put back." };
+    if (!rfp) return { ok: false, why: "That RFP cannot be found, so there is nothing to put back." };
     const columns = Object.keys(after) as Column[];
     if (columns.some((c) => !(c in before))) return { ok: false, why: "The record doesn't say what the RFP's details were before, so they stay as they are now." };
     if (columns.some((c) => canonical(rfp[c]) !== canonical(after[c]))) return { ok: false, why: "The RFP's details have changed since, so they stay as they are now." };
