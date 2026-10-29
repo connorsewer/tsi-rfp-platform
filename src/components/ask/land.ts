@@ -21,7 +21,9 @@ import type { ShownTurn } from "./use-ask";
  */
 
 /** How long a row has to mount after a navigation or a refresh (a long list, a page loading). */
-const MOUNT_MS = 1_500;
+export const MOUNT_MS = 1_500;
+/** How long a page a press opened has to draw what it names before Ask says it isn't there. */
+const ARRIVE_MS = 5_000;
 /** A press that navigates lands on arrival or not at all, so a later visit never scrolls. */
 const PRESS_MS = 10_000;
 /** A row an act changed on another page lands the next time that page opens, within this. */
@@ -38,8 +40,32 @@ export const rowOf = (id: string): HTMLElement | null => shownIn(`[data-row="${C
 /** A card a link names by its heading's id: only a card that heading labels, never any element that has the id. */
 const cardOf = (id: string): HTMLElement | null => shownIn(`[aria-labelledby="${CSS.escape(id)}"]`);
 
-/** What an id names on the page: the row marked with it, or the card whose heading has it. */
-const spotOf = (id: string) => rowOf(id) ?? cardOf(id);
+/** A card Ask names by its title (D-330), as a spot `land` and `landAfter` take beside row and heading ids. */
+const TITLED = "card:";
+export const titledSpot = (title: string) => `${TITLED}${title}`;
+
+/** A title as compared: letter case and spacing aside (as the eval's `navigated` check does). */
+const plain = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+
+/** The heading a card shows: the first id it is labelled by. */
+const headingOf = (card: HTMLElement) => document.getElementById((card.getAttribute("aria-labelledby") ?? "").split(/\s+/)[0])?.textContent?.trim() || null;
+
+/** The card on screen whose heading reads the title, letter case and spacing aside. */
+function cardTitled(title: string): HTMLElement | null {
+  const want = plain(title);
+  return [...document.querySelectorAll<HTMLElement>("#main section[aria-labelledby], #main div[aria-labelledby]")].find((el) => el.getClientRects().length > 0 && plain(headingOf(el)) === want) ?? null;
+}
+
+/** What a spot names on the page: a card by its title, or the row marked with the id, or the card whose heading has it. */
+const spotOf = (spot: string) => (spot.startsWith(TITLED) ? cardTitled(spot.slice(TITLED.length)) : (rowOf(spot) ?? cardOf(spot)));
+
+
+/** The card a press on this page would light, by its heading: the one a spot names, or with none, the page's main act. Null for a row or a card not shown. */
+export function cardShown(spot: string | null): string | null {
+  if (spot && rowOf(spot)) return null;
+  const card = spot ? spotOf(spot) : shownIn("[data-main-act]");
+  return card?.hasAttribute("aria-labelledby") ? headingOf(card) : null;
+}
 
 let shimmering = false;
 let held: HTMLElement[] = [];
@@ -122,8 +148,8 @@ function scrollTo(el: HTMLElement) {
 }
 
 /** Calls `then` with the row once it is on the page, looking each frame for a while; `missed` if it never comes. */
-function whenMounted(id: string, then: (el: HTMLElement) => void, missed: () => void = () => {}): () => void {
-  const until = performance.now() + MOUNT_MS;
+function whenMounted(id: string, then: (el: HTMLElement) => void, missed: () => void = () => {}, ms = MOUNT_MS): () => void {
+  const until = performance.now() + ms;
   let frame = 0;
   const look = () => {
     const el = spotOf(id);
@@ -166,6 +192,8 @@ interface Slot {
   /** From a press: scroll to it. From an act: wait until the person scrolls to it. */
   scroll: boolean;
   until: number;
+  /** From a press: what to say when the page opens without it. */
+  missed?: () => void;
   stop?: () => void;
 }
 
@@ -196,7 +224,14 @@ function watch(s: Slot) {
       });
       seen.observe(el);
     },
-    () => (s.stop = undefined),
+    () => {
+      s.stop = undefined;
+      if (!s.scroll) return;
+      landed(s);
+      s.missed?.();
+    },
+    // A page just opened may still be loading its data, so a press waits longer before it says the spot isn't there.
+    s.scroll ? ARRIVE_MS : MOUNT_MS,
   );
   s.stop = () => {
     looking();
@@ -213,10 +248,10 @@ function arrive(pathname: string) {
   for (const s of slots) if (on(s, pathname) && !s.stop) watch(s);
 }
 
-/** A press that navigates: its row lands when the page it goes to renders. */
-export function landAfter(path: string, id: string) {
+/** A press that navigates: its row lands when the page it goes to renders; `missed` if that page never shows it. */
+export function landAfter(path: string, id: string, missed?: () => void) {
   const pathname = new URL(path, window.location.origin).pathname;
-  slots = [...slots.filter((s) => !(s.scroll && s.id === id)), { path: pathname, exact: true, id, scroll: true, until: Date.now() + PRESS_MS }];
+  slots = [...slots.filter((s) => !(s.scroll && s.id === id)), { path: pathname, exact: true, id, scroll: true, until: Date.now() + PRESS_MS, missed }];
   arrive(window.location.pathname);
 }
 

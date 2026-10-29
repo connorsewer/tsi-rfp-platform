@@ -106,12 +106,22 @@ describe("Ask's tools", () => {
     // A browser reads `/\` as `//`: another site, though the path starts with one slash.
     for (const path of ["//example.net", "/\\example.net", "/\\example.net/rfps"]) expect(await run(tools.page_open, { path })).toMatchObject({ ok: false, error: "Only pages in this app can be opened." });
     expect(await run(tools.page_open, { path: "/nowhere/at/all" })).toMatchObject({ ok: false, error: "There's no page at /nowhere/at/all." });
-    expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}/plan`, row: "task-1" })).toEqual({ ok: true, path: `/rfps/${rfp.rfp_id}/plan`, page: "Plan & assign", row: "task-1" });
+    expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}/plan`, row: "task-1" })).toEqual({ ok: true, path: `/rfps/${rfp.rfp_id}/plan`, page: "Plan & assign", row: "task-1", card: null, rfp: "Harbor" });
+    // D-330: a card by its title, when no row fits.
+    expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}/plan`, card: " Set the support tier " })).toEqual({ ok: true, path: `/rfps/${rfp.rfp_id}/plan`, page: "Plan & assign", row: null, card: "Set the support tier", rfp: "Harbor" });
     // A fixed segment wins, as Next routes it: the title is the page's own.
     expect(await run(tools.page_open, { path: "/today?view=waiting" })).toMatchObject({ ok: true, path: "/today?view=waiting", page: expect.any(String) });
     // D-272: The RFP is the panel the header opens, so its button opens the panel on the RFP's stage.
-    expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}` })).toEqual({ ok: true, path: `/rfps/${rfp.rfp_id}?rfp=1`, page: "The RFP", row: null });
+    expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}` })).toEqual({ ok: true, path: `/rfps/${rfp.rfp_id}?rfp=1`, page: "The RFP", row: null, card: null, rfp: "Harbor" });
     expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}?rfp=1` })).toMatchObject({ path: `/rfps/${rfp.rfp_id}?rfp=1` });
+    // D-330: the panel's `rfp=1` goes ahead of a `#`, which stays last.
+    expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}#stage-h` })).toMatchObject({ path: `/rfps/${rfp.rfp_id}?rfp=1#stage-h` });
+    expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}?x=1#stage-h` })).toMatchObject({ path: `/rfps/${rfp.rfp_id}?x=1&rfp=1#stage-h` });
+    // D-132: someone else's practice RFP's name never shows, as an id that was never there (practice.test.ts).
+    const practice = db.insert(S.rfp_opportunities).values({ rfp_name: "Practice", issuer_name: "Practice County", lifecycle_state: "drafting" }).returning().get();
+    db.insert(S.practice_rfps).values({ rfp_id: practice.rfp_id, actor_id: "someone.else" }).run();
+    expect(await run(tools.page_open, { path: `/rfps/${practice.rfp_id}/plan` })).not.toHaveProperty("rfp");
+    expect(await run(tools.page_open, { path: "/today" })).not.toHaveProperty("rfp");
   });
 
   it("say how to fix a read of a page that isn't there", async () => {
