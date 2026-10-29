@@ -663,7 +663,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
             ) : view === "done" ? (
               <DoneQueue done={done} selectedId={selected?.id ?? null} />
             ) : (
-              <ActQueue acts={list as Act[]} view={view} selectedId={selected?.id ?? null} facet={facet} />
+              <ActQueue acts={list as Act[]} view={view} selectedId={selected?.id ?? null} facet={facet} picked={picked} />
             )}
             {view !== "done" && <OrderRule />}
           </div>

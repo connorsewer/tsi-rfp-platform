@@ -22,9 +22,11 @@ import { useFigureActs, useFigures } from "./answer-figure";
 const PICTURES = ".png,.jpg,.jpeg";
 const END = "end";
 
-export function PutAGraphic({ rfpId, requirementId, label, text }: { rfpId: string; requirementId: string; label: string; text: string }) {
+export function PutAGraphic({ rfpId, requirementId, label, text, open: shown, onOpenChange }: { rfpId: string; requirementId: string; label: string; text: string; /** Opened from a menu elsewhere: no link of its own. */ open?: boolean; onOpenChange?: (open: boolean) => void }) {
   const page = useFigures();
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const open = shown ?? own;
+  const setOpen = onOpenChange ?? setOwn;
   const [pick, setPick] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [after, setAfter] = useState(END);
@@ -79,17 +81,25 @@ export function PutAGraphic({ rfpId, requirementId, label, text }: { rfpId: stri
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
-          reset();
-          setOpen(true);
+      {shown === undefined && (
+        <button
+          type="button"
+          onClick={() => {
+            reset();
+            setOpen(true);
+          }}
+          className={LINK_ALONE}
+        >
+          Put a graphic in
+        </button>
+      )}
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) reset();
+          setOpen(next);
         }}
-        className={LINK_ALONE}
       >
-        Put a graphic in
-      </button>
-      <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Put a graphic in {label}&rsquo;s answer</DialogTitle>

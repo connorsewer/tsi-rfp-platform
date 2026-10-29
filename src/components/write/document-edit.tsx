@@ -14,7 +14,8 @@ import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { FormError } from "@/components/tsi/form-error";
 import { Button } from "@/components/ui/button";
 import { plainText } from "@/lib/text/rich";
-import { citationAtoms, stripMarkers } from "@/lib/write/citations";
+import { citationAtoms, stripMarkers, type MarkTone } from "@/lib/write/citations";
+import { editorMarks } from "./answer-body";
 
 type Save = (formData: FormData) => Promise<ReviewActionResult>;
 
@@ -30,6 +31,7 @@ export function DocumentEdit({
   version,
   approved,
   sourceSet,
+  flagged,
   save,
   onDone,
 }: {
@@ -39,6 +41,8 @@ export function DocumentEdit({
   version: number;
   approved: boolean;
   sourceSet: ReadonlyArray<{ content_item_id: string; rank: number }> | null;
+  /** The checks' marks the page shows on these words, kept while they are edited. */
+  flagged?: ReadonlyArray<{ phrase: string; tone: MarkTone; detail?: string }>;
   save: Save;
   onDone: () => void;
 }) {
@@ -48,6 +52,7 @@ export function DocumentEdit({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const atoms = useMemo(() => citationAtoms(sourceSet), [sourceSet]);
+  const marks = useMemo(() => editorMarks(flagged), [flagged]);
   const dirty = words !== text;
   const next = version + 1;
 
@@ -105,7 +110,7 @@ export function DocumentEdit({
       <span id={id} className="sr-only">
         Answer {label}
       </span>
-      <RichTextEditor ariaLabelledBy={id} autoFocus value={words} onChange={setWords} atoms={atoms} figures={figures ?? undefined} contentClassName="min-h-40" />
+      <RichTextEditor ariaLabelledBy={id} autoFocus value={words} onChange={setWords} atoms={atoms} figures={figures ?? undefined} marks={marks} contentClassName="min-h-40" />
       <p className="text-meta text-tertiary tabular-nums">{count.toLocaleString()} characters. Citations move and delete as one piece.</p>
       {error && (
         <FormError>{error}</FormError>

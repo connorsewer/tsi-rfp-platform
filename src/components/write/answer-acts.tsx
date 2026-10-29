@@ -15,7 +15,7 @@ import { RichTextEditor, type EditorFigures } from "@/components/tsi/rich-text-e
 import { hasFigures } from "@/lib/exhibits/figures";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
@@ -27,7 +27,8 @@ import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
 import { useHeld, useUndo } from "@/components/shell/undo";
 import { focusWhenReady } from "@/components/shell/focus";
-import { citationAtoms, stripMarkers } from "./citations";
+import { citationAtoms, stripMarkers, type MarkTone } from "./citations";
+import { editorMarks } from "./answer-body";
 import { ExpertDue, useUsualDueDay } from "./expert-due";
 import { LinkBox } from "./link-box";
 import { useEmailOn } from "@/components/shell/email-provider";
@@ -41,6 +42,12 @@ import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 import { AddToAskItem } from "@/components/ask/add-to-ask";
+import { TieAnExhibit } from "@/components/exhibits/answer-exhibits";
+import { PutAGraphic } from "@/components/exhibits/put-graphic";
+import type { QuestionOption } from "@/components/exhibits/requirement-find";
+import type { ExhibitView } from "@/lib/exhibits/read";
+import { RedraftConfirm } from "./redraft-confirm";
+import { NextUndrafted } from "./write-split";
 
 /** "1,240 characters of 1,000": over the limit it is an error, so it carries the icon (DESIGN.md Color). */
 function Count({ count, limit }: { count: number; limit: number | null }) {
@@ -157,20 +164,24 @@ export function EditableBody({
   characterLimit,
   sourceSet,
   figures,
+  flagged,
 }: {
   children: React.ReactNode;
   characterLimit: number | null;
   sourceSet?: ReadonlyArray<{ content_item_id: string; rank: number }> | null;
   /** D-233: the answer's graphics, blocks the editor moves but can't type into. */
   figures?: EditorFigures;
+  /** The checks' marks the body shows, kept on the words while they are edited. */
+  flagged?: ReadonlyArray<{ phrase: string; tone: MarkTone; detail?: string }>;
 }) {
   const { mode, text, setText, editorEscapeRef } = useActs();
   const atoms = useMemo(() => citationAtoms(sourceSet), [sourceSet]);
+  const marks = useMemo(() => editorMarks(flagged), [flagged]);
   if (mode !== "edit") return <>{children}</>;
   const count = stripMarkers(plainText(text)).length;
   return (
     <div data-answer-editor className="flex flex-col gap-1.5" onKeyDown={(e) => onEditorEscape(e, editorEscapeRef.current)}>
-      <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} figures={figures} contentClassName="min-h-80 font-reading text-reading" />
+      <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} figures={figures} marks={marks} contentClassName="min-h-80 font-reading text-reading" />
       <p className="text-meta tabular-nums text-tertiary">
         <Count count={count} limit={characterLimit} />. Citations move and delete as one piece{hasFigures(text) ? "; drag a graphic to move it" : ""}.
       </p>
@@ -271,6 +282,13 @@ export interface ActionBarProps {
   /** D-018: reviewers who can get a review link, and the bound action that makes one. */
   people?: Array<{ id: string; name: string; department: string | null }>;
   createLink?: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<{ ok: boolean; message: string; path?: string; expires_at?: string }>;
+  /** The answer's other acts, in More above the bar's own: each opens its own dialog, or downloads. */
+  extras?: {
+    redraft?: { cost: string | null; run: (rfp_id: string, requirement_id?: string) => Promise<{ ok: boolean; message: string }> };
+    tie?: { req: QuestionOption; others: ExhibitView[]; questions: QuestionOption[] };
+    graphic?: { text: string };
+    wordHref?: string;
+  };
 }
 
 /**
@@ -284,8 +302,10 @@ const WIDE = "@max-xl/acts:hidden";
 const NARROW = "hidden @max-xl/acts:inline-flex";
 
 export function ActionBar(props: ActionBarProps) {
-  const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref } = props;
+  const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref, extras } = props;
   const { mode, setMode, text, original, asking, ask, closeAsk, editorEscapeRef } = useActs();
+  // The dialog of the act picked from More, opened outside the menu so it stays when the menu closes.
+  const [extra, setExtra] = useState<"redraft" | "tie" | "graphic" | null>(null);
   const [reason, setReason] = useState("");
   // Save stays live; pressed with nothing changed, it says so until there's something to save.
   const [early, setEarly] = useState(false);
@@ -526,7 +546,15 @@ export function ActionBar(props: ActionBarProps) {
                   More
                   <ChevronDown aria-hidden />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" side="top" className="min-w-48">
+                {/* The menu scrolls when it is taller than the room above the bar; each row is 44 px to a touch. */}
+                <DropdownMenuContent align="start" side="top" className="min-w-48 [&_[role=menuitem]]:pointer-coarse:min-h-11">
+                  {extras?.redraft && isLatest && <DropdownMenuItem onClick={() => setExtra("redraft")}>Redraft{extras.redraft.cost ? ` (${extras.redraft.cost})` : ""}</DropdownMenuItem>}
+                  {extras?.tie && <DropdownMenuItem onClick={() => setExtra("tie")}>Tie an exhibit</DropdownMenuItem>}
+                  {extras?.graphic && isLatest && <DropdownMenuItem onClick={() => setExtra("graphic")}>Put a graphic in</DropdownMenuItem>}
+                  {extras?.wordHref && (
+                    <DropdownMenuItem render={<a href={extras.wordHref} download />}>Word copy</DropdownMenuItem>
+                  )}
+                  {extras && Object.keys(extras).length > 0 && <DropdownMenuSeparator />}
                   <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>
                   {narrow && !approved && isLatest && (
                     <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>
@@ -540,6 +568,8 @@ export function ActionBar(props: ActionBarProps) {
                 </DropdownMenuContent>
               </DropdownMenu>
             ))}
+            {/* On a narrow bar the link moves to the end of the answer, so the bar keeps one row. */}
+            <NextUndrafted className={WIDE} />
             <span className="flex-1" />
             {act.error && (
               <FormError className="max-w-sm">
@@ -555,7 +585,7 @@ export function ActionBar(props: ActionBarProps) {
               <p className="max-w-md text-table text-pretty text-muted-foreground @max-xl/acts:order-first @max-xl/acts:w-full @max-xl/acts:max-w-none">{DRAFTER_WORDS_LINE}</p>
             )}
             {isLatest && (
-              <Tip text={approved ? `Edit · E. Saving writes version ${nextVersion} and clears this approval.` : `Edit · E. Saving writes version ${nextVersion}.`}><Button
+              <Tip text={approved ? `Edit · E. Change the words yourself. Saving writes version ${nextVersion} and clears this approval.` : `Edit · E. Change the words yourself. Saving writes version ${nextVersion}.`}><Button
                 ref={editRef}
                 variant={canApprove && !mustEdit ? "outline" : "default"}
                 onClick={() => setMode("edit")}
@@ -627,6 +657,13 @@ export function ActionBar(props: ActionBarProps) {
           </>
         )}
       </div>
+      {extras?.redraft && (
+        <RedraftConfirm rfpId={rfpId} requirementId={props.requirementId} label={props.label ?? "this answer"} version={latestVersion} cost={extras.redraft.cost} run={extras.redraft.run} open={extra === "redraft"} onOpenChange={(open) => setExtra(open ? "redraft" : null)} />
+      )}
+      {extras?.tie && <TieAnExhibit rfpId={rfpId} req={extras.tie.req} others={extras.tie.others} questions={extras.tie.questions} open={extra === "tie"} onOpenChange={(open) => setExtra(open ? "tie" : null)} />}
+      {extras?.graphic && (
+        <PutAGraphic rfpId={rfpId} requirementId={props.requirementId} label={props.label ?? "this question"} text={extras.graphic.text} open={extra === "graphic"} onOpenChange={(open) => setExtra(open ? "graphic" : null)} />
+      )}
       <AskExpertSheet
         rfpId={rfpId}
         link={props.linkQuestion}

@@ -11,7 +11,7 @@ import type { PrefetchKind } from "next/dist/client/components/router-reducer/ro
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useTransition } from "react";
 import { Avatar } from "@/components/tsi/avatar";
-import { VerdictRollup } from "@/components/tsi/verdict-rollup";
+import { VerdictWord } from "@/components/tsi/verdict-rollup";
 import { countVerdicts } from "@/components/tsi/governance-map";
 import { filterOf, LIST_FILTERS, matchesFilter, type AnswerFilter, type AnswerRow, type ListFilter } from "@/lib/write/answer-filters";
 import { scanLabel } from "@/lib/write/scan-label";
@@ -20,7 +20,7 @@ import { Segmented } from "@/components/tsi/sub-nav";
 import { confirmLeave } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
 import { useHeldKeys } from "@/components/shell/undo";
-import { useSetMoving } from "./write-split";
+import { useSetMoving, useSetSteps } from "./write-split";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { ReqLabel } from "@/components/tsi/req-label";
@@ -166,6 +166,21 @@ export function AnswerList({
     if (!next || next === selectedId) return false;
     go(next);
   };
+
+  // The answer's arrows and its "Next question with no draft" read these. The next without a draft is
+  // looked for in every row, after this one and then from the top, whatever the filter shows.
+  const setSteps = useSetSteps();
+  const publishSteps = useEffectEvent(() => {
+    const at = selectedId ? ids.indexOf(selectedId) : -1;
+    const from = Math.max(0, rows.findIndex((r) => r.requirement_id === selectedId));
+    const undrafted = [...rows.slice(from + 1), ...rows.slice(0, from)].find((r) => r.requirement_id !== selectedId && filterOf(r) === "todraft");
+    setSteps({
+      prev: at > 0 ? () => step(-1) : null,
+      next: at >= 0 && at < ids.length - 1 ? () => step(1) : null,
+      undrafted: undrafted ? { label: undrafted.label, href: href(undrafted.requirement_id), go: () => go(undrafted.requirement_id) } : null,
+    });
+  });
+  useEffect(() => publishSteps(), [selectedId, ids, rows, filter, q]);
   useKeys(
     [
       { keys: "/", label: "Filter the answers", run: () => inputRef.current?.focus() },
@@ -356,7 +371,7 @@ function ListRow({ row, href, selected, tabStop, onGo }: { row: AnswerRow; href:
         {row.owner_name && <Avatar name={row.owner_name} size="sm" />}
         <span key={mark ?? "none"} className={cn("flex empty:hidden", moved && POP)}>
           {flagged ? (
-          <VerdictRollup blocked={counts.blocked} contradicts={counts.contradicts} />
+          <VerdictWord blocked={counts.blocked} contradicts={counts.contradicts} />
         ) : row.status === "needs_source" ? (
           <span className="text-meta text-attention">Sent back</span>
         ) : state === "approved" ? (

@@ -4,8 +4,7 @@ import { Info } from "lucide-react";
 import { BAND_LEGEND, ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
-import { countVerdicts, encodeFlag, plainDetail } from "@/components/tsi/governance-map";
-import { VerdictRollup } from "@/components/tsi/verdict-rollup";
+import { countVerdicts, encodeFlag, plainDetail, type VerdictCounts } from "@/components/tsi/governance-map";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { weakestCheck } from "@/lib/draft/confidence";
 import type { AnswerDetail } from "@/lib/write/answers";
@@ -28,8 +27,8 @@ export function DecisionBanner({ approval, version, flags, nextVersion }: { appr
   return (
     // A card with no band, its edge a step stronger: the decision is the pane's record.
     <Card attrs={{ "aria-label": "Decision" }} className="border-border-strong" bodyClassName="@container p-4">
-      {/* The counts sit beside the words, or under them on a phone so the words keep their width. */}
-      <div className="grid grid-cols-[auto_1fr] gap-3 @md:grid-cols-[auto_1fr_auto]">
+      {/* The sentence names what was overridden, so no count chips repeat it. */}
+      <div className="grid grid-cols-[auto_1fr] gap-3">
         <Avatar name={name} size="lg" decorative />
         <div className="min-w-0 text-table">
           <p>
@@ -45,17 +44,20 @@ export function DecisionBanner({ approval, version, flags, nextVersion }: { appr
           {/* Null where no one can edit (a viewer, a closed RFP): the line is about an act. */}
           {nextVersion !== null && <p className="mt-1 text-muted-foreground">Editing writes version {nextVersion} and clears this approval.</p>}
         </div>
-        <VerdictRollup blocked={blocked} contradicts={red} className="col-start-2 self-start @md:col-start-3 @md:row-start-1" />
       </div>
     </Card>
   );
 }
 
-/** Governance's 1 to 5 triage score as the reviewer's next move. */
-function riskWords(score: number): string {
-  if (score >= 4.5) return "Read this one first";
-  if (score >= 3.5) return "Read closely";
-  if (score >= 2.5) return "Worth a careful read";
+/** The next move on this answer: the worst flag by name, else governance's 1 to 5 triage score as what to do. */
+function nextMove(counts: VerdictCounts, score: number | null): string | null {
+  const blocked = counts.blocked ?? 0;
+  const red = counts.contradicts ?? 0;
+  if (blocked) return blocked === 1 ? "Fix the blocked claim first" : `Fix the ${blocked} blocked claims first`;
+  if (red) return red === 1 ? "Check the contradicted claim first" : `Check the ${red} contradicted claims first`;
+  if (score === null) return null;
+  if (score >= 4.5) return "Read this answer before the others";
+  if (score >= 2.5) return "Read every sentence against its source";
   return "Low risk";
 }
 
@@ -64,6 +66,7 @@ const WORST: Record<string, number> = { blocked: 0, red: 1, amber: 2, green: 3 }
 /** Blocked and red first, each with its detail. Unreviewed sources collapse to one row. */
 export function Checks({ flags, riskScore, checking, checked = true, approved = false }: { flags: GovernanceFlag[]; riskScore: number | null; checking?: React.ReactNode; checked?: boolean; approved?: boolean }) {
   const counts = countVerdicts(flags);
+  const move = nextMove(counts, riskScore);
   const trustAmber = flags.filter((f) => f.kind === "trust_status" && f.verdict !== "green");
   const rows = flags.filter((f) => f.verdict !== "green" && !(f.kind === "trust_status" && f.verdict !== "blocked")).sort((a, b) => WORST[a.verdict] - WORST[b.verdict]);
   // Say so when checks ran without Jev, instead of showing stand-in reads as calibrated ones.
@@ -77,8 +80,8 @@ export function Checks({ flags, riskScore, checking, checked = true, approved = 
       meta={flags.length === 0 && checked ? "Nothing to flag" : undefined}
       lead={
         <>
-          <VerdictRollup {...counts} />
-          {riskScore !== null && <span className="text-meta font-normal text-tertiary">{riskWords(riskScore)}</span>}
+          {/* Each row below names its verdict, so the header names only the next move. */}
+          {move && <span className="text-meta font-normal text-tertiary">{move}</span>}
           {checking}
         </>
       }

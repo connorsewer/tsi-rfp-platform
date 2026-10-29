@@ -32,3 +32,24 @@ export function VerdictRollup({ className, suggested, ...counts }: VerdictCounts
     </span></Tip>
   );
 }
+
+/** The loudest verdict's word, used where a row has room for one chip: "Blocked 2", "Contradicted 1". */
+const LOUDEST_WORD = { blocked: "Blocked", contradicts: "Contradicted", unverified: "Unverified", supports: "Supported" } as const;
+
+/**
+ * One chip for the loudest verdict, its word and count, so a row reads without hover or colour. The
+ * accessible name and the tooltip still give every count.
+ */
+export function VerdictWord({ className, ...counts }: VerdictCounts & { className?: string }) {
+  const top = rollupEntries(counts)[0];
+  if (!top) return null;
+  const name = rollupName(counts);
+  return (
+    <Tip plain text={name}>
+      <span role="img" aria-label={name} className={cn("inline-flex h-5 items-center gap-1 rounded-xs border pr-1.5 pl-1 text-meta leading-none whitespace-nowrap tabular-nums", FAMILY_CLASS[top.family], className)}>
+        <GovIconGlyph icon={DEFAULT_ICON[top.family]} />
+        {LOUDEST_WORD[top.family as keyof typeof LOUDEST_WORD]} {top.count}
+      </span>
+    </Tip>
+  );
+}

@@ -54,6 +54,25 @@ describe("documentOf", () => {
     expect(reports.requirement_id).toBe(answers[1].requirement_id);
   });
 
+  it("with no headings set, names each answer's section from its label as Answers does, keeps the file's order and says when it isn't number order", () => {
+    const { db, rfp_id } = setup();
+    const label = (text: string, source_label: string, ordinal: number) =>
+      db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "other", kind: "question", source_label }).run();
+    label("First.", "1.01", 0);
+    label("Third.", "3.01", 1);
+    label("Second.", "2.01", 2);
+    const doc = documentOf(db, rfp_id, []);
+    const answers = doc.sections.flatMap((s) => s.blocks.filter((b) => b.kind === "answer"));
+    expect(answers.map((a) => [a.label, a.group])).toEqual([["1.01", "Section 1"], ["3.01", "Section 3"], ["2.01", "Section 2"]]);
+    expect(doc.outOfNumberOrder).toBe(true);
+
+    const { db: db2, rfp_id: rfp2 } = setup();
+    outline(db2, rfp2, [["Scope", "heading", 1], ["Describe it."]]);
+    const headed = documentOf(db2, rfp2, []);
+    expect(headed.sections[0].blocks.find((b) => b.kind === "answer")).not.toHaveProperty("group");
+    expect(headed.outOfNumberOrder).toBe(false);
+  });
+
   it("reads every answer's sources, passages and cover in a fixed number of statements, however many answers the page has", () => {
     const page = (count: number) => {
       const { db, rfp_id } = setup();

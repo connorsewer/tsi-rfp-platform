@@ -53,7 +53,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   const rfp = db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
   const signed = await signedIn();
-  const { sections } = documentOf(db, rfp_id, [signed.personId, signed.actorId]);
+  const { sections, outOfNumberOrder } = documentOf(db, rfp_id, [signed.personId, signed.actorId]);
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);
   const template = TEMPLATES[proposalSettings(db, rfp_id).settings.template];
   const cost = perDraft ? `about ${usd(perDraft)}` : null;
@@ -66,6 +66,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
       <DocumentView
         rfpId={rfp_id}
         sections={sections}
+        outOfNumberOrder={outOfNumberOrder}
         template={template.brand}
         canWrite={canWrite}
         draftCost={cost}

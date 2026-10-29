@@ -378,7 +378,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               {unfilled.map((u) => (
                 <li key={u.label} className="text-table text-pretty">
                   {u.field ? (
-                    <a href={`#${FIELD_ID(u.field)}`} className="underline-offset-2 hover:underline focus-visible:focus-ring">
+                    <a href={`#${FIELD_ID(u.field)}`} className={LINK_ALONE}>
                       {u.label}
                     </a>
                   ) : (

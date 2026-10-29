@@ -184,7 +184,7 @@ function GroupRows({ label, rows, openId, onOpen, usualComply, compact }: { labe
               </span>
               <span className={cn("mt-0.5 block text-meta text-muted-foreground", !r.links.length && r.place === "none" && r.print && "text-foreground")}>{whereLine(r)}</span>
               {/* With Comply's column gone (open beside the table, or on a phone), a Comply that isn't the norm reads here. */}
-              {r.print && (r.comply !== "yes" || r.comply_stale) && <span className={cn("block text-meta text-muted-foreground", compact ? "" : "@3xl:hidden")}>Comply · {r.comply_stale ? STALE_WORD : r.comply ? COMPLY_WORD[r.comply] : "not set"}</span>}
+              {r.print && ((r.comply ?? "unset") !== usualComply || r.comply_stale) && <span className={cn("block text-meta text-muted-foreground", compact ? "" : "@3xl:hidden")}>Comply · {r.comply_stale ? STALE_WORD : r.comply ? COMPLY_WORD[r.comply] : "not set"}</span>}
             </button>
           </TableCell>
           <TableCell hide="3xl" className={cn("align-top", compact && "@max-7xl:hidden")}>
