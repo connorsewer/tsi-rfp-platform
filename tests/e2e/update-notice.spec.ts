@@ -114,6 +114,14 @@ test("after a held act, a link press still opens its page, as a full load", asyn
     await page.evaluate(() => void fetch(location.href, { method: "POST", headers: { "next-action": "00deadbeef" }, body: "[]" }));
     await expect(page.getByText(HELD)).toBeVisible({ timeout: 1_000 });
   }).toPass();
+  // A link within the page stays a jump on the page: no load, the line stays.
+  await page.evaluate(() => {
+    const a = Object.assign(document.createElement("a"), { href: "#main", textContent: "Jump" });
+    document.querySelector("#main")!.prepend(a);
+  });
+  await page.getByRole("link", { name: "Jump" }).click();
+  await expect(page).toHaveURL(/#main$/);
+  await expect(page.getByText(HELD)).toBeVisible();
   await page.locator('nav a[href="/rfps"]').first().click();
   await expect(page).toHaveURL(/\/rfps$/);
   await expect(page.getByText(HELD)).toHaveCount(0);

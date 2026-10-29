@@ -66,6 +66,8 @@ function onHeldLinkPress(e: MouseEvent) {
   if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
   const to = new URL(a.href, window.location.href);
   if (to.origin !== window.location.origin) return;
+  // A link within the page ("Skip to the answer") moves nothing and loses nothing.
+  if (to.pathname === window.location.pathname && to.search === window.location.search && to.hash) return;
   e.preventDefault();
   e.stopPropagation();
   window.location.assign(to.href);
