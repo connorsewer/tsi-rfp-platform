@@ -155,8 +155,10 @@ export function BarRow({
     </>
   );
   const cls = "col-span-3 grid grid-cols-subgrid items-center rounded-xs px-2 py-1.5";
+  // A row with `ariaLabel` already says its whole sentence, and a title that is only the label adds nothing:
+  // either way the tooltip stays for a pointer but no hidden copy is read a second time.
   return (
-    <Tip plain text={title}><li className="col-span-3 grid grid-cols-subgrid">
+    <Tip plain={!ariaLabel && title !== label} text={title}><li className="col-span-3 grid grid-cols-subgrid">
       {href ? (
         <Link href={href} aria-label={ariaLabel} className={cn(cls, "outline-none hover:bg-surface-hover focus-visible:focus-ring")}>
           {row}
