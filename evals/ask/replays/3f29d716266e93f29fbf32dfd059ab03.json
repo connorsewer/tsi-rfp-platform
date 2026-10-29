@@ -1,0 +1,79 @@
+{
+ "key": "3f29d716266e93f29fbf32dfd059ab03",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_022543f4b3923e4f006ae36008fc6c87d2b858bf7157341cbd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022543f4b3923e4f006ae36008fc6c87d2b858bf7157341cbd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_022543f4b3923e4f006ae36008fc6c87d2b858bf7157341cbd",
+   "delta": "The card will let you change Riverbend County’s support tier from standard to white glove. Choose the tier and press the card to record the change under your name. The tier has not changed yet. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_022543f4b3923e4f006ae36008fc6c87d2b858bf7157341cbd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022543f4b3923e4f006ae36008fc6c87d2b858bf7157341cbd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9333,
+     "noCache": 3,
+     "cacheRead": 9115,
+     "cacheWrite": 215
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9333,
+     "input_tokens_details": {
+      "cache_write_tokens": 215,
+      "cached_tokens": 9115
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9408
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_022543f4b3923e4f006ae36008249087d2b014be000eabe287",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

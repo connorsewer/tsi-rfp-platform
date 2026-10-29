@@ -355,8 +355,8 @@ export function RequirementsView({
   /** D-142: a link the app makes goes by email, so a button says "Email" rather than "Make". */
   emailOn?: boolean;
   experts?: ExpertDocs;
-  /** D-298: whether the response carries a compliance matrix, and where; the switch is left out for a viewer. */
-  matrix?: { on: boolean; after: string | null; switchOn?: (rfp_id: string, on: boolean) => Promise<{ ok: boolean; message: string }> };
+  /** D-298: whether the response carries a compliance matrix, and where; its switch is on Draft › Compliance matrix (D-332). */
+  matrix?: { on: boolean; after: string | null; empty: boolean; canWrite: boolean };
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -588,7 +588,7 @@ export function RequirementsView({
           onEveryFile={() => void setP({ file: null, check: null })}
           gated={gated}
         />
-        {matrix && p.filter !== "artifacts" && <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} switchOn={matrix.switchOn} />}
+        {matrix && p.filter !== "artifacts" && <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} empty={matrix.empty} canWrite={matrix.canWrite} />}
         {experts && p.filter !== "artifacts" && <SentToExperts rfpId={rfpId} docs={experts.docs} close={experts.close} newLink={experts.newLink} />}
         {/* Rule 16: the one list toolbar (list-toolbar.tsx): views, facets, Find, then the secondary acts. */}
         <ListToolbar
@@ -1017,13 +1017,13 @@ function Detail({
                 // D-252: boilerplate carried from another RFP, where the reader would have sent the row to Draft.
                 <p>
                   <b className="font-semibold text-gov-unverified">Confirm its type.</b> Marked boilerplate because {row.kind_from}, but this RFP&apos;s read has it as {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}.{" "}
-                  {edit ? "Choose the one it is." : "It stays boilerplate, off the compliance matrix, until a writer chooses its type."}
+                  {edit ? "Choose the one it is." : "It stays boilerplate, off the list of mandatory requirements, until a writer chooses its type."}
                 </p>
               ) : row.kind === "boilerplate" ? (
                 // D-208: only the check on boilerplate's own words leaves a boilerplate row marked (a split reads as a question).
                 <p>
                   <b className="font-semibold text-gov-unverified">Confirm its type.</b> It reads as boilerplate, but it tells the bidder what to do{obligationPhrase(row.text) ? <>: &ldquo;{obligationPhrase(row.text)!.replace(/[.!?]+$/, "")}&rdquo;</> : ""}.{" "}
-                  {edit ? "Choose the one it is, or select its row and use Mark as for a question." : "It stays boilerplate, off the compliance matrix, until a writer chooses its type."}
+                  {edit ? "Choose the one it is, or select its row and use Mark as for a question." : "It stays boilerplate, off the list of mandatory requirements, until a writer chooses its type."}
                 </p>
               ) : (
               <p>

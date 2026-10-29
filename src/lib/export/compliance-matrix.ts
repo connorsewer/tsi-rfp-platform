@@ -168,7 +168,7 @@ export async function complianceWorkbook(db: Db, rfp_id: string): Promise<{ buff
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const { rows } = complianceMatrix(db, rfp_id);
   const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet("Compliance matrix");
+  const ws = wb.addWorksheet("Mandatory requirements");
   ws.columns = [
     { header: "Ref", key: "ref", width: 9 },
     { header: "Requirement", key: "requirement", width: 70 },
@@ -185,5 +185,5 @@ export async function complianceWorkbook(db: Db, rfp_id: string): Promise<{ buff
   }
   const buffer = Buffer.from(await wb.xlsx.writeBuffer());
   const safe = (rfp?.rfp_name ?? "RFP").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 80);
-  return { buffer, name: `${safe} - Compliance matrix.xlsx` };
+  return { buffer, name: `${safe} - Mandatory requirements.xlsx` };
 }

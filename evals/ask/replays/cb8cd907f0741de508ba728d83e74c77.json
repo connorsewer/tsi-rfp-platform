@@ -1,0 +1,93 @@
+{
+ "key": "cb8cd907f0741de508ba728d83e74c77",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0257c0e1b0badfbb006ae35ffd82e887d2a9ab24ca835c280c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0257c0e1b0badfbb006ae35ffd82e887d2a9ab24ca835c280c",
+     "reasoningEncryptedContent": "gAAAAABq41_9C5tIMsSwEKW2BKHbMSfI1_c8D5f9voEgu0hRmCD4KXRNJGgnF1Qq2Y_-mUZKOdYvYpMe-8WJwS9drPrxkd33miTlWqM8dM7OCNU6676irmnZGEJMJTP8SaWB8iRbZy9IrqJmihAFtwBJBvYSmjqPC1d1RfVUZnH8_Xd1WomQvFPLBhSHatYNnxvNoKBtamCsUc8a1eTF7R_rIdpyZYPDDmGtiihoreXCsTFk_zZrljLcZD5NPBR2JMOa14_zT9itN6xgLgQm7bsvYx4YectuhdQOJfpVAznardQUTcqSRpIszTXuj4qC1dCH7GLdgyvRgvfycS4r3Rzc8DsCD_QjWW6UexWBJZ1hWDFKcKZ5rrDz5z57Xgn6q5OqFNVRpi7ik6Ja9FBXsHR-XN4dnK99VvVwGxbzXfF6SXUxpHvm-QGWuyu4aRkP0_DLtTVkpcseNPeX-L5GBiMruPf28aeL0481o7sw8bdRco5wj5wVfegEzL6LX9j6TalyPobskRbGchYExMt5SsD9V7BUph3idNLShK3WyG8rsYrNLFmMM_WIcr5E7jZsdrmjaoa7p8U3V9RzfLFCT3Oe0ty51AHKPWwjBddldVKOeFxeGaglJSuZzKPDioiAZEDhmEXmkALMFesYKJaP9-OAGH6hOYe5dxjkR9xwGaYhIVn30K14u46mIdYJzD6aX-ZvG8sfTxSCEy0O54Ksu7ZiaDSM4H4ry77kkAbQyGpS6J2c_GgY2mbFU8MV5q7XhbnfSpaE2ZvJpuPRPWHeg3SBOGHvCPqfYnKzogG16AdeYGH1up_sbk-EnGmohHM87UUsdaatCa_HPB4UBRKBb-Et9bEQ_mYmPQb4brelkqUBuCLaMAf7Kupt19e4cX4F2Fc3mD2YaJEh-z4vHwZ9qCIIwrafkVVOehjEo1xM78FiSoMJudUAwk55pLHlQjhcRxZ4QwUGJgvXrdB66k8q9QmJ9wlwkblQZd2ItqyjEr1XrO-uBZPOCyXjRtEgnhzLxMWrASHtd6cp_A6CbOYh2CSWhEso4gccMKLYoFsb9vR5XtmKKEiRUrQyi6r8Od4MUQIIO_KpL9gIrRWcSjFG_uvJTx1gI1xzzL2B6Q99jeedoExUWiNjYDxxf2wLsk3RJDfwoFF02dWBnI9V9E7suUtai1ADBgIIJ3bXP4JA67GNcIy4SjKp7Td1ONaxCU_rGAYjgS52GLai"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0257c0e1b0badfbb006ae35ffd82e887d2a9ab24ca835c280c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0257c0e1b0badfbb006ae35ffd82e887d2a9ab24ca835c280c",
+     "reasoningEncryptedContent": "gAAAAABq41_9IJUeZtXHbhB9ci2jx1yxCXNK8ttMIhrBt5YQZrqfjvUT741VX4VACn92hEKZVwNO7ApEbT1lOIxE1f2L3NLbQlcO1TPzl8aZVNgqhwO52KvUXCV2z1Jo3QttHt8De4nyoAt69NvlRbFwP9KGHu9vvE7FSL2u3Q3RuAbKEed2WcFWoc97shy6gQPIe84sW3p5z6xrt-EhMqmMhezxsKA0ini2tn8Fk_D_59pF58wqrmzxna7hnqVafEtwEj-Bol0QI9uU3-6RuVq8M7-XwgnWzexoSCktdMV7VmBSzO3t7E36IEoe5g16TJwerg-LY45xB5z5vxjKoYEjup-DHu9c79Mgcojrqvbt1bwEMmld_Osr4YDZjh7UvBKExkQg5ZtE9ksWgXstqxPQbZMCIr3S38T4PTEGjeu9Rl4HaMF4kPpVMbYZpnqrN_ZPzSfdjG7mL3wmC-S4CIFmdCR2dD85cCb6NVGIUusP5J4ZFCvI-xH1Ypk7IYKYFEF-c0bMjyT3IXlb-W2YvQOwaXqRnjOgJHeRXjVIieIqmwfiGpsgFcJIHJ4anz1P9hDWzgrjXem0Ok26qmPZHWMvBxqqm8tUm1xqqQ_Db_jY5sNeZHLKoG33C_PYNC--zzHoqb2h03sLH8ubY_1dLp701YCR7_SDJZ39pxh1PpUAYykPVNKqBSX-wBw8H3RZJOCJk1MC2ddk-N7Nlq3YM9XPGcKH-boyTKUc1z7DNcDzuK1D71rVAsxR2td21SWQN91DJyzI0Tol2N4hX5PZeEOFfmVPbt1eBpv2qL72ngtpQTwNl5d2hj6qXdaELHLMPp0E-5Eu5Rr7I5eF6ywpbvnGGgZrKqJfYyS0dVzvHFCVDWaHqTUSAESk7Ie1BrpLuCBMBnovFZJ3aF8kZ_C-9HehWCyAvm-BVAgntQa0rcetXx-cDhkM74RzOep6nA-5N2pXUn1IK-9nSDtJ8ZVJQTra6NfshO8-ZzDT1MGPV0sqNOF0_ZIcyxCgWkbnI1FUTAw8IayTF10xbrdkSFqiD_R1Wz5QJdkTLTtJpTCMf91P-nGFev7vE0UCDopUS5SYKM4u9rd8ckvBW9xk1bz6xABJaGazXJtkzibsI8QHaHDZBU6CcDjJH2RZ-wLAMm6ALP4GkXz7gcHGXF-lXlzAPVIdcs89ikqrlAZnTobfCwPvC0lOzMyvsRgQLgW6zb4lKCC8y2nmyRvbO_r9b99x2u0el5y7Wq94uI3lvN6C_Wgon22xzQ651UHX2l8-eM8t-gxROUnyQzHyAWk1zmaded4Ly73eqoZpvSjVDtFBrmuoZE-ElNOXKmjkD-kceA4x71H-Ip_TUDHtISxzNDpy_jcVtU_hKU_NejkoPo-KR1TXlACjIgEhiHm2_OuUgYqc1I69vPQnLSruLRuKw-k4f4Pnf3VFM2pvg5V_cHNysojO8uZIYlZ9N72elzA59sU-unWYvyWv6Uyzkwk7Q2JnmlW9jh6RWheC-5TW77EvY6D_Yco2NZ_TWM7GobUPoMiH2EKMy7SW_DP84IJJnlCndQs6ddxcbft2Ad_m_26zGPp4piXluJlZfwj3ofXeelJ45gf-A60BR8WYmQNGQ3TaDZwmCGqTbhP84-w5P5NraeBa90B9UvD_iSrcbjlbi-w56-ztAKrup4rJ"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_eL3pqHqmVRpartC349S9OkWU",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_eL3pqHqmVRpartC349S9OkWU",
+   "delta": "{\"words\":\"add everyone notes for Signet settings\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_eL3pqHqmVRpartC349S9OkWU"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_eL3pqHqmVRpartC349S9OkWU",
+   "toolName": "app_help",
+   "input": "{\"words\":\"add everyone notes for Signet settings\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0257c0e1b0badfbb006ae35ffded1487d2b86fe08ac4d66858"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8454,
+     "noCache": 3,
+     "cacheRead": 8301,
+     "cacheWrite": 150
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 26,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 8454,
+     "input_tokens_details": {
+      "cache_write_tokens": 150,
+      "cached_tokens": 8301
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 8499
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0257c0e1b0badfbb006ae35ffc4f0887d2bbb384f84a0d45d1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

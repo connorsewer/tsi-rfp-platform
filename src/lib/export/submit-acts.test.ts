@@ -208,7 +208,7 @@ describe("Final QA's sign-off and an instruction's place on Ask's always-human c
     ]);
 
     expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id })).toMatchObject({ ok: false, message: "1.01 is a question: its approved answer meets it, so there is nothing to confirm." });
-    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: "nope" })).toMatchObject({ ok: false, message: "That instruction isn't on this RFP's compliance matrix. Read Submit › Checklist again for its id, under compliance_matrix." });
+    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: "nope" })).toMatchObject({ ok: false, message: "That instruction isn't on this RFP's list of mandatory requirements. Read Submit › Checklist again for its id, under mandatory_requirements." });
     const loose = db.insert(S.requirements).values({ rfp_id, ordinal: 2, source_label: "9.02", category: "instructions", kind: "instruction", mandatory_level: "informational", requirement_text: "Use 11pt type.", normalized_requirement: "y" }).returning().get();
     expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: loose.requirement_id })).toMatchObject({ ok: false, message: expect.stringMatching(/^That instruction isn't mandatory/) });
   });
@@ -217,7 +217,7 @@ describe("Final QA's sign-off and an instruction's place on Ask's always-human c
     const { db, rfp_id } = seed("final_qa");
     const id = instructionId(db);
     // The matrix's open row is what stands before the sign-off, as the sign-off itself says.
-    expect(await preview(db, "final_qa_sign_off", { rfp_id })).toMatchObject({ ok: false, message: "The compliance matrix has 1 open mandatory row (9.01). Close it, then sign off." });
+    expect(await preview(db, "final_qa_sign_off", { rfp_id })).toMatchObject({ ok: false, message: "The list of mandatory requirements has 1 open row (9.01). Close it, then sign off." });
 
     expect(await mintCard(db, def("instruction_confirm"), ASK, { rfp_id, requirement_id: id, how: "Cover letter" })).toMatchObject({ ok: false, message: expect.stringMatching(/^how is the person's to fill on the card/) });
     const place = await card(db, "instruction_confirm", { rfp_id, requirement_id: id });

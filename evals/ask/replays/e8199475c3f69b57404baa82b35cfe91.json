@@ -1,0 +1,73 @@
+{
+ "key": "e8199475c3f69b57404baa82b35cfe91",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e2585251da9a8f3006ae3606d746c87d2b4811d8a57555140",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2585251da9a8f3006ae3606d746c87d2b4811d8a57555140",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e2585251da9a8f3006ae3606d746c87d2b4811d8a57555140",
+   "delta": "Final QA sign-off has not been recorded. This RFP is still in Draft, and 16 of its 20 questions have no approved answer. [[/rfps/⟨id:1⟩/review/final-qa]]\n\nOn **To approve**, read each answer’s sources and flags, then use **Approve answer** where it is ready. After every answer is approved, use **Start final QA** on Final QA. You can then sign off there in your own words. [[/rfps/⟨id:1⟩/review/approve]][[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e2585251da9a8f3006ae3606d746c87d2b4811d8a57555140",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2585251da9a8f3006ae3606d746c87d2b4811d8a57555140",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9957,
+     "noCache": 3,
+     "cacheRead": 9766,
+     "cacheWrite": 188
+    },
+    "outputTokens": {
+     "total": 196,
+     "text": 196,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9957,
+     "input_tokens_details": {
+      "cache_write_tokens": 188,
+      "cached_tokens": 9766
+     },
+     "output_tokens": 196,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10153
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e2585251da9a8f3006ae3606c102c87d2b6c133ee68a168d3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -155,7 +155,7 @@ export function signOffRefusal(db: Db, rfp_id: string): string | null {
   const { blocking } = complianceMatrix(db, rfp_id);
   if (blocking.length > 0) {
     const refs = blocking.slice(0, 5).map((r) => r.ref).join(", ");
-    return `The compliance matrix has ${count(blocking.length, "open mandatory row")} (${refs}${blocking.length > 5 ? ", ..." : ""}). Close ${blocking.length === 1 ? "it" : "them"}, then sign off.`;
+    return `The list of mandatory requirements has ${count(blocking.length, "open row")} (${refs}${blocking.length > 5 ? ", ..." : ""}). Close ${blocking.length === 1 ? "it" : "them"}, then sign off.`;
   }
   return null;
 }
