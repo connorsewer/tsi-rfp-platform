@@ -11,7 +11,7 @@ import { printable } from "@/lib/text/printable";
 const BOX = /[☐☑☒□▢❑❒]|\[[ xX✓]?\]/g;
 /** Where an option's words stop: a sentence or clause end, or a line break. */
 const STOP = /[?:.;!\n]/;
-const MAX_WORDS = 8;
+const MAX_WORDS = 15;
 
 /** A box prints in the buyer's own style: ☐ as ☒, [ ] as [X], □ as ■. */
 function drawn(box: string, marked: boolean): string {

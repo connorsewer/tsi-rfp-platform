@@ -11,6 +11,9 @@ describe("checkboxOptions", () => {
     expect(checkboxOptions("Is the firm certified? ☐ Yes ☐ No")).toEqual(["Yes", "No"]);
     expect(checkboxOptions("Check one:\n[ ] Small business [ ] Large business.")).toEqual(["Small business", "Large business"]);
   });
+  it("reads an option as long as a sentence", () => {
+    expect(checkboxOptions("Which describes your firm? [ ] We hold a collection agency licence in every state we serve [ ] We do not hold licences")).toEqual(["We hold a collection agency licence in every state we serve", "We do not hold licences"]);
+  });
   it("reads a Wingdings box a PDF gave in the private-use range", () => {
     expect(checkboxOptions("Bonded? Yes  No ")).toEqual(["Yes", "No"]);
   });
