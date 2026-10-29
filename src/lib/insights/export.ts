@@ -9,6 +9,7 @@ import { topicLabel } from "@/lib/library/labels";
 import { libraryProgress } from "@/lib/library/progress";
 import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { label } from "@/lib/rfp/labels";
+import { encode } from "@/lib/tsi/governance-map";
 import { SCHEDULE_WORD } from "@/lib/rfp/portfolio-views";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { dayInZone, readInstant, teamZone, zoneOr } from "@/lib/time/zone";
@@ -200,9 +201,9 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
       {
         key: "most-used",
         title: "Most used answers",
-        how: "How often each entry has gone out, in Responsive and in bids sent since.",
-        columns: [{ header: "Entry", width: 48 }, { header: "Topic" }, { header: "Trust" }, { header: "Times used", kind: "number" }],
-        rows: d.most_used.map((u) => [u.title, u.topic ? topicLabel(u.topic) : null, label(u.trust_status), u.usage_count]),
+        how: "How often each entry has gone out, in Responsive and in bids sent since, and how many bids it went out in were won or lost.",
+        columns: [{ header: "Entry", width: 48 }, { header: "Topic" }, { header: "Trust" }, { header: "Times used", kind: "number" }, { header: "Won", kind: "number" }, { header: "Lost", kind: "number" }],
+        rows: d.most_used.map((u) => [u.title, u.topic ? topicLabel(u.topic) : null, encode("trust", u.trust_status).label, u.usage_count, u.signal.won, u.signal.lost]),
       },
       {
         key: "gaps",
