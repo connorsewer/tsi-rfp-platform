@@ -55,6 +55,14 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
   const href = (id: string) => `/content/review?${scope(view, id)}`;
   // The one library review count, the same number as the tab; an owner's batch counts only theirs.
   const total = owner ? queue.counts.all : libraryReviewProgress(db).toReview;
+  // The rows leave Unreviewed unsaid (rule 7), so each view's count line says it once, counting that view's own rows.
+  // "Unreviewed" (first) and "Sent back or stale" (returned) need no line: the view's name says it.
+  const notYet = view === "first" || view === "returned" ? 0 : queue.rows.filter((r) => r.trust !== "review_needed" && r.trust !== "stale").length;
+  const notYetLine = notYet > 0 && (
+    <Tip plain text="A row with no mark has not been reviewed yet.">
+      <span>{` · ${fmt(notYet)} not reviewed yet`}</span>
+    </Tip>
+  );
 
   // One line of facts, and only the ones that aren't at their default. The entry's
   // own page keeps the full grid; here "Approved by: Nobody yet" on every entry is only noise.
@@ -91,21 +99,18 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                 <>
                   {`${fmt(queue.counts.sent)} sent in bids, most bids first · `}
                   <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {reviewCount(total, "toReview")}</TextLink>
+                  {notYetLine}
                 </>
               ) : view === "used" ? (
                 <>
                   {`${fmt(queue.counts.used)} of the ${fmt(queue.top)} most used ${REVIEW_COUNT_WORDS.toReview} · `}
                   <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {reviewCount(total, "toReview")}</TextLink>
+                  {notYetLine}
                 </>
               ) : (
                 <>
                   {total ? reviewCount(total, "toReview") : "Nothing to review"}
-                  {/* The rows leave Unreviewed unsaid (rule 7), so the count line says it once. */}
-                  {view === "all" && queue.counts.first > 0 && (
-                    <Tip plain text="A row with no mark has not been reviewed yet.">
-                      <span>{` · ${fmt(queue.counts.first)} not reviewed yet`}</span>
-                    </Tip>
-                  )}
+                  {notYetLine}
                 </>
               )}
               {owner && (

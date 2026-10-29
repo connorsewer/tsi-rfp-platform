@@ -22,7 +22,7 @@ export const PAGE_HINTS: PageHint[] = [
   { id: "intake", match: /^\/intake$/, text: "Intake: new RFP emails and portal notices. A person decides what each becomes.", chapter: "intake", step: 0 },
   { id: "rfps", match: /^\/rfps$/, text: "Every bid, at one of six stages.", chapter: "flow", step: 0 },
   { id: "library", match: /^\/content$/, text: "The library: every approved answer, and where each one came from.", chapter: "library", step: 0 },
-  { id: "library-review", match: /^\/content\/review$/, text: "Answers due a recheck. Keep, edit or retire each one.", chapter: "library", step: 2 },
+  { id: "library-review", match: /^\/content\/review$/, text: "Answers due a recheck. Keep, edit or retire each one. A row with no mark has not been reviewed yet.", chapter: "library", step: 2 },
   { id: "library-inbox", match: /^\/content\/inbox$/, text: "Answers approved on bids that the library doesn't have yet.", chapter: "library", step: 3 },
   { id: "library-search", match: /^\/content\/search$/, text: "Ask in the buyer's words. The closest entries come first, by meaning, and an answer written from them is one more click, with its cost shown first.", chapter: "library", step: 0 },
   { id: "library-facts", match: /^\/content\/facts$/, text: "The numbers TSI states. Every draft checks its numbers against them.", chapter: "library", step: 4 },

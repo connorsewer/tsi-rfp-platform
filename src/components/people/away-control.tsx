@@ -74,7 +74,7 @@ export function AwayControl({
             <Button type="button" variant="outline" onClick={() => setEditing(false)}>
               Cancel
             </Button>
-            <SubmitButton missing={until ? null : `Pick the last day ${name} is away.`} pending={pending} keys={null} primary={false} hintClassName="self-center sm:order-first sm:mr-auto">
+            <SubmitButton missing={until ? null : `Choose the last day ${name} is away.`} pending={pending} keys={null} primary={false} hintClassName="self-center sm:order-first sm:mr-auto">
               Save
             </SubmitButton>
           </DialogFooter>
