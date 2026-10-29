@@ -66,7 +66,7 @@ describe("splitRow", () => {
     expect(at({ second_starts: "Description of" })).toBe("It has a draft answer, so one part has to stay a question.");
     expect(at({ second_starts: "Organizational" })).toBe('"Organizational" doesn\'t start a word in this row, past its first.');
     expect(at({ second_starts: "o", second_kind: "question" })).toBe('"o" appears 3 times in this row. Quote more of the words the second row starts with.');
-    expect(at({ at: 3, second_kind: "question" })).toBe("Pick the word the second row starts with.");
+    expect(at({ at: 3, second_kind: "question" })).toBe("Choose the word the second row starts with.");
     expect(splitRow(db, { rfp_id, requirement_id: summary.requirement_id, second_starts: "Summary", first_kind: "heading", first_level: 1, second_kind: "question", actor_id: "x" }).ok).toBe(false);
     expect(db.select().from(workflow_events).all()).toHaveLength(0);
   });

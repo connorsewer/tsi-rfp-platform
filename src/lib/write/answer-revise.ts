@@ -54,7 +54,7 @@ const LEFT = {
 
 /** Why the rewrite was set aside: it adds a claim TSI can't make. App words, naming the claim. */
 export const blockedLeft = (claims: readonly string[]) =>
-  `The rewrite added ${claims.length === 1 ? "a claim" : "claims"} TSI can't make (${claims.map((c) => `“${c}”`).join(", ")}), so nothing was proposed.`;
+  `The rewrite added ${claims.length === 1 ? "a claim" : "claims"} TSI cannot make (${claims.map((c) => `“${c}”`).join(", ")}), so nothing was proposed.`;
 
 /** The note as the drafter reads it. From a marked conversation it is stripped and says what the conversation read. */
 function noteFor(db: Db, principal: Principal, note: string): RevisionNote | null {

@@ -13,8 +13,8 @@ vi.mock("next/navigation", () => ({
 
 const counts = { today: 4, rfps: 9, intake: 2, review: 0, inbox: 3, fix: 0 };
 const rfps = [
-  { id: "r-denver", name: "Denver Health", due: "Today", waiting: true },
-  { id: "r-sgi", name: "SGI", due: "Wed, Oct 21", waiting: false },
+  { id: "r-denver", name: "Denver Health", due: "Today", late: false, waiting: true },
+  { id: "r-sgi", name: "SGI", due: "Wed, Oct 21", late: false, waiting: false },
 ];
 const conversations = [
   { id: "c-1", title: "Pricing language for WV", waiting: true },

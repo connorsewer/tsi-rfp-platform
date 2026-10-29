@@ -218,11 +218,11 @@ describe("the submission's view", () => {
 
     const read = await readView(db, nikki, `/rfps/${rfp.rfp_id}/submission`);
     if (!read.ok) throw new Error(read.message);
-    const data = read.data as { readiness: { checks: Array<{ key: string; status: string }> }; compliance_matrix: { rows: unknown[] }; authorization: unknown; next: string };
+    const data = read.data as { readiness: { checks: Array<{ key: string; status: string }> }; mandatory_requirements: { rows: unknown[] }; authorization: unknown; next: string };
     expect(read.title).toBe("Checklist");
     expect(data.authorization).toBeNull();
     expect(data.readiness.checks.find((c) => c.key === "questions_approved")).toMatchObject({ status: "not_met", blocking: true });
-    expect(data.compliance_matrix.rows).toMatchObject([{ ref: "4.1", requirement: { untrusted: true, source: "buyer_file", text: "Submit one signed original by courier." }, type: "Instruction" }]);
+    expect(data.mandatory_requirements.rows).toMatchObject([{ ref: "4.1", requirement: { untrusted: true, source: "buyer_file", text: "Submit one signed original by courier." }, type: "Instruction" }]);
     expect(data.next).toBe("clear_blocking");
     expect(await readView(db, nikki, "/rfps/nope/submission")).toMatchObject({ ok: false, code: "invalid_input" });
   });

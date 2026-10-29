@@ -158,15 +158,15 @@ export const PLAYBOOKS: readonly PlaybookSpec[] = [
   {
     playbook: "chase_experts",
     title: "Chase late expert questions",
-    when: "When an expert question goes overdue",
+    when: "When an expert question is late",
     wake_on: "expert_overdue",
     needs: ["work"],
     instructions:
-      "An expert question is overdue. Read it with list_sme_questions. Check whether the library already answers it (search_library, ask_library). If it does, say so and suggest closing the question. " +
+      "An expert question is late. Read it with list_sme_questions. Check whether the library already answers it (search_library, ask_library). If it does, say so and suggest closing the question. " +
       "If not, draft a shorter, clearer follow-up with draft_sme_question for the person to send. Nothing is sent from here. " +
       CLOSE,
     acts:
-      "An expert question is overdue. Read it with list_sme_questions. Check whether the library already answers it (search_library, ask_library). If it does, say so and suggest closing the question. " +
+      "An expert question is late. Read it with list_sme_questions. Check whether the library already answers it (search_library, ask_library). If it does, say so and suggest closing the question. " +
       "If not, draft a shorter, clearer follow-up with sme_question_draft for the person to send. Nothing is sent from here. " +
       CLOSE,
   },

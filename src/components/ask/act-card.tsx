@@ -188,9 +188,9 @@ export function ActCard({
       <p className="text-body text-pretty">{card?.says ?? says}</p>
       {card?.source && <p className="text-meta text-pretty text-tertiary">Some of its words come from {card.source}.</p>}
       {waiting && card?.person ? (
-        <p className="text-table text-pretty text-muted-foreground">Can&apos;t be undone. Stays when you undo this turn.{card.lasting ? ` ${card.lasting}` : ""}</p>
+        <p className="text-table text-pretty text-muted-foreground">Cannot be undone. Stays when you undo this turn.{card.lasting ? ` ${card.lasting}` : ""}</p>
       ) : (
-        waiting && card?.lasting && <p className="text-table text-pretty text-muted-foreground">Can&apos;t be undone. {card.lasting}</p>
+        waiting && card?.lasting && <p className="text-table text-pretty text-muted-foreground">Cannot be undone. {card.lasting}</p>
       )}
       {waiting && readFrom && <p className="text-meta text-pretty text-tertiary">This conversation read {readFrom}.</p>}
 
@@ -465,7 +465,7 @@ function PersonField({ field, value, disabled, set }: { field: CardPersonField; 
         {optional}
       </label>
       {field.reasons.length > 0 && (
-        <div role="group" aria-label={`Pick a reason for ${field.label.toLowerCase()}`} className="flex flex-wrap gap-1">
+        <div role="group" aria-label={`Choose a reason for ${field.label.toLowerCase()}`} className="flex flex-wrap gap-1">
           {field.reasons.map((r) => (
             <Button key={r} type="button" size="sm" variant="outline" disabled={disabled} aria-pressed={text === r} onClick={() => set(r)} className="h-auto min-h-7 py-1 text-left whitespace-normal">
               {r}

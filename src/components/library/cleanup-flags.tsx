@@ -22,7 +22,7 @@ export function CleanupFlags({ lines, found = {} }: { lines: CleanupLine[]; foun
             <Circle aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
           )}
           <span className="min-w-0 text-pretty">
-            <span className="sr-only">{l.settled ? "Settled: " : "Open: "}</span>
+            <span className="sr-only">{l.settled ? "Resolved: " : "Open: "}</span>
             {l.label}
             {l.settled && (
               <span className="text-muted-foreground">

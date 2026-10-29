@@ -199,7 +199,7 @@ describe("recordBidDecision", () => {
     expect(r.new_state).toBe("pursue_approved");
     const row = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
     expect(row.decision_state).toBe("conditional_pursue");
-    expect(row.blocker).toBe("Conditions to settle: Confirm the bond");
+    expect(row.blocker).toBe("Conditions to decide: Confirm the bond");
     expect(db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfp_id)).all()).toHaveLength(2);
     expect(events(db, rfp_id).find((e) => e.event_type === "bid_decision.revised")).toMatchObject({ previous_state: "no_pursue", new_state: "conditional_pursue" });
 

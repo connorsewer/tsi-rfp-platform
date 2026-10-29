@@ -210,7 +210,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           {data.fact.note && <p className="text-table text-muted-foreground">{data.fact.note}</p>}
           {data.supersedes && (
             <p className="text-table">
-              Replaces the registry row, which says <TextLink inline href={`?ev=fact:${data.supersedes.fact_id}`} scroll={false}>{data.supersedes.value_text}</TextLink>. The number check reads this value until sign-off settles it.
+              Replaces the registry row, which says <TextLink inline href={`?ev=fact:${data.supersedes.fact_id}`} scroll={false}>{data.supersedes.value_text}</TextLink>. The number check reads this value until sign-off decides it.
             </p>
           )}
           {data.superseded_by && (

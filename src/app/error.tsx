@@ -17,7 +17,8 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
     reportClientError(error);
   }, [error]);
 
-  // A page open across a deploy calls code the new build doesn't have; only a reload picks it up.
+  // A page open across a deploy calls code the new build doesn't have; only a reload picks it up. A missing
+  // server action never gets here (UpdateNotice holds it, D-335): this is a missing script file or a mid-swap answer.
   if (isStaleBuild(error)) {
     return (
       <PageFrame width="reading">
@@ -27,7 +28,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
           as="h1"
           title={<>Signet was updated</>}
           body={
-            <span role="alert">A new version was released while this page was open. Copy anything you typed first, then reload the page. If you were saving a change, make it again.</span>
+            <span role="alert">Reload the page. If you were saving a change, make it again.</span>
           }
           action={
             <Button type="button" onClick={() => window.location.reload()}>

@@ -13,7 +13,7 @@ export async function labelFlagAction(fd: FormData): Promise<Result> {
   const gate = await superAdmin();
   if (!gate.ok) return { ok: false, message: gate.message };
   const label = String(fd.get("label") ?? "");
-  if (label !== "open" && !(ASK_FLAG_LABEL as readonly string[]).includes(label)) return { ok: false, message: "Pick real miss, fine or open." };
+  if (label !== "open" && !(ASK_FLAG_LABEL as readonly string[]).includes(label)) return { ok: false, message: "Choose real miss, fine or open." };
   const done = labelFlag(getDb(), { actor_id: gate.me.actorId }, String(fd.get("turn_id") ?? ""), label === "open" ? null : (label as (typeof ASK_FLAG_LABEL)[number]));
   revalidatePath("/settings/system/ask-flags");
   return done.ok

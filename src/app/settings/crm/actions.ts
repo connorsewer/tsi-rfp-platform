@@ -19,7 +19,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 
 async function read(formData: FormData) {
   const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) throw new Error("Pick the .xlsx export of the CRM's RFP module.");
+  if (!(file instanceof File) || file.size === 0) throw new Error("Choose the .xlsx export of the CRM's RFP module.");
   if (file.size > MAX_BYTES) throw new Error("That file is over 10 MB; a CRM RFP export is far smaller.");
   if (!/\.xlsx$/i.test(file.name)) throw new Error("That isn't an .xlsx file. Export the RFP module from the CRM as Excel.");
   return readZohoExport(Buffer.from(await file.arrayBuffer()));

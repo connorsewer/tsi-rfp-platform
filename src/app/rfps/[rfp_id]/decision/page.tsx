@@ -263,7 +263,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             <p className="text-title-sm font-semibold">{label(final.decision)}</p>
             <p className="text-meta text-muted-foreground">
               Recorded by {who(final.decision_owner_id)} · {eventTime(decidedAt(0))}
-              {final.override_flag && <> · different from the suggestion of {lower(final.system_recommendation)}</>}
+              {final.override_flag && <> · Signet suggested: {lower(final.system_recommendation)}</>}
             </p>
             <p className="text-table text-pretty">{final.rationale}</p>
             {final.override_reason && final.override_reason !== final.rationale && <Quiet>Override reason: {final.override_reason}</Quiet>}
@@ -295,7 +295,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             {pkg.decision_due_at && (
               <p className={cn("flex items-center gap-1.5 text-table", overdue ? "font-semibold text-foreground" : "text-muted-foreground")}>
                 {overdue && <ClockAlert aria-hidden className="size-3.5 shrink-0" />}
-                {overdue ? "Was due" : "Decide by"} {eventTime(pkg.decision_due_at)}
+                {overdue ? "Late, was due" : "Decide by"} {eventTime(pkg.decision_due_at)}
               </p>
             )}
           </>

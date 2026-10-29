@@ -103,11 +103,11 @@ function CrmAddDialog({ rfpId, onClose, preview, contacts, create }: { rfpId: st
   const missing = !p
     ? "Wait for the CRM."
     : !account
-      ? "Pick the account."
+      ? "Choose the account."
       : account === NEW && !accountName.trim()
         ? "Name the new account."
         : !contact
-          ? "Pick the contact."
+          ? "Choose the contact."
           : contact === NEW && !last.trim()
             ? "Give the new contact a last name."
             : null;

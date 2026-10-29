@@ -141,6 +141,10 @@ The person a library entry, fact or subject area belongs to: who keeps it true. 
 **Today**:
 Each person's list of acts waiting on them. It holds acts, not alerts.
 
+**Late**:
+A due date that has gone by: an RFP's deadline, a task, a milestone or an expert question. Said one way, with the time: "Late 7 days", "Late 1 day", "Late today" (D-332). Before the due time on the day itself it is "Due today". Late is never "due soon". Past an RFP's deadline its open expert questions are not late: they no longer stop any work.
+_Avoid_: overdue, past due, "deadline was", "N days late"
+
 **Act**:
 One thing a person does that the record keeps: who, what and why.
 

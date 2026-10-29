@@ -1,3 +1,4 @@
+import { asksLive } from "@/lib/rfp/deadline-state";
 import { eq } from "drizzle-orm";
 import { pendingFor } from "@/lib/changes/proposed";
 import type { Db } from "@/lib/domain/db";
@@ -43,7 +44,7 @@ export interface AnswersQuery {
  * yet. Read-only: the page sets the reworded-repeat search going itself (D-124).
  */
 export async function answersPage(db: Db, rfp_id: string, viewer: { personId: string; actorId: string }, query: AnswersQuery, defaultFilter: AnswerFilter, now = new Date()) {
-  const rfp = db.select({ questions_deadline: rfp_opportunities.questions_deadline }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  const rfp = db.select({ questions_deadline: rfp_opportunities.questions_deadline, lifecycle_state: rfp_opportunities.lifecycle_state, submission_deadline: rfp_opportunities.submission_deadline, submission_timezone: rfp_opportunities.submission_timezone }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
   const rows = answerRows(db, rfp_id, [viewer.personId, viewer.actorId], reviewRanks(db, rfp_id));
   // Questions come from Requirements, read from the package's files (D-151).
@@ -113,9 +114,10 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
   const revisionAsks = isLatest ? revisionNotes(db, r.requirement_id) : [];
   const revision = item && isLatest ? revisedFrom(db, item.response_item_id) : null;
   // The expert questions on this question, and what came back.
+  const live = asksLive(rfp, now);
   const asks = smeView(db, rfp_id)
     .filter((q) => q.requirement_id === r.requirement_id && q.status !== "withdrawn")
-    .map((q) => ({ ...q, overdue: isOverdue(q, now) }));
+    .map((q) => ({ ...q, overdue: isOverdue(q, now, live) }));
   // A review link's verdict belongs under the question too, so a send-back isn't only in Reviewer packets.
   const reviews = answerReviewsFor(db, r.requirement_id, now);
   const questionsDue = rfp.questions_deadline;

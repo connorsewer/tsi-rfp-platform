@@ -178,7 +178,7 @@ function askedLine(gate: NonNullable<RequirementView["gate"]>): { text: string; 
   const all = gate.experts;
   if (!all.length) return null;
   const cannot = all.filter((e) => e.verdict === "cannot");
-  if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} can't as written` : `${cannot.length} can't as written`, cannot: true };
+  if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} cannot meet it as written` : `${cannot.length} cannot meet this as written`, cannot: true };
   const meets = all.filter((e) => e.verdict === "meets").length;
   if (all.length > 1) return { text: meets ? `${meets} of ${all.length} say we meet it` : `asked ${all.length} experts`, cannot: false };
   const e = all[0];
@@ -355,8 +355,8 @@ export function RequirementsView({
   /** D-142: a link the app makes goes by email, so a button says "Email" rather than "Make". */
   emailOn?: boolean;
   experts?: ExpertDocs;
-  /** D-298: whether the response carries a compliance matrix, and where; the switch is left out for a viewer. */
-  matrix?: { on: boolean; after: string | null; switchOn?: (rfp_id: string, on: boolean) => Promise<{ ok: boolean; message: string }> };
+  /** D-298: whether the response carries a compliance matrix, and where; its switch is on Draft › Compliance matrix (D-332). */
+  matrix?: { on: boolean; after: string | null; empty: boolean; canWrite: boolean };
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -519,16 +519,20 @@ export function RequirementsView({
     mandatory: data.rows.some((r) => r.mandatory !== usual.mandatory),
     response: data.rows.some((r) => r.response !== usual.response),
   };
-  // Plan PR 7: each column's usual value is said once, in its header (and over the rows on a phone); its rows draw blank.
+  // Plan PR 7: each column's usual value is said once, over the rows (and in its header's tooltip); its rows draw blank.
   const norm = {
     kind: usual.kind ? kindLabel({ kind: usual.kind, heading_level: null }) : undefined,
     mandatory: usual.mandatory ? label(usual.mandatory) : undefined,
     response: usual.response ? responseWord(usual.response) : undefined,
   };
-  // A phone row marks only its kind (beside the label), so only Kind's norm is said over the rows there.
+  // Requirement level and Answer type keep their norm in the header's tooltip only: a row marks only where it differs.
   // D-297: most gates are Signet's suggestions, so the Gate column names a person only where one made the gate.
   const gateNorm = originCounts.signet > originCounts.person ? "Signet suggested" : undefined;
-  const norms = [...(varies.kind && norm.kind ? [{ column: "Type", usual: norm.kind }] : []), ...(gateNorm && gateCount > 0 ? [{ column: "Gate", usual: gateNorm }] : [])];
+  // D-332 E-21: one plain line at every width, saying only what the blank cells mean.
+  const norms = [
+    ...(varies.kind && norm.kind ? [{ column: "Type", usual: norm.kind, say: `Type is ${norm.kind} unless the row shows a different type` }] : []),
+    ...(gateNorm && gateCount > 0 ? [{ column: "Gate", usual: gateNorm, say: "Each gate is a suggestion from Signet unless a person is named" }] : []),
+  ];
 
   return (
     <div data-page-bleed className="@container/page flex h-full min-h-0 flex-col">
@@ -584,7 +588,7 @@ export function RequirementsView({
           onEveryFile={() => void setP({ file: null, check: null })}
           gated={gated}
         />
-        {matrix && p.filter !== "artifacts" && <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} switchOn={matrix.switchOn} />}
+        {matrix && p.filter !== "artifacts" && <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} empty={matrix.empty} canWrite={matrix.canWrite} />}
         {experts && p.filter !== "artifacts" && <SentToExperts rfpId={rfpId} docs={experts.docs} close={experts.close} newLink={experts.newLink} />}
         {/* Rule 16: the one list toolbar (list-toolbar.tsx): views, facets, Find, then the secondary acts. */}
         <ListToolbar
@@ -1013,13 +1017,13 @@ function Detail({
                 // D-252: boilerplate carried from another RFP, where the reader would have sent the row to Draft.
                 <p>
                   <b className="font-semibold text-gov-unverified">Confirm its type.</b> Marked boilerplate because {row.kind_from}, but this RFP&apos;s read has it as {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}.{" "}
-                  {edit ? "Choose the one it is." : "It stays boilerplate, off the compliance matrix, until a writer chooses its type."}
+                  {edit ? "Choose the one it is." : "It stays boilerplate, off the list of mandatory requirements, until a writer chooses its type."}
                 </p>
               ) : row.kind === "boilerplate" ? (
                 // D-208: only the check on boilerplate's own words leaves a boilerplate row marked (a split reads as a question).
                 <p>
                   <b className="font-semibold text-gov-unverified">Confirm its type.</b> It reads as boilerplate, but it tells the bidder what to do{obligationPhrase(row.text) ? <>: &ldquo;{obligationPhrase(row.text)!.replace(/[.!?]+$/, "")}&rdquo;</> : ""}.{" "}
-                  {edit ? "Choose the one it is, or select its row and use Mark as for a question." : "It stays boilerplate, off the compliance matrix, until a writer chooses its type."}
+                  {edit ? "Choose the one it is, or select its row and use Mark as for a question." : "It stays boilerplate, off the list of mandatory requirements, until a writer chooses its type."}
                 </p>
               ) : (
               <p>

@@ -185,7 +185,7 @@ describe("erasePerson", () => {
   it("refuses without the typed name, for yourself, and for the last super admin", () => {
     const { db, nikki, maya } = seed();
     expect(erasePerson(db, { person_id: maya.person_id, actor_id: "nikki.parker", confirm: "Maya" }, NOW)).toMatchObject({ ok: false, message: "Type Maya Chen exactly as it shows to confirm." });
-    expect(erasePerson(db, { person_id: nikki.person_id, actor_id: "nikki.parker", confirm: "Nikki Parker" }, NOW)).toMatchObject({ ok: false, message: "You can't erase yourself. Ask another super admin." });
+    expect(erasePerson(db, { person_id: nikki.person_id, actor_id: "nikki.parker", confirm: "Nikki Parker" }, NOW)).toMatchObject({ ok: false, message: "You cannot erase yourself. Ask another super admin." });
     expect(eraseBlockers(db, nikki.person_id, NOW).map((b) => b.text)).toEqual(["They're the only super admin who can sign in. Make someone else a super admin first."]);
   });
 

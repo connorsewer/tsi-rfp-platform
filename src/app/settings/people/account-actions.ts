@@ -59,7 +59,7 @@ function done<T extends { ok: boolean; message: string }>(r: T): AccountActionRe
 export async function inviteAction(fd: FormData): Promise<AccountActionResult> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;
-  if (!ACCOUNT_ROLE.includes(role(fd))) return { ok: false, message: "Pick a role." };
+  if (!ACCOUNT_ROLE.includes(role(fd))) return { ok: false, message: "Choose a role." };
   const refused = await guardOperator({ person_id: field(fd, "person_id") || null, email: field(fd, "email") || null });
   if (refused) return refused;
   const db = getDb();

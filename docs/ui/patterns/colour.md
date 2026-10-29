@@ -5,7 +5,7 @@ Pattern file under [DESIGN.md](../../DESIGN.md) v3 (D-295). DESIGN.md rule 1. Va
 ## Reserved hues
 
 - (v2 rule 12) **Governance hues.** Green, amber, red and the blocked slab appear only on evidence and governance verdicts. A blocked verdict is always the filled slab with `octagon-x`, alone or in a roll-up. A count, a job state, a schedule, a link that is not a verdict and a suggestion never take a verdict hue. A suggestion keeps its dashed edge and the word "suggested". The identity hues (Colors) mark names and kinds only and never stand in for a verdict.
-  - **Since D-288 (PR 3):** time and risk get the attention family (`DeadlineChip`, `src/components/tsi/deadline-chip.tsx`, first on the RFP header), drawn in ink, never a hue: due soon is an ink outline with a clock, late a filled ink chip with a clock and the time in words, late and yours the filled blue chip. A warm hue was ruled out because under deuteranopia it reads as the verdict red.
+  - **Since D-288 (PR 3):** time and risk get the attention family (`DeadlineChip`, `src/components/tsi/deadline-chip.tsx`, first on the RFP header), drawn in ink, never a hue: due soon is an ink outline with a clock, late a filled ink chip with a clock and the time in words, late and yours the filled blue chip. A warm hue was ruled out because under deuteranopia it reads as the verdict red. Since D-332 every late thing on every page draws `LateMark` from the same file, with `lateWords`.
 
 ## Colors
 

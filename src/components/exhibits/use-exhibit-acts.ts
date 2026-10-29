@@ -40,7 +40,7 @@ export function useExhibitActs(rfpId: string, onDone?: () => void) {
 
   /** Each added exhibit comes off the RFP again; its file is kept. */
   const takeOffAll = (ids: readonly string[]) => async (): Promise<Result> => {
-    let last: Result = { ok: true, message: "Taken off this RFP." };
+    let last: Result = { ok: true, message: "Removed from this RFP." };
     for (const id of ids) {
       last = await takeOffExhibitAction(rfpId, id);
       if (!last.ok) return last;

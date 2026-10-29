@@ -27,10 +27,10 @@ export interface TrustChoiceSpec {
 export const TRUST_CHOICE_SPEC: Record<TrustChoice, TrustChoiceSpec> = {
   // DESIGN.md always-human act: promoting an entry to trusted takes a reason.
   approve_trusted: { to: "approved_trusted", label: "Approve as trusted", act: "Approve as trusted", past: "Approved as trusted", needs: "note", hint: "Writers can use it as is. Say why it can be trusted." },
-  approve_conditions: { to: "approved_with_conditions", label: "Approve with conditions", act: "Approve with conditions", past: "Approved with conditions", needs: "conditions", hint: "Say when it can be used, and when it can't." },
+  approve_conditions: { to: "approved_with_conditions", label: "Approve with conditions", act: "Approve with conditions", past: "Approved with conditions", needs: "conditions", hint: "Say when it can be used, and when it cannot." },
   return_review: { to: "review_needed", label: "Return to review", act: "Return to review", past: "Returned to review", needs: "note", hint: "Say what needs checking." },
   reference_only: { to: "reference_only", label: "Reference only", act: "Mark reference only", past: "Marked reference only", needs: "nothing", hint: "Readable for background, never pasted into an answer." },
-  reject: { to: "rejected", label: "Reject", act: "Reject entry", past: "Rejected", needs: "note", hint: "Say why it can't be used." },
+  reject: { to: "rejected", label: "Reject", act: "Reject entry", past: "Rejected", needs: "note", hint: "Say why it cannot be used." },
 };
 
 /** Retiring keeps an entry on the record and out of search and drafting. Bulk and the entry's own page offer it. */

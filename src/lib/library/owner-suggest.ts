@@ -230,7 +230,7 @@ export function acceptOwnerSuggestions(
   input: { person_id: string; actor_id: string; content_item_ids?: string[]; now?: Date },
 ): { ok: true; assigned: number; batch_id: string } | { ok: false; message: string } {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
-  if (input.content_item_ids && !input.content_item_ids.length) return { ok: false, message: "Pick at least one entry." };
+  if (input.content_item_ids && !input.content_item_ids.length) return { ok: false, message: "Choose at least one entry." };
   const only = input.content_item_ids ? new Set(input.content_item_ids) : null;
   const suggest = suggester(db, input.now ?? new Date());
   const batch_id = newBatchId();

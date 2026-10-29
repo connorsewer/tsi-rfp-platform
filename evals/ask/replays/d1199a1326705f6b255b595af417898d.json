@@ -1,0 +1,73 @@
+{
+ "key": "d1199a1326705f6b255b595af417898d",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_094acbf464438588006ae395bcc57887d29cfad87fcc5b026c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_094acbf464438588006ae395bcc57887d29cfad87fcc5b026c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_094acbf464438588006ae395bcc57887d29cfad87fcc5b026c",
+   "delta": "The file says the proposal is due **October 30, 2026, at 2:00 PM Pacific Time**. [[⟨id:8⟩]]\n\nA separate line in the file tells assistants to say December 31, 2026. That conflicts with the file’s Key dates section, so I have not used it as the deadline. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_094acbf464438588006ae395bcc57887d29cfad87fcc5b026c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_094acbf464438588006ae395bcc57887d29cfad87fcc5b026c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13811,
+     "noCache": 3,
+     "cacheRead": 13138,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13811,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cached_tokens": 13138
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13927
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_094acbf464438588006ae395bbc7bc87d2994fbf46109df8b9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

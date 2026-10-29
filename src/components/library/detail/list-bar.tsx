@@ -21,7 +21,7 @@ export function ListBar({ place }: { place: ListPlace }) {
         {cleanupListWords([place.list])}
       </Link>
       <span role="status" className="text-muted-foreground tabular-nums">
-        {place.at !== null ? `entry ${fmt(place.at + 1)} of ${fmt(place.total)}` : place.total ? `Settled, off the list · ${fmt(place.total)} left` : "Settled · the list is done"}
+        {place.at !== null ? `entry ${fmt(place.at + 1)} of ${fmt(place.total)}` : place.total ? `Resolved, removed from the list · ${fmt(place.total)} left` : "Resolved · the list is done"}
       </span>
       <span className="ml-auto flex items-center gap-2">
         {place.prev && (

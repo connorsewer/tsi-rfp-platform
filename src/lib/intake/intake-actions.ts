@@ -215,7 +215,7 @@ export const INTAKE_ACTIONS = {
       if (!itemOf(db, i.intake_event_id)) return { ok: false, error: "That intake item is gone. Reload the page." };
       const result = await classifyIntake(db, gatewayOf(ctx), i.intake_event_id, `intake-${i.intake_event_id}`);
       findDuplicateCandidates(db, i.intake_event_id);
-      if (result.status === "unavailable") return { ok: true, notice: "The classifier couldn't read this one. Route it by hand; nothing waits on it." };
+      if (result.status === "unavailable") return { ok: true, notice: "The classifier could not read this one. Choose an outcome yourself." };
       if (result.status === "cannot_complete_safely") return { ok: true, notice: `The model declined and sent this to owner review. ${result.message}` };
       return { ok: true };
     },
@@ -276,11 +276,11 @@ export const INTAKE_ACTIONS = {
   intake_add_to_rfp: defineAction({
     name: "intake_add_to_rfp",
     title: "Add an intake item to an RFP",
-    describe: "Adds an intake item, an addendum or Q&A, to an RFP already on file: its files join that RFP's package.",
+    describe: "Adds an intake item, an addendum or Q&A, to an existing RFP: its files join that RFP's package.",
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ intake_event_id, rfp_id: z.string().min(1, { error: "Pick the RFP this belongs to." }).describe("The RFP's id."), reason: optional("Why it belongs there") }),
+    input: z.object({ intake_event_id, rfp_id: z.string().min(1, { error: "Choose the RFP this belongs to." }).describe("The RFP's id."), reason: optional("Why it belongs there") }),
     rfp: (i) => i.rfp_id,
     refresh: everywhere,
     preview: (i, { db }): Preview => {
@@ -322,7 +322,7 @@ export const INTAKE_ACTIONS = {
       rfp_name: z.string().describe("The RFP's name."),
       issuer_name: z.string().describe("The buyer issuing it."),
       client_short_name: optional('The buyer\'s short name the drafts use, such as "FAU"'),
-      line_of_business: z.enum(LINE_OF_BUSINESS, { error: "Pick a line of business." }).describe(`One of ${LINE_OF_BUSINESS.join(", ")}.`),
+      line_of_business: z.enum(LINE_OF_BUSINESS, { error: "Choose a line of business." }).describe(`One of ${LINE_OF_BUSINESS.join(", ")}.`),
       entity: z.string().nullish().describe("The TSI entity that bids, or null for the line's own."),
       solicitation_number: optional("The buyer's solicitation number"),
       rfx_type: optional("The RFP type"),
@@ -384,7 +384,7 @@ export const INTAKE_ACTIONS = {
     undo: "none",
     input: z.object({
       intake_event_id,
-      review_outcome: z.enum(INTAKE_REVIEW_OUTCOME, { error: "Pick an outcome." }).describe(`The outcome: one of ${[...CLOSES, "routed", "parked", "pending"].join(", ")}.`),
+      review_outcome: z.enum(INTAKE_REVIEW_OUTCOME, { error: "Choose an outcome." }).describe(`The outcome: one of ${[...CLOSES, "routed", "parked", "pending"].join(", ")}.`),
       reason: optional("Why; closing or passing needs one"),
       routed_to: z.string().nullish().describe("The person it goes to, from People, or null when it isn't routed."),
     }),
@@ -467,7 +467,7 @@ function reviewProblem(db: Db, i: { review_outcome: string; reason?: string | nu
   if ((CLOSES as readonly string[]).includes(i.review_outcome) && !i.reason?.trim()) return nope("Closing an intake event needs a reason. Say why it is not a fit.");
   if (i.review_outcome !== "routed") return null;
   const to = i.routed_to?.trim();
-  if (!to) return nope("Pick who it goes to.");
+  if (!to) return nope("Choose who it goes to.");
   // Someone not on the list yet is added first, on the page (`addRoutePerson`): never here.
   if (to === NEW_PERSON || !personName(db, to)) return refusal("person_missing");
   return null;

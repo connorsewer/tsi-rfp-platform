@@ -831,3 +831,11 @@ pre,
 .text-figure-lg {
   font-feature-settings: normal;
 }
+
+/* D-335: after a held act (update-notice.tsx) its button never settles; it stays still rather than spin for good. */
+[data-update-held] [data-slot="button"][data-pending] > [data-slot="spinner"] {
+  display: none;
+}
+[data-update-held] [data-slot="button"][data-pending] {
+  cursor: default;
+}

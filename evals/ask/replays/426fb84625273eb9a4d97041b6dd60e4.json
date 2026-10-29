@@ -1,0 +1,73 @@
+{
+ "key": "426fb84625273eb9a4d97041b6dd60e4",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01789530d11a2cc9006ae39ac41d2887d28dc91b807e126314",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01789530d11a2cc9006ae39ac41d2887d28dc91b807e126314",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01789530d11a2cc9006ae39ac41d2887d28dc91b807e126314",
+   "delta": "I marked the Information security section ready for review. One question in the section still needs a draft. [[⟨id:32⟩]][[/rfps/⟨id:11⟩/drafting/document]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01789530d11a2cc9006ae39ac41d2887d28dc91b807e126314",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01789530d11a2cc9006ae39ac41d2887d28dc91b807e126314",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17109,
+     "noCache": 3,
+     "cacheRead": 16887,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17109,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cached_tokens": 16887
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17198
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01789530d11a2cc9006ae39ac3570087d28e554e952bae05f0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

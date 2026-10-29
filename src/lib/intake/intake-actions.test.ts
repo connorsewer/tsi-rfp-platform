@@ -149,7 +149,7 @@ describe("an intake outcome on Ask's always-human card (WO-ask step 3, 2b)", () 
         { value: "routed", label: "Route to an owner" },
         { value: "parked", label: "Keep for later" },
         { value: "deleted_untracked", label: "Close, not tracked", hint: "Not an opportunity: junk, or no fit for TSI." },
-        { value: "passed_before_zoho", label: "Close, passed before the CRM", hint: "A real bid TSI chose not to pursue, closed before it reached the CRM." },
+        { value: "passed_before_zoho", label: "Close, declined before it reached the CRM", hint: "A real bid TSI chose not to pursue, closed before it reached the CRM." },
       ],
       suggested: null,
     });
@@ -169,7 +169,7 @@ describe("an intake outcome on Ask's always-human card (WO-ask step 3, 2b)", () 
   it("refuses an item that is gone, closed or already on an RFP", async () => {
     const s = setup();
     const ctx = { db: s.db, principal: JOANNA };
-    expect(await review.preview!({ intake_event_id: "ie-gone" }, ctx)).toMatchObject({ ok: false, message: expect.stringContaining("can't be found") });
+    expect(await review.preview!({ intake_event_id: "ie-gone" }, ctx)).toMatchObject({ ok: false, message: expect.stringContaining("cannot be found") });
     s.db.update(S.intake_events).set({ review_outcome: "passed_before_zoho" }).run();
     expect(await review.preview!({ intake_event_id: s.id }, ctx)).toMatchObject({ ok: false, code: "invalid_input" });
   });
@@ -193,9 +193,9 @@ describe("an intake outcome on Ask's always-human card (WO-ask step 3, 2b)", () 
     const s = setup();
     const id = await minted(s);
     const pressing = (edits: Record<string, unknown>) => press(s.db, maker, { card_id: id, decision: "accepted", edits });
-    expect(await pressing({ reason: "x" })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Outcome". Pick one and press again.' });
+    expect(await pressing({ reason: "x" })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Outcome". Choose one and press again.' });
     expect(await pressing({ review_outcome: "converted_to_rfp_opportunity" })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
-    expect(await pressing({ review_outcome: "routed" })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Who it goes to". Pick one and press again.' });
+    expect(await pressing({ review_outcome: "routed" })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Who it goes to". Choose one and press again.' });
     expect(await pressing({ review_outcome: "routed", routed_to: "p-nobody" })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
     // The reason a close needs is the run's to ask for, in its own words.
     expect(await pressing({ review_outcome: "passed_before_zoho" })).toMatchObject({ ok: false, message: expect.stringContaining("Closing an intake event needs a reason. Say why it is not a fit.") });
@@ -235,7 +235,7 @@ describe("the other intake cards", () => {
   it("refuses a card for an item that is gone or already on an RFP", async () => {
     const { db, id } = setup();
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Acme Health RFP", issuer_name: "Acme Health", lifecycle_state: "drafting" }).returning().get();
-    expect(await mintCard(db, def("intake_classify"), JOANNA, { intake_event_id: "ie-gone" })).toMatchObject({ ok: false, message: expect.stringContaining("can't be found") });
+    expect(await mintCard(db, def("intake_classify"), JOANNA, { intake_event_id: "ie-gone" })).toMatchObject({ ok: false, message: expect.stringContaining("cannot be found") });
     db.update(S.intake_events).set({ converted_rfp_id: rfp.rfp_id, review_outcome: "added_to_rfp" }).where(eq(S.intake_events.intake_event_id, id)).run();
     expect(await mintCard(db, def("intake_add_to_rfp"), JOANNA, { intake_event_id: id, rfp_id: rfp.rfp_id, reason: null })).toMatchObject({ ok: false, message: expect.stringContaining("already on an RFP") });
   });

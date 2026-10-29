@@ -122,7 +122,7 @@ describe("which acts Ask may take", () => {
     );
     expect(offered.test_rename.description).toBe("Renames a plan task. It runs as soon as you call it, as the person, and Undo this turn reverses it. Say what you did.");
     expect(offered.test_retitle.description).toBe(
-      "Retitles a plan task for good. It doesn't run: it puts a card in the conversation saying what it will do, and runs only if the person presses it. The card says it can't be undone. Say what it will do, never that it is done.",
+      "Retitles a plan task for good. It doesn't run: it puts a card in the conversation saying what it will do, and runs only if the person presses it. The card says it cannot be undone. Say what it will do, never that it is done.",
     );
     expect(Object.keys(tools({ ...joanna, role: "super_admin" }))).toContain("test_admin_rename");
   });
@@ -469,7 +469,7 @@ describe("a marked conversation", () => {
       ok: false,
       code: "not_allowed",
       error: "That change wasn't made: this conversation read text from outside TSI, so Signet puts its changes on cards, and this act has none. Make it on the page, with its own button.",
-      fix: "The person sees this sentence under your answer, word for word. Don't repeat it, reword it or say you can't: say in one sentence what they can do next, from its last sentence, and give them the page where it's done with page_open.",
+      fix: "The person sees this sentence under your answer, word for word. Don't repeat it, reword it or say you cannot: say in one sentence what they can do next, from its last sentence, and give them the page where it's done with page_open.",
     });
     expect(task.title).toBe("First");
     expect(events()).toHaveLength(1);

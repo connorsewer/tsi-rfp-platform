@@ -1,0 +1,73 @@
+{
+ "key": "eacdcba52006838baa2ee004f3eb80e6",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0260c3af149da247006ae399ae446487d2a271679292093a72",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0260c3af149da247006ae399ae446487d2a271679292093a72",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0260c3af149da247006ae399ae446487d2a271679292093a72",
+   "delta": "Cedar Plains has five questions without drafts. Drafting them is estimated to cost $0.20, within your remaining weekly AI allowance of $19.64. [[/rfps/⟨id:1⟩/drafting]]\n\nPress **Draft all** below to draft those five answers from the library. It will run only when you press the card."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0260c3af149da247006ae399ae446487d2a271679292093a72",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0260c3af149da247006ae399ae446487d2a271679292093a72",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11189,
+     "noCache": 3,
+     "cacheRead": 11014,
+     "cacheWrite": 172
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11189,
+     "input_tokens_details": {
+      "cache_write_tokens": 172,
+      "cached_tokens": 11014
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11285
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0260c3af149da247006ae399ad835487d2bdef7a0a7e4aa16a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

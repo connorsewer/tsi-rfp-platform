@@ -176,7 +176,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
             ? `Final QA started${qa.started_by ? ` by ${qa.started_by}` : ""}. It needs a sign-off.`
             : qa.state === "ready"
               ? "Every question is approved. Final QA hasn't started."
-              : `Final QA can't start yet. ${qa.reason}`,
+              : `Final QA cannot start yet. ${qa.reason}`,
     },
     {
       // D-151: the portal's submission instructions read and the whole package on hand, each confirmed by a person.
@@ -235,7 +235,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       detail:
         matrix.blocking.length === 0
           ? `All ${matrix.rows.filter((r) => r.type !== "Document").length} mandatory requirements show where the response meets them.`
-          : `${matrix.blocking.length} open in the compliance matrix: ${refList(matrix.blocking.map((r) => r.ref))}.`,
+          : `${matrix.blocking.length} mandatory ${matrix.blocking.length === 1 ? "requirement" : "requirements"} still open: ${refList(matrix.blocking.map((r) => r.ref))}.`,
     },
     {
       // A pursue settles the gates as Triage work; any left undecided are conditions to confirm here.
@@ -679,7 +679,7 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
   if (!input.resolved_by.trim()) return { ok: false, error: "Name the person resolving the mismatch." };
   const reason = input.reason.trim();
   if (!reason) return { ok: false, error: "Say why this is the final outcome. Both sources stay on the record." };
-  if (input.final_outcome === "unknown") return { ok: false, error: "Pick an outcome. Unknown doesn't resolve anything." };
+  if (input.final_outcome === "unknown") return { ok: false, error: "Choose an outcome. Unknown doesn't resolve anything." };
 
   const row = db
     .update(outcome_records)

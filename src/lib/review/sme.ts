@@ -200,7 +200,7 @@ export async function draftSmeQuestion(
  */
 export const withdrawDraftedQuestion: Reverser = (db, e, by) => {
   const row = e.related_object_id ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, e.related_object_id)).get() : undefined;
-  if (!row) return { ok: false, why: "The question is gone, so it can't be taken back.", alone: true };
+  if (!row) return { ok: false, why: "The question is gone, so it cannot be taken back.", alone: true };
   if (row.status === "withdrawn") return { ok: false, why: "It was withdrawn already.", alone: true };
   if (row.status !== "pending_dispatch_approval") return { ok: false, why: "It was approved to send, so it stays.", alone: true };
   const since = db
@@ -317,7 +317,7 @@ export function setQuestionDue(db: Db, input: { sme_question_id: string; due: st
   if (!existing) return { ok: false, error: "No such question." };
   if (existing.status === "answered" || existing.status === "withdrawn") return { ok: false, error: `This question is ${existing.status}, so it has no due date to move.` };
   const due_at = endOfDayOrNull(input.due);
-  if (!due_at) return { ok: false, error: "Pick a due date." };
+  if (!due_at) return { ok: false, error: "Choose a due date." };
   const now = input.now ?? new Date();
   if (input.due.trim() < dayInZone(now, teamZone())) return { ok: false, error: "Pick today or a later day." };
   if (existing.due_at === due_at) return { ok: true, question: existing, changed: false, links: [] };
@@ -397,7 +397,7 @@ export function setQuestionExpert(db: Db, input: { sme_question_id: string; sme_
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
-  if (existing.status === "answered" || existing.status === "withdrawn") return { ok: false, error: `This question is ${existing.status}, so it can't be passed to someone else.` };
+  if (existing.status === "answered" || existing.status === "withdrawn") return { ok: false, error: `This question is ${existing.status}, so it cannot be passed to someone else.` };
   const person = db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get();
   if (!person) return { ok: false, error: "Choose someone on People." };
   if (existing.sme_person_id === person.person_id) return { ok: true, question: existing, changed: false, links_stopped: 0 };

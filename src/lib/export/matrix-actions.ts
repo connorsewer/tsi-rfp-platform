@@ -49,7 +49,7 @@ function switchPreview(db: Db, i: { rfp_id: string; on: boolean; after_requireme
   if (!rfp) return nope("That RFP is gone.");
   const after = i.after_requirement_id === undefined ? rfp.matrix_after_requirement_id : i.after_requirement_id;
   const heading = after ? db.select().from(requirements).where(eq(requirements.requirement_id, after)).get() : undefined;
-  if (after && (!heading || heading.rfp_id !== i.rfp_id || heading.kind !== "heading")) return nope("Pick a heading from this RFP for the matrix to follow.");
+  if (after && (!heading || heading.rfp_id !== i.rfp_id || heading.kind !== "heading")) return nope("Choose a heading from this RFP for the matrix to follow.");
   if (rfp.matrix_on === i.on && (rfp.matrix_after_requirement_id ?? null) === (after ?? null)) return nope(i.on ? "The response already carries the matrix there." : "The response carries no matrix.");
   const where = heading ? ` after ${quoted(clipAtWord(heading.requirement_text, 60))}` : " at the end";
   return {

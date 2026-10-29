@@ -183,7 +183,7 @@ function addendumPreview(db: Db, i: AddendumInput): Preview {
     dates.length ? `move ${dates.map((d) => `the ${ADDENDUM_DATE_WORDS[d.field]} to ${d.proposed}`).join(" and ")}` : "",
     back.length ? `send ${count(back.length, "answer")} back for another look (${back.map((m) => m.label).join(", ")})` : "",
     add.length ? `add ${count(add.length, "question")}` : "",
-    reopen.length ? `reopen ${count(reopen.length, "instruction")} in the compliance matrix` : "",
+    reopen.length ? `reopen ${count(reopen.length, "instruction")} on the list of mandatory requirements` : "",
   ].filter(Boolean);
   return {
     says: `Mark ${quoted(impact.name)} checked${parts.length ? `, and ${parts.join(", ")}` : ", changing nothing else"}`,
@@ -320,7 +320,7 @@ export const PACKAGE_ACTIONS = {
     undo: "none",
     input: z.object({
       rfp_id,
-      stage: z.enum(["draft", "review", "submit"], { error: "Pick a stage." }).describe("The check's stage, as the list it is on gives it: Final QA's checks_first (draft or review), or the Checklist's submit_checks."),
+      stage: z.enum(["draft", "review", "submit"], { error: "Choose a stage." }).describe("The check's stage, as the list it is on gives it: Final QA's checks_first (draft or review), or the Checklist's submit_checks."),
       key: z.string().describe(`The check's key, from the same list: one of ${checkKeys.join(", ")}.`),
       note: z.string(),
     }),

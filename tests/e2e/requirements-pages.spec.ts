@@ -274,7 +274,7 @@ test("Files says what Signet did, and each added file's pick is named for how Si
   await dialog.getByRole("button", { name: /background/ }).click();
   await dialog.getByRole("combobox", { name: "How Signet uses BAA.txt" }).click();
   await expect(page.getByRole("option", { name: "Background: past bid" })).toBeVisible();
-  await expect(page.getByRole("option", { name: /^Keep without reading/ })).toContainText("Stored, never read, so Ask and drafting never see it. Choose it now: a file read once can't be unread.");
+  await expect(page.getByRole("option", { name: /^Keep without reading/ })).toContainText("Stored, never read, so Ask and drafting never see it. Choose it now: a file read once cannot be unread.");
   // Nothing is added: the run's records stay as seeded.
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");

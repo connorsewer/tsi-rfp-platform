@@ -5,7 +5,7 @@ Each charter reads as the page should be, not as the screen is today. Where the 
 The per-PR page fit step reads the charter of every page a PR touches, and the twice-weekly design check-in reads them all against the running app.
 A PR that changes a page's job, regions or budget updates that page's charter in the same PR. A PR that stays inside a charter needs no edit here.
 A view, facet or segment with nothing in it is hidden, not drawn as an empty state; rule 10's empty state is for a region the person expects to fill.
-Every page listed in `src/lib/design/v2-coverage.ts` that draws something has one charter (51). The three redirects (`/`, `/work`, `/rfps/[rfp_id]`) have none.
+Every page listed in `src/lib/design/v2-coverage.ts` that draws something has one charter (52). The three redirects (`/`, `/work`, `/rfps/[rfp_id]`) have none.
 
 ## Shell (every page)
 
@@ -21,6 +21,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Job:** The places (Today, RFPs, Intake, Library, People, Insights, Settings) and the person's live RFPs.
 - **Regions, in order:** places with one count each (the same count the place's page shows), Live RFPs, footer (person, display, guidance).
 - **Budget:** Seven places. A new place is a charter change for the app map first.
+- **Late (D-332):** a live RFP whose deadline has gone by carries the late chip with the one word "Late", no days, so its name keeps its one line. This is the one place the days are left off; the link says them to a screen reader ("SGI RFP 26-26, Late 7 days").
 
 ### RFP header
 - **Job:** Name the RFP and show its standing facts: tier and line of business, deadline with countdown, owner, decision word, The RFP.
@@ -247,6 +248,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Open a requirement to review it; its detail opens in the dock (D-105). Add question is the secondary.
 - **Regions, in order:**
   - Count line, once ("84 requirements · 83 questions, 1 instruction · 33 open gates · 31 suggest likely pass").
+  - One quiet line under it: "No compliance matrix in the response. Include one", or "Compliance matrix in the response, after 10 Pricing. Open it". It links to Draft › Compliance matrix, which holds the switch (D-332); there is no checkbox here.
   - Toolbar on one row (`ListToolbar`): views (All, Gates; Forms and exhibits once there is one), Type, Requirement level, Find, then "Goes in: N to confirm" while any answer place waits, Read the RFP again and Add question at the end.
   - Full-bleed table: No., Requirement, then Type, Requirement level and Answer type, each only when the rows differ, then Gate. A row whose answer goes somewhere other than our Word response carries its place ("Buyer's spreadsheet") as a quiet word in the Requirement cell, not a column; "Goes in" is a toolbar act, not a facet.
 - **Not here:** Forms and exhibits are on Exhibits and are not a segment while the count is 0.
@@ -365,6 +367,20 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Not here:** Every other file that leaves the app is on Submit › Export. The drafted count is the stage bar's.
 - **Budget at 1280:** Six cards in the main column, one side card. One primary, one secondary. The side card's "Still to fill" list names each field once as a jump link; at more than eight it becomes a count and one link.
 
+### Compliance matrix · `/rfps/[rfp_id]/drafting/matrix`
+- **Job:** Decide whether the response carries a compliance matrix (D-298). Then make each included row say where it is answered and what Comply says.
+- **Who, how often:** The lead, on the few RFPs whose buyer asks for one: once to include it, then row by row while drafting.
+- **Primary act:** Off: Include a compliance matrix (`matrix_switch`). On: open a row; its panel (a Sheet on a phone) holds Comply, links and notes.
+- **Regions, in order:**
+  - The switch. Off: one EmptyState, "The response has no compliance matrix. Include it only when the buyer asks for one.", with the button under the sentence at every width. On: "In the response, after 10 Pricing", with Change where it goes · Remove the matrix.
+  - Count line ("12 rows · 11 included · 3 have no answer yet").
+  - The table: Requirement with its ref inline, Comply, Where answered; the row panel beside it from 48rem.
+  - "See what it would show" while off.
+- **The way in:** The tab is drawn only while the RFP has a matrix, or while the page is open, so Remove the matrix never closes the page under the person; it goes back to the off state. While off, Draft › Proposal's side card ("No compliance matrix. Include one") and Requirements' status line are the ways in.
+- **Ask:** Include and Remove are `matrix_switch` (on true or false, undone by reversal). Each row act has its own Ask act (D-298).
+- **Not here:** The mandatory-requirements list and its Excel file are on Submit › Checklist, which holds the matrix's one blocking row. The Word table is built with the response on Submit › Export.
+- **Budget at 1280:** One switch line, one count line, one table and its panel. One primary per region.
+
 ## Inside an RFP: Review
 
 ### To approve · `/rfps/[rfp_id]/review/approve`
@@ -406,7 +422,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - The gate sentence, left aligned, no box.
   - Once open: the read-through and the sign-off form.
-- **Not here:** Approving answers is To approve. The compliance matrix is on the Submit checklist.
+- **Not here:** Approving answers is To approve. The compliance matrix is on Draft › Compliance matrix; the mandatory-requirements list is on the Submit checklist.
 - **Budget at 1280:** One line while gated; once open, one read-through and one form. One primary.
 
 ## Inside an RFP: Submit and after
@@ -416,12 +432,12 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, once, and the receipt when the portal confirms.
 - **Primary act:** Authorize submission, in its card only. While blockers remain the press names them. The side card's blocker count is a link, not a button.
 - **Regions, in order:**
-  - Readiness: count line ("13 checks · 9 blocking"), rows that are not met, met rows folded into the count. An advisory row, "The letter and summary look to cover what the RFP asks for" (D-269), sits among them outside the count and never blocks; it names each missing ask by part and links to Draft › Proposal.
+  - Readiness: count line ("13 checks · 9 blocking"), rows that are not met, met rows folded into the count. The Mandatory requirements list ("1 of 84 met · Excel file") sits under its row. An advisory row, "The letter and summary look to cover what the RFP asks for" (D-269), sits among them outside the count and never blocks; it names each missing ask by part and links to Draft › Proposal.
   - Submit checks: their own card, Done as a quiet link per row.
   - Authorize the submission: method as one select, version, conditions, Why, "Records as", button.
   - Receipt.
   - Side card: the blocker count once.
-- **Not here:** Files that go out are Export. The compliance matrix is stated once. Final QA is on Review.
+- **Not here:** Files that go out are Export. The compliance matrix is Draft's; this page holds only its one blocking row, which links there. Final QA is on Review.
 - **Budget at 1280:** Four cards in the main column (Readiness, Submit checks, Authorize, Receipt) and one side card. One primary on the page. No per-row Blocking chip when most rows block.
 
 ### Export · `/rfps/[rfp_id]/export`
@@ -432,7 +448,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Count line ("1 of 83 approved · 61 empty cells").
   - For the buyer, For editing, For the CRM: one line per file with its download.
   - Side card: the one sentence and the caveat in a Tip.
-- **Not here:** Every file that leaves the app is here, the branded proposal included (D-251); its look and fields are Draft › Proposal. Exhibits are the view beside this one. Readiness is the Checklist's. Not yet moved: the Word desk on Answers, the Go/no-go Word file and Activity's CSV (the compliance matrix stays on the Checklist, which owns it).
+- **Not here:** Every file that leaves the app is here, the branded proposal included (D-251); its look and fields are Draft › Proposal. Exhibits are the view beside this one. Readiness is the Checklist's. Not yet moved: the Word desk on Answers, the Go/no-go Word file and Activity's CSV (the mandatory-requirements Excel file stays on the Checklist, which owns the list).
 - **Budget at 1280:** Three cards at most. One primary, one secondary per card. Row descriptions are one line.
 
 ### Changes from Word (RFP) · `/rfps/[rfp_id]/export/changes/[import_id]`

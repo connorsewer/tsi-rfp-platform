@@ -76,7 +76,7 @@ function startPreview(db: Db, id: string): ActionPreview | ActionRefusal {
   const qa = finalQaStatus(db, id);
   if (qa.state === "in_qa") return nope("Final QA has already started.");
   if (qa.state === "signed_off") return nope("Final QA is already signed off.");
-  if (qa.state === "not_ready") return nope(`${qa.reason} Final QA starts when every question is approved.`);
+  if (qa.state === "not_ready") return nope(`${qa.reason} Final QA starts when every answer is approved.`);
   return {
     says: `Start final QA on ${count(qa.questions, "approved question")}: the RFP moves to Final QA, the whole response is read for conflicts, and each open instruction gets a suggested place`,
     shows: { moves_to: label("final_qa"), questions: qa.questions, reads: ["The whole response, for conflicts", "Where each open instruction is met"] },
@@ -98,7 +98,7 @@ function readPreview(db: Db, id: string): ActionPreview | ActionRefusal {
 function placementsPreview(db: Db, id: string): ActionPreview | ActionRefusal {
   const p = placementState(db, id);
   if (p.running) return refusal("step_running", { step: "The search for where instructions are met" });
-  if (!p.open) return nope("Every instruction on the compliance matrix is confirmed, so there is nothing to place.");
+  if (!p.open) return nope("Every instruction on the list of mandatory requirements is confirmed, so there is nothing to place.");
   return {
     says: `Suggest where the response meets ${count(p.open, "open instruction")}`,
     shows: { open: p.open, last_at: p.last_at },
@@ -140,7 +140,7 @@ function noArtifactsPreview(db: Db, id: string): Preview {
   };
 }
 
-const NO_INSTRUCTION = "That instruction isn't on this RFP's compliance matrix. Read Submit › Checklist again for its id, under compliance_matrix.";
+const NO_INSTRUCTION = "That instruction isn't on this RFP's list of mandatory requirements. Read Submit › Checklist again for its id, under mandatory_requirements.";
 
 /**
  * D-030: an open instruction on the compliance matrix, named as the matrix names it, with the place D-121 suggested for it as the
@@ -151,7 +151,7 @@ function instructionPreview(db: Db, i: { rfp_id: string; requirement_id: string 
   if (!r || r.rfp_id !== i.rfp_id) return nope(NO_INSTRUCTION);
   if (r.kind === "question") return nope(`${named(r)} is a question: its approved answer meets it, so there is nothing to confirm.`);
   const row = complianceMatrix(db, i.rfp_id).rows.find((m) => m.id === i.requirement_id && m.type === "Instruction");
-  if (!row) return nope(r.kind === "instruction" ? "That instruction isn't mandatory, so the compliance matrix doesn't list it and there is nothing to confirm." : NO_INSTRUCTION);
+  if (!row) return nope(r.kind === "instruction" ? "That instruction isn't mandatory, so the list of mandatory requirements doesn't have it and there is nothing to confirm." : NO_INSTRUCTION);
   if (row.state === "met") return nope(`${row.ref} is already met: ${row.where}, ${row.note.charAt(0).toLowerCase()}${row.note.slice(1)}.`);
   if (row.state === "issue") return nope(`${row.ref}'s gate decides it (${row.note}), on Triage › Requirements.`);
   const placed = placementState(db, i.rfp_id).suggested[row.id];
@@ -211,7 +211,7 @@ function mismatchPreview(db: Db, id: string): Preview {
   };
 }
 
-const outcome = z.enum(FINAL_OUTCOME, { error: "Pick the final outcome." });
+const outcome = z.enum(FINAL_OUTCOME, { error: "Choose the final outcome." });
 
 export const SUBMISSION_ACTIONS = {
   /** submit.md "Authorize the submission". Records who said go, for this exact package. Nothing is sent. */
@@ -247,7 +247,7 @@ export const SUBMISSION_ACTIONS = {
     input: z.object({
       rfp_id,
       submission_method: z.enum(SUBMISSION_METHOD, { error: "Pick how it was submitted." }),
-      confirmation_type: z.enum(CONFIRMATION_TYPE, { error: "Pick what kind of confirmation you have." }),
+      confirmation_type: z.enum(CONFIRMATION_TYPE, { error: "Choose what kind of confirmation you have." }),
       confirmation_identifier: z.string(),
       evidence_references: z.array(z.string()),
     }),
@@ -310,7 +310,7 @@ export const SUBMISSION_ACTIONS = {
   placements_suggest: defineAction({
     name: "placements_suggest",
     title: "Suggest where instructions are met",
-    describe: "Suggests where the response meets each open instruction on the compliance matrix, in a background run; a person confirms each place.",
+    describe: "Suggests where the response meets each open instruction on the list of mandatory requirements, in a background run; a person confirms each place.",
     class: "do",
     who: "writer",
     undo: "none",
@@ -349,13 +349,13 @@ export const SUBMISSION_ACTIONS = {
   instruction_confirm: defineAction({
     name: "instruction_confirm",
     title: "Confirm where an instruction is met",
-    describe: "Records a person's word on where the response meets a mandatory instruction on the compliance matrix.",
+    describe: "Records a person's word on where the response meets a mandatory instruction on the list of mandatory requirements.",
     class: "confirm",
     who: "writer",
     undo: "none",
     input: z.object({
       rfp_id,
-      requirement_id: z.string().min(1).describe("The instruction's id, from the RFP's Checklist: a compliance_matrix row of type Instruction whose state is open."),
+      requirement_id: z.string().min(1).describe("The instruction's id, from the RFP's Checklist: a mandatory_requirements row of type Instruction whose state is open."),
       how: z.string(),
     }),
     // Where the response meets it is the person's words, the matrix's Confirm field.

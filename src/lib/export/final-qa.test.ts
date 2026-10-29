@@ -87,7 +87,7 @@ describe("startFinalQa", () => {
   it("refuses until every question is approved, and moves nothing", () => {
     const { db, rfp } = seed();
     const r = startFinalQa(db, { rfp_id: rfp.rfp_id, started_by: NIKKI });
-    expect(r.ok === false && r.error).toBe("1 of 2 questions has no approved answer. Final QA starts when every question is approved.");
+    expect(r.ok === false && r.error).toBe("1 of 2 questions has no approved answer. Final QA starts when every answer is approved.");
     expect(state(db, rfp.rfp_id)).toBe("drafting");
     expect(qaEvents(db)).toHaveLength(0);
   });
@@ -159,7 +159,7 @@ describe("the checklist's final QA item", () => {
     confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI, note: "The solicitation asks for the response only." });
 
     expect(item()).toMatchObject({ label: "Final QA is signed off", ok: false, blocking: true });
-    expect(item().detail).toBe("Final QA can't start yet. 1 of 2 questions has no approved answer.");
+    expect(item().detail).toBe("Final QA cannot start yet. 1 of 2 questions has no approved answer.");
 
     approve(db, db.select().from(S.response_items).all().find((r) => r.status === "drafted")!.response_item_id);
     expect(item().detail).toBe("Every question is approved. Final QA hasn't started.");

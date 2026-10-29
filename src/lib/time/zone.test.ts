@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { dueInLabel, formatDateTime, formatDeadline, formatDeadlineTime } from "@/lib/rfp/dates";
+import { deadlineState } from "@/lib/rfp/deadline-state";
+import { formatDateTime, formatDeadline, formatDeadlineTime } from "@/lib/rfp/dates";
 import { calendarDaysBetween, dayInZone, daysLeft, endOfDayOrNull, instantOrNull, readInstant, validZone, zonedWallToUtc } from "./zone";
 
 describe("zones (D-052)", () => {
@@ -76,12 +77,12 @@ describe("deadline display and countdowns", () => {
 
   it("counts calendar days on the deadline's clock", () => {
     // 7:00 PM Eastern on the day: due today, not "in 1 day".
-    expect(dueInLabel(LATE_OCT_15, new Date("2026-10-15T23:00:00.000Z"))).toBe("Due today");
+    expect(deadlineState(LATE_OCT_15, null, new Date("2026-10-15T23:00:00.000Z"))?.words).toBe("Due today");
     // 8:00 PM the night before a 1:00 AM deadline: tomorrow, 5 hours out.
-    expect(dueInLabel("2026-10-16T05:00:00.000Z", new Date("2026-10-16T00:00:00.000Z"))).toBe("Due in 1 day");
-    // 12 hours after a 9:00 AM deadline, same day: past, not "Due today".
-    expect(dueInLabel("2026-10-15T13:00:00.000Z", new Date("2026-10-16T01:00:00.000Z"))).toBe("Past due today");
-    expect(dueInLabel("2026-10-15T13:00:00.000Z", new Date("2026-10-17T01:00:00.000Z"))).toBe("Overdue by 1 day");
+    expect(deadlineState("2026-10-16T05:00:00.000Z", null, new Date("2026-10-16T00:00:00.000Z"))?.words).toBe("Due in 1 day");
+    // 12 hours after a 9:00 AM deadline, same day: late, not "Due today" (D-332: one word for late).
+    expect(deadlineState("2026-10-15T13:00:00.000Z", null, new Date("2026-10-16T01:00:00.000Z"))?.words).toBe("Late today");
+    expect(deadlineState("2026-10-15T13:00:00.000Z", null, new Date("2026-10-17T01:00:00.000Z"))?.words).toBe("Late 1 day");
     expect(daysLeft(LATE_OCT_15, new Date("2026-10-13T12:00:00.000Z"), "America/Los_Angeles")).toBe(2);
     expect(calendarDaysBetween(new Date("2026-10-15T12:00:00Z"), new Date("2026-10-15T12:00:00Z"), "UTC")).toBe(0);
   });

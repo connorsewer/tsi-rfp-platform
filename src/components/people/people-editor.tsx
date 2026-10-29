@@ -269,7 +269,8 @@ export function AddAreaButton({ domains, lines, people, act, domain: fixed, unco
   };
   return (
     <>
-      <Button type="button" size={fixed ? "xs" : "sm"} variant="ghost" className={cn(fixed && "text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100")} onClick={show}>
+      {/* P-23: a quiet act with an icon is the bordered button (Insights' Download); the per-group "Add area" stays a hover helper. */}
+      <Button type="button" size={fixed ? "xs" : "sm"} variant={fixed ? "ghost" : "outline"} className={cn(fixed && "text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100")} onClick={show}>
         <Plus aria-hidden />
         {text ?? (fixed ? "Add area" : "Add subject area")}
         {fixed && <span className="sr-only"> under {label(fixed)}</span>}
@@ -362,7 +363,7 @@ export function PersonDialog({
   return (
     <>
       {trigger === "add" ? (
-        <Button type="button" size="sm" variant="ghost" onClick={show}>
+        <Button type="button" size="sm" variant="outline" onClick={show}>
           <Plus aria-hidden />
           Add person
         </Button>
@@ -422,7 +423,7 @@ export function PersonDialog({
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-meta text-muted-foreground">None on file. Key personnel packs can only propose people with one.</p>
+                  <p className="text-meta text-muted-foreground">None saved. Key personnel packs can only propose people with one.</p>
                 )}
               </div>
             )}

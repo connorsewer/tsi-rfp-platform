@@ -72,7 +72,7 @@ function uncheckedOf(db: Db, response_item_id: string): string | null {
   if (checkedVersions(db, [response_item_id]).has(response_item_id)) return null;
   return isChecking(db, response_item_id)
     ? "The checks are still reading this version. Approve it once they finish."
-    : "The checks haven't run on this version, so it can't be approved yet. Run checks, then approve.";
+    : "The checks haven't run on this version, so it cannot be approved yet. Run checks, then approve.";
 }
 
 /**
