@@ -28,6 +28,8 @@ import {
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { StatePill } from "@/components/tsi/state-pill";
+import { LateMark } from "@/components/tsi/deadline-chip";
+import { deadlineState } from "@/lib/rfp/deadline-state";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -60,8 +62,13 @@ import { ReqLabel } from "@/components/tsi/req-label";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
-function statusWord(r: SmeRow, now: Date): string {
-  if (isOverdue(r, now)) return "Overdue";
+/** D-332: a late question's words, "Late 7 days", from its due time. */
+function lateFor(r: SmeRow, now: Date): string {
+  const state = deadlineState(r.due_at, null, now);
+  return state?.kind === "late" ? state.words : "Late";
+}
+
+function statusWord(r: SmeRow): string {
   if (r.status === "pending_dispatch_approval") return "Needs approval";
   return label(r.status);
 }
@@ -77,20 +84,15 @@ async function copyQuestion(r: SmeRow) {
   }
 }
 
-/** Chips only where a row differs: waiting on you is a pill, overdue reads in emphasis, the rest are words. */
-function RowState({ row, now }: { row: SmeRow; now: Date }) {
+/** Chips only where a row differs: waiting on you is a pill, late is the one late mark (D-332), the rest are words. */
+function RowState({ row, now, live }: { row: SmeRow; now: Date; live: boolean }) {
   if (row.status === "pending_dispatch_approval")
-    return <StatePill mine>{statusWord(row, now)}</StatePill>;
+    return <StatePill mine>{statusWord(row)}</StatePill>;
+  if (isOverdue(row, now, live)) return <LateMark size="sm" words={lateFor(row, now)} />;
   return (
-    <span
-      className={cn(
-        "shrink-0 text-meta",
-        isOverdue(row, now)
-          ? "font-semibold text-attention"
-          : "text-muted-foreground",
-      )}
-    >
-      {statusWord(row, now)}
+    <span className="shrink-0 text-meta text-muted-foreground">
+      {/* A question the sweep marked late, once the RFP's deadline has gone by: open, and no longer late. */}
+      {row.status === "overdue" ? "Open" : statusWord(row)}
     </span>
   );
 }
@@ -717,10 +719,13 @@ export function SmeQuestions({
   expert,
   reword,
   toolbar,
+  live = true,
 }: {
   rfpId: string;
   rows: SmeRow[];
   nowIso: string;
+  /** `asksLive` for the RFP (D-332): false once its deadline has gone by, so no question is late or waiting. */
+  live?: boolean;
   roster: Record<string, string>;
   actorName?: string;
   approve: (rfp_id: string, fd: FormData) => Promise<ActResult>;
@@ -753,12 +758,12 @@ export function SmeQuestions({
   // A viewer reads the questions and answers; approving, linking and recording are a writer's.
   const canWrite = useCanWrite();
 
-  const shown = rows.filter((r) => inFilter(r, p.status as SmeFilter, now));
+  const shown = rows.filter((r) => inFilter(r, p.status as SmeFilter, now, live));
   const open = shown.find((r) => r.id === p.q) ?? shown[0] ?? null;
   const counts = Object.fromEntries(
     SME_FILTERS.map((f) => [
       f.key,
-      rows.filter((r) => inFilter(r, f.key, now)).length,
+      rows.filter((r) => inFilter(r, f.key, now, live)).length,
     ]),
   );
 
@@ -906,6 +911,12 @@ export function SmeQuestions({
                 acts={toolbar}
               />
             )}
+            {/* D-332: said once for the list, never per row, and only once the deadline has gone by. */}
+            {!live && rows.some((r) => r.status === "awaiting_response" || r.status === "overdue" || r.status === "approved_for_dispatch") && (
+              <p className="shrink-0 border-t border-border px-(--gutter) py-2 text-meta text-pretty text-muted-foreground">
+                The RFP&rsquo;s deadline has passed, so the open questions no longer stop any work.
+              </p>
+            )}
             <ul
               aria-label="Expert questions"
               className="min-h-0 flex-1 overflow-y-auto border-t border-border"
@@ -939,7 +950,7 @@ export function SmeQuestions({
                         <span className="min-w-0 flex-1 truncate">
                           {r.subject}
                         </span>
-                        <RowState row={r} now={now} />
+                        <RowState row={r} now={now} live={live} />
                       </span>
                       <span className="truncate text-meta text-muted-foreground">
                         {r.requirement_label && <><ReqLabel>{r.requirement_label}</ReqLabel>{" · "}</>}
@@ -964,16 +975,17 @@ export function SmeQuestions({
                 <div className="flex flex-col gap-1.5">
                   <WorkbenchHead id="sme-subject" title={open.subject} />
                   <div className="flex flex-wrap items-center gap-2 text-table text-muted-foreground">
-                    <StatePill
-                      mine={open.status === "pending_dispatch_approval"}
-                    >
-                      {statusWord(open, now)}
-                    </StatePill>
-                    {isOverdue(open, now) && open.due_at ? (
-                      <span>
-                        Due {monthDay(open.due_at, zone)}, no answer. The
-                        question stays open.
-                      </span>
+                    {isOverdue(open, now, live) ? (
+                      <LateMark size="sm" words={lateFor(open, now)} />
+                    ) : (
+                      <StatePill
+                        mine={open.status === "pending_dispatch_approval"}
+                      >
+                        {open.status === "overdue" ? "Open" : statusWord(open)}
+                      </StatePill>
+                    )}
+                    {isOverdue(open, now, live) && open.due_at ? (
+                      <span>Due {monthDay(open.due_at, zone)}</span>
                     ) : open.answer?.at ? (
                       <span>
                         Answered {formatDateTime(open.answer.at, zone)}
@@ -1045,7 +1057,7 @@ export function SmeQuestions({
                   </p>
                   {open.alternate &&
                     !open.answer &&
-                    (isOverdue(open, now) || awayNow(open, now)) && (
+                    (isOverdue(open, now, live) || awayNow(open, now)) && (
                       <p className="text-table text-muted-foreground">
                         {awayNow(open, now)
                           ? `${open.person!.name} is away until ${monthDay(`${open.person!.away_until!}T12:00:00Z`, zone)}. `

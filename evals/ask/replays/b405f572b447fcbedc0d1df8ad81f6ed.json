@@ -1,0 +1,73 @@
+{
+ "key": "b405f572b447fcbedc0d1df8ad81f6ed",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03474abae51365e6006ae37bf6b38887d2818645776032e265",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03474abae51365e6006ae37bf6b38887d2818645776032e265",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03474abae51365e6006ae37bf6b38887d2818645776032e265",
+   "delta": "Information security is section 3 on Cedar Plains’ **Document** page. It is not marked ready for review. Three of its four questions have drafts; question #34 has no answer. [[/rfps/⟨id:11⟩/drafting/document]]\n\nA writer or super admin can mark the section ready for review on Document. The page information does not show where that control is. Use the **Document** button below to go to the section."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03474abae51365e6006ae37bf6b38887d2818645776032e265",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03474abae51365e6006ae37bf6b38887d2818645776032e265",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10424,
+     "noCache": 3,
+     "cacheRead": 10201,
+     "cacheWrite": 220
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10424,
+     "input_tokens_details": {
+      "cache_write_tokens": 220,
+      "cached_tokens": 10201
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10540
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03474abae51365e6006ae37bf5c38487d2b93a5800013b29f2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

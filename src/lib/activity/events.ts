@@ -118,7 +118,7 @@ const EVENT_LABEL: Record<string, string> = {
   "sme_question.dispatch_approved": "Expert question approved to send",
   "sme_question.answered": "Expert answer recorded",
   "sme_question.verdict_recorded": "Expert said whether TSI meets a gate",
-  "sme_question.overdue": "Expert question overdue",
+  "sme_question.overdue": "Expert question late",
   "sme_question.due_changed": "Expert question due date changed",
   "sme_question.expert_changed": "Expert question passed to someone else",
   "sme_question.words_changed": "Expert question reworded",

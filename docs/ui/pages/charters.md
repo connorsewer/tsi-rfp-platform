@@ -21,6 +21,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Job:** The places (Today, RFPs, Intake, Library, People, Insights, Settings) and the person's live RFPs.
 - **Regions, in order:** places with one count each (the same count the place's page shows), Live RFPs, footer (person, display, guidance).
 - **Budget:** Seven places. A new place is a charter change for the app map first.
+- **Late (D-332):** a live RFP whose deadline has gone by carries the late chip with the one word "Late", no days, so its name keeps its one line. This is the one place the days are left off; the link says them to a screen reader ("SGI RFP 26-26, Late 7 days").
 
 ### RFP header
 - **Job:** Name the RFP and show its standing facts: tier and line of business, deadline with countdown, owner, decision word, The RFP.

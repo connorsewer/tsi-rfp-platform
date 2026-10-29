@@ -43,7 +43,7 @@ export function hoursUntil(iso: string | null, now: Date = new Date()): number |
  */
 export const PRIORITY_LEVELS = [
   { level: 1, label: "Deadline risk", short: "Deadline", explain: "Submission deadline inside 72 hours, or already past." },
-  { level: 2, label: "Overdue decision with active work", short: "Early work", explain: "Work started before the pursuit decision and the decision is still open." },
+  { level: 2, label: "Late decision with active work", short: "Early work", explain: "Work started before the pursuit decision and the decision is still open." },
   { level: 3, label: "Blocker", short: "Blocker", explain: "A package or access blocker is recorded." },
   { level: 4, label: "Unresolved gate", short: "Open gate", explain: "At least one requirement gate is still unresolved." },
   { level: 5, label: "Authorization or receipt risk", short: "Submit risk", explain: "Ready to submit or submitted, waiting on authorization or a receipt." },
@@ -56,7 +56,7 @@ export type PriorityLevel = (typeof PRIORITY_LEVELS)[number]["level"];
 
 /** Shown in the tooltip on the priority column header, so the order is never an unexplained score. */
 export const PRIORITY_FORMULA =
-  "Ordered by: deadline risk, then overdue decision with active work, then blockers, then unresolved gates, then authorization or receipt risk, then milestone or reviewer delay, then integration exceptions, then informational. Ties break on the nearest deadline, then on process order.";
+  "Ordered by: deadline risk, then late decision with active work, then blockers, then unresolved gates, then authorization or receipt risk, then milestone or reviewer delay, then integration exceptions, then informational. Ties break on the nearest deadline, then on process order.";
 
 const BEFORE_DRAFTING = new Set<string>(RFP_LIFECYCLE_STATE.slice(0, STATE_ORDER.get("drafting") ?? 0));
 /** A deadline stops being a risk once the bid is in or closed; a passed bid is closed too. */
@@ -109,7 +109,7 @@ export function riskLevel(row: Prioritizable, now: Date = new Date()): RiskLevel
   if (PAST_DEADLINE_RISK.has(row.lifecycle_state)) return null;
   const hours = hoursUntil(row.submission_deadline, now);
   if (hours !== null && (hours < 0 || (hours < 72 && BEFORE_DRAFTING.has(row.lifecycle_state)))) return "red";
-  // Overdue as the Next action cell says it ("Past due today", "Overdue by 18 days").
+  // A next step whose own due moment has gone by.
   const late = !!row.next_action && isPast(row.next_action_due_at ?? null, now);
   if (late || row.blocker || (row.open_gate_count ?? 0) > 0 || (row.at_risk_milestone_count ?? 0) > 0) return "amber";
   return hours === null ? null : "green";
@@ -117,8 +117,8 @@ export function riskLevel(row: Prioritizable, now: Date = new Date()): RiskLevel
 
 export const RISK_EXPLAIN: Record<RiskLevel, string> = {
   red: "The deadline has passed, or it is inside 72 hours and drafting has not started.",
-  amber: "The next step is overdue, a milestone is at risk, a gate is unresolved or a blocker is recorded.",
-  green: "Nothing is overdue, at risk, unresolved or blocked before the deadline.",
+  amber: "The next step is late, a milestone is at risk, a gate is unresolved or a blocker is recorded.",
+  green: "Nothing is late, at risk, unresolved or blocked before the deadline.",
 };
 
 
