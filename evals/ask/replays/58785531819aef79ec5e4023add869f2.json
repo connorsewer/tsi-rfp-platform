@@ -1,0 +1,73 @@
+{
+ "key": "58785531819aef79ec5e4023add869f2",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_014032f48a8541a7006ae3d5a5c98c87d29630ed8feaff8555",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_014032f48a8541a7006ae3d5a5c98c87d29630ed8feaff8555",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_014032f48a8541a7006ae3d5a5c98c87d29630ed8feaff8555",
+   "delta": "I could not make Neil’s recheck link. The Library shows no entries assigned to an owner and none due for recheck within 30 days. [[/content]] No link was made or sent. Once Neil has entries due for recheck, you can make the link and send it yourself."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_014032f48a8541a7006ae3d5a5c98c87d29630ed8feaff8555",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_014032f48a8541a7006ae3d5a5c98c87d29630ed8feaff8555",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30893,
+     "noCache": 3,
+     "cacheRead": 30713,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30893,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 30713
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 30957
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_014032f48a8541a7006ae3d5a506b087d2b3ff850745bcefe4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "5761e70b611007e33950513697f35b80",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f48ea265e43e6ab006ae3d61a3ba087d29bfda63714d0a9f2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f48ea265e43e6ab006ae3d61a3ba087d29bfda63714d0a9f2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f48ea265e43e6ab006ae3d61a3ba087d29bfda63714d0a9f2",
+   "delta": "Cedar Plains is **not ready to submit**. The Checklist shows five blocking checks unmet: 16 of 20 questions lack approved answers, Final QA is not signed off, the required forms and exhibits have not been confirmed, and the pricing and signed submission forms are missing from the package. [[/rfps/⟨id:1⟩/submission]]\n\nOnce the package is ready, you authorize the submission and record the receipt on **Checklist**. You send the proposal to Cedar Plains yourself. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f48ea265e43e6ab006ae3d61a3ba087d29bfda63714d0a9f2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f48ea265e43e6ab006ae3d61a3ba087d29bfda63714d0a9f2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15899,
+     "noCache": 3,
+     "cacheRead": 15731,
+     "cacheWrite": 165
+    },
+    "outputTokens": {
+     "total": 159,
+     "text": 159,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15899,
+     "input_tokens_details": {
+      "cache_write_tokens": 165,
+      "cached_tokens": 15731
+     },
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16058
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f48ea265e43e6ab006ae3d619236487d28c20f140fc341f89",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
