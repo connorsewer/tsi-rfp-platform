@@ -289,16 +289,18 @@ function TableHead({
   norm?: string
 }) {
   // Connor 10-26: the usual value shows in the shared tooltip, so the header stays one line; a screen reader hears it as
-  // the header's description, not on every cell.
+  // the header's description, not on every cell. The header takes a Tab stop so the keyboard opens that tooltip too.
   return (
     <Tip describes text={norm ? `Usually ${norm}` : undefined}>
       <th
         data-slot="table-head"
         data-norm={norm ? "" : undefined}
+        tabIndex={norm ? 0 : undefined}
         scope={scope}
         className={cn(
           CELL,
           "h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left align-middle text-meta font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
+          norm && "outline-none focus-visible:focus-ring focus-visible:-outline-offset-2",
           numeric && "text-right",
           hide && HIDE[hide],
           className

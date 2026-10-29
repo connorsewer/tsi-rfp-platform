@@ -9,9 +9,11 @@ import { TipTooltip } from "./tip-tooltip";
  *
  * A button or a link can carry a tooltip alone: it takes focus. A `plain` element (a chip, a
  * span, a cell, a header) can't, so its words also sit inside it, visually hidden, for a screen
- * reader; a pointer still gets the tooltip. It never gets a tabIndex to make it reachable.
+ * reader; a pointer still gets the tooltip. It never gets a tabIndex to make it reachable. When the
+ * tip only repeats the element's own words (a clipped title), the hidden copy is left out so they are read once.
  * `describes` keeps those words out of the element's name and makes them its description instead:
- * for a column header, whose name a screen reader repeats on every cell.
+ * for a column header, whose name a screen reader repeats on every cell. A header with a usual
+ * value is the one exception: it takes a Tab stop (table.tsx), since the tooltip is its only key.
  *
  * Not a client module: on a server page the element is still an element here, so the hidden words
  * go in before it crosses to the client, where it arrives as a reference that can't be read.
@@ -43,7 +45,7 @@ export function Tip({
             </span>
           </>,
         )
-      : plain && isValidElement(children)
+      : plain && isValidElement(children) && !saysAlready(children.props.children, text)
       ? cloneElement(
           children,
           undefined,
@@ -58,4 +60,8 @@ export function Tip({
       {trigger}
     </TipTooltip>
   );
+}
+
+function saysAlready(shown: ReactNode, text: ReactNode): boolean {
+  return typeof shown === "string" && typeof text === "string" && shown.trim() === text.trim();
 }

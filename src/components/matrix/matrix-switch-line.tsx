@@ -39,7 +39,7 @@ export function MatrixSwitchLine({
         <span className={on ? "font-semibold" : ""}>{switchOn ? "Include a compliance matrix in the response" : on ? "The response has a compliance matrix" : "No compliance matrix in the response"}</span>
       </label>
       <span className="text-muted-foreground">{on ? `· ${after ? `after ${after}` : "at the end"} ·` : "· most RFPs don't need one ·"}</span>
-      <TextLink href={`/rfps/${rfpId}/drafting/matrix`}>{on ? "Open the matrix" : "See what it would show"}</TextLink>
+      <TextLink inline href={`/rfps/${rfpId}/drafting/matrix`}>{on ? "Open the matrix" : "See what it would show"}</TextLink>
     </div>
   );
 }

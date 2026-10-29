@@ -149,7 +149,7 @@ export function DatePicker({
         aria-required={required || undefined}
         aria-label={ariaLabel ? `${ariaLabel}: ${picked ? dayName(picked) : "none picked"}` : undefined}
         className={cn(
-          "inline-flex h-(--control-h) w-44 min-w-0 items-center gap-2 rounded-sm border border-input bg-surface px-2 text-left text-table tabular-nums outline-none hover:border-border-strong focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-50",
+          "inline-flex h-(--control-h) w-44 min-w-0 items-center gap-2 rounded-sm border border-input bg-surface px-2 text-left text-table tabular-nums outline-none focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-50",
           !picked && "text-muted-foreground",
           className,
         )}

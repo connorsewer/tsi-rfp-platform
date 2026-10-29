@@ -12,6 +12,7 @@ import { AskPanel } from "@/components/ask/ask-panel";
 import { NEW_CONVERSATION, OPEN_ASK, type AskOpening } from "@/components/ask/open-ask";
 import { EvidencePanel } from "@/components/evidence/evidence-panel";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useDragSheet } from "@/components/tsi/drag-sheet";
 import { usePlatformKeys } from "@/components/tsi/kbd-hint";
 import { matches, parseChord } from "@/lib/keys/chord";
 import { cn } from "@/lib/utils";
@@ -275,7 +276,8 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   useKeys(
     [
       { keys: "mod+k", label: "Search RFPs, answers and acts", run: () => setPaletteOpen(true) },
-      { keys: "?", label: "The keys that work on this page", run: () => setShortcutsOpen(true) },
+      // ⌘/ opens the sheet even with single-key shortcuts turned off, so the switch can be turned back on.
+      { keys: "? | mod+/", label: "The keys that work on this page", run: () => setShortcutsOpen(true) },
       { keys: "[", label: "Collapse or expand the rail", run: toggleCollapsed },
       { keys: "]", label: "Move into the panel on the right, or back to the page", run: intoDock },
       { keys: "mod+\\", label: "Open or close the evidence panel", run: () => evidenceToggle() },
@@ -312,6 +314,17 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
     },
     [roomy, setAskv],
   );
+  // On a phone the dock is a bottom sheet with a grabber (D-287). On Ask, down takes full size back to the panel, then closes;
+  // up goes full. On Evidence, down closes Evidence only, as Esc does there.
+  const sheetDrag = useDragSheet({
+    onDown: () => {
+      if (shown === "evidence") return closePanel();
+      if (full) return sizeAsk("dock", "click");
+      closePanel();
+      closeAsk();
+    },
+    onUp: shown === "ask" && !full ? () => sizeAsk("full", "click") : undefined,
+  });
 
   const tabs: DockTab[] = [
     ...(evShown ? [{ id: "evidence" as const, label: "Evidence", content: <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} /> }] : []),
@@ -518,7 +531,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
             </Panel>
             {docked && roomy && (
               <>
-                <Separator className={cn("relative w-px bg-border outline-none after:absolute after:inset-y-0 after:-left-1 after:w-2 hover:bg-activity focus-visible:bg-focus data-[separator=active]:bg-activity", full && "hidden")} />
+                <Separator className={cn("relative w-px bg-border outline-none after:absolute after:inset-y-0 after:-left-3 after:w-6 hover:bg-activity focus-visible:bg-focus data-[separator=active]:bg-activity", full && "hidden")} />
                 <Panel
                   id="evidence"
                   data-full={full || undefined}
@@ -572,9 +585,15 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
             showCloseButton={false}
             // Opened as a sheet, Ask takes focus on itself (no ring, no keyboard popping up), not on its first header control.
             initialFocus={() => (shown === "ask" ? (document.querySelector<HTMLElement>('aside[aria-label="Ask"]') ?? true) : true)}
-            className={cn("p-0", wide ? cn("data-[side=right]:sm:max-w-none", full ? "data-[side=right]:w-screen" : "data-[side=right]:w-[min(420px,90vw)]") : full ? "data-[side=bottom]:h-dvh" : "data-[side=bottom]:h-[70dvh]")}
+            style={wide ? undefined : sheetDrag.style}
+            className={cn("gap-0 p-0", !wide && "pb-[env(safe-area-inset-bottom)]", wide ? cn("data-[side=right]:sm:max-w-none", full ? "data-[side=right]:w-screen" : "data-[side=right]:w-[min(420px,90vw)]") : full ? "data-[side=bottom]:h-dvh" : "data-[side=bottom]:h-[70dvh]", full && "data-[side=bottom]:rounded-none")}
           >
             <SheetTitle className="sr-only">{tabs.find((t) => t.id === shown)?.label ?? "Evidence"}</SheetTitle>
+            {!wide && (
+              <div {...sheetDrag.handle} className="flex h-11 shrink-0 touch-none items-center">
+                <span aria-hidden className="mx-auto block h-1 w-9 rounded-full bg-border-strong" />
+              </div>
+            )}
             {panel}
           </SheetContent>
         </Sheet>

@@ -9,6 +9,8 @@ export const PREF_COOKIES = {
   libraryLayout: "tsi_library_view",
   /** A super admin looking at the app as a writer does (view-as.ts). Read only for a super admin; it never changes what they may record. */
   viewAs: "tsi_view_as",
+  /** "off" when this browser has turned single-key shortcuts off on the `?` sheet. */
+  singleKeys: "tsi_single_keys",
 } as const;
 
 export type Density = "comfortable" | "compact";
@@ -24,6 +26,18 @@ export function clampEvidenceWidth(value: unknown): number {
 /** Client only. Forgets a preference, so the default comes back. */
 export function clearPref(name: string) {
   document.cookie = `${name}=; path=/; max-age=0; samesite=lax`;
+}
+
+/** Client only. The preference's value in this browser, if one was set. */
+export function readPref(name: string): string | undefined {
+  const hit = document.cookie.split("; ").find((c) => c.startsWith(`${name}=`));
+  if (hit === undefined) return undefined;
+  try {
+    return decodeURIComponent(hit.slice(name.length + 1));
+  } catch {
+    // A value someone hand-edited badly reads as unset, so the default comes back.
+    return undefined;
+  }
 }
 
 /** Client only. One year, whole site. */

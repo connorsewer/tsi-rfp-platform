@@ -1,0 +1,79 @@
+{
+ "key": "857cb6d684601dab043b1a95a018b3c9",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0695503698041fa1006ae29481e2a487d1915d28b885b52ac6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0695503698041fa1006ae29481e2a487d1915d28b885b52ac6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0695503698041fa1006ae29481e2a487d1915d28b885b52ac6",
+   "delta": "On **Plan & assign**, check the tasks, milestones and kick-off questions, then press **Confirm tier and plan**. The button below takes you to that page. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0695503698041fa1006ae29481e2a487d1915d28b885b52ac6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0695503698041fa1006ae29481e2a487d1915d28b885b52ac6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9575,
+     "noCache": 3,
+     "cacheRead": 9313,
+     "cacheWrite": 259
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9575,
+     "input_tokens_details": {
+      "cache_write_tokens": 259,
+      "cached_tokens": 9313
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9644
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0695503698041fa1006ae294809a9087d180a6e55dfc248fd3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayKeys, matches, parseChord, type Chord } from "./chord";
+import { displayKeys, isSingleKey, matches, parseChord, type Chord } from "./chord";
 import { candidates, type BindingSpec, type Node } from "./resolve";
 
 const key = (k: string, m: Partial<{ meta: boolean; shift: boolean; alt: boolean; ctrl: boolean }> = {}) => ({
@@ -44,6 +44,11 @@ describe("chords", () => {
     expect(matches(key("?", { shift: true }), parseChord("?"))).toBe(true);
     expect(matches(key("J", { shift: true }), parseChord("j"))).toBe(false);
     expect(matches(key("D", { meta: true, shift: true }), parseChord("mod+shift+d"))).toBe(true);
+  });
+
+  it("calls a character key with no modifier a single key, and leaves chords, Enter, Esc and arrows out", () => {
+    for (const k of ["j", "?", "g t", "1", "[", "space"]) expect(isSingleKey(k)).toBe(true);
+    for (const k of ["mod+k", "mod+/", "alt+j", "enter", "escape", "arrowdown"]) expect(isSingleKey(k)).toBe(false);
   });
 
   it("prints keys the way the sheet shows them", () => {

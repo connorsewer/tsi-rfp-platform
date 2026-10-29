@@ -998,6 +998,8 @@ export function DraftThisAnswer({
         onCancel={() => {
           setWriting(false);
           clearSeed();
+          // The editor leaves; focus goes back to the button that opened it, never to <body>.
+          focusWhenReady(() => document.querySelector<HTMLElement>(`[data-write-own="${CSS.escape(requirementId)}"]`));
         }}
       />
       {sheet}
@@ -1028,7 +1030,7 @@ export function DraftThisAnswer({
           }
           secondary={
             <Tip text="Write it yourself · W">
-              <Button variant="outline" onClick={() => setWriting(true)}>
+              <Button variant="outline" data-write-own={requirementId} onClick={() => setWriting(true)}>
                 <Pencil aria-hidden />
                 Write it yourself
               </Button>
@@ -1053,7 +1055,7 @@ export function DraftThisAnswer({
               Ask an expert
             </Button>
             <Tip text="Write it yourself · W">
-              <Button variant="outline" onClick={() => setWriting(true)}>
+              <Button variant="outline" data-write-own={requirementId} onClick={() => setWriting(true)}>
                 <Pencil aria-hidden />
                 Write it yourself
               </Button>
@@ -1090,7 +1092,7 @@ export function DraftThisAnswer({
         secondary={
           !pending && (
             <Tip text="Write it yourself · W">
-              <Button variant="outline" onClick={() => setWriting(true)}>
+              <Button variant="outline" data-write-own={requirementId} onClick={() => setWriting(true)}>
                 <Pencil aria-hidden />
                 Write it yourself
               </Button>
