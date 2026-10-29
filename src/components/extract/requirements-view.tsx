@@ -5,7 +5,6 @@ import { Ellipsis, Info, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -1241,7 +1240,6 @@ const KIND_OF_READ: Record<string, string> = { furniture: "boilerplate" };
 /** A row the two reads differ on, settled where it is read, with the existing mark-kind act (D-195). */
 function SettleKind({ rfpId, row, change }: { rfpId: string; row: RequirementView; change: Act }) {
   const [pending, start] = useTransition();
-  const router = useRouter();
   // D-221: boilerplate that ends on a colon may be a lead-in the response carries, so that is a choice too.
   const choices = [...new Set([row.kind, KIND_OF_READ[row.reads_differ!] ?? row.reads_differ!, ...(row.kind === "boilerplate" && readsAsLeadIn(row.text) ? ["lead_in"] : [])])];
   const pick = (kind: string) => {
@@ -1251,8 +1249,9 @@ function SettleKind({ rfpId, row, change }: { rfpId: string; row: RequirementVie
     fd.set("heading_level", kind === "heading" ? String(row.heading_level ?? 1) : "");
     start(async () => {
       const r = await change(rfpId, fd);
+      // No router.refresh(): the act revalidates the page already, and a second transition can commit the URL from before the
+      // press, sending the open row (?req) back to the row just settled.
       toast(r.message);
-      router.refresh();
     });
   };
   return (
