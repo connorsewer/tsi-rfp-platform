@@ -131,7 +131,7 @@ export const COMMENT_ACTIONS = {
   comment_resolve: defineAction({
     name: "comment_resolve",
     title: "Resolve a comment thread",
-    describe: "Resolves an open comment thread on an answer, saying it is settled and nothing about the answer's words.",
+    describe: "Resolves an open comment thread on an answer, saying it is resolved and nothing about the answer's words.",
     class: "do",
     who: "writer",
     undo: "reversed",

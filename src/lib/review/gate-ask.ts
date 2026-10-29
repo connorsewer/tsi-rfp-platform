@@ -78,9 +78,9 @@ export function planGateAsk(
   input: { rfp_id: string; requirement_ids: string[]; sme_person_id?: string | null; suggested_only?: boolean },
 ): { ok: true; items: Planned[]; skipped: GateAskSkipped[] } | { ok: false; message: string } {
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
-  if (!ids.length) return { ok: false, message: "Pick at least one gate." };
+  if (!ids.length) return { ok: false, message: "Choose at least one gate." };
   // D-302: a person always names who is asked. The row's Writer is never the fallback.
-  if (!input.sme_person_id) return { ok: false, message: "Pick who to ask." };
+  if (!input.sme_person_id) return { ok: false, message: "Choose who to ask." };
   const to = db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get();
   if (!to) return { ok: false, message: "That person isn't on People." };
   const rows = db

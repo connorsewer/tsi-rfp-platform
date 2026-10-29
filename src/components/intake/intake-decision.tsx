@@ -65,14 +65,14 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
         : !issuer.trim()
           ? "Name the issuer"
           : !lob
-            ? "Pick a line of business"
+            ? "Choose a line of business"
             : null
       : adding
         ? !rfp
-          ? "Pick the RFP"
+          ? "Choose the RFP"
           : null
         : routing && !owner
-          ? "Pick who it goes to"
+          ? "Choose who it goes to"
           : routing && owner === NEW_PERSON && !newName.trim()
             ? "Name the person"
           : closing && !reason.trim()

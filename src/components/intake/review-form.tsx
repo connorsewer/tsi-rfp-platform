@@ -90,7 +90,7 @@ export function IntakeDecisionForm({
   useKeys(
     INTAKE_DECISIONS.map((o, i) => ({
       keys: String(i + 1),
-      label: i === 0 ? `Pick an outcome (1 to ${INTAKE_DECISIONS.length})` : undefined,
+      label: i === 0 ? `Choose an outcome (1 to ${INTAKE_DECISIONS.length})` : undefined,
       run: () => setOutcome(o.value),
     })),
     { layer: "page", within: formRef, group: "Intake" },

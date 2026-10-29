@@ -80,7 +80,7 @@ function PinPreview({ pin }: { pin: Pin }) {
     };
   }, [kind, id, rfp_id]);
   if (preview === undefined) return <p className="text-meta text-tertiary">Reading…</p>;
-  if (preview === null) return <p className="text-meta text-muted-foreground">This record can&rsquo;t be read just now.</p>;
+  if (preview === null) return <p className="text-meta text-muted-foreground">This record cannot be read just now.</p>;
   if (!preview.found) return <p className="text-meta text-muted-foreground">{preview.says}</p>;
   const value = (f: PreviewField) => ("text" in f ? f.text : "day" in f ? plannedDay(f.day, zone) : formatDeadline(f.deadline, f.zone));
   return (

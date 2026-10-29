@@ -168,7 +168,7 @@ export function assignQuestionOwners(
   }
   const picked = input.scope.kind === "questions" || input.scope.kind === "rows" ? input.scope.requirement_ids : null;
   const noun = input.scope.kind === "rows" ? "requirement" : "question";
-  if (picked && picked.length === 0) return { ok: false, error: `Pick at least one ${noun}.` };
+  if (picked && picked.length === 0) return { ok: false, error: `Choose at least one ${noun}.` };
   // A closed RFP takes no more work (agents refuse it already, the buttons did not).
   const closed = closedRefusal(db, input.rfp_id, "changed");
   if (closed) return { ok: false, error: closed };

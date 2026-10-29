@@ -238,7 +238,7 @@ export function seedUiFixture(db: Db): UiFixture {
     .run();
   db.insert(S.tasks)
     .values([
-      ["gate_review", "Settle the two conditional gates", "rfp_lead", "2026-09-23", "2026-09-25", 2, 4],
+      ["gate_review", "Decide the two conditional gates", "rfp_lead", "2026-09-23", "2026-09-25", 2, 4],
       ["sme_input", "InfoSec answers for section 4", "sme_infosec", "2026-09-24", "2026-10-02", 6, 10],
       ["drafting", "Draft the questionnaire answers", "proposal_writer", "2026-09-24", "2026-10-09", 24, 40],
       ["pricing", "Pricing schedule", "sme_pricing", "2026-10-01", "2026-10-12", 8, 16],
@@ -267,7 +267,7 @@ export function seedUiFixture(db: Db): UiFixture {
       task_version: "1",
       system_hash: "fixture",
       user: wrapUntrusted([
-        { source_object_type: "kickoff_answer", source_object_id: "kickoff-problem", text: "What problem are we solving?\nClaims staff can't see who changed a policy record." },
+        { source_object_type: "kickoff_answer", source_object_id: "kickoff-problem", text: "What problem are we solving?\nClaims staff cannot see who changed a policy record." },
         { source_object_type: "kickoff_answer", source_object_id: "kickoff-solution", text: "What is our solution?\nRole-based access with quarterly reviews." },
         { source_object_type: "win_themes", source_object_id: "win-themes", text: "- Canadian data residency\n- Audited access reviews\n- Local support hours" },
         { source_object_type: "buyer_answer_whole_rfp", source_object_id: "fixture-buyer-answer", text: "TSI asked: Is pricing in CAD?\nThe buyer answered: Yes." },

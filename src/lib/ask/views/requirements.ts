@@ -123,7 +123,7 @@ function opened(r: RequirementView, lines: Lines) {
           experts_asked: g.experts.map((e) => ({
             name: e.name,
             asked_on: e.via === "section" ? "the whole section" : "this row",
-            verdict: e.verdict === "meets" ? "We meet this" : e.verdict === "cannot" ? "We can't as written" : e.status === "answered" ? "answered, no verdict" : "not yet",
+            verdict: e.verdict === "meets" ? "We meet this" : e.verdict === "cannot" ? "We cannot as written" : e.status === "answered" ? "answered, no verdict" : "not yet",
             words: e.answer ? outside("expert_reply", e.answer) : null,
           })),
         }

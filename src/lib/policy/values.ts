@@ -68,7 +68,7 @@ export function policyProblem(path: string, value: unknown): string | null {
     if (n < ed.min || n > ed.max) return `${what} has to be between ${ed.min.toLocaleString("en-US")} and ${ed.max.toLocaleString("en-US")}.`;
     return null;
   };
-  if (ed.kind === "choice") return typeof value === "string" && ed.options.includes(value) ? null : `Pick one of ${ed.options.join(" or ")}.`;
+  if (ed.kind === "choice") return typeof value === "string" && ed.options.includes(value) ? null : `Choose one of ${ed.options.join(" or ")}.`;
   if (ed.kind === "text") {
     if (typeof value !== "string" || !value.trim()) return "Write the sentence.";
     // Word prints a line break or a control character as nothing, so the sentence is one line of plain text.
@@ -82,7 +82,7 @@ export function policyProblem(path: string, value: unknown): string | null {
     const problem = checkNumber(v[k], k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()));
     if (problem) return problem;
   }
-  return Object.keys(v).every((k) => ed.keys.includes(k)) ? null : "Entries can't be added here.";
+  return Object.keys(v).every((k) => ed.keys.includes(k)) ? null : "Entries cannot be added here.";
 }
 
 function lay(path: string, row: { value_json: unknown; approved_by: string; approved_at: string; note: string | null } | null) {

@@ -105,7 +105,7 @@ function addendumAnswerPreview(db: Db, i: { rfp_id: string; key: string; answer:
 /** The drafts a person says went to the buyer, each listed on the card for them to uncheck any that didn't. */
 function sentPreview(db: Db, i: { rfp_id: string; buyer_question_ids: string[] }): Preview {
   const ids = [...new Set(i.buyer_question_ids)];
-  if (!ids.length) return nope("Pick the questions you sent.");
+  if (!ids.length) return nope("Choose the questions you sent.");
   const drafts = ids.map((id) => questionOn(db, i.rfp_id, id)).filter((q): q is typeof buyer_questions.$inferSelect => q?.status === "draft");
   if (!drafts.length) return nope("Those were already sent. Read Q&A again to see where they stand.");
   const fromFile = questionsFromAddenda(db, i.rfp_id);

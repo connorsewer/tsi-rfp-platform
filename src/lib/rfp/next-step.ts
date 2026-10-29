@@ -56,7 +56,7 @@ export function planNextStep(db: Db, input: { rfp_id: string; text: string | nul
   if (!text) return { ok: false, message: "Say what happens next." };
   if (text.length > NEXT_STEP_MAX) return { ok: false, message: `Keep it to one line, ${NEXT_STEP_MAX} characters at most.` };
   const due = input.due === undefined ? (mine ? rfp.next_action_due_at : null) : input.due ? endOfDayOrNull(input.due) : null;
-  if (input.due && !due) return { ok: false, message: "Pick the day it's due." };
+  if (input.due && !due) return { ok: false, message: "Choose the day it's due." };
   if (mine && mine.text === text && (rfp.next_action_due_at ?? null) === due) return { ok: false, message: "That's the next step already." };
   const was = mine ? mine.was : { next_action: rfp.next_action, next_action_due_at: rfp.next_action_due_at };
   return { ok: true, rfp, before, after: { next_action: text, next_action_due_at: due, next_action_set: { text, by: input.actor_id ?? "", at: input.at ?? new Date().toISOString(), was } } };
@@ -95,7 +95,7 @@ export function setNextStep(db: Db, input: { rfp_id: string; text: string | null
 export const reverseNextStep: Reverser = (db, e, by) => {
   const m = (e.metadata ?? {}) as { before?: NextStepSide; after?: NextStepSide; updated_at?: unknown; updated_at_before?: unknown };
   const rfp = e.rfp_id ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, e.rfp_id)).get() : undefined;
-  if (!rfp) return { ok: false, why: "That RFP can't be found, so there is nothing to put back." };
+  if (!rfp) return { ok: false, why: "That RFP cannot be found, so there is nothing to put back." };
   if (!m.before || !m.after) return { ok: false, why: "The record doesn't say what the next step was before, so it stays as it is now." };
   if (canonical(sideOf(rfp)) !== canonical(m.after)) return { ok: false, why: "The RFP's next step has changed since, so it stays as it is now." };
   const untouched = rfp.updated_at === m.updated_at && typeof m.updated_at_before === "string";

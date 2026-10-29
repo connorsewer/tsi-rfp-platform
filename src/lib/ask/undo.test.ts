@@ -884,7 +884,7 @@ describe("undoTurn", () => {
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Assigned “Draft security answers”", why: "The RFP is closed now, so nothing on it changes." }] });
   });
 
-  it("covers what the maker pressed on the turn's cards, and lists a pressed act it can't reverse without stopping", async () => {
+  it("covers what the maker pressed on the turn's cards, and lists a pressed act it cannot reverse without stopping", async () => {
     const s = setup();
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
     await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
@@ -902,7 +902,7 @@ describe("undoTurn", () => {
     expect(undone).toMatchObject({
       ok: true,
       reversed: ["Renamed the milestone “Red team review” to “Pink team review”", "Assigned “Draft security answers”"],
-      kept: [{ what: "Draw the plan again", why: "You pressed its card, and it can't be undone." }],
+      kept: [{ what: "Draw the plan again", why: "You pressed its card, and it cannot be undone." }],
       message: "Undid 2 changes. 1 change stays.",
     });
     expect(fixed.decision).toBe("accepted");

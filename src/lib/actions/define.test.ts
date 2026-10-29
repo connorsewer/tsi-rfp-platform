@@ -125,10 +125,10 @@ describe("proposes", () => {
 
   it("is only for a show act with no reverse, no lasting consequence and no preview", () => {
     expect(proposing.proposes).toBe(true);
-    expect(() => defineAction({ ...noteDef, name: "test_do_propose", proposes: true })).toThrow(/can't set proposes/);
-    expect(() => defineAction({ ...noteDef, name: "test_rev_propose", class: "show", undo: "reversed", proposes: true })).toThrow(/can't set proposes/);
-    expect(() => defineAction({ ...noteDef, name: "test_last_propose", class: "show", lasting: "It stays.", proposes: true })).toThrow(/can't set proposes/);
-    expect(() => defineAction({ ...noteDef, name: "test_prev_propose", class: "show", preview: () => ({ says: "x", versions: {} }), proposes: true })).toThrow(/can't set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_do_propose", proposes: true })).toThrow(/cannot set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_rev_propose", class: "show", undo: "reversed", proposes: true })).toThrow(/cannot set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_last_propose", class: "show", lasting: "It stays.", proposes: true })).toThrow(/cannot set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_prev_propose", class: "show", preview: () => ({ says: "x", versions: {} }), proposes: true })).toThrow(/cannot set proposes/);
   });
 
   it("never goes on a card", () => {
@@ -215,7 +215,7 @@ describe("a card's words", () => {
     expect(missing.map((d) => d.name)).toEqual([]);
   });
 
-  it("name what stays, in one plain sentence, on every do act Undo can't reverse, on a confirm act that says one (S2e-3), and on no other", () => {
+  it("name what stays, in one plain sentence, on every do act Undo cannot reverse, on a confirm act that says one (S2e-3), and on no other", () => {
     const VOICE = /\b(I|I'm|I'll|me|my|we|our|us|AI|Ask|assistant|agent|bot)\b/;
     const bad = definitions()
       .filter((d) => {

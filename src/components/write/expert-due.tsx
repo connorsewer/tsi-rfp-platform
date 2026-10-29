@@ -48,7 +48,7 @@ export function ExpertDue({ value, onChange }: { value: string; onChange: (day: 
           setPicking(false);
           onChange(dayAfter(Number(v)));
         }}
-        options={[...days.map((d) => ({ value: String(d), label: inDays(d) })), { value: "pick", label: "Pick a day" }]}
+        options={[...days.map((d) => ({ value: String(d), label: inDays(d) })), { value: "pick", label: "Choose a day" }]}
       />
       </div>
       {picking && (

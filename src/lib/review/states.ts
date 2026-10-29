@@ -273,7 +273,7 @@ export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
   const blocked = [...stored, ...fresh];
   if (blocked.length > 0) {
     const named = [...new Set(blocked.map((f) => `“${f.claim_text.replace(/[.\s]+$/, "")}”`))].join(", ");
-    return `${blocked.length} blocked ${blocked.length === 1 ? "claim" : "claims"} on this answer: ${named}. TSI can't say ${blocked.length === 1 ? "this" : "these"}, so edit ${blocked.length === 1 ? "it" : "them"} out, then approve the new version.`;
+    return `${blocked.length} blocked ${blocked.length === 1 ? "claim" : "claims"} on this answer: ${named}. TSI cannot say ${blocked.length === 1 ? "this" : "these"}, so edit ${blocked.length === 1 ? "it" : "them"} out, then approve the new version.`;
   }
   return null;
 }

@@ -145,7 +145,7 @@ function figureNode(f: EditorFigures) {
         {
           "data-figure": node.attrs.id,
           contenteditable: "false",
-          title: "A graphic. Drag it, or select it and press Alt+↑ or Alt+↓, to move it; it can't be typed into.",
+          title: "A graphic. Drag it, or select it and press Alt+↑ or Alt+↓, to move it; it cannot be typed into.",
           class: "my-3 flex w-fit max-w-full cursor-grab items-center gap-3 rounded-sm border border-border bg-surface-raised p-1.5 pr-3 font-sans text-meta text-muted-foreground",
         },
         ...(shown ? [["img", { src: exhibitFileUrl(f.rfpId, info.exhibit_id, info.version_id), alt: "", class: "h-12 w-auto max-w-24 rounded-xs object-contain" }]] : []),

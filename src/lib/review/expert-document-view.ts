@@ -228,7 +228,7 @@ function deskFor(db: Db, token: string, expert_document_id: string, now: Date): 
   const found = documentByLink(db, token, expert_document_id, now);
   if ("message" in found) return found;
   const { doc } = found;
-  if (doc.closed_at) return { message: `${actorName(doc.closed_by)} closed this review, so answers can't change. Ask them if something needs to.` };
+  if (doc.closed_at) return { message: `${actorName(doc.closed_by)} closed this review, so answers cannot change. Ask them if something needs to.` };
   return found;
 }
 
@@ -247,7 +247,7 @@ export function saveDocumentAnswer(db: Db, input: { token: string; expert_docume
   if (!ANSWERABLE.has(q.status)) return { ok: false, message: "That one was taken off your list." };
   const verdict = input.verdict ?? null;
   if (verdict && !gateQuestions(db, [q], [found.doc]).has(q.sme_question_id)) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
-  if (verdict === "cannot" && !input.answer.trim()) return { ok: false, message: "Say in a line why TSI can't meet it as written." };
+  if (verdict === "cannot" && !input.answer.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
   const text = input.answer.trim() || (verdict === "meets" ? MEETS_WORDS : "");
   if (!text) return { ok: false, message: "Write your answer first." };
   const review = db

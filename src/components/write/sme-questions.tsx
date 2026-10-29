@@ -269,7 +269,7 @@ export function RecordAnswer({
         placeholder="Their answer, as they gave it"
       />
       <p className={HELP}>
-        Recording an answer doesn&rsquo;t approve the linked answer.{" "}
+        Recording this answer does not approve the linked answer.{" "}
         {row.requirement_id ? (
           <>
             Approve it in{" "}
@@ -370,7 +370,7 @@ function DueEditor({
         className="h-7 w-40 px-1.5 text-meta"
       />
       <SubmitButton
-        missing={day ? null : "Pick a day."}
+        missing={day ? null : "Choose a day."}
         pending={pending}
         keys={null}
         primary={false}
@@ -1028,7 +1028,7 @@ export function SmeQuestions({
                       </>
                     ) : (
                       <span className="text-muted-foreground">
-                        To: no owner on file for {label(open.domain)}. Pick
+                        To: no owner saved for {label(open.domain)}. Pick
                         someone before approving.
                       </span>
                     )}

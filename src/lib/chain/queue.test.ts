@@ -142,7 +142,7 @@ describe("the job queue", () => {
     const r = interruptStale(db, ago(STALE_MS), { exclude: new Set([mine.job_id]) });
     expect(r.resumed.map((x) => x.job_id)).toEqual([resumable.job_id]);
     expect(r.closed).toBe(2);
-    expect(row(db, resumable.job_id)).toMatchObject({ status: "queued", payload: { n: 1 }, progress_message: `${RESTARTED} It started again on its own.` });
+    expect(row(db, resumable.job_id)).toMatchObject({ status: "queued", payload: { n: 1 }, progress_message: `${RESTARTED} It started again without a person.` });
     expect(row(db, once.job_id)).toMatchObject({ status: "failed", error: `${RESTARTED} Run it again.` });
     // A run that already used its attempts isn't tried a fourth time.
     expect(row(db, spent.job_id).status).toBe("failed");

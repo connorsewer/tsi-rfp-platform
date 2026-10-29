@@ -23,7 +23,7 @@ const TEAM = "team";
 export async function saveMyZoneAction(zone: string): Promise<ActionResult> {
   if (!(await canRead(hasSiteAccess((await headers()).get("authorization"))))) return { ok: false, message: "Sign in first." };
   const picked = zone === TEAM ? null : pickableZone(zone);
-  if (zone !== TEAM && !picked) return { ok: false, message: "Pick a time zone from the list." };
+  if (zone !== TEAM && !picked) return { ok: false, message: "Choose a time zone from the list." };
   if (signInOn()) {
     const m = await currentMe();
     if (!m) return { ok: false, message: "Sign in first." };

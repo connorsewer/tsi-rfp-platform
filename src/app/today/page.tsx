@@ -335,7 +335,7 @@ function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople 
             {head}
             <p className="mt-4 text-table text-muted-foreground">
               {request.kind === "approve_answers"
-                ? "Each answer is approved as you, with the usual checks. One that can't be approved is named back to the agent."
+                ? "Each answer is approved as you, with the usual checks. One that cannot be approved is named back to the agent."
                 : request.act?.pressable
                   ? ACT_REQUEST_HINT
                   : (
@@ -476,7 +476,7 @@ function NothingOpen({ view, needs, first }: { view: TodayView; needs: number; f
   if (view === "needs" && needs > 0 && first)
     return (
       <div className="flex flex-1 flex-col items-start justify-center gap-2 px-(--gutter) py-10">
-        <p className="text-table text-muted-foreground">Pick an act to read it.</p>
+        <p className="text-table text-muted-foreground">Choose an act to read it.</p>
         <TextLink href={first} scroll={false} replace className="text-table">
           Open the first act
         </TextLink>

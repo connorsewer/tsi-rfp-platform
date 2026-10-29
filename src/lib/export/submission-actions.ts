@@ -76,7 +76,7 @@ function startPreview(db: Db, id: string): ActionPreview | ActionRefusal {
   const qa = finalQaStatus(db, id);
   if (qa.state === "in_qa") return nope("Final QA has already started.");
   if (qa.state === "signed_off") return nope("Final QA is already signed off.");
-  if (qa.state === "not_ready") return nope(`${qa.reason} Final QA starts when every question is approved.`);
+  if (qa.state === "not_ready") return nope(`${qa.reason} Final QA starts when every answer is approved.`);
   return {
     says: `Start final QA on ${count(qa.questions, "approved question")}: the RFP moves to Final QA, the whole response is read for conflicts, and each open instruction gets a suggested place`,
     shows: { moves_to: label("final_qa"), questions: qa.questions, reads: ["The whole response, for conflicts", "Where each open instruction is met"] },
@@ -211,7 +211,7 @@ function mismatchPreview(db: Db, id: string): Preview {
   };
 }
 
-const outcome = z.enum(FINAL_OUTCOME, { error: "Pick the final outcome." });
+const outcome = z.enum(FINAL_OUTCOME, { error: "Choose the final outcome." });
 
 export const SUBMISSION_ACTIONS = {
   /** submit.md "Authorize the submission". Records who said go, for this exact package. Nothing is sent. */
@@ -247,7 +247,7 @@ export const SUBMISSION_ACTIONS = {
     input: z.object({
       rfp_id,
       submission_method: z.enum(SUBMISSION_METHOD, { error: "Pick how it was submitted." }),
-      confirmation_type: z.enum(CONFIRMATION_TYPE, { error: "Pick what kind of confirmation you have." }),
+      confirmation_type: z.enum(CONFIRMATION_TYPE, { error: "Choose what kind of confirmation you have." }),
       confirmation_identifier: z.string(),
       evidence_references: z.array(z.string()),
     }),

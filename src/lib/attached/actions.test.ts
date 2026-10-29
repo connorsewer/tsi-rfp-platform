@@ -154,8 +154,8 @@ describe("adding an attached file to the library (library_add_document)", () => 
 
   it("holds the file to the library's own types and size, whatever Ask took", async () => {
     const zip = attach("wendy.one", "everything.zip", "PK not really");
-    expect(said(await mintCard(db, LIBRARY, WENDY, { file_id: zip }))).toBe(".zip can't go in the library. Add a PDF, Word, Excel, PowerPoint, image or text file.");
-    expect(said(await runAction(LIBRARY, WENDY, { file_id: zip }, { db }))).toBe(".zip can't go in the library. Add a PDF, Word, Excel, PowerPoint, image or text file.");
+    expect(said(await mintCard(db, LIBRARY, WENDY, { file_id: zip }))).toBe(".zip cannot go in the library. Add a PDF, Word, Excel, PowerPoint, image or text file.");
+    expect(said(await runAction(LIBRARY, WENDY, { file_id: zip }, { db }))).toBe(".zip cannot go in the library. Add a PDF, Word, Excel, PowerPoint, image or text file.");
     // Files and checks takes 45 MB; the library takes 40.
     const big = attachedRow("wendy.one", "scan.pdf", 45 * 1024 * 1024);
     expect(said(await mintCard(db, LIBRARY, WENDY, { file_id: big }))).toBe("That file is 45 MB. The library takes files up to 40 MB.");

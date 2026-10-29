@@ -26,7 +26,7 @@ const ACT_WORDS: Record<string, string> = {
 };
 
 /** The CRM's "Reason for Pass" values (Zoho's RFP module). */
-const PASS_REASONS = ["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Can't Meet"] as const;
+const PASS_REASONS = ["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Cannot Meet"] as const;
 
 export interface PersonOption {
   id: string;

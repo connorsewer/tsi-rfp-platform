@@ -555,7 +555,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           </Card>
           {!showForms && (
             <p className="text-table text-pretty text-muted-foreground">
-              Extraction found no named forms. Signature, copy count and seal requirements are written down on the kick-off call; TSI&rsquo;s own files are on <TextLink inline href={`/rfps/${rfp_id}/exhibits`}>Exhibits</TextLink>.
+              Extraction found no named forms. Signature, copy count and seal rules are in the kick-off call notes; TSI&rsquo;s own files are on <TextLink inline href={`/rfps/${rfp_id}/exhibits`}>Exhibits</TextLink>.
             </p>
           )}
           </div>

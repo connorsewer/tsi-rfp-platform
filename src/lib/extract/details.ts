@@ -63,11 +63,11 @@ export function detailColumns(d: RequirementDetails, row: Row): { ok: true; set:
   const set: DetailColumns = {};
   if (given(d.category)) {
     const c = d.category.trim();
-    if (c !== row.category && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(c)) return { ok: false, message: "Pick a category from the list." };
+    if (c !== row.category && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(c)) return { ok: false, message: "Choose a category from the list." };
     set.category = c;
   }
   if (given(d.response_type)) {
-    if (!(RESPONSE_TYPE as readonly string[]).includes(d.response_type)) return { ok: false, message: "Pick the kind of answer it takes." };
+    if (!(RESPONSE_TYPE as readonly string[]).includes(d.response_type)) return { ok: false, message: "Choose the kind of answer it takes." };
     set.response_type = d.response_type as Row["response_type"];
   }
   if (given(d.character_limit)) {

@@ -221,7 +221,7 @@ export function SendToExpert({
                 <Label htmlFor="send-expert-what">What to send</Label>
                 <Select value={what || null} onValueChange={(v) => setWhat(typeof v === "string" ? v : "")}>
                   <SelectTrigger id="send-expert-what" className="w-full">
-                    <SelectValue placeholder="Pick a file or a section">{target ? title : null}</SelectValue>
+                    <SelectValue placeholder="Choose a file or a section">{target ? title : null}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
@@ -254,7 +254,7 @@ export function SendToExpert({
               <Label htmlFor="send-expert-who">Who reviews it</Label>
               <Select value={pick || null} onValueChange={(v) => setPick(typeof v === "string" ? v : "")}>
                 <SelectTrigger id="send-expert-who" className="w-full">
-                  <SelectValue placeholder="Pick an area or a person">{person ? person.name : null}</SelectValue>
+                  <SelectValue placeholder="Choose an area or a person">{person ? person.name : null}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {targets.areas.length > 0 && (
@@ -336,7 +336,7 @@ export function SendToExpert({
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 Cancel
               </Button>
-              <SubmitButton missing={!target ? "Pick what to send." : !person ? "Pick who reviews it." : held || nothing ? "Nothing to send." : null} pending={pending} keys={null}>
+              <SubmitButton missing={!target ? "Choose what to send." : !person ? "Choose who reviews it." : held || nothing ? "Nothing to send." : null} pending={pending} keys={null}>
                 {person ? `Make ${who}'s link` : "Make the link"}
               </SubmitButton>
             </DialogFooter>

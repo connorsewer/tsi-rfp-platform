@@ -32,5 +32,7 @@ describe("plain words", () => {
     expect(rule("disposition").test("Record a disposition")).toBe(true);
     expect(rule("hold up").test("holds up to 40 answers")).toBe(false);
     expect(rule("can't").test("can&apos;t")).toBe(true);
+    expect(rule("pick").test("Pick a date.")).toBe(true);
+    expect(rule("pick").test("Pick rows")).toBe(false);
   });
 });

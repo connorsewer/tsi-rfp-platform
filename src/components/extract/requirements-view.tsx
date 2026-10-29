@@ -178,7 +178,7 @@ function askedLine(gate: NonNullable<RequirementView["gate"]>): { text: string; 
   const all = gate.experts;
   if (!all.length) return null;
   const cannot = all.filter((e) => e.verdict === "cannot");
-  if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} can't as written` : `${cannot.length} can't as written`, cannot: true };
+  if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} cannot as written` : `${cannot.length} cannot as written`, cannot: true };
   const meets = all.filter((e) => e.verdict === "meets").length;
   if (all.length > 1) return { text: meets ? `${meets} of ${all.length} say we meet it` : `asked ${all.length} experts`, cannot: false };
   const e = all[0];

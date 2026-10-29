@@ -215,13 +215,13 @@ describe("sme_question_draft (S2d-3)", () => {
     expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", to: "p-neil" }, { db, gateway })).toMatchObject({ ok: true });
   });
 
-  it("refuses someone who can't be asked any more, and says the subject area can choose", async () => {
+  it("refuses someone who cannot be asked any more, and says the subject area can choose", async () => {
     const { db, rfp_id, requirement_id } = setup();
     const { asAsk } = turnOf(db, rfp_id, [{ person_id: "p-paul" }]);
     expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", to: "p-paul", domain: "pricing" }, { db, gateway })).toMatchObject({
       ok: false,
       code: "not_allowed",
-      message: "No question was drafted to Paul Goske: they can't be asked any more. Neil Brooks covers pricing. Pick Neil Brooks with @ instead.",
+      message: "No question was drafted to Paul Goske: they cannot be asked any more. Neil Brooks covers pricing. Pick Neil Brooks with @ instead.",
     });
     expect(calls).toEqual([]);
   });

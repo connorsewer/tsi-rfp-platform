@@ -55,7 +55,7 @@ function useEscToCancel<T extends HTMLElement>(on: boolean, cancel: () => void) 
 
 /** What an edit still needs, in words, or null when it can save. */
 const needs = (title: string, day: string, what: string) =>
-  !title.trim() && !day ? `Name the ${what} and pick a date.` : !title.trim() ? `Name the ${what}.` : !day ? "Pick a date." : null;
+  !title.trim() && !day ? `Name the ${what} and pick a date.` : !title.trim() ? `Name the ${what}.` : !day ? "Choose a date." : null;
 
 /** One save at a time, with the result as a toast and a refresh when it landed. */
 function useSave() {

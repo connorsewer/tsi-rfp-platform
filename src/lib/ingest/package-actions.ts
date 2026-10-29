@@ -320,7 +320,7 @@ export const PACKAGE_ACTIONS = {
     undo: "none",
     input: z.object({
       rfp_id,
-      stage: z.enum(["draft", "review", "submit"], { error: "Pick a stage." }).describe("The check's stage, as the list it is on gives it: Final QA's checks_first (draft or review), or the Checklist's submit_checks."),
+      stage: z.enum(["draft", "review", "submit"], { error: "Choose a stage." }).describe("The check's stage, as the list it is on gives it: Final QA's checks_first (draft or review), or the Checklist's submit_checks."),
       key: z.string().describe(`The check's key, from the same list: one of ${checkKeys.join(", ")}.`),
       note: z.string(),
     }),

@@ -155,4 +155,4 @@ export function portfolioCsv(rows: readonly PortfolioRow[]): string {
   return [CSV_COLUMNS.map(([h]) => h), ...rows.map((r) => CSV_COLUMNS.map(([, get]) => get(r)))].map((line) => line.map(csvCell).join(",")).join("\r\n");
 }
 
-export const SCHEDULE_WORD: Record<RiskLevel, string> = { red: "At risk", amber: "Watch", green: "On track" };
+export const SCHEDULE_WORD: Record<RiskLevel, string> = { red: "At risk", amber: "Needs a look", green: "On track" };

@@ -95,14 +95,14 @@ export const convert = serverAction("intake_convert", (formData: FormData) => ({
  */
 export async function importEmailFiles(formData: FormData): Promise<MailboxActionResult> {
   const channel = String(formData.get("source_channel") ?? "shared_mailbox");
-  if (!MAILBOX_CHANNELS.includes(channel as MailboxChannel)) return { ok: false, error: "Pick where these emails came from.", imported: 0, duplicates: 0, failed: 0, lines: [] };
+  if (!MAILBOX_CHANNELS.includes(channel as MailboxChannel)) return { ok: false, error: "Choose where these emails came from.", imported: 0, duplicates: 0, failed: 0, lines: [] };
 
   const emails: Array<{ name: string; bytes: Buffer }> = [];
   for (const entry of formData.getAll("emails")) {
     if (typeof entry === "string" || entry.size === 0) continue;
     emails.push({ name: entry.name, bytes: Buffer.from(await entry.arrayBuffer()) });
   }
-  if (emails.length === 0) return { ok: false, error: "Pick at least one .eml file.", imported: 0, duplicates: 0, failed: 0, lines: [] };
+  if (emails.length === 0) return { ok: false, error: "Choose at least one .eml file.", imported: 0, duplicates: 0, failed: 0, lines: [] };
 
   const summary = await importEmails(getDb(), emails, { source_channel: channel as MailboxChannel, actor_id: (await acting()), actor_type: "user" });
   const ids = importedIds(summary);

@@ -102,7 +102,7 @@ describe("Files and checks", () => {
 
     // Read since, it can't go back to kept without reading.
     const e = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "package_item.corrected")).all().find((x) => x.related_object_id === "pi-kept")!;
-    expect(PACKAGE_REVERSERS["package_item.corrected"](db, e, { principal: ASK, undoes_turn: "t1" })).toEqual({ ok: false, why: "Signet has read “BAA.txt” since, so it can't go back to kept without reading." });
+    expect(PACKAGE_REVERSERS["package_item.corrected"](db, e, { principal: ASK, undoes_turn: "t1" })).toEqual({ ok: false, why: "Signet has read “BAA.txt” since, so it cannot go back to kept without reading." });
   });
 
   it("refuses the method it already has", async () => {

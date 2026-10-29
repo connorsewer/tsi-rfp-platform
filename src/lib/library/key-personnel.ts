@@ -154,7 +154,7 @@ export function attachKeyPersonnel(
   const kind = personnelKind(a.name);
   if (!kind) return { ok: false, message: `${a.name} doesn't ask for resumes or bios.` };
   const ids = [...new Set(input.content_item_ids)];
-  if (!ids.length) return { ok: false, message: "Pick at least one person." };
+  if (!ids.length) return { ok: false, message: "Choose at least one person." };
   const allowed = new Map(currentFiles(db, kind).map((d) => [d.content_item_id, d] as const));
   const bad = ids.find((id) => !allowed.has(id));
   if (bad) {

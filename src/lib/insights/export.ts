@@ -107,7 +107,7 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
       },
       {
         key: "pass-reasons",
-        title: "Why bids are passed",
+        title: "Why we declined bids",
         how: "Passed RFPs, by the reason recorded with the decision.",
         columns: [{ header: "Reason" }, { header: "RFPs", kind: "number" }],
         rows: d.funnel.pass_reasons.map((p) => [p.reason, p.count]),

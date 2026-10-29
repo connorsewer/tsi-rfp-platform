@@ -171,7 +171,7 @@ export function ModelForm({
                   <span className="font-mono">{picked.model_id}</span> · {perMillion(picked)}
                 </>
               ) : (
-                "Not in the price list. The gateway refuses a model it can't price."
+                "Not in the price list. The gateway refuses a model it cannot price."
               )}
               {isDefault && " · Default"}
             </p>

@@ -144,7 +144,7 @@ function whatOf(change: Pick<ProposedChange, "target_type">): string {
 }
 
 /** A decision that names a version of the answer or entry nobody saved: it can't have been read. */
-export const SEEN_UNKNOWN = (what: "answer" | "entry") => `That version of the ${what} was never saved, so it can't be the one you read. Open it again before accepting.`;
+export const SEEN_UNKNOWN = (what: "answer" | "entry") => `That version of the ${what} was never saved, so it cannot be the one you read. Open it again before accepting.`;
 
 /** A refusal inside the decide transaction: thrown so everything it wrote rolls back, then returned. */
 class Refusal extends Error {
@@ -217,7 +217,7 @@ export function pageDecision(input: unknown): DecisionInput | null {
 }
 
 const blockedClaimMessage = (claims: readonly string[]) =>
-  `This change adds ${claims.length === 1 ? "a claim" : `${claims.length} claims`} TSI can't make: ${claims.map((c) => `“${c}”`).join(", ")}. Edit ${claims.length === 1 ? "it" : "them"} out before accepting, or reject the change.`;
+  `This change adds ${claims.length === 1 ? "a claim" : `${claims.length} claims`} TSI cannot make: ${claims.map((c) => `“${c}”`).join(", ")}. Edit ${claims.length === 1 ? "it" : "them"} out before accepting, or reject the change.`;
 
 /** A refusal's `code` says why for a caller that reads it (Ask's press); the message says it for a person. */
 export type DecideResult =

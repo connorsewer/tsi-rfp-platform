@@ -267,7 +267,7 @@ export const REQUIREMENT_ACTIONS = {
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const gate_ids = [...new Set(i.gate_ids.filter(Boolean))];
-      if (gate_ids.length === 0) return { ok: false, message: "Pick at least one gate." };
+      if (gate_ids.length === 0) return { ok: false, message: "Choose at least one gate." };
       if (!i.notes.trim()) return { ok: false, message: "Say how they were decided. The reason stays on every gate with your name." };
       const rows = db.select().from(requirement_gates).where(inArray(requirement_gates.gate_id, gate_ids)).all();
       if (rows.length !== gate_ids.length || rows.some((g) => g.rfp_id !== i.rfp_id)) return { ok: false, message: "One of those gates is gone. Reload and try again." };

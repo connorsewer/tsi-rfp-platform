@@ -250,12 +250,12 @@ export async function myTables(db: Db, p: Principal, opts: Opts = {}): Promise<K
   return Promise.all(
     mine(db, p).map(async (r): Promise<KeptTable> => {
       const ask = ShowInput.safeParse({ block: r.block, title: r.title, ...stored(r) });
-      const now: Shown = ask.success ? await fill(db, p, questionOf(ask.data), views, memo) : { ok: false, error: `${r.title} can't be shown as a table any more.`, fix: "" };
+      const now: Shown = ask.success ? await fill(db, p, questionOf(ask.data), views, memo) : { ok: false, error: `${r.title} cannot be shown as a table any more.`, fix: "" };
       return {
         table_id: r.table_id,
         title: now.ok ? now.block.title : r.title,
         opens: appHref(r.from_path),
-        shown: now.ok ? { ok: true, block: now.block } : { ok: false, says: `Can't show this now: ${now.error}` },
+        shown: now.ok ? { ok: true, block: now.block } : { ok: false, says: `Cannot show this now: ${now.error}` },
       };
     }),
   );

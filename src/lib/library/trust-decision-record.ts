@@ -24,7 +24,7 @@ export type TrustDecisionResult =
 export function recordTrustDecisionCore(db: Db, input: TrustDecisionInput): TrustDecisionResult {
   const actor = input.actor_id?.trim() ?? "";
   if (!actor) return { ok: false, message: "A named person records trust decisions. No actor was given." };
-  if (!isEntryChoice(input.choice)) return { ok: false, message: "Pick a decision." };
+  if (!isEntryChoice(input.choice)) return { ok: false, message: "Choose a decision." };
   const spec = entryChoiceSpec(input.choice);
   const note = input.note?.trim() ?? "";
   const conditions = input.conditions?.trim() ?? "";

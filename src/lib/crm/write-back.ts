@@ -75,7 +75,7 @@ const OWNED = {
 /** D-249. The CRM's Complexity for a support tier: the more hands-on the tier, the higher. */
 const TIER_COMPLEXITY: Record<string, string> = { white_glove: "High", standard: "Medium", automated: "Low" };
 /** D-249. The CRM's Reason for Pass picklist; a pass recorded here starts its rationale with one. */
-const PASS_REASONS = new Set(["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Can't Meet"]);
+const PASS_REASONS = new Set(["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Cannot Meet"]);
 const PASS_REASON = /^Reason for pass: (.+?)\. /;
 
 /**

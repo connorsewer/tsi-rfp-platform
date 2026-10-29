@@ -42,7 +42,7 @@ export function shareLink(conversation_id: string, origin: string): string {
   return `${origin}/today?ask=${encodeURIComponent(conversation_id)}`;
 }
 
-export const DELETE_LINE = "Delete this conversation? Its words go and can't be brought back; what it changed stays on Activity.";
+export const DELETE_LINE = "Delete this conversation? Its words go and cannot be brought back; what it changed stays on Activity.";
 
 const ICON_BUTTON = "inline-grid size-7 pointer-coarse:size-11 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring";
 

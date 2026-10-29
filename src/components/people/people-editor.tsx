@@ -422,7 +422,7 @@ export function PersonDialog({
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-meta text-muted-foreground">None on file. Key personnel packs can only propose people with one.</p>
+                  <p className="text-meta text-muted-foreground">None saved. Key personnel packs can only propose people with one.</p>
                 )}
               </div>
             )}

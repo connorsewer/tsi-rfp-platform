@@ -45,7 +45,7 @@ export function docxReader(): LayoutReader {
       const sizes = checkZip(buf, DOCX_LIMITS, "This Word file");
       const fromXml = () => {
         const xml = readZipEntryText(buf, "word/document.xml");
-        if (!xml) throw new Error("This Word file has no document part, so it can't be read.");
+        if (!xml) throw new Error("This Word file has no document part, so it cannot be read.");
         return docxXmlPassages(xml);
       };
       if ((sizes.get("word/document.xml") ?? 0) > MAMMOTH_MAX_BYTES) return fromXml();

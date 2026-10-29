@@ -194,7 +194,7 @@ describe("a gate's disposition on Ask's always-human card (WO-ask step 3, 2b)", 
   it("records the person's disposition and rationale as theirs via Ask, and refuses a press missing either or a disposition the form doesn't offer", async () => {
     const s = gated();
     const id = await minted(s, { rfp_id: s.rfp_id, gate_id: s.gate_id });
-    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { notes: "Cover is on file." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Decision". Pick one and press again.' });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { notes: "Cover is on file." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Decision". Choose one and press again.' });
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { final_disposition: "pass" } })).toMatchObject({ ok: false, message: 'Nothing was recorded: the card\'s field "Rationale" is empty. Fill it in and press again.' });
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { final_disposition: "maybe", notes: "x" } })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/the card doesn't offer that change/) });
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { gate_id: s.otherGate.gate_id, final_disposition: "pass", notes: "x" } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });

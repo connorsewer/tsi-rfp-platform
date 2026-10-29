@@ -70,7 +70,7 @@ function runStep(kind: "decision_package" | "tier_recommendation") {
 
 const decisionInput = z.object({
   rfp_id,
-  decision: z.enum(PURSUIT_DECISION, { error: "Pick a decision." }),
+  decision: z.enum(PURSUIT_DECISION, { error: "Choose a decision." }),
   decision_source: z.enum(DECISION_SOURCE, { error: "Choose the lane: standard, owner pre-decided or executive override." }),
   rationale: z.string().trim().min(1, { error: "Say why. The rationale stays on the record with the decision." }),
   next_action: z.string().trim().min(1, { error: "Say what happens next." }),
