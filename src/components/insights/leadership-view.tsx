@@ -118,7 +118,7 @@ export function LeadershipView({ data: d, noResult = 0 }: { data: LeadershipInsi
           <ChartCard download={{ view: "leadership", card: "funnel" }} title="From received to won">
             <FunnelChart funnel={d.funnel} />
           </ChartCard>
-          <ChartCard download={{ view: "leadership", card: "pass-reasons" }} title="Why we declined bids" note={`${d.funnel.passed} passed, by the reason recorded with the decision`} empty={d.funnel.passed === 0 && "None passed yet"}>
+          <ChartCard download={{ view: "leadership", card: "pass-reasons" }} title="Why bids were passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision`} empty={d.funnel.passed === 0 && "None passed yet"}>
             <PassReasons funnel={d.funnel} />
           </ChartCard>
         </div>

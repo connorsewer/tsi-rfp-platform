@@ -74,7 +74,7 @@ export function planDocumentDetails(db: Db, input: Omit<DocumentDetailsInput, "a
   if (item.origin !== "document_library" || !(item.metadata as { file?: unknown }).file) return { ok: false, message: "Only a document on a library shelf has these details." };
   const valid_through = input.valid_through === undefined ? undefined : input.valid_through?.trim() || null;
   if (valid_through && (!DAY.test(valid_through) || Number.isNaN(Date.parse(`${valid_through}T00:00:00Z`)))) return { ok: false, message: "Choose the date it's good through." };
-  if (input.entity !== undefined && !(DOCUMENT_ENTITIES as readonly string[]).includes(input.entity)) return { ok: false, message: "Pick TSI or TSI Canada." };
+  if (input.entity !== undefined && !(DOCUMENT_ENTITIES as readonly string[]).includes(input.entity)) return { ok: false, message: "Choose TSI or TSI Canada." };
   const person = input.person === undefined ? undefined : input.person?.trim().replace(/\s+/g, " ") || null;
 
   const before = sideOf(item);

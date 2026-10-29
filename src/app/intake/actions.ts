@@ -54,7 +54,7 @@ export const review = serverAction("intake_review", (formData: FormData) => ({
  */
 export async function addRoutePerson(name: string, email: string): Promise<{ ok: boolean; error?: string; person_id?: string }> {
   const gate = await superAdmin();
-  if (!gate.ok) return { ok: false, error: "Only a super admin can add someone new. Pick someone on the list, or ask a super admin to add them." };
+  if (!gate.ok) return { ok: false, error: "Only a super admin can add someone new. Choose someone on the list, or ask a super admin to add them." };
   if (emailTouchesList(null, email, operatorEmails())) {
     const op = await operator();
     if (!op.ok) return { ok: false, error: op.message };

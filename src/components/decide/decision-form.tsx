@@ -26,7 +26,13 @@ const ACT_WORDS: Record<string, string> = {
 };
 
 /** The CRM's "Reason for Pass" values (Zoho's RFP module). */
-const PASS_REASONS = ["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Cannot Meet"] as const;
+const PASS_REASONS = ["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Can't Meet"] as const;
+/** D-305: what the list shows. The value stays the CRM's own picklist text, which is what the CRM stores. */
+const PASS_REASON_LABEL: Record<(typeof PASS_REASONS)[number], string> = {
+  "Financially Inviable": "Financially Inviable",
+  "Services Not Offered": "Services Not Offered",
+  "RFP Requirement - TSI Can't Meet": "RFP Requirement - TSI Cannot Meet",
+};
 
 export interface PersonOption {
   id: string;
@@ -187,7 +193,7 @@ export function DecisionForm({
             value={passReason}
             onValueChange={setPassReason}
             placeholder="Choose the reason the CRM records"
-            options={PASS_REASONS.map((r) => ({ value: r, label: r }))}
+            options={PASS_REASONS.map((r) => ({ value: r, label: PASS_REASON_LABEL[r] }))}
             className="max-w-sm"
           />
         </div>

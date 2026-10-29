@@ -16,7 +16,7 @@ export const PLAIN_RULES: Array<{ name: string; pattern: RegExp; use: string }> 
   { name: "park", pattern: /\bPark(?:ed)?\b/, use: "“Keep for later”, “Wait until…”" },
   { name: "on file", pattern: /\bon file\b/i, use: "“saved”, “existing”" },
   { name: "SME", pattern: /\bSMEs?\b/, use: "“expert”" },
-  { name: "can't", pattern: /\bcan(?:['’]|&apos;|&rsquo;)t\b/i, use: "“cannot”" },
+  { name: "can't", pattern: /\bcan(?:['’]|&apos;|&rsquo;)t\b(?! Meet\b)/i, use: "“cannot” (the CRM's picklist value “RFP Requirement - TSI Can't Meet” keeps its text)" },
   { name: "must-have", pattern: /\bmust-have\b/i, use: "“a requirement that can make TSI not eligible”" },
   { name: "rule out", pattern: /\brules? (?:TSI )?out\b/i, use: "“make TSI not eligible”" },
   { name: "print", pattern: /\b(?:Not printed|prints? (?:as|in)|[Hh]ow it prints|As it prints)\b/, use: "“include”, “Not included”" },

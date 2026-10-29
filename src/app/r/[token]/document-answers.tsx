@@ -180,7 +180,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
             <p>
               {p.confirm
                 ? `Read the section below, then say whether TSI can meet everything in it, as written. If not, say which part and what it would take.`
-                : `For each "Can TSI meet this?", pick "We meet this" or "We cannot as written", and say why if not. For each question, type your answer.`}{" "}
+                : `For each "Can TSI meet this?", choose "We meet this" or "We cannot as written", and say why if not. For each question, type your answer.`}{" "}
               Your answers save as you go.
             </p>
             <p className="text-meta text-muted-foreground">

@@ -38,7 +38,7 @@ export function ClassifyButton({ intake_event_id, retry = false }: { intake_even
             const r = await classify(intake_event_id);
             if (!r.ok) setNotice(("message" in r ? r.message : undefined) ?? r.error ?? "The classifier didn't run.");
             else if (r.notice) setNotice(r.notice);
-            else toast("Read. The suggestion is marked; you still pick the outcome.");
+            else toast("Read. The suggestion is marked; you still choose the outcome.");
             router.refresh();
           })
         }
