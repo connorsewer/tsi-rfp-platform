@@ -63,8 +63,8 @@ describe("a Plan & assign card says what pressing does", () => {
     // Anyone may take it themselves, roster or not.
     expect(says(db, "plan_assign_task", { rfp_id, task_id, owner_id: "joanna.neal" })).toBe('Give "Draft security answers" to Joanna Neal');
     expect(refusal(db, "plan_assign_task", { rfp_id, task_id, owner_id: null })).toBe('"Draft security answers" is with InfoSec expert already.');
-    expect(refusal(db, "plan_assign_task", { rfp_id, task_id, owner_id: "p-nobody" })).toBe("That person isn't in the roster. Read who.team on Plan & assign for their id.");
-    expect(refusal(db, "plan_assign_task", { rfp_id, task_id: "t-gone", owner_id: "p-neil" })).toBe("That task isn't on this RFP's plan. Read the plan again for its id.");
+    expect(refusal(db, "plan_assign_task", { rfp_id, task_id, owner_id: "p-nobody" })).toBe("That person is not in the roster. Read who.team on Plan & assign for their id.");
+    expect(refusal(db, "plan_assign_task", { rfp_id, task_id: "t-gone", owner_id: "p-neil" })).toBe("That task is not on this RFP's plan. Read the plan again for its id.");
     assignTaskOwner(db, { rfp_id, task_id, owner_id: "p-neil", actor_id: "joanna.neal" });
     expect(says(db, "plan_assign_task", { rfp_id, task_id, owner_id: null })).toBe('Give "Draft security answers" back to its role, InfoSec expert');
   });
@@ -73,7 +73,7 @@ describe("a Plan & assign card says what pressing does", () => {
     const { db, rfp_id, task_id, milestone_id } = setup();
     expect(says(db, "plan_set_task_status", { rfp_id, task_id, status: "complete" })).toBe('Set "Draft security answers" to Done');
     expect(refusal(db, "plan_set_task_status", { rfp_id, task_id, status: "not_started" })).toBe('"Draft security answers" is Not started already.');
-    expect(refusal(db, "plan_set_task_status", { rfp_id, task_id, status: "finished" })).toMatch(/^That isn't a task status\. Use one of not_started, /);
+    expect(refusal(db, "plan_set_task_status", { rfp_id, task_id, status: "finished" })).toMatch(/^That is not a task status\. Use one of not_started, /);
     expect(says(db, "plan_set_milestone_status", { rfp_id, milestone_id, status: "waived" })).toBe('Set "Internal review" to Waived');
   });
 

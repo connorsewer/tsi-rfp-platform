@@ -150,7 +150,7 @@ describe("decomposeRequirements", () => {
     expect(rowsOf(db, rfp_id)).toHaveLength(3);
   });
 
-  it("refuses an answer for a passage it wasn't given, asks once more, and lists a passage nobody answered as not read", async () => {
+  it("refuses an answer for a passage it was not given, asks once more, and lists a passage nobody answered as not read", async () => {
     const { db, rfp_id } = setup();
     addTextFile(db, rfp_id, "RFP.txt", SCOPE);
     const gateway = createExtractStubGateway({
@@ -179,7 +179,7 @@ describe("decomposeRequirements", () => {
     expect(gateway.calls.filter((c) => c.task_id === "AI-TASK-036")).toHaveLength(1);
   });
 
-  it("writes the rows the second read couldn't reach, but counts them read once and the file not done", async () => {
+  it("writes the rows the second read could not reach, but counts them read once and the file not done", async () => {
     const { db, rfp_id } = setup();
     addTextFile(db, rfp_id, "RFP.txt", SCOPE);
     const gateway = createExtractStubGateway({
@@ -188,7 +188,7 @@ describe("decomposeRequirements", () => {
     const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
     expect(r).toMatchObject({ requirements_written: 3, complete: false, files: [{ unaccounted: 0, read_once: 3 }] });
     expect(readsOf(db, rfp_id)[0]).toMatchObject({ complete: false, by_kind: { heading: 1, question: 2, read_once: 3 } });
-    expect(readNote(r)).toBe("; 3 rows the second read didn't reach; read again to check");
+    expect(readNote(r)).toBe("; 3 rows the second read did not reach; read again to check");
   });
 
   it("joins a clause the reader cut in two into one row, in the RFP's words", async () => {
@@ -389,7 +389,7 @@ describe("parts and checks (pure)", () => {
     expect(Object.fromEntries(rowStarts(["P1", "P2", "P3", "P4", "P5"], new Map(classes)))).toEqual({ P1: "P1", P2: "P1", P3: "P1", P4: "P4", P5: "P5" });
   });
 
-  it("says the reads disagree only when one calls it a question and the other doesn't", () => {
+  it("says the reads disagree only when one calls it a question and the other does not", () => {
     expect(disagree("question", "instruction")).toBe(true);
     expect(disagree("instruction", "question")).toBe(true);
     expect(disagree("instruction", "boilerplate")).toBe(false);
@@ -432,7 +432,7 @@ describe("sameKey and withoutLabel", () => {
 });
 
 describe("listItemKeys", () => {
-  it("collects the list items the Word reader writes, so a short one isn't dropped as noise", () => {
+  it("collects the list items the Word reader writes, so a short one is not dropped as noise", () => {
     const keys = listItemKeys("[paragraph 40] - Proposed platform\n  - Migration approach\n12. Proposals should specify any expiration, if applicable.\nA plain line");
     expect(isNoise("Migration approach")).toBe(true);
     expect(keys.has(sameKey("Migration approach"))).toBe(true);

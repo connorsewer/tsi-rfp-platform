@@ -85,7 +85,7 @@ export function LeadershipView({ data: d, noResult = 0, period = "all" }: { data
           format={{ style: "percent", maximumFractionDigits: 0 }}
           sub={
             [
-              decided > 0 ? `${d.win.won} won of ${decided} settled` : d.win.unsettled === 0 && noResult === 0 ? "Starts with the first recorded award" : null,
+              decided > 0 ? `${d.win.won} won of ${decided} with a final result` : d.win.unsettled === 0 && noResult === 0 ? "Starts with the first recorded award" : null,
               d.win.unsettled > 0 ? `${d.win.unsettled} waiting on the CRM` : null,
               noResult > 0 ? `${noResult} with no result after ${NO_RESULT_AFTER_DAYS} days` : null,
             ]

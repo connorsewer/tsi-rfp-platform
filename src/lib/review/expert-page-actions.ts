@@ -54,7 +54,7 @@ export const EXPERT_PAGE_ACTIONS = {
     refresh: () => ["/people", "/settings/people"],
     run: async (i, { db, principal }) => {
       const p = personRow(db, i.person_id);
-      if (!p) return { ok: false, message: "That person isn't on People." };
+      if (!p) return { ok: false, message: "That person is not on People." };
       const made = remakePage(db, { person_id: p.person_id, actor_id: principal.actor_id });
       if (!made.ok) return { ok: false, message: made.message };
       const mailed = await emailLink(db, {
@@ -98,7 +98,7 @@ export const EXPERT_PAGE_ACTIONS = {
     refresh: () => ["/people", "/settings/people"],
     run: (i, { db, principal }) => {
       const p = personRow(db, i.person_id);
-      if (!p) return { ok: false, message: "That person isn't on People." };
+      if (!p) return { ok: false, message: "That person is not on People." };
       const r = stopPage(db, { person_id: p.person_id, actor_id: principal.actor_id });
       return r.ok ? { ok: true, message: `${p.name}'s expert link stopped. It no longer opens.` } : { ok: false, message: r.message };
     },

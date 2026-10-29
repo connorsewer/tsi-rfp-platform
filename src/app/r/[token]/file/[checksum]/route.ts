@@ -19,9 +19,9 @@ export async function GET(request: Request, ctx: RouteContext<"/r/[token]/file/[
   if (!/^[a-f0-9]{64}$/.test(checksum)) return new Response("No such file.", { status: 404 });
   const db = getDb();
   const link = resolveReviewLink(db, token);
-  if (link.state === "unknown" || link.request.target_type !== "intake_event" || (link.state !== "open" && link.state !== "completed")) return new Response("This link doesn't open files any more.", { status: 404 });
+  if (link.state === "unknown" || link.request.target_type !== "intake_event" || (link.state !== "open" && link.state !== "completed")) return new Response("This link does not open files any more.", { status: 404 });
   const file = stagedFile(db, link.request.target_id, checksum);
-  if (!file) return new Response("This file isn't on this copy of the site.", { status: 404 });
+  if (!file) return new Response("This file is not on this copy of the site.", { status: 404 });
   const mime = mimeForFile(file.original_filename);
   const name = file.original_filename;
   const download = new URL(request.url).searchParams.has("download") || !INLINE.has(mime);

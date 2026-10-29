@@ -98,7 +98,7 @@ export async function readOutcomeNotes(db: Db, gateway: AiGateway, input: { rfp_
   );
   const cost_usd = run.usage.cost_usd ?? 0;
   const out = run.output;
-  if (out.status !== "ok" || !out.result) return { ok: false, error: out.failure?.summary ?? "The notes couldn't be read. Fill the forms in by hand." };
+  if (out.status !== "ok" || !out.result) return { ok: false, error: out.failure?.summary ?? "The notes could not be read. Fill the forms in by hand." };
 
   const read = await jev;
   const proposal = keepProposal(out.result, text, new Set(answers.map((a) => a.requirement_id)), read);

@@ -98,7 +98,7 @@ describe("recording an intake outcome (intake_review)", () => {
   it("refuses routing to someone not on People, the new-person choice included", async () => {
     const { db, id, itemOf } = setup();
     for (const routed_to of ["p-nobody", NEW_PERSON]) {
-      expect(await runAction(def("intake_review"), BUTTON, { intake_event_id: id, review_outcome: "routed", reason: "", routed_to }, { db })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining("isn't on People") });
+      expect(await runAction(def("intake_review"), BUTTON, { intake_event_id: id, review_outcome: "routed", reason: "", routed_to }, { db })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining("is not on People") });
     }
     expect(itemOf()?.review_outcome).toBeNull();
   });
@@ -194,9 +194,9 @@ describe("an intake outcome on Ask's always-human card (WO-ask step 3, 2b)", () 
     const id = await minted(s);
     const pressing = (edits: Record<string, unknown>) => press(s.db, maker, { card_id: id, decision: "accepted", edits });
     expect(await pressing({ reason: "x" })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Outcome". Choose one and press again.' });
-    expect(await pressing({ review_outcome: "converted_to_rfp_opportunity" })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(await pressing({ review_outcome: "converted_to_rfp_opportunity" })).toMatchObject({ ok: false, message: expect.stringMatching(/the card does not offer that change/) });
     expect(await pressing({ review_outcome: "routed" })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Who it goes to". Choose one and press again.' });
-    expect(await pressing({ review_outcome: "routed", routed_to: "p-nobody" })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(await pressing({ review_outcome: "routed", routed_to: "p-nobody" })).toMatchObject({ ok: false, message: expect.stringMatching(/the card does not offer that change/) });
     // The reason a close needs is the run's to ask for, in its own words.
     expect(await pressing({ review_outcome: "passed_before_zoho" })).toMatchObject({ ok: false, message: expect.stringContaining("Closing an intake event needs a reason. Say why it is not a fit.") });
     expect(s.itemOf()?.review_outcome).toBeNull();

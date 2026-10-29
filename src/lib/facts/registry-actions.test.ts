@@ -92,7 +92,7 @@ describe("the attestations' previews", () => {
     });
     expect(await preview("fact_dismiss_proposal", db, { key: p.key })).toMatchObject({ says: "Dismiss Sites, so it is never proposed as a fact again" });
     expect(await runAction(act("fact_dismiss_proposal"), SA, { key: p.key }, { db })).toMatchObject({ ok: true });
-    expect(await preview("fact_dismiss_proposal", db, { key: p.key })).toMatchObject({ message: "That figure isn't proposed as a fact any more." });
-    expect(await preview("fact_adopt_proposal", db, { key: p.key, label: "Sites", value_text: "11", where: "x", owner_id: null })).toMatchObject({ message: "That figure isn't proposed as a fact any more." });
+    expect(await preview("fact_dismiss_proposal", db, { key: p.key })).toMatchObject({ message: "That figure is not proposed as a fact any more." });
+    expect(await preview("fact_adopt_proposal", db, { key: p.key, label: "Sites", value_text: "11", where: "x", owner_id: null })).toMatchObject({ message: "That figure is not proposed as a fact any more." });
   });
 });

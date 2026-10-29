@@ -54,7 +54,7 @@ export function ActionButton({
       )}
       {error && !pending && (
         <FormError inline>
-          {failure ?? <>The {what} didn&rsquo;t generate</>}: {error}
+          {failure ?? <>The {what} did not generate</>}: {error}
         </FormError>
       )}
       <Tip text={tip}>

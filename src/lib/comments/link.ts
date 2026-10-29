@@ -74,7 +74,7 @@ export type LinkReply = { ok: true; message: string } | { ok: false; message: st
 export function replyOnLink(db: Db, input: { token: string; thread_id: string; body: string; now?: Date }): LinkReply {
   const now = input.now ?? new Date();
   const link = resolveReviewLink(db, input.token, now);
-  if (link.state === "unknown") return { ok: false, message: "This link doesn't match an open request. Ask the person who sent it." };
+  if (link.state === "unknown") return { ok: false, message: "This link does not match an open request. Ask the person who sent it." };
   if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "This link closed when your review was recorded. Ask the person who sent it for a new one." };
@@ -98,11 +98,11 @@ export function replyOnLink(db: Db, input: { token: string; thread_id: string; b
       ),
     )
     .get();
-  if (!root) return { ok: false, message: "That comment isn't on this link." };
+  if (!root) return { ok: false, message: "That comment is not on this link." };
   if (root.state !== "open") return { ok: false, message: "Someone at TSI resolved that comment, so it's closed." };
 
   const reviewer = db.select({ id: people.person_id, name: people.name }).from(people).where(eq(people.person_id, request.reviewer_person_id)).get();
-  if (!reviewer) return { ok: false, message: "This link doesn't match an open request. Ask the person who sent it." };
+  if (!reviewer) return { ok: false, message: "This link does not match an open request. Ask the person who sent it." };
   const sent = db
     .select({ n: sql<number>`count(*)` })
     .from(answer_comments)

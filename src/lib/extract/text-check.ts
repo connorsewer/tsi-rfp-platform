@@ -82,7 +82,7 @@ export function confirmWords(db: Db, input: { rfp_id: string; requirement_ids: s
   const open = textOpenRows(db, input.rfp_id);
   const rows = new Map(inDocumentOrder(db, input.rfp_id).map((r) => [r.requirement_id, r] as const));
   const todo = [...new Set(input.requirement_ids)].filter((id) => open.has(id) && rows.get(id)?.passage_ids?.length);
-  if (!todo.length) return { ok: false, message: "Nothing to check there: those words are already checked, or weren't read from a scan." };
+  if (!todo.length) return { ok: false, message: "Nothing to check there: those words are already checked, or were not read from a scan." };
   const reads = new Map<string, string>();
   for (const r of db.select().from(requirement_reads).where(eq(requirement_reads.rfp_id, input.rfp_id)).orderBy(desc(requirement_reads.read_at)).all()) if (!reads.has(r.package_item_id)) reads.set(r.package_item_id, r.requirement_read_id);
   const correlation_id = randomUUID();

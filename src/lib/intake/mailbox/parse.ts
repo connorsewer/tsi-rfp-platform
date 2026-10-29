@@ -113,7 +113,7 @@ export async function parseEmail(bytes: Buffer | Uint8Array | ArrayBuffer): Prom
   const html = email.html ? htmlToText(email.html) : "";
   // Without any of these headers it's some other file with an .eml name, not a message.
   if (!email.from && !email.subject && !email.messageId && !email.date) {
-    throw new Error("This doesn't read as an email: no sender, subject, date or Message-ID.");
+    throw new Error("This does not read as an email: no sender, subject, date or Message-ID.");
   }
 
   return {

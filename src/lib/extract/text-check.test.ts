@@ -60,10 +60,10 @@ describe("checking the words of rows read from a scan (parsing step 4)", () => {
     const { db, rfp_id } = setup();
     const f = scanFile(db, rfp_id);
     const state = () => listStates(db, rfp_id).find((s) => s.package_item_id === f.file);
-    expect(confirmRefusal(state())!.message).toBe("The list wasn't confirmed: the words of 2 rows haven't been checked against the scan. Check the words of each against the page, then confirm.");
+    expect(confirmRefusal(state())!.message).toBe("The list was not confirmed: the words of 2 rows have not been checked against the scan. Check the words of each against the page, then confirm.");
     expect(confirmList(db, { rfp_id, package_item_id: f.file, actor_id: NIKKI })).toMatchObject({ ok: false });
     confirmWords(db, { rfp_id, requirement_ids: [f.rows[0]], actor_id: NIKKI });
-    expect(confirmRefusal(state())!.message).toContain("the words of 1 row haven't been checked against the scan");
+    expect(confirmRefusal(state())!.message).toContain("the words of 1 row have not been checked against the scan");
     confirmWords(db, { rfp_id, requirement_ids: [f.rows[1]], actor_id: NIKKI });
     expect(confirmRefusal(state())).toBeNull();
     expect(confirmList(db, { rfp_id, package_item_id: f.file, actor_id: NIKKI })).toMatchObject({ ok: true });
@@ -82,7 +82,7 @@ describe("checking the words of rows read from a scan (parsing step 4)", () => {
     expect([...textOpenRows(db, rfp_id).keys()].sort()).toEqual([f.rows[1], f.rows[2], f.rows[3]].sort());
   });
 
-  it("is never cleared by a check that wasn't a person's", () => {
+  it("is never cleared by a check that was not a person's", () => {
     const { db, rfp_id } = setup();
     const f = scanFile(db, rfp_id);
     for (const via of ["ask", "routine", "mcp"] as const)
@@ -106,10 +106,10 @@ describe("Draft waits on a scan's words", () => {
     const { db, rfp_id } = setup();
     const f = scanFile(db, rfp_id);
     // A held RFP: the list isn't confirmed, so the list's own words.
-    expect(listHold(db, rfp_id, f.rows[0])).toContain("the requirements list read from Scan.pdf isn't confirmed");
+    expect(listHold(db, rfp_id, f.rows[0])).toContain("the requirements list read from Scan.pdf is not confirmed");
     // An RFP that was drafting before the hold: no list confirm to wait on, so the check itself holds.
     db.insert(draft_gate_exempt).values({ rfp_id, lifecycle_state: "drafting" }).run();
-    expect(listHold(db, rfp_id, f.rows[0])).toBe("Nothing was drafted: the words read from Scan.pdf haven't been checked against the scan. Check them against the page on Requirements.");
+    expect(listHold(db, rfp_id, f.rows[0])).toBe("Nothing was drafted: the words read from Scan.pdf have not been checked against the scan. Check them against the page on Requirements.");
     expect(listHold(db, rfp_id, f.rows[2])).toBeNull();
     expect([...heldByList(db, rfp_id).keys()].sort()).toEqual([f.rows[0], f.rows[1]].sort());
     confirmWords(db, { rfp_id, requirement_ids: [f.rows[0], f.rows[1]], actor_id: NIKKI });

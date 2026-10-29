@@ -26,7 +26,7 @@ export async function keepSeparate(db: Db, input: { content_item_id: string; act
   const read = (id: string) => db.select().from(content_items).where(sql`${content_items.content_item_id} = ${id}`).get();
   const item = read(input.content_item_id);
   const refine = (item?.metadata as { refine?: RefineState } | undefined)?.refine;
-  if (!item || !refine?.duplicate_of) return { ok: false, message: "This entry isn't folded into another." };
+  if (!item || !refine?.duplicate_of) return { ok: false, message: "This entry is not folded into another." };
   const canon = read(refine.duplicate_of);
   const fold = [refine.duplicate_of, ...(((canon?.metadata as { refine?: RefineState } | undefined)?.refine?.variants ?? []) as string[])].filter((id) => id !== item.content_item_id);
   const mark = (id: string, others: string[]) => {
@@ -310,7 +310,7 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
   const only = opts.judgeOnly;
   const toJudge = only ? queue.filter((j) => j.kind === "conflict" && (only.has(j.a.id) || only.has(j.b.id))) : queue;
   if (deps && toJudge.length) {
-    say(`${toJudge.length} pairs for Jev (cap ${maxJudge})`);
+    say(`${toJudge.length} pairs for the fact checker (cap ${maxJudge})`);
     let next = 0;
     const worker = async () => {
       while (next < toJudge.length) {
@@ -342,7 +342,7 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
         } catch {
           report.failed++;
         }
-        if (report.judge_calls % 50 === 0) say(`${report.judge_calls} Jev calls`);
+        if (report.judge_calls % 50 === 0) say(`${report.judge_calls} the fact checker calls`);
       }
     };
     await Promise.all(Array.from({ length: Math.max(1, opts.concurrency ?? 8) }, worker));

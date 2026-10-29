@@ -32,7 +32,7 @@ describe("suspected missing: Handled (D-151)", () => {
     expect(types).toEqual(["package.inventory_recorded", "package.missing_handled", "package.missing_reopened"]);
   });
 
-  it("a new inventory doesn't bring back an item handled under the same words", () => {
+  it("a new inventory does not bring back an item handled under the same words", () => {
     const { db, rfp_id } = setup();
     inventory(db, rfp_id, ["Addendum 2"]);
     handleMissing(db, { rfp_id, item: "Addendum 2", actor_id: "nikki.parker" });
@@ -56,7 +56,7 @@ describe("plainMissing", () => {
   it("says the usual kinds in fixed words and leaves a named document as the reader wrote it", () => {
     expect(plainMissing("Capture completeness is partial for all listed files")?.line).toBe("Some files may not have been read in full.");
     expect(plainMissing("Pricing workbook (Attachment B)")?.line).toBe("No pricing form came with the RFP.");
-    expect(plainMissing("Any Q&A responses")?.line).toBe("The buyer's answers to questions aren't in the files.");
+    expect(plainMissing("Any Q&A responses")?.line).toBe("The buyer's answers to questions are not in the files.");
     expect(plainMissing("Addendum 2")?.look).toMatch(/portal/);
     expect(plainMissing("Attachment C: Insurance certificate")).toBeNull();
   });
@@ -64,13 +64,13 @@ describe("plainMissing", () => {
 
 describe("suspected missing: one row per line", () => {
   it("names a numbered addendum, and shows items that read the same once", () => {
-    expect(plainMissing("Addendum No. 2 referenced on page 4 but not included")?.line).toBe("Addendum 2 isn't in the files.");
-    expect(plainMissing("Addenda may have been issued")?.line).toBe("An addendum may exist that isn't in the files.");
-    expect(plainMissing("Addenda 1 and 2 are referenced but not attached")?.line).toBe("Addenda 1 and 2 aren't in the files.");
-    expect(plainMissing("Addenda 1-3 not in the package")?.line).toBe("Addenda 1, 2 and 3 aren't in the files.");
-    expect(plainMissing("Addendum 2 through 4")?.line).toBe("Addenda 2, 3 and 4 aren't in the files.");
-    expect(plainMissing("Addendum 1 to 2027-ITN-0008-AK referenced but not included")?.line).toBe("Addendum 1 isn't in the files.");
-    expect(plainMissing("Addendum 1, 2027 RFP for billing")?.line).toBe("Addendum 1 isn't in the files.");
+    expect(plainMissing("Addendum No. 2 referenced on page 4 but not included")?.line).toBe("Addendum 2 is not in the files.");
+    expect(plainMissing("Addenda may have been issued")?.line).toBe("An addendum may exist that is not in the files.");
+    expect(plainMissing("Addenda 1 and 2 are referenced but not attached")?.line).toBe("Addenda 1 and 2 are not in the files.");
+    expect(plainMissing("Addenda 1-3 not in the package")?.line).toBe("Addenda 1, 2 and 3 are not in the files.");
+    expect(plainMissing("Addendum 2 through 4")?.line).toBe("Addenda 2, 3 and 4 are not in the files.");
+    expect(plainMissing("Addendum 1 to 2027-ITN-0008-AK referenced but not included")?.line).toBe("Addendum 1 is not in the files.");
+    expect(plainMissing("Addendum 1, 2027 RFP for billing")?.line).toBe("Addendum 1 is not in the files.");
 
     const { db, rfp_id } = setup();
     inventory(db, rfp_id, ["Addendum #2 not in package", "Addendum 2 referenced but missing", "Addendum 3", "Any addenda issued after posting", "Possible addenda not included"]);

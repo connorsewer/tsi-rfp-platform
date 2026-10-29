@@ -82,7 +82,7 @@ export function ExpertLinkControl({ personId, name, link, make, stop }: { person
             <AlertDialogDescription className="text-pretty">
               {asking === "stop"
                 ? `It stops opening at once, for every RFP. ${link.waiting ? `The ${things(link.waiting)} waiting for them stay asked; make a new link when they should answer.` : ""}`
-                : `For when ${name} lost theirs, or it reached someone it shouldn't have. ${opens ? "Their earlier link stops working, for every RFP on it; " : ""}the new one opens everything waiting for them, answers kept.`}
+                : `For when ${name} lost theirs, or it reached someone it should not have. ${opens ? "Their earlier link stops working, for every RFP on it; " : ""}the new one opens everything waiting for them, answers kept.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -59,11 +59,17 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
       <PageFrame width="reading">
         {/* The tour's Final QA step points at this id in every state. */}
         <div id="s-final-qa">
+        {/* W-24: the same count line To approve leads with. */}
+        {qa.questions > 0 && !beforeDrafting(rfp.lifecycle_state) && (
+          <p className="text-meta text-tertiary tabular-nums">
+            {(qa.questions - qa.unapproved).toLocaleString()} of {qa.questions.toLocaleString()} approved
+          </p>
+        )}
         {qa.questions === 0 || beforeDrafting(rfp.lifecycle_state) ? (
           <EmptyState icon={BadgeCheck} className="px-0" title="Nothing to check until answers are drafted." action={<TextLink href={draftHref}>Go to Draft</TextLink>} />
         ) : undrafted > 0 ? (
           // What keeps approval from finishing is the drafting, so the link goes to Draft, not to an empty To approve.
-          <EmptyState icon={BadgeCheck} className="px-0" title={undrafted === 1 ? "1 answer is not drafted yet." : `${undrafted.toLocaleString()} answers are not drafted yet.`} body="Final QA starts when every answer is approved." action={<TextLink href={`${draftHref}?filter=todraft`}>Go to Draft</TextLink>} />
+          <EmptyState icon={BadgeCheck} className="px-0" title="Final QA starts when every answer is approved." body={undrafted === 1 ? "1 is not drafted." : `${undrafted.toLocaleString()} are not drafted.`} action={<TextLink href={`${draftHref}?filter=todraft`}>Go to Draft</TextLink>} />
         ) : (
           <EmptyState
             icon={BadgeCheck}

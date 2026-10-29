@@ -156,7 +156,7 @@ export async function startAutopilot(db: Db, gateway: AiGateway, rfp_id: string)
   const per = (await estimatedDraftCostUsd(db, rfp_id)) ?? 0.03;
   const perQuestion = (await estimatedTaskCostUsd(db, "AI-TASK-011", { input: 1_500, output: 500 })) ?? 0.01;
   const plan = autopilotPlan(db, rfp_id, per, perQuestion);
-  if (plan.fits === 0) return { started: false, reason: plan.draft.length ? "The first-draft budget doesn't cover one draft." : "The library covers none of the questions." };
+  if (plan.fits === 0) return { started: false, reason: plan.draft.length ? "The first-draft budget does not cover one draft." : "The library covers none of the questions." };
 
   const correlation_id = `autopilot-${rfp_id}-${Date.now()}`;
   const only = plan.draft.slice(0, plan.fits);

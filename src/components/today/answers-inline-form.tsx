@@ -163,7 +163,7 @@ export function AnswersInlineForm({
             </p>
           ) : unchecked ? (
             <p className={HELP}>
-              Checks haven&rsquo;t run on this version yet. Run them first: they read every number, certification, promise and citation against the library.
+              Checks have not run on this version yet. Run them first: they read every number, certification, promise and citation against the library.
             </p>
           ) : (
             <p className={HELP}>

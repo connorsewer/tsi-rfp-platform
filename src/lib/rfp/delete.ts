@@ -163,7 +163,7 @@ export function deleteRfp(
 ): DeleteResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const preview = rfpDeletePreview(db, input.rfp_id);
-  if (!preview) return { ok: false, message: "That RFP doesn't exist." };
+  if (!preview) return { ok: false, message: "That RFP does not exist." };
   if (input.confirm.trim().toLowerCase() !== DELETE_WORD) return { ok: false, message: `Type "${DELETE_WORD}" to confirm.` };
   if (preview.blocked) return { ok: false, message: preview.blocked };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()!;

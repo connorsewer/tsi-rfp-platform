@@ -13,7 +13,7 @@ const qs = (n: number) => `${n} ${n === 1 ? "question" : "questions"}`;
 export async function FirstDraftsNote({ db, rfpId }: { db: Db; rfpId: string }) {
   const p = await firstDraftsPreview(db, rfpId);
   if (!p) return null;
-  if (p.fits === 0) return <>{p.covered ? "The first-draft budget doesn't cover one draft, so no drafts start." : "The library covers none of the questions, so no drafts start; they go to experts."}</>;
+  if (p.fits === 0) return <>{p.covered ? "The first-draft budget does not cover one draft, so no drafts start." : "The library covers none of the questions, so no drafts start; they go to experts."}</>;
   const rest = p.covered - p.fits;
   return (
     <>

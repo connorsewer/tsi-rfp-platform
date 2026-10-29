@@ -84,7 +84,7 @@ export function whatSignetDid(
   page: { readsRequirements: Set<string>; unread: boolean; markedSinceRead: string[] },
 ): string {
   if (item.document_type === KEEP_UNREAD) return "Kept without reading";
-  if (!item.text_extracted_at) return READABLE.test(item.original_filename ?? item.normalized_display_name) ? "Couldn't read it" : "Stored, no text";
+  if (!item.text_extracted_at) return READABLE.test(item.original_filename ?? item.normalized_display_name) ? "Could not read it" : "Stored, no text";
   if (!page.readsRequirements.has(item.package_item_id)) return "Read, not listed";
   return page.unread || page.markedSinceRead.includes(item.package_item_id) ? "Read, listing waits" : "Read and listed";
 }

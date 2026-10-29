@@ -44,10 +44,10 @@ describe("People's acts on a card", () => {
     expect(db.select().from(S.domain_owners).where(eq(S.domain_owners.subdomain, "Dental claims")).all().map((r) => [r.person_id, r.role_type]).sort()).toEqual([["p-neil", "backup"], ["p-walt", "primary"]]);
   });
 
-  it("refuses an area that isn't there, a person who isn't, and a change that changes nothing", async () => {
+  it("refuses an area that is not there, a person who is not, and a change that changes nothing", async () => {
     const { db } = setup();
-    expect(await mintCard(db, def("area_remove"), NIKKI, { domain: "claims", subject: "Dental", line_of_business: null })).toMatchObject({ ok: false, message: expect.stringContaining("isn't on People any more") });
-    expect(await mintCard(db, def("area_set_cover"), NIKKI, { domain: "claims", subject: "Medical billing", line_of_business: null, role: "backup", person_id: "p-nobody" })).toMatchObject({ ok: false, message: expect.stringContaining("isn't on People") });
+    expect(await mintCard(db, def("area_remove"), NIKKI, { domain: "claims", subject: "Dental", line_of_business: null })).toMatchObject({ ok: false, message: expect.stringContaining("is not on People any more") });
+    expect(await mintCard(db, def("area_set_cover"), NIKKI, { domain: "claims", subject: "Medical billing", line_of_business: null, role: "backup", person_id: "p-nobody" })).toMatchObject({ ok: false, message: expect.stringContaining("is not on People") });
     expect(await mintCard(db, def("area_set_cover"), NIKKI, { domain: "claims", subject: "Medical billing", line_of_business: null, role: "primary", person_id: "p-neil" })).toMatchObject({ ok: false, message: "Neil Brooks already owns Medical billing." });
     expect(await mintCard(db, def("person_add"), NIKKI, { name: "Neil Brooks" })).toMatchObject({ ok: false, message: "Neil Brooks is already on the list." });
   });
@@ -67,9 +67,9 @@ describe("the CRM's cards", () => {
     expect(await mintCard(db, def("crm_create_record"), JOANNA, { rfp_id: rfp.rfp_id, new_account: "Acme Health", contact_last_name: "Rivera" })).toMatchObject({ ok: false, message: expect.stringContaining("Writing to the CRM is off") });
   });
 
-  it("makes no card to sync while the CRM isn't connected", async () => {
+  it("makes no card to sync while the CRM is not connected", async () => {
     vi.stubEnv("ZOHO_CLIENT_ID", "");
     const { db } = setup();
-    expect(await mintCard(db, def("crm_sync"), JOANNA, {})).toMatchObject({ ok: false, message: "The CRM connection isn't set up." });
+    expect(await mintCard(db, def("crm_sync"), JOANNA, {})).toMatchObject({ ok: false, message: "The CRM connection is not set up." });
   });
 });

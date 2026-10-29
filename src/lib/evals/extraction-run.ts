@@ -39,7 +39,7 @@ export function loadCase(dir: string): LoadedCase {
   const labels = parseCaseLabels(fs.readFileSync(path.join(dir, LABELS_FILE), "utf8"), path.join(dir, LABELS_FILE));
   const files = fs.readdirSync(dir).filter((f) => READABLE.test(f)).sort();
   if (!files.length) throw new Error(`${dir}: no RFP files (.pdf, .docx, .xlsx or .txt) beside ${LABELS_FILE}`);
-  for (const f of Object.keys(labels.files ?? {})) if (!files.includes(f)) throw new Error(`${dir}: labels.json names "${f}", which isn't in the folder`);
+  for (const f of Object.keys(labels.files ?? {})) if (!files.includes(f)) throw new Error(`${dir}: labels.json names "${f}", which is not in the folder`);
   return { dir, slug: path.basename(dir), labels, files };
 }
 

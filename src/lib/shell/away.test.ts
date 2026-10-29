@@ -52,7 +52,7 @@ describe("a turn of the person's running", () => {
     expect(readFileSync("src/components/ask/conversations.tsx", "utf8")).toContain(`c.title ?? "${UNTITLED}"`);
   });
 
-  it("isn't a lost one: nothing has beaten for it since TURN_STALE_MS", () => {
+  it("is not a lost one: nothing has beaten for it since TURN_STALE_MS", () => {
     const { db, convo, start, beatAt } = setup();
     const t = start(neil, convo(neil));
     const now = new Date();
@@ -62,7 +62,7 @@ describe("a turn of the person's running", () => {
     expect(askRunning(db, "neil.brooks", now)?.turn_id).toBe(t);
   });
 
-  it("isn't one that ended", () => {
+  it("is not one that ended", () => {
     const { db, convo, start } = setup();
     endTurn(db, start(neil, convo(neil)), "done", null);
     expect(askRunning(db, "neil.brooks")).toBeNull();
@@ -78,7 +78,7 @@ describe("how the watched turn came out", () => {
     expect(askEnded(db, "neil.brooks", watched)).toMatchObject({ turn_id: watched, ended: "done", title: "First" });
   });
 
-  it("is nothing while it still runs, or when it isn't theirs", () => {
+  it("is nothing while it still runs, or when it is not theirs", () => {
     const { db, convo, start } = setup();
     const t = start(neil, convo(neil));
     expect(askEnded(db, "neil.brooks", t)).toBeNull();
@@ -87,7 +87,7 @@ describe("how the watched turn came out", () => {
     expect(askEnded(db, "neil.brooks", "no-such-turn")).toBeNull();
   });
 
-  it("reads each ending as the toast says it, a lost turn as Didn't finish", () => {
+  it("reads each ending as the toast says it, a lost turn as Did not finish", () => {
     const { db, convo, start, beatAt } = setup();
     const ended = (status: Parameters<typeof endTurn>[2]) => {
       const t = start(neil, convo(neil));
@@ -113,7 +113,7 @@ describe("the line", () => {
     expect(awayLine({ ended: "done", title: "Pricing for SGI" })).toBe("Finished: Pricing for SGI");
     expect(awayLine({ ended: "needs_you", title: "Pricing for SGI" })).toBe("Needs you: Pricing for SGI");
     expect(awayLine({ ended: "paused", title: "Pricing for SGI" })).toBe("Paused: Pricing for SGI");
-    expect(awayLine({ ended: "didnt_finish", title: "Pricing for SGI" })).toBe("Didn't finish: Pricing for SGI");
+    expect(awayLine({ ended: "didnt_finish", title: "Pricing for SGI" })).toBe("Did not finish: Pricing for SGI");
     expect(awayLine({ ended: "stopped", title: "Pricing for SGI" })).toBeNull();
   });
 });

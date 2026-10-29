@@ -133,10 +133,10 @@ export async function ocrPdfPages(filePath: string, pages: number[], opts: Parti
       if (m.type === "rss" || m.type === "page") {
         if ((m.mb ?? 0) > limits.memoryLimitMb) end("memory", "Reading the scanned pages needed more memory than the app allows, so it stopped.");
       }
-      if (m.type === "error") end("error", m.message ? `The scanned pages couldn't be read: ${m.message}` : "The scanned pages couldn't be read.");
+      if (m.type === "error") end("error", m.message ? `The scanned pages could not be read: ${m.message}` : "The scanned pages could not be read.");
       if (m.type === "done") finish();
     });
-    child.on("error", (err) => end("error", `The scanned pages couldn't be read: ${err.message}`));
+    child.on("error", (err) => end("error", `The scanned pages could not be read: ${err.message}`));
     // `disconnect`, not `exit`: the child's last messages (its pages, its "done") are delivered before the channel closes.
     child.on("disconnect", () => {
       if (!settled && !stop) stop = { why: "error", message: "The scanned-page reader stopped before it finished." };

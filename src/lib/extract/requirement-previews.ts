@@ -45,9 +45,9 @@ type Form = typeof required_artifacts.$inferSelect;
 
 const nope = (message: string) => refuse("invalid_input", message);
 
-const NO_ROW = "That requirement isn't on this RFP's list. Read Requirements again for its id.";
-const NO_FORM = "That form or exhibit isn't on this RFP's list. Read Requirements again, on ?filter=artifacts, for its id.";
-const NO_GATE = "That gate isn't on this RFP's list. Read Requirements again, on ?filter=gates, for its id.";
+const NO_ROW = "That requirement is not on this RFP's list. Read Requirements again for its id.";
+const NO_FORM = "That form or exhibit is not on this RFP's list. Read Requirements again, on ?filter=artifacts, for its id.";
+const NO_GATE = "That gate is not on this RFP's list. Read Requirements again, on ?filter=gates, for its id.";
 
 /** A requirement as the page names it: its label, or its place in the list ("#40"). */
 export const named = (r: Pick<Requirement, "source_label" | "ordinal">) => r.source_label ?? `#${r.ordinal + 1}`;
@@ -196,7 +196,7 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   const next = i.next_id !== i.requirement_id ? rowOf(db, i.rfp_id, i.next_id) : undefined;
   if (!r || !next) return nope(NO_ROW);
-  if (r.kind === "heading" || next.kind === "heading") return nope("Headings aren't joined. Correct the heading's words instead.");
+  if (r.kind === "heading" || next.kind === "heading") return nope("Headings are not joined. Correct the heading's words instead.");
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);
   if (why) return nope(`${named(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`);
@@ -317,7 +317,7 @@ export function attachFilePreview(db: Db, i: { rfp_id: string; required_artifact
   if (!a) return nope(NO_FORM);
   const item = db.select({ origin: content_items.origin }).from(content_items).where(eq(content_items.content_item_id, i.content_item_id)).get();
   const doc = item?.origin === DOCUMENT_ORIGIN ? libraryDocuments(db).find((d) => d.content_item_id === i.content_item_id) : undefined;
-  if (!doc) return nope("That file isn't in the library. Read the form's line on Requirements for the file the library has.");
+  if (!doc) return nope("That file is not in the library. Read the form's line on Requirements for the file the library has.");
   const state = docState(doc, now.toISOString().slice(0, 10));
   if (state === "replaced") return nope(`${doc.title} has been replaced by a newer version. Attach the current one.`);
   if (state === "expired") return nope(`${doc.title} expired on ${doc.valid_through}. The renewed file has to be in the library first.`);
@@ -333,7 +333,7 @@ export function attachFilePreview(db: Db, i: { rfp_id: string; required_artifact
 export function clearPreview(db: Db, i: { rfp_id: string; required_artifact_id: string }): Preview {
   const a = formOf(db, i.rfp_id, i.required_artifact_id);
   if (!a) return nope(NO_FORM);
-  if (!a.provided) return nope(`Nothing changed: ${quoted(a.name)} isn't marked provided.`);
+  if (!a.provided) return nope(`Nothing changed: ${quoted(a.name)} is not marked provided.`);
   return {
     says: `Clear ${quoted(a.name)}, marked provided${a.provided_by ? ` by ${actorName(a.provided_by)}` : ""}`,
     shows: { form: a.name, provided_by: a.provided_by ? actorName(a.provided_by) : null, provided_at: a.provided_at },
@@ -346,12 +346,12 @@ export function attachPeoplePreview(db: Db, i: { rfp_id: string; required_artifa
   const a = formOf(db, i.rfp_id, i.required_artifact_id);
   if (!a) return nope(NO_FORM);
   const kind = personnelKind(a.name);
-  if (!kind) return nope(`${quoted(a.name)} doesn't ask for resumes or bios.`);
+  if (!kind) return nope(`${quoted(a.name)} does not ask for resumes or bios.`);
   const ids = [...new Set(i.content_item_ids)];
   if (!ids.length) return nope("Choose at least one person, by the file id Requirements lists for them.");
   const allowed = new Map(currentFiles(db, kind).map((d) => [d.content_item_id, d] as const));
   const files = ids.map((id) => allowed.get(id));
-  if (files.some((f) => !f)) return nope(`One of those isn't a current ${kind} of someone at TSI. Read the form's line on Requirements again for the files on record.`);
+  if (files.some((f) => !f)) return nope(`One of those is not a current ${kind} of someone at TSI. Read the form's line on Requirements again for the files on record.`);
   const people = (files as NonNullable<(typeof files)[number]>[]).map((f) => f.person ?? f.title);
   return {
     says: `Attach the ${plural(people.length, kind)} of ${people.join(", ")} for ${quoted(a.name)}`,
@@ -518,7 +518,7 @@ export function headingPrintPreview(db: Db, i: { rfp_id: string; requirement_id:
 export function destinationsConfirmPreview(db: Db, i: { rfp_id: string; requirement_ids?: string[] | null }): Preview {
   const all = destinations(db, i.rfp_id);
   const picked = i.requirement_ids?.length ? i.requirement_ids : null;
-  if (picked?.some((id) => !all.has(id))) return nope("A requirement picked is no longer on the list, or isn't a heading or a question. Read Requirements again for its id.");
+  if (picked?.some((id) => !all.has(id))) return nope("A requirement picked is no longer on the list, or is not a heading or a question. Read Requirements again for its id.");
   const waiting = waitingCount(all);
   if (!waiting) return nope("Nothing to confirm: every place here was already set by a person.");
   const ids = [...all.entries()].filter(([, d]) => d.from === "suggested").map(([id]) => id).sort();

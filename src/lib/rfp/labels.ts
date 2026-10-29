@@ -5,7 +5,7 @@ const OVERRIDES: Record<string, string> = {
   lead_in: "Lead-in",
   no_pursue_closed: "Not pursued, closed",
   // Pursuit decisions, in plain words.
-  no_pursue: "Don't pursue",
+  no_pursue: "Do not pursue",
   conditional_pursue: "Pursue with conditions",
   needs_diligence: "Needs more diligence",
   park_pending_information: "Wait until information arrives",

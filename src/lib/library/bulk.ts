@@ -62,7 +62,7 @@ export function bulkAssignOwner(db: Db, input: { ids: string[]; owner_id: string
   if (refused) return { ok: false, message: refused };
   const owner = input.owner_id?.trim() || null;
   const person = owner ? db.select({ name: people.name }).from(people).where(eq(people.person_id, owner)).get() : null;
-  if (owner && !person) return { ok: false, message: "That person isn't in the roster." };
+  if (owner && !person) return { ok: false, message: "That person is not in the roster." };
   const batch_id = newBatchId();
   let changed = 0;
   db.transaction(() => {
@@ -80,7 +80,7 @@ export function bulkRetag(db: Db, input: { ids: string[]; field: TagField; add?:
   const remove = new Set(input.remove ?? []);
   if (!add.length && !remove.size) return { ok: false, message: "Choose what to add or remove." };
   const unknown = [...add, ...remove].find((v) => !TAG_VALUES[input.field].includes(v));
-  if (unknown) return { ok: false, message: `"${unknown}" isn't one of the ${input.field === "topic" ? "topics" : "lines of business"}.` };
+  if (unknown) return { ok: false, message: `"${unknown}" is not one of the ${input.field === "topic" ? "topics" : "lines of business"}.` };
   if (add.some((v) => remove.has(v))) return { ok: false, message: "The same value cannot be added and removed." };
 
   const column = TAG_FIELDS[input.field];
@@ -232,7 +232,7 @@ export const undoId = (batch_id: string) => `${batch_id}:undo`;
  */
 export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: string }): BulkResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
-  if (!input.batch_id.startsWith("bulk-")) return { ok: false, message: "That isn't a bulk change." };
+  if (!input.batch_id.startsWith("bulk-")) return { ok: false, message: "That is not a bulk change." };
   if (db.select({ s: workflow_events.sequence }).from(workflow_events).where(eq(workflow_events.correlation_id, undoId(input.batch_id))).get()) return { ok: false, message: "That change was already undone." };
   const events = db
     .select()

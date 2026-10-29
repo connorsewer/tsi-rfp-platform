@@ -1106,7 +1106,7 @@ function Detail({
             {g.made_by ? (
               <p className="max-w-measure text-table text-pretty">
                 {g.made_by.via === "owner" ? "Made a gate when it was routed, by " : "Made a gate by "}
-                {g.made_by.name}, {formatDateTime(g.made_by.at, zone)}. The system didn&rsquo;t suggest it, so it waits for a person&rsquo;s decision.
+                {g.made_by.name}, {formatDateTime(g.made_by.at, zone)}. The system did not suggest it, so it waits for a person&rsquo;s decision.
               </p>
             ) : (
               <div>
@@ -1179,7 +1179,7 @@ function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string 
               ) : e.status === "answered" ? (
                 <>
                   {e.name}
-                  {section} answered{e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}, and hasn&rsquo;t said whether we meet it:
+                  {section} answered{e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}, and has not said whether we meet it:
                   <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{e.answer}</span>
                 </>
               ) : (

@@ -12,6 +12,7 @@ import { outside } from "../untrusted";
 import { defineView } from "../view";
 import { entryWords } from "./library";
 import { linesOf } from "./lines";
+import { passReasonLabel } from "@/lib/crm/pass-reasons";
 
 /** The page's views, in its tabs' order; the first is where it opens. */
 const INSIGHTS = ["leadership", "library", "team", "fix"] as const;
@@ -82,7 +83,7 @@ export const insightsView = defineView({
       funnel: {
         ...d.funnel,
         // The form's pick, or the CRM's Reason for Pass for a bid passed there, which can say anything.
-        pass_reasons: d.funnel.pass_reasons.map((p) => ({ reason: p.reason === NO_REASON ? p.reason : outside("crm_note", p.reason), count: p.count })),
+        pass_reasons: d.funnel.pass_reasons.map((p) => ({ reason: p.reason === NO_REASON ? p.reason : outside("crm_note", passReasonLabel(p.reason)), count: p.count })),
       },
       stages: d.stages,
       due: d.due.map((r) => ({ rfp_id: r.rfp_id, rfp: r.short_name, state: r.lifecycle_state, due: r.submission_deadline, submission_time_zone: r.submission_timezone, days: r.days, schedule: r.schedule, approved: r.approved, answers: r.answers })),

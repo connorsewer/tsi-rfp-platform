@@ -270,14 +270,14 @@ export function asksView(db: Db, rfp_id: string, part: AskPart, nameOf: (actor_i
     checked_at: check?.event_at ?? null,
     stale: !!check && check.metadata.key !== partKey(db, rfp_id, part),
     running,
-    failed: failedAfter ? (job.error ?? "The check didn't finish.") : null,
+    failed: failedAfter ? (job.error ?? "The check did not finish.") : null,
   };
 }
 
 /** Why a person can't check a part now; null when they can. */
 export function checkBlocked(db: Db, rfp_id: string, part: AskPart): string | null {
   const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp) return "That RFP doesn't exist.";
+  if (!rfp) return "That RFP does not exist.";
   if (isClosed(rfp.state)) return "This RFP is closed.";
   if (!proposalOpen(rfp.state)) return "The proposal opens once the support tier is set on Plan & assign.";
   if (part === "summary" && proposalSettings(db, rfp_id).settings.summary?.on === false) return "A person said the proposal has no executive summary.";
@@ -312,7 +312,7 @@ async function readAsksOnce(db: Db, gateway: AiGateway, rfp_id: string, correlat
   const rfp = db.select({ entity: rfp_opportunities.entity }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const passages: UntrustedText[] = sources.map((s) => ({ source_object_type: "requirement", source_object_id: s.requirement_id, text: s.text }));
   const run = await gateway.generate(proposalAsksReaderTask, { bidder: rfp?.entity ? COMPANY[rfp.entity] : COMPANY.TSI, passages }, { rfp_id, correlation_id });
-  if (run.output.status !== "ok" || !run.output.result) return { ok: false, message: run.output.failure?.summary ?? "Signet couldn't read what the RFP asks for." };
+  if (run.output.status !== "ok" || !run.output.result) return { ok: false, message: run.output.failure?.summary ?? "Signet could not read what the RFP asks for." };
   // Another server process may have read the same words meanwhile: keep its asks, so ids stay put.
   if (lastRead(eventsOf(db, rfp_id))?.source === source) return { ok: true };
   const byId = new Map(sources.map((s) => [s.requirement_id, norm(s.text)]));
@@ -326,7 +326,7 @@ async function readAsksOnce(db: Db, gateway: AiGateway, rfp_id: string, correlat
 const COVERED_QUESTION = "Do these words say what the ask asks for, in substance, even in other words?";
 const COVERED_CRITERIA = {
   true: "The words say it: a reader would find what the ask asks for, stated or plainly described, even in different words.",
-  false: "The words don't say it, only hint at it, or say something else.",
+  false: "The words do not say it, only hint at it, or say something else.",
 };
 
 /** Reads the RFP's asks if needed, then checks a part's content asks against its saved words. Charged to whoever the work runs for. */
@@ -363,9 +363,9 @@ export async function checkPart(db: Db, gateway: AiGateway, input: { rfp_id: str
     related_object_type: "proposal",
     metadata: { part: input.part, key, results, ...(read_none ? { failed: "no ask could be read" } : {}) },
   });
-  if (read_none) return { ok: false, message: "the reader didn't answer. Nothing changed; press Check now to try again." };
+  if (read_none) return { ok: false, message: "the reader did not answer. Nothing changed; press Check now to try again." };
   const missing = content.filter((a) => typeof results[a.id] === "number" && results[a.id]! < policy.drafting.requirement_coverage_min.value).length;
-  return { ok: true, message: content.length === 0 ? `Nothing in the ${PART_WORDS[input.part]} for Signet to check; a person checks the rest.` : missing ? `Checked. Signet doesn't see ${missing} of them in the ${PART_WORDS[input.part]}.` : `Checked. Everything the RFP asks for looks covered.` };
+  return { ok: true, message: content.length === 0 ? `Nothing in the ${PART_WORDS[input.part]} for Signet to check; a person checks the rest.` : missing ? `Checked. Signet does not see ${missing} of them in the ${PART_WORDS[input.part]}.` : `Checked. Everything the RFP asks for looks covered.` };
 }
 
 /** Check now: a background run charged to the person who pressed it. */
@@ -381,7 +381,7 @@ export function startAsksCheck(db: Db, gateway: AiGateway, input: { rfp_id: stri
 defineJobKind(PROPOSAL_ASKS_KIND, {
   run: async ({ db, gateway, job }) => {
     const part = (job.payload as { part?: unknown }).part;
-    const r = isPart(part) ? await checkPart(db, gateway, { rfp_id: job.rfp_id!, part, correlation_id: job.correlation_id }) : { ok: false, message: "That part of the proposal isn't one Signet checks." };
+    const r = isPart(part) ? await checkPart(db, gateway, { rfp_id: job.rfp_id!, part, correlation_id: job.correlation_id }) : { ok: false, message: "That part of the proposal is not one Signet checks." };
     db.update(jobs)
       .set({ status: r.ok ? "succeeded" : "failed", progress: 1, progress_message: r.message, error: r.ok ? null : r.message, finished_at: new Date().toISOString() })
       .where(eq(jobs.job_id, job.job_id))
@@ -398,7 +398,7 @@ defineJobKind(PROPOSAL_ASKS_KIND, {
 export function markAsk(db: Db, input: { rfp_id: string; part: AskPart; ask_id: string; kind: "done_in_word" | "confirmed" | "cleared"; actor_id: string }): { ok: boolean; message: string } {
   const evs = eventsOf(db, input.rfp_id);
   const ask = partAsks(evs, input.part).find((a) => a.id === input.ask_id);
-  if (!ask) return { ok: false, message: "That ask isn't on the list now. Reload the page." };
+  if (!ask) return { ok: false, message: "That ask is not on the list now. Reload the page." };
   if (input.kind === "done_in_word" && ask.kind !== "content") return { ok: false, message: "Only something the words must say can be done in Word." };
   if (input.kind === "confirmed" && ask.kind === "content") return { ok: false, message: "Signet checks that one; mark it done in Word instead." };
   if (input.kind === "cleared" && !marks(evs).has(ask.id)) return { ok: true, message: "" };
@@ -449,7 +449,7 @@ export function editAsks(db: Db, input: { rfp_id: string; part: AskPart; lines: 
 export function undoAsksEdit(db: Db, input: { rfp_id: string; event_id: string; actor_id: string }): { ok: boolean; message: string } {
   const evs = eventsOf(db, input.rfp_id);
   const e = evs.find((x) => x.event_id === input.event_id && x.metadata.kind === "list_edited");
-  if (!e || !isPart(e.metadata.part)) return { ok: false, message: "That edit isn't there to undo." };
+  if (!e || !isPart(e.metadata.part)) return { ok: false, message: "That edit is not there to undo." };
   const part = e.metadata.part;
   const newest = evs.findLast((x) => x.event_type === "proposal.ask_marked" && x.metadata.kind === "list_edited" && x.metadata.part === part);
   const read = evs.findLastIndex((x) => x.event_type === "proposal.asks_read");

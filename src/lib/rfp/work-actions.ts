@@ -143,7 +143,7 @@ const NewRfpInput = z.object({
 const newRfp = (i: z.output<typeof NewRfpInput>) => ({ ...i, entity: i.entity ?? "", submission_deadline: i.submission_deadline ?? "", submission_timezone: i.submission_timezone ?? "" });
 
 /** The header's Close form says what closing as a duplicate means under its choice. */
-const CLOSE_HINT: Partial<Record<CloseReason, string>> = { duplicate: "It won't count as a bid." };
+const CLOSE_HINT: Partial<Record<CloseReason, string>> = { duplicate: "It will not count as a bid." };
 
 /**
  * A hand close on Ask's always-human card. The person picks why, writes the line, and for a duplicate picks
@@ -167,13 +167,13 @@ function settlePreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = rfpRow(db, i.rfp_id);
   if (!rfp) return refusal("act_rfp_missing");
   if (isDone(rfp.lifecycle_state)) return nope("This RFP is already sent or closed.");
-  if (!pastDeadline(rfp, new Date())) return nope(`${rfp.rfp_name}'s deadline hasn't passed.`);
+  if (!pastDeadline(rfp, new Date())) return nope(`${rfp.rfp_name}'s deadline has not passed.`);
   return { says: `Record what happened to ${rfp.rfp_name} after its deadline, under your name`, versions: { [`rfp_state:${rfp.rfp_id}`]: digest(rfp.lifecycle_state, rfp.submission_deadline) } };
 }
 
 function nextStepPreview(db: Db, i: { rfp_id: string; text: string | null; due?: string | null }): Preview {
   const plan = planNextStep(db, { rfp_id: i.rfp_id, text: i.text, due: dueOf(i.due) });
-  if (!plan.ok) return plan.message === "That RFP doesn't exist." ? refusal("act_rfp_missing") : nope(plan.message);
+  if (!plan.ok) return plan.message === "That RFP does not exist." ? refusal("act_rfp_missing") : nope(plan.message);
   const { rfp, before, after } = plan;
   return {
     says:
@@ -239,7 +239,7 @@ export const WORK_ACTIONS = {
   rfp_assign_owner: defineAction({
     name: "rfp_assign_owner",
     title: "Set an RFP's deal owner, lead or writer",
-    describe: "Sets an RFP's deal owner (the salesperson on the deal), RFP lead or writer, as Change on Plan & assign's Who works on it card does, keeping whoever isn't named.",
+    describe: "Sets an RFP's deal owner (the salesperson on the deal), RFP lead or writer, as Change does on Plan & assign's Who works on it card, and keeps the others.",
     class: "do",
     who: "writer",
     undo: "reversed",

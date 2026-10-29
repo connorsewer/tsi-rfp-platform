@@ -83,7 +83,7 @@ function noteEvent(type: "added" | "edited" | "removed", row: Pick<Row, "note_id
 export function addNote(db: Db, p: Principal, scope: NoteScope, words: string): { ok: true; note: Note } | ActionRefusal {
   const text = noteText(words);
   return db.transaction((tx) => {
-    const did = "That note wasn't kept";
+    const did = "That note was not kept";
     const refused = wordsRefused(tx, p.actor_id, scope, text, did);
     if (refused) return refused;
     if (notesFor(tx, p.actor_id)[scope].length >= NOTES_MAX) return refusal("ask_notes_full", { max: NOTES_MAX, for: FOR[scope], group: GROUP[scope] });
@@ -102,8 +102,8 @@ export function editNote(db: Db, p: Principal, note_id: string, words: string): 
   return db.transaction((tx) => {
     const row = noteOf(tx, p.actor_id, note_id);
     if (!row) return refusal("ask_note_missing");
-    if (row.text === text) return refusal("ask_note_words", { did: "That note wasn't changed", why: "it already says that" });
-    const refused = wordsRefused(tx, p.actor_id, row.scope, text, "That note wasn't changed", note_id);
+    if (row.text === text) return refusal("ask_note_words", { did: "That note was not changed", why: "it already says that" });
+    const refused = wordsRefused(tx, p.actor_id, row.scope, text, "That note was not changed", note_id);
     if (refused) return refused;
     tx.update(ask_notes).set({ text, edited_by: p.actor_id, edited_at: new Date().toISOString() }).where(eq(ask_notes.note_id, note_id)).run();
     appendEvent(tx, p, noteEvent("edited", row, row.text, text));

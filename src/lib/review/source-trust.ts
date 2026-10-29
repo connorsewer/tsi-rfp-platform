@@ -24,6 +24,6 @@ export function trustLine(sources: ReadonlyArray<{ trust_status: string }>): str
   const usual = usualTrust(sources);
   if (usual === "approved_trusted") return null;
   const all = sources.every((s) => sameStanding(s.trust_status, usual));
-  if (NOT_REVIEWED.has(usual)) return all ? (sources.length === 1 ? "This source hasn’t been reviewed yet." : "None of these sources has been reviewed yet.") : "Most of these sources haven’t been reviewed yet.";
+  if (NOT_REVIEWED.has(usual)) return all ? (sources.length === 1 ? "This source has not been reviewed yet." : "None of these sources has been reviewed yet.") : "Most of these sources have not been reviewed yet.";
   return `${all ? (sources.length === 1 ? "This source is" : "All of these sources are") : "Most of these sources are"} marked “${TRUST_WORDS[usual] ?? usual}”.`;
 }

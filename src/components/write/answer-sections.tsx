@@ -72,7 +72,7 @@ export function Checks({ flags, riskScore, checking, checked = true, approved = 
   // Say so when checks ran without Jev, instead of showing stand-in reads as calibrated ones.
   const standIn = flags.filter((f) => f.calibrated === false).length;
   const unread = flags.filter((f) => f.detail.startsWith("Not checked")).length;
-  const reduced = [standIn && `${standIn} read by a stand-in model instead of Jev`, unread && `${unread} didn’t come back`].filter(Boolean);
+  const reduced = [standIn && `${standIn} read by a stand-in model instead of the fact checker`, unread && `${unread} did not come back`].filter(Boolean);
   return (
     <Card
       id="checks-h"
@@ -93,7 +93,7 @@ export function Checks({ flags, riskScore, checking, checked = true, approved = 
             <p className="text-table text-muted-foreground">
               {approved
                 ? "This version was approved before the checks read it. Run checks from More to read it now; the approval stands."
-                : "The checks haven’t read this version yet. They start by themselves after every draft and edit, and approval waits until they have read every sentence, number, certification and promise."}
+                : "The checks have not read this version yet. They start by themselves after every draft and edit, and approval waits until they have read every sentence, number, certification and promise."}
             </p>
           )}
           {reduced.length > 0 && (
@@ -222,7 +222,7 @@ export function Confidence({ detail }: { detail: AnswerDetail }) {
 export function Gaps({ inferences, questions }: { inferences: string[]; questions: string[] }) {
   if (inferences.length === 0 && questions.length === 0) return null;
   return (
-    <Card id="gaps-h" title={<>What the sources don&rsquo;t say</>} bodyClassName="p-4">
+    <Card id="gaps-h" title={<>What the sources do not say</>} bodyClassName="p-4">
       <ul className="flex flex-col gap-1.5 text-table">
         {inferences.map((t, i) => (
           <li key={`i${i}`} className="flex gap-2">

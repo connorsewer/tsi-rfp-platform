@@ -17,6 +17,7 @@ export const PLAIN_RULES: Array<{ name: string; pattern: RegExp; use: string }> 
   { name: "on file", pattern: /\bon file\b/i, use: "“saved”, “existing”" },
   { name: "SME", pattern: /\bSMEs?\b/, use: "“expert”" },
   { name: "can't", pattern: /\bcan(?:['’]|&apos;|&rsquo;)t\b(?! Meet\b)/i, use: "“cannot” (the CRM's picklist value “RFP Requirement - TSI Can't Meet” keeps its text)" },
+  { name: "contraction", pattern: /\b(?:does|did|is|are|was|were|has|have|had|could|would|should|do|must|need|wo)n(?:['’]|&apos;|&rsquo;)t\b/i, use: "the two words: “does not”, “will not”" },
   { name: "must-have", pattern: /\bmust-have\b/i, use: "“a requirement that can make TSI not eligible”" },
   { name: "rule out", pattern: /\brules? (?:TSI )?out\b/i, use: "“make TSI not eligible”" },
   { name: "print", pattern: /\b(?:Not printed|prints? (?:as|in)|[Hh]ow it prints|As it prints)\b/, use: "“include”, “Not included”" },
@@ -57,7 +58,7 @@ export function readableStrings(code: string, tsx: boolean): Array<{ line: numbe
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) text = n.text;
     else if (ts.isJsxText(n)) text = n.getText();
     // A key, a class list or an id is one word in lower case; words a person reads have a space or a capital.
-    if (text && (/\S\s+\S/.test(text) || /^[A-Z]/.test(text.trim()))) out.push({ line: sf.getLineAndCharacterOfPosition(n.getStart()).line + 1, text });
+    if (text && (/\s/.test(text.trim()) || /^\s+\S/.test(text) || /^[A-Z]/.test(text.trim()))) out.push({ line: sf.getLineAndCharacterOfPosition(n.getStart()).line + 1, text });
     ts.forEachChild(n, visit);
   };
   visit(sf);

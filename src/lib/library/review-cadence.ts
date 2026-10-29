@@ -108,7 +108,7 @@ export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
   for (const r of rows) {
     const reviewed = r.last_reviewed_at ?? "";
     const stale = outOfDateRead(r);
-    const early = flags.get(r.content_item_id)?.find((f) => f.at > reviewed) ?? (stale ? { at: stale.at, why: "Jev reads it as out of date" } : undefined);
+    const early = flags.get(r.content_item_id)?.find((f) => f.at > reviewed) ?? (stale ? { at: stale.at, why: "The fact checker reads it as out of date" } : undefined);
     const due = early?.at ?? recheckDue(r);
     if (!due || due.slice(0, 10) > horizon) continue;
     const ask = r.owner_id ? null : r.domain_tags.map((d) => cover(d).ask).find(Boolean) ?? null;

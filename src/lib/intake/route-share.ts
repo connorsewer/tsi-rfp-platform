@@ -43,6 +43,6 @@ export async function shareRoute(db: Db, intake_event_id: string, actor_id: stri
     path: made.path,
     expires_at: made.expires_at,
     emailed_to: sent.sent ? sent.to : null,
-    email_note: sent.sent || sent.why === "off" ? null : sent.why === "no_address" ? `${made.to_name} has no email address on People, so nothing was emailed.` : `The email didn't go (${sent.message}).`,
+    email_note: sent.sent || sent.why === "off" ? null : sent.why === "no_address" ? `${made.to_name} has no email address on People, so nothing was emailed.` : `The email did not go (${sent.message}).`,
   };
 }

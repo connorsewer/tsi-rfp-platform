@@ -69,10 +69,10 @@ export function smeReplyNote(read: SmeReplyRead | null): SmeReplyNote | null {
   if (!read) return null;
   const est = read.calibrated ? "" : ", estimated";
   if (read.contradicts !== null && read.contradicts >= policy.sme.reply_contradicts_accept.value) {
-    return { tone: "contradicts", text: `Jev reads this reply as contradicting the current draft (${read.contradicts.toFixed(2)}${est}). Revise the answer before it goes further.` };
+    return { tone: "contradicts", text: `The fact checker reads this reply as contradicting the current draft (${read.contradicts.toFixed(2)}${est}). Revise the answer before it goes further.` };
   }
   if (read.answers !== null && read.answers < policy.sme.reply_answers_min.value) {
-    return { tone: "unverified", text: `Jev reads this reply as not answering everything asked (${read.answers.toFixed(2)}${est}). A follow-up may be needed.` };
+    return { tone: "unverified", text: `The fact checker reads this reply as not answering everything asked (${read.answers.toFixed(2)}${est}). A follow-up may be needed.` };
   }
   return null;
 }

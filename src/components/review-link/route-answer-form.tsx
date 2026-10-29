@@ -12,7 +12,7 @@ import { RADIO_RING } from "@/components/tsi/human-act";
 const CHOICES = [
   { value: "pursue", label: "Pursue it", help: "TSI should look at bidding." },
   { value: "pass", label: "Pass on it", help: "Not a fit for TSI. Say why." },
-  { value: "not_mine", label: "Someone else should look", help: "Say who, or why it isn't yours." },
+  { value: "not_mine", label: "Someone else should look", help: "Say who, or why it is not yours." },
 ] as const;
 
 /**

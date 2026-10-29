@@ -21,7 +21,7 @@ export function assignContentOwner(
     const item = tx.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
     if (!item) return { ok: false, message: "No such library item." } as const;
     if (ownerId && !tx.select({ id: people.person_id }).from(people).where(eq(people.person_id, ownerId)).get()) {
-      return { ok: false, message: "That person isn't in the roster." } as const;
+      return { ok: false, message: "That person is not in the roster." } as const;
     }
     if ((item.owner_id ?? null) === ownerId) return { ok: false, message: "That's already the owner." } as const;
     tx.update(content_items).set({ owner_id: ownerId }).where(eq(content_items.content_item_id, item.content_item_id)).run();

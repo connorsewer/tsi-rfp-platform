@@ -241,7 +241,7 @@ export function recordReview(
 ): RecordResult {
   const now = input.now ?? new Date();
   const link = resolveReviewLink(db, input.token, now);
-  if (link.state === "unknown") return { ok: false, message: "This review link doesn't match an open request. Ask the person who sent it." };
+  if (link.state === "unknown") return { ok: false, message: "This review link does not match an open request. Ask the person who sent it." };
   if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "This review is already recorded. A new review needs a new link." };
@@ -332,7 +332,7 @@ export function recordReview(
 export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; verdict?: Verdict | null; now?: Date }): RecordResult {
   const now = input.now ?? new Date();
   const link = resolveReviewLink(db, input.token, now);
-  if (link.state === "unknown" || link.request?.target_type !== "sme_question") return { ok: false, message: "This link doesn't match an open question. Ask the person who sent it." };
+  if (link.state === "unknown" || link.request?.target_type !== "sme_question") return { ok: false, message: "This link does not match an open question. Ask the person who sent it." };
   if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "Your answer is already recorded. A new answer needs a new link." };

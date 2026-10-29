@@ -41,7 +41,7 @@ export interface RereadResult {
 export function rereadRefusal(db: Db, rfp_id: string, file?: string): string | null {
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
-  if (isClosed(rfp.s)) return "This RFP is closed, so its package isn't read again.";
+  if (isClosed(rfp.s)) return "This RFP is closed, so its package is not read again.";
   // Scanned pages not read yet (parsing step 4): a read now would write rows from the passages as they stand. One file's read waits for that file's pages only.
   const scanning = scanReadWaiting(db, rfp_id, file);
   if (scanning) return scanning;

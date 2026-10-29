@@ -140,7 +140,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           </>
         )}
       </RailBlock>
-      <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Every export is a new file on Activity. The app never sends these files; a person does.</p>
+      <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Every export is a new file on Activity. Signet never sends these files. A person does.</p>
     </>
   );
 
@@ -173,7 +173,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
               >
                 {word && (
                   <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "default", size: "sm" })}>
-                    Download .docx
+                    Download the Word document
                   </a>
                 )}
               </FileRow>
@@ -229,13 +229,13 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
               )}
               {/* D-250: exhibits the buyer collects as uploads go to them apart, so they aren't Word appendices. */}
               {places.uploads.length > 0 && (
-                <FileRow name="Files we upload" what={`${places.uploads.map((u) => u.name).join(", ")}.`} tip={`Upload ${places.uploads.length === 1 ? "this" : "these"} to the buyer separately; ${places.uploads.length === 1 ? "it isn't" : "they aren't"} in the Word appendices.`} />
+                <FileRow name="Files we upload" what={`${places.uploads.map((u) => u.name).join(", ")}.`} tip={`Upload ${places.uploads.length === 1 ? "this" : "these"} to the buyer separately; ${places.uploads.length === 1 ? "it is not" : "they are not"} in the Word appendices.`} />
               )}
               {places.portal.length > 0 && (
                 <FileRow name="Portal answers" what={`${countLocale(places.portal.length, "answer")} as plain text to copy into the buyer’s portal.`} tip="Each answer with its length against any limit.">
                   {word && (
                     <a id="export-portal" href={`/rfps/${rfp_id}/export/portal`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      Download .docx
+                      Download the portal answers
                     </a>
                   )}
                 </FileRow>
@@ -304,7 +304,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                 {word && (
                   <>
                     <a id="export-working" href={`/rfps/${rfp_id}/export/word`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      Download .docx
+                      Download the working copy
                     </a>
                     {!closed && <UploadCopy size="sm" label="Upload edited copy" upload={uploadEditedCopy.bind(null, rfp_id)} />}
                   </>

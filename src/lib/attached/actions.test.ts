@@ -142,13 +142,13 @@ describe("adding an attached file to the library (library_add_document)", () => 
     expect(said(await mintCard(db, LIBRARY, WENDY, { file_id: again }))).toBe("This file is already in the library as “Capabilities statement”.");
   });
 
-  it("names the document it replaces, and is refused when that document isn't in the library", async () => {
+  it("names the document it replaces, and is refused when that document is not in the library", async () => {
     const old = await addLibraryDocument(db, { file_name: "Business Continuity Plan 2025.txt", buffer: Buffer.from("Recovery in eight hours."), actor_id: "nikki.parker", title: "Business continuity plan" });
     if (!old.ok) throw new Error(old.message);
     const file_id = attach("wendy.one", "Business Continuity Plan 2026.txt", "Recovery in four hours.");
     const card = await mintCard(db, LIBRARY, WENDY, { file_id, title: "Business continuity plan 2026", doc_type: "policy", replaces: old.id });
     expect(card).toMatchObject({ ok: true, says: 'Add "Business Continuity Plan 2026.txt" (1 KB) to the library as "Business continuity plan 2026" (Policy or plan), unreviewed, replacing "Business continuity plan"' });
-    expect(said(await mintCard(db, LIBRARY, WENDY, { file_id, replaces: "no-such-document" }))).toBe("The document it replaces isn't in the library any more.");
+    expect(said(await mintCard(db, LIBRARY, WENDY, { file_id, replaces: "no-such-document" }))).toBe("The document it replaces is not in the library any more.");
     expect(await runAction(LIBRARY, WENDY, { file_id, doc_type: "policy", replaces: old.id }, { db })).toMatchObject({ ok: true, message: "Added. “Business continuity plan” is marked replaced by it." });
   });
 
@@ -192,7 +192,7 @@ describe("adding attached files to an RFP's Files and checks (package_add_files)
     expect(temp.chain).toEqual([[db, gateway, rfp_id, "files_added"]]);
   });
 
-  it("is refused for a file that isn't the person's own, on the card and at the press, adding none of them", async () => {
+  it("is refused for a file that is not the person's own, on the card and at the press, adding none of them", async () => {
     const rfp_id = rfp();
     const mine = attach("wendy.one", "mine.txt", "mine");
     const theirs = attach("will.two", "theirs.txt", "theirs");
@@ -264,7 +264,7 @@ describe("adding a submitted proposal (library_add_proposal, D-254)", () => {
     expect(fs.existsSync(path.join(temp.proposals, `${kept}.docx`))).toBe(true);
   });
 
-  it("is refused for a file that isn't a Word response, and for another person's file, before anything is kept", async () => {
+  it("is refused for a file that is not a Word response, and for another person's file, before anything is kept", async () => {
     expect(said(await mintCard(db, PROPOSAL, WENDY, { file_id: attach("wendy.one", "proposal.pdf", "%PDF"), buyer: "Denver Health" }))).toMatch(/\.docx/);
     const theirs = attach("will.two", "theirs.docx", await response());
     for (const r of [await mintCard(db, PROPOSAL, WENDY, { file_id: theirs, buyer: "Denver Health" }), await runAction(PROPOSAL, WENDY, { file_id: theirs, buyer: "Denver Health" }, { db })]) expect(said(r)).toBe(missing);
@@ -294,8 +294,8 @@ describe("uploading the library's edited copy (library_upload_copy)", () => {
     expect(db.select().from(content_items).get()).toMatchObject({ content_text_or_reference: "Mail, phone and online." });
   });
 
-  it("is refused for a file that isn't a Word copy from the app, and for another person's file, before anything is kept", async () => {
-    expect(said(await mintCard(db, LIBRARY_COPY, WENDY, { file_id: attach("wendy.one", "notes.txt", "notes") }))).toBe("That file isn't a Word document (.docx).");
+  it("is refused for a file that is not a Word copy from the app, and for another person's file, before anything is kept", async () => {
+    expect(said(await mintCard(db, LIBRARY_COPY, WENDY, { file_id: attach("wendy.one", "notes.txt", "notes") }))).toBe("That file is not a Word document (.docx).");
     const plain = attach("wendy.one", "retyped.docx", await plainDocx());
     expect(said(await mintCard(db, LIBRARY_COPY, WENDY, { file_id: plain }))).toBe(NO_MARKERS);
     expect(said(await runAction(LIBRARY_COPY, WENDY, { file_id: plain }, { db }))).toBe(NO_MARKERS);
@@ -359,7 +359,7 @@ describe("importing attached emails into Intake (intake_import_emails)", () => {
 
   it("takes .eml files only, and only the person's own", async () => {
     const pdf = attach("wendy.one", "Notice.pdf", "%PDF notice");
-    expect(said(await mintCard(db, EMAILS, WENDY, { file_ids: [pdf], source_channel: "shared_mailbox" }))).toBe('"Notice.pdf" isn\'t an email file. Import emails takes .eml files.');
+    expect(said(await mintCard(db, EMAILS, WENDY, { file_ids: [pdf], source_channel: "shared_mailbox" }))).toBe('"Notice.pdf" is not an email file. Import emails takes .eml files.');
     const theirs = attach("will.two", "theirs.eml", NOTICE);
     for (const r of [await mintCard(db, EMAILS, WENDY, { file_ids: [theirs], source_channel: "aggregator_email" }), await runAction(EMAILS, WENDY, { file_ids: [theirs], source_channel: "aggregator_email" }, { db, gateway })]) expect(said(r)).toBe(missing);
     expect(db.select().from(intake_events).all()).toEqual([]);
@@ -388,7 +388,7 @@ describe("adding an attached file to a person's page (person_add_file)", () => {
 
   it("is refused for someone not on People, someone who has left, and another person's file", async () => {
     const file_id = attach("sam.admin", "bio.txt", "A bio.");
-    expect(said(await mintCard(db, PERSON_FILE, SAM, { file_id, person_id: "no-such-person", doc_type: "bio" }))).toBe("That person isn't on People.");
+    expect(said(await mintCard(db, PERSON_FILE, SAM, { file_id, person_id: "no-such-person", doc_type: "bio" }))).toBe("That person is not on People.");
     const person_id = xena();
     db.insert(domain_owners).values({ person_id, domain: "information_security", subdomain: "Controls", role_type: "primary", effective_from: "2026-01-01T00:00:00Z", effective_to: "2026-10-01T00:00:00Z" }).run();
     expect(said(await mintCard(db, PERSON_FILE, SAM, { file_id, person_id, doc_type: "bio" }))).toBe("Xena Patel is marked as left, so no file is added for them.");

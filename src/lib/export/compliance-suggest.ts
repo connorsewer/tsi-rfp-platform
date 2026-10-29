@@ -90,7 +90,7 @@ export function placementState(db: Db, rfp_id: string): PlacementState {
     none: (meta?.checked ?? []).filter((id) => ids.has(id) && !placed.has(id)),
     running: isJobLive(job),
     last_at: last?.event_at ?? null,
-    failed: job?.status === "failed" && (!last || job.created_at > last.event_at) ? (job.error ?? "The suggestions didn't finish.") : null,
+    failed: job?.status === "failed" && (!last || job.created_at > last.event_at) ? (job.error ?? "The suggestions did not finish.") : null,
     open: open.length,
   };
 }
@@ -112,7 +112,7 @@ export async function suggestPlacements(db: Db, gateway: Pick<AiGateway, "genera
       },
       { rfp_id, correlation_id },
     );
-    if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The suggestions couldn't be made safely.");
+    if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The suggestions could not be made safely.");
     ai_run_id = run.ai_run_id;
     const byRef = new Map(open.map((r) => [r.ref.toLowerCase(), r]));
     const places = new Set([...answers.map((a) => `answer ${a.label}`.toLowerCase()), ...documents.filter((d) => d.provided).map((d) => d.name.toLowerCase())]);

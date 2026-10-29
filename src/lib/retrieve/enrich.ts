@@ -225,7 +225,7 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
     spend_usd: 0,
     stopped: null,
   };
-  say(`${todo.length} items to enrich (${report.already_done} already done), caps $${maxUsd} and ${maxJudge} Jev calls`);
+  say(`${todo.length} items to enrich (${report.already_done} already done), caps $${maxUsd} and ${maxJudge} the fact checker calls`);
 
   let next = 0;
   const stop = (why: NonNullable<EnrichReport["stopped"]>) => {
@@ -371,7 +371,7 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
         if (error?.name === "SpendCeilingError") return stop("spend_ceiling");
         report.failed.push({ id: item.content_item_id, title: item.title.slice(0, 80), error: (error?.message ?? String(err)).slice(0, 200) });
       }
-      if ((report.done + report.failed.length) % 50 === 0) say(`${report.done} enriched, $${report.spend_usd.toFixed(3)} spent, ${report.judge_calls} Jev calls`);
+      if ((report.done + report.failed.length) % 50 === 0) say(`${report.done} enriched, $${report.spend_usd.toFixed(3)} spent, ${report.judge_calls} the fact checker calls`);
     }
   }
   await Promise.all(Array.from({ length: Math.max(1, opts.concurrency ?? 8) }, worker));

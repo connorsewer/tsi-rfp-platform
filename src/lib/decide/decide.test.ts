@@ -143,7 +143,7 @@ describe("recordBidDecision", () => {
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.lifecycle_state).toBe("decision_pending");
   });
 
-  it("refuses a pursue until the Triage checks are on the record; a no-pursue doesn't wait (D-151)", async () => {
+  it("refuses a pursue until the Triage checks are on the record; a no-pursue does not wait (D-151)", async () => {
     const { db, rfp_id } = setup("analysis_in_progress", { triage: false });
     const gateway = createDecideStubGateway({ outputs: { "AI-TASK-006": pursuePackage() }, scores: { eligibility: 4, attractiveness: 4, delivery_feasibility: 4 } });
     await generateDecisionPackage(db, gateway, rfp_id, "c1");
@@ -531,7 +531,7 @@ describe("confirm tier and plan (AI plan 3.5)", () => {
 
   it("refuses before a plan is drafted, and without the person confirming", async () => {
     const { db, rfp_id, gateway } = await drafted();
-    expect(() => confirmTierAndPlan(db, { rfp_id, tier: "standard", confirmed_by: "nikki.parker" })).toThrow(/isn't drafted yet/);
+    expect(() => confirmTierAndPlan(db, { rfp_id, tier: "standard", confirmed_by: "nikki.parker" })).toThrow(/is not drafted yet/);
     await generatePlan(db, gateway, rfp_id, "c2");
     expect(() => confirmTierAndPlan(db, { rfp_id, tier: "standard", confirmed_by: " " })).toThrow(/person confirming/);
   });

@@ -97,10 +97,10 @@ describe("a graphic in an answer", () => {
     expect(exhibitsOf(s.db, s.rfp_id)[0]).toMatchObject({ in_answers: [expect.objectContaining({ requirement_id: s.security.requirement_id })] });
   });
 
-  it("refuses what isn't a picture, a File upload row, and a graphic already in the answer", () => {
+  it("refuses what is not a picture, a File upload row, and a graphic already in the answer", () => {
     const s = setup();
     const pdf = s.add("Audit.pdf", PDF);
-    expect(putFigure(s.db, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, exhibit_id: pdf, after: null, actor_id: "joanna.neal" })).toMatchObject({ ok: false, message: expect.stringContaining("isn't a picture") });
+    expect(putFigure(s.db, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, exhibit_id: pdf, after: null, actor_id: "joanna.neal" })).toMatchObject({ ok: false, message: expect.stringContaining("is not a picture") });
     expect(putFigure(s.db, { rfp_id: s.rfp_id, requirement_id: s.audit.requirement_id, exhibit_id: s.chart, after: null, actor_id: "joanna.neal" })).toMatchObject({ ok: false, message: expect.stringContaining("takes a file") });
     put(s);
     expect(put(s)).toMatchObject({ ok: false, message: expect.stringContaining("already in") });

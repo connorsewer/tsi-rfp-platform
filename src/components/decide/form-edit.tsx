@@ -85,7 +85,7 @@ export function FormEdit({
           >
             <DialogHeader>
               <DialogTitle>Correct this form</DialogTitle>
-              <DialogDescription>Recorded under your name. Sorting the forms again won&rsquo;t change it back.</DialogDescription>
+              <DialogDescription>Recorded under your name. Sorting the forms again will not change it back.</DialogDescription>
             </DialogHeader>
             <FormField label="Name">
               <Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} autoComplete="off" />

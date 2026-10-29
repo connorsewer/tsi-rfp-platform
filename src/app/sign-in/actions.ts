@@ -54,7 +54,7 @@ export async function firstAdminAction(_: SignInState, fd: FormData): Promise<Si
   if (!key) return { message: "Set ADMIN_PASSWORD on the server first. It proves you may set up sign-in.", values };
   if (!passwordMatches(text(fd, "key"), key)) {
     await missed();
-    return { message: `That isn't the ${process.env.ADMIN_PASSWORD ? "admin" : "site"} password.`, values };
+    return { message: `That is not the ${process.env.ADMIN_PASSWORD ? "admin" : "site"} password.`, values };
   }
   const r = firstSuperAdmin(getDb(), { name: text(fd, "name"), email: text(fd, "email"), password: text(fd, "password") });
   if (!r.ok || !r.session) return { message: r.message, values };
@@ -64,7 +64,7 @@ export async function firstAdminAction(_: SignInState, fd: FormData): Promise<Si
 
 export async function acceptInviteAction(_: SignInState, fd: FormData): Promise<SignInState> {
   const password = text(fd, "password");
-  if (password !== text(fd, "confirm")) return { message: "The two passwords don't match." };
+  if (password !== text(fd, "confirm")) return { message: "The two passwords do not match." };
   const r = acceptInvite(getDb(), { token: text(fd, "token"), password });
   if (!r.ok || !r.session) return { message: r.message };
   await setSession(r.session);

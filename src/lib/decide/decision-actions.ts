@@ -145,7 +145,7 @@ export const DECISION_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "reversed",
-    input: z.object({ rfp_id, note: note.describe("The note, in the person's own words: what they know about this bid that the RFP doesn't say.") }),
+    input: z.object({ rfp_id, note: note.describe("The note, in the person's own words: what they know about this bid that the RFP does not say.") }),
     editable: ["note"],
     preview: (i, { db }) => ({
       says: `Add a note for the decision package: “${i.note}”`,

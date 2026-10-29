@@ -394,7 +394,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · due ${shortDate(rfp.submission_deadline!)}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `It was due ${shortDate(rfp.submission_deadline!)}, and the app still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Record what happened, and its fields, gates and answers stop asking for work.`,
+        evidenceSummary: `It was due ${shortDate(rfp.submission_deadline!)}, and Signet still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Record what happened, and its fields, gates and answers stop asking for work.`,
         href: `${root}/submission`,
         stage: "Submit",
         formKind: "past_deadline",
@@ -446,7 +446,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         dueAt: next?.planned_at ?? null,
         dueLabel: null,
         evidenceSummary:
-          `${read} ${missing === open.length ? `These ${count(open.length, "field")} weren't stated there.` : `${parts.join(", ")} after reading it.`}` +
+          `${read} ${missing === open.length ? `These ${count(open.length, "field")} were not stated there.` : `${parts.join(", ")} after reading it.`}` +
           (critical.length ? ` ${critical.map((f, i) => (i ? lowerFirst(fieldLabel(f.field_name)) : fieldLabel(f.field_name))).join(" and ")} ${critical.length === 1 ? "is a date" : "are dates"} the plan depends on.` : "") +
           (found ? " Dates found in the package are filled in for you to check; Today reminds you of a date once someone confirms it." : "") +
           " Leave a field empty to keep it open.",
@@ -553,7 +553,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     const rfpMilestones = milestones.filter((m) => m.rfp_id === rfp.rfp_id);
     const drafting = jobFor(rfp.rfp_id, "plan");
     const planLine = (first: (typeof rfpMilestones)[number] | undefined) =>
-      drafting ? "The plan is being drafted for it." : first ? `The plan has ${count(rfpMilestones.length, "milestone")}, starting with ${lowerFirst(first.title)} on ${shortDate(first.planned_at)}.` : "The plan isn't drafted yet.";
+      drafting ? "The plan is being drafted for it." : first ? `The plan has ${count(rfpMilestones.length, "milestone")}, starting with ${lowerFirst(first.title)} on ${shortDate(first.planned_at)}.` : "The plan is not drafted yet.";
     if (decision && (decision.decision === "pursue" || decision.decision === "conditional_pursue") && !tier && rfp.lifecycle_state === "pursue_approved") {
       drafts.push({
         ...base,
@@ -583,7 +583,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · ${rfp.support_tier ? `${label(rfp.support_tier).toLowerCase()} tier` : count(rfpMilestones.length, "milestone")}`,
         dueAt: first?.planned_at ?? blockerDue,
         dueLabel: null,
-        evidenceSummary: `${planLine(first)} It isn't the plan of record until a person confirms it.`,
+        evidenceSummary: `${planLine(first)} It is not the plan of record until a person confirms it.`,
         href: `${root}/plan#confirm-h`,
         stage: "Plan & assign",
         formKind: "stage_form",
@@ -766,7 +766,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         evidenceSummary:
           `${actorName(item.owner_approved_by ?? ev.actor_id, roster)} approved ${ref} over ${over}: ${what}.` +
           (reason ? ` Reason given: "${reason}"` : "") +
-          (hard.length ? "" : " The checks haven't run on this version yet.") +
+          (hard.length ? "" : " The checks have not run on this version yet.") +
           " Recheck the answer before it goes into an export.",
         href: `${root}/drafting?requirement=${item.requirement_id}`,
         stage: "Draft › Answers",
@@ -973,7 +973,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · ${count(checks.open.length, "check")} before ${STAGE_GATE[checks.stage]}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `Before ${STAGE_GATE[checks.stage]}, confirm each of these with what you found: ${checks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.${checks.checks.some((c) => c.not_applicable) ? " The portal checks don't apply: this isn't submitted through a portal." : ""}`,
+        evidenceSummary: `Before ${STAGE_GATE[checks.stage]}, confirm each of these with what you found: ${checks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.${checks.checks.some((c) => c.not_applicable) ? " The portal checks do not apply: this is not submitted through a portal." : ""}`,
         href: checks.stage === "submit" ? `${root}/submission#s-ready` : `${root}/review/final-qa`,
         stage: checks.stage === "submit" ? "Submit › Checklist" : "Review › Final QA",
         formKind: "stage_checks",
@@ -1216,7 +1216,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `Intake · routed ${r.reviewed_at ? shortDate(r.reviewed_at) : ""}`.trim(),
         dueAt: link?.due_at ?? r.reviewed_at,
         evidenceSummary: link
-          ? `${route.person} hasn't answered${link.state === "expired" ? " and the link has expired" : " by the date asked"}. Send a new link, ask them directly, or decide it yourself.`
+          ? `${route.person} has not answered${link.state === "expired" ? " and the link has expired" : " by the date asked"}. Send a new link, ask them directly, or decide it yourself.`
           : `Routed to ${route.person}, but no link went to them. Make a link and note to send, or decide it yourself.`,
         priority: "milestone_delay",
         mine: true,
@@ -1688,7 +1688,7 @@ function libraryReview(db: Db, viewer: Viewer): Draft | null {
       dueAt: target,
       dueLabel: "Weekly",
       group: "anytime",
-      evidenceSummary: `${count(sent, "library item")} you own went out in sent proposals but ${sent === 1 ? "hasn't" : "haven't"} been confirmed. Each shows the bids it went out in, so confirming takes one decision.`,
+      evidenceSummary: `${count(sent, "library item")} you own went out in sent proposals but ${sent === 1 ? "has not" : "have not"} been confirmed. Each shows the bids it went out in, so confirming takes one decision.`,
       href: `/content/review?v=sent&owner=${encodeURIComponent(viewer.ids[0])}`,
       stage: "Library › To review",
       formKind: "library_review",
@@ -1804,7 +1804,7 @@ function expertVerdictsAct(db: Db, viewer: Viewer): Draft | null {
     dueAt: null,
     dueLabel: null,
     group: "anytime",
-    evidenceSummary: `${items.length === 1 ? `${first.reviewer} ${VERDICT_WORDS[first.action]}` : `Experts reviewed ${items.length} library entries`} through a review link. A review link doesn't change trust by itself: the entry's owner records the decision, with the expert's verdict filled in.`,
+    evidenceSummary: `${items.length === 1 ? `${first.reviewer} ${VERDICT_WORDS[first.action]}` : `Experts reviewed ${items.length} library entries`} through a review link. A review link does not change trust by itself: the entry's owner records the decision, with the expert's verdict filled in.`,
     href: `/content/${first.content_item_id}?decide=1`,
     stage: "Library",
     formKind: "link",

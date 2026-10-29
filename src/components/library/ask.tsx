@@ -18,19 +18,17 @@ import { Card } from "@/components/tsi/card";
 /** The question box. A plain GET, so a search has a link and Back works. */
 export function AskForm({ initial }: { initial: string }) {
   return (
-    <Form action="/content/search" className="flex gap-2" role="search">
-      <Input
-        name="q"
-        defaultValue={initial}
-        autoFocus={!initial}
-        aria-label="Question"
-        placeholder="The buyer's question, in their words"
-        className="flex-1"
-      />
-      <Button type="submit">
-        <Search aria-hidden />
-        Draft answer
-      </Button>
+    <Form action="/content/search" className="flex flex-col gap-1.5" role="search">
+      <label htmlFor="library-question" className="text-table">
+        The buyer&rsquo;s question
+      </label>
+      <div className="flex gap-2">
+        <Input id="library-question" name="q" defaultValue={initial} autoFocus={!initial} placeholder="How do you protect data at rest?" className="flex-1" />
+        <Button type="submit">
+          <Search aria-hidden />
+          Find entries
+        </Button>
+      </div>
     </Form>
   );
 }
@@ -72,7 +70,7 @@ export function ComposeAnswer({
     return (
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={run} pending={pending}>
-          Write a suggested answer
+          Draft an answer from these
         </Button>
         <span className="text-meta text-muted-foreground">
           {estimate !== null ? `About ${usdFine(estimate)}. ` : ""}Written from these {ids.length} entries only, and not saved.
@@ -130,7 +128,7 @@ export function ComposeAnswer({
       </p>
       {answer.open_questions.length > 0 && (
         <div className="text-table text-muted-foreground">
-          <p>The entries don&rsquo;t say:</p>
+          <p>The entries do not say:</p>
           <ul className="list-disc pl-4">
             {answer.open_questions.map((q) => (
               <li key={q}>{q}</li>

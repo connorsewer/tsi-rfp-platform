@@ -29,7 +29,7 @@ export function setEntryTags(db: Db, input: { content_item_id: string; field: Ta
   const before = input.field === "topic" ? item.domain_tags : item.line_of_business_tags;
   const want = [...new Set(input.values)];
   const unknown = want.find((v) => !TAG_VALUES[input.field].includes(v));
-  if (unknown) return { ok: false, message: `"${unknown}" isn't one of the ${input.field === "topic" ? "topics" : "lines of business"}.` };
+  if (unknown) return { ok: false, message: `"${unknown}" is not one of the ${input.field === "topic" ? "topics" : "lines of business"}.` };
   const add = want.filter((v) => !before.includes(v));
   const remove = before.filter((v) => !want.includes(v));
   if (!add.length && !remove.length) return { ok: false, message: "Nothing changed." };

@@ -139,7 +139,7 @@ const drafted = (d: Answer | undefined): d is Answer => !!d && d.status !== "not
 /** The writer hands a section to review. It needs at least one drafted answer; the rest can still be open. */
 export function markSectionReady(db: Db, input: { rfp_id: string; section_id: string; actor_id: string; via?: "ask" }): SectionResult {
   const section = outlineSections(db, input.rfp_id).find((s) => s.section_id === input.section_id);
-  if (!section) return { ok: false, message: "That section isn't in this RFP's outline any more." };
+  if (!section) return { ok: false, message: "That section is not in this RFP's outline any more." };
   const name = sectionName(section);
   if (readySections(db, input.rfp_id).has(section.section_id)) return { ok: false, message: `${name.charAt(0).toUpperCase()}${name.slice(1)} is already marked ready.` };
   const latest = latestVersions(db, input.rfp_id, section.question_ids);
@@ -199,7 +199,7 @@ export const reverseSectionEvent: Reverser = (db, e, by) => {
 export function reopenSection(db: Db, input: { rfp_id: string; section_id: string; actor_id: string; reason?: string; via?: "ask" }): SectionResult {
   const section = outlineSections(db, input.rfp_id).find((s) => s.section_id === input.section_id);
   const name = section ? sectionName(section) : "this section";
-  if (!readySections(db, input.rfp_id).has(input.section_id)) return { ok: false, message: `${name.charAt(0).toUpperCase()}${name.slice(1)} isn't marked ready.` };
+  if (!readySections(db, input.rfp_id).has(input.section_id)) return { ok: false, message: `${name.charAt(0).toUpperCase()}${name.slice(1)} is not marked ready.` };
   recordEvent(db, {
     correlation_id: `section-${input.section_id}`,
     rfp_id: input.rfp_id,
@@ -229,7 +229,7 @@ const capital = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 /** What marking a section ready would do: the answers it would hand over, and what is still open. */
 export function markReadyPreview(db: Db, input: { rfp_id: string; section_id: string }): ActionPreview | ActionRefusal {
   const section = outlineSections(db, input.rfp_id).find((s) => s.section_id === input.section_id);
-  if (!section) return refuse("invalid_input", "That section isn't in this RFP's outline. Read the Document again for its id.");
+  if (!section) return refuse("invalid_input", "That section is not in this RFP's outline. Read the Document again for its id.");
   const name = named(section);
   if (readySections(db, input.rfp_id).has(section.section_id)) return refuse("invalid_input", `${capital(name)} is already marked ready.`);
   const latest = latestVersions(db, input.rfp_id, section.question_ids);
@@ -249,7 +249,7 @@ export function reopenPreview(db: Db, input: { rfp_id: string; section_id: strin
   const section = outlineSections(db, input.rfp_id).find((s) => s.section_id === input.section_id);
   const name = section ? named(section) : "this section";
   const ready = readySections(db, input.rfp_id).get(input.section_id);
-  if (!ready) return refuse("invalid_input", `${capital(name)} isn't marked ready.`);
+  if (!ready) return refuse("invalid_input", `${capital(name)} is not marked ready.`);
   const reason = input.reason?.trim();
   return {
     says: `Reopen ${name}${reason ? `, asking for: ${reason}` : ""}`,

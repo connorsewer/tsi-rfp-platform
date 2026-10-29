@@ -142,10 +142,10 @@ export type MadeRouteLink = { ok: true; request: ReviewRequestRow; path: string;
 export function createRouteLink(db: Db, input: { intake_event_id: string; requested_by: string; now?: Date }): MadeRouteLink {
   const now = input.now ?? new Date();
   const routed = routedTo(db, input.intake_event_id);
-  if (!routed) return { ok: false, message: "This item isn't routed to anyone. Route it first." };
+  if (!routed) return { ok: false, message: "This item is not routed to anyone. Route it first." };
   const brief = routeBrief(db, input.intake_event_id);
   const person = db.select().from(people).where(eq(people.person_id, routed.person_id)).get();
-  if (!brief || !person) return { ok: false, message: "That person isn't on the list any more." };
+  if (!brief || !person) return { ok: false, message: "That person is not on the list any more." };
   for (const open of db
     .select()
     .from(review_requests)
@@ -230,14 +230,14 @@ export type RouteAnswerResult = { ok: true; message: string; request: ReviewRequ
 export function recordRouteAnswer(db: Db, input: { token: string; answer: string; note?: string; now?: Date }): RouteAnswerResult {
   const now = input.now ?? new Date();
   const link = resolveReviewLink(db, input.token, now);
-  if (link.state === "unknown" || link.request.target_type !== "intake_event") return { ok: false, message: "This link doesn't match an open request. Ask the person who sent it." };
+  if (link.state === "unknown" || link.request.target_type !== "intake_event") return { ok: false, message: "This link does not match an open request. Ask the person who sent it." };
   if (link.state === "revoked") return { ok: false, message: "This link was replaced or withdrawn. Ask the person who sent it for the newest one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "Your answer is already recorded." };
   const answer = input.answer as RouteAnswer;
   if (!(ROUTE_ANSWER as readonly string[]).includes(answer)) return { ok: false, message: "Choose pursue, pass, or someone else." };
   const note = input.note?.trim() ?? "";
-  if (answer !== "pursue" && !note) return { ok: false, message: answer === "pass" ? "Say why, in a sentence. It goes back with your answer." : "Say who should look, or why it isn't yours." };
+  if (answer !== "pursue" && !note) return { ok: false, message: answer === "pass" ? "Say why, in a sentence. It goes back with your answer." : "Say who should look, or why it is not yours." };
   const request = link.request;
   const done = db
     .update(review_requests)

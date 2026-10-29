@@ -50,7 +50,7 @@ export function attachLibraryDocument(
   if (!a) return { ok: false, message: "That artifact is gone. Reload and try again." };
   if (!input.actor_id) return { ok: false, message: "Attaching a file needs a named person." };
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
-  if (!item || item.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "That file isn't in the library any more." };
+  if (!item || item.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "That file is not in the library any more." };
   const doc = libraryDocuments(db).find((d) => d.content_item_id === input.content_item_id)!;
   const state = docState(doc, now.toISOString().slice(0, 10));
   if (state === "replaced") return { ok: false, message: `${doc.title} has been replaced by a newer version. Attach the current one.` };
@@ -102,7 +102,7 @@ export function markArtifactProvided(
 export function clearArtifact(db: Db, input: { rfp_id: string; required_artifact_id: string; actor_id: string }): ArtifactActResult {
   const a = artifactFor(db, input.rfp_id, input.required_artifact_id);
   if (!a) return { ok: false, message: "That artifact is gone. Reload and try again." };
-  if (!a.provided) return { ok: false, message: `Nothing changed: ${a.name} isn't marked provided.` };
+  if (!a.provided) return { ok: false, message: `Nothing changed: ${a.name} is not marked provided.` };
   const after: ProvidedState = { provided: false, content_item_id: null, provided_by: null, provided_at: null };
   db.update(required_artifacts).set(after).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
   recordEvent(db, {

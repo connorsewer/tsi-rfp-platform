@@ -32,7 +32,7 @@ export function awayLine(e: Pick<AskEnded, "ended" | "title">): string | null {
     case "paused":
       return `Paused: ${e.title}`;
     case "didnt_finish":
-      return `Didn't finish: ${e.title}`;
+      return `Did not finish: ${e.title}`;
     case "stopped":
       return null;
   }

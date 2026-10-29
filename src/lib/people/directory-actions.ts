@@ -59,7 +59,7 @@ export const DIRECTORY_ACTIONS = {
       const p = personRow(db, i.person_id);
       if (!p) return refusal("person_missing");
       const until = i.until?.trim() || null;
-      if ((p.away_until ?? null) === until) return nope(until ? `${p.name} is already away through then.` : `${p.name} isn't marked away.`);
+      if ((p.away_until ?? null) === until) return nope(until ? `${p.name} is already away through then.` : `${p.name} is not marked away.`);
       return { says: until ? `Mark ${p.name} away through ${until}` : `Mark ${p.name} back`, versions: { [`people:${p.person_id}`]: digest(p.away_until) } };
     },
     run: (i, { db, principal }): Said => setAway(db, { person_id: i.person_id, until: i.until?.trim() || null, actor_id: principal.actor_id }),

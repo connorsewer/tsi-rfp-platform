@@ -158,7 +158,7 @@ export function FieldsView({
               confirmed in its own row. */}
           {missing > 0 && !missingOpen && (
             <Button onClick={() => setShowMissing(true)}>
-              Fill the missing ones
+              Show the {missing} missing fields
             </Button>
           )}
         </div>

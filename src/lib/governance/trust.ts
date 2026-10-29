@@ -30,7 +30,7 @@ export function trustFlags(db: Db, response_item: typeof response_items.$inferSe
         claim_text: reply?.title ?? "Expert reply",
         source_id: content_item_id,
         detail: reply
-          ? `Not approved: ${reply.title} isn't in the library yet. Its owner reviews it once it's added from the Library Inbox.`
+          ? `Not approved: ${reply.title} is not in the library yet. Its owner reviews it once it's added from the Library Inbox.`
           : "The cited expert reply was changed or removed, so it cannot be read.",
       };
     }

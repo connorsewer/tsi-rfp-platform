@@ -175,7 +175,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           : qa.state === "in_qa"
             ? `Final QA started${qa.started_by ? ` by ${qa.started_by}` : ""}. It needs a sign-off.`
             : qa.state === "ready"
-              ? "Every question is approved. Final QA hasn't started."
+              ? "Every question is approved. Final QA has not started."
               : `Final QA cannot start yet. ${qa.reason}`,
     },
     {
@@ -199,7 +199,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
         artifacts.length === 0
           ? noneConfirmed
             ? `${actorName(noneConfirmed.actor_id)} checked the solicitation: none are required.${noneConfirmed.reason ? ` ${noneConfirmed.reason}` : ""}`
-            : "Extraction found no forms or exhibits, which may mean it missed them. Check the solicitation and confirm none are required."
+            : "When Signet read the RFP, it found no forms or exhibits. It may have missed them. Check the solicitation and confirm none are required."
           : [
               missingArtifacts.length ? `Still missing: ${missingArtifacts.map((a) => a.name).join(", ")}.` : "",
               outdatedArtifacts.length
@@ -225,7 +225,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
         ? "No submission deadline is on this RFP. Add it in the RFP's details."
         : dueBy
           ? `Due ${dueWords}, confirmed by ${actorName(dueBy.by)}.`
-          : `Due ${dueWords}, from the package read or the CRM, and nobody has confirmed it. Check it against the RFP and any addenda, then confirm it.`,
+          : `Due ${dueWords}, from the RFP files or the CRM, and nobody has confirmed it. Check it against the RFP and any addenda, then confirm it.`,
     },
     {
       key: "compliance_matrix",
@@ -285,7 +285,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       const parts = [
         m.notes_open ? `${m.notes_open === 1 ? "1 row needs" : `${m.notes_open} rows need`} approved notes` : null,
         unset ? `${unset === 1 ? "1 row has" : `${unset} rows have`} no Comply` : null,
-        m.stale_yes ? `${m.stale_yes === 1 ? "1 row says" : `${m.stale_yes} rows say`} Yes although ${m.stale_yes === 1 ? "its gate isn't" : "their gates aren't"} met` : null,
+        m.stale_yes ? `${m.stale_yes === 1 ? "1 row says" : `${m.stale_yes} rows say`} Yes although ${m.stale_yes === 1 ? "its gate is not" : "their gates are not"} met` : null,
       ].filter(Boolean);
       return [
         {
@@ -679,7 +679,7 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
   if (!input.resolved_by.trim()) return { ok: false, error: "Name the person resolving the mismatch." };
   const reason = input.reason.trim();
   if (!reason) return { ok: false, error: "Say why this is the final outcome. Both sources stay on the record." };
-  if (input.final_outcome === "unknown") return { ok: false, error: "Choose an outcome. Unknown doesn't resolve anything." };
+  if (input.final_outcome === "unknown") return { ok: false, error: "Choose an outcome. Unknown does not resolve anything." };
 
   const row = db
     .update(outcome_records)

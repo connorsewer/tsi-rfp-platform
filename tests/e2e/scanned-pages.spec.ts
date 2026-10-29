@@ -81,7 +81,7 @@ test("the list can't be confirmed while words are unchecked, and says so", async
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
   await page.getByRole("button", { name: /^Confirm \d+ rows$/ }).click();
-  await expect(page.getByText(/the words of \d+ rows? haven't been checked against the scan/)).toBeVisible();
+  await expect(page.getByText(/the words of \d+ rows? have not been checked against the scan/)).toBeVisible();
 });
 
 for (const width of [1280, 390]) {

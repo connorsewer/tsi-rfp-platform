@@ -166,7 +166,7 @@ export const reverseMoved: Reverser = (db, e, by): Reversal => {
   const m = (e.metadata ?? {}) as Record<string, unknown>;
   const ordinals = changes<Change>(m.ordinals, isNumber);
   const levels = changes<LevelChange>(m.levels, (x) => x === null || isNumber(x));
-  if (!ordinals || !levels || typeof m.order !== "string") return { ok: false, why: "The record doesn't say where the rows were before, so they stay where they are now." };
+  if (!ordinals || !levels || typeof m.order !== "string") return { ok: false, why: "The record does not say where the rows were before, so they stay where they are now." };
   const now = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, e.rfp_id ?? "")).all().map((r) => [r.requirement_id, r] as const));
   const moved = orderPrint(db, e.rfp_id ?? "") !== m.order || ordinals.some(([id, , to]) => now.get(id)?.ordinal !== to) || levels.some(([id, , to]) => now.get(id)?.heading_level !== to);
   if (moved) return { ok: false, why: "The list has changed around those rows since, so they stay where they are now." };

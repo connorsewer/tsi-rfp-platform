@@ -55,7 +55,7 @@ function usageLimit(status: string, conditions: string | null): string | null {
     case "approved_with_conditions":
       return conditions ? `Use only if: ${conditions}` : "Use with the conditions in the latest review.";
     case "reference_only":
-      return "For background only. Drafting doesn't put it in answers.";
+      return "For background only. Drafting does not put it in answers.";
     case "opportunity_specific":
       return "Only for the RFP it was written for.";
     case "stale":
@@ -607,7 +607,7 @@ export function EntryNotices({
           ) : item.metadata?.superseded_by ? (
             "A newer version of this document is in the library."
           ) : (
-            "Replaced. The newer entry isn't linked yet."
+            "Replaced. The newer entry is not linked yet."
           )}
         </p>
       )}

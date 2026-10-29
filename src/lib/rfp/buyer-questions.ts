@@ -80,7 +80,7 @@ export function askBuyer(db: Db, input: { rfp_id: string; requirement_id?: strin
   if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()) return { ok: false, message: "That RFP is gone." };
   const requirement_id = input.requirement_id?.trim() || null;
   if (requirement_id && !db.select({ id: requirements.requirement_id }).from(requirements).where(and(eq(requirements.requirement_id, requirement_id), eq(requirements.rfp_id, input.rfp_id))).get())
-    return { ok: false, message: "That question isn't on this RFP." };
+    return { ok: false, message: "That question is not on this RFP." };
   const row = db.insert(buyer_questions).values({ rfp_id: input.rfp_id, requirement_id, question_text: text, asked_by: actor_id }).returning().get();
   // D-120: a kept suggestion names itself, so it leaves the suggested list.
   event(db, row, "drafted", actor_id, null, `buyer-q-${row.buyer_question_id}`, { ...(input.suggestion ? { suggestion: input.suggestion } : {}), ...(input.addendum_answer ? { addendum_answer: input.addendum_answer } : {}) });
@@ -149,7 +149,7 @@ export function recordBuyerAnswer(
   const file = package_item_id
     ? db.select().from(package_items).where(and(eq(package_items.package_item_id, package_item_id), eq(package_items.rfp_id, input.rfp_id))).get()
     : null;
-  if (package_item_id && !file) return { ok: false, message: "That file isn't in this RFP's package." };
+  if (package_item_id && !file) return { ok: false, message: "That file is not in this RFP's package." };
   const at = new Date().toISOString();
   // Answering an unsent draft means it went out some other way (a call, a pre-bid meeting): it counts as sent then.
   const row = db

@@ -28,7 +28,7 @@ type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 const REASONS = [
   { value: "withdrawn", label: "We withdrew" },
   { value: "cancelled", label: "The issuer cancelled it" },
-  { value: "duplicate", label: "It's a duplicate", hint: "It won't count as a bid." },
+  { value: "duplicate", label: "It's a duplicate", hint: "It will not count as a bid." },
 ] as const;
 
 /** D-145: what a super admin's Delete says goes with the RFP. */
@@ -217,7 +217,7 @@ export function RfpMoreMenu({
               ))}
             </RadioGroup>
             {why === "duplicate" && duplicates.length > 0 ? (
-              <FormField label="Keep this one instead" hint="Its CRM link moves over when this copy has one and the kept RFP doesn't.">
+              <FormField label="Keep this one instead" hint="Its CRM link moves over when this copy has one and the kept RFP does not.">
                 <ChoiceSelect
                   value={keep}
                   onValueChange={setKeep}

@@ -89,7 +89,7 @@ export function suggestionsState(db: Db, rfp_id: string, now = new Date()): Sugg
     open,
     running: isJobLive(job),
     last_at: last?.event_at ?? null,
-    failed: job?.status === "failed" && (!last || job.created_at > last.event_at) ? (job.error ?? "The suggestions didn't finish.") : null,
+    failed: job?.status === "failed" && (!last || job.created_at > last.event_at) ? (job.error ?? "The suggestions did not finish.") : null,
     can_suggest: !deadlinePassed(rfp?.due ?? null, now),
   };
 }
@@ -141,7 +141,7 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
     },
     { rfp_id, correlation_id },
   );
-  if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The suggestions couldn't be made safely.");
+  if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The suggestions could not be made safely.");
   const byLabel = new Map(reqs.map((r) => [r.label.toLowerCase(), r]));
   const suggestions: BuyerSuggestion[] = run.output.result.suggestions.map((s) => {
     const r = s.about ? byLabel.get(s.about.trim().toLowerCase()) : undefined;

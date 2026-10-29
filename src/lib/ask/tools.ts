@@ -185,7 +185,7 @@ export function askTools(ctx: ToolContext): ToolSet {
     inputSchema: z.object({ words: z.string().min(2).max(200).describe("What the person wants to do or find, in a few words: \"assign a writer\", \"key dates\".") }),
     execute: async ({ words }) => {
       const found = matchHelp(words, 3, true);
-      if (!found.length) return { ok: true as const, found: [], note: "The app's help doesn't cover that. Say you don't know where it is, and name only pages from the manual." };
+      if (!found.length) return { ok: true as const, found: [], note: "The app's help does not cover that. Say you do not know where it is, and name only pages from the manual." };
       return {
         ok: true as const,
         found: found.map((t) => ({
@@ -312,7 +312,7 @@ export function askTools(ctx: ToolContext): ToolSet {
       if (!rows.length)
         return file.text_extracted_at
           ? failed(from > 1 ? `The file ends before line ${from}.` : "This file has no text the app could read.", "Read the file's page, or tell the person to open the file.")
-          : failed("The app hasn't read this file's text yet.", "Say so, and point the person to the file on the Files and checks page.");
+          : failed("The app has not read this file's text yet.", "Say so, and point the person to the file on the Files and checks page.");
       const lines: Array<{ id: string; line: number; at: string; text: ReturnType<typeof outside>; scan?: string; cut?: string }> = [];
       const scans = scannedPages(ctx.db, file_id);
       let chars = 0;
@@ -333,7 +333,7 @@ export function askTools(ctx: ToolContext): ToolSet {
   // A Word copy is a link the person downloads themselves, never a file Ask builds or sends.
   const word_copy = tool({
     description:
-      "Give the person a link to download a Word copy of an RFP, as its Export menu does: the whole draft as it stands, to edit and upload back (draft); the approved answers for the buyer (approved); or the branded proposal (proposal). It builds and sends nothing; the panel shows the link, and the person's own click downloads it. Say what the copy holds; don't write the link yourself.",
+      "Give the person a link to download a Word copy of an RFP, as its Export menu does: the whole draft as it stands, to edit and upload back (draft); the approved answers for the buyer (approved); or the branded proposal (proposal). It builds and sends nothing; the panel shows the link, and the person's own click downloads it. Say what the copy holds; do not write the link yourself.",
     inputSchema: z.object({
       rfp_id: z.string().min(1).describe("The RFP's id, from an earlier result."),
       kind: z.enum(WORD_COPY_KINDS).describe("draft, approved or proposal."),

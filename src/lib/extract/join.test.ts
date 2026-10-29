@@ -41,7 +41,7 @@ describe("joinRows", () => {
     db.insert(response_items).values({ rfp_id, requirement_id: d.requirement_id, response_text: "None in five years." }).run();
     const join = (ids: string[]) => joinRows(db, { rfp_id, requirement_ids: ids, actor_id: "nikki.parker" }).message;
     expect(join([a.requirement_id, c.requirement_id])).toBe("Only rows next to each other in the list join. Choose a run with no gaps.");
-    expect(join([heading.requirement_id, a.requirement_id])).toBe("Headings aren't joined. Unpick the heading, or edit its words instead.");
+    expect(join([heading.requirement_id, a.requirement_id])).toBe("Headings are not joined. Unpick the heading, or edit its words instead.");
     expect(join([c.requirement_id, d.requirement_id])).toBe("7.2 cannot be joined in. It has a draft answer that depends on it.");
     expect(join([b.requirement_id])).toBe("Pick two or more rows to join.");
     expect(db.select().from(workflow_events).all()).toHaveLength(0);

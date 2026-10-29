@@ -199,12 +199,12 @@ export function TourOffer({ title, minutes, href }: { title: string; minutes: nu
   );
 }
 
-/** ⌘K "Practice on a sample RFP" when there's none yet, or "Start the practice over". */
+/** ⌘K "Practice on a sample RFP" when there's none yet, or "Start the practice again". */
 export function PracticeOffer({ again, minutes }: { again: boolean; minutes: number }) {
   return (
     <section aria-labelledby="practice-title" className="border-b border-border px-(--gutter) py-4">
       <h2 id="practice-title" className="text-body font-semibold">
-        {again ? "Start the practice over" : "Practice on a sample RFP"}
+        {again ? "Start the practice again" : "Practice on a sample RFP"}
       </h2>
       <p className="mt-1 text-table text-pretty text-muted-foreground">
         {again

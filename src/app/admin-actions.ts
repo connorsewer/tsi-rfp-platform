@@ -11,7 +11,7 @@ export async function unlockAdmin(password: string): Promise<{ ok: boolean; mess
   if (counters.failedSignIns.blocked(address)) return { ok: false, message: "Too many wrong passwords. Wait a few minutes, then try again." };
   if (!passwordMatches(password)) {
     counters.failedSignIns.hit(address);
-    return { ok: false, message: "That isn't the admin password." };
+    return { ok: false, message: "That is not the admin password." };
   }
   (await cookies()).set(ADMIN_COOKIE, adminToken(process.env.ADMIN_PASSWORD ?? ""), {
     httpOnly: true,

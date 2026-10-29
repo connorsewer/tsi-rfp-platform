@@ -321,7 +321,7 @@ export function AnswerList({
               className="px-(--gutter) py-6"
               title={EMPTY_FILTER[filter]}
               body={counts.todraft > 0 && filter !== "todraft" ? `${notDrafted(counts.todraft)}.` : undefined}
-              action={counts.todraft > 0 && filter !== "todraft" ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
+              action={counts.todraft > 0 && filter !== "todraft" ? <TextLink href={`${basePath}?filter=todraft`}>Show the answers not drafted</TextLink> : undefined}
             />
           )
         ) : virtual ? (

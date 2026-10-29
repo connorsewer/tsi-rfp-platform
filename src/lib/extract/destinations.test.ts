@@ -215,7 +215,7 @@ describe("readPlaces (D-248)", () => {
     await readPlaces(db, reading([PORTAL]), rfp_id, "c-1");
     const failed = await readPlaces(db, createExtractStubGateway({ outputs: { "AI-TASK-039": { status: "cannot_complete_safely", result: null, failure: { reason_code: "missing_source", summary: "Empty input." } } } }), rfp_id, "c-2");
     expect(failed.status).toBe("failed");
-    expect(failed.message).toMatch(/^The instructions weren't read/);
+    expect(failed.message).toMatch(/^The instructions were not read/);
     expect(of(db, rfp_id, h1.requirement_id).said).toBe(true);
     await readPlaces(db, reading([]), rfp_id, "c-3");
     expect(of(db, rfp_id, h1.requirement_id).said).toBe(false);

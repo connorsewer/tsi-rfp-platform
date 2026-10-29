@@ -57,7 +57,7 @@ export function ScannedWords({ text, scan, className }: { text: string; scan: Sc
 export function ScanLegend({ text, scan }: { text: string; scan: Scan }) {
   return (
     <p className="max-w-measure text-meta text-muted-foreground">
-      {scan.source === "picture" && scan.confidence != null ? `Read from a scan: ${bandLine(scan.confidence)}.` : "Read from a scan’s own text, which doesn’t say how well it matches the page."}
+      {scan.source === "picture" && scan.confidence != null ? `Read from a scan: ${bandLine(scan.confidence)}.` : "Read from a scan’s own text, which does not say how well it matches the page."}
       {hasHighlights(text, scan) ? " Highlighted words: check them against the page; every number is highlighted." : ""}
     </p>
   );
@@ -90,7 +90,7 @@ export function WordsCheck({ rfpId, row, confirm }: { rfpId: string; row: Requir
       </p>
     );
   }
-  if (!confirm) return <p className="text-meta text-muted-foreground">The words aren&rsquo;t checked against the page yet. Only writers check them.</p>;
+  if (!confirm) return <p className="text-meta text-muted-foreground">The words are not checked against the page yet. Only writers check them.</p>;
   const press = () => {
     const fd = new FormData();
     fd.set("requirement_ids", row.id);

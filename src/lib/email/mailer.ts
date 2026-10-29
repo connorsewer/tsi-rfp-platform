@@ -35,7 +35,7 @@ export function smtpMailer(env: Env = process.env): Mailer {
   return {
     configured,
     async send(mail) {
-      if (!configured()) return { ok: false, message: "Email isn't set up on the server." };
+      if (!configured()) return { ok: false, message: "Email is not set up on the server." };
       transport ??= createTransport(url!);
       try {
         const info = await transport.sendMail({ from, to: mail.to, subject: mail.subject, text: mail.text, ...(mail.replyTo ? { replyTo: mail.replyTo } : {}) });

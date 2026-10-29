@@ -76,7 +76,7 @@ export function useMailboxActs({
     startCheck(async () => {
       const next = await checkMailbox();
       if (!next.ok || !("lines" in next)) {
-        toast(source.ready ? (("message" in next ? next.message : undefined) ?? next.error ?? "The mailbox couldn't be read.") : `${source.detail}. It will read ${source.env.join(", ")}.`);
+        toast(source.ready ? (("message" in next ? next.message : undefined) ?? next.error ?? "The mailbox could not be read.") : `${source.detail}. It will read ${source.env.join(", ")}.`);
         return;
       }
       if (next.lines.length === 0) {

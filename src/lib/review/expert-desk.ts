@@ -135,7 +135,7 @@ export function makeExpertRequest(
         // The item's own token is never handed out: the person's link opens it.
         request = made.request;
       }
-      if (!request.rfp_id) throw new Error("This item isn't on an RFP.");
+      if (!request.rfp_id) throw new Error("This item is not on an RFP.");
       const existing = openDeskFor(db, request.rfp_id, input.reviewer_person_id);
       let desk: DeskRow;
       if (!existing) {

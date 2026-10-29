@@ -32,7 +32,7 @@ export type NotesResult = { ok: true; message: string } | { ok: false; message: 
 
 export function setDraftingNotes(db: Db, input: { rfp_id: string; notes: string; actor_id: string }): NotesResult {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
-  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  if (!rfp) return { ok: false, message: "That RFP does not exist." };
   if (isClosed(rfp.lifecycle_state)) return { ok: false, message: "This RFP is closed." };
   const notes = input.notes.replace(/\r\n/g, "\n").trim();
   if (notes.length > NOTES_CHARS) return { ok: false, message: `Keep the notes under ${NOTES_CHARS.toLocaleString("en-US")} characters.` };

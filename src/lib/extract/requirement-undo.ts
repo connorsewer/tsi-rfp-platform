@@ -33,7 +33,7 @@ const formNamed = (e: WorkflowEventRow, a?: Pick<Form, "name">) => `“${a?.name
 
 const stays = (name: string): Reversal => ({ ok: false, why: `${name} has changed since, so it stays as it is now.` });
 const gone = (name: string): Reversal => ({ ok: false, why: `${name} is no longer on the list, so there is nothing to put back.` });
-const unread = (name: string): Reversal => ({ ok: false, why: `The record doesn't say what ${name} was before, so it stays as it is now.` });
+const unread = (name: string): Reversal => ({ ok: false, why: `The record does not say what ${name} was before, so it stays as it is now.` });
 
 const requirementRow = (db: Db, id: string) => db.select().from(requirements).where(eq(requirements.requirement_id, id)).get();
 const formRow = (db: Db, id: string) => db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, id)).get();

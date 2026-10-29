@@ -49,8 +49,8 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
           variant="panel"
           icon={TriangleAlert}
           as="h1"
-          title={<>That didn&rsquo;t go through</>}
-          body={<span role="alert">Your role can see everything but not change it, so a change stops here. If you weren&rsquo;t changing anything, go back and try again.</span>}
+          title={<>That did not go through</>}
+          body={<span role="alert">Your role can see everything but not change it, so a change stops here. If you were not changing anything, go back and try again.</span>}
           action={
             <Button type="button" onClick={() => retry()}>
               Back to the page
@@ -67,7 +67,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
         variant="panel"
         icon={TriangleAlert}
         as="h1"
-        title={<>This page didn&rsquo;t load</>}
+        title={<>This page did not load</>}
         body={
           <span role="alert">Something went wrong on our side. Nothing you entered was lost. Try again; if it fails the same way, start from Today.</span>
         }
