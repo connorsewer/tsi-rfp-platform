@@ -76,7 +76,8 @@ function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; w
         <span className="text-meta text-pretty text-muted-foreground">{what}</span>
         {line}
       </span>
-      <span className="flex shrink-0 flex-wrap items-center gap-2">{children}</span>
+      {/* On a narrow pane the acts take their own line and wrap there, so a long label never pushes the last one off the page. */}
+      <span className="flex max-w-full min-w-0 flex-wrap items-center gap-2">{children}</span>
     </li>
   );
 }

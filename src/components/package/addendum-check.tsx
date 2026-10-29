@@ -95,7 +95,7 @@ export function AddendumCheck({
                           </span>
                         </span>
                         <span className="text-meta text-muted-foreground">
-                          {m.by === "jev" && <span className="text-foreground">Does not name the question; The fact checker reads it as changing it. </span>}
+                          {m.by === "jev" && <span className="text-foreground">Does not name the question; the fact checker reads it as changing it. </span>}
                           {m.excerpt}
                         </span>
                       </span>
