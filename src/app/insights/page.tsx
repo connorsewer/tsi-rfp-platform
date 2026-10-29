@@ -1,4 +1,5 @@
 import { DataFixView } from "@/components/insights/data-fix-view";
+import { InsightsExport } from "@/components/insights/export";
 import { InsightsFreshness } from "@/components/insights/freshness";
 import { KeptTables } from "@/components/insights/kept-tables";
 import { LeadershipView } from "@/components/insights/leadership-view";
@@ -47,7 +48,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
     // The view tabs are in the top bar; the heading names the view.
     <PageFrame width="full" className="gap-8">
       {/* Rule 20: the heading names the tab; "Insights" is the top-bar crumb. */}
-      <PageHeader title={view.label} meta={meta} />
+      <PageHeader title={view.label} meta={meta} secondary={view.key !== "mine" ? <InsightsExport view={view.key} viewLabel={view.label} /> : undefined} />
       {view.key === "mine" ? <Mine db={db} /> : view.key === "fix" ? <Fix db={db} /> : render(view.key, db, leadership)}
     </PageFrame>
   );

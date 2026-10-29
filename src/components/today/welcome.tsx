@@ -180,8 +180,9 @@ export function TourOffer({ title, minutes, href }: { title: string; minutes: nu
       <span className="min-w-0 flex-1 text-muted-foreground">
         <TextLink inline href={href} className="pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
           Begin the tour of Signet
-        </TextLink>{" "}
-        · {title}
+        </TextLink>
+        {/* On a phone the line keeps the link, the minutes and Hide on one row; the tour's name waits on its first page. */}
+        <span className="max-sm:hidden"> · {title}</span>
       </span>
       <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{minutes} min</span>
       <button

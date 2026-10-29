@@ -3,7 +3,7 @@ import { ClockAlert } from "lucide-react";
 import Link from "next/link";
 import { deadlineShort } from "@/lib/format/deadline";
 import { Meter } from "@/components/tsi/meter";
-import { LifecyclePill } from "@/components/rfp/lifecycle-pill";
+import { LifecyclePill, lifecycleWord } from "@/components/rfp/lifecycle-pill";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { DueRow, LeadershipInsights } from "@/lib/insights/leadership";
 import { NO_RESULT_AFTER_DAYS } from "@/lib/insights/no-result";
@@ -92,10 +92,11 @@ export function LeadershipView({ data: d, noResult = 0 }: { data: LeadershipInsi
       </Tiles>
 
       <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <ChartCard title="Where the open RFPs are" empty={d.active.count === 0 && "No RFP open"}>
+        <ChartCard download={{ view: "leadership", card: "stages" }} title="Where the open RFPs are" empty={d.active.count === 0 && "No RFP open"}>
           <StageChart stages={d.stages} />
         </ChartCard>
         <ChartCard
+          download={{ view: "leadership", card: "quarters" }}
           title="Wins and losses by quarter"
           note="Latest outcome per RFP, win rate under each quarter"
           empty={!anyOutcome && "No outcome yet"}
@@ -114,16 +115,16 @@ export function LeadershipView({ data: d, noResult = 0 }: { data: LeadershipInsi
 
       {d.funnel.steps[0].count > 0 && (
         <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
-          <ChartCard title="From received to won">
+          <ChartCard download={{ view: "leadership", card: "funnel" }} title="From received to won">
             <FunnelChart funnel={d.funnel} />
           </ChartCard>
-          <ChartCard title="Why bids are passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision`} empty={d.funnel.passed === 0 && "None passed yet"}>
+          <ChartCard download={{ view: "leadership", card: "pass-reasons" }} title="Why bids are passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision`} empty={d.funnel.passed === 0 && "None passed yet"}>
             <PassReasons funnel={d.funnel} />
           </ChartCard>
         </div>
       )}
 
-      <ChartCard title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note="Approved counts the latest version of each answer." table empty={d.due.length === 0 && "Nothing due"}>
+      <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note="Approved counts the latest version of each answer." table empty={d.due.length === 0 && "Nothing due"}>
         <DueTable rows={d.due} label={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} />
       </ChartCard>
     </div>
@@ -132,7 +133,7 @@ export function LeadershipView({ data: d, noResult = 0 }: { data: LeadershipInsi
 
 function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
   return (
-    // On a phone each RFP is a phone row (D-286): its name on its own line, the due words and schedule under it.
+    // On a phone each RFP is a phone row (D-286): its name on its own line, the due words, its state and answers, and schedule under it.
     <Table fixed stack inset="card" frameClassName="border-t border-divider" aria-label={label}>
       <TableHeader>
         <TableRow>
@@ -165,6 +166,11 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
                 {/* Late is said here once, whole: the Schedule cell stays empty for a late RFP. */}
                 <span className={cn("block text-meta whitespace-nowrap max-sm:inline max-sm:before:content-['_·_']", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
                   {dueWords(r.days)}
+                </span>
+                {/* When the State and Answers approved columns drop (the same widths), the row says them here, as one more line. */}
+                <span className="hidden text-meta text-muted-foreground @max-2xl:block">
+                  {r.lifecycle_state && <span className="after:content-['_·_'] @xl:after:content-none">{lifecycleWord(r.lifecycle_state)}</span>}
+                  <span className="@xl:hidden">{r.answers === 0 ? "No answers yet" : `${r.approved} of ${r.answers} answers approved`}</span>
                 </span>
               </TableCell>
               <TableCell hide="2xl">

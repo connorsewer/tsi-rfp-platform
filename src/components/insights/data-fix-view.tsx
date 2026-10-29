@@ -24,7 +24,7 @@ export function DataFixView({ data, can }: { data: DataToFix; can: { writer: boo
         const allowed = g.who === "writer" ? can.writer : can.superAdmin;
         const note = allowed ? g.why : `${g.why} ${whoCanLine(g.gate, g.fix)}`;
         return (
-          <ChartCard key={g.key} title={`${g.title} (${g.rows.length})`} note={note} table>
+          <ChartCard key={g.key} download={{ view: "fix", card: g.key }} title={`${g.title} (${g.rows.length})`} note={note} table>
             <FixTable group={g} allowed={allowed} />
           </ChartCard>
         );
