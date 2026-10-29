@@ -50,6 +50,8 @@ export interface ProposalFormProps {
   lockups: Array<{ id: string; label: string }>;
   unfilled: Array<{ field: string | null; label: string }>;
   counts: { questions: number; answered: number; appendices: number };
+  /** D-332: whether this file carries the compliance matrix, and after which heading; its switch is on Draft › Compliance matrix. */
+  matrix: { on: boolean; after: string | null };
   fileName: string;
   /** Takes only what the page changed; the save keeps the rest. */
   save: (choices: ChangedChoices) => Promise<{ ok: boolean; message: string }>;
@@ -224,7 +226,7 @@ function SummaryLimit({
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, fileName, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
   const router = useRouter();
   const [s, setS] = useState(settings);
   // D-265: until a person says it, the proposal has a summary with the limit Signet read; saving the page doesn't say it for them.
@@ -361,6 +363,13 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
         </p>
         <p className="text-table text-pretty text-muted-foreground">
           {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "Each answer as it stands now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "No exhibits, so no appendices."}
+        </p>
+        {/* D-332: the way in from Draft to the compliance matrix while its tab is hidden; the matrix goes in this file. */}
+        <p className="text-table text-pretty">
+          <span className="text-muted-foreground">{matrix.on ? `Compliance matrix ${matrix.after ? `after ${matrix.after}` : "at the end"}.` : "No compliance matrix."}</span>{" "}
+          <TextLink inline href={`/rfps/${rfpId}/drafting/matrix`} className="pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
+            {matrix.on ? "Open it" : canDownload ? "Include one" : "See what it would show"}
+          </TextLink>
         </p>
       </RailBlock>
       {/* With nothing blank the heading goes, so it never sits over a line that isn't something to fill. */}

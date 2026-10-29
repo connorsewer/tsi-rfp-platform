@@ -1,10 +1,12 @@
 "use client";
 
+import { TableProperties } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useCanWrite } from "@/components/shell/who-can";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
@@ -227,17 +229,22 @@ function Switch({ rfpId, on, after, places, acts, canWrite }: { rfpId: string; o
   const { pending, run } = useAct();
   const [moving, setMoving] = useState(false);
   const END = "__end";
+  // W-16: rule 10's one sentence and one act, the act under the sentence at every width.
   if (!on)
     return (
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-divider pb-4">
-        <p className="min-w-0 flex-1 text-table text-pretty">
-          <span className="font-semibold">The response has no compliance matrix.</span> <span className="text-muted-foreground">Most RFPs don&apos;t need one. Include it when the buyer asks for one or the scope is long.</span>
-        </p>
-        {canWrite && (
-          <Button variant="outline" disabled={pending} onClick={() => run(() => acts.switchOn(rfpId, true))}>
-            Include a compliance matrix
-          </Button>
-        )}
+      <div className="border-b border-divider pb-4">
+        <EmptyState
+          icon={TableProperties}
+          title="The response has no compliance matrix."
+          body="Include it only when the buyer asks for one."
+          action={
+            canWrite ? (
+              <Button variant="outline" disabled={pending} onClick={() => run(() => acts.switchOn(rfpId, true))}>
+                Include a compliance matrix
+              </Button>
+            ) : undefined
+          }
+        />
       </div>
     );
   return (

@@ -11,7 +11,6 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { people } from "@/lib/domain/schema";
 import { matrixSettings } from "@/lib/export/matrix";
-import { switchMatrixAction } from "../drafting/matrix/actions";
 import { writingTeam } from "@/lib/write/owners";
 
 export const metadata = { title: "Requirements · Signet" };
@@ -61,7 +60,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       // A viewer sees the list without the acts (the acts refuse a viewer anyway).
       edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, addArtifact: addArtifactAction, kinds: changeKindsAction, levels: setLevelsAction, join: joinWithNextAction, split: splitRowAction, unsplit: unsplitRowAction, joinRows: joinRowsAction, unjoinRows: unjoinRowsAction, moveRows: moveRowsAction, unmoveRows: unmoveRowsAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, markGate: markGateAction, unmarkGate: unmarkGateAction, gateCategory: gateCategoryAction, askExperts: askGateExpertsAction, place: setDestinationAction, confirmPlaces: confirmDestinationsAction, readPlaces: readPlacesAction, unreadPlaces: undoReadPlacesAction, unconfirmPlaces: undoConfirmPlacesAction, printHeading: setHeadingPrintAction }}
       emailOn={canWrite && emailOn(getDb())}
-      matrix={{ on: matrix.on, after: matrix.after?.label ?? null, ...(canWrite ? { switchOn: switchMatrixAction } : {}) }}
+      matrix={{ on: matrix.on, after: matrix.after?.label ?? null, canWrite }}
       experts={canWrite ? { targets: sendTargets(getDb(), rfp_id), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
     />
   );

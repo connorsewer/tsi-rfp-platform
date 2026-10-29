@@ -355,8 +355,8 @@ export function RequirementsView({
   /** D-142: a link the app makes goes by email, so a button says "Email" rather than "Make". */
   emailOn?: boolean;
   experts?: ExpertDocs;
-  /** D-298: whether the response carries a compliance matrix, and where; the switch is left out for a viewer. */
-  matrix?: { on: boolean; after: string | null; switchOn?: (rfp_id: string, on: boolean) => Promise<{ ok: boolean; message: string }> };
+  /** D-298: whether the response carries a compliance matrix, and where; its switch is on Draft › Compliance matrix (D-332). */
+  matrix?: { on: boolean; after: string | null; canWrite: boolean };
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -584,7 +584,7 @@ export function RequirementsView({
           onEveryFile={() => void setP({ file: null, check: null })}
           gated={gated}
         />
-        {matrix && p.filter !== "artifacts" && <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} switchOn={matrix.switchOn} />}
+        {matrix && p.filter !== "artifacts" && <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} canWrite={matrix.canWrite} />}
         {experts && p.filter !== "artifacts" && <SentToExperts rfpId={rfpId} docs={experts.docs} close={experts.close} newLink={experts.newLink} />}
         {/* Rule 16: the one list toolbar (list-toolbar.tsx): views, facets, Find, then the secondary acts. */}
         <ListToolbar

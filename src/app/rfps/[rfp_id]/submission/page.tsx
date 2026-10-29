@@ -163,11 +163,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               {record ? (item.unchecked ? "Not checked" : "Not met") : item.advisory ? "Advisory" : item.unchecked ? "Not checked" : "Not yet"}
             </span>
           )}
-          {/* The compliance matrix below lists the rows; this row says how many and points down to it. */}
+          {/* The mandatory-requirements list below holds the rows; this row says how many and points down to it. */}
           {item.key === "compliance_matrix" && !item.ok ? (
             <span className="block text-pretty text-muted-foreground">
-              {matrix.rows.length - matrix.met} still open in the compliance matrix.{" "}
-              {!record && <TextLink inline href="#s-matrix">See the matrix</TextLink>}
+              {matrix.rows.length - matrix.met} mandatory requirements still open.{" "}
+              {!record && <TextLink inline href="#s-matrix">Open the list</TextLink>}
             </span>
           ) : (
             <span className="block text-pretty text-muted-foreground">

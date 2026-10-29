@@ -52,7 +52,7 @@ export function ComplianceMatrix({
     const t = setInterval(() => router.refresh(), 5000);
     return () => clearInterval(t);
   }, [placements.running, router]);
-  // A link to the matrix (the Overview's Mandatory met figure, Readiness's See the matrix) opens it on its rows.
+  // A link to the list (the Overview's Mandatory requirements met figure, Readiness's Open the list) opens it on its rows.
   const details = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const opened = () => {
@@ -71,7 +71,7 @@ export function ComplianceMatrix({
     <div id="s-matrix" className="relative mt-2 scroll-mt-4 border-t border-border text-table">
       <details ref={details} className="group/matrix" open={open.length > 0 && open.length <= 10}>
         <summary className="flex min-h-9 cursor-pointer items-center gap-2 rounded-xs pr-28 outline-none select-none focus-visible:focus-ring">
-          <span className="font-semibold">Compliance matrix</span>
+          <span className="font-semibold">Mandatory requirements</span>
           <span className="text-meta text-muted-foreground tabular-nums">
             {met} of {rows.length} met
           </span>
@@ -90,7 +90,7 @@ export function ComplianceMatrix({
         )}
       </details>
       <a href={downloadHref} className={cn(LINK_ALONE, "absolute top-2 right-0 text-meta pointer-coarse:after:hidden")}>
-        Download .xlsx
+        Excel file
       </a>
     </div>
   );
