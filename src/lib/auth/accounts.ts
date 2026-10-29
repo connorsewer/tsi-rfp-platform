@@ -180,7 +180,7 @@ export const superAdminCount = (db: Db) =>
 export function invite(db: Db, input: { person_id: string; role: Role; actor_id: string; email?: string | null }, now: Date = new Date()): (AccountResult & { token?: string }) {
   let p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
   if (!p) return { ok: false, message: "That person isn't on the list." };
-  if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Pick a role." };
+  if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Choose a role." };
   // Someone on the SME list without an email gets one here, in the same step.
   const given = input.email?.trim();
   if (!p.email && given) {
@@ -421,8 +421,8 @@ export function lastSuperAdmin(db: Db, person_id: string): boolean {
 
 export function setRole(db: Db, input: { person_id: string; role: Role; actor_id: string }): AccountResult {
   const a = db.select().from(accounts).where(eq(accounts.person_id, input.person_id)).get();
-  if (!a) return { ok: false, message: "They can't sign in yet. Invite them first." };
-  if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Pick a role." };
+  if (!a) return { ok: false, message: "They cannot sign in yet. Invite them first." };
+  if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Choose a role." };
   if (a.role === input.role) return { ok: true, message: "Nothing changed." };
   if (lastSuperAdmin(db, input.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
   // One transaction, so a crash can't leave a viewer with a live key.
@@ -440,7 +440,7 @@ export function setRole(db: Db, input: { person_id: string; role: Role; actor_id
 /** They can't sign in any more, and every browser they're signed in on is signed out. */
 export function turnOff(db: Db, input: { person_id: string; actor_id: string }, now: Date = new Date()): AccountResult {
   const a = db.select().from(accounts).where(eq(accounts.person_id, input.person_id)).get();
-  if (!a || a.turned_off_at) return { ok: true, message: "They already can't sign in." };
+  if (!a || a.turned_off_at) return { ok: true, message: "They already cannot sign in." };
   if (lastSuperAdmin(db, input.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
   // One transaction, so a crash can't leave a turned-off person with a session or a live key.
   const name = db.transaction((tx) => {
@@ -451,7 +451,7 @@ export function turnOff(db: Db, input: { person_id: string; actor_id: string }, 
     log(tx, "account.turned_off", input.actor_id, input.person_id, a.role, null, { name });
     return name;
   });
-  return { ok: true, message: `${name} can't sign in any more.` };
+  return { ok: true, message: `${name} cannot sign in any more.` };
 }
 
 export function signOutEverywhere(db: Db, input: { person_id: string; actor_id: string }, now: Date = new Date()): AccountResult {
@@ -495,7 +495,7 @@ export function changePassword(db: Db, input: { person_id: string; current: stri
   const p = db.select({ name: people.name, email: people.email }).from(people).where(eq(people.person_id, input.person_id)).get();
   const problem = passwordProblem(input.next, p ?? {});
   if (problem) return { ok: false, message: problem };
-  if (passwordOk(input.next, a.password_hash)) return { ok: false, message: "That's your current password. Pick a new one." };
+  if (passwordOk(input.next, a.password_hash)) return { ok: false, message: "That's your current password. Choose a new one." };
   const session = db.transaction((tx) => {
     tx.update(accounts).set({ password_hash: hashPassword(input.next), password_set_at: now.toISOString(), ...UNLOCKED }).where(eq(accounts.person_id, a.person_id)).run();
     endSessions(tx, a.person_id, now);

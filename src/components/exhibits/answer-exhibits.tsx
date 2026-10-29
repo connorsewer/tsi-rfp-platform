@@ -155,7 +155,7 @@ export function UploadSlot({ rfpId, req, tied, others, canWrite }: { rfpId: stri
           </Button>
           {others.length > 0 && (
             <button type="button" onClick={() => setPicking((p) => !p)} className={LINK_ALONE} aria-expanded={picking}>
-              Pick from exhibits
+              Choose from exhibits
             </button>
           )}
         </span>

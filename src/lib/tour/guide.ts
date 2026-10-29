@@ -43,7 +43,7 @@ export const GUIDE_STAGES: GuideStage[] = [
   {
     key: "plan",
     label: "Plan & assign",
-    what: "Settle how much support the bid gets, the plan and timeline, and who owns, leads and writes it. Gaps and required forms and exhibits are laid out here.",
+    what: "Decide how much support the bid gets, the plan and timeline, and who owns, leads and writes it. Gaps and required forms and exhibits are laid out here.",
     who: "The RFP lead and the opportunity owner",
     where: ["Plan"],
     next: "Confirm tier and plan",
@@ -52,7 +52,7 @@ export const GUIDE_STAGES: GuideStage[] = [
   {
     key: "draft",
     label: "Draft",
-    what: "Every question gets an answer drafted from TSI's approved library, citing its sources. Writers edit and approve; what the library can't answer goes to an expert. Proposal puts the whole package in the brand's Word template as you go.",
+    what: "Every question gets an answer drafted from TSI's approved library, citing its sources. Writers edit and approve; what the library cannot answer goes to an expert. Proposal puts the whole package in the brand's Word template as you go.",
     who: "Writers, with experts",
     where: ["Answers", "Library used", "Facts registry", "Proposal"],
     next: "Approve answer",

@@ -142,7 +142,7 @@ export function interruptStale(db: Db, before: string, opts: { exclude?: Readonl
   const out: Recovery = { closed: 0, resumed: [] };
   for (const job of rows) {
     const payload = job.attempts < MAX_ATTEMPTS ? againPayload(db, job) : null;
-    if (payload && requeue(db, job, payload, 0, `${RESTARTED} It started again on its own.`)) {
+    if (payload && requeue(db, job, payload, 0, `${RESTARTED} It started again without a person.`)) {
       out.resumed.push({ kind: job.kind, rfp_id: job.rfp_id, job_id: job.job_id });
       continue;
     }
@@ -240,7 +240,7 @@ function launch(w: Worker, job_id: string, work: () => Promise<unknown>): void {
     try {
       settle(w, job_id, failure);
     } catch (err) {
-      log.error("queue", "settle failed", { job_id, err });
+      log.error("queue", "finish failed", { job_id, err });
     }
   }).finally(() => {
     w.active.delete(job_id);

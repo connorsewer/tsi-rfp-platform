@@ -16,7 +16,7 @@ export const PLAIN_RULES: Array<{ name: string; pattern: RegExp; use: string }> 
   { name: "park", pattern: /\bPark(?:ed)?\b/, use: "“Keep for later”, “Wait until…”" },
   { name: "on file", pattern: /\bon file\b/i, use: "“saved”, “existing”" },
   { name: "SME", pattern: /\bSMEs?\b/, use: "“expert”" },
-  { name: "can't", pattern: /\bcan(?:['’]|&apos;|&rsquo;)t\b/i, use: "“cannot”" },
+  { name: "can't", pattern: /\bcan(?:['’]|&apos;|&rsquo;)t\b(?! Meet\b)/i, use: "“cannot” (the CRM's picklist value “RFP Requirement - TSI Can't Meet” keeps its text)" },
   { name: "must-have", pattern: /\bmust-have\b/i, use: "“a requirement that can make TSI not eligible”" },
   { name: "rule out", pattern: /\brules? (?:TSI )?out\b/i, use: "“make TSI not eligible”" },
   { name: "print", pattern: /\b(?:Not printed|prints? (?:as|in)|[Hh]ow it prints|As it prints)\b/, use: "“include”, “Not included”" },
@@ -27,15 +27,18 @@ export const PLAIN_RULES: Array<{ name: string; pattern: RegExp; use: string }> 
   { name: "candidate blocker", pattern: /\bcandidate blockers?\b/i, use: "“possible blocker”" },
   { name: "disposition", pattern: /(?<![Cc]ontent-)\b[Dd]ispositions?\b(?! \(Won)/, use: "“decision” (the CRM field “Disposition (Won / Lost)” and the Content-Disposition header keep theirs)" },
   { name: "settle", pattern: /\b[Ss]ettl(?:e|es|ed|ing)\b/, use: "“decide”, “resolve”" },
-  { name: "ship", pattern: /\b(?:can|can['’]t|cannot) ship\b/i, use: "“go to the buyer”" },
-  { name: "hold up", pattern: /\bholds? up\b(?! to)/i, use: "“stops”, “delays”" },
+  { name: "ship", pattern: /\bship(?:s|ped|ping)?\b/i, use: "“go to the buyer”, “sent”" },
+  { name: "hold up", pattern: /\b(?:holds?|held) up\b(?! to)/i, use: "“stops”, “delays”" },
+  { name: "pick", pattern: /(?:^|[.!?]\s+)Pick (?:a|an|the|one|who|what|which|where|at least|from)\b/, use: "“Choose” (act names such as “Pick rows” keep theirs)" },
+  { name: "come round", pattern: /\bcomes? (?:a)?round\b/i, use: "“is checked again”" },
+  { name: "cadence", pattern: /\b[Cc]adences?\b/, use: "“schedule”, “how often it is checked again”" },
   { name: "page furniture", pattern: /\bpage furniture\b/i, use: "“page numbers or headers”" },
   { name: "run extraction", pattern: /\bRun extraction\b/, use: "“Read the files”" },
   { name: "sure", pattern: /\bsure\b/i, use: "say what happens; never ask if someone is sure" },
 ];
 
 /** Where a person reads the text: the app, its pages and the lines its acts write. Prompts and context a model reads, and the agent API, are left out. */
-const SKIP = /^lib\/(?:ai-gateway\/|agent\/|ask\/eval\/|extract\/passage-read\.ts$|decide\/context\.ts$|design\/plain-words(?:-left)?\.ts$)/;
+const SKIP = /^lib\/(?:ai-gateway\/|agent\/|ask\/eval\/|ask\/manual\.ts$|extract\/passage-read\.ts$|decide\/context\.ts$|design\/plain-words(?:-left)?\.ts$)/;
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

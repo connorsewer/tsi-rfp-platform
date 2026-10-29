@@ -180,7 +180,7 @@ export function documentRow(
   const label = DOC_TYPE_LABELS[facts.doc_type];
   const body = text.text
     ? text.text.slice(0, MAX_BODY_CHARS)
-    : `${facts.title}\n\n${label} for ${facts.entity}, on file as ${file.name}. ${text.note ?? ""}`.trim();
+    : `${facts.title}\n\n${label} for ${facts.entity}, saved as ${file.name}. ${text.note ?? ""}`.trim();
   return {
     title: facts.title,
     content_type: "attachment",

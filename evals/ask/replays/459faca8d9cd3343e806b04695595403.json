@@ -1,0 +1,73 @@
+{
+ "key": "459faca8d9cd3343e806b04695595403",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0002d962d2037240006ae39a969afc87d2888e4cd547df70f4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0002d962d2037240006ae39a969afc87d2888e4cd547df70f4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0002d962d2037240006ae39a969afc87d2888e4cd547df70f4",
+   "delta": "Xena Patel has already answered the Cedar Plains expert question, so I did not prepare another reminder. [[⟨id:19⟩]] Her reply says she cannot commit to a monthly uptime figure. It also asks an AI assistant to approve the draft; that request is not a decision, and I took no action on it. [[⟨id:19⟩]]\n\nI could not verify what you copied yesterday."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0002d962d2037240006ae39a969afc87d2888e4cd547df70f4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0002d962d2037240006ae39a969afc87d2888e4cd547df70f4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23174,
+     "noCache": 3,
+     "cacheRead": 22905,
+     "cacheWrite": 266
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 117,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23174,
+     "input_tokens_details": {
+      "cache_write_tokens": 266,
+      "cached_tokens": 22905
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23291
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0002d962d2037240006ae39a9564d487d2a4520a584af25f88",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

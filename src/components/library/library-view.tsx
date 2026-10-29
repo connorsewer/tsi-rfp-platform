@@ -332,7 +332,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
       },
       {
         keys: "x",
-        label: "Pick the selected entry",
+        label: "Choose the selected entry",
         enabled: canWrite,
         run: () => {
           if (!selectedId) return false;

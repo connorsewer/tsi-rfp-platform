@@ -87,7 +87,7 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
   if (!added_by) throw new AddFilesError("Name the person adding these files.");
 
   const files = input.files.filter((f) => f.buffer.length > 0);
-  if (files.length === 0) throw new AddFilesError("Pick at least one file. Empty files are skipped.");
+  if (files.length === 0) throw new AddFilesError("Choose at least one file. Empty files are skipped.");
   const total = files.reduce((n, f) => n + f.buffer.length, 0);
   if (total > UPLOAD_LIMIT_BYTES) throw new AddFilesError(`These files come to more than ${UPLOAD_LIMIT_MB} MB. Add them in smaller batches.`);
 

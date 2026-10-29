@@ -19,6 +19,7 @@ import { companyLabel, filterWords, isFiltered, NO_FILTER, scopeOf, type Insight
 import { leadershipInsights } from "./leadership";
 import { libraryInsights } from "./library";
 import { teamInsights } from "./team";
+import { passReasonLabel } from "@/lib/crm/pass-reasons";
 
 /**
  * Insights as Excel (D-327). Each card on a view is one sheet: the numbers the card draws, with a line on how
@@ -107,10 +108,10 @@ export function viewSheets(db: Db, view: ExportView, now = new Date(), f: Insigh
       },
       {
         key: "pass-reasons",
-        title: "Why bids are passed",
+        title: "Why bids were passed",
         how: "Passed RFPs, by the reason recorded with the decision.",
         columns: [{ header: "Reason" }, { header: "RFPs", kind: "number" }],
-        rows: d.funnel.pass_reasons.map((p) => [p.reason, p.count]),
+        rows: d.funnel.pass_reasons.map((p) => [passReasonLabel(p.reason), p.count]),
       },
       {
         key: "due",

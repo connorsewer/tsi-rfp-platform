@@ -100,7 +100,7 @@ export const policy = {
     /** Promise check: below this Jev read, a commitment is flagged red (not supported at all) instead of amber. */
     promise_red_below: pending(0.2, "Nikki Parker / Legal", "Set by hand; no labelled reads yet."),
     /** What first drafts may spend on one RFP when the plan is approved; the estimate runs about twice the measured cost. */
-    autopilot_cap_usd: pending(1, "Connor Laughlin", "First drafts start on their own once the plan is approved, for the questions the library covers, up to this estimate. Env AUTOPILOT=off turns it off; AUTOPILOT_CAP_USD overrides the cap."),
+    autopilot_cap_usd: pending(1, "Connor Laughlin", "First drafts start with no work from you once the plan is approved, for the questions the library covers, up to this estimate. Env AUTOPILOT=off turns it off; AUTOPILOT_CAP_USD overrides the cap."),
     /** A suggested place for an instruction on the compliance matrix is kept only when Jev reads it as doing what the instruction requires at or above this. */
     placement_accept: pending(0.5, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 10 placements: the five right ones 0.77 to 0.96, the five wrong ones 0.02 to 0.09."),
     /** An addendum's answer is recorded against a question TSI logged only when Jev reads it as answering that question at or above this. */

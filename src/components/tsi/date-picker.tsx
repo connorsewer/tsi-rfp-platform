@@ -33,7 +33,7 @@ export function DatePicker({
   required,
   disabled,
   autoFocus,
-  placeholder = "Pick a date",
+  placeholder = "Choose a date",
   "aria-label": ariaLabel,
   className,
 }: {

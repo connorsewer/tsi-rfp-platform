@@ -30,7 +30,7 @@ export const REVIEWER_ACTION_LABEL: Record<ReviewerAction, string> = {
   approve_with_conditions: "Approve with conditions",
   edit_and_approve: "Edit and approve",
   return_for_clarification: "Send back with a question",
-  mark_unsupported: "We can't support or deliver this",
+  mark_unsupported: "We cannot support or deliver this",
   ask_other_domain: "Another subject area should review it",
 };
 
@@ -256,11 +256,11 @@ export function recordReview(
   const domain = input.requested_domain?.trim() ?? "";
   const edited = input.edited_text ?? "";
   if (action !== "approve_accurate" && !reason) return { ok: false, message: "Say why. The reason stays on the record with your name." };
-  if (action === "approve_with_conditions" && !conditions) return { ok: false, message: "Write the conditions this answer ships under." };
+  if (action === "approve_with_conditions" && !conditions) return { ok: false, message: "Write the conditions for sending this answer." };
   if (action === "ask_other_domain" && !domain) return { ok: false, message: "Choose the domain that should review this too." };
   // D-253: no approval of any kind from the packet while our checks block a claim in the words; the requester clears it in Signet.
   if ((action === "approve_accurate" || action === "approve_with_conditions" || action === "edit_and_approve") && link.request.target_type === "response_item" && blocksAClaim(db, link.request.target_id))
-    return { ok: false, message: "Our checks blocked a claim in this answer, so it can't be approved here. Tell us what to change; the person who sent the link clears it in Signet." };
+    return { ok: false, message: "Our checks blocked a claim in this answer, so it cannot be approved here. Tell us what to change; the person who sent the link clears it in Signet." };
 
   const request = link.request;
   const reviewer = request.reviewer_person_id;
@@ -341,7 +341,7 @@ export function recordExpertAnswer(db: Db, input: { token: string; answer_text: 
   const verdict = input.verdict ?? null;
   const question = verdict ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, request.target_id)).get() : undefined;
   if (verdict && (!question || !asksAboutGate(db, question))) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
-  if (verdict === "cannot" && !input.answer_text.trim()) return { ok: false, message: "Say in a line why TSI can't meet it as written." };
+  if (verdict === "cannot" && !input.answer_text.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
   const text = input.answer_text.trim() || (verdict === "meets" ? MEETS_WORDS : "");
   if (!text) return { ok: false, message: "Write your answer first." };
 

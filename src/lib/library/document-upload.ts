@@ -78,7 +78,7 @@ export function uploadFacts(input: Pick<DocumentUploadInput, "file_name" | "titl
  */
 export function libraryFileProblem(file_name: string, size_bytes: number): string | null {
   const ext = extensionOf(safeFileName(file_name));
-  if (!(UPLOAD_TYPES as readonly string[]).includes(ext)) return `${ext || "Files without an extension"} can't go in the library. Add a PDF, Word, Excel, PowerPoint, image or text file.`;
+  if (!(UPLOAD_TYPES as readonly string[]).includes(ext)) return `${ext || "Files without an extension"} cannot go in the library. Add a PDF, Word, Excel, PowerPoint, image or text file.`;
   if (!size_bytes) return "That file is empty.";
   if (size_bytes > UPLOAD_MAX_BYTES) return `That file is ${Math.round(size_bytes / 1024 / 1024)} MB. The library takes files up to ${UPLOAD_MAX_MB} MB.`;
   return null;

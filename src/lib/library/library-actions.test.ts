@@ -205,7 +205,7 @@ describe("a trust decision on Ask's always-human card (library_entry_decide_trus
   it("refuses a press with no decision, or one the form doesn't offer, and runs nothing", async () => {
     const { db, entry, events } = setup();
     const id = await minted(db, DECIDE, { content_item_id: "ci-policy" });
-    expect(await press(db, maker, { card_id: id, decision: "accepted" })).toMatchObject({ ok: false, code: "invalid_input", message: `Nothing was recorded: nothing is picked for "Decision". Pick one and press again.` });
+    expect(await press(db, maker, { card_id: id, decision: "accepted" })).toMatchObject({ ok: false, code: "invalid_input", message: `Nothing was recorded: nothing is picked for "Decision". Choose one and press again.` });
     expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { choice: "superseded", note: "x" } })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/doesn't offer that change/) });
     // A field that isn't the person's stays as Ask's card made it.
     expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { content_item_id: "ci-new", choice: "reference_only" } })).toMatchObject({ ok: false, message: expect.stringMatching(/doesn't offer that change/) });
@@ -264,10 +264,10 @@ describe("an entry retired as replaced by a newer one on Ask's always-human card
       versions: { "content_items:ci-policy": expect.any(String), "content_items:ci-new": expect.any(String) },
     });
     expect(await REPLACE.preview!({ content_item_id: "ci-hitrust", replacement_id: "ci-new" }, ctx)).toMatchObject({ from: "library_import" });
-    expect(await REPLACE.preview!({ content_item_id: "ci-policy", replacement_id: "ci-policy" }, ctx)).toMatchObject({ ok: false, message: "Pick a different entry: an entry can't replace itself." });
+    expect(await REPLACE.preview!({ content_item_id: "ci-policy", replacement_id: "ci-policy" }, ctx)).toMatchObject({ ok: false, message: "Choose a different entry: an entry cannot replace itself." });
     expect(await REPLACE.preview!({ content_item_id: "ci-gone", replacement_id: "ci-new" }, ctx)).toMatchObject({ ok: false, message: "No such library item." });
     expect(await REPLACE.preview!({ content_item_id: "ci-old", replacement_id: "ci-new" }, ctx)).toMatchObject({ ok: false, message: "This entry is already retired. Open it to change its trust status." });
-    expect(await REPLACE.preview!({ content_item_id: "ci-policy", replacement_id: "ci-old" }, ctx)).toMatchObject({ ok: false, message: "That entry is retired itself. Pick one in use." });
+    expect(await REPLACE.preview!({ content_item_id: "ci-policy", replacement_id: "ci-old" }, ctx)).toMatchObject({ ok: false, message: "That entry is retired itself. Choose one in use." });
   });
 
   it("is made without why, and records the person's own words as theirs via Ask", async () => {
@@ -291,7 +291,7 @@ describe("an entry retired as replaced by a newer one on Ask's always-human card
 describe("two compared entries settled on Ask's always-human card (library_pair_resolve)", () => {
   const pair = { a: "ci-policy", b: "ci-policy-2", base_version: null };
 
-  it("takes the two entries and the version, and leaves how to settle them to the person", () => {
+  it("takes the two entries and the version, and leaves how to resolve them to the person", () => {
     expect(PAIR.person?.map((f) => [f.name, f.kind ?? "words", !!f.required, f.when ?? null])).toEqual([
       ["act", "choice", true, null],
       ["merged_text", "words", true, { field: "act", is: ["merge"] }],
@@ -303,7 +303,7 @@ describe("two compared entries settled on Ask's always-human card (library_pair_
     const { db } = setup();
     const drawn = await PAIR.preview!(pair, { db, principal: joanna });
     expect(drawn).toEqual({
-      says: `Settle "${POLICY}" and "Information security policy": keep one, keep both or merge them`,
+      says: `Decide "${POLICY}" and "Information security policy": keep one, keep both or merge them`,
       versions: { "content_items:ci-policy": expect.any(String), "content_items:ci-policy-2": expect.any(String) },
       offers: {
         act: {
@@ -328,11 +328,11 @@ describe("two compared entries settled on Ask's always-human card (library_pair_
     });
   });
 
-  it("refuses a pair it can't compare, or one already settled by a retirement", async () => {
+  it("refuses a pair it cannot compare, or one already settled by a retirement", async () => {
     const { db } = setup();
     const ctx = { db, principal: joanna };
-    expect(await PAIR.preview!({ ...pair, b: "ci-policy" }, ctx)).toMatchObject({ ok: false, message: "Those two entries can't be compared." });
-    expect(await PAIR.preview!({ ...pair, b: "ci-gone" }, ctx)).toMatchObject({ ok: false, message: "Those two entries can't be compared." });
+    expect(await PAIR.preview!({ ...pair, b: "ci-policy" }, ctx)).toMatchObject({ ok: false, message: "Those two entries cannot be compared." });
+    expect(await PAIR.preview!({ ...pair, b: "ci-gone" }, ctx)).toMatchObject({ ok: false, message: "Those two entries cannot be compared." });
     expect(await PAIR.preview!({ ...pair, b: "ci-old" }, ctx)).toMatchObject({ ok: false, message: "One of these entries is already retired. Open it to change its trust status." });
   });
 
@@ -340,7 +340,7 @@ describe("two compared entries settled on Ask's always-human card (library_pair_
     const { db, entry } = setup();
     expect(await mintCard(db, PAIR, joanna, { ...pair, act: "keep_a" })).toMatchObject({ ok: false, message: expect.stringMatching(/^act is the person's to fill/) });
     const id = await minted(db, PAIR, pair);
-    expect(await press(db, maker, { card_id: id, decision: "accepted" })).toMatchObject({ ok: false, message: `Nothing was recorded: nothing is picked for "How to settle them". Pick one and press again.` });
+    expect(await press(db, maker, { card_id: id, decision: "accepted" })).toMatchObject({ ok: false, message: `Nothing was recorded: nothing is picked for "How to resolve them". Choose one and press again.` });
     expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { act: "delete_b" } })).toMatchObject({ ok: false, message: expect.stringMatching(/doesn't offer that change/) });
     expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { act: "merge" } })).toMatchObject({ ok: false, message: `Nothing was recorded: the card's field "Merged answer" is empty. Fill it in and press again.` });
     expect([entry("ci-policy").trust_status, entry("ci-policy-2").trust_status]).toEqual(["review_needed", "review_needed"]);

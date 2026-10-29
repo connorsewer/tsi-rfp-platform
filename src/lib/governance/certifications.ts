@@ -56,8 +56,8 @@ function blockedPattern(phrase: string): RegExp {
  * says only to leave it out rather than coaching the "aligned" wording.
  */
 function allowedPhrasing(phrase: string): string {
-  if (/hitrust/i.test(phrase)) return "TSI doesn't hold HITRUST. Leave it out.";
-  if (/iso/i.test(phrase)) return "TSI doesn't hold ISO 27001. Leave it out.";
+  if (/hitrust/i.test(phrase)) return "TSI does not hold HITRUST. Remove this claim.";
+  if (/iso/i.test(phrase)) return "TSI does not hold ISO 27001. Remove this claim.";
   return "Compliance has to supply the allowed phrasing.";
 }
 

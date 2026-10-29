@@ -96,7 +96,8 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Tab row Leadership, Library, Team, Data to fix; title row with one facts line ("As of Oct 16 · 3 live RFPs").
   - Leadership and Team: the filter row (D-327), facet menus Period, Company and, on Team, Writer, in the URL; Clear filters while one is set. Under it, sentences only when they apply: what Period leaves alone, and what the filter leaves out ("1 RFP with no company is left out."). A filter nothing matches is one sentence with Clear filters, never a page of zeros. Data to fix says it is not filtered; Library has no row.
   - KPI strip of four figures.
-  - Cards: Where the open RFPs are, From received to won, Wins and losses by quarter, Why bids are passed. A card with nothing yet is band plus one sentence, and the grid pairs up the cards that have data.
+  - Press a bar (D-327): a bar row with something in it, and a tile that opens a list, ends in a quiet chevron; one line under the filter row says "Press a row to list its RFPs." A row opens a side panel (bottom sheet on a phone) of what it counts, in the URL; the open row keeps the selected surface and a left rule.
+  - Cards: Where the open RFPs are, From received to won, Wins and losses by quarter, Why bids were passed. A card with nothing yet is band plus one sentence, and the grid pairs up the cards that have data.
   - Due in the next 30 days.
 - **Not here:** Live RFP facts (decision, owner, tier) are the RFP's own. This page restates none beyond the 30-day list.
 - **Budget at 1280:** KPI strip and the first two populated cards above the fold. No blank chart frames. Bar rows in sibling cards share one label width. One hairline around the KPIs. No act buttons beyond Export and the cards' Download; a card with nothing yet has no Download.

@@ -366,7 +366,7 @@ export function LibraryUsedView({
           openItem(cursor);
         },
       },
-      { keys: "x", label: "Pick the selected entry", run: () => void (cursor && toggle(cursor)) },
+      { keys: "x", label: "Choose the selected entry", run: () => void (cursor && toggle(cursor)) },
       { keys: "shift+x", label: "Pick every entry that needs review", run: () => selectAll() },
       { keys: "s", label: "Send the picked entries for review", enabled: chosen.length > 0, run: () => setSheet(true) },
       { keys: "/", label: "Find", run: () => void findRef.current?.focus() },

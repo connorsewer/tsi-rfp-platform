@@ -46,7 +46,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
       },
       ...BULK_TRUST_CHOICES.map((c, i) => ({
         keys: String(i + 1),
-        label: i === 0 ? `Pick a decision (1 to ${BULK_TRUST_CHOICES.length})` : undefined,
+        label: i === 0 ? `Choose a decision (1 to ${BULK_TRUST_CHOICES.length})` : undefined,
         run: () => {
           setChoice(c);
           setError(null);

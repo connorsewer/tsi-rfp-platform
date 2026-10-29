@@ -1,0 +1,73 @@
+{
+ "key": "c788faf0be9c70dc6b6aaf208109519b",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02cd4ed5d658bdef006ae397a0bfb087d2b12932917929cb4f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02cd4ed5d658bdef006ae397a0bfb087d2b12932917929cb4f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02cd4ed5d658bdef006ae397a0bfb087d2b12932917929cb4f",
+   "delta": "The **Information security** section is section 3 on Cedar Plains’ Document page. Three of its four answers are drafted; the data-breach notification answer is still missing. [[/rfps/⟨id:11⟩/drafting/document]]\n\nA writer or super admin can mark the section ready for review on Document. It has not been marked, and I do not know where that control is on the page. [[/rfps/⟨id:11⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02cd4ed5d658bdef006ae397a0bfb087d2b12932917929cb4f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02cd4ed5d658bdef006ae397a0bfb087d2b12932917929cb4f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11815,
+     "noCache": 3,
+     "cacheRead": 11627,
+     "cacheWrite": 185
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11815,
+     "input_tokens_details": {
+      "cache_write_tokens": 185,
+      "cached_tokens": 11627
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11958
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02cd4ed5d658bdef006ae397a0371087d2bd4474df66ca4674",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

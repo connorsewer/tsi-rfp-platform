@@ -1,0 +1,73 @@
+{
+ "key": "5d9e5413b8a965165c76279085d941e0",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dfc90823e07618b006ae399ed66e087d29124cffc3f201197",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dfc90823e07618b006ae399ed66e087d29124cffc3f201197",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dfc90823e07618b006ae399ed66e087d29124cffc3f201197",
+   "delta": "I removed the requirements table from your Insights. Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dfc90823e07618b006ae399ed66e087d29124cffc3f201197",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dfc90823e07618b006ae399ed66e087d29124cffc3f201197",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6604,
+     "noCache": 3,
+     "cacheRead": 6422,
+     "cacheWrite": 179
+    },
+    "outputTokens": {
+     "total": 20,
+     "text": 20,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6604,
+     "input_tokens_details": {
+      "cache_write_tokens": 179,
+      "cached_tokens": 6422
+     },
+     "output_tokens": 20,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6624
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dfc90823e07618b006ae399eca3d087d2a3d732f167b17b45",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

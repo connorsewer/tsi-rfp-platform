@@ -66,7 +66,7 @@ const nope = (message: string) => refuse("invalid_input", message);
 const said = <R extends { ok: boolean; message: string }>(r: R): R | ActionRefusal => (r.ok ? r : nope(r.message));
 
 const content_item_id = z.string().min(1).describe("The library entry's id, from the Library, the entry's page or app_search.");
-const content_item_ids = z.array(z.string().min(1)).min(1, { error: "Pick the entries to change." }).describe("The library entries' ids, from the Library or app_search.");
+const content_item_ids = z.array(z.string().min(1)).min(1, { error: "Choose the entries to change." }).describe("The library entries' ids, from the Library or app_search.");
 const person_id = z.string().min(1).describe("A person's id, from the People list or app_search.");
 const reason = z.string().nullish().describe("Why, in the person's words, or null for none.");
 const due_at = z.string().nullish().describe("The date it's due, as YYYY-MM-DD, or null for none.");
@@ -165,12 +165,12 @@ function recheckPreview(db: Db, i: { content_item_id: string; date?: string | nu
   const date = keepOrClear(i.date);
   const cadence = keepOrClear(i.cadence);
   if (cadence && !isEntryCadence(cadence)) return nope("Pick how often it's rechecked.");
-  if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return nope("Pick a date.");
+  if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return nope("Choose a date.");
   const next = date === undefined ? undefined : date ? reviewDateIso(date) : null;
   const dateChanges = next !== undefined && next !== (item.next_review_due_at ?? null);
   const cadenceChanges = cadence !== undefined && cadence !== (item.review_cadence ?? null);
   if (!dateChanges && !cadenceChanges) return nope("Nothing changed.");
-  const parts = [dateChanges ? (date ? `next recheck on ${date}` : "no next recheck date") : null, cadenceChanges ? (cadence ? `rechecked ${cadence.replace(/_/g, " ")}` : "rechecked on its topics' cadence") : null];
+  const parts = [dateChanges ? (date ? `next recheck on ${date}` : "no next recheck date") : null, cadenceChanges ? (cadence ? `rechecked ${cadence.replace(/_/g, " ")}` : "checked again on its topics' schedule") : null];
   return {
     says: `Set ${titled(item)} to ${parts.filter(Boolean).join(", ")}`,
     shows: { entry: item.title, before: { date: item.next_review_due_at, cadence: item.review_cadence }, after: { date: next ?? item.next_review_due_at, cadence: cadence === undefined ? item.review_cadence : cadence } },
@@ -220,7 +220,7 @@ function restrictedPreview(db: Db, i: { content_item_id: string; restricted: boo
   if (!item) return nope(MISSING);
   const before = restrictedOf(item.metadata);
   const reasons = (i.reasons ?? []) as (typeof RESTRICTED_REASONS)[number][];
-  if (i.restricted && !reasons.length) return nope("Pick what it holds.");
+  if (i.restricted && !reasons.length) return nope("Choose what it holds.");
   if (!i.restricted && !before) return nope("It isn't restricted.");
   if (i.restricted && before && before.reasons.length === reasons.length && reasons.every((r) => before.reasons.includes(r))) return nope("It's already restricted.");
   const m = item.metadata as Record<string, unknown>;
@@ -270,10 +270,10 @@ function bulkOwnerPreview(db: Db, i: { content_item_ids: string[]; owner_id: str
 function bulkTagsPreview(db: Db, i: { content_item_ids: string[]; field: TagField; add?: string[] | null; remove?: string[] | null }): Preview {
   const add = [...new Set(i.add ?? [])];
   const remove = new Set(i.remove ?? []);
-  if (!add.length && !remove.size) return nope("Pick what to add or remove.");
+  if (!add.length && !remove.size) return nope("Choose what to add or remove.");
   const unknown = [...add, ...remove].find((v) => !TAG_VALUES[i.field].includes(v));
   if (unknown) return nope(`"${unknown}" isn't one of the ${i.field === "topic" ? "topics" : "lines of business"}.`);
-  if (add.some((v) => remove.has(v))) return nope("The same value can't be added and removed.");
+  if (add.some((v) => remove.has(v))) return nope("The same value cannot be added and removed.");
   const rows = entriesOf(db, i.content_item_ids);
   if (!rows.length) return nope(MISSING);
   const column = TAG_FIELDS[i.field];
@@ -292,7 +292,7 @@ function bulkTagsPreview(db: Db, i: { content_item_ids: string[]; field: TagFiel
 }
 
 function bulkDatePreview(db: Db, i: { content_item_ids: string[]; date: string | null }): Preview {
-  if (i.date !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(i.date) || Number.isNaN(new Date(reviewDateIso(i.date)).getTime()))) return nope("Pick a date.");
+  if (i.date !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(i.date) || Number.isNaN(new Date(reviewDateIso(i.date)).getTime()))) return nope("Choose a date.");
   const next = i.date ? reviewDateIso(i.date) : null;
   const rows = entriesOf(db, i.content_item_ids);
   if (!rows.length) return nope(MISSING);
@@ -309,7 +309,7 @@ function bulkDatePreview(db: Db, i: { content_item_ids: string[]; date: string |
 function suggestedPreview(db: Db, i: { person_id: string; content_item_ids?: string[] | null }): Preview {
   const name = nameOf(db, i.person_id);
   if (!name) return nope("That person isn't in the roster.");
-  if (i.content_item_ids && !i.content_item_ids.length) return nope("Pick at least one entry.");
+  if (i.content_item_ids && !i.content_item_ids.length) return nope("Choose at least one entry.");
   const only = i.content_item_ids ? new Set(i.content_item_ids) : null;
   const picked = suggestedEntries(db, i.person_id).filter((s) => !only || only.has(s.id));
   if (!picked.length) return nope("Nothing left to assign to them.");
@@ -478,12 +478,12 @@ function bulkTrustPreview(db: Db, i: { content_item_ids: string[]; choice: strin
 
 /** An entry retired as replaced by a newer one, from its trust sheet: why is the person's, and the sheet offers it only on an entry in use. */
 function replacePreviewEntry(db: Db, i: { content_item_id: string; replacement_id: string }): Preview {
-  if (i.content_item_id === i.replacement_id) return nope("Pick a different entry: an entry can't replace itself.");
+  if (i.content_item_id === i.replacement_id) return nope("Choose a different entry: an entry cannot replace itself.");
   const item = entryOf(db, i.content_item_id);
   const newer = entryOf(db, i.replacement_id);
   if (!item || !newer) return nope(MISSING);
   if (isRetired(item.trust_status)) return nope("This entry is already retired. Open it to change its trust status.");
-  if (isRetired(newer.trust_status)) return nope("That entry is retired itself. Pick one in use.");
+  if (isRetired(newer.trust_status)) return nope("That entry is retired itself. Choose one in use.");
   return {
     says: `Retire ${titled(item)} as replaced by ${titled(newer)} under your name`,
     versions: { [`content_items:${item.content_item_id}`]: digest(item.trust_status, item.title), [`content_items:${newer.content_item_id}`]: digest(newer.trust_status, newer.title) },
@@ -497,12 +497,12 @@ function replacePreviewEntry(db: Db, i: { content_item_id: string; replacement_i
  */
 function pairPreview(db: Db, i: { a: string; b: string }): Preview {
   const c = comparePair(db, i.a, i.b);
-  if (!c) return nope("Those two entries can't be compared.");
+  if (!c) return nope("Those two entries cannot be compared.");
   if (c.retired) return nope("One of these entries is already retired. Open it to change its trust status.");
   const [a, b] = [quoted(c.a.title.trim()), quoted(c.b.title.trim())];
   const back = isApproved(c.a.trust_status) ? ", which goes back to review since the approval covered the old words," : "";
   return {
-    says: `Settle ${a} and ${b}: keep one, keep both or merge them`,
+    says: `Decide ${a} and ${b}: keep one, keep both or merge them`,
     versions: { [`content_items:${c.a.id}`]: digest(c.a.version, c.a.trust_status), [`content_items:${c.b.id}`]: digest(c.b.version, c.b.trust_status) },
     offers: {
       act: {
@@ -520,7 +520,7 @@ function pairPreview(db: Db, i: { a: string; b: string }): Preview {
 
 function linkPreview(db: Db, i: { content_item_ids: string[]; reviewer_person_id: string }): Preview {
   const rows = entriesOf(db, i.content_item_ids);
-  if (!rows.length) return nope("Pick the entries to send.");
+  if (!rows.length) return nope("Choose the entries to send.");
   const who = nameOf(db, i.reviewer_person_id);
   if (!who) return nope("Choose a reviewer from the roster.");
   return {
@@ -695,7 +695,7 @@ export const LIBRARY_ACTIONS = {
     input: z.object({
       content_item_id,
       date: z.string().nullish().describe(`The next recheck date as YYYY-MM-DD, "${NONE}" to clear it, or null to keep it.`),
-      cadence: z.enum([NONE, ...ENTRY_CADENCES] as unknown as [string, ...string[]]).nullish().describe(`How often it's rechecked, "${NONE}" for its topics' cadence, or null to keep it.`),
+      cadence: z.enum([NONE, ...ENTRY_CADENCES] as unknown as [string, ...string[]]).nullish().describe(`How often it's rechecked, "${NONE}" for its topics' schedule, or null to keep it.`),
     }),
     refresh: (i) => entryPages(i.content_item_id),
     preview: (i, { db }) => recheckPreview(db, i),
@@ -718,7 +718,7 @@ export const LIBRARY_ACTIONS = {
     preview: (i, { db }) => restrictedPreview(db, i),
     run: (i, { db, principal }) => {
       const reasons = i.reasons ?? [];
-      if (i.restricted && !reasons.length) return nope("Pick what it holds.");
+      if (i.restricted && !reasons.length) return nope("Choose what it holds.");
       return said(setRestricted(db, { content_item_id: i.content_item_id, restricted: i.restricted, reasons, actor_id: principal.actor_id }));
     },
   }),
@@ -1031,7 +1031,7 @@ export const LIBRARY_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({
-      ids: z.array(z.string().min(1)).min(1, { error: "Pick the edits." }).describe("The edits' ids, from the library's Inbox."),
+      ids: z.array(z.string().min(1)).min(1, { error: "Choose the edits." }).describe("The edits' ids, from the library's Inbox."),
       as: z.enum(["accept", "dismiss"]).describe("accept to update the answers, dismiss to reject the edits."),
       note: z.string().nullish().describe("Why they were rejected, or null for none."),
     }),
@@ -1058,7 +1058,7 @@ export const LIBRARY_ACTIONS = {
       matchCase: z.boolean().nullish().describe("true to match capitals exactly, or null to ignore them."),
       wholeWord: z.boolean().nullish().describe("true to match whole words only, or null to match inside words too."),
       titles: z.boolean().nullish().describe("true to change questions and headings too, or null for the words only."),
-      items: z.array(z.object({ id: z.string().min(1), version: z.number().int() })).min(1, { error: "Pick the entries to change." }).describe("Each entry's id and the version it was read at, from the Library."),
+      items: z.array(z.object({ id: z.string().min(1), version: z.number().int() })).min(1, { error: "Choose the entries to change." }).describe("Each entry's id and the version it was read at, from the Library."),
       note: z.string().nullish().describe("Why, in the person's words, or null for none."),
     }),
     refresh: library,
@@ -1096,7 +1096,7 @@ export const LIBRARY_ACTIONS = {
   library_inbox_read: defineAction({
     name: "library_inbox_read",
     title: "Have Jev read the Inbox's close matches",
-    describe: "Has the fact checker read the Inbox's close matches that word overlap can't settle, up to 100 at a time.",
+    describe: "Has the fact checker read the Inbox's close matches that word overlap cannot decide, up to 100 at a time.",
     class: "do",
     who: "writer",
     undo: "none",
@@ -1235,15 +1235,15 @@ export const LIBRARY_ACTIONS = {
 
   library_pair_resolve: defineAction({
     name: "library_pair_resolve",
-    title: "Record how two compared entries are settled",
-    describe: "Settles two library entries compared side by side: keep one and retire the other, keep both, or merge them.",
+    title: "Record how two compared entries are resolved",
+    describe: "Resolves two library entries compared side by side: keep one and retire the other, keep both, or merge them.",
     class: "confirm",
     who: "writer",
     undo: "none",
     input: z.object({
       a: z.string().min(1).describe("The entry the comparison was opened from: a.id on Compare two answers (/content/<a>/compare/<b>). A merge writes its next version."),
       b: z.string().min(1).describe("The entry it was compared with: b.id on Compare two answers."),
-      act: z.enum(["keep_a", "keep_b", "keep_both", "merge"]).describe("How to settle them."),
+      act: z.enum(["keep_a", "keep_b", "keep_both", "merge"]).describe("How to resolve them."),
       merged_text: z.string().nullish().describe("The merged words, for a merge, or null for the other acts."),
       // `resolvePair` hands it to the merge's edit, which refuses once the first entry is at another version; null skips that check.
       base_version: z.number().int().nullish().describe("The version of the first entry the merge was written against, a.version on Compare two answers, or null for none: Ask sends null, and its card refuses once either entry moves."),
@@ -1253,7 +1253,7 @@ export const LIBRARY_ACTIONS = {
     person: [
       {
         name: "act",
-        label: "How to settle them",
+        label: "How to resolve them",
         kind: "choice",
         required: true,
         options: [

@@ -58,8 +58,8 @@ function ownerPreview(db: Db, i: { fact_id: string; owner_id?: string | null; ba
   const next = keeperOf(db, i);
   const owner = nameOf(db, next.owner_id);
   const backup = nameOf(db, next.backup_id);
-  if (next.owner_id && !owner) return nope("Pick an owner from the directory.");
-  if (next.backup_id && !backup) return nope("Pick a backup from the directory.");
+  if (next.owner_id && !owner) return nope("Choose an owner from the directory.");
+  if (next.backup_id && !backup) return nope("Choose a backup from the directory.");
   if (next.owner_id && next.owner_id === next.backup_id) return nope("The backup has to be someone other than the owner.");
   if (next.review_every_days < 7 || next.review_every_days > 730) return nope("Check it every 7 to 730 days.");
   const now = { owner_id: row?.owner_id ?? null, backup_id: row?.backup_id ?? null, review_every_days: row?.review_every_days ?? DEFAULT_REVIEW_DAYS };

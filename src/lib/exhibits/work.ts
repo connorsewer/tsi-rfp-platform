@@ -85,7 +85,7 @@ export function libraryFile(db: Db, content_item_id: string, dir: string = LIBRA
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
   const file = (item?.metadata as { file?: StoredFile } | null)?.file;
   if (!item || item.origin !== DOCUMENT_ORIGIN || !file) return { ok: false, message: "That file isn't in the library any more." };
-  if (!/^[a-f0-9]{64}(\.[a-z0-9]{1,8})?$/.test(file.stored)) return { ok: false, message: `${item.title}'s file can't be read.` };
+  if (!/^[a-f0-9]{64}(\.[a-z0-9]{1,8})?$/.test(file.stored)) return { ok: false, message: `${item.title}'s file cannot be read.` };
   try {
     return { ok: true, title: item.title, file, bytes: fs.readFileSync(path.join(dir, file.stored)) };
   } catch {
@@ -105,7 +105,7 @@ export function fromLibraryOnRfp(db: Db, rfp_id: string, content_item_id: string
 /** Copies library documents onto the RFP, each its own exhibit; the library's file stays where it is. One already on the RFP is left. */
 export function addFromLibrary(db: Db, input: { rfp_id: string; actor_id: string; content_item_ids: string[]; requirement_id?: string | null }, opts: { now?: Date; dir?: string; libraryDir?: string } = {}): ExhibitResult {
   const ids = [...new Set(input.content_item_ids)];
-  if (!ids.length) return { ok: false, message: "Pick a library document first." };
+  if (!ids.length) return { ok: false, message: "Choose a library document first." };
   const added: string[] = [];
   let first: string | undefined;
   for (const id of ids) {

@@ -67,7 +67,7 @@ function orderPrint(db: Db, rfp_id: string): string {
 /** What a move would change, or why it can't be made, in a sentence. */
 export function planMove(db: Db, input: { rfp_id: string; requirement_ids: readonly string[]; under: string }): string | MovePlan {
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
-  if (!ids.length) return "Pick the rows to move first.";
+  if (!ids.length) return "Choose the rows to move first.";
   if (ids.length > MOVE_MOST) return `Move up to ${MOVE_MOST} rows at a time.`;
   const all = allRows(db, input.rfp_id);
   const live = all.filter((r) => r.status !== REMOVED_STATUS);

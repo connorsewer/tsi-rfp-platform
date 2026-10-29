@@ -42,7 +42,7 @@ export function pastDeadline(db: Db, rfp_id: string, day: string): string | null
   const at = readInstant(rfp?.deadline, rfp?.zone);
   if (!at) return null;
   const last = dayInZone(at, zoneOr(rfp?.zone));
-  return day.slice(0, 10) > last ? `That's after the submission deadline, ${plannedDay(last)}. Pick a day on or before it.` : null;
+  return day.slice(0, 10) > last ? `That's after the submission deadline, ${plannedDay(last)}. Choose a day on or before it.` : null;
 }
 
 export function cleanTitle(title: string): string | { error: string } {
@@ -70,12 +70,12 @@ export function addTask(
   const actor_id = needActor(input.actor_id);
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
   if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()) {
-    return { ok: false, error: "That RFP isn't on file." };
+    return { ok: false, error: "That RFP cannot be found." };
   }
   const title = cleanTitle(input.title);
   if (typeof title !== "string") return { ok: false, error: title.error };
   const due_at = planDay(input.due);
-  if (!due_at) return { ok: false, error: "Pick a due date." };
+  if (!due_at) return { ok: false, error: "Choose a due date." };
   const late = pastDeadline(db, input.rfp_id, due_at);
   if (late) return { ok: false, error: late };
   const today = planDay(dayInZone(input.now ?? new Date(), teamZone()))!;
@@ -119,7 +119,7 @@ export function editTask(db: Db, input: { rfp_id: string; task_id: string; title
   let due_at = task.due_at;
   if (input.due !== undefined) {
     const day = planDay(input.due);
-    if (!day) return { ok: false, error: "Pick a due date." };
+    if (!day) return { ok: false, error: "Choose a due date." };
     // Only a moved day is checked: a date the model already wrote stays as it was.
     if (day.slice(0, 10) !== dayOf(task.due_at)) {
       const late = pastDeadline(db, input.rfp_id, day);
@@ -202,7 +202,7 @@ export function editMilestone(db: Db, input: { rfp_id: string; milestone_id: str
   let planned_at = milestone.planned_at;
   if (input.date !== undefined) {
     const day = planDay(input.date);
-    if (!day) return { ok: false, error: "Pick a date." };
+    if (!day) return { ok: false, error: "Choose a date." };
     if (day.slice(0, 10) !== dayOf(milestone.planned_at)) {
       if (milestone.source_deadline) return { ok: false, error: "This milestone is the submission deadline. Change the deadline in the RFP details." };
       const late = pastDeadline(db, input.rfp_id, day);

@@ -108,7 +108,7 @@ export function mergedInto(db: Db, rfp_id: string, keep_id: string): Row[] {
 export function unmergeOf(db: Db, input: { rfp_id: string; required_artifact_id: string }): { ok: true; row: Row; keep: Row } | { ok: false; message: string } {
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, input.required_artifact_id)).get();
   if (!a || a.rfp_id !== input.rfp_id) return { ok: false, message: GONE };
-  if (!a.merged_into) return { ok: false, message: `${a.name} is on the list on its own already.` };
+  if (!a.merged_into) return { ok: false, message: `${a.name} is already its own row on the list.` };
   const keep = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, a.merged_into)).get();
   if (!keep) return { ok: false, message: GONE };
   return { ok: true, row: a, keep };
@@ -142,7 +142,7 @@ export function unmergeForm(db: Db, input: { rfp_id: string; required_artifact_i
       after: { timing: set.timing, kind: set.kind, condition: set.condition },
     },
   });
-  return { ok: true, message: `${a.name} is on the list on its own now.` };
+  return { ok: true, message: `${a.name} is its own row on the list now.` };
 }
 
 type Meta = { artifact?: unknown; before?: Record<string, unknown>; after?: Record<string, unknown>; changed?: unknown; merged_into?: unknown; kept?: unknown };
@@ -190,9 +190,9 @@ const reverseUnmerge: Reverser = (db, e, by) => {
   const keep = typeof m.merged_into === "string" ? db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, m.merged_into)).get() : undefined;
   if (!a || !keep || keep.merged_into) return { ok: false, why: "One of the two forms is gone, so they stay apart." };
   if (a.merged_into) return { ok: false, why: `${a.name} is folded into another form already.` };
-  if (a.provided) return { ok: false, why: `${a.name} has a file in the package now, so it stays on its own.` };
+  if (a.provided) return { ok: false, why: `${a.name} has a file in the package now, so it stays as its own row.` };
   const after = m.after ?? {};
-  if (canonical(a.timing) !== canonical(after.timing ?? null) || canonical(a.kind) !== canonical(after.kind ?? null)) return { ok: false, why: `${a.name} has changed since, so it stays on its own.` };
+  if (canonical(a.timing) !== canonical(after.timing ?? null) || canonical(a.kind) !== canonical(after.kind ?? null)) return { ok: false, why: `${a.name} has changed since, so it stays as its own row.` };
   const before = m.before ?? {};
   db.update(required_artifacts)
     .set({

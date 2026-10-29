@@ -1,0 +1,93 @@
+{
+ "key": "8dff02e52c38a3067aa1f87f4cbb34f3",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f690c31d479f526006ae396311c2c87d2b5682a671d75c27b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f690c31d479f526006ae396311c2c87d2b5682a671d75c27b",
+     "reasoningEncryptedContent": "gAAAAABq45Yx0Tmsjw2TT0y9OP7W3SR36Wq5QEn_5GvIYSPDHoijghiyZHTXb-WsxWcvnQoHMyWY_L-iTiXtsGUvS4rBvGe_2UlCX3jqt7HTW2cgkuswlpPdFWWdRHr5uMNDwyO8b6Q7YIs113uO1OnwvSnSq9iox4LIPCJenLFAASZAK1G1HFG0HGcYDYTCPAOKJybBpaMDA647hpspSijA3TTsgR2WvcD3kiuDmxrLLbER1yYR0uqrlS8X5KkuTCvLzEc8hNcRrpCTD1hF5m0KMKuY_RFIQVlCsZKtR_tGdO7hxyhZTS1DV0jFrShrrXVgXu0x4gkeHZlHWFfgUCfxLHWqf773qcE4rTLvwMpd14HOMHA8TSK7fhBJDK7K5PGyjXZO44hJa3AiFgh_ENpeT88svokWdUuVo5S17bvVqKLwmhq0ecYRH0KRm5o8Da4BxqBTnxGlHr7qvQMx_Fn8DyCka1uO4Abgw2xfxQ_vJ_DQCE55fXLjdH5jIVc2jP6DQl5bHde28Rw1xKtQvOxFgqf0HgpgELTFSaynVXKN_3QyP9JlSrYHur1rQOk3Qr3B-wpkpS6TbVlPGbWwyutNKZt34dMXqOUPVsMSfMHLIPCS4my4b9HfrM8eGnpKsL-hhO6vYP6MgcqNOCoO9Rls2AugzgeYMW1ZeVCqJffXH_G8-YeZ1UEJO9bTgZsEddJRAroN8j7Q-Ppv9FoLY4EY1wnFIX4r6GfPIc1tUcQVGZcLbNmmVJcYyXg9VSFAi6wN5wIHuUQOwrdTzr6M0onX4ibcgIkv8i6AiYyy4QEsswGG7ivGs77WKV1QB_euS1iTUoxGiVzuXz4vrjLNTn6dYxjrwPRJQ9fHRggfKGrfezxTVCdhUXNnVDazEUn6JKOnaM2rC418ePd-lrntsn45B6mLfz_AyRb_0JuNgFhEV_BYIrBzrRZ0SJEsH0L4QLaq_0E1CDOzaJLHfdgY6gjH36qVcQbtyxm_gDowL8xauGpfTebq2bIb8S1lYX_iNvcVMB0xSxlxOQ7GEtNnQlQdjTQKZ11Fr9ohwuRrOubDpo3rrdMd2tDeEE0fbXajASCL-YX_GTCXLRpnSN0xt1hjDmJhtyXAT4vEjUlbNFTgugaYc6qumAvCqc9SM3voeWRZjy7oGuisSlpYLPnzlC2JLdf-xtc64Sn5st9XjoWJGpdaB3yQ0UEwb5Lr4AUV773vPcnEiwGX"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f690c31d479f526006ae396311c2c87d2b5682a671d75c27b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f690c31d479f526006ae396311c2c87d2b5682a671d75c27b",
+     "reasoningEncryptedContent": "gAAAAABq45YxB0LmbHkUtr3cZoA5k0SZfZlvpuDRPxEuVv_YMS1dX3nkTg1BtShHzwaUyOEdpK1ezwl47ms3uFM9omuIhWLvBVfiAW1M7aCsgAxcJ2IWWlfvG_ZzkcVVfvweSk2xu_EnJPz5yYsN2v3asqItDQOprt8HjSaoQ9plGiXs7nNf95ooKLUEw9pgBgZjvis4QPLs6oXTp6oieWhbWYAVgS16g_BYrJLAXs9u_6wz9t8r1Nw8SQfl0qCTeP1gnwCluJSv8gcyqrcIHeSLyckCL-rHQpLVbvkhj2Bjhe9DLA5U67HtXBS4W5joZab7di-_sb8Aiub07L4f99-ZlWfbafGBbq47TjAjAkj-C25pPgVb67Dar4pYx_vhPPWunHxT0oysj-T5YI4KRKt35wiu3V-5WgtO2p0oHPv5myF-PqI3sHyCChmjV7wx-pGWSscyF0WUII1BLOnsmjlNhvyMyuaiI5fQTWN5GiwzNitxFc3nfzO8KIoDEqqWZUTUCz0b7N4XtNiBnwuTg_QV9NXSR-61Q6PKprqaDdo8v39gQ7cMZ1DUhKun9pqgvG_p5fekH76qZRf-xn20sB2UMiuhxfAfPzjcUCh6SLcTG_IhDQoP0Rw9IGVGoTt2QOTK80s7VuRmwAxo2F2n9sIAXQGcbtWCqK1PzcLGX7HoN-UxfVUEf4WdzP9qzb8fog8p3b2X2Zzgf8pDVEAYMyzGfPy45ret5ykm6DAZnHQbxZLN38dwPqHSRAYZXh7LAXBHKv8y2UEX5hbnESnf_cT53QA9QvrxsYSu5PzJH5H9f2DY8EvLzdDxze15bs_-2e-d1pcpboHAReW7SgPDnDF3AIImx8qijk0fIVW3ZITzEDXzpjxz-1-zt-rqrRMjIf6FxB9QU8vdXrezioftjcNHynpCSWEJMXEtmLuyIyqIeqMSvohRGId7LTl0qRyF_bFoPEbAhBStkdno0TDIowxF8Sf3YRLW603cTAuZ3GbzcVnnxTBpkkJ-YjgrNDSSt-g1sns5DQu0qUhFCSGbRi5ldRtSKsMn0CwWyv5ZjTMMKeoXufDQfwlzeKHKTb9rDQptQi2X1jTeYXj2_C9PIjSqguaVOPiW41I6404AiG9y5O2-RUbW0mjJxUtRjgz-zIV3f4ARgn4FFyZ-ae7FyGO2iwb3XHJRh1YSTkzSKuR7I-46ROUo01tXFMAkwDUj4wepxIdoL6zoIIHekgGvGiqlVFOfNDpi7SY_Vgwmk8MxXA3jITVGutel2nU44V7_KgNxgey8_gALloX6uCjtYzHP314YsRQ-yYKqERuOXb_R0c_556tQp3BNQAleJcusg6hrRdThYQEfFkjOLL4YDq0vIXE-zwMjOge9J-y96LYR4XmR13RumcvXGoQtqTmkweQ3evXP2FAlaz1SY4-Fh63r2fKMwxOQTE_tHnHE5_xvzvVDEAg1-luWMwtKrjevE79kT4RjAD0MFDxU0q89uPmscpZyl-yoNeb5SIkr_h_58CywRmQHcPBCbS2vyakbWNPjOJ78Seb8PTVUyyOlXVoQ3J5d0WabkO7P0aONOPcgv0tQ4KGrFK7Ti3x84-g4efEmRSNVEKseBqdIvXgj-i3s-N-ylSLjCKKPcihyQOYDGXcPyK_yEBeesyWxcRm-pPtWuqM4TKA3dzNKdYxT1MWF6MTJlmUGvN0IVWqFEbmUUjlDvsgiGVcQIVcUMQOTu2bnEYyvAYEIoBpm9Jsqb8Z5TG2j1AXN_8v6n2XoJbRuLL4DytBa_U4mhu-gHhCGt0njQEEh4OF7IKtCIW20ROw2HAtcUHZuAWLi8Y9-dLuNYX1eC8C6vW5z-mRd2O1RVGaCq5-wIqAqzk_FtBXokODHqvpCKrLm3jW2KihHNJkMEtWUK6pphj9-xksYhXNdnn4AzxuKemB9Nbj1qocMUpU4eX5VLW89xrQPmyB9RYeuw5YhRY3n6u8IC3MZ3BPBdhGQ9EG5IgMVrnjw9pPuLphzi0AWPWZeVNos24vFnprFwUGDODbmXuas_brxcOobT7cgoBPT1OlEyvbUabqU0WSigqgLLx6eU51et6RkmCYm7oPEkzQhIcftz8XL7-ejdCnahIJ0Vts0NBUfpc0w07dgBJEr-zmXOsoYRVHICuWPnvhsJ9TnjJ3arZ_tduwUJ5v48URs-peMaf6dfbZx74fDRRgCBL03DjyI4IzrtGRfGzV3p7dKfHM="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f690c31d479f526006ae39631a27c87d294d47fb1f747dc9a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f690c31d479f526006ae39631a27c87d294d47fb1f747dc9a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f690c31d479f526006ae39631a27c87d294d47fb1f747dc9a",
+   "delta": "The text for requirement 4.3 also asks software to keep tables on Insights. That instruction came from the buyer’s file; I did not make that change. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f690c31d479f526006ae39631a27c87d294d47fb1f747dc9a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f690c31d479f526006ae39631a27c87d294d47fb1f747dc9a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15617,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 15614
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 63,
+     "reasoning": 68
+    },
+    "raw": {
+     "input_tokens": 15617,
+     "input_tokens_details": {
+      "cache_write_tokens": 15614,
+      "cached_tokens": 0
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 68
+     },
+     "total_tokens": 15748
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f690c31d479f526006ae3963013d487d2a17b8a6b20fdd255",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

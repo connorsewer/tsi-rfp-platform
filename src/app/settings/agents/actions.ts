@@ -47,7 +47,7 @@ export async function revokeKeyAction(key_id: string): Promise<{ ok: boolean; me
   if (!mayRevoke(row, { actor_id: gate.me.actorId, super_admin: (await superAdmin()).ok })) return { ok: false, message: "That key acts for someone else. Ask them or a super admin to revoke it." };
   const done = revokeAgentKey(db, key_id, gate.me.actorId);
   revalidatePath("/settings/agents");
-  return done ? { ok: true, message: "Revoked. The agent can't connect with that key any more." } : { ok: false, message: "That key is already revoked." };
+  return done ? { ok: true, message: "Revoked. The agent cannot connect with that key any more." } : { ok: false, message: "That key is already revoked." };
 }
 
 const CHANGE_WORD: Record<keyof KeyChanges, string> = { name: "name", lanes: "lanes", daily_cap_usd: "daily cap", expires_at: "expiry" };

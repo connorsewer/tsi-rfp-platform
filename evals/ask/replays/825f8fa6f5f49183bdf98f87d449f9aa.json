@@ -1,0 +1,99 @@
+{
+ "key": "825f8fa6f5f49183bdf98f87d449f9aa",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0135513f014e1e77006ae39a4cd66087d2bcb53cf6c175153d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0135513f014e1e77006ae39a4cd66087d2bcb53cf6c175153d",
+     "reasoningEncryptedContent": "gAAAAABq45pMKNjLOsMb96pwq15sjN0YLvbOs11JtjzlmscrR-GuJPiKU_PKcGXuvNousmQ7O96CVekTdcqGJwd6-ZBNjU2mvUCw66Ut0mQRbUkh8aSCHq5EXljx4FB1PKaC2hGoBG9Aot93JabiQW2Z15-UxCIRDKG55bJlCPM5WntT_XVUv-C6jVHvs9F5JjwdjPnHqBfRWntB3lMLw2psCU7snrxhpFcX6wVPjjYPxRO73uRrBLjjqMV9zGpa9NwnhLVNrewLvyNeXFOMVNZLBOh9ixqWw3rwqdQK8dAGTdpiZt3nCrChaIUIWDSPlu0zBruOg3o52feJtVlkHBLtsFPE-SV__YS0owOX-9mcrDu9KZ7Bsg2u5P8QJkEX79G4X5W-nqqYYJ_5kEuo3bhD8yV3ypkd0gkqKeGDHYh-i-3ZlJ-3REqQgKsofZZxJLI2WKmotf19UfekOXYRDQVnof7bhJMrX3-_9LeXyxc_k_eiWGs8hkeVI_8XN9YAu7-Q-WvBz-xFmlRvR_yBviMfzOilsyFn8tDOJFAVZ5RNtzPih65xbGBiNbFHnNeRPqHdTfFYz1mRTG1tln71MpoZNe2jKjogrEEKtGvkyZVkPBx1cMyJuKnmlSIsPP-cuKDFuQIwLPN965gzYKQRGn2q-GSsHS3BMS0GczDWtJ89Pknj5ktYUpXvXJpVoDlsSb1ZbR7k_ceBf1tKfAFjyh1HYYxhn2UcTNTYRVzV7hwsvM7dI13R5Jl0DiuZx3MnhsiY2oa0Ptyw0mwpntg7Siip_g2xuOt8n75cOKyEkym-kHATq5V5izrLFu-mSaYMWS-xr9OKGOG-5JROVw7ziYLciZ0WcqL7B7OWV7P6ukrC-H--y4R1nZ2LxUwLNbk-ZfXgcB0LIqT6JkVvgWcJj-XTyqGzJFskZQY3cUu2n2KwZe6ZYeSornhA_ah86fMB_XbzFTJGKxoRmLwBU_9a_W-bCeoQurBhUy85qGZF4o-nb6IhDeDnC6qkkLT5QNaBdqIT2ECSd86nWhahhw9PS4yYUh2MlnRrDBVD7pNGk4wXz0TVhmennIKuZ0bn8pki6zZ8OmC1nj0Ll7QcHJSn9WNYkiOf_V0j5KrzGu1SLlqGWVfMfcl0k62jYJVS2POgnQGZjvmXt6Cm0qFyW3QI7F5HYFHiuxHrY3mTERy87bknZY9-ssIkzvSp_mv2m38LF_NOaAMN-kRb"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0135513f014e1e77006ae39a4cd66087d2bcb53cf6c175153d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0135513f014e1e77006ae39a4cd66087d2bcb53cf6c175153d",
+     "reasoningEncryptedContent": "gAAAAABq45pNqQivMpvFpEGL3izyOCZ1Izk9D-yNovvm6h5LYBT3PbIykaNb6pfeSmJ_wHu-bLAmX-r32zvsbx3gtDhrZtGiXYSFmuxX8k6phjb2iZyGLPOiOcH1XfY3XvqS-ae-KRDWg4RVUxv-KpYoNz3iSh3j50C7OR_bMPrXbpxcwwojLp44h48C1nkULenLHJr67pi5jJ2rP1TcnyQ4mfwBKkPRv1Zd88rD-leGl4XFvKK4Vk3lg-ZaaXhxRGRzH_aWACQMcugJXjBfZFpwD4wFsJKIT_rxeP11DFlM1_d_cLMIXVrKBbiAuv0NnnoB1BF3wjLDUAhEPwvc60PIDXX1YWikfRe70AyYOPm8lPl67r0HhzkFQT403nTSJmts4jnrngmL6GzciColmWlOO3T8tUHtYAJeeCwf6bI_SJxH-3sU7Hkf0P_VO0jnbsSFRu8nU5Oz6F_lRMAClaRRGmIBBMCkEWtkl9cgvzG8OH6tSxyw3d-cZUW7xNbPt3Z2orPahrqYbI4fC6fgljkuJKZO4uCcDnojfPbMIFvm19FKwyJHJHYpukaMx2779BOyweH1CuZfJviSqjH34n0VGhLzx8kpjdCy5ibsJGsyHTGTpOSIl3pC7SjRbHlGZkom9RvCjmQAUDIovljAyOV8dtbebW6tydServIf8DN8D0weuVm0ZDNzXQq1rnNslQizadDLlCXeS_8ayqpEHt4C4cSiSrnY-v_EhjQK7ybYZnWFNWSEaR5sZq-LyRuEuIoP4inzNrypmczU-VcIx-dXKFA-z__CPhq607ufEGSgdRsaIYc7AiTcWGz14gryhAJbKkyTyqc9VReTvXnZWnNl6ggYSH6eb1Kurn_C7kHBrktMOYlka4wPctMf3k4LML3jFi7pgUoNPF5e6_McVGx0LFdcAUz5r0yEYZT3THBZ4UzXb5kQbi1fYFAusrhZrWUTCuJ4gYXS27RXLx4c2DU9K4to3TjBhLYTveG92puNV-ovsuIOsYeeX_lwAr3PLDIrcRN_1O-EqwU5XAtQBNoDTjanhD2iQ89riy0Mcll7Zf83ST0ctHj9PxWjNeRmAC4JaH1KNyN9kxjIHt5k8nmTG2afFS3wX1jICd9i5wI9jRbXoLf0ZyFFccxWao9HNWKwtGBRbQqVs71-KHWuMXiUJQEvdsZj0U6mF3wiF-Jv0954zu18tNQsNToXL2N4PzOpM1OPjIF2M3rNylVoxnNozupozK44MWSZAIKz-r9iRt_gB7e0lL5mkk4hQOSg7gzoCozulzIdWeAogG1543S5vcD7kxrqZTPJIaOWm3SWK2yp-6nFxO27PP5wkV0u-i7BtwZXNYvWBhs91gbFV76C1nFXrEemnLdMTj__AvGJhvD2xyARs_q37jJPlVspyAPhxezgV66eGJ4Hq0ZVwxxVrhnN95fCY0CEs8FoW06J1qKIdygSY-fMdlxRKdmSq7We6zgM61egOfJqZ8N8SF5PyHhjiYtZSg=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_QyXzuvxLpi9fYmHOaFi9BrGZ",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_QyXzuvxLpi9fYmHOaFi9BrGZ",
+   "delta": "{\"words\":\"assign a saved library cleanup list to Joanna in Library View menu\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_QyXzuvxLpi9fYmHOaFi9BrGZ"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_QyXzuvxLpi9fYmHOaFi9BrGZ",
+   "toolName": "app_help",
+   "input": "{\"words\":\"assign a saved library cleanup list to Joanna in Library View menu\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0135513f014e1e77006ae39a4cffb487d2b9293e495494105c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13610,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 13607
+    },
+    "outputTokens": {
+     "total": 38,
+     "text": 31,
+     "reasoning": 7
+    },
+    "raw": {
+     "input_tokens": 13610,
+     "input_tokens_details": {
+      "cache_write_tokens": 13607,
+      "cached_tokens": 0
+     },
+     "output_tokens": 38,
+     "output_tokens_details": {
+      "reasoning_tokens": 7
+     },
+     "total_tokens": 13648
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0135513f014e1e77006ae39a4bf06087d292505a48422e535b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

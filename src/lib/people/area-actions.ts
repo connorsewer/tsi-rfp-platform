@@ -91,7 +91,7 @@ export const AREA_ACTIONS = {
     preview: (i, { db }): Preview => {
       const a = key(i);
       if (!a.subject) return nope("Name the subject area.");
-      if (!(a.domain in CONTENT_DOMAIN_KEYWORDS)) return nope("Pick a library topic.");
+      if (!(a.domain in CONTENT_DOMAIN_KEYWORDS)) return nope("Choose a library topic.");
       const owner = personRow(db, i.owner_id);
       const backup = i.backup_id ? personRow(db, i.backup_id) : null;
       if (!owner || (i.backup_id && !backup)) return refusal("person_missing");

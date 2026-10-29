@@ -181,7 +181,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                     href={`/rfps/${rfp_id}/review?view=packets&person=${r.person_id}`}
                     selected={r.person_id === personId}
                     title={r.name}
-                    meta={r.department ?? "No department on file"}
+                    meta={r.department ?? "No department saved"}
                     trailing={<span className="tabular-nums">{r.item_count} {r.item_count === 1 ? "answer" : "answers"}</span>}
                   />
                 </li>

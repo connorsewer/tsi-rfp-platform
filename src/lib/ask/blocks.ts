@@ -189,7 +189,7 @@ export function fillRead(read: ViewRead, input: TableAsk, opts: { views: readonl
     for (const key of want) {
       const col = list.columns[key];
       const cell = cellOf(valueAt(row, key, col.at), col.type);
-      if (cell === undefined) return failed(`${list.label} on ${read.title} can't be shown as a table right now.`, SENTENCES);
+      if (cell === undefined) return failed(`${list.label} on ${read.title} cannot be shown as a table right now.`, SENTENCES);
       cells[key] = cell;
     }
     filled.push({ row, cells });

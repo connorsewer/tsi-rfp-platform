@@ -145,7 +145,7 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
 export const NOT_ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: string, why: string]> = [
   ["content_embeddings", "owner_id", "the content row an embedding belongs to"],
   ["domain_owners", "domain_owner_id", "the row's own id"],
-  ["workflow_events", "actor_id", "rewritten on its own, so each row it changes is listed on the erasure"],
+  ["workflow_events", "actor_id", "rewritten separately, so each row it changes is listed on the erasure"],
 ];
 
 /** Text the app kept that may carry a name, email, phone or actor id, outside Ask (store.ts) and events. */
@@ -310,7 +310,7 @@ export function erasePerson(
   if (isErased(p)) return { ok: false, message: "They're already erased." };
   if (input.confirm.trim().toLowerCase() !== p.name.trim().toLowerCase()) return { ok: false, message: `Type ${p.name} exactly as it shows to confirm.` };
   const account = db.select().from(accounts).where(eq(accounts.person_id, p.person_id)).get() ?? null;
-  if (account?.actor_id === input.actor_id) return { ok: false, message: "You can't erase yourself. Ask another super admin." };
+  if (account?.actor_id === input.actor_id) return { ok: false, message: "You cannot erase yourself. Ask another super admin." };
 
   const blockers = eraseBlockers(db, p.person_id, now);
   if (blockers.length) return { ok: false, message: `${p.name} still has open work. Hand it over first.`, blockers };
@@ -322,7 +322,7 @@ export function erasePerson(
       .from(workflow_events)
       .where(and(eq(workflow_events.actor_id, account.actor_id), ne(workflow_events.actor_type, "user")))
       .get()?.n;
-    if (shared) return { ok: false, message: `Their sign-in id, ${account.actor_id}, is also one the app records its own work under, so it can't be erased here.` };
+    if (shared) return { ok: false, message: `Their sign-in id, ${account.actor_id}, is also one the app records its own work under, so it cannot be erased here.` };
   }
 
   // Resumes and bios about them are personal data, not TSI's content: they go, with their versions,

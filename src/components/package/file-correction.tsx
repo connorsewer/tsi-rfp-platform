@@ -174,7 +174,7 @@ export function FileCorrection({
               </>
             )}
             {kindNow === KEEP_UNREAD && (!background || type !== KEEP_UNREAD) && (
-              <p className="text-meta text-muted-foreground">Signet reads it when you save, and it can&rsquo;t be kept without reading again.</p>
+              <p className="text-meta text-muted-foreground">Signet reads it when you save, and it cannot be kept without reading again.</p>
             )}
             {error && (
               <FormError>

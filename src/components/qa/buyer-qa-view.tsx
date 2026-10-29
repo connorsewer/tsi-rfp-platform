@@ -458,11 +458,11 @@ export function BuyerQaView({
           {nothing && !canWrite && <p className="text-table text-pretty text-muted-foreground">No questions for the buyer yet.</p>}
           {nothing && canWrite && (
             <p className="text-table text-pretty text-muted-foreground">
-              No questions for the buyer yet. Ask from a question in{" "}
+              No questions for the buyer yet. To ask the buyer about one requirement, open it in{" "}
               <Link href={`/rfps/${rfpId}/drafting`} className="prose-link focus-visible:focus-ring">
                 Draft
-              </Link>{" "}
-              when its wording leaves something open, or write one here.
+              </Link>
+              . Or write a question here.
             </p>
           )}
           {canWrite ? (

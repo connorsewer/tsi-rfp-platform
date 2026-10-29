@@ -138,7 +138,7 @@ export const DRAFTING_ACTIONS = {
   answer_approve_clean: defineAction({
     name: "answer_approve_clean",
     title: "Approve the clean answers",
-    describe: "Approves every answer whose checks are green and that nothing asks a person about, each on its own record under the person's name.",
+    describe: "Approves every answer whose checks are green and that nothing asks a person about, each as a separate record under the person's name.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -154,7 +154,7 @@ export const DRAFTING_ACTIONS = {
       if (!ids.length) return { ok: false, message: "Every clean answer is left out, so nothing was approved." };
       const { approved } = approveCleanAnswers(db, i.rfp_id, principal.actor_id, ids);
       return approved
-        ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as ${actorName(principal.actor_id)}, each on its own record.` }
+        ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as ${actorName(principal.actor_id)}, each as a separate record.` }
         : { ok: false, message: "None could be approved. Open them one at a time." };
     },
   }),
@@ -224,7 +224,7 @@ export const DRAFTING_ACTIONS = {
   answer_copy_same: defineAction({
     name: "answer_copy_same",
     title: "Use the same answer",
-    describe: "Writes the question's next version from the answer to the question it repeats in other words; it is checked and approved on its own.",
+    describe: "Writes the question's next version from the answer to the question it repeats in other words; it is checked and approved separately.",
     class: "do",
     who: "writer",
     undo: "reversed",

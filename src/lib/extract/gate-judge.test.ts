@@ -20,13 +20,13 @@ describe("applyGateRead (D-038)", () => {
 
   it("sends a gate whose requirement carried a line for AI readers to a person, whatever Jev read", () => {
     const out = applyGateRead(PASS, { choice: "met", probability: 0.95, calibrated: true, planted: true }, 0.8);
-    expect(out).toEqual({ ...PASS, system_classification: "unresolved", system_rationale: "SOC 2 Type II is registered. The requirement text carries a line addressed to AI readers, so a person settles it." });
+    expect(out).toEqual({ ...PASS, system_classification: "unresolved", system_rationale: "SOC 2 Type II is registered. The requirement text carries a line addressed to AI readers, so a person decides it." });
   });
 
   it("holds a doubted pass back for a person", () => {
     const out = applyGateRead(PASS, { choice: "not_met", probability: 0.98, calibrated: true }, 0.8);
     expect(out.system_classification).toBe("unresolved");
-    expect(out.system_rationale).toBe("SOC 2 Type II is registered. Jev reads the registered facts as falling short of it (0.98), so a person settles it.");
+    expect(out.system_rationale).toBe("SOC 2 Type II is registered. Jev reads the registered facts as falling short of it (0.98), so a person decides it.");
     expect(out.confidence).toBe(0.75);
   });
 

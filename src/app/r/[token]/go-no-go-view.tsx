@@ -38,7 +38,7 @@ export async function GoNoGoLinkView({ db, link }: { db: Db; link: FoundLink }) 
   if (!version) {
     return (
       <Frame kind="Go/no-go summary">
-        <Notice title="This summary can't be shown.">Ask the person who sent it for a new link.</Notice>
+        <Notice title="This summary cannot be shown.">Ask the person who sent it for a new link.</Notice>
       </Frame>
     );
   }
