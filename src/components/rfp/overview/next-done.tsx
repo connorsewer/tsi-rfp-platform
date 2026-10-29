@@ -16,10 +16,10 @@ export function yourMove(next: RfpOverview["next"]): NextItem | null {
 /**
  * The lead's sub-line: when the act is due, then its detail. The RFP header owns the deadline (DESIGN rule 6), so an
  * act with no due date of its own leaves the date out rather than print "No deadline" under a header that has one.
- * D-288: past due reads "Late", as the header's chip does.
+ * D-332: late reads in the app's one way ("Late 7 days"), as words: the header's chip is this page's late mark.
  */
 export function leadSub(item: Pick<NextItem, "when" | "detail">): string | null {
-  const when = item.when === "No deadline" ? null : item.when === "Overdue" ? "Late" : item.when;
+  const when = item.when === "No deadline" ? null : item.when;
   const line = [when, item.detail].filter(Boolean).join(" · ");
   return line ? line[0].toUpperCase() + line.slice(1) : null;
 }

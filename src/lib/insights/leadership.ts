@@ -1,3 +1,4 @@
+import { deadlineState } from "@/lib/rfp/deadline-state";
 import { and, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
@@ -62,6 +63,8 @@ export interface DueRow {
   submission_deadline: string;
   submission_timezone: string | null;
   days: number;
+  /** D-332: its deadline's moment has gone by (on the day itself too), as the header's chip reads it. */
+  late: boolean;
   schedule: RiskLevel | null;
   /** Latest answers approved, of the questions that need one (as Write counts them). */
   approved: number;
@@ -308,6 +311,7 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
       submission_deadline: r.submission_deadline,
       submission_timezone: r.submission_timezone,
       days,
+      late: deadlineState(r.submission_deadline, r.submission_timezone, now)?.kind === "late",
       schedule: r.schedule,
       approved: p.approved,
       answers: p.answers,
@@ -333,9 +337,9 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
     funnel: funnel(db, now, ids, range, m),
     stages,
     due,
-    due_30: within30.filter((d) => d.days >= 0).length,
-    late_30: within30.filter((d) => d.days < 0).length,
-    at_risk_30: within30.filter((d) => d.schedule === "red" && d.days >= 0).length,
+    due_30: within30.filter((d) => !d.late).length,
+    late_30: within30.filter((d) => d.late).length,
+    at_risk_30: within30.filter((d) => d.schedule === "red" && !d.late).length,
     // Results by the date each was confirmed.
     win: winRate(db, (o) => keeps(ids, o.rfp_id) && inRange(range, o.confirmed_at)),
     quarters: quarters(db, now, ids, m),

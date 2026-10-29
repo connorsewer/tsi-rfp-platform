@@ -1,0 +1,79 @@
+{
+ "key": "0cd3866ae5f07d961e0aba2568503061",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0280f9cf912b5333006ae37c88dc7487d29036d5638ae93ce1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0280f9cf912b5333006ae37c88dc7487d29036d5638ae93ce1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0280f9cf912b5333006ae37c88dc7487d29036d5638ae93ce1",
+   "delta": "I marked the Information security section of the Cedar Plains RFP ready for review. One question in that section still needs a draft. [[/rfps/⟨id:11⟩/drafting/document]]\n\n**Undo this turn** reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0280f9cf912b5333006ae37c88dc7487d29036d5638ae93ce1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0280f9cf912b5333006ae37c88dc7487d29036d5638ae93ce1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19478,
+     "noCache": 3,
+     "cacheRead": 19183,
+     "cacheWrite": 292
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19478,
+     "input_tokens_details": {
+      "cache_write_tokens": 292,
+      "cached_tokens": 19183
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19553
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0280f9cf912b5333006ae37c87f7a487d2b5c31106373a8b0e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

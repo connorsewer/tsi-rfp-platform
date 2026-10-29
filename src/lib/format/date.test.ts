@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthDay, monthDayTime, monthDayYear, plannedDate, plannedDay, plannedOverdue, timeOfDay, weekdayMonthDay } from "./date";
+import { monthDay, monthDayTime, monthDayYear, plannedDate, plannedDay, plannedLateDays, plannedOverdue, timeOfDay, weekdayMonthDay } from "./date";
 
 // 03:30 UTC on Sep 25 is still the evening of Sep 24 on the team's clock (Chicago by default, CDT, UTC-5; D-164).
 const LATE = "2026-09-25T03:30:00Z";
@@ -65,5 +65,17 @@ describe("plannedOverdue", () => {
   });
   it("never calls an unreadable date overdue", () => {
     expect(plannedOverdue("soon", new Date("2026-10-23T15:01:00Z"), zone)).toBe(false);
+  });
+});
+
+describe("plannedLateDays (D-332)", () => {
+  const zone = "America/Chicago";
+  it("counts whole team days past a planned day, and nothing before it has gone by", () => {
+    expect(plannedLateDays("2026-10-23", new Date("2026-10-23T22:00:00Z"), zone)).toBeNull();
+    expect(plannedLateDays("2026-10-23", new Date("2026-10-24T15:00:00Z"), zone)).toBe(1);
+    expect(plannedLateDays("2026-10-23", new Date("2026-10-30T15:00:00Z"), zone)).toBe(7);
+  });
+  it("is late today once a real instant on the day has gone by", () => {
+    expect(plannedLateDays("2026-10-23T15:00:00Z", new Date("2026-10-23T16:00:00Z"), zone)).toBe(0);
   });
 });

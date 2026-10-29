@@ -1,7 +1,7 @@
 import { label } from "@/lib/rfp/labels";
 import { STAGES, stageOfState } from "@/lib/rfp/stages";
 import type { HandoffCard, PriorityLevel, RiskLevel } from "@/lib/shell/prioritize";
-import { hoursUntil } from "@/lib/shell/prioritize";
+import { dueWithin } from "./deadline-state";
 import { AWAITING_STATES, CLOSED_STATES, isLive as isLiveState } from "./lifecycle";
 
 /**
@@ -72,8 +72,8 @@ export function inView(row: PortfolioRow, view: PortfolioViewKey, now: Date): bo
   if (!isLive(row)) return false;
   switch (view) {
     case "due72": {
-      const hours = hoursUntil(row.submission_deadline, now);
-      return hours !== null && hours < 72;
+      // D-332: late is never due soon (X-16); the Live list shows a late RFP with its mark.
+      return dueWithin(row.submission_deadline, row.submission_timezone, now, 72);
     }
     case "pre-decision":
       return row.lifecycle_state === "work_started_decision_pending";

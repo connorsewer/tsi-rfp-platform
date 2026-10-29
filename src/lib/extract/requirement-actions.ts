@@ -400,7 +400,7 @@ export const REQUIREMENT_ACTIONS = {
   requirement_set_levels: defineAction({
     name: "requirement_set_levels",
     title: "Set the requirement level on requirements",
-    describe: "Sets the requirement level on several requirements at once; Mandatory rows are the ones the Submit compliance matrix checks, so a person confirms it.",
+    describe: "Sets the requirement level on several requirements at once; Mandatory rows are the ones on the Submit list of mandatory requirements, so a person confirms it.",
     class: "show",
     who: "writer",
     undo: "reversed",

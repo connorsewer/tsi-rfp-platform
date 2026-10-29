@@ -1,3 +1,4 @@
+import { lateWords } from "@/lib/rfp/deadline-state";
 /**
  * Insights › what a bar counts (D-327 part c). The rollups push each record they count into a
  * Members map under the bar's key, in the same loop that counts it, so the panel's list and the
@@ -26,4 +27,4 @@ export function keep(m: Members | undefined, key: string, row: Member): void {
 export const quarterKey = (label: string) => label.replace(/^Q(\d) (\d{4})$/, "$2-Q$1");
 
 /** "Late 6 days" (D-288's word, as the RFP header's chip says it), "Today", "In 3 days". */
-export const dueWords = (days: number) => (days < 0 ? `Late ${-days} ${days === -1 ? "day" : "days"}` : days === 0 ? "Today" : `In ${days} ${days === 1 ? "day" : "days"}`);
+export const dueWords = (days: number) => (days < 0 ? lateWords(days) : days === 0 ? "Today" : `In ${days} ${days === 1 ? "day" : "days"}`);

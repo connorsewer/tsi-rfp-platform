@@ -15,6 +15,17 @@ describe("Expert question filters", () => {
     expect(inFilter(late, "waiting", now)).toBe(false);
   });
 
+  it("never calls a question late or waiting once its RFP's deadline has gone by (D-332)", () => {
+    const late = row({ due_at: "2026-09-25T00:00:00.000Z" });
+    const swept = row({ status: "overdue", due_at: "2026-09-25T00:00:00.000Z" });
+    for (const q of [late, swept, row({})]) {
+      expect(isOverdue(q, now, false)).toBe(false);
+      expect(inFilter(q, "overdue", now, false)).toBe(false);
+      expect(inFilter(q, "waiting", now, false)).toBe(false);
+      expect(inFilter(q, "all", now, false)).toBe(true);
+    }
+  });
+
   it("never calls an answered question overdue, and doesn't count it as open", () => {
     const done = row({ status: "answered", due_at: "2026-09-25T00:00:00.000Z", answer: { text: "yes", at: null, by: null, note: null } });
     expect(isOverdue(done, now)).toBe(false);

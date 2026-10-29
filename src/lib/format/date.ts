@@ -54,6 +54,13 @@ export function plannedOverdue(iso: string, now: Date, zone: string = teamZone()
   return !Number.isNaN(at) && at < now.getTime();
 }
 
+/** D-332: how many days late a planned date is, on the team's clock (0 is "Late today"), or null while it hasn't passed. */
+export function plannedLateDays(iso: string, now: Date, zone: string = teamZone()): number | null {
+  if (!plannedOverdue(iso, now, zone)) return null;
+  const day = BARE_DAY.test(iso) ? iso.slice(0, 10) : dayInZone(new Date(iso), zone);
+  return Math.max(0, Math.round((Date.parse(dayInZone(now, zone)) - Date.parse(day)) / 86_400_000));
+}
+
 /**
  * The same day `plannedDay` prints, as a date input's value ("2026-11-10"), so a picker opens on
  * the day the row shows. Empty for an unreadable value.

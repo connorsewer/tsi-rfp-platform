@@ -64,7 +64,7 @@ describe("compliance matrix", () => {
     const { db, rfp, q2, plain } = seed();
     const signOff = () => signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: NIKKI, note: "Checked." });
     const refused = signOff();
-    expect(refused).toEqual({ ok: false, error: "The compliance matrix has 2 open mandatory rows (1.02, 2.02). Close them, then sign off." });
+    expect(refused).toEqual({ ok: false, error: "The list of mandatory requirements has 2 open rows (1.02, 2.02). Close them, then sign off." });
     expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "compliance_matrix")).toMatchObject({ ok: false, blocking: true });
 
     db.update(S.response_items).set({ response_text: "Fits now." }).where(eq(S.response_items.requirement_id, q2.requirement_id)).run();
@@ -78,10 +78,10 @@ describe("compliance matrix", () => {
   it("downloads as a one-sheet workbook", async () => {
     const { db, rfp } = seed();
     const { buffer, name } = await complianceWorkbook(db, rfp.rfp_id);
-    expect(name).toBe("Matrix RFP - Compliance matrix.xlsx");
+    expect(name).toBe("Matrix RFP - Mandatory requirements.xlsx");
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(buffer as unknown as ArrayBuffer);
-    const ws = wb.getWorksheet("Compliance matrix")!;
+    const ws = wb.getWorksheet("Mandatory requirements")!;
     expect(ws.getRow(1).values).toEqual([undefined, "Ref", "Requirement", "Type", "Where it is met", "Limit", "Status", "Note"]);
     expect(ws.rowCount).toBe(6);
     expect(ws.getRow(3).getCell(6).value).toBe("Problem");

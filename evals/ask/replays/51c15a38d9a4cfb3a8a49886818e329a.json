@@ -1,0 +1,79 @@
+{
+ "key": "51c15a38d9a4cfb3a8a49886818e329a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bb5b3889a88dc30006ae3602a81f887d2a5e43a70d9df65f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb5b3889a88dc30006ae3602a81f887d2a5e43a70d9df65f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bb5b3889a88dc30006ae3602a81f887d2a5e43a70d9df65f9",
+   "delta": "On **Plan & assign**, check the tasks, milestones, and kick-off questions, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bb5b3889a88dc30006ae3602a81f887d2a5e43a70d9df65f9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb5b3889a88dc30006ae3602a81f887d2a5e43a70d9df65f9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9609,
+     "noCache": 3,
+     "cacheRead": 9310,
+     "cacheWrite": 296
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9609,
+     "input_tokens_details": {
+      "cache_write_tokens": 296,
+      "cached_tokens": 9310
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9670
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bb5b3889a88dc30006ae36029e69c87d2adcc2bbad91af765",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
