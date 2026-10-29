@@ -91,6 +91,24 @@ for (const pane of [
   });
 }
 
+test("the RFP header opens again when the list is back at the top, while the page beside it stays turned to the open row", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  // Row 16's words sit low on page 4, so opening it scrolls the page beside the list by code (D-331).
+  await page.locator("tbody tr", { hasText: "AS SPECIFIED: All materials" }).click();
+  await expect(page.getByRole("region", { name: "16 detail", exact: true })).toBeVisible();
+  const list = page.getByRole("table", { name: "Requirements" });
+  const scrollList = (top: number) => list.evaluate((t, to) => {
+    let n: HTMLElement | null = t as HTMLElement;
+    while (n && n.scrollHeight <= n.clientHeight) n = n.parentElement;
+    n!.scrollTop = to;
+  }, top);
+  await scrollList(400);
+  await expect(page.locator("[data-condensed]")).toHaveCount(1);
+  await scrollList(0);
+  await expect(page.locator("[data-condensed]")).toHaveCount(0);
+});
+
 test("a list is confirmed once every kind is settled, under the person's name", async ({ page }) => {
   // Ten rows settled one by one, each a server round trip: about 30 s here, near the 60 s default on a busy CI runner.
   test.setTimeout(120_000);
