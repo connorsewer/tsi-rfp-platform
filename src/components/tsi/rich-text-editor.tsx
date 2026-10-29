@@ -355,7 +355,7 @@ function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: 
             <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick disabled={inList && p.id !== "body"} className="items-start py-1.5">
               <span className="flex flex-col">
                 <span className={cn(p.id === "h1" && "text-body font-semibold", (p.id === "h2" || p.id === "h3") && "font-semibold", p.id === "lead" && "text-body")}>{p.label}</span>
-                <span className="text-meta text-muted-foreground">{inList && p.id !== "body" ? "Not in a list: end the list first" : p.id === "lead" ? `First line, a little larger. ${p.wordName} in Word` : `${p.wordName} in Word`}</span>
+                <span className="text-meta text-muted-foreground">{inList && p.id !== "body" ? "Not in a list: end the list first" : p.id === "lead" ? `A larger first line. ${p.wordName} in Word` : `${p.wordName} in Word`}</span>
               </span>
               <DropdownMenuShortcut className="mr-5 self-center">{`${alt}${i}`}</DropdownMenuShortcut>
             </DropdownMenuRadioItem>
@@ -558,9 +558,13 @@ export function RichTextEditor({
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {
-      // D-334: two or more pasted paragraphs keep the last one its own line; left open, it would join the
-      // words after the cursor. One pasted paragraph (a phrase copied from Word) still goes in the line.
-      transformPasted: (slice) => (slice.content.childCount > 1 && slice.openEnd > 0 ? new Slice(slice.content, slice.openStart, 0) : slice),
+      // D-334: two or more paragraphs pasted before words keep the last one its own line; left open, it
+      // would join the words after the cursor. One pasted paragraph (a phrase copied from Word) still goes in the line.
+      transformPasted: (slice, view) => {
+        const { $to } = view.state.selection;
+        const wordsAfter = $to.parentOffset < $to.parent.content.size;
+        return wordsAfter && slice.content.childCount > 1 && slice.openEnd > 0 ? new Slice(slice.content, slice.openStart, 0) : slice;
+      },
       attributes: {
         ...(id ? { id } : {}),
         role: "textbox",
