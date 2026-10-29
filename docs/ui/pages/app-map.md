@@ -19,14 +19,16 @@ This describes the app as it should be under rule 6 across pages. Where the cros
 | Drafted count | Stage bar | Other Draft pages say what is left ("82 not drafted"), never "x of y" again. |
 | AI runs and spend | Activity | Overview's tile and System's spend line call the same count. |
 | Support tier | Decision (the act), RFP header (the value) | Plan's "Confirm tier and plan" step, only until the plan is confirmed. |
-| Overdue mark | Today's rule (DESIGN rule 3) | One component everywhere: the filled chip for the person's own work, the 600 word otherwise. |
+| Late mark (D-332) | `LateMark` and `lateWords` (`src/components/tsi/deadline-chip.tsx`, `src/lib/rfp/deadline-state.ts`) | One word, "Late", with the time ("Late 7 days", "Late 1 day", "Late today"), as the filled ink chip with a clock; blue when it is the person's own. Never "Overdue", "past due" or "deadline was". The rail says only "Late" (its tooltip and screen reader say the days). Where every row of a card is late, its count line says so once ("5 tasks, all late") and the rows carry no mark. "At risk" is health, said only in the Stage cell. |
+| Due soon / late window (D-332) | `dueWithin` (`src/lib/rfp/deadline-state.ts`) | RFPs' "Due in 3 days" and Insights' "Due in 30 days" read it. Late is never due soon. |
+| Whether an expert question still counts (D-332) | `asksLive` (`src/lib/rfp/deadline-state.ts`) | Today's rule (D-304) everywhere: once the RFP's deadline has gone by, or it is sent or closed, an open question is neither waiting nor late. RFPs' "Awaiting an expert", Overview, Review, Draft and Ask read it. Review still lists the question and says once, over the list, that the deadline has passed. |
 | The always-human form (rationale, "Records as", the primary button) | The owning page for each act, one layout | Today and the Library embed the owner's form. |
 
 ## Journey A: the day
 
 Nikki and the writers. The job is to see what needs me and clear it without losing the thread.
 
-1. **[Today](charters.md#today--today)** owns the person's queue (Needs me, Waiting, Done today), its order and the "Overdue" chip. Each row opens the act's home page or embeds that page's form for the intake, pursue and trust decisions. It never keeps a copy of the decision.
+1. **[Today](charters.md#today--today)** owns the person's queue (Needs me, Waiting, Done today), its order and the late mark (D-332). Each row opens the act's home page or embeds that page's form for the intake, pursue and trust decisions. It never keeps a copy of the decision.
 2. **The act's home page** (Intake item, Decision, Library › To review, Plan, Review) owns the act and its evidence. Today only points in.
 3. **Rail "Your RFPs"** is links only.
 4. **Rail footer** owns "Hide guidance" and density. Settings does not repeat them.

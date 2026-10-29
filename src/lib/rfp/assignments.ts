@@ -1,3 +1,4 @@
+import { rfpAsksLive } from "./asks-live";
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
@@ -19,7 +20,7 @@ export interface PersonLoad {
  * Who owns what on one RFP, in one read. Question owners
  * (requirements.proposed_domain_owner_id) and the experts with open expert questions, one row a person.
  */
-export function rfpAssignments(db: Db, rfp_id: string): { people: PersonLoad[]; unowned: number; questions: number } {
+export function rfpAssignments(db: Db, rfp_id: string, now = new Date()): { people: PersonLoad[]; unowned: number; questions: number } {
   const owned = db.all<{ person_id: string | null; questions: number; approved: number }>(sql`
     select r.proposed_domain_owner_id as person_id, count(*) as questions,
       sum(case when (select status from response_items x where x.requirement_id = r.requirement_id order by version desc limit 1) in ('approved', 'final') then 1 else 0 end) as approved
@@ -39,7 +40,8 @@ export function rfpAssignments(db: Db, rfp_id: string): { people: PersonLoad[]; 
     if (!o.person_id) continue;
     Object.assign(row(o.person_id), { questions: Number(o.questions), approved: Number(o.approved ?? 0) });
   }
-  for (const a of asked) Object.assign(row(a.person_id), { asked: Number(a.asked), nextDue: a.next_due });
+  // D-332: past the RFP's deadline an open expert question no longer waits on anyone (as on Today).
+  if (rfpAsksLive(db, rfp_id, now)) for (const a of asked) Object.assign(row(a.person_id), { asked: Number(a.asked), nextDue: a.next_due });
   for (const c of confirms) row(c.person_id).confirms = Number(c.confirms);
   const questions = owned.reduce((n, o) => n + Number(o.questions), 0);
   const unowned = Number(owned.find((o) => !o.person_id)?.questions ?? 0);

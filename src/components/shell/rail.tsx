@@ -1,5 +1,6 @@
 "use client";
 
+import { LateMark } from "@/components/tsi/deadline-chip";
 import { PanelLeft, Rows3, Rows4 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -154,7 +155,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
           {!narrow && rfps.length > 0 && (
             <RailGroup label={rfpsAll ? RAIL_GROUPS.allRfps : RAIL_GROUPS.rfps}>
               {rfps.map((r) => (
-                <RailRow key={r.id} href={`/rfps/${r.id}`} name={r.name} meta={r.due} waiting={r.waiting} current={r.id === rowRfp} onNavigate={onNavigate} />
+                <RailRow key={r.id} href={`/rfps/${r.id}`} name={r.name} meta={r.due} late={r.late} waiting={r.waiting} current={r.id === rowRfp} onNavigate={onNavigate} />
               ))}
             </RailGroup>
           )}
@@ -265,6 +266,7 @@ function RailRow({
   href,
   name,
   meta,
+  late = false,
   waiting,
   current,
   scroll,
@@ -273,6 +275,8 @@ function RailRow({
   href: string;
   name: string;
   meta?: string | null;
+  /** D-332: the rail's late mark is the bare word "Late", so a long name keeps its one line; `meta` says the days to a screen reader. */
+  late?: boolean;
   waiting: boolean;
   current?: boolean;
   scroll?: boolean;
@@ -299,7 +303,7 @@ function RailRow({
         <span data-rail-name className="min-w-0 flex-1 truncate">
           {name}
         </span>
-        {meta && <span className="shrink-0 text-meta text-tertiary tabular-nums">{meta}</span>}
+        {late && meta ? <LateMark bare size="sm" words={meta} /> : meta && <span className="shrink-0 text-meta text-tertiary tabular-nums">{meta}</span>}
       </Link>
     </li>
   );

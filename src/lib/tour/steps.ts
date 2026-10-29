@@ -239,7 +239,7 @@ const TODAY: TourStep[] = [
   {
     path: "/today",
     title: "Your queue",
-    body: "Every act waiting on you, grouped Overdue, Due today, This week, Later and Anytime. Answers to approve, gates, intake, library reviews: each lands here once it's yours.",
+    body: "Every act waiting on you, grouped Late, Due today, This week, Later and Anytime. Answers to approve, gates, intake, library reviews: each lands here once it's yours.",
     anchor: "[data-queue]",
   },
   {
