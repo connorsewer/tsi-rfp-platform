@@ -70,17 +70,22 @@ function markDecorations(doc: PmNode, marks: readonly EditorMark[]): DecorationS
       for (let i = 0; i < piece.length; i++) at.push(pos + 1 + offset + (child.isText ? i : 0));
       text += piece;
     });
-    const lower = text.toLowerCase();
-    const taken: Array<[number, number]> = [];
-    for (const m of marks) {
+    // Lowered one character at a time, so a letter that lowers to two keeps every later place in step.
+    const lower = Array.from(text, (ch) => (ch.toLowerCase().length === ch.length ? ch.toLowerCase() : ch)).join("");
+    // As markPhrases draws the body: the earliest match wins, and on a tie the mark listed first.
+    const hits: Array<{ from: number; to: number; order: number }> = [];
+    marks.forEach((m, order) => {
       const needle = m.phrase.trim().toLowerCase();
-      if (needle.length < 3) continue;
-      for (let from = lower.indexOf(needle); from >= 0; from = lower.indexOf(needle, from + needle.length)) {
-        const to = from + needle.length;
-        if (taken.some(([a, b]) => from < b && to > a)) continue;
-        taken.push([from, to]);
-        decorations.push(Decoration.inline(at[from], at[to - 1] + 1, { class: m.className, ...(m.reason ? { title: m.reason } : {}) }, { reason: m.reason }));
-      }
+      if (needle.length < 3) return;
+      for (let from = lower.indexOf(needle); from >= 0; from = lower.indexOf(needle, from + needle.length)) hits.push({ from, to: from + needle.length, order });
+    });
+    hits.sort((a, b) => a.from - b.from || a.order - b.order);
+    let cursor = 0;
+    for (const { from, to, order } of hits) {
+      if (from < cursor) continue;
+      cursor = to;
+      const m = marks[order];
+      decorations.push(Decoration.inline(at[from], at[to - 1] + 1, { class: m.className, ...(m.reason ? { title: m.reason } : {}) }, { reason: m.reason }));
     }
     return false;
   });

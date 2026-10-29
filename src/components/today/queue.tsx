@@ -158,7 +158,7 @@ export function ActQueue({ acts, view, selectedId, facet, picked = true }: { act
   );
 }
 
-export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: string | null }) {
+export function DoneQueue({ done, selectedId, picked = true }: { done: DoneAct[]; selectedId: string | null; picked?: boolean }) {
   return (
     <GroupCard label="Recorded by you today" count={done.length}>
         {done.map((d) => (
@@ -167,6 +167,7 @@ export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: s
               href={todayHref("done", d.id)}
               replace
               selected={d.id === selectedId}
+              className={d.id === selectedId && !picked ? UNPICKED : undefined}
               tile={<span aria-hidden className="size-[26px]" />}
               title={d.title}
               titleClassName=""

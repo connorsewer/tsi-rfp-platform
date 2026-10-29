@@ -196,21 +196,14 @@ export function AnswerExhibits({ rfpId, here, tied, canWrite }: { rfpId: string;
   );
 }
 
-/** In a written answer's acts row: pick one of the RFP's exhibits to go with this answer, or upload a new one tied to it. */
-export function TieAnExhibit({ rfpId, req, others, questions, open: shown, onOpenChange }: { rfpId: string; req: QuestionOption; others: ExhibitView[]; questions: QuestionOption[]; /** Opened from a menu elsewhere: no link of its own. */ open?: boolean; onOpenChange?: (open: boolean) => void }) {
-  const [own, setOwn] = useState(false);
+/** From the More menu of a written answer: pick one of the RFP's exhibits to go with this answer, or upload a new one tied to it. */
+export function TieAnExhibit({ rfpId, req, others, questions, open: shown, onOpenChange: setOpen }: { rfpId: string; req: QuestionOption; others: ExhibitView[]; questions: QuestionOption[]; open: boolean; onOpenChange: (open: boolean) => void }) {
   const [uploading, setUploading] = useState(false);
-  // Opened from outside with nothing to pick from, it goes straight to the upload, as the link does.
-  const open = (shown ?? own) && others.length > 0;
-  const setOpen = onOpenChange ?? setOwn;
+  // With nothing to pick from, it goes straight to the upload.
+  const open = shown && others.length > 0;
   const acts = useExhibitActs(rfpId, () => setOpen(false));
   return (
     <>
-      {shown === undefined && (
-        <button type="button" onClick={() => (others.length ? setOpen(true) : setUploading(true))} className={LINK_ALONE}>
-          Tie an exhibit
-        </button>
-      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] sm:max-w-lg">
           <DialogHeader>
@@ -234,7 +227,7 @@ export function TieAnExhibit({ rfpId, req, others, questions, open: shown, onOpe
       </Dialog>
       <UploadDialog
         rfpId={rfpId}
-        open={uploading || (!!shown && others.length === 0)}
+        open={uploading || (shown && others.length === 0)}
         onOpenChange={(next) => {
           setUploading(next);
           if (!next && shown) setOpen(false);
