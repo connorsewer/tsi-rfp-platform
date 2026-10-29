@@ -12,11 +12,10 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { inRange, keeps, lastQuarters, NO_FILTER, periodRange, previousRange, scopeOf, type InsightsFilter, type Range } from "./filter";
 import { noResultCount, sentLongAgo } from "./no-result";
-import { keep, quarterKey, type Members } from "./members";
+import { dueWords, keep, quarterKey, type Members } from "./members";
 import { monthDay } from "@/lib/format/date";
 import { lifecycleWord as stateWords } from "@/lib/rfp/state-words";
 import { deadlineShort } from "@/lib/format/deadline";
-import { dueWords } from "./members";
 
 export { lastQuarters } from "./filter";
 
