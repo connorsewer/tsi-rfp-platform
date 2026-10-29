@@ -44,7 +44,9 @@ export function SectionKeys({ acts = [] }: { acts?: SectionAct[] }) {
     if (!list.length) return false;
     const at = list.findIndex((s) => s === document.activeElement || s.contains(document.activeElement));
     const next = at < 0 ? (step === 1 ? 0 : list.length - 1) : Math.min(list.length - 1, Math.max(0, at + step));
-    list[next].focus({ preventScroll: true });
+    // A folded settings group takes focus on its <summary>, the control that opens it.
+    const target = list[next] instanceof HTMLDetailsElement ? (list[next].querySelector<HTMLElement>(":scope > summary") ?? list[next]) : list[next];
+    target.focus({ preventScroll: true });
     list[next].scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
   };
 

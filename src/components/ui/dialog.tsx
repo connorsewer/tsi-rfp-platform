@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { DIALOG_BACKDROP_MOTION, DIALOG_MOTION } from "@/components/ui/popup-motion"
 
 import { Button } from "@/components/ui/button"
+import { HIT_AREA } from "@/components/ui/hit-area"
 import { XIcon } from "lucide-react"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
@@ -76,7 +77,7 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2 z-20 bg-popover"
+                className={cn(HIT_AREA, "absolute top-2 right-2 z-20 bg-popover pointer-coarse:size-7")}
                 size="icon-sm"
               />
             }

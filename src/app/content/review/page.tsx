@@ -154,7 +154,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               <WorkbenchStep label="To review" at={Math.max(at, 0)} count={at >= 0 ? ids.length : 1} prev={prev ? { href: href(prev) } : null} next={next ? { href: href(next) } : null} />
               <WorkbenchHead
                 title={<EntryTitle title={item.title} />}
-                aside={<TextLink href={`/content/${item.content_item_id}`}>Full record</TextLink>}
+                aside={<TextLink href={`/content/${item.content_item_id}`} className="pointer-coarse:after:hidden">Full record</TextLink>}
                 meta={
                   <>
                     <TrustChip status={item.trust_status} />

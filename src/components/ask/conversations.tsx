@@ -44,7 +44,7 @@ export function shareLink(conversation_id: string, origin: string): string {
 
 export const DELETE_LINE = "Delete this conversation? Its words go and can't be brought back; what it changed stays on Activity.";
 
-const ICON_BUTTON = "inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring";
+const ICON_BUTTON = "inline-grid size-7 pointer-coarse:size-11 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring";
 
 async function call(method: "PATCH" | "DELETE", body: Record<string, unknown>): Promise<{ ok: true; conversation?: Item } | { ok: false; message: string }> {
   const res = await fetch("/api/ask/conversations", { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);

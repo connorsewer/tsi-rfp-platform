@@ -53,7 +53,7 @@ export function PageHint({ className }: { className?: string }) {
           </>
         )}
       </p>
-      <button type="button" onClick={hide} className="h-7 shrink-0 rounded-sm px-2 text-meta font-medium text-muted-foreground outline-none hover:bg-surface/60 hover:text-foreground focus-visible:focus-ring">
+      <button type="button" onClick={hide} className="h-7 pointer-coarse:h-11 shrink-0 rounded-sm px-2 text-meta font-medium text-muted-foreground outline-none hover:bg-surface/60 hover:text-foreground focus-visible:focus-ring">
         Hide
       </button>
     </div>

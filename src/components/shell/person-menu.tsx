@@ -51,7 +51,7 @@ export function PersonMenu({
       <Tip text={"Every act you record names you"}><DropdownMenuTrigger
         aria-label={signOut ? `Signed in as ${name}. Account menu` : `${name}. Help and account menu`}
         className={cn(
-          "flex min-w-0 items-center gap-2 rounded-sm text-left hover:text-foreground focus-visible:focus-ring data-popup-open:text-foreground",
+          "flex min-w-0 items-center gap-2 rounded-sm text-left hover:text-foreground focus-visible:focus-ring data-popup-open:text-foreground pointer-coarse:min-h-11",
           narrow ? "justify-center" : "-ml-1 flex-1 px-1 py-0.5 hover:bg-surface-hover data-popup-open:bg-surface-hover",
         )}
       >

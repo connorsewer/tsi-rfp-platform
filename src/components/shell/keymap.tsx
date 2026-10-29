@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from "react";
-import { parseKeys, type Chord } from "@/lib/keys/chord";
+import { isSingleKey, parseKeys, type Chord } from "@/lib/keys/chord";
 import { candidates, type Layer } from "@/lib/keys/resolve";
+import { PREF_COOKIES, readPref, setPref } from "./prefs";
 
 /**
  * D-100, docs/ui/interaction.md. The app's one keyboard listener. Pages, regions and the shell
@@ -48,12 +49,20 @@ class Registry {
   private next = 1;
   private listeners = new Set<() => void>();
   private snapshot: Entry[] = [];
+  /** WCAG 2.1.4: a person can turn off every binding that starts with a single character key. */
+  singleKeys = true;
 
   add(e: Omit<Entry, "id" | "order">): number {
     const id = this.next++;
     this.entries.set(id, { ...e, id, order: id });
     this.changed();
     return id;
+  }
+
+  setSingleKeys(on: boolean) {
+    if (on === this.singleKeys) return;
+    this.singleKeys = on;
+    this.changed();
   }
 
   remove(id: number) {
@@ -99,6 +108,10 @@ export function KeymapProvider({ children }: { children: React.ReactNode }) {
   const registry = useMemo(() => new Registry(), []);
 
   useEffect(() => {
+    registry.setSingleKeys(readPref(PREF_COOKIES.singleKeys) !== "off");
+  }, [registry]);
+
+  useEffect(() => {
     let prefix: Chord[] = [];
     let prefixAt = 0;
     function onKey(e: KeyboardEvent) {
@@ -106,7 +119,11 @@ export function KeymapProvider({ children }: { children: React.ReactNode }) {
       if (prefix.length && Date.now() - prefixAt > SEQUENCE_MS) prefix = [];
       // Each binding with alternatives ("j | arrowdown") is tried as its own spec.
       const specs = registry.all().flatMap((b) =>
-        b.keys.split("|").map((keys) => ({ keys: keys.trim(), layer: b.layer, order: b.order, enabled: b.enabled, within: b.within?.current ?? null, entry: b })),
+        b.keys
+          .split("|")
+          .map((keys) => keys.trim())
+          .filter((keys) => registry.singleKeys || !isSingleKey(keys))
+          .map((keys) => ({ keys, layer: b.layer, order: b.order, enabled: b.enabled, within: b.within?.current ?? null, entry: b })),
       );
       const found = candidates(e, specs, {
         overlay: topOverlay(),
@@ -176,4 +193,19 @@ export function useKeymapEntries(): Entry[] {
     () => registry?.all() ?? empty,
     () => empty,
   );
+}
+
+/** The single-key switch on the `?` sheet, kept per browser in a cookie like the other shell preferences. */
+export function useSingleKeys(): [boolean, (on: boolean) => void] {
+  const registry = useContext(RegistryContext);
+  const on = useSyncExternalStore(
+    registry?.subscribe ?? (() => () => {}),
+    () => registry?.singleKeys ?? true,
+    () => true,
+  );
+  const set = (next: boolean) => {
+    setPref(PREF_COOKIES.singleKeys, next ? "on" : "off");
+    registry?.setSingleKeys(next);
+  };
+  return [on, set];
 }

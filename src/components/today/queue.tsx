@@ -79,14 +79,15 @@ function OverdueChip() {
  * a line, so no line ends or starts with a stray "·". The dot hangs in the part's padding, so a
  * part whose own words wrap starts every line at the box's edge.
  */
-function MetaLine({ text }: { text: string }) {
+/** `full`: the RFP's whole name, for the tooltip when the line leads with its cut short name. */
+function MetaLine({ text, full }: { text: string; full?: string | null }) {
   return (
     <span className="block overflow-hidden">
       <span className="-ml-3 flex flex-wrap">
         {text.split(" · ").map((part, i) => (
-          <span key={i} className="min-w-0 pl-3 text-pretty before:-ml-3 before:inline-block before:w-3 before:text-center before:content-['·']">
-            {part}
-          </span>
+          <Tip key={i} plain text={i === 0 && full && part.endsWith("…") && full.startsWith(part.slice(0, -1).trimEnd()) ? full : undefined}>
+            <span className="min-w-0 pl-3 text-pretty before:-ml-3 before:inline-block before:w-3 before:text-center before:content-['·']">{part}</span>
+          </Tip>
         ))}
       </span>
     </span>
@@ -111,7 +112,7 @@ export function QueueItem({ act, href, selected, mine = false }: { act: Act; hre
         title={act.title}
         titleClassName=""
         muted={waiting}
-        meta={<MetaLine text={act.objectLabel} />}
+        meta={<MetaLine text={act.objectLabel} full={act.rfpName} />}
         trailing={
           <>
             {act.running ? (

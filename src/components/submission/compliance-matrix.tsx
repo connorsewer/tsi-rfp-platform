@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
@@ -52,6 +52,16 @@ export function ComplianceMatrix({
     const t = setInterval(() => router.refresh(), 5000);
     return () => clearInterval(t);
   }, [placements.running, router]);
+  // A link to the matrix (the Overview's Mandatory met figure, Readiness's See the matrix) opens it on its rows.
+  const details = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const opened = () => {
+      if (window.location.hash === "#s-matrix" && details.current) details.current.open = true;
+    };
+    opened();
+    window.addEventListener("hashchange", opened);
+    return () => window.removeEventListener("hashchange", opened);
+  }, []);
   const open = rows.filter((r) => r.state !== "met");
   const shown = all ? [...open, ...rows.filter((r) => r.state === "met")] : open;
   if (rows.length === 0) return null;
@@ -59,7 +69,7 @@ export function ComplianceMatrix({
     // The download sits beside the summary, not inside it, so it stays a link of its own and
     // shows with the matrix closed.
     <div id="s-matrix" className="relative mt-2 scroll-mt-4 border-t border-border text-table">
-      <details className="group/matrix" open={open.length > 0 && open.length <= 10}>
+      <details ref={details} className="group/matrix" open={open.length > 0 && open.length <= 10}>
         <summary className="flex min-h-9 cursor-pointer items-center gap-2 rounded-xs pr-28 outline-none select-none focus-visible:focus-ring">
           <span className="font-semibold">Compliance matrix</span>
           <span className="text-meta text-muted-foreground tabular-nums">
@@ -79,7 +89,7 @@ export function ComplianceMatrix({
           </button>
         )}
       </details>
-      <a href={downloadHref} className={cn(LINK_ALONE, "absolute top-2 right-0 text-meta")}>
+      <a href={downloadHref} className={cn(LINK_ALONE, "absolute top-2 right-0 text-meta pointer-coarse:after:hidden")}>
         Download .xlsx
       </a>
     </div>

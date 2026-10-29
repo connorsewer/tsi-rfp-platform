@@ -276,7 +276,8 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   useKeys(
     [
       { keys: "mod+k", label: "Search RFPs, answers and acts", run: () => setPaletteOpen(true) },
-      { keys: "?", label: "The keys that work on this page", run: () => setShortcutsOpen(true) },
+      // ⌘/ opens the sheet even with single-key shortcuts turned off, so the switch can be turned back on.
+      { keys: "? | mod+/", label: "The keys that work on this page", run: () => setShortcutsOpen(true) },
       { keys: "[", label: "Collapse or expand the rail", run: toggleCollapsed },
       { keys: "]", label: "Move into the panel on the right, or back to the page", run: intoDock },
       { keys: "mod+\\", label: "Open or close the evidence panel", run: () => evidenceToggle() },
@@ -505,7 +506,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation"
-            className="ml-3 inline-grid size-8 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring lg:hidden"
+            className="relative ml-3 inline-grid size-8 place-items-center rounded-sm pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring lg:hidden"
           >
             <Menu aria-hidden className="size-4" />
           </button>

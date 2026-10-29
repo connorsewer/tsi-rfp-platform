@@ -27,7 +27,7 @@ const SUB_COUNT: Record<string, keyof SubCounts> = {
 };
 
 const TAB =
-  "flex h-10 shrink-0 snap-start items-center gap-1 border-b-2 px-2 text-control font-medium whitespace-nowrap transition-colors duration-(--dur-1) outline-none focus-visible:focus-ring focus-visible:-outline-offset-2";
+  "flex h-10 pointer-coarse:h-11 pointer-coarse:min-w-11 shrink-0 snap-start items-center justify-center gap-1 border-b-2 px-2 text-control font-medium whitespace-nowrap transition-colors duration-(--dur-1) outline-none focus-visible:focus-ring focus-visible:-outline-offset-2";
 
 /**
  * Nikki's stages in order as a numbered stepper (D-206): an ink check on the stages that are done, a

@@ -14,6 +14,7 @@ import * as E from "@/lib/domain/enums";
 import { ComplianceMatrix } from "@/components/submission/compliance-matrix";
 import { lastEvent } from "@/lib/export/paths";
 import { submissionPage } from "@/lib/export/submission-page";
+import { blocksSubmission } from "@/lib/export/submission";
 import { cn } from "@/lib/utils";
 import { actorName } from "@/lib/shell/people";
 import { me as signedIn } from "@/lib/shell/me";
@@ -126,6 +127,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const shownMet = counted.filter((i) => i.ok && !notApplicable(i)).length;
   const foldedRows = record ? [] : checklist.filter((i) => !open(i));
   const shownRows = record ? checklist : checklist.filter(open);
+  // Open rows in two runs, the blocking ones first, so the "N blocking" count names rows a person can find.
+  const blockingRows = record ? [] : shownRows.filter(blocksSubmission);
+  const otherRows = record ? shownRows : shownRows.filter((i) => !blocksSubmission(i));
   const showSubmitChecks = canWrite && !!submitCard && !authorization && !pastSubmission;
   const authorizeN = (showSubmitChecks ? 3 : 2) + shift;
   const row = (item: (typeof checklist)[number]) => {
@@ -146,7 +150,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         </li>
       );
     const isOpen = open(item);
-    const blocking = item.blocking && !item.ok && !item.unchecked;
+    const blocking = blocksSubmission(item);
     return (
       <li key={item.key} className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-baseline gap-x-2 border-t border-border py-2 text-table first:border-t-0">
         <span aria-hidden className={cn("self-start pt-0.5", !isOpen ? "text-tertiary" : "text-foreground")}>
@@ -154,8 +158,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         </span>
         <span className="min-w-0">
           <span className={cn(isOpen && "font-semibold")}>{item.label}</span>
-          <span className="sr-only">: {!isOpen ? "met" : item.vacuous ? "not yet" : item.unchecked ? "not checked" : item.blocking ? "not met, blocking" : "not yet"}</span>
-          {isOpen && !(blocking && !record) && (
+          <span className="sr-only">: {!isOpen ? "met" : item.vacuous ? "not yet" : blocking ? (item.unchecked ? "not checked, blocking" : "not met, blocking") : item.unchecked ? "not checked" : "not yet"}</span>
+          {isOpen && (!(blocking && !record) || item.unchecked) && (
             <span aria-hidden className="ml-2 inline-block whitespace-nowrap text-meta text-muted-foreground">
               {record ? (item.unchecked ? "Not checked" : "Not met") : item.advisory ? "Advisory" : item.unchecked ? "Not checked" : "Not yet"}
             </span>
@@ -283,7 +287,16 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             </span>
           }
         >
-          <ul className="flex flex-col">{shownRows.map(row)}</ul>
+          {blockingRows.length > 0 && otherRows.length > 0 ? (
+            <>
+              <h3 className="text-meta font-semibold text-muted-foreground">Blocking ({blockingRows.length})</h3>
+              <ul className="flex flex-col">{blockingRows.map(row)}</ul>
+              <h3 className="border-t border-border pt-2 text-meta font-semibold text-muted-foreground">Not blocking ({otherRows.length})</h3>
+              <ul className="flex flex-col">{otherRows.map(row)}</ul>
+            </>
+          ) : (
+            <ul className="flex flex-col">{[...blockingRows, ...otherRows].map(row)}</ul>
+          )}
           {foldedRows.length > 0 && (
             <details className="group/met border-t border-border pt-2">
               <summary className={cn(LINK_ALONE, "w-fit cursor-pointer text-table select-none group-open/met:mb-1")}>{foldedRows.length} met</summary>

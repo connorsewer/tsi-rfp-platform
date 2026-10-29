@@ -65,7 +65,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
         <Link
           href="/today"
           onClick={onNavigate}
-          className={cn("mb-1 flex h-7 shrink-0 items-center gap-2 rounded-sm px-2 focus-visible:focus-ring", narrow && "justify-center px-0")}
+          className={cn("mb-1 flex h-7 pointer-coarse:h-11 shrink-0 items-center gap-2 rounded-sm px-2 focus-visible:focus-ring", narrow && "justify-center px-0")}
         >
           {narrow ? (
             <SignetMark label="Signet, Today" className="size-[18px]" />
@@ -120,7 +120,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
                       aria-current={active ? "page" : undefined}
                       aria-label={narrow ? `${item.label}${showCount ? `, ${count}` : ""}` : undefined}
                       className={cn(
-                        "flex h-8 items-center gap-2 rounded-sm px-1.5 text-control text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
+                        "flex h-8 pointer-coarse:h-11 items-center gap-2 rounded-sm px-1.5 text-control text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
                         active && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface forced-colors:outline forced-colors:outline-1",
                         narrow && "justify-center px-0",
                       )}
@@ -189,7 +189,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
                     type="button"
                     onClick={onToggleDensity}
                     aria-label={density === "compact" ? "Row density: Compact. Switch to comfortable" : "Row density: Comfortable. Switch to compact"}
-                    className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
+                    className="inline-grid size-7 pointer-coarse:size-11 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
                   />
                 }
               >
@@ -209,7 +209,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
                     onClick={onToggleCollapsed}
                     aria-label={collapsed ? "Expand the rail" : "Collapse the rail"}
                     aria-expanded={!collapsed}
-                    className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
+                    className="inline-grid size-7 pointer-coarse:size-11 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
                   />
                 }
               >
@@ -289,7 +289,7 @@ function RailRow({
         aria-current={current ? "page" : undefined}
         aria-label={[name, meta, waiting && WAITING_WORDS].filter(Boolean).join(", ")}
         className={cn(
-          "flex h-8 items-center gap-2 rounded-sm px-1.5 text-control text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
+          "flex h-8 pointer-coarse:h-11 items-center gap-2 rounded-sm px-1.5 text-control text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
           current && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface forced-colors:outline forced-colors:outline-1",
         )}
       >

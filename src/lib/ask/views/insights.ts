@@ -65,6 +65,7 @@ export const insightsView = defineView({
       stages: d.stages,
       due: d.due.map((r) => ({ rfp_id: r.rfp_id, rfp: r.short_name, state: r.lifecycle_state, due: r.submission_deadline, submission_time_zone: r.submission_timezone, days: r.days, schedule: r.schedule, approved: r.approved, answers: r.answers })),
       due_in_30_days: d.due_30,
+      late: d.late_30,
       at_risk_in_30_days: d.at_risk_30,
       outcomes: d.win,
       quarters: d.quarters,
