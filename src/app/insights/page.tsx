@@ -17,7 +17,10 @@ import { PLACE_HUE } from "@/lib/design/identity";
 import { getDb } from "@/lib/domain/db";
 import { dataToFix } from "@/lib/insights/data-fix";
 import { crmSyncedAt } from "@/lib/insights/freshness";
-import { filterChoices, filterNotes, filterWords, isFiltered, parseFilter, quarterTip, type InsightsFilter } from "@/lib/insights/filter";
+import { filterChoices, filterNotes, filterQuery, filterWords, isFiltered, parseFilter, quarterTip, type InsightsFilter } from "@/lib/insights/filter";
+import { insightsPanel } from "@/lib/insights/panel";
+import { InsightsPanel } from "@/components/insights/panel";
+import type { Opener } from "@/components/insights/parts";
 import { myTables } from "@/lib/insights/kept";
 import { leadershipInsights } from "@/lib/insights/leadership";
 import { libraryInsights } from "@/lib/insights/library";
@@ -54,6 +57,11 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
   const leadership = view.key === "leadership" ? leadershipInsights(db, now, filter) : null;
   const team = view.key === "team" ? teamInsights(db, now, filter) : null;
   const scoped = leadership ?? team;
+  // D-327 part c: `?open=` names the bar whose panel is open; the panel reads the same rollup and filter.
+  const base = filterQuery(view.key, filter);
+  const openKey = typeof search.open === "string" ? search.open : null;
+  const panel = scoped && !scoped.none_match ? insightsPanel(db, now, view.key, filter, openKey) : null;
+  const open: Opener = { base, open: panel ? openKey : null };
   return (
     // Dashboards use the room a wide screen has, up to 96rem, instead of stopping at 64rem.
     // The view tabs are in the top bar; the heading names the view.
@@ -71,6 +79,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
           filtered={isFiltered(filter)}
         />
       )}
+      {scoped && !scoped.none_match && <p className="-mt-4 text-meta text-muted-foreground">Press a row to list its RFPs.</p>}
       {view.key === "fix" && <p className="-mt-4 text-meta text-muted-foreground">This list is not filtered: every record to fix is shown.</p>}
       {scoped?.none_match ? (
         <NoMatch view={view.key} />
@@ -79,8 +88,9 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
       ) : view.key === "fix" ? (
         <Fix db={db} />
       ) : (
-        render(view.key, db, leadership, team, filter)
+        render(view.key, db, leadership, team, filter, open)
       )}
+      {panel && <InsightsPanel key={panel.key} panel={panel} closeHref={`/insights?${base}`} clearHref={isFiltered(filter) ? `/insights?view=${view.key}&open=${encodeURIComponent(panel.key)}` : null} />}
     </PageFrame>
   );
 }
@@ -90,15 +100,15 @@ function NoMatch({ view }: { view: string }) {
   return <EmptyState icon={ChartColumn} hue={PLACE_HUE.insights} title="No RFPs match these filters." action={<TextLink href={`/insights?view=${view}`}>Clear filters</TextLink>} />;
 }
 
-function render(key: ViewKey, db: ReturnType<typeof getDb>, leadership: ReturnType<typeof leadershipInsights> | null, team: ReturnType<typeof teamInsights> | null, filter: InsightsFilter) {
+function render(key: ViewKey, db: ReturnType<typeof getDb>, leadership: ReturnType<typeof leadershipInsights> | null, team: ReturnType<typeof teamInsights> | null, filter: InsightsFilter, open: Opener) {
   switch (key) {
     case "library":
       return <LibraryView data={libraryInsights(db)} progress={libraryReviewProgress(db)} />;
     case "team":
-      return <TeamView data={team ?? teamInsights(db, new Date(), filter)} period={filter.period} />;
+      return <TeamView data={team ?? teamInsights(db, new Date(), filter)} period={filter.period} open={open} />;
     default: {
       const d = leadership ?? leadershipInsights(db, new Date(), filter);
-      return <LeadershipView data={d} noResult={d.no_result} period={filter.period} />;
+      return <LeadershipView data={d} noResult={d.no_result} period={filter.period} open={open} />;
     }
   }
 }
