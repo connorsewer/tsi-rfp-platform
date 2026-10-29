@@ -36,9 +36,10 @@ Checklist with the authorization form:
 +--------+--------------------------------------------------------------+-----------------------+
 ```
 - Export: three sections in one column (Word, Questionnaire fill, Zoho preview), each with its action, last file line and counts.
-- Checklist: readiness list, then Authorize, Receipt, Outcome in order; later ones collapse until the earlier record exists, but stay openable.
+- Checklist: readiness list, then Authorize, Receipt, Outcome in order. Receipt's form appears only once an authorization exists (a receipt points at one); before that the card says so in one line and links to Authorize. The rail's blocker count links to the Blocking rows.
+- Authorize names what it covers at the point of decision: each package file with its export time, under the package version typed in the form, then the fingerprint. With nothing exported it says the authorization covers no files, in the list and in the Records as line. Conditions starts with one line per unmet blocking item.
 
-**Past the deadline (cohesion pick D1, 10-26).** While the deadline is behind an open RFP, the Checklist leads with "Did this go out?": the past-deadline form Today holds (`PastDeadlineForm inline`). Record waits behind the Undo toast as Today's does (rule 7), then the page refreshes. Its Record is the page's one primary, and the rail's next act points to it. A writer or viewer sees who can answer it (super admins, as on Today), and the rail reads "Waiting on a super admin: say what happened" with no link. Its line says the deadline has passed without repeating it: the header says it on both clocks (D-053). The other sections keep their order below it.
+**Past the deadline (cohesion pick D1, 10-26).** While the deadline is behind an open RFP, the Checklist leads with "Did this go out?": the past-deadline form Today holds (`PastDeadlineForm inline`). Record what happened waits behind the Undo toast as Today's does (rule 7), then the page refreshes. Its Record what happened is the page's one primary. The rail adds no link while the card leads the page (the card is the next act). A writer or viewer sees, in the card, who can answer it (super admins, as on Today). Its line says the deadline has passed without repeating it: the header says it on both clocks (D-053). The other sections keep their order below it.
 
 ## Elements
 | Region | Element | Component | Source | Data | Notes |
