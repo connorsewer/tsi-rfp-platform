@@ -230,3 +230,12 @@ describe("the run chart", () => {
     expect(r.submitted).toEqual({ at: 10, when: "Oct 11" });
   });
 });
+
+describe("the Mandatory met figure", () => {
+  it("opens the list of mandatory rows, not the spreadsheet download route", () => {
+    const { db, rfp } = setup("drafting");
+    db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, source_label: "4.01", requirement_text: "Describe your call recording.", normalized_requirement: "q0", category: "security", mandatory_level: "mandatory", kind: "question" }).run();
+    const tile = rfpOverview(db, rfp.rfp_id)!.measures.find((m) => m.key === "mandatory")!;
+    expect(tile.href).toBe(`/rfps/${rfp.rfp_id}/submission#s-matrix`);
+  });
+});

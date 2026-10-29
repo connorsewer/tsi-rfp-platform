@@ -112,7 +112,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             <div className="grid gap-0.5 text-meta text-pretty text-muted-foreground">
               {[...fromUnread].map(([id, n]) => (
                 <p key={id}>
-                  {n === 1 ? "1 requirement" : `${n} requirements`} on <TextLink href={`/rfps/${rfp_id}/requirements`}>Requirements</TextLink> came from {nameOf.get(id)}, which is no longer read for requirements.{" "}
+                  {n === 1 ? "1 requirement" : `${n} requirements`} on <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Requirements</TextLink> came from {nameOf.get(id)}, which is no longer read for requirements.{" "}
                   {canEdit ? "Read the RFP again to take out the ones nobody has worked on." : "A writer can read the RFP again to take them out."}
                 </p>
               ))}

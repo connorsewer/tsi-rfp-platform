@@ -26,7 +26,7 @@ import { requirements, response_items, rfp_opportunities } from "@/lib/domain/sc
 import { encodeFlag, plainDetail } from "@/components/tsi/governance-map";
 import { readableCitations } from "@/components/write/citations";
 import { finalQaStatus } from "@/lib/export/final-qa";
-import { latestAuthorization, packageChecksum, submissionChecklist } from "@/lib/export/submission";
+import { blocksSubmission, latestAuthorization, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { documentsToRenew } from "@/lib/library/artifact-match";
 import { smeView } from "@/lib/review/sme-view";
@@ -203,8 +203,8 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
 
     case "authorize_submission": {
       const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get();
-      const unmet = submissionChecklist(db, rfpId).filter((i) => i.blocking && !i.ok);
-      const { checksum, names } = packageChecksum(db, rfpId);
+      const unmet = submissionChecklist(db, rfpId).filter(blocksSubmission);
+      const { checksum, contents } = packageChecksum(db, rfpId);
       return (
         <Context>
           <AuthorizationForm
@@ -214,7 +214,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
             suggestedMethod={rfp?.submission_method[0]}
             unmet={unmet}
             checksum={checksum}
-            files={names}
+            files={contents.map((c) => ({ name: c.name, exportedAt: c.exported_at ? formatDateTime(c.exported_at) : null }))}
             submit={submitAuthorization}
           />
         </Context>

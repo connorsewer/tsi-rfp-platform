@@ -1,7 +1,7 @@
 "use client";
 
-import { Search } from "lucide-react";
-import { Children, createContext, forwardRef, Fragment, isValidElement, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Search, X } from "lucide-react";
+import { Children, createContext, forwardRef, Fragment, isValidElement, useCallback, useContext, useLayoutEffect, useRef, useState, type KeyboardEventHandler, type ReactNode } from "react";
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { cn } from "@/lib/utils";
 
@@ -226,30 +226,66 @@ function PhoneRow({ children }: { children: ReactNode }) {
 
 /**
  * Find, the one search field a list has: "Find…" in the field, what it finds in its accessible
- * name, Escape clears it. In a toolbar it takes the room the row has left, down to its minimum.
+ * name, Escape clears it. Two widths, by where it sits (X-9, PR 6b): in a toolbar row (`row`, the default) it takes
+ * the room the row has left, from 144 px up to 280 px, and in a `ListToolbar` it gives up width first; at the head of a
+ * list pane (`pane`) it runs the pane's width. One height, the control's.
  */
-export const FindField = forwardRef<HTMLInputElement, { value: string; onChange: (q: string | null) => void; label: string; placeholder?: string; className?: string }>(function FindField(
-  { value, onChange, label, placeholder = "Find…", className },
-  ref,
-) {
+export const FindField = forwardRef<
+  HTMLInputElement,
+  {
+    value: string;
+    onChange: (q: string | null) => void;
+    label: string;
+    placeholder?: string;
+    fit?: "row" | "pane";
+    /** Runs before Find's own keys; a handler that calls preventDefault keeps Escape from clearing. */
+    onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
+    autoFocus?: boolean;
+    className?: string;
+  }
+>(function FindField({ value, onChange, label, placeholder = "Find…", fit = "row", onKeyDown, autoFocus, className }, ref) {
   return (
     <label
       data-shrink
       className={cn(
-        "flex h-(--control-h) min-w-24 flex-1 items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus @3xl/bar:ml-auto @3xl/bar:max-w-[280px] @3xl/bar:min-w-36",
+        "flex h-(--control-h) pointer-coarse:h-11 items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus",
+        fit === "row" ? "min-w-24 flex-1 @3xl/bar:ml-auto @3xl/bar:max-w-[280px] @3xl/bar:min-w-36" : "w-full",
         className,
       )}
     >
       <Search aria-hidden className="size-3.5 shrink-0 text-tertiary" />
-      <span className="sr-only">{label}</span>
       <input
         ref={ref}
+        aria-label={label}
+        type="search"
         value={value}
+        autoFocus={autoFocus}
         onChange={(e) => onChange(e.target.value || null)}
-        onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), onChange(null))}
+        onKeyDown={(e) => {
+          onKeyDown?.(e);
+          if (!e.defaultPrevented && e.key === "Escape") {
+            e.currentTarget.blur();
+            onChange(null);
+          }
+        }}
         placeholder={placeholder}
-        className="min-w-0 flex-1 bg-transparent text-table outline-none placeholder:text-tertiary"
+        className="min-w-0 flex-1 bg-transparent text-table outline-none placeholder:text-tertiary [&::-webkit-search-cancel-button]:hidden"
       />
+      {value ? (
+        // A phone has no Escape key, so a field with words in it shows a clear button; on touch it is 44 px.
+        <button
+          type="button"
+          aria-label={`Clear ${label}`}
+          onClick={(e) => {
+            // The button leaves with the words, so focus goes back to the field, not the page.
+            e.currentTarget.closest("label")?.querySelector("input")?.focus();
+            onChange(null);
+          }}
+          className="relative -mr-1 grid size-5 shrink-0 place-items-center rounded-xs text-tertiary hover:text-foreground focus-visible:focus-ring pointer-coarse:after:absolute pointer-coarse:after:-inset-3"
+        >
+          <X aria-hidden className="size-3.5" />
+        </button>
+      ) : null}
     </label>
   );
 });

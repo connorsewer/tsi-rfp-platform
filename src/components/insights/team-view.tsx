@@ -52,6 +52,7 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
 
       {d.bids.length > 0 && (
         <ChartCard
+          download={{ view: "team", card: "bids" }}
           title="Bids by analyst"
           note="Live bids each person writes, and bids they submitted in the last 12 months"
           legend={
@@ -69,10 +70,10 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
       )}
 
       <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <ChartCard title="Open work by function" note="Tasks, expert questions and reviews waiting, and who holds them" empty={d.work.length === 0 && "Nothing waiting"}>
+        <ChartCard download={{ view: "team", card: "work" }} title="Open work by function" note="Tasks, expert questions and reviews waiting, and who holds them" empty={d.work.length === 0 && "Nothing waiting"}>
           <WorkBars work={d.work} />
         </ChartCard>
-        <ChartCard title="Expert reply time by function" note={`Median days from sending a question to its answer. The line marks ${days(REPLY_TARGET_DAYS)}.`} empty={d.replies.length === 0 && "No replies yet"}>
+        <ChartCard download={{ view: "team", card: "replies" }} title="Expert reply time by function" note={`Median days from sending a question to its answer. The line marks ${days(REPLY_TARGET_DAYS)}.`} empty={d.replies.length === 0 && "No replies yet"}>
           <ReplyBars replies={d.replies} />
         </ChartCard>
       </div>
@@ -83,14 +84,13 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
 function WorkBars({ work }: { work: FunctionWork[] }) {
   const max = Math.max(1, ...work.map((w) => w.total));
   return (
-    <BarList label="Open work by function">
+    <BarList label="Open work by function" labelWidth="14rem">
       {work.map((w) => {
         const parts = (Object.keys(KIND_WORDS) as WorkKind[]).filter((k) => w.counts[k] > 0).map((k) => count(w.counts[k], ...KIND_WORDS[k]));
         const people = w.people.length > 2 ? `${w.people.slice(0, 2).join(", ")} and ${w.people.length - 2} more` : w.people.join(", ");
         return (
           <BarRow
             key={w.fn}
-            labelWidth="14rem"
             // Carried from #699: the label cuts long names, so the title holds every person, not just the two shown.
             title={w.people.length ? `${w.fn}: ${w.people.join(", ")}` : w.fn}
             label={
@@ -112,13 +112,12 @@ function WorkBars({ work }: { work: FunctionWork[] }) {
 function ReplyBars({ replies }: { replies: FunctionReply[] }) {
   const scale = Math.max(REPLY_TARGET_DAYS * 1.25, ...replies.map((r) => r.median_days)) * 1.05;
   return (
-    <BarList label="Expert reply time by function">
+    <BarList label="Expert reply time by function" labelWidth="14rem">
       {replies.map((r) => {
         const slow = r.median_days > REPLY_TARGET_DAYS;
         return (
           <BarRow
             key={r.fn}
-            labelWidth="14rem"
             title={`${r.fn} · ${count(r.answered, "answer")}`}
             label={
               <>
@@ -151,11 +150,10 @@ const BID_SERIES = [
 function BidBars({ bids }: { bids: BidLoad[] }) {
   const max = Math.max(1, ...bids.map((b) => b.live + b.submitted_12m));
   return (
-    <ul aria-label="Bids by analyst" className="-mx-2 grid gap-x-12 @4xl:grid-cols-2">
+    <BarList label="Bids by analyst" labelWidth="10rem" twoUp>
       {bids.map((b) => (
         <BarRow
           key={b.name}
-          labelWidth="10rem"
           label={b.name}
           max={max}
           segments={[
@@ -170,6 +168,6 @@ function BidBars({ bids }: { bids: BidLoad[] }) {
           }
         />
       ))}
-    </ul>
+    </BarList>
   );
 }

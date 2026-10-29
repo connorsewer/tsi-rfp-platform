@@ -1,0 +1,73 @@
+{
+ "key": "f01071e9d380d68ccbaa70b4d8b57810",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0868336efb7e6e88006ae291db51a087d1a6e0d9be524f1588",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0868336efb7e6e88006ae291db51a087d1a6e0d9be524f1588",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0868336efb7e6e88006ae291db51a087d1a6e0d9be524f1588",
+   "delta": "Press the card to add **Xena Patel resume 2026.pdf** to Xena Patel’s People page as an unreviewed résumé. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0868336efb7e6e88006ae291db51a087d1a6e0d9be524f1588",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0868336efb7e6e88006ae291db51a087d1a6e0d9be524f1588",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9072,
+     "noCache": 3,
+     "cacheRead": 8856,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 37,
+     "text": 37,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9072,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cached_tokens": 8856
+     },
+     "output_tokens": 37,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9109
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0868336efb7e6e88006ae291daa4dc87d1a49b343f6f158cce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

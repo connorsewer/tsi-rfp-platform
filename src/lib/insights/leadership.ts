@@ -10,6 +10,7 @@ import type { RiskLevel } from "@/lib/shell/prioritize";
 import { AWAITING_STATES, states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
+import { sentLongAgo } from "./no-result";
 
 /**
  * Insights › Leadership. Read-only rollups over what the app already records: where the open
@@ -97,7 +98,11 @@ export interface LeadershipInsights {
   funnel: Funnel;
   stages: StageCount[];
   due: DueRow[];
+  /** Not yet past the deadline, due inside 30 days. */
   due_30: number;
+  /** Past the deadline and not submitted: counted here, never as due or at risk. */
+  late_30: number;
+  /** Due inside 30 days with the schedule in red, not yet past the deadline. */
   at_risk_30: number;
   win: WinRate;
   quarters: QuarterResult[];
@@ -212,11 +217,7 @@ export function funnel(db: Db, now = new Date()): Funnel {
   const lost = rfps.filter((r) => r.lifecycle_state === "lost_closed");
 
   const awaiting = rfps.filter((r) => AFTER_SUBMISSION.has(r.lifecycle_state));
-  const cutoff = now.getTime() - 90 * DAY;
-  const over90 = awaiting.filter((r) => {
-    const t = r.submission_deadline ? new Date(r.submission_deadline).getTime() : NaN;
-    return !Number.isNaN(t) && t < cutoff;
-  }).length;
+  const over90 = awaiting.filter((r) => sentLongAgo(r, now)).length;
 
   const passedIds = new Set(rfps.filter((r) => r.lifecycle_state === "no_pursue_closed").map((r) => r.rfp_id));
   const latest = new Map<string, string>();
@@ -299,8 +300,9 @@ export function leadershipInsights(db: Db, now = new Date()): LeadershipInsights
     funnel: funnel(db, now),
     stages,
     due,
-    due_30: within30.length,
-    at_risk_30: within30.filter((d) => d.schedule === "red" || d.days < 0).length,
+    due_30: within30.filter((d) => d.days >= 0).length,
+    late_30: within30.filter((d) => d.days < 0).length,
+    at_risk_30: within30.filter((d) => d.schedule === "red" && d.days >= 0).length,
     win: winRate(db),
     quarters: quarters(db, now),
     cycle: cycleTime(db, now),

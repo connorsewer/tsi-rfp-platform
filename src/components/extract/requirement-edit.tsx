@@ -606,7 +606,7 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
           Mark as
           <ChevronDown aria-hidden />
         </SheetTrigger>
-        <SheetContent side="bottom" showCloseButton={false} style={drag.style} className="max-h-[80dvh] gap-0 rounded-t-lg pb-[env(safe-area-inset-bottom)]">
+        <SheetContent side="bottom" showCloseButton={false} style={drag.style} className="max-h-[80dvh] gap-0">
           <div {...drag.handle} className="shrink-0 touch-none">
             <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-border-strong" />
             <div className="flex items-center gap-2 py-1 pr-1 pl-4">

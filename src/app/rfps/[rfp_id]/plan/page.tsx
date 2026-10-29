@@ -236,7 +236,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
     <PageFrame className="gap-card-gap">
       {/* The page's main act sits at the top, where the page opens, not under the timeline. */}
       {milestones.length > 0 && canConfirm && (
-        <Card id="confirm-h" title="Confirm tier and plan" className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
+        <Card id="confirm-h" title="Confirm tier and plan" attrs={{ "data-main-act": "" }} className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
           {planRunning ? (
             <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it&rsquo;s back.</p>
           ) : (
@@ -282,7 +282,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
       {/* D-220. Past confirming with no tier on record (an RFP the CRM brought in planning): the tier is the page's main act. */}
       {canSetTier && !tier && !closed && (
-        <Card id="tier-h" title="Set the support tier" className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
+        <Card id="tier-h" title="Set the support tier" attrs={{ "data-main-act": "" }} className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
           <p className="text-table text-pretty text-muted-foreground">
             The plan is approved, but no tier is on record.
           </p>
@@ -525,18 +525,12 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     </ul>
                     <p className="mt-1.5">
                       Nothing to send for these. They stay under{" "}
-                      <TextLink href={`/rfps/${rfp_id}/requirements?filter=artifacts`}>Forms and exhibits</TextLink>, where you can take one off the list.
+                      <TextLink inline href={`/rfps/${rfp_id}/requirements?filter=artifacts`}>Forms and exhibits</TextLink>, where you can take one off the list.
                     </p>
                   </details>
                 )}
               </>
           </Card>}
-          {!showForms && (
-            <p className="text-table text-pretty text-muted-foreground @4xl:order-last">
-              Extraction found no named forms. Signature, copy count and seal requirements are written down on the kick-off call; TSI&rsquo;s own files are on <TextLink href={`/rfps/${rfp_id}/exhibits`}>Exhibits</TextLink>.
-            </p>
-          )}
-
           <Card id="timeline-h" title="Milestones" meta={milestones.length} bodyClassName="px-4 py-2">
             <ol className="flex flex-col text-table">
               {milestones.map((m) => (
@@ -559,6 +553,11 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               ))}
             </ol>
           </Card>
+          {!showForms && (
+            <p className="text-table text-pretty text-muted-foreground">
+              Extraction found no named forms. Signature, copy count and seal requirements are written down on the kick-off call; TSI&rsquo;s own files are on <TextLink inline href={`/rfps/${rfp_id}/exhibits`}>Exhibits</TextLink>.
+            </p>
+          )}
           </div>
         </>
       )}

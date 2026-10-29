@@ -49,6 +49,7 @@ export const NEVER_CARRY: readonly RegExp[] = [
   /^\/settings\/system\/labels\/(csv|reads)$/,
   /^\/settings\/system\/activity\/export$/,
   /^\/people\/export$/,
+  /^\/insights\/export$/,
   /^\/\.well-known\/security\.txt$/,
 ];
 

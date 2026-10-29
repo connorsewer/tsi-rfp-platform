@@ -1,4 +1,4 @@
-import { libraryProgress } from "@/lib/library/progress";
+import { libraryProgress, reviewCount, type LibraryReviewProgress } from "@/lib/library/progress";
 import { monthDay } from "@/lib/format/date";
 import { countGrouped } from "@/lib/format/count";
 import { ClockAlert } from "lucide-react";
@@ -24,7 +24,20 @@ const SEGMENTS = [
   { key: "unreviewed", label: "Unreviewed", color: "var(--data-3)" },
 ] as const;
 
-export function LibraryView({ data: d }: { data: LibraryInsights }) {
+/**
+ * The Library entries tile's line, in the words and numbers Today and Library › To review use (`libraryReviewProgress`):
+ * "reviewed" is the top-100 pass, so it is named as that, beside the To review queue.
+ */
+export function entriesLine(p: LibraryReviewProgress): string {
+  return `${p.top.reviewed.toLocaleString("en-US")} of the top ${p.top.size.toLocaleString("en-US")} reviewed · ${reviewCount(p.toReview, "toReview")}`;
+}
+
+/** With no review dates, the tile says so, and names the stale entries (past their valid-through date) that To review already holds. */
+export function noReviewDatesLine(p: Pick<LibraryReviewProgress, "stale">): string {
+  return `No approved entry has a review date yet${p.stale ? ` · ${reviewCount(p.stale, "stale")}, in To review` : ""}`;
+}
+
+export function LibraryView({ data: d, progress: p }: { data: LibraryInsights; progress: LibraryReviewProgress }) {
   const h = d.health;
   const progress = libraryProgress(h);
   const unowned = h.total - h.owned;
@@ -33,19 +46,19 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
   return (
     <div className="flex flex-col gap-10">
       <Tiles>
-        {/* B6: the validation pace, "412 reviewed · 38 this week", where the writers' review work is tracked. */}
+        {/* B6: the review progress, in the numbers Today and To review show: "1 of the top 78 reviewed · 76 to review". */}
         <Tile
           label="Library entries"
           value={h.total}
           href="/content"
-          sub={h.total ? `${fmt(progress.reviewed)} reviewed · ${fmt(d.reviewed.this_week)} this week` : h.lastImportAt ? `Last import ${monthDay(h.lastImportAt)}` : "Nothing imported yet"}
+          sub={h.total ? entriesLine(p) : h.lastImportAt ? `Last import ${monthDay(h.lastImportAt)}` : "Nothing imported yet"}
         />
         <Tile
           label="Approved"
-          value={progress.approvedShare}
+          value={progress.total ? p.approved / progress.total : null}
           format={{ style: "percent", maximumFractionDigits: 0 }}
           href={h.total ? "/content?trust=approved_trusted,approved_with_conditions" : undefined}
-          sub={h.total ? `${fmt(progress.approved)} of ${fmt(progress.total)} can be used without changes` : "Items are approved in Review"}
+          sub={h.total ? `${fmt(p.approved)} of ${fmt(progress.total)} can be used without changes` : "Items are approved in Review"}
         />
         <Tile
           label="Review overdue"
@@ -53,7 +66,7 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
           href={d.with_due ? "/content?queue=expiring" : undefined}
           sub={
             !d.with_due ? (
-              "No entry has a review date yet"
+              noReviewDatesLine(p)
             ) : d.overdue > 0 ? (
               <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                 <ClockAlert aria-hidden className="size-3" />
@@ -74,6 +87,7 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
 
       <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
         <ChartCard
+          download={{ view: "library", card: "topics" }}
           title="Trust by topic"
           note="Usable entries per topic. Stale and set-aside entries are left out."
           empty={d.topics.length === 0 && "The library is empty"}
@@ -91,17 +105,17 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
         >
           <TopicBars topics={d.topics} />
         </ChartCard>
-        <ChartCard title="Reviews coming due" note="Approved entries by the month their review date falls in" empty={d.with_due === 0 && "No review dates yet"}>
+        <ChartCard download={{ view: "library", card: "reviews-due" }} title="Reviews coming due" note="Approved entries by the month their review date falls in" empty={d.with_due === 0 && "No review dates yet"}>
           <DueColumns months={d.due} />
         </ChartCard>
       </div>
 
-      <ChartCard title="Most used answers" note="How often each entry has gone out, in Responsive and in bids sent since, and how those bids turned out" table empty={d.most_used.length === 0 && "None used yet"}>
+      <ChartCard download={{ view: "library", card: "most-used" }} title="Most used answers" note="How often each entry has gone out, in Responsive and in bids sent since, and how those bids turned out" table empty={d.most_used.length === 0 && "None used yet"}>
         <UsedTable rows={d.most_used} />
       </ChartCard>
 
       {d.gaps.length > 0 && (
-        <ChartCard title="Questions the library couldn't answer" note="Drafting found no usable source, or a reviewer sent the answer back for one. Once approved, the answer waits under Library › From RFPs.">
+        <ChartCard download={{ view: "library", card: "gaps" }} title="Questions the library could not answer" note="Drafting found no usable source, or a reviewer sent the answer back for one. Once approved, the answer waits under Library › From RFPs.">
           <GapList groups={d.gaps} />
         </ChartCard>
       )}
@@ -121,7 +135,6 @@ function TopicBars({ topics }: { topics: TopicTrust[] }) {
           <BarRow
             key={t.topic}
             label={name}
-            labelWidth="9rem"
             max={max}
             segments={SEGMENTS.map((s) => ({ value: t.counts[s.key], color: s.color }))}
             href={t.topic === "_other" ? undefined : `/content?topic=${encodeURIComponent(t.topic)}`}

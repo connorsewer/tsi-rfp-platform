@@ -2,6 +2,7 @@
 
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Figure } from "@/components/tsi/figure";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { POP, useChanged } from "./settle";
 import { Check, PenLine, Search } from "lucide-react";
 import Link from "next/link";
@@ -236,25 +237,13 @@ export function AnswerList({
     <nav aria-label="Answers" className="relative flex h-full min-h-0 flex-col border-r border-border bg-surface">
       <a
         href="#answer"
-        className={cn(LINK_ALONE, "sr-only z-20 rounded-sm bg-surface px-3 py-1.5 text-table shadow-raised focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2")}
+        className={cn(LINK_ALONE, "sr-only absolute z-20 rounded-sm bg-surface px-3 py-1.5 text-table shadow-raised focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2")}
       >
         Skip to the answer
       </a>
       <div className="shrink-0 space-y-2 border-b border-border px-(--gutter) py-3">
         {status && <p className="text-pretty text-meta text-tertiary tabular-nums">{status}</p>}
-        <label className="relative block">
-          <span className="sr-only">Find a question by its label or words</span>
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-tertiary" />
-          <input
-            ref={inputRef}
-            type="search"
-            value={q}
-            onChange={(e) => void setQ(e.target.value || null)}
-            onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setQ(null))}
-            placeholder="Find…"
-            className="h-control w-full rounded-sm border border-border-strong bg-surface pr-2 pl-8 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
-          />
-        </label>
+        <FindField ref={inputRef} fit="pane" value={q} onChange={(v) => void setQ(v)} label="Find a question by its label or words" />
         {/* A scope with one value is not drawn (rule 7). */}
         {shown.length > 1 && (
         <div className="@container">

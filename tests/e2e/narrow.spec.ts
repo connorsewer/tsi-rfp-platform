@@ -22,6 +22,7 @@ const PAGES = [
   "/insights",
   "/insights?view=library",
   "/insights?view=team",
+  "/insights?view=fix",
   "/insights?view=mine",
   "/content",
   "/content/search?q=security",

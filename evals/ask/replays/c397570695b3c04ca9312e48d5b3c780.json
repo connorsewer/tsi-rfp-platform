@@ -1,0 +1,73 @@
+{
+ "key": "c397570695b3c04ca9312e48d5b3c780",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d5acc832ccef5a6006ae2925dc6dc87d1845d6663a284ef6f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d5acc832ccef5a6006ae2925dc6dc87d1845d6663a284ef6f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d5acc832ccef5a6006ae2925dc6dc87d1845d6663a284ef6f",
+   "delta": "The Word copy of the branded proposal is ready in the download panel below. It contains the proposal as it stands; your click downloads it.\n\nTo download it from the app, go to **Export** and select **Download branded .docx**. Set up the cover, letter and executive summary on **Proposal** first. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d5acc832ccef5a6006ae2925dc6dc87d1845d6663a284ef6f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d5acc832ccef5a6006ae2925dc6dc87d1845d6663a284ef6f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15741,
+     "noCache": 3,
+     "cacheRead": 15609,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 102,
+     "text": 102,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15741,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cached_tokens": 15609
+     },
+     "output_tokens": 102,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15843
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d5acc832ccef5a6006ae2925cec3c87d18ee88160b204d510",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

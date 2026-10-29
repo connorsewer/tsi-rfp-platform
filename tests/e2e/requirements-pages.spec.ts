@@ -91,6 +91,24 @@ for (const pane of [
   });
 }
 
+test("the RFP header opens again when the list is back at the top, while the page beside it stays turned to the open row", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  // Row 16's words sit low on page 4, so opening it scrolls the page beside the list by code (D-331).
+  await page.locator("tbody tr", { hasText: "AS SPECIFIED: All materials" }).click();
+  await expect(page.getByRole("region", { name: "16 detail", exact: true })).toBeVisible();
+  const list = page.getByRole("table", { name: "Requirements" });
+  const scrollList = (top: number) => list.evaluate((t, to) => {
+    let n: HTMLElement | null = t as HTMLElement;
+    while (n && n.scrollHeight <= n.clientHeight) n = n.parentElement;
+    n!.scrollTop = to;
+  }, top);
+  await scrollList(400);
+  await expect(page.locator("[data-condensed]")).toHaveCount(1);
+  await scrollList(0);
+  await expect(page.locator("[data-condensed]")).toHaveCount(0);
+});
+
 test("a list is confirmed once every kind is settled, under the person's name", async ({ page }) => {
   // Ten rows settled one by one, each a server round trip: about 30 s here, near the 60 s default on a busy CI runner.
   test.setTimeout(120_000);
@@ -115,8 +133,13 @@ test("a list is confirmed once every kind is settled, under the person's name", 
     await expect(page.getByRole("button", { name: "Show every row" })).toBeVisible({ timeout: 2_000 });
   }).toPass();
   for (let left = 10; left > 0; left--) {
-    await page.locator("tbody tr").first().click();
-    await page.getByRole("group", { name: "Choose the type" }).getByRole("button").first().click();
+    const row = page.locator("tbody tr").first();
+    const no = (await row.getByRole("checkbox").getAttribute("aria-label"))!.replace(/^Pick /, "");
+    await row.click();
+    // The detail names the row just pressed before its type is chosen, so a detail left on the last row fails here, not on a timeout.
+    const detail = page.getByRole("region", { name: `${no} detail`, exact: true });
+    await expect(detail).toBeVisible();
+    await detail.getByRole("group", { name: "Choose the type" }).getByRole("button").first().click();
     await expect(page.getByText(left > 1 ? `Confirm the ${left - 1} type` : "Check the rows against the RFP's pages, then confirm.")).toBeVisible();
   }
   await page.goto(url);

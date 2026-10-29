@@ -7,6 +7,7 @@ import { Tip } from "@/components/tsi/tip";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PLACE_HUE } from "@/lib/design/identity";
+import { CardDownload } from "./export";
 
 /**
  * The pieces every Insights view is built from: one strip of headline figures, titled
@@ -71,12 +72,35 @@ export function Tile({
  * so the card never keeps a blank chart's height or a note about a chart that isn't there. `table`:
  * the body is a table that runs to the card's edges (Table inset="card"), under the note.
  */
-export function ChartCard({ title, note, legend, empty, table = false, children, className }: { title: string; note?: string; legend?: React.ReactNode; empty?: string | false; table?: boolean; children?: React.ReactNode; className?: string }) {
+export function ChartCard({
+  title,
+  note,
+  legend,
+  empty,
+  table = false,
+  download,
+  children,
+  className,
+}: {
+  title: string;
+  note?: string;
+  legend?: React.ReactNode;
+  empty?: string | false;
+  table?: boolean;
+  /** D-327: the card's rows as an Excel sheet, by its key in lib/insights/export.ts. */
+  download?: { view: string; card: string };
+  children?: React.ReactNode;
+  className?: string;
+}) {
   return (
     <Card
       id={`chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
       title={title}
       meta={empty ? undefined : legend}
+      // A card with nothing yet keeps its band plain: there is nothing to download.
+      actions={download && !empty && <CardDownload view={download.view} card={download.card} title={title} />}
+      // On a phone a long title wraps in its own column and Download stays at the end of the band; a legend needs the wrap.
+      oneRow={!!download && !empty && !legend}
       className={className}
       bodyClassName={empty ? "px-4" : table ? "flex min-w-0 flex-col" : "flex min-w-0 flex-col gap-4 p-4"}
     >
@@ -102,9 +126,10 @@ export const Key = ({ color, children }: { color: string; children: React.ReactN
 export type BarSegment = { value: number; className?: string; color?: string };
 
 /**
- * The one bar row every Insights list uses. Label, an 8 px bar, then the printed
- * value, on one grid, so rows line up across cards. Segments sit 2 px apart and only the last one
- * ends round. With `href` the whole row is the link; without, it is a plain row with no hover.
+ * The one bar row every Insights list uses. Label, an 8 px bar, then the printed value. The row is a
+ * subgrid of its BarList, so every row's bar track is the same width and a bar's length is its number
+ * (a row sized on its own would give a long value a shorter track). Segments sit 2 px apart and only
+ * the last one ends round. With `href` the whole row is the link; without, it is a plain row with no hover.
  */
 export function BarRow({
   label,
@@ -116,7 +141,6 @@ export function BarRow({
   title,
   quiet,
   marker,
-  labelWidth = "9rem",
 }: {
   label: React.ReactNode;
   value: React.ReactNode;
@@ -131,7 +155,6 @@ export function BarRow({
   quiet?: boolean;
   /** A reference line across the bar, as a share of `max` (0 to 1). */
   marker?: number;
-  labelWidth?: string;
 }) {
   const shown = segments.filter((s) => s.value > 0);
   const total = shown.reduce((n, s) => n + s.value, 0);
@@ -155,16 +178,17 @@ export function BarRow({
       <span className="min-w-8 text-right text-meta text-muted-foreground tabular-nums">{value}</span>
     </>
   );
-  const cls = "grid grid-cols-[minmax(0,var(--bar-label))_minmax(0,1fr)_auto] items-center gap-3 rounded-xs px-2 py-1.5";
-  const style = { "--bar-label": labelWidth } as React.CSSProperties;
+  const cls = "col-span-3 grid grid-cols-subgrid items-center rounded-xs px-2 py-1.5";
+  // A row with `ariaLabel` already says its whole sentence, and a title that is only the label adds nothing:
+  // either way the tooltip stays for a pointer but no hidden copy is read a second time.
   return (
-    <Tip plain text={title}><li>
+    <Tip plain={!ariaLabel && title !== label} text={title}><li className="col-span-3 grid grid-cols-subgrid">
       {href ? (
-        <Link href={href} aria-label={ariaLabel} style={style} className={cn(cls, "outline-none hover:bg-surface-hover focus-visible:focus-ring")}>
+        <Link href={href} aria-label={ariaLabel} className={cn(cls, "outline-none hover:bg-surface-hover focus-visible:focus-ring")}>
           {row}
         </Link>
       ) : (
-        <div style={style} className={cls} role={ariaLabel ? "img" : undefined} aria-label={ariaLabel}>
+        <div className={cls} role={ariaLabel ? "img" : undefined} aria-label={ariaLabel}>
           {row}
         </div>
       )}
@@ -172,8 +196,20 @@ export function BarRow({
   );
 }
 
-export const BarList = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <ul aria-label={label} className="-mx-2 flex flex-col">
+/**
+ * The grid the rows of one bar list share: label, bar track, value. The value column is as wide as the
+ * widest value, so every track is the same width. `twoUp` sets the rows in two columns from @4xl, each
+ * with its own three tracks.
+ */
+export const BarList = ({ label, labelWidth = "9rem", twoUp = false, children }: { label: string; labelWidth?: string; twoUp?: boolean; children: React.ReactNode }) => (
+  <ul
+    aria-label={label}
+    style={{ "--bar-label": labelWidth } as React.CSSProperties}
+    className={cn(
+      "-mx-2 grid grid-cols-[minmax(0,var(--bar-label))_minmax(0,1fr)_auto] gap-x-3",
+      twoUp && "@4xl:grid-cols-[minmax(0,var(--bar-label))_minmax(0,1fr)_auto_1.5rem_minmax(0,var(--bar-label))_minmax(0,1fr)_auto] @4xl:[&>li:nth-child(even)]:col-start-5",
+    )}
+  >
     {children}
   </ul>
 );

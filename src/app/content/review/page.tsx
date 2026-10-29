@@ -20,6 +20,7 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { Card } from "@/components/tsi/card";
 import { PageHeader } from "@/components/tsi/page-header";
 import { QueueRow, Workbench, WorkbenchHead, WorkbenchPane, WorkbenchStep } from "@/components/tsi/workbench";
+import { WorkbenchFold } from "@/components/tsi/workbench-fold";
 import { BenchFootSlot } from "@/components/tsi/bench-foot";
 import { TextLink } from "@/components/tsi/text-link";
 import { createItemReviewLink, saveContentEdit } from "../[id]/actions";
@@ -115,6 +116,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
             />
           }
         />
+        {/* On a phone the open entry comes first: the queue folds to one line, and folds again on each entry. */}
+        <WorkbenchFold key={currentId ?? "none"} fold={!!item && !!detail} count={fmt(ids.length)}>
         <ol className="min-h-0 flex-1 overflow-y-auto border-t border-border @max-3xl/bench:max-h-64">
           {start > 0 && <li className="px-(--gutter) py-2 text-meta text-tertiary">{fmt(start)} before this</li>}
           {shown.map((r) => (
@@ -138,6 +141,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
           ))}
           {start + WINDOW < ids.length && <li className="px-(--gutter) py-2 text-meta text-tertiary">{fmt(ids.length - start - WINDOW)} more after these</li>}
         </ol>
+        </WorkbenchFold>
         </>
       }
     >
@@ -154,7 +158,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               <WorkbenchStep label="To review" at={Math.max(at, 0)} count={at >= 0 ? ids.length : 1} prev={prev ? { href: href(prev) } : null} next={next ? { href: href(next) } : null} />
               <WorkbenchHead
                 title={<EntryTitle title={item.title} />}
-                aside={<TextLink href={`/content/${item.content_item_id}`}>Full record</TextLink>}
+                aside={<TextLink href={`/content/${item.content_item_id}`} className="pointer-coarse:after:hidden">Full record</TextLink>}
                 meta={
                   <>
                     <TrustChip status={item.trust_status} />
@@ -165,7 +169,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               {flags.length > 0 && (
                 <p className="text-table">
                   {flags.map((f) => CLEANUP_LABELS[f as CleanupFlag]).join(" · ")}.{" "}
-                  <TextLink href={`/content/${item.content_item_id}`}>See what the checks found</TextLink>
+                  <TextLink inline href={`/content/${item.content_item_id}`}>See what the checks found</TextLink>
                 </p>
               )}
             </header>

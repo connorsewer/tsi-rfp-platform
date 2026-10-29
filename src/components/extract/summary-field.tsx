@@ -67,7 +67,7 @@ export function SummaryDock({ rfpId, summary, save }: { rfpId: string; summary: 
       }}
     >
       <p className="text-table text-pretty text-muted-foreground">
-        Every proposal has an executive summary unless you say no. The same choice is on <TextLink href={`/rfps/${rfpId}/drafting/proposal#proposal-summary`}>Draft › Proposal</TextLink>.
+        Every proposal has an executive summary unless you say no. The same choice is on <TextLink inline href={`/rfps/${rfpId}/drafting/proposal#proposal-summary`}>Draft › Proposal</TextLink>.
       </p>
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-table">Include an executive summary?</legend>
@@ -109,7 +109,7 @@ export function SummaryDock({ rfpId, summary, save }: { rfpId: string; summary: 
           <p id={hintId} className="text-meta text-pretty text-muted-foreground">
             {summary.read ? (
               <>
-                Signet read a {summary.read.pages.toLocaleString()}-page limit from <TextLink href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(summary.read.requirement_id)}`}>{summary.read.label ?? "the RFP"}</TextLink>.{" "}
+                Signet read a {summary.read.pages.toLocaleString()}-page limit from <TextLink inline href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(summary.read.requirement_id)}`}>{summary.read.label ?? "the RFP"}</TextLink>.{" "}
               </>
             ) : (
               "Signet found no page limit for the summary in the RFP. "

@@ -1,0 +1,93 @@
+{
+ "key": "67fa9893100809548a5f1bb19ec2d5e9",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0c7445ecacbaa17d006ae2901f561c87d1bd9ae57cc28b41b9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c7445ecacbaa17d006ae2901f561c87d1bd9ae57cc28b41b9",
+     "reasoningEncryptedContent": "gAAAAABq4pAfvoSwOJRou60X6GLGj8gOGrIz814DX-G4oqe9VcIPNHWQ-lKxAx1bFPSsFUMTNm_0pGCxBO4xClmVUUuhlAhPgA62UWEavZi9rFlx5O9va7bRSeVymu-wLG9yY4aqE7REYWtQqAVjWh-wupsJL35FV8B5xQQ4ufURynTlLUiB_9YM4HuGdlC-yko-nW8kN_mwJupuMyJmZjAdPlr5rSX72pkjM48enIxVBt0bgWQnawMwT9u1juoRimVtdwl6ZisFZRwPxrUtL_9pVSrl2TuaMiaIJBGxnUI9xBheKqFmcXuo2tYkXSsYTi9i8mwVK9GlM64jLYYF_JzQrJgdY_-DSY_xkjkTRh3B13lIpgj8ZQnFmrO0-7ZVVkBJ7KugHHkIqdOL4JJu1DWCQ8Na0xo5wbPKdpGevGBZBHJhSmcL89tO5Pz1jYZxLC-bQZ1MncptS4ekKth3IHTxn_9iwQo41lLJNDrjNTkgxA2xFz8YVPcCPPFScg00_G8b3tWibqA_06Bihqm38v7gIRgB2NIFjnc9hBJ0m0_7movQBkwjnG0xs62SjB5qyd0_0xXOCelgjII10ssih4ANxSElyrPiue66ZSDe6hDhJ_FY-IQMyoN80xvEXC-au_rjYShwpUYcBn_MMJ-4OOhw2oNg_JtXd9PtHbdoVLUbST8PXV7dPoDcpjJ0oibLSc1sW28LIvcTeZscckFsqP9cYM9LqdI88sBuYClwP9nfReBfxFqXzaGxw9NwjCormyEH4aS6x6edNLT9G3CYyg9mjm9w24nNqWikxlqnRzDP8tjPcFtv2VytBycw73Nzg6DiLs_Osmda2iJXlLCgmi7BsH-3BxSVFLdlWs5MA2F1WNNPNi5lrXGcxaT-KWppFQBAXHQZpy2OanFmBHqaZiuJ1ckjMVCju4EMQT_fBXrCIdA50-LB3cW1mVxkKKw-GynXXqyHZ11NE5w1Jz_SUAS9WkjBCNqfaTCj4kxlXYy04PAfWXhaRd1kFvRvTmXb8HuRjvfaDkj2kzXf3MgUv4HS38qkvkat6ztdX_Figb7jOs2fs9ZvYLx_c5T0VQQD86qUDjLhDpdC_F8L9fzX9-u0RDFNZeyQpPc3BDav_XF6972m7BiPWc2LclQFbnVyJauJxggLtF_LQn1j7u4VGSktLKDV-NwR2wVyozp8Fohq-Ke0FmLqP7CpEe6LjclrzS37e5fsdlDG"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0c7445ecacbaa17d006ae2901f561c87d1bd9ae57cc28b41b9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c7445ecacbaa17d006ae2901f561c87d1bd9ae57cc28b41b9",
+     "reasoningEncryptedContent": "gAAAAABq4pAfdrSuMgzLRCEWDHgF5TOCW9ohEygIUPQBD-8cm_wgXDE4BFsQBa056EOLz_GqQtRRlfrI9GzclGE8_A2hLp84bVb2Tn82oFsljqhp8KDcVO5h8ICCVE_k3TIRrIttJv0BpyW-vbmoWlmjXtoeh3shWWgcwYg_cuurPlLIfFWQJxB3RNIf19OBoHpPSYrjHSI8B9YMx3aa61eQqD8CL-NTBJQsxZ0DBSZge_te4GlQfhuAbEu0CP79zl_bhugHHoYw-MMH3JC__AMN6WcKpp0kHlaAyIp8FCJpN9IsWG-ov8gqmFx3lUdYT56mG9hLbLgedw6CNZhzLr3dlO6HGNUrkThp2OtGrlfITXBafeKlNj6f7slCa7150SMUpxSBsG_Tx8PXOXESy-6TEgUb0pAXImqrEWmSUzHv27m7XwuJ1_ATqFLWSOTcbkJQ9sKfUky9GFMubH4-ddyF5FezqGM3T91OzhoH40t6nMEpvSIUp9gY2NHXlhlgVsRXNyXkjF1SNNIoqAVAn9KlDNz4HQfR4jzl0YcxqDo3cxqeM2iAA-h-k62Qg0FHTuTwkj6dNwnAYsHcqr-wX94C3NQNPzeIkzxGFnjotMogFwjxBhiJy3pCdMvSx5MpcraB03C69FzsdCWNuG3pUH7RBbaOpmO9_8cyNmrm7uo9OgGCgea6S0VFoswHzYsWlBe5p4oA6g-SzaBguFYlRRabXSmM7bSBAZwIFhUzMoPdGIfWaUB0mc28jr7wh6OXPbgIk5rX9Jo9Bo2X3RAwGwh_2UYRncA5rOI69WOhYAclrtCtkhjq9FF420jqXIeh86l19gag0HhWseNXDk8wgZp-RpeAGlsfTjR7hGiZBQlWaaBX2TC9E06Z5XtOlU9EyU95u4adHYGqR0eIzuxFcRirRTJ4gPezeKAK9gHn_TZHJNXwg8iY2meR9jclMzxnfRbV7N9Q96fdJfWD6SOlAP2GdvjNxVdKiJKTDd18gjotcjF_-54dwcBgMaCVLsq57lmA0bieIdjvvm8Bz-grm9WOMfOhcs1fqmLzTRvNfbohI5fGp6r7feiO4dyF3EFz4TPFikB4E_ocEPtTVXvpAMt0JNkPpqCJ8pLKYD26CgTdRKriDVBuuVj3T7kNnDGcTSrJM4qXjoKlA4VvzO4IsQcHmlFrIp8hIWqzeriBpUyxf9R61YHC7usBZSbwmZz8GfwCDsT4vtdcLOUVWb5KgAZTywmZX8QcBmy7-MAeqs7-ApytNRuERWOqMmBqGGDlj6vMJpgzmbN-91muRUeG4-FZ06O_MB65mPDeP5FBzbaDhohYrMVVxM6Z373i97C0mXNfU8iZx30vNT9MFFps2CAjRL6B2JIz_gyTvl0dbRAYSQ_0B0ie2aLpFjKxifpeTGk4TgSixqRZvOE9naNJZjsyghmlnKN8aIHan3dxvznmecmnpuyDUg7lMFVDmXCk5mmRplCq8TggTZrkvZqtYXiXKaF1vWPOQQyjPI1yu9nHLpgRD5R3Td7l2H1fOd97MC52K5ejE-IcEj-mZLUYT7A5URAe-mIyKu3IOv9ZcGxUGLELZVx0lL_uWkpDRvr64yg1HbnfspV8U0pSJWX-zdujSvIo5jirEorYgLZzZL2Gwd8_zhWDSrQtql1PCg9dLyUSvtLFXBxXiiB7XyDJJ3yyKz8FO-wgXRGe3dticOPbGoRBazKpjF5S1XVxwkmEBl9PMCGzKzgJulABInp4hjHD9ZQ4X18LBSUUxpEqnlRsO2rTMNI084t83mTINFNeZbqUsIohGNoDEYRxtwHXWzr-fIBEMA5vHwH7538B0YXRW4R3sOOT3pKt_aYTffBk5EcAy6V7rdnU"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_or0qfSebIvrzhzOSzNM6sYXs",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_or0qfSebIvrzhzOSzNM6sYXs",
+   "delta": "{\"words\":\"Insights win rate by line of business this year filters views\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_or0qfSebIvrzhzOSzNM6sYXs"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_or0qfSebIvrzhzOSzNM6sYXs",
+   "toolName": "app_help",
+   "input": "{\"words\":\"Insights win rate by line of business this year filters views\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0c7445ecacbaa17d006ae2901fd74487d1a7c93b0054606b9c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4957,
+     "noCache": 3,
+     "cacheRead": 4066,
+     "cacheWrite": 888
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 30,
+     "reasoning": 34
+    },
+    "raw": {
+     "input_tokens": 4957,
+     "input_tokens_details": {
+      "cache_write_tokens": 888,
+      "cached_tokens": 4066
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 34
+     },
+     "total_tokens": 5021
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c7445ecacbaa17d006ae2901ec39887d1bf8edcf2d305bd96",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

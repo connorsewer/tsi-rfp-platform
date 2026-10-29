@@ -194,7 +194,7 @@ export function ContentPanel({ item, replace, correct, search }: { item: Item; r
       {pattern && splitMarks(plainText(body), pattern).length > 1 && (
         <p className="mb-3 flex items-center gap-2 font-sans text-meta text-muted-foreground">
           <span aria-hidden className="h-3 w-4 shrink-0 rounded-[2px] bg-selection shadow-[inset_0_-1px_0_var(--activity)]" />
-          Marked: the words you searched for. <TextLink href={`/content/${item.content_item_id}`}>Clear marks</TextLink>
+          Marked: the words you searched for. <TextLink inline href={`/content/${item.content_item_id}`}>Clear marks</TextLink>
         </p>
       )}
       {/* D-060: bold, italic and lists read as formatting; D-278: the import's table rows as tables. */}
@@ -432,13 +432,13 @@ function RefineFacts({ id, r, unfold, lines = [] }: { id: string; r: RefineNotes
   if (r?.duplicate_of && open.has("folded"))
     found.folded = (
       <>
-        Says the same as {link(r.duplicate_of)}. Drafting uses that one. <TextLink href={`/content/${id}/compare/${r.duplicate_of.id}`}>Compare</TextLink> {unfold}
+        Says the same as {link(r.duplicate_of)}. Drafting uses that one. <TextLink inline href={`/content/${id}/compare/${r.duplicate_of.id}`}>Compare</TextLink> {unfold}
       </>
     );
   if (r?.conflicts.length && open.has("conflict"))
     found.conflict = r.conflicts.map((c) => (
       <span key={c.id} className="block">
-        Gives different facts from {link(c)} for the same question ({pct(c.probability)}). <TextLink href={`/content/${id}/compare/${c.id}`}>Compare side by side</TextLink>
+        Gives different facts from {link(c)} for the same question ({pct(c.probability)}). <TextLink inline href={`/content/${id}/compare/${c.id}`}>Compare side by side</TextLink>
       </span>
     ));
   const quality = r?.quality.filter((q) => QUALITY_WORDS[q]) ?? [];
@@ -452,7 +452,7 @@ function RefineFacts({ id, r, unfold, lines = [] }: { id: string; r: RefineNotes
   if (r?.family?.main && open.has("variant"))
     found.variant = (
       <>
-        Answers the same question as {link(r.family.main)}, the main answer of {r.family.size}. Review it against that one. <TextLink href={`/content/${id}/compare/${r.family.main.id}`}>Compare</TextLink>
+        Answers the same question as {link(r.family.main)}, the main answer of {r.family.size}. Review it against that one. <TextLink inline href={`/content/${id}/compare/${r.family.main.id}`}>Compare</TextLink>
       </>
     );
   if (open.has("out_of_date")) found.out_of_date = "Check its dates and figures, then review it.";
@@ -602,7 +602,7 @@ export function EntryNotices({
         <p>
           {replacedBy ? (
             <>
-              Replaced by <TextLink href={`/content/${replacedBy.id}`}>{replacedBy.title}</TextLink>. Drafting uses that one.
+              Replaced by <TextLink inline href={`/content/${replacedBy.id}`}>{replacedBy.title}</TextLink>. Drafting uses that one.
             </>
           ) : item.metadata?.superseded_by ? (
             "A newer version of this document is in the library."
@@ -616,7 +616,7 @@ export function EntryNotices({
           Through a review link, {shortDate(verdict.at)}: {verdictLine(verdict)}
           {verdict.version && verdict.version !== item.version ? ` The entry is now at version ${item.version}.` : ""}{" "}
           {expertHold(item.metadata as Record<string, unknown> | null) ? "Drafts leave it out until the owner records a decision." : "Nothing changes until the owner records a decision."}{" "}
-          <TextLink href="?decide=1" scroll={false}>
+          <TextLink inline href="?decide=1" scroll={false}>
             Record it
           </TextLink>
         </p>

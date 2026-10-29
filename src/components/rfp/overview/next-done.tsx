@@ -14,6 +14,17 @@ export function yourMove(next: RfpOverview["next"]): NextItem | null {
 }
 
 /**
+ * The lead's sub-line: when the act is due, then its detail. The RFP header owns the deadline (DESIGN rule 6), so an
+ * act with no due date of its own leaves the date out rather than print "No deadline" under a header that has one.
+ * D-288: past due reads "Late", as the header's chip does.
+ */
+export function leadSub(item: Pick<NextItem, "when" | "detail">): string | null {
+  const when = item.when === "No deadline" ? null : item.when === "Overdue" ? "Late" : item.when;
+  const line = [when, item.detail].filter(Boolean).join(" · ");
+  return line ? line[0].toUpperCase() + line.slice(1) : null;
+}
+
+/**
  * DESIGN.md rule 3 (D-292, PR 4): the page's lead, the answer to "what needs me here?". The person's move leads at the
  * `lead` role, the largest type on the page (above the RFP's 22 px name), with its one primary act; blue marks it as theirs and the button
  * stays ink. With no move of theirs the RFP's next open act leads, quiet, with a link; closed, the outcome does, signed.
