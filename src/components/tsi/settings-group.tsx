@@ -52,7 +52,8 @@ export function SettingsGroup({
   if (summary !== undefined) {
     // A folded group is a row in the page's one card (rows split by `divider`), never a card of one line.
     return (
-      <details id={id} open={open} data-section tabIndex={-1} className={cn("group/sg scroll-mt-4 border-t border-divider outline-none first:border-t-0 focus-visible:focus-ring focus-visible:-outline-offset-2", className)}>
+      // No tabIndex on the <details>: Chromium then drops its <summary> from the Tab order. J and K focus the summary.
+      <details id={id} open={open} data-section className={cn("group/sg scroll-mt-4 border-t border-divider first:border-t-0", className)}>
         <OpenOnHash id={id} />
         <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 outline-none select-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
           <span className="flex shrink-0 items-center gap-1.5">

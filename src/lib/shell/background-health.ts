@@ -66,6 +66,11 @@ function read(db: Db): Partial<Record<BackgroundTask, TaskHealth>> {
   return (row?.value as Partial<Record<BackgroundTask, TaskHealth>> | undefined) ?? {};
 }
 
+/** One timer's last record, or undefined before its first run. */
+export function taskHealth(db: Db, task: BackgroundTask): TaskHealth | undefined {
+  return read(db)[task];
+}
+
 /** Record one run of a timer. Never throws: a broken record must not stop the timer it watches. */
 export function recordBackgroundRun(db: Db, task: BackgroundTask, ok: boolean, error: unknown = null, now = new Date()): void {
   try {

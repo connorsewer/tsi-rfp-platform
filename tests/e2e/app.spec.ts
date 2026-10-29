@@ -147,10 +147,10 @@ test("Today's Ask field sends the person's words to Ask", async ({ page }) => {
   await expect(field).toBeVisible();
 });
 
-/** A saved conversation, served by the test, whose answer points at Plan & assign: the page alone, its Milestones card by `#`, and a row it doesn't show. */
+/** A saved conversation, served by the test, whose answer points at Plan & assign four ways: the page alone, its Milestones card by title, a row it doesn't show, and a card by `#`. */
 async function askPointingAtPlan(page: Page, conversation: string) {
   const plan = `/rfps/${SGI}/plan`;
-  const open = (id: string, path: string, row: string | null = null) => ({ role: "assistant", part: { type: "tool-page_open", toolCallId: id, state: "output-available", input: { path }, output: { ok: true, path, page: "Plan & assign", row } } });
+  const open = (id: string, path: string, at: { row?: string; card?: string; page?: string; rfp?: string } = {}) => ({ role: "assistant", part: { type: "tool-page_open", toolCallId: id, state: "output-available", input: { path }, output: { ok: true, path, page: at.page ?? "Plan & assign", row: at.row ?? null, card: at.card ?? null, rfp: at.rfp ?? null } } });
   await page.route(`**/api/ask?conversation=${conversation}*`, async (route) => {
     const base = await (await route.fetch({ url: `${E2E.baseURL}/api/ask` })).json();
     const at = "2026-10-28T13:30:00.000Z";
@@ -158,15 +158,22 @@ async function askPointingAtPlan(page: Page, conversation: string) {
       json: {
         ...base,
         conversation: { conversation_id: conversation, title: "Where is the tier set", scope: "rfp", rfp_id: SGI, marked_at: null, updated_at: at },
-        turns: [{ turn_id: "ask.e2e.1", status: "done", note: null, started_at: at, finished_at: at, replaces_turn_id: null, parts: [{ role: "user", part: { type: "text", text: "Where do I set the tier?" } }, open("c1", plan), open("c2", `${plan}#timeline-h`), open("c3", plan, "no-such-row")] }],
+        turns: [{ turn_id: "ask.e2e.1", status: "done", note: null, started_at: at, finished_at: at, replaces_turn_id: null, parts: [{ role: "user", part: { type: "text", text: "Where do I set the tier?" } }, open("c1", plan), open("c2", plan, { card: "Milestones" }), open("c3", plan, { row: "no-such-row" }), open("c4", `${plan}#tasks-h`), open("c5", "/rfps/another-rfp/plan", { rfp: "Harbor RFP 7" }), open("c6", `/rfps/${SGI}/decision`, { page: "Decision", rfp: "SGI RFP 26-26" }), open("c7", `/rfps/${SGI}/decision`, { page: "Decision", card: "No such part", rfp: "SGI RFP 26-26" })] }],
         earlier: false,
         sources: {},
       },
     });
   });
-  await visit(page, `${plan}?ask=${conversation}`);
-  const shows = page.getByRole("button", { name: "Show on Plan & assign" });
-  await expect(shows).toHaveCount(3);
+  // The page first, without Ask: on a phone Ask opens as a modal sheet, which takes the page out of the accessibility tree.
+  await visit(page, plan);
+  await page.goto(`${plan}?ask=${conversation}`);
+  // D-330: each button names what it shows, so the four read apart.
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const shows = { page: button("Show on Plan & assign"), milestones: button("Show “Milestones”"), row: button("Show the row"), tasks: button("Show “Proposal gaps and assignments”") };
+  for (const b of Object.values(shows)) await expect(b).toBeVisible();
+  // A button to another RFP's page names that RFP; one to another page of this RFP doesn't.
+  await expect(button("Open Plan & assign for Harbor RFP 7")).toBeVisible();
+  await expect(button("Open Decision")).toBeVisible();
   return { shows, main: page.locator("#main") };
 }
 
@@ -179,17 +186,27 @@ test("Ask's button to the page the person is on brings what it names into view",
   const first = main.locator("section[aria-labelledby]").first();
   await milestones.scrollIntoViewIfNeeded();
   await expect(first).not.toBeInViewport();
-  await shows.first().click();
+  await shows.page.click();
   await expect(first).toBeInViewport();
 
-  // Naming a card by `#`, it brings that card into view.
+  // Naming a card by its title, it brings that card into view.
   await expect(milestones).not.toBeInViewport();
-  await shows.nth(1).click();
+  await shows.milestones.click();
   await expect(milestones).toBeInViewport();
 
+  // Naming a card by `#`, the same.
+  const tasks = main.getByRole("heading", { name: "Proposal gaps and assignments" });
+  await expect(tasks).not.toBeInViewport();
+  await shows.tasks.click();
+  await expect(tasks).toBeInViewport();
+
   // Naming a row the page doesn't show now, it says so rather than lighting something else.
-  await shows.nth(2).click();
+  await shows.row.click();
   await expect(page.getByText("That row is not shown on this page. If the list has a filter, clear the filter and press the button again.")).toBeVisible();
+
+  // Opening another page for a card that page doesn't show, it says so once the page has drawn.
+  await page.getByRole("button", { name: "Open “No such part” on Decision", exact: true }).click();
+  await expect(page.getByText("“No such part” is not on this page now.")).toBeVisible({ timeout: 15_000 });
 });
 
 test("on a phone, what Ask's button names comes into view above the Ask sheet", async ({ page }) => {
@@ -198,7 +215,7 @@ test("on a phone, what Ask's button names comes into view above the Ask sheet", 
   const sheet = page.locator('aside[aria-label="Ask"]');
   // The sheet is modal on a phone, so the page under it is out of the accessibility tree: the card is found by its heading's id.
   const milestones = main.locator("#timeline-h");
-  await shows.nth(1).click();
+  await shows.milestones.click();
   await expect(async () => {
     const card = (await milestones.boundingBox())!;
     const top = (await sheet.boundingBox())!.y;

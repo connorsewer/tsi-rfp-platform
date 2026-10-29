@@ -154,7 +154,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               <WorkbenchStep label="To review" at={Math.max(at, 0)} count={at >= 0 ? ids.length : 1} prev={prev ? { href: href(prev) } : null} next={next ? { href: href(next) } : null} />
               <WorkbenchHead
                 title={<EntryTitle title={item.title} />}
-                aside={<TextLink href={`/content/${item.content_item_id}`}>Full record</TextLink>}
+                aside={<TextLink href={`/content/${item.content_item_id}`} className="pointer-coarse:after:hidden">Full record</TextLink>}
                 meta={
                   <>
                     <TrustChip status={item.trust_status} />
@@ -165,7 +165,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               {flags.length > 0 && (
                 <p className="text-table">
                   {flags.map((f) => CLEANUP_LABELS[f as CleanupFlag]).join(" · ")}.{" "}
-                  <TextLink href={`/content/${item.content_item_id}`}>See what the checks found</TextLink>
+                  <TextLink inline href={`/content/${item.content_item_id}`}>See what the checks found</TextLink>
                 </p>
               )}
             </header>

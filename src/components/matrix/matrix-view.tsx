@@ -339,7 +339,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
               {s.ref} <SuggestedTag />
             </span>
             {canWrite && (
-              <Button variant="outline" size="sm" className="pointer-coarse:min-h-11" disabled={pending} onClick={() => run(() => acts.link(rfpId, r.id, s.answered_by))}>
+              <Button variant="outline" size="sm" disabled={pending} onClick={() => run(() => acts.link(rfpId, r.id, s.answered_by))}>
                 Link
               </Button>
             )}
@@ -387,11 +387,11 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
               {canWrite && (
                 <div className="flex flex-wrap gap-2">
                   {notesWaiting && (
-                    <Button size="sm" className="pointer-coarse:min-h-11" disabled={pending} onClick={() => run(() => acts.approveNote(rfpId, r.id, r.note!.version))}>
+                    <Button size="sm" disabled={pending} onClick={() => run(() => acts.approveNote(rfpId, r.id, r.note!.version))}>
                       Approve notes
                     </Button>
                   )}
-                  <Button variant="outline" size="sm" className="pointer-coarse:min-h-11" onClick={() => setEditing(true)}>
+                  <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
                     {r.note ? "Edit" : "Write notes"}
                   </Button>
                 </div>

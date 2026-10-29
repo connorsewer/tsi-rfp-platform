@@ -5,7 +5,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { isActionRefusal } from "@/lib/actions/refusal";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
-import { document_chunks, package_items } from "@/lib/domain/schema";
+import { document_chunks, package_items, rfp_opportunities } from "@/lib/domain/schema";
 import { takesWord } from "@/lib/export/takes-word";
 import { toldBuyer } from "@/lib/library/past-bids";
 import { searchContent } from "@/lib/retrieve/search";
@@ -15,6 +15,7 @@ import { hiddenRfp } from "@/lib/shell/missing";
 import { matchHelp } from "@/lib/tour/help";
 import { atLeast, pressLine, whoWords } from "@/lib/tour/how";
 import { KEEP_UNREAD } from "@/lib/ingest/file-roles";
+import { rfpShortName } from "@/lib/rfp/short-name";
 import { ACT_FIND, actFindTool } from "./act-find";
 import { actDefsFor, mayAct, outsideReads, toolsFor, type OutsideReads } from "./acts";
 import { BLOCKS_PER_TURN, COLUMNS_MAX, fillBlock, MIN_ROWS, PAGE_FIX, pageKey, ShowInput, shownReceipt, turnSoFar, type Shown } from "./blocks";
@@ -146,20 +147,34 @@ export function askTools(ctx: ToolContext): ToolSet {
   // Ask never moves the page. This puts "Open <page>" under the answer for the person to press.
   const page_open = tool({
     description:
-      "Put a button under your answer that opens a page in this app when the person presses it, named by the page's title, and lights a row there. Use it when they ask where something is, and after a refusal for the page where the change is made. It never moves the page itself and changes nothing.",
+      "Put a button under your answer that opens a page in this app when the person presses it, named by the page's title, and lights a row or a card there. Use it when they ask where something is, and after a refusal for the page where the change is made. It never moves the page itself and changes nothing.",
     inputSchema: z.object({
       path: AppPath,
       row: z.string().max(200).optional().describe("The id of the row to light when the person presses the button, from an earlier result."),
+      card: z
+        .string()
+        .max(120)
+        .optional()
+        .describe("When no row fits: the title of the card to light on that page, word for word as its heading shows it (a card is a box with a heading, such as \"Set the support tier\" or \"Milestones\"), from the app's help or the page."),
     }),
-    execute: async ({ path, row }) => {
+    execute: async ({ path, row, card }) => {
       // The panel's own rule for a link: a path on this site, never `//` or `/\` to another.
       if (!appHref(path)) return failed("Only pages in this app can be opened.", "Name the page by its path, starting with /.");
       const pathname = pathOf(path);
       const hit = viewAt(pathname, views);
       if (!hit) return failed(`There's no page at ${pathname}.`, "Open a page from the manual's list, with real ids from an earlier result.");
-      // "The RFP" is the panel an RFP's header opens: its own address lands on the RFP's stage, and `rfp=1` opens the panel there.
-      if (hit.view.route === "/rfps/[rfp_id]" && !/[?&]rfp=/.test(path)) return { ok: true as const, path: `${path}${path.includes("?") ? "&" : "?"}rfp=1`, page: hit.view.title, row: row ?? null };
-      return { ok: true as const, path, page: hit.view.title, row: row ?? null };
+      // The RFP's short name, so a button to another RFP's page says which RFP it opens (D-330).
+      // D-132: someone else's practice RFP has none, as an id that was never there.
+      const rfpId = hit.params.rfp_id;
+      const of = rfpId && !hiddenRfp(ctx.db, rfpId, ctx.principal.actor_id) ? ctx.db.select({ rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get() : undefined;
+      const shown = { page: hit.view.title, row: row ?? null, card: card?.trim() || null, ...(of ? { rfp: rfpShortName(of) } : {}) };
+      // "The RFP" is the panel an RFP's header opens: its own address lands on the RFP's stage, and `rfp=1` opens the panel there, ahead of any `#`.
+      if (hit.view.route === "/rfps/[rfp_id]" && !/[?&]rfp=/.test(path)) {
+        const at = path.indexOf("#");
+        const [base, hash] = at < 0 ? [path, ""] : [path.slice(0, at), path.slice(at)];
+        return { ok: true as const, path: `${base}${base.includes("?") ? "&" : "?"}rfp=1${hash}`, ...shown };
+      }
+      return { ok: true as const, path, ...shown };
     },
   });
 

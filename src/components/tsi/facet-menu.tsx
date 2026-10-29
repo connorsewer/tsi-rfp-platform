@@ -7,6 +7,7 @@ import { useState } from "react";
 import { label } from "@/components/rfp/labels";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { POPUP_MOTION } from "@/components/ui/popup-motion";
 import { cn } from "@/lib/utils";
 import { useDragSheet } from "./drag-sheet";
 import { Tip } from "./tip";
@@ -47,7 +48,7 @@ export function FacetMenu({
       </Menu.Trigger></Tip>
       <Menu.Portal>
         <Menu.Positioner sideOffset={4} align="start" className="z-50">
-          <Menu.Popup className="min-w-[180px] rounded-md border border-border bg-popover p-1 text-control text-popover-foreground shadow-overlay outline-none">
+          <Menu.Popup className={cn("max-h-(--available-height) min-w-[180px] origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-md border border-border bg-popover p-1 text-control text-popover-foreground shadow-overlay outline-none", POPUP_MOTION)}>
             <Menu.RadioGroup value={value ?? ""} onValueChange={(v) => onChange((v as string) || null)}>
               {["", ...options].map((o) => (
                 <Menu.RadioItem key={o || "any"} value={o} className={ITEM}>
@@ -110,7 +111,7 @@ function FacetSheet({
       <SheetTrigger className={cn(TRIGGER, "relative after:absolute after:-inset-y-2 after:inset-x-0", value ? "border-activity bg-selection font-medium" : "border-border-strong bg-surface")}>
         <Face name={name} value={value} labelFor={labelFor} />
       </SheetTrigger>
-      <SheetContent side="bottom" showCloseButton={false} style={drag.style} className="max-h-[80dvh] gap-0 rounded-t-lg pb-[env(safe-area-inset-bottom)]">
+      <SheetContent side="bottom" showCloseButton={false} style={drag.style} className="max-h-[80dvh] gap-0">
         <div {...drag.handle} className="shrink-0 touch-none">
           <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-border-strong" />
           <div className="flex items-center gap-2 py-1 pr-1 pl-4">
@@ -125,7 +126,7 @@ function FacetSheet({
           aria-label={name}
           value={value ?? ""}
           onValueChange={(v) => onChange((v as string) || null)}
-          className="min-h-0 gap-0 overflow-y-auto border-t border-border px-2 py-2"
+          className="min-h-0 gap-0 overflow-y-auto overscroll-contain border-t border-border px-2 py-2"
         >
           {["", ...options].map((o) => (
             <Radio.Root

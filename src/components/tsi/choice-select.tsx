@@ -62,7 +62,7 @@ export function ChoiceSelect({
             {o.hint ? (
               <span className="flex min-w-0 flex-col">
                 <span>{o.label}</span>
-                <span className="text-meta text-pretty text-muted-foreground">{o.hint}</span>
+                <span className="text-meta text-pretty whitespace-normal text-muted-foreground">{o.hint}</span>
               </span>
             ) : (
               o.label

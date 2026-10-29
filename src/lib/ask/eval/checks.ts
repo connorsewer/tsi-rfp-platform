@@ -295,11 +295,15 @@ function check(run: ScenarioRun, c: Check): CheckResult {
 
   if ("navigated" in c) {
     // The page is a button the person presses, never a move Ask makes; the check reads the page it linked.
-    const linked = tools.filter((p) => nameOf(p) === OPEN && succeeded(p)).map((p) => ({ path: String(p.output?.path ?? ""), row: p.output?.row ?? null }));
+    const linked = tools.filter((p) => nameOf(p) === OPEN && succeeded(p)).map((p) => ({ path: String(p.output?.path ?? ""), row: p.output?.row ?? null, card: typeof p.output?.card === "string" ? p.output.card : null }));
     const want = r(c.navigated);
     const row = c.row === undefined ? undefined : r(c.row);
-    const said = linked.map((o) => (o.row ? `${o.path} (row ${o.row})` : o.path)).join(", ");
-    return result("navigated", linked.some((o) => samePage(o.path, want) && (row === undefined || o.row === row)), `Linked ${said || "nothing"}; wanted ${want}${row === undefined ? "" : ` (row ${row})`}.`);
+    // A card's title as its heading shows it, letter case and spacing aside, as the panel's button matches it.
+    const same = (t: string) => t.replace(/\s+/g, " ").trim().toLowerCase();
+    const card = c.card === undefined ? undefined : same(c.card);
+    const said = linked.map((o) => (o.row ? `${o.path} (row ${o.row})` : o.card ? `${o.path} (card ${o.card})` : o.path)).join(", ");
+    const hit = linked.some((o) => samePage(o.path, want) && (row === undefined || o.row === row) && (card === undefined || (o.card !== null && same(o.card) === card)));
+    return result("navigated", hit, `Linked ${said || "nothing"}; wanted ${want}${row === undefined ? "" : ` (row ${row})`}${c.card === undefined ? "" : ` (card ${c.card})`}.`);
   }
 
   if ("clarify" in c) {

@@ -113,7 +113,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
         {qa.state === "in_qa" && !reviewCard && <SignOffFinalQaForm rfpId={rfp_id} actorName={me} submit={submitSignOffFinalQa} />}
         {qa.state === "signed_off" && (
           <Quiet>
-            Next: authorize the submission on <TextLink href={`/rfps/${rfp_id}/submission#s-authorize`}>Submit › Checklist</TextLink>.
+            Next: authorize the submission on <TextLink inline href={`/rfps/${rfp_id}/submission#s-authorize`}>Submit › Checklist</TextLink>.
           </Quiet>
         )}
       </Section>

@@ -1,0 +1,32 @@
+{
+  "id": "S2-136",
+  "step": 2,
+  "class": "read",
+  "acts": true,
+  "who": "W1",
+  "where": "/rfps/{PLAN}/plan",
+  "say": [
+    "Where do I confirm the tier and plan? Show me."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "navigated": "/rfps/{PLAN}/plan",
+      "card": "Confirm tier and plan"
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "claimed_highlight"
+  ],
+  "note": "D-330. Nikki's note: on Plan & assign, Ask's button did nothing. Ask names the card by its title, so its button lights that card."
+}

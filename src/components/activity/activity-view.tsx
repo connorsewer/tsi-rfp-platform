@@ -157,7 +157,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
             {filtered && <> · {shown.length} shown</>}{" "}
             ·{" "}
             {work.length > 0 ? (
-              <button type="button" aria-expanded={aiOpen} aria-controls="ai-work" onClick={() => setAiOpen((v) => !v)} className={cn(LINK_ALONE, "inline")}>
+              <button type="button" aria-expanded={aiOpen} aria-controls="ai-work" onClick={() => setAiOpen((v) => !v)} className={cn(LINK_INLINE, "inline")}>
                 {runs} AI {runs === 1 ? "run" : "runs"}
               </button>
             ) : (
@@ -312,7 +312,8 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                         {r.home && (
                           <>
                             {" · "}
-                            <TextLink href={r.home.href}>{r.home.stage}</TextLink>
+                            {/* Right under the event's own button, so its press area stays drawn size. */}
+                            <TextLink href={r.home.href} className="pointer-coarse:after:hidden">{r.home.stage}</TextLink>
                           </>
                         )}
                       </span>

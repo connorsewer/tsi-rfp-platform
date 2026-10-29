@@ -206,7 +206,7 @@ function SummaryLimit({
       <p id={hintId} className="text-meta text-pretty text-muted-foreground">
         {read ? (
           <>
-            Signet read a {read.pages.toLocaleString()}-page limit from <TextLink href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(read.requirement_id)}`}>{read.label ? `§${read.label}` : "the RFP"}</TextLink>.{" "}
+            Signet read a {read.pages.toLocaleString()}-page limit from <TextLink inline href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(read.requirement_id)}`}>{read.label ? `§${read.label}` : "the RFP"}</TextLink>.{" "}
           </>
         ) : (
           "Signet found no page limit for the summary in the RFP. "
@@ -246,6 +246,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const [drafting, startDrafting] = useTransition();
   const [confirming, startConfirming] = useTransition();
   const [draftError, setDraftError] = useState<string | null>(null);
+  // Draft from the answers was pressed while it could not run; its reason then shows as the error, and only while it holds.
+  const [whyPressed, setWhyPressed] = useState(false);
   // D-265: Signet's draft reads as a suggestion until someone changes its words or confirms them.
   const untouched = s.fields.lead === base.fields.lead && s.fields.summary === base.fields.summary;
   const signets = summaryDraft?.writer === "signet" && untouched;
@@ -635,7 +637,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                 <>
                   {summaryFrom ? (
                     <>
-                      From the answer to <TextLink href={`/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(summaryFrom.requirement_id)}`}>{summaryFrom.label ? `question ${summaryFrom.label}` : "the RFP's executive summary question"}</TextLink>
+                      From the answer to <TextLink inline href={`/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(summaryFrom.requirement_id)}`}>{summaryFrom.label ? `question ${summaryFrom.label}` : "the RFP's executive summary question"}</TextLink>
                       {summaryFrom.page_limit ? `, drafted to its ${summaryFrom.page_limit.toLocaleString()}-page limit` : ""}.{" "}
                     </>
                   ) : signets ? (
@@ -662,14 +664,18 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                   variant="secondary"
                   size="sm"
                   pending={drafting || summaryDraft.running}
-                  disabled={dirty || (!!summaryDraft.why && !summaryDraft.running)}
-                  onClick={() =>
+                  onClick={() => {
+                    // Acts are never disabled: while drafting cannot run yet, the press says why beside the button.
+                    if (summaryDraft.running) return;
+                    if (summaryDraft.why) return setWhyPressed(true);
                     startDrafting(async () => {
+                      // Other fields changed on the page are saved first, as Continue to Export does.
+                      if (dirty && !(await persist())) return;
                       const r = await redraft(rfpId);
                       setDraftError(r.ok ? null : r.message);
                       if (r.ok) router.refresh();
-                    })
-                  }
+                    });
+                  }}
                 >
                   {summaryDraft.running ? "Drafting…" : summaryDraft.writer === "signet" ? "Redraft from the answers" : "Draft from the answers"}
                 </Button>
@@ -691,12 +697,17 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                   </button>
                 )}
                 </div>
-                <p className="text-meta text-pretty text-muted-foreground">
+                {/* After a press the reason shows as the error beside the button, so it is not said twice. */}
+                {!(whyPressed && summaryDraft.why) && <p className="text-meta text-pretty text-muted-foreground">
                   {summaryDraft.running
                     ? "Signet is drafting the summary from the answers. It shows above when it's done."
                     : (summaryDraft.why ?? `Charged to you. ${summaryDraft.writer === "signet" ? "It replaces Signet's draft above." : "It fills the lead and summary above."}`)}
-                </p>
-                {(draftError ?? (summaryDraft.last && !summaryDraft.last.ok ? summaryDraft.last.message : null)) && <FormError>{draftError ?? summaryDraft.last!.message}</FormError>}
+                </p>}
+                {whyPressed && summaryDraft.why && !summaryDraft.running ? (
+                  <FormError>{summaryDraft.why}</FormError>
+                ) : (
+                  (draftError ?? (summaryDraft.last && !summaryDraft.last.ok ? summaryDraft.last.message : null)) && <FormError>{draftError ?? summaryDraft.last!.message}</FormError>
+                )}
               </div>
             )}
               </>

@@ -17,7 +17,7 @@ export function SendButton({ ready, running = false, lift = 0, inert, className 
       size="icon"
       aria-label={running ? "Send next to Signet" : "Send to Signet"}
       inert={inert}
-      className={cn("rounded-full after:absolute after:-inset-1", !ready && "bg-surface-hover text-tertiary hover:bg-surface-hover hover:text-muted-foreground", className)}
+      className={cn("rounded-full after:absolute after:-inset-1 pointer-coarse:size-8 pointer-coarse:after:-inset-1.5", !ready && "bg-surface-hover text-tertiary hover:bg-surface-hover hover:text-muted-foreground", className)}
     >
       <ArrowUp key={lift} aria-hidden className={cn("size-4", lift > 0 && "motion-safe:animate-lift")} />
     </Button>
