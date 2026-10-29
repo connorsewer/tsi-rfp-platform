@@ -507,12 +507,14 @@ export interface WinRate {
  * (`countedOutcomes`), the same rule similar bids and the radar use.
  * D-132: practice RFPs stay out (`latestOutcomes`).
  */
-export function winRate(db: Db): WinRate {
-  const outcomes = [...latestOutcomes(db).values()].filter((o) => o.final_outcome && o.final_outcome !== "unknown");
-  const counted = [...countedOutcomes(db).values()];
+export function winRate(db: Db, keep?: (o: { rfp_id: string; confirmed_at: string | null }) => boolean): WinRate {
+  const outcomes = [...latestOutcomes(db).values()].filter((o) => o.final_outcome && o.final_outcome !== "unknown" && (!keep || keep(o)));
+  const counted = [...countedOutcomes(db).values()].filter((o) => !keep || keep(o));
   const won = counted.filter((o) => o.final_outcome === "won").length;
   const lost = counted.length - won;
   const decided = outcomes.filter((o) => o.final_outcome === "won" || o.final_outcome === "lost").length;
-  const debriefed = new Set(db.select({ rfp_id: debriefs.rfp_id }).from(debriefs).where(notPractice(debriefs.rfp_id)).all().map((r) => r.rfp_id)).size;
+  // Insights' filter (D-327) counts the debriefs of the bids it keeps; with no filter, every debrief.
+  const kept = new Set(outcomes.map((o) => o.rfp_id));
+  const debriefed = new Set(db.select({ rfp_id: debriefs.rfp_id }).from(debriefs).where(notPractice(debriefs.rfp_id)).all().map((r) => r.rfp_id).filter((id) => !keep || kept.has(id))).size;
   return { won, lost, unsettled: decided - counted.length, other: outcomes.length - decided, debriefed, rate: won + lost > 0 ? won / (won + lost) : null };
 }

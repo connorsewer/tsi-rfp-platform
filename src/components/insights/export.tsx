@@ -1,6 +1,7 @@
 "use client";
 
 import { Download } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ChoiceList } from "@/components/tsi/choice-list";
@@ -10,7 +11,15 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 
 type Part = "summary" | "rows";
 
-const exportHref = (view: string, part: string) => `/insights/export?view=${encodeURIComponent(view)}&part=${encodeURIComponent(part)}`;
+/** The file follows the filter row (D-327): its choices are copied from the page's own URL, and the server reads them as the page does. */
+function exportHref(view: string, part: string, search: URLSearchParams): string {
+  const q = new URLSearchParams({ view, part });
+  for (const k of ["period", "company", "writer"]) {
+    const v = search.get(k);
+    if (v) q.set(k, v);
+  }
+  return `/insights/export?${q.toString()}`;
+}
 
 const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -42,7 +51,8 @@ async function download(href: string): Promise<string | null> {
  * behind them, and downloads an Excel file built on the server. Nothing is chosen for the person; Download with no
  * choice says so beside the button and moves focus to the choices (DESIGN rule 7, patterns/buttons.md).
  */
-export function InsightsExport({ view, viewLabel }: { view: string; viewLabel: string }) {
+export function InsightsExport({ view, viewLabel, filterWords }: { view: string; viewLabel: string; /** "Last 12 months · UAS": what the file is filtered to. */ filterWords: string }) {
+  const search = useSearchParams();
   const [open, setOpen] = useState(false);
   const [part, setPart] = useState<Part | "">("");
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +66,7 @@ export function InsightsExport({ view, viewLabel }: { view: string; viewLabel: s
       return;
     }
     setPending(true);
-    const failed = await download(exportHref(view, part));
+    const failed = await download(exportHref(view, part, search));
     setPending(false);
     if (failed) return setError(failed);
     setOpen(false);
@@ -79,7 +89,7 @@ export function InsightsExport({ view, viewLabel }: { view: string; viewLabel: s
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle id={titleId}>Export {viewLabel}</DialogTitle>
-            <DialogDescription>All time · all companies</DialogDescription>
+            <DialogDescription>{filterWords}</DialogDescription>
           </DialogHeader>
           <div ref={choices} aria-invalid={error === "Choose what to download." || undefined}>
             <ChoiceList
@@ -112,6 +122,7 @@ export function InsightsExport({ view, viewLabel }: { view: string; viewLabel: s
 
 /** A card's own Download (D-327): its rows as one Excel sheet. Drawn only on a card that has rows. */
 export function CardDownload({ view, card, title }: { view: string; card: string; title: string }) {
+  const search = useSearchParams();
   const [pending, setPending] = useState(false);
   return (
     <Button
@@ -122,7 +133,7 @@ export function CardDownload({ view, card, title }: { view: string; card: string
       aria-label={`Download ${title} as an Excel file`}
       onClick={async () => {
         setPending(true);
-        const failed = await download(exportHref(view, card));
+        const failed = await download(exportHref(view, card, search));
         setPending(false);
         if (failed) toast.error(failed);
       }}

@@ -15,8 +15,8 @@ import { rfpShortName } from "@/lib/rfp/short-name";
 import { dayInZone, readInstant, teamZone, zoneOr } from "@/lib/time/zone";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { dataToFix } from "./data-fix";
+import { companyLabel, filterWords, isFiltered, NO_FILTER, scopeOf, type InsightsFilter } from "./filter";
 import { leadershipInsights } from "./leadership";
-import { noResultCount } from "./no-result";
 import { libraryInsights } from "./library";
 import { teamInsights } from "./team";
 
@@ -57,9 +57,9 @@ const day = (iso: string | null | undefined, zone?: string | null) => {
 };
 
 /** The cards of one view as sheets, in the order the page shows them. */
-export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] {
+export function viewSheets(db: Db, view: ExportView, now = new Date(), f: InsightsFilter = NO_FILTER): Sheet[] {
   if (view === "leadership") {
-    const d = leadershipInsights(db, now);
+    const d = leadershipInsights(db, now, f);
     return [
       {
         key: "headline",
@@ -75,7 +75,7 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
           ["Bids won", d.win.won, null, null],
           ["Bids lost", d.win.lost, null, null],
           ["Results waiting on the CRM", d.win.unsettled, null, null],
-          ["Bids with no result after 90 days", noResultCount(db, now), null, null],
+          ["Bids with no result after 90 days", d.no_result, null, null],
           ["Median days from intake to submission", d.cycle.median_days, null, null],
           ["Submissions that median is over", d.cycle.submitted, null, null],
         ],
@@ -123,7 +123,8 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
     ];
   }
   if (view === "team") {
-    const d = teamInsights(db, now);
+    const d = teamInsights(db, now, f);
+    const sent = f.period === "quarter" ? "this quarter" : "in the last 12 months";
     return [
       {
         key: "headline",
@@ -143,8 +144,8 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
       {
         key: "bids",
         title: "Bids by analyst",
-        how: "Live bids each person writes (the lead when no writer is named), and bids they sent in the last 12 months.",
-        columns: [{ header: "Person", width: 28 }, { header: "Live bids", kind: "number" }, { header: "Due in 14 days", kind: "number" }, { header: "Sent in 12 months", kind: "number" }],
+        how: `Live bids each person writes (the lead when no writer is named), and bids they sent ${sent}.`,
+        columns: [{ header: "Person", width: 28 }, { header: "Live bids", kind: "number" }, { header: "Due in 14 days", kind: "number" }, { header: `Sent ${sent.replace(/^in the last /, "in ")}`, kind: "number" }],
         rows: d.bids.map((b) => [b.name, b.live, b.due_soon, b.submitted_12m]),
       },
       {
@@ -225,8 +226,15 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
 }
 
 /** One row per RFP the numbers are built from: every RFP but practice ones and duplicates. */
-export function everyRfpSheet(db: Db): Sheet {
-  const rfps = db.select().from(rfp_opportunities).where(and(notPractice(rfp_opportunities.rfp_id), notDuplicate(rfp_opportunities.rfp_id))).all();
+export function everyRfpSheet(db: Db, f: InsightsFilter = NO_FILTER): Sheet {
+  // D-327: Company and Writer pick the rows; Period does not, since every RFP is listed whatever its result.
+  const { ids } = scopeOf(db, f);
+  const rfps = db
+    .select()
+    .from(rfp_opportunities)
+    .where(and(notPractice(rfp_opportunities.rfp_id), notDuplicate(rfp_opportunities.rfp_id)))
+    .all()
+    .filter((r) => !ids || ids.has(r.rfp_id));
   const names = peopleNames(db);
   const latest = latestOutcomes(db);
   const counted = countedOutcomes(db);
@@ -281,10 +289,10 @@ function sheetName(title: string, taken: Set<string>): string {
 }
 
 /** The first row of every sheet: what was read, when, and when the CRM last synced, so a copy says how old it is. */
-export function readLine(view: string, now: Date, crmAt: string | null): string {
+export function readLine(view: string, now: Date, crmAt: string | null, filter: string | null = null): string {
   // The team's clock (D-164), named, so a copy read elsewhere says which clock.
   const at = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: teamZone(), month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(d);
-  return [`Signet Insights · ${view}`, `Read ${at(now)}`, crmAt ? `CRM synced ${at(new Date(crmAt))}` : null].filter(Boolean).join(" · ");
+  return [`Signet Insights · ${view}`, filter, `Read ${at(now)}`, crmAt ? `CRM synced ${at(new Date(crmAt))}` : null].filter(Boolean).join(" · ");
 }
 
 function addSheet(wb: ExcelJS.Workbook, s: Sheet, taken: Set<string>, first: string) {
@@ -303,19 +311,30 @@ export interface WorkbookFor {
   crmAt: string | null;
   /** "summary": every card and how each was counted; "rows": every RFP; else one card's key. */
   part: "summary" | "rows" | string;
+  /** D-327: the filter row's choices; the file follows them and says so. */
+  filter?: InsightsFilter;
+}
+
+/** The filter as the file name carries it (Design MUST 7): "UAS 12 months", or nothing with no filter. */
+function nameTag(db: Db, f: InsightsFilter): string {
+  if (!isFiltered(f)) return "";
+  const writer = f.writer ? (f.writer === "none" ? "No writer" : (peopleNames(db).get(f.writer) ?? "")) : "";
+  return [f.company ? companyLabel(f.company) : "", f.period === "12m" ? "12 months" : f.period === "quarter" ? "This quarter" : "", writer].filter(Boolean).join(" ");
 }
 
 /** The workbook and its file name, or null when the card named is not on the view. */
 export async function insightsWorkbook(db: Db, want: WorkbookFor, now = new Date()): Promise<{ buffer: Buffer; name: string } | null> {
-  const stamp = dayInZone(now, teamZone());
+  const f = want.view === "leadership" || want.view === "team" ? (want.filter ?? NO_FILTER) : NO_FILTER;
+  const tag = nameTag(db, f);
+  const stamp = tag ? `${tag} - ${dayInZone(now, teamZone())}` : dayInZone(now, teamZone());
   const view = VIEW_WORDS[want.view];
   let sheets: Sheet[];
   let name: string;
   if (want.part === "rows") {
-    sheets = [everyRfpSheet(db)];
+    sheets = [everyRfpSheet(db, f)];
     name = `Signet Insights - Every RFP - ${stamp}.xlsx`;
   } else {
-    const all = viewSheets(db, want.view, now);
+    const all = viewSheets(db, want.view, now, f);
     if (want.part === "summary") {
       sheets = all;
       name = `Signet Insights - ${view} - ${stamp}.xlsx`;
@@ -329,7 +348,7 @@ export async function insightsWorkbook(db: Db, want: WorkbookFor, now = new Date
   const wb = new ExcelJS.Workbook();
   wb.created = now;
   const taken = new Set<string>();
-  const first = readLine(want.part === "rows" ? "Every RFP" : view, now, want.crmAt);
+  const first = readLine(want.part === "rows" ? "Every RFP" : view, now, want.crmAt, isFiltered(f) ? filterWords(db, f) : null);
   for (const s of sheets) addSheet(wb, s, taken, first);
   addSheet(
     wb,
