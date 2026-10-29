@@ -47,7 +47,7 @@ export type RfpDetailsEdit = Pick<React.ComponentProps<typeof RfpDetailsDialog>,
 /**
  * D-332: what the header folds into this menu when its row has no room. The menu reads what the header is hiding when
  * it opens, so it lists exactly that: on a phone the full name, tier and line of business, an unconfirmed deadline,
- * The RFP and Export; below about 900 px of pane The RFP and Export.
+ * The RFP and Export; below 1024 px of pane (@5xl) The RFP and Export.
  */
 export interface HeaderFold {
   /** "White glove · TSI Canada", or null when there is nothing to say. */
@@ -154,8 +154,8 @@ export function RfpMoreMenu({
   return (
     <>
       <DropdownMenu onOpenChange={(o) => o && setFolded(foldedNow())}>
-        {/* With nothing of its own, it shows only where the header folds something in (below @4xl, the pane The RFP leaves). */}
-        <DropdownMenuTrigger aria-label="More for this RFP" render={<Button variant="ghost" size="icon-sm" className={cn("shrink-0 text-muted-foreground data-popup-open:bg-surface-hover", !own && "@4xl:hidden")} />}>
+        {/* With nothing of its own, it shows only where the header folds something in (below @5xl, the pane The RFP leaves). */}
+        <DropdownMenuTrigger aria-label="More for this RFP" render={<Button variant="ghost" size="icon-sm" className={cn("shrink-0 text-muted-foreground data-popup-open:bg-surface-hover", !own && "@5xl:hidden")} />}>
           <Ellipsis aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-auto max-w-[min(22rem,calc(100vw-2rem))] min-w-44">

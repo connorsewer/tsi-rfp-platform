@@ -89,3 +89,30 @@ test("on a phone, the RFP header is the name with More beside it, then the deadl
   await expect(menu.getByRole("menuitem", { name: "The RFP" })).toBeVisible();
   await page.context().close();
 });
+
+test("from 1280 down to 800 the RFP header stays two rows and Export has one home (D-332)", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 1280, height: 700 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto(`/rfps/${SGI}/requirements`, { waitUntil: "load" });
+  const header = page.locator('[data-tour="rfp-header"]');
+  const title = header.locator("[data-rfp-title]");
+  const deadline = header.locator("[data-deadline]");
+  for (const width of [1280, 1100, 1024, 900, 800, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 700 });
+    // The name is row 1; the deadline (and Your next step beside it) is row 2, whatever folds.
+    const [name, chip] = [(await title.boundingBox())!, (await deadline.boundingBox())!];
+    expect(chip.y, `the deadline is under the name at ${width}`).toBeGreaterThanOrEqual(name.y + name.height - 1);
+    const facts = header.locator("[data-rfp-facts]");
+    expect((await facts.boundingBox())!.y, `tier sits on the deadline's row at ${width}`).toBeLessThan(chip.y + chip.height);
+    // Export is either in the header or in More, never both and never neither.
+    const inline = await header.locator("[data-export]").isVisible();
+    const more = header.getByRole("button", { name: "More for this RFP" });
+    await more.click();
+    const menu = page.getByRole("menu");
+    const folded = await menu.getByText("Export", { exact: true }).isVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    expect(inline !== folded, `Export shows once at ${width} (inline ${inline}, in More ${folded})`).toBe(true);
+  }
+  await context.close();
+});

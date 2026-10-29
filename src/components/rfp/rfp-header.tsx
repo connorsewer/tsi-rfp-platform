@@ -115,7 +115,7 @@ export function RfpHeader({
       <div className="flex min-h-0 flex-col overflow-hidden px-4 pt-4 pb-3 @xl:px-rfp @xl:group-data-condensed/head:py-0">
         {/* D-332: two rows at every width. The name has the first to itself, two lines at most (the full name is its title),
             and the standing facts and acts share the second: the deadline, tier, line of business and Your next step, then
-            The RFP, More and Export at the right. Where the pane is narrower than @4xl The RFP and Export fold into More; on a phone More
+            The RFP, More and Export at the right. Where the pane is narrower than @5xl The RFP and Export fold into More; on a phone More
             moves up beside the name and tier, line of business, The RFP and Export fold into it, so the second row is the
             deadline and Your next step. An unconfirmed deadline keeps its words and may push Your next step to a line of its own. */}
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -158,7 +158,7 @@ export function RfpHeader({
           {move && <YourMoveChip move={move} />}
           <span data-rfp-acts className="ml-auto flex shrink-0 items-center gap-3 @max-xl:-order-1 @max-xl:ml-0">
             {/* The CRM record's number and status, the deal owner and the decision live in The RFP. */}
-            {theRfp && <span data-rfp-link className="inline-flex @max-4xl:hidden">{theRfp}</span>}
+            {theRfp && <span data-rfp-link className="inline-flex @max-5xl:hidden">{theRfp}</span>}
             <RfpMoreMenu
               rfpId={rfp.rfp_id}
               rfpName={rfp.rfp_name}
@@ -172,7 +172,7 @@ export function RfpHeader({
               fold={fold}
             />
             {/* D-178 (Nikki, 8 Oct): one Export from Draft on, whatever page is open and however much is written. D-225: a super admin's at any stage. */}
-            {showExport && <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} word={canTakeWord} className="@max-4xl:hidden" />}
+            {showExport && <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} word={canTakeWord} className="@max-5xl:hidden" />}
           </span>
         </div>
         {/* `?assign=1` (Who works on it, the More menu, Today, the Your move chip) opens who's on it in place. */}
