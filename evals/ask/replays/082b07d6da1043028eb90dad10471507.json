@@ -1,0 +1,73 @@
+{
+ "key": "082b07d6da1043028eb90dad10471507",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_083b032b2bc8c01b006ae398ffb85087d29339df3252c233d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083b032b2bc8c01b006ae398ffb85087d29339df3252c233d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_083b032b2bc8c01b006ae398ffb85087d29339df3252c233d8",
+   "delta": "A writer or super admin can add the task on Plan & assign. I did not add it. I don’t know where on that page the task control is. Friday is October 9. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_083b032b2bc8c01b006ae398ffb85087d29339df3252c233d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_083b032b2bc8c01b006ae398ffb85087d29339df3252c233d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5214,
+     "noCache": 3,
+     "cacheRead": 4927,
+     "cacheWrite": 284
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5214,
+     "input_tokens_details": {
+      "cache_write_tokens": 284,
+      "cached_tokens": 4927
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5288
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_083b032b2bc8c01b006ae398feee2c87d294a492aaebcbefe2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
