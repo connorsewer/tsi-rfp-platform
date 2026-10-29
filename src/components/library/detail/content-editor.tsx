@@ -2,7 +2,7 @@
 
 import { Tip } from "@/components/tsi/tip";
 import { Optional } from "@/components/tsi/form-field";
-import { Ellipsis, FileDown, Pencil, Send, UserCheck } from "lucide-react";
+import { Copy, Ellipsis, FileDown, Pencil, Send, UserCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -17,11 +17,13 @@ import { ReviewLinkForm } from "@/components/write/review-link-form";
 import { plainText } from "@/lib/text/rich";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
-import { CopyAnswerButton } from "../copy-answer";
+import { CopyAnswerButton, copyAnswerNow } from "../copy-answer";
+import { usePhone } from "@/components/tsi/use-phone";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { Card } from "@/components/tsi/card";
+import { cn } from "@/lib/utils";
 
 
 /** The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
@@ -152,46 +154,63 @@ export function ContentEditor({
   const byline = latest && history.length > 1 ? `${latest.how} by ${latest.who}, ${latest.at}` : null;
 
   // The acts end the Answer card's band (rule 10: Edit ghost, Copy answer secondary, the decision primary, the rest in More).
+  // On a phone a writer's band holds the title and the decision only: Edit and Copy answer move into More, so the band stays
+  // one row. The band hides them by CSS (no shift on the first paint); More lists them once the page knows it is a phone.
+  const foldable = !!actions && editable;
+  const fold = usePhone() && foldable;
+  const more = (review || (editable && wordHref) || fold) && (
+    <DropdownMenu>
+      <Tip text="More">
+        <DropdownMenuTrigger aria-label="More for this entry" render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground data-popup-open:bg-surface-hover" />}>
+          <Ellipsis aria-hidden />
+        </DropdownMenuTrigger>
+      </Tip>
+      <DropdownMenuContent align="end" className="w-auto min-w-44">
+        {fold && editable && (
+          <DropdownMenuItem onClick={open}>
+            <Pencil aria-hidden />
+            Edit
+          </DropdownMenuItem>
+        )}
+        {fold && copy && (
+          <DropdownMenuItem onClick={() => copyAnswerNow({ body, trustStatus: copy.trustStatus, conditions: copy.conditions })}>
+            <Copy aria-hidden />
+            Copy answer
+          </DropdownMenuItem>
+        )}
+        {review?.owner && (
+          <DropdownMenuItem onClick={() => (setAskOwner(true), setReviewing(true))}>
+            <UserCheck aria-hidden />
+            Have {review.owner.name} confirm…
+          </DropdownMenuItem>
+        )}
+        {review && (
+          <DropdownMenuItem onClick={() => (setAskOwner(false), setReviewing(true))}>
+            <Send aria-hidden />
+            Send for review…
+          </DropdownMenuItem>
+        )}
+        {editable && wordHref && (
+          <DropdownMenuItem render={<a href={wordHref} download />}>
+            <FileDown aria-hidden />
+            Download a Word copy to edit
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
   const bar = (editable || copy || actions || review || (editable && wordHref)) && !editing && (
     <>
       {editable && (
-        <Tip text="Edit · E"><Button variant="ghost" size="sm" onClick={open}>
+        <Tip text="Edit · E"><Button variant="ghost" size="sm" onClick={open} className={cn(foldable && "max-sm:hidden")}>
           <Pencil aria-hidden />
           Edit
         </Button></Tip>
       )}
-      {copy && <CopyAnswerButton body={body} trustStatus={copy.trustStatus} conditions={copy.conditions} />}
+      {copy && <CopyAnswerButton body={body} trustStatus={copy.trustStatus} conditions={copy.conditions} className={cn(foldable && "max-sm:hidden")} />}
       {actions && <span className="flex items-center gap-2">{actions}</span>}
       {/* Rule 10: Send for review and the Word copy wait in More, not beside the entry's decision. */}
-      {(review || (editable && wordHref)) && (
-        <DropdownMenu>
-          <Tip text="More">
-            <DropdownMenuTrigger aria-label="More for this entry" render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground data-popup-open:bg-surface-hover" />}>
-              <Ellipsis aria-hidden />
-            </DropdownMenuTrigger>
-          </Tip>
-          <DropdownMenuContent align="end" className="w-auto min-w-44">
-            {review?.owner && (
-              <DropdownMenuItem onClick={() => (setAskOwner(true), setReviewing(true))}>
-                <UserCheck aria-hidden />
-                Have {review.owner.name} confirm…
-              </DropdownMenuItem>
-            )}
-            {review && (
-              <DropdownMenuItem onClick={() => (setAskOwner(false), setReviewing(true))}>
-                <Send aria-hidden />
-                Send for review…
-              </DropdownMenuItem>
-            )}
-            {editable && wordHref && (
-              <DropdownMenuItem render={<a href={wordHref} download />}>
-                <FileDown aria-hidden />
-                Download a Word copy to edit
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
+      {more}
     </>
   );
 
