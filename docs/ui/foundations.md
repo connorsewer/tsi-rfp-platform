@@ -99,7 +99,7 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 | accent-foreground | `var(--text)` |  |
 | destructive | `var(--gov-contradicts)` |  |
 | border | `oklch(0.905 0.007 257)` | `var(--gray-200)` |
-| input | `var(--border-strong)` | `var(--gray-400)` |
+| input | `oklch(0.62 0.015 257)` | `oklch(0.54 0.016 257)` |
 | ring | `var(--focus)` |  |
 | radius | `12px` |  |
 | chart-1 | `var(--ink)` | `var(--data-1)` |

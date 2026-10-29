@@ -206,7 +206,7 @@ function SummaryLimit({
       <p id={hintId} className="text-meta text-pretty text-muted-foreground">
         {read ? (
           <>
-            Signet read a {read.pages.toLocaleString()}-page limit from <TextLink href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(read.requirement_id)}`}>{read.label ? `§${read.label}` : "the RFP"}</TextLink>.{" "}
+            Signet read a {read.pages.toLocaleString()}-page limit from <TextLink inline href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(read.requirement_id)}`}>{read.label ? `§${read.label}` : "the RFP"}</TextLink>.{" "}
           </>
         ) : (
           "Signet found no page limit for the summary in the RFP. "
@@ -637,7 +637,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                 <>
                   {summaryFrom ? (
                     <>
-                      From the answer to <TextLink href={`/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(summaryFrom.requirement_id)}`}>{summaryFrom.label ? `question ${summaryFrom.label}` : "the RFP's executive summary question"}</TextLink>
+                      From the answer to <TextLink inline href={`/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(summaryFrom.requirement_id)}`}>{summaryFrom.label ? `question ${summaryFrom.label}` : "the RFP's executive summary question"}</TextLink>
                       {summaryFrom.page_limit ? `, drafted to its ${summaryFrom.page_limit.toLocaleString()}-page limit` : ""}.{" "}
                     </>
                   ) : signets ? (
