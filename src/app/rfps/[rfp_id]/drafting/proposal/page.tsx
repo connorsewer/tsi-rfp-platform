@@ -16,7 +16,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { signInOn } from "@/lib/shell/actor";
 import { checkAsksAction, confirmSummaryWordsAction, editAsksAction, markAskAction, redraftSummaryAct, saveProposalAct, undoAsksEditAction } from "./actions";
 import { asksView } from "@/lib/export/proposal/asks";
-import { matrixSettings } from "@/lib/export/matrix";
+import { matrixSettings, printedMatrix } from "@/lib/export/matrix";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
 import { pendingFor } from "@/lib/changes/proposed";
@@ -97,7 +97,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         counts={{ questions: built.questions, answered: built.answered, appendices: built.appendices }}
         matrix={(() => {
           const m = matrixSettings(db, rfp_id);
-          return { on: m.on, after: m.after?.label ?? null };
+          return { on: m.on, after: m.after?.label ?? null, empty: printedMatrix(db, rfp_id)?.rows.length === 0 };
         })()}
         fileName={built.file_name}
         save={saveProposalAct.bind(null, rfp_id) as never}

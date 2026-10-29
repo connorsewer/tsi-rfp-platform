@@ -64,7 +64,7 @@ describe("compliance matrix", () => {
     const { db, rfp, q2, plain } = seed();
     const signOff = () => signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: NIKKI, note: "Checked." });
     const refused = signOff();
-    expect(refused).toEqual({ ok: false, error: "The compliance matrix has 2 open mandatory rows (1.02, 2.02). Close them, then sign off." });
+    expect(refused).toEqual({ ok: false, error: "The list of mandatory requirements has 2 open rows (1.02, 2.02). Close them, then sign off." });
     expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "compliance_matrix")).toMatchObject({ ok: false, blocking: true });
 
     db.update(S.response_items).set({ response_text: "Fits now." }).where(eq(S.response_items.requirement_id, q2.requirement_id)).run();

@@ -88,7 +88,7 @@ describe("what an addendum adds (D-130)", () => {
     const impact = impactOf(db, rfp_id, addendum.package_item_id)!;
     expect(impact.rechecks).toEqual([expect.objectContaining({ requirement_id: signed.requirement_id, how: "Cover letter, page 2" })]);
     const r = checkAddendum(db, { rfp_id, package_item_id: addendum.package_item_id, actor_id: NIKKI, apply_dates: [], send_back: [], add: impact.added.map((a) => a.key), reopen: [signed.requirement_id] });
-    expect(r.message).toBe("Addendum 2.pdf checked: 1 question added, 1 instruction reopened in the compliance matrix.");
+    expect(r.message).toBe("Addendum 2.pdf checked: 1 question added, 1 instruction reopened on the list of mandatory requirements.");
 
     const added = db.select().from(S.requirements).where(eq(S.requirements.source_label, "4.12")).get()!;
     expect(added).toMatchObject({ kind: "question", status: "confirmed", character_limit: 1500, mandatory_level: "mandatory" });

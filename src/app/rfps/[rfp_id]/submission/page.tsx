@@ -166,7 +166,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {/* The mandatory-requirements list below holds the rows; this row says how many and points down to it. */}
           {item.key === "compliance_matrix" && !item.ok ? (
             <span className="block text-pretty text-muted-foreground">
-              {matrix.rows.length - matrix.met} mandatory requirements still open.{" "}
+              {matrix.rows.length - matrix.met === 1 ? "1 mandatory requirement still open." : `${matrix.rows.length - matrix.met} mandatory requirements still open.`}{" "}
               {!record && <TextLink inline href="#s-matrix">Open the list</TextLink>}
             </span>
           ) : (

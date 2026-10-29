@@ -229,7 +229,7 @@ function Switch({ rfpId, on, after, places, acts, canWrite }: { rfpId: string; o
   const { pending, run } = useAct();
   const [moving, setMoving] = useState(false);
   const END = "__end";
-  // W-16: rule 10's one sentence and one act, the act under the sentence at every width.
+  // D-332: rule 10's one sentence and one act, the act under the sentence at every width.
   if (!on)
     return (
       <div className="border-b border-divider pb-4">

@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useCanWrite } from "@/components/shell/who-can";
+import { MatrixSwitchLine } from "@/components/matrix/matrix-switch-line";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Section } from "@/components/decide/section";
 import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
@@ -51,7 +53,7 @@ export interface ProposalFormProps {
   unfilled: Array<{ field: string | null; label: string }>;
   counts: { questions: number; answered: number; appendices: number };
   /** D-332: whether this file carries the compliance matrix, and after which heading; its switch is on Draft › Compliance matrix. */
-  matrix: { on: boolean; after: string | null };
+  matrix: { on: boolean; after: string | null; empty: boolean };
   fileName: string;
   /** Takes only what the page changed; the save keeps the rest. */
   save: (choices: ChangedChoices) => Promise<{ ok: boolean; message: string }>;
@@ -228,6 +230,7 @@ function SummaryLimit({
 
 export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, fileName, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
   const router = useRouter();
+  const canWrite = useCanWrite();
   const [s, setS] = useState(settings);
   // D-265: until a person says it, the proposal has a summary with the limit Signet read; saving the page doesn't say it for them.
   const summary = s.summary ?? { on: true, pages: summaryRead?.pages ?? null };
@@ -365,12 +368,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "Each answer as it stands now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "No exhibits, so no appendices."}
         </p>
         {/* D-332: the way in from Draft to the compliance matrix while its tab is hidden; the matrix goes in this file. */}
-        <p className="text-table text-pretty">
-          <span className="text-muted-foreground">{matrix.on ? `Compliance matrix ${matrix.after ? `after ${matrix.after}` : "at the end"}.` : "No compliance matrix."}</span>{" "}
-          <TextLink inline href={`/rfps/${rfpId}/drafting/matrix`} className="pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
-            {matrix.on ? "Open it" : canDownload ? "Include one" : "See what it would show"}
-          </TextLink>
-        </p>
+        <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} empty={matrix.empty} canWrite={canWrite} />
       </RailBlock>
       {/* With nothing blank the heading goes, so it never sits over a line that isn't something to fill. */}
       {(dirty || unfilled.length > 0) && (

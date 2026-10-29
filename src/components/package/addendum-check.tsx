@@ -137,7 +137,7 @@ export function AddendumCheck({
                     <input type="checkbox" name="reopen" value={r.requirement_id} defaultChecked className={`${CHECKBOX} mt-px`} />
                     <span className="grid gap-0.5 text-pretty">
                       <span>
-                        <span className="font-mono">{r.label}</span> <span className="text-muted-foreground">Reopen in the mandatory requirements. It was met by &ldquo;{r.how}&rdquo;.</span>
+                        <span className="font-mono">{r.label}</span> <span className="text-muted-foreground">Reopen it on the list of mandatory requirements. It was met by &ldquo;{r.how}&rdquo;.</span>
                       </span>
                       <span className="text-meta text-muted-foreground">{r.excerpt}</span>
                     </span>

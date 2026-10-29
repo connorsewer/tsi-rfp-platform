@@ -183,7 +183,7 @@ function addendumPreview(db: Db, i: AddendumInput): Preview {
     dates.length ? `move ${dates.map((d) => `the ${ADDENDUM_DATE_WORDS[d.field]} to ${d.proposed}`).join(" and ")}` : "",
     back.length ? `send ${count(back.length, "answer")} back for another look (${back.map((m) => m.label).join(", ")})` : "",
     add.length ? `add ${count(add.length, "question")}` : "",
-    reopen.length ? `reopen ${count(reopen.length, "instruction")} in the compliance matrix` : "",
+    reopen.length ? `reopen ${count(reopen.length, "instruction")} on the list of mandatory requirements` : "",
   ].filter(Boolean);
   return {
     says: `Mark ${quoted(impact.name)} checked${parts.length ? `, and ${parts.join(", ")}` : ", changing nothing else"}`,

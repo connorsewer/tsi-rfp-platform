@@ -8,7 +8,7 @@ import { linesOf } from "./lines";
 /** Readiness lines that name the buyer's forms and files. */
 const NAMES_BUYER_FILES = new Set(["required_artifacts", "pricing_form", "signed_forms"]);
 
-/** Submit › Checklist: readiness, the compliance matrix, the authorization and the receipt. This app never submits. */
+/** Submit › Checklist: readiness, the list of mandatory requirements (D-030, D-332), the authorization and the receipt. This app never submits. */
 export const submissionView = defineView({
   route: "/rfps/[rfp_id]/submission",
   title: "Checklist",
@@ -30,7 +30,7 @@ export const submissionView = defineView({
     const lines = linesOf(db, p.matrix.rows.map((m) => m.id));
     return {
       readiness: { met: p.met, of: p.counted.length, blocking_unmet: p.unmet.length, checks: p.checklist.map(check) },
-      compliance_matrix: {
+      mandatory_requirements: {
         met: p.matrix.met,
         rows: p.matrix.rows.map((m) => ({ id: m.id, ref: m.ref, requirement: lines.line(m.id, m.requirement), type: m.type, where: m.where, limit: m.limit, state: m.state, note: m.note })),
         placements_suggested: Object.values(p.placements.suggested).map((s) => ({ requirement_id: s.requirement_id, where: s.where, probability: s.probability ?? null })),
