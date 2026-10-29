@@ -1,0 +1,73 @@
+{
+ "key": "b518111be910a3be509101759788ea40",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_039825872ceb1e0e006ae37cca8f2c87d2b797da0939035b5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_039825872ceb1e0e006ae37cca8f2c87d2b797da0939035b5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_039825872ceb1e0e006ae37cca8f2c87d2b797da0939035b5e",
+   "delta": "Neil Carter’s recheck link was not made or sent. Nothing of his is due for a recheck, or his entries are already out on a link. Check Today for an existing link or a later recheck item. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_039825872ceb1e0e006ae37cca8f2c87d2b797da0939035b5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_039825872ceb1e0e006ae37cca8f2c87d2b797da0939035b5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24597,
+     "noCache": 3,
+     "cacheRead": 24392,
+     "cacheWrite": 202
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24597,
+     "input_tokens_details": {
+      "cache_write_tokens": 202,
+      "cached_tokens": 24392
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24650
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_039825872ceb1e0e006ae37cc93b1487d29f7786d0b6ecdd92",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
