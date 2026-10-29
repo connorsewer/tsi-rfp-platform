@@ -432,7 +432,7 @@ export function copySameAnswer(
     return row;
   });
   if (!written.ok) return { ok: false, message: written.error };
-  return { ok: true, message: `Version ${written.value.version} uses the same answer. Its checks run again, and it is approved on its own.`, response_item: written.value };
+  return { ok: true, message: `Version ${written.value.version} uses the same answer. Its checks run again, and it is approved separately.`, response_item: written.value };
 }
 
 /** "Not the same": takes the question out of its group for good. The others stay linked. */

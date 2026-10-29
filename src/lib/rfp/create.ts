@@ -23,8 +23,8 @@ export type CreateRfpResult = { ok: true; rfp_id: string; message: string } | { 
 export function newRfpProblem(r: NewRfp): string | null {
   if (!r.rfp_name.trim()) return "RFP name is required.";
   if (!r.issuer_name.trim()) return "Issuer is required.";
-  if (!LINE_OF_BUSINESS.includes(r.line_of_business as LineOfBusiness)) return "Pick a line of business.";
-  if (r.submission_deadline.trim() && !r.submission_timezone.trim()) return "Pick the time zone the deadline is in.";
+  if (!LINE_OF_BUSINESS.includes(r.line_of_business as LineOfBusiness)) return "Choose a line of business.";
+  if (r.submission_deadline.trim() && !r.submission_timezone.trim()) return "Choose the time zone the deadline is in.";
   return null;
 }
 

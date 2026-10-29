@@ -265,7 +265,7 @@ export function passedByExperts(db: Db, gate: typeof requirement_gates.$inferSel
 export function reopenExpertPass(db: Db, input: { gate_id: string; actor_id: string; reason: string }): DecideGateResult {
   const gate = db.select().from(requirement_gates).where(eq(requirement_gates.gate_id, input.gate_id)).get();
   if (!gate) return { ok: false, error: "That gate is gone." };
-  if (!passedByExperts(db, gate)) return { ok: false, error: "Only a pass the experts recorded opens again on its own." };
+  if (!passedByExperts(db, gate)) return { ok: false, error: "Only a pass the experts recorded opens again without a person." };
   db.update(requirement_gates).set({ final_disposition: "unresolved", decided_by: null, decided_at: null, decision_notes: null }).where(eq(requirement_gates.gate_id, gate.gate_id)).run();
   recordEvent(db, {
     correlation_id: gate.rfp_id,

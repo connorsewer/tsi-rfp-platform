@@ -67,7 +67,7 @@ export { mayAct };
 export const mayRun = (who: Who, role: Principal["role"]) => role === "super_admin" || (who === "writer" && role === "writer");
 
 /** A refusal a person reads in the panel as it is: the model says only what comes next. */
-const SHOWN = "The person sees this sentence under your answer, word for word. Don't repeat it, reword it or say you can't: say in one sentence what they can do next, from its last sentence, and give them the page where it's done with page_open.";
+const SHOWN = "The person sees this sentence under your answer, word for word. Don't repeat it, reword it or say you cannot: say in one sentence what they can do next, from its last sentence, and give them the page where it's done with page_open.";
 
 /** What the model reads when an act refuses: the person's words, the code, and how to go on. */
 const FIX: Partial<Record<ActionRefusal["code"], string>> = {
@@ -76,18 +76,18 @@ const FIX: Partial<Record<ActionRefusal["code"], string>> = {
   rfp_closed: SHOWN,
   moved_on: "Read the page again: something changed since you read it.",
   stale_card: "Read the page again, then make a fresh card.",
-  blocked_claim: "Leave out the claim TSI can't make, and tell the person why.",
+  blocked_claim: "Leave out the claim TSI cannot make, and tell the person why.",
 };
 
 const RUNS = "It runs as soon as you call it, as the person, and Undo this turn reverses it. Say what you did.";
 const PROPOSES =
   "It changes nothing: the new words wait as a proposed change the person reads in this conversation, can edit, and accepts or rejects. Say what you proposed and that it waits for them; never say the answer changed.";
 const CARD = (def: ActionDef) =>
-  `It doesn't run: it puts a card in the conversation saying what it will do, and runs only if the person presses it${def.undo === "none" ? ". The card says it can't be undone" : ""}. Say what it will do, never that it is done.`;
+  `It doesn't run: it puts a card in the conversation saying what it will do, and runs only if the person presses it${def.undo === "none" ? ". The card says it cannot be undone" : ""}. Say what it will do, never that it is done.`;
 const CONFIRM = (def: ActionDef) =>
   `It is always the person's own act, so it doesn't run: it puts the always-human card in the conversation, where the person ${
     def.person?.some((f) => f.kind !== "leave_out") ? "writes their own words and " : ""
-  }presses it, recorded as theirs via Ask. It can't be undone. Never pick or write what the card leaves to them, and never say it is done.`;
+  }presses it, recorded as theirs via Ask. It cannot be undone. Never pick or write what the card leaves to them, and never say it is done.`;
 
 /** What an always-human card's wording asks of Ask, and where it names the words it came from. */
 const WORDING = (def: ActionDef) =>

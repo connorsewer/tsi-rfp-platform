@@ -161,7 +161,7 @@ export async function decideWordPicture(db: Db, input: { picture_id: string; rfp
     return { ok: true, message: r.message };
   }
   const file = picture;
-  if (!file || kindOf(file.mime) !== "image") return { ok: false, message: "That picture can't be read from the uploaded file any more. Upload the copy again." };
+  if (!file || kindOf(file.mime) !== "image") return { ok: false, message: "That picture cannot be read from the uploaded file any more. Upload the copy again." };
   if (row.kind === "new_version") {
     const e = exhibitRow(db, row.rfp_id, row.exhibit_id ?? "");
     if (!e || e.taken_off_at) return { ok: false, message: "That graphic isn't on this RFP any more, so there is nothing to give a new version." };

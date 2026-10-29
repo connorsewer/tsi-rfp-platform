@@ -1,6 +1,7 @@
 import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
+import { passReasonLabel } from "@/lib/crm/pass-reasons";
 import { count } from "@/lib/format/count";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { filterWords, isFiltered, type InsightsFilter } from "./filter";
@@ -18,7 +19,7 @@ import { teamInsights } from "./team";
 /** Past this many rows the panel stops and says how many it shows. */
 export const PANEL_ROWS = 50;
 
-/** Past this many reasons the rest fold into "Other reasons (N)" (Why bids are passed). */
+/** Past this many reasons the rest fold into "Other reasons (N)" (Why bids were passed). */
 export const REASONS_SHOWN = 6;
 export const NO_REASON = "No reason recorded";
 
@@ -109,10 +110,10 @@ export function insightsPanel(db: Db, now: Date, view: string, f: InsightsFilter
       if (!s) return null;
       return build("From received to won", s.label, "Counted by the date each RFP was received", m.get(open) ?? [], count(s.count, "RFP"));
     }
-    // Why bids are passed: one reason, or every reason folded into "Other reasons".
+    // Why bids were passed: one reason, or every reason folded into "Other reasons".
     const { rest } = foldPassReasons(d.funnel);
     const list = what === "other" ? rest.flatMap((r) => m.get(`pass:${r.reason}`) ?? []) : (m.get(open) ?? []);
-    return build("Why bids are passed", what === "other" ? "Other reasons" : what, "Counted by the date each RFP was received", list, count(list.length, "RFP passed", "RFPs passed"), { href: "/rfps?view=closed", words: "See every closed RFP in RFPs" });
+    return build("Why bids were passed", what === "other" ? "Other reasons" : passReasonLabel(what), "Counted by the date each RFP was received", list, count(list.length, "RFP passed", "RFPs passed"), { href: "/rfps?view=closed", words: "See every closed RFP in RFPs" });
   }
 
   const d = teamInsights(db, now, f, m);

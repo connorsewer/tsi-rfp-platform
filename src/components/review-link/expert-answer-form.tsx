@@ -25,7 +25,7 @@ export function ExpertAnswerForm({ firstName, gate = false, record }: { firstNam
     ? !verdict
       ? "Say whether TSI can meet it first."
       : verdict === "cannot" && !text.trim()
-        ? "Say in a line why TSI can't meet it."
+        ? "Say in a line why TSI cannot meet it."
         : null
     : text.trim()
       ? null

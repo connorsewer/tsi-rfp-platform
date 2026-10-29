@@ -779,7 +779,7 @@ export function AskExpertSheet({
   const qid = useId();
   const did = useId();
   const rid = useId();
-  const missing = requirements && !requirement ? "Choose the question first." : !question.trim() ? "Write the question first." : !domain ? "Pick a subject area first." : null;
+  const missing = requirements && !requirement ? "Choose the question first." : !question.trim() ? "Write the question first." : !domain ? "Choose a subject area first." : null;
   const who = drafted?.to ? (/\(([^)]+)\)/.exec(drafted.to)?.[1].trim().split(/\s+/)[0] ?? drafted.to.split(/\s+/)[0]) : null;
   return (
     <Sheet open={open} onOpenChange={(o) => !o && close()}>
@@ -815,7 +815,7 @@ export function AskExpertSheet({
         ) : drafted ? (
           <section aria-label="The drafted question" className="flex flex-col gap-4 px-5 py-4">
             <div className="flex flex-col gap-1.5">
-              <p className="text-meta text-muted-foreground">{drafted.to ? `For ${drafted.to}` : "Nobody is on file for this subject area yet"}</p>
+              <p className="text-meta text-muted-foreground">{drafted.to ? `For ${drafted.to}` : "Nobody is saved for this subject area yet"}</p>
               <p className="text-table font-semibold text-pretty">{drafted.subject}</p>
               <p className="text-table leading-5 whitespace-pre-wrap text-pretty">{drafted.body}</p>
             </div>

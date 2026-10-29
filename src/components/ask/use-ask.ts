@@ -304,7 +304,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         spend: gone.spend,
         conversations: gone.conversations ?? s.conversations,
         conversation: null,
-        ...(s.shared ? { turns: [], sources: {}, earlier: false, shared: null, missing: NO_LONGER_SHARED } : { missing: gone.message ?? "That conversation can't be found." }),
+        ...(s.shared ? { turns: [], sources: {}, earlier: false, shared: null, missing: NO_LONGER_SHARED } : { missing: gone.message ?? "That conversation cannot be found." }),
       }));
       return null;
     }

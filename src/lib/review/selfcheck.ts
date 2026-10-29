@@ -99,7 +99,7 @@ async function main() {
   const approved = approveResponse(db, { response_item_id: clean.response_item_id, actor_id: DEMO_ACTOR_ID, note: "Sources check out." });
   say(approved.ok, approved.ok ? `v${approved.response_item.version} approved by ${approved.response_item.owner_approved_by}; requirement marked reviewed` : approved.error);
 
-  rule("A blocked claim can't be approved, even with a reason");
+  rule("A blocked claim cannot be approved, even with a reason");
   const second = queue[1]?.response_item ?? queue[0].response_item;
   withBlockedFlag(db, second.response_item_id, () => {
     const refused = approveResponse(db, { response_item_id: second.response_item_id, actor_id: DEMO_ACTOR_ID });

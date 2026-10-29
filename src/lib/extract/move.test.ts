@@ -72,10 +72,10 @@ describe("moveRequirements", () => {
     expect(order(s.db, s.rfp_id)).toEqual(["5.0", "1", "Describe the agency's experience.", "2", "Describe the standard collection process.", "10.0", "1.0", "A", "2.0", "3.0", "C"]);
   });
 
-  it("refuses, in a sentence, what it can't do, changing nothing", () => {
+  it("refuses, in a sentence, what it cannot do, changing nothing", () => {
     const s = setup();
     const move = (rows: string[], under: string) => moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: rows, under, actor_id: "nikki.parker" }).message;
-    expect(move([], s.answers.requirement_id)).toBe("Pick the rows to move first.");
+    expect(move([], s.answers.requirement_id)).toBe("Choose the rows to move first.");
     expect(move(ids(s.experience), s.introQ.requirement_id)).toBe("Rows move under a heading. Choose a heading.");
     expect(move(ids(s.answers, s.experience), s.answers.requirement_id)).toBe("A heading cannot move under itself. Clear its tick, or choose another heading.");
     expect(move(ids(s.trainingQ), s.training.requirement_id)).toBe("C is already at the end of 3.0 Training and Implementation.");

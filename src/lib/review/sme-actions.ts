@@ -43,7 +43,7 @@ const rfp_id = z.string().min(1).describe("The RFP's id.");
 const Input = z.object({
   rfp_id,
   requirement_id: z.string().min(1).describe("The question's id, from the RFP's requirements, Document or Answers page."),
-  open_question: z.string().trim().min(5, { error: "Say what the expert needs to settle." }).max(600).describe("What the expert needs to settle, in the person's words."),
+  open_question: z.string().trim().min(5, { error: "Say what the expert needs to decide." }).max(600).describe("What the expert needs to decide, in the person's words."),
   // Nullable, not only optional: the model fills every field it is given, so null is how it leaves one out.
   domain: z
     .string()
@@ -113,7 +113,7 @@ function routed(db: Db, i: Input, turn_id: string | undefined): { domain: string
   if (!domain) {
     if (theirs.length > 1) return refuse("invalid_input", `domain: ${picked.name} answers for more than one area: ${theirs.join(", ")}. Name the one this question is about.`);
     domain = theirs[0];
-    if (!domain) return refuse("invalid_input", `domain: ${picked.name} answers for no subject area on file. Name the area. Review's areas: ${owned.join(", ")}.`);
+    if (!domain) return refuse("invalid_input", `domain: ${picked.name} answers for no saved subject area. Name the area. Review's areas: ${owned.join(", ")}.`);
   }
   const cover = (who: string) => {
     const c = coverFor(db, domain, { lob }).ask;
@@ -210,7 +210,7 @@ export const SME_ACTIONS = {
     input: z.object({
       rfp_id,
       sme_question_id: z.string().min(1).describe("The question's id, from the RFP's Expert questions page (questions[].id)."),
-      due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Pick a due date." }).describe("The new due day, as YYYY-MM-DD in TSI time: today or later."),
+      due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Choose a due date." }).describe("The new due day, as YYYY-MM-DD in TSI time: today or later."),
     }),
     preview: (i, { db }) => {
       const q = questionOn(db, i);
@@ -307,7 +307,7 @@ export const SME_ACTIONS = {
     preview: (i, { db }) => {
       const q = questionOn(db, i);
       if (!q) return refuse("invalid_input", NO_SME_QUESTION);
-      if (q.status === "answered" || q.status === "withdrawn") return refuse("invalid_input", `This question is ${q.status}, so it can't be passed to someone else.`);
+      if (q.status === "answered" || q.status === "withdrawn") return refuse("invalid_input", `This question is ${q.status}, so it cannot be passed to someone else.`);
       const to = db.select({ name: people.name }).from(people).where(eq(people.person_id, i.sme_person_id)).get();
       if (!to) return refuse("invalid_input", "Choose someone on People.");
       if (q.sme_person_id === i.sme_person_id) return refuse("invalid_input", "They're already the one asked.");
@@ -433,14 +433,14 @@ export const SME_ACTIONS = {
   gate_ask_experts: defineAction({
     name: "gate_ask_experts",
     title: "Send gates to their experts",
-    describe: "Sends open gates to the one person picked, as expert questions on their expert link, each only to the gate's suggested expert unless a person picks on the page.",
+    describe: "Sends open gates to the one person chosen, as expert questions on their link, each only to the gate's suggested expert unless a person chooses on the page.",
     class: "confirm",
     who: "writer",
     undo: "none",
     input: z.object({
       rfp_id,
-      requirement_ids: z.array(z.string().min(1)).min(1, { error: "Pick at least one gate." }).max(200).describe("The gates' requirement ids, from the RFP's requirements page."),
-      sme_person_id: z.string({ error: "Pick who to ask." }).min(1, { error: "Pick who to ask." }).describe("The person on the People list to send these gates to. Required: nothing falls back to a row's Writer."),
+      requirement_ids: z.array(z.string().min(1)).min(1, { error: "Choose at least one gate." }).max(200).describe("The gates' requirement ids, from the RFP's requirements page."),
+      sme_person_id: z.string({ error: "Choose who to ask." }).min(1, { error: "Choose who to ask." }).describe("The person on the People list to send these gates to. Required: nothing falls back to a row's Writer."),
       due: dueInput,
     }),
     person: [],

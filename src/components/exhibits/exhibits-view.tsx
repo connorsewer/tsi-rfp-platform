@@ -234,7 +234,7 @@ export function UploadDialog({ rfpId, open, onOpenChange, questions, tieTo }: { 
           onSubmit={(e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
-            if (!fd.getAll("files").some((f) => typeof f !== "string" && f.size > 0)) return setError("Pick a file first.");
+            if (!fd.getAll("files").some((f) => typeof f !== "string" && f.size > 0)) return setError("Choose a file first.");
             if (req) fd.set("requirement_id", req.requirement_id);
             acts.upload(fd, (r) => (r.ok ? close(false) : setError(r.message)));
           }}
@@ -332,7 +332,7 @@ export function LibraryDialog({ rfpId, open, onOpenChange, library, tieTo }: { r
           {error && <FormError inline>{error}</FormError>}
           <Button
             pending={acts.pending}
-            onClick={() => (picked.length ? acts.fromLibrary(picked, tieTo ?? null, (ok) => ok && close(false)) : setError("Pick a document first."))}
+            onClick={() => (picked.length ? acts.fromLibrary(picked, tieTo ?? null, (ok) => ok && close(false)) : setError("Choose a document first."))}
           >
             {picked.length > 1 ? `Add ${picked.length} exhibits` : picked.length ? "Add 1 exhibit" : "Add exhibits"}
           </Button>

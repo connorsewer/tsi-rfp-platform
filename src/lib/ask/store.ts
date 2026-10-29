@@ -324,7 +324,7 @@ export function saveStep(db: Db, turn_id: string, step: number, parts: Part[], n
     if (!turn) throw new Error(`No turn ${turn_id}.`);
     if (turn.steps >= step) return "already";
     if (turn.status !== "running") return "closed";
-    throw new Error(`Step ${step} of ${turn_id} can't be saved before step ${turn.steps + 1}.`);
+    throw new Error(`Step ${step} of ${turn_id} cannot be saved before step ${turn.steps + 1}.`);
   });
 }
 

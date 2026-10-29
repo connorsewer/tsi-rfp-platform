@@ -81,13 +81,13 @@ describe("unmergeForm (D-210)", () => {
     const drop = add("Insurance certificate", { merged_into: keep.required_artifact_id });
     expect(requiredFormsView(db, rfp_id).lists[0].groups[0].forms[0].merged).toEqual([{ id: drop.required_artifact_id, name: "Insurance certificate" }]);
 
-    expect(unmergeForm(db, { rfp_id, required_artifact_id: drop.required_artifact_id, actor_id: NIKKI })).toEqual({ ok: true, message: "Insurance certificate is on the list on its own now." });
+    expect(unmergeForm(db, { rfp_id, required_artifact_id: drop.required_artifact_id, actor_id: NIKKI })).toEqual({ ok: true, message: "Insurance certificate is its own row on the list now." });
     expect(row(drop.required_artifact_id)).toMatchObject({ merged_into: null, kind: "document", timing: "on_award", sorted_ai_run_id: null });
     expect(preMerges(db.select().from(required_artifacts).all())).toEqual([]);
     expect(events(db, "required_artifact.unmerged")[0].metadata).toMatchObject({ artifact: "Insurance certificate", kept: "Certificate of insurance", merged_into: keep.required_artifact_id });
     expect(requiredFormsView(db, rfp_id).count).toBe(2);
 
-    expect(unmergeForm(db, { rfp_id, required_artifact_id: drop.required_artifact_id, actor_id: NIKKI }).message).toMatch(/on its own already/);
+    expect(unmergeForm(db, { rfp_id, required_artifact_id: drop.required_artifact_id, actor_id: NIKKI }).message).toMatch(/already its own row/);
     expect(unmergeForm(db, { rfp_id, required_artifact_id: keep.required_artifact_id, actor_id: "" }).ok).toBe(false);
   });
 });

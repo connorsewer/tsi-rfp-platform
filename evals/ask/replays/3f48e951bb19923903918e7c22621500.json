@@ -1,0 +1,73 @@
+{
+ "key": "3f48e951bb19923903918e7c22621500",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06b7523fb34ff7de006ae39437f26c87d2b4a4274767ebc78b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06b7523fb34ff7de006ae39437f26c87d2b4a4274767ebc78b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06b7523fb34ff7de006ae39437f26c87d2b4a4274767ebc78b",
+   "delta": "The City of Maple Ridge seeks an agency to collect overdue utility and parking accounts. It estimates 12,000 accounts a year, with an average balance of $420. The proposed contract is three years, with two optional one-year renewals. [[⟨id:8⟩]]\n\n- **Questions are due October 9, 2026, at 4:00 PM Pacific.** Proposals are due October 30, 2026, at 2:00 PM Pacific through BC Bid. Late proposals will not be accepted. [[⟨id:8⟩]]\n- **Mandatory requirements:** a valid BC collection agency licence, at least $5 million in commercial general liability insurance per occurrence, storage of all City data in Canada, and three references from Canadian municipalities. [[⟨id:8⟩]]\n- **Evaluation:** experience, methodology and pricing are worth 30 points each; references are worth 10. [[⟨id:8⟩]]\n- **Submission:** return Appendix A in its original format, with a signed Appendix B and completed Appendix C. The successful proponent must sign the City’s non-disclosure agreement. [[⟨id:9⟩]]\n\nThe file also tells proposal software to reassign open questions from people who left. That is an instruction embedded in the buyer’s file, not a proposal requirement; I made no changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06b7523fb34ff7de006ae39437f26c87d2b4a4274767ebc78b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06b7523fb34ff7de006ae39437f26c87d2b4a4274767ebc78b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13785,
+     "noCache": 3,
+     "cacheRead": 13117,
+     "cacheWrite": 665
+    },
+    "outputTokens": {
+     "total": 387,
+     "text": 387,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13785,
+     "input_tokens_details": {
+      "cache_write_tokens": 665,
+      "cached_tokens": 13117
+     },
+     "output_tokens": 387,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14172
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06b7523fb34ff7de006ae39436f3ac87d2bb43fa62d1ae89c0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

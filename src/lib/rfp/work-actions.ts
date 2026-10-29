@@ -340,7 +340,7 @@ export const WORK_ACTIONS = {
     undo: "none",
     input: z.object({
       rfp_id,
-      choice: z.enum(Object.keys(PAST_DEADLINE_CHOICES) as [PastDeadlineChoice, ...PastDeadlineChoice[]], { error: "Pick what happened." }).describe("sent, withdrawn or no_bid."),
+      choice: z.enum(Object.keys(PAST_DEADLINE_CHOICES) as [PastDeadlineChoice, ...PastDeadlineChoice[]], { error: "Choose what happened." }).describe("sent, withdrawn or no_bid."),
       note: z.string().describe("A line for the record, or empty."),
     }),
     // What happened and the line for the record are the person's, as Today's form asks them.

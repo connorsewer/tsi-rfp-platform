@@ -43,7 +43,7 @@ function revisionLanding(decision: PursuitDecision, from: E.RfpLifecycleState): 
   return from === "no_pursue_closed" ? "pursue_approved" : from;
 }
 
-const CONDITIONS = "Conditions to settle:";
+const CONDITIONS = "Conditions to decide:";
 
 /** Which lifecycle state each decision lands in. `null` = the RFP stays where it is. */
 const LANDING: Record<PursuitDecision, E.RfpLifecycleState | null> = {
@@ -65,7 +65,7 @@ const DECISION_STATE: Record<PursuitDecision, (typeof E.DECISION_STATE)[number]>
 /** What happens after each decision. The form prefills it; the person can change it. */
 export const NEXT_ACTION: Record<PursuitDecision, string> = {
   pursue: "Confirm tier and plan",
-  conditional_pursue: "Confirm tier and plan, and settle the conditions",
+  conditional_pursue: "Confirm tier and plan, and decide the conditions",
   no_pursue: "Closed. Record the outcome if the issuer asks why.",
   needs_diligence: "Finish the diligence, then decide",
   park_pending_information: "Chase the missing information, then decide",
@@ -99,7 +99,7 @@ export interface RecordBidDecisionResult {
 }
 
 export function recordBidDecision(db: Db, input: RecordBidDecisionInput): RecordBidDecisionResult {
-  if (!E.PURSUIT_DECISION.includes(input.decision)) throw new Error("Pick a decision.");
+  if (!E.PURSUIT_DECISION.includes(input.decision)) throw new Error("Choose a decision.");
   if (!E.DECISION_SOURCE.includes(input.decision_source)) throw new Error("Say where the decision came from.");
   const decision_owner_id = input.decision_owner_id?.trim();
   if (!decision_owner_id) throw new Error("A bid decision needs the person who made it. Nothing is recorded without one.");
@@ -110,7 +110,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   const revised = input.revises ? decisionHistory(db, input.rfp_id)[0] : undefined;
   if (input.revises) {
     if (!revised) throw new Error("There's no decision to revise yet. Record one first.");
-    if (!canRevise(rfp.lifecycle_state)) throw new Error("The plan has started, so the decision can't be revised here. Close the RFP, or reopen it, from its details.");
+    if (!canRevise(rfp.lifecycle_state)) throw new Error("The plan has started, so the decision cannot be revised here. Close the RFP, or reopen it, from its details.");
   } else if (input.decision === "no_pursue" && !latestPackage(db, input.rfp_id)) {
     requireState(rfp, PASSABLE_STATES, "A no-pursue decision");
   } else {

@@ -255,11 +255,11 @@ export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name =
 
 export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): ActionDef<S, R> {
   if (!/^[a-z][a-z0-9_]*$/.test(def.name)) throw new Error(`An action's name is lower case, digits and underscores: "${def.name}".`);
-  if (def.closedOk && !closedOkAllowed(def.name)) throw new Error(`${def.name} can't set closedOk: only reopen, debrief, outcome and the go/no-go summary work on a closed RFP (D-181).`);
+  if (def.closedOk && !closedOkAllowed(def.name)) throw new Error(`${def.name} cannot set closedOk: only reopen, debrief, outcome and the go/no-go summary work on a closed RFP (D-181).`);
   if (def.proposes && (def.class !== "show" || def.undo !== "none" || def.lasting || def.preview))
-    throw new Error(`${def.name} can't set proposes: only a show act with no reverse, no lasting consequence and no preview proposes words.`);
+    throw new Error(`${def.name} cannot set proposes: only a show act with no reverse, no lasting consequence and no preview proposes words.`);
   if (def.person || def.items) {
-    if (def.class !== "confirm") throw new Error(`${def.name} can't name person fields or items: only a confirm act has an always-human card (WO-ask step 3).`);
+    if (def.class !== "confirm") throw new Error(`${def.name} cannot name person fields or items: only a confirm act has an always-human card (WO-ask step 3).`);
     const shape = def.input instanceof z.ZodObject ? (def.input.shape as Record<string, unknown>) : null;
     const missing = [...(def.person ?? []).map((f) => f.name), ...(def.items ? [def.items] : [])].filter((name) => !shape || !Object.hasOwn(shape, name));
     if (missing.length) throw new Error(`${def.name} names ${missing.join(", ")}, which its input doesn't have.`);
@@ -270,7 +270,7 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
     }
   }
   if (def.wording) {
-    if (def.class !== "confirm" || !def.person) throw new Error(`${def.name} can't name wording: only a confirm act with person fields has an always-human card (WO-ask step 3, 2c).`);
+    if (def.class !== "confirm" || !def.person) throw new Error(`${def.name} cannot name wording: only a confirm act with person fields has an always-human card (WO-ask step 3, 2c).`);
     const shape = def.input instanceof z.ZodObject ? (def.input.shape as Record<string, unknown>) : null;
     const missing = def.wording.map((f) => f.name).filter((name) => !shape || !Object.hasOwn(shape, name));
     if (missing.length) throw new Error(`${def.name} names ${missing.join(", ")} as wording, which its input doesn't have.`);
@@ -279,7 +279,7 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
   }
   if (def.person?.some((f) => f.fromSource) && !def.wording) throw new Error(`${def.name} suggests a field from its wording's source, so it names wording.`);
   if (def.ownSource && !def.wording) throw new Error(`${def.name} holds its wording's source, so it names wording.`);
-  if (def.form && (def.class !== "confirm" || !def.person)) throw new Error(`${def.name} can't draw a page's form: only a confirm act with person fields has an always-human card.`);
+  if (def.form && (def.class !== "confirm" || !def.person)) throw new Error(`${def.name} cannot draw a page's form: only a confirm act with person fields has an always-human card.`);
   return Object.freeze(def);
 }
 

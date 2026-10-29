@@ -113,7 +113,7 @@ export function markBuyerQuestionsSent(db: Db, input: { rfp_id: string; ids: str
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, message: "Marking questions sent needs a named person." };
   const ids = [...new Set(input.ids)];
-  if (!ids.length) return { ok: false, message: "Pick the questions you sent." };
+  if (!ids.length) return { ok: false, message: "Choose the questions you sent." };
   const drafts = db
     .select()
     .from(buyer_questions)

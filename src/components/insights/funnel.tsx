@@ -4,6 +4,7 @@ import type { Funnel } from "@/lib/insights/leadership";
 import { cn } from "@/lib/utils";
 import { foldPassReasons } from "@/lib/insights/panel";
 import { BarList, BarRow, opener, type Opener } from "./parts";
+import { passReasonLabel } from "@/lib/crm/pass-reasons";
 
 const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%` : "None yet");
 
@@ -71,7 +72,7 @@ export function PassReasons({ funnel: f, open }: { funnel: Funnel; open?: Opener
   const { shown, rest, unexplained } = foldPassReasons(f);
   const rows = [
     ...shown.map((r) => ({ ...r, key: `pass:${r.reason}` })),
-    ...(rest.length ? [{ reason: `Other reasons (${rest.length})`, count: rest.reduce((n, r) => n + r.count, 0), title: rest.map((r) => `${r.reason}: ${r.count}`).join("\n"), key: "pass:other" }] : []),
+    ...(rest.length ? [{ reason: `Other reasons (${rest.length})`, count: rest.reduce((n, r) => n + r.count, 0), title: rest.map((r) => `${passReasonLabel(r.reason)}: ${r.count}`).join("\n"), key: "pass:other" }] : []),
     ...unexplained.map((r) => ({ ...r, key: `pass:${r.reason}` })),
   ];
   const max = Math.max(1, ...rows.map((r) => r.count));
@@ -83,8 +84,8 @@ export function PassReasons({ funnel: f, open }: { funnel: Funnel; open?: Opener
           return (
             <BarRow
               key={r.reason}
-              label={r.reason}
-              title={"title" in r ? r.title : r.reason}
+              label={passReasonLabel(r.reason)}
+              title={"title" in r ? r.title : passReasonLabel(r.reason)}
               quiet={quiet}
               max={max}
               segments={[{ value: r.count, className: quiet ? "bg-data-3" : undefined }]}

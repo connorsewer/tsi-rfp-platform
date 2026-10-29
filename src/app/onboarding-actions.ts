@@ -106,6 +106,6 @@ export async function answerHowAction(question: string): Promise<HowAnswer | { e
   try {
     return await answerHow(gateway, q, crypto.randomUUID());
   } catch (e) {
-    return { error: e instanceof SpendCeilingError ? "The AI's spend limit is reached, so it can't answer right now." : "That didn't go through. Try again in a moment." };
+    return { error: e instanceof SpendCeilingError ? "The AI's spend limit is reached, so it cannot answer right now." : "That didn't go through. Try again in a moment." };
   }
 }

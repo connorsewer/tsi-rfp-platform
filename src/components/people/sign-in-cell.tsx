@@ -222,7 +222,7 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Turn off sign-in for {name}?</AlertDialogTitle>
-            <AlertDialogDescription>They&rsquo;re signed out everywhere and can&rsquo;t sign in again until someone invites them. Everything they did stays under their name.</AlertDialogDescription>
+            <AlertDialogDescription>They&rsquo;re signed out everywhere and cannot sign in again until someone invites them. Everything they did stays under their name.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it on</AlertDialogCancel>

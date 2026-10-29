@@ -82,7 +82,7 @@ export const reverseOwners: Reverser = Object.assign(
   ((db, e, by) => {
     const m = (e.metadata ?? {}) as Record<string, unknown>;
     const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, e.related_object_id ?? "")).get();
-    if (!rfp) return { ok: false, why: "That RFP is no longer on file, so there is nothing to put back." };
+    if (!rfp) return { ok: false, why: "That RFP no longer exists, so there is nothing to put back." };
     const writers = Object.hasOwn(m, "writer_ids");
     const now = { opportunity_owner_id: rfp.opportunity_owner_id, rfp_lead_id: rfp.rfp_lead_id, ...(writers ? { proposal_writer_ids: rfp.proposal_writer_ids } : {}) };
     const left = { opportunity_owner_id: m.opportunity_owner_id ?? null, rfp_lead_id: m.rfp_lead_id ?? null, ...(writers ? { proposal_writer_ids: m.writer_ids } : {}) };

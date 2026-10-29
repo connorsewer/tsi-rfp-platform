@@ -1,0 +1,93 @@
+{
+ "key": "d4bb450e19cd84b6f17e8e69182664a0",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d67a11251e47480006ae39a5e7a6087d28d5877db47b9d9f8:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d67a11251e47480006ae39a5e7a6087d28d5877db47b9d9f8",
+     "reasoningEncryptedContent": "gAAAAABq45peDztw5KAx7WfJrpqb0HrNGphAiEbeodtO_XRl07TurGbHlOiqisYONuHac24EAQ9-4Ohqu1nFHXZ-jlHd1o6ozeQClC7oUPxTWjwg1YrxAq4m_bKgFQFNByQQgw7QNrnf8MpYdq_5eW-vdlL7G4kG9R1gsXgW604s4O9lKCEdumBXo5US9lXgCBXN0oKpBXLkEvJT0j4AErnN1UcDIPJMekp52RyZfdNG_jTCPl0iPmhqeNproJnHPQP3XcvhQW9uOhYxkTWGgiWsmukwiRbBrI_9vkMNrOfiLVwUAd3vjkzF3Ykpfpag1soeL5Pm4NmNOMdhnJKqTwugVNaYro17i4pCQOiGZIw8gkCSIip3iroG9P4h2aYK6v4tsn5aWkJ_IWFbUBngy71fAzOG-t_hfT_nHj6y0wAQDXwXKQGqQ04xwyrkhZM-n5M10BBX6zqmsrryOf4JrHkVZWs8o8WR0NK7fBVv1gwSSd4d-2InnbK9X45DX1XpZBjAT3ij50FBXAli90oYn9CmQGr9cJDwgrh5YQpQKleys5Zy3qwe7IMg6X3clAb79cU2-hjnX4b0yozvMeh8WkLoiBPGWWrjOC7hFwNK6540Ld9FWaB4ZGDmA3lhKKcPPMU_9xS3E_ph0_Nh3Yz8Yl_eYdk2RlxL1PxzI42eW7KvP4GLMmtp1BzmCz_A-NxyFl7J3qrjZw-ON00gCRKEsUCjQiMJ7wbSGrTQoM3HjHqQaD9UdMv0luF7xtRKEBJ1X_VOrs-7DKcbTLyc8yDJNJW8NqmV2fTSPlG2IryWIDLuo4ZGh4H0tqObENb3bygjgxkEkXb8Qq2mJ0jbfKXsv9zj2as2teRXiwq0aOULlRrHXnhcNiYWlqUF2EA2ZfhnmHvLROVDjh8Lp_faknOXayp2CsPF9GqAoUjcEho3QTdGbpjrK0aKJeByVQSSbO_mHAxpvvOjM4ezXC_qHWRB4xVLfMtCoJ8C2l-Z1cwc2d-G4C-VhMZ512beCtKRBs_VMzQt-7uWztrbsO2NnJhJs3VuaK3ZoMXaZadBNICyDkuiFJor9W8q0jr0qO7OF4BunSwIw9p2egA9-1m85zVUYpW9FWGT-OUkcG52p9peRAoH92I2tqvlTg97l7BdxoL6ZCxq1SF0seaNj4pUb4KJOa7F9MyLRW-boMAYHMH7V7W4KSibkqoxHmoXrcSvKgI5r0L5QoZzSoOp"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d67a11251e47480006ae39a5e7a6087d28d5877db47b9d9f8:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d67a11251e47480006ae39a5e7a6087d28d5877db47b9d9f8",
+     "reasoningEncryptedContent": "gAAAAABq45pezclaeAcBkA90WKktHPDbr4od54V5yjpavLRfpWplbNmssq4UpYrkSdJsRnYSy3O4aajqO-crSR7ns09VXnZYerQeTaaq51sQAuzOyTLlnxcZ2kUtC_bc05Gn-kQv0azHuo7JdfmYxHmioN_ndt6M7MTBDiwfEKFijJ1bJlWQGZW2FfDDpgHvZUjssgEXlxX71tfCTgekrhM9DXaMAbO9GGKqOjTt_TNOhISbnJCbfbhywc-Wd4nDIbDgIilor112IIoO_Jm448JjrzOjC2NbQXHf1Dd48seGI688-jt7xTHsozAsKeRKKhYNPWmeem5AKJ0cE1M73c1AP2jvEsYWRyONPvwIEnKq2x9ZG0qE6U8i30emD4JvKEnem6d7yqOsj2HttqMGH8S8ONSFjEIQJs7J3y8njnOzWjLHnw8-JhkU7waM7wAcefQFo2ny2kNK-i7TKoEqKSS9a_dTvMt306prrKCL84po_k_yI-HjuKrkgG9LyDKv1XJTXGHXmkjtk5CIu45q89ka7erdDUBLT13QXBYk4ylDZKSD-YzLM5Bd-eZ_tPP1y9iZ73SvkAH2Hfv_M9NQshvPx6s-LF1JrAm5qfsmSW3oxqJ2sqyIMOSgpykrD7WIlxQnDJA3IZAXTe6P8yjzpNLjzm_4IAW6wFsm6HZaqMnEvsX3T2MQZSehHI0Kpn-aB4FkZrp8TVsNxEu3BcuSxVlt0qg0vyIJcIGL0M694IQ4ZzK1AbexfIrASrI05viOTcO6vZ6o6BkkaIMG9ELwEQFbhGTPpJs6MXGyqAG3Is4Yutpz9N7Oa6qr9rKMtZxqXabqi6fRYpAnjB5XaZ35sA-vpCYbY0_JGM8i6y6rqaGuMSIVEVNaLD7B8txVd0O_UYdFylvfxlCPuJv8T836FPMTOEw8-Lu90wuWm_WT50PJlczBjJHBv49kMdDR5FMIpySHwhSuaQUHMEccvQFkkn3cqKZa8ixKmrROD7rxHOgJQQil8ZXsBeYvTg1-R-_mT24FDBm1TX1RccmGJBXyvUcGejr_W7rwCuPkuKTojRXCCMVGCemK-TAX8rBQdTMZ53XwrbegdRA-Cm9xWI8H8FkwKuJTFqn95PJXRfW67QrGO2o55Vgq2RctdJ34r2Mg41r7zJge6l3iuFae7i6Kcw89OwuiKeOHZkVevQwNvBHnHWheXEHORyMyTUDVQVLLUKvhgXMJECLH-Apl4ixdMCZmCdR3fV43hDoQw-0z5BUCU1b7yscwDaUvjQ2_SwviSXOpCzlgIe2n_oFQYvpvr_r4cXKwYNW7h4P93ejxQvb9TrDVDjVShqYui7th69V25pMzSd8fPqq4F-orvmBwQBIZ3YQQa8muqaaOG_btn8vWWjh-JhT_wbJvlUh7Ul8eOnr52dRut0ylC4M5dmG9d_rgeP14-9BgPVaunVrLDLuae0IOq3CCazGciDnl_-A1Vy1aR4lVdpQlP706GESFiW-A3fgORILB1I0FvwyydDYWARPBbU7vx8OrP9ve5lM-wXMAWBvAzPpwSd21zgkKMu5muM9RNtI1bw=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_X0ZfJPqsfMAR9ZUWNCGoTyzI",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_X0ZfJPqsfMAR9ZUWNCGoTyzI",
+   "delta": "{\"words\":\"convert email intake item into new RFP upload attachments review intake\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_X0ZfJPqsfMAR9ZUWNCGoTyzI"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_X0ZfJPqsfMAR9ZUWNCGoTyzI",
+   "toolName": "app_help",
+   "input": "{\"words\":\"convert email intake item into new RFP upload attachments review intake\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0d67a11251e47480006ae39a5eb08c87d28c4b30e3dca1af38"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12956,
+     "noCache": 3,
+     "cacheRead": 12759,
+     "cacheWrite": 194
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 31,
+     "reasoning": 10
+    },
+    "raw": {
+     "input_tokens": 12956,
+     "input_tokens_details": {
+      "cache_write_tokens": 194,
+      "cached_tokens": 12759
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 10
+     },
+     "total_tokens": 12997
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d67a11251e47480006ae39a5da28487d2b4a00431831bd673",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

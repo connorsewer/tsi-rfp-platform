@@ -172,7 +172,7 @@ export async function addIntakeToRfp(db: Db, input: AddIntakeToRfpInput): Promis
   if (row.converted_rfp_id) throw new Error("This item is already on an RFP.");
   // D-132: real intake never joins a practice RFP.
   const rfp = db.select().from(rfp_opportunities).where(and(eq(rfp_opportunities.rfp_id, input.rfp_id), notPractice(rfp_opportunities.rfp_id))).get();
-  if (!rfp) throw new Error("Pick the RFP this belongs to.");
+  if (!rfp) throw new Error("Choose the RFP this belongs to.");
 
   const staged = intakeDetail(db, input.intake_event_id).files.filter((f) => fs.existsSync(f.path));
   const correlation_id = `intake-${input.intake_event_id}`;

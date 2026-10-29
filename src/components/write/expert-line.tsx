@@ -88,14 +88,14 @@ export function ExpertLine({
             , backup <Who c={backup} />
           </>
         ) : (
-          ", no backup on file"
+          ", no backup saved"
         )}
       </>
     );
   } else if (backup) {
     who = (
       <>
-        <Who c={backup} role="backup" />, no owner on file
+        <Who c={backup} role="backup" />, no owner saved
       </>
     );
   }

@@ -189,7 +189,7 @@ describe("a turn", () => {
     expect(out).toMatchObject({ status: "done", steps: FIRST + 1 });
     const calls = parts(out.turn_id).filter((p) => p.part.type === "tool-ask_clarify").map((p) => (p.part as { output: unknown }).output);
     expect(calls).toEqual([
-      { ok: false, error: "A choice can't offer an act: Approve all.", fix: expect.any(String) },
+      { ok: false, error: "A choice cannot offer an act: Approve all.", fix: expect.any(String) },
       { ok: true, asked: "Which RFP?", choices: ["Harbor County Collections", "SGI 26-26"], skip: "the RFP you're on" },
     ]);
     expect(script).toHaveLength(0);
@@ -297,7 +297,7 @@ describe("a turn", () => {
     expect(parts(turn_id).filter((p) => p.role === "assistant").map((p) => p.part.type)).toEqual(["step-start", "tool-page_read"]);
   });
 
-  it("stops only the person's own turn, by the turn's row: ann.lee can't stop ann.lee.smith's", () => {
+  it("stops only the person's own turn, by the turn's row: ann.lee cannot stop ann.lee.smith's", () => {
     const ann = (actor_id: string): Principal => ({ person_id: `p-${actor_id}`, actor_id, role: "writer", via: "ask", correlation_id: "x" });
     const convo = openConversation(db, ann("ann.lee.smith"), { scope: "across" });
     if (!convo.ok) throw new Error(convo.message);
@@ -683,7 +683,7 @@ describe("the acts a step offers", () => {
     expect(readied()).toHaveLength(1);
   });
 
-  it("offers no act_find and every read when Ask can't act", async () => {
+  it("offers no act_find and every read when Ask cannot act", async () => {
     vi.stubEnv("ASK_ACTS", "");
     script.push(() => say("It's in drafting."));
     await ask("Where is this RFP?");
@@ -804,9 +804,9 @@ describe("files the person attached", () => {
     expect(offered(1)).toEqual(expect.arrayContaining(["library_add_document", "package_add_files"]));
   });
 
-  it("ride nowhere on a viewer's message, nor while Ask can't act", async () => {
+  it("ride nowhere on a viewer's message, nor while Ask cannot act", async () => {
     file("f-mine", W1.actor_id, "Addendum 2.pdf", 88_412);
-    script.push(() => say("I can't add files for you."));
+    script.push(() => say("I cannot add files for you."));
     const viewer = await attachAndAsk({ ...W1, role: "viewer" }, ["f-mine"]);
     expect(parts(viewer.turn_id).some((p) => p.part.type === "data-files")).toBe(false);
 

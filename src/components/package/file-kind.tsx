@@ -21,7 +21,7 @@ const PART_OF_RFP = "rfp";
 const OPTIONS: ChoiceOption[] = [
   { value: PART_OF_RFP, label: "Part of this RFP" },
   ...BACKGROUND_KINDS.filter((k) => k !== KEEP_UNREAD).map((k) => ({ value: k, label: `Background: ${(k === "background" ? "Other" : KIND_WORDS[k]).toLowerCase()}` })),
-  { value: KEEP_UNREAD, label: "Keep without reading", hint: "Stored, never read, so Ask and drafting never see it. Choose it now: a file read once can't be unread." },
+  { value: KEEP_UNREAD, label: "Keep without reading", hint: "Stored, never read, so Ask and drafting never see it. Choose it now: a file read once cannot be unread." },
 ];
 
 export function KindPick({ file, kind, open, onChange }: { file: File; kind: string; open: boolean; onChange: (kind: string) => void }) {

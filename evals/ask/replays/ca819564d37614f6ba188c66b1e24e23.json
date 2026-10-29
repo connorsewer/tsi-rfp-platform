@@ -1,0 +1,73 @@
+{
+ "key": "ca819564d37614f6ba188c66b1e24e23",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fd2296858096c81006ae39bcc617487d29e174224cb329a85",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd2296858096c81006ae39bcc617487d29e174224cb329a85",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fd2296858096c81006ae39bcc617487d29e174224cb329a85",
+   "delta": "The trust-decision card is ready for **Penetration testing**. [[/content/⟨id:1⟩]] Choose **Approve** and enter your note on the card, then press it to record the decision under your name. It has not been approved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fd2296858096c81006ae39bcc617487d29e174224cb329a85",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd2296858096c81006ae39bcc617487d29e174224cb329a85",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8269,
+     "noCache": 3,
+     "cacheRead": 8066,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8269,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 8066
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8342
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fd2296858096c81006ae39bcbacd087d2bd65384ceefd88ee",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

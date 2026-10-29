@@ -50,7 +50,7 @@ export function ContractTermsList({ rfpId, terms }: { rfpId: string; terms: Cont
         )}
         {fresh.length > 0 && (
           <p className="text-table text-pretty text-muted-foreground">
-            No approved answer on file yet for {fresh.map((t) => `${t.clause.label.charAt(0).toLowerCase()}${t.clause.label.slice(1)}${t.label ? ` (${t.label})` : ""}`).join(", ")}.
+            No approved answer saved yet for {fresh.map((t) => `${t.clause.label.charAt(0).toLowerCase()}${t.clause.label.slice(1)}${t.label ? ` (${t.label})` : ""}`).join(", ")}.
           </p>
         )}
       </details>

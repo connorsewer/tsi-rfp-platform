@@ -11,7 +11,7 @@ export function expertDetail(detail: string): string {
     .replace(/\s*It supersedes the registry row, which says [^.]*\./g, "")
     .replace(/\bthe registry says\b/g, "TSI's records say")
     .replace(/\bregistry says\b/g, "TSI's records say")
-    .replace(/ may not be asserted\b/g, " can\u2019t go in an answer")
+    .replace(/ may not be asserted\b/g, " cannot go in an answer")
     .replace(/\s{2,}/g, " ")
     .trim();
 }

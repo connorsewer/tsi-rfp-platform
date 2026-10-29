@@ -33,7 +33,7 @@ export function ProposeFact({ rfpId, gateId, actorName, propose }: { rfpId: stri
     setSaid("");
     setOpen(false);
   });
-  const missing = !statement.trim() ? "Say what's true first." : !holder ? "Pick what holds it." : null;
+  const missing = !statement.trim() ? "Say what's true first." : !holder ? "Choose what holds it." : null;
 
   if (!open)
     return (

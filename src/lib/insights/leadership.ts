@@ -13,6 +13,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { inRange, keeps, lastQuarters, NO_FILTER, periodRange, previousRange, scopeOf, type InsightsFilter, type Range } from "./filter";
 import { noResultCount, sentLongAgo } from "./no-result";
+import { passReasonLabel } from "@/lib/crm/pass-reasons";
 import { dueWords, keep, quarterKey, type Members } from "./members";
 import { monthDay } from "@/lib/format/date";
 import { lifecycleWord as stateWords } from "@/lib/rfp/state-words";
@@ -256,7 +257,7 @@ export function funnel(db: Db, now = new Date(), ids: Set<string> | null = null,
   for (const id of passedIds) {
     const reason = PASS_REASON.exec(latest.get(id) ?? "")?.[1]?.trim() ?? "No reason recorded";
     reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
-    keep(m, `pass:${reason}`, { rfp_id: id, note: reason });
+    keep(m, `pass:${reason}`, { rfp_id: id, note: passReasonLabel(reason) });
   }
 
   return {

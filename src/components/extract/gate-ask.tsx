@@ -86,7 +86,7 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
   }, new Map<string, AskableGate[]>());
   // Gates nobody is picked for stay open and unasked; the press sends the rest, and needs at least one person.
   const unpicked = groups.filter((g) => !whoFor(g.key)).flatMap((g) => g.gates);
-  const missing = byPerson.size === 0 ? "Pick who to ask." : null;
+  const missing = byPerson.size === 0 ? "Choose who to ask." : null;
   const still = unpicked.length ? ` ${unpicked.length === 1 ? `Gate ${unpicked[0].name} still needs` : `Gates ${labels(unpicked.map((g) => g.name))} still need`} someone.` : "";
   // D-300: when the experts' answers are due, picked as the links go.
   const usualDue = useUsualDueDay();
@@ -179,7 +179,7 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
                       <ChoiceSelect id={id} value={whoFor(g.key)} onValueChange={(v) => setChosen((c) => ({ ...c, [g.key]: v }))} placeholder="Choose who to ask" options={options} aria-describedby={`${id}-why`} />
                       <p id={`${id}-why`} className="text-meta text-pretty text-muted-foreground">
                         {!whoFor(g.key)
-                          ? `${g.expert ? "" : "Nobody is on file for this subject area. "}${g.gates.length === 1 ? "This gate stays" : `These ${g.gates.length} gates stay`} open and unasked until you pick someone.`
+                          ? `${g.expert ? "" : "Nobody is saved for this subject area. "}${g.gates.length === 1 ? "This gate stays" : `These ${g.gates.length} gates stay`} open and unasked until you pick someone.`
                           : changed
                             ? `Suggested: ${g.expert!.name}, covers ${g.expert!.area}.`
                             : g.expert

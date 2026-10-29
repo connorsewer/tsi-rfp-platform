@@ -12,7 +12,7 @@ export const metadata = { title: "Compare · Library · Signet" };
 
 /** What the cleanup pass said about the pair, in one line. */
 function relationWords(c: Comparison): string {
-  if (c.retired) return "One of these is already retired, so there is nothing to settle here.";
+  if (c.retired) return "One of these is already retired, so there is nothing to decide here.";
   switch (c.relation.kind) {
     case "conflict":
       return `The library check read these as giving different facts for the same question (${Math.round(c.relation.probability * 100)}%).`;

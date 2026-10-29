@@ -9,6 +9,8 @@ import { clampEvidenceWidth, PREF_COOKIES, type Density } from "@/components/she
 import { THEME_SCRIPT } from "@/components/shell/theme";
 import { TopBar } from "@/components/shell/top-bar";
 import { ViewAsBanner } from "@/components/shell/view-as";
+import { UpdateNotice } from "@/components/shell/update-notice";
+import { currentBuild } from "@/lib/shell/build-id";
 import { Toaster } from "@/components/ui/sonner";
 import { AdminPrompt } from "@/components/shell/admin-prompt";
 import { KeymapProvider } from "@/components/shell/keymap";
@@ -77,6 +79,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <html lang="en" data-edge-canvas="" className={`${geist.variable} ${geistMono.variable} ${literata.variable} antialiased`} suppressHydrationWarning>
         {theme}
         <body className="min-h-full bg-background">
+          <UpdateNotice build={currentBuild()} />
           <KeymapProvider>
             {/* An outside reviewer sees the team's times (D-164). */}
             <ZoneProvider zone={teamZone()} team={teamZone()}>
@@ -121,7 +124,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                           initialDensity={density}
                           initialEvidenceWidth={evidenceWidth}
                           ask={askOn()}
-                          banner={viewAs ? <ViewAsBanner /> : undefined}
+                          banner={
+                            <>
+                              {viewAs && <ViewAsBanner />}
+                              <UpdateNotice build={currentBuild()} />
+                            </>
+                          }
                           topBar={<TopBar staging={isStagingCopy()} />}
                         >
                           {children}

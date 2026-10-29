@@ -269,6 +269,6 @@ function decisionModelConfiguration(): string {
     "Dimensions: eligibility, attractiveness, delivery feasibility, risk. Report each separately.",
     `Re-rank weights, all pending approval by ${policy.decision.dimension_weights.approver}: eligibility ${w.eligibility}, attractiveness ${w.attractiveness}, delivery feasibility ${w.delivery_feasibility}.`,
     `Decision SLA: ${policy.decision.decision_sla_hours.value} hours (pending approval).`,
-    "A failed gate never produces a no-bid on its own (BR-004). Recommend, and say what a person must settle.",
+    "A failed gate alone never produces a no-bid (BR-004). Recommend, and say what a person must decide.",
   ].join("\n");
 }

@@ -29,7 +29,7 @@ function consequenceOf<C extends string>(c: TrustChoiceRow<C>): string {
 
 /** What the decision still needs, in words, or null when it can record. */
 export function trustMissing(spec: ChoiceWords | null, { conditions, note, noteNeeded }: { conditions: string; note: string; noteNeeded: boolean }): string | null {
-  if (!spec) return "Pick a decision.";
+  if (!spec) return "Choose a decision.";
   if (spec.needs === "conditions" && !conditions.trim()) return "Write the conditions.";
   if (noteNeeded && !note.trim()) return "Write why.";
   return null;

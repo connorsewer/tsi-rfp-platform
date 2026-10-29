@@ -7,6 +7,6 @@ export const VERDICT_WORDS: Record<VerdictAction, string> = {
   approve_with_conditions: "approved it with conditions",
   edit_and_approve: "edited and approved it",
   return_for_clarification: "sent it back with a question",
-  mark_unsupported: "said TSI can't support or deliver it",
+  mark_unsupported: "said TSI cannot support or deliver it",
   ask_other_domain: "asked another subject area to review it",
 };

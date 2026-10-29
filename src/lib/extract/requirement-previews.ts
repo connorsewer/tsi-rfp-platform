@@ -141,7 +141,7 @@ export function editPreview(db: Db, i: Fields & RequirementDetails & { rfp_id: s
 export function kindsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: number | null }): Preview {
   if (!(Object.keys(KIND_WORDS) as string[]).includes(i.kind)) return nope("Choose what type of item they are.");
   const level = levelFor(i.kind, i.heading_level);
-  if (level === undefined) return nope("Pick the heading's level: 1 to 4.");
+  if (level === undefined) return nope("Choose the heading's level: 1 to 4.");
   const ids = [...new Set(i.requirement_ids)];
   const rows = ids.map((id) => rowOf(db, i.rfp_id, id));
   if (!ids.length || rows.some((r) => !r)) return nope(NO_ROW);
@@ -182,7 +182,7 @@ export function removePreview(db: Db, i: { rfp_id: string; requirement_id: strin
   if (!r) return nope(NO_ROW);
   const d = requirementDependents(db, r.requirement_id);
   const why = hangsOff(d);
-  if (why) return nope(`${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it can't be removed.`);
+  if (why) return nope(`${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it cannot be removed.`);
   if (d.gate) return nope("It has a gate. Record the gate as not a gate first, then remove it.");
   return {
     says: `Remove ${named(r)}: ${quoted(clipAtWord(r.requirement_text, 120))}`,
@@ -199,7 +199,7 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   if (r.kind === "heading" || next.kind === "heading") return nope("Headings aren't joined. Correct the heading's words instead.");
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);
-  if (why) return nope(`${named(next)} can't be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`);
+  if (why) return nope(`${named(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`);
   if (d.gate) return nope(`${named(next)} has a gate. Record it as not a gate first, then join.`);
   const text = `${r.requirement_text.trimEnd()} ${next.requirement_text.trim()}`;
   if (text.length > 8000) return nope("Together they're too long for one question.");
@@ -348,7 +348,7 @@ export function attachPeoplePreview(db: Db, i: { rfp_id: string; required_artifa
   const kind = personnelKind(a.name);
   if (!kind) return nope(`${quoted(a.name)} doesn't ask for resumes or bios.`);
   const ids = [...new Set(i.content_item_ids)];
-  if (!ids.length) return nope("Pick at least one person, by the file id Requirements lists for them.");
+  if (!ids.length) return nope("Choose at least one person, by the file id Requirements lists for them.");
   const allowed = new Map(currentFiles(db, kind).map((d) => [d.content_item_id, d] as const));
   const files = ids.map((id) => allowed.get(id));
   if (files.some((f) => !f)) return nope(`One of those isn't a current ${kind} of someone at TSI. Read the form's line on Requirements again for the files on record.`);
@@ -432,7 +432,7 @@ export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: str
   // D-240: a gate recorded Not a gate opens again, in its own category unless another is picked.
   const own = had?.gate_category ?? r.category;
   const category = i.gate_category?.trim() || own;
-  if (category !== own && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
+  if (category !== own && !(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Choose a category from the list.");
   return {
     says: had
       ? `Make ${named(r)} a gate again in ${lowerLabel(category)}: it was recorded Not a gate, and opens until someone records its decision`
@@ -469,7 +469,7 @@ export function gateCategoryPreview(db: Db, i: { rfp_id: string; gate_id: string
   const found = gateWithRow(db, i.rfp_id, i.gate_id);
   if (!found) return nope(NO_GATE);
   const category = i.gate_category.trim();
-  if (!(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Pick a category from the list.");
+  if (!(REQUIREMENT_CATEGORIES as readonly string[]).includes(category)) return nope("Choose a category from the list.");
   const locked = categoryLocked(db, found.g);
   if (locked) return nope(locked);
   if (category === found.g.gate_category) return nope(`Nothing changed: the gate is already in ${lowerLabel(category)}.`);

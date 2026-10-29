@@ -128,7 +128,7 @@ export function summaryWords(s: GoNoGoSummary, made: { at: string; by: string },
   const past = s.fit.past;
   const fitRows: Row[] = past
     ? [
-        { label: "Past bids with this buyer", value: `${past.issuer.won} won, ${past.issuer.lost} lost`, note: past.since ? `Settled since ${past.since}` : null, cites: [] },
+        { label: "Past bids with this buyer", value: `${past.issuer.won} won, ${past.issuer.lost} lost`, note: past.since ? `Decided since ${past.since}` : null, cites: [] },
         { label: "Past bids in this line of business", value: `${past.line.won} won, ${past.line.lost} lost`, note: null, cites: [] },
       ]
     : [];

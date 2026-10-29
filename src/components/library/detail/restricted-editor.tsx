@@ -99,7 +99,7 @@ export function RestrictedEditor({
         </FormError>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <SubmitButton missing={picked.size ? null : "Pick what it holds."} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">
+        <SubmitButton missing={picked.size ? null : "Choose what it holds."} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">
           {restricted ? "Save" : "Mark restricted"}
         </SubmitButton>
         <Button

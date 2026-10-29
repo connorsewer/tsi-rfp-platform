@@ -128,7 +128,7 @@ describe("Q&A's acts", () => {
     });
     s.db.update(S.buyer_questions).set({ status: "sent" }).run();
     expect(await sent.preview!({ rfp_id: s.rfp_id, buyer_question_ids: [a.buyer_question_id] }, ctx)).toMatchObject({ ok: false, message: "Those were already sent. Read Q&A again to see where they stand." });
-    expect(await sent.preview!({ rfp_id: s.rfp_id, buyer_question_ids: [] }, ctx)).toMatchObject({ ok: false, message: "Pick the questions you sent." });
+    expect(await sent.preview!({ rfp_id: s.rfp_id, buyer_question_ids: [] }, ctx)).toMatchObject({ ok: false, message: "Choose the questions you sent." });
   });
 
   it("refuse a question on another RFP as if it weren't there", async () => {

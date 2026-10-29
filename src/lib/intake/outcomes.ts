@@ -8,7 +8,7 @@ export const INTAKE_OUTCOMES = [
   { value: "routed", label: "Route to an owner" },
   { value: "parked", label: "Keep for later" },
   { value: "deleted_untracked", label: "Close, not tracked" },
-  { value: "passed_before_zoho", label: "Close, passed before the CRM" },
+  { value: "passed_before_zoho", label: "Close, declined before it reached the CRM" },
 ] as const;
 
 /**
