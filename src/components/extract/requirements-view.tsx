@@ -519,16 +519,20 @@ export function RequirementsView({
     mandatory: data.rows.some((r) => r.mandatory !== usual.mandatory),
     response: data.rows.some((r) => r.response !== usual.response),
   };
-  // Plan PR 7: each column's usual value is said once, in its header (and over the rows on a phone); its rows draw blank.
+  // Plan PR 7: each column's usual value is said once, over the rows (and in its header's tooltip); its rows draw blank.
   const norm = {
     kind: usual.kind ? kindLabel({ kind: usual.kind, heading_level: null }) : undefined,
     mandatory: usual.mandatory ? label(usual.mandatory) : undefined,
     response: usual.response ? responseWord(usual.response) : undefined,
   };
-  // A phone row marks only its kind (beside the label), so only Kind's norm is said over the rows there.
+  // Requirement level and Answer type keep their norm in the header's tooltip only: a row marks only where it differs.
   // D-297: most gates are Signet's suggestions, so the Gate column names a person only where one made the gate.
   const gateNorm = originCounts.signet > originCounts.person ? "Signet suggested" : undefined;
-  const norms = [...(varies.kind && norm.kind ? [{ column: "Type", usual: norm.kind }] : []), ...(gateNorm && gateCount > 0 ? [{ column: "Gate", usual: gateNorm }] : [])];
+  // D-332 E-21: one plain line at every width, saying only what the blank cells mean.
+  const norms = [
+    ...(varies.kind && norm.kind ? [{ column: "Type", usual: norm.kind, say: `Type is ${norm.kind} unless the row shows a different type` }] : []),
+    ...(gateNorm && gateCount > 0 ? [{ column: "Gate", usual: gateNorm, say: "Each gate is a suggestion from Signet unless a person is named" }] : []),
+  ];
 
   return (
     <div data-page-bleed className="@container/page flex h-full min-h-0 flex-col">

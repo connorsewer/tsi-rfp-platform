@@ -1,3 +1,4 @@
+import { Tip } from "@/components/tsi/tip";
 import { ClipboardCheck } from "lucide-react";
 import { ContentEditor } from "@/components/library/detail/content-editor";
 import { ContentPanel, TrustChip } from "@/components/library/detail/panels";
@@ -99,6 +100,12 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               ) : (
                 <>
                   {total ? reviewCount(total, "toReview") : "Nothing to review"}
+                  {/* The rows leave Unreviewed unsaid (rule 7), so the count line says it once. */}
+                  {view === "all" && queue.counts.first > 0 && (
+                    <Tip plain text="A row with no mark has not been reviewed yet.">
+                      <span>{` · ${fmt(queue.counts.first)} not reviewed yet`}</span>
+                    </Tip>
+                  )}
                 </>
               )}
               {owner && (
@@ -128,14 +135,13 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                 title={<EntryTitle title={r.title} />}
                 titleAttr={r.title}
                 titleClassName="line-clamp-2"
-                meta={
-                  <>
-                    {r.trust === "review_needed" ? "In review" : r.trust === "stale" ? "Stale" : "Unreviewed"}
-                    {r.used ? ` · ${fmt(r.used)} used` : ""}
-                    {r.heavy ? " · on the used-3x list" : ""}
-                    {queue.evidence.has(r.id) ? ` · sent in ${countGrouped(queue.evidence.get(r.id)!.bids, "bid")}` : ""}
-                  </>
-                }
+                // Rule 7: most of the queue is unreviewed, which the count line says once; a row marks only In review and Stale.
+                meta={[
+                  r.trust === "review_needed" ? "In review" : r.trust === "stale" ? "Stale" : null,
+                  r.used ? `${fmt(r.used)} used` : null,
+                  r.heavy ? "on the used-3x list" : null,
+                  queue.evidence.has(r.id) ? `sent in ${countGrouped(queue.evidence.get(r.id)!.bids, "bid")}` : null,
+                ].filter(Boolean).join(" · ") || undefined}
               />
             </li>
           ))}

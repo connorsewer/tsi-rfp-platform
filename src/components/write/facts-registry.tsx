@@ -110,6 +110,8 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
   const proofs = (Object.keys(PROOF_WORD) as ProofKind[]).filter((k) => count(k) > 0);
   const most = [...proofs].sort((a, b) => count(b) - count(a))[0];
   const norm = most === "verified" || most === "external_safe" ? most : null;
+  // The norm line names the marks a row can show instead ("unless the row says Needs verification").
+  const otherProofs = new Intl.ListFormat("en", { type: "disjunction" }).format(proofs.filter((k) => k !== norm).map((k) => PROOF_WORD[k]));
   // Connor 14 Oct: an Owner column with nobody in it is not drawn; the count line already says how many have no owner.
   const owners = rows.some((r) => !r.superseded_by && r.steward.owner);
 
@@ -179,21 +181,23 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
       ) : (
       // On a phone each fact is a phone row (D-286): the fact, its value and source under it, and a Proof mark only on a row
       // that differs from the norm, which the caption over the rows says once.
-      <Table scroll="pane" fixed stack inset="page" frameClassName="border-t border-border" aria-label="Facts registry" norms={norm ? [{ column: "Proof", usual: PROOF_WORD[norm] }] : undefined}>
+      <Table scroll="pane" fixed stack inset="page" frameClassName="border-t border-border" aria-label="Facts registry" norms={norm ? [{ column: "Proof", usual: PROOF_WORD[norm], say: otherProofs ? `Proof is ${PROOF_WORD[norm]} unless the row says ${otherProofs}` : undefined }] : undefined}>
         <TableHeader sticky>
           <TableRow>
-              <TableHead className="w-[240px] @max-2xl:w-auto">
+              {/* Wide enough for the longest name on one line; the cap keeps a long one to two lines. */}
+              <TableHead className="w-[18rem] @max-2xl:w-auto">
                 Fact
               </TableHead>
-              {/* The column a person scans by gets the width; Proof is a narrow fixed one. */}
+              {/* The column a person scans by gets the rest of the width; Proof is a narrow fixed one. */}
               <TableHead hide="2xl" className="w-auto">
                 Value
               </TableHead>
               <TableHead hide="4xl" className="w-[28%]">
                 Source
               </TableHead>
-              {/* The verdict is the last thing a narrow pane drops. Wide enough for its longest chip, "Needs verification". */}
-              <TableHead className="w-[13.5rem]" norm={norm ? PROOF_WORD[norm] : undefined}>
+              {/* The verdict is the last thing a narrow pane drops. As wide as its longest chip, "Needs verification", and no wider:
+                  most rows leave it blank (the norm line over the rows says why). */}
+              <TableHead className="w-[12rem]" norm={norm ? PROOF_WORD[norm] : undefined}>
                 Proof
               </TableHead>
               {owners && (
