@@ -13,7 +13,7 @@ import { FormField } from "@/components/tsi/form-field";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -22,6 +22,9 @@ import { FormError } from "@/components/tsi/form-error";
 import { stageGuideFor } from "@/lib/tour/hints";
 import { tourHref } from "@/lib/tour/steps";
 import { RfpDetailsDialog } from "./details-dialog";
+import { ExportItems, type ExportOffer } from "./export-menu";
+import { shown } from "@/lib/shell/shown";
+import { cn } from "@/lib/utils";
 
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 
@@ -43,6 +46,32 @@ export interface RfpRemoval {
 export type RfpDetailsEdit = Pick<React.ComponentProps<typeof RfpDetailsDialog>, "values" | "lines" | "entities" | "roster" | "save">;
 
 /**
+ * D-332: what the header folds into this menu when its row has no room. The menu reads what the header is hiding when
+ * it opens, so it lists exactly that: on a phone the full name, tier and line of business, an unconfirmed deadline,
+ * The RFP and Export; below 1024 px of pane (@5xl) The RFP and Export.
+ */
+export interface HeaderFold {
+  /** "White glove · TSI Canada", or null when there is nothing to say. */
+  facts: string | null;
+  /** Where an unconfirmed deadline is confirmed (Fields), or null once it is confirmed. */
+  confirmHref: string | null;
+  /** Export's offer, or null where the header shows no Export. */
+  exportOffer: ExportOffer | null;
+}
+
+type Folded = { facts: boolean; rfp: boolean; exports: boolean };
+
+/** What the header is hiding right now, read off the header itself so the menu and the header never disagree. */
+function foldedNow(): Folded {
+  const head = document.querySelector('[data-tour="rfp-header"]');
+  const hidden = (sel: string) => {
+    const el = head?.querySelector(sel);
+    return !!el && !shown(el);
+  };
+  return { facts: hidden("[data-rfp-facts]"), rfp: hidden("[data-rfp-link]"), exports: hidden("[data-export]") };
+}
+
+/**
  * Close, Reopen and a super admin's Download archive and Delete, one click from the RFP header instead of
  * three levels down in the details dialog. Shown only to people whose act will work.
  *
@@ -60,7 +89,10 @@ export function RfpMoreMenu({
   details,
   assign = false,
   guide = true,
+  fold,
 }: {
+  /** D-332: what the header folds in here when it has no room. */
+  fold?: HeaderFold;
   rfpId: string;
   rfpName: string;
   details?: RfpDetailsEdit | null;
@@ -88,6 +120,7 @@ export function RfpMoreMenu({
   const [why, setWhy] = useState<string>("withdrawn");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [folded, setFolded] = useState<Folded>({ facts: false, rfp: false, exports: false });
 
   const run = (fd: FormData, done?: () => void) => {
     if (!close) return;
@@ -111,19 +144,50 @@ export function RfpMoreMenu({
   const stage = guide ? stageGuideFor(pathname) : null;
   const stageHref = stage && tourHref({ chapter: stage.chapter, step: stage.step, rfpId });
   const lifecycle = canClose || canReopen || changeOutcome || !!remove;
-  if (!lifecycle && !stageHref && !assign && !details) return null;
+  const own = lifecycle || !!stageHref || assign || !!details;
+  if (!own && !fold) return null;
+  const facts = !!fold && folded.facts;
+  const rfpItem = !!fold && folded.rfp;
+  const top = facts || rfpItem;
+  const offer = folded.exports ? (fold?.exportOffer ?? null) : null;
+  const exports = !!offer;
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger aria-label="More for this RFP" render={<Button variant="ghost" size="icon-sm" className="shrink-0 text-muted-foreground data-popup-open:bg-surface-hover" />}>
+      <DropdownMenu onOpenChange={(o) => o && setFolded(foldedNow())}>
+        {/* With nothing of its own, it shows only where the header folds something in (below @5xl, the pane The RFP leaves). */}
+        <DropdownMenuTrigger aria-label="More for this RFP" render={<Button variant="ghost" size="icon-sm" className={cn("shrink-0 text-muted-foreground data-popup-open:bg-surface-hover", !own && "@5xl:hidden")} />}>
           <Ellipsis aria-hidden />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-auto min-w-44">
+        <DropdownMenuContent align="start" className="w-auto max-w-[min(22rem,calc(100vw-2rem))] min-w-44">
+          {top && (
+            <DropdownMenuGroup>
+              {/* The first line is the group's name, so a screen reader reads it on the way in: the full name the header clamps, then tier and line of business. */}
+              {facts && (
+                <DropdownMenuLabel className="flex flex-col gap-0.5">
+                  <span className="text-foreground">{rfpName}</span>
+                  {fold?.facts && <span>{fold.facts}</span>}
+                </DropdownMenuLabel>
+              )}
+              {facts && fold?.confirmHref && <DropdownMenuItem render={<Link href={fold.confirmHref} />}>Deadline not confirmed. Confirm it on Fields</DropdownMenuItem>}
+              {rfpItem && <DropdownMenuItem render={<Link href="?rfp=1" scroll={false} />}>The RFP</DropdownMenuItem>}
+            </DropdownMenuGroup>
+          )}
+          {top && (stageHref || assign || details) && <DropdownMenuSeparator />}
           {stageHref && <DropdownMenuItem render={<Link href={stageHref} />}>How this stage works</DropdownMenuItem>}
           {assign && <DropdownMenuItem render={<Link href="?assign=1" scroll={false} />}>Change deal owner, lead or writer</DropdownMenuItem>}
           {details && <DropdownMenuItem onClick={() => setEditing(true)}>Edit RFP details…</DropdownMenuItem>}
-          {lifecycle && (stageHref || assign || details) && <DropdownMenuSeparator />}
+          {offer && (
+            <>
+              {(top || stageHref || assign || details) && <DropdownMenuSeparator />}
+              {/* No menu inside a menu: Export's items as one headed group. */}
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Export</DropdownMenuLabel>
+                <ExportItems rfpId={rfpId} {...offer} separate={false} />
+              </DropdownMenuGroup>
+            </>
+          )}
+          {lifecycle && (top || stageHref || assign || details || exports) && <DropdownMenuSeparator />}
           {canClose && (
             <DropdownMenuItem
               onClick={() => {

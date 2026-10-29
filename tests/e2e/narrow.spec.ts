@@ -241,7 +241,7 @@ test("the RFP frame holds still across a stage's views", async ({ browser }) => 
   }
 });
 
-// D-290, D-294: the header is the name and its chips on one row, the deadline in words with both clocks on hover, and no
+// D-290, D-294, D-332: the header is the name, then its chips on a second row, the deadline in words with both clocks on hover, and no
 // facts line. Once the work scrolls the header tucks away at every width and the top bar's crumb takes the RFP's name.
 test("the RFP header tucks away and the top bar takes its name", async ({ browser }) => {
   for (const viewport of [{ width: 1024, height: 768 }, { width: 1280, height: 900 }, { width: 600, height: 800 }, { width: 390, height: 844 }]) {
@@ -259,6 +259,9 @@ test("the RFP header tucks away and the top bar takes its name", async ({ browse
 
     // Below 576px the header stays and the name scrolls away with the work; from 576px it folds.
     if (viewport.width < 576) {
+      // D-332: on a phone the name may take two lines, and the top bar still takes it over once both have scrolled away.
+      const lines = await title.evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)));
+      expect(lines, `the name takes two lines at most at ${viewport.width}`).toBeLessThanOrEqual(2);
       await title.hover();
       await page.mouse.wheel(0, 600);
     }
