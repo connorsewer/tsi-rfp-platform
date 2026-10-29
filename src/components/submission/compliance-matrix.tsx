@@ -89,7 +89,7 @@ export function ComplianceMatrix({
           </button>
         )}
       </details>
-      <a href={downloadHref} className={cn(LINK_ALONE, "absolute top-2 right-0 text-meta pointer-coarse:after:hidden")}>
+      <a href={downloadHref} aria-label="Download the Excel file of mandatory requirements" className={cn(LINK_ALONE, "absolute top-2 right-0 text-meta pointer-coarse:after:hidden")}>
         Excel file
       </a>
     </div>

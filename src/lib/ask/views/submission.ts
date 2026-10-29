@@ -8,7 +8,10 @@ import { linesOf } from "./lines";
 /** Readiness lines that name the buyer's forms and files. */
 const NAMES_BUYER_FILES = new Set(["required_artifacts", "pricing_form", "signed_forms"]);
 
-/** Submit › Checklist: readiness, the list of mandatory requirements (D-030, D-332), the authorization and the receipt. This app never submits. */
+/**
+ * Submit › Checklist: readiness, the list of mandatory requirements (D-030, D-332), the authorization and the receipt. This app never submits.
+ * `compliance_matrix` is a deprecated alias of `mandatory_requirements` with the same data, kept for agent reads (AGENT_ACCESS) written before D-332.
+ */
 export const submissionView = defineView({
   route: "/rfps/[rfp_id]/submission",
   title: "Checklist",
@@ -28,14 +31,17 @@ export const submissionView = defineView({
     const { qa, authorization: a, receipt: r, outcome } = p;
     // A form the matrix lists isn't a requirement, so its name stays the buyer's.
     const lines = linesOf(db, p.matrix.rows.map((m) => m.id));
+    const mandatory_requirements = {
+      met: p.matrix.met,
+      rows: p.matrix.rows.map((m) => ({ id: m.id, ref: m.ref, requirement: lines.line(m.id, m.requirement), type: m.type, where: m.where, limit: m.limit, state: m.state, note: m.note })),
+      placements_suggested: Object.values(p.placements.suggested).map((s) => ({ requirement_id: s.requirement_id, where: s.where, probability: s.probability ?? null })),
+      placements_running: p.placements.running,
+    };
     return {
       readiness: { met: p.met, of: p.counted.length, blocking_unmet: p.unmet.length, checks: p.checklist.map(check) },
-      mandatory_requirements: {
-        met: p.matrix.met,
-        rows: p.matrix.rows.map((m) => ({ id: m.id, ref: m.ref, requirement: lines.line(m.id, m.requirement), type: m.type, where: m.where, limit: m.limit, state: m.state, note: m.note })),
-        placements_suggested: Object.values(p.placements.suggested).map((s) => ({ requirement_id: s.requirement_id, where: s.where, probability: s.probability ?? null })),
-        placements_running: p.placements.running,
-      },
+      mandatory_requirements,
+      // Deprecated alias of mandatory_requirements (D-332), the same data under its old name, so agent reads written before the rename keep working.
+      compliance_matrix: mandatory_requirements,
       final_qa: { state: qa.state, signed_off_by: qa.state === "signed_off" ? name(qa.signed_off_by) : null, signed_off_at: qa.state === "signed_off" ? qa.signed_off_at : null },
       // D-151: the Submit checks under Readiness, until the submission is authorized, each by the key and stage that confirm it.
       submit_checks:
