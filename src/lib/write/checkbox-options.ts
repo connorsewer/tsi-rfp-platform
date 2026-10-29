@@ -51,8 +51,14 @@ function read(words: string): Read | null {
   const boxes = [...text.matchAll(BOX)].map((m) => ({ at: m.index, end: m.index + m[0].length, box: m[0] }));
   if (!boxes.length) return null;
   const before = text.slice(0, boxes[0].at).replace(/\s+$/, "");
-  // Nothing but a clause end before the first box: each box comes before its option ("Check one: ☐ Yes ☐ No").
-  const boxFirst = before === "" || STOP.test(before.slice(-1)) || before.endsWith(")");
+  const after = text.slice(boxes.at(-1)!.end).replace(/^\s+/, "");
+  const lastWords = clean(after.slice(0, after.search(STOP) < 0 ? after.length : after.search(STOP)));
+  const between = boxes.slice(1).map((b, i) => clean(text.slice(boxes[i].end, b.at)).split(" ").length);
+  const most = between.length ? Math.max(...between) : 3;
+  // Each box comes before its option ("Check one: ☐ Yes ☐ No") when only a clause end comes before the
+  // first box, or when words come after the last box and they are as short as the options between boxes
+  // ("Do you agree to Attachment B ☐ Yes ☐ No"). Otherwise each box comes after its option ("All ☐ None ☐").
+  const boxFirst = before === "" || STOP.test(before.slice(-1)) || before.endsWith(")") || (/^\p{L}|^\d/u.test(after) && fits(lastWords) && lastWords.split(" ").length <= most);
   const options: string[] = [];
   for (let i = 0; i < boxes.length; i++) {
     let words: string;
@@ -68,11 +74,14 @@ function read(words: string): Read | null {
     }
     options.push(clean(words));
   }
-  // "Do you comply Yes ☐ No ☐": the first option is as long as the longest of the rest, not the whole run-in sentence.
-  if (!boxFirst && options.length > 1) {
-    const most = Math.max(...options.slice(1).map((o) => o.split(" ").length));
-    const first = options[0].split(" ");
-    if (first.length > most * 2) options[0] = first.slice(-most).join(" ");
+  // The end option is as long as the longest of the rest, not a run-in sentence: "Do you comply Yes ☐ No ☐",
+  // "☐ Yes ☐ No If no, please explain below".
+  if (options.length > 1) {
+    const end = boxFirst ? options.length - 1 : 0;
+    const rest = options.filter((_, i) => i !== end).map((o) => o.split(" ").length);
+    const longest = Math.max(...rest);
+    const words = options[end].split(" ");
+    if (words.length > longest * 2) options[end] = (boxFirst ? words.slice(0, longest) : words.slice(-longest)).join(" ");
   }
   if (!options.every(fits)) return null;
   const seen = new Set(options.map((o) => o.toLowerCase()));

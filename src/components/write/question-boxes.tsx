@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
 import { LINK_ALONE } from "@/components/tsi/text-link";
@@ -21,59 +21,56 @@ const LONG = 40;
  */
 export function QuestionBoxes({ rfpId, requirementId, boxes, canWrite, mark }: { rfpId: string; requirementId: string; boxes: Boxes; canWrite: boolean; mark: Mark }) {
   const router = useRouter();
-  const [pending, start] = useTransition();
-  // The marks as pressed, ahead of the page's next read.
+  // The marks as pressed, ahead of the page's next read; the ref is the latest set, so a second press
+  // before the first save returns builds on the first.
   const [marked, setMarked] = useState(boxes.marked);
+  const [gone, setGone] = useState(boxes.gone);
+  const latest = useRef({ marked: boxes.marked, gone: boxes.gone });
+  // Saves go one after another, so the last press is the last word.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const legend = useId();
   if (!boxes.options.length && !boxes.gone.length) return null;
 
-  const save = (next: string[], said: string, before: string[]) =>
-    start(async () => {
-      const keep = [...next, ...boxes.gone];
-      setMarked(next);
-      const r = await mark(rfpId, requirementId, keep);
+  const apply = (next: { marked: string[]; gone: string[] }) => {
+    latest.current = next;
+    setMarked(next.marked);
+    setGone(next.gone);
+  };
+  const save = (next: { marked: string[]; gone: string[] }, before: { marked: string[]; gone: string[] }, said: string | null, undo: () => void) => {
+    apply(next);
+    queue.current = queue.current.then(async () => {
+      const r = await mark(rfpId, requirementId, [...next.marked, ...next.gone]);
       if (!r.ok) {
-        setMarked(before);
+        apply(before);
         toast.error(r.message);
         return;
       }
-      toast(said, {
-        action: {
-          label: "Undo",
-          onClick: () =>
-            void mark(rfpId, requirementId, [...before, ...boxes.gone]).then((u) => {
-              if (!u.ok) return void toast.error(u.message);
-              setMarked(before);
-              router.refresh();
-            }),
-        },
-      });
+      if (said) toast(said, { action: { label: "Undo", onClick: undo } });
       router.refresh();
     });
-
-  const toggle = (option: string, on: boolean) => {
-    const before = marked;
-    const next = boxes.options.filter((o) => (o === option ? on : before.includes(o)));
-    save(next, on ? `Marked “${option}”` : `Unmarked “${option}”`, before);
   };
 
-  const clearGone = () =>
-    !pending &&
-    start(async () => {
-      const r = await mark(rfpId, requirementId, marked);
-      if (!r.ok) return void toast.error(r.message);
-      toast(r.message);
-      router.refresh();
-    });
+  // Undo takes back this one press, and keeps any box marked after it.
+  const toggle = (option: string, on: boolean, said = true) => {
+    const before = latest.current;
+    const next = { marked: boxes.options.filter((o) => (o === option ? on : before.marked.includes(o))), gone: before.gone };
+    save(next, before, said ? (on ? `Marked “${option}”` : `Unmarked “${option}”`) : null, () => toggle(option, !on, false));
+  };
 
-  const gone = boxes.gone.length > 0 && (
+  const clearGone = (cleared = latest.current.gone, said = true) => {
+    const before = latest.current;
+    const next = { marked: before.marked, gone: said ? before.gone.filter((g) => !cleared.includes(g)) : [...before.gone, ...cleared] };
+    save(next, before, said ? `Cleared ${cleared.map((g) => `“${g}”`).join(", ")}` : null, () => clearGone(cleared, false));
+  };
+
+  const goneLine = gone.length > 0 && (
     <p className="text-table text-pretty text-attention">
-      {boxes.gone.length === 1 ? `A marked box is no longer in the question’s words: “${boxes.gone[0]}”.` : `Marked boxes are no longer in the question’s words: ${boxes.gone.map((g) => `“${g}”`).join(", ")}.`}
+      {gone.length === 1 ? `A marked box is no longer in the question’s words: “${gone[0]}”.` : `Marked boxes are no longer in the question’s words: ${gone.map((g) => `“${g}”`).join(", ")}.`}
       {canWrite && (
         <>
           {" "}
-          <button type="button" onClick={clearGone} className={LINK_ALONE}>
-            Clear {boxes.gone.length === 1 ? "it" : "them"}
+          <button type="button" onClick={() => clearGone()} className={LINK_ALONE}>
+            Clear {gone.length === 1 ? "it" : "them"}
           </button>
         </>
       )}
@@ -87,7 +84,7 @@ export function QuestionBoxes({ rfpId, requirementId, boxes, canWrite, mark }: {
           <span className="text-muted-foreground">Boxes TSI marks: </span>
           {marked.length ? marked.join(", ") : "No box marked"}
         </p>
-        {gone}
+        {goneLine}
       </div>
     );
 
@@ -107,7 +104,7 @@ export function QuestionBoxes({ rfpId, requirementId, boxes, canWrite, mark }: {
           ))}
         </fieldset>
       )}
-      {gone}
+      {goneLine}
     </div>
   );
 }

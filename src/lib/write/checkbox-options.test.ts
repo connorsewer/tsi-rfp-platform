@@ -20,6 +20,15 @@ describe("checkboxOptions", () => {
   it("keeps only the option, not a run-in sentence, before the first box", () => {
     expect(checkboxOptions("Do you comply with section four Yes ☐ No ☐")).toEqual(["Yes", "No"]);
   });
+  it("reads boxes-first wording with no clause end before the first box", () => {
+    expect(checkboxOptions("Do you agree to all terms and conditions in Attachment B \u2610 Yes \u2610 No")).toEqual(["Yes", "No"]);
+    expect(withChoice("Do you agree to all terms and conditions in Attachment B \u2610 Yes \u2610 No", ["Yes"])).toBe("Do you agree to all terms and conditions in Attachment B \u2612 Yes \u2610 No");
+    // Words after the last box that are longer than the options are the next sentence, not an option.
+    expect(checkboxOptions("All \u2610 None \u2610 Some \u2610 If none, explain below.")).toEqual(["All", "None", "Some"]);
+  });
+  it("keeps only the option, not the sentence after it, at the last box", () => {
+    expect(checkboxOptions("Bonded? \u2610 Yes \u2610 No If no, please explain below")).toEqual(["Yes", "No"]);
+  });
   it("finds none when the words hold no boxes or a box has no word", () => {
     expect(checkboxOptions("Describe your process.")).toEqual([]);
     expect(checkboxOptions("Yes ☐ ☐")).toEqual([]);

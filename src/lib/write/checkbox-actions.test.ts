@@ -1,9 +1,12 @@
+import { execFileSync } from "node:child_process";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import { requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { exportApprovedDocx } from "@/lib/export/docx";
 import { proposalBody } from "@/lib/export/proposal/build";
+import { appWords } from "@/lib/export/word-extras";
 import { answerDetail } from "./answers";
 import { markOptions } from "./checkbox-actions";
 import { documentOf } from "./document";
@@ -66,5 +69,21 @@ describe("marking a Checkbox question's boxes (D-333)", () => {
     expect(doc.some((b) => "question" in b && b.question === marked)).toBe(true);
     const body = proposalBody(s.db, s.rfp_id, "latest");
     expect(body.some((b) => b.kind === "question" && b.text === marked)).toBe(true);
+  });
+
+  it("makes a new Word file after a box is marked, never the one from before", async () => {
+    const s = setup();
+    const xml = (file: string) => execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+    expect(xml(await exportApprovedDocx(s.db, s.rfp_id, "joanna.c", { reuse: true }))).not.toContain("\u2612");
+    s.mark(["None"]);
+    expect(xml(await exportApprovedDocx(s.db, s.rfp_id, "joanna.c", { reuse: true }))).toContain("None \u2612");
+  });
+
+  it("knows a marked question line in a working copy that comes back is the app's, not a person's", () => {
+    const s = setup();
+    s.mark(["Some"]);
+    const rfp = s.db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, s.rfp_id)).get()!;
+    const ours = appWords(s.db, rfp);
+    expect(ours(`17a \u00b7 ${OREGON.replace(/Some \u2610/, "Some \u2612")}`)).toBe(true);
   });
 });
