@@ -7,6 +7,7 @@ import { TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
 import { NodeSelection, Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
+import { Slice } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PmNode } from "@tiptap/pm/model";
 import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, Undo2 } from "lucide-react";
@@ -319,8 +320,8 @@ function Tool({ editor, label, keys, active, onRun, children }: { editor: Editor
 
 /**
  * D-276. The style of the paragraph the cursor is in, as Word names a style: Body text, Heading 1 to
- * 3 (D-334) or Lead, each with the Word style it prints in. The headings say they stay out of the
- * Table of Contents, so a writer can use them inside an answer. A list line is body text in a list:
+ * 3 (D-334) or Lead, each with the Word style it prints in. A line under them says the headings stay
+ * out of the table of contents, so a writer can use them inside an answer. A list line is body text in a list:
  * inside a list the headings are offered but cannot be picked, and say why.
  */
 function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: ParagraphStyleId; inList: boolean; alt: string }) {
@@ -344,7 +345,7 @@ function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: 
         {label}
         <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-auto max-w-80 min-w-56" finalFocus={() => {
+      <DropdownMenuContent align="start" className="w-auto min-w-56" finalFocus={() => {
           const back = !picked.current;
           picked.current = false;
           return back;
@@ -354,12 +355,13 @@ function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: 
             <DropdownMenuRadioItem key={p.id} value={p.id} closeOnClick disabled={inList && p.id !== "body"} className="items-start py-1.5">
               <span className="flex flex-col">
                 <span className={cn(p.id === "h1" && "text-body font-semibold", (p.id === "h2" || p.id === "h3") && "font-semibold", p.id === "lead" && "text-body")}>{p.label}</span>
-                <span className="text-meta text-muted-foreground">{inList && p.id !== "body" ? "Not in a list: end the list first" : p.id.startsWith("h") ? `${p.wordName} in Word. Not in the Table of Contents.` : `${p.wordName} in Word`}</span>
+                <span className="text-meta text-muted-foreground">{inList && p.id !== "body" ? "Not in a list: end the list first" : p.id === "lead" ? `First line, a little larger. ${p.wordName} in Word` : `${p.wordName} in Word`}</span>
               </span>
               <DropdownMenuShortcut className="mr-5 self-center">{`${alt}${i}`}</DropdownMenuShortcut>
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
+        <p className="border-t border-divider px-2 pt-1.5 pb-1 text-meta text-muted-foreground">Headings stay out of the table of contents.</p>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -556,6 +558,9 @@ export function RichTextEditor({
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {
+      // D-334: two or more pasted paragraphs keep the last one its own line; left open, it would join the
+      // words after the cursor. One pasted paragraph (a phrase copied from Word) still goes in the line.
+      transformPasted: (slice) => (slice.content.childCount > 1 && slice.openEnd > 0 ? new Slice(slice.content, slice.openStart, 0) : slice),
       attributes: {
         ...(id ? { id } : {}),
         role: "textbox",
