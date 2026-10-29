@@ -7,6 +7,7 @@ import { Tip } from "@/components/tsi/tip";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PLACE_HUE } from "@/lib/design/identity";
+import { CardDownload } from "./export";
 
 /**
  * The pieces every Insights view is built from: one strip of headline figures, titled
@@ -71,12 +72,34 @@ export function Tile({
  * so the card never keeps a blank chart's height or a note about a chart that isn't there. `table`:
  * the body is a table that runs to the card's edges (Table inset="card"), under the note.
  */
-export function ChartCard({ title, note, legend, empty, table = false, children, className }: { title: string; note?: string; legend?: React.ReactNode; empty?: string | false; table?: boolean; children?: React.ReactNode; className?: string }) {
+export function ChartCard({
+  title,
+  note,
+  legend,
+  empty,
+  table = false,
+  download,
+  children,
+  className,
+}: {
+  title: string;
+  note?: string;
+  legend?: React.ReactNode;
+  empty?: string | false;
+  table?: boolean;
+  /** D-327: the card's rows as an Excel sheet, by its key in lib/insights/export.ts. */
+  download?: { view: string; card: string };
+  children?: React.ReactNode;
+  className?: string;
+}) {
   return (
     <Card
       id={`chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
       title={title}
       meta={empty ? undefined : legend}
+      actions={download && <CardDownload view={download.view} card={download.card} title={title} empty={!!empty} />}
+      // On a phone a long title wraps in its own column and Download stays at the end of the band; a legend needs the wrap.
+      oneRow={!!download && !legend}
       className={className}
       bodyClassName={empty ? "px-4" : table ? "flex min-w-0 flex-col" : "flex min-w-0 flex-col gap-4 p-4"}
     >

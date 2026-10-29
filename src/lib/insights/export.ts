@@ -1,0 +1,327 @@
+import ExcelJS from "exceljs";
+import { and } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { countedOutcomes, latestOutcomes } from "@/lib/outcomes/signals";
+import { peopleNames } from "@/lib/people/roster";
+import { notDuplicate } from "@/lib/rfp/duplicates";
+import { label } from "@/lib/rfp/labels";
+import { rfpShortName } from "@/lib/rfp/short-name";
+import { notPractice } from "@/lib/tour/practice-scope";
+import { dataToFix } from "./data-fix";
+import { leadershipInsights } from "./leadership";
+import { libraryInsights } from "./library";
+import { teamInsights } from "./team";
+
+/**
+ * Insights as Excel (D-327). Each card on a view is one sheet: the numbers the card draws, with a line on how
+ * they were counted. The summary workbook is every card of a view plus a "How each number is counted" sheet;
+ * a card's Download is its one sheet; "Every RFP" is one row per RFP the numbers are built from. Read-only.
+ */
+
+export const EXPORT_VIEWS = ["leadership", "library", "team", "fix"] as const;
+export type ExportView = (typeof EXPORT_VIEWS)[number];
+
+type Kind = "text" | "number" | "usd" | "percent" | "date";
+export interface Column {
+  header: string;
+  kind?: Kind;
+  width?: number;
+}
+export type Cell = string | number | null;
+
+export interface Sheet {
+  /** Stable, used in the Download link: the card's key, not its title. */
+  key: string;
+  title: string;
+  /** How the numbers on this sheet were counted, in one or two plain sentences. */
+  how: string;
+  columns: Column[];
+  rows: Cell[][];
+}
+
+const VIEW_WORDS: Record<ExportView, string> = { leadership: "Leadership", library: "Library", team: "Team", fix: "Data to fix" };
+
+const rate = (won: number, lost: number) => (won + lost > 0 ? won / (won + lost) : null);
+const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : null);
+
+/** The cards of one view as sheets, in the order the page shows them. */
+export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] {
+  if (view === "leadership") {
+    const d = leadershipInsights(db, now);
+    return [
+      {
+        key: "headline",
+        title: "Headline numbers",
+        how: "The tiles at the top of Leadership. Values are estimated totals where one is recorded; Valued says how many RFPs carry one.",
+        columns: [{ header: "Number" }, { header: "Value", kind: "number" }, { header: "Estimated value", kind: "usd" }, { header: "Valued", kind: "number" }],
+        rows: [
+          ["Live RFPs", d.live.count, d.live.value_usd, d.live.valued],
+          ["Due in 30 days", d.due_30, null, null],
+          ["Late", d.late_30, null, null],
+          ["At risk in 30 days", d.at_risk_30, null, null],
+          ["Bids won", d.win.won, null, null],
+          ["Bids lost", d.win.lost, null, null],
+          ["Results waiting on the CRM", d.win.unsettled, null, null],
+          ["Median days from intake to submission", d.cycle.median_days, null, d.cycle.submitted],
+        ],
+      },
+      {
+        key: "stages",
+        title: "Where the open RFPs are",
+        how: "Open RFPs by stage. Practice RFPs and duplicates are left out.",
+        columns: [{ header: "Stage" }, { header: "RFPs", kind: "number" }, { header: "Estimated value", kind: "usd" }, { header: "Valued", kind: "number" }],
+        rows: d.stages.map((s) => [s.label, s.count, s.value_usd, s.valued]),
+      },
+      {
+        key: "quarters",
+        title: "Wins and losses by quarter",
+        how: "The latest result per RFP, by the quarter of its deadline. The win rate is won over won plus lost.",
+        columns: [{ header: "Quarter" }, { header: "Won", kind: "number" }, { header: "Lost", kind: "number" }, { header: "Win rate", kind: "percent" }],
+        rows: d.quarters.map((q) => [q.label, q.won, q.lost, rate(q.won, q.lost)]),
+      },
+      {
+        key: "funnel",
+        title: "From received to won",
+        how: "Every RFP from arrival to award. Pursued leaves out passed and cancelled RFPs; Won is over decided bids, not every bid sent.",
+        columns: [{ header: "Step" }, { header: "RFPs", kind: "number" }, { header: "Estimated value", kind: "usd" }, { header: "Valued", kind: "number" }],
+        rows: [
+          ...d.funnel.steps.map((s): Cell[] => [s.label, s.count, s.value_usd, s.valued]),
+          ["Sent, waiting for a result", d.funnel.awaiting.count, d.funnel.awaiting.value_usd, null],
+          ["Sent more than 90 days ago, no result", d.funnel.awaiting.over_90_days, null, null],
+        ],
+      },
+      {
+        key: "pass-reasons",
+        title: "Why bids are passed",
+        how: "Passed RFPs, by the reason recorded with the decision.",
+        columns: [{ header: "Reason" }, { header: "RFPs", kind: "number" }],
+        rows: d.funnel.pass_reasons.map((p) => [p.reason, p.count]),
+      },
+      {
+        key: "due",
+        title: "Due in the next 30 days",
+        how: "Open RFPs due in the next 30 days, and any already late. Answers approved counts the latest version of each answer.",
+        columns: [{ header: "RFP", width: 40 }, { header: "Deadline", kind: "date" }, { header: "Days left", kind: "number" }, { header: "Stage" }, { header: "Answers approved", kind: "number" }, { header: "Answers", kind: "number" }, { header: "Schedule" }],
+        rows: d.due.map((r) => [r.short_name, day(r.submission_deadline), r.days, label(r.lifecycle_state), r.approved, r.answers, r.schedule ? { red: "At risk", amber: "Watch", green: "On track" }[r.schedule] : null]),
+      },
+    ];
+  }
+  if (view === "team") {
+    const d = teamInsights(db, now);
+    return [
+      {
+        key: "headline",
+        title: "Headline numbers",
+        how: "The tiles at the top of Team.",
+        columns: [{ header: "Number" }, { header: "Value", kind: "number" }],
+        rows: [
+          ["Open tasks", d.open_tasks],
+          ["Overdue tasks", d.overdue_tasks],
+          ["Expert questions waiting", d.sme_waiting],
+          ["Days the oldest question has waited", d.oldest_wait_days],
+          ["Median days for an expert to reply", d.reply_median_days],
+          ["Expert questions answered", d.answered],
+          ["Reviews waiting", d.reviews_waiting],
+        ],
+      },
+      {
+        key: "bids",
+        title: "Bids by analyst",
+        how: "Live bids each person writes (the lead when no writer is named), and bids they sent in the last 12 months.",
+        columns: [{ header: "Person", width: 28 }, { header: "Live bids", kind: "number" }, { header: "Due in 14 days", kind: "number" }, { header: "Sent in 12 months", kind: "number" }],
+        rows: d.bids.map((b) => [b.name, b.live, b.due_soon, b.submitted_12m]),
+      },
+      {
+        key: "work",
+        title: "Open work by function",
+        how: "Tasks, expert questions and reviews waiting, by function, and who holds them.",
+        columns: [{ header: "Function" }, { header: "Tasks", kind: "number" }, { header: "Expert questions", kind: "number" }, { header: "Reviews", kind: "number" }, { header: "Total", kind: "number" }, { header: "Held by", width: 40 }],
+        rows: d.work.map((w) => [w.fn, w.counts.tasks, w.counts.sme, w.counts.reviews, w.total, w.people.join(", ")]),
+      },
+      {
+        key: "replies",
+        title: "Expert reply time by function",
+        how: "Median days from sending an expert question to its answer.",
+        columns: [{ header: "Function" }, { header: "Median days", kind: "number" }, { header: "Answered", kind: "number" }],
+        rows: d.replies.map((r) => [r.fn, r.median_days, r.answered]),
+      },
+    ];
+  }
+  if (view === "library") {
+    const d = libraryInsights(db, now);
+    return [
+      {
+        key: "headline",
+        title: "Headline numbers",
+        how: "The tiles at the top of Library.",
+        columns: [{ header: "Number" }, { header: "Value", kind: "number" }],
+        rows: [
+          ["Library entries", d.health.total],
+          ["Approved", d.health.approved],
+          ["With an owner", d.health.owned],
+          ["Review overdue", d.overdue],
+          ["With a review date", d.with_due],
+          ["In use and decided", d.reviewed.done],
+          ["In use", d.reviewed.total],
+          ["Checked since Monday", d.reviewed.this_week],
+        ],
+      },
+      {
+        key: "topics",
+        title: "Trust by topic",
+        how: "Usable entries per topic. Stale and set-aside entries are left out.",
+        columns: [{ header: "Topic" }, { header: "Approved", kind: "number" }, { header: "In review", kind: "number" }, { header: "Not reviewed", kind: "number" }, { header: "Total", kind: "number" }],
+        rows: d.topics.map((t) => [t.topic === "none" ? "No topic" : t.topic === "_other" ? "Other topics" : t.topic, t.counts.approved, t.counts.review, t.counts.unreviewed, t.total]),
+      },
+      {
+        key: "reviews-due",
+        title: "Reviews coming due",
+        how: "Approved entries by the month their review date falls in.",
+        columns: [{ header: "Month" }, { header: "Entries", kind: "number" }],
+        rows: d.due.map((m) => [m.label, m.count]),
+      },
+      {
+        key: "most-used",
+        title: "Most used answers",
+        how: "How often each entry has gone out, in Responsive and in bids sent since.",
+        columns: [{ header: "Entry", width: 48 }, { header: "Topic" }, { header: "Trust" }, { header: "Times used", kind: "number" }],
+        rows: d.most_used.map((u) => [u.title, u.topic, label(u.trust_status), u.usage_count]),
+      },
+      {
+        key: "gaps",
+        title: "Questions the library couldn't answer",
+        how: "Questions drafting found no usable source for, or a reviewer sent back for one, by subject area.",
+        columns: [{ header: "Subject area" }, { header: "Questions", kind: "number" }, { header: "Covered by" }],
+        rows: d.gaps.map((g) => [g.domain ?? "No subject area", g.count, g.covered_by]),
+      },
+    ];
+  }
+  const d = dataToFix(db, now);
+  return d.groups.map((g) => ({
+    key: g.key,
+    title: g.title,
+    how: g.why,
+    columns: [{ header: "RFP", width: 40 }, { header: "Deadline", kind: "date" }, { header: "Days ago", kind: "number" }, { header: "Deal owner", width: 24 }],
+    rows: g.rows.map((r) => [r.rfp, day(r.due), r.days_past, r.owner]),
+  }));
+}
+
+/** One row per RFP the numbers are built from: every RFP but practice ones and duplicates. */
+export function everyRfpSheet(db: Db): Sheet {
+  const rfps = db.select().from(rfp_opportunities).where(and(notPractice(rfp_opportunities.rfp_id), notDuplicate(rfp_opportunities.rfp_id))).all();
+  const names = peopleNames(db);
+  const latest = latestOutcomes(db);
+  const counted = countedOutcomes(db);
+  const name = (id: string | null | undefined) => (id ? (names.get(id) ?? id) : null);
+  return {
+    key: "rfps",
+    title: "Every RFP",
+    how: "Every RFP the Insights numbers are built from. Practice RFPs and duplicates are left out. The win rate counts a result only when Signet and the CRM agree.",
+    columns: [
+      { header: "RFP", width: 40 },
+      { header: "Issuer", width: 28 },
+      { header: "Stage" },
+      { header: "Deadline", kind: "date" },
+      { header: "Deal owner", width: 22 },
+      { header: "Writers", width: 26 },
+      { header: "Lead", width: 22 },
+      { header: "Estimated value", kind: "usd" },
+      { header: "Result" },
+      { header: "Counted in win rate" },
+    ],
+    rows: rfps
+      .map((r): Cell[] => {
+        const o = latest.get(r.rfp_id)?.final_outcome;
+        return [
+          rfpShortName(r),
+          r.issuer_name,
+          label(r.lifecycle_state),
+          day(r.submission_deadline),
+          name(r.opportunity_owner_id),
+          r.proposal_writer_ids.map((id) => name(id)).join(", ") || null,
+          name(r.rfp_lead_id),
+          typeof r.estimated_total_value_usd === "number" ? r.estimated_total_value_usd : null,
+          o && o !== "unknown" ? label(o) : null,
+          counted.has(r.rfp_id) ? "Yes" : "No",
+        ];
+      })
+      .sort((a, b) => String(b[3] ?? "").localeCompare(String(a[3] ?? ""))),
+  };
+}
+
+const FORMAT: Partial<Record<Kind, string>> = { usd: '"$"#,##0', percent: "0%", number: "#,##0" };
+
+/** Excel allows 31 characters and none of []:*?/\ in a sheet name; names must also differ. */
+function sheetName(title: string, taken: Set<string>): string {
+  const base = title.replace(/[[\]:*?/\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 31);
+  let name = base;
+  for (let i = 2; taken.has(name.toLowerCase()); i++) name = `${base.slice(0, 31 - String(i).length - 1)} ${i}`;
+  taken.add(name.toLowerCase());
+  return name;
+}
+
+/** The first row of every sheet: what was read, when, and when the CRM last synced, so a copy says how old it is. */
+export function readLine(view: string, now: Date, crmAt: string | null): string {
+  const ct = (d: Date) => `${new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", dateStyle: "medium", timeStyle: "short" }).format(d)} CT`;
+  return [`Signet Insights · ${view}`, `Read ${ct(now)}`, crmAt ? `CRM synced ${ct(new Date(crmAt))}` : null].filter(Boolean).join(" · ");
+}
+
+function addSheet(wb: ExcelJS.Workbook, s: Sheet, taken: Set<string>, first: string) {
+  const ws = wb.addWorksheet(sheetName(s.title, taken));
+  ws.columns = s.columns.map((c) => ({ width: c.width ?? (c.kind && c.kind !== "text" ? 16 : 30), style: FORMAT[c.kind ?? "text"] ? { numFmt: FORMAT[c.kind ?? "text"] } : {} }));
+  ws.addRow([first]).font = { italic: true };
+  ws.addRow(s.columns.map((c) => c.header)).font = { bold: true };
+  ws.views = [{ state: "frozen", ySplit: 2 }];
+  for (const r of s.rows) ws.addRow(r);
+  if (s.rows.length === 0) ws.addRow(["Nothing to show."]);
+}
+
+export interface WorkbookFor {
+  view: ExportView;
+  /** When the CRM last synced, for the first row; null before the first sync. */
+  crmAt: string | null;
+  /** "summary": every card and how each was counted; "rows": every RFP; else one card's key. */
+  part: "summary" | "rows" | string;
+}
+
+/** The workbook and its file name, or null when the card named is not on the view. */
+export async function insightsWorkbook(db: Db, want: WorkbookFor, now = new Date()): Promise<{ buffer: Buffer; name: string } | null> {
+  const stamp = now.toISOString().slice(0, 10);
+  const view = VIEW_WORDS[want.view];
+  let sheets: Sheet[];
+  let name: string;
+  if (want.part === "rows") {
+    sheets = [everyRfpSheet(db)];
+    name = `Signet Insights - Every RFP - ${stamp}.xlsx`;
+  } else {
+    const all = viewSheets(db, want.view, now);
+    if (want.part === "summary") {
+      sheets = all;
+      name = `Signet Insights - ${view} - ${stamp}.xlsx`;
+    } else {
+      const one = all.find((s) => s.key === want.part);
+      if (!one) return null;
+      sheets = [one];
+      name = `Signet Insights - ${view} - ${one.title} - ${stamp}.xlsx`;
+    }
+  }
+  const wb = new ExcelJS.Workbook();
+  wb.created = now;
+  const taken = new Set<string>();
+  const first = readLine(want.part === "rows" ? "Every RFP" : view, now, want.crmAt);
+  for (const s of sheets) addSheet(wb, s, taken, first);
+  addSheet(
+    wb,
+    {
+      key: "how",
+      title: "How each number is counted",
+      how: "",
+      columns: [{ header: "Sheet", width: 34 }, { header: "How it is counted", width: 100 }],
+      rows: sheets.map((s): Cell[] => [s.title, s.how]),
+    },
+    taken,
+    first,
+  );
+  return { buffer: Buffer.from(await wb.xlsx.writeBuffer()), name: name.replace(/[\\/:*?"<>|]+/g, " ") };
+}
