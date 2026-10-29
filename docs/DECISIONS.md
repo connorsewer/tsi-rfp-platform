@@ -293,6 +293,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-332 | 2026-10-29 | Design check-in batch. Pick 1: late and due, one way: one late mark, one set of words, one due-soon window, one rule for whether an expert question still counts | here | Amends D-288 |
 | D-332 | 2026-10-29 | Design check-in batch. Pick 2: the compliance matrix has one home, its switch on Draft; the Submit list is called "Mandatory requirements" | here | Amends D-298, D-030 |
 | D-332 | 2026-10-29 | Design check-in batch. Pick 3: Requirements rows take two lines, and the place most rows go is said once | here | Amends D-243 |
+| D-332 | 2026-10-29 | Design check-in batch. Pick 5: the RFP header is two rows at every width, the full name on the first | here | Amends D-285, D-289 |
 | D-335 | 2026-10-29 | A page left open across a deploy says to reload, and keeps what was typed | here | Follows D-107 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -2050,3 +2051,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **The error screen stays a fallback** for a missing script file or a reply from a deploy mid-swap, with "Signet was updated" and "Reload the page. If you were saving a change, make it again."
 - **Ask.** No Ask way by design: reloading is the browser's act. Ask's send is a route (`/api/ask`), which the new build answers, so it is not held; any act Ask's cards run as a server action is held like any other.
 - `src/components/shell/update-notice.tsx`, `src/lib/shell/build-id.ts`, `src/app/api/build/route.ts`, `src/lib/log/stale-build.ts`, `tests/e2e/update-notice.spec.ts`.
+
+## D-332 · 2026-10-29 · Design check-in batch. Pick 5: the RFP header in two rows
+- **Why.** The 10-29 design check-in (W-19, E-20, X-20): at 1280 the name shared its row with the chips and was cut at three words ("Saskatchewan Government Insu…"), while Your next step still took a row of its own. At 400 the header was 150 px over four rows. Connor approved the pick (29 Oct).
+- **The rule.** Row 1 is the RFP's name, up to 2 lines then "…" (the full name in `title` and the accessible name). Row 2 is the deadline chip, "not confirmed", tier, line of business and Your next step (D-289's chip is in the facts row, under the name), then The RFP, More and Export at the right. 90 px at 1280 and 1024.
+- **Folds.** Where the pane is narrower than @5xl (1024 px), The RFP and Export move into More; Export is a headed group there (no menu inside a menu), with the same item names, so it is one press deeper on purpose and has one home at every width. On a phone (narrower than @xl) More sits beside the name; its first line is the full name with tier and line of business, then "Deadline not confirmed. Confirm it on Fields" while it is, The RFP and the Export group. The menu reads what the header hides when it opens. Amends D-285: the name takes 2 lines on a phone, and the top bar still takes it over once the page scrolls (D-294).
+- More keeps its accessible name "More for this RFP" (help ways and the tour name it). More, Your next step and "not confirmed" answer a 44 px press on touch; the deadline chip is not pressable.
+- **Ask.** Ask reads the RFP's facts, not the header's layout: not a key mover. No new act: no Ask way by design.
+- `src/components/rfp/{rfp-header,rfp-more-menu,export-menu,your-move-chip}.tsx`, `docs/ui/pages/charters.md`, `tests/e2e/{phone-rows,narrow}.spec.ts`.

@@ -164,7 +164,7 @@ export function RfpMoreMenu({
               {/* The first line is the group's name, so a screen reader reads it on the way in: the full name the header clamps, then tier and line of business. */}
               {facts && (
                 <DropdownMenuLabel className="flex flex-col gap-0.5">
-                  <span className="font-medium text-foreground">{rfpName}</span>
+                  <span className="text-foreground">{rfpName}</span>
                   {fold?.facts && <span>{fold.facts}</span>}
                 </DropdownMenuLabel>
               )}
