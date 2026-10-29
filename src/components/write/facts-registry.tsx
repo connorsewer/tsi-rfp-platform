@@ -177,7 +177,9 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
       {proposed ? (
         <FactProposals proposals={proposals} people={people} />
       ) : (
-      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Facts registry">
+      // On a phone each fact is a phone row (D-286): the fact, its value and source under it, and a Proof mark only on a row
+      // that differs from the norm, which the caption over the rows says once.
+      <Table scroll="pane" fixed stack inset="page" frameClassName="border-t border-border" aria-label="Facts registry" norms={norm ? [{ column: "Proof", usual: PROOF_WORD[norm] }] : undefined}>
         <TableHeader sticky>
           <TableRow>
               <TableHead className="w-[240px] @max-2xl:w-auto">
@@ -190,8 +192,8 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
               <TableHead hide="4xl" className="w-[28%]">
                 Source
               </TableHead>
-              {/* The verdict is the last thing a narrow pane drops. */}
-              <TableHead className="w-[176px]" norm={norm ? PROOF_WORD[norm] : undefined}>
+              {/* The verdict is the last thing a narrow pane drops. Wide enough for its longest chip, "Needs verification". */}
+              <TableHead className="w-[13.5rem]" norm={norm ? PROOF_WORD[norm] : undefined}>
                 Proof
               </TableHead>
               {owners && (
@@ -225,13 +227,15 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
               const on = r.fact_id === cursor || p.ev === `fact:${r.fact_id}`;
               return (
                 <TableRow key={r.fact_id} data-row={r.fact_id} selected={on} onOpen={() => openFact(r.fact_id)}>
-                  <TableRowHead top className="max-w-0">
-                    <span className="block truncate" title={r.label}>
+                  <TableRowHead top stack="lead" className="max-w-0">
+                    {/* A long name takes two lines rather than lose its end (on a phone, as many as it needs). */}
+                    <span className="line-clamp-2 block max-sm:line-clamp-none" title={r.label}>
                       {r.label}
                     </span>
-                    {/* Below 2xl the Value column steps aside, so the number moves under the name. */}
-                    <span className={cn("hidden truncate tabular-nums @max-2xl:block", r.superseded_by && "text-muted-foreground")} title={r.value_text}>
+                    {/* Below 2xl the Value column steps aside, so the number moves under the name; on a phone it wraps whole. */}
+                    <span className={cn("hidden truncate tabular-nums @max-2xl:block max-sm:whitespace-normal", r.superseded_by && "text-muted-foreground")} title={r.value_text}>
                       {r.value_text}
+                      {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
                     </span>
                     {/* Below 4xl the Source column steps aside too: its word and note stay as a quiet line. */}
                     <span className="hidden items-baseline gap-2 text-meta text-muted-foreground @max-4xl:flex">
@@ -281,7 +285,8 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
                       )
                     )}
                   </TableCell>
-                  <TableCell top>
+                  {/* A norm row's blank keeps its word for a screen reader and takes no line on a phone. */}
+                  <TableCell top stack="meta" className="max-sm:has-[[data-slot=table-norm]]:mt-0">
                     <ProofCell row={r} norm={norm} />
                   </TableCell>
                   {owners && <TableCell top hide="3xl" className="max-w-0">{!r.superseded_by && <OwnerCell steward={r.steward} />}</TableCell>}

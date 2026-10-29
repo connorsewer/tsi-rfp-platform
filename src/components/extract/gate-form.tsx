@@ -115,11 +115,11 @@ export function GateForm({
     >
       {current !== "unresolved" && (
         <p className="text-table text-muted-foreground">
-          Recorded now: <span className="font-semibold text-foreground">{encode("gate_disposition", current).label.toLowerCase()}</span>. A new disposition goes on the record beside it.
+          Recorded now: <span className="font-semibold text-foreground">{encode("gate_disposition", current).label.toLowerCase()}</span>. A new decision goes on the record beside it.
         </p>
       )}
       <fieldset>
-        <legend className="mb-1.5 text-table">Disposition</legend>
+        <legend className="mb-1.5 text-table">Decision</legend>
         <div className="grid grid-cols-2 gap-1.5 @xl:grid-cols-3">
           {GATE_FINAL_DISPOSITION.map((d) => {
             const e = encode("gate_disposition", d);

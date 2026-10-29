@@ -6,15 +6,17 @@ import { toast } from "sonner";
 import { draftOneAnswer } from "@/app/rfps/[rfp_id]/drafting/actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
+import { LINK_QUIET, TextLink } from "@/components/tsi/text-link";
 
 /**
  * Writer view W2: an empty answer on the Document offers its start in place, with the cost on
  * the button. Drafting from the library runs here; writing it yourself or asking an expert opens
  * the question on Answers, where those sheets live. Change 11: at rest it is one quiet "Start this
  * answer" link, so 82 empty answers don't print 82 prices; the press opens the start, cost and all.
+ * The link is drawn in ink so the drafted answers stay the strongest shape on a mostly empty sheet;
+ * its accessible name adds the row's number, so a screen reader's list of them isn't one name repeated.
  */
-export function AnswerStart({ rfpId, requirementId, cost, declined, held, heldWords = false, heldList = false, answersHref }: { rfpId: string; requirementId: string; cost: string | null; declined: string | null; held?: string | null; heldWords?: boolean; heldList?: boolean; answersHref: string }) {
+export function AnswerStart({ rfpId, requirementId, label, cost, declined, held, heldWords = false, heldList = false, answersHref }: { rfpId: string; requirementId: string; label?: string; cost: string | null; declined: string | null; held?: string | null; heldWords?: boolean; heldList?: boolean; answersHref: string }) {
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -43,7 +45,7 @@ export function AnswerStart({ rfpId, requirementId, cost, declined, held, heldWo
   if (!declined && !open)
     return (
       <p className="text-table">
-        <button type="button" onClick={() => setOpen(true)} className={LINK_ALONE}>
+        <button type="button" onClick={() => setOpen(true)} aria-label={label ? `Start this answer ${label}` : undefined} className={LINK_QUIET}>
           Start this answer
         </button>
       </p>
@@ -64,3 +66,4 @@ export function AnswerStart({ rfpId, requirementId, cost, declined, held, heldWo
     </div>
   );
 }
+

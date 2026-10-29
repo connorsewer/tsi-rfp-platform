@@ -22,7 +22,7 @@ const DUE_OPTIONS = [
 
 /**
  * D-210. Correct a required form: its name, when it is due and, for "Only if", the case. A form the
- * sort took for a repeat of this one is listed under it, each with "List on its own".
+ * sort took for a repeat of this one is listed under it, each with "List separately".
  */
 export function FormEdit({
   name,
@@ -106,7 +106,7 @@ export function FormEdit({
                     <li key={m.id} className="flex items-center justify-between gap-3 border-b border-border py-1 last:border-0">
                       <span className="min-w-0 text-pretty">{m.name}</span>
                       <Button type="button" size="xs" variant="ghost" disabled={pending} onClick={() => run(() => separate(m.id), true)}>
-                        List on its own
+                        List separately
                       </Button>
                     </li>
                   ))}

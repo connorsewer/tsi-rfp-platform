@@ -76,6 +76,8 @@ const STACKED = {
   meta: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-meta max-sm:text-muted-foreground",
   pick: "max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:block max-sm:pr-3! max-sm:pt-0.5!",
   drop: "max-sm:hidden",
+  // A full-width row (a group heading, an opened note, the empty line) keeps the phone's whole width, not a shrunk table's.
+  full: "max-sm:block max-sm:w-full",
 } as const
 
 export type TableStack = "lead" | "body" | "meta" | "pick"
@@ -347,8 +349,11 @@ function TableRowHead({
   className,
   hide,
   top = false,
+  stack,
   ...props
-}: React.ComponentProps<"th"> & CellProps & { top?: boolean }) {
+}: React.ComponentProps<"th"> & CellProps & { top?: boolean; /** As `TableCell stack`; in a stacked table a row head with none is the row's lead, so it never drops. */ stack?: TableStack }) {
+  const stacked = React.useContext(Stacked)
+  const place = stack ?? (stacked ? "lead" : undefined)
   return (
     <th
       data-slot="table-row-head"
@@ -358,8 +363,10 @@ function TableRowHead({
         "h-(--row-h) border-b border-border px-(--cell-px) py-1.5 text-left font-normal",
         top ? "align-top" : "align-middle",
         hide && HIDE[hide],
+        stacked && [STACKED.cell, !place || (place === "pick" && !stacked.picking) ? STACKED.drop : STACKED[place]],
         className
       )}
+      data-stack={stacked && place ? place : undefined}
       {...props}
     />
   )
@@ -377,9 +384,10 @@ function TableFullRow({
   children: React.ReactNode
 }) {
   const shown = React.useContext(ColumnsShown)
+  const stacked = React.useContext(Stacked)
   return (
-    <tr data-slot="table-full-row">
-      <td colSpan={shown ?? colSpan} className={cn(CELL, "h-(--row-h) border-b border-border px-(--cell-px) py-1.5", className)}>
+    <tr data-slot="table-full-row" className={cn(stacked && STACKED.full)}>
+      <td colSpan={shown ?? colSpan} className={cn(CELL, "h-(--row-h) border-b border-border px-(--cell-px) py-1.5", stacked && STACKED.full, className)}>
         {children}
       </td>
     </tr>
@@ -401,9 +409,10 @@ function TableGroupRow({
   children: React.ReactNode
 }) {
   const shown = React.useContext(ColumnsShown)
+  const stacked = React.useContext(Stacked)
   return (
-    <tr data-slot="table-group-row">
-      <th scope="colgroup" colSpan={shown ?? colSpan} className={cn("border-b border-border bg-surface px-(--cell-px) pt-4 pb-1.5 text-left text-meta font-semibold text-foreground", className)}>
+    <tr data-slot="table-group-row" className={cn(stacked && STACKED.full)}>
+      <th scope="colgroup" colSpan={shown ?? colSpan} className={cn("border-b border-border bg-surface px-(--cell-px) pt-4 pb-1.5 text-left text-meta font-semibold text-foreground", stacked && STACKED.full, className)}>
         {children}
       </th>
     </tr>

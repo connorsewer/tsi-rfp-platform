@@ -3,7 +3,7 @@ import { ClockAlert } from "lucide-react";
 import Link from "next/link";
 import { deadlineShort } from "@/lib/format/deadline";
 import { Meter } from "@/components/tsi/meter";
-import { LifecyclePill } from "@/components/rfp/lifecycle-pill";
+import { LifecyclePill, lifecycleWord } from "@/components/rfp/lifecycle-pill";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { DueRow, LeadershipInsights } from "@/lib/insights/leadership";
 import { PREVIOUS_LABEL, type Period } from "@/lib/insights/filter-words";
@@ -145,7 +145,7 @@ export function LeadershipView({ data: d, noResult = 0, period = "all" }: { data
 
 function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
   return (
-    // On a phone each RFP is a phone row (D-286): its name on its own line, the due words and schedule under it.
+    // On a phone each RFP is a phone row (D-286): its name on its own line, the due words, its state and answers, and schedule under it.
     <Table fixed stack inset="card" frameClassName="border-t border-divider" aria-label={label}>
       <TableHeader>
         <TableRow>
@@ -178,6 +178,11 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
                 {/* Late is said here once, whole: the Schedule cell stays empty for a late RFP. */}
                 <span className={cn("block text-meta whitespace-nowrap max-sm:inline max-sm:before:content-['_·_']", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
                   {dueWords(r.days)}
+                </span>
+                {/* When the State and Answers approved columns drop (the same widths), the row says them here, as one more line. */}
+                <span className="hidden text-meta text-muted-foreground @max-2xl:block">
+                  {r.lifecycle_state && <span className="after:content-['_·_'] @xl:after:content-none">{lifecycleWord(r.lifecycle_state)}</span>}
+                  <span className="@xl:hidden">{r.answers === 0 ? "No answers yet" : `${r.approved} of ${r.answers} answers approved`}</span>
                 </span>
               </TableCell>
               <TableCell hide="2xl">
