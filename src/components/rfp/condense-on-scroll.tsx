@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Once the work under the RFP header scrolls, the header folds to its name row, so
- * Draft shows answers instead of 250 px of frame. It opens again when that pane is back at the
+ * Draft shows answers instead of 250 px of frame. It opens again when every pane is back at the
  * top. Phones are left alone: there the whole frame scrolls and the header already scrolls away.
  * Folding only when the pane has room to spare keeps a short page from folding and unfolding as
  * its own height changes.
@@ -19,11 +19,18 @@ export function CondenseOnScroll({ className, children }: { className?: string; 
   useEffect(() => {
     const frame = ref.current?.parentElement;
     if (!frame) return;
+    // D-331: the panes scrolled down, each one. The header opens only once every one is back at the top: one pane back at
+    // the top while the detail or the page beside it is still scrolled would open it, push the list 56 px down between a
+    // press and its release, and lose the press.
+    const down = new Set<HTMLElement>();
     const onScroll = (e: Event) => {
       const el = e.target;
       if (!(el instanceof HTMLElement) || el === frame) return;
-      if (el.scrollTop <= 4) setCondensed(false);
-      else if (el.scrollTop > 32 && el.scrollHeight - el.clientHeight > 200) setCondensed(true);
+      if (el.scrollTop <= 4) down.delete(el);
+      else if (el.scrollTop > 32 && el.scrollHeight - el.clientHeight > 200) down.add(el);
+      // A pane that closed while scrolled (the detail) no longer holds the header folded.
+      for (const pane of down) if (!pane.isConnected) down.delete(pane);
+      setCondensed(down.size > 0);
     };
     frame.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => frame.removeEventListener("scroll", onScroll, { capture: true });
