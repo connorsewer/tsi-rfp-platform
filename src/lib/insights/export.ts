@@ -5,11 +5,17 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { countedOutcomes, latestOutcomes } from "@/lib/outcomes/signals";
 import { peopleNames } from "@/lib/people/roster";
 import { notDuplicate } from "@/lib/rfp/duplicates";
+import { topicLabel } from "@/lib/library/labels";
+import { libraryProgress } from "@/lib/library/progress";
+import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { label } from "@/lib/rfp/labels";
+import { SCHEDULE_WORD } from "@/lib/rfp/portfolio-views";
 import { rfpShortName } from "@/lib/rfp/short-name";
+import { dayInZone, readInstant, teamZone, zoneOr } from "@/lib/time/zone";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { dataToFix } from "./data-fix";
 import { leadershipInsights } from "./leadership";
+import { noResultCount } from "./no-result";
 import { libraryInsights } from "./library";
 import { teamInsights } from "./team";
 
@@ -43,7 +49,11 @@ export interface Sheet {
 const VIEW_WORDS: Record<ExportView, string> = { leadership: "Leadership", library: "Library", team: "Team", fix: "Data to fix" };
 
 const rate = (won: number, lost: number) => (won + lost > 0 ? won / (won + lost) : null);
-const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : null);
+/** A deadline's calendar day as the RFP's own clock reads it, as the screen shows it; a deadline with no zone is Eastern. */
+const day = (iso: string | null | undefined, zone?: string | null) => {
+  const at = readInstant(iso, zone);
+  return at ? dayInZone(at, zoneOr(zone)) : null;
+};
 
 /** The cards of one view as sheets, in the order the page shows them. */
 export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] {
@@ -53,17 +63,20 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
       {
         key: "headline",
         title: "Headline numbers",
-        how: "The tiles at the top of Leadership. Values are estimated totals where one is recorded; Valued says how many RFPs carry one.",
-        columns: [{ header: "Number" }, { header: "Value", kind: "number" }, { header: "Estimated value", kind: "usd" }, { header: "Valued", kind: "number" }],
+        how: "The tiles at the top of Leadership. Estimated value adds the values recorded; RFPs valued says how many RFPs carry one.",
+        columns: [{ header: "Number" }, { header: "Value", kind: "number" }, { header: "Estimated value", kind: "usd" }, { header: "RFPs valued", kind: "number" }],
         rows: [
           ["Live RFPs", d.live.count, d.live.value_usd, d.live.valued],
           ["Due in 30 days", d.due_30, null, null],
           ["Late", d.late_30, null, null],
           ["At risk in 30 days", d.at_risk_30, null, null],
+          ["Win rate (%)", d.win.rate === null ? null : Math.round(d.win.rate * 100), null, null],
           ["Bids won", d.win.won, null, null],
           ["Bids lost", d.win.lost, null, null],
           ["Results waiting on the CRM", d.win.unsettled, null, null],
-          ["Median days from intake to submission", d.cycle.median_days, null, d.cycle.submitted],
+          ["Bids with no result after 90 days", noResultCount(db, now), null, null],
+          ["Median days from intake to submission", d.cycle.median_days, null, null],
+          ["Submissions that median is over", d.cycle.submitted, null, null],
         ],
       },
       {
@@ -76,7 +89,7 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
       {
         key: "quarters",
         title: "Wins and losses by quarter",
-        how: "The latest result per RFP, by the quarter of its deadline. The win rate is won over won plus lost.",
+        how: "The latest result per RFP, by the quarter the result was confirmed in. The win rate is won over won plus lost.",
         columns: [{ header: "Quarter" }, { header: "Won", kind: "number" }, { header: "Lost", kind: "number" }, { header: "Win rate", kind: "percent" }],
         rows: d.quarters.map((q) => [q.label, q.won, q.lost, rate(q.won, q.lost)]),
       },
@@ -88,7 +101,7 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
         rows: [
           ...d.funnel.steps.map((s): Cell[] => [s.label, s.count, s.value_usd, s.valued]),
           ["Sent, waiting for a result", d.funnel.awaiting.count, d.funnel.awaiting.value_usd, null],
-          ["Sent more than 90 days ago, no result", d.funnel.awaiting.over_90_days, null, null],
+          ["Of those, due more than 90 days ago", d.funnel.awaiting.over_90_days, null, null],
         ],
       },
       {
@@ -100,10 +113,11 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
       },
       {
         key: "due",
-        title: "Due in the next 30 days",
+        title: d.late_30 > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days",
         how: "Open RFPs due in the next 30 days, and any already late. Answers approved counts the latest version of each answer.",
         columns: [{ header: "RFP", width: 40 }, { header: "Deadline", kind: "date" }, { header: "Days left", kind: "number" }, { header: "Stage" }, { header: "Answers approved", kind: "number" }, { header: "Answers", kind: "number" }, { header: "Schedule" }],
-        rows: d.due.map((r) => [r.short_name, day(r.submission_deadline), r.days, label(r.lifecycle_state), r.approved, r.answers, r.schedule ? { red: "At risk", amber: "Watch", green: "On track" }[r.schedule] : null]),
+                // A late row's schedule is left empty, as on screen: its deadline already says it is late.
+        rows: d.due.map((r) => [r.short_name, day(r.submission_deadline, r.submission_timezone), r.days, label(r.lifecycle_state), r.approved, r.answers, r.days >= 0 && r.schedule ? SCHEDULE_WORD[r.schedule] : null]),
       },
     ];
   }
@@ -150,21 +164,23 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
   }
   if (view === "library") {
     const d = libraryInsights(db, now);
+    // The tiles read the same figures the page hands its Library view.
+    const p = libraryReviewProgress(db);
+    const progress = libraryProgress(d.health);
     return [
       {
         key: "headline",
         title: "Headline numbers",
-        how: "The tiles at the top of Library.",
+        how: "The tiles at the top of Library. Approved is the share of entries that can be used without changes. Review overdue is empty until an approved entry has a review date.",
         columns: [{ header: "Number" }, { header: "Value", kind: "number" }],
         rows: [
           ["Library entries", d.health.total],
-          ["Approved", d.health.approved],
-          ["With an owner", d.health.owned],
-          ["Review overdue", d.overdue],
-          ["With a review date", d.with_due],
-          ["In use and decided", d.reviewed.done],
-          ["In use", d.reviewed.total],
-          ["Checked since Monday", d.reviewed.this_week],
+          [`Of the top ${p.top.size} entries, reviewed`, p.top.reviewed],
+          ["To review", p.toReview],
+          ["Approved (%)", progress.total ? Math.round((p.approved / progress.total) * 100) : null],
+          ["Can be used without changes", p.approved],
+          ["Review overdue", d.with_due ? d.overdue : null],
+          ["No owner", d.health.total - d.health.owned],
         ],
       },
       {
@@ -172,7 +188,7 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
         title: "Trust by topic",
         how: "Usable entries per topic. Stale and set-aside entries are left out.",
         columns: [{ header: "Topic" }, { header: "Approved", kind: "number" }, { header: "In review", kind: "number" }, { header: "Not reviewed", kind: "number" }, { header: "Total", kind: "number" }],
-        rows: d.topics.map((t) => [t.topic === "none" ? "No topic" : t.topic === "_other" ? "Other topics" : t.topic, t.counts.approved, t.counts.review, t.counts.unreviewed, t.total]),
+        rows: d.topics.map((t) => [t.topic === "_other" ? "Other topics" : topicLabel(t.topic), t.counts.approved, t.counts.review, t.counts.unreviewed, t.total]),
       },
       {
         key: "reviews-due",
@@ -186,14 +202,14 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
         title: "Most used answers",
         how: "How often each entry has gone out, in Responsive and in bids sent since.",
         columns: [{ header: "Entry", width: 48 }, { header: "Topic" }, { header: "Trust" }, { header: "Times used", kind: "number" }],
-        rows: d.most_used.map((u) => [u.title, u.topic, label(u.trust_status), u.usage_count]),
+        rows: d.most_used.map((u) => [u.title, u.topic ? topicLabel(u.topic) : null, label(u.trust_status), u.usage_count]),
       },
       {
         key: "gaps",
         title: "Questions the library couldn't answer",
         how: "Questions drafting found no usable source for, or a reviewer sent back for one, by subject area.",
         columns: [{ header: "Subject area" }, { header: "Questions", kind: "number" }, { header: "Covered by" }],
-        rows: d.gaps.map((g) => [g.domain ?? "No subject area", g.count, g.covered_by]),
+        rows: d.gaps.map((g) => [g.domain ? topicLabel(g.domain) : "No subject area", g.count, g.domain ? (g.covered_by ?? "Nobody covers it") : null]),
       },
     ];
   }
@@ -203,7 +219,7 @@ export function viewSheets(db: Db, view: ExportView, now = new Date()): Sheet[] 
     title: g.title,
     how: g.why,
     columns: [{ header: "RFP", width: 40 }, { header: "Deadline", kind: "date" }, { header: "Days ago", kind: "number" }, { header: "Deal owner", width: 24 }],
-    rows: g.rows.map((r) => [r.rfp, day(r.due), r.days_past, r.owner]),
+    rows: g.rows.map((r) => [r.rfp, day(r.due, r.due_zone), r.days_past, r.owner]),
   }));
 }
 
@@ -213,7 +229,8 @@ export function everyRfpSheet(db: Db): Sheet {
   const names = peopleNames(db);
   const latest = latestOutcomes(db);
   const counted = countedOutcomes(db);
-  const name = (id: string | null | undefined) => (id ? (names.get(id) ?? id) : null);
+  // A person no longer on the people list is said so, never shown as an id.
+  const name = (id: string | null | undefined) => (id ? (names.get(id) ?? "Not on the people list") : null);
   return {
     key: "rfps",
     title: "Every RFP",
@@ -237,7 +254,7 @@ export function everyRfpSheet(db: Db): Sheet {
           rfpShortName(r),
           r.issuer_name,
           label(r.lifecycle_state),
-          day(r.submission_deadline),
+          day(r.submission_deadline, r.submission_timezone),
           name(r.opportunity_owner_id),
           r.proposal_writer_ids.map((id) => name(id)).join(", ") || null,
           name(r.rfp_lead_id),
@@ -254,7 +271,8 @@ const FORMAT: Partial<Record<Kind, string>> = { usd: '"$"#,##0', percent: "0%", 
 
 /** Excel allows 31 characters and none of []:*?/\ in a sheet name; names must also differ. */
 function sheetName(title: string, taken: Set<string>): string {
-  const base = title.replace(/[[\]:*?/\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 31);
+  // Excel also refuses an apostrophe at either end; cut first, then trim, so a cut name never ends in a space.
+  const base = title.replace(/[[\]:*?/\\]/g, " ").replace(/\s+/g, " ").slice(0, 31).replace(/^[\s']+|[\s']+$/g, "");
   let name = base;
   for (let i = 2; taken.has(name.toLowerCase()); i++) name = `${base.slice(0, 31 - String(i).length - 1)} ${i}`;
   taken.add(name.toLowerCase());
@@ -263,8 +281,9 @@ function sheetName(title: string, taken: Set<string>): string {
 
 /** The first row of every sheet: what was read, when, and when the CRM last synced, so a copy says how old it is. */
 export function readLine(view: string, now: Date, crmAt: string | null): string {
-  const ct = (d: Date) => `${new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", dateStyle: "medium", timeStyle: "short" }).format(d)} CT`;
-  return [`Signet Insights · ${view}`, `Read ${ct(now)}`, crmAt ? `CRM synced ${ct(new Date(crmAt))}` : null].filter(Boolean).join(" · ");
+  // The team's clock (D-164), named, so a copy read elsewhere says which clock.
+  const at = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: teamZone(), month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(d);
+  return [`Signet Insights · ${view}`, `Read ${at(now)}`, crmAt ? `CRM synced ${at(new Date(crmAt))}` : null].filter(Boolean).join(" · ");
 }
 
 function addSheet(wb: ExcelJS.Workbook, s: Sheet, taken: Set<string>, first: string) {
@@ -287,7 +306,7 @@ export interface WorkbookFor {
 
 /** The workbook and its file name, or null when the card named is not on the view. */
 export async function insightsWorkbook(db: Db, want: WorkbookFor, now = new Date()): Promise<{ buffer: Buffer; name: string } | null> {
-  const stamp = now.toISOString().slice(0, 10);
+  const stamp = dayInZone(now, teamZone());
   const view = VIEW_WORDS[want.view];
   let sheets: Sheet[];
   let name: string;

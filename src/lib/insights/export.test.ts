@@ -64,7 +64,7 @@ describe("Insights export", () => {
     const wb = await read(file.buffer);
     expect(wb.worksheets.map((w) => w.name)).toEqual([...viewSheets(db, "team", NOW).map((s) => s.title), "How each number is counted"]);
     const first = wb.worksheets[0];
-    expect(first.getCell("A1").value).toBe("Signet Insights · Team · Read Oct 28, 2026, 1:00 PM CT · CRM synced Oct 28, 2026, 12:55 PM CT");
+    expect(first.getCell("A1").value).toBe("Signet Insights · Team · Read Oct 28, 2026, 1:00 PM CDT · CRM synced Oct 28, 2026, 12:55 PM CDT");
     expect(first.getRow(2).getCell(1).value).toBe("Number");
   });
 
@@ -76,7 +76,16 @@ describe("Insights export", () => {
     expect(await insightsWorkbook(db, { view: "leadership", part: "bids", crmAt: null }, NOW)).toBeNull();
   });
 
+  it("shows a deadline on the RFP's own clock, and the Library tiles as the page reads them", () => {
+    const db = seeded();
+    // 9 PM Central on 1 Nov is 02:00Z on 2 Nov: the sheet says 1 Nov, as the screen does.
+    db.insert(rfp_opportunities).values({ rfp_name: "Evening deadline", issuer_name: "Town", lifecycle_state: "drafting", submission_deadline: "2026-11-02T02:00:00Z", submission_timezone: "America/Chicago" }).run();
+    expect(everyRfpSheet(db).rows.find((r) => r[0] === "Evening deadline")![3]).toBe("2026-11-01");
+    const lib = viewSheets(db, "library", NOW).find((s) => s.key === "headline")!;
+    expect(lib.rows.map((r) => r[0])).toEqual(["Library entries", "Of the top 0 entries, reviewed", "To review", "Approved (%)", "Can be used without changes", "Review overdue", "No owner"]);
+  });
+
   it("leaves the CRM out of the first row before the CRM has synced", () => {
-    expect(readLine("Leadership", NOW, null)).toBe("Signet Insights · Leadership · Read Oct 28, 2026, 1:00 PM CT");
+    expect(readLine("Leadership", NOW, null)).toBe("Signet Insights · Leadership · Read Oct 28, 2026, 1:00 PM CDT");
   });
 });

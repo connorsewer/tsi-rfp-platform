@@ -97,9 +97,10 @@ export function ChartCard({
       id={`chart-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
       title={title}
       meta={empty ? undefined : legend}
-      actions={download && <CardDownload view={download.view} card={download.card} title={title} empty={!!empty} />}
+      // A card with nothing yet keeps its band plain: there is nothing to download.
+      actions={download && !empty && <CardDownload view={download.view} card={download.card} title={title} />}
       // On a phone a long title wraps in its own column and Download stays at the end of the band; a legend needs the wrap.
-      oneRow={!!download && !legend}
+      oneRow={!!download && !empty && !legend}
       className={className}
       bodyClassName={empty ? "px-4" : table ? "flex min-w-0 flex-col" : "flex min-w-0 flex-col gap-4 p-4"}
     >
