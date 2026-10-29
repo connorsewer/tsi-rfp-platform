@@ -1,3 +1,5 @@
+import { lateWords } from "@/lib/rfp/deadline-state";
+import { LateMark } from "@/components/tsi/deadline-chip";
 import { usdCompact } from "@/lib/format/money";
 import { ClockAlert } from "lucide-react";
 import Link from "next/link";
@@ -10,7 +12,6 @@ import { PREVIOUS_LABEL, type Period } from "@/lib/insights/filter-words";
 import { NO_RESULT_AFTER_DAYS } from "@/lib/insights/no-result";
 import { SCHEDULE_WORD } from "@/lib/rfp/portfolio-views";
 import { RISK_EXPLAIN } from "@/lib/shell/prioritize";
-import { cn } from "@/lib/utils";
 import { QuarterChart, StageChart } from "./charts";
 import { FunnelChart, PassReasons } from "./funnel";
 import { RECEDE, SERIES } from "./format";
@@ -22,7 +23,7 @@ import { Tip } from "@/components/tsi/tip";
  * answers a question leadership asks weekly, and a panel with nothing to show says so plainly.
  */
 /** "Late 6 days" (D-288's word, as the RFP header's chip says it), "Today", "In 3 days". */
-export const dueWords = (days: number) => (days < 0 ? `Late ${-days} ${days === -1 ? "day" : "days"}` : days === 0 ? "Today" : `In ${days} ${days === 1 ? "day" : "days"}`);
+export const dueWords = (days: number) => (days < 0 ? lateWords(days) : days === 0 ? "Today" : `In ${days} ${days === 1 ? "day" : "days"}`);
 
 /** D-327, Design MUST 2: "12 months before: 25%", or "none yet" when that period has nothing, never 0%. */
 export const before = (period: Period, v: string | null) => (period === "all" ? null : `${PREVIOUS_LABEL[period]}: ${v ?? "none yet"}`);
@@ -162,7 +163,7 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
       </TableHeader>
       <TableBody>
         {rows.map((r) => {
-          const late = r.days < 0;
+          const late = r.late;
           const schedule = r.schedule;
           return (
             <TableRow key={r.rfp_id}>
@@ -176,9 +177,11 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
                   {deadlineShort(r.submission_deadline, r.submission_timezone)}
                 </span>
                 {/* Late is said here once, whole: the Schedule cell stays empty for a late RFP. */}
-                <span className={cn("block text-meta whitespace-nowrap max-sm:inline max-sm:before:content-['_·_']", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
-                  {dueWords(r.days)}
-                </span>
+                {late ? (
+                  <span className="mt-0.5 block max-sm:mt-0 max-sm:ml-1 max-sm:inline-block"><LateMark size="sm" words={lateWords(Math.min(r.days, 0))} /></span>
+                ) : (
+                  <span className="block text-meta whitespace-nowrap text-muted-foreground max-sm:inline max-sm:before:content-['_·_']">{dueWords(r.days)}</span>
+                )}
                 {/* When the State and Answers approved columns drop (the same widths), the row says them here, as one more line. */}
                 <span className="hidden text-meta text-muted-foreground @max-2xl:block">
                   {r.lifecycle_state && <span className="after:content-['_·_'] @xl:after:content-none">{lifecycleWord(r.lifecycle_state)}</span>}

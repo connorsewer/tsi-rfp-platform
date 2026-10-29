@@ -356,7 +356,7 @@ describe("openActs", () => {
     expect(acts.some((a) => a.rfpName === "Closed")).toBe(false);
   });
 
-  it("groups by due date: overdue and today, the next seven days, later, no date, waiting", () => {
+  it("groups by due date: late and today, the next seven days, later, no date, waiting", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);
     const group = (kind: string) => acts.find((a) => a.kind === kind)!.group;
@@ -366,7 +366,7 @@ describe("openActs", () => {
     expect(group("review_answers")).toBe("later");
     expect(group("attest_package")).toBe("anytime");
     expect(group("waiting_sme")).toBe("waiting");
-    expect(acts.find((a) => a.kind === "record_decision")!.dueText).toBe("Overdue");
+    expect(acts.find((a) => a.kind === "record_decision")!.dueText).toBe("Late 2 days");
     expect(acts.find((a) => a.kind === "assign_owner")!.dueText).toBe("Today");
   });
 
@@ -398,7 +398,7 @@ describe("openActs", () => {
   });
 
   it("breaks a due-date tie by the printed priority, not by kind", () => {
-    const base = { objectLabel: "", rfpId: null, rfpName: null, dueLabel: null, evidenceSummary: "", href: "", formKind: "link", stage: "", dueText: "", dueNow: false, group: "this_week", dueAt: at(2) } as const;
+    const base = { objectLabel: "", rfpId: null, rfpName: null, dueLabel: null, evidenceSummary: "", href: "", formKind: "link", stage: "", dueText: "", dueNow: false, late: false, group: "this_week", dueAt: at(2) } as const;
     const content: Act = { ...base, id: "a", kind: "library_review", title: "a", priority: "content" };
     const gate: Act = { ...base, id: "b", kind: "decide_gates", title: "b", priority: "critical_gate" };
     const deadline: Act = { ...base, id: "c", kind: "record_receipt", title: "c", priority: "deadline_risk" };

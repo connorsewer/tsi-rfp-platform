@@ -444,7 +444,7 @@ export function checkAddendum(
     moved.length ? `${moved.length === 1 ? "one date" : `${moved.length} dates`} moved` : "",
     sent ? `${sent} ${sent === 1 ? "answer" : "answers"} sent back for another look` : "",
     added ? `${added} ${added === 1 ? "question" : "questions"} added` : "",
-    reopened ? `${reopened} ${reopened === 1 ? "instruction" : "instructions"} reopened in the compliance matrix` : "",
+    reopened ? `${reopened} ${reopened === 1 ? "instruction" : "instructions"} reopened on the list of mandatory requirements` : "",
   ].filter(Boolean);
   return { ok: true, message: `${impact.name} checked${parts.length ? `: ${parts.join(", ")}` : ""}.` };
 }

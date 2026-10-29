@@ -9,6 +9,6 @@ describe("leadSub (the Overview lead's sub-line)", () => {
 
   it("says an act's own date, and past due as Late", () => {
     expect(leadSub({ when: "Fri, Sep 25", detail: "no owner yet" })).toBe("Fri, Sep 25 · no owner yet");
-    expect(leadSub({ when: "Overdue", detail: null })).toBe("Late");
+    expect(leadSub({ when: "Late 7 days", detail: "SGI RFP 26-26 · due Oct 22" })).toBe("Late 7 days · SGI RFP 26-26 · due Oct 22");
   });
 });

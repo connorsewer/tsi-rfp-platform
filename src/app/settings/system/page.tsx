@@ -407,7 +407,7 @@ export default async function SystemSettingsPage() {
           title="Email"
           summary={summary.email}
           open={needs.email}
-          description={`Whether the app emails people the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is overdue. ${email.owner ? `${email.owner.name} owns this` : "It has no owner yet"}; a super admin can change it too.`}
+          description={`Whether the app emails people the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is late. ${email.owner ? `${email.owner.name} owns this` : "It has no owner yet"}; a super admin can change it too.`}
         >
           <ul>
             <SettingRow label="Email to people">

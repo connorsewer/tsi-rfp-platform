@@ -5,7 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
-import { LINK_ALONE } from "@/components/tsi/text-link";
+import { LINK_QUIET } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 import { FormField } from "@/components/tsi/form-field";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -101,14 +101,14 @@ export function AwayControl({
           </Button>
         </>
       ) : (
-        // Rule 7: an act every row repeats is one quiet text link; the rows that differ (away) carry the weight.
+        // Rule 7: an act every row repeats is one quiet link (ink, underlined, blue on hover), so the person's name stays the row's one blue link (P-23).
         <button
           type="button"
           onClick={() => setEditing(true)}
           aria-label={`Mark ${name} away`}
           className={cn(
-            LINK_ALONE,
-            "px-2.5 whitespace-nowrap text-muted-foreground",
+            LINK_QUIET,
+            "px-2.5 whitespace-nowrap",
           )}
         >
           Mark away

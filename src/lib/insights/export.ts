@@ -134,7 +134,7 @@ export function viewSheets(db: Db, view: ExportView, now = new Date(), f: Insigh
         columns: [{ header: "Number" }, { header: "Value", kind: "number" }],
         rows: [
           ["Open tasks", d.open_tasks],
-          ["Overdue tasks", d.overdue_tasks],
+          ["Late tasks", d.overdue_tasks],
           ["Expert questions waiting", d.sme_waiting],
           ["Days the oldest question has waited", d.oldest_wait_days],
           ["Median days for an expert to reply", d.reply_median_days],

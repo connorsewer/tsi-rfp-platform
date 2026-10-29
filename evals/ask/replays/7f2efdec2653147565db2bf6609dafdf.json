@@ -1,0 +1,73 @@
+{
+ "key": "7f2efdec2653147565db2bf6609dafdf",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b28cba1f085dde8006ae3608a6ae887d2a1c416196a65bd71",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b28cba1f085dde8006ae3608a6ae887d2a1c416196a65bd71",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b28cba1f085dde8006ae3608a6ae887d2a1c416196a65bd71",
+   "delta": "The authorization card is ready. Fill in the work limit and any other required details, then press it to authorize work on Denver Health RFP No. 1190 AR Outsourcing before the pursue decision. Nothing has been authorized yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b28cba1f085dde8006ae3608a6ae887d2a1c416196a65bd71",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b28cba1f085dde8006ae3608a6ae887d2a1c416196a65bd71",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7649,
+     "noCache": 3,
+     "cacheRead": 7448,
+     "cacheWrite": 198
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7649,
+     "input_tokens_details": {
+      "cache_write_tokens": 198,
+      "cached_tokens": 7448
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7731
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b28cba1f085dde8006ae36089103087d282e503f9df864d94",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

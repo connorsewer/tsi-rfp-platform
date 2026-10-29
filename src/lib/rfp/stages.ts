@@ -57,7 +57,7 @@ export const STAGES: Stage[] = [
       { path: "drafting/registry", label: "Facts registry" },
       // D-177: the whole package in Nikki's branded template, from the day drafting starts.
       { path: "drafting/proposal", label: "Proposal" },
-      // D-298: the compliance matrix, once Triage switches it on.
+      // D-298: the compliance matrix, once it is switched on (Draft › Compliance matrix, D-332).
       { path: "drafting/matrix", label: "Compliance matrix", only: "matrix" },
     ],
   },

@@ -1,0 +1,73 @@
+{
+ "key": "d1cc269687e7d1e0e4c5767ed4ae725a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01285510e0036af8006ae35e1c3a5887d282e69e85bd6a5115",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01285510e0036af8006ae35e1c3a5887d282e69e85bd6a5115",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01285510e0036af8006ae35e1c3a5887d282e69e85bd6a5115",
+   "delta": "The link code was removed before I could read it, so I cannot confirm which link you mean. The RFP records one review link: a **completed** question review for Xena Patel. [[/rfps/⟨id:1⟩/review]]\n\nThe recorded question asks whether TSI can commit to 99.99% monthly availability. Xena’s reply says TSI does **not** commit to a monthly uptime figure in contracts. [[⟨id:4⟩]]\n\nUse the **Expert questions** button below to see the recorded review link."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01285510e0036af8006ae35e1c3a5887d282e69e85bd6a5115",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01285510e0036af8006ae35e1c3a5887d282e69e85bd6a5115",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6709,
+     "noCache": 3,
+     "cacheRead": 6377,
+     "cacheWrite": 329
+    },
+    "outputTokens": {
+     "total": 153,
+     "text": 153,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6709,
+     "input_tokens_details": {
+      "cache_write_tokens": 329,
+      "cached_tokens": 6377
+     },
+     "output_tokens": 153,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6862
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01285510e0036af8006ae35e1ad92887d29d8ec83cd5bb9628",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

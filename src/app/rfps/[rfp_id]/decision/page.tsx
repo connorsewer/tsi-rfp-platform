@@ -295,7 +295,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             {pkg.decision_due_at && (
               <p className={cn("flex items-center gap-1.5 text-table", overdue ? "font-semibold text-foreground" : "text-muted-foreground")}>
                 {overdue && <ClockAlert aria-hidden className="size-3.5 shrink-0" />}
-                {overdue ? "Was due" : "Decide by"} {eventTime(pkg.decision_due_at)}
+                {overdue ? "Late, was due" : "Decide by"} {eventTime(pkg.decision_due_at)}
               </p>
             )}
           </>

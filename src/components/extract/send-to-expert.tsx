@@ -161,8 +161,8 @@ export function SendToExpert({
   const who = person ? firstName(person.name) : "";
   const summary = (() => {
     if (!count || !person) return null;
-    if (whole) return { head: `${who} gets the whole document to read, with one question`, body: `“Can TSI accept it as written?” It goes on the compliance matrix as a mandatory row, open until someone decides it.` };
-    if (section === "adds") return { head: `${who} gets the whole section to read, with one question`, body: `“Can TSI accept it as written?” Nothing in this section is a gate or a question, so one gate row is added under its heading. It goes on the compliance matrix as a mandatory row, open until someone decides it.` };
+    if (whole) return { head: `${who} gets the whole document to read, with one question`, body: `“Can TSI accept it as written?” It goes on the list of mandatory requirements, open until someone decides it.` };
+    if (section === "adds") return { head: `${who} gets the whole section to read, with one question`, body: `“Can TSI accept it as written?” Nothing in this section is a gate or a question, so one gate row is added under its heading. It goes on the list of mandatory requirements, open until someone decides it.` };
     if (section === "has") return { head: `${who} gets the whole section to read, with one question`, body: `“Can TSI accept it as written?” ${!owners.length ? "The gate row is already under its heading." : owners.length === 1 ? `${owners[0]} owns the gate and is asked too. ${who} is asked as well.` : `${labels(owners)} own the gate and are asked too. ${who} is asked as well.`}` };
     if (ask === "confirm_only") return { head: `${who} gets one question for all of it`, body: `"Can TSI meet everything in this section?" ${who} sees its rows to read, answers nothing else, and owns none of them.` };
     const total = count.gates + count.questions + count.already.length;
