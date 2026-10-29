@@ -12,7 +12,13 @@ export function OpenOnHash({ id }: { id: string }) {
   useEffect(() => {
     const openFor = (hash: string, scroll: boolean) => {
       const fold = document.getElementById(id);
-      const name = decodeURIComponent(hash.replace(/^#/, ""));
+      // A malformed hash (#%) is not an address into the page; decoding it must not take the page down.
+      let name: string;
+      try {
+        name = decodeURIComponent(hash.replace(/^#/, ""));
+      } catch {
+        return;
+      }
       const target = name ? document.getElementById(name) : null;
       if (!(fold instanceof HTMLDetailsElement) || !target || !fold.contains(target) || target === fold) return;
       if (!fold.open) fold.open = true;
