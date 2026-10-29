@@ -428,7 +428,7 @@ export function gateMarkPreview(db: Db, i: { rfp_id: string; requirement_id: str
   if (!r) return nope(NO_ROW);
   if (!GATEABLE_KINDS.includes(r.kind)) return nope(NOT_GATEABLE);
   const had = db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, r.requirement_id)).get();
-  if (had && had.final_disposition !== "not_a_gate") return nope(`${named(r)} is already a gate. Record its disposition on the gate.`);
+  if (had && had.final_disposition !== "not_a_gate") return nope(`${named(r)} is already a gate. Record its decision on the gate.`);
   // D-240: a gate recorded Not a gate opens again, in its own category unless another is picked.
   const own = had?.gate_category ?? r.category;
   const category = i.gate_category?.trim() || own;

@@ -529,7 +529,7 @@ export default async function SystemSettingsPage() {
               {problems.length === 0 ? (
                 <span className="inline-flex items-center gap-1.5 text-foreground">
                   <CircleCheck aria-hidden className="size-3.5" />
-                  In step
+                  No problems
                 </span>
               ) : (
                 <span className="tabular-nums">

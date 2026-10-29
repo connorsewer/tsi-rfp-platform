@@ -150,7 +150,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/plan",
     title: "Plan & assign",
-    body: "Confirm the tier and the plan, and see who's on it, the kick-off questions, the gaps to fill, the forms and exhibits, and the timeline.",
+    body: "Confirm the tier and the plan, and see who works on it, the kick-off questions, the gaps to fill, the forms and exhibits, and the timeline.",
     anchor: "[data-stage='plan']",
     next: "Confirm tier and plan moves it to Draft",
     names: ["Confirm tier and plan"],
@@ -239,7 +239,7 @@ const TODAY: TourStep[] = [
   {
     path: "/today",
     title: "Your queue",
-    body: "Every act waiting on you, grouped Overdue, Due today, This week, Later and Anytime. Answers to approve, gates, intake, library reviews: each lands here once it's yours.",
+    body: "Every act waiting on you, grouped Overdue, Due today, This week, Later and Anytime. Answers to approve, gates, intake, library reviews: each shows here once it is yours.",
     anchor: "[data-queue]",
   },
   {
@@ -392,7 +392,7 @@ const INSIGHTS: TourStep[] = [
 const CRM: TourStep[] = [
   {
     path: "/settings/crm",
-    title: "Kept in step",
+    title: "Kept the same as the CRM",
     body: "The app reads the CRM every five minutes. New CRM records arrive as RFPs at their stage, and work done in the app is never overwritten.",
     anchor: "#sync, main h1",
   },

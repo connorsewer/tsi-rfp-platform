@@ -125,7 +125,7 @@ export function Checks({ flags, riskScore, checking, checked = true, approved = 
             <li className="flex flex-wrap items-center gap-2 px-4 py-2.5 text-table">
               <GovernanceChip family="unverified" label={`${trustAmber.length} unreviewed ${trustAmber.length === 1 ? "source" : "sources"}`} icon="circle-dashed" />
               <span className="min-w-0 flex-1 text-pretty text-muted-foreground">
-                Every cited library item is imported and not yet reviewed. The answer can ship; each source should get an owner review.
+                Every cited library item is imported and not yet reviewed. The answer can go to the buyer. Each source still needs a review by its owner.
               </span>
             </li>
           )}
