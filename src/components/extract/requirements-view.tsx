@@ -824,10 +824,12 @@ export function RequirementsView({
                     <span className="@container/req block">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>
+                      <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")}>
                         {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
                             row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
-                        <span className="line-clamp-2 max-sm:line-clamp-3">{r.text}</span>
+                        <span className="line-clamp-2 max-sm:line-clamp-3" title={r.text}>
+                          {r.text}
+                        </span>
                         {/* A heading's marks go on a quiet line under its title, so neither cuts the other at any width. */}
                         {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || placeShows(r.goes, place)) && (
                           <span className="block truncate font-normal [&>span]:mr-2">
