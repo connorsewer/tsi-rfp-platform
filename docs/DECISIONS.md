@@ -289,6 +289,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-314 | 2026-10-28 | The Staffing category reads "HR and staffing" | here | Follows D-209 |
 | D-326 | 2026-10-28 | Insights says how fresh its numbers are, reads them again each minute, and lists the records that make them wrong | here | Follows D-290 |
 | D-330 | 2026-10-28 | Ask's page button names the card it shows, and Ask can name a card | here | Follows D-272 |
+| D-327 | 2026-10-29 | Insights exports to Excel: a summary of a view's cards, every RFP behind them, or one card | here | Follows D-326 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -2000,3 +2001,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **The button's words.** On the page it names: "Show “<card>”" for a card (by title, by `#`, or the page's main act), "Show the row" for a row, and "Show on <page>" with neither; a row wins when Ask names both. On another page: "Open “<card>” on <page>", or "Open <page>"; a button to another RFP's page ends "for <RFP short name>" (Design, 28 Oct), which `page_open` returns, and someone else's practice RFP's name never shows there, as an id that was never there (D-132). Long labels wrap. The word "card" stays out of the button: in the glossary a card is an act waiting for a press. A `#` card not drawn yet reads "Show the part of the page" until its heading shows, never "Show on <page>", so two buttons never read the same. A card Ask named that the page doesn't show says "“<card>” is not on this page now.", on the page or once a page the button opened has drawn.
 - **Ask.** The tool's words and the manual change, so every replay key moves and all are re-recorded (key mover). New scenario S2-136. No act, no migration, schema, enum or contracts change.
 - `src/lib/ask/{tools,manual}.ts`, `src/lib/ask/eval/{scenario,checks}.ts`, `src/components/ask/{land.ts,turn-view.tsx}`, `evals/ask/scenarios/S2-136.json` and their tests.
+
+## D-327 · 2026-10-29 · Insights exports to Excel: a summary of a view's cards, every RFP behind them, or one card
+- **Why.** Connor (28 Oct) asked for reports that can be exported; leadership numbers were being retyped into slides. Phase 2 of the Insights plan, after D-326 made the numbers right first.
+- **Export.** Each Insights view (not Mine) has Export in its header. It asks one question: "Summary (Excel file)", one sheet for each card and one that says how each number was counted, or "Every RFP behind the numbers (Excel file)", one row per RFP with stage, deadline, deal owner, writers, lead, estimated value, result and whether the win rate counts it. Nothing is chosen for the person; Download with no choice says so.
+- **Download per card.** Each card's header has Download (a quiet button with the word, never icon-only) for that card's sheet. A card with nothing to chart says so in a message instead.
+- **The files.** Built on the server (`/insights/export`), read-only. Every sheet's first row says the view, when it was read (Central time) and when the CRM last synced. Figures come from the views' own functions in `lib/insights`; the exporter only lays them out. Practice RFPs and duplicates are left out as on screen.
+- **Ask.** No Ask way by design: a file is for the person to keep, and Ask reads the same numbers from the views already.
+- Filters (period, company, writer on Team) and pressing a bar to see its RFPs follow in later PRs under D-327. `src/lib/insights/export.ts`, `src/app/insights/export/route.ts`, `src/components/insights/export.tsx`.

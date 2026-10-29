@@ -90,14 +90,14 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Insights · `/insights`
 - **Job:** Give leadership a read of pipeline health: where RFPs are, what is due, how bids end.
 - **Who, how often:** Leadership and Nikki, weekly.
-- **Primary act:** Read; there is no act. The one drill-through is the live-RFPs tile, which opens RFPs.
+- **Primary act:** Read. The one secondary is Export in the header (D-327): a summary workbook or every RFP behind the numbers. Each card with rows has Download, a quiet button in its band, for its own sheet. Tiles that open a list carry a chevron.
 - **Regions, in order:**
-  - Tab row Leadership, Library, Team; title row with one facts line ("As of Oct 16 · 3 live RFPs").
+  - Tab row Leadership, Library, Team, Data to fix; title row with one facts line ("As of Oct 16 · 3 live RFPs").
   - KPI strip of four figures.
   - Cards: Where the open RFPs are, From received to won, Wins and losses by quarter, Why bids are passed. A card with nothing yet is band plus one sentence, and the grid pairs up the cards that have data.
   - Due in the next 30 days.
 - **Not here:** Live RFP facts (decision, owner, tier) are the RFP's own. This page restates none beyond the 30-day list.
-- **Budget at 1280:** KPI strip and the first two populated cards above the fold. No blank chart frames. Bar rows in sibling cards share one label width. One hairline around the KPIs. No act buttons.
+- **Budget at 1280:** KPI strip and the first two populated cards above the fold. No blank chart frames. Bar rows in sibling cards share one label width. One hairline around the KPIs. No act buttons beyond Export and the cards' Download; a card with nothing yet has no Download.
 
 ### People · `/people`
 - **Job:** Say who is on the team and which subject areas they own, so work can be routed.

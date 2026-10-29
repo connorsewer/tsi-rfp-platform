@@ -52,6 +52,7 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
 
       {d.bids.length > 0 && (
         <ChartCard
+          download={{ view: "team", card: "bids" }}
           title="Bids by analyst"
           note="Live bids each person writes, and bids they submitted in the last 12 months"
           legend={
@@ -69,10 +70,10 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
       )}
 
       <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <ChartCard title="Open work by function" note="Tasks, expert questions and reviews waiting, and who holds them" empty={d.work.length === 0 && "Nothing waiting"}>
+        <ChartCard download={{ view: "team", card: "work" }} title="Open work by function" note="Tasks, expert questions and reviews waiting, and who holds them" empty={d.work.length === 0 && "Nothing waiting"}>
           <WorkBars work={d.work} />
         </ChartCard>
-        <ChartCard title="Expert reply time by function" note={`Median days from sending a question to its answer. The line marks ${days(REPLY_TARGET_DAYS)}.`} empty={d.replies.length === 0 && "No replies yet"}>
+        <ChartCard download={{ view: "team", card: "replies" }} title="Expert reply time by function" note={`Median days from sending a question to its answer. The line marks ${days(REPLY_TARGET_DAYS)}.`} empty={d.replies.length === 0 && "No replies yet"}>
           <ReplyBars replies={d.replies} />
         </ChartCard>
       </div>
