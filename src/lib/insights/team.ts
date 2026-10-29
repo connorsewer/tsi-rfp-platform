@@ -6,6 +6,7 @@ import { median } from "./leadership";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { peopleNames } from "@/lib/people/roster";
+import { holdersOf, inRange, keeps, NO_FILTER, periodRange, scopeOf, type InsightsFilter, type Range } from "./filter";
 
 /**
  * Insights › Team. What is waiting on each function, and how fast SMEs answer. Work is grouped
@@ -43,17 +44,20 @@ const SENT = WENT_OUT_STATES;
  * Bids per analyst, from who writes each RFP (its lead when no writer is named). Most live
  * work first. Only people who hold a live bid or sent one this year are listed.
  */
-export function bidLoad(db: Db, now = new Date()): BidLoad[] {
+export function bidLoad(db: Db, now = new Date(), ids: Set<string> | null = null, range: Range | null = null, writer: string | null = null): BidLoad[] {
   const names = peopleNames(db);
   const soon = now.getTime() + 14 * DAY;
-  const yearAgo = now.getTime() - 365 * DAY;
+  // Sent in the period, by the deadline; All time keeps the card's own 12 months.
+  const span = range ?? { start: now.getTime() - 365 * DAY, end: now.getTime() + 1 };
   const load = new Map<string, BidLoad>();
   // D-132: practice RFPs stay out.
   for (const r of db.select().from(rfp_opportunities).where(and(notPractice(rfp_opportunities.rfp_id), notDuplicate(rfp_opportunities.rfp_id))).all()) {
-    const holders = r.proposal_writer_ids.length ? r.proposal_writer_ids : r.rfp_lead_id ? [r.rfp_lead_id] : [];
+    if (!keeps(ids, r.rfp_id)) continue;
+    // D-327: with a writer chosen, only that writer's line.
+    const holders = holdersOf(r).filter((id) => !writer || id === writer);
     const due = r.submission_deadline ? new Date(r.submission_deadline).getTime() : NaN;
     const live = isLive(r.lifecycle_state);
-    const sent = SENT.has(r.lifecycle_state) && !Number.isNaN(due) && due >= yearAgo && due <= now.getTime();
+    const sent = SENT.has(r.lifecycle_state) && !Number.isNaN(due) && due >= span.start && due < span.end && due <= now.getTime();
     if (!live && !sent) continue;
     for (const id of holders) {
       const name = names.get(id) ?? id;
@@ -81,6 +85,12 @@ export interface TeamInsights {
   answered: number;
   work: FunctionWork[];
   replies: FunctionReply[];
+  /** D-327: with Company or Writer chosen, open work not tied to an RFP, left out. */
+  unlinked: number;
+  no_company: number;
+  no_writer: number;
+  /** D-327: no RFP matches Company and Writer. */
+  none_match: boolean;
 }
 
 /** Words for subjects and roles when no person (or no department) is on record. */
@@ -111,8 +121,18 @@ export function functionFor(key: string | null | undefined): string {
 const DAY = 86_400_000;
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-export function teamInsights(db: Db, now = new Date()): TeamInsights {
+export function teamInsights(db: Db, now = new Date(), f: InsightsFilter = NO_FILTER): TeamInsights {
   const nowIso = now.toISOString();
+  const scope = scopeOf(db, f);
+  const ids = scope.ids;
+  const range = periodRange(f.period, now);
+  // D-327: open work follows its RFP's company and writer; work on no RFP is counted apart while either is chosen.
+  let unlinked = 0;
+  const inScope = (rfp_id: string | null) => {
+    if (!ids) return true;
+    if (!rfp_id) unlinked++;
+    return keeps(ids, rfp_id);
+  };
   const roster = new Map(db.select({ id: people.person_id, name: people.name, dept: people.department }).from(people).all().map((p) => [p.id, p] as const));
 
   const byFn = new Map<string, FunctionWork & { load: Map<string, number> }>();
@@ -130,10 +150,10 @@ export function teamInsights(db: Db, now = new Date()): TeamInsights {
   // (closing one doesn't close its tasks, questions or reviews), duplicates included.
   const closed = new Set(db.select({ id: rfp_opportunities.rfp_id, s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).all().filter((r) => isClosed(r.s)).map((r) => r.id));
   const onOpenRfp = (rfp_id: string | null) => !rfp_id || !closed.has(rfp_id);
-  const open = db.select().from(tasks).where(and(inArray(tasks.status, ["not_started", "in_progress", "blocked", "at_risk"]), notPractice(tasks.rfp_id))).all().filter((t) => onOpenRfp(t.rfp_id));
+  const open = db.select().from(tasks).where(and(inArray(tasks.status, ["not_started", "in_progress", "blocked", "at_risk"]), notPractice(tasks.rfp_id))).all().filter((t) => onOpenRfp(t.rfp_id) && inScope(t.rfp_id));
   for (const t of open) add("tasks", t.owner_id, t.owner_role);
 
-  const waiting = db.select().from(sme_questions).where(and(inArray(sme_questions.status, ["awaiting_response", "overdue"]), notPractice(sme_questions.rfp_id))).all().filter((q) => onOpenRfp(q.rfp_id));
+  const waiting = db.select().from(sme_questions).where(and(inArray(sme_questions.status, ["awaiting_response", "overdue"]), notPractice(sme_questions.rfp_id))).all().filter((q) => onOpenRfp(q.rfp_id) && inScope(q.rfp_id));
   for (const q of waiting) add("sme", q.sme_person_id, q.domain);
 
   const reviews = db
@@ -142,7 +162,7 @@ export function teamInsights(db: Db, now = new Date()): TeamInsights {
     // A shared go/no-go summary is something to read, not work waiting on the person.
     .where(and(inArray(review_requests.status, ["open"]), ne(review_requests.target_type, "go_no_go_summary"), or(isNull(review_requests.rfp_id), notPractice(review_requests.rfp_id))))
     .all()
-    .filter((r) => r.expires_at > nowIso && onOpenRfp(r.rfp_id));
+    .filter((r) => r.expires_at > nowIso && onOpenRfp(r.rfp_id) && inScope(r.rfp_id));
   for (const r of reviews) add("reviews", r.reviewer_person_id, r.requested_domain);
 
   const work = [...byFn.values()]
@@ -154,7 +174,8 @@ export function teamInsights(db: Db, now = new Date()): TeamInsights {
   const days = new Map<string, number[]>();
   const all: number[] = [];
   for (const q of answered) {
-    if (!q.answered_at) continue;
+    // D-327: by the date answered.
+    if (!q.answered_at || !keeps(ids, q.rfp_id) || !inRange(range, q.answered_at)) continue;
     const start = new Date(q.dispatch_approved_at ?? q.created_at).getTime();
     const end = new Date(q.answered_at).getTime();
     if (Number.isNaN(start) || Number.isNaN(end) || end < start) continue;
@@ -171,7 +192,7 @@ export function teamInsights(db: Db, now = new Date()): TeamInsights {
   const waitStarts = waiting.map((q) => new Date(q.dispatch_approved_at ?? q.created_at).getTime()).filter((t) => !Number.isNaN(t));
   const overall = median(all);
   return {
-    bids: bidLoad(db, now),
+    bids: bidLoad(db, now, ids, range, f.writer && f.writer !== "none" ? f.writer : null),
     open_tasks: open.length,
     overdue_tasks: open.filter((t) => t.due_at < nowIso).length,
     sme_waiting: waiting.length,
@@ -181,5 +202,9 @@ export function teamInsights(db: Db, now = new Date()): TeamInsights {
     answered: all.length,
     work,
     replies,
+    unlinked,
+    no_company: scope.no_company,
+    no_writer: scope.no_writer,
+    none_match: ids !== null && ids.size === 0,
   };
 }

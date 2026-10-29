@@ -9,7 +9,7 @@ const OVERRIDES: Record<string, string> = {
   conditional_pursue: "Pursue with conditions",
   needs_diligence: "Needs more diligence",
   park_pending_information: "Wait until information arrives",
-  parked_pending_information: "Parked until information arrives",
+  parked_pending_information: "Waiting until information arrives",
   // How an intake arrived: one set of words on every screen.
   shared_mailbox: "Shared RFP mailbox",
   direct_employee_email: "Emailed to someone at TSI",

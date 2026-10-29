@@ -218,7 +218,7 @@ export interface DecideGateResult {
 export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
   const decided_by = input.decided_by.trim();
   if (!decided_by) return { ok: false, error: "A gate decision needs the person who made it." };
-  if (!GATE_FINAL_DISPOSITION.includes(input.final_disposition)) return { ok: false, error: "Unknown disposition." };
+  if (!GATE_FINAL_DISPOSITION.includes(input.final_disposition)) return { ok: false, error: "Unknown decision." };
 
   const gate = db.select().from(requirement_gates).where(eq(requirement_gates.gate_id, input.gate_id)).get();
   if (!gate) return { ok: false, error: "That gate is gone." };

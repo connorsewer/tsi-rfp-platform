@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { insight_tables } from "@/lib/domain/schema";
 import { dataToFix } from "@/lib/insights/data-fix";
-import { noResultCount } from "@/lib/insights/no-result";
+import { filterNotes, filterWords, parseFilter } from "@/lib/insights/filter";
 import { whoCan } from "@/lib/shell/who-can-words";
 import { leadershipInsights } from "@/lib/insights/leadership";
 import { libraryInsights } from "@/lib/insights/library";
@@ -26,7 +26,9 @@ const NO_REASON = "No reason recorded";
  * the library couldn't answer are the buyer's, a pass reason can be the CRM's own words, and an
  * unreviewed import's title is its document's: all come back marked. While Ask's tables are on, Mine
  * lists the tables the person kept there (D-191), each by its id and the page it fills from, so Ask
- * can take one off (`insights_remove_table`, D-217); the rows are the page's, read again.
+ * can take one off (`insights_remove_table`, D-217); the rows are the page's, read again. Leadership and Team take the
+ * filter row's `period` (12m, quarter), `company` (an entity code, or none) and, on Team, `writer` (a writer's person id,
+ * or none) as the page does (D-327).
  */
 export const insightsView = defineView({
   route: "/insights",
@@ -55,7 +57,13 @@ export const insightsView = defineView({
         })),
       };
     }
-    if (view === "team") return { view, ...teamInsights(db) };
+    // D-327: the page's filter row, read from the same URL keys; `filter` says which was used ("All time · all companies").
+    const filter = parseFilter(search, view);
+    const used = { filter: filterWords(db, filter) };
+    if (view === "team") {
+      const d = teamInsights(db, new Date(), filter);
+      return { view, ...used, left_out: filterNotes(filter, d), ...d };
+    }
     if (view === "fix") {
       const d = dataToFix(db);
       return {
@@ -64,9 +72,11 @@ export const insightsView = defineView({
         groups: d.groups.map((g) => ({ kind: g.key, title: g.title, why: g.why, act: g.act, who_can_fix: whoCan(g.gate), rows: g.rows.map((r) => ({ rfp_id: r.rfp_id, rfp: r.rfp, due: r.due, days_past: r.days_past, deal_owner: r.owner, fix_at: r.href })) })),
       };
     }
-    const d = leadershipInsights(db);
+    const d = leadershipInsights(db, new Date(), filter);
     return {
       view,
+      ...used,
+      left_out: filterNotes(filter, d),
       active: d.active,
       live: d.live,
       funnel: {
@@ -81,9 +91,11 @@ export const insightsView = defineView({
       at_risk_in_30_days: d.at_risk_30,
       outcomes: d.win,
       // D-326: bids sent long ago with no result; the win rate leaves them out. Listed on Data to fix.
-      sent_with_no_result: noResultCount(db),
+      sent_with_no_result: d.no_result,
       quarters: d.quarters,
       cycle: d.cycle,
+      // The period just before the chosen one, for "12 months before"; null on All time.
+      before: d.before,
     };
   },
 });

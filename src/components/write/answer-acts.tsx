@@ -339,7 +339,7 @@ export function ActionBar(props: ActionBarProps) {
   const blocked = overrides.filter((f) => f.verdict === "blocked");
   const contradicted = overrides.filter((f) => f.verdict === "red");
   const mustEdit = canApprove && blocked.length > 0;
-  const blockedLine = `${blocked.map((f) => `“${f.claim_text.replace(/[.\s]+$/, "")}”`).join(", ")} can’t ship. Edit ${blocked.length === 1 ? "it" : "them"} out, then approve the new version.`;
+  const blockedLine = `${blocked.map((f) => `“${f.claim_text.replace(/[.\s]+$/, "")}”`).join(", ")} cannot go to the buyer. Edit ${blocked.length === 1 ? "it" : "them"} out, then approve the new version.`;
 
   const twice = usePressTwice();
   const runChecks = useCallback(() => {
