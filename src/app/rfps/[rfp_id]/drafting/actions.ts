@@ -81,3 +81,6 @@ export const placeChangeAction = serverAction("library_place_change", (rfp_id: s
 
 /** Writer view W2: Keep for this RFP, Add a scoped fact, or Update the fact (sent to its steward when the person doesn't keep it). */
 export const placeFactAction = serverAction("fact_place_change", (rfp_id: string, change_id: string, fact_id: string, home: "keep" | "scoped" | "update") => ({ rfp_id, change_id, fact_id, home }));
+
+/** D-333. Which boxes of a Checkbox question TSI marks, as the whole set; its Undo sends the set from before. */
+export const markOptionsAction = serverAction("answer_choose_option", (rfp_id: string, requirement_id: string, options: string[]) => ({ rfp_id, requirement_id, options }));

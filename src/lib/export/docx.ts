@@ -1,3 +1,4 @@
+import { questionWords } from "@/lib/write/checkbox-options";
 import fs from "node:fs";
 import path from "node:path";
 import { and, asc, eq, inArray } from "drizzle-orm";
@@ -95,7 +96,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     for (const h of headingsToWrite(path, written)) children.push(sectionHeading(headingWords(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, requirement.requirement_id, leadsWritten);
     if (lead) children.push(para([lead.label, printable(lead.text)].filter(Boolean).join(" ")));
-    children.push(heading([fix(requirement.source_label), printable(requirement.requirement_text)].filter(Boolean).join(" · "), questionLevel(path, levels)));
+    children.push(heading([fix(requirement.source_label), questionWords(requirement)].filter(Boolean).join(" · "), questionLevel(path, levels)));
     children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text, [], figures).paragraphs);
 
     // D-238: the export alone says it; the answer's own words don't change.
@@ -149,7 +150,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
         : `${open.length} ${open.length === 1 ? "question is" : "questions are"} still open. They are listed so a reader can see what this draft does not yet cover.`,
       { size: 19, color: GREY, after: 180 },
     ),
-    ...open.map((r) => para(`${[fix(r.source_label), printable(r.requirement_text)].filter(Boolean).join(" · ")}`, { size: 19, after: 60 })),
+    ...open.map((r) => para(`${[fix(r.source_label), questionWords(r)].filter(Boolean).join(" · ")}`, { size: 19, after: 60 })),
   );
 
   const buffer = await brandedDocx(

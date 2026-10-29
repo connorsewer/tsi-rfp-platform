@@ -1,3 +1,4 @@
+import { questionWords } from "@/lib/write/checkbox-options";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { response_items } from "@/lib/domain/schema";
@@ -221,7 +222,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
       requirement_id: q.requirement_id,
       label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
       ...(headed ? {} : { group: sectionOf(fix(q.source_label) ?? null) }),
-      question: q.requirement_text,
+      question: questionWords(q),
       owner_name: q.proposed_domain_owner_id ? actorName(q.proposed_domain_owner_id, roster) : null,
       mine,
       status: d?.status ?? null,

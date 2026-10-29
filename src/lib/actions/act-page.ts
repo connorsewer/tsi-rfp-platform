@@ -55,6 +55,7 @@ export const ACT_PAGE: Record<string, string> = {
   answer_approve: "/rfps/[rfp_id]/drafting",
   answer_edit: "/rfps/[rfp_id]/drafting",
   answer_write: "/rfps/[rfp_id]/drafting",
+  answer_choose_option: "/rfps/[rfp_id]/drafting",
   // D-204: comments are a person's own words, written and settled in the Document's margin.
   comment_add: "/rfps/[rfp_id]/drafting/document",
   comment_reply: "/rfps/[rfp_id]/drafting/document",

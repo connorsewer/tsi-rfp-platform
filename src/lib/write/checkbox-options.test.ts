@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { checkboxOptions, chosenIn, withChoice } from "./checkbox-options";
+
+const OREGON = "Are the percentages noted above less than those listed in the State of Oregon MSA? All ☐ None ☐ Some ☐";
+
+describe("checkboxOptions", () => {
+  it("reads the word before each box", () => {
+    expect(checkboxOptions(OREGON)).toEqual(["All", "None", "Some"]);
+  });
+  it("reads the word after each box when a box comes first", () => {
+    expect(checkboxOptions("Is the firm certified? ☐ Yes ☐ No")).toEqual(["Yes", "No"]);
+    expect(checkboxOptions("Check one:\n[ ] Small business [ ] Large business.")).toEqual(["Small business", "Large business"]);
+  });
+  it("reads a Wingdings box a PDF gave in the private-use range", () => {
+    expect(checkboxOptions("Bonded? Yes  No ")).toEqual(["Yes", "No"]);
+  });
+  it("keeps only the option, not a run-in sentence, before the first box", () => {
+    expect(checkboxOptions("Do you comply with section four Yes ☐ No ☐")).toEqual(["Yes", "No"]);
+  });
+  it("finds none when the words hold no boxes or a box has no word", () => {
+    expect(checkboxOptions("Describe your process.")).toEqual([]);
+    expect(checkboxOptions("Yes ☐ ☐")).toEqual([]);
+    expect(checkboxOptions("Yes ☐ yes ☐")).toEqual([]);
+  });
+});
+
+describe("withChoice", () => {
+  it("marks the chosen box and opens the rest", () => {
+    expect(withChoice(OREGON, ["None"])).toBe("Are the percentages noted above less than those listed in the State of Oregon MSA? All ☐ None ☒ Some ☐");
+    expect(withChoice("Is the firm certified? [x] Yes [ ] No", ["no"])).toBe("Is the firm certified? [ ] Yes [X] No");
+    expect(withChoice("Size? Small \u25a1 Large \u25a1", ["Small"])).toBe("Size? Small \u25a0 Large \u25a1");
+  });
+  it("prints the words as given when nothing is chosen", () => {
+    expect(withChoice(OREGON, null)).toBe(OREGON);
+    expect(withChoice(OREGON, [])).toBe(OREGON);
+  });
+  it("ignores a choice no longer in the words", () => {
+    expect(withChoice(OREGON, ["Most"])).toBe(OREGON);
+    expect(chosenIn(OREGON, ["Most", "some"])).toEqual(["Some"]);
+  });
+});
