@@ -35,7 +35,6 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   SME_FILTERS,
   inFilter,
-  isOpen,
   isOverdue,
   type SmeFilter,
   type SmeRow,
@@ -65,7 +64,8 @@ const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
 /** D-332: a late question's words, "Late 7 days", from its due time. */
 function lateFor(r: SmeRow, now: Date): string {
-  return (r.due_at && deadlineState(r.due_at, null, now)?.kind === "late" ? deadlineState(r.due_at, null, now)!.words : null) ?? "Late";
+  const state = deadlineState(r.due_at, null, now);
+  return state?.kind === "late" ? state.words : "Late";
 }
 
 function statusWord(r: SmeRow): string {
@@ -912,7 +912,7 @@ export function SmeQuestions({
               />
             )}
             {/* D-332: said once for the list, never per row, and only once the deadline has gone by. */}
-            {!live && rows.some(isOpen) && (
+            {!live && rows.some((r) => r.status === "awaiting_response" || r.status === "overdue" || r.status === "approved_for_dispatch") && (
               <p className="shrink-0 border-t border-border px-(--gutter) py-2 text-meta text-pretty text-muted-foreground">
                 The RFP&rsquo;s deadline has passed, so the open questions no longer hold up any work.
               </p>

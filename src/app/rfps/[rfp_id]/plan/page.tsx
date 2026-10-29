@@ -158,13 +158,13 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   // carry no mark (rule 5); where some are, each late row carries the late mark.
   const openTask = (t: (typeof tasks)[number]) => t.status !== "complete" && t.status !== "cancelled";
   const taskLate = new Map(tasks.filter(openTask).flatMap((t) => { const d = plannedLateDays(t.due_at, now); return d === null ? [] : [[t.task_id, lateWords(d)] as const]; }));
-  const allTasksLate = taskLate.size > 0 && taskLate.size === tasks.filter(openTask).length;
+  const allTasksLate = taskLate.size > 1 && taskLate.size === tasks.filter(openTask).length;
   const openMilestone = (m: (typeof milestones)[number]) => m.status === "not_started" || m.status === "in_progress" || m.status === "at_risk";
   const milestoneLate = new Map(milestones.filter(openMilestone).flatMap((m) => { const d = plannedLateDays(m.planned_at, now); return d === null ? [] : [[m.milestone_id, lateWords(d)] as const]; }));
   const allMilestonesLate = milestoneLate.size > 1 && milestoneLate.size === milestones.filter(openMilestone).length;
   // A task can exist before the plan does (one added by a person or through Ask); the empty plan never hides it.
   const tasksSection = (
-    <Card id="tasks-h" title="Proposal gaps and assignments" meta={allTasksLate ? `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}${taskLate.size === tasks.length ? `, ${tasks.length === 1 ? "late" : "all late"}` : ` · ${taskLate.size} late`}` : tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length}>
+    <Card id="tasks-h" title="Proposal gaps and assignments" meta={allTasksLate ? (tasksDone ? `${tasksDone} of ${tasks.length} done · ${taskLate.size} late` : taskLate.size === tasks.length ? `${tasks.length} tasks, all late` : `${tasks.length} tasks · ${taskLate.size} late`) : tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length}>
       <Table fixed inset="card" aria-label="Tasks with owner, dates, effort range and status">
         <TableHeader>
           <TableRow>

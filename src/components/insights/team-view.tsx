@@ -33,10 +33,10 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
             ) : d.overdue_tasks > 0 ? (
               <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                 <ClockAlert aria-hidden className="size-3" />
-                {d.overdue_tasks} past due
+                {d.overdue_tasks} late
               </span>
             ) : (
-              "None past due"
+              "None late"
             )
           }
         />

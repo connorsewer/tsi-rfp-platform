@@ -227,8 +227,8 @@ function groupFor(dueAt: string | null, now: Date): ActGroup {
   if (!dueAt) return "anytime";
   const days = daysLeft(new Date(dueAt), now, teamZone());
   if (days === null) return "anytime";
-  // Overdue work is its own group, above today's.
-  if (days < 0) return "overdue";
+  // Late work is its own group, above today's; on the day itself once its moment has gone by (D-332), as its words say.
+  if (days < 0 || (days === 0 && Date.parse(dueAt) <= now.getTime())) return "overdue";
   if (days === 0) return "due_today";
   if (days <= 7) return "this_week";
   return "later";
@@ -254,8 +254,12 @@ function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): {
 
 /** An RFP's deadline in Today's own due words ("Today", "Late 7 days", "Fri, Oct 16"), so the rail and Today never disagree. Null with no deadline. */
 export const dueWords = (dueAt: string | null, now: Date): string | null => (dueAt ? dueTextFor(dueAt, null, now).dueText : null);
-/** Whether that deadline has gone by, as Today reads it. */
-export const dueLate = (dueAt: string | null, now: Date): boolean => !!dueAt && dueTextFor(dueAt, null, now).late;
+/** Both at once, for the rail: the words and whether the deadline has gone by. */
+export const dueOf = (dueAt: string | null, now: Date): { due: string | null; late: boolean } => {
+  if (!dueAt) return { due: null, late: false };
+  const t = dueTextFor(dueAt, null, now);
+  return { due: t.dueText, late: t.late };
+};
 
 /** The nearest submission deadline among some RFPs, or null. */
 function earliestDeadline(db: Db, rfpIds: string[]): string | null {
@@ -390,7 +394,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · due ${shortDate(rfp.submission_deadline!)}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `The deadline was ${shortDate(rfp.submission_deadline!)}, and the app still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Record what happened, and its fields, gates and answers stop asking for work.`,
+        evidenceSummary: `It was due ${shortDate(rfp.submission_deadline!)}, and the app still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Record what happened, and its fields, gates and answers stop asking for work.`,
         href: `${root}/submission`,
         stage: "Submit",
         formKind: "past_deadline",

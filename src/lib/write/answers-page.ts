@@ -114,9 +114,10 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
   const revisionAsks = isLatest ? revisionNotes(db, r.requirement_id) : [];
   const revision = item && isLatest ? revisedFrom(db, item.response_item_id) : null;
   // The expert questions on this question, and what came back.
+  const live = asksLive(rfp, now);
   const asks = smeView(db, rfp_id)
     .filter((q) => q.requirement_id === r.requirement_id && q.status !== "withdrawn")
-    .map((q) => ({ ...q, overdue: isOverdue(q, now, asksLive(rfp, now)) }));
+    .map((q) => ({ ...q, overdue: isOverdue(q, now, live) }));
   // A review link's verdict belongs under the question too, so a send-back isn't only in Reviewer packets.
   const reviews = answerReviewsFor(db, r.requirement_id, now);
   const questionsDue = rfp.questions_deadline;

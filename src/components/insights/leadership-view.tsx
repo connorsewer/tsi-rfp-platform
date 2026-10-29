@@ -151,7 +151,7 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
       </TableHeader>
       <TableBody>
         {rows.map((r) => {
-          const late = r.days < 0;
+          const late = r.late;
           const schedule = r.schedule;
           return (
             <TableRow key={r.rfp_id}>
@@ -166,7 +166,7 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
                 </span>
                 {/* Late is said here once, whole: the Schedule cell stays empty for a late RFP. */}
                 {late ? (
-                  <span className="mt-0.5 block max-sm:mt-0 max-sm:ml-1 max-sm:inline-block"><LateMark size="sm" words={dueWords(r.days)} /></span>
+                  <span className="mt-0.5 block max-sm:mt-0 max-sm:ml-1 max-sm:inline-block"><LateMark size="sm" words={lateWords(Math.min(r.days, 0))} /></span>
                 ) : (
                   <span className="block text-meta whitespace-nowrap text-muted-foreground max-sm:inline max-sm:before:content-['_·_']">{dueWords(r.days)}</span>
                 )}

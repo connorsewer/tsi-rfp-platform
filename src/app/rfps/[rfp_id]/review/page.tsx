@@ -9,6 +9,7 @@ import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { notFound } from "next/navigation";
 import { deadlineState } from "@/lib/rfp/deadline-state";
+import { monthDay } from "@/lib/format/date";
 import { rfpAsksLive } from "@/lib/rfp/asks-live";
 import { label } from "@/components/rfp/labels";
 import { DraftSmeSheet } from "@/components/write/draft-sme-sheet";
@@ -38,6 +39,13 @@ const H3 = "text-meta font-semibold text-muted-foreground";
  * RFP in one list with dispatch and answer acts, and the reviewer packets view. Stays at
  * /review until the Wave 2 route move (WO-UI-21). Per-answer approval lives in Answers.
  */
+/** A packet's due words; past the RFP's deadline (D-332) its date only, never "late". */
+function packetDue(due: string | null, live: boolean): string {
+  const state = deadlineState(due, null);
+  if (!state) return "No due date";
+  return state.kind === "late" && !live ? `Was due ${monthDay(due!)}` : state.words;
+}
+
 export default async function SmeQuestionsPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/review">) {
   await showViewerTimes();
   const { rfp_id } = await params;
@@ -96,7 +104,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                       {packet.department ? <span className="font-normal text-muted-foreground">, {packet.department}</span> : null}
                     </>
                   }
-                  meta={`${packet.items.length} ${packet.items.length === 1 ? "answer" : "answers"} in ${[...new Set(packet.items.flatMap((e) => e.matched_domains))].map((d) => label(d)).join(", ")}. ${deadlineState(packet.due_at, null)?.words ?? "No due date"}.`}
+                  meta={`${packet.items.length} ${packet.items.length === 1 ? "answer" : "answers"} in ${[...new Set(packet.items.flatMap((e) => e.matched_domains))].map((d) => label(d)).join(", ")}. ${packetDue(packet.due_at, rfpAsksLive(db, rfp_id, new Date()))}.`}
                 />
                 {packet.items.map((entry) => (
                   <Card

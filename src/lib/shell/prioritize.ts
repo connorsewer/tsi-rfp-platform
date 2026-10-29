@@ -109,7 +109,7 @@ export function riskLevel(row: Prioritizable, now: Date = new Date()): RiskLevel
   if (PAST_DEADLINE_RISK.has(row.lifecycle_state)) return null;
   const hours = hoursUntil(row.submission_deadline, now);
   if (hours !== null && (hours < 0 || (hours < 72 && BEFORE_DRAFTING.has(row.lifecycle_state)))) return "red";
-  // Overdue as the Next action cell says it ("Past due today", "Overdue by 18 days").
+  // A next step whose own due moment has gone by.
   const late = !!row.next_action && isPast(row.next_action_due_at ?? null, now);
   if (late || row.blocker || (row.open_gate_count ?? 0) > 0 || (row.at_risk_milestone_count ?? 0) > 0) return "amber";
   return hours === null ? null : "green";
@@ -117,8 +117,8 @@ export function riskLevel(row: Prioritizable, now: Date = new Date()): RiskLevel
 
 export const RISK_EXPLAIN: Record<RiskLevel, string> = {
   red: "The deadline has passed, or it is inside 72 hours and drafting has not started.",
-  amber: "The next step is overdue, a milestone is at risk, a gate is unresolved or a blocker is recorded.",
-  green: "Nothing is overdue, at risk, unresolved or blocked before the deadline.",
+  amber: "The next step is late, a milestone is at risk, a gate is unresolved or a blocker is recorded.",
+  green: "Nothing is late, at risk, unresolved or blocked before the deadline.",
 };
 
 

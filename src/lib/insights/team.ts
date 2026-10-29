@@ -1,3 +1,4 @@
+import { asksLive } from "@/lib/rfp/deadline-state";
 import { and, inArray, isNull, ne, or } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, review_requests, rfp_opportunities, sme_questions, tasks } from "@/lib/domain/schema";
@@ -133,7 +134,9 @@ export function teamInsights(db: Db, now = new Date()): TeamInsights {
   const open = db.select().from(tasks).where(and(inArray(tasks.status, ["not_started", "in_progress", "blocked", "at_risk"]), notPractice(tasks.rfp_id))).all().filter((t) => onOpenRfp(t.rfp_id));
   for (const t of open) add("tasks", t.owner_id, t.owner_role);
 
-  const waiting = db.select().from(sme_questions).where(and(inArray(sme_questions.status, ["awaiting_response", "overdue"]), notPractice(sme_questions.rfp_id))).all().filter((q) => onOpenRfp(q.rfp_id));
+  // D-332: an expert question waits only while its RFP is open and before its deadline (asksLive), as on RFPs and Today.
+  const live = new Set(db.select().from(rfp_opportunities).all().filter((r) => asksLive(r, now)).map((r) => r.rfp_id));
+  const waiting = db.select().from(sme_questions).where(and(inArray(sme_questions.status, ["awaiting_response", "overdue"]), notPractice(sme_questions.rfp_id))).all().filter((q) => onOpenRfp(q.rfp_id) && (!q.rfp_id || live.has(q.rfp_id)));
   for (const q of waiting) add("sme", q.sme_person_id, q.domain);
 
   const reviews = db
