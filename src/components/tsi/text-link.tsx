@@ -10,6 +10,11 @@ import { cn } from "@/lib/utils";
  */
 export const LINK_ALONE = `${HIT_Y} rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring`;
 export const LINK_INLINE = "prose-link focus-visible:focus-ring";
+/**
+ * A link repeated down a page or kept quiet beside the page's acts (each empty answer's "Start this answer", "Next question with
+ * no draft"): ink with an underline at rest, so it still reads as a link, and blue on hover and focus. 44 px tall to a touch.
+ */
+export const LINK_QUIET = `${HIT_Y} rounded-xs text-foreground underline decoration-border-strong underline-offset-2 outline-none hover:text-link hover:decoration-current focus-visible:text-link focus-visible:focus-ring`;
 
 /** A link, standing alone by default; `inline` for one inside a sentence. */
 export function TextLink({ className, inline, ...props }: React.ComponentProps<typeof Link> & { inline?: boolean }) {

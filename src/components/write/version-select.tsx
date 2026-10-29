@@ -30,7 +30,7 @@ export function VersionSelect({
         router.push(`${basePath}?requirement=${requirementId}${v === latest ? "" : `&version=${v}`}`, { scroll: false });
       }}
       options={versions.map((v) => ({ value: String(v.version), label: v.version === latest ? `Version ${v.version}, latest` : `Version ${v.version}` }))}
-      className="h-6 w-auto gap-1 border-transparent bg-transparent px-1 text-table text-link shadow-none hover:border-border-strong dark:bg-transparent"
+      className="h-7 w-auto gap-1 px-2 text-table"
     />
   );
 }
