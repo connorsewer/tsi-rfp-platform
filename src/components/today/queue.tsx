@@ -6,6 +6,7 @@ import { StatePill } from "@/components/tsi/state-pill";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { ACT_GROUPS, PRIORITIES, PRIORITY_LABEL, type Act, type DoneAct } from "@/lib/today/acts";
 import { cn } from "@/lib/utils";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 import { Avatar } from "@/components/tsi/avatar";
 import { ACT_ICON } from "./act-parts";
 import { IconTile } from "@/components/tsi/icon-tile";
@@ -180,11 +181,12 @@ export function DoneQueue({ done, selectedId, picked = true }: { done: DoneAct[]
 export function OrderRule() {
   const groups = ACT_GROUPS.map((g) => g.label.toLowerCase()) as string[];
   return (
-    <details className="group px-(--gutter) pt-4 pb-5 text-meta text-muted-foreground">
-      <summary className="cursor-default list-none rounded-xs hover:text-foreground focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
+    <details className="group px-(--gutter) pt-4 pb-5 text-meta">
+      {/* A text act is drawn in link blue, never in label grey (P-23). */}
+      <summary className={cn(LINK_ALONE, "w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
         How this is ordered
       </summary>
-      <p className="mt-2 text-pretty">
+      <p className="mt-2 text-pretty text-muted-foreground">
         Groups: {groups.slice(0, -1).join(", ")} and {groups.at(-1)}. RFP work with no date of its own is due by the RFP&rsquo;s next milestone. Library work is grouped once a week under Anytime, and it always comes after RFP work. Inside a group, the earliest due date comes first. Acts due at the same time follow this order: {PRIORITIES.map((p) => PRIORITY_LABEL[p]).join(", ")}. There&rsquo;s no hidden score.
       </p>
     </details>

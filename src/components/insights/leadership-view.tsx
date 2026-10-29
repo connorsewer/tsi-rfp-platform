@@ -8,6 +8,7 @@ import { Meter } from "@/components/tsi/meter";
 import { LifecyclePill, lifecycleWord } from "@/components/rfp/lifecycle-pill";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { DueRow, LeadershipInsights } from "@/lib/insights/leadership";
+import { PREVIOUS_LABEL, type Period } from "@/lib/insights/filter-words";
 import { NO_RESULT_AFTER_DAYS } from "@/lib/insights/no-result";
 import { SCHEDULE_WORD } from "@/lib/rfp/portfolio-views";
 import { RISK_EXPLAIN } from "@/lib/shell/prioritize";
@@ -24,7 +25,15 @@ import { Tip } from "@/components/tsi/tip";
 /** "Late 6 days" (D-288's word, as the RFP header's chip says it), "Today", "In 3 days". */
 export const dueWords = (days: number) => (days < 0 ? lateWords(days) : days === 0 ? "Today" : `In ${days} ${days === 1 ? "day" : "days"}`);
 
-export function LeadershipView({ data: d, noResult = 0 }: { data: LeadershipInsights; /** D-326: bids sent long ago with no result, which the rate leaves out. */ noResult?: number }) {
+/** D-327, Design MUST 2: "12 months before: 25%", or "none yet" when that period has nothing, never 0%. */
+export const before = (period: Period, v: string | null) => (period === "all" ? null : `${PREVIOUS_LABEL[period]}: ${v ?? "none yet"}`);
+const pct = (r: number | null) => (r === null ? null : `${Math.round(r * 100)}%`);
+/** What the cycle tile's median spans: the card's own 12 months on All time, else the period. */
+const CYCLE_SPAN: Record<Period, string> = { all: "this year", "12m": "in the last 12 months", quarter: "this quarter" };
+
+export function LeadershipView({ data: d, noResult = 0, period = "all" }: { data: LeadershipInsights; /** D-326: bids sent long ago with no result, which the rate leaves out. */ noResult?: number; /** D-327: the filter row's Period. */ period?: Period }) {
+  // Design: live cards say they are as of today once a Period is chosen; outcome cards name the date they count by.
+  const asOfToday = period !== "all" ? "As of today. " : "";
   const decided = d.win.won + d.win.lost;
   // A late RFP is counted as late (leadership.ts), so the tile and the list under it agree.
   const tile = { due: d.due_30, late: d.late_30, atRisk: d.at_risk_30 };
@@ -83,23 +92,26 @@ export function LeadershipView({ data: d, noResult = 0 }: { data: LeadershipInsi
               .filter(Boolean)
               .join(" · ")
           }
+          // Design: what the period counts by, and the period before, each on its own line (they wrap badly on a phone).
+          more={[period !== "all" && "By date confirmed", d.before && before(period, pct(d.before.win.rate))]}
         />
         <Tile
           label="Intake to submission"
           value={d.cycle.median_days === null ? null : Math.round(d.cycle.median_days)}
           unit="days"
-          sub={d.cycle.submitted > 0 ? `Median of ${d.cycle.submitted} ${d.cycle.submitted === 1 ? "submission" : "submissions"} this year` : "Measured once a submission receipt is recorded"}
+          sub={d.cycle.submitted > 0 ? `Median of ${d.cycle.submitted} ${d.cycle.submitted === 1 ? "submission" : "submissions"} ${CYCLE_SPAN[period]}` : "Measured once a submission receipt is recorded"}
+          more={[period !== "all" && "By submission date", d.before && before(period, d.before.cycle.median_days === null ? null : `${Math.round(d.before.cycle.median_days)} days`)]}
         />
       </Tiles>
 
       <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <ChartCard download={{ view: "leadership", card: "stages" }} title="Where the open RFPs are" empty={d.active.count === 0 && "No RFP open"}>
+        <ChartCard download={{ view: "leadership", card: "stages" }} title="Where the open RFPs are" note={asOfToday ? "As of today" : undefined} empty={d.active.count === 0 && "No RFP open"}>
           <StageChart stages={d.stages} />
         </ChartCard>
         <ChartCard
           download={{ view: "leadership", card: "quarters" }}
           title="Wins and losses by quarter"
-          note="Latest outcome per RFP, win rate under each quarter"
+          note="Last 4 quarters. Latest outcome per RFP, win rate under each quarter"
           empty={!anyOutcome && "No outcome yet"}
           legend={
             anyOutcome && (
@@ -116,16 +128,16 @@ export function LeadershipView({ data: d, noResult = 0 }: { data: LeadershipInsi
 
       {d.funnel.steps[0].count > 0 && (
         <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
-          <ChartCard download={{ view: "leadership", card: "funnel" }} title="From received to won">
+          <ChartCard download={{ view: "leadership", card: "funnel" }} title="From received to won" note={period !== "all" ? "Counted by the date each RFP was received" : undefined}>
             <FunnelChart funnel={d.funnel} />
           </ChartCard>
-          <ChartCard download={{ view: "leadership", card: "pass-reasons" }} title="Why bids are passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision`} empty={d.funnel.passed === 0 && "None passed yet"}>
+          <ChartCard download={{ view: "leadership", card: "pass-reasons" }} title="Why bids are passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision${period !== "all" ? ". Counted by the date each RFP was received" : ""}`} empty={d.funnel.passed === 0 && "None passed yet"}>
             <PassReasons funnel={d.funnel} />
           </ChartCard>
         </div>
       )}
 
-      <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note="Approved counts the latest version of each answer." table empty={d.due.length === 0 && "Nothing due"}>
+      <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note={`${asOfToday}Approved counts the latest version of each answer.`} table empty={d.due.length === 0 && "Nothing due"}>
         <DueTable rows={d.due} label={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} />
       </ChartCard>
     </div>

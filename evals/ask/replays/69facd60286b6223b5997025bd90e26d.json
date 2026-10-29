@@ -1,0 +1,98 @@
+{
+ "key": "69facd60286b6223b5997025bd90e26d",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_zG6Ah6lEnweBcmHDgns0EDJK",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_zG6Ah6lEnweBcmHDgns0EDJK",
+   "delta": "{\"path\":\"/content/⟨id:3⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_zG6Ah6lEnweBcmHDgns0EDJK"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_zG6Ah6lEnweBcmHDgns0EDJK",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/content/⟨id:3⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e52e045e8c30035006ae35e307dc487d29687da918de4f94f"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_aDRW2vcfYc1Wtt3KGwGuJhXW",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_aDRW2vcfYc1Wtt3KGwGuJhXW",
+   "delta": "{\"query\":\"patients unable to pay in full hardship assistance payment plan agent client policy\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_aDRW2vcfYc1Wtt3KGwGuJhXW"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_aDRW2vcfYc1Wtt3KGwGuJhXW",
+   "toolName": "library_search",
+   "input": "{\"query\":\"patients unable to pay in full hardship assistance payment plan agent client policy\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e52e045e8c30035006ae35e307dd887d29eddc19c4def9f15"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9611,
+     "noCache": 3,
+     "cacheRead": 8001,
+     "cacheWrite": 1607
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9611,
+     "input_tokens_details": {
+      "cache_write_tokens": 1607,
+      "cached_tokens": 8001
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9700
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e52e045e8c30035006ae35e2ee31887d2bf33a9f9c68f02db",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

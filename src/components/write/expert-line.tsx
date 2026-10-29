@@ -132,7 +132,7 @@ export function ExpertLine({
         >
           <label htmlFor="away-until">{owner.name} is away through</label>
           <DatePicker id="away-until" min={today} value={until} onChange={setUntil} className="h-7 w-40 px-1.5 text-meta" />
-          <SubmitButton missing={until ? null : "Pick the last day they're away."} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last">
+          <SubmitButton missing={until ? null : "Choose the last day they're away."} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last">
             Save
           </SubmitButton>
           <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(false)}>

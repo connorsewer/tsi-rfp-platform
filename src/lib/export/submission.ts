@@ -235,7 +235,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       detail:
         matrix.blocking.length === 0
           ? `All ${matrix.rows.filter((r) => r.type !== "Document").length} mandatory requirements show where the response meets them.`
-          : `${matrix.blocking.length} open in the compliance matrix: ${refList(matrix.blocking.map((r) => r.ref))}.`,
+          : `${matrix.blocking.length} mandatory ${matrix.blocking.length === 1 ? "requirement" : "requirements"} still open: ${refList(matrix.blocking.map((r) => r.ref))}.`,
     },
     {
       // A pursue settles the gates as Triage work; any left undecided are conditions to confirm here.

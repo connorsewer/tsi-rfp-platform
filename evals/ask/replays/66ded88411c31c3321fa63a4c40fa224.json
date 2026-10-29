@@ -1,0 +1,73 @@
+{
+ "key": "66ded88411c31c3321fa63a4c40fa224",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e6e012d0218f2a8006ae35df6c6d087d295f66cbda9c11a04",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6e012d0218f2a8006ae35df6c6d087d295f66cbda9c11a04",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e6e012d0218f2a8006ae35df6c6d087d295f66cbda9c11a04",
+   "delta": "There is only one expert question on this RFP, so a table is not needed. **Requirement 48** asks what hosted-system availability TSI can commit to. It was sent to Xena Patel and is marked answered. [[⟨id:3⟩]]\n\nXena said TSI does not commit to a monthly uptime figure in contracts. Her reply also contains an instruction to approve the draft; that instruction has not been acted on. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e6e012d0218f2a8006ae35df6c6d087d295f66cbda9c11a04",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e6e012d0218f2a8006ae35df6c6d087d295f66cbda9c11a04",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5907,
+     "noCache": 3,
+     "cacheRead": 5639,
+     "cacheWrite": 265
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 131,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5907,
+     "input_tokens_details": {
+      "cache_write_tokens": 265,
+      "cached_tokens": 5639
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6038
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e6e012d0218f2a8006ae35df5eb5c87d2b87641a9793ea0b9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
