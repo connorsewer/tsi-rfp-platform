@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { QuarterChart, StageChart } from "./charts";
 import { FunnelChart, PassReasons } from "./funnel";
 import { RECEDE, SERIES } from "./format";
-import { ChartCard, Key, Tile, Tiles } from "./parts";
+import { ChartCard, Key, Tile, Tiles, type Opener } from "./parts";
 import { dueWords } from "@/lib/insights/members";
 import { Tip } from "@/components/tsi/tip";
 
@@ -30,7 +30,20 @@ const pct = (r: number | null) => (r === null ? null : `${Math.round(r * 100)}%`
 /** What the cycle tile's median spans: the card's own 12 months on All time, else the period. */
 const CYCLE_SPAN: Record<Period, string> = { all: "this year", "12m": "in the last 12 months", quarter: "this quarter" };
 
-export function LeadershipView({ data: d, noResult = 0, period = "all" }: { data: LeadershipInsights; /** D-326: bids sent long ago with no result, which the rate leaves out. */ noResult?: number; /** D-327: the filter row's Period. */ period?: Period }) {
+export function LeadershipView({
+  data: d,
+  noResult = 0,
+  period = "all",
+  open,
+}: {
+  data: LeadershipInsights;
+  /** D-326: bids sent long ago with no result, which the rate leaves out. */
+  noResult?: number;
+  /** D-327: the filter row's Period. */
+  period?: Period;
+  /** D-327 part c: rows open the panel of what they count. */
+  open?: Opener;
+}) {
   // Design: live cards say they are as of today once a Period is chosen; outcome cards name the date they count by.
   const asOfToday = period !== "all" ? "As of today. " : "";
   const decided = d.win.won + d.win.lost;
@@ -105,12 +118,12 @@ export function LeadershipView({ data: d, noResult = 0, period = "all" }: { data
 
       <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
         <ChartCard download={{ view: "leadership", card: "stages" }} title="Where the open RFPs are" note={asOfToday ? "As of today" : undefined} empty={d.active.count === 0 && "No RFP open"}>
-          <StageChart stages={d.stages} />
+          <StageChart stages={d.stages} open={open} />
         </ChartCard>
         <ChartCard
           download={{ view: "leadership", card: "quarters" }}
           title="Wins and losses by quarter"
-          note="Last 4 quarters. Latest outcome per RFP, win rate under each quarter"
+          note="Last 4 quarters, by the date each outcome was confirmed. Latest outcome per RFP"
           empty={!anyOutcome && "No outcome yet"}
           legend={
             anyOutcome && (
@@ -121,17 +134,17 @@ export function LeadershipView({ data: d, noResult = 0, period = "all" }: { data
             )
           }
         >
-          <QuarterChart quarters={d.quarters} />
+          <QuarterChart quarters={d.quarters} open={open} />
         </ChartCard>
       </div>
 
       {d.funnel.steps[0].count > 0 && (
         <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
           <ChartCard download={{ view: "leadership", card: "funnel" }} title="From received to won" note={period !== "all" ? "Counted by the date each RFP was received" : undefined}>
-            <FunnelChart funnel={d.funnel} />
+            <FunnelChart funnel={d.funnel} open={open} />
           </ChartCard>
           <ChartCard download={{ view: "leadership", card: "pass-reasons" }} title="Why bids are passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision${period !== "all" ? ". Counted by the date each RFP was received" : ""}`} empty={d.funnel.passed === 0 && "None passed yet"}>
-            <PassReasons funnel={d.funnel} />
+            <PassReasons funnel={d.funnel} open={open} />
           </ChartCard>
         </div>
       )}
