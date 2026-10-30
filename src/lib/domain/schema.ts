@@ -1209,7 +1209,8 @@ export const expert_file_reads = sqliteTable(
     status: text({ enum: E.EXPERT_FILE_READ_STATUS }).notNull().default("reading"),
     failure: text({ enum: E.EXPERT_FILE_FAILURE }),
     /** One per question read against, in the order asked. Quotes are the file's own words, checked against its text. */
-    results: json<Array<{ sme_question_id: string; answered: boolean; answer: string | null; quotes: Array<{ text: string; page: number | null }> }>>(),
+    // D-337b1: `typed` is what the person typed with the send, kept as typed so a page never re-parses the recorded reply.
+    results: json<Array<{ sme_question_id: string; answered: boolean; answer: string | null; quotes: Array<{ text: string; page: number | null; file_name?: string }>; typed?: string }>>(),
     ai_run_id: text(),
     /** When the expert sent it as their reply, or a writer recorded it. */
     sent_at: text(),

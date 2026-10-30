@@ -10,8 +10,9 @@ import { firstName } from "@/lib/text/first-name";
 import { deskEntries, deskLapsed } from "./expert-desk";
 import { pageLapsed } from "./expert-page";
 import { asksAboutGate } from "./gate-verdicts";
+import { MEETS_WORDS } from "./verdict-words";
 import { deskByToken, pageByToken, recordExpertAnswer, resolveReviewLink } from "./review-links";
-import { addExpertFile, markFileSent, readExpertFile, refusalWords, replyFromFile, type ExpertFileRow } from "./expert-files";
+import { addExpertFile, EXPERT_FILES_PER_REPLY, markFileSent, readExpertFile, refusalWords, replyFromFiles, type ExpertFileRow } from "./expert-files";
 
 /**
  * D-337 on an expert's link. What a link may send a file for is exactly its open questions on one
@@ -46,13 +47,15 @@ function moot(db: Db, rfp_id: string, now: Date): boolean {
  * Open questions only. Not those asked inside a document sent whole (D-270 has its own page), and
  * not a gate's: only the expert's own "We meet this" passes a gate (D-271), and a file cannot say it.
  */
+const OPEN = ["awaiting_response", "overdue", "approved_for_dispatch"] as const;
+
 function openAsks(db: Db, rows: Array<{ id: string; token: string }>) {
   if (!rows.length) return [];
   const open = new Set(
     db
       .select()
       .from(sme_questions)
-      .where(and(inArray(sme_questions.sme_question_id, rows.map((r) => r.id)), inArray(sme_questions.status, ["awaiting_response", "overdue", "approved_for_dispatch"])))
+      .where(and(inArray(sme_questions.sme_question_id, rows.map((r) => r.id)), inArray(sme_questions.status, [...OPEN])))
       .all()
       .filter((q) => !q.expert_document_id && !asksAboutGate(db, q))
       .map((q) => q.sme_question_id),
@@ -82,6 +85,19 @@ export function fileScope(db: Db, token: string, rfp_id: string | null = null, n
     e.kind === "question" && e.link.state === "open" ? [{ id: e.link.request.target_id, token: e.token }] : [],
   );
   return { rfp_id: held.rfp_id, person_id: held.person_id, requester: held.created_by, questions: openAsks(db, entries) };
+}
+
+/**
+ * D-337b1. A gate question's own link may carry supporting files with its verdict. They are kept and
+ * never read, and they never decide the gate: only the expert's own verdict does (D-271).
+ */
+export function gateFileScope(db: Db, token: string, now: Date = new Date()): (FileScope & { gate: true }) | Refused {
+  const gone: Refused = { ok: false, message: "This link cannot take a file now. Ask the person who sent it." };
+  const link = resolveReviewLink(db, token, now);
+  if (link.state !== "open" || link.request.target_type !== "sme_question") return gone;
+  const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, link.request.target_id)).get();
+  if (!q || moot(db, q.rfp_id, now) || q.expert_document_id || !OPEN.includes(q.status as (typeof OPEN)[number]) || !asksAboutGate(db, q)) return gone;
+  return { rfp_id: q.rfp_id, person_id: link.request.reviewer_person_id, requester: link.request.requested_by, questions: [{ sme_question_id: q.sme_question_id, token }], gate: true };
 }
 
 /** Starts the reading in the background, charged to `spend_owner`. */
@@ -118,9 +134,9 @@ defineJobKind(FILE_READ_KIND, {
 export function addFileOnLink(
   db: Db,
   gateway: AiGateway,
-  input: { token: string; rfp_id?: string | null; file_name: string; buffer: Buffer; now?: Date; root?: string },
+  input: { token: string; rfp_id?: string | null; file_name: string; buffer: Buffer; gate?: boolean; now?: Date; root?: string },
 ): { ok: true; row: ExpertFileRow } | Refused {
-  const scope = fileScope(db, input.token, input.rfp_id ?? null, input.now);
+  const scope = input.gate ? gateFileScope(db, input.token, input.now) : fileScope(db, input.token, input.rfp_id ?? null, input.now);
   if ("ok" in scope) return scope;
   if (!scope.questions.length) return { ok: false, message: "Nothing on this link is waiting for an answer." };
   const added = addExpertFile(db, {
@@ -130,11 +146,13 @@ export function addFileOnLink(
     buffer: input.buffer,
     via: "expert_link",
     uploaded_by: scope.person_id,
+    keep: !!input.gate,
     writer: firstName(actorName(scope.requester)),
     now: input.now,
     root: input.root,
   });
   if (!added.ok) return { ok: false, message: added.message };
+  if (input.gate) return added;
   readInBackground(db, gateway, added.row, { sme_question_ids: scope.questions.map((q) => q.sme_question_id), spend_owner: scope.requester });
   return added;
 }
@@ -146,35 +164,72 @@ export function fileOnLink(db: Db, scope: FileScope, expert_file_read_id: string
   return row;
 }
 
+/** The files one reply carries, each this link's and not yet sent, at most five. A refusal names what to do. */
+function replyFiles(db: Db, scope: FileScope, ids: readonly string[]): ExpertFileRow[] | Refused {
+  const unique = [...new Set(ids)];
+  if (!unique.length) return { ok: false, message: "Send the file again. Signet cannot find it on this link." };
+  if (unique.length > EXPERT_FILES_PER_REPLY) return { ok: false, message: `You can send up to ${EXPERT_FILES_PER_REPLY} files in one reply. Remove a file to add another.` };
+  const rows = unique.map((id) => fileOnLink(db, scope, id));
+  if (rows.some((r) => !r)) return { ok: false, message: "Send the file again. Signet cannot find it on this link." };
+  if (rows.some((r) => r!.sent_at)) return { ok: false, message: "This file is already sent." };
+  return rows as ExpertFileRow[];
+}
+
 /**
- * The expert sends their reply with the file: for each open question on the scope, what they typed
- * and the file's own lines Signet found for it (never Signet's answer), through that question's own
- * request. A question with nothing to record is left open. Works while Signet is still reading.
+ * The expert sends their reply with up to five files: for each open question on the scope, what they
+ * typed and the files' own lines Signet found for it (never Signet's answer), through that question's
+ * own request. A question with nothing to record is left open. Works while Signet is still reading.
  */
 export function sendFileOnLink(
   db: Db,
-  input: { token: string; rfp_id?: string | null; expert_file_read_id: string; lines: Record<string, string>; now?: Date },
+  input: { token: string; rfp_id?: string | null; expert_file_read_ids: readonly string[]; lines: Record<string, string>; now?: Date },
 ): { ok: true; sent: string[]; rfp_id: string; message: string } | Refused {
   const now = input.now ?? new Date();
   const scope = fileScope(db, input.token, input.rfp_id ?? null, now);
   if ("ok" in scope) return scope;
-  const row = fileOnLink(db, scope, input.expert_file_read_id);
-  if (!row) return { ok: false, message: "Send the file again. Signet cannot find it on this link." };
-  if (row.sent_at) return { ok: false, message: "This file is already sent." };
+  const rows = replyFiles(db, scope, input.expert_file_read_ids);
+  if ("ok" in rows) return rows;
+  if (rows.some((r) => r.status === "kept")) return { ok: false, message: "Send the file again. Signet cannot find it on this link." };
   const replies = scope.questions.flatMap((q) => {
-    const text = replyFromFile(row, q.sme_question_id, input.lines[q.sme_question_id] ?? "");
+    const text = replyFromFiles(rows, q.sme_question_id, input.lines[q.sme_question_id] ?? "");
     return text ? [{ ...q, text }] : [];
   });
-  if (!replies.length) return { ok: false, message: "Write one line for a question, or send another file." };
+  if (!replies.length) return { ok: false, message: "Write one line for a question, or add another file." };
+  const ids = rows.map((r) => r.expert_file_read_id);
   const sent: string[] = [];
   for (const r of replies) {
-    const done = recordExpertAnswer(db, { token: r.token, answer_text: r.text, expert_file_read_id: row.expert_file_read_id, now });
+    const done = recordExpertAnswer(db, { token: r.token, answer_text: r.text, expert_file_read_ids: ids, now });
     if (done.ok) sent.push(r.sme_question_id);
   }
   if (!sent.length) return { ok: false, message: "Your replies were already recorded." };
-  markFileSent(db, row.expert_file_read_id, sent, now);
+  for (const id of ids) markFileSent(db, id, sent, now, input.lines);
   const left = scope.questions.length - sent.length;
   return { ok: true, sent, rfp_id: scope.rfp_id, message: `Sent. ${sent.length === 1 ? "1 reply is" : `${sent.length} replies are`} recorded${left ? `, and ${left === 1 ? "1 question is" : `${left} questions are`} still waiting` : ""}.` };
+}
+
+/**
+ * D-337b1. A gate verdict sent with supporting files. The verdict is required and is the expert's own;
+ * the files go with it, kept for TSI to check, and never decide the gate.
+ */
+export function sendGateFiles(
+  db: Db,
+  input: { token: string; verdict: "meets" | "cannot" | null; note: string; expert_file_read_ids: readonly string[]; now?: Date },
+): { ok: true; rfp_id: string; message: string } | Refused {
+  const now = input.now ?? new Date();
+  const scope = gateFileScope(db, input.token, now);
+  if ("ok" in scope) return scope;
+  if (!input.verdict) return { ok: false, message: "Choose We meet this or We cannot meet this as written first." };
+  if (input.verdict === "cannot" && !input.note.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
+  const rows = replyFiles(db, scope, input.expert_file_read_ids);
+  if ("ok" in rows) return rows;
+  if (rows.some((r) => r.status !== "kept")) return { ok: false, message: "Send the file again. Signet cannot find it on this link." };
+  const q = scope.questions[0];
+  const text = replyFromFiles(rows, q.sme_question_id, input.note.trim() || MEETS_WORDS)!;
+  const ids = rows.map((r) => r.expert_file_read_id);
+  const done = recordExpertAnswer(db, { token: input.token, answer_text: text, verdict: input.verdict, expert_file_read_ids: ids, now });
+  if (!done.ok) return { ok: false, message: done.message };
+  for (const id of ids) markFileSent(db, id, [q.sme_question_id], now, { [q.sme_question_id]: input.note.trim() || MEETS_WORDS });
+  return { ok: true, rfp_id: scope.rfp_id, message: done.message };
 }
 
 export interface ReadingRow {
@@ -182,24 +237,40 @@ export interface ReadingRow {
   /** The question's subject, with its number in the buyer's document when it has one. */
   name: string;
   found: boolean;
-  quotes: Array<{ text: string; page: number | null }>;
+  /** The files' own lines; `file_name` is set when the reply has several files. */
+  quotes: Array<{ text: string; page: number | null; file_name: string | null }>;
 }
 
-export interface FileReading {
+export interface ReplyFile {
   expert_file_read_id: string;
   file_name: string;
   status: ExpertFileRow["status"];
   /** The sentence for a failed reading, with the next act. */
   failure: string | null;
+}
+
+export interface FileReading {
+  files: ReplyFile[];
+  /** Across the files: reading while any is, failed when every one failed, kept for a gate's files, else read. */
+  status: ExpertFileRow["status"];
   sent: boolean;
   rows: ReadingRow[];
   found: number;
+  /** Files that could not be read. */
+  failed: number;
 }
 
-/** What the link shows of Signet's reading of a file: per open question, found or not, with the file's own lines. Never Signet's answer. */
-export function fileReading(db: Db, scope: FileScope, expert_file_read_id: string): FileReading | null {
-  const row = fileOnLink(db, scope, expert_file_read_id);
-  if (!row) return null;
+/**
+ * What the link shows of Signet's reading of a reply's files: per open question, found or not, with
+ * the files' own lines. Never Signet's answer. Ids that are not this link's are left out.
+ */
+export function fileReading(db: Db, scope: FileScope, expert_file_read_ids: readonly string[]): FileReading | null {
+  const got = [...new Set(expert_file_read_ids)].slice(0, EXPERT_FILES_PER_REPLY).flatMap((id) => {
+    const r = fileOnLink(db, scope, id);
+    return r ? [r] : [];
+  });
+  if (!got.length) return null;
+  const many = got.length > 1;
   const ids = scope.questions.map((q) => q.sme_question_id);
   const qs = ids.length ? db.select().from(sme_questions).where(inArray(sme_questions.sme_question_id, ids)).all() : [];
   const labels = new Map(
@@ -216,16 +287,20 @@ export function fileReading(db: Db, scope: FileScope, expert_file_read_id: strin
     const q = qs.find((x) => x.sme_question_id === id);
     if (!q) return [];
     const label = q.requirement_id ? labels.get(q.requirement_id) : null;
-    const r = row.status === "read" ? row.results?.find((x) => x.sme_question_id === id) : undefined;
-    return [{ sme_question_id: id, name: label ? `${label}: ${q.subject}` : q.subject, found: !!r?.answered, quotes: r?.answered ? r.quotes : [] }];
+    const quotes = got.flatMap((f) => {
+      const r = f.status === "read" ? f.results?.find((x) => x.sme_question_id === id && x.answered) : undefined;
+      return (r?.quotes ?? []).map((x) => ({ text: x.text, page: x.page, file_name: many ? f.file_name : null }));
+    });
+    return [{ sme_question_id: id, name: label ? `${label}: ${q.subject}` : q.subject, found: quotes.length > 0, quotes }];
   });
-  return {
-    expert_file_read_id: row.expert_file_read_id,
-    file_name: row.file_name,
-    status: row.status,
-    failure: row.status === "failed" && row.failure ? refusalWords(row.failure, firstName(actorName(scope.requester))) : null,
-    sent: !!row.sent_at,
-    rows,
-    found: rows.filter((r) => r.found).length,
-  };
+  const writer = firstName(actorName(scope.requester));
+  const files = got.map((f) => ({ expert_file_read_id: f.expert_file_read_id, file_name: f.file_name, status: f.status, failure: f.status === "failed" && f.failure ? refusalWords(f.failure, writer) : null }));
+  const status: ExpertFileRow["status"] = got.some((f) => f.status === "reading")
+    ? "reading"
+    : got.every((f) => f.status === "failed")
+      ? "failed"
+      : got.every((f) => f.status === "kept")
+        ? "kept"
+        : "read";
+  return { files, status, sent: got.every((f) => !!f.sent_at), rows, found: rows.filter((r) => r.found).length, failed: got.filter((f) => f.status === "failed").length };
 }

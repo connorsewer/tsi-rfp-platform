@@ -16,3 +16,9 @@ export function splitFileReply(text: string): { typed: string; lines: Array<{ wh
   }
   return { typed: typed.join("\n\n"), lines, file_name: sent[1] };
 }
+
+/** Where a line came from: its page when the file has pages, and its file's name when a reply has several (D-337b1). */
+export function lineWhere(page: number | null, file_name: string | null): string {
+  if (file_name) return page ? `From page ${page} of ${file_name}` : `From ${file_name}`;
+  return page ? `From page ${page}` : "From the file";
+}

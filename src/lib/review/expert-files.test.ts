@@ -7,7 +7,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { expert_file_reads, people, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, AiRunResult, AiTask, GenerateOptions } from "@/lib/ai-gateway/contracts";
 import { splitFileReply } from "./file-reply";
-import { addExpertFile, EXPERT_FILE_DAILY, EXPERT_FILE_MAX_BYTES, fileProblem, filePassages, heldToFile, readExpertFile, refusalWords, replyFromFile } from "./expert-files";
+import { addExpertFile, EXPERT_FILE_DAILY, EXPERT_FILE_MAX_BYTES, fileProblem, filePassages, heldToFile, markFileSent, readExpertFile, refusalWords, replyFromFile, replyFromFiles } from "./expert-files";
 
 const T0 = new Date("2026-10-29T16:00:00.000Z");
 const POLICY = [
@@ -197,6 +197,21 @@ describe("Reading an expert's file (D-337)", () => {
     expect(seen).toHaveLength(1);
   });
 
+  it("keeps what the expert typed when Signet finishes reading after the send (D-337b1)", async () => {
+    const { db, rfp, jen, keep, who, pay } = seed();
+    const root = tmpRoot();
+    const row = added(db, rfp.rfp_id, jen.person_id, root);
+    markFileSent(db, row.expert_file_read_id, [keep.sme_question_id], new Date(), { [keep.sme_question_id]: "  See page 4.  " });
+    const { gateway } = reader(() => [
+      { sme_question_id: keep.sme_question_id, answered: true, answer: "36 months.", quotes: [{ passage_id: "f1", text: "Recordings are kept for 36 months and then deleted." }] },
+      { sme_question_id: who.sme_question_id, answered: false, answer: null, quotes: [] },
+      { sme_question_id: pay.sme_question_id, answered: false, answer: null, quotes: [] },
+    ]);
+    const done = await readExpertFile(db, gateway, { expert_file_read_id: row.expert_file_read_id, sme_question_ids: [keep.sme_question_id, who.sme_question_id, pay.sme_question_id], correlation_id: "c1", root });
+    expect(done.results!.find((r) => r.sme_question_id === keep.sme_question_id)).toMatchObject({ answered: true, typed: "See page 4." });
+    expect(done.results!.find((r) => r.sme_question_id === who.sme_question_id)!.typed).toBeUndefined();
+  });
+
   it("reads only the questions named, when some are", async () => {
     const { db, rfp, jen, who } = seed();
     const root = tmpRoot();
@@ -261,5 +276,17 @@ describe("What a send records (D-337)", () => {
   it("sends the file without a reading while Signet is still reading, or could not read it", () => {
     expect(replyFromFile({ ...read, status: "reading", results: null }, "q1", "")).toBe("Sent the file Recording policy.pdf.");
     expect(replyFromFile({ ...read, status: "failed", results: null }, "q1", "")).toBe("Sent the file Recording policy.pdf.");
+  });
+});
+
+describe("A reply with several files (D-337b1)", () => {
+  it("names each file on its lines, and every file at the end", () => {
+    const a = { file_name: "A.pdf", status: "read" as const, results: [{ sme_question_id: "q", answered: true, answer: "x", quotes: [{ text: "Kept 36 months.", page: 2 }] }] };
+    const b = { file_name: "B.xlsx", status: "failed" as const, results: null };
+    const c = { file_name: "C.txt", status: "reading" as const, results: null };
+    expect(replyFromFiles([a, b, c], "q", "")).toBe('From page 2 of A.pdf: "Kept 36 months."\n\nSent the files A.pdf, B.xlsx and C.txt.');
+    expect(replyFromFiles([a], "q", "")).toBe('From page 2: "Kept 36 months."\n\nSent the file A.pdf.');
+    expect(replyFromFiles([{ ...a, results: [] }], "q", "")).toBeNull();
+    expect(replyFromFiles([], "q", "Yes")).toBeNull();
   });
 });

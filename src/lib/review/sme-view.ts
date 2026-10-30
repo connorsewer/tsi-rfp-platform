@@ -6,7 +6,7 @@ import { routeToOwner } from "./sme";
 import { smeReplyNote, type SmeReplyRead } from "./sme-check";
 import type { SmeRow } from "./sme-rows";
 import { expertQuestionText } from "@/lib/governance/expert-text";
-import { splitFileReply } from "./file-reply";
+import { lineWhere, splitFileReply } from "./file-reply";
 import { dayInZone, teamZone } from "@/lib/time/zone";
 
 /**
@@ -69,10 +69,21 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
       .all()
       .map((r) => `${r.q}:${r.who}`),
   );
-  // D-337: files experts sent, by the questions they went with.
-  const sentFiles = new Map<string, Array<{ id: string; name: string }>>();
-  for (const f of db.select().from(expert_file_reads).where(eq(expert_file_reads.rfp_id, rfp_id)).all().filter((f) => f.sent_at).sort((a, b) => b.sent_at!.localeCompare(a.sent_at!)))
-    for (const r of f.results ?? []) sentFiles.set(r.sme_question_id, [...(sentFiles.get(r.sme_question_id) ?? []), { id: f.expert_file_read_id, name: f.file_name }]);
+  // D-337: files experts sent, by the questions they went with, in the order sent, each with the
+  // lines Signet found for that question; D-337b1: and what the expert typed, as they typed it.
+  const sentFiles = new Map<string, { typed: string | undefined; files: NonNullable<SmeRow["fromFile"]>["files"] }>();
+  for (const f of db.select().from(expert_file_reads).where(eq(expert_file_reads.rfp_id, rfp_id)).all().filter((f) => f.sent_at).sort((a, b) => a.sent_at!.localeCompare(b.sent_at!) || a.uploaded_at.localeCompare(b.uploaded_at)))
+    for (const r of f.results ?? []) {
+      const had = sentFiles.get(r.sme_question_id) ?? { typed: undefined, files: [] };
+      const lines = f.status === "read" && r.answered ? r.quotes.map((x) => ({ where: lineWhere(x.page, null), text: x.text })) : [];
+      sentFiles.set(r.sme_question_id, { typed: had.typed ?? r.typed, files: [...had.files, { id: f.expert_file_read_id, name: f.file_name, kept: f.status === "kept", lines }] });
+    }
+  const fromFile = (id: string, answer: string | null): SmeRow["fromFile"] | undefined => {
+    const sent = sentFiles.get(id);
+    if (!sent || !answer) return undefined;
+    // A reply sent before D-337b1 kept no typed words: they are read back from the recorded reply.
+    return { typed: sent.typed ?? splitFileReply(answer)?.typed ?? "", files: sent.files };
+  };
   const lob = rfpLob(db, rfp_id);
   const routes = new Map<string, ReturnType<typeof routeToOwner>>();
   const route = (domain: string) => {
@@ -124,8 +135,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
         link: { on: !!q.sme_person_id && onLink.has(`${q.sme_question_id}:${q.sme_person_id}`), has: !!q.sme_person_id && hasLink.has(q.sme_person_id) },
         ...(marked.has(q.sme_question_id) ? { marked: true as const } : {}),
         answer: q.answer_text ? { text: q.answer_text, at: q.answered_at, by: answeredBy.get(q.sme_question_id) ?? null, note: replyNotes.get(q.sme_question_id) ?? null } : null,
-        ...(sentFiles.has(q.sme_question_id) ? { files: sentFiles.get(q.sme_question_id) } : {}),
-        ...(sentFiles.has(q.sme_question_id) && q.answer_text && splitFileReply(q.answer_text) ? { fromFile: splitFileReply(q.answer_text)! } : {}),
+        ...(fromFile(q.sme_question_id, q.answer_text) ? { fromFile: fromFile(q.sme_question_id, q.answer_text) } : {}),
       };
     })
     .sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9) || (a.due_at ?? "9").localeCompare(b.due_at ?? "9"));
