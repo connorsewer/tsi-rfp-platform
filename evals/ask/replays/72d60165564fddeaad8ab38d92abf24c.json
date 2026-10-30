@@ -1,0 +1,73 @@
+{
+ "key": "72d60165564fddeaad8ab38d92abf24c",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_025b7c672bcbefcb006ae4a80e914c87d1938599c9b05809fb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_025b7c672bcbefcb006ae4a80e914c87d1938599c9b05809fb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_025b7c672bcbefcb006ae4a80e914c87d1938599c9b05809fb",
+   "delta": "No recheck link was made or sent for Neil Carter. Check Today for an eligible recheck item before trying again. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_025b7c672bcbefcb006ae4a80e914c87d1938599c9b05809fb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_025b7c672bcbefcb006ae4a80e914c87d1938599c9b05809fb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25449,
+     "noCache": 3,
+     "cacheRead": 25201,
+     "cacheWrite": 245
+    },
+    "outputTokens": {
+     "total": 32,
+     "text": 32,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25449,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cached_tokens": 25201
+     },
+     "output_tokens": 32,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25481
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_025b7c672bcbefcb006ae4a80dd54c87d1bbeb722cda696009",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

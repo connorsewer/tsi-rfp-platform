@@ -92,7 +92,7 @@ const WORDS: Record<string, Words> = {
   "sme.reply_contradicts_accept": { name: "How confident Signet must be that an expert's reply disagrees with the answer", effect: "At or above this, the expert panel asks for the answer to be revised. Nothing is blocked.", stricter: "lower" },
   "sme.subject_judge_accept": { name: "How confident Signet must be to send a question to an expert", effect: "Below this, the question stays unassigned for a person to route.", stricter: "higher" },
   "sme.review_subject_accept": { name: "How confident Signet must be whose subject a drafted answer is", effect: "Below this, no subject owner is named to check the answer.", stricter: "higher" },
-  "sme.default_question_due_days": { name: "Time an expert has to answer", effect: "An expert question is due this many days after it is sent. No reply is never an approval." },
+  "sme.default_question_due_days": { name: "Working days an expert has to answer", effect: "An expert question is due this many working days (Monday to Friday) after it is sent. No reply is never an approval." },
   "sme.review_link_expiry_days": { name: "How long a review link works", effect: "An expert's review link stops working this many days after it is sent." },
   "library.review_cadence_months": { name: "How often an entry comes up for a recheck", effect: "After this many months, an entry shows on Today for its owner to confirm." },
   "library.review_due_window_days": { name: "Notice before a recheck is due", effect: "Entries due within this many days are gathered into one item on Today." },
@@ -266,6 +266,8 @@ export function formatPolicyValue(path: string, value: unknown): { value: string
   }
   if (typeof value === "number") {
     if (key.endsWith("_hours")) return { value: `${value} ${value === 1 ? "hour" : "hours"}`, items: null };
+    // D-343: an expert's due days count Monday to Friday.
+    if (path === "sme.default_question_due_days") return { value: `${value} working ${value === 1 ? "day" : "days"}`, items: null };
     if (key.endsWith("_days")) return { value: `${value} ${value === 1 ? "day" : "days"}`, items: null };
     if (key.endsWith("_usd")) return { value: usdGrouped(value), items: null };
     // A share of a pool reads as a percent (D-255).
