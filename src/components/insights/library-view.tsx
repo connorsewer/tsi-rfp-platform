@@ -87,6 +87,7 @@ export function LibraryView({ data: d, progress: p }: { data: LibraryInsights; p
 
       <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
         <ChartCard
+          download={{ view: "library", card: "topics" }}
           title="Trust by topic"
           note="Usable entries per topic. Stale and set-aside entries are left out."
           empty={d.topics.length === 0 && "The library is empty"}
@@ -104,17 +105,17 @@ export function LibraryView({ data: d, progress: p }: { data: LibraryInsights; p
         >
           <TopicBars topics={d.topics} />
         </ChartCard>
-        <ChartCard title="Reviews coming due" note="Approved entries by the month their review date falls in" empty={d.with_due === 0 && "No review dates yet"}>
+        <ChartCard download={{ view: "library", card: "reviews-due" }} title="Reviews coming due" note="Approved entries by the month their review date falls in" empty={d.with_due === 0 && "No review dates yet"}>
           <DueColumns months={d.due} />
         </ChartCard>
       </div>
 
-      <ChartCard title="Most used answers" note="How often each entry has gone out, in Responsive and in bids sent since, and how those bids turned out" table empty={d.most_used.length === 0 && "None used yet"}>
+      <ChartCard download={{ view: "library", card: "most-used" }} title="Most used answers" note="How often each entry has gone out, in Responsive and in bids sent since, and how those bids turned out" table empty={d.most_used.length === 0 && "None used yet"}>
         <UsedTable rows={d.most_used} />
       </ChartCard>
 
       {d.gaps.length > 0 && (
-        <ChartCard title="Questions the library couldn't answer" note="Drafting found no usable source, or a reviewer sent the answer back for one. Once approved, the answer waits under Library › From RFPs.">
+        <ChartCard download={{ view: "library", card: "gaps" }} title="Questions the library could not answer" note="Drafting found no usable source, or a reviewer sent the answer back for one. Once approved, the answer waits under Library › From RFPs.">
           <GapList groups={d.gaps} />
         </ChartCard>
       )}

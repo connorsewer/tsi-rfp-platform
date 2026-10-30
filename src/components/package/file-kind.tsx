@@ -21,7 +21,7 @@ const PART_OF_RFP = "rfp";
 const OPTIONS: ChoiceOption[] = [
   { value: PART_OF_RFP, label: "Part of this RFP" },
   ...BACKGROUND_KINDS.filter((k) => k !== KEEP_UNREAD).map((k) => ({ value: k, label: `Background: ${(k === "background" ? "Other" : KIND_WORDS[k]).toLowerCase()}` })),
-  { value: KEEP_UNREAD, label: "Keep without reading", hint: "Stored, never read, so Ask and drafting never see it. Choose it now: a file read once can't be unread." },
+  { value: KEEP_UNREAD, label: "Keep without reading", hint: "Stored, never read, so Ask and drafting never see it. Choose it now: a file read once cannot be unread." },
 ];
 
 export function KindPick({ file, kind, open, onChange }: { file: File; kind: string; open: boolean; onChange: (kind: string) => void }) {
@@ -59,5 +59,5 @@ export function KindDisclosure({ open, onToggle, chosen }: { open: boolean; onTo
 
 export function kindHelp(count: number): string | null {
   if (count === 0) return null;
-  return `No requirements are listed from ${count === 1 ? "a background file" : "background files"}. Ask can read and cite ${count === 1 ? "it" : "them"}, unless it's kept without reading.`;
+  return `No requirements are listed from ${count === 1 ? "a background file" : "background files"}. Ask can read and cite ${count === 1 ? "it" : "them"}, unless it is kept without reading.`;
 }

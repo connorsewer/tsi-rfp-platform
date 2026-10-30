@@ -39,11 +39,11 @@ export function packageFor(n: PortalNotice, match: PortalMatch, history: FitHist
     const days = Math.floor((Date.parse(n.due) - now.getTime()) / DAY);
     if (days <= SHORT_WINDOW_DAYS) watch.push(`Responses are due ${monthDay(n.due)}, ${days < 1 ? "within a day" : days === 1 ? "tomorrow" : `in ${days} days`}.`);
   } else watch.push("The portal gives no response date. Check the notice.");
-  if (n.set_aside && SMALL_ONLY.has(n.set_aside)) watch.push(`Set aside for ${n.set_aside_label ?? "small businesses"}. TSI can't bid as the prime, only as a subcontractor.`);
+  if (n.set_aside && SMALL_ONLY.has(n.set_aside)) watch.push(`Set aside for ${n.set_aside_label ?? "small businesses"}. TSI cannot bid as the prime, only as a subcontractor.`);
   if (n.rfx_type === "sources_sought" || n.rfx_type === "rfi") watch.push(`${n.rfx_type === "rfi" ? "A request for information" : "A sources sought notice"}: it asks what vendors can do, not for a priced proposal.`);
   if (/presolicitation/i.test(n.notice_type ?? "")) watch.push("A presolicitation: the solicitation itself comes later on the same notice.");
   if (n.source === "seao") watch.push("A Quebec tender, published in French: check the language the response must be in.");
-  if (/petites entreprises|small business/i.test(n.notice_type ?? "")) watch.push(`Limited to small businesses (${n.notice_type}). TSI can't bid as the prime.`);
+  if (/petites entreprises|small business/i.test(n.notice_type ?? "")) watch.push(`Limited to small businesses (${n.notice_type}). TSI cannot bid as the prime.`);
 
   return {
     source: n.source,

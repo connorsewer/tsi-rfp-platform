@@ -18,8 +18,8 @@ export const metadata = { title: "CRM · Settings · Signet" };
 export const dynamic = "force-dynamic";
 
 const WHAT_IT_DOES = [
-  ["Live bids", "Land at their stage"],
-  ["Closed bids", "Bring their outcome"],
+  ["Live RFPs", "Signet sets their stage from the CRM"],
+  ["Closed RFPs", "Signet records won or lost"],
   ["A newer export", "Updates the same records"],
   ["Work in the app", "Is never overwritten"],
 ] as const;
@@ -40,7 +40,7 @@ export default async function CrmSettingsPage() {
   const whoWrites = operatorWhoCan();
   // A viewer reads what an import does; running one is a writer's.
   const canImport = await seesWriterEdits();
-  const writeState = sw.env_off ? "Writing to the CRM is off on this server" : !writing ? "Writing to the CRM hasn't started" : sw.off ? "Writing to the CRM is off" : "Writing to the CRM is on";
+  const writeState = sw.env_off ? "Writing to the CRM is off on this server" : !writing ? "Writing to the CRM has not started" : sw.off ? "Writing to the CRM is off" : "Writing to the CRM is on";
 
   return (
     <PageFrame width="reading">
@@ -85,7 +85,7 @@ export default async function CrmSettingsPage() {
                 : writing && sw.off
                   ? `Off. The sync still reads the CRM every five minutes but writes nothing until ${whoWrites} turns writing back on.`
                   : writing
-                    ? "On. Each sync also writes what the app owns: the stage, the outcome a person recorded, the submission date and the bid's dates. If someone changed a field in the CRM after the app wrote it, the app doesn't overwrite it. A person decides."
+                    ? "On. Each sync also writes what the app owns: the stage, the outcome a person recorded, the submission date and the bid's dates. If someone changed a field in the CRM after the app wrote it, the app does not overwrite it. A person decides."
                     : `The app can write what it owns to the CRM: the stage, the outcome a person recorded, the submission date and the bid's dates. See it field by field first; the first write starts it (${whoWrites} makes it), and after that each sync updates the CRM so it matches the app.`
             }
           >
@@ -94,8 +94,8 @@ export default async function CrmSettingsPage() {
               {/* D-249. Signet's own fields have their own switch, off until a super admin has seen them in the preview. */}
               <p className="text-table text-pretty text-muted-foreground">
                 {owned
-                  ? "Signet's own fields are written too: Proposal Lead, RFP Analyst, Complexity (from the support tier), First Draft Ready Date and Reason for Pass. If the CRM already has a different value, the app doesn't overwrite it. A person decides."
-                  : "Signet's own fields aren't written yet: Proposal Lead, RFP Analyst, Complexity (from the support tier), First Draft Ready Date and Reason for Pass. The preview lists them as waiting."}
+                  ? "Signet's own fields are written too: Proposal Lead, RFP Analyst, Complexity (from the support tier), First Draft Ready Date and Reason for Pass. If the CRM already has a different value, the app does not overwrite it. A person decides."
+                  : "Signet's own fields are not written yet: Proposal Lead, RFP Analyst, Complexity (from the support tier), First Draft Ready Date and Reason for Pass. The preview lists them as waiting."}
               </p>
               {admin && !sw.env_off && <CrmOwnedWritesSwitch on={owned} />}
               {/* A new preview after the switch moves: the old one listed the fields by the other setting. */}

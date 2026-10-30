@@ -5,7 +5,6 @@ import { Ellipsis, Info, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -46,6 +45,7 @@ import { AddArtifact, AssignPickedTo, GateCategory, JoinPicked, JoinWithNext, Ma
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
 import { ConfirmPlaces, PlaceLine, PlaceMark } from "./answer-place";
+import { DESTINATION_WORDS, placeInSentence, placeShows, usualPlace } from "@/lib/extract/destination-words";
 import { PrintLine, PrintMark } from "./heading-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
@@ -179,7 +179,7 @@ function askedLine(gate: NonNullable<RequirementView["gate"]>): { text: string; 
   const all = gate.experts;
   if (!all.length) return null;
   const cannot = all.filter((e) => e.verdict === "cannot");
-  if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} can't as written` : `${cannot.length} can't as written`, cannot: true };
+  if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} cannot meet it as written` : `${cannot.length} cannot meet this as written`, cannot: true };
   const meets = all.filter((e) => e.verdict === "meets").length;
   if (all.length > 1) return { text: meets ? `${meets} of ${all.length} say we meet it` : `asked ${all.length} experts`, cannot: false };
   const e = all[0];
@@ -356,8 +356,8 @@ export function RequirementsView({
   /** D-142: a link the app makes goes by email, so a button says "Email" rather than "Make". */
   emailOn?: boolean;
   experts?: ExpertDocs;
-  /** D-298: whether the response carries a compliance matrix, and where; the switch is left out for a viewer. */
-  matrix?: { on: boolean; after: string | null; switchOn?: (rfp_id: string, on: boolean) => Promise<{ ok: boolean; message: string }> };
+  /** D-298: whether the response carries a compliance matrix, and where; its switch is on Draft › Compliance matrix (D-332). */
+  matrix?: { on: boolean; after: string | null; empty: boolean; canWrite: boolean };
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -520,16 +520,24 @@ export function RequirementsView({
     mandatory: data.rows.some((r) => r.mandatory !== usual.mandatory),
     response: data.rows.some((r) => r.response !== usual.response),
   };
-  // Plan PR 7: each column's usual value is said once, in its header (and over the rows on a phone); its rows draw blank.
+  // Plan PR 7: each column's usual value is said once, over the rows (and in its header's tooltip); its rows draw blank.
   const norm = {
     kind: usual.kind ? kindLabel({ kind: usual.kind, heading_level: null }) : undefined,
     mandatory: usual.mandatory ? label(usual.mandatory) : undefined,
     response: usual.response ? responseWord(usual.response) : undefined,
   };
-  // A phone row marks only its kind (beside the label), so only Kind's norm is said over the rows there.
+  // Requirement level and Answer type keep their norm in the header's tooltip only: a row marks only where it differs.
   // D-297: most gates are Signet's suggestions, so the Gate column names a person only where one made the gate.
   const gateNorm = originCounts.signet > originCounts.person ? "Signet suggested" : undefined;
-  const norms = [...(varies.kind && norm.kind ? [{ column: "Type", usual: norm.kind }] : []), ...(gateNorm && gateCount > 0 ? [{ column: "Gate", usual: gateNorm }] : [])];
+  // D-332 E-21: one plain line at every width, saying only what the blank cells mean.
+  // D-332 E-21: the place most rows go is said once; only the rows that go somewhere else carry a place. Our Word response is
+  // the place a row goes when nothing says otherwise, so it needs no line.
+  const place = useMemo(() => usualPlace(data.rows), [data.rows]);
+  const norms = [
+    ...(varies.kind && norm.kind ? [{ column: "Type", usual: norm.kind, say: `Type is ${norm.kind} unless the row shows a different type` }] : []),
+    ...(place !== "word" ? [{ column: "Goes in", usual: DESTINATION_WORDS[place], say: `Goes in ${placeInSentence(place)} unless the row shows a different place` }] : []),
+    ...(gateNorm && gateCount > 0 ? [{ column: "Gate", usual: gateNorm, say: "Each gate is a suggestion from Signet unless a person is named" }] : []),
+  ];
 
   return (
     <div data-page-bleed className="@container/page flex h-full min-h-0 flex-col">
@@ -585,7 +593,7 @@ export function RequirementsView({
           onEveryFile={() => void setP({ file: null, check: null })}
           gated={gated}
         />
-        {matrix && p.filter !== "artifacts" && <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} switchOn={matrix.switchOn} />}
+        {matrix && p.filter !== "artifacts" && <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} empty={matrix.empty} canWrite={matrix.canWrite} />}
         {experts && p.filter !== "artifacts" && <SentToExperts rfpId={rfpId} docs={experts.docs} close={experts.close} newLink={experts.newLink} />}
         {/* Rule 16: the one list toolbar (list-toolbar.tsx): views, facets, Find, then the secondary acts. */}
         <ListToolbar
@@ -816,12 +824,16 @@ export function RequirementsView({
                     <span className="@container/req block">
                     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                       {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("min-w-0 flex-1 basis-48 text-pretty max-sm:line-clamp-3 @max-[20rem]/req:line-clamp-3 @max-[20rem]/req:hyphens-auto @2xl:@min-[20rem]/req:truncate", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")} title={r.text}>
-                        {r.text}
+                      <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")}>
+                        {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
+                            row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
+                        <span className="line-clamp-2 max-sm:line-clamp-3" title={r.text}>
+                          {r.text}
+                        </span>
                         {/* A heading's marks go on a quiet line under its title, so neither cuts the other at any width. */}
-                        {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || (r.goes && r.goes.from !== "file" && r.goes.value !== "word")) && (
+                        {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || placeShows(r.goes, place)) && (
                           <span className="block truncate font-normal [&>span]:mr-2">
-                            <PlaceMark goes={r.goes} />
+                            <PlaceMark goes={r.goes} usual={place} />
                             <PrintMark prints={r.prints} />
                           </span>
                         )}
@@ -838,8 +850,8 @@ export function RequirementsView({
                           </span>
                         </span>
                       )}
-                      {/* D-243: where the answer goes, only on a row going somewhere other than our Word response. */}
-                      {r.kind !== "heading" && <PlaceMark goes={r.goes} />}
+                      {/* D-243, D-332 E-21: where the answer goes, only on a row going somewhere other than the usual place. */}
+                      {r.kind !== "heading" && <PlaceMark goes={r.goes} usual={place} />}
                       {/* D-261: a heading that won't go in the table of contents says so, after its title above. */}
                       <LibraryMark library={r.library} className="@max-[20rem]/req:shrink" />
                       {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
@@ -1005,7 +1017,7 @@ function Detail({
             // Read again cut the file differently and kept this row because someone worked on it (Code, #727).
             <p className="max-w-measure border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
               <b className="font-semibold text-gov-unverified">Check its words against the file.</b> The RFP was read again and cut differently, so these words no longer match a passage on its page.{" "}
-              {edit ? "If they run two things together, use Split; if they're half of one, use Join." : "A writer can split or join it."}
+              {edit ? "If they run two things together, use Split; if they are half of one, use Join." : "A writer can split or join it."}
             </p>
           )}
           {row.reads_differ && (
@@ -1014,13 +1026,13 @@ function Detail({
                 // D-252: boilerplate carried from another RFP, where the reader would have sent the row to Draft.
                 <p>
                   <b className="font-semibold text-gov-unverified">Confirm its type.</b> Marked boilerplate because {row.kind_from}, but this RFP&apos;s read has it as {A_KIND[row.reads_differ] ?? label(row.reads_differ).toLowerCase()}.{" "}
-                  {edit ? "Choose the one it is." : "It stays boilerplate, off the compliance matrix, until a writer chooses its type."}
+                  {edit ? "Choose the one it is." : "It stays boilerplate, off the list of mandatory requirements, until a writer chooses its type."}
                 </p>
               ) : row.kind === "boilerplate" ? (
                 // D-208: only the check on boilerplate's own words leaves a boilerplate row marked (a split reads as a question).
                 <p>
                   <b className="font-semibold text-gov-unverified">Confirm its type.</b> It reads as boilerplate, but it tells the bidder what to do{obligationPhrase(row.text) ? <>: &ldquo;{obligationPhrase(row.text)!.replace(/[.!?]+$/, "")}&rdquo;</> : ""}.{" "}
-                  {edit ? "Choose the one it is, or select its row and use Mark as for a question." : "It stays boilerplate, off the compliance matrix, until a writer chooses its type."}
+                  {edit ? "Choose the one it is, or select its row and use Mark as for a question." : "It stays boilerplate, off the list of mandatory requirements, until a writer chooses its type."}
                 </p>
               ) : (
               <p>
@@ -1103,7 +1115,7 @@ function Detail({
             {g.made_by ? (
               <p className="max-w-measure text-table text-pretty">
                 {g.made_by.via === "owner" ? "Made a gate when it was routed, by " : "Made a gate by "}
-                {g.made_by.name}, {formatDateTime(g.made_by.at, zone)}. The system didn&rsquo;t suggest it, so it waits for a person&rsquo;s decision.
+                {g.made_by.name}, {formatDateTime(g.made_by.at, zone)}. The system did not suggest it, so it waits for a person&rsquo;s decision.
               </p>
             ) : (
               <div>
@@ -1176,7 +1188,7 @@ function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string 
               ) : e.status === "answered" ? (
                 <>
                   {e.name}
-                  {section} answered{e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}, and hasn&rsquo;t said whether we meet it:
+                  {section} answered{e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}, and has not said whether we meet it:
                   <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{e.answer}</span>
                 </>
               ) : (
@@ -1241,7 +1253,6 @@ const KIND_OF_READ: Record<string, string> = { furniture: "boilerplate" };
 /** A row the two reads differ on, settled where it is read, with the existing mark-kind act (D-195). */
 function SettleKind({ rfpId, row, change }: { rfpId: string; row: RequirementView; change: Act }) {
   const [pending, start] = useTransition();
-  const router = useRouter();
   // D-221: boilerplate that ends on a colon may be a lead-in the response carries, so that is a choice too.
   const choices = [...new Set([row.kind, KIND_OF_READ[row.reads_differ!] ?? row.reads_differ!, ...(row.kind === "boilerplate" && readsAsLeadIn(row.text) ? ["lead_in"] : [])])];
   const pick = (kind: string) => {
@@ -1251,8 +1262,9 @@ function SettleKind({ rfpId, row, change }: { rfpId: string; row: RequirementVie
     fd.set("heading_level", kind === "heading" ? String(row.heading_level ?? 1) : "");
     start(async () => {
       const r = await change(rfpId, fd);
+      // No router.refresh(): the act revalidates the page already, and a second transition can commit the URL from before the
+      // press, sending the open row (?req) back to the row just settled.
       toast(r.message);
-      router.refresh();
     });
   };
   return (

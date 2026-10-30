@@ -43,7 +43,7 @@ function goNoGoNoteTargets(db: Db, rfp_id: string, env: Record<string, string | 
     .from(rfp_opportunities)
     .where(eq(rfp_opportunities.rfp_id, rfp_id))
     .get();
-  if (!rfp) return { ok: false, message: "There's no RFP with that id." };
+  if (!rfp) return { ok: false, message: "There is no RFP with that id." };
   if (isClosed(rfp.state)) return { ok: false, message: "This RFP is closed, so nothing more goes to its CRM record." };
   const blocked = crmCreateBlocked(db, env);
   if (blocked) return { ok: false, message: blocked.replace("nothing is added to it", "no note is added") };
@@ -53,7 +53,7 @@ function goNoGoNoteTargets(db: Db, rfp_id: string, env: Record<string, string | 
     return { ok: false, message: `Nothing goes to the CRM until ${list ? operatorWho(db, list) : "a super admin"} makes the first write from Settings › CRM.` };
   }
   const linked = db.select({ id: zoho_rfp_records.zoho_record_id }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp_id)).all();
-  if (!rfp.record && !linked.length) return { ok: false, message: "This RFP isn't tied to a CRM record yet." };
+  if (!rfp.record && !linked.length) return { ok: false, message: "This RFP is not tied to a CRM record yet." };
   // D-161: the link is stored twice; when the copies disagree, nothing goes to the record until a person relinks it.
   if (!rfp.record || linked.length !== 1 || linked[0]!.id !== rfp.record)
     return { ok: false, message: "The RFP and the app's copy of the CRM disagree on which record this is. Nothing is written to it until a person relinks the RFP." };
@@ -135,7 +135,7 @@ export type NoteAdded = { ok: true; message: string; notes: Array<{ module: CrmN
 export async function addGoNoGoNote(db: Db, adapter: CrmAdapter, input: { rfp_id: string; actor_id: string; deal: boolean; sequence?: number; correlation_id?: string; env?: Record<string, string | undefined> }): Promise<NoteAdded> {
   const p = previewGoNoGoNote(db, input);
   if (!p.ok) return p;
-  if (!adapter.configured() || !adapter.addNote) return { ok: false, message: "The CRM connection isn't set up on this server." };
+  if (!adapter.configured() || !adapter.addNote) return { ok: false, message: "The CRM connection is not set up on this server." };
   const { preview } = p;
   const goes: Array<{ module: CrmNoteModule; id: string }> = [{ module: "RFPS_Details", id: preview.targets.record_id }];
   if (input.deal && preview.targets.deal_id) goes.push({ module: "Deals", id: preview.targets.deal_id });
@@ -146,7 +146,7 @@ export async function addGoNoGoNote(db: Db, adapter: CrmAdapter, input: { rfp_id
     if (r.ok) notes.push({ module: g.module, id: r.id });
     else refused.push(`${g.module === "Deals" ? "the deal" : "the RFP record"} (${r.message})`);
   }
-  if (!notes.length) return { ok: false, message: `The CRM didn't take the note: ${refused.join("; ")}.` };
+  if (!notes.length) return { ok: false, message: `The CRM did not take the note: ${refused.join("; ")}.` };
   recordEvent(db, {
     correlation_id: input.correlation_id ?? `crm-note-${randomUUID()}`,
     rfp_id: input.rfp_id,
@@ -159,5 +159,5 @@ export async function addGoNoGoNote(db: Db, adapter: CrmAdapter, input: { rfp_id
     metadata: { sequence: preview.version.sequence, hash: preview.version.hash, made_at: preview.version.made_at, notes },
   });
   const where = notes.length === 2 ? "the RFP's CRM record and its deal" : notes[0]!.module === "Deals" ? "the deal" : "the RFP's CRM record";
-  return { ok: true, message: `Note added to ${where}.${refused.length ? ` The CRM didn't take it on ${refused.join("; ")}.` : ""}`, notes };
+  return { ok: true, message: `Note added to ${where}.${refused.length ? ` The CRM did not take it on ${refused.join("; ")}.` : ""}`, notes };
 }

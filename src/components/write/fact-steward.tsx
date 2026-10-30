@@ -58,7 +58,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           <dt className="text-muted-foreground">Owner</dt>
           <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
             <span className={cn(!steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "No owner yet"}</span>
-            <button type="button" onClick={() => setEditing("owner")} className={LINK} aria-label="Change owner, backup and how often it's checked">
+            <button type="button" onClick={() => setEditing("owner")} className={LINK} aria-label="Change owner, backup and how often it is checked">
               Change
             </button>
           </dd>

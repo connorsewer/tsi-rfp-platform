@@ -38,7 +38,7 @@ export function RouteShare({ share, children }: { share: Share; children?: React
         </h2>
         <p className={HELP}>
           {share.emailed_to
-            ? "Copy it too if you'd rather send it another way."
+            ? "Copy it too if you would rather send it another way."
             : `Paste it into an email or a Teams message.${share.email_note ? ` ${share.email_note}` : ""}`}{" "}
           They answer from the link on any device, with no account, and their answer comes back to your Today. Until then the item waits on your Today under Waiting. The link works until {formatDateTime(share.expires_at, zone)}.
         </p>
@@ -88,7 +88,7 @@ export function RouteAgain({ intake_event_id, label = "New link and note", actio
         const r = await action(intake_event_id);
         setPending(false);
         if (!r.ok || !r.share) {
-          toast.error(r.error ?? "The link wasn't made.");
+          toast.error(r.error ?? "The link was not made.");
           return;
         }
         setShare(r.share);

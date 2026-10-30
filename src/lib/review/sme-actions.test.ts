@@ -163,7 +163,7 @@ describe("sme_question_draft (S2d-3)", () => {
     expect(calls[0].recipient).toContain("Addressed to Maria Lopez");
   });
 
-  it("refuses a `to` the person didn't pick on this turn, before any model call", async () => {
+  it("refuses a `to` the person did not pick on this turn, before any model call", async () => {
     const { db, rfp_id, requirement_id } = setup();
     // Picked on an earlier turn, not this one.
     turnOf(db, rfp_id, [{ person_id: "p-joel" }]);
@@ -184,7 +184,7 @@ describe("sme_question_draft (S2d-3)", () => {
     expect(calls).toEqual([]);
   });
 
-  it("says the allowance is spent, or the act didn't run, when the drafter stops, and drafts nothing", async () => {
+  it("says the allowance is spent, or the act did not run, when the drafter stops, and drafts nothing", async () => {
     const { db, rfp_id, requirement_id } = setup();
     const { asAsk } = turnOf(db, rfp_id);
     const failing = (err: Error) => ({ ...gateway, generate: async () => Promise.reject(err) }) as AiGateway;
@@ -192,12 +192,12 @@ describe("sme_question_draft (S2d-3)", () => {
     expect(await runAction(DRAFT, asAsk, input, { db, gateway: failing(new SpendCeilingError("openai", 20, 20, "person")) })).toMatchObject({
       ok: false,
       code: "over_allowance",
-      message: "The drafter didn't run: your AI allowance for this week is used up. It starts again on Monday.",
+      message: "The drafter did not run: your AI allowance for this week is used up. It starts again on Monday.",
     });
     expect(await runAction(DRAFT, asAsk, input, { db, gateway: failing(new GenerateError("run-1", "schema_invalid", "no fit", "openai")) })).toMatchObject({
       ok: false,
       code: "invalid_input",
-      message: "Draft a question to an expert didn't run: the act gave no reason. Try it on its page.",
+      message: "Draft a question to an expert did not run: the act gave no reason. Try it on its page.",
     });
     expect(questions(db)).toEqual([]);
     // Anything else is the app's own fault, and stops the turn as one.
@@ -209,19 +209,19 @@ describe("sme_question_draft (S2d-3)", () => {
     db.update(S.people).set({ away_until: "2099-10-14" }).where(eq(S.people.person_id, "p-neil")).run();
     const { asAsk } = turnOf(db, rfp_id, [{ person_id: "p-neil" }]);
     const r = await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", to: "p-neil" }, { db, gateway });
-    expect(r).toMatchObject({ ok: false, code: "not_allowed", message: "No question was drafted to Neil Brooks: they're away through Oct 14. Maria Lopez covers pricing. Pick Maria Lopez with @ instead." });
+    expect(r).toMatchObject({ ok: false, code: "not_allowed", message: "No question was drafted to Neil Brooks: they are away through Oct 14. Maria Lopez covers pricing. Pick Maria Lopez with @ instead." });
     // Away through a day gone by is back.
     db.update(S.people).set({ away_until: "2000-01-01" }).where(eq(S.people.person_id, "p-neil")).run();
     expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", to: "p-neil" }, { db, gateway })).toMatchObject({ ok: true });
   });
 
-  it("refuses someone who can't be asked any more, and says the subject area can choose", async () => {
+  it("refuses someone who cannot be asked any more, and says the subject area can choose", async () => {
     const { db, rfp_id, requirement_id } = setup();
     const { asAsk } = turnOf(db, rfp_id, [{ person_id: "p-paul" }]);
     expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", to: "p-paul", domain: "pricing" }, { db, gateway })).toMatchObject({
       ok: false,
       code: "not_allowed",
-      message: "No question was drafted to Paul Goske: they can't be asked any more. Neil Brooks covers pricing. Pick Neil Brooks with @ instead.",
+      message: "No question was drafted to Paul Goske: they cannot be asked any more. Neil Brooks covers pricing. Pick Neil Brooks with @ instead.",
     });
     expect(calls).toEqual([]);
   });
@@ -253,7 +253,7 @@ describe("sme_question_draft (S2d-3)", () => {
     expect(eventsOf(db, "sme_question.drafted").map((e) => e.metadata.marked ?? false).sort()).toEqual([false, true]);
   });
 
-  it("refuses a question that isn't on the RFP", async () => {
+  it("refuses a question that is not on the RFP", async () => {
     const { db, rfp_id } = setup();
     const { asAsk } = turnOf(db, rfp_id);
     expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id: "nope", open_question: "Which rate card?", domain: "pricing" }, { db, gateway })).toMatchObject({ ok: false, code: "invalid_input" });
@@ -344,15 +344,15 @@ describe("an expert question's due date, link and answer", () => {
     expect(await DUE.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db, principal: asAsk })).toMatchObject({ says: "Make the expert question to Neil Brooks about 4.2 due Mar 15" });
     expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db })).toMatchObject({ ok: true });
     // The same day again changes nothing and says so, as the page always has; a card for it is refused.
-    expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db })).toEqual({ ok: true, message: "That's already the due date." });
+    expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db })).toEqual({ ok: true, message: "That is already the due date." });
     expect(eventsOf(s.db, "sme_question.due_changed")).toHaveLength(1);
-    expect(await DUE.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "That's already the due date." });
+    expect(await DUE.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "That is already the due date." });
     expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2020-01-01" }, { db: s.db })).toMatchObject({ ok: false, message: "Pick today or a later day." });
     s.db.update(S.sme_questions).set({ status: "answered", answer_text: "Rate card B." }).run();
     expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-20" }, { db: s.db })).toMatchObject({ ok: false });
   });
 
-  it("refuses a question on another RFP as if it weren't there", async () => {
+  it("refuses a question on another RFP as if it were not there", async () => {
     const s = await drafted();
     const other = s.db.insert(S.rfp_opportunities).values({ rfp_name: "Other", issuer_name: "Other", lifecycle_state: "drafting" }).returning().get().rfp_id;
     const { asAsk } = turnOf(s.db, other);
@@ -395,7 +395,7 @@ describe("an expert question's due date, link and answer", () => {
     expect(await EXPERT.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: "p-wyn" }, { db: s.db, principal: asAsk })).toMatchObject({
       says: "Pass the expert question on pricing about 4.2 to Wyn Okafor. Their earlier link for it stops working",
     });
-    expect(await EXPERT.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: "p-neil" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "They're already the one asked." });
+    expect(await EXPERT.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: "p-neil" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "They are already the one asked." });
     expect(await runAction(EXPERT, atButton, { rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: "p-wyn" }, { db: s.db })).toMatchObject({ ok: true, message: "Passed on. The earlier link stopped working, so make a new one for them." });
     expect(questions(s.db)[0].sme_person_id).toBe("p-wyn");
     expect(s.db.select().from(S.review_requests).get()!.status).toBe("revoked");

@@ -38,7 +38,8 @@ import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { planPage } from "@/lib/decide/plan-page";
 import { WhoIsOnIt } from "@/components/rfp/who-is-on-it";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
-import { monthDay, plannedDay, plannedOverdue } from "@/lib/format/date";
+import { monthDay, plannedDay, plannedLateDays } from "@/lib/format/date";
+import { lateWords } from "@/lib/rfp/deadline-state";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import {
@@ -91,7 +92,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const signed = await me();
   const { rfp_id } = await params;
   const db = getDb();
-  // Overdue marks read against one clock for the whole page.
+  // Late marks read against one clock for the whole page.
   const now = new Date();
   const page = planPage(db, rfp_id, signed, rfpFrameForPage);
   if (!page) notFound();
@@ -153,9 +154,17 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       editQuestions={canEditQuestions ? { save: submitKickoffQuestions.bind(null, rfp_id) } : null}
     />
   );
+  // D-332: late in the app's one way. Where every open row is late the card's count line says it once and the rows
+  // carry no mark (rule 5); where some are, each late row carries the late mark.
+  const openTask = (t: (typeof tasks)[number]) => t.status !== "complete" && t.status !== "cancelled";
+  const taskLate = new Map(tasks.filter(openTask).flatMap((t) => { const d = plannedLateDays(t.due_at, now); return d === null ? [] : [[t.task_id, lateWords(d)] as const]; }));
+  const allTasksLate = taskLate.size > 1 && taskLate.size === tasks.filter(openTask).length;
+  const openMilestone = (m: (typeof milestones)[number]) => m.status === "not_started" || m.status === "in_progress" || m.status === "at_risk";
+  const milestoneLate = new Map(milestones.filter(openMilestone).flatMap((m) => { const d = plannedLateDays(m.planned_at, now); return d === null ? [] : [[m.milestone_id, lateWords(d)] as const]; }));
+  const allMilestonesLate = milestoneLate.size > 1 && milestoneLate.size === milestones.filter(openMilestone).length;
   // A task can exist before the plan does (one added by a person or through Ask); the empty plan never hides it.
   const tasksSection = (
-    <Card id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length}>
+    <Card id="tasks-h" title="Proposal gaps and assignments" meta={allTasksLate ? (tasksDone ? `${tasksDone} of ${tasks.length} done · ${taskLate.size} late` : taskLate.size === tasks.length ? `${tasks.length} tasks, all late` : `${tasks.length} tasks · ${taskLate.size} late`) : tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length}>
       <Table fixed inset="card" aria-label="Tasks with owner, dates, effort range and status">
         <TableHeader>
           <TableRow>
@@ -185,7 +194,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             return (
               <TaskRow
                 key={t.task_id}
-                task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t), overdue: t.status !== "complete" && t.status !== "cancelled" && plannedOverdue(t.due_at, now) }}
+                task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t), late: allTasksLate ? null : (taskLate.get(t.task_id) ?? null) }}
                 canEdit={canEdit}
                 lastDay={lastDay}
                 edit={submitTaskEdit.bind(null, rfp_id)}
@@ -238,7 +247,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       {milestones.length > 0 && canConfirm && (
         <Card id="confirm-h" title="Confirm tier and plan" attrs={{ "data-main-act": "" }} className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
           {planRunning ? (
-            <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it&rsquo;s back.</p>
+            <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it is back.</p>
           ) : (
             <>
               <div className="flex flex-col gap-1 text-table">
@@ -427,7 +436,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           title={planRunning ? "The plan is being drafted" : closed ? "No plan was drafted" : "No plan yet"}
           body={
             planRunning
-              ? "It's back-planned from the deadline for the suggested tier. You confirm the tier and the plan together when it's back."
+              ? "It is back-planned from the deadline for the suggested tier. You confirm the tier and the plan together when it is back."
               : closed
                 ? "This RFP closed before a plan was drafted."
                 : pursued
@@ -467,7 +476,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     <p className="text-table text-pretty text-muted-foreground">
                       {forms.stale === 1 ? "1 was" : `${forms.stale} were`} sorted by an older read. Sort again, or change one by hand.
                     </p>
-                    <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort again" busyLabel="Reading where each one is asked for" failure="They weren't sorted" />
+                    <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort again" busyLabel="Reading where each one is asked for" failure="They were not sorted" />
                   </div>
                 )}
                 {/* D-150, D-167: forms to complete, then exhibits to attach, each grouped by when it is due. */}
@@ -502,7 +511,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                       <h3 className="text-meta font-semibold text-muted-foreground">
                         Not sorted yet <span className="font-normal tabular-nums">{forms.unsortedForms.length}</span>
                       </h3>
-                      {canEdit && <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort these forms" busyLabel="Reading where each form is asked for" failure="The forms weren't sorted" />}
+                      {canEdit && <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort these forms" busyLabel="Reading where each form is asked for" failure="The forms were not sorted" />}
                     </div>
                     <FormList forms={forms.unsortedForms} move={null} edit={canEdit} rfp_id={rfp_id} />
                   </div>
@@ -531,7 +540,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 )}
               </>
           </Card>}
-          <Card id="timeline-h" title="Milestones" meta={milestones.length} bodyClassName="px-4 py-2">
+          <Card id="timeline-h" title="Milestones" meta={allMilestonesLate ? `${milestones.length} milestones${milestoneLate.size === milestones.length ? ", all late" : ` · ${milestoneLate.size} late`}` : milestones.length} bodyClassName="px-4 py-2">
             <ol className="flex flex-col text-table">
               {milestones.map((m) => (
                 <MilestoneRow
@@ -543,7 +552,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     status: m.status,
                     source_deadline: m.source_deadline,
                     roleText: m.owner_role ? roleLabel(m.owner_role) : null,
-                    late: deadlineMs !== null && Date.parse(m.planned_at) > deadlineMs,
+                    afterDeadline: deadlineMs !== null && Date.parse(m.planned_at) > deadlineMs,
+                    late: allMilestonesLate ? null : (milestoneLate.get(m.milestone_id) ?? null),
                   }}
                   canEdit={canEdit}
                   lastDay={lastDay}
@@ -555,7 +565,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           </Card>
           {!showForms && (
             <p className="text-table text-pretty text-muted-foreground">
-              Extraction found no named forms. Signature, copy count and seal requirements are written down on the kick-off call; TSI&rsquo;s own files are on <TextLink inline href={`/rfps/${rfp_id}/exhibits`}>Exhibits</TextLink>.
+              Extraction found no named forms. Signature, copy count and seal rules are in the kick-off call notes; TSI&rsquo;s own files are on <TextLink inline href={`/rfps/${rfp_id}/exhibits`}>Exhibits</TextLink>.
             </p>
           )}
           </div>

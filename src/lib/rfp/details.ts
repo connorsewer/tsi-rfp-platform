@@ -81,15 +81,15 @@ export type RfpDetailsPlan = { ok: true; rfp: typeof rfp_opportunities.$inferSel
 
 export function planRfpDetails(db: Db, input: Omit<RfpDetailsInput, "actor_id">): RfpDetailsPlan {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
-  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  if (!rfp) return { ok: false, message: "That RFP does not exist." };
   const rfp_name = clean(input.rfp_name);
   const issuer_name = clean(input.issuer_name);
   if (!rfp_name) return { ok: false, message: "The RFP needs a name." };
   if (!issuer_name) return { ok: false, message: "Name the issuer." };
-  if (!LINE_OF_BUSINESS.includes(input.line_of_business as LineOfBusiness)) return { ok: false, message: "Pick a line of business." };
-  if (!ENTITY.includes(input.entity as Entity)) return { ok: false, message: "Pick the entity that bids." };
+  if (!LINE_OF_BUSINESS.includes(input.line_of_business as LineOfBusiness)) return { ok: false, message: "Choose a line of business." };
+  if (!ENTITY.includes(input.entity as Entity)) return { ok: false, message: "Choose the entity that bids." };
   const zone = input.submission_timezone.trim() || null;
-  if (zone && !validZone(zone)) return { ok: false, message: "Pick a time zone from the list." };
+  if (zone && !validZone(zone)) return { ok: false, message: "Choose a time zone from the list." };
   const due = input.submission_deadline.trim();
   const dueIso = due ? instantOrNull(due, zone) : null;
   if (due && !dueIso) return { ok: false, message: "Enter the due date and time." };
@@ -99,10 +99,10 @@ export function planRfpDetails(db: Db, input: Omit<RfpDetailsInput, "actor_id">)
   const short = input.client_short_name === undefined ? undefined : cleanLine(input.client_short_name);
   if (short && short.length > CLIENT_SHORT_NAME_MAX) return { ok: false, message: `Keep the short name to ${CLIENT_SHORT_NAME_MAX} characters, like FAU.` };
   const rfx = input.rfx_type?.trim();
-  if (rfx && !(RFX_TYPE as readonly string[]).includes(rfx)) return { ok: false, message: "Pick an RFP type from the list." };
-  if (input.account_type !== undefined && !(ACCOUNT_TYPE as readonly string[]).includes(input.account_type)) return { ok: false, message: "Pick an account type from the list." };
-  if (input.strategic_value !== undefined && !(STRATEGIC_VALUE as readonly string[]).includes(input.strategic_value)) return { ok: false, message: "Pick a strategic value from the list." };
-  if (input.complexity !== undefined && !(COMPLEXITY as readonly string[]).includes(input.complexity)) return { ok: false, message: "Pick a complexity from the list." };
+  if (rfx && !(RFX_TYPE as readonly string[]).includes(rfx)) return { ok: false, message: "Choose an RFP type from the list." };
+  if (input.account_type !== undefined && !(ACCOUNT_TYPE as readonly string[]).includes(input.account_type)) return { ok: false, message: "Choose an account type from the list." };
+  if (input.strategic_value !== undefined && !(STRATEGIC_VALUE as readonly string[]).includes(input.strategic_value)) return { ok: false, message: "Choose a strategic value from the list." };
+  if (input.complexity !== undefined && !(COMPLEXITY as readonly string[]).includes(input.complexity)) return { ok: false, message: "Choose a complexity from the list." };
   const annual = input.estimated_annual_value === undefined ? undefined : readUsd(input.estimated_annual_value);
   const total = input.estimated_total_value === undefined ? undefined : readUsd(input.estimated_total_value);
   if ((input.estimated_annual_value !== undefined && annual === undefined) || (input.estimated_total_value !== undefined && total === undefined)) {

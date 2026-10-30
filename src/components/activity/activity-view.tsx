@@ -274,19 +274,17 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                         <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{r.via === "ask" ? `${r.person} via Ask` : r.person}</span>
                       </span>
                     ) : (
-                      <Tip plain text={r.actor_id}>
-                        <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
-                          <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-track">
-                            <Cpu className="size-3" />
-                          </span>
-                          <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{r.for_person ? `Agent for ${r.for_person}` : (ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type))}</span>
+                      <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+                        <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-track">
+                          <Cpu className="size-3" />
                         </span>
-                      </Tip>
+                        <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{r.for_person ? `Agent for ${r.for_person}` : (ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type))}</span>
+                      </span>
                     )}
                   </TableCell>
                   <TableCell top className="max-w-0">
                     {/* A real control in the row: Tab reaches it, Enter opens the event. */}
-                    <button type="button" onClick={() => open(r.sequence)} title={r.event_type} className="block max-w-full truncate rounded-xs text-left outline-none hover:underline focus-visible:focus-ring">
+                    <button type="button" onClick={() => open(r.sequence)} title={r.label} className="block max-w-full truncate rounded-xs text-left outline-none hover:underline focus-visible:focus-ring">
                       {r.label}
                     </button>
                     {(r.previous_state || r.new_state) && (

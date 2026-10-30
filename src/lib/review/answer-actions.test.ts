@@ -93,14 +93,14 @@ describe("an answer's acts", () => {
 
   it("refuse a send back with no reason, in words the drafter's page shows", async () => {
     const s = setup();
-    expect(await runAction(act("answer_send_back"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 2, reason: "  " }, { db: s.db })).toMatchObject({ ok: false, message: expect.stringContaining("Say what's missing first; the drafter reads it.") });
+    expect(await runAction(act("answer_send_back"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 2, reason: "  " }, { db: s.db })).toMatchObject({ ok: false, message: expect.stringContaining("Say what is missing first; the drafter reads it.") });
   });
 
   it("approve only words the checks have read", async () => {
     const s = setup();
     expect(await runAction(act("answer_approve"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 2, override_reason: null }, { db: s.db })).toEqual({
       ok: false,
-      message: "The checks haven't run on this version, so it can't be approved yet. Run checks, then approve.",
+      message: "The checks have not run on this version, so it cannot be approved yet. Run checks, then approve.",
     });
     expect(versions(s).every((v) => v.status === "drafted")).toBe(true);
   });
@@ -130,7 +130,7 @@ describe("an answer's acts", () => {
       ["answer_restore", {}],
       ["answer_edit", { response_text: "New words." }],
     ] as const) {
-      expect(await runAction(act(name), atButton, { ...gone, ...more }, { db: s.db, gateway }), name).toMatchObject({ ok: false, message: expect.stringContaining("That question isn't on this RFP.") });
+      expect(await runAction(act(name), atButton, { ...gone, ...more }, { db: s.db, gateway }), name).toMatchObject({ ok: false, message: expect.stringContaining("That question is not on this RFP.") });
     }
   });
 });
@@ -170,12 +170,12 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
   it("refuses whatever Approve refuses, in the words Approve refuses with", async () => {
     const s = setup();
     const cases: [string, () => void, Record<string, unknown>][] = [
-      ["The checks haven't run on this version, so it can't be approved yet. Run checks, then approve.", () => {}, at(s)],
+      ["The checks have not run on this version, so it cannot be approved yet. Run checks, then approve.", () => {}, at(s)],
       ["The checks are still reading this version. Approve it once they finish.", () => s.db.insert(S.jobs).values({ kind: CHECKS_KIND, rfp_id: s.rfp_id, correlation_id: "c", payload: { response_item_id: item(s, 2).response_item_id } }).run(), at(s)],
       ["4.2 has no version 9.", () => {}, at(s, 9)],
       ["Version 2 was saved after the one you have open (version 1). Reload to see it, then try again.", () => checked(s, 1), at(s, 1)],
       [
-        "1 blocked claim on this answer: “We hold SOC 2”. TSI can't say this, so edit it out, then approve the new version.",
+        "1 blocked claim on this answer: “We hold SOC 2”. TSI cannot say this, so edit it out, then approve the new version.",
         () => {
           s.db.delete(S.jobs).run();
           checked(s);

@@ -25,7 +25,7 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/de
   const db = getDb();
   const asked = new URL(request.url).searchParams.get("v");
   const sequence = asked && /^\d+$/.test(asked) ? Number(asked) : null;
-  if (asked && sequence === null) return new Response("That isn't a summary version.", { status: 400 });
+  if (asked && sequence === null) return new Response("That is not a summary version.", { status: 400 });
   const version = sequence === null ? latestGoNoGo(db, rfp_id) : goNoGoVersion(db, rfp_id, sequence);
   if (!version) return new Response("No go/no-go summary has been made for this RFP yet.", { status: 404 });
 

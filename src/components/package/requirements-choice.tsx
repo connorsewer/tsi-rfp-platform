@@ -30,6 +30,6 @@ export function requirementsHelp(files: File[], ticks: Ticks, hasRequirements: b
   if (files.length === 0) return null;
   const ticked = files.filter((f) => isTicked(ticks, f, hasRequirements)).length;
   if (!hasRequirements && ticked === 0) return "No file is ticked, so no requirements will be listed. Tick List requirements on the RFP.";
-  if (hasRequirements && ticked > 0) return "Signet reads every file so Ask and drafting know what's in it. Requirements are already listed, so a ticked file is listed the next time you press Read the RFP again.";
-  return "Signet reads every file so Ask and drafting know what's in it. Requirements are listed only from the ticked files. Both can be changed later on Files.";
+  if (hasRequirements && ticked > 0) return "Signet reads every file so Ask and drafting know what is in it. Requirements are already listed, so a ticked file is listed the next time you press Read the RFP again.";
+  return "Signet reads every file so Ask and drafting know what is in it. Requirements are listed only from the ticked files. Both can be changed later on Files.";
 }

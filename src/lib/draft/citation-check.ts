@@ -33,7 +33,7 @@ export const CITATION_DESCRIPTIONS: Record<string, string> = {
 const PROFILE_REVIEWS = new Set<string>(Object.values(REVIEWS));
 
 /** A claim whose read failed. Run checks again to read it. */
-export const NOT_CHECKED = "Not checked: the read of this claim against its source didn't come back. Run the checks again to read it.";
+export const NOT_CHECKED = "Not checked: the read of this claim against its source did not come back. Run the checks again to read it.";
 
 /** Judge calls in flight at once for one draft. */
 const JUDGE_CONCURRENCY = 4;

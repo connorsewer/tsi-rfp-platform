@@ -89,10 +89,7 @@ export function AuthorizationForm({
   const ids = useId();
   const [method, setMethod] = useState("");
   const [version, setVersion] = useState("v1");
-  // One line per unmet item, so each condition names the item it is for.
-  const [prefilled] = useState(() => unmet.map((u) => u.label));
-  const [prefill] = useState(() => conditionLines(unmet));
-  const [conditions, setConditions] = useState(prefill);
+  const [conditions, setConditions] = useState("");
   const [rationale, setRationale] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(
@@ -112,14 +109,18 @@ export function AuthorizationForm({
       },
     },
   );
-  const written = writtenConditions(conditions, new Set([...prefilled, ...unmet.map((u) => u.label)]));
-  // One written condition is enough (authorizeSubmission's rule); a line left as only an item's name is not one.
+  const written = writtenConditions(conditions, new Set(unmet.map((u) => u.label)));
+  // While checks are unmet the press says why it is submitted without them, not that the package is ready (S-17).
+  const blocked = unmet.length > 0;
+  // One written condition is enough (authorizeSubmission's rule); a line that is only an item's name is not one.
   const missing = !method
-    ? "Choose how it's being submitted."
-    : unmet.length > 0 && !written
-      ? `In Conditions, write who agreed to the ${unmet.length === 1 ? "unmet item" : `${unmet.length} unmet items`} and how.`
+    ? "Choose how it is being submitted."
+    : blocked && !written
+      ? "In Conditions, write who agreed to submit without them, and how."
       : !rationale.trim()
-        ? "Say why it's ready."
+        ? blocked
+          ? "Say why it can be submitted."
+          : "Say why it is ready."
         : null;
 
   return (
@@ -154,10 +155,9 @@ export function AuthorizationForm({
             </ul>
           </>
         )}
-        {/* What the press covers, at the point of decision: the files and when each was exported, under the version typed below. */}
-        {files.length === 0 ? (
-          <p className="text-muted-foreground">Nothing is exported yet, so this authorization covers no files.</p>
-        ) : (
+        {/* What the press covers, at the point of decision: the files and when each was exported, under the version typed below.
+            With nothing exported, the Records as line says so once (S-17). */}
+        {files.length === 0 ? null : (
           <>
             <p>
               Package {version.trim() || "v1"} covers {files.length === 1 ? "1 file" : `${files.length} files`}:
@@ -199,36 +199,42 @@ export function AuthorizationForm({
           <Input id={`${ids}-version`} value={version} onChange={(e) => setVersion(e.target.value)} className="w-32" autoComplete="off" />
         </div>
       </div>
+      {/* S-17: the blocker rule is said once, here, over the checks it names (read-only evidence) and one empty field. */}
+      {blocked && unmetListedAt && (
+        <div className="flex flex-col gap-1.5 text-table">
+          <p className="text-pretty">
+            {unmet.length === 1 ? "1 check is" : `${unmet.length} checks are`} not met. To authorize anyway, write who agreed to submit without {unmet.length === 1 ? "it" : "them"}, and how.
+          </p>
+          <ul className="flex list-disc flex-col gap-0.5 pl-4 text-muted-foreground marker:text-tertiary">
+            {unmet.map((u) => (
+              <li key={u.label} className="text-pretty">
+                {u.label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <Text
         id={`${ids}-conditions`}
         name="conditions"
-        title={unmet.length > 0 ? "Conditions" : <>Conditions <Optional /></>}
-        help={unmet.length > 0 ? "Write who agreed to the unmet items and how. One line for each is clearest. A condition is the only way past an unmet item, and it stays on the record." : "One per line. They stay on the record."}
-        onFocus={(el) => {
-          // Prefilled and untouched: the cursor goes after the first item's name, where the writing starts.
-          if (el.value !== prefill) return;
-          const end = el.value.indexOf("\n") === -1 ? el.value.length : el.value.indexOf("\n");
-          requestAnimationFrame(() => el.setSelectionRange(end, end));
-        }}
+        title={blocked ? "Conditions" : <>Conditions <Optional /></>}
+        help={blocked ? "It stays on the record." : "One per line. They stay on the record."}
         value={conditions}
         onChange={setConditions}
-        placeholder="Who agreed to each unmet item, and how"
+        placeholder={blocked ? "Who agreed, and how" : undefined}
       />
-      <ReasonField id={`${ids}-rationale`} name="rationale" label="Why it's ready" value={rationale} onChange={setRationale} placeholder="What makes this package ready" />
       {/* Rule 10: while items block it, the act stays pressable (a condition is the way past them) but is not the page's ink act. */}
-      {unmet.length > 0 && unmetListedAt && (
-        <p className="text-table text-pretty text-muted-foreground">
-          Readiness still has blocking items. To authorize anyway, write in Conditions who agreed to them and how.
-        </p>
-      )}
+      <ReasonField
+        id={`${ids}-rationale`}
+        name="rationale"
+        label={blocked ? "Why submit without them" : "Why it is ready"}
+        value={rationale}
+        onChange={setRationale}
+        placeholder={blocked ? "Why this can be submitted with these checks not met" : "What makes this package ready"}
+      />
       <ActFooter act="Authorize submission" primary={primary} variant={unmet.length > 0 ? "secondary" : undefined} actorName={actorName} note={files.length === 0 ? ", for a package with no files yet. You submit it yourself." : ", for the files listed above. You submit it yourself."} pending={pending} missing={missing} error={error} />
     </form>
   );
-}
-
-/** Conditions starts with one "Item:" line per unmet item. */
-function conditionLines(unmet: Array<{ label: string }>): string {
-  return unmet.map((u) => `${u.label}: `).join("\n");
 }
 
 /** The conditions as sent: blank lines out, and a line that is only a checklist item's name (one met since the form opened). */
@@ -440,7 +446,7 @@ export function ResolveMismatchForm({
         The CRM says <b className="font-semibold">{dealStatus ?? "nothing"}</b>. This record says <b className="font-semibold">{disposition ?? "nothing"}</b>. Choose the final outcome and say why.
       </p>
       <Choices legend="Final outcome" name="resolve_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
-      <Text id={`${ids}-rationale`} name="rationale" title="Why" help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor; the disposition was entered early." />
+      <Text id={`${ids}-rationale`} name="rationale" title="Why" help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor. The result was entered early." />
       <ActFooter act="Resolve outcome mismatch" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );

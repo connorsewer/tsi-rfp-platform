@@ -42,14 +42,14 @@ function row(db: Db, rfp_id: string, id: string) {
   return r && onMatrix(r) ? r : undefined;
 }
 
-const GONE = "That row is gone, or isn't a question or instruction. Reload the matrix and try again.";
+const GONE = "That row is gone, or is not a question or instruction. Reload the matrix and try again.";
 
 function switchPreview(db: Db, i: { rfp_id: string; on: boolean; after_requirement_id?: string | null }): Preview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
   if (!rfp) return nope("That RFP is gone.");
   const after = i.after_requirement_id === undefined ? rfp.matrix_after_requirement_id : i.after_requirement_id;
   const heading = after ? db.select().from(requirements).where(eq(requirements.requirement_id, after)).get() : undefined;
-  if (after && (!heading || heading.rfp_id !== i.rfp_id || heading.kind !== "heading")) return nope("Pick a heading from this RFP for the matrix to follow.");
+  if (after && (!heading || heading.rfp_id !== i.rfp_id || heading.kind !== "heading")) return nope("Choose a heading from this RFP for the matrix to follow.");
   if (rfp.matrix_on === i.on && (rfp.matrix_after_requirement_id ?? null) === (after ?? null)) return nope(i.on ? "The response already carries the matrix there." : "The response carries no matrix.");
   const where = heading ? ` after ${quoted(clipAtWord(heading.requirement_text, 60))}` : " at the end";
   return {
@@ -198,7 +198,7 @@ export const MATRIX_ACTIONS = {
 
   matrix_link: defineAction({
     name: "matrix_link",
-    title: "Link a row to where it's answered",
+    title: "Link a row to where it is answered",
     describe: "Records a person's word that a question, or a heading such as an exhibit, answers a compliance matrix row, so the matrix the buyer receives names it.",
     class: "confirm",
     who: "writer",
@@ -250,7 +250,7 @@ export const MATRIX_ACTIONS = {
     who: "writer",
     undo: "none",
     lasting: "The words are saved as the next version of the notes, waiting for approval.",
-    input: z.object({ rfp_id, requirement_id, note_text: z.string(), open: z.number().int().positive().nullish().describe("The notes version the person has open, so a newer save isn't written over, or null when the row has no notes yet.") }),
+    input: z.object({ rfp_id, requirement_id, note_text: z.string(), open: z.number().int().positive().nullish().describe("The notes version the person has open, so a newer save is not written over, or null when the row has no notes yet.") }),
     preview: (i, { db }) => editPreview(db, i),
     rfp: onRfp,
     refresh: matrixPage,

@@ -91,7 +91,7 @@ async function Answers({ q }: { q: string }) {
       <Card
         id="closest-h"
         title="Closest entries"
-        meta={result.ranked_by === "jev" ? `The ${result.hits.length} best of ${result.matched}, ranked by meaning` : "Ranked by shared words only: the meaning check couldn't run just now"}
+        meta={result.ranked_by === "jev" ? `The ${result.hits.length} best of ${result.matched}, ranked by meaning` : "Ranked by shared words only: the meaning check could not run just now"}
       >
         <ol className="flex flex-col divide-y divide-divider">
           {result.hits.map((h, i) => (

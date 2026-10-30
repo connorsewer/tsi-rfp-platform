@@ -27,7 +27,7 @@ export function setOneClient(db: Db, input: { content_item_id: string; one_clien
   if (!item) return { ok: false, message: "No such library item." };
   const before = oneClientMark(item.metadata);
   if (input.one_client === null && !before) return { ok: false, message: "It already follows the tagging pass's read." };
-  if (input.one_client !== null && before?.value === input.one_client) return { ok: false, message: input.one_client ? "It's already marked as written for one client." : "It's already marked as general." };
+  if (input.one_client !== null && before?.value === input.one_client) return { ok: false, message: input.one_client ? "It is already marked as written for one client." : "It is already marked as general." };
   const at = input.at ?? new Date().toISOString();
   const { one_client: _old, ...rest } = item.metadata as Record<string, unknown>;
   const after: OneClientMark | null = input.one_client === null ? null : { value: input.one_client, by: input.actor_id, at };

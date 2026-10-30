@@ -80,7 +80,7 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
           <h3 className="text-table font-semibold text-pretty">
             {r.kind === "approve_answers" ? `Approve ${r.objects} ${r.objects === 1 ? "answer" : "answers"}` : (r.act?.title ?? r.kind_label)}
           </h3>
-          {r.act?.lasting && <p className="text-table text-pretty text-muted-foreground">Can&apos;t be undone. {r.act.lasting}</p>}
+          {r.act?.lasting && <p className="text-table text-pretty text-muted-foreground">Cannot be undone. {r.act.lasting}</p>}
           {/* A confirm act asked for by name, checked again now: why it no longer applies; Mark done and Decline still close it. */}
           {r.act?.stale && <p className="text-table text-pretty text-muted-foreground">{r.act.stale}</p>}
           {/* An act's sentence is the app's own preview; only the agent's reason is its words (D-189). */}

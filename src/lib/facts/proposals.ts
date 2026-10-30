@@ -192,7 +192,7 @@ export function dismissProposal(db: Db, input: { key: string; actor_id: string; 
   if (!input.key.trim()) return { ok: false, message: "No proposal named." };
   recordEvent(db, { correlation_id: randomUUID(), event_type: "fact.proposal_dismissed", actor_type: "user", actor_id: input.actor_id, related_object_type: "fact_proposal", related_object_id: input.key, reason: input.reason, metadata: { key: input.key } });
   forgetProposals(db);
-  return { ok: true, message: `Dismissed ${proposalLabel(input.key)}. It won't be proposed again.` };
+  return { ok: true, message: `Dismissed ${proposalLabel(input.key)}. It will not be proposed again.` };
 }
 
 /**

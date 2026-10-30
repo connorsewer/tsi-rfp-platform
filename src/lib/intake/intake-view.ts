@@ -249,4 +249,4 @@ export function issuerFromSender(sender: string): string {
 }
 
 /** A failed classification, in a sentence a person can act on; the provider's words go under Details. */
-export const CLASSIFIER_FAILED = "The classifier couldn't read this one. Route it by hand; nothing waits on it.";
+export const CLASSIFIER_FAILED = "The classifier could not read this one. Choose an outcome yourself.";

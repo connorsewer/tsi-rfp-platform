@@ -10,6 +10,7 @@ import { replyOnLink } from "@/lib/comments/link";
 import { eq } from "drizzle-orm";
 import { expert_documents } from "@/lib/domain/schema";
 import { finishDocument, saveDocumentAnswer } from "@/lib/review/expert-document-view";
+import { sendFileOnLink, sendGateFiles } from "@/lib/review/expert-file-link";
 
 /** D-271: the only verdicts a link may carry; anything else is no verdict. */
 const verdictOf = (v: unknown) => (v === "meets" || v === "cannot" ? v : null);
@@ -82,10 +83,40 @@ export async function saveDocumentAnswerAction(token: string, expert_document_id
 
 /** D-270. "I'm done, tell <sender>": recorded as the person the link names. */
 export async function finishDocumentAction(token: string, expert_document_id: unknown, note: unknown): Promise<RecordReviewResult> {
-  if (typeof expert_document_id !== "string") return { ok: false, message: "That document isn't on this link." };
+  if (typeof expert_document_id !== "string") return { ok: false, message: "That document is not on this link." };
   const result = finishDocument(getDb(), { token, expert_document_id, note: typeof note === "string" ? note : null });
   if (!result.ok) return result;
   revalidatePath(`/r/${token}`);
   revalidatePath("/today");
   return result;
+}
+
+/** The file ids a reply carries, as the page posts them: strings only, at most five kept. */
+const fileIds = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === "string" ? [v] : []).filter((x): x is string => typeof x === "string").slice(0, 6);
+
+/** D-337. Sends the reply with its files (up to five, D-337b1): the expert's own lines and the files' lines found for each question, as the person the link names. */
+export async function sendFileAction(token: string, rfp_id: unknown, expert_file_read_ids: unknown, lines: unknown): Promise<RecordReviewResult> {
+  const ids = fileIds(expert_file_read_ids);
+  if (!ids.length) return { ok: false, message: "Send the file again." };
+  const typed: Record<string, string> = {};
+  if (lines && typeof lines === "object") for (const [k, v] of Object.entries(lines)) if (typeof v === "string") typed[k] = v.slice(0, 20_000);
+  const db = getDb();
+  const r = sendFileOnLink(db, { token, rfp_id: typeof rfp_id === "string" ? rfp_id : null, expert_file_read_ids: ids, lines: typed });
+  if (!r.ok) return r;
+  revalidatePath(`/r/${token}`);
+  revalidatePath(`/rfps/${r.rfp_id}`, "layout");
+  return { ok: true, message: r.message };
+}
+
+/** D-337b1. A gate verdict sent with supporting files: the verdict is the expert's own, and the files are kept, never read. */
+export async function sendGateFilesAction(token: string, expert_file_read_ids: unknown, note: unknown, verdict: unknown): Promise<RecordReviewResult> {
+  const ids = fileIds(expert_file_read_ids);
+  if (!ids.length) return { ok: false, message: "Send the file again." };
+  const db = getDb();
+  const r = sendGateFiles(db, { token, verdict: verdictOf(verdict), note: typeof note === "string" ? note.slice(0, 20_000) : "", expert_file_read_ids: ids });
+  if (!r.ok) return r;
+  revalidatePath(`/r/${token}`);
+  revalidatePath(`/rfps/${r.rfp_id}`, "layout");
+  revalidatePath("/today");
+  return { ok: true, message: r.message };
 }

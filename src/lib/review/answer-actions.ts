@@ -72,7 +72,7 @@ function uncheckedOf(db: Db, response_item_id: string): string | null {
   if (checkedVersions(db, [response_item_id]).has(response_item_id)) return null;
   return isChecking(db, response_item_id)
     ? "The checks are still reading this version. Approve it once they finish."
-    : "The checks haven't run on this version, so it can't be approved yet. Run checks, then approve.";
+    : "The checks have not run on this version, so it cannot be approved yet. Run checks, then approve.";
 }
 
 /**
@@ -141,7 +141,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       rfp_id,
       requirement_id,
       version: z.number().int().positive().nullish().describe("The answer's version, from the open answer on the Answers page, or null for its newest."),
-      reason: z.string().trim().min(1, { error: "Say what's missing first; the drafter reads it." }).max(2000).describe("What is missing or wrong, in the person's words: the drafter reads it."),
+      reason: z.string().trim().min(1, { error: "Say what is missing first; the drafter reads it." }).max(2000).describe("What is missing or wrong, in the person's words: the drafter reads it."),
     }),
     preview: (i, { db }) => sendBackPreview(db, i),
     editable: ["reason"],

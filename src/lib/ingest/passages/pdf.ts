@@ -122,7 +122,7 @@ export function pdfReader(opts: PdfReaderOptions = {}): LayoutReader {
       const pages = scanned?.pages ?? m.pages;
       const passages = passagesFromPdfRuns(pages);
       const bad = misplacedRuns(pages, passages);
-      if (bad) throw new Error(`The passage reader placed ${bad} pieces of this PDF's text in no passage or in two, so its passages weren't kept.`);
+      if (bad) throw new Error(`The passage reader placed ${bad} pieces of this PDF's text in no passage or in two, so its passages were not kept.`);
       if (scanned) markScanPassages(passages, scanned.picture, new Set(scanned.report.layer));
       return {
         reader: scanned?.engine ? `${PDF_LAYOUT_READER}+${OCR_ENGINE}` : PDF_LAYOUT_READER,

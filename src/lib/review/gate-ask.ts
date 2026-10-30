@@ -78,18 +78,18 @@ export function planGateAsk(
   input: { rfp_id: string; requirement_ids: string[]; sme_person_id?: string | null; suggested_only?: boolean },
 ): { ok: true; items: Planned[]; skipped: GateAskSkipped[] } | { ok: false; message: string } {
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
-  if (!ids.length) return { ok: false, message: "Pick at least one gate." };
+  if (!ids.length) return { ok: false, message: "Choose at least one gate." };
   // D-302: a person always names who is asked. The row's Writer is never the fallback.
-  if (!input.sme_person_id) return { ok: false, message: "Pick who to ask." };
+  if (!input.sme_person_id) return { ok: false, message: "Choose who to ask." };
   const to = db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get();
-  if (!to) return { ok: false, message: "That person isn't on People." };
+  if (!to) return { ok: false, message: "That person is not on People." };
   const rows = db
     .select()
     .from(requirements)
     .where(and(eq(requirements.rfp_id, input.rfp_id), inArray(requirements.requirement_id, ids)))
     .all()
     .sort((a, b) => a.ordinal - b.ordinal);
-  if (!rows.length) return { ok: false, message: "Those requirements aren't on this RFP. Reload and try again." };
+  if (!rows.length) return { ok: false, message: "Those requirements are not on this RFP. Reload and try again." };
   const gates = new Map(
     db
       .select()
@@ -199,7 +199,7 @@ export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: str
       }
     });
   } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : "The gates weren't sent. Try again." };
+    return { ok: false, message: err instanceof Error ? err.message : "The gates were not sent. Try again." };
   }
   // D-271: a new expert on a gate the experts passed opens it again until they say.
   settleRfp(db, input.rfp_id, input.actor_id);

@@ -136,13 +136,13 @@ export function undoOwnerBatch(db: Db, input: { rfp_id: string; correlation_id: 
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.correlation_id), eq(workflow_events.event_type, "requirement.owner_assigned")))
     .all();
-  if (done.length === 0) return { ok: false, error: "There's nothing to undo." };
+  if (done.length === 0) return { ok: false, error: "There is nothing to undo." };
   const now = new Map(inDocumentOrder(db, input.rfp_id).map((q) => [q.requirement_id, q] as const));
   const back = done.flatMap((e) => {
     const q = e.related_object_id ? now.get(e.related_object_id) : undefined;
     return q && (q.proposed_domain_owner_id ?? null) === (e.new_state ?? null) ? [{ q, owner_id: e.previous_state ?? null }] : [];
   });
-  if (back.length === 0) return { ok: false, error: "Those questions have changed since, so there's nothing to undo." };
+  if (back.length === 0) return { ok: false, error: "Those questions have changed since, so there is nothing to undo." };
   const correlation_id = correlationId();
   db.transaction((tx) => {
     for (const { q, owner_id } of back)
@@ -164,18 +164,18 @@ export function assignQuestionOwners(
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
   const owner_id = input.owner_id?.trim() || null;
   if (owner_id && owner_id !== actor_id && !db.select({ id: people.person_id }).from(people).where(eq(people.person_id, owner_id)).get()) {
-    return { ok: false, error: "That person isn't in the roster." };
+    return { ok: false, error: "That person is not in the roster." };
   }
   const picked = input.scope.kind === "questions" || input.scope.kind === "rows" ? input.scope.requirement_ids : null;
   const noun = input.scope.kind === "rows" ? "requirement" : "question";
-  if (picked && picked.length === 0) return { ok: false, error: `Pick at least one ${noun}.` };
+  if (picked && picked.length === 0) return { ok: false, error: `Choose at least one ${noun}.` };
   // A closed RFP takes no more work (agents refuse it already, the buttons did not).
   const closed = closedRefusal(db, input.rfp_id, "changed");
   if (closed) return { ok: false, error: closed };
 
   const questions = questionsInScope(db, input.rfp_id, input.scope);
   if (picked && questions.length !== new Set(picked).size) {
-    return { ok: false, error: input.scope.kind === "rows" ? "Only questions and instructions on this RFP take an owner." : "One of those isn't a question on this RFP." };
+    return { ok: false, error: input.scope.kind === "rows" ? "Only questions and instructions on this RFP take an owner." : "One of those is not a question on this RFP." };
   }
   if (questions.length === 0) {
     return { ok: false, error: input.scope.kind === "unassigned" ? "Every question already has an owner." : "No questions in that group." };

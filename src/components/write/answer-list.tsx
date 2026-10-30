@@ -11,7 +11,7 @@ import type { PrefetchKind } from "next/dist/client/components/router-reducer/ro
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useTransition } from "react";
 import { Avatar } from "@/components/tsi/avatar";
-import { VerdictRollup } from "@/components/tsi/verdict-rollup";
+import { VerdictWord } from "@/components/tsi/verdict-rollup";
 import { countVerdicts } from "@/components/tsi/governance-map";
 import { filterOf, LIST_FILTERS, matchesFilter, type AnswerFilter, type AnswerRow, type ListFilter } from "@/lib/write/answer-filters";
 import { scanLabel } from "@/lib/write/scan-label";
@@ -20,7 +20,7 @@ import { Segmented } from "@/components/tsi/sub-nav";
 import { confirmLeave } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
 import { useHeldKeys } from "@/components/shell/undo";
-import { useSetMoving } from "./write-split";
+import { useSetMoving, useSetSteps } from "./write-split";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { ReqLabel } from "@/components/tsi/req-label";
@@ -90,10 +90,10 @@ export function AnswerList({
   const selectedId = moving && target ? target : shownId;
   const setMoving = useSetMoving();
   useEffect(() => setMoving(moving), [moving, setMoving]);
-  const go = async (id: string) => {
+  const go = async (id: string, to = href(id)) => {
     if (!(await confirmLeave())) return;
     setTarget(id);
-    startMove(() => router.push(href(id), { scroll: false }));
+    startMove(() => router.push(to, { scroll: false }));
   };
   // Review › To approve opens on the answers waiting for approval.
   const approveView = basePath.endsWith("/review/approve");
@@ -144,6 +144,13 @@ export function AnswerList({
     if (q) p.set("q", q);
     return `${basePath}?${p}`;
   };
+  // A question the filter hides opens with the filter cleared, so the list and the arrows still hold it.
+  const hrefShown = (id: string) => {
+    if (ids.includes(id)) return href(id);
+    const p = new URLSearchParams({ requirement: id });
+    if (defaultFilter !== "all") p.set("filter", "all");
+    return `${basePath}?${p}`;
+  };
 
   // The answers either side are loaded ahead, whole, so J and K land at once
   // instead of waiting on a server render. A record or a finished job refreshes the page, which
@@ -166,6 +173,23 @@ export function AnswerList({
     if (!next || next === selectedId) return false;
     go(next);
   };
+
+  // The answer's arrows and its "Next question with no draft" read these. The next without a draft is
+  // looked for in every row, after this one and then from the top, whatever the filter shows.
+  const setSteps = useSetSteps();
+  const publishSteps = useEffectEvent(() => {
+    const at = selectedId ? ids.indexOf(selectedId) : -1;
+    const from = rows.findIndex((r) => r.requirement_id === selectedId);
+    const undrafted = [...rows.slice(from + 1), ...rows.slice(0, Math.max(0, from))].find((r) => r.requirement_id !== selectedId && filterOf(r) === "todraft");
+    setSteps({
+      prev: at > 0 ? () => step(-1) : null,
+      next: at >= 0 && at < ids.length - 1 ? () => step(1) : null,
+      undrafted: undrafted
+        ? { label: undrafted.label, href: hrefShown(undrafted.requirement_id), go: () => go(undrafted.requirement_id, hrefShown(undrafted.requirement_id)) }
+        : null,
+    });
+  });
+  useEffect(() => publishSteps(), [selectedId, ids, rows, filter, q]);
   useKeys(
     [
       { keys: "/", label: "Filter the answers", run: () => inputRef.current?.focus() },
@@ -297,7 +321,7 @@ export function AnswerList({
               className="px-(--gutter) py-6"
               title={EMPTY_FILTER[filter]}
               body={counts.todraft > 0 && filter !== "todraft" ? `${notDrafted(counts.todraft)}.` : undefined}
-              action={counts.todraft > 0 && filter !== "todraft" ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
+              action={counts.todraft > 0 && filter !== "todraft" ? <TextLink href={`${basePath}?filter=todraft`}>Show the answers not drafted</TextLink> : undefined}
             />
           )
         ) : virtual ? (
@@ -356,7 +380,7 @@ function ListRow({ row, href, selected, tabStop, onGo }: { row: AnswerRow; href:
         {row.owner_name && <Avatar name={row.owner_name} size="sm" />}
         <span key={mark ?? "none"} className={cn("flex empty:hidden", moved && POP)}>
           {flagged ? (
-          <VerdictRollup blocked={counts.blocked} contradicts={counts.contradicts} />
+          <VerdictWord blocked={counts.blocked} contradicts={counts.contradicts} />
         ) : row.status === "needs_source" ? (
           <span className="text-meta text-attention">Sent back</span>
         ) : state === "approved" ? (

@@ -23,7 +23,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/content/[id]/im
     return new Response("This answer has no such image.", { status: 404 });
   }
   const abs = path.join(path.resolve("data", "library"), image.stored);
-  if (!fs.existsSync(abs)) return new Response("The image isn't on this copy of the site yet. Re-run the library import.", { status: 404 });
+  if (!fs.existsSync(abs)) return new Response("The image is not on this copy of the site yet. Re-run the library import.", { status: 404 });
   const mime = typeof image.mime === "string" ? image.mime : "";
   const sha256 = image.stored.slice(0, 64);
   const shown = hasDisplayCopy(mime) ? (displayBytes(sha256) ?? (await makeDisplayCopy(fs.readFileSync(abs), sha256, mime))) : null;

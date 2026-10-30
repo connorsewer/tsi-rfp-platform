@@ -281,7 +281,7 @@ describe("Zoho import", () => {
     const future = await read(["Yes", "-None-"]);
     const plan = planZohoImport(db, future.rows, future.headers);
     expect(plan.rows.map((r) => r.action)).toEqual(["skip", "skip"]);
-    expect(plan.rows[0]).toMatchObject({ future: true, hold_future: true, note: expect.stringMatching(/deleted in the app.*once the CRM says it's live/) });
+    expect(plan.rows[0]).toMatchObject({ future: true, hold_future: true, note: expect.stringMatching(/deleted in the app.*once the CRM says it is live/) });
     expect(plan.rows[1].note).toBe("Its RFP was deleted in the app");
     expect(plan.future_holds).toBe(1);
     applyZohoImport(db, future.rows, "nikki.parker", future.headers);
@@ -328,7 +328,7 @@ describe("Zoho import", () => {
     expect(releaseDeletedCrmRecord(db, { crm_record_id: "123", actor_id: "nikki.parker" })).toMatchObject({ ok: false });
     expect(releaseDeletedCrmRecord(db, { crm_record_id: "900006", actor_id: " " })).toMatchObject({ ok: false });
     const r = releaseDeletedCrmRecord(db, { crm_record_id: "900006", actor_id: "nikki.parker" });
-    expect(r).toMatchObject({ ok: true, message: expect.stringMatching(/comes in again with the next sync/) });
+    expect(r).toMatchObject({ ok: true, message: expect.stringMatching(/The next sync brings it in as a new RFP/) });
     expect(releaseDeletedCrmRecord(db, { crm_record_id: "900006", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: expect.stringMatching(/already let in/) });
     const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.deleted_released")).all();
     expect(ev).toHaveLength(1);

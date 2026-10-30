@@ -57,7 +57,7 @@ describe("the proposal's own sentences", () => {
   });
 
   it("are refused with the page to type them on", () => {
-    expect(prose).toMatchObject({ ok: false, code: "not_allowed", message: "The proposal's details weren't saved: its own sentences are a person's to write. Type them on Draft › Proposal." });
+    expect(prose).toMatchObject({ ok: false, code: "not_allowed", message: "The proposal's details were not saved: its own sentences are a person's to write. Type them on Draft › Proposal." });
   });
 });
 
@@ -79,7 +79,7 @@ describe("the short fields on a card", () => {
     });
   });
 
-  it("keep every choice the input doesn't name", async () => {
+  it("keep every choice the input does not name", async () => {
     const { db, rfp_id } = setup();
     await runAction(SAVE, BUTTON, { rfp_id, cover: "full_bleed", fields: { summary: "We recover more." } }, { db });
     expect(await runAction(SAVE, ASK, { rfp_id, fields: { buyer_name: "Dana Ruiz" } }, { db })).toMatchObject({ ok: true });
@@ -107,7 +107,7 @@ describe("the executive summary choice (D-265)", () => {
     expect(card).toMatchObject({ ok: true });
   });
 
-  it("doesn't open the rest of the proposal before Plan & assign is done", async () => {
+  it("does not open the rest of the proposal before Plan & assign is done", async () => {
     const { db, rfp_id } = setup("triage");
     expect(await runAction(SAVE, BUTTON, { rfp_id, summary_on: true, fields: { response_title: "Recovery" } }, { db })).toMatchObject({ ok: false });
     expect(proposalSettings(db, rfp_id).settings.summary).toBeUndefined();

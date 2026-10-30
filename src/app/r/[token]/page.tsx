@@ -27,24 +27,27 @@ export const metadata: Metadata = { title: "Review request · TSI", description:
 export default async function ReviewLinkPage({ params, searchParams }: PageProps<"/r/[token]">) {
   await showViewerTimes();
   const { token } = await params;
-  const { entry, doc } = await searchParams;
+  const { entry, doc, file: fileParam, rfp: rfpParam } = await searchParams;
+  // D-337: the file an expert sent on this page, and on a person's page the RFP card it was sent from.
+  const file = typeof fileParam === "string" ? fileParam : null;
+  const rfp = typeof rfpParam === "string" ? rfpParam : null;
   const db = getDb();
   const link = resolveReviewLink(db, token);
-  if (link.state !== "unknown") return <ReviewEntry db={db} token={token} link={link} />;
+  if (link.state !== "unknown") return <ReviewEntry db={db} token={token} link={link} file={file} />;
 
   // D-212: an expert's one link for an RFP lists everything routed to them on it.
   const desk = deskByToken(db, token);
-  if (desk) return <ExpertLinkPage db={db} desk={desk} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} />;
+  if (desk) return <ExpertLinkPage db={db} desk={desk} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} file={file} />;
 
   // D-273: an expert's one link across RFPs lists everything routed to them, RFP by RFP.
   const page = pageByToken(db, token);
-  if (page) return <ExpertPageLink db={db} page={page} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} />;
+  if (page) return <ExpertPageLink db={db} page={page} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} file={file} rfp={rfp} />;
 
   const entries = packetEntries(db, token);
   if (!entries.length) {
     return (
       <Frame>
-        <Notice title="This review link doesn't match an open request.">Ask the person who sent it.</Notice>
+        <Notice title="This review link does not match an open request.">Ask the person who sent it.</Notice>
       </Frame>
     );
   }

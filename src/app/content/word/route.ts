@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const form = await request.formData();
   const ids = [...new Set(String(form.get("ids") ?? "").split(",").map((s) => s.trim()).filter(Boolean))];
-  if (!ids.length) return new Response("Pick the entries to download.", { status: 400 });
+  if (!ids.length) return new Response("Choose the entries to download.", { status: 400 });
   if (ids.length > WORD_MAX) return new Response(`One Word copy holds up to ${WORD_MAX} entries.`, { status: 400 });
   const db = getDb();
   try {

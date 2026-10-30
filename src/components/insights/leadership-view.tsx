@@ -1,29 +1,52 @@
+import { lateWords } from "@/lib/rfp/deadline-state";
+import { LateMark } from "@/components/tsi/deadline-chip";
 import { usdCompact } from "@/lib/format/money";
 import { ClockAlert } from "lucide-react";
 import Link from "next/link";
 import { deadlineShort } from "@/lib/format/deadline";
 import { Meter } from "@/components/tsi/meter";
-import { LifecyclePill } from "@/components/rfp/lifecycle-pill";
+import { LifecyclePill, lifecycleWord } from "@/components/rfp/lifecycle-pill";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { DueRow, LeadershipInsights } from "@/lib/insights/leadership";
+import { PREVIOUS_LABEL, type Period } from "@/lib/insights/filter-words";
 import { NO_RESULT_AFTER_DAYS } from "@/lib/insights/no-result";
 import { SCHEDULE_WORD } from "@/lib/rfp/portfolio-views";
 import { RISK_EXPLAIN } from "@/lib/shell/prioritize";
-import { cn } from "@/lib/utils";
 import { QuarterChart, StageChart } from "./charts";
 import { FunnelChart, PassReasons } from "./funnel";
 import { RECEDE, SERIES } from "./format";
-import { ChartCard, Key, Tile, Tiles } from "./parts";
+import { ChartCard, Key, Tile, Tiles, type Opener } from "./parts";
+import { dueWords } from "@/lib/insights/members";
 import { Tip } from "@/components/tsi/tip";
 
 /**
  * Insights › Leadership. Four numbers, then three panels. Kept deliberately small: every panel
  * answers a question leadership asks weekly, and a panel with nothing to show says so plainly.
  */
-/** "Late 6 days" (D-288's word, as the RFP header's chip says it), "Today", "In 3 days". */
-export const dueWords = (days: number) => (days < 0 ? `Late ${-days} ${days === -1 ? "day" : "days"}` : days === 0 ? "Today" : `In ${days} ${days === 1 ? "day" : "days"}`);
+export { dueWords } from "@/lib/insights/members";
 
-export function LeadershipView({ data: d, noResult = 0 }: { data: LeadershipInsights; /** D-326: bids sent long ago with no result, which the rate leaves out. */ noResult?: number }) {
+/** D-327, Design MUST 2: "12 months before: 25%", or "none yet" when that period has nothing, never 0%. */
+export const before = (period: Period, v: string | null) => (period === "all" ? null : `${PREVIOUS_LABEL[period]}: ${v ?? "none yet"}`);
+const pct = (r: number | null) => (r === null ? null : `${Math.round(r * 100)}%`);
+/** What the cycle tile's median spans: the card's own 12 months on All time, else the period. */
+const CYCLE_SPAN: Record<Period, string> = { all: "this year", "12m": "in the last 12 months", quarter: "this quarter" };
+
+export function LeadershipView({
+  data: d,
+  noResult = 0,
+  period = "all",
+  open,
+}: {
+  data: LeadershipInsights;
+  /** D-326: bids sent long ago with no result, which the rate leaves out. */
+  noResult?: number;
+  /** D-327: the filter row's Period. */
+  period?: Period;
+  /** D-327 part c: rows open the panel of what they count. */
+  open?: Opener;
+}) {
+  // Design: live cards say they are as of today once a Period is chosen; outcome cards name the date they count by.
+  const asOfToday = period !== "all" ? "As of today. " : "";
   const decided = d.win.won + d.win.lost;
   // A late RFP is counted as late (leadership.ts), so the tile and the list under it agree.
   const tile = { due: d.due_30, late: d.late_30, atRisk: d.at_risk_30 };
@@ -75,29 +98,33 @@ export function LeadershipView({ data: d, noResult = 0 }: { data: LeadershipInsi
           format={{ style: "percent", maximumFractionDigits: 0 }}
           sub={
             [
-              decided > 0 ? `${d.win.won} won of ${decided} settled` : d.win.unsettled === 0 && noResult === 0 ? "Starts with the first recorded award" : null,
+              decided > 0 ? `${d.win.won} won of ${decided} with a final result` : d.win.unsettled === 0 && noResult === 0 ? "Starts with the first recorded award" : null,
               d.win.unsettled > 0 ? `${d.win.unsettled} waiting on the CRM` : null,
               noResult > 0 ? `${noResult} with no result after ${NO_RESULT_AFTER_DAYS} days` : null,
             ]
               .filter(Boolean)
               .join(" · ")
           }
+          // Design: what the period counts by, and the period before, each on its own line (they wrap badly on a phone).
+          more={[period !== "all" && "By date confirmed", d.before && before(period, pct(d.before.win.rate))]}
         />
         <Tile
-          label="Intake to submission"
+          label="Days from intake to submission"
           value={d.cycle.median_days === null ? null : Math.round(d.cycle.median_days)}
           unit="days"
-          sub={d.cycle.submitted > 0 ? `Median of ${d.cycle.submitted} ${d.cycle.submitted === 1 ? "submission" : "submissions"} this year` : "Measured once a submission receipt is recorded"}
+          sub={d.cycle.submitted > 0 ? `Median of ${d.cycle.submitted} ${d.cycle.submitted === 1 ? "submission" : "submissions"} ${CYCLE_SPAN[period]}` : "Measured once a submission receipt is recorded"}
+          more={[period !== "all" && "By submission date", d.before && before(period, d.before.cycle.median_days === null ? null : `${Math.round(d.before.cycle.median_days)} days`)]}
         />
       </Tiles>
 
       <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <ChartCard title="Where the open RFPs are" empty={d.active.count === 0 && "No RFP open"}>
-          <StageChart stages={d.stages} />
+        <ChartCard download={{ view: "leadership", card: "stages" }} title="Where the open RFPs are" note={asOfToday ? "As of today" : undefined} empty={d.active.count === 0 && "No RFP open"}>
+          <StageChart stages={d.stages} open={open} />
         </ChartCard>
         <ChartCard
+          download={{ view: "leadership", card: "quarters" }}
           title="Wins and losses by quarter"
-          note="Latest outcome per RFP, win rate under each quarter"
+          note="Last 4 quarters, by the date each outcome was confirmed. Latest outcome per RFP"
           empty={!anyOutcome && "No outcome yet"}
           legend={
             anyOutcome && (
@@ -108,22 +135,22 @@ export function LeadershipView({ data: d, noResult = 0 }: { data: LeadershipInsi
             )
           }
         >
-          <QuarterChart quarters={d.quarters} />
+          <QuarterChart quarters={d.quarters} open={open} />
         </ChartCard>
       </div>
 
       {d.funnel.steps[0].count > 0 && (
         <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
-          <ChartCard title="From received to won">
-            <FunnelChart funnel={d.funnel} />
+          <ChartCard download={{ view: "leadership", card: "funnel" }} title="From received to won" note={period !== "all" ? "Counted by the date each RFP was received" : undefined}>
+            <FunnelChart funnel={d.funnel} open={open} />
           </ChartCard>
-          <ChartCard title="Why bids are passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision`} empty={d.funnel.passed === 0 && "None passed yet"}>
-            <PassReasons funnel={d.funnel} />
+          <ChartCard download={{ view: "leadership", card: "pass-reasons" }} title="Why bids were passed" note={`${d.funnel.passed} passed, by the reason recorded with the decision${period !== "all" ? ". Counted by the date each RFP was received" : ""}`} empty={d.funnel.passed === 0 && "None passed yet"}>
+            <PassReasons funnel={d.funnel} open={open} />
           </ChartCard>
         </div>
       )}
 
-      <ChartCard title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note="Approved counts the latest version of each answer." table empty={d.due.length === 0 && "Nothing due"}>
+      <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note={`${asOfToday}Approved counts the latest version of each answer.`} table empty={d.due.length === 0 && "Nothing due"}>
         <DueTable rows={d.due} label={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} />
       </ChartCard>
     </div>
@@ -132,7 +159,7 @@ export function LeadershipView({ data: d, noResult = 0 }: { data: LeadershipInsi
 
 function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
   return (
-    // On a phone each RFP is a phone row (D-286): its name on its own line, the due words and schedule under it.
+    // On a phone each RFP is a phone row (D-286): its name on its own line, the due words, its state and answers, and schedule under it.
     <Table fixed stack inset="card" frameClassName="border-t border-divider" aria-label={label}>
       <TableHeader>
         <TableRow>
@@ -149,7 +176,7 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
       </TableHeader>
       <TableBody>
         {rows.map((r) => {
-          const late = r.days < 0;
+          const late = r.late;
           const schedule = r.schedule;
           return (
             <TableRow key={r.rfp_id}>
@@ -163,8 +190,15 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
                   {deadlineShort(r.submission_deadline, r.submission_timezone)}
                 </span>
                 {/* Late is said here once, whole: the Schedule cell stays empty for a late RFP. */}
-                <span className={cn("block text-meta whitespace-nowrap max-sm:inline max-sm:before:content-['_·_']", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
-                  {dueWords(r.days)}
+                {late ? (
+                  <span className="mt-0.5 block max-sm:mt-0 max-sm:ml-1 max-sm:inline-block"><LateMark size="sm" words={lateWords(Math.min(r.days, 0))} /></span>
+                ) : (
+                  <span className="block text-meta whitespace-nowrap text-muted-foreground max-sm:inline max-sm:before:content-['_·_']">{dueWords(r.days)}</span>
+                )}
+                {/* When the State and Answers approved columns drop (the same widths), the row says them here, as one more line. */}
+                <span className="hidden text-meta text-muted-foreground @max-2xl:block">
+                  {r.lifecycle_state && <span className="after:content-['_·_'] @xl:after:content-none">{lifecycleWord(r.lifecycle_state)}</span>}
+                  <span className="@xl:hidden">{r.answers === 0 ? "No answers yet" : `${r.approved} of ${r.answers} answers approved`}</span>
                 </span>
               </TableCell>
               <TableCell hide="2xl">

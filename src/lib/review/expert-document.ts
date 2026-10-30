@@ -145,11 +145,11 @@ export function rangeOf(db: Db, rfp_id: string, target: DocumentTarget): { ok: t
   if (target.package_item_id) {
     const name = fileName(db, target.package_item_id);
     const own = db.select({ rfp: package_items.rfp_id }).from(package_items).where(eq(package_items.package_item_id, target.package_item_id)).get();
-    if (!name || own?.rfp !== rfp_id) return { ok: false, message: "That file isn't on this RFP. Reload and try again." };
+    if (!name || own?.rfp !== rfp_id) return { ok: false, message: "That file is not on this RFP. Reload and try again." };
     return { ok: true, rows: all.filter((r) => files.get(r.requirement_id) === target.package_item_id), title: name, package_item_id: target.package_item_id, heading: null };
   }
   const heading = all.find((r) => r.requirement_id === target.heading_requirement_id);
-  if (!heading || heading.kind !== "heading") return { ok: false, message: "Pick a heading on this RFP's requirements." };
+  if (!heading || heading.kind !== "heading") return { ok: false, message: "Choose a heading on this RFP's requirements." };
   const paths = headingPaths(all);
   const rows = all.filter((r) => r.requirement_id === heading.requirement_id || (paths.get(r.requirement_id) ?? []).some((h) => h.requirement_id === heading.requirement_id));
   const file = files.get(heading.requirement_id) ?? null;
@@ -161,7 +161,7 @@ export function rangeOf(db: Db, rfp_id: string, target: DocumentTarget): { ok: t
 /** What a send would do, read without writing: the card and the dialog say it before anything goes. */
 export function planDocumentSend(db: Db, input: { rfp_id: string; target: DocumentTarget; person_id: string }): { ok: true; plan: DocumentPlan } | { ok: false; message: string } {
   const person = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
-  if (!person) return { ok: false, message: "That person isn't on People." };
+  if (!person) return { ok: false, message: "That person is not on People." };
   const range = rangeOf(db, input.rfp_id, input.target);
   if (!range.ok) return range;
   const held = db
@@ -273,13 +273,13 @@ export function sendDocument(
         items = [{ requirement: whole_row, label: "Whole document", kind: "gate" }];
       } else if (plan.mode === "whole_file") {
         const added = addRequirement(db, { rfp_id: input.rfp_id, actor_id: input.actor_id, text: wholeFileText(plan.title), label: null, mandatory_level: "mandatory", kind: "instruction" });
-        if (!added.ok || !added.requirement_id) throw new Error(added.ok ? "The row wasn't added." : added.message);
+        if (!added.ok || !added.requirement_id) throw new Error(added.ok ? "The row was not added." : added.message);
         const row = db.select().from(requirements).where(eq(requirements.requirement_id, added.requirement_id)).get()!;
         items = [{ requirement: row, label: "Whole document", kind: "gate" }];
       } else if (plan.adds_gate && plan.heading_requirement_id) {
         // D-312: under the heading, so the section holds it and the matrix shows it there.
         const added = addRequirement(db, { rfp_id: input.rfp_id, actor_id: input.actor_id, text: plan.adds_gate.text, label: null, mandatory_level: "mandatory", kind: "instruction", after: plan.heading_requirement_id });
-        if (!added.ok || !added.requirement_id) throw new Error(added.ok ? "The row wasn't added." : added.message);
+        if (!added.ok || !added.requirement_id) throw new Error(added.ok ? "The row was not added." : added.message);
         const row = db.select().from(requirements).where(eq(requirements.requirement_id, added.requirement_id)).get()!;
         items = [{ requirement: row, label: "Whole section", kind: "gate" }];
       }
@@ -396,7 +396,7 @@ export function sendDocument(
     settleRfp(db, input.rfp_id, input.actor_id);
     return { ok: true, result };
   } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : "It wasn't sent. Try again." };
+    return { ok: false, message: err instanceof Error ? err.message : "It was not sent. Try again." };
   }
 }
 

@@ -108,7 +108,7 @@ export function RecheckEditor({
           Cancel
         </Button>
       </div>
-      <p className="text-meta text-tertiary">{showDate ? "Approving it again sets the next date from how often it's rechecked." : "Approving it sets the next date from this."}</p>
+      <p className="text-meta text-tertiary">{showDate ? "Approving it again sets the next date from how often it is rechecked." : "Approving it sets the next date from this."}</p>
     </form>
   );
 }

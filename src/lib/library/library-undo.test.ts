@@ -80,7 +80,7 @@ const CHANGED: Array<{ name: keyof typeof REGISTRY; ask: Record<string, unknown>
   { name: "library_entry_set_type", ask: { content_item_id: "ci-policy", content_type: "policy_or_control" }, neil: ["library_entry_set_type", { content_item_id: "ci-policy", content_type: "atomic_answer" }], why: "The type of" },
   { name: "library_entry_set_recheck", ask: { content_item_id: "ci-policy", date: "2027-01-15", cadence: null }, neil: ["library_entry_set_recheck", { content_item_id: "ci-policy", date: "2027-03-01", cadence: null }], why: "The next recheck date of" },
   { name: "library_entry_set_recheck", ask: { content_item_id: "ci-policy", date: null, cadence: "quarterly" }, neil: ["library_entry_set_recheck", { content_item_id: "ci-policy", date: null, cadence: "annual" }], why: "How often it rechecks" },
-  { name: "library_entry_set_restricted", ask: { content_item_id: "ci-policy", restricted: true, reasons: ["client_contacts"] }, neil: ["library_entry_set_restricted", { content_item_id: "ci-policy", restricted: false, reasons: null }], why: "Whether it's restricted," },
+  { name: "library_entry_set_restricted", ask: { content_item_id: "ci-policy", restricted: true, reasons: ["client_contacts"] }, neil: ["library_entry_set_restricted", { content_item_id: "ci-policy", restricted: false, reasons: null }], why: "Whether it is restricted," },
   { name: "library_entry_edit", ask: save, neil: ["library_entry_edit", { ...save, body: "Neil's words.", base_version: 2 }], why: "has a newer version since" },
 ];
 

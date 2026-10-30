@@ -41,15 +41,15 @@ type CreateIn = z.output<typeof CreateInput>;
 
 /** The record the person saw, in the shape `createCrmRecord` takes, or why it can't be made. */
 function createShape(i: CreateIn): Omit<CrmCreateInput, "actor_id"> | string {
-  if (!isId(i.crm_account_id) || !isId(i.crm_contact_id) || !isId(i.crm_owner_id) || !isId(i.crm_lead_id)) return "That isn't a CRM record.";
+  if (!isId(i.crm_account_id) || !isId(i.crm_contact_id) || !isId(i.crm_owner_id) || !isId(i.crm_lead_id)) return "That is not a CRM record.";
   const account = i.crm_account_id ? { id: i.crm_account_id } : i.new_account?.trim() ? { new: i.new_account.trim() } : null;
-  if (!account) return "Pick the CRM account, or name a new one.";
+  if (!account) return "Choose the CRM account, or name a new one.";
   const contact = i.crm_contact_id
     ? { id: i.crm_contact_id }
     : i.contact_last_name?.trim()
       ? { new: { first_name: i.contact_first_name?.trim() || null, last_name: i.contact_last_name.trim(), email: i.contact_email?.trim() || null } }
       : null;
-  if (!contact) return "Pick the contact, or give a new one a last name.";
+  if (!contact) return "Choose the contact, or give a new one a last name.";
   return { rfp_id: i.rfp_id, account, contact, owner_id: i.crm_owner_id ?? null, lead_id: i.crm_lead_id ?? null };
 }
 
@@ -83,10 +83,10 @@ export const CRM_ACTIONS = {
       // While writing to the CRM is off, no card is made at all.
       const blocked = crmCreateBlocked(db);
       if (blocked) return nope(blocked);
-      if (!crm().configured()) return nope("The CRM connection isn't set up.");
+      if (!crm().configured()) return nope("The CRM connection is not set up.");
       const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
       if (!rfp) return refusal("act_rfp_missing");
-      if (!rfpsToAddToCrm(db).some((r) => r.rfp.rfp_id === rfp.rfp_id)) return nope("This RFP already has a CRM record, or isn't one converted from Intake.");
+      if (!rfpsToAddToCrm(db).some((r) => r.rfp.rfp_id === rfp.rfp_id)) return nope("This RFP already has a CRM record, or is not one converted from Intake.");
       const shape = createShape(i);
       if (typeof shape === "string") return nope(shape);
       const account = "new" in shape.account ? `a new account ${quoted(shape.account.new)}` : "the CRM account picked";
@@ -119,7 +119,7 @@ export const CRM_ACTIONS = {
     input: z.object({}),
     refresh: () => ["/"],
     preview: async (_i, { db }): Promise<Preview> => {
-      if (!crm().configured()) return nope("The CRM connection isn't set up.");
+      if (!crm().configured()) return nope("The CRM connection is not set up.");
       try {
         const plan = await previewCrmSync(db, crm());
         const { new: added, update } = plan.counts;
@@ -152,7 +152,7 @@ export const CRM_ACTIONS = {
     refresh: () => ["/settings/crm"],
     preview: (i, { db }): Preview => {
       const id = releaseTarget(db, i);
-      if (typeof id !== "string" || !CRM_ID.test(id)) return nope(typeof id === "string" ? "That isn't a CRM record." : id.message);
+      if (typeof id !== "string" || !CRM_ID.test(id)) return nope(typeof id === "string" ? "That is not a CRM record." : id.message);
       const deleted = deletedCrmRecord(db, id);
       if (!deleted) return nope("No RFP was deleted here for that CRM record.");
       if (releasedCrmRecordIds(db).has(id)) return nope(ALREADY_RELEASED);

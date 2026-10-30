@@ -53,7 +53,7 @@ export function citationAtoms(sourceSet: ReadonlyArray<{ content_item_id: string
       const at = m.index ?? 0;
       if (at > last) out.push(text.slice(last, at));
       const ranks = m[1].split(/[;,]/).map((id) => rankById.get(id.trim()));
-      out.push({ raw: m[0], label: ranks.every((r) => r !== undefined) ? ranks.join(", ") : "source" });
+      out.push({ raw: m[0], label: ranks.every((r) => r !== undefined) ? [...ranks].sort((a, b) => a! - b!).join(", ") : "source" });
       last = at + m[0].length;
     }
     if (last < text.length) out.push(text.slice(last));
@@ -164,6 +164,25 @@ export function stripMarkers(text: string): string {
     .replace(MARKER, "")
     .replace(/(?:^|\s)\[?[0-9a-f]*(?:-[0-9a-f]+){2,}\]/g, "")
     .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+const SPACED_MARKER = new RegExp(`[ \\t]*${MARKER.source}`, "g");
+
+/**
+ * D-334: the markers taken out as stripMarkers takes them, with the lines kept, for a page that draws
+ * the answer's blocks (headings, Lead, lists, tables). stripMarkers runs everything onto one line, so a
+ * "# " or Lead mark at the start made the whole answer one heading.
+ */
+export function stripMarkersKeepLines(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => {
+      const lead = /^[ \t]*/.exec(line)![0];
+      const rest = line.slice(lead.length).replace(SPACED_MARKER, "").replace(/(?:^|\s)\[?[0-9a-f]*(?:-[0-9a-f]+){2,}\]/g, "").replace(/[ \t]{2,}/g, " ").trim();
+      return rest ? `${lead}${rest}` : "";
+    })
+    .join("\n")
     .trim();
 }
 

@@ -247,7 +247,7 @@ export function RfpAsks({ view, part, rfpId, acts }: { view: RfpAsksView; part: 
             Cancel
           </button>
         </div>
-        <p className="text-meta text-pretty text-muted-foreground">Your list replaces Signet&apos;s for this {where}. The RFP&apos;s own words below don&apos;t change. Undo is in the message after you save.</p>
+        <p className="text-meta text-pretty text-muted-foreground">Your list replaces Signet&apos;s for this {where}. The RFP&apos;s own words below do not change. Undo is in the message after you save.</p>
         {message}
         {quote}
       </section>
@@ -266,7 +266,7 @@ export function RfpAsks({ view, part, rfpId, acts }: { view: RfpAsksView; part: 
       {/* A failure is an error, never a verdict (DESIGN.md Color), so it takes FormError's look. */}
       {view.failed && (
         <FormError>
-          Signet&apos;s check didn&apos;t finish: {view.failed}
+          Signet&apos;s check did not finish: {view.failed}
         </FormError>
       )}
       {open.length > 0 && (
@@ -279,20 +279,20 @@ export function RfpAsks({ view, part, rfpId, acts }: { view: RfpAsksView; part: 
                 {flagged ? <Minus aria-hidden className="size-3.5 self-start translate-y-1 text-foreground" /> : <Circle aria-hidden className="size-2 self-start translate-x-0.5 translate-y-2 text-tertiary" />}
                 <span className="flex min-w-0 flex-col">
                   <span className={cn("text-pretty", !flagged && a.kind !== "commitment" && "text-muted-foreground")}>{a.words}</span>
-                  <span className="sr-only">: {a.kind === "commitment" ? "a person confirms this" : flagged ? "Signet doesn't see this" : "not checked yet"}</span>
+                  <span className="sr-only">: {a.kind === "commitment" ? "a person confirms this" : flagged ? "Signet does not see this" : "not checked yet"}</span>
                   {a.kind === "commitment" ? (
                     <span className="text-meta text-pretty text-muted-foreground">
-                      A commitment, so a person confirms it; Signet doesn&apos;t tick these.{" "}
+                      A commitment, so a person confirms it; Signet does not tick these.{" "}
                       {confirm && (
                         <button type="button" className={LINK_ALONE} onClick={() => confirm(a.id, true)}>
-                          I&apos;ve checked it
+                          I have checked it
                         </button>
                       )}
                     </span>
                   ) : (
                     flagged && (
                       <span className="text-meta text-pretty text-muted-foreground">
-                        Signet doesn&apos;t see this in the {where}. {part === "summary" ? "Add a line about it below" : "Add it to the letter"}, or{" "}
+                        Signet does not see this in the {where}. {part === "summary" ? "Add a line about it below" : "Add it to the letter"}, or{" "}
                         {markDone ? (
                           <button type="button" className={LINK_ALONE} onClick={() => markDone(a.id, true)}>
                             mark it done in Word

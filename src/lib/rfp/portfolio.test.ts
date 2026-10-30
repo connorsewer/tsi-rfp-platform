@@ -83,6 +83,9 @@ describe("RFPs portfolio", () => {
     const { db } = seed();
     const rows = portfolioRows(db, NOW);
     expect(rows.filter((r) => inView(r, "due72", NOW)).map((r) => r.rfp_name)).toEqual(["Due soon"]);
+    // D-332: a deadline that has gone by is late, never "Due in 3 days" (X-16).
+    const later = new Date("2026-09-24T13:00:00Z");
+    expect(portfolioRows(db, later).filter((r) => inView(r, "due72", later))).toEqual([]);
     expect(rows.filter((r) => inView(r, "white-glove", NOW))).toHaveLength(1);
     expect(rows.filter((r) => inView(r, "awaiting-sme", NOW))).toHaveLength(0);
     expect(rows.filter((r) => matchesFilter(r, "26-26")).map((r) => r.short_name)).toEqual(["SGI RFP 26-26"]);

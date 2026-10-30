@@ -9,7 +9,7 @@ export const SME_FILTERS = [
   { key: "all", label: "All", empty: "No expert questions on this RFP." },
   { key: "approval", label: "Needs approval", empty: "Nothing is waiting for dispatch approval." },
   { key: "waiting", label: "Waiting", empty: "Nothing is waiting on an expert." },
-  { key: "overdue", label: "Overdue", empty: "Nothing is overdue." },
+  { key: "overdue", label: "Late", empty: "Nothing is late." },
   { key: "answered", label: "Answered", empty: "No answers recorded yet." },
 ] as const;
 export type SmeFilter = (typeof SME_FILTERS)[number]["key"];
@@ -39,22 +39,30 @@ export interface SmeRow {
   /** Ask drafted it in a conversation that read text from outside TSI, so the approval says so. */
   marked?: true;
   answer: { text: string; at: string | null; by: string | null; note: SmeReplyNote | null } | null;
+  /**
+   * D-337: a reply sent with files: the expert's own words, and each file once with the lines Signet
+   * found in it (none for a gate's supporting files, which are kept and never read, D-337b1).
+   */
+  fromFile?: { typed: string; files: Array<{ id: string; name: string; kept: boolean; lines: Array<{ where: string; text: string }> }> };
 }
 
-/** Overdue is a state the sweep sets, or an open question past its due time. */
-export function isOverdue(r: Pick<SmeRow, "status" | "due_at" | "answer">, now: Date): boolean {
-  if (r.answer || r.status === "answered" || r.status === "withdrawn") return false;
+/**
+ * Late is a state the sweep sets, or an open question past its due time. `live` is `asksLive` for the question's RFP
+ * (D-332): once the RFP's deadline has gone by, an open question is not late, and not waiting either.
+ */
+export function isOverdue(r: Pick<SmeRow, "status" | "due_at" | "answer">, now: Date, live = true): boolean {
+  if (!live || r.answer || r.status === "answered" || r.status === "withdrawn") return false;
   return r.status === "overdue" || (r.status === "awaiting_response" && !!r.due_at && Date.parse(r.due_at) < now.getTime());
 }
 
-export function inFilter(r: SmeRow, f: SmeFilter, now: Date): boolean {
+export function inFilter(r: SmeRow, f: SmeFilter, now: Date, live = true): boolean {
   switch (f) {
     case "approval":
       return r.status === "pending_dispatch_approval";
     case "waiting":
-      return (r.status === "approved_for_dispatch" || r.status === "awaiting_response") && !isOverdue(r, now);
+      return live && (r.status === "approved_for_dispatch" || r.status === "awaiting_response") && !isOverdue(r, now);
     case "overdue":
-      return isOverdue(r, now);
+      return isOverdue(r, now, live);
     case "answered":
       return r.status === "answered";
     default:

@@ -300,7 +300,7 @@ export async function numberCheck(
     // A red rests on Jev picking the right fact. When TypeSafe isn't confident in
     // the pick, the number is left for a person rather than called wrong.
     if (flag.verdict === "red" && answer.confidence !== undefined && answer.confidence < policy.governance.number_pick_confidence_min.value) {
-      result.flags.push({ ...flag, verdict: "amber", detail: `"${mention.text}" may be about ${chosen.fact.label} (registry says ${chosen.fact.value_text}), but Jev wasn't sure that is the fact it states. Someone has to verify it.` });
+      result.flags.push({ ...flag, verdict: "amber", detail: `"${mention.text}" may be about ${chosen.fact.label} (registry says ${chosen.fact.value_text}), but the fact checker could not confirm that it states that fact. Someone has to verify it.` });
       continue;
     }
     result.flags.push(flag);

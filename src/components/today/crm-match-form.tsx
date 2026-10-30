@@ -91,7 +91,7 @@ export function CrmMatchForm({
         </fieldset>
       </DetailScroll>
       <ActBar actor={actorName}>
-        <SubmitButton missing={choice ? null : "Pick whether they're the same RFP."}>
+        <SubmitButton missing={choice ? null : "Pick whether they are the same RFP."}>
           Record
         </SubmitButton>
       </ActBar>

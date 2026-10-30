@@ -209,6 +209,6 @@ describe("what the scanned pages' words open (parsing step 4)", () => {
     startWorker(db, createExtractStubGateway(), { recover: false });
     await extractText(db, item.package_item_id, { correlation_id: "e1" });
     await drain(db);
-    expect(String(jobsOf(db)[0].progress_message)).toMatch(/Its requirements weren't read from the scanned pages: .*Mark it Read first/);
+    expect(String(jobsOf(db)[0].progress_message)).toMatch(/Its requirements were not read from the scanned pages: .*Mark it Read first/);
   }, 180_000);
 });

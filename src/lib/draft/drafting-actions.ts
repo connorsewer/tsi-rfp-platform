@@ -99,7 +99,7 @@ export const DRAFTING_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id }),
     preview: (i, { db }) => P.stopPreview(db, i),
-    lasting: "The questions the run hadn't reached stay without a draft until someone drafts them.",
+    lasting: "The questions the run had not reached stay without a draft until someone drafts them.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const stopped = stopDraftingAs(db, i.rfp_id, { actor_type: principal.via === "mcp" ? "integration" : "user", actor_id: principal.actor_id, via: principal.via });
@@ -138,7 +138,7 @@ export const DRAFTING_ACTIONS = {
   answer_approve_clean: defineAction({
     name: "answer_approve_clean",
     title: "Approve the clean answers",
-    describe: "Approves every answer whose checks are green and that nothing asks a person about, each on its own record under the person's name.",
+    describe: "Approves every answer whose checks are green and that nothing asks a person about, each as a separate record under the person's name.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -154,7 +154,7 @@ export const DRAFTING_ACTIONS = {
       if (!ids.length) return { ok: false, message: "Every clean answer is left out, so nothing was approved." };
       const { approved } = approveCleanAnswers(db, i.rfp_id, principal.actor_id, ids);
       return approved
-        ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as ${actorName(principal.actor_id)}, each on its own record.` }
+        ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as ${actorName(principal.actor_id)}, each as a separate record.` }
         : { ok: false, message: "None could be approved. Open them one at a time." };
     },
   }),
@@ -206,7 +206,7 @@ export const DRAFTING_ACTIONS = {
       const found = P.versionOf(db, i.rfp_id, i.requirement_id, i.version);
       if (typeof found === "string") return { ok: false, message: found };
       const from = revisedFrom(db, found.a.response_item_id);
-      if (!from) return { ok: false, message: "This version isn't a revision." };
+      if (!from) return { ok: false, message: "This version is not a revision." };
       const older = db.select().from(response_items).where(and(eq(response_items.requirement_id, found.q.requirement_id), eq(response_items.version, from.from_version))).get();
       if (!older) return { ok: false, message: `Version ${from.from_version} is gone.` };
       try {
@@ -224,7 +224,7 @@ export const DRAFTING_ACTIONS = {
   answer_copy_same: defineAction({
     name: "answer_copy_same",
     title: "Use the same answer",
-    describe: "Writes the question's next version from the answer to the question it repeats in other words; it is checked and approved on its own.",
+    describe: "Writes the question's next version from the answer to the question it repeats in other words; it is checked and approved separately.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -249,7 +249,7 @@ export const DRAFTING_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id, requirement_id }),
     preview: (i, { db }) => P.unlinkPreview(db, i),
-    lasting: "The question stays unlinked for good, so the same answer isn't offered for it again.",
+    lasting: "The question stays unlinked for good, so the same answer is not offered for it again.",
     rfp: onRfp,
     run: (i, { db, principal }): Said => unlinkSameQuestion(db, { ...i, actor_id: principal.actor_id }),
   }),
@@ -373,11 +373,11 @@ export const DRAFTING_ACTIONS = {
         await checkAnswer(db, await gatewayOf(gateway), latest.response_item_id, principal.correlation_id);
       } catch (err) {
         checkInBackground(db, await gatewayOf(gateway), latest.response_item_id);
-        return said(`Accepted as version ${latest.version}. The checks didn't finish (${plainError(err)}), so approve it on Review once they have.`);
+        return said(`Accepted as version ${latest.version}. The checks did not finish (${plainError(err)}), so approve it on Review once they have.`);
       }
       const checked = currentResponse(db, result.target.target_id);
       if (!checked || checked.response_item_id !== latest.response_item_id) return said(`Accepted as version ${latest.version}. A newer version was saved since, so approve that one on Review.`);
-      if (!checkedVersions(db, [checked.response_item_id]).has(checked.response_item_id)) return said(`Accepted as version ${checked.version}. The checks haven't finished reading it, so approve it on Review once they have.`);
+      if (!checkedVersions(db, [checked.response_item_id]).has(checked.response_item_id)) return said(`Accepted as version ${checked.version}. The checks have not finished reading it, so approve it on Review once they have.`);
       if (checked.governance_flags.some((f) => f.verdict === "red")) return said(`Accepted as version ${checked.version}. A check found a statement in it that may not be correct, so approve it on Review with your reason.`);
       const r = approveResponse(db, { response_item_id: checked.response_item_id, actor_id: principal.actor_id });
       return said(r.ok ? `Accepted and approved version ${checked.version}.` : `Accepted as version ${checked.version}, not approved: ${r.error}`);

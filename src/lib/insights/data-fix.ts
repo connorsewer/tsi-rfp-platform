@@ -34,6 +34,8 @@ export interface FixRow {
   rfp: string;
   /** The submission deadline, as stored. */
   due: string | null;
+  /** The zone the deadline is read in; null is Eastern. */
+  due_zone: string | null;
   /** Calendar days since the deadline, in the RFP's zone; null when there is none or it is still ahead. */
   days_past: number | null;
   /** The deal owner's name. */
@@ -76,6 +78,7 @@ export function dataToFix(db: Db, now = new Date()): DataToFix {
       rfp_id: r.rfp_id,
       rfp: rfpShortName(r),
       due: r.submission_deadline,
+      due_zone: r.submission_timezone,
       days_past: !at || at.getTime() > now.getTime() ? null : calendarDaysBetween(at, now, zoneOr(r.submission_timezone)),
       owner: r.opportunity_owner_id ? (names.get(r.opportunity_owner_id) ?? r.opportunity_owner_id) : null,
       href,

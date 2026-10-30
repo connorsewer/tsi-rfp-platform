@@ -143,7 +143,7 @@ const NewRfpInput = z.object({
 const newRfp = (i: z.output<typeof NewRfpInput>) => ({ ...i, entity: i.entity ?? "", submission_deadline: i.submission_deadline ?? "", submission_timezone: i.submission_timezone ?? "" });
 
 /** The header's Close form says what closing as a duplicate means under its choice. */
-const CLOSE_HINT: Partial<Record<CloseReason, string>> = { duplicate: "It won't count as a bid." };
+const CLOSE_HINT: Partial<Record<CloseReason, string>> = { duplicate: "It will not count as a bid." };
 
 /**
  * A hand close on Ask's always-human card. The person picks why, writes the line, and for a duplicate picks
@@ -167,13 +167,13 @@ function settlePreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = rfpRow(db, i.rfp_id);
   if (!rfp) return refusal("act_rfp_missing");
   if (isDone(rfp.lifecycle_state)) return nope("This RFP is already sent or closed.");
-  if (!pastDeadline(rfp, new Date())) return nope(`${rfp.rfp_name}'s deadline hasn't passed.`);
+  if (!pastDeadline(rfp, new Date())) return nope(`${rfp.rfp_name}'s deadline has not passed.`);
   return { says: `Record what happened to ${rfp.rfp_name} after its deadline, under your name`, versions: { [`rfp_state:${rfp.rfp_id}`]: digest(rfp.lifecycle_state, rfp.submission_deadline) } };
 }
 
 function nextStepPreview(db: Db, i: { rfp_id: string; text: string | null; due?: string | null }): Preview {
   const plan = planNextStep(db, { rfp_id: i.rfp_id, text: i.text, due: dueOf(i.due) });
-  if (!plan.ok) return plan.message === "That RFP doesn't exist." ? refusal("act_rfp_missing") : nope(plan.message);
+  if (!plan.ok) return plan.message === "That RFP does not exist." ? refusal("act_rfp_missing") : nope(plan.message);
   const { rfp, before, after } = plan;
   return {
     says:
@@ -239,7 +239,7 @@ export const WORK_ACTIONS = {
   rfp_assign_owner: defineAction({
     name: "rfp_assign_owner",
     title: "Set an RFP's deal owner, lead or writer",
-    describe: "Sets an RFP's deal owner (the salesperson on the deal), RFP lead or writer, as Change on Plan & assign's Who works on it card does, keeping whoever isn't named.",
+    describe: "Sets an RFP's deal owner (the salesperson on the deal), RFP lead or writer, as Change does on Plan & assign's Who works on it card, and keeps the others.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -290,14 +290,14 @@ export const WORK_ACTIONS = {
     undo: "none",
     input: z.object({
       rfp_id,
-      reason: z.enum(Object.keys(CLOSE_REASONS) as [CloseReason, ...CloseReason[]], { error: "Pick why it's closing." }).describe("withdrawn, cancelled or duplicate."),
+      reason: z.enum(Object.keys(CLOSE_REASONS) as [CloseReason, ...CloseReason[]], { error: "Pick why it is closing." }).describe("withdrawn, cancelled or duplicate."),
       note: z.string().describe("A line on why, for the record."),
       keep_rfp_id: z.string().nullish().describe("For a duplicate, the RFP it copies, or null for any other reason."),
     }),
     // Why it closes, the line for the record and the RFP a duplicate copies are the person's, as the header's
     // Close form asks them. A line is needed for every reason but a duplicate: `closeRfp` says so when it's missing.
     person: [
-      { name: "reason", label: "Why it's closing", kind: "choice", required: true, options: (Object.keys(CLOSE_REASONS) as CloseReason[]).map((r) => ({ value: r, label: CLOSE_REASONS[r].label, ...(CLOSE_HINT[r] ? { hint: CLOSE_HINT[r] } : {}) })) },
+      { name: "reason", label: "Why it is closing", kind: "choice", required: true, options: (Object.keys(CLOSE_REASONS) as CloseReason[]).map((r) => ({ value: r, label: CLOSE_REASONS[r].label, ...(CLOSE_HINT[r] ? { hint: CLOSE_HINT[r] } : {}) })) },
       { name: "note", label: "Why, for the record", kind: "line" },
       { name: "keep_rfp_id", label: "Keep this one instead", kind: "choice", required: true, when: { field: "reason", is: ["duplicate"] } },
     ],
@@ -340,7 +340,7 @@ export const WORK_ACTIONS = {
     undo: "none",
     input: z.object({
       rfp_id,
-      choice: z.enum(Object.keys(PAST_DEADLINE_CHOICES) as [PastDeadlineChoice, ...PastDeadlineChoice[]], { error: "Pick what happened." }).describe("sent, withdrawn or no_bid."),
+      choice: z.enum(Object.keys(PAST_DEADLINE_CHOICES) as [PastDeadlineChoice, ...PastDeadlineChoice[]], { error: "Choose what happened." }).describe("sent, withdrawn or no_bid."),
       note: z.string().describe("A line for the record, or empty."),
     }),
     // What happened and the line for the record are the person's, as Today's form asks them.
@@ -366,7 +366,7 @@ export const WORK_ACTIONS = {
     input: z.object({
       rfp_id,
       zoho_record_id: z.string().nullish().describe("The CRM record's id, as Today's question sends it, or null for the RFP's one open \"same RFP?\" question."),
-      same: z.boolean({ error: "Pick whether they're the same RFP." }).describe("true when they are the same bid."),
+      same: z.boolean({ error: "Pick whether they are the same RFP." }).describe("true when they are the same bid."),
     }),
     rfp: onRfp,
     refresh: everywhere,

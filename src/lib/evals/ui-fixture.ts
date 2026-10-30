@@ -194,9 +194,9 @@ export function seedUiFixture(db: Db): UiFixture {
   const decisionPkg = db
     .insert(S.triage_decision_packages)
     .values({
-      rfp_id: SGI, package_completeness_summary: "Attested.", executive_summary: "Strong fit for Canadian collections. Two mandatory gates read as conditional and the questions deadline wasn't found, so the package suggests diligence before a pursue.",
+      rfp_id: SGI, package_completeness_summary: "Attested.", executive_summary: "Strong fit for Canadian collections. Two mandatory gates read as conditional and the questions deadline could not be found, so the package suggests diligence before a pursue.",
       gate_summary: { classification: "conditional_candidate", blockers: [], conditions: [{ text: "Canadian data residency for collections records", citations: cite("Questions!B2") }, { text: "Provincial collection agency licence in Saskatchewan", citations: cite("Questions!B3") }] },
-      attractiveness_summary: { level: "unknown", positive_factors: [{ text: "Existing Canadian collections footprint", citations: [] }], concerns: [{ text: "Contract value isn't stated in the package", citations: [] }] },
+      attractiveness_summary: { level: "unknown", positive_factors: [{ text: "Existing Canadian collections footprint", citations: [] }], concerns: [{ text: "Contract value is not stated in the package", citations: [] }] },
       delivery_feasibility_summary: { level: "feasible_with_conditions", factors: [{ text: "30 days to the deadline with 84 requirements", citations: [] }], days_remaining: 30 },
       risk_summary: { level: "high", risks: [{ text: "No questions deadline in the package yet; clarifications may already be closed", citations: [] }] },
       missing_information: ["Clarifying question deadline", "Estimated contract value"],
@@ -230,7 +230,7 @@ export function seedUiFixture(db: Db): UiFixture {
     .run();
   db.insert(S.project_milestones)
     .values([
-      { rfp_id: SGI, milestone_type: "kickoff", title: "Kickoff", planned_at: "2026-09-23T15:00:00.000Z" },
+      { rfp_id: SGI, milestone_type: "kickoff", title: "Kick-off", planned_at: "2026-09-23T15:00:00.000Z" },
       { rfp_id: SGI, milestone_type: "gates", title: "Gate decisions", planned_at: "2026-09-25T21:00:00.000Z" },
       { rfp_id: SGI, milestone_type: "drafting", title: "First drafts complete", planned_at: "2026-10-09T21:00:00.000Z" },
       { rfp_id: SGI, milestone_type: "submission", title: "Submission", planned_at: "2026-10-22T20:00:00.000Z", source_deadline: true },
@@ -238,7 +238,7 @@ export function seedUiFixture(db: Db): UiFixture {
     .run();
   db.insert(S.tasks)
     .values([
-      ["gate_review", "Settle the two conditional gates", "rfp_lead", "2026-09-23", "2026-09-25", 2, 4],
+      ["gate_review", "Decide the two conditional gates", "rfp_lead", "2026-09-23", "2026-09-25", 2, 4],
       ["sme_input", "InfoSec answers for section 4", "sme_infosec", "2026-09-24", "2026-10-02", 6, 10],
       ["drafting", "Draft the questionnaire answers", "proposal_writer", "2026-09-24", "2026-10-09", 24, 40],
       ["pricing", "Pricing schedule", "sme_pricing", "2026-10-01", "2026-10-12", 8, 16],
@@ -267,7 +267,7 @@ export function seedUiFixture(db: Db): UiFixture {
       task_version: "1",
       system_hash: "fixture",
       user: wrapUntrusted([
-        { source_object_type: "kickoff_answer", source_object_id: "kickoff-problem", text: "What problem are we solving?\nClaims staff can't see who changed a policy record." },
+        { source_object_type: "kickoff_answer", source_object_id: "kickoff-problem", text: "What problem are we solving?\nClaims staff cannot see who changed a policy record." },
         { source_object_type: "kickoff_answer", source_object_id: "kickoff-solution", text: "What is our solution?\nRole-based access with quarterly reviews." },
         { source_object_type: "win_themes", source_object_id: "win-themes", text: "- Canadian data residency\n- Audited access reviews\n- Local support hours" },
         { source_object_type: "buyer_answer_whole_rfp", source_object_id: "fixture-buyer-answer", text: "TSI asked: Is pricing in CAD?\nThe buyer answered: Yes." },

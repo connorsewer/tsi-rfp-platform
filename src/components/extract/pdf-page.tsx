@@ -39,7 +39,7 @@ export function usePdf(url: string | null): { doc: PDFDocumentProxy | null; erro
     }
     loading.then(
       (doc) => live && setState({ url, doc, error: null }),
-      () => live && setState({ url, doc: null, error: "This file's pages can't be shown here. Open it from Files." }),
+      () => live && setState({ url, doc: null, error: "This file's pages cannot be shown here. Open it from Files." }),
     );
     return () => {
       live = false;

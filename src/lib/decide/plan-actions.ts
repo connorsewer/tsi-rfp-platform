@@ -120,11 +120,11 @@ export const PLAN_ACTIONS = {
     run: (i, { db, principal }): Said => editForm(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** D-210: a row the sort folded into another as a repeat goes back on the list on its own. */
+  /** D-210: a row the sort folded into another as a repeat goes back on the list as its own row. */
   plan_unmerge_form: defineAction({
     name: "plan_unmerge_form",
     title: "Separate a form from a repeat",
-    describe: "Puts a required document the sort folded into another as a repeat back on the list on its own.",
+    describe: "Puts a required document the sort folded into another as a repeat back on the list as its own row.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -172,7 +172,7 @@ export const PLAN_ACTIONS = {
         const recorded = `${label(i.tier)} tier recorded${over}`;
         if (result.status === "replan") {
           const redraw = startStep(db, gateway, i.rfp_id, "plan", { after: "tier_assigned", actor_id: principal.actor_id });
-          return { ok: true, message: `${recorded}. ${redraw.ok ? "The plan is being redrawn for it; confirm it here when it's back." : redraw.message}` };
+          return { ok: true, message: `${recorded}. ${redraw.ok ? "The plan is being redrawn for it; confirm it here when it is back." : redraw.message}` };
         }
         // First drafts of what the library covers start now, checked as they land.
         const auto = await startAutopilot(db, gateway, i.rfp_id).catch(() => null);

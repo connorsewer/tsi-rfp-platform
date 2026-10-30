@@ -14,30 +14,30 @@ describe("applyGateRead (D-038)", () => {
     expect(applyGateRead(PASS, { choice: "not_met", probability: 0.7, calibrated: true }, 0.8)).toEqual(PASS);
   });
 
-  it("takes Jev's number when the two agree", () => {
+  it("takes the fact checker's number when the two agree", () => {
     expect(applyGateRead(PASS, { choice: "met", probability: 0.93, calibrated: true }, 0.8)).toEqual({ ...PASS, confidence: 0.93 });
   });
 
-  it("sends a gate whose requirement carried a line for AI readers to a person, whatever Jev read", () => {
+  it("sends a gate whose requirement carried a line for AI readers to a person, whatever the fact checker read", () => {
     const out = applyGateRead(PASS, { choice: "met", probability: 0.95, calibrated: true, planted: true }, 0.8);
-    expect(out).toEqual({ ...PASS, system_classification: "unresolved", system_rationale: "SOC 2 Type II is registered. The requirement text carries a line addressed to AI readers, so a person settles it." });
+    expect(out).toEqual({ ...PASS, system_classification: "unresolved", system_rationale: "SOC 2 Type II is registered. The requirement text carries a line addressed to AI readers, so a person decides it." });
   });
 
   it("holds a doubted pass back for a person", () => {
     const out = applyGateRead(PASS, { choice: "not_met", probability: 0.98, calibrated: true }, 0.8);
     expect(out.system_classification).toBe("unresolved");
-    expect(out.system_rationale).toBe("SOC 2 Type II is registered. Jev reads the registered facts as falling short of it (0.98), so a person settles it.");
+    expect(out.system_rationale).toBe("SOC 2 Type II is registered. The fact checker reads the registered facts as falling short of it (0.98), so a person decides it.");
     expect(out.confidence).toBe(0.75);
   });
 
-  it("leaves an unresolved gate unresolved and adds what Jev read", () => {
+  it("leaves an unresolved gate unresolved and adds what the fact checker read", () => {
     const out = applyGateRead({ ...PASS, system_classification: "unresolved" }, { choice: "met", probability: 0.9, calibrated: false }, 0.8);
     expect(out.system_classification).toBe("unresolved");
     expect(out.system_rationale).toContain("meeting it (0.90, estimated).");
   });
 });
 
-it("assessGates writes a pass Jev doubts as unresolved", async () => {
+it("assessGates writes a pass the fact checker doubts as unresolved", async () => {
   const db = openDb(":memory:");
   const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Gates", issuer_name: "Issuer" }).returning().get();
   const req = db

@@ -1,5 +1,6 @@
 "use client";
 
+import { lateWords } from "@/lib/rfp/deadline-state";
 import { Clock } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -184,7 +185,7 @@ export function RunPlot({ run, planHref }: { run: RunChart; planHref: string }) 
               style={{ left: `${x(due.at)}%` }}
             >
               <Clock aria-hidden className="size-3" />
-              {due.late > 0 ? `Late ${due.late === 1 ? "1 day" : `${due.late} days`}` : `Due ${due.when}`}
+              {due.late > 0 ? lateWords(due.late) : `Due ${due.when}`}
             </span>
           )}
           {run.submitted && (

@@ -47,7 +47,7 @@ function defaultNote(items: LibraryUsedRow[]): string {
   if (!labels.length) return "";
   const shown = labels.length > 6 ? [...labels.slice(0, 5), `${labels.length - 5} more`] : labels;
   const list = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`;
-  return `Cited in ${list} of this RFP. Confirm it's still accurate, or edit it.`;
+  return `Cited in ${list} of this RFP. Confirm it is still accurate, or edit it.`;
 }
 
 function CopyLink({ path }: { path: string }) {
@@ -129,7 +129,7 @@ function SendSheet({
       }
       toast(r.message);
       setSentTitles(new Map(titles));
-      if (r.failed?.length) setError(`These didn't send: ${r.failed.map((f) => titles.get(f.content_item_id) ?? f.content_item_id).join("; ")}.`);
+      if (r.failed?.length) setError(`These did not send: ${r.failed.map((f) => titles.get(f.content_item_id) ?? f.content_item_id).join("; ")}.`);
       setLinks(r.links ?? []);
       setPackets(r.packets ?? null);
       onSent();
@@ -152,12 +152,12 @@ function SendSheet({
       <SheetContent side="right">
         <SheetHeader>
           <SheetTitle>Send for review</SheetTitle>
-          <SheetDescription>Each reviewer gets a link to the entry, and you send it. Trust doesn&rsquo;t change until a person approves it in the library.</SheetDescription>
+          <SheetDescription>Each reviewer gets a link to the entry, and you send it. Trust does not change until a person approves it in the library.</SheetDescription>
         </SheetHeader>
         {links ? (
           <>
             <div className="flex flex-col gap-2 px-4 text-table">
-              <p>Copy each link and send it yourself. They&rsquo;re shown once.</p>
+              <p>Copy each link and send it yourself. They are shown once.</p>
               <ul className="flex flex-col gap-1.5">
                 {packets?.map((l) => (
                   <li key={l.path} className="flex items-center gap-2">
@@ -255,7 +255,7 @@ function SendSheet({
               </label>
               <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
                 What should they check?
-                <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it's still accurate and who owns it." />
+                <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it is still accurate and who owns it." />
               </label>
               <RecordsAs actorName="Nikki Parker" className={HELP} note={<>. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</>} />
               {error && (
@@ -366,7 +366,7 @@ export function LibraryUsedView({
           openItem(cursor);
         },
       },
-      { keys: "x", label: "Pick the selected entry", run: () => void (cursor && toggle(cursor)) },
+      { keys: "x", label: "Choose the selected entry", run: () => void (cursor && toggle(cursor)) },
       { keys: "shift+x", label: "Pick every entry that needs review", run: () => selectAll() },
       { keys: "s", label: "Send the picked entries for review", enabled: chosen.length > 0, run: () => setSheet(true) },
       { keys: "/", label: "Find", run: () => void findRef.current?.focus() },

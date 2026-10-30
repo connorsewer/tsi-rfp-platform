@@ -67,8 +67,8 @@ describe("adding and removing plan tasks", () => {
   it("refuses an empty name, a missing date, a day past the deadline and a missing person", () => {
     const { db, rfp_id } = setup();
     expect(addTask(db, { rfp_id, title: " ", due: "2026-11-18", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "Give it a name." });
-    expect(addTask(db, { rfp_id, title: "Courier", due: "", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "Pick a due date." });
-    expect(addTask(db, { rfp_id, title: "Courier", due: "2026-11-21", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That's after the submission deadline, Nov 20. Pick a day on or before it." });
+    expect(addTask(db, { rfp_id, title: "Courier", due: "", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "Choose a due date." });
+    expect(addTask(db, { rfp_id, title: "Courier", due: "2026-11-21", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That is after the submission deadline, Nov 20. Choose a day on or before it." });
     expect(addTask(db, { rfp_id, title: "Courier", due: "2026-11-20", actor_id: "nikki.parker" }).ok).toBe(true);
     expect(addTask(db, { rfp_id, title: "Courier", due: "2026-11-18", actor_id: "" }).ok).toBe(false);
     expect(eventsOf(db, "task.added")).toHaveLength(1);
@@ -93,10 +93,10 @@ describe("adding and removing plan tasks", () => {
     expect(removed[1].metadata).toMatchObject({ title: "Draft security answers", added_by_hand: false, ai_run_id: "run-1" });
   });
 
-  it("won't touch a task on another RFP", () => {
+  it("will not touch a task on another RFP", () => {
     const { db, planned } = setup();
     const other = db.insert(rfp_opportunities).values({ rfp_name: "Other", issuer_name: "Other" }).returning().get();
-    expect(removeTask(db, { rfp_id: other.rfp_id, task_id: planned.task_id, actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That task isn't on this plan." });
+    expect(removeTask(db, { rfp_id: other.rfp_id, task_id: planned.task_id, actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That task is not on this plan." });
     expect(editTask(db, { rfp_id: other.rfp_id, task_id: planned.task_id, title: "x", actor_id: "nikki.parker" }).ok).toBe(false);
   });
 });
@@ -158,7 +158,7 @@ describe("editing milestones", () => {
     expect(setMilestoneStatus(db, { rfp_id, milestone_id: review.milestone_id, status: "complete", actor_id: "nikki.parker" })).toEqual({ ok: true, changed: false });
     setMilestoneStatus(db, { rfp_id, milestone_id: review.milestone_id, status: "at_risk", actor_id: "nikki.parker" });
     expect(read()).toMatchObject({ status: "at_risk", actual_at: null });
-    expect(setMilestoneStatus(db, { rfp_id, milestone_id: review.milestone_id, status: "blocked", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That isn't a milestone status." });
+    expect(setMilestoneStatus(db, { rfp_id, milestone_id: review.milestone_id, status: "blocked", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That is not a milestone status." });
     const evs = eventsOf(db, "milestone.status_changed");
     expect(evs.map((e) => [e.previous_state, e.new_state])).toEqual([
       ["not_started", "complete"],

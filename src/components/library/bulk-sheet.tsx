@@ -173,11 +173,11 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
       case "lob":
         return Object.keys(tags).length ? null : "Tick or untick a value.";
       case "date":
-        return clearDate || date ? null : "Pick a date.";
+        return clearDate || date ? null : "Choose a date.";
       case "review":
         return n > REVIEW_LINK_MAX ? `One link carries up to ${REVIEW_LINK_MAX} entries.` : reviewMissing(reviewer, note);
       case "decision":
-        if (!spec) return "Pick a decision.";
+        if (!spec) return "Choose a decision.";
         if (isApproval(choice!) && n > approveMax) return `Approve up to ${approveMax} at once.`;
         return trustMissing(spec, { conditions, note, noteNeeded: spec.needs === "note" });
     }
@@ -257,7 +257,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
           <SheetTitle>Link made</SheetTitle>
           <SheetDescription>
             One link opens all the entries for {roster[reviewer] ?? "the reviewer"}.{" "}
-            {emailedTo ? `It was emailed to ${emailedTo}. It\u2019s shown once here too.` : "Copy it into your own email. It\u2019s shown once, and nothing was sent."}
+            {emailedTo ? `It was emailed to ${emailedTo}. It is shown once here too.` : "Copy it into your own email. It is shown once, and nothing was sent."}
           </SheetDescription>
         </SheetHeader>
         <div className="flex items-center gap-2 px-4">
@@ -286,7 +286,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
       <>
         <SheetHeader className="pr-12">
           <SheetTitle>{entries(held.length)} left for a closer look</SheetTitle>
-          <SheetDescription>A check found something on each of these, so they weren&rsquo;t approved with the rest. Open each one and decide there.</SheetDescription>
+          <SheetDescription>A check found something on each of these, so they were not approved with the rest. Open each one and decide there.</SheetDescription>
         </SheetHeader>
         <ul className="flex flex-col gap-1 overflow-y-auto px-4 text-table">
           {held.map((h) => (
@@ -370,7 +370,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         <SheetDescription>
           {entries(n)} picked.{" "}
           {mode === "review"
-              ? "One link opens every entry for the reviewer, and you send it. Trust doesn't change until a person approves."
+              ? "One link opens every entry for the reviewer, and you send it. Trust does not change until a person approves."
               : "Each entry's history shows the change. You can undo it right after."}
         </SheetDescription>
       </SheetHeader>
@@ -392,7 +392,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
 
         {(mode === "topic" || mode === "lob") && (
           <div className="flex flex-col gap-1.5">
-            <p className={HELP}>Tick to add to every picked entry, untick to take it off all of them. Values you don&rsquo;t touch stay as they are.</p>
+            <p className={HELP}>Tick to add to every picked entry, untick to take it off all of them. Values you do not touch stay as they are.</p>
             <TagToggles field={mode} items={items} value={tags} onChange={setTags} />
           </div>
         )}

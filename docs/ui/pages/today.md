@@ -55,7 +55,7 @@ No new table. A pure function `openActs(db, actorId)` in `src/lib/today/acts.ts`
 | `library_review` (a view, X-2) | A `library_views` row assigned to the person by someone else, given or changed in the last 14 days (D-264) | Work your list “name” | Weekly | Link to `/content` with the view's filters |
 | `waiting_sme` | `sme_questions.status` in (awaiting_response, overdue) | <Name>: <subject> | `due_at` | Read-only; shows "nothing was sent" |
 
-**Order.** Groups: Due today, This week, Anytime (no due date), Waiting on others. Inside a group: due ascending, then the vault's priority order (deadline risk, overdue decision with active work, package blocker, critical gate, authorization or receipt, milestone delay, content, informational). No hidden score; the rule is printed in the `?` dialog.
+**Order.** Groups: Late, Due today, This week, Anytime (no due date), Waiting on others. Inside a group: due ascending, then the vault's priority order (deadline risk, late decision with active work, package blocker, critical gate, authorization or receipt, milestone delay, content, informational). No hidden score; the rule is printed in the `?` dialog.
 
 ## Elements
 

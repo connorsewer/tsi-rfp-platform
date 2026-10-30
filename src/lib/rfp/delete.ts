@@ -163,7 +163,7 @@ export function deleteRfp(
 ): DeleteResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const preview = rfpDeletePreview(db, input.rfp_id);
-  if (!preview) return { ok: false, message: "That RFP doesn't exist." };
+  if (!preview) return { ok: false, message: "That RFP does not exist." };
   if (input.confirm.trim().toLowerCase() !== DELETE_WORD) return { ok: false, message: `Type "${DELETE_WORD}" to confirm.` };
   if (preview.blocked) return { ok: false, message: preview.blocked };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()!;
@@ -317,5 +317,5 @@ export function releaseDeletedCrmRecord(db: Db, input: { crm_record_id: string; 
     related_object_id: input.crm_record_id,
     metadata: { zoho_record_id: input.crm_record_id, deleted_rfp_name: name },
   });
-  return { ok: true, name, message: `"${name}" comes in again with the next sync. The work on the deleted RFP does not come back.` };
+  return { ok: true, name, message: `Added "${name}" again. The next sync brings it in as a new RFP. The old files and answers do not come back.` };
 }

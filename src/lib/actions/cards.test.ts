@@ -161,7 +161,7 @@ describe("press", () => {
     const { db, rfp_id, card, events } = setup();
     const id = await minted(db, rfp_id);
     vi.stubEnv("ASK_ACTS", "");
-    expect(await press(db, maker, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed", message: "That change wasn't made: Signet doesn't make changes here. Make it on the page, with its own button." });
+    expect(await press(db, maker, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed", message: "That change was not made: Signet does not make changes here. Make it on the page, with its own button." });
     expect(runs).toBe(0);
     expect(card(id)).toMatchObject({ decision: "pending", decided_by: null });
     expect(events("proposed_change.accepted")).toEqual([]);
@@ -205,10 +205,10 @@ describe("press", () => {
     expect(card(id).decision).toBe("pending");
   });
 
-  it("runs the edited input, and refuses an edit to a field the card doesn't offer", async () => {
+  it("runs the edited input, and refuses an edit to a field the card does not offer", async () => {
     const { db, rfp_id, events } = setup();
     const id = await minted(db, rfp_id);
-    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { task_id: "t2" } }, lookup)).toMatchObject({ ok: false, code: "invalid_input", message: "That press didn't count: the card doesn't offer that change. Make a fresh card with the new value." });
+    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { task_id: "t2" } }, lookup)).toMatchObject({ ok: false, code: "invalid_input", message: "That press did not count: the card does not offer that change. Make a fresh card with the new value." });
     expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { title: "Email SGI's buyer", task_id: "t1" } }, lookup)).toMatchObject({ ok: true });
     expect(task.title).toBe("Email SGI's buyer");
     expect(events("proposed_change.accepted")[0].metadata).toMatchObject({ edited: ["title"] });
@@ -261,7 +261,7 @@ describe("press", () => {
     expect(card(id)).toMatchObject({ decision: "pending", decided_by: null });
   });
 
-  it("refuses a closed RFP and a role the act doesn't allow, before running", async () => {
+  it("refuses a closed RFP and a role the act does not allow, before running", async () => {
     const { db, rfp_id } = setup();
     const id = await minted(db, rfp_id);
     expect(await press(db, { ...maker, role: "viewer" }, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
@@ -286,7 +286,7 @@ describe("press", () => {
     expect(runs).toBe(0);
   });
 
-  it("refuses a card that's gone, or an act that's no longer pressable", async () => {
+  it("refuses a card that is gone, or an act that is no longer pressable", async () => {
     const { db, rfp_id } = setup();
     expect(await press(db, maker, { card_id: "nope", decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "stale_card" });
     const id = await minted(db, rfp_id);
@@ -334,7 +334,7 @@ describe("press", () => {
     expect(await press(db, joel, { card_id: sent.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: true, version: 2, target: { target_type: "content_item" } });
   });
 
-  it("gives every refusal of a text change a code: words that can't be saved (invalid_input), an entry that's gone (stale_card)", async () => {
+  it("gives every refusal of a text change a code: words that can't be saved (invalid_input), an entry that is gone (stale_card)", async () => {
     const { db, rfp_id } = setup();
     const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label: "4.01" }).returning().get();
     db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "We use RBAC." }).run();
@@ -403,11 +403,11 @@ describe("cardViews", () => {
 
   it("says why someone else can't press it, shared or not", async () => {
     const { db, turn_id, card_id } = await onTurn();
-    const theirs = "That press didn't count: the card belongs to Joanna Neal. They can press it.";
+    const theirs = "That press did not count: the card belongs to Joanna Neal. They can press it.";
     expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ held: theirs, dismiss: false });
     db.update(S.ask_conversations).set({ shared_at: "2026-10-09T12:00:00.000Z" }).run();
     expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ held: theirs, dismiss: false });
-    expect((await views(db, { ...neil, role: "viewer" }, [turn_id]))[card_id].held).toBe("That change wasn't made: your role reads this but doesn't change it. A writer or a super admin can make it.");
+    expect((await views(db, { ...neil, role: "viewer" }, [turn_id]))[card_id].held).toBe("That change was not made: your role reads this but does not change it. A writer or a super admin can make it.");
   });
 
   it("names the card's maker from the roster, whatever their id looks like, and never shows an id", async () => {
@@ -427,15 +427,15 @@ describe("cardViews", () => {
   it("holds every card once Ask can't act, so no button presses into a refusal", async () => {
     const { db, turn_id, card_id } = await onTurn();
     vi.stubEnv("ASK_ACTS", "");
-    expect((await views(db, joanna, [turn_id]))[card_id].held).toBe("That change wasn't made: Signet doesn't make changes here. Make it on the page, with its own button.");
+    expect((await views(db, joanna, [turn_id]))[card_id].held).toBe("That change was not made: Signet does not make changes here. Make it on the page, with its own button.");
   });
 
   it("says when the act is a super admin's or the RFP has closed since (oversight L1 on #384)", async () => {
     const { db, turn_id, card_id } = await onTurn();
     const admins = defineAction({ ...final, who: "super_admin" });
-    expect((await cardViews(db, joanna, [turn_id], () => admins as unknown as ActionDef))[card_id].held).toBe("That change wasn't made: it's a super admin's to make. A super admin can make it on its page.");
+    expect((await cardViews(db, joanna, [turn_id], () => admins as unknown as ActionDef))[card_id].held).toBe("That change was not made: it is a super admin's to make. A super admin can make it on its page.");
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
-    expect((await views(db, joanna, [turn_id]))[card_id].held).toBe("Nothing on this RFP changes: it's closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.");
+    expect((await views(db, joanna, [turn_id]))[card_id].held).toBe("Nothing on this RFP changes: it is closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.");
   });
 
   it("keeps where a card's words came from when nobody at TSI wrote them, and says so (oversight L2 on #384)", async () => {
@@ -512,7 +512,7 @@ describe("a card's states", () => {
 
     // Someone she shared it with reads it, and presses nothing on it (D-190).
     share();
-    expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ held: "That press didn't count: the card belongs to Joanna Neal. They can press it.", fresh: false, dismiss: false });
+    expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ held: "That press did not count: the card belongs to Joanna Neal. They can press it.", fresh: false, dismiss: false });
     expect(await press(db, neil, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "not_allowed" });
     expect(runs).toBe(0);
   });
@@ -529,7 +529,7 @@ describe("a card's states", () => {
   it("says a card whose own input no longer passes is how things stand: no act button, no fresh card, its page named", async () => {
     const { db, turn_id, card_id, card } = await onTurn(strict as unknown as ActionDef);
     tightened = true;
-    const said = "Nothing was changed: the act couldn't run as the card has it. Make the change on its page.";
+    const said = "Nothing was changed: the act could not run as the card has it. Make the change on its page.";
     expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ stale: said, fresh: false, dismiss: true });
     expect(await press(db, joanna, { card_id, decision: "accepted" }, look)).toMatchObject({ ok: false, code: "stale_card", message: said });
     expect(await press(db, joanna, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "stale_card", message: said });
@@ -619,7 +619,7 @@ describe("a card's states", () => {
     expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ dismiss: false, fresh: false });
     expect((await views(db, { ...joanna, role: "viewer" }, [turn_id]))[card_id].dismiss).toBe(false);
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
-    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ held: expect.stringContaining("it's closed (lost)"), dismiss: true, stale: null });
+    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ held: expect.stringContaining("it is closed (lost)"), dismiss: true, stale: null });
     expect(await press(db, joanna, { card_id, decision: "rejected" }, look)).toMatchObject({ ok: true });
   });
 

@@ -200,7 +200,7 @@ export async function mintCard<S extends z.ZodType>(
   const confirm = confirmable(def as ActionDef);
   if (!cardable(def) && !confirm)
     throw new Error(`${def.name} is a ${def.class} act; only a show or do act, or a confirm act with its person fields, gets a card.`);
-  if (!def.preview) throw new Error(`${def.name} has no preview, so it can't be put on a card.`);
+  if (!def.preview) throw new Error(`${def.name} has no preview, so it cannot be put on a card.`);
   const preview = def.preview;
 
   const mint = async (): Promise<Minted | ActionRefusal> => {

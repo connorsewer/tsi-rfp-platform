@@ -141,11 +141,11 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
     const early = pursued("decision_pending");
     expect(await refusal(early.db, early.rfp_id)).toBe("The tier and plan are confirmed once the RFP is pursued.");
     const bare = pursued("pursue_approved", { plan: false });
-    expect(await refusal(bare.db, bare.rfp_id)).toBe("The plan isn't drafted yet. Draft it on Plan & assign, then confirm.");
+    expect(await refusal(bare.db, bare.rfp_id)).toBe("The plan is not drafted yet. Draft it on Plan & assign, then confirm.");
     const redraw = pursued();
     const at = new Date().toISOString();
     redraw.db.insert(jobs).values({ kind: "plan", rfp_id: redraw.rfp_id, correlation_id: "plan-2", status: "running", started_at: at, heartbeat_at: at }).run();
-    expect(await refusal(redraw.db, redraw.rfp_id)).toBe("The plan is being redrawn for the standard tier. Confirm it on Plan & assign when it's back.");
+    expect(await refusal(redraw.db, redraw.rfp_id)).toBe("The plan is being redrawn for the standard tier. Confirm it on Plan & assign when it is back.");
     const done = pursued("drafting");
     done.db.insert(support_tier_assignments).values({ rfp_id: done.rfp_id, recommended_tier: "standard", assigned_tier: "standard", assigned_by: "nikki.parker" }).run();
     expect(await refusal(done.db, done.rfp_id)).toBe("Confirmed: standard tier, recorded by Nikki Parker. The plan is the plan of record.");
@@ -184,8 +184,8 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
     const made = await mintCard(db, CONFIRM, JOANNA, { rfp_id });
     if (!made.ok) throw new Error(made.message);
     const at = (edits: Record<string, unknown>) => press(db, atHerCard, { card_id: made.card_id, decision: "accepted", edits });
-    expect(await at({ kickoff_waiver_reason: "Held offline." })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Support tier". Pick one and press again.' });
-    expect(await at({ tier: "platinum" })).toMatchObject({ ok: false, message: expect.stringMatching(/^That press didn't count/) });
+    expect(await at({ kickoff_waiver_reason: "Held offline." })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Support tier". Choose one and press again.' });
+    expect(await at({ tier: "platinum" })).toMatchObject({ ok: false, message: expect.stringMatching(/^That press did not count/) });
     expect(await at({ tier: "white_glove" })).toMatchObject({ ok: false, message: 'Nothing was recorded: the card\'s field "Why this differs from the suggestion" is empty. Fill it in and press again.' });
     expect(stateOf(db, rfp_id)).toBe("pursue_approved");
 
@@ -237,7 +237,7 @@ describe("Set the support tier after the plan (D-220)", () => {
     expect(r).toMatchObject({ ok: true, message: "White glove tier recorded. The RFP moves to drafting, and the branded proposal is open." });
     expect(stateOf(db, rfp_id)).toMatchObject({ lifecycle_state: "drafting", support_tier: "white_glove", next_action: "Draft the responses" });
     expect(db.select().from(support_tier_assignments).all()).toMatchObject([
-      { assigned_tier: "white_glove", recommended_tier: "white_glove", override_flag: false, assigned_by: "nikki.parker", recommendation_rationale: "No suggestion was on file; the tier is the person's." },
+      { assigned_tier: "white_glove", recommended_tier: "white_glove", override_flag: false, assigned_by: "nikki.parker", recommendation_rationale: "No suggestion was saved; the tier is the person's." },
     ]);
     const moved = db.select().from(workflow_events).where(eq(workflow_events.event_type, "rfp.state_changed")).get();
     expect(moved).toMatchObject({ previous_state: "planning", new_state: "drafting", actor_id: "nikki.parker" });

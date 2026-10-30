@@ -5,7 +5,10 @@ import { Clock, ClockAlert, Ellipsis, OctagonAlert } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 import { AddToAskItem } from "@/components/ask/add-to-ask";
-import { dueInLabel, formatDeadlineTime } from "@/components/rfp/dates";
+import { formatDeadlineTime } from "@/components/rfp/dates";
+import { LateMark } from "@/components/tsi/deadline-chip";
+import { deadlineState } from "@/lib/rfp/deadline-state";
+import { monthDay } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
 import { LifecyclePill } from "@/components/rfp/lifecycle-pill";
 import { Button } from "@/components/ui/button";
@@ -59,6 +62,24 @@ const Count = ({ n, unit }: { n: number; unit: string }) =>
       <span className="sr-only"> {unit}</span>
     </span>
   );
+
+/** D-332: the deadline's relative words, or the one late mark when it has gone by. */
+function DueWords({ iso, timezone, now, inline = false }: { iso: string; timezone: string | null; now: Date; inline?: boolean }) {
+  const state = deadlineState(iso, timezone, now);
+  if (!state) return null;
+  if (state.kind === "late") return <LateMark size="sm" words={state.words} className={inline ? undefined : "mt-0.5"} />;
+  return inline ? <>{state.words}</> : <Second>{state.words}</Second>;
+}
+
+/**
+ * D-332 (Design): the next step's own due day, said plain ("Due Sep 18"), never as lateness: the Deadline cell holds
+ * the row's one late mark. Null when it is the deadline's own day, which the Deadline cell already says (rule 6).
+ */
+function ownDueDay(r: PortfolioRow, zone: string): string | null {
+  if (!r.next_action_due_at) return null;
+  const day = monthDay(r.next_action_due_at, zone);
+  return r.submission_deadline && monthDay(r.submission_deadline, zone) === day ? null : `Due ${day}`;
+}
 
 const Second = ({ children, title }: { children: React.ReactNode; title?: string }) => (
   <span className="block truncate text-meta text-muted-foreground" title={title}>
@@ -200,12 +221,12 @@ function useColumns(nowIso: string, acts: RowActs) {
               {/* An unconfirmed time zone is said in the tooltip and to screen readers, not by truncating the cell. */}
               <span
                 className={cn("block truncate", !r.submission_timezone && "underline decoration-dotted underline-offset-4")}
-                title={r.submission_timezone ? undefined : "The package didn't name a time zone. The time shows on your clock until someone confirms it."}
+                title={r.submission_timezone ? undefined : "The package did not name a time zone. The time shows on your clock until someone confirms it."}
               >
                 {formatDeadlineTime(r.submission_deadline, r.submission_timezone, r.deadline_source, zone)}
                 {!r.submission_timezone && <span className="sr-only">, time zone not confirmed</span>}
               </span>
-              <Second>{dueInLabel(r.submission_deadline, now, r.submission_timezone)}</Second>
+              <DueWords iso={r.submission_deadline} timezone={r.submission_timezone} now={now} />
             </>
           );
         },
@@ -215,9 +236,7 @@ function useColumns(nowIso: string, acts: RowActs) {
         header: "Next action",
         cell: (c) => {
           const r = c.row.original;
-          // Its own reason only (rule 6): a due word the Deadline cell already says is not said twice.
-          const due = r.next_action_due_at ? dueInLabel(r.next_action_due_at, now) : null;
-          const deadlineSaysIt = due !== null && r.submission_deadline !== null && due === dueInLabel(r.submission_deadline, now, r.submission_timezone);
+          const due = ownDueDay(r, zone);
           return (
             <>
               {r.next_action && r.next_action_href ? (
@@ -236,7 +255,7 @@ function useColumns(nowIso: string, acts: RowActs) {
                   {r.blocker}
                 </span>
               ) : (
-                due && !deadlineSaysIt && <Second>{due}</Second>
+                due && <Second>{due}</Second>
               )}
             </>
           );
@@ -319,12 +338,12 @@ export function PortfolioTable({
  */
 export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: string }) {
   const now = new Date(nowIso);
+  const zone = useZone();
   return (
     <ul aria-label="RFPs in priority order" className="flex flex-col border-t border-border">
       {rows.map((r) => {
-        // The Next action cell's own due word, as at 1280 (rule 6: not when the deadline already says it).
-        const due = !r.blocker && r.next_action_due_at ? dueInLabel(r.next_action_due_at, now) : null;
-        const ownDue = due !== null && !(r.submission_deadline !== null && due === dueInLabel(r.submission_deadline, now, r.submission_timezone)) ? due : null;
+        // The Next action cell's own due day, as at 1280.
+        const ownDue = r.blocker ? null : ownDueDay(r, zone);
         return (
           <li key={r.rfp_id}>
             <Link
@@ -334,7 +353,12 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
               <span className="truncate">{r.short_name}</span>
               {/* The due words lead and never cut; only the buyer's name gives way on a narrow screen. */}
               <span className="flex min-w-0 gap-1 text-meta text-muted-foreground">
-                {r.submission_deadline && <span className="shrink-0 whitespace-nowrap">{dueInLabel(r.submission_deadline, now, r.submission_timezone)}{r.issuer_name ? " ·" : ""}</span>}
+                {r.submission_deadline && (
+                  <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
+                    <DueWords inline iso={r.submission_deadline} timezone={r.submission_timezone} now={now} />
+                    {r.issuer_name ? " ·" : ""}
+                  </span>
+                )}
                 <span className="min-w-0 truncate">{r.issuer_name}</span>
               </span>
               <span className="flex min-w-0 items-center gap-2">

@@ -274,7 +274,7 @@ export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemove
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
-            <AlertDialogDescription>It leaves the question list, drafting and the exports. The record keeps it. If Signet reads the RFP again, it won&rsquo;t add it back.</AlertDialogDescription>
+            <AlertDialogDescription>It leaves the question list, drafting and the exports. The record keeps it. If Signet reads the RFP again, it will not add it back.</AlertDialogDescription>
           </AlertDialogHeader>
           {error && (
             <FormError>
@@ -389,7 +389,7 @@ export function SplitRow({ rfpId, row, split, unsplit, startOpen = false }: { rf
     setSecond(row.kind === "heading" ? "boilerplate" : own);
   };
   const go = () => {
-    if (at === null) return setError("Pick the word the second row starts with.");
+    if (at === null) return setError("Choose the word the second row starts with.");
     const a = partKind(first);
     const b = partKind(second);
     const fd = new FormData();
@@ -793,7 +793,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link }: { rfpId: s
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
               <DialogDescription>
-                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A requirement that can make TSI not eligible."} It stays open until someone records a disposition before the pursue decision. Recorded under your name.
+                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A requirement that can make TSI not eligible."} It stays open until someone records a decision before the pursue decision. Recorded under your name.
               </DialogDescription>
               {plain.length > 0 && (
                 <p className="text-table text-pretty">

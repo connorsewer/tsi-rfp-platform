@@ -102,7 +102,7 @@ describe("Files and checks", () => {
 
     // Read since, it can't go back to kept without reading.
     const e = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "package_item.corrected")).all().find((x) => x.related_object_id === "pi-kept")!;
-    expect(PACKAGE_REVERSERS["package_item.corrected"](db, e, { principal: ASK, undoes_turn: "t1" })).toEqual({ ok: false, why: "Signet has read “BAA.txt” since, so it can't go back to kept without reading." });
+    expect(PACKAGE_REVERSERS["package_item.corrected"](db, e, { principal: ASK, undoes_turn: "t1" })).toEqual({ ok: false, why: "Signet has read “BAA.txt” since, so it cannot go back to kept without reading." });
   });
 
   it("refuses the method it already has", async () => {
@@ -117,10 +117,10 @@ describe("Files and checks", () => {
     files(db, rfp_id);
     expect(await preview(db, "package_inventory", { rfp_id })).toMatchObject({ says: "Read the RFP's 1 file and type each one" });
     db.insert(S.jobs).values({ kind: "inventory", rfp_id, correlation_id: "c", status: "running", heartbeat_at: new Date().toISOString() }).run();
-    expect(await preview(db, "package_inventory", { rfp_id })).toMatchObject({ ok: false, message: "Nothing was started: the inventory is already running. Its result shows on the RFP when it's back." });
+    expect(await preview(db, "package_inventory", { rfp_id })).toMatchObject({ ok: false, message: "Nothing was started: the inventory is already running. Its result shows on the RFP when it is back." });
   });
 
-  it("refuses an addendum that isn't in the files", async () => {
+  it("refuses an addendum that is not in the files", async () => {
     const { db, rfp_id } = setup();
     files(db, rfp_id);
     expect(await preview(db, "addendum_check", { rfp_id, package_item_id: "nope", apply_dates: [], send_back: [], add: [], reopen: [] })).toMatchObject({ ok: false, code: "invalid_input" });
@@ -160,8 +160,8 @@ describe("the status line's stopped step", () => {
   it("retries or dismisses only the step stopped on the line", async () => {
     const { db, rfp_id } = setup();
     expect(await preview(db, "chain_step_dismiss", { rfp_id })).toMatchObject({ ok: false, message: "Nothing was changed: no step is stopped on this RFP's status line. The status line shows what is running now." });
-    const job = db.insert(S.jobs).values({ kind: "inventory", rfp_id, correlation_id: "c", status: "failed", error: "The file couldn't be read.", finished_at: new Date().toISOString() }).returning().get();
-    expect(await preview(db, "chain_step_retry", { rfp_id })).toMatchObject({ says: "Run the inventory again", shows: { stopped: "The file couldn't be read." } });
+    const job = db.insert(S.jobs).values({ kind: "inventory", rfp_id, correlation_id: "c", status: "failed", error: "The file could not be read.", finished_at: new Date().toISOString() }).returning().get();
+    expect(await preview(db, "chain_step_retry", { rfp_id })).toMatchObject({ says: "Run the inventory again", shows: { stopped: "The file could not be read." } });
     expect(await preview(db, "chain_step_dismiss", { rfp_id, job_id: "another" })).toMatchObject({ ok: false });
     expect(await run(db, "chain_step_dismiss", { rfp_id, job_id: job.job_id }, BUTTON)).toMatchObject({ ok: true });
     expect(await preview(db, "chain_step_retry", { rfp_id })).toMatchObject({ ok: false });
@@ -178,7 +178,7 @@ describe("a stage's check on Ask's always-human card (WO-ask step 3)", () => {
   }
   const check = (rfp_id: string, stage: string, key: string) => ({ rfp_id, stage, key });
 
-  it("names the check by its label and refuses a key that isn't the stage's, one on the record, or one that doesn't apply", async () => {
+  it("names the check by its label and refuses a key that is not the stage's, one on the record, or one that does not apply", async () => {
     const { db, rfp_id } = checked();
     expect(Object.keys((contextInput(def("stage_checks_confirm")) as unknown as { shape: object }).shape)).toEqual(["rfp_id", "stage", "key"]);
     expect(await preview(db, "stage_checks_confirm", check(rfp_id, "review", "addenda_checked"))).toMatchObject({
@@ -190,7 +190,7 @@ describe("a stage's check on Ask's always-human card (WO-ask step 3)", () => {
     expect(await preview(db, "stage_checks_confirm", check(rfp_id, "draft", "portal_named"))).toMatchObject({ ok: false, message: "The Triage checks are recorded with the attestation on Triage › Files and checks." });
     expect(await preview(db, "stage_checks_confirm", check(rfp_id, "submit", "pricing_checked"))).toMatchObject({ ok: false, message: expect.stringMatching(/^There is no Submit check by that key\. Its checks are submission_instructions_checked \(Submission instructions reviewed\), package_complete/) });
     const email = checked(["email"]);
-    expect(await preview(email.db, "stage_checks_confirm", check(email.rfp_id, "review", "character_limits_checked"))).toMatchObject({ ok: false, message: "Character limits checked doesn't apply: this RFP isn't submitted through a portal." });
+    expect(await preview(email.db, "stage_checks_confirm", check(email.rfp_id, "review", "character_limits_checked"))).toMatchObject({ ok: false, message: "Character limits checked does not apply: this RFP is not submitted through a portal." });
   });
 
   it("records the check with the person's own note, or none, as theirs via Ask, and refuses a card's fixed field", async () => {
@@ -203,7 +203,7 @@ describe("a stage's check on Ask's always-human card (WO-ask step 3)", () => {
     expect((await cardViews(db, ASK, [ASK.correlation_id]))[addenda.card_id].person).toEqual([{ name: "note", label: "What you found", kind: "line", required: false, reasons: [], options: [], suggested: null, agrees: [], when: null }]);
 
     const attested = () => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "portal_checklist.attested")).orderBy(S.workflow_events.sequence).all();
-    expect(await press(db, BUTTON, { card_id: addenda.card_id, decision: "accepted", edits: { note: "x", key: "hidden_tabs_or_sections_checked" } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(await press(db, BUTTON, { card_id: addenda.card_id, decision: "accepted", edits: { note: "x", key: "hidden_tabs_or_sections_checked" } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card does not offer that change/) });
     expect(attested()).toEqual([]);
     expect(await press(db, BUTTON, { card_id: addenda.card_id, decision: "accepted", edits: { note: "No addenda posted yet." } })).toMatchObject({ ok: true, message: "Addenda reviewed recorded." });
     expect(attested()[0]).toMatchObject({ actor_id: "joanna.neal", metadata: { stage: "review", confirmed: ["addenda_checked"], notes: { addenda_checked: "No addenda posted yet." }, via: "ask", turn_id: ASK.correlation_id, rationale_from: "typed" } });
@@ -261,11 +261,11 @@ describe("the Triage attestation on Ask's always-human card (WO-ask step 3, 2b)"
     expect(view.person?.[0].options.map((o) => o.label)).toEqual(["Email", "Portal", "Hard copy", "USB", "Mixed"]);
   });
 
-  it("records the person's attestation as theirs via Ask, and refuses a method the form doesn't offer", async () => {
+  it("records the person's attestation as theirs via Ask, and refuses a method the form does not offer", async () => {
     const { db, rfp_id } = setup();
     files(db, rfp_id);
     const id = await minted(db, rfp_id);
-    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { submission_method: "fax" } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { submission_method: "fax" } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card does not offer that change/) });
     expect(checklists(db)).toEqual([]);
     const edits = { portal_name: "Bonfire", portal_url: "https://wrb.bonfirehub.com", downloadable_files_checked: true, note: "Twelve files, all here.", known_gaps: ["Price sheet"], access_blockers: [] };
     expect(await press(db, maker, { card_id: id, decision: "accepted", edits })).toMatchObject({ ok: true, message: expect.stringContaining("Triage checks recorded.") });

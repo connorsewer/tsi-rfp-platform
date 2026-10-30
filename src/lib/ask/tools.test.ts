@@ -52,7 +52,7 @@ describe("Ask's tools", () => {
 
     // Nothing is written: no event, no file, no job.
     expect(db.select().from(S.workflow_events).all().filter((e) => e.rfp_id === harbor.rfp_id)).toEqual([]);
-    expect(await run(tools.word_copy, { rfp_id: "nope", kind: "draft" })).toMatchObject({ ok: false, error: "There's no RFP with that id." });
+    expect(await run(tools.word_copy, { rfp_id: "nope", kind: "draft" })).toMatchObject({ ok: false, error: "There is no RFP with that id." });
     const triage = db.insert(S.rfp_opportunities).values({ rfp_name: "Early", issuer_name: "Harbor County", lifecycle_state: "package_ready" }).returning().get();
     expect(await run(tools.word_copy, { rfp_id: triage.rfp_id, kind: "proposal" })).toMatchObject({ ok: false, error: "The proposal opens once the tier and plan are confirmed on Plan & assign." });
     // D-225: a super admin is handed it anyway, as a draft.
@@ -60,7 +60,7 @@ describe("Ask's tools", () => {
     expect(await run(admin.word_copy, { rfp_id: triage.rfp_id, kind: "proposal" })).toMatchObject({ ok: true, word_copy: { href: `/rfps/${triage.rfp_id}/drafting/proposal/file`, label: "Branded proposal in Word, as a draft", holds: expect.stringContaining("marked DRAFT on every page") } });
     // An RFP whose page this person can't read gets no link.
     const hidden = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t", views: [{ route: "/rfps/[rfp_id]", title: "RFP", read: () => null }] });
-    expect(await run(hidden.word_copy, { rfp_id: harbor.rfp_id, kind: "draft" })).toMatchObject({ ok: false, error: "There's no RFP with that id." });
+    expect(await run(hidden.word_copy, { rfp_id: harbor.rfp_id, kind: "draft" })).toMatchObject({ ok: false, error: "There is no RFP with that id." });
     // A viewer reads every answer on the Draft page but takes no Word copy, as the routes hold it.
     expect(askTools({ db, principal: { ...W1, role: "viewer" }, turn_id: "ask.wendy.one.t" })).not.toHaveProperty("word_copy");
     expect(askTools({ db, principal: { ...W1, role: "super_admin" }, turn_id: "ask.wendy.one.t" })).toHaveProperty("word_copy");
@@ -85,7 +85,7 @@ describe("Ask's tools", () => {
     expect(await run(tools.file_read, { file_id: "nope" })).toMatchObject({ ok: false, fix: expect.stringContaining("/package") });
     expect(await run(tools.file_read, { file_id: file.package_item_id, from: 9 })).toMatchObject({ ok: false, error: "The file ends before line 9." });
     const unread = db.insert(S.package_items).values({ rfp_id: rfp.rfp_id, source_type: "addendum", normalized_display_name: "Addendum 3", captured_by: "wendy.one", storage_reference: "y" }).returning().get();
-    expect(await run(tools.file_read, { file_id: unread.package_item_id })).toMatchObject({ ok: false, error: "The app hasn't read this file's text yet." });
+    expect(await run(tools.file_read, { file_id: unread.package_item_id })).toMatchObject({ ok: false, error: "The app has not read this file's text yet." });
 
     // A line longer than one read comes cut, and says so, rather than reading on past its tail.
     const dense = db.insert(S.package_items).values({ rfp_id: rfp.rfp_id, source_type: "addendum", original_filename: "Rates.xlsx", normalized_display_name: "Rates", captured_by: "wendy.one", storage_reference: "z", text_extracted_at: "2026-10-01T00:00:00Z" }).returning().get();
@@ -98,14 +98,14 @@ describe("Ask's tools", () => {
 
     // A file the RFP's Files and checks page doesn't list for this person is one Signet can't read either.
     const hidden = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t", views: [{ route: "/rfps/[rfp_id]/package", title: "Files and checks", read: () => ({ files: [] }) }] });
-    expect(await run(hidden.file_read, { file_id: file.package_item_id })).toMatchObject({ ok: false, error: "There's no file with that id." });
+    expect(await run(hidden.file_read, { file_id: file.package_item_id })).toMatchObject({ ok: false, error: "There is no file with that id." });
   });
 
   it("open only the app's own pages", async () => {
     expect(await run(tools.page_open, { path: "https://example.net/x" })).toMatchObject({ ok: false, fix: expect.stringContaining("starting with /") });
     // A browser reads `/\` as `//`: another site, though the path starts with one slash.
     for (const path of ["//example.net", "/\\example.net", "/\\example.net/rfps"]) expect(await run(tools.page_open, { path })).toMatchObject({ ok: false, error: "Only pages in this app can be opened." });
-    expect(await run(tools.page_open, { path: "/nowhere/at/all" })).toMatchObject({ ok: false, error: "There's no page at /nowhere/at/all." });
+    expect(await run(tools.page_open, { path: "/nowhere/at/all" })).toMatchObject({ ok: false, error: "There is no page at /nowhere/at/all." });
     expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}/plan`, row: "task-1" })).toEqual({ ok: true, path: `/rfps/${rfp.rfp_id}/plan`, page: "Plan & assign", row: "task-1", card: null, rfp: "Harbor" });
     // D-330: a card by its title, when no row fits.
     expect(await run(tools.page_open, { path: `/rfps/${rfp.rfp_id}/plan`, card: " Set the support tier " })).toEqual({ ok: true, path: `/rfps/${rfp.rfp_id}/plan`, page: "Plan & assign", row: null, card: "Set the support tier", rfp: "Harbor" });
@@ -124,8 +124,8 @@ describe("Ask's tools", () => {
     expect(await run(tools.page_open, { path: "/today" })).not.toHaveProperty("rfp");
   });
 
-  it("say how to fix a read of a page that isn't there", async () => {
-    expect(await run(tools.page_read, { path: "/nowhere" })).toMatchObject({ ok: false, error: "Signet can't read /nowhere yet.", fix: expect.stringContaining("/rfps/<rfp_id>/plan") });
+  it("say how to fix a read of a page that is not there", async () => {
+    expect(await run(tools.page_read, { path: "/nowhere" })).toMatchObject({ ok: false, error: "Signet cannot read /nowhere yet.", fix: expect.stringContaining("/rfps/<rfp_id>/plan") });
     expect(await run(tools.page_read, { path: `/rfps/${rfp.rfp_id}` })).toMatchObject({ ok: true, path: `/rfps/${rfp.rfp_id}` });
   });
 

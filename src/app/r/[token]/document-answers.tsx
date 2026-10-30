@@ -46,7 +46,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
   const items = [...(p.confirm ? [p.confirm] : []), ...p.sections.flatMap((s) => s.rows.flatMap((r) => (r.type === "item" ? [r.item] : [])))];
   const [answers, setAnswers] = useState<Record<string, string>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, ownWords(i.answer, i.verdict)])));
   const [saved, setSaved] = useState<Record<string, string>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, ownWords(i.answer, i.verdict)])));
-  // D-271: on a gate, the expert's own "We meet this" or "We can't as written".
+  // D-271: on a gate, the expert's own "We meet this" or "We cannot meet this as written".
   const [verdicts, setVerdicts] = useState<Record<string, VerdictWord | null>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, i.verdict])));
   const [savedVerdicts, setSavedVerdicts] = useState<Record<string, VerdictWord | null>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, i.verdict])));
   const [state, setState] = useState<Record<string, Save>>({});
@@ -81,7 +81,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
     if (text.trim() === (saved[id] ?? "").trim() && (!gate || verdict === savedVerdicts[id])) return;
     setState((s) => ({ ...s, [id]: "saving" }));
     start(async () => {
-      const r = await saveDocumentAnswerAction(p.token, p.documentId, id, text, gate ? verdict : undefined).catch(() => ({ ok: false, message: "It didn't save. Check your connection, then try again." }));
+      const r = await saveDocumentAnswerAction(p.token, p.documentId, id, text, gate ? verdict : undefined).catch(() => ({ ok: false, message: "It did not save. Check your connection, then try again." }));
       if (r.ok) {
         setSaved((s) => ({ ...s, [id]: text }));
         if (gate) setSavedVerdicts((s) => ({ ...s, [id]: verdict }));
@@ -129,7 +129,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
 
   const doneButton = !readOnly && (
     <Button type="button" className="min-h-11 w-fit sm:min-h-9" onClick={() => (openIds.length ? setFinishing(true) : finish())} disabled={pendingFinish}>
-      I&rsquo;m done, tell {sender}
+      I am done, tell {sender}
     </Button>
   );
 
@@ -180,7 +180,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
             <p>
               {p.confirm
                 ? `Read the section below, then say whether TSI can meet everything in it, as written. If not, say which part and what it would take.`
-                : `For each "Can TSI meet this?", pick "We meet this" or "We can't as written", and say why if not. For each question, type your answer.`}{" "}
+                : `For each "Can TSI meet this?", choose "We meet this" or "We cannot meet this as written", and say why if not. For each question, type your answer.`}{" "}
               Your answers save as you go.
             </p>
             <p className="text-meta text-muted-foreground">
@@ -276,7 +276,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
           {finishing ? (
             <div role="alertdialog" aria-labelledby="still-open" className="flex flex-col gap-2 rounded-md border border-border bg-muted/50 p-3">
               <p id="still-open" className="text-body font-semibold">
-                {plural(openIds.length, "item")} {openIds.length === 1 ? "isn't" : "aren't"} answered yet. Tell {sender} anyway?
+                {plural(openIds.length, "item")} {openIds.length === 1 ? "is not" : "are not"} answered yet. Tell {sender} anyway?
               </p>
               <p className="text-meta text-pretty text-muted-foreground">{sender} sees which ones are still open. You can come back and answer them until {sender} closes the review.</p>
               <div className="flex flex-wrap gap-2">
@@ -358,7 +358,7 @@ function ItemCard({
         {text && <p className="font-reading text-table text-pretty">{text}</p>}
         {readOnly ? (
           <p className={cn("text-table text-pretty whitespace-pre-wrap", !verdict && "text-tertiary")}>
-            {verdict ? <b className="font-semibold">{VERDICT_LABEL[verdict]}.</b> : item.open ? "Not answered" : "Taken off your list"}
+            {verdict ? <b className="font-semibold">{VERDICT_LABEL[verdict]}.</b> : item.open ? "Not answered" : "Removed from your list"}
             {verdict && value.trim() ? ` ${value.trim()}` : ""}
           </p>
         ) : (
@@ -373,7 +373,7 @@ function ItemCard({
                 </>
               )}
             </label>
-            <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={verdict === "cannot" ? "Say in a line why, and it saves." : "What we'd attach to show it, if anything."} rows={2} aria-invalid={state === "failed" || undefined} />
+            <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={verdict === "cannot" ? "Say in a line why, and it saves." : "What we would attach to show it, if anything."} rows={2} aria-invalid={state === "failed" || undefined} />
           </>
         )}
         {state === "failed" && <FormError inline>Not saved. {failure ?? "Try again."}</FormError>}
@@ -388,7 +388,7 @@ function ItemCard({
       </label>
       {text && <p className="font-reading text-table text-pretty">{text}</p>}
       {readOnly ? (
-        <p className={cn("text-table text-pretty whitespace-pre-wrap", !value.trim() && "text-tertiary")}>{value.trim() || (item.open ? "Not answered" : "Taken off your list")}</p>
+        <p className={cn("text-table text-pretty whitespace-pre-wrap", !value.trim() && "text-tertiary")}>{value.trim() || (item.open ? "Not answered" : "Removed from your list")}</p>
       ) : (
         <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={placeholder} rows={3} aria-invalid={state === "failed" || undefined} />
       )}

@@ -101,7 +101,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   const choices: Choice[] = replace && find ? [...ENTRY_CHOICES, "replace"] : [...ENTRY_CHOICES];
   // Approving over a blocked claim or a contradicted figure needs a reason.
   const noteNeeded = trustNoteNeeded(spec, choice, !!checks?.blocking);
-  const missing = choice === "replace" && !replacement ? "Pick the entry that replaces this one." : trustMissing(spec, { conditions, note, noteNeeded });
+  const missing = choice === "replace" && !replacement ? "Choose the entry that replaces this one." : trustMissing(spec, { conditions, note, noteNeeded });
 
   function submit(e?: React.FormEvent) {
     e?.preventDefault();

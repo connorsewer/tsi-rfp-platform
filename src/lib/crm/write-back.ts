@@ -7,6 +7,7 @@ import { CRM_SYNC_ACTOR, type CrmAdapter, type CrmUpdate, type CrmUser } from ".
 import { crmOwnedWrites } from "./write-switch";
 import { recordEvent } from "@/lib/domain/events";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
+import { PASS_REASONS } from "@/lib/crm/pass-reasons";
 
 /**
  * D-139 phase 2: the app writes its own fields back to the CRM, so nobody copies a stage, a date
@@ -75,7 +76,7 @@ const OWNED = {
 /** D-249. The CRM's Complexity for a support tier: the more hands-on the tier, the higher. */
 const TIER_COMPLEXITY: Record<string, string> = { white_glove: "High", standard: "Medium", automated: "Low" };
 /** D-249. The CRM's Reason for Pass picklist; a pass recorded here starts its rationale with one. */
-const PASS_REASONS = new Set(["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Can't Meet"]);
+const PASS_REASON_SET = new Set<string>(PASS_REASONS);
 const PASS_REASON = /^Reason for pass: (.+?)\. /;
 
 /**
@@ -330,7 +331,7 @@ function passReasons(db: Db, ids: string[]): Map<string, string> {
     .orderBy(bid_decisions.decided_at)
     .all()) {
     const reason = PASS_REASON.exec(d.rationale)?.[1];
-    if (reason && PASS_REASONS.has(reason)) out.set(d.rfp_id, reason);
+    if (reason && PASS_REASON_SET.has(reason)) out.set(d.rfp_id, reason);
     else out.delete(d.rfp_id);
   }
   return out;
@@ -478,7 +479,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
       if (!p) return;
       const u = p.email ? userByEmail.get(p.email.toLowerCase()) : undefined;
       if (u) wantOwned(f, u.id, u.name, { user: true });
-      else wantOwned(f, "", p.name, { note: users.length ? `No CRM user has ${p.name}'s email, so it isn't written` : "The CRM's users weren't read, so it isn't written" });
+      else wantOwned(f, "", p.name, { note: users.length ? `No CRM user has ${p.name}'s email, so it is not written` : "The CRM's users were not read, so it is not written" });
     };
     if (own) {
       person(OWNED.lead, l.rfp_lead_id);
@@ -600,7 +601,7 @@ export async function applyCrmWriteBack(
       continue;
     }
     if (!a?.ok) {
-      result.failed.push({ name: r.name, message: a?.message ?? "The CRM didn't answer for this record." });
+      result.failed.push({ name: r.name, message: a?.message ?? "The CRM did not answer for this record." });
       continue;
     }
     result.records++;

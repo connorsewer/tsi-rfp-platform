@@ -150,7 +150,7 @@ export function FirstAdminForm({
           </FormField>
           <FormField
             label="Work email"
-            hint="If you're already on People, use the email listed there so your history stays yours."
+            hint="If you are already on People, use the email listed there so your history stays yours."
           >
             <Input
               key={`e${v.email}`}
@@ -172,7 +172,7 @@ export function FirstAdminForm({
           </FormField>
           <FormField
             label={keyName}
-            hint="Proves you may set this up. It's the one the team has used until now."
+            hint="Proves you may set this up. It is the one the team has used until now."
           >
             <Input name="key" type="password" autoComplete="off" required />
           </FormField>

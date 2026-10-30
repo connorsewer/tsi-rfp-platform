@@ -31,6 +31,7 @@ import { submissionMethodsIn } from "@/lib/extract/submission-method";
 import { count } from "@/lib/format/count";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { PastDeadlineForm } from "@/components/today/past-deadline-form";
+import { OpenOnHash } from "@/components/submission/open-on-hash";
 import { settlePastDeadlineAction } from "@/app/work/actions";
 
 export const metadata = { title: "Checklist · Signet" };
@@ -57,6 +58,28 @@ function Later({ open, summary, children }: { open: boolean; summary: string; ch
     <details open={open} className="group/later">
       <summary className={cn(LINK_ALONE, "w-fit cursor-pointer text-table select-none group-open/later:mb-3")}>{summary}</summary>
       {children}
+    </details>
+  );
+}
+
+/**
+ * S-16: while "Did this go out?" leads, everything that assumes the bid has not gone out folds under one line that says
+ * where Signet's record stands. Opening it shows the same sections in the same order; a link to one of them opens it too
+ * (OpenOnHash, so Safari does what Chrome does).
+ */
+function Rest({ fold, line, children }: { fold: boolean; line: string; children: React.ReactNode }) {
+  if (!fold) return <>{children}</>;
+  return (
+    <details id="s-rest" className="group/rest">
+      <summary className="flex w-fit cursor-pointer list-none flex-col gap-0.5 text-table select-none [&::-webkit-details-marker]:hidden">
+        <span className="text-pretty text-muted-foreground">{line}</span>
+        <span className={LINK_ALONE}>
+          <span className="group-open/rest:hidden">Show Readiness, Authorize and Receipt</span>
+          <span className="hidden group-open/rest:inline">Hide Readiness, Authorize and Receipt</span>
+        </span>
+      </summary>
+      <OpenOnHash id="s-rest" />
+      <div className="mt-card-gap flex flex-col gap-card-gap">{children}</div>
     </details>
   );
 }
@@ -144,7 +167,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             <span aria-hidden className="ml-2 inline-block whitespace-nowrap text-meta text-muted-foreground">
               Not applicable
             </span>
-            <span className="block text-pretty text-muted-foreground">Submitted outside Signet, so there&rsquo;s none on record here.</span>
+            <span className="block text-pretty text-muted-foreground">Submitted outside Signet, so there is none on record here.</span>
           </span>
         </li>
       );
@@ -163,11 +186,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               {record ? (item.unchecked ? "Not checked" : "Not met") : item.advisory ? "Advisory" : item.unchecked ? "Not checked" : "Not yet"}
             </span>
           )}
-          {/* The compliance matrix below lists the rows; this row says how many and points down to it. */}
+          {/* The mandatory-requirements list below holds the rows; this row says how many and points down to it. */}
           {item.key === "compliance_matrix" && !item.ok ? (
             <span className="block text-pretty text-muted-foreground">
-              {matrix.rows.length - matrix.met} still open in the compliance matrix.{" "}
-              {!record && <TextLink inline href="#s-matrix">See the matrix</TextLink>}
+              {matrix.rows.length - matrix.met === 1 ? "1 mandatory requirement still open." : `${matrix.rows.length - matrix.met} mandatory requirements still open.`}{" "}
+              {!record && <TextLink inline href="#s-matrix">Open the list</TextLink>}
             </span>
           ) : (
             <span className="block text-pretty text-muted-foreground">
@@ -258,7 +281,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
         {/* X-14: the page's one primary is Authorize submission in its card. The rail only routes (a link). */}
         {next && canWrite && (!pastSubmission || page.next === "record_outcome") && <TextLink href={next.href}>{next.label}</TextLink>}
-        <p className="text-meta text-pretty text-muted-foreground">This app never submits. A person does, and this page is the record of it.</p>
+        <p className="text-meta text-pretty text-muted-foreground">Signet never submits. A person does, and this page is the record of it.</p>
       </div>
     </>
   );
@@ -266,14 +289,15 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   return (
     <PageFrame width="full">
       <SectionKeys
-        acts={pastSubmission ? [] : [{ key: "a", label: "Authorize the submission", target: "#authorize-form" }]}
+        acts={pastSubmission || overdue ? [] : [{ key: "a", label: "Authorize the submission", target: "#authorize-form" }]}
       />
-      <StageColumns rail={rail} railLabel="Readiness and the next act">
+      {/* X-17: past the deadline the page's one act is card 1, so no rail stacks above it on a phone. */}
+      <StageColumns rail={overdue ? null : rail} railLabel="Readiness and the next act">
         <div className="flex flex-col gap-card-gap">
         {overdue && (
           <Section n={1} id="s-sent" title="Did this go out?">
             {/* The header already says the deadline on both clocks (D-053), so this line doesn't repeat it on one. */}
-            <Quiet>The deadline has passed, and the app still has this RFP at {label(rfp.lifecycle_state).toLowerCase()}. Once you say what happened, its fields, gates and answers stop asking for work.</Quiet>
+            <Quiet>The deadline has passed, and Signet still has this RFP at {label(rfp.lifecycle_state).toLowerCase()}. Once you say what happened, its fields, gates and answers stop asking for work.</Quiet>
             {signed.role === "super_admin" ? (
               <PastDeadlineForm inline rfpId={rfp_id} actorName={me} settle={settlePastDeadlineAction} />
             ) : (
@@ -281,6 +305,16 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             )}
           </Section>
         )}
+        <Rest
+          fold={overdue}
+          line={
+            authorization
+              ? `Authorized in Signet by ${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}.`
+              : unmet.length > 0
+                ? `Not authorized in Signet: ${unmet.length} blocking ${unmet.length === 1 ? "check" : "checks"} not met.`
+                : "Not authorized in Signet."
+          }
+        >
         <Section
           n={1 + shift}
           id="s-ready"
@@ -329,7 +363,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             />
           )}
           {pastSubmission ? (
-            !authorization && <Quiet>Already submitted or closed, so there&rsquo;s nothing to authorize here.</Quiet>
+            !authorization && <Quiet>Already submitted or closed, so there is nothing to authorize here.</Quiet>
           ) : !canWrite ? (
             !authorization && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitAuthorization" act="record the authorization" />
           ) : authorization ? (
@@ -381,6 +415,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             {outcome ? ", with the CRM's final status beside it." : "."}
           </Quiet>
         )}
+        </Rest>
         </div>
       </StageColumns>
     </PageFrame>

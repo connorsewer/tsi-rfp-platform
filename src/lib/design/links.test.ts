@@ -23,7 +23,6 @@ const COLOUR_ONLY: Record<string, number> = {
   "components/shell/top-bar.tsx": 1,
   "components/tsi/state-pill.tsx": 1,
   "components/write/expert-thread.tsx": 1,
-  "components/write/version-select.tsx": 1,
 };
 const HAND_WRITTEN = /(?<![./\w-])text-link(?![\w-])/;
 

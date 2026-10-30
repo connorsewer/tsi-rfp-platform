@@ -332,7 +332,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
       },
       {
         keys: "x",
-        label: "Pick the selected entry",
+        label: "Choose the selected entry",
         enabled: canWrite,
         run: () => {
           if (!selectedId) return false;
@@ -588,7 +588,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               <span aria-live="polite" className="shrink-0 truncate" title={failed ? undefined : `${shownCount}${hitMap ? ` for “${p.q}”` : ""}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
                 {failed ? (
                   <>
-                    Search didn&rsquo;t load.{" "}
+                    Search did not load.{" "}
                     <button type="button" onClick={retrySearch} className={cn(LINK_INLINE, "rounded-sm px-1")}>
                       Retry
                     </button>

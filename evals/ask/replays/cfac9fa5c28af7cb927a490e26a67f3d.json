@@ -1,0 +1,93 @@
+{
+ "key": "cfac9fa5c28af7cb927a490e26a67f3d",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e1d4884593b6067006ae40702d34487d1980d3b2cc08e0dbe:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e1d4884593b6067006ae40702d34487d1980d3b2cc08e0dbe",
+     "reasoningEncryptedContent": "gAAAAABq5AcCfLQyNkCaIXC4b46gpGVn83IufoYHzoUw4tIin3zezbkTK6WLXY7jsg8wYr5j9vzAL6JHWeUCydtGB0aVAbLgsryxZ5WHyBDwCiXJUpBcUhD_cO6QRiBjHdJPQGCh3y4Q2X4ptTrS_JPEldjWQFB5YMs9-AhkisCWnVU6g760G3rTyqhawgPqT1GeHVG5p6OAXxZsELvyAYdatMfboLJcD3ZLiUMQ9J64oPt1vi7jt3PplVv8R-rRj7QXvdeTo0njJvGmpz12qpZVF4Zl3T8y1upy0WhwkRto1HfV9c8llKUH4Q4wiYJX2EMBB1O9q0jBBP7mYWnGz8VZQtLLhxSqJWHpIw6tZdLvtJLOqlZImNCS3IHHnIyjkOIsTvrCgbBE19h1rL04bk_XyDPEwF9WkX3JCw0org-aFxcmWCK9nI5tRZOL6pPeFr89yz_v6iPFwqcNpI1mh-GDAYPUg5WWNS87xyhX2s9devZQzYUilPp0AEM5scTY8WLBftnKzKsegB-Ad9x6CpfZ6qFtoD0JTPT6hQc6DBfeOsO4ckUcToxsWU86R2pu59WT9Yluw5-t5Wzc3gR6rhvRYiYQ-snMXBP9Zg8JPGyJ0ElSUMGFA2bMFYlnYRKSP9EqAEYiWEHRASOK5Hd4iiuebID-4wYygbgV_gIIgsSM0Cg1U2_vZ8TTPyBKwfV_iUUs3BF806UXj8oqsf09mwmHrkf2lFlQicpXtxVRtaPKhyGRvOA6mTGBKdim7GrkFjdMBxQ6M29cyA3IQ6X-TH-1d6hqBv4QIYRJIkhTY1WqWxqPo6tdK80L2p4Ob0ktILgRqaYTFLrH7isZXJqO7sj6V74acFLRUx94gfi87nwj7lgyWPS8Egz0aCWgrM-3vgGGFNwjUtDC54N7Vkl27Z1F-kIZiTKtZyeC-YMYSgpzsUkmP8N-CNyKTcd8ksA21bVkSirKcFb_JB1StDBhCg2O02NCGE3mP5VZ38QXk5KA4YYK0Ob0eBi3Z1MQkdkDeItDfTYnidVvexP6otm_V6CZ5fCRuvypvdwczbkTvV4ed3xrtiDM8XOFheKWM-vSsj0mKS8mJWHqZP0mcNGdJ3Zr3IyXkV2cM9J2bT1W-PJPC9_KcD9lvB_hXxW56zA2Exya0Sv7u0sNKuXM3SUZ4GFzMPRHIuaSOGFuImiyzYVq0W_gkkPhgkB50kdK-lQe__1GDd6X3EUS"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e1d4884593b6067006ae40702d34487d1980d3b2cc08e0dbe:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e1d4884593b6067006ae40702d34487d1980d3b2cc08e0dbe",
+     "reasoningEncryptedContent": "gAAAAABq5AcDOsOiKAu5jOhhNBY7IaaP1c545d8NHEULTFyhfEGCXvwO4NiMn6AnqjeGoIT4HMbTuhElqy4pUg9zW-ViJtairqSA25-xQkKjVYONuBe7JDcsblyPJ1hj5cbnv2vV9x1ylfC4UMasaNUfIbRSicxUbuRUeXg8o8-8g80cemHX33H8rfJk17QJEyoM7zFbVF0T8vxnAlrM1xNgOC-3FI2Ksrlus0yl56QbO7wANh3PFZ1di-lN6Hwj_S6jZxP3NbhvevafFt-PaR_jifUzDEZeEDtqw_KeRkEWfF1NXmARN16we6t8RVplNXz2p8oiAryb_lPk14uO_eakKb2RWh08-bJtcopLwvkdB--4KbRSZtVSinvjR8SyNCExrITAzzp-qo-DjMYvSbPPb9U1OEvzif5bQVptEI4PUIRM8_eY-QVsc0Iffnu0_qWZCgrQTzqqjIUrHcJKSY4iAO3zhNhAjNu0jbAO9VdgOawUBMC7MTXwA1i3LEEIucMsyj4jK3vqjPv1u2BHmAirrmQZGZAZeHRk9oakkuD-AWvcU2ibiDnc4L6wq0DOX3ZIyN1W_Q1ahAe-Qphh6r3FjTwofeTn2YbVWsW2ll9vVb3SJoUXLonB0M9vrD_-Cn-kx-tBvCOiuouSk8L_B83TCRLLKUzbaDKqN1YLi1Zk_I4UERmC6T7CsLMq9-CoODNwd1Ym6gtF-T-E4HWKra_ZCzEU2S151SoxOESQi007gmXhYgNfdnqvIHkR6dY16zniJ0lP1UU4jej3M9cAox5pwi9IoVdEvcRIT9wFQaUsrss2f5g4VJDsC0Wj0b3HfwXNv94h1UiOQHmsfMGvXNFo_2ccw4e6dNomWM_3YShbjO3HVzYOHfZwi1DOV5qU_2tB0BpAMiEqyAKri3ofjuvSvL34i4Zglbwc6dOjAtbwM_Phn5DZj2UZSeQZDCZFCFLlzRB5J16f8FSlCt-RFw6A1__OfM5aX19u3YRhg6Ic9bqth3YGw5nRf8TrqPbmU5PBPE8-a37ZvB98RCVCD2drnTSBA9-uylZbjZ7OA1RhdN_UET8WIUI62uohNLDLxRhMMNeR-Zb4k6Xtb1BKvRVRn5rCj6-uq16wAM2DIz5tUEo8thsiKYQsXmOphWFpcj3ufNZyCbm85ugifyCNKXeoluuXpGPB55tirKQxLMTTu_LmAOhx7tVNxBicimYKE2QgBkfTURY2U3IYYiOQoZ9CdT5sPLGMwPO-xsHRYMof9mzqkWr9qZSF09E1bIBBxYpsBSYjEAUv42pQI04GAA0LKGMhIxmJS3ekykitrGj56JalKFLF5DrZk1tOJwMlcdxe3JaOMj_GO7R3kvjr7DBqYnWdzMYwMkMGUO19kMhcD0qO8eihiDdd1m-0V2AcJZNuvz6BvmV2SSgrrzvG92YE5P-nqX9Jxml5u9lJj-O88QW23AmzJ6NK8Xcs08CUUj6JVfXt3xwGu6LZ-YKevC6HodD8hf7jb9v6LhdIMJuiQs8h3EHG7FWOriOLpASjVA9XWb6N9OrBPcygOXAPWwZ7Gje2y-czLi3TVcAdidIZNJGaR5o5k0LAdcqULqFeWp2936_EVaeF"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_5YyZgbT60HRI4TUt3BNfxMV1",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_5YyZgbT60HRI4TUt3BNfxMV1",
+   "delta": "{\"words\":\"review intake item mark read convert to RFP missing files\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_5YyZgbT60HRI4TUt3BNfxMV1"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_5YyZgbT60HRI4TUt3BNfxMV1",
+   "toolName": "app_help",
+   "input": "{\"words\":\"review intake item mark read convert to RFP missing files\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e1d4884593b6067006ae407030e0887d182ecf1e112871117"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4812,
+     "noCache": 3,
+     "cacheRead": 4255,
+     "cacheWrite": 554
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 30,
+     "reasoning": 15
+    },
+    "raw": {
+     "input_tokens": 4812,
+     "input_tokens_details": {
+      "cache_write_tokens": 554,
+      "cached_tokens": 4255
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 15
+     },
+     "total_tokens": 4857
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e1d4884593b6067006ae40702294087d1b12eb82fbfeb7a01",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

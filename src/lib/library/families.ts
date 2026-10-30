@@ -200,7 +200,7 @@ export async function groupFamilies(db: Db, deps: FamilyDeps | null, opts: Famil
   // Jev, busiest pairs first, within the cap.
   queue.sort((x, y) => y.a.usage + y.b.usage - (x.a.usage + x.b.usage));
   if (deps && queue.length) {
-    say(`${queue.length} pairs for Jev (cap ${maxJudge})`);
+    say(`${queue.length} pairs for the fact checker (cap ${maxJudge})`);
     let next = 0;
     const question = sameQuestion();
     const worker = async () => {
@@ -231,7 +231,7 @@ export async function groupFamilies(db: Db, deps: FamilyDeps | null, opts: Famil
         } catch {
           report.failed++;
         }
-        if (report.judge_calls % 100 === 0) say(`${report.judge_calls} Jev calls`);
+        if (report.judge_calls % 100 === 0) say(`${report.judge_calls} the fact checker calls`);
       }
     };
     await Promise.all(Array.from({ length: Math.max(1, opts.concurrency ?? 8) }, worker));

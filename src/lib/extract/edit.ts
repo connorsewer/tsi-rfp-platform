@@ -58,11 +58,11 @@ export function levelFor(kind: string, level: RequirementInput["heading_level"])
 export function checkInput(input: RequirementInput): string | null {
   const heading = input.kind === "heading";
   if (!input.text.trim()) return heading ? "Write the heading first." : "Write the question first.";
-  if (input.text.trim().length > 8000) return "That's too long for one question. Split it into parts.";
-  if (heading && input.text.trim().length > 300) return "That's long for a heading. Keep it to the heading's own words.";
+  if (input.text.trim().length > 8000) return "That is too long for one question. Split it into parts.";
+  if (heading && input.text.trim().length > 300) return "That is long for a heading. Keep it to the heading's own words.";
   if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return "Choose its requirement level.";
   if (!(KINDS as readonly string[]).includes(input.kind)) return "Choose what type of item it is.";
-  if (levelFor(input.kind, input.heading_level) === undefined) return "Pick the heading's level: 1 to 4.";
+  if (levelFor(input.kind, input.heading_level) === undefined) return "Choose the heading's level: 1 to 4.";
   return null;
 }
 
@@ -223,12 +223,12 @@ export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question
  */
 export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: string | number | null; actor_id: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };
-  if (!(KINDS as readonly string[]).includes(input.kind)) return { ok: false, message: "Pick what kind of item they are." };
+  if (!(KINDS as readonly string[]).includes(input.kind)) return { ok: false, message: "Choose what kind of item they are." };
   const kind = input.kind as RequirementKind;
   const heading_level = levelFor(kind, input.heading_level);
-  if (heading_level === undefined) return { ok: false, message: "Pick the heading's level: 1 to 4." };
+  if (heading_level === undefined) return { ok: false, message: "Choose the heading's level: 1 to 4." };
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
-  if (ids.length === 0) return { ok: false, message: "Pick at least one requirement." };
+  if (ids.length === 0) return { ok: false, message: "Choose at least one requirement." };
   const correlation_id = randomUUID();
   let changed = 0;
   let held = 0;
@@ -289,7 +289,7 @@ export function changeRequirementLevels(db: Db, input: { rfp_id: string; require
   if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return { ok: false, message: "Choose their requirement level." };
   const level = input.mandatory_level as MandatoryLevel;
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
-  if (ids.length === 0) return { ok: false, message: "Pick at least one requirement." };
+  if (ids.length === 0) return { ok: false, message: "Choose at least one requirement." };
   const correlation_id = randomUUID();
   let changed = 0;
   let headings = 0;
@@ -335,7 +335,7 @@ export function removeRequirement(db: Db, input: { rfp_id: string; requirement_i
   if (!r) return { ok: false, message: "That question is already gone. Reload to see the list." };
   const d = requirementDependents(db, r.requirement_id);
   const why = hangsOff(d);
-  if (why) return { ok: false, message: `${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it can't be removed.` };
+  if (why) return { ok: false, message: `${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it cannot be removed.` };
   if (d.gate) return { ok: false, message: "It has a gate. Record the gate as not a gate first, then remove the question." };
   db.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, r.requirement_id)).run();
   recordEvent(db, {
@@ -367,13 +367,13 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
   const next = input.next_id && input.next_id !== input.requirement_id ? requirementFor(db, input.rfp_id, input.next_id) : null;
   if (!r || !next) return { ok: false, message: "One of those rows is gone. Reload and try again." };
   const name = (x: typeof r) => x.source_label ?? `#${x.ordinal + 1}`;
-  if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: "Headings aren't joined. Edit the heading's words instead." };
+  if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: "Headings are not joined. Edit the heading's words instead." };
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);
-  if (why) return { ok: false, message: `${name(next)} can't be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.` };
+  if (why) return { ok: false, message: `${name(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.` };
   if (d.gate) return { ok: false, message: `${name(next)} has a gate. Record it as not a gate first, then join.` };
   const text = `${r.requirement_text.trimEnd()} ${next.requirement_text.trim()}`;
-  if (text.length > 8000) return { ok: false, message: "Together they're too long for one question." };
+  if (text.length > 8000) return { ok: false, message: "Together they are too long for one question." };
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const source_reference_ids = [...new Set([...r.source_reference_ids, ...next.source_reference_ids])];
@@ -433,21 +433,21 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
   const at = ids.map((id) => order.findIndex((r) => r.requirement_id === id));
   if (at.some((i) => i < 0)) return "One of those rows is gone. Reload and try again.";
   at.sort((a, b) => a - b);
-  if (at[at.length - 1] - at[0] !== at.length - 1) return "Only rows next to each other in the list join. Pick a run with no gaps.";
+  if (at[at.length - 1] - at[0] !== at.length - 1) return "Only rows next to each other in the list join. Choose a run with no gaps.";
   const rows = at.map((i) => order[i]);
   const fileOf = fileOfRows(db, input.rfp_id, rows);
   if (new Set(rows.map((r) => fileOf.get(r.requirement_id) ?? null)).size > 1) return "Only rows from one file join.";
   const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
-  if (rows.some((r) => r.kind === "heading")) return "Headings aren't joined. Unpick the heading, or edit its words instead.";
+  if (rows.some((r) => r.kind === "heading")) return "Headings are not joined. Unpick the heading, or edit its words instead.";
   const [into, ...joined] = rows;
   for (const r of joined) {
     const d = requirementDependents(db, r.requirement_id);
     const why = hangsOff(d);
-    if (why) return `${name(r)} can't be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`;
+    if (why) return `${name(r)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`;
     if (d.gate) return `${name(r)} has a gate. Record it as not a gate first, then join.`;
   }
   const text = [into.requirement_text.trimEnd(), ...joined.map((r) => r.requirement_text.trim())].join(" ");
-  if (text.length > 8000) return "Together they're too long for one question.";
+  if (text.length > 8000) return "Together they are too long for one question.";
   return { into, joined, text };
 }
 
@@ -585,20 +585,20 @@ export interface SplitPlan {
 /** Where the second part starts in `text`, at the start of a word past the first, or a refusal. */
 function splitPoint(text: string, input: Pick<SplitInput, "at" | "second_starts">): number | string {
   const wordStart = (i: number) => i > 0 && i < text.length && /\s/.test(text[i - 1]) && !/\s/.test(text[i]);
-  if (typeof input.at === "number") return wordStart(input.at) ? input.at : "Pick the word the second row starts with.";
+  if (typeof input.at === "number") return wordStart(input.at) ? input.at : "Choose the word the second row starts with.";
   const words = input.second_starts?.trim();
   if (!words) return "Say where the second row starts.";
   const hits: number[] = [];
   for (let i = text.indexOf(words); i >= 0; i = text.indexOf(words, i + 1)) if (wordStart(i)) hits.push(i);
-  if (!hits.length) return `${JSON.stringify(words)} doesn't start a word in this row, past its first.`;
+  if (!hits.length) return `${JSON.stringify(words)} does not start a word in this row, past its first.`;
   if (hits.length > 1) return `${JSON.stringify(words)} appears ${hits.length} times in this row. Quote more of the words the second row starts with.`;
   return hits[0];
 }
 
 function part(text: string, kind: string, level: string | number | null | undefined): SplitPart | string {
-  if (!KINDS.includes(kind as RequirementKind)) return "Pick a kind for each part.";
+  if (!KINDS.includes(kind as RequirementKind)) return "Choose a kind for each part.";
   const heading_level = levelFor(kind, level as RequirementInput["heading_level"]);
-  if (heading_level === undefined) return "Pick a level for the heading.";
+  if (heading_level === undefined) return "Choose a level for the heading.";
   if (text.length > 8000) return "One part is too long for a row.";
   return { text, kind: kind as RequirementKind, heading_level: heading_level ?? null };
 }

@@ -20,13 +20,13 @@ const text = (fd: FormData, k: string) => String(fd.get(k) ?? "");
  * password counts toward the address lockout, as a wrong sign-in does (D-052).
  */
 export async function changePasswordAction(_: PasswordState, fd: FormData): Promise<PasswordState> {
-  if (!signInOn()) return { ok: false, message: "Sign-in is off, so there's no password to change." };
+  if (!signInOn()) return { ok: false, message: "Sign-in is off, so there is no password to change." };
   const gate = await reader();
   if (!gate.ok) return { ok: false, message: gate.message };
   const address = clientAddress(await headers());
   if (counters.failedSignIns.blocked(address)) return { ok: false, message: "Too many wrong passwords. Wait a few minutes, then try again." };
   const next = text(fd, "password");
-  if (next !== text(fd, "confirm")) return { ok: false, message: "The two new passwords don't match." };
+  if (next !== text(fd, "confirm")) return { ok: false, message: "The two new passwords do not match." };
   const r = changePassword(getDb(), { person_id: gate.me.personId, current: text(fd, "current"), next });
   if (!r.ok || !r.session) {
     if (r.message.startsWith("Your current password")) counters.failedSignIns.hit(address);

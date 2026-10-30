@@ -36,9 +36,9 @@ export function ClassifyButton({ intake_event_id, retry = false }: { intake_even
           start(async () => {
             setNotice(null);
             const r = await classify(intake_event_id);
-            if (!r.ok) setNotice(("message" in r ? r.message : undefined) ?? r.error ?? "The classifier didn't run.");
+            if (!r.ok) setNotice(("message" in r ? r.message : undefined) ?? r.error ?? "The classifier did not run.");
             else if (r.notice) setNotice(r.notice);
-            else toast("Read. The suggestion is marked; you still pick the outcome.");
+            else toast("Read. The suggestion is marked; you still choose the outcome.");
             router.refresh();
           })
         }
@@ -90,7 +90,7 @@ export function IntakeDecisionForm({
   useKeys(
     INTAKE_DECISIONS.map((o, i) => ({
       keys: String(i + 1),
-      label: i === 0 ? `Pick an outcome (1 to ${INTAKE_DECISIONS.length})` : undefined,
+      label: i === 0 ? `Choose an outcome (1 to ${INTAKE_DECISIONS.length})` : undefined,
       run: () => setOutcome(o.value),
     })),
     { layer: "page", within: formRef, group: "Intake" },
@@ -132,7 +132,7 @@ export function IntakeDecisionForm({
         start(async () => {
           const r = await d.submit({ review, convert, addToRfp, addRoutePerson }, item.id);
           if (!r.ok) {
-            setError(r.error ?? "The outcome wasn't recorded.");
+            setError(r.error ?? "The outcome was not recorded.");
             return;
           }
           if (d.converting) {

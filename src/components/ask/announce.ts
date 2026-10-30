@@ -113,13 +113,13 @@ export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string
       return { says: "Interrupted by an update." };
     case "failed": {
       // What the turn left behind, as the server read it (`failedWrote`); said only once it is known.
-      const said = (turn.note ?? "Signet couldn't finish this").replace(/\.?$/, ".");
+      const said = (turn.note ?? "Signet could not finish this").replace(/\.?$/, ".");
       const left = turn.wrote ? FAILED_LEFT[turn.wrote] : null;
       return { says: left ? `${said} ${left}` : said, ...(turn.retries >= MAX_RETRIES ? { more: `Signet has tried this ${MAX_RETRIES} times. Ask it again in your own words.` } : {}) };
     }
     case "needs_you": {
       const go = needsYou(turn);
-      return { says: go.says, more: go.href ? `It's on ${go.place}.` : undefined };
+      return { says: go.says, more: go.href ? `It is on ${go.place}.` : undefined };
     }
     default:
       return null;

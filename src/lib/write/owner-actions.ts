@@ -60,9 +60,9 @@ function assignPreview(db: Db, i: { rfp_id: string; owner_id?: string | null }, 
   const closed = closedRefusal(db, i.rfp_id, "changed");
   if (closed) return nope(closed);
   const owner = i.owner_id?.trim() || null;
-  if (owner && owner !== principal.actor_id && !db.select({ id: people.person_id }).from(people).where(eq(people.person_id, owner)).get()) return nope("That person isn't in the roster.");
+  if (owner && owner !== principal.actor_id && !db.select({ id: people.person_id }).from(people).where(eq(people.person_id, owner)).get()) return nope("That person is not in the roster.");
   const questions = questionsInScope(db, i.rfp_id, scope);
-  if (scope.kind === "questions" && questions.length !== new Set(scope.requirement_ids).size) return nope("That isn't a question on this RFP. Read the Draft page again for its id.");
+  if (scope.kind === "questions" && questions.length !== new Set(scope.requirement_ids).size) return nope("That is not a question on this RFP. Read the Draft page again for its id.");
   if (scope.kind === "rows" && questions.length !== new Set(scope.requirement_ids).size) return nope("Only questions and instructions on this RFP take an owner. Read the Requirements page again for their ids.");
   if (!questions.length) return nope(scope.kind === "unassigned" ? "Every question already has a writer." : "No questions in that group.");
   const changing = questions.filter((q) => (q.proposed_domain_owner_id ?? null) !== owner);

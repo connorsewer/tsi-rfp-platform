@@ -110,9 +110,9 @@ function AddToInsights({ turn_id, call, say }: { turn_id: string; call: string; 
         setTable(body.table_id);
         insights.mark(turn_id, call, body.table_id);
         say("Added to Insights.");
-      } else say(body?.message ?? "That didn't change. Try again.");
+      } else say(body?.message ?? "That did not change. Try again.");
     } catch {
-      say("That didn't change. Try again.");
+      say("That did not change. Try again.");
     } finally {
       setBusy(false);
     }

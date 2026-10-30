@@ -37,7 +37,7 @@ export const SECTION_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "reversed",
-    input: z.object({ rfp_id, section_id, reason: z.string().nullish().describe("What to change, for the writer, when the section isn't the person's own; null when it is.") }),
+    input: z.object({ rfp_id, section_id, reason: z.string().nullish().describe("What to change, for the writer, when the section is not the person's own; null when it is.") }),
     rfp: onRfp,
     refresh: rfpAndToday,
     preview: (i, { db }) => reopenPreview(db, { ...i, reason: i.reason ?? undefined }),

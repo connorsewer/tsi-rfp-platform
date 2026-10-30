@@ -254,7 +254,7 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     case "required_artifact.edited":
       return typeof m.renamed_to === "string" ? `Renamed the form ${quoted(m.artifact)} to ${quoted(m.renamed_to)}` : `Corrected the form ${quoted(m.artifact)}`;
     case "required_artifact.unmerged":
-      return `Listed ${quoted(m.artifact)} on its own, apart from ${quoted(m.kept)}`;
+      return `Listed ${quoted(m.artifact)} separately from ${quoted(m.kept)}`;
     case "sme_question.words_changed":
       return "Changed an expert question's words";
     case "sme_question.due_changed":
@@ -589,7 +589,7 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
         .all();
       for (const card of pressed) {
         if (card.action && defOf(card.action)?.undo === "reversed") continue;
-        kept.push({ what: card.preview?.says ?? card.proposed_text, why: "You pressed its card, and it can't be undone." });
+        kept.push({ what: card.preview?.says ?? card.proposed_text, why: "You pressed its card, and it cannot be undone." });
       }
 
       const dismissed = leaveTurnCards(t, by, turn_id);
@@ -602,7 +602,7 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
         dismissed ? `Dismissed ${count(dismissed, "card")} it left for you.` : null,
       ];
       if (stop) {
-        const message = [...did, stop.why, older > 0 ? `Undo stopped there, so ${count(older, "older change")} ${older === 1 ? "stays" : "stay"} too.` : "Undo stopped there.", "Look at it on the page; pressing Undo again won't change it."];
+        const message = [...did, stop.why, older > 0 ? `Undo stopped there, so ${count(older, "older change")} ${older === 1 ? "stays" : "stay"} too.` : "Undo stopped there.", "Look at it on the page; pressing Undo again will not change it."];
         return { ...refuse("moved_on", message.filter(Boolean).join(" ")), ...report };
       }
       if (!reversed.length && !dismissed && !withdrawn) return { ...refusal(kept.length ? "undo_all_kept" : "undo_nothing_left"), ...report };

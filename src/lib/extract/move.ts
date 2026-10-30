@@ -67,7 +67,7 @@ function orderPrint(db: Db, rfp_id: string): string {
 /** What a move would change, or why it can't be made, in a sentence. */
 export function planMove(db: Db, input: { rfp_id: string; requirement_ids: readonly string[]; under: string }): string | MovePlan {
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
-  if (!ids.length) return "Pick the rows to move first.";
+  if (!ids.length) return "Choose the rows to move first.";
   if (ids.length > MOVE_MOST) return `Move up to ${MOVE_MOST} rows at a time.`;
   const all = allRows(db, input.rfp_id);
   const live = all.filter((r) => r.status !== REMOVED_STATUS);
@@ -166,7 +166,7 @@ export const reverseMoved: Reverser = (db, e, by): Reversal => {
   const m = (e.metadata ?? {}) as Record<string, unknown>;
   const ordinals = changes<Change>(m.ordinals, isNumber);
   const levels = changes<LevelChange>(m.levels, (x) => x === null || isNumber(x));
-  if (!ordinals || !levels || typeof m.order !== "string") return { ok: false, why: "The record doesn't say where the rows were before, so they stay where they are now." };
+  if (!ordinals || !levels || typeof m.order !== "string") return { ok: false, why: "The record does not say where the rows were before, so they stay where they are now." };
   const now = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, e.rfp_id ?? "")).all().map((r) => [r.requirement_id, r] as const));
   const moved = orderPrint(db, e.rfp_id ?? "") !== m.order || ordinals.some(([id, , to]) => now.get(id)?.ordinal !== to) || levels.some(([id, , to]) => now.get(id)?.heading_level !== to);
   if (moved) return { ok: false, why: "The list has changed around those rows since, so they stay where they are now." };

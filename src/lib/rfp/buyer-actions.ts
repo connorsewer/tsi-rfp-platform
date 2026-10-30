@@ -64,7 +64,7 @@ const GONE_ANSWER = "That answer was already recorded or dropped. Read Q&A again
 
 function addPreview(db: Db, i: { rfp_id: string; requirement_id?: string | null; question: string }): Preview {
   const r = i.requirement_id ? db.select().from(requirements).where(and(eq(requirements.requirement_id, i.requirement_id), eq(requirements.rfp_id, i.rfp_id))).get() : null;
-  if (i.requirement_id && !r) return nope("That question isn't on this RFP.");
+  if (i.requirement_id && !r) return nope("That question is not on this RFP.");
   const about = r ? ` about ${r.source_label ?? `#${r.ordinal + 1}`}` : "";
   return {
     says: `Add a question for the buyer${about}: “${i.question}”`,
@@ -76,7 +76,7 @@ function addPreview(db: Db, i: { rfp_id: string; requirement_id?: string | null;
 /** Recording the buyer's answer to one of TSI's questions. The answer's words are on the card beside their source. */
 function buyerAnswerPreview(db: Db, i: { rfp_id: string; buyer_question_id: string; answer: string; package_item_id?: string | null; send_back: boolean }): Preview {
   const q = questionOn(db, i.rfp_id, i.buyer_question_id);
-  if (!q) return nope("That question isn't on this RFP. Read Q&A again for its id.");
+  if (!q) return nope("That question is not on this RFP. Read Q&A again for its id.");
   if (q.status === "withdrawn") return nope("That question was dropped.");
   if (!i.answer.trim()) return nope("Paste or write what the buyer said.");
   const quoted = quotedQuestion(db, q);
@@ -105,7 +105,7 @@ function addendumAnswerPreview(db: Db, i: { rfp_id: string; key: string; answer:
 /** The drafts a person says went to the buyer, each listed on the card for them to uncheck any that didn't. */
 function sentPreview(db: Db, i: { rfp_id: string; buyer_question_ids: string[] }): Preview {
   const ids = [...new Set(i.buyer_question_ids)];
-  if (!ids.length) return nope("Pick the questions you sent.");
+  if (!ids.length) return nope("Choose the questions you sent.");
   const drafts = ids.map((id) => questionOn(db, i.rfp_id, id)).filter((q): q is typeof buyer_questions.$inferSelect => q?.status === "draft");
   if (!drafts.length) return nope("Those were already sent. Read Q&A again to see where they stand.");
   const fromFile = questionsFromAddenda(db, i.rfp_id);
@@ -128,7 +128,7 @@ export const BUYER_ACTIONS = {
     undo: "reversed",
     input: z.object({
       rfp_id,
-      requirement_id: z.string().min(1).nullish().describe("The RFP question it's about, from the Requirements or Draft page, or null for the RFP as a whole."),
+      requirement_id: z.string().min(1).nullish().describe("The RFP question it is about, from the Requirements or Draft page, or null for the RFP as a whole."),
       question: question.describe("The question for the buyer, in the person's words."),
     }),
     preview: (i, { db }) => addPreview(db, i),
@@ -141,7 +141,7 @@ export const BUYER_ACTIONS = {
   buyer_question_edit: defineAction({
     name: "buyer_question_edit",
     title: "Change a question for the buyer",
-    describe: "Changes the words of a question for the buyer that hasn't been sent yet.",
+    describe: "Changes the words of a question for the buyer that has not been sent yet.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -162,7 +162,7 @@ export const BUYER_ACTIONS = {
   buyer_question_drop: defineAction({
     name: "buyer_question_drop",
     title: "Drop a question for the buyer",
-    describe: "Drops a question for the buyer that hasn't been answered; it stays on the record as dropped.",
+    describe: "Drops a question for the buyer that has not been answered; it stays on the record as dropped.",
     class: "do",
     who: "writer",
     undo: "reversed",

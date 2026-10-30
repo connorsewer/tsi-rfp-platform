@@ -24,20 +24,20 @@ const PLAIN: Array<{ when: RegExp; numbered?: true } & PlainMissing> = [
   {
     when: /captur|partial|incomplete|truncat|unreadable|scanned|\bocr\b|not (?:fully )?(?:read|extracted)|cut off/i,
     line: "Some files may not have been read in full.",
-    look: "Open each file under Files and check every page came through. Upload a clean copy where one didn't.",
+    look: "Open each file under Files and check every page came through. Upload a clean copy where one did not.",
   },
   {
     when: /pric|cost (?:proposal|form|sheet)|rate (?:sheet|card|schedule)|fee schedule/i,
     line: "No pricing form came with the RFP.",
     look: "Check the buyer's portal for a pricing or cost form, or ask the buyer whether one is coming.",
   },
-  { when: /addend|amendment/i, numbered: true, line: "An addendum may exist that isn't in the files.", look: "Check the portal for addenda issued since the RFP was posted." },
+  { when: /addend|amendment/i, numbered: true, line: "An addendum may exist that is not in the files.", look: "Check the portal for addenda issued since the RFP was posted." },
   {
     when: /\bq\s*&\s*a\b|questions and answers|clarification/i,
-    line: "The buyer's answers to questions aren't in the files.",
+    line: "The buyer's answers to questions are not in the files.",
     look: "Check the portal after the question deadline and add them under Files.",
   },
-  { when: /contract|terms and conditions|\bmsa\b/i, line: "The contract or its terms aren't in the files.", look: "Check the RFP's list of attachments and the portal." },
+  { when: /contract|terms and conditions|\bmsa\b/i, line: "The contract or its terms are not in the files.", look: "Check the RFP's list of attachments and the portal." },
 ];
 
 /**
@@ -51,7 +51,7 @@ export function plainMissing(item: string): PlainMissing | null {
   const n = hit.numbered ? addendumNumbers(item) : [];
   if (!n.length) return { line: hit.line, look: hit.look };
   const named = n.length === 1 ? `Addendum ${n[0]}` : `Addenda ${n.slice(0, -1).join(", ")} and ${n.at(-1)}`;
-  return { line: `${named} ${n.length === 1 ? "isn't" : "aren't"} in the files.`, look: `Check the portal for ${named} and add ${n.length === 1 ? "it" : "them"} under Files.` };
+  return { line: `${named} ${n.length === 1 ? "is not" : "are not"} in the files.`, look: `Check the portal for ${named} and add ${n.length === 1 ? "it" : "them"} under Files.` };
 }
 
 /** "Addenda 1 and 2", "Addendum No. 3", "addenda 1-3": the numbers named, in order. */
@@ -132,7 +132,7 @@ export type MissingResult = { ok: true; message: string } | { ok: false; message
 
 function record(db: Db, input: { rfp_id: string; item: string; actor_id: string; note?: string | null }, event_type: "package.missing_handled" | "package.missing_reopened"): MissingResult {
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
-  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  if (!rfp) return { ok: false, message: "That RFP does not exist." };
   if (isClosed(rfp.s)) return { ok: false, message: "This RFP is closed." };
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, message: "A named person clears an item." };

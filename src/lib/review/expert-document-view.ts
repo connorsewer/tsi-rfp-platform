@@ -31,7 +31,7 @@ export interface DocItem {
   kind: "gate" | "question";
   answer: string | null;
   answered_at: string | null;
-  /** D-271: on a gate, the expert's own "We meet this" or "We can't as written"; a gate item is done only with one. */
+  /** D-271: on a gate, the expert's own "We meet this" or "We cannot meet this as written"; a gate item is done only with one. */
   verdict: Verdict | null;
   /** Withdrawn when the review was closed, or passed to someone else. */
   open: boolean;
@@ -215,11 +215,11 @@ export type DocActResult = { ok: true; message: string } | { ok: false; message:
  */
 export function documentByLink(db: Db, token: string, expert_document_id: string, now: Date = new Date()): { desk: DeskScope; doc: ExpertDocumentRow } | { message: string } {
   const link = expertLinkByToken(db, token);
-  if (!link) return { message: "This link doesn't open anything. Ask the person who sent it." };
+  if (!link) return { message: "This link does not open anything. Ask the person who sent it." };
   if (link.status === "revoked") return { message: "This link was replaced. Ask the person who sent it for the new one." };
   if (pageLapsed(link, now)) return { message: "This link has expired. Ask the person who sent it for a new one." };
   const doc = db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, expert_document_id)).get();
-  if (!doc || !linkCovers(link, doc)) return { message: "That document isn't on this link." };
+  if (!doc || !linkCovers(link, doc)) return { message: "That document is not on this link." };
   return { desk: { rfp_id: doc.rfp_id, person_id: doc.person_id }, doc };
 }
 
@@ -228,7 +228,7 @@ function deskFor(db: Db, token: string, expert_document_id: string, now: Date): 
   const found = documentByLink(db, token, expert_document_id, now);
   if ("message" in found) return found;
   const { doc } = found;
-  if (doc.closed_at) return { message: `${actorName(doc.closed_by)} closed this review, so answers can't change. Ask them if something needs to.` };
+  if (doc.closed_at) return { message: `${actorName(doc.closed_by)} closed this review, so answers cannot change. Ask them if something needs to.` };
   return found;
 }
 
@@ -243,11 +243,11 @@ export function saveDocumentAnswer(db: Db, input: { token: string; expert_docume
   const found = deskFor(db, input.token, input.expert_document_id, now);
   if ("message" in found) return { ok: false, message: found.message };
   const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
-  if (!q || q.expert_document_id !== found.doc.expert_document_id || q.sme_person_id !== found.desk.person_id) return { ok: false, message: "That item isn't on this document." };
+  if (!q || q.expert_document_id !== found.doc.expert_document_id || q.sme_person_id !== found.desk.person_id) return { ok: false, message: "That item is not on this document." };
   if (!ANSWERABLE.has(q.status)) return { ok: false, message: "That one was taken off your list." };
   const verdict = input.verdict ?? null;
   if (verdict && !gateQuestions(db, [q], [found.doc]).has(q.sme_question_id)) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
-  if (verdict === "cannot" && !input.answer.trim()) return { ok: false, message: "Say in a line why TSI can't meet it as written." };
+  if (verdict === "cannot" && !input.answer.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
   const text = input.answer.trim() || (verdict === "meets" ? MEETS_WORDS : "");
   if (!text) return { ok: false, message: "Write your answer first." };
   const review = db
@@ -321,7 +321,7 @@ export function closeDocument(db: Db, input: { rfp_id: string; expert_document_i
   if (!input.actor_id) return { ok: false, message: "Closing a review needs a named person." };
   const now = (input.now ?? new Date()).toISOString();
   const doc = db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, input.expert_document_id)).get();
-  if (!doc || doc.rfp_id !== input.rfp_id) return { ok: false, message: "That review isn't on this RFP." };
+  if (!doc || doc.rfp_id !== input.rfp_id) return { ok: false, message: "That review is not on this RFP." };
   if (doc.closed_at) return { ok: false, message: "That review is already closed." };
   const open = db
     .select()
@@ -394,7 +394,7 @@ export function documentStatuses(db: Db, rfp_id: string): DocumentStatus[] {
  */
 const reopenDocument: Reverser = (db, e, by) => {
   const doc = e.related_object_id ? db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, e.related_object_id)).get() : undefined;
-  if (!doc) return { ok: false, why: "That review is gone, so there's nothing to reopen." };
+  if (!doc) return { ok: false, why: "That review is gone, so there is nothing to reopen." };
   if (!doc.closed_at) return { ok: false, why: "That review is open already." };
   const since = db.select({ id: sme_questions.sme_question_id }).from(sme_questions).where(eq(sme_questions.expert_document_id, doc.expert_document_id)).all().map((q) => q.id);
   const later = db

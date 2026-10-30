@@ -167,7 +167,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <Card id="package-h" title="Decision package" bodyClassName="px-4">
             <EmptyState icon={Scale}
               variant="panel"
-              title="No decision package yet. Generate it after Signet has read the RFP. You don't need one to pass on the bid."
+              title="No decision package yet. Generate it after Signet has read the RFP. You do not need one to pass on the bid."
               action={canWrite ? generate : <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage" act="generate the package" />}
             />
             {firstNoteLink && <div className="pb-4">{firstNoteLink}</div>}
@@ -263,7 +263,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             <p className="text-title-sm font-semibold">{label(final.decision)}</p>
             <p className="text-meta text-muted-foreground">
               Recorded by {who(final.decision_owner_id)} · {eventTime(decidedAt(0))}
-              {final.override_flag && <> · different from the suggestion of {lower(final.system_recommendation)}</>}
+              {final.override_flag && <> · Signet suggested: {lower(final.system_recommendation)}</>}
             </p>
             <p className="text-table text-pretty">{final.rationale}</p>
             {final.override_reason && final.override_reason !== final.rationale && <Quiet>Override reason: {final.override_reason}</Quiet>}
@@ -295,7 +295,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             {pkg.decision_due_at && (
               <p className={cn("flex items-center gap-1.5 text-table", overdue ? "font-semibold text-foreground" : "text-muted-foreground")}>
                 {overdue && <ClockAlert aria-hidden className="size-3.5 shrink-0" />}
-                {overdue ? "Was due" : "Decide by"} {eventTime(pkg.decision_due_at)}
+                {overdue ? "Late, was due" : "Decide by"} {eventTime(pkg.decision_due_at)}
               </p>
             )}
           </>
@@ -314,7 +314,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </h2>
           {!triageAttested(db, rfp_id) && (
             <Quiet>
-              A pursue waits on the Triage checks. Confirm them on <TextLink inline href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>; a no-pursue doesn&rsquo;t.
+              A pursue waits on the Triage checks. Confirm them on <TextLink inline href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>; a no-pursue does not.
             </Quiet>
           )}
           {canWrite ? (
@@ -357,7 +357,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <p className="text-table text-pretty">
             Suggested: <span className="font-semibold">{label(tierSuggested)}</span>
             <span className="text-muted-foreground">
-              {planDrafted ? ". The plan is drafted for it." : planRunning ? ". The plan is being drafted for it." : ". The plan isn't drafted yet."}
+              {planDrafted ? ". The plan is drafted for it." : planRunning ? ". The plan is being drafted for it." : ". The plan is not drafted yet."}
             </span>
           </p>
           {canWrite ? (

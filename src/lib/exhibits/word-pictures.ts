@@ -131,7 +131,7 @@ export type PictureDecision = { ok: true; message: string } | { ok: false; messa
  */
 export async function decideWordPicture(db: Db, input: { picture_id: string; rfp_id: string; decision: "accepted" | "rejected"; actor_id: string }): Promise<PictureDecision> {
   const first = db.select().from(word_pictures).where(eq(word_pictures.picture_id, input.picture_id)).get();
-  if (!first || first.rfp_id !== input.rfp_id) return { ok: false, message: "That picture isn't on this RFP's upload any more. Reload and try again." };
+  if (!first || first.rfp_id !== input.rfp_id) return { ok: false, message: "That picture is not on this RFP's upload any more. Reload and try again." };
   // The picture's bytes are read before the row is checked: from that check to its decision nothing
   // else waits, so two presses (or Accept all and a row's Accept) can't both pass it (Code, #670).
   const picture = input.decision === "accepted" && first.kind !== "taken_out" && first.decision === "pending" ? await pictureBytes(db, first) : null;
@@ -161,10 +161,10 @@ export async function decideWordPicture(db: Db, input: { picture_id: string; rfp
     return { ok: true, message: r.message };
   }
   const file = picture;
-  if (!file || kindOf(file.mime) !== "image") return { ok: false, message: "That picture can't be read from the uploaded file any more. Upload the copy again." };
+  if (!file || kindOf(file.mime) !== "image") return { ok: false, message: "That picture cannot be read from the uploaded file any more. Upload the copy again." };
   if (row.kind === "new_version") {
     const e = exhibitRow(db, row.rfp_id, row.exhibit_id ?? "");
-    if (!e || e.taken_off_at) return { ok: false, message: "That graphic isn't on this RFP any more, so there is nothing to give a new version." };
+    if (!e || e.taken_off_at) return { ok: false, message: "That graphic is not on this RFP any more, so there is nothing to give a new version." };
     const name = exhibitName(db, e);
     const stem = name.replace(/\.[a-z0-9]{1,5}$/i, "");
     const r = addVersion(db, { rfp_id: row.rfp_id, exhibit_id: e.exhibit_id, actor_id: input.actor_id, name: `${stem}${file.ext}`, bytes: file.bytes, how: "word_import" });
@@ -175,7 +175,7 @@ export async function decideWordPicture(db: Db, input: { picture_id: string; rfp
   // A new picture: it joins the RFP's exhibits, untied, and goes in the answer where it stood in the file.
   const name = `${label} picture${file.ext}`;
   const added = addExhibit(db, { rfp_id: row.rfp_id, actor_id: input.actor_id, name: row.name && /\.(png|jpe?g)$/i.test(row.name) ? row.name : name, bytes: file.bytes, how: "word_import" });
-  if (!added.ok || !added.exhibit_id) return added.ok ? { ok: false, message: "The picture couldn't be added." } : added;
+  if (!added.ok || !added.exhibit_id) return added.ok ? { ok: false, message: "The picture could not be added." } : added;
   const put = putFigure(db, { rfp_id: row.rfp_id, requirement_id: row.requirement_id, exhibit_id: added.exhibit_id, after: row.after, actor_id: input.actor_id });
   if (!put.ok) return put;
   decided(added.exhibit_id);

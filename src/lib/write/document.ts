@@ -1,3 +1,4 @@
+import { questionWords } from "@/lib/write/checkbox-options";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { response_items } from "@/lib/domain/schema";
@@ -5,11 +6,11 @@ import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } fr
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import type { HeadingPrint } from "@/lib/domain/enums";
 import { frozenSourcesForMany } from "@/lib/draft/sources";
-import { labelFixer } from "@/lib/rfp/source-label";
+import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/lib/tsi/governance-map";
 import { flagPhrase, unbackedSentences } from "@/lib/write/citations";
-import { citedBodies, passagesFor } from "./answers";
+import { citedBodies, passagesFor, sectionOf } from "./answers";
 import { draftDeclines } from "@/lib/draft/draft";
 import { holdsByRow } from "@/lib/extract/list-gate";
 import { answerNotes, notesContext } from "./answer-notes";
@@ -43,6 +44,8 @@ export interface DocumentAnswer {
   kind: "answer";
   requirement_id: string;
   label: string;
+  /** With no headings set in Requirements, its labels' section ("Section 4"), as Answers groups it. The Word file has no such heading. */
+  group?: string;
   question: string;
   owner_name: string | null;
   mine: boolean;
@@ -142,7 +145,7 @@ export function notesFor(flags: ReadonlyArray<{ kind: string; verdict: string; c
  * lead-in shown read only above its question (D-208), and a heading shows only when something is under it.
  * A row marked Lead-in is on the page, once, above the first question it introduces (D-221). `ids`: the person's People row and sign-in id.
  */
-export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sections: DocumentSection[] } {
+export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sections: DocumentSection[]; outOfNumberOrder: boolean } {
   const isMe = (id: string | null | undefined) => !!id && ids.includes(id);
   const inOrder = inDocumentOrder(db, rfpId);
   const rows = inOrder.filter((r) => isHeading(r) || r.kind === "question");
@@ -171,6 +174,10 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   const bodies = citedBodies(db, drafted.map((d) => d.response_text));
   const coverOf = coverLookup(db, rfpId, now);
 
+  // With no headings set, each answer carries its labels' section ("Section 4"), as Answers groups them; the page keeps the file's order.
+  const headed = rows.some(isHeading);
+  const questions = rows.filter((r) => !isHeading(r));
+  const outOfNumberOrder = !headed && byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal).some((q, i) => q !== questions[i]);
   for (const q of rows) {
     if (isHeading(q)) continue;
     const path = paths.get(q.requirement_id) ?? [];
@@ -214,7 +221,8 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
       kind: "answer",
       requirement_id: q.requirement_id,
       label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
-      question: q.requirement_text,
+      ...(headed ? {} : { group: sectionOf(fix(q.source_label) ?? null) }),
+      question: questionWords(q),
       owner_name: q.proposed_domain_owner_id ? actorName(q.proposed_domain_owner_id, roster) : null,
       mine,
       status: d?.status ?? null,
@@ -240,5 +248,5 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
     if (hasText) section.drafted += 1;
     if (mine) section.mine = true;
   }
-  return { sections };
+  return { sections, outOfNumberOrder };
 }

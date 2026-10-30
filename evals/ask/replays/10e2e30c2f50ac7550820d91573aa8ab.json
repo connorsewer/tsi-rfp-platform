@@ -1,0 +1,73 @@
+{
+ "key": "10e2e30c2f50ac7550820d91573aa8ab",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_064deb53e6ce96f6006ae40b6372a887d183bd539a83c27b2e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_064deb53e6ce96f6006ae40b6372a887d183bd539a83c27b2e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_064deb53e6ce96f6006ae40b6372a887d183bd539a83c27b2e",
+   "delta": "Workspace shows the team time zone as **America/Chicago**. It does not show a personal time zone setting, so I do not know where you would set one. [[/settings]]\n\nIf you mean the team time zone, a super admin changes settings on **Workspace**. [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_064deb53e6ce96f6006ae40b6372a887d183bd539a83c27b2e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_064deb53e6ce96f6006ae40b6372a887d183bd539a83c27b2e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6256,
+     "noCache": 3,
+     "cacheRead": 6118,
+     "cacheWrite": 135
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6256,
+     "input_tokens_details": {
+      "cache_write_tokens": 135,
+      "cached_tokens": 6118
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6320
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_064deb53e6ce96f6006ae40b62bc4087d1892480a041864b3f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

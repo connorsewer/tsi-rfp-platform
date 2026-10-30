@@ -29,7 +29,7 @@ const answered = (db: Db, row: Row) =>
     .where(and(eq(answer_comments.thread_id, row.thread_id), gt(answer_comments.ordinal, row.ordinal), isNull(answer_comments.withdrawn_at)))
     .get();
 
-const GONE = { ok: false, why: "That comment isn't here any more." } as const;
+const GONE = { ok: false, why: "That comment is not here any more." } as const;
 const ANSWERED = { ok: false, why: "Someone has replied to that comment since, so it stays." } as const;
 const CHANGED = { ok: false, why: "Someone has changed that comment since, so it stays." } as const;
 
@@ -92,7 +92,7 @@ const unReopen: Reverser = (db, e, by) => {
   const root = rowOf(db, e.related_object_id);
   const was = meta(e).was_resolved;
   if (!root || root.withdrawn_at) return GONE;
-  if (!was) return { ok: false, why: "Undo can't tell who had resolved that thread, so it stays open." };
+  if (!was) return { ok: false, why: "Undo cannot tell who had resolved that thread, so it stays open." };
   if (root.state !== "open") return { ok: false, why: "That thread has changed since, so it stays as it is." };
   const since = db
     .select({ id: answer_comments.comment_id })

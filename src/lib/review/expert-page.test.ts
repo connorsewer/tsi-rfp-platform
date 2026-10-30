@@ -90,7 +90,7 @@ describe("one expert link across RFPs (D-273)", () => {
     const his = doc(mike.person_id, fau.rfp_id);
     const hers = doc(lisa.person_id, fau.rfp_id);
     expect("doc" in documentByLink(db, mine.token!, his.expert_document_id, T0)).toBe(true);
-    expect(documentByLink(db, mine.token!, hers.expert_document_id, T0)).toEqual({ message: "That document isn't on this link." });
+    expect(documentByLink(db, mine.token!, hers.expert_document_id, T0)).toEqual({ message: "That document is not on this link." });
     // Past its expiry the link opens nothing.
     expect(resolveReviewLink(db, entryRef(mine.token!, mine.request.review_id), days(15)).state).toBe("expired");
   });

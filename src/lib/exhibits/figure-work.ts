@@ -41,13 +41,13 @@ export function answersWords(labels: string[]): string {
 /** The answer a graphic goes into, the exhibit, and its name; or why not. */
 function target(db: Db, input: { rfp_id: string; requirement_id: string; exhibit_id: string }, putting: boolean) {
   const req = requirementOf(db, input.rfp_id, input.requirement_id);
-  if (!req) return { ok: false as const, message: "That requirement isn't on this RFP. Reload and try again." };
+  if (!req) return { ok: false as const, message: "That requirement is not on this RFP. Reload and try again." };
   const e = exhibitRow(db, input.rfp_id, input.exhibit_id);
-  if (!e || (putting && e.taken_off_at)) return { ok: false as const, message: "That graphic isn't on this RFP any more. Reload and try again." };
+  if (!e || (putting && e.taken_off_at)) return { ok: false as const, message: "That graphic is not on this RFP any more. Reload and try again." };
   const name = exhibitName(db, e);
   if (putting) {
     const mime = db.select({ mime: exhibit_versions.mime }).from(exhibit_versions).where(eq(exhibit_versions.version_id, e.version_id)).get()?.mime ?? "";
-    if (kindOf(mime) !== "image") return { ok: false as const, message: `${name} isn't a picture. Only a PNG or JPEG goes inside an answer; tie it as an exhibit instead.` };
+    if (kindOf(mime) !== "image") return { ok: false as const, message: `${name} is not a picture. Only a PNG or JPEG goes inside an answer; tie it as an exhibit instead.` };
     const type = db.select({ t: requirements.response_type }).from(requirements).where(eq(requirements.requirement_id, req.requirement_id)).get()?.t;
     if (type === "file_upload") return { ok: false as const, message: `${req.label} takes a file, not words. Tie ${name} to it instead.` };
   }
@@ -76,7 +76,7 @@ export function takeFigureOut(db: Db, input: { rfp_id: string; requirement_id: s
   const t = target(db, input, false);
   if (!t.ok) return t;
   const after = figureAfter(t.answer.response_text, input.exhibit_id);
-  if (after === null) return { ok: false, message: `Nothing changed: ${t.name} isn't in ${t.req.label}'s answer.` };
+  if (after === null) return { ok: false, message: `Nothing changed: ${t.name} is not in ${t.req.label}'s answer.` };
   const failed = save(db, t, removeFigure(t.answer.response_text, input.exhibit_id), input.actor_id, { figure: "removed", exhibit_id: input.exhibit_id, exhibit: t.name }, input);
   if (failed) return { ok: false, message: failed };
   return { ok: true, message: `${t.name} taken out of ${t.req.label}'s answer.`, exhibit_id: input.exhibit_id, after };
@@ -86,7 +86,7 @@ export function takeFigureOut(db: Db, input: { rfp_id: string; requirement_id: s
 export function moveFigureIn(db: Db, input: { rfp_id: string; requirement_id: string; exhibit_id: string; way: "up" | "down"; actor_id: string } & EventActor): FigureResult {
   const t = target(db, input, false);
   if (!t.ok) return t;
-  if (!figureIds(t.answer.response_text).includes(input.exhibit_id)) return { ok: false, message: `Nothing changed: ${t.name} isn't in ${t.req.label}'s answer.` };
+  if (!figureIds(t.answer.response_text).includes(input.exhibit_id)) return { ok: false, message: `Nothing changed: ${t.name} is not in ${t.req.label}'s answer.` };
   if (!canMove(t.answer.response_text, input.exhibit_id, input.way)) return { ok: false, message: `Nothing changed: ${t.name} is already at the ${input.way === "up" ? "top" : "end"} of ${t.req.label}'s answer.` };
   const failed = save(db, t, moveFigure(t.answer.response_text, input.exhibit_id, input.way), input.actor_id, { figure: "moved", exhibit_id: input.exhibit_id, exhibit: t.name }, input);
   if (failed) return { ok: false, message: failed };

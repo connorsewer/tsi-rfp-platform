@@ -114,7 +114,7 @@ export function startFinalQa(db: Db, input: { rfp_id: string; started_by: string
   if (!started_by) return { ok: false, error: "Name the person starting final QA." };
   const status = finalQaStatus(db, input.rfp_id);
   if (status.state === "in_qa" || status.state === "signed_off") return { ok: false, error: status.state === "in_qa" ? "Final QA has already started." : "Final QA is already signed off." };
-  if (status.state === "not_ready") return { ok: false, error: `${status.reason} Final QA starts when every question is approved.` };
+  if (status.state === "not_ready") return { ok: false, error: `${status.reason} Final QA starts when every answer is approved.` };
   // D-151: the portal's questionnaire and upload sections were read against the draft.
   const draftChecks = stageRefusal(stageStatus(db, input.rfp_id, "draft"));
   if (draftChecks) return { ok: false, error: draftChecks };
@@ -155,7 +155,7 @@ export function signOffRefusal(db: Db, rfp_id: string): string | null {
   const { blocking } = complianceMatrix(db, rfp_id);
   if (blocking.length > 0) {
     const refs = blocking.slice(0, 5).map((r) => r.ref).join(", ");
-    return `The compliance matrix has ${count(blocking.length, "open mandatory row")} (${refs}${blocking.length > 5 ? ", ..." : ""}). Close ${blocking.length === 1 ? "it" : "them"}, then sign off.`;
+    return `The list of mandatory requirements has ${count(blocking.length, "open row")} (${refs}${blocking.length > 5 ? ", ..." : ""}). Close ${blocking.length === 1 ? "it" : "them"}, then sign off.`;
   }
   return null;
 }

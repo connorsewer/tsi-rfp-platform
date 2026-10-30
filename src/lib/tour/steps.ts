@@ -68,13 +68,13 @@ const BASICS: TourStep[] = [
   {
     path: "/content",
     title: "Library",
-    body: "Every approved answer TSI has given, with where it came from and where it's been used. Drafts are written from it and cite it, so keeping it right keeps every bid right.",
+    body: "Every approved answer TSI has given, with where it came from and where it has been used. Drafts are written from it and cite it, so keeping it right keeps every bid right.",
     anchor: "nav[aria-label='Library views']",
   },
   {
     path: "/people",
     title: "People",
-    body: "The experts behind each subject, with a backup for each. What the library can't answer goes to them as a question.",
+    body: "The experts behind each subject, with a backup for each. What the library cannot answer goes to them as a question.",
     anchor: "main h1",
   },
   {
@@ -102,13 +102,13 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/decision",
     title: "Six stages",
-    body: "An RFP moves left to right. Each stage ends with one act a person records, and then the RFP moves on by itself. Opening an RFP always lands on the stage it's in.",
+    body: "An RFP moves left to right. Each stage ends with one act a person records, and then the RFP moves on by itself. Opening an RFP always lands on the stage it is in.",
     anchor: "nav[aria-label='Stages']",
   },
   {
     path: "/rfps/{rfp}/decision",
     title: "Who works on it",
-    body: "The header shows when it's due in TSI's time, who owns it and what was decided. More for this RFP, beside the name, changes the opportunity owner, the RFP lead and the writer.",
+    body: "The header shows when it is due in TSI's time, who owns it and what was decided. More for this RFP, in the header, changes the opportunity owner, the RFP lead and the writer.",
     anchor: "[data-tour='rfp-header']",
     names: ["More for this RFP"],
   },
@@ -150,7 +150,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/plan",
     title: "Plan & assign",
-    body: "Confirm the tier and the plan, and see who's on it, the kick-off questions, the gaps to fill, the forms and exhibits, and the timeline.",
+    body: "Confirm the tier and the plan, and see who works on it, the kick-off questions, the gaps to fill, the forms and exhibits, and the timeline.",
     anchor: "[data-stage='plan']",
     next: "Confirm tier and plan moves it to Draft",
     names: ["Confirm tier and plan"],
@@ -180,7 +180,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/submission",
     title: "Submit",
-    body: "Readiness lists what's left. A person authorizes the submission and a person sends it; the AI never does. Export has the buyer's own format and a Word copy to edit.",
+    body: "Readiness lists what is left. A person authorizes the submission and a person sends it; the AI never does. Export has the buyer's own format and a Word copy to edit.",
     anchor: "[data-stage='submit']",
     next: "Authorize submission, then Record receipt",
     names: ["Authorize submission", "Record receipt"],
@@ -228,8 +228,8 @@ const PRACTICE: TourStep[] = [
   },
   {
     path: "/rfps/{rfp}/submission",
-    title: "That's the loop",
-    body: "Submit gathers the export, authorization and receipt. You've done what a real bid asks of you. Start the practice over from ⌘K whenever you like.",
+    title: "That is the loop",
+    body: "Submit gathers the export, authorization and receipt. You have done what a real bid asks of you. Start the practice over from ⌘K whenever you like.",
     anchor: "[data-stage='submit']",
     names: ["Start the practice over"],
   },
@@ -239,7 +239,7 @@ const TODAY: TourStep[] = [
   {
     path: "/today",
     title: "Your queue",
-    body: "Every act waiting on you, grouped Overdue, Due today, This week, Later and Anytime. Answers to approve, gates, intake, library reviews: each lands here once it's yours.",
+    body: "Every act waiting on you, grouped Late, Due today, This week, Later and Anytime. Answers to approve, gates, intake, library reviews: each shows here once it is yours.",
     anchor: "[data-queue]",
   },
   {
@@ -252,7 +252,7 @@ const TODAY: TourStep[] = [
   {
     path: "/today",
     title: "One RFP at a time",
-    body: "Pick an RFP to see only its acts, Mine for your own, or Library for the library's upkeep.",
+    body: "Choose an RFP to see only its acts, Mine for your own, or Library for the library's upkeep.",
     anchor: "nav[aria-label^='Filter']",
   },
   {
@@ -285,7 +285,7 @@ const INTAKE: TourStep[] = [
   },
   {
     path: "/intake",
-    title: "Pick an outcome",
+    title: "Choose an outcome",
     body: "Open an item and pick its Outcome: Convert to an RFP, Add to an existing RFP, Route to an owner or Keep for later. The AI's pick is marked suggested; a person decides.",
     anchor: "table[aria-label='Intake queue'], ul[aria-label='Intake queue']",
     next: "Create the RFP, Add to the RFP or Record outcome",
@@ -300,7 +300,7 @@ const INTAKE: TourStep[] = [
   {
     path: "/intake",
     title: "Add one by hand",
-    body: "Got an RFP some other way? New intake, or N, records it and it gets the same read. Intake items also show on Today when they're yours.",
+    body: "Got an RFP some other way? New intake, or N, records it and it gets the same read. Intake items also show on Today when they are yours.",
     anchor: "#new-intake",
     names: ["New intake"],
   },
@@ -310,7 +310,7 @@ const LIBRARY: TourStep[] = [
   {
     path: "/content",
     title: "The library",
-    body: "Every approved answer TSI has given, with where it came from and where it's been used. Drafts are written from here, so what's in it decides what goes out.",
+    body: "Every approved answer TSI has given, with where it came from and where it has been used. Drafts are written from here, so what is in it decides what goes out.",
     anchor: "nav[aria-label='Library views']",
   },
   {
@@ -323,19 +323,19 @@ const LIBRARY: TourStep[] = [
   {
     path: "/content/review",
     title: "To review",
-    body: "Answers due a recheck, or flagged by a check, wait here. Keep, edit or retire each one. When an answer has an owner, they're asked first.",
+    body: "Answers due a recheck, or flagged by a check, wait here. Keep, edit or retire each one. When an answer has an owner, they are asked first.",
     anchor: "nav[aria-label='Library views'] a[href='/content/review']",
   },
   {
     path: "/content/inbox",
     title: "From RFPs",
-    body: "Answers approved on a bid that the library doesn't have yet, and edits people keep making. Approve the good ones, so the next RFP starts from them.",
+    body: "Answers approved on a bid that the library does not have yet, and edits people keep making. Approve the good ones, so the next RFP starts from them.",
     anchor: "nav[aria-label='Library views'] a[href='/content/inbox']",
   },
   {
     path: "/content/facts",
     title: "Facts",
-    body: "The numbers and claims TSI states, each with its source. Every draft checks its numbers against these and flags any it can't find.",
+    body: "The numbers and claims TSI states, each with its source. Every draft checks its numbers against these and flags any it cannot find.",
     anchor: "nav[aria-label='Library views'] a[href='/content/facts']",
   },
   {
@@ -372,13 +372,13 @@ const INSIGHTS: TourStep[] = [
   {
     path: "/insights",
     title: "Leadership",
-    body: "Live RFPs, what's due in the next 30 days, the win rate and how long bids take. Win rate counts only settled outcomes, where the app and the CRM agree.",
+    body: "Live RFPs, what is due in the next 30 days, the win rate and how long bids take. Win rate counts only final outcomes, where the app and the CRM agree.",
     anchor: "nav[aria-label='Insights views']",
   },
   {
     path: "/insights?view=library",
     title: "Library",
-    body: "How much of the library is approved, what's due a review, the most used answers and the questions it couldn't answer.",
+    body: "How much of the library is approved, what is due a review, the most used answers and the questions it could not answer.",
     anchor: "nav[aria-label='Insights views'] a[href='/insights?view=library']",
   },
   {
@@ -392,7 +392,7 @@ const INSIGHTS: TourStep[] = [
 const CRM: TourStep[] = [
   {
     path: "/settings/crm",
-    title: "Kept in step",
+    title: "Kept the same as the CRM",
     body: "The app reads the CRM every five minutes. New CRM records arrive as RFPs at their stage, and work done in the app is never overwritten.",
     anchor: "#sync, main h1",
   },
@@ -405,7 +405,7 @@ const CRM: TourStep[] = [
   {
     path: "/today",
     title: "Same RFP?",
-    body: "When a CRM record looks like an RFP already here, Today asks whether they're the same, so nothing is tracked twice.",
+    body: "When a CRM record looks like an RFP already here, Today asks whether they are the same, so nothing is tracked twice.",
     anchor: "[data-queue]",
     next: "Same RFP or Different RFPs",
     names: ["Same RFP", "Different RFPs"],
@@ -419,7 +419,7 @@ const CRM: TourStep[] = [
   {
     path: "/insights",
     title: "Win rate",
-    body: "An outcome counts toward the win rate once the app and the CRM agree on it. A mismatch waits for a person to settle it.",
+    body: "An outcome counts toward the win rate once the app and the CRM agree on it. A mismatch waits for a person to decide it.",
     anchor: "main h1",
   },
 ];
@@ -434,7 +434,7 @@ const ADMIN: TourStep[] = [
   {
     path: "/policy",
     title: "Policy",
-    body: "Every rule the AI works to, like how long an answer stays fresh, waits for a super admin's approval here. Nothing is settled until someone approves it.",
+    body: "Every rule the AI works to, like how long an answer stays fresh, waits for a super admin's approval here. Nothing changes until someone approves it.",
     anchor: "main h1",
   },
   {
@@ -458,7 +458,7 @@ const ADMIN: TourStep[] = [
 ];
 
 export const TOUR_CHAPTERS: TourChapter[] = [
-  { key: "basics", title: "The app in two minutes", blurb: "Every place in the app and what it's for", minutes: 2, roles: EVERYONE, rfp: true, steps: BASICS },
+  { key: "basics", title: "The app in two minutes", blurb: "Every place in the app and what it is for", minutes: 2, roles: EVERYONE, rfp: true, steps: BASICS },
   { key: "flow", title: "One RFP, start to finish", blurb: "Each stage, where its work is done and what moves it on", minutes: 3, roles: EVERYONE, rfp: true, steps: FLOW },
   { key: "practice", title: "Practice on a sample RFP", blurb: "Do each act yourself on a bid only you can see", minutes: 5, roles: ["super_admin", "writer"], rfp: true, steps: PRACTICE },
   { key: "today", title: "Your Today page", blurb: "Work your queue, filter it and undo", minutes: 1, roles: EVERYONE, rfp: false, steps: TODAY },

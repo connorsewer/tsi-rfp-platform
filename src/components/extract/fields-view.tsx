@@ -148,7 +148,7 @@ export function FieldsView({
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4 pb-3 @xl:px-7">
         <p className={ROLE.count}>
           {read.length
-            ? `${read.length - missing} of ${read.length} found · ${confirmed ? `${confirmed} confirmed` : "none confirmed yet"}${needs > missing ? ` · ${needs - missing} to settle` : ""}`
+            ? `${read.length - missing} of ${read.length} found · ${confirmed ? `${confirmed} confirmed` : "none confirmed yet"}${needs > missing ? ` · ${needs - missing} to decide` : ""}`
             : "Only a found field above the confidence bar is added to the RFP without a person's check."}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 @2xl:ml-auto">
@@ -158,7 +158,7 @@ export function FieldsView({
               confirmed in its own row. */}
           {missing > 0 && !missingOpen && (
             <Button onClick={() => setShowMissing(true)}>
-              Fill the missing ones
+              Show the {missing} missing fields
             </Button>
           )}
         </div>

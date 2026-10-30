@@ -79,7 +79,7 @@ describe("/api/ask", () => {
     vi.stubEnv("ASK_ACTS", "");
   });
 
-  it("refuses a message that doesn't say where it was sent from", async () => {
+  it("refuses a message that does not say where it was sent from", async () => {
     const res = await post({ message: "Hi" });
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ ok: false, code: "invalid_input" });
@@ -145,14 +145,14 @@ describe("/api/ask", () => {
     expect(await missing.json()).toMatchObject({ ok: false, code: "not_allowed" });
   });
 
-  it("says a conversation that isn't the person's, or a wrong link, can't be found, with the panel's own lines", async () => {
+  it("says a conversation that is not the person's, or a wrong link, cannot be found, with the panel's own lines", async () => {
     const theirs = getDb().insert(S.ask_conversations).values({ person_id: "p-someone", actor_id: "someone.else", scope: "across" }).returning().get().conversation_id;
     const other = await GET(new NextRequest(`${url}?conversation=${theirs}`));
     const garbage = await GET(new NextRequest(`${url}?conversation=garbage`));
     expect(other.status).toBe(404);
     expect(garbage.status).toBe(404);
     const body = await other.json();
-    expect(body).toMatchObject({ ok: false, code: "not_allowed", missing: true, message: "That conversation can't be opened: it isn't one of yours, or its link is wrong. What you ask next starts a new one.", acts: false, spend: { allowance_usd: expect.any(Number) }, conversations: expect.any(Array) });
+    expect(body).toMatchObject({ ok: false, code: "not_allowed", missing: true, message: "That conversation cannot be opened: it is not one of yours, or its link is wrong. What you ask next starts a new one.", acts: false, spend: { allowance_usd: expect.any(Number) }, conversations: expect.any(Array) });
     expect(body.role).toEqual(expect.any(String));
     expect(body).not.toHaveProperty("turns");
     // Someone else's conversation and a made-up id read the same, so the answer says nothing about whose it is.

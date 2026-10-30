@@ -552,6 +552,11 @@ export const requirements = sqliteTable(
     matrix_print: integer({ mode: "boolean" }),
     /** D-298. What the matrix's Comply column says, as a person set it. Null: not set. */
     matrix_comply: text({ enum: E.MATRIX_COMPLY }),
+    /**
+     * D-333. On a Checkbox question, the options whose boxes TSI marks, by the option's words as read
+     * from the question (`lib/write/checkbox-options.ts`). Null: no box marked.
+     */
+    options_chosen: json<string[]>(),
     created_at: now().notNull(),
   },
   (t) => [index("requirements_rfp_idx").on(t.rfp_id, t.ordinal)],
@@ -1177,6 +1182,40 @@ export const sme_questions = sqliteTable(
     verdict_at: text(),
   },
   (t) => [index("sme_questions_rfp_idx").on(t.rfp_id)],
+);
+
+/**
+ * D-337. A file an expert sent, on their link or by email to a writer, and Signet's reading of it
+ * against that expert's open questions on one RFP. The reading is Signet's, never the expert's words:
+ * nothing here records an answer (only sending does, through `recordAnswer`). The file is kept under
+ * a generated name in the RFP's uploads folder, so backups and an RFP's delete take it with the rest.
+ */
+export const expert_file_reads = sqliteTable(
+  "expert_file_reads",
+  {
+    expert_file_read_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    sme_person_id: text().references(() => people.person_id),
+    /** As the sender named it, shown back to people only. Never a path. */
+    file_name: text().notNull(),
+    /** Relative to the app root, under a generated name. */
+    file_path: text().notNull(),
+    checksum: text().notNull(),
+    mime_type: text(),
+    uploaded_via: text({ enum: E.EXPERT_FILE_VIA }).notNull(),
+    /** The expert's person_id on a link; the writer's first.last. */
+    uploaded_by: text().notNull(),
+    uploaded_at: now().notNull(),
+    status: text({ enum: E.EXPERT_FILE_READ_STATUS }).notNull().default("reading"),
+    failure: text({ enum: E.EXPERT_FILE_FAILURE }),
+    /** One per question read against, in the order asked. Quotes are the file's own words, checked against its text. */
+    // D-337b1: `typed` is what the person typed with the send, kept as typed so a page never re-parses the recorded reply.
+    results: json<Array<{ sme_question_id: string; answered: boolean; answer: string | null; quotes: Array<{ text: string; page: number | null; file_name?: string }>; typed?: string }>>(),
+    ai_run_id: text(),
+    /** When the expert sent it as their reply, or a writer recorded it. */
+    sent_at: text(),
+  },
+  (t) => [index("expert_file_reads_rfp_idx").on(t.rfp_id, t.uploaded_at)],
 );
 
 /**

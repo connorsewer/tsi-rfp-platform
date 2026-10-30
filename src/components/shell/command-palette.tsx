@@ -91,7 +91,7 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
   const [how, setHow] = useState<{ q: string; result: HowAnswer | { error: string } | null } | null>(null);
   const askHow = async (q: string) => {
     setHow({ q, result: null });
-    const result = await answerHowAction(q).catch(() => ({ error: "That didn't go through. Try again in a moment." }));
+    const result = await answerHowAction(q).catch(() => ({ error: "That did not go through. Try again in a moment." }));
     setHow((h) => (h?.q === q ? { q, result } : h));
     setSelected("how:answer");
   };

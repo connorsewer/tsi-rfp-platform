@@ -1,4 +1,5 @@
 import { bracketMarkers } from "@/lib/draft/sentences";
+import { checkboxOptions, chosenIn } from "@/lib/write/checkbox-options";
 import { and, desc, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { keepFigures, withoutFigures } from "@/lib/exhibits/figures";
@@ -188,6 +189,13 @@ export const WORDS_PER_PAGE = 450;
 export function formatConstraints(r: typeof requirements.$inferSelect): string | null {
   const parts = [`Response type: ${r.response_type.replace(/_/g, " ")}.`];
   if (r.response_type === "yes_no") parts.push("Begin with Yes or No, then give the one line of support, cited, in the answer text itself. A bare Yes or No is not an answer.");
+  // D-333: a person marks the boxes; the drafter supports the mark and never makes one.
+  if (r.response_type === "checkbox") {
+    const marked = chosenIn(r.requirement_text, r.options_chosen);
+    const options = checkboxOptions(r.requirement_text);
+    if (marked.length) parts.push(`TSI marks the box for ${marked.join(" and ")}; the question prints with it marked. Begin with that choice in words, then give one line of support, cited.`);
+    else if (options.length) parts.push(`The question's boxes are ${options.join(", ")}. A writer marks the box: never name the option TSI chooses. Write only the support, cited.`);
+  }
   if (r.character_limit) parts.push(`Hard limit ${r.character_limit} characters.`);
   // D-241: a model can't see a page; a page of the template's body text holds about 450 words.
   if (r.page_limit) parts.push(`Hard limit ${r.page_limit} ${r.page_limit === 1 ? "page" : "pages"}, about ${Math.round(r.page_limit * WORDS_PER_PAGE).toLocaleString("en-US")} words.`);

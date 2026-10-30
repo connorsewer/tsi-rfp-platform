@@ -134,7 +134,7 @@ describe("a section's card", () => {
 
   it("says what reopening asks for, and refuses once someone else has reopened it", () => {
     const { db, rfp_id, scope, a, draft } = setup();
-    expect(reopenPreview(db, { rfp_id, section_id: scope.requirement_id })).toMatchObject({ message: "3.3 isn't marked ready." });
+    expect(reopenPreview(db, { rfp_id, section_id: scope.requirement_id })).toMatchObject({ message: "3.3 is not marked ready." });
     draft(a.requirement_id);
     markSectionReady(db, { rfp_id, section_id: scope.requirement_id, actor_id: NEIL });
     const drawn = reopenPreview(db, { rfp_id, section_id: scope.requirement_id, reason: "Cite the 2025 recovery rate." });

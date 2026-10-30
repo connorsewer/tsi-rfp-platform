@@ -12,7 +12,7 @@ type Result = { ok: boolean; message: string };
 const CHOICES = [
   { value: "yes", key: "y", label: "Yes" },
   { value: "no", key: "n", label: "No" },
-  { value: "skip", key: "s", label: "Skip", help: "Can't tell from what's here" },
+  { value: "skip", key: "s", label: "Skip", help: "Cannot tell from what is here" },
 ] as const;
 
 /** "source_passage" reads "Source passage". */

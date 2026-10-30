@@ -134,7 +134,7 @@ describe("numberCheck", () => {
     const { db } = seed();
     const unsure = await numberCheck(db, stubGateway({ choices: ["Company headcount"], confidence: 0.4 }), "TSI employs 4,900 employees across the country.", "test");
     expect(unsure.flags[0].verdict).toBe("amber");
-    expect(unsure.flags[0].detail).toContain("wasn't sure");
+    expect(unsure.flags[0].detail).toContain("could not confirm");
     const sure = await numberCheck(db, stubGateway({ choices: ["Company headcount"], confidence: 0.95 }), "TSI employs 4,900 employees across the country.", "test");
     expect(sure.flags[0].verdict).toBe("red");
   });
@@ -190,8 +190,8 @@ describe("certificationCheck", () => {
     const blocked = certificationCheck(text).filter((f) => f.verdict === "blocked");
     expect(blocked).toHaveLength(5);
     expect(blocked.every((f) => f.kind === "d3_certification")).toBe(true);
-    expect(blocked.find((f) => /hitrust/i.test(f.claim_text))!.detail).toContain("TSI doesn't hold HITRUST. Leave it out.");
-    expect(blocked.find((f) => /iso/i.test(f.claim_text))!.detail).toContain("TSI doesn't hold ISO 27001. Leave it out.");
+    expect(blocked.find((f) => /hitrust/i.test(f.claim_text))!.detail).toContain("TSI does not hold HITRUST. Remove this claim.");
+    expect(blocked.find((f) => /iso/i.test(f.claim_text))!.detail).toContain("TSI does not hold ISO 27001. Remove this claim.");
   });
 
   it("blocks any HITRUST token and any ISO 27001 mention not described as aligned", () => {

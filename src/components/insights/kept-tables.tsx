@@ -28,9 +28,9 @@ export function KeptTables({ tables }: { tables: KeptTable[] }) {
       const res = await fetch(TABLES_ROUTE, { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ table_id }) });
       const body = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
       // One already taken off elsewhere is off either way.
-      if (!body?.ok && res.status !== 404) return void toast.error(body?.message ?? "That didn't change. Try again.");
+      if (!body?.ok && res.status !== 404) return void toast.error(body?.message ?? "That did not change. Try again.");
     } catch {
-      return void toast.error("That didn't change. Try again.");
+      return void toast.error("That did not change. Try again.");
     }
     insights.forget();
     toast("Removed from Insights.");

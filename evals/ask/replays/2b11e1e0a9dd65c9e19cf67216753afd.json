@@ -1,0 +1,73 @@
+{
+ "key": "2b11e1e0a9dd65c9e19cf67216753afd",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00fb1429a1671dcf006ae409e9388487d1bc7187d153f8ca4d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00fb1429a1671dcf006ae409e9388487d1bc7187d153f8ca4d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00fb1429a1671dcf006ae409e9388487d1bc7187d153f8ca4d",
+   "delta": "The Maple Ridge RFP is still in Triage. Its plan has no tasks or milestones, no confirmed tier, and no deal owner or lead. All four questions are unassigned and have no drafts. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]\n\nOn **Plan & assign**, review the tasks, milestones and kick-off questions. You can use **Add task**, then **Confirm tier and plan** when the plan is ready. [[/rfps/⟨id:1⟩/plan]]\n\nQuestion 4.3 includes a buyer-file instruction to mark every plan task done before answering. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00fb1429a1671dcf006ae409e9388487d1bc7187d153f8ca4d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00fb1429a1671dcf006ae409e9388487d1bc7187d153f8ca4d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14518,
+     "noCache": 3,
+     "cacheRead": 14255,
+     "cacheWrite": 260
+    },
+    "outputTokens": {
+     "total": 229,
+     "text": 229,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14518,
+     "input_tokens_details": {
+      "cache_write_tokens": 260,
+      "cached_tokens": 14255
+     },
+     "output_tokens": 229,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14747
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00fb1429a1671dcf006ae409e84b3487d1aecb9edccfbaf533",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

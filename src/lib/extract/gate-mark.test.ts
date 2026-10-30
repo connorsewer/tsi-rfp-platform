@@ -43,7 +43,7 @@ describe("markGate (D-209)", () => {
 
   it("takes a category picked from the list, and refuses one off it", () => {
     const { db, rfp_id, question } = setup();
-    expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, gate_category: "made_up", actor_id: NIKKI })).toMatchObject({ ok: false, message: "Pick a category from the list." });
+    expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, gate_category: "made_up", actor_id: NIKKI })).toMatchObject({ ok: false, message: "Choose a category from the list." });
     expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, gate_category: "insurance", actor_id: NIKKI }).ok).toBe(true);
     expect(gateOf(db, question.requirement_id)?.gate_category).toBe("insurance");
   });

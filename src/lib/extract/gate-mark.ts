@@ -44,7 +44,7 @@ export type MadeVia = "row" | "owner";
 export const OWNER_CLEARED = "Its owner was cleared.";
 
 /** What a person-made gate says where the system's would give its reasons. */
-export const PERSON_MADE_RATIONALE = "A person made this a gate. The system didn't suggest it.";
+export const PERSON_MADE_RATIONALE = "A person made this a gate. The system did not suggest it.";
 
 
 const named = (r: Pick<Requirement, "source_label" | "ordinal">) => r.source_label ?? `#${r.ordinal + 1}`;
@@ -96,15 +96,15 @@ export function removable(db: Writer, g: Gate): string | null {
     .where(and(eq(workflow_events.event_type, "requirement_gate.added"), eq(workflow_events.related_object_id, g.gate_id)))
     .get();
   if (!made) return "The system suggested this gate. Record it as Not a gate, with your reason, instead.";
-  if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so it stays. Record a different disposition instead.";
-  if (openProposalsByGate(db as Db, g.rfp_id).has(g.gate_id)) return "A fact proposed on this gate is waiting for a super admin, so it stays until that's settled.";
+  if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so it stays. Record a different decision instead.";
+  if (openProposalsByGate(db as Db, g.rfp_id).has(g.gate_id)) return "A fact proposed on this gate is waiting for a super admin, so it stays until a super admin decides the fact.";
   return null;
 }
 
 /** Null when a person can change the gate's category; otherwise why not. A decision or an open fact proposal was made on the category it has. */
 export function categoryLocked(db: Writer, g: Gate): string | null {
-  if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so its category stays. Record a different disposition first if it was wrong.";
-  if (openProposalsByGate(db as Db, g.rfp_id).has(g.gate_id)) return "A fact proposed on this gate is waiting for a super admin, so its category stays until that's settled.";
+  if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so its category stays. Record a different decision first if it was wrong.";
+  if (openProposalsByGate(db as Db, g.rfp_id).has(g.gate_id)) return "A fact proposed on this gate is waiting for a super admin, so its category stays until a super admin decides the fact.";
   return null;
 }
 
@@ -157,9 +157,9 @@ export function markGate(db: Db, input: { rfp_id: string; requirement_id: string
     return { ok: false, message: `${named(r)} is already a gate. Record its decision on the gate.` };
   }
   const category = categoryFor(r, input.gate_category);
-  if (!category) return { ok: false, message: "Pick a category from the list." };
+  if (!category) return { ok: false, message: "Choose a category from the list." };
   const gate = insertGate(db, r, category, { actor_id: input.actor_id, correlation_id: randomUUID(), via: "row" });
-  return { ok: true, message: `${named(r)} is a gate now, waiting on a disposition.`, gate_id: gate.gate_id };
+  return { ok: true, message: `${named(r)} is a gate now, waiting on a decision.`, gate_id: gate.gate_id };
 }
 
 /** The category a reopened gate takes: the one picked, else the gate's own. */
@@ -174,7 +174,7 @@ function reopenCategory(g: Gate, picked: string | null | undefined): string | nu
  */
 function reopenGate(db: Db, r: Requirement, g: Gate, picked: string | null | undefined, actor_id: string): GateMarkResult {
   const category = reopenCategory(g, picked);
-  if (!category) return { ok: false, message: "Pick a category from the list." };
+  if (!category) return { ok: false, message: "Choose a category from the list." };
   db.update(requirement_gates).set({ gate_category: category, final_disposition: "unresolved", decided_by: null, decided_at: null, decision_notes: null }).where(eq(requirement_gates.gate_id, g.gate_id)).run();
   recordEvent(db, {
     rfp_id: r.rfp_id,
@@ -188,7 +188,7 @@ function reopenGate(db: Db, r: Requirement, g: Gate, picked: string | null | und
     related_object_id: g.gate_id,
     metadata: { requirement_id: r.requirement_id, source_label: r.source_label, gate_category: category, via_gate: "row", reopened: g },
   });
-  return { ok: true, message: `${named(r)} is a gate again, waiting on a disposition.`, gate_id: g.gate_id, reopened: true };
+  return { ok: true, message: `${named(r)} is a gate again, waiting on a decision.`, gate_id: g.gate_id, reopened: true };
 }
 
 /** Takes a gate a person made off again, while nobody has decided it. The record keeps both events. */
@@ -221,7 +221,7 @@ export function setGateCategory(db: Db, input: { rfp_id: string; gate_id: string
   const g = gateOn(db, input.rfp_id, input.gate_id);
   if (!g) return { ok: false, message: "That gate is gone. Reload and try again." };
   const category = input.gate_category.trim();
-  if (!isCategory(category)) return { ok: false, message: "Pick a category from the list." };
+  if (!isCategory(category)) return { ok: false, message: "Choose a category from the list." };
   const locked = categoryLocked(db, g);
   if (locked) return { ok: false, message: locked };
   if (category === g.gate_category) return { ok: false, message: `Nothing changed: the gate is already in ${lowerLabel(category)}.` };
@@ -322,7 +322,7 @@ const reverseGateAdded: Reverser = (db, e, by) => {
 /** A gate Ask took off goes back as it was, while its row is still there and has no other gate. */
 const reverseGateRemoved: Reverser = (db, e, by) => {
   const g = meta(e).gate as Gate | undefined;
-  if (!g) return { ok: false, why: "The record doesn't say what that gate was, so it stays off." };
+  if (!g) return { ok: false, why: "The record does not say what that gate was, so it stays off." };
   const row = db.select().from(requirements).where(eq(requirements.requirement_id, g.requirement_id)).get();
   if (!row || row.status === REMOVED_STATUS) return { ok: false, why: "Its requirement is no longer on the list, so the gate stays off." };
   if (gateOf(db, g.requirement_id)) return stays;

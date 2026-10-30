@@ -18,7 +18,7 @@ export default async function WelcomePage({ params }: PageProps<"/welcome/[token
   // A link cut short when it was copied isn't an expired one, so it says which. Invite tokens are 32 random bytes, base64url.
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
     return (
-      <SignInFrame title="This link isn't complete" lede="Part of it was likely lost when it was copied. Open it again from the invite email.">
+      <SignInFrame title="This link is not complete" lede="Part of it was likely lost when it was copied. Open it again from the invite email.">
         <TextLink href="/sign-in">Go to sign in</TextLink>
       </SignInFrame>
     );
@@ -26,7 +26,7 @@ export default async function WelcomePage({ params }: PageProps<"/welcome/[token
   const who = inviteFor(getDb(), token);
   if (!who) {
     return (
-      <SignInFrame title="This link has expired" lede="It was already used, or it's more than 7 days old. Ask a super admin to send a new one.">
+      <SignInFrame title="This link has expired" lede="It was already used, or it is more than 7 days old. Ask a super admin to send a new one.">
         <TextLink href="/sign-in">Go to sign in</TextLink>
       </SignInFrame>
     );
@@ -37,7 +37,7 @@ export default async function WelcomePage({ params }: PageProps<"/welcome/[token
       title={`Welcome, ${first}`}
       lede={
         <>
-          You&rsquo;ll sign in as <span className="text-foreground">{who.email}</span>. {ROLE_LABEL[who.role]}: {ROLE_HINT[who.role]}.
+          You will sign in as <span className="text-foreground">{who.email}</span>. {ROLE_LABEL[who.role]}: {ROLE_HINT[who.role]}.
         </>
       }
       footer="This link works once. After this, sign in with your email and this password."

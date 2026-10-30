@@ -5,7 +5,7 @@
  * indent per level. A blank line ends a paragraph, and so does a single newline (D-280): TSI's
  * Word styles are paragraph styles, so a line is never a soft return inside a paragraph. Pure and client-safe: the editor, the pages, Word and the checks all read it here.
  * D-276: a line that starts with "# " is a heading, "## " a smaller one (Word's TSI Heading 1
- * and 2); deeper marks read as the smaller one.
+ * and 2); D-334: "### " is TSI Heading 3, and deeper marks read as Heading 3.
  */
 
 import { figureLine, figureOf, withoutFigures } from "@/lib/exhibits/figures";
@@ -30,10 +30,11 @@ export interface FigureBlock {
   type: "figure";
   id: string;
 }
-/** D-276: a heading inside the text, its own line: `# Words` (level 1) or `## Words` (level 2). */
+/** D-276: a heading inside the text, its own line: `# Words` (level 1), `## Words` (level 2) or `### Words` (level 3, D-334). */
+export type HeadingLevel = 1 | 2 | 3;
 export interface HeadingBlock {
   type: "heading";
-  level: 1 | 2;
+  level: HeadingLevel;
   text: string;
 }
 /** D-278: an opening line in TSI Lead, its own line: `[[style:lead]] Words`. */
@@ -70,20 +71,25 @@ const HEADING_LINE = /^(#{1,6})[ \t]+(?!\p{Ll}|\d[\d,.%]*(?:\s+\p{Ll}|\s*$))(\S.
 /**
  * D-276: the paragraph styles the editor's Style menu offers: the stored mark that starts the line,
  * and the Word style each prints in (every proposal template has these; word.ts defines them for the
- * working copy). Body text is a plain paragraph.
+ * working copy). Body text is a plain paragraph. The templates' table of contents lists only Word's
+ * own Heading 1 to 3; the TSI Heading styles have no outline level, so they never show in it.
  */
 export const PARAGRAPH_STYLES = [
   { id: "body", label: "Body text", mark: "", word: "TSIBodyText", wordName: "TSI Body Text" },
   { id: "h1", label: "Heading 1", mark: "# ", word: "TSIHeading1", wordName: "TSI Heading 1" },
   { id: "h2", label: "Heading 2", mark: "## ", word: "TSIHeading2", wordName: "TSI Heading 2" },
+  { id: "h3", label: "Heading 3", mark: "### ", word: "TSIHeading3", wordName: "TSI Heading 3" },
   { id: "lead", label: "Lead", mark: "[[style:lead]] ", word: "TSILead", wordName: "TSI Lead" },
 ] as const;
 export type ParagraphStyleId = (typeof PARAGRAPH_STYLES)[number]["id"];
 /** The Word style a heading level prints in. */
-export const headingStyle = (level: 1 | 2) => PARAGRAPH_STYLES[level];
+export const headingStyle = (level: HeadingLevel) => PARAGRAPH_STYLES[level];
 
 /** D-278: the Lead row of the Style menu. */
-export const leadStyle = PARAGRAPH_STYLES[3];
+export const leadStyle = PARAGRAPH_STYLES[4];
+
+/** A heading level from a count of "#" or a Word Heading number: 1, 2, or 3 for anything deeper. */
+export const headingLevel = (n: number): HeadingLevel => (n <= 1 ? 1 : n === 2 ? 2 : 3);
 const LEAD_LINE = /^\[\[style:lead\]\][ \t]*(\S.*?)[ \t]*$/;
 
 /** D-278: the line as a Lead, or null. */
@@ -153,7 +159,7 @@ function unmarkedLines(md: string): string[] {
 /** D-276: the line as a heading, or null. */
 export function headingOf(line: string): HeadingBlock | null {
   const m = HEADING_LINE.exec(line);
-  return m ? { type: "heading", level: m[1].length === 1 ? 1 : 2, text: m[2] } : null;
+  return m ? { type: "heading", level: headingLevel(m[1].length), text: m[2] } : null;
 }
 
 export function parseInline(text: string, marks: Omit<Span, "text"> = {}): Span[] {
@@ -433,7 +439,7 @@ function leadLine(words: string): string {
 /** D-276: a heading as its stored line, on one line; an empty one is an empty paragraph. */
 function headingLine(level: number, words: string): string {
   const one = words.replace(/\s*\n\s*/g, " ").trim();
-  return one ? `${headingStyle(level === 1 ? 1 : 2).mark}${one}` : "";
+  return one ? `${headingStyle(headingLevel(level)).mark}${one}` : "";
 }
 
 /** A cell's words: its paragraphs (and any list lines pasted into it) one line each. */

@@ -17,7 +17,7 @@ describe("Ask's manual", () => {
     expect(words).toContain("You don't make changes here: no drafting, editing, approving, assigning, sending, exporting or recording.");
     expect(words).toContain("Changes on an RFP's pages are a writer's or a super admin's.");
     // The voice rule itself is the one "yet" left.
-    expect(words.replace(`never say a role can't do something "yet"`, "")).not.toMatch(/\byet\b/);
+    expect(words.replace(`never say a role cannot do something "yet"`, "")).not.toMatch(/\byet\b/);
     expect(words).not.toContain("make the changes your other tools offer");
     expect(manual(openDb(":memory:"), neil, { now: NOW, acts: false })).toBe(words);
   });
@@ -42,9 +42,9 @@ describe("Ask's manual", () => {
   });
 
   // A refusal is the app's sentence, shown to the person; the model says what's next, in the app's voice.
-  it("says the person reads a refusal as it is, and Ask says only what comes next, never 'I can't'", () => {
+  it("says the person reads a refusal as it is, and Ask says only what comes next, never 'I cannot'", () => {
     const words = manual(openDb(":memory:"), neil, { now: NOW, acts: true });
-    expect(words).toContain("When a tool refuses, the person reads the app's sentence under your answer, word for word. Don't repeat it, reword it or say you can't");
+    expect(words).toContain("When a tool refuses, the person reads the app's sentence under your answer, word for word. Don't repeat it, reword it or say you cannot");
     expect(words).toContain('Never write "I can\'t", "I\'m unable" or "I\'m not able to" about a change');
     expect(words).toContain("No em dashes.");
     expect(words).not.toMatch(/—/);

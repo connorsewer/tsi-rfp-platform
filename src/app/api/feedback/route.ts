@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     return typeof v === "string" ? v.slice(0, max) : null;
   };
   const kind = text("kind", 10);
-  if (!kind || !(FEEDBACK_KIND as readonly string[]).includes(kind)) return said("Say whether it's a bug or an idea.", 400);
+  if (!kind || !(FEEDBACK_KIND as readonly string[]).includes(kind)) return said("Say whether it is a bug or an idea.", 400);
   const file = form.get("picture");
   if (file !== null && typeof file === "string") return said("Send the picture as a file.", 400);
   const picture = file && file.size > 0 ? { bytes: Buffer.from(await file.arrayBuffer()), mime: file.type } : null;

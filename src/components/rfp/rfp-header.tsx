@@ -6,7 +6,9 @@ import { wallInput } from "@/lib/rfp/details";
 import { entityForLine, RFP_LINES } from "@/lib/rfp/entity";
 import { ExportMenu } from "./export-menu";
 import { currentStage, STAGES } from "./stages";
-import { RfpMoreMenu, type RfpRemoval } from "./rfp-more-menu";
+import { type HeaderFold, RfpMoreMenu, type RfpRemoval } from "./rfp-more-menu";
+import { HIT_Y } from "@/components/ui/hit-area";
+import { cn } from "@/lib/utils";
 import { Tag } from "@/components/tsi/state-pill";
 import { endedWord } from "./lifecycle-pill";
 import { actorName } from "@/lib/shell/people";
@@ -21,9 +23,9 @@ import { IdentityTag } from "@/components/tsi/identity-tag";
 import { entityHue } from "@/lib/design/identity";
 
 /**
- * WO-UI-04 (shell.md RFP rows), D-198 (DESIGN.md rule 2), D-288 to D-290, D-294. One row at every width: the
- * name, the deadline as relative time in the attention chip, the tier, the entity, the blue "your move" chip,
- * then The RFP, the More menu (How this stage works, who's on it, Edit RFP details, Close) and Export. No facts
+ * WO-UI-04 (shell.md RFP rows), D-198 (DESIGN.md rule 2), D-288 to D-290, D-294, D-332. Two rows at every width: the
+ * name, then the deadline as relative time in the attention chip, the tier, the entity, the blue "your move" chip,
+ * The RFP, the More menu (How this stage works, who's on it, Edit RFP details, Close) and Export. No facts
  * line, no counts and no inline acts: the deal owner and the decision are on the record in The RFP, approvals
  * live on Overview and in Review, and the Assign dialog opens from `?assign=1`.
  */
@@ -100,65 +102,63 @@ export function RfpHeader({
         save: saveRfpDetails,
       }
     : null;
+  const showExport = frame.facts.questions > 0 && (superAdmin || frame.facts.drafted > 0 || STAGES.findIndex((s) => s.key === currentStage(frame.facts)) >= STAGES.findIndex((s) => s.key === "draft"));
+  const fold: HeaderFold = {
+    facts: [rfp.support_tier ? label(rfp.support_tier) : "Tier not assigned", entity !== "TSI" ? label(entity) : null].filter(Boolean).join(" · "),
+    confirmHref: !closed && rfp.submission_deadline && !frame.deadlineConfirmed ? `/rfps/${rfp.rfp_id}/extraction` : null,
+    exportOffer: showExport ? { approved: frame.facts.approved, word: canTakeWord } : null,
+  };
   return (
     // D-294: on every width the frame tucks on scroll. Once the work scrolls the whole header folds away and the
     // top bar's crumb takes the RFP's name (TitleHandoff on a phone, CondenseOnScroll wider); the stage bar stays.
     <div data-tour="rfp-header" className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity,visibility] duration-(--dur-2) ease-out-ui @xl:group-data-condensed/head:invisible @xl:group-data-condensed/head:grid-rows-[0fr] @xl:group-data-condensed/head:opacity-0">
       <div className="flex min-h-0 flex-col overflow-hidden px-4 pt-4 pb-3 @xl:px-rfp @xl:group-data-condensed/head:py-0">
-        {/* D-198 rule 2, revised by D-290: one row and no facts line. The deadline is relative time in the attention chip,
-            with both clocks on hover; the deal owner and the decision are on the record in The RFP. */}
-        <div className="flex min-w-0 items-start gap-x-3 gap-y-1.5 @max-xl:flex-wrap">
-          {/* The name and its chips wrap within their own cluster, so The RFP, More and Export never take a line of their own
-              beside a pane; on a phone they sit on their own line under the name and its chips. */}
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 @max-xl:basis-full">
-            {/* X-13: a long name takes one line beside the chips at @3xl and up, cut mid-word so it fills its room (the full name is the title);
-                it keeps 20rem at least, and where the chips would leave it less the last of them wrap to a second line. Narrower it takes
-                the whole row and the chips wrap under it. D-285: on a phone it is one line, and the top bar takes it over once it scrolls away. */}
-            <h1
-              data-rfp-title
-              className="min-w-0 shrink text-rfp-title font-semibold @max-3xl:basis-full @max-3xl:line-clamp-2 @max-xl:line-clamp-1 @3xl:min-w-[min(100%,20rem)] @3xl:flex-1 @3xl:truncate"
-              title={rfp.rfp_name}
-            >
-              {rfp.rfp_name}
-            </h1>
-            {closed ? (
-              <span className="shrink-0 text-control text-muted-foreground tabular-nums">
-                Closed {frame.closedAt ? `${monthDayYear(frame.closedAt)} · ` : ""}
-                {endedWord(rfp.lifecycle_state!)}
-              </span>
-            ) : rfp.submission_deadline ? (
-              <span className="inline-flex shrink-0 items-center gap-1.5">
-                <DeadlineChip deadline={rfp.submission_deadline} timezone={rfp.submission_timezone} mine={mine} exact={`Due ${exact}`} />
-                {/* D-259: the same fact Fields and the submission checklist state, so the header never reads as settled when they don't.
-                    A link to Fields, where the deadline is confirmed: underlined so it reads as one, muted so it stays a fact. */}
-                {!frame.deadlineConfirmed && (
-                  <a href={`/rfps/${rfp.rfp_id}/extraction`} className="text-meta text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground hover:decoration-solid focus-visible:focus-ring">
-                    not confirmed
-                  </a>
-                )}
-              </span>
-            ) : (
-              <a href={`/rfps/${rfp.rfp_id}/extraction`} className="shrink-0 text-control text-muted-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
-                No deadline yet
-              </a>
-            )}
-            {rfp.support_tier ? (
-              <Tip plain text={tier?.override_flag ? `Assigned by ${actorName(tier.assigned_by, names)}; suggested ${label(tier.recommended_tier).toLowerCase()}` : undefined}><span className="shrink-0">
-                <Tag>{label(rfp.support_tier)}</Tag>
-              </span></Tip>
-            ) : (
-              <span className="shrink-0 text-meta text-muted-foreground">Tier not assigned</span>
-            )}
-            {entity !== "TSI" && (
-              <IdentityTag hue={entityHue(entity)} className="shrink-0">
-                {label(entity)}
-              </IdentityTag>
-            )}
-            {move && <YourMoveChip move={move} />}
-          </div>
-          <span className="ml-auto flex shrink-0 items-center gap-3">
+        {/* D-332: two rows at every width. The name has the first to itself, two lines at most (the full name is its title),
+            and the standing facts and acts share the second: the deadline, tier, line of business and Your next step, then
+            The RFP, More and Export at the right. Where the pane is narrower than @5xl The RFP and Export fold into More; on a phone More
+            moves up beside the name and tier, line of business, The RFP and Export fold into it, so the second row is the
+            deadline and Your next step. An unconfirmed deadline keeps its words and may push Your next step to a line of its own. */}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h1 data-rfp-title className="line-clamp-2 min-w-0 basis-full text-rfp-title font-semibold @max-xl:order-first @max-xl:grow @max-xl:basis-[calc(100%-3.5rem)]" title={rfp.rfp_name}>
+            {rfp.rfp_name}
+          </h1>
+          {closed ? (
+            <span className="shrink-0 text-control text-muted-foreground tabular-nums">
+              Closed {frame.closedAt ? `${monthDayYear(frame.closedAt)} · ` : ""}
+              {endedWord(rfp.lifecycle_state!)}
+            </span>
+          ) : rfp.submission_deadline ? (
+            <span className="inline-flex shrink-0 items-center gap-1.5">
+              <DeadlineChip deadline={rfp.submission_deadline} timezone={rfp.submission_timezone} mine={mine} exact={`Due ${exact}`} />
+              {/* D-259: the same fact Fields and the submission checklist state, so the header never reads as settled when they don't.
+                  A link to Fields, where the deadline is confirmed: underlined so it reads as one, muted so it stays a fact. */}
+              {!frame.deadlineConfirmed && (
+                <a href={`/rfps/${rfp.rfp_id}/extraction`} className={cn(HIT_Y, "text-meta text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground hover:decoration-solid focus-visible:focus-ring")}>
+                  not confirmed
+                </a>
+              )}
+            </span>
+          ) : (
+            <a href={`/rfps/${rfp.rfp_id}/extraction`} className="shrink-0 text-control text-muted-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
+              No deadline yet
+            </a>
+          )}
+          {rfp.support_tier ? (
+            <Tip plain text={tier?.override_flag ? `Assigned by ${actorName(tier.assigned_by, names)}; suggested ${label(tier.recommended_tier).toLowerCase()}` : undefined}><span data-rfp-facts className="shrink-0 @max-xl:hidden">
+              <Tag>{label(rfp.support_tier)}</Tag>
+            </span></Tip>
+          ) : (
+            <span data-rfp-facts className="shrink-0 text-meta text-muted-foreground @max-xl:hidden">Tier not assigned</span>
+          )}
+          {entity !== "TSI" && (
+            <IdentityTag hue={entityHue(entity)} className="shrink-0 @max-xl:hidden">
+              {label(entity)}
+            </IdentityTag>
+          )}
+          {move && <YourMoveChip move={move} />}
+          <span data-rfp-acts className="ml-auto flex shrink-0 items-center gap-3 @max-xl:-order-1 @max-xl:ml-0">
             {/* The CRM record's number and status, the deal owner and the decision live in The RFP. */}
-            {theRfp}
+            {theRfp && <span data-rfp-link className="inline-flex @max-5xl:hidden">{theRfp}</span>}
             <RfpMoreMenu
               rfpId={rfp.rfp_id}
               rfpName={rfp.rfp_name}
@@ -169,11 +169,10 @@ export function RfpHeader({
               details={details}
               assign={canWrite}
               guide={!closed}
+              fold={fold}
             />
             {/* D-178 (Nikki, 8 Oct): one Export from Draft on, whatever page is open and however much is written. D-225: a super admin's at any stage. */}
-            {frame.facts.questions > 0 && (superAdmin || frame.facts.drafted > 0 || STAGES.findIndex((s) => s.key === currentStage(frame.facts)) >= STAGES.findIndex((s) => s.key === "draft")) && (
-              <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} word={canTakeWord} />
-            )}
+            {showExport && <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} word={canTakeWord} className="@max-5xl:hidden" />}
           </span>
         </div>
         {/* `?assign=1` (Who works on it, the More menu, Today, the Your move chip) opens who's on it in place. */}

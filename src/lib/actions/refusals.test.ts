@@ -104,8 +104,8 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   insight_missing: [],
   insight_kept: [{ title: "Requirements, Acme Freight" }],
   ask_file_missing: [],
-  ask_note_words: [{ did: "That note wasn't kept", why: "a note is one line of up to 200 characters" }],
-  ask_note_same: [{ did: "That note wasn't kept", for: "for you", group: "Your notes for Signet" }],
+  ask_note_words: [{ did: "That note was not kept", why: "a note is one line of up to 200 characters" }],
+  ask_note_same: [{ did: "That note was not kept", for: "for you", group: "Your notes for Signet" }],
   ask_notes_full: [{ max: 20, for: "for everyone", group: "Everyone's notes for Signet" }],
   ask_note_missing: [],
   feedback_empty: [],
@@ -113,7 +113,7 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   feedback_picture: [],
   feedback_missing: [],
   feedback_today: [{ max: 30 }],
-  ask_note_outside: [{ did: "That note wasn't kept" }],
+  ask_note_outside: [{ did: "That note was not kept" }],
   insight_not_table: [],
 };
 
@@ -146,7 +146,7 @@ describe("refusals: the copy table", () => {
   });
 
   it("joins the shape into one sentence that ends with a period", () => {
-    expect(sentence(REFUSALS.role_writer())).toBe("That change wasn't made: your role reads this but doesn't change it. A writer or a super admin can make it.");
+    expect(sentence(REFUSALS.role_writer())).toBe("That change was not made: your role reads this but does not change it. A writer or a super admin can make it.");
     expect(note("spend_pool")).toBe("Signet stopped: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy.");
     expect(note("no_answer")).toBe("Signet stopped: it gave no answer. Try again, or ask it in other words.");
     for (const { entry } of entries) expect(sentence(entry)).toMatch(/[.]$/);
@@ -161,9 +161,9 @@ describe("refusals: the copy table", () => {
   it("returns the one refusal shape, with the entry's code", () => {
     const r = refusal("card_not_mine", { owner: "Wyn Okafor" });
     expect(isActionRefusal(r)).toBe(true);
-    expect(r).toMatchObject({ code: "not_allowed", message: "That press didn't count: the card belongs to Wyn Okafor. They can press it." });
+    expect(r).toMatchObject({ code: "not_allowed", message: "That press did not count: the card belongs to Wyn Okafor. They can press it." });
     expect(refusal("input_misfit", { says: "title: Too small" }).message).toBe("title: Too small");
-    expect(refusal("input_misfit").message).toBe("That input doesn't fit this act.");
+    expect(refusal("input_misfit").message).toBe("That input does not fit this act.");
   });
 
   it("reads every request gate's refusal as the one shape, the operator's too", () => {
@@ -176,9 +176,9 @@ describe("refusals: the copy table", () => {
     for (const [state, word] of Object.entries(CLOSED_AS)) {
       const r = closedRefusal(state);
       expect(r.code).toBe("rfp_closed");
-      expect(r.message).toBe(`Nothing on this RFP changes: it's closed (${word}). A super admin can reopen an RFP that was closed by hand, from its details.`);
+      expect(r.message).toBe(`Nothing on this RFP changes: it is closed (${word}). A super admin can reopen an RFP that was closed by hand, from its details.`);
     }
-    expect(closedRefusal(null).message).toBe("Nothing on this RFP changes: it's closed. A super admin can reopen an RFP that was closed by hand, from its details.");
+    expect(closedRefusal(null).message).toBe("Nothing on this RFP changes: it is closed. A super admin can reopen an RFP that was closed by hand, from its details.");
   });
 
   it("names what a card read that moved on, as the app names it", () => {

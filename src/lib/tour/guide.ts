@@ -43,7 +43,7 @@ export const GUIDE_STAGES: GuideStage[] = [
   {
     key: "plan",
     label: "Plan & assign",
-    what: "Settle how much support the bid gets, the plan and timeline, and who owns, leads and writes it. Gaps and required forms and exhibits are laid out here.",
+    what: "Decide how much support the bid gets, the plan and timeline, and who owns, leads and writes it. Gaps and required forms and exhibits are laid out here.",
     who: "The RFP lead and the opportunity owner",
     where: ["Plan"],
     next: "Confirm tier and plan",
@@ -52,7 +52,7 @@ export const GUIDE_STAGES: GuideStage[] = [
   {
     key: "draft",
     label: "Draft",
-    what: "Every question gets an answer drafted from TSI's approved library, citing its sources. Writers edit and approve; what the library can't answer goes to an expert. Proposal puts the whole package in the brand's Word template as you go.",
+    what: "Every question gets an answer drafted from TSI's approved library, citing its sources. Writers edit and approve; what the library cannot answer goes to an expert. Proposal puts the whole package in the brand's Word template as you go.",
     who: "Writers, with experts",
     where: ["Answers", "Library used", "Facts registry", "Proposal"],
     next: "Approve answer",
@@ -61,7 +61,7 @@ export const GUIDE_STAGES: GuideStage[] = [
   {
     key: "review",
     label: "Review",
-    what: "Drafts are signed off, experts confirm what's theirs, the buyer's Q&A and addenda are checked, and one last read covers the whole response.",
+    what: "Drafts are signed off, experts confirm what is theirs, the buyer's Q&A and addenda are checked, and one last read covers the whole response.",
     who: "The RFP lead and experts",
     where: ["To approve", "Expert questions", "Reviewer packets", "Final QA"],
     next: "Sign off final QA",
@@ -97,9 +97,9 @@ export interface GuidePlace {
 export const GUIDE_PLACES: GuidePlace[] = [
   { chapter: "today", label: "Today", why: "Where your day starts: every act waiting on you, across every RFP and the library, with its form right there." },
   { chapter: "library", label: "Library", why: "TSI's approved answers. Drafts come from here, and approved answers from bids flow back in." },
-  { chapter: "people", label: "People", why: "Who owns each subject, and who covers while they're away. Expert questions follow this." },
-  { chapter: "crm", label: "CRM", why: "Every RFP is linked to its CRM record. Dates and outcomes stay in step on their own." },
-  { chapter: "insights", label: "Insights", why: "Win rate, what's due, library health and where work waits, for leaders and the team." },
+  { chapter: "people", label: "People", why: "Who owns each subject, and who covers while they are away. Expert questions follow this." },
+  { chapter: "crm", label: "CRM", why: "Every RFP is linked to its CRM record. Dates and outcomes stay the same in both, with no work from you." },
+  { chapter: "insights", label: "Insights", why: "Win rate, what is due, library health and where work waits, for leaders and the team." },
   { chapter: "admin", label: "Settings", why: "The team and roles, the rules the AI works to, the CRM connection, agents and the system." },
 ];
 

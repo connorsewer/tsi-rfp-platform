@@ -97,7 +97,7 @@ export function WordDesk({ rfpId, mine, sections, all, notes, upload }: { rfpId:
       setDragging(false);
       const file = e.dataTransfer?.files[0];
       if (!file) return;
-      if (!/\.docx$/i.test(file.name)) return setError("That isn't a Word file. Drop the .docx you took out from here.");
+      if (!/\.docx$/i.test(file.name)) return setError("That is not a Word file. Drop the .docx you took out from here.");
       sendRef.current(file);
     };
     window.addEventListener("dragenter", enter);
@@ -164,7 +164,7 @@ export function WordDesk({ rfpId, mine, sections, all, notes, upload }: { rfpId:
                 <Checkbox className="mt-0.5" checked={out} onCheckedChange={(v) => setOut(v === true)} />
                 <span className="flex flex-col">
                   Mark these as being edited by me in Word
-                  <span className="text-meta text-tertiary">The Document says they&rsquo;re in Word with you until you bring the file back. Nobody is locked out.</span>
+                  <span className="text-meta text-tertiary">The Document says they are in Word with you until you bring the file back. Nobody is locked out.</span>
                 </span>
               </label>
             </div>

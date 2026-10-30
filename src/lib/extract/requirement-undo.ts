@@ -33,7 +33,7 @@ const formNamed = (e: WorkflowEventRow, a?: Pick<Form, "name">) => `“${a?.name
 
 const stays = (name: string): Reversal => ({ ok: false, why: `${name} has changed since, so it stays as it is now.` });
 const gone = (name: string): Reversal => ({ ok: false, why: `${name} is no longer on the list, so there is nothing to put back.` });
-const unread = (name: string): Reversal => ({ ok: false, why: `The record doesn't say what ${name} was before, so it stays as it is now.` });
+const unread = (name: string): Reversal => ({ ok: false, why: `The record does not say what ${name} was before, so it stays as it is now.` });
 
 const requirementRow = (db: Db, id: string) => db.select().from(requirements).where(eq(requirements.requirement_id, id)).get();
 const formRow = (db: Db, id: string) => db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, id)).get();
@@ -261,7 +261,7 @@ export function unsplitRow(db: Db, principal: Principal, input: { rfp_id: string
     .all();
   const added = events.find((e) => e.event_type === "requirement.added" && typeof meta(e).split_from === "string");
   const edited = events.find((e) => e.event_type === "requirement.edited" && typeof meta(e).split_into === "string");
-  if (!added || !edited) return { ok: false, message: "There's no split to undo." };
+  if (!added || !edited) return { ok: false, message: "There is no split to undo." };
   const undone = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)
@@ -302,7 +302,7 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
     .all();
   const edited = events.find((e) => e.event_type === "requirement.edited" && Array.isArray(meta(e).joined));
   const removed = events.filter((e) => e.event_type === "requirement.removed" && typeof meta(e).joined_into === "string");
-  if (!edited || !removed.length) return { ok: false, message: "There's no join to undo." };
+  if (!edited || !removed.length) return { ok: false, message: "There is no join to undo." };
   const undone = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)

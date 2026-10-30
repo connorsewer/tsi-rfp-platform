@@ -4,7 +4,6 @@ import { Upload } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { uploadExhibits } from "@/app/rfps/[rfp_id]/exhibits/actions";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { LINK_ALONE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { figureIds, wordParagraphs } from "@/lib/exhibits/figures";
@@ -14,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { useFigureActs, useFigures } from "./answer-figure";
 
 /**
- * D-233: "Put a graphic in the answer", in a written answer's acts row, worded apart from Tie an
+ * D-233: "Put a graphic in the answer", from the More menu of a written answer, worded apart from Tie an
  * exhibit. Pick a picture already on the RFP or upload one, choose the paragraph it goes after (or
  * the end), then Put it in, with the shared toast and Undo.
  */
@@ -22,9 +21,8 @@ import { useFigureActs, useFigures } from "./answer-figure";
 const PICTURES = ".png,.jpg,.jpeg";
 const END = "end";
 
-export function PutAGraphic({ rfpId, requirementId, label, text }: { rfpId: string; requirementId: string; label: string; text: string }) {
+export function PutAGraphic({ rfpId, requirementId, label, text, open, onOpenChange: setOpen }: { rfpId: string; requirementId: string; label: string; text: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const page = useFigures();
-  const [open, setOpen] = useState(false);
   const [pick, setPick] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [after, setAfter] = useState(END);
@@ -53,7 +51,7 @@ export function PutAGraphic({ rfpId, requirementId, label, text }: { rfpId: stri
 
   const putIn = async () => {
     if (!pick && !file) {
-      setError("Pick a graphic first.");
+      setError("Choose a graphic first.");
       return;
     }
     const at = after === END ? null : Number(after);
@@ -79,17 +77,13 @@ export function PutAGraphic({ rfpId, requirementId, label, text }: { rfpId: stri
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
-          reset();
-          setOpen(true);
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) reset();
+          setOpen(next);
         }}
-        className={LINK_ALONE}
       >
-        Put a graphic in
-      </button>
-      <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Put a graphic in {label}&rsquo;s answer</DialogTitle>

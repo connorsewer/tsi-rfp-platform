@@ -44,7 +44,7 @@ export async function readPicture(
     const ok = out.status === "ok" && out.result;
     const row: PictureRead = ok
       ? { sha256: p.sha256, status: "read", description: out.result!.description.trim() || null, words: out.result!.words.trim() || null, ai_run_id: run.ai_run_id, message: null, read_at: now }
-      : { sha256: p.sha256, status: "failed", description: null, words: null, ai_run_id: run.ai_run_id, message: out.failure?.summary ?? "The AI couldn't read the picture.", read_at: now };
+      : { sha256: p.sha256, status: "failed", description: null, words: null, ai_run_id: run.ai_run_id, message: out.failure?.summary ?? "The AI could not read the picture.", read_at: now };
     db.insert(picture_reads).values(row).onConflictDoNothing().run();
     return { status: ok ? "read" : "failed", read: readOf(db, p.sha256), message: row.message ?? undefined };
   } catch (err) {

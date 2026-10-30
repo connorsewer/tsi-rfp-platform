@@ -54,7 +54,7 @@ export function exceptionRows(db: Db, rfp_id: string): ExceptionRow[] {
         basis: `As on ${t.last.rfp_label}${t.last.label ? ` ${t.last.label}` : ""}${t.last.approved_by ? `, approved by ${t.last.approved_by}` : ""}${ended(t.last.outcome)}${times}`,
       };
     }
-    return { ...base, proposed: null, position: "", basis: "TSI hasn't taken a position on this term before" };
+    return { ...base, proposed: null, position: "", basis: "TSI has not taken a position on this term before" };
   });
 }
 

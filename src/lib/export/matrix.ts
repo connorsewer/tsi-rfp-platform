@@ -74,7 +74,7 @@ export function switchMatrix(db: Db, principal: Principal, input: { rfp_id: stri
   const after = input.after_requirement_id === undefined ? rfp.matrix_after_requirement_id : input.after_requirement_id;
   if (after) {
     const h = db.select().from(requirements).where(eq(requirements.requirement_id, after)).get();
-    if (!h || h.rfp_id !== input.rfp_id || h.kind !== "heading") return { ok: false, message: "Pick a heading from this RFP for the matrix to follow." };
+    if (!h || h.rfp_id !== input.rfp_id || h.kind !== "heading") return { ok: false, message: "Choose a heading from this RFP for the matrix to follow." };
   }
   if (rfp.matrix_on === input.on && rfp.matrix_after_requirement_id === after) return { ok: true, message: input.on ? "The matrix is already on." : "The matrix is already off." };
   const at = new Date().toISOString();
@@ -134,7 +134,7 @@ export function setMatrixPrint(db: Db, principal: Principal, input: { rfp_id: st
 export function complyHold(db: Db, requirement_id: string): { yes: string | null; failed: boolean } {
   const g = db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, requirement_id)).get();
   if (!g) return { yes: null, failed: false };
-  if (g.final_disposition === "unresolved") return { yes: "Its gate isn't decided yet, so Comply can't say Yes.", failed: false };
+  if (g.final_disposition === "unresolved") return { yes: "Its gate is not decided yet, so Comply cannot say Yes.", failed: false };
   if (g.final_disposition === "fail") return { yes: "Its gate was decided as not met, so Comply is an exception, with notes that say how.", failed: true };
   return { yes: null, failed: false };
 }
@@ -215,7 +215,7 @@ export function linkMatrixRow(db: Db, principal: Principal, input: { rfp_id: str
   if ("refusal" in r) return { ok: false, message: r.refusal };
   const to = db.select().from(requirements).where(eq(requirements.requirement_id, input.answered_by)).get();
   if (!to || to.rfp_id !== input.rfp_id) return { ok: false, message: "That question is gone. Reload and try again." };
-  if (to.requirement_id === r.requirement_id) return { ok: false, message: "A row can't answer itself. Pick the question or section that answers it." };
+  if (to.requirement_id === r.requirement_id) return { ok: false, message: "A row cannot answer itself. Choose the question or section that answers it." };
   if (to.kind !== "question" && to.kind !== "heading") return { ok: false, message: "Link a question, or a heading such as an exhibit, that answers this row." };
   const ref = refOf(db, input.rfp_id);
   const toRef = to.kind === "heading" ? to.requirement_text : ref(to);
@@ -312,7 +312,7 @@ export function buyerMatrix(db: Db, rfp_id: string): BuyerMatrix {
     const n = notes.get(r.requirement_id);
     const l = links.get(r.requirement_id) ?? [];
     const g = gates.get(r.requirement_id);
-    const hold = g?.final_disposition === "unresolved" ? "Its gate isn't decided yet, so Comply can't say Yes until it is." : g?.final_disposition === "fail" ? "Its gate was decided as not met, so Comply is an exception, with notes that say how." : null;
+    const hold = g?.final_disposition === "unresolved" ? "Its gate is not decided yet, so Comply cannot say Yes until it is." : g?.final_disposition === "fail" ? "Its gate was decided as not met, so Comply is an exception, with notes that say how." : null;
     const place: BuyerMatrixRow["place"] = r.kind === "question" ? "question" : l.length ? "linked" : n ? "notes" : "none";
     rows.push({
       id: r.requirement_id,

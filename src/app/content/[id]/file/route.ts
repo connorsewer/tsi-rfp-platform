@@ -24,7 +24,7 @@ export async function GET(request: Request, ctx: RouteContext<"/content/[id]/fil
   }
   const dir = path.resolve("data", "library");
   const abs = path.join(dir, file.stored);
-  if (!fs.existsSync(abs)) return new Response("The file isn't on this copy of the site yet. Re-run the library import.", { status: 404 });
+  if (!fs.existsSync(abs)) return new Response("The file is not on this copy of the site yet. Re-run the library import.", { status: 404 });
 
   const mime = typeof file.mime === "string" ? file.mime : "application/octet-stream";
   const name = typeof file.name === "string" ? file.name : file.stored;

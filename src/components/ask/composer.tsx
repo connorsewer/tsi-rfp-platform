@@ -180,7 +180,7 @@ export function Composer({
             <span className="shrink-0 text-tertiary">Queued</span>
             <QueueItemContent>{queued.message}</QueueItemContent>
             <QueueItemActions>
-              <QueueItemAction aria-label="Don't send it" onClick={onUnqueue}>
+              <QueueItemAction aria-label="Do not send it" onClick={onUnqueue}>
                 <X aria-hidden className="size-3.5" />
               </QueueItemAction>
             </QueueItemActions>

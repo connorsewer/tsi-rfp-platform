@@ -6,6 +6,7 @@ import { SUBMISSION_ACTIONS } from "@/lib/export/submission-actions";
 import { MATRIX_ACTIONS } from "@/lib/export/matrix-actions";
 import { SECTION_ACTIONS } from "@/lib/write/section-actions";
 import { ANSWER_ACTIONS } from "@/lib/write/answer-actions";
+import { CHECKBOX_ACTIONS } from "@/lib/write/checkbox-actions";
 import { DRAFT_ACTIONS } from "@/lib/draft/draft-actions";
 import { DRAFTING_ACTIONS } from "@/lib/draft/drafting-actions";
 import { OWNER_ACTIONS } from "@/lib/write/owner-actions";
@@ -55,6 +56,7 @@ export const REGISTRY = {
   ...CHANGE_HOME_ACTIONS,
   ...FACT_HOME_ACTIONS,
   ...ANSWER_ACTIONS,
+  ...CHECKBOX_ACTIONS,
   ...DRAFT_ACTIONS,
   ...DRAFTING_ACTIONS,
   ...OWNER_ACTIONS,

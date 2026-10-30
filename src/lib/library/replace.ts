@@ -144,7 +144,7 @@ export function applyReplace(db: Db, input: ReplaceOptions & { items: Array<{ id
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const re = replacePattern(input);
   if (!re) return { ok: false, message: "Type the words to find." };
-  if (!input.items.length) return { ok: false, message: "Pick the entries to change." };
+  if (!input.items.length) return { ok: false, message: "Choose the entries to change." };
   const batch_id = newBatchId();
   const versions = new Map(input.items.map((i) => [i.id, i.version]));
   const summary = input.replace.trim() ? `Replaced “${input.find.trim()}” with “${input.replace.trim()}”` : `Removed “${input.find.trim()}”`;

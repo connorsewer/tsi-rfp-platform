@@ -31,7 +31,7 @@ export function importLine(summary: Pick<ImportSummary, "imported" | "duplicates
   const parts = [
     summary.imported ? `Imported ${n(summary.imported, "email", "emails")} into Intake` : "No email was imported",
     summary.duplicates ? `${n(summary.duplicates, "was", "were")} already there` : null,
-    summary.failed ? `${n(summary.failed, "couldn't", "couldn't")} be read` : null,
+    summary.failed ? `${n(summary.failed, "could not", "could not")} be read` : null,
   ].filter(Boolean);
   return `${parts.join(", ")}.${summary.imported ? " Each is read as it arrives." : ""}`;
 }

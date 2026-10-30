@@ -23,7 +23,7 @@ const TITLE_MAX = 70;
 export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; canWrite: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  if (line.state === "kept") return <p className="mt-1 text-table text-pretty text-muted-foreground">Kept for this RFP only. The library doesn&apos;t take these words.</p>;
+  if (line.state === "kept") return <p className="mt-1 text-table text-pretty text-muted-foreground">Kept for this RFP only. The library does not take these words.</p>;
   const onKeep = () =>
     start(async () => {
       const r = await keep({ candidate_id: line.candidate_id, as: "dismiss", note: KEPT_NOTE });
@@ -41,7 +41,7 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
   if (line.state === "will_add")
     return (
       <p className="mt-1 mb-1.5 text-table text-pretty text-muted-foreground">
-        {line.when === "package_out" ? "When the package goes out, the library adds these words as a new entry." : "The library adds these words as a new entry."} It&apos;s approved on the condition: {line.condition}
+        {line.when === "package_out" ? "When the package goes out, the library adds these words as a new entry." : "The library adds these words as a new entry."} It is approved on the condition: {line.condition}
         {clientLine}{" "}
         {keepButton}
       </p>

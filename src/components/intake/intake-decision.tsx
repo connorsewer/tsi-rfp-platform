@@ -65,18 +65,18 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
         : !issuer.trim()
           ? "Name the issuer"
           : !lob
-            ? "Pick a line of business"
+            ? "Choose a line of business"
             : null
       : adding
         ? !rfp
-          ? "Pick the RFP"
+          ? "Choose the RFP"
           : null
         : routing && !owner
-          ? "Pick who it goes to"
+          ? "Choose who it goes to"
           : routing && owner === NEW_PERSON && !newName.trim()
             ? "Name the person"
           : closing && !reason.trim()
-            ? "Say why it's closed"
+            ? "Say why it is closed"
             : null;
 
   function reset(next: IntakeDecisionItem | null) {
@@ -304,7 +304,7 @@ export function IntakeDecisionFields({
         value={d.reason}
         onChange={d.setReason}
         help={d.converting ? "Goes on the audit trail with the new RFP." : d.closing ? "Required when you close an item. Kept on the record with your name." : undefined}
-        placeholder={d.converting ? "Anything the team should know" : d.closing ? "Why this isn't worth tracking" : "Anything the next person should know"}
+        placeholder={d.converting ? "Anything the team should know" : d.closing ? "Why this is not worth tracking" : "Anything the next person should know"}
       />
     </>
   );

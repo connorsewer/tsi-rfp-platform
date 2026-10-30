@@ -143,7 +143,7 @@ describe("a conversation that touched a practice RFP", () => {
     const s = setup();
     const c = s.open();
     s.turn(c, `/rfps/${s.practice}/plan`);
-    expect(s.share(c)).toMatchObject({ ok: false, message: "That conversation wasn't shared: it read your practice RFP. It stays yours." });
+    expect(s.share(c)).toMatchObject({ ok: false, message: "That conversation was not shared: it read your practice RFP. It stays yours." });
     expect(s.db.select().from(S.ask_conversations).get()?.shared_at).toBeNull();
     expect(s.events("ask.conversation_shared")).toEqual([]);
   });
@@ -296,7 +296,7 @@ describe("the reader's copy", () => {
     expect(sharedRead(s.db, neil, sharedFor(s.db, neil, s.c)!).turns[0].waiting).toBe("Joanna Neal");
   });
 
-  it("drops any part it doesn't name", () => {
+  it("drops any part it does not name", () => {
     expect(sharedPart("user", { type: "data-items", data: { items: [] } } as unknown as Part)).toBeNull();
     expect(sharedPart("assistant", { type: "data-context", data: { path: "/x" } } as unknown as Part)).toBeNull();
     expect(sharedPart("assistant", { type: "reasoning", text: "x" } as unknown as Part)).toBeNull();

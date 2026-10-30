@@ -17,3 +17,18 @@ export function isStaleBuild(error: { name?: string; message?: string } | null |
     /Loading (CSS )?chunk [\w./-]+ failed/.test(message)
   );
 }
+
+/**
+ * The server's answer when a server action's id isn't in its build: the page's code is from the
+ * build before. Next throws on it, which would take the page down to its error boundary; the
+ * page holds the act instead (`src/components/shell/update-notice.tsx`, D-335).
+ */
+export function isMissingAction(response: Pick<Response, "headers">): boolean {
+  return response.headers.get("x-nextjs-action-not-found") === "1";
+}
+
+/** A build id from `/api/build`, or null for anything else (a sign-in page, an error, a proxy's page). */
+export function readBuild(body: unknown): string | null {
+  const build = (body as { build?: unknown } | null)?.build;
+  return typeof build === "string" && /^[\w-]{1,64}$/.test(build) ? build : null;
+}

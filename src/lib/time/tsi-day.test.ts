@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { people, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
-import { dueInLabel } from "@/lib/rfp/dates";
+import { deadlineState } from "@/lib/rfp/deadline-state";
 import { monthDay } from "@/lib/format/date";
 import { setQuestionDue } from "@/lib/review/sme";
 import { isOverdue, smeView } from "@/lib/review/sme-view";
@@ -52,7 +52,7 @@ describe("TSI's day, whatever the server's zone", () => {
       yesterday: daysLeft(endOf("2026-09-24"), LATE),
       // A deadline read as a string, as the RFP header, Today and the portfolio read one. A deadline
       // naming no zone counts on TSI's Eastern clock (D-053), where it is already Sep 25.
-      label: dueInLabel("2026-09-25T13:00:00.000Z", LATE),
+      label: deadlineState("2026-09-25T13:00:00.000Z", null, LATE)?.words,
     }))) {
       expect(r).toEqual({ today: 0, tomorrow: 1, yesterday: -1, label: "Due today" });
     }

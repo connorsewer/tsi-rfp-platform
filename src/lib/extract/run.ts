@@ -122,8 +122,8 @@ export function readNote(r: Pick<DecomposeResult, "status" | "files" | "disagree
   const once = r.files.reduce((n, f) => n + f.read_once, 0);
   const notes = [
     unread ? `${count(unread, "passage")} not read yet; read again to finish` : "",
-    once ? `${count(once, "row")} the second read didn't reach; read again to check` : "",
-    r.files.some((f) => !f.unaccounted && !f.read_once && !f.complete) ? "a file wasn't read whole; Requirements says which" : "",
+    once ? `${count(once, "row")} the second read did not reach; read again to check` : "",
+    r.files.some((f) => !f.unaccounted && !f.read_once && !f.complete) ? "a file was not read whole; Requirements says which" : "",
     r.disagreements ? `${count(r.disagreements, "row")} the two reads disagree on, to confirm` : "",
   ].filter(Boolean);
   return notes.length ? `; ${notes.join("; ")}` : "";
@@ -205,7 +205,7 @@ export async function runExtraction(
       gates: gates.gates_written,
       cost_usd,
     };
-    finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates${readNote(requirementsResult)}${forms?.status === "failed" ? "; the required forms weren't sorted" : ""}`, result });
+    finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates${readNote(requirementsResult)}${forms?.status === "failed" ? "; the required forms were not sorted" : ""}`, result });
     return { ok: true, job_id: job.job_id, metadata, requirements: requirementsResult, gates, forms, cost_usd };
   } catch (err) {
     const plain = plainError(err);

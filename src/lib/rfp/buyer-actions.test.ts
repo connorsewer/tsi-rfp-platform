@@ -50,7 +50,7 @@ function suggested(s: Setup, key = "s1") {
     actor_id: "rfp.suggestBuyerQuestions",
     related_object_type: "rfp_opportunity",
     related_object_id: s.rfp_id,
-    metadata: { suggestions: [{ key, question: "Must the references be carriers?", requirement_id: s.requirement_id, label: "4.2", why: "4.2 doesn't say." }] },
+    metadata: { suggestions: [{ key, question: "Must the references be carriers?", requirement_id: s.requirement_id, label: "4.2", why: "4.2 does not say." }] },
   });
 }
 
@@ -89,7 +89,7 @@ describe("Q&A's acts", () => {
     const s = setup();
     expect(await runAction(act("buyer_question_add"), asAsk, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, question: "  May references be from 2024?  " }, { db: s.db })).toMatchObject({ ok: true });
     expect(s.db.select().from(S.buyer_questions).all()).toMatchObject([{ requirement_id: s.requirement_id, question_text: "May references be from 2024?", status: "draft", asked_by: "joanna.neal" }]);
-    expect(await act("buyer_question_add").preview!({ rfp_id: s.rfp_id, requirement_id: "elsewhere", question: "x?" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "That question isn't on this RFP." });
+    expect(await act("buyer_question_add").preview!({ rfp_id: s.rfp_id, requirement_id: "elsewhere", question: "x?" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "That question is not on this RFP." });
   });
 
   it("keep the whole earlier wording and both times on an edit, so Undo puts the row back exactly", async () => {
@@ -128,10 +128,10 @@ describe("Q&A's acts", () => {
     });
     s.db.update(S.buyer_questions).set({ status: "sent" }).run();
     expect(await sent.preview!({ rfp_id: s.rfp_id, buyer_question_ids: [a.buyer_question_id] }, ctx)).toMatchObject({ ok: false, message: "Those were already sent. Read Q&A again to see where they stand." });
-    expect(await sent.preview!({ rfp_id: s.rfp_id, buyer_question_ids: [] }, ctx)).toMatchObject({ ok: false, message: "Pick the questions you sent." });
+    expect(await sent.preview!({ rfp_id: s.rfp_id, buyer_question_ids: [] }, ctx)).toMatchObject({ ok: false, message: "Choose the questions you sent." });
   });
 
-  it("refuse a question on another RFP as if it weren't there", async () => {
+  it("refuse a question on another RFP as if it were not there", async () => {
     const s = setup();
     await runAction(act("buyer_question_add"), atButton, { rfp_id: s.rfp_id, requirement_id: null, question: "May references be from 2024?" }, { db: s.db });
     const id = s.db.select().from(S.buyer_questions).get()!.buyer_question_id;

@@ -1,10 +1,12 @@
 "use client";
 
+import { TableProperties } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useCanWrite } from "@/components/shell/who-can";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
@@ -45,7 +47,7 @@ export interface MatrixActs {
 
 const COMPLY_WORD: Record<Comply, string> = { yes: "Yes", exception: "Yes, with exception" };
 /** A Yes whose gate later went undecided or failed (D-271): it stays marked until a person sets Comply again. */
-const STALE_WORD = "Yes, but its gate isn't met";
+const STALE_WORD = "Yes, but its gate is not met";
 
 /** One line of a row's state under its requirement: where it's answered, then its notes. */
 function whereLine(r: MatrixRowView): string {
@@ -119,7 +121,7 @@ export function MatrixView({
         </p>
       </div>
       <div className={cn("grid min-w-0 gap-6", open && !phone && "@3xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:grid-cols-[minmax(0,1fr)_22.5rem]")}>
-        <Table stack inset="none" className="min-w-0" norms={normWord ? [{ column: "Comply", usual: normWord, say: `Comply: ${normWord}, except rows that show another word` }] : undefined}>
+        <Table stack inset="none" className="min-w-0" norms={normWord ? [{ column: "Comply", usual: normWord, say: `Comply is ${normWord} unless the row shows a different answer` }] : undefined}>
           <TableHeader>
             <TableRow>
               <TableHead>Requirement</TableHead>
@@ -184,7 +186,7 @@ function GroupRows({ label, rows, openId, onOpen, usualComply, compact }: { labe
               </span>
               <span className={cn("mt-0.5 block text-meta text-muted-foreground", !r.links.length && r.place === "none" && r.print && "text-foreground")}>{whereLine(r)}</span>
               {/* With Comply's column gone (open beside the table, or on a phone), a Comply that isn't the norm reads here. */}
-              {r.print && (r.comply !== "yes" || r.comply_stale) && <span className={cn("block text-meta text-muted-foreground", compact ? "" : "@3xl:hidden")}>Comply · {r.comply_stale ? STALE_WORD : r.comply ? COMPLY_WORD[r.comply] : "not set"}</span>}
+              {r.print && ((r.comply ?? "unset") !== usualComply || r.comply_stale) && <span className={cn("block text-meta text-muted-foreground", compact ? "" : "@3xl:hidden")}>Comply · {r.comply_stale ? STALE_WORD : r.comply ? COMPLY_WORD[r.comply] : "not set"}</span>}
             </button>
           </TableCell>
           <TableCell hide="3xl" className={cn("align-top", compact && "@max-7xl:hidden")}>
@@ -227,17 +229,22 @@ function Switch({ rfpId, on, after, places, acts, canWrite }: { rfpId: string; o
   const { pending, run } = useAct();
   const [moving, setMoving] = useState(false);
   const END = "__end";
+  // D-332: rule 10's one sentence and one act, the act under the sentence at every width.
   if (!on)
     return (
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-divider pb-4">
-        <p className="min-w-0 flex-1 text-table text-pretty">
-          <span className="font-semibold">The response has no compliance matrix.</span> <span className="text-muted-foreground">Most RFPs don&apos;t need one. Include it when the buyer asks for one or the scope is long.</span>
-        </p>
-        {canWrite && (
-          <Button variant="outline" disabled={pending} onClick={() => run(() => acts.switchOn(rfpId, true))}>
-            Include a compliance matrix
-          </Button>
-        )}
+      <div className="border-b border-divider pb-4">
+        <EmptyState
+          icon={TableProperties}
+          title="The response has no compliance matrix."
+          body="Include it only when the buyer asks for one."
+          action={
+            canWrite ? (
+              <Button variant="outline" disabled={pending} onClick={() => run(() => acts.switchOn(rfpId, true))}>
+                Include a compliance matrix
+              </Button>
+            ) : undefined
+          }
+        />
       </div>
     );
   return (
@@ -320,7 +327,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
 
       <section className="flex flex-col gap-2" aria-label="Where answered">
         <h3 className={LABEL}>Where answered</h3>
-        {r.kind === "question" && !r.links.length && <p className="text-table text-muted-foreground">It&apos;s a question in the response, so it answers itself.</p>}
+        {r.kind === "question" && !r.links.length && <p className="text-table text-muted-foreground">It is a question in the response, so it answers itself.</p>}
         {r.kind === "instruction" && !r.links.length && !r.suggested.length && <p className="text-table text-muted-foreground">No question asks this yet. Link one, or say how TSI meets it in notes.</p>}
         {r.links.map((l) => (
           <div key={l.link_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table">
@@ -348,8 +355,8 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
         {canWrite &&
           (picking ? (
             <div className="flex flex-wrap items-center gap-2">
-              <ChoiceSelect aria-label="Question or heading that answers this row" value={pick} onValueChange={setPick} options={answerers.filter((a) => a.value !== r.id)} placeholder="Pick a question or heading" className="min-w-0 flex-1 basis-56" />
-              <Button variant="outline" size="sm" disabled={pending} onClick={() => (pick ? run(() => acts.link(rfpId, r.id, pick), () => setPicking(false)) : toast.error("Pick the question or heading that answers this row."))}>
+              <ChoiceSelect aria-label="Question or heading that answers this row" value={pick} onValueChange={setPick} options={answerers.filter((a) => a.value !== r.id)} placeholder="Choose a question or heading" className="min-w-0 flex-1 basis-56" />
+              <Button variant="outline" size="sm" disabled={pending} onClick={() => (pick ? run(() => acts.link(rfpId, r.id, pick), () => setPicking(false)) : toast.error("Choose the question or heading that answers this row."))}>
                 Link
               </Button>
               <Button variant="ghost" size="sm" onClick={() => setPicking(false)}>

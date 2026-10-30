@@ -153,11 +153,11 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
                 <DialogDescription>
                   {email ? (
                     <>
-                      They&rsquo;ll sign in as {email}. You get a link to send them; it works once, for 7 days.
+                      They will sign in as {email}. You get a link to send them; it works once, for 7 days.
                       {account?.state === "active" && " Their current password stops working."}
                     </>
                   ) : (
-                    "Add the email they'll sign in with. You get a link to send them; it works once, for 7 days."
+                    "Add the email they will sign in with. You get a link to send them; it works once, for 7 days."
                   )}
                 </DialogDescription>
               </DialogHeader>
@@ -189,7 +189,7 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
               Make {name} {nextRole ? (nextRole === "super_admin" ? "a super admin" : `a ${labelOf(nextRole).toLowerCase()}`) : ""}?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {account ? `They're ${account.role === "super_admin" ? "a super admin" : `a ${labelOf(account.role).toLowerCase()}`} now. ` : ""}
+              {account ? `They are ${account.role === "super_admin" ? "a super admin" : `a ${labelOf(account.role).toLowerCase()}`} now. ` : ""}
               {nextRole ? `${ROLES.find((r) => r.value === nextRole)?.hint}. ` : ""}It applies on their next page.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -207,7 +207,7 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Sign {name} out everywhere?</AlertDialogTitle>
-            <AlertDialogDescription>They&rsquo;re signed out in every browser they&rsquo;ve used. They can sign in again with their password.</AlertDialogDescription>
+            <AlertDialogDescription>They are signed out in every browser they have used. They can sign in again with their password.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep them signed in</AlertDialogCancel>
@@ -222,7 +222,7 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Turn off sign-in for {name}?</AlertDialogTitle>
-            <AlertDialogDescription>They&rsquo;re signed out everywhere and can&rsquo;t sign in again until someone invites them. Everything they did stays under their name.</AlertDialogDescription>
+            <AlertDialogDescription>They are signed out everywhere and cannot sign in again until someone invites them. Everything they did stays under their name.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it on</AlertDialogCancel>
@@ -241,13 +241,13 @@ export function LinkReady({ name, link, onDone }: { name: string; link: string; 
   const copy = () =>
     void navigator.clipboard.writeText(link).then(
       () => setCopied(true),
-      () => toast.error("Couldn't copy. Select the link and copy it by hand."),
+      () => toast.error("Could not copy. Select the link and copy it by hand."),
     );
   return (
     <div className="grid gap-4">
       <DialogHeader>
         <DialogTitle>Send this link to {name}</DialogTitle>
-        <DialogDescription>It&rsquo;s shown only now. It lets them set a password once, within 7 days. Send it by Teams or email yourself.</DialogDescription>
+        <DialogDescription>It is shown only now. It lets them set a password once, within 7 days. Send it by Teams or email yourself.</DialogDescription>
       </DialogHeader>
       <div className="flex items-center gap-2">
         <Input readOnly value={link} aria-label="Sign-in link" onFocus={(e) => e.currentTarget.select()} className="font-mono text-meta" />

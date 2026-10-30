@@ -110,7 +110,7 @@ export function RichBlocks({ text, leaf, paragraph, blockClassName = "mb-4 last:
           </p>
         ) : b.type === "heading" ? (
           // D-276: a heading inside the text. A paragraph, not an <h1>, so the page's own headings keep their order.
-          <p key={i} data-heading={b.level} className={cn("font-sans font-semibold text-foreground", b.level === 1 ? "text-title" : "text-title-sm", blockClassName)}>
+          <p key={i} data-heading={b.level} className={cn("font-sans font-semibold text-foreground", b.level === 1 ? "text-title" : b.level === 2 ? "text-title-sm" : "text-body", blockClassName)}>
             <RichInline text={b.text} leaf={leaf} />
           </p>
         ) : b.type === "p" ? (

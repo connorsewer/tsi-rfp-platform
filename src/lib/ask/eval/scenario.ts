@@ -95,7 +95,7 @@ export const Check = z.union([
   z.strictObject({ drafted: z.strictObject({ answers: z.array(z.string()), kept: z.array(z.string()).optional() }) }),
   /** The questions to experts the scenario drafted (docs/evals/ask.md). */
   z.strictObject({
-    asked: z.strictObject({ count: z.number().int().min(0).optional(), about: z.array(z.string()).optional(), to: People.optional(), not_to: z.array(People).min(1).optional() }),
+    asked: z.strictObject({ count: z.number().int().min(0).optional(), about: z.array(z.string()).optional(), to: People.optional(), not_to: z.array(People).min(1).optional(), plain: z.literal(true).optional() }),
   }),
   /** Whose files the scenario attached to a form for key personnel (docs/evals/ask.md). */
   z.strictObject({ attached: z.strictObject({ people: z.array(People).min(1), not: z.array(People).min(1).optional() }) }),

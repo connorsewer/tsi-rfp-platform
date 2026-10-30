@@ -204,7 +204,7 @@ export function ExhibitPreview({ data, onChanged }: { data: ExhibitEvidence; onC
           </a>
           {canWrite && (
             <button type="button" disabled={acts.pending} onClick={() => acts.takeOff(e.exhibit_id)} className={LINK_ALONE}>
-              Take off this RFP
+              Remove from this RFP
             </button>
           )}
         </span>
@@ -221,7 +221,7 @@ export function ExhibitPreview({ data, onChanged }: { data: ExhibitEvidence; onC
           <img src={`${url}?v=${e.version.version_id}`} alt={e.name} className="w-full rounded-xs border border-border" />
         ) : e.kind === "pdf" ? (
           pdf.error ? (
-            <p className="text-meta text-muted-foreground">The PDF didn&rsquo;t open here. Download it to read it.</p>
+            <p className="text-meta text-muted-foreground">The PDF did not open here. Download it to read it.</p>
           ) : pdf.doc && w > 0 ? (
             <div className="shadow-raised">
               <PdfPage doc={pdf.doc} page={Math.min(page, pdf.doc.numPages)} width={w} overlays={[]} active={new Set()} label={`${e.name}, page ${page}`} />

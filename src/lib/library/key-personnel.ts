@@ -152,14 +152,14 @@ export function attachKeyPersonnel(
   if (!a || a.rfp_id !== input.rfp_id) return { ok: false, message: "That artifact is gone. Reload and try again." };
   if (!input.actor_id) return { ok: false, message: "Choosing the team needs a named person." };
   const kind = personnelKind(a.name);
-  if (!kind) return { ok: false, message: `${a.name} doesn't ask for resumes or bios.` };
+  if (!kind) return { ok: false, message: `${a.name} does not ask for resumes or bios.` };
   const ids = [...new Set(input.content_item_ids)];
-  if (!ids.length) return { ok: false, message: "Pick at least one person." };
+  if (!ids.length) return { ok: false, message: "Choose at least one person." };
   const allowed = new Map(currentFiles(db, kind).map((d) => [d.content_item_id, d] as const));
   const bad = ids.find((id) => !allowed.has(id));
   if (bad) {
     const title = db.select({ title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, bad)).get()?.title ?? "That file";
-    return { ok: false, message: `${title} isn't a current ${kind} of someone at TSI. Reload and pick again.` };
+    return { ok: false, message: `${title} is not a current ${kind} of someone at TSI. Reload and pick again.` };
   }
   const files = ids.map((id) => allowed.get(id)!);
   const after: ProvidedState = { provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: now.toISOString() };

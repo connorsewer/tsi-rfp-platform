@@ -78,6 +78,7 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["exhibit_ties", "tied_by"],
   ["exhibit_ties", "untied_by"],
   ["exhibit_versions", "added_by"],
+  ["expert_file_reads", "uploaded_by"],
   ["word_pictures", "decided_by"],
   ["extracted_fields", "confirmed_by"],
   ["fact_requests", "requested_by"],
@@ -145,7 +146,7 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
 export const NOT_ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: string, why: string]> = [
   ["content_embeddings", "owner_id", "the content row an embedding belongs to"],
   ["domain_owners", "domain_owner_id", "the row's own id"],
-  ["workflow_events", "actor_id", "rewritten on its own, so each row it changes is listed on the erasure"],
+  ["workflow_events", "actor_id", "rewritten separately, so each row it changes is listed on the erasure"],
 ];
 
 /** Text the app kept that may carry a name, email, phone or actor id, outside Ask (store.ts) and events. */
@@ -204,7 +205,7 @@ export function eraseBlockers(db: Db, person_id: string, now: Date = new Date())
   const ids = actor ? [person_id, actor] : [person_id];
   const out: EraseBlocker[] = [];
 
-  if (lastSuperAdmin(db, person_id)) out.push({ text: "They're the only super admin who can sign in. Make someone else a super admin first.", href: null });
+  if (lastSuperAdmin(db, person_id)) out.push({ text: "They are the only super admin who can sign in. Make someone else a super admin first.", href: null });
 
   const rfps = db
     .select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name, lead: rfp_opportunities.rfp_lead_id, owner: rfp_opportunities.opportunity_owner_id, writers: rfp_opportunities.proposal_writer_ids })
@@ -306,11 +307,11 @@ export function erasePerson(
 ): EraseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
-  if (!p) return { ok: false, message: "That person isn't in the roster." };
-  if (isErased(p)) return { ok: false, message: "They're already erased." };
+  if (!p) return { ok: false, message: "That person is not in the roster." };
+  if (isErased(p)) return { ok: false, message: "They are already erased." };
   if (input.confirm.trim().toLowerCase() !== p.name.trim().toLowerCase()) return { ok: false, message: `Type ${p.name} exactly as it shows to confirm.` };
   const account = db.select().from(accounts).where(eq(accounts.person_id, p.person_id)).get() ?? null;
-  if (account?.actor_id === input.actor_id) return { ok: false, message: "You can't erase yourself. Ask another super admin." };
+  if (account?.actor_id === input.actor_id) return { ok: false, message: "You cannot erase yourself. Ask another super admin." };
 
   const blockers = eraseBlockers(db, p.person_id, now);
   if (blockers.length) return { ok: false, message: `${p.name} still has open work. Hand it over first.`, blockers };
@@ -322,7 +323,7 @@ export function erasePerson(
       .from(workflow_events)
       .where(and(eq(workflow_events.actor_id, account.actor_id), ne(workflow_events.actor_type, "user")))
       .get()?.n;
-    if (shared) return { ok: false, message: `Their sign-in id, ${account.actor_id}, is also one the app records its own work under, so it can't be erased here.` };
+    if (shared) return { ok: false, message: `Their sign-in id, ${account.actor_id}, is also one the app records its own work under, so it cannot be erased here.` };
   }
 
   // Resumes and bios about them are personal data, not TSI's content: they go, with their versions,

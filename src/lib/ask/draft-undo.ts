@@ -42,7 +42,7 @@ const EXPORTS = or(like(workflow_events.event_type, "export.%"), eq(workflow_eve
 /** Why the draft stays, or null when it is exactly what the drafter left and nothing has happened to it since. */
 function touched(db: Db, e: WorkflowEventRow, row: typeof response_items.$inferSelect, m: Drafted): string | null {
   const requirement_id = row.requirement_id;
-  if (typeof m.text_sha256 !== "string") return "It can't be checked against what was drafted, so it stays.";
+  if (typeof m.text_sha256 !== "string") return "It cannot be checked against what was drafted, so it stays.";
   const newest = db.select({ v: max(response_items.version) }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).get()?.v;
   if (row.version !== newest || row.version !== m.version) return "A newer version was saved since, so it stays.";
   if (sha256Hex(row.response_text) !== m.text_sha256) return "Its words changed since, so it stays.";
@@ -93,7 +93,7 @@ function ownSources(db: Db, row: typeof response_items.$inferSelect, m: Drafted)
 export const withdrawDraft: Reverser = (db, e, by) => {
   const m = (e.metadata ?? {}) as Drafted;
   const row = e.related_object_id ? db.select().from(response_items).where(eq(response_items.response_item_id, e.related_object_id)).get() : undefined;
-  if (!row) return stays("It isn't there any more.");
+  if (!row) return stays("It is not there any more.");
   const why = touched(db, e, row, m);
   if (why) return stays(why);
 

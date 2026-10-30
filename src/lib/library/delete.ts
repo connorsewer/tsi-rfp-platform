@@ -38,7 +38,7 @@ const ONE: Record<string, string> = {
   "earlier versions": "earlier version",
   "trust decisions": "trust decision",
   "open review links": "open review link",
-  "required forms it was attached to (they'll need a file again)": "required form it was attached to (it will need a file again)",
+  "required forms it was attached to (they will need a file again)": "required form it was attached to (it will need a file again)",
 };
 
 function foldedInto(db: Db, id: string) {
@@ -70,7 +70,7 @@ export function contentDeletePreview(db: Db, content_item_id: string): ContentDe
       count: n(sql`select count(*) as n from review_requests where target_type = 'content_item' and status = 'open' and target_id in (${list})`),
     },
     {
-      label: "required forms it was attached to (they'll need a file again)",
+      label: "required forms it was attached to (they will need a file again)",
       count: n(sql`select count(*) as n from required_artifacts where content_item_id in (${list})`),
     },
   ]

@@ -18,7 +18,7 @@ export async function previewCrmCreateAction(rfp_id: string): Promise<Result<Crm
 export async function crmAccountContactsAction(account_id: string): Promise<Result<CrmPick[]>> {
   const gate = await writer();
   if (!gate.ok) return { ok: false, message: gate.message };
-  if (!/^\d{5,25}$/.test(account_id)) return { ok: false, message: "That isn't a CRM account." };
+  if (!/^\d{5,25}$/.test(account_id)) return { ok: false, message: "That is not a CRM account." };
   return crmAccountContacts(crm(), account_id);
 }
 

@@ -1,0 +1,79 @@
+{
+ "key": "98a0f67c4293cdbc4dce365c15eec28e",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_049ef19316d79ddd006ae40cfa515887d1b80aa411719223e6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049ef19316d79ddd006ae40cfa515887d1b80aa411719223e6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_049ef19316d79ddd006ae40cfa515887d1b80aa411719223e6",
+   "delta": "Press **Draft all** to start one run for the five questions without drafts. The estimated cost is $0.20, within your remaining weekly AI allowance of $19.64. Nothing has been drafted yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_049ef19316d79ddd006ae40cfa515887d1b80aa411719223e6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049ef19316d79ddd006ae40cfa515887d1b80aa411719223e6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11449,
+     "noCache": 3,
+     "cacheRead": 11272,
+     "cacheWrite": 174
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11449,
+     "input_tokens_details": {
+      "cache_write_tokens": 174,
+      "cached_tokens": 11272
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11530
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_049ef19316d79ddd006ae40cf9a52087d1ac9c8bf3732467c7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

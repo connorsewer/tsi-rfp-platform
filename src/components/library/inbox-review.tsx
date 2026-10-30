@@ -120,7 +120,7 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
         <div className="flex flex-col gap-1.5 rounded-sm bg-surface-hover px-3 py-2 text-table">
           {/* Plain words, and one style for every claim that holds the answer back. */}
           <p>
-            {c.flags.length === 1 ? "One claim" : `${c.flags.length} claims`} in this answer can&rsquo;t go into the library. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} first:
+            {c.flags.length === 1 ? "One claim" : `${c.flags.length} claims`} in this answer cannot go into the library. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} first:
           </p>
           <ul className="@container flex flex-col gap-1.5">
             {c.flags.map((f, i) => (
@@ -280,7 +280,7 @@ export function DismissWhy({
             onChange={(e) => setOther(e.target.value)}
             className="h-control w-56 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground focus-visible:focus-ring"
           />
-          <SubmitButton missing={other.trim() ? null : "Say why it's rejected."} pending={pendingOn(other.trim())} keys={null} primary={false} variant="outline" className="h-7 px-2.5">
+          <SubmitButton missing={other.trim() ? null : "Say why it is rejected."} pending={pendingOn(other.trim())} keys={null} primary={false} variant="outline" className="h-7 px-2.5">
             Reject
           </SubmitButton>
         </form>

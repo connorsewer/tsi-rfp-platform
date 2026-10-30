@@ -57,15 +57,15 @@ interface Words {
 }
 const WORDS: Record<string, Words> = {
   "intake.triage_accept": { name: "How confident Signet must be to label an Intake notice", effect: "Below this, the notice keeps no label and a person reads it.", stricter: "higher" },
-  "decision.loss_theme_accept": { name: "How confident Signet must be to file a loss under a theme", effect: "Below this, the loss isn't counted under any theme on Insights.", stricter: "higher" },
-  "decision.gate_judge_accept": { name: "How confident Signet must be to judge a must-have requirement", effect: "Below this, the requirement is left for the person assessing the bid.", stricter: "higher" },
+  "decision.loss_theme_accept": { name: "How confident Signet must be to file a loss under a theme", effect: "Below this, the loss is not counted under any theme on Insights.", stricter: "higher" },
+  "decision.gate_judge_accept": { name: "How confident Signet must be to judge a gate", effect: "Below this, the requirement is left for the person assessing the bid.", stricter: "higher" },
   "decision.field_copy_accept": { name: "How confident Signet must be to fill an RFP field from its files", effect: "Below this, the field waits for a person to confirm it.", stricter: "higher" },
-  "decision.reference_file_accept": { name: "How confident Signet must be that a file is reference only", effect: "At or above this, the file isn't read for questions and requirements.", stricter: "higher" },
+  "decision.reference_file_accept": { name: "How confident Signet must be that a file is reference only", effect: "At or above this, the file is not read for questions and requirements.", stricter: "higher" },
   "decision.contract_position_accept": { name: "How confident Signet must be to label TSI's stance on a contract term", effect: "Below this, the keyword guess stands. Legal still decides.", stricter: "higher" },
   "decision.decision_sla_hours": { name: "Time to make a bid decision", effect: "A bid decision is due this many hours after its decision package is made." },
   "decision.pre_decision_effort_cap_hours": { name: "Hours of work allowed before a bid decision", effect: "The most time the team spends on an RFP before anyone decides to bid." },
   "decision.pre_decision_permitted_task_types": { name: "Work that may start before a bid decision", effect: "Only these kinds of work run before the decision." },
-  "decision.pre_decision_prohibited_task_types": { name: "Work that waits for a bid decision", effect: "These kinds of work can't start until someone decides to bid." },
+  "decision.pre_decision_prohibited_task_types": { name: "Work that waits for a bid decision", effect: "These kinds of work cannot start until someone decides to bid." },
   "decision.dimension_weights": { name: "How much each factor counts in the bid score", effect: "Changes the score Triage shows for each RFP. People still decide." },
   "decision.outcome_read_accept": { name: "How confident Signet must be to fill in a result from notes", effect: "Below this, the outcome form stays empty for a person to fill.", stricter: "higher" },
   "tiers.white_glove_min_annual_value_usd": { name: "Yearly value that makes a bid white glove", effect: "RFPs worth at least this a year are recommended for the white-glove tier." },
@@ -82,9 +82,9 @@ const WORDS: Record<string, Words> = {
   "drafting.reworded_accept": { name: "How confident Signet must be that two questions ask the same thing", effect: "At or above this, the two questions share one answer.", stricter: "higher" },
   "drafting.addendum_change_accept": { name: "How confident Signet must be that an addendum changes an answer", effect: "At or above this, the answer is flagged for a look. Nothing is blocked.", stricter: "lower" },
   "drafting.promise_red_below": { name: "When an unsupported commitment shows red", effect: "A commitment Signet reads below this shows red instead of amber.", stricter: "higher" },
-  "drafting.autopilot_cap_usd": { name: "First-draft spend per RFP", effect: "Once the plan is approved, Signet drafts the questions the Library covers on its own, up to this estimate." },
+  "drafting.autopilot_cap_usd": { name: "First-draft spend per RFP", effect: "Once the plan is approved, Signet drafts the questions the Library covers, with no work from you, up to this estimate." },
   "drafting.placement_accept": { name: "How confident Signet must be where an instruction is met", effect: "Below this, the suggested place is dropped from the compliance list.", stricter: "higher" },
-  "drafting.addendum_answer_accept": { name: "How confident Signet must be that an addendum answers TSI's question", effect: "Below this, the buyer's answer isn't linked to the question TSI asked.", stricter: "higher" },
+  "drafting.addendum_answer_accept": { name: "How confident Signet must be that an addendum answers TSI's question", effect: "Below this, the buyer's answer is not linked to the question TSI asked.", stricter: "higher" },
   "governance.number_pick_confidence_min": { name: "How confident Signet must be which fact a number states", effect: "Below this, a number that looks wrong shows amber, not red.", stricter: "lower" },
   "governance.number_check_mode": { name: "What happens to a number that looks wrong", effect: "Flag marks the number for a person to check." },
   "governance.blocked_certification_claims": { name: "Certifications an answer may never claim", effect: "An answer that claims one of these is flagged red for Compliance." },
@@ -92,8 +92,8 @@ const WORDS: Record<string, Words> = {
   "sme.reply_contradicts_accept": { name: "How confident Signet must be that an expert's reply disagrees with the answer", effect: "At or above this, the expert panel asks for the answer to be revised. Nothing is blocked.", stricter: "lower" },
   "sme.subject_judge_accept": { name: "How confident Signet must be to send a question to an expert", effect: "Below this, the question stays unassigned for a person to route.", stricter: "higher" },
   "sme.review_subject_accept": { name: "How confident Signet must be whose subject a drafted answer is", effect: "Below this, no subject owner is named to check the answer.", stricter: "higher" },
-  "sme.default_question_due_days": { name: "Time an expert has to answer", effect: "An expert question is due this many days after it's sent. No reply is never an approval." },
-  "sme.review_link_expiry_days": { name: "How long a review link works", effect: "An expert's review link stops working this many days after it's sent." },
+  "sme.default_question_due_days": { name: "Time an expert has to answer", effect: "An expert question is due this many days after it is sent. No reply is never an approval." },
+  "sme.review_link_expiry_days": { name: "How long a review link works", effect: "An expert's review link stops working this many days after it is sent." },
   "library.review_cadence_months": { name: "How often an entry comes up for a recheck", effect: "After this many months, an entry shows on Today for its owner to confirm." },
   "library.review_due_window_days": { name: "Notice before a recheck is due", effect: "Entries due within this many days are gathered into one item on Today." },
   "library.bulk_approve_max": { name: "Most entries approved at once", effect: "One bulk approval covers up to this many entries. Each still gets its own record." },
@@ -111,16 +111,16 @@ const WORDS: Record<string, Words> = {
   "spend.super_admin_usd": { name: "AI allowance a super admin a day", effect: "A super admin's AI work is paused for the day once they reach this." },
   "spend.viewer_ask_usd": { name: "Ask allowance a viewer a week", effect: "A viewer's Ask is paused for the week once they reach this." },
   "spend.system_reserve_share": { name: "Share of the pool kept for background work", effect: "Reading files, Intake, the portal watch and CRM sync keep running when people have used the rest." },
-  "spend.jev_daily_calls": { name: "Jev checks a day", effect: "Once Signet has run this many in a day, further checks wait for the next day." },
-  "spend.jev_live_reserve": { name: "Share of Jev checks kept for open RFPs", effect: "Library work can't use this share, so drafting and RFP checks always have room." },
-  "spend.jev_model": { name: "Jev version", effect: "Every confidence level here was set on this version. It changes in code, after they are checked again." },
+  "spend.jev_daily_calls": { name: "fact checks a day", effect: "Once Signet has run this many in a day, further checks wait for the next day." },
+  "spend.jev_live_reserve": { name: "Share of fact checks kept for open RFPs", effect: "Library work cannot use this share, so drafting and RFP checks always have room." },
+  "spend.jev_model": { name: "Fact checker version", effect: "Every confidence level here was set on this version. It changes in code, after they are checked again." },
   "ask.turn_pause_usd": { name: "Cost at which an Ask reply pauses", effect: "A running Ask reply stops at this cost and asks whether to go on." },
   "export.ai_unedited_line": { name: "Sentence under an unchanged AI answer", effect: "Added under each approved, AI-drafted answer whose words nobody changed, in the Word export." },
   "retention.sessions_days": { name: "Keep ended sessions", effect: "Signed-out and expired browser sessions are deleted this many days after they end. They hold no work." },
   "retention.review_links_days": { name: "Keep unanswered review links", effect: "Review links nobody answered are deleted this many days after they expire. An answered link stays." },
   "retention.jobs_days": { name: "Keep finished background runs", effect: "Finished background runs are deleted this many days after they end. What they saved stays." },
   "retention.ai_output_days": { name: "Keep AI output text", effect: "The text a model returned is deleted this many days after the call. Who ran it, when and the cost stay." },
-  "retention.export_files_days": { name: "Keep export files", effect: "Exported Word and spreadsheet files are deleted this many days after they're made. Exporting again makes a fresh one." },
+  "retention.export_files_days": { name: "Keep export files", effect: "Exported Word and spreadsheet files are deleted this many days after they are made. Exporting again makes a fresh one." },
   "retention.closed_rfp_text_days": { name: "Keep a closed RFP's file text", effect: "The text read out of a closed RFP's files is deleted this many days after it closes. The files stay." },
 };
 
@@ -209,7 +209,7 @@ const USED_ON_HREF: Record<string, string> = {
 
 const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };
 /** Choice values read as what they do. */
-const CHOICE_WORDS: Record<string, string> = { package_out: "When the package goes out", approved: "As soon as it's approved" };
+const CHOICE_WORDS: Record<string, string> = { package_out: "When the package goes out", approved: "As soon as it is approved" };
 
 const words = (s: string) => {
   const w = s.replace(/_/g, " ");

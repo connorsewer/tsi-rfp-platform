@@ -1,8 +1,9 @@
 import { ClockAlert } from "lucide-react";
 import type { BidLoad, FunctionReply, FunctionWork, TeamInsights, WorkKind } from "@/lib/insights/team";
 import { count } from "@/lib/format/count";
+import type { Period } from "@/lib/insights/filter-words";
 import { cn } from "@/lib/utils";
-import { BarList, BarRow, ChartCard, Key, Tile, Tiles } from "./parts";
+import { BarList, BarRow, ChartCard, Key, opener, Tile, Tiles, type Opener } from "./parts";
 
 /**
  * Insights › Team. What is waiting on each function, and how fast each answers. Grouped by
@@ -20,7 +21,11 @@ const KIND_WORDS: Record<WorkKind, [string, string]> = {
 
 const days = (n: number) => count(n, "day");
 
-export function TeamView({ data: d }: { data: TeamInsights }) {
+/** What "submitted" spans on Bids by analyst: the card's own 12 months on All time, else the period (D-327). */
+const SENT_SPAN: Record<Period, string> = { all: "in the last 12 months", "12m": "in the last 12 months", quarter: "this quarter" };
+
+export function TeamView({ data: d, period = "all", open }: { data: TeamInsights; /** D-327: the filter row's Period. */ period?: Period; /** D-327 part c: rows open the panel of what they count. */ open?: Opener }) {
+  const asOfToday = period !== "all" ? "As of today. " : "";
   return (
     <div className="flex flex-col gap-10">
       <Tiles>
@@ -33,10 +38,10 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
             ) : d.overdue_tasks > 0 ? (
               <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                 <ClockAlert aria-hidden className="size-3" />
-                {d.overdue_tasks} past due
+                {d.overdue_tasks} late
               </span>
             ) : (
-              "None past due"
+              "None late"
             )
           }
         />
@@ -46,41 +51,43 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
           value={d.reply_median_days}
           unit={d.reply_median_days === 1 ? "day" : "days"}
           sub={d.answered ? `Median of ${count(d.answered, "answer")}` : "Measured once an expert answers"}
+          more={[period !== "all" && "By date answered"]}
         />
         <Tile label="Reviews waiting" value={d.reviews_waiting} sub={d.reviews_waiting ? "Open review links not yet answered" : "No review link is open"} />
       </Tiles>
 
       {d.bids.length > 0 && (
         <ChartCard
+          download={{ view: "team", card: "bids" }}
           title="Bids by analyst"
-          note="Live bids each person writes, and bids they submitted in the last 12 months"
+          note={`Live bids each person writes, and bids they submitted ${SENT_SPAN[period]}${period !== "all" ? ", counted by the deadline" : ""}`}
           legend={
             <span className="flex flex-wrap items-center gap-3 text-meta text-muted-foreground">
               {BID_SERIES.map((s) => (
                 <Key key={s.key} color={s.color}>
-                  {s.label}
+                  {s.key === "submitted" ? `Submitted ${SENT_SPAN[period].replace(/^in the last /, "in ")}` : s.label}
                 </Key>
               ))}
             </span>
           }
         >
-          <BidBars bids={d.bids} />
+          <BidBars bids={d.bids} open={open} />
         </ChartCard>
       )}
 
       <div className="grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <ChartCard title="Open work by function" note="Tasks, expert questions and reviews waiting, and who holds them" empty={d.work.length === 0 && "Nothing waiting"}>
-          <WorkBars work={d.work} />
+        <ChartCard download={{ view: "team", card: "work" }} title="Open work by function" note={`${asOfToday}Tasks, expert questions and reviews waiting, and who holds them`} empty={d.work.length === 0 && "Nothing waiting"}>
+          <WorkBars work={d.work} open={open} />
         </ChartCard>
-        <ChartCard title="Expert reply time by function" note={`Median days from sending a question to its answer. The line marks ${days(REPLY_TARGET_DAYS)}.`} empty={d.replies.length === 0 && "No replies yet"}>
-          <ReplyBars replies={d.replies} />
+        <ChartCard download={{ view: "team", card: "replies" }} title="Expert reply time by function" note={`Median days from sending a question to its answer. The line marks ${days(REPLY_TARGET_DAYS)}.${period !== "all" ? " Counted by the date answered." : ""}`} empty={d.replies.length === 0 && "No replies yet"}>
+          <ReplyBars replies={d.replies} open={open} />
         </ChartCard>
       </div>
     </div>
   );
 }
 
-function WorkBars({ work }: { work: FunctionWork[] }) {
+function WorkBars({ work, open }: { work: FunctionWork[]; open?: Opener }) {
   const max = Math.max(1, ...work.map((w) => w.total));
   return (
     <BarList label="Open work by function" labelWidth="14rem">
@@ -100,6 +107,8 @@ function WorkBars({ work }: { work: FunctionWork[] }) {
             }
             max={max}
             segments={[{ value: w.total }]}
+            {...opener(open, `work:${w.fn}`, w.total > 0)}
+            ariaLabel={`${w.fn}: ${parts.join(", ")}. List them`}
             value={parts.join(", ")}
           />
         );
@@ -108,7 +117,7 @@ function WorkBars({ work }: { work: FunctionWork[] }) {
   );
 }
 
-function ReplyBars({ replies }: { replies: FunctionReply[] }) {
+function ReplyBars({ replies, open }: { replies: FunctionReply[]; open?: Opener }) {
   const scale = Math.max(REPLY_TARGET_DAYS * 1.25, ...replies.map((r) => r.median_days)) * 1.05;
   return (
     <BarList label="Expert reply time by function" labelWidth="14rem">
@@ -127,6 +136,8 @@ function ReplyBars({ replies }: { replies: FunctionReply[] }) {
             max={scale}
             marker={REPLY_TARGET_DAYS / scale}
             segments={[{ value: r.median_days }]}
+            {...opener(open, `reply:${r.fn}`, r.answered > 0)}
+            ariaLabel={`${r.fn}: median ${days(r.median_days)}, ${count(r.answered, "answer")}${r.median_days > REPLY_TARGET_DAYS ? `, slower than ${days(REPLY_TARGET_DAYS)}` : ""}. List them`}
             value={
               <span className={cn("inline-flex items-center gap-1", slow && "font-semibold text-foreground")}>
                 {slow && <ClockAlert aria-hidden className="size-3" />}
@@ -143,10 +154,10 @@ function ReplyBars({ replies }: { replies: FunctionReply[] }) {
 
 const BID_SERIES = [
   { key: "live", label: "Live", color: "var(--data-1)" },
-  { key: "submitted", label: "Submitted in 12 months", color: "var(--data-3)" },
+  { key: "submitted", label: "Submitted", color: "var(--data-3)" },
 ] as const;
 
-function BidBars({ bids }: { bids: BidLoad[] }) {
+function BidBars({ bids, open }: { bids: BidLoad[]; open?: Opener }) {
   const max = Math.max(1, ...bids.map((b) => b.live + b.submitted_12m));
   return (
     <BarList label="Bids by analyst" labelWidth="10rem" twoUp>
@@ -159,6 +170,8 @@ function BidBars({ bids }: { bids: BidLoad[] }) {
             { value: b.live, color: BID_SERIES[0].color },
             { value: b.submitted_12m, color: BID_SERIES[1].color },
           ]}
+          {...opener(open, `bids:${b.name}`, b.live + b.submitted_12m > 0)}
+          ariaLabel={`${b.name}: ${b.live} live${b.due_soon ? `, ${b.due_soon} due in 14 days` : ""}, ${b.submitted_12m} submitted. List them`}
           value={
             <>
               <span className={cn(b.live > 0 && "font-semibold text-foreground")}>{b.live} live</span>

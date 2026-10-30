@@ -179,17 +179,17 @@ export const superAdminCount = (db: Db) =>
  */
 export function invite(db: Db, input: { person_id: string; role: Role; actor_id: string; email?: string | null }, now: Date = new Date()): (AccountResult & { token?: string }) {
   let p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
-  if (!p) return { ok: false, message: "That person isn't on the list." };
-  if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Pick a role." };
+  if (!p) return { ok: false, message: "That person is not on the list." };
+  if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Choose a role." };
   // Someone on the SME list without an email gets one here, in the same step.
   const given = input.email?.trim();
   if (!p.email && given) {
-    if (!EMAIL.test(given)) return { ok: false, message: "That email doesn't look right." };
+    if (!EMAIL.test(given)) return { ok: false, message: "That email does not look right." };
     if (emailOwner(db, given)) return { ok: false, message: `Someone else signs in with ${given}.` };
     p = db.update(people).set({ email: given }).where(eq(people.person_id, p.person_id)).returning().get();
     recordEvent(db, { correlation_id: `account-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", actor_id: input.actor_id, event_type: "person.updated", previous_state: p.name, new_state: p.name, related_object_type: "person", related_object_id: p.person_id, metadata: { before: { email: null }, after: { email: given } } });
   }
-  if (!p.email) return { ok: false, message: `Add ${p.name}'s email first. It's what they sign in with.` };
+  if (!p.email) return { ok: false, message: `Add ${p.name}'s email first. It is what they sign in with.` };
   const clash = emailOwner(db, p.email);
   if (clash && clash !== p.person_id) return { ok: false, message: `Someone else signs in with ${p.email}.` };
   const t = token();
@@ -262,7 +262,7 @@ export function signIn(db: Db, input: { email: string; password: string; address
     if (a) wrongPassword(db, a, now);
     else if (email) unknownEmails.hit(emailKey(email), now.getTime());
     signInRefused(db, a ?? null, address, now);
-    return { ok: false, message: "That email and password don't match." };
+    return { ok: false, message: "That email and password do not match." };
   }
   if (a.failed_count || a.locked_until) db.update(accounts).set(UNLOCKED).where(eq(accounts.person_id, a.person_id)).run();
   log(db, "account.signed_in", a.actor_id, a.person_id, null, null, { address }, now);
@@ -421,8 +421,8 @@ export function lastSuperAdmin(db: Db, person_id: string): boolean {
 
 export function setRole(db: Db, input: { person_id: string; role: Role; actor_id: string }): AccountResult {
   const a = db.select().from(accounts).where(eq(accounts.person_id, input.person_id)).get();
-  if (!a) return { ok: false, message: "They can't sign in yet. Invite them first." };
-  if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Pick a role." };
+  if (!a) return { ok: false, message: "They cannot sign in yet. Invite them first." };
+  if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Choose a role." };
   if (a.role === input.role) return { ok: true, message: "Nothing changed." };
   if (lastSuperAdmin(db, input.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
   // One transaction, so a crash can't leave a viewer with a live key.
@@ -440,7 +440,7 @@ export function setRole(db: Db, input: { person_id: string; role: Role; actor_id
 /** They can't sign in any more, and every browser they're signed in on is signed out. */
 export function turnOff(db: Db, input: { person_id: string; actor_id: string }, now: Date = new Date()): AccountResult {
   const a = db.select().from(accounts).where(eq(accounts.person_id, input.person_id)).get();
-  if (!a || a.turned_off_at) return { ok: true, message: "They already can't sign in." };
+  if (!a || a.turned_off_at) return { ok: true, message: "They already cannot sign in." };
   if (lastSuperAdmin(db, input.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
   // One transaction, so a crash can't leave a turned-off person with a session or a live key.
   const name = db.transaction((tx) => {
@@ -451,7 +451,7 @@ export function turnOff(db: Db, input: { person_id: string; actor_id: string }, 
     log(tx, "account.turned_off", input.actor_id, input.person_id, a.role, null, { name });
     return name;
   });
-  return { ok: true, message: `${name} can't sign in any more.` };
+  return { ok: true, message: `${name} cannot sign in any more.` };
 }
 
 export function signOutEverywhere(db: Db, input: { person_id: string; actor_id: string }, now: Date = new Date()): AccountResult {
@@ -479,7 +479,7 @@ export function lockedAccounts(db: Db, now: Date = new Date()): { personId: stri
 export function unlockAccount(db: Db, input: { person_id: string; actor_id: string }, now: Date = new Date()): AccountResult {
   const a = db.select().from(accounts).where(eq(accounts.person_id, input.person_id)).get();
   const name = nameOf(db, input.person_id);
-  if (!a || !lockedUntil(a, now)) return { ok: false, message: `${name}'s sign-in isn't locked.` };
+  if (!a || !lockedUntil(a, now)) return { ok: false, message: `${name}'s sign-in is not locked.` };
   db.update(accounts).set(UNLOCKED).where(eq(accounts.person_id, a.person_id)).run();
   log(db, "account.unlocked", input.actor_id, a.person_id, a.locked_until, null, { name, tries: a.failed_count }, now);
   return { ok: true, message: `${name} can sign in again.` };
@@ -491,18 +491,18 @@ export function unlockAccount(db: Db, input: { person_id: string; actor_id: stri
  */
 export function changePassword(db: Db, input: { person_id: string; current: string; next: string }, now: Date = new Date()): (AccountResult & { session?: string }) {
   const a = db.select().from(accounts).where(eq(accounts.person_id, input.person_id)).get();
-  if (!a || a.turned_off_at || !passwordOk(input.current, a.password_hash)) return { ok: false, message: "Your current password isn't right." };
+  if (!a || a.turned_off_at || !passwordOk(input.current, a.password_hash)) return { ok: false, message: "Your current password is not right." };
   const p = db.select({ name: people.name, email: people.email }).from(people).where(eq(people.person_id, input.person_id)).get();
   const problem = passwordProblem(input.next, p ?? {});
   if (problem) return { ok: false, message: problem };
-  if (passwordOk(input.next, a.password_hash)) return { ok: false, message: "That's your current password. Pick a new one." };
+  if (passwordOk(input.next, a.password_hash)) return { ok: false, message: "That is your current password. Choose a new one." };
   const session = db.transaction((tx) => {
     tx.update(accounts).set({ password_hash: hashPassword(input.next), password_set_at: now.toISOString(), ...UNLOCKED }).where(eq(accounts.person_id, a.person_id)).run();
     endSessions(tx, a.person_id, now);
     log(tx, "account.password_changed", a.actor_id, a.person_id, null, null, { name: p?.name ?? null });
     return startSession(txDb(tx), a.person_id, now);
   });
-  return { ok: true, message: "Password changed. You're still signed in here; everywhere else signs in again. Agent keys acting for you keep working.", session };
+  return { ok: true, message: "Password changed. You are still signed in here; everywhere else signs in again. Agent keys acting for you keep working.", session };
 }
 
 const nameOf = (db: Db | Tx, person_id: string) => db.select({ n: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.n ?? "They";
@@ -517,7 +517,7 @@ export function firstSuperAdmin(db: Db, input: { name: string; email: string; pa
   const name = input.name.trim().replace(/\s+/g, " ");
   const email = input.email.trim();
   if (!name) return { ok: false, message: "Give your name." };
-  if (!EMAIL.test(email)) return { ok: false, message: "That email doesn't look right." };
+  if (!EMAIL.test(email)) return { ok: false, message: "That email does not look right." };
   const problem = passwordProblem(input.password, input);
   if (problem) return { ok: false, message: problem };
   const known = db.select().from(people).where(sql`lower(${people.email}) = ${email.toLowerCase()}`).get() ?? db.select().from(people).where(eq(people.name, name)).get();

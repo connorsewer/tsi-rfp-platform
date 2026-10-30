@@ -14,7 +14,7 @@ describe("Conversations", () => {
   });
 
   it("says what a delete keeps, and why one waits, in the menu rather than as a disabled item", () => {
-    expect(DELETE_LINE).toBe("Delete this conversation? Its words go and can't be brought back; what it changed stays on Activity.");
+    expect(DELETE_LINE).toBe("Delete this conversation? Its words go and cannot be brought back; what it changed stays on Activity.");
     expect(HELD_LINE.card).toBe("Its card on Needs you is still waiting: decide it first.");
     const s = src("src/components/ask/conversations.tsx");
     expect(s).toMatch(/c\.held \? <p[^>]*>\{HELD_LINE\[c\.held\]\}<\/p> : <DropdownMenuItem variant="destructive"/);

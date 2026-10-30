@@ -1,3 +1,4 @@
+import { asksLive } from "./deadline-state";
 import { and, inArray, notInArray, sql } from "drizzle-orm";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
@@ -77,6 +78,8 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
       blocker: isDone(r.lifecycle_state) ? null : r.blocker,
       work_started_before_decision: r.work_started_before_decision,
       ...(signals.get(r.rfp_id) ?? NO_SIGNALS),
+      // D-332: once the deadline has gone by, its expert questions no longer wait on anyone (as on Today).
+      ...(asksLive(r, now) ? {} : { awaiting_sme_count: 0 }),
       spend_usd: spend.get(r.rfp_id) ?? 0,
       job: running.get(r.rfp_id) ?? null,
     };

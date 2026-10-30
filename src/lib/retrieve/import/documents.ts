@@ -147,13 +147,13 @@ export async function extractDocumentText(file: string): Promise<ExtractedDocTex
     } else if (ext === ".docx") text = (await extractDocxText(file)).chunks.map((c) => c.text).join("\n\n");
     else if (ext === ".xlsx") text = (await extractXlsxText(file)).chunks.map((c) => c.text).join("\n\n");
     else if (ext === ".txt" || ext === ".csv" || ext === ".md") text = fs.readFileSync(file, "utf8");
-    else return { status: "unsupported", text: "", note: `${ext || "This file type"} isn't searchable; the file is stored and can be opened.`, page_count: null };
+    else return { status: "unsupported", text: "", note: `${ext || "This file type"} is not searchable; the file is stored and can be opened.`, page_count: null };
     text = text.replace(/\u0000/g, "").trim();
     if (!text) return { status: "no_text", text: "", note: "No searchable text. It is probably a scan.", page_count };
     return { status: "text", text, note: null, page_count };
   } catch (err) {
     const e = err as Error;
-    const reason = e?.name === "PasswordException" || /password/i.test(e?.message ?? "") ? "It is password-protected." : `It couldn't be read (${(e?.message ?? String(err)).slice(0, 120)}).`;
+    const reason = e?.name === "PasswordException" || /password/i.test(e?.message ?? "") ? "It is password-protected." : `It could not be read (${(e?.message ?? String(err)).slice(0, 120)}).`;
     return { status: "unreadable", text: "", note: reason, page_count: null };
   }
 }
@@ -180,7 +180,7 @@ export function documentRow(
   const label = DOC_TYPE_LABELS[facts.doc_type];
   const body = text.text
     ? text.text.slice(0, MAX_BODY_CHARS)
-    : `${facts.title}\n\n${label} for ${facts.entity}, on file as ${file.name}. ${text.note ?? ""}`.trim();
+    : `${facts.title}\n\n${label} for ${facts.entity}, saved as ${file.name}. ${text.note ?? ""}`.trim();
   return {
     title: facts.title,
     content_type: "attachment",
@@ -323,7 +323,7 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
         const r = await importSmeRoster(db, abs, now);
         report.sme_lists.push({ file: rel, people_added: r.people_added, owners_added: r.owners_added, owners_ended: r.owners_ended, warnings: r.roster.warnings });
       } catch (err) {
-        report.unreadable.push({ file: rel, reason: `The expert list couldn't be read (${(err as Error).message.slice(0, 120)}).` });
+        report.unreadable.push({ file: rel, reason: `The expert list could not be read (${(err as Error).message.slice(0, 120)}).` });
       }
     }
     if (report.files_seen % 25 === 0) say(`documents: ${report.files_seen} files`);

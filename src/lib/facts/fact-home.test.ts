@@ -105,17 +105,17 @@ describe("where an answer's new figure holds", () => {
 describe("a card for a fact's new home", () => {
   const says = (p: ReturnType<typeof placeFactPreview>) => ("says" in p ? p.says : `refused: ${p.message}`);
 
-  it("says where the figure would hold, and who it goes to when the person doesn't keep the fact", () => {
+  it("says where the figure would hold, and who it goes to when the person does not keep the fact", () => {
     const { db, steward, fact_id, wr, change_id } = setup();
     const on = { rfp_id: wr.rfp_id, change_id, fact_id };
     expect(says(placeFactPreview(db, { ...on, home: "keep" }, writer))).toBe("Keep 5,200 for Company headcount on this RFP, while the registry still says 4,900");
     expect(says(placeFactPreview(db, { ...on, home: "scoped" }, writer))).toBe("Read Company headcount as 5,200 on every ARM RFP");
     expect(says(placeFactPreview(db, { ...on, home: "update" }, writer))).toBe("Ask Patty Peterson to change Company headcount to 5,200");
     expect(says(placeFactPreview(db, { ...on, home: "update" }, { ids: [steward.person_id], role: "writer" }))).toBe("Change Company headcount from 4,900 to 5,200 in the registry, for every RFP");
-    expect(says(placeFactPreview(db, { ...on, rfp_id: "another-rfp", home: "keep" }, writer))).toBe("refused: That change isn't accepted on an answer on this RFP, so it has no figure to place.");
+    expect(says(placeFactPreview(db, { ...on, rfp_id: "another-rfp", home: "keep" }, writer))).toBe("refused: That change is not accepted on an answer on this RFP, so it has no figure to place.");
   });
 
-  it("says what taking back a kept value leaves, and refuses a line of business's to anyone who doesn't keep the fact", () => {
+  it("says what taking back a kept value leaves, and refuses a line of business's to anyone who does not keep the fact", () => {
     const { db, fact_id, wr, change_id } = setup();
     placeFact(db, { change_id, fact_id, home: "keep", actor_id: NEIL, ...writer });
     placeFact(db, { change_id, fact_id, home: "scoped", actor_id: NEIL, ...writer });

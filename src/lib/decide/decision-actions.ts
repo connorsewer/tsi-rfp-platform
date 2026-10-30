@@ -70,7 +70,7 @@ function runStep(kind: "decision_package" | "tier_recommendation") {
 
 const decisionInput = z.object({
   rfp_id,
-  decision: z.enum(PURSUIT_DECISION, { error: "Pick a decision." }),
+  decision: z.enum(PURSUIT_DECISION, { error: "Choose a decision." }),
   decision_source: z.enum(DECISION_SOURCE, { error: "Choose the lane: standard, owner pre-decided or executive override." }),
   rationale: z.string().trim().min(1, { error: "Say why. The rationale stays on the record with the decision." }),
   next_action: z.string().trim().min(1, { error: "Say what happens next." }),
@@ -145,7 +145,7 @@ export const DECISION_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "reversed",
-    input: z.object({ rfp_id, note: note.describe("The note, in the person's own words: what they know about this bid that the RFP doesn't say.") }),
+    input: z.object({ rfp_id, note: note.describe("The note, in the person's own words: what they know about this bid that the RFP does not say.") }),
     editable: ["note"],
     preview: (i, { db }) => ({
       says: `Add a note for the decision package: “${i.note}”`,
@@ -157,7 +157,7 @@ export const DECISION_ACTIONS = {
     run: (i, { db, principal }): Said =>
       attempt(() => {
         addTeamNote(db, principal, { rfp_id: i.rfp_id, text: i.note });
-        return latestPackage(db, i.rfp_id) ? "Note added. Generate a new version of the package for it to weigh the note." : "Note added. The decision package will weigh it when it's written.";
+        return latestPackage(db, i.rfp_id) ? "Note added. Generate a new version of the package for it to weigh the note." : "Note added. The decision package will weigh it when it is written.";
       }),
   }),
 

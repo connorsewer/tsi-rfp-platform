@@ -29,7 +29,7 @@ export function setEntryTags(db: Db, input: { content_item_id: string; field: Ta
   const before = input.field === "topic" ? item.domain_tags : item.line_of_business_tags;
   const want = [...new Set(input.values)];
   const unknown = want.find((v) => !TAG_VALUES[input.field].includes(v));
-  if (unknown) return { ok: false, message: `"${unknown}" isn't one of the ${input.field === "topic" ? "topics" : "lines of business"}.` };
+  if (unknown) return { ok: false, message: `"${unknown}" is not one of the ${input.field === "topic" ? "topics" : "lines of business"}.` };
   const add = want.filter((v) => !before.includes(v));
   const remove = before.filter((v) => !want.includes(v));
   if (!add.length && !remove.length) return { ok: false, message: "Nothing changed." };
@@ -82,9 +82,9 @@ export function setEntryRecheck(db: Db, input: { content_item_id: string; date?:
   if (!item) return { ok: false, message: "No such library item." };
   if (item.content_type === "attachment") return { ok: false, message: "A document renews from its valid-through date." };
   const cadence = input.cadence === undefined ? undefined : input.cadence || null;
-  if (cadence && !isEntryCadence(cadence)) return { ok: false, message: "Pick how often it's rechecked." };
+  if (cadence && !isEntryCadence(cadence)) return { ok: false, message: "Pick how often it is rechecked." };
   const date = input.date === undefined ? undefined : input.date || null;
-  if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return { ok: false, message: "Pick a date." };
+  if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return { ok: false, message: "Choose a date." };
   const next = date === undefined ? undefined : date ? reviewDateIso(date) : null;
   const dateChanges = next !== undefined && next !== (item.next_review_due_at ?? null);
   const cadenceChanges = cadence !== undefined && cadence !== (item.review_cadence ?? null);
@@ -112,7 +112,7 @@ export function setEntryRecheck(db: Db, input: { content_item_id: string; date?:
       });
     }
   });
-  const said = [dateChanges ? (next ? "Next recheck date saved." : "Next recheck date cleared.") : null, cadenceChanges ? (cadence ? "Cadence saved." : "Cadence back to the policy's.") : null];
+  const said = [dateChanges ? (next ? "Next recheck date saved." : "Next recheck date cleared.") : null, cadenceChanges ? (cadence ? "Schedule saved." : "Schedule back to the policy's.") : null];
   return { ok: true, message: said.filter(Boolean).join(" ") };
 }
 
@@ -187,7 +187,7 @@ export function editAndApprove(
   if (!edited.ok) return edited;
   // The checks' flags on the new words need a person's reason, not this act's own note.
   if (!input.note?.trim() && beforeApprove(db, input.content_item_id)?.blocking) {
-    return { ok: true, version: edited.version, message: `Saved as version ${edited.version}. It's in review: the checks flagged the new words, so approving needs a reason.` };
+    return { ok: true, version: edited.version, message: `Saved as version ${edited.version}. It is in review: the checks flagged the new words, so approving needs a reason.` };
   }
   const approval = recordTrustDecisionCore(db, {
     content_item_id: input.content_item_id,
@@ -196,7 +196,7 @@ export function editAndApprove(
     actor_id: input.actor_id,
     note: `Approved with the edit that made version ${edited.version}.${input.note?.trim() ? ` ${input.note.trim()}` : ""}`,
   });
-  if (!approval.ok) return { ok: true, version: edited.version, message: `Saved as version ${edited.version}, and it's in review: ${approval.message}` };
+  if (!approval.ok) return { ok: true, version: edited.version, message: `Saved as version ${edited.version}, and it is in review: ${approval.message}` };
   return { ok: true, version: edited.version, message: `Saved as version ${edited.version} and approved${conditions ? " with the same conditions" : ""}.` };
 }
 
@@ -206,11 +206,11 @@ export function editAndApprove(
  */
 export function replaceEntry(db: Db, input: { content_item_id: string; replacement_id: string; note?: string; actor_id: string }): ActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A named person records trust decisions." };
-  if (input.content_item_id === input.replacement_id) return { ok: false, message: "Pick a different entry: an entry can't replace itself." };
+  if (input.content_item_id === input.replacement_id) return { ok: false, message: "Choose a different entry: an entry cannot replace itself." };
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   const newer = db.select().from(content_items).where(eq(content_items.content_item_id, input.replacement_id)).get();
   if (!item || !newer) return { ok: false, message: "No such library item." };
-  if (isRetired(newer.trust_status)) return { ok: false, message: "That entry is retired itself. Pick one in use." };
+  if (isRetired(newer.trust_status)) return { ok: false, message: "That entry is retired itself. Choose one in use." };
   promoteContentItem(db, {
     content_item_id: item.content_item_id,
     to: "superseded",

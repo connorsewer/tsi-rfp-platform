@@ -439,7 +439,7 @@ describe("delivery (D-103)", () => {
     expect(setHook(db, { key_id: key.key_id, url: ROUTINE_URL, format: "claude_routine", actor_id: "nikki.parker" }, sealedEnv).ok).toBe(true);
     // Without the key, a kept token can't be read, so saving asks for it again.
     const lost = setHook(db, { key_id: key.key_id, url: ROUTINE_URL, format: "claude_routine", actor_id: "nikki.parker" }, env);
-    expect(lost).toMatchObject({ ok: false, error: expect.stringMatching(/SECRETS_KEY isn't set.*Paste the routine's token again/) });
+    expect(lost).toMatchObject({ ok: false, error: expect.stringMatching(/SECRETS_KEY is not set.*Paste the routine's token again/) });
   });
 
   it("seals a secret stored before SECRETS_KEY on its first read, and turns the address off when the key is gone", async () => {
@@ -459,7 +459,7 @@ describe("delivery (D-103)", () => {
     const second = recorder(204);
     expect(await deliverDue(db, new Date(), second.post, env)).toEqual({ sent: 0, failed: 1 });
     expect(second.calls).toHaveLength(0);
-    expect(db.select().from(S.agent_hooks).get()).toMatchObject({ disabled_reason: "Turned off: its secret can't be read", last_status: expect.stringMatching(/SECRETS_KEY isn't set/) });
+    expect(db.select().from(S.agent_hooks).get()).toMatchObject({ disabled_reason: "Turned off: its secret cannot be read", last_status: expect.stringMatching(/SECRETS_KEY is not set/) });
   });
 
   it("signs with a secret the first version sealed, then seals it again for its own address", async () => {
