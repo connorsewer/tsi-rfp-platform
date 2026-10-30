@@ -289,6 +289,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     assignRowOwnersAction: ["writer"],
     addArtifactAction: ["writer"],
     addRequirementAction: ["writer"],
+    addPassageRowAction: ["writer"],
     proposeFactAction: ["writer"],
     attachArtifactFile: ["writer"],
     attachKeyPersonnelAction: ["writer"],

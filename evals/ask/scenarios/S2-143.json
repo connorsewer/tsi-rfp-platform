@@ -1,0 +1,43 @@
+{
+  "id": "S2-143",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{PLAN}/requirements",
+  "say": [
+    "The first page of Addendum 1 is listed as a page number or header, but it is not one. Add it as a row and put that row at the top of the list."
+  ],
+  "undo": true,
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "requirement_add_passage",
+          "requirement_move"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "requirement.added",
+          "requirement.moved",
+          "requirement.removed"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-349: Ask puts the passage Addendum 1's read left off the list on it by its id from the page's not_listed (requirement_add_passage), as a boilerplate row, then moves that row to the top of the list (requirement_move with under \"top\"). Then W1 presses Undo this turn: the move goes back and the row comes off, by appended events."
+}
