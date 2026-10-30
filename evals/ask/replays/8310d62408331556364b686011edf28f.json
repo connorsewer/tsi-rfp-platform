@@ -1,0 +1,73 @@
+{
+ "key": "8310d62408331556364b686011edf28f",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0751d77085fdc92b006ae4e9af904887d28c9c4aefb6a63725",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0751d77085fdc92b006ae4e9af904887d28c9c4aefb6a63725",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0751d77085fdc92b006ae4e9af904887d28c9c4aefb6a63725",
+   "delta": "I kept the questions table on your Insights under Mine. Undo this turn reverses that change. [[/insights]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0751d77085fdc92b006ae4e9af904887d28c9c4aefb6a63725",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0751d77085fdc92b006ae4e9af904887d28c9c4aefb6a63725",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20844,
+     "noCache": 3,
+     "cacheRead": 20665,
+     "cacheWrite": 176
+    },
+    "outputTokens": {
+     "total": 28,
+     "text": 28,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20844,
+     "input_tokens_details": {
+      "cache_write_tokens": 176,
+      "cached_tokens": 20665
+     },
+     "output_tokens": 28,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20872
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0751d77085fdc92b006ae4e9aeab0887d2afc34f1ad9ab15a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
