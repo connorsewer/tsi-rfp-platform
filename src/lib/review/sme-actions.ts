@@ -545,15 +545,18 @@ export const SME_ACTIONS = {
       const files = filesForRecord(db, { rfp_id: i.rfp_id, sme_question_id: question.sme_question_id, expert_file_read_ids: i.expert_file_read_ids ?? [] });
       if ("ok" in files) return { ok: false, message: files.message };
       const reply_read = i.answer_text.trim() ? await readSmeReply(db, g, question, i.answer_text, `sme-reply-${question.sme_question_id}-${Date.now()}`) : null;
+      // Checked again after the model call: a Remove pressed while it ran must not be recorded.
+      const still = filesForRecord(db, { rfp_id: i.rfp_id, sme_question_id: question.sme_question_id, expert_file_read_ids: i.expert_file_read_ids ?? [] });
+      if ("ok" in still) return { ok: false, message: still.message };
       const result = recordAnswer(db, {
         sme_question_id: question.sme_question_id,
         answer_text: i.answer_text,
         actor_id: principal.actor_id,
         reply_read,
-        files: files.map((f) => ({ expert_file_read_id: f.expert_file_read_id, file_name: f.file_name })),
+        files: still.map((f) => ({ expert_file_read_id: f.expert_file_read_id, file_name: f.file_name })),
       });
       if (!result.ok) return { ok: false, message: result.error };
-      markRecorded(db, files, question.sme_question_id);
+      markRecorded(db, still, question.sme_question_id);
       return { ok: true, message: "Answer recorded." };
     },
   }),

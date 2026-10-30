@@ -217,6 +217,28 @@ describe("Recording an answer with the files (D-337b2)", () => {
     expect(db.select().from(expert_file_reads).get()!.sent_at).toBeNull();
   });
 
+  it("refuses when a writer removes the file while the answer is being read, and records nothing", async () => {
+    const { db, rfp, keep } = seed();
+    inTmp();
+    const mine = add(db, rfp.rfp_id, keep.sme_question_id);
+    if (!mine.ok) throw new Error(mine.message);
+    const id = mine.row.expert_file_read_id;
+    // The model call is where the time goes: Remove lands during it.
+    const removing = {
+      async generate() {
+        throw new Error("not in this test");
+      },
+      async judge() {
+        removeWriterFile(db, { rfp_id: rfp.rfp_id, expert_file_read_id: id, actor_id: "joanna.cruz" });
+        throw new Error("not in this test");
+      },
+    } as unknown as AiGateway;
+    const ran = await runAction(RECORD, NIKKI, { rfp_id: rfp.rfp_id, sme_question_id: keep.sme_question_id, answer_text: "36 months.", expert_file_read_ids: [id] }, { db, gateway: removing });
+    expect(ran).toMatchObject({ ok: false });
+    expect(db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, keep.sme_question_id)).get()!.status).toBe("awaiting_response");
+    expect(db.select().from(expert_file_reads).get()!).toMatchObject({ status: "removed", sent_at: null });
+  });
+
   it("records under the writer's name, names the files on the event, and sends them with this one question", async () => {
     const { db, rfp, keep, who } = seed();
     inTmp();
