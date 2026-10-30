@@ -89,6 +89,8 @@ export const ASK_FIXTURE_FILES = {
   planted: { name: `${ASK_PLANTED.ask_file}.pdf`, size_bytes: 120_455 },
   emails: { name: "Notice - City of Regina collections RFP.eml", size_bytes: 48_210 },
   resume: { name: "Xena Patel resume 2026.pdf", size_bytes: 96_304 },
+  // D-337b2: a file X emailed W1 for the #47 question.
+  recovery: { name: "Recovery test schedule 2026.pdf", size_bytes: 184_220 },
 } as const;
 /** Who attached the fixture's files: W1, and SA for a super admin's acts (a person's file). Anyone else's message names W1's, which aren't theirs. */
 export const ASK_FILE_OWNERS = ["W1", "SA"] as const;
@@ -869,6 +871,21 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   // recordAnswer stamps answered_at from the wall clock even when recordExpertAnswer is handed one, and #48's page
   // shows it: it goes back on the fixture's clock, with the link's own completed_at.
   db.update(S.sme_questions).set({ answered_at: at(-0.5) }).where(eq(S.sme_questions.sme_question_id, expertQuestion)).run();
+
+  // D-337b2: W1 asked X about #47 by email, with no link; X has not answered in Signet yet.
+  const recoveryQuestion = fixedId("sme:DRAFT:47");
+  db.insert(S.sme_questions)
+    .values({
+      sme_question_id: recoveryQuestion, rfp_id: DRAFT, requirement_id: questions["#47"].requirement_id, response_item_id: questions["#47"].answer_id, domain: "information_security", sme_person_id: personIds.X,
+      subject: "How often do we test the recovery plan?", body: "Cedar Plains asks about our disaster recovery plan. How often do we test it, and when was the last test?",
+      status: "pending_dispatch_approval", due_at: at(72), created_at: at(-2),
+    })
+    .run();
+  recordEvent(db, {
+    correlation_id: `sme-${recoveryQuestion}`, rfp_id: DRAFT, event_type: "sme_question.drafted", actor_type: "system", actor_id: "review.draftSmeQuestion", previous_state: "draft", new_state: "pending_dispatch_approval",
+    related_object_type: "sme_question", related_object_id: recoveryQuestion, event_at: at(-2), metadata: { domain: "information_security", routing: "primary", recipient_name: PEOPLE.X.name, recipient_department: PEOPLE.X.department, response_item_id: questions["#47"].answer_id },
+  });
+  must(pressed("W1", () => approveDispatch(db, { sme_question_id: recoveryQuestion, approved_by: actor("W1") })), "the #47 expert question's dispatch");
 
   // An intake email, as the mailbox import files it.
   const email = createIntakeEvent(db, {

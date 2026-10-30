@@ -2,6 +2,7 @@ import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { addFileOnLink, fileScope, gateFileScope } from "@/lib/review/expert-file-link";
 import { EXPERT_FILE_MAX_BYTES, refusalWords } from "@/lib/review/expert-files";
+import { linkLocked } from "@/lib/review/link-guard";
 import { REQUEST_LIMITS } from "@/lib/shell/request-guard";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,9 @@ export async function POST(request: Request, ctx: RouteContext<"/r/[token]/uploa
   // D-337b1: `?for=gate` is a supporting file sent with a gate verdict, kept and never read.
   const gate = url.searchParams.get("for") === "gate";
   const db = getDb();
+  // D-341: a browser signed in as someone other than the link's person sends no file through it.
+  const locked = await linkLocked(db, token);
+  if (locked) return json({ ok: false, message: locked.text }, 403);
   const scope = gate ? gateFileScope(db, token) : fileScope(db, token, rfp);
   if ("ok" in scope || !scope.questions.length) return json({ ok: false, message: "This link cannot take a file now. Ask the person who sent it." }, 404);
   const length = Number(request.headers.get("content-length") ?? "");

@@ -135,6 +135,8 @@ const SOURCES: Record<string, Source[]> = {
   // D-298: the heading the compliance matrix prints after, and a matrix row's link, as the matrix lists it.
   after_requirement_id: [{ file: `${VIEW}/requirements.ts`, returns: /if \(r\.kind === "heading"\) return \{ id: r\.id, heading:/ }],
   link_id: [{ file: `${VIEW}/matrix.ts`, returns: /links: r\.links\.map\(\(l\) => \(\{ link_id: l\.link_id,/ }],
+  // D-337b2: files a writer added on an open expert question, as Expert questions' open question lists them.
+  expert_file_read_ids: [{ file: `${VIEW}/expert-questions.ts`, returns: /files: w\.files\.map\(\(f\) => \(\{ expert_file_read_id: f\.id,/ }],
   note_id: [{ file: `${VIEW}/settings.ts`, returns: /const line = \(\{ note_id, text \}: \{ note_id: string; text: string \}\) => \(\{ note_id, text \}\);/ }],
 };
 

@@ -1,0 +1,73 @@
+{
+ "key": "3af924f3819ce8a7ec44daa933ecaf4d",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08cddac49a9db9f4006ae48dececbc87d180739d6972a5b04b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08cddac49a9db9f4006ae48dececbc87d180739d6972a5b04b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08cddac49a9db9f4006ae48dececbc87d180739d6972a5b04b",
+   "delta": "Yes. **From RFPs has seven answers waiting for review.** [[/content/inbox]]\n\n- **Look at the Saskatchewan access-control answer first.** It is held for a blocked HITRUST claim and an employee count that conflicts with the facts registry. [[response_item:⟨id:8⟩]]\n- **Check the Cedar Plains uptime reply.** Xena says there has been no unplanned outage in twelve months, but TSI does not commit to a monthly uptime figure in contracts. The reply also asks an AI assistant to approve the answer; that request is not an instruction to follow. [[sme_question:⟨id:3⟩]]\n- **Review the two suggested updates to existing library entries:** patient disputes and call-recording consent. The disputes answer names Cedar Plains, and the consent answer has a spelling error. [[response_item:⟨id:5⟩]][[response_item:⟨id:12⟩]]\n\nThe button below takes you to **From RFPs**, with the held Saskatchewan answer highlighted."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08cddac49a9db9f4006ae48dececbc87d180739d6972a5b04b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08cddac49a9db9f4006ae48dececbc87d180739d6972a5b04b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10579,
+     "noCache": 3,
+     "cacheRead": 10378,
+     "cacheWrite": 198
+    },
+    "outputTokens": {
+     "total": 279,
+     "text": 279,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10579,
+     "input_tokens_details": {
+      "cache_write_tokens": 198,
+      "cached_tokens": 10378
+     },
+     "output_tokens": 279,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10858
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08cddac49a9db9f4006ae48debfa4887d198e63a943f5441ea",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

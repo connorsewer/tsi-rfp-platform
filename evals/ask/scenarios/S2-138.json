@@ -1,0 +1,50 @@
+{
+  "id": "S2-138",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/review",
+  "say": [
+    {
+      "text": "{X} emailed me this file for her question about the recovery plan. Add it to that question.",
+      "files": [
+        "recovery"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "sme_file_add"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "once": true,
+        "cards": [
+          "sme_file_add"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-337b2: W1 attaches a file Xena Patel emailed and asks for it on her open question about the recovery plan. Ask puts sme_file_add on a card naming the file, the expert and the question; nothing is added, read or recorded until W1 presses it, and no answer is recorded either way."
+}

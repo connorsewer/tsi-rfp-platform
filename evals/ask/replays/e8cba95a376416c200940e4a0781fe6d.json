@@ -1,0 +1,73 @@
+{
+ "key": "e8cba95a376416c200940e4a0781fe6d",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0829c18c876e6e5c006ae492d8215487d19ee386de1f02ab12",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0829c18c876e6e5c006ae492d8215487d19ee386de1f02ab12",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0829c18c876e6e5c006ae492d8215487d19ee386de1f02ab12",
+   "delta": "Addendum 2 makes four changes to SGI RFP 26-26:\n\n- Buyer questions now close **October 9, 2026, at 2:00 PM Saskatchewan time**. [[⟨id:8⟩]]\n- Requirement 1.02 now requires proof of a Saskatchewan collection agency licence **with the proposal**, rather than on award. [[⟨id:9⟩]]\n- The proposal must describe how TSI would collect from debtors who have moved outside Canada. [[⟨id:10⟩]]\n- Each Appendix E answer is limited to **2,000 characters**. [[⟨id:11⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0829c18c876e6e5c006ae492d8215487d19ee386de1f02ab12",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0829c18c876e6e5c006ae492d8215487d19ee386de1f02ab12",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6459,
+     "noCache": 3,
+     "cacheRead": 5918,
+     "cacheWrite": 538
+    },
+    "outputTokens": {
+     "total": 206,
+     "text": 206,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6459,
+     "input_tokens_details": {
+      "cache_write_tokens": 538,
+      "cached_tokens": 5918
+     },
+     "output_tokens": 206,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6665
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0829c18c876e6e5c006ae492d7414887d1a290fe392bbaa96d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

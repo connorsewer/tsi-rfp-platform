@@ -1,0 +1,73 @@
+{
+ "key": "8d55070cab3136ae3596bfeab76b5e2d",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01eddd9f47eb5cb4006ae495c2b68487d1947bfa96e791c81b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01eddd9f47eb5cb4006ae495c2b68487d1947bfa96e791c81b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01eddd9f47eb5cb4006ae495c2b68487d1947bfa96e791c81b",
+   "delta": "The entry “Penetration testing” still needs a trust decision. [[/content/⟨id:1⟩]] Choose **Approve** on the card and press it to record the decision under your name. It has not been approved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01eddd9f47eb5cb4006ae495c2b68487d1947bfa96e791c81b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01eddd9f47eb5cb4006ae495c2b68487d1947bfa96e791c81b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8598,
+     "noCache": 3,
+     "cacheRead": 8411,
+     "cacheWrite": 184
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8598,
+     "input_tokens_details": {
+      "cache_write_tokens": 184,
+      "cached_tokens": 8411
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8665
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01eddd9f47eb5cb4006ae495c17a6c87d1bb74faba3276e147",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

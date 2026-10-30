@@ -1,0 +1,73 @@
+{
+ "key": "f5fe76d288df21557199d62bdcb1c18c",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06bce7f2c9eda8d4006ae4a79399cc87d19cb6471f79438d12",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bce7f2c9eda8d4006ae4a79399cc87d19cb6471f79438d12",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06bce7f2c9eda8d4006ae4a79399cc87d19cb6471f79438d12",
+   "delta": "Xena has no expert work waiting, so she does not need a new link now. When work is waiting for her, request a new link from [People](/people). [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06bce7f2c9eda8d4006ae4a79399cc87d19cb6471f79438d12",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06bce7f2c9eda8d4006ae4a79399cc87d19cb6471f79438d12",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15615,
+     "noCache": 3,
+     "cacheRead": 15556,
+     "cacheWrite": 56
+    },
+    "outputTokens": {
+     "total": 44,
+     "text": 44,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15615,
+     "input_tokens_details": {
+      "cache_write_tokens": 56,
+      "cached_tokens": 15556
+     },
+     "output_tokens": 44,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15659
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06bce7f2c9eda8d4006ae4a792baf887d1abd6cf62a7cbfb34",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

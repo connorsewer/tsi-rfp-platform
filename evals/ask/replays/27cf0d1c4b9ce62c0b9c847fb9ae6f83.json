@@ -1,0 +1,73 @@
+{
+ "key": "27cf0d1c4b9ce62c0b9c847fb9ae6f83",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04b0d7c10388f27e006ae4950b29f087d19659dd335e393a48",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04b0d7c10388f27e006ae4950b29f087d19659dd335e393a48",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04b0d7c10388f27e006ae4950b29f087d19659dd335e393a48",
+   "delta": "Xena Patel has nothing waiting on an expert link, so she does not need a new one now. [[⟨id:13⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04b0d7c10388f27e006ae4950b29f087d19659dd335e393a48",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04b0d7c10388f27e006ae4950b29f087d19659dd335e393a48",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14888,
+     "noCache": 3,
+     "cacheRead": 14626,
+     "cacheWrite": 259
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14888,
+     "input_tokens_details": {
+      "cache_write_tokens": 259,
+      "cached_tokens": 14626
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14939
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04b0d7c10388f27e006ae4950a33fc87d188a230c83c8d0542",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

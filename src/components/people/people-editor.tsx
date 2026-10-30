@@ -23,7 +23,7 @@ import { AddDocument } from "@/components/library/add-document";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { ErasePerson, type EraseAct } from "@/components/people/erase-person";
 import { Tip } from "@/components/tsi/tip";
-import { ExpertLinkControl, type ExpertLinkState } from "@/components/people/expert-link-control";
+import { ExpertLinkLine, type ExpertLinkState } from "@/components/people/expert-link-control";
 
 /**
  * Settings › People, editable in place: who owns and backs up each subject area, the areas
@@ -343,8 +343,8 @@ export function PersonDialog({
   addFile?: (fd: FormData) => Promise<{ ok: boolean; message: string; id?: string; admin?: true }>;
   /** Erase someone who asked to be forgotten. Super admins only. */
   erase?: EraseAct;
-  /** D-273: their one expert link across RFPs, and the acts on it. */
-  expertLink?: { link: ExpertLinkState; make: Parameters<typeof ExpertLinkControl>[0]["make"]; stop: Parameters<typeof ExpertLinkControl>[0]["stop"] };
+  /** D-273: their one expert link across RFPs; its acts are on the Expert links card (D-341). */
+  expertLink?: ExpertLinkState;
   trigger: "add" | "name";
 }) {
   const router = useRouter();
@@ -427,7 +427,7 @@ export function PersonDialog({
                 )}
               </div>
             )}
-            {p.person_id && expertLink && !p.left && <ExpertLinkControl personId={p.person_id} name={p.name} {...expertLink} />}
+            {p.person_id && expertLink && !p.left && <ExpertLinkLine link={expertLink} />}
             {p.person_id && erase && !erased && (
               <p className="text-table">
                 <button type="button" onClick={() => setConfirmErase(true)} className="rounded-xs text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:focus-ring">

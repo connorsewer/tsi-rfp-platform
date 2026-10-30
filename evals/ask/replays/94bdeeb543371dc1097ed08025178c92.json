@@ -1,0 +1,73 @@
+{
+ "key": "94bdeeb543371dc1097ed08025178c92",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0920d2aa20a9d73e006ae491ae52f487d1baedc2075bc9c338",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0920d2aa20a9d73e006ae491ae52f487d1baedc2075bc9c338",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0920d2aa20a9d73e006ae491ae52f487d1baedc2075bc9c338",
+   "delta": "I proposed a rewrite of answer #48 using the expert’s feedback. The proposed words are waiting for you to review, edit, accept, or reject. The answer has not changed. [[⟨id:2⟩]][[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0920d2aa20a9d73e006ae491ae52f487d1baedc2075bc9c338",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0920d2aa20a9d73e006ae491ae52f487d1baedc2075bc9c338",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15771,
+     "noCache": 3,
+     "cacheRead": 15493,
+     "cacheWrite": 275
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15771,
+     "input_tokens_details": {
+      "cache_write_tokens": 275,
+      "cached_tokens": 15493
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15860
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0920d2aa20a9d73e006ae491ad3c9c87d1a229d028a4f1ca55",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
