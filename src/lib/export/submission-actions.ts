@@ -178,7 +178,7 @@ function outcomePreview(db: Db, id: string): Preview {
   const name = rfpName(db, id);
   if (!name) return refusal("act_rfp_missing");
   const o = latestOutcome(db, id);
-  if (!o && !latestReceipt(db, id)) return nope("No outcome yet: it's recorded on Debrief once the receipt is in. Record the receipt on Submit › Checklist first.");
+  if (!o && !latestReceipt(db, id)) return nope("No outcome yet: it is recorded on Debrief once the receipt is in. Record the receipt on Submit › Checklist first.");
   const crm = crmLine(db, id)?.disposition ?? null;
   const read = o ? null : pendingNotes(db, id);
   const suggested = read?.outcome && OUTCOME_OPTIONS.some((x) => x.value === read.proposal.final_outcome) ? read.proposal.final_outcome : null;
@@ -258,7 +258,7 @@ export const SUBMISSION_ACTIONS = {
       if (!r.ok) return { ok: false, message: r.error };
       return {
         ok: true,
-        message: r.value.confirmation_identifier ? `Receipt recorded: ${r.value.confirmation_identifier}.` : "Receipt recorded. Delivery reads unknown until there's a confirmation number.",
+        message: r.value.confirmation_identifier ? `Receipt recorded: ${r.value.confirmation_identifier}.` : "Receipt recorded. Delivery reads unknown until there is a confirmation number.",
       };
     },
   }),

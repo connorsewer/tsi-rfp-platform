@@ -73,7 +73,7 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
         {!done && isPast(request.due_at) && <p className="text-body text-attention">This was due {weekdayMonthDay(request.due_at!)}. You can still answer.</p>}
         {!done && (
           <p className="text-meta text-pretty text-tertiary">
-            Read what we know, then say whether TSI should pursue it. No account is needed. Only the TSI team sees your answer, nothing here reaches the buyer, and the link closes once you&rsquo;ve answered.
+            Read what we know, then say whether TSI should pursue it. No account is needed. Only the TSI team sees your answer, nothing here reaches the buyer, and the link closes once you have answered.
           </p>
         )}
       </header>

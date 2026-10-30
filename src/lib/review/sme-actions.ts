@@ -217,7 +217,7 @@ export const SME_ACTIONS = {
       if (!q) return refuse("invalid_input", NO_SME_QUESTION);
       if (q.status === "answered" || q.status === "withdrawn") return refuse("invalid_input", `This question is ${q.status}, so it has no due date to move.`);
       if (i.due < today()) return refuse("invalid_input", "Pick today or a later day.");
-      if (q.due_at === endOfDayOrNull(i.due)) return refuse("invalid_input", "That's already the due date.");
+      if (q.due_at === endOfDayOrNull(i.due)) return refuse("invalid_input", "That is already the due date.");
       return {
         says: `Make the expert question ${aboutOf(db, q)} due ${day(i.due)}`,
         shows: { question: aboutOf(db, q), from: q.due_at, due: i.due },
@@ -230,11 +230,11 @@ export const SME_ACTIONS = {
       if (!questionOn(db, i)) return { ok: false, message: NO_SME_QUESTION };
       const result = setQuestionDue(db, { sme_question_id: i.sme_question_id, due: i.due, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };
-      if (!result.changed) return { ok: true, message: "That's already the due date." };
+      if (!result.changed) return { ok: true, message: "That is already the due date." };
       const due = Date.parse(result.question.due_at ?? "");
       const short = result.links.find((l) => Date.parse(l.expires_at) < due);
       const link = result.links.length ? " The link shows the new date too." : "";
-      const warn = short ? ` The link stops working ${monthDay(short.expires_at)}, before it's due. Make a new link if they need the time.` : "";
+      const warn = short ? ` The link stops working ${monthDay(short.expires_at)}, before it is due. Make a new link if they need the time.` : "";
       return { ok: true, message: `Due date saved.${link}${warn}` };
     },
   }),
@@ -310,7 +310,7 @@ export const SME_ACTIONS = {
       if (q.status === "answered" || q.status === "withdrawn") return refuse("invalid_input", `This question is ${q.status}, so it cannot be passed to someone else.`);
       const to = db.select({ name: people.name }).from(people).where(eq(people.person_id, i.sme_person_id)).get();
       if (!to) return refuse("invalid_input", "Choose someone on People.");
-      if (q.sme_person_id === i.sme_person_id) return refuse("invalid_input", "They're already the one asked.");
+      if (q.sme_person_id === i.sme_person_id) return refuse("invalid_input", "They are already the one asked.");
       const stops = !!db.select({ id: review_requests.review_id }).from(review_requests).where(and(eq(review_requests.sme_question_id, q.sme_question_id), eq(review_requests.status, "open"))).get();
       return {
         says: `Pass the expert question ${aboutOf(db, q, null)} to ${to.name}${stops ? ". Their earlier link for it stops working" : ""}`,
@@ -398,7 +398,7 @@ export const SME_ACTIONS = {
       const who = db.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name ?? "them";
       // D-273: they already have a link, so the question is on it. Nothing new to hand over.
       if (!link.path) {
-        return { ok: true, message: `On ${who}'s expert link now, which works until ${monthDay(link.expires_at)}. Tell them it's there. If they've lost the link, make a new one.`, expires_at: link.expires_at, emailed_to: null };
+        return { ok: true, message: `On ${who}'s expert link now, which works until ${monthDay(link.expires_at)}. Tell them it is there. If they have lost the link, make a new one.`, expires_at: link.expires_at, emailed_to: null };
       }
       // D-142: with email on, the expert gets the approved question and the link by email.
       const mailed = await emailLink(db, {
@@ -476,7 +476,7 @@ export const SME_ACTIONS = {
       for (const s of sent.sent) {
         const gates = s.labels.length === 1 ? `Gate ${s.labels[0]}` : `${s.labels.length} gates`;
         if (!s.path) {
-          lines.push(`${gates} on ${s.name}'s expert link, which works until ${monthDay(s.expires_at)}. Tell them it's there.`);
+          lines.push(`${gates} on ${s.name}'s expert link, which works until ${monthDay(s.expires_at)}. Tell them it is there.`);
           continue;
         }
         const mailed = await emailLink(db, {

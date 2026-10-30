@@ -49,7 +49,7 @@ export const APPROVALS = new Set<string>(["approve_trusted", "approve_conditions
  */
 export const trustNoteNeeded = (spec: { needs: string } | null, choice: string | null, blocking: boolean): boolean => spec?.needs === "note" || (blocking && !!choice && APPROVALS.has(choice));
 /** The refusal when an approval over flags has no note; the forms show the same words. */
-export const APPROVE_OVER_FLAGS = "This entry makes a claim that is blocked or a figure the facts list disagrees with. Say why you're approving it anyway.";
+export const APPROVE_OVER_FLAGS = "This entry makes a claim that is blocked or a figure the facts list disagrees with. Say why you are approving it anyway.";
 
 /** Prefix that marks the conditions inside a ledger note, so the item page can read them back. */
 export const CONDITIONS_PREFIX = "Conditions: ";

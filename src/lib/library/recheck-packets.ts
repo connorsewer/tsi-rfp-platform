@@ -80,7 +80,7 @@ export type PacketResult = { ok: true; token: string; path: string; count: numbe
 export function createRecheckPacket(db: Db, input: { owner_id: string; requested_by: string; now?: Date }): PacketResult {
   const now = input.now ?? new Date();
   const packet = packetsToSend(db, now).find((p) => p.owner_id === input.owner_id);
-  if (!packet) return { ok: false, message: "Nothing of theirs is due for a recheck, or it's already out on a link." };
+  if (!packet) return { ok: false, message: "Nothing of theirs is due for a recheck, or it is already out on a link." };
   const items = packet.items.slice(0, RECHECK_MAX);
   return createReviewPacket(db, {
     content_item_ids: items.map((i) => i.content_item_id),

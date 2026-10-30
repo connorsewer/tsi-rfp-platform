@@ -131,7 +131,7 @@ export function startSummaryDraft(db: Db, gateway: AiGateway, input: { rfp_id: s
   if (plan.why) return { ok: false, message: plan.why };
   const correlation_id = `proposal-summary-${input.rfp_id}-${Date.now()}`;
   enqueue(db, { kind: PROPOSAL_SUMMARY_KIND, rfp_id: input.rfp_id, correlation_id, progress_message: "Drafting the executive summary", payload: { actor_id: input.actor_id, ...chargedToStarter(input.actor_id) } }, { gateway });
-  return { ok: true, message: "Drafting the executive summary from the answers. It shows here when it's done." };
+  return { ok: true, message: "Drafting the executive summary from the answers. It shows here when it is done." };
 }
 
 /**

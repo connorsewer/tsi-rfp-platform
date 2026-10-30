@@ -145,7 +145,7 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
     const redraw = pursued();
     const at = new Date().toISOString();
     redraw.db.insert(jobs).values({ kind: "plan", rfp_id: redraw.rfp_id, correlation_id: "plan-2", status: "running", started_at: at, heartbeat_at: at }).run();
-    expect(await refusal(redraw.db, redraw.rfp_id)).toBe("The plan is being redrawn for the standard tier. Confirm it on Plan & assign when it's back.");
+    expect(await refusal(redraw.db, redraw.rfp_id)).toBe("The plan is being redrawn for the standard tier. Confirm it on Plan & assign when it is back.");
     const done = pursued("drafting");
     done.db.insert(support_tier_assignments).values({ rfp_id: done.rfp_id, recommended_tier: "standard", assigned_tier: "standard", assigned_by: "nikki.parker" }).run();
     expect(await refusal(done.db, done.rfp_id)).toBe("Confirmed: standard tier, recorded by Nikki Parker. The plan is the plan of record.");

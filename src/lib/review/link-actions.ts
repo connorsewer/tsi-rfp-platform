@@ -49,7 +49,7 @@ type Preview = ActionPreview | ActionRefusal;
 const nope = (message: string) => refuse("invalid_input", message);
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
-const due_at = z.string().nullish().describe("The date it's due, as YYYY-MM-DD, or null for none.");
+const due_at = z.string().nullish().describe("The date it is due, as YYYY-MM-DD, or null for none.");
 const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 
 const personName = (db: Db, id: string) => db.select({ name: people.name }).from(people).where(eq(people.person_id, id)).get()?.name;
@@ -284,7 +284,7 @@ export const LINK_ACTIONS = {
       const r = result.request;
       const who = personName(db, r.reviewer_person_id) ?? "them";
       // D-212: they already have a link on this RFP, so the answer is on it. Nothing new to hand over.
-      if (!result.path) return { ok: true, message: `On ${who}'s expert link now, which works until ${monthDay(result.expires_at)}. Tell them it's there. If they've lost the link, make a new one.`, expires_at: result.expires_at, emailed_to: null };
+      if (!result.path) return { ok: true, message: `On ${who}'s expert link now, which works until ${monthDay(result.expires_at)}. Tell them it is there. If they have lost the link, make a new one.`, expires_at: result.expires_at, emailed_to: null };
       const mailed = await emailLink(db, { kind: "answer_review", person_id: r.reviewer_person_id, path: result.path, requested_by: r.requested_by, review_ids: [r.review_id], rfp_id: r.rfp_id, due_at: r.due_at, expires_at: result.expires_at, topic: r.requested_action });
       return { ok: true, message: `Link made. ${result.replaced ? `${who}'s earlier link stopped working. ` : ""}${linkNote(mailed, "Nothing was sent.")}`, path: result.path, expires_at: result.expires_at, emailed_to: mailed.sent ? mailed.to : null };
     },

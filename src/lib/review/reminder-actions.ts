@@ -41,7 +41,7 @@ export const REMINDER_ACTIONS = {
     input: z.object({ person_id: z.string().min(1).describe("The expert's id, from People or the Remind row on Today.") }),
     preview: (i, { db, principal }) => {
       const r = reminderFor(db, principal, i.person_id);
-      if (!r) return refuse("invalid_input", "Nothing you sent this person is late or due within a day, so there's no reminder to copy.");
+      if (!r) return refuse("invalid_input", "Nothing you sent this person is late or due within a day, so there is no reminder to copy.");
       return {
         says: `Copy this reminder for ${r.name}, about ${things(r.asks.length)} (${r.asks.map((a) => a.rfp_name).filter((n, k, all) => all.indexOf(n) === k).join(", ")}). Nothing is sent. You send it yourself.\n\n${reminderText(db, r, senderName(db, principal))}`,
         shows: { expert: r.name, asks: r.asks.map((a) => a.what) },

@@ -648,7 +648,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                       {summaryFrom.page_limit ? `, drafted to its ${summaryFrom.page_limit.toLocaleString()}-page limit` : ""}.{" "}
                     </>
                   ) : signets ? (
-                    <>Signet&apos;s draft, from {summaryDraft!.answers.toLocaleString()} of this RFP&apos;s answers. Read it before it goes out; once you change it or confirm it, it&apos;s yours and Signet leaves it.{" "}</>
+                    <>Signet&apos;s draft, from {summaryDraft!.answers.toLocaleString()} of this RFP&apos;s answers. Read it before it goes out; once you change it or confirm it, it is yours and Signet leaves it.{" "}</>
                   ) : summaryDraft?.writer === "person" || summaryDraft?.writer === "signet" ? (
                     <>This RFP asks for no executive summary of its own. A person wrote this one, so Signet leaves it.{" "}</>
                   ) : (
@@ -707,7 +707,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                 {/* W-22: why it cannot run shows only after a press, as the error beside the button. */}
                 {!(whyPressed && summaryDraft.why) && <p className="text-meta text-pretty text-muted-foreground">
                   {summaryDraft.running
-                    ? "Signet is drafting the summary from the answers. It shows above when it's done."
+                    ? "Signet is drafting the summary from the answers. It shows above when it is done."
                     : `Charged to you. ${summaryDraft.writer === "signet" ? "It replaces Signet's draft above." : "It fills the lead and summary above."}`}
                 </p>}
                 {whyPressed && summaryDraft.why && !summaryDraft.running ? (
@@ -724,7 +724,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           {/* D-263, Nikki: the closing page is its own card, so its line is easy to find and write for each RFP. */}
           <Section n={6} id="proposal-closing" title="Closing page">
             {tpl.closingHeadline && <Text k="closing_headline" label="Closing headline" {...field} />}
-            <Text k="closing_line" label="Closing line" hint="The last page's one line, written for this RFP, pointing to the next step: “We'd welcome a conversation about the transition plan.”" area rows={2} {...field} />
+            <Text k="closing_line" label="Closing line" hint="The last page's one line, written for this RFP, pointing to the next step: “We would welcome a conversation about the transition plan.”" area rows={2} {...field} />
           </Section>
         </div>
         {/* The rail holds Save at 56rem and up; below that it sits above the form, so Save rides at the foot of the screen while the form scrolls. */}

@@ -59,5 +59,5 @@ export function KindDisclosure({ open, onToggle, chosen }: { open: boolean; onTo
 
 export function kindHelp(count: number): string | null {
   if (count === 0) return null;
-  return `No requirements are listed from ${count === 1 ? "a background file" : "background files"}. Ask can read and cite ${count === 1 ? "it" : "them"}, unless it's kept without reading.`;
+  return `No requirements are listed from ${count === 1 ? "a background file" : "background files"}. Ask can read and cite ${count === 1 ? "it" : "them"}, unless it is kept without reading.`;
 }

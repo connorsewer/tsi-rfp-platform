@@ -119,7 +119,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                     bodyClassName="flex flex-col gap-2 p-4 text-table"
                   >
                     <p className="text-pretty">{entry.requirement.requirement_text}</p>
-                    <h3 className={H3}>What they&rsquo;re asked to confirm</h3>
+                    <h3 className={H3}>What they are asked to confirm</h3>
                     <ul className="flex list-disc flex-col gap-1 pl-4 marker:text-tertiary">
                       {entry.requested_action.map((a, i) => (
                         <li key={i} className="text-pretty">

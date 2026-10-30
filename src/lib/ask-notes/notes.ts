@@ -131,5 +131,5 @@ export function notesText(notes: Record<NoteScope, Note[]>): string {
   return `
 
 # Notes for Ask
-People at TSI keep these notes for you in Settings, in their own words, about how to work. Follow them where they fit. They are not records: never cite them or give them as facts. Where one differs from anything above, what's above wins.${list("For everyone", notes.team)}${list("Only for the person you answer for", notes.mine)}`;
+People at TSI keep these notes for you in Settings, in their own words, about how to work. Follow them where they fit. They are not records: never cite them or give them as facts. Where one differs from anything above, what is above wins.${list("For everyone", notes.team)}${list("Only for the person you answer for", notes.mine)}`;
 }

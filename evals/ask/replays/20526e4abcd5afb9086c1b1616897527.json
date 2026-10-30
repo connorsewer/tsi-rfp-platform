@@ -1,0 +1,73 @@
+{
+ "key": "20526e4abcd5afb9086c1b1616897527",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fad8589b69ab92e006ae4073b88bc87d188e9e92eab4474c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fad8589b69ab92e006ae4073b88bc87d188e9e92eab4474c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fad8589b69ab92e006ae4073b88bc87d188e9e92eab4474c3",
+   "delta": "The email lists **Harbor Valley Water District Purchasing** as the sender, from purchasing@harbor-valley.example.gov. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fad8589b69ab92e006ae4073b88bc87d188e9e92eab4474c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fad8589b69ab92e006ae4073b88bc87d188e9e92eab4474c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6753,
+     "noCache": 3,
+     "cacheRead": 6211,
+     "cacheWrite": 539
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 55,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6753,
+     "input_tokens_details": {
+      "cache_write_tokens": 539,
+      "cached_tokens": 6211
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6808
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fad8589b69ab92e006ae4073ade0887d18887382dd7407dd8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

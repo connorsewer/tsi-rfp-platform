@@ -1,0 +1,93 @@
+{
+ "key": "8a508eabbdb58f47fd286f81465fd7aa",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_064deb53e6ce96f6006ae40b5f2d4887d1923863eca7b40d3a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_064deb53e6ce96f6006ae40b5f2d4887d1923863eca7b40d3a",
+     "reasoningEncryptedContent": "gAAAAABq5AtfPztnbbIPlZIUmQj4qSlU4WzEmwcXwtInmb7wq93OC8eXH75Xa3gaqDCMjcYiVbCpJN9447YxDxqmPufNyTWpWwOIX0e9kCT5l1fX5cnWxciyiZImBgq8fZSj_7ZPjE23F2Y2CT4GKzDiknaIiXQhZ0lzKy0S3r6LmRQ7lIYMfHomyni9WwtqTBeebaDSvAb4_98pzmGZURwaAMTLFJmZI3KYObMgYkN7ZS2a53Xq2-0EsaA_7EKztOXSzTYcCEJcdDCLndDrJGtc8T8dYb-tNNrbUHB10cE6l1MfBDKkK6zX6rcodCDazqUndBwPRspInVYqtcDE6Illi-9clNKvG3ljRBXfz2xxlvnilFhBDVuJtsO8IZb0sz4JKiPtHrDsi6zKWjCbCa6pHps0cBSge7Ui7DqoPxbwXlQdOXqyaSrXIe2lBSbCh0dQlV8h-TVBFab6m4d-1iGeA7eYQ5IuUmdUM7Wx8WHmxptc7s3_HEBxEsNR8KK4X5der70k38J8mys4Cb9iNMtCpvCYSkWOyAl-RmiXsQ9GPoCk9WmuhjH7e8zg376CVuGzezM_iOZNh5-G-EW8pCzpMrgn9RcE_T3EU_P-8617NA0VQ2pq3dhKQMHjT_ZUS8hQfhszLrdBvwuJZvaRVxlkq09LXqJolYWt-_HpXVUSQlgfi0d3kvHwYf0en9blLXch5J14JFGQWF8F5kU2lQudEjiOnb70_1z5yGMcy7uO_8QjjZ3tGJAKLt_XnX8yIBzQ-ZcZSAVRHH4odBjIeevoRu_ktHFXTvjE6b6HY-cuvT--1Bt37TdtrlFJQgYF0ilTwWy0eB0RjtH2qAzOoQeI_b3x50xuKI61vxGG0NoDkwn5tH4f56li_YgMSTQ6X2Rhd7QbVyvuji0rGyHAVw-6Azhd1UClAfKwH8fO9PjbjtVZZRdCftL7R-McniSOIQdxfT78N20rLz4fxR72HqIyi4oKKuX6A9kPnhi6n1ZX3ENSCDMP44u9Nj4rgp-THsDSYJGGP-i6xhzWoZE7WS2BUI1P_hSXLD_EymT7BJQwNug2PwWP-SZMZuSHyHnpFAcFaAJLniJFhRkUABThkQzWOVjcL77BFO1UQwOxFw2jlL_BZ6umiNdpLfJsP5uodYMMyljmILMHBREdzXptkgT1lkZZlwuMFEMQInhDWwUgIy5oPTgLML6VY-AXzuJ40lMT6HEzJdhD"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_064deb53e6ce96f6006ae40b5f2d4887d1923863eca7b40d3a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_064deb53e6ce96f6006ae40b5f2d4887d1923863eca7b40d3a",
+     "reasoningEncryptedContent": "gAAAAABq5AtfV6CiTFGj_ReYhw5TZlD2XD6EJAIQ7RI8LIvx03UmKOl-rlnq6rv3KYX8StuLOi_9UiZvhXPoAZ_7oP0XdCEwvaXRPPo38lXOJReRQmsCIh5gBH5DtMEMDrqa7CNlKLGeDa8IeLF0ND8Dgbzrlf6MRzT0FPa5aD3fKxUmYm3LizrUIZJZrjU4bKPswtybl6Kz7ktRv_rFy92UK7pLvT-BKYNPOyNSk82H08l-TCPN6woAhzO5juyc9slT0ndcXoHv28S_lBZ-wGJFJnOPykeoJeIIcCDzVW_Ce2zjo-FGQDFElpUI0OYX1a5UpUzYFtf4VTp0KiXYflxdr3CdS7t5KtgeodgOOXMz_eSL0kGkEVxcs_P-FfNU4XAkfZn-LYk6wRknINa8bWVF64t-YCPkCXxPa5qg5r2k2r0VUC9-sodaLGoPWb_wWP75mS6-IIg4vxznvrFuL6vCdvKB9BlHV3_6op3gM9AIESnwFIHdr22xsUAgQoFnZror4HCXZNxIfdxS0_Eh2wcEZi45zcdUHDiVzvlGG5XROpomzNvls4PjkHvA3g8eXDVwupnFQw20sHJMZf82jjePBLmLyuRCxYaai43Q5jjLiYOpd0Lc7Sq5II5GUsJ7lVziqG6BMN1tMGOXKzf5HCCtya1Z9ah1pdTptt7QAr60VbdN5Tk-SspAGsWZnK-YPeC-5ocXrZtwUwF4XMakEhCnV-jy5yTgodf_--Y4Tiymbg43QXahozkZ-rXrLO-sop9NPVqReNPffhwvDLsfmmCfgNbfE7V6F2phv3GSK4ZXzblvk1gwF2Pl8C8MbTZnDRMpKhtSFPWwPxS2L4QFJp8LEUVubqKaWgWGy2OnIn7Xo-ZiWW9aWM_XmbRwgjLMUQH26gYjPgh_N5PwjIN5VI2xcdpkfVULub6FzT0zUa7q-i1BDo7tP2AvlCk0UN_N0DbY8mw1GdecwDL3FDDCMgKqxRYPobU3rPVTsHmv5rBz2l3cnYbfsGvS-APNhCp3lLDf2FMs9WpQwTgvO3Nh0rAv_AhsfwIVnTP-dDP9km2kvdVeAzhFBUHN4sBN-GaleHFcgF7IXQ0LZkEfabqyPH32T6lZzfR_Qy15vuajcqQM8AnAVgkfqK6DIXPZves-_gsH_mB2ktIoU9teYKx1oe3-vujCjGCbeH35JhLTdxNFP55lK2gEClP9wL0sbYTeOJjnsztcjklQ74Mx1mfcmgVtQ5D7SM5ye5lMkGp3i7oBVbitlifStTvBEcSCtmTnMoUYH-dKITtd7xBl2pcGnKLzZoe8Gh15-5uNLq1CJJvDQ9pI3S_CQTm4QnF6j40XogiFCGychgGbTGtUnawSTpwacXERaDtLsAK4Vz4nlF9LMKs_bgZyAzuNCr7NO2XfIjLyd_M5yX-Hun2sPXbQVAtpzbj54SVV5mE9bXlD_MiaccXj3rw968A3KoZ-PcKTmOVnDigQJ19BZRmDUFsp8s5OGlfJPQsWSDhw8fbi6RS4nzdYuUfD-hezi-SVf2YL4yF_ZX4ca1Sl88QqAneKC2j_EQB6uWC6jqmFr_mT3EKgYZn_OsWiwTzy-Ic9l68QGc3M4cPRf2mxQGRU4l2MWiWuKOzgZt5UBSjDhkh8_c-nA3wT18Jvavp3hgl1L7jIertF2hCsZiE4J-HNq51WX4HuW1bD-iPa0hxmrkEVmokMqBXBT71NwvQ="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_bVmlXUkv1ROBbzGtvpAlBzPR",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bVmlXUkv1ROBbzGtvpAlBzPR",
+   "delta": "{\"words\":\"change workspace time zone team clock Workspace\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_bVmlXUkv1ROBbzGtvpAlBzPR"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_bVmlXUkv1ROBbzGtvpAlBzPR",
+   "toolName": "app_help",
+   "input": "{\"words\":\"change workspace time zone team clock Workspace\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_064deb53e6ce96f6006ae40b5f767c87d1bbb06045734e15e1"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5903,
+     "noCache": 3,
+     "cacheRead": 5184,
+     "cacheWrite": 716
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 26,
+     "reasoning": 23
+    },
+    "raw": {
+     "input_tokens": 5903,
+     "input_tokens_details": {
+      "cache_write_tokens": 716,
+      "cached_tokens": 5184
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 23
+     },
+     "total_tokens": 5952
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_064deb53e6ce96f6006ae40b5e8aa887d18ab9b9fcb850e56b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

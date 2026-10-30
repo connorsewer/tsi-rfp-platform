@@ -327,7 +327,7 @@ function RowPanel({ rfpId, row: r, answerers, acts, canWrite, onClose }: { rfpId
 
       <section className="flex flex-col gap-2" aria-label="Where answered">
         <h3 className={LABEL}>Where answered</h3>
-        {r.kind === "question" && !r.links.length && <p className="text-table text-muted-foreground">It&apos;s a question in the response, so it answers itself.</p>}
+        {r.kind === "question" && !r.links.length && <p className="text-table text-muted-foreground">It is a question in the response, so it answers itself.</p>}
         {r.kind === "instruction" && !r.links.length && !r.suggested.length && <p className="text-table text-muted-foreground">No question asks this yet. Link one, or say how TSI meets it in notes.</p>}
         {r.links.map((l) => (
           <div key={l.link_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table">

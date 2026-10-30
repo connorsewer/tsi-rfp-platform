@@ -69,7 +69,7 @@ const content_item_id = z.string().min(1).describe("The library entry's id, from
 const content_item_ids = z.array(z.string().min(1)).min(1, { error: "Choose the entries to change." }).describe("The library entries' ids, from the Library or app_search.");
 const person_id = z.string().min(1).describe("A person's id, from the People list or app_search.");
 const reason = z.string().nullish().describe("Why, in the person's words, or null for none.");
-const due_at = z.string().nullish().describe("The date it's due, as YYYY-MM-DD, or null for none.");
+const due_at = z.string().nullish().describe("The date it is due, as YYYY-MM-DD, or null for none.");
 
 const entryOf = (db: Db, id: string): Item | undefined => db.select().from(content_items).where(eq(content_items.content_item_id, id)).get();
 const entriesOf = (db: Db, ids: readonly string[]): Item[] => {
@@ -100,7 +100,7 @@ function ownerPreview(db: Db, i: { content_item_id: string; owner_id: string | n
   const owner = i.owner_id?.trim() || null;
   const name = owner ? nameOf(db, owner) : null;
   if (owner && !name) return nope("That person is not in the roster.");
-  if ((item.owner_id ?? null) === owner) return nope("That's already the owner.");
+  if ((item.owner_id ?? null) === owner) return nope("That is already the owner.");
   return {
     says: owner ? `Make ${name} the owner of ${titled(item)}` : `Clear the owner of ${titled(item)}`,
     shows: { entry: item.title, before: item.owner_id ? (nameOf(db, item.owner_id) ?? item.owner_id) : null, after: name },
@@ -164,7 +164,7 @@ function recheckPreview(db: Db, i: { content_item_id: string; date?: string | nu
   if (item.content_type === "attachment") return nope("A document renews from its valid-through date.");
   const date = keepOrClear(i.date);
   const cadence = keepOrClear(i.cadence);
-  if (cadence && !isEntryCadence(cadence)) return nope("Pick how often it's rechecked.");
+  if (cadence && !isEntryCadence(cadence)) return nope("Pick how often it is rechecked.");
   if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return nope("Choose a date.");
   const next = date === undefined ? undefined : date ? reviewDateIso(date) : null;
   const dateChanges = next !== undefined && next !== (item.next_review_due_at ?? null);
@@ -184,7 +184,7 @@ function oneClientPreview(db: Db, i: { content_item_id: string; one_client: bool
   if (!item) return nope(MISSING);
   const before = oneClientMark(item.metadata);
   if (i.one_client === null && !before) return nope("It already follows the tagging pass's read.");
-  if (i.one_client !== null && before?.value === i.one_client) return nope(i.one_client ? "It's already marked as written for one client." : "It's already marked as general.");
+  if (i.one_client !== null && before?.value === i.one_client) return nope(i.one_client ? "It is already marked as written for one client." : "It is already marked as general.");
   const read = oneClientRead(item.metadata, item.content_hash);
   return {
     says:
@@ -222,10 +222,10 @@ function restrictedPreview(db: Db, i: { content_item_id: string; restricted: boo
   const reasons = (i.reasons ?? []) as (typeof RESTRICTED_REASONS)[number][];
   if (i.restricted && !reasons.length) return nope("Choose what it holds.");
   if (!i.restricted && !before) return nope("It is not restricted.");
-  if (i.restricted && before && before.reasons.length === reasons.length && reasons.every((r) => before.reasons.includes(r))) return nope("It's already restricted.");
+  if (i.restricted && before && before.reasons.length === reasons.length && reasons.every((r) => before.reasons.includes(r))) return nope("It is already restricted.");
   const m = item.metadata as Record<string, unknown>;
   return {
-    says: i.restricted ? `Mark ${titled(item)} restricted: it holds ${restrictedWords({ reasons })}` : `Lift the restriction on ${titled(item)}, so drafts that cite it no longer say it's restricted`,
+    says: i.restricted ? `Mark ${titled(item)} restricted: it holds ${restrictedWords({ reasons })}` : `Lift the restriction on ${titled(item)}, so drafts that cite it no longer say it is restricted`,
     shows: { entry: item.title, before: before?.reasons ?? [], after: i.restricted ? reasons : [] },
     versions: { [`content_items:${item.content_item_id}`]: digest(m.restricted ?? null, m.restricted_lifted ?? null) },
     ...fromOf([item]),
@@ -400,7 +400,7 @@ function carryUndoPreview(db: Db, i: { content_item_id: string; version: number 
 
 function carryConfirmPreview(db: Db, i: { person_id: string; rfp_id: string }, actor_id: string): Preview {
   const b = othersApprovals(db, actor_id).find((x) => x.person_id === i.person_id && x.rfp_id === i.rfp_id);
-  if (!b) return nope("There's nothing from that person on that RFP for you to confirm.");
+  if (!b) return nope("There is nothing from that person on that RFP for you to confirm.");
   return {
     says: `Confirm the ${b.items.length === 1 ? "answer" : `${b.items.length} answers`} ${b.approver} approved in ${b.rfp_short}, so the library takes ${batchSummary(b.items)}`,
     shows: { approved_by: b.approver, rfp: b.rfp_short, answers: b.items.map((x) => x.label), takes: batchSummary(b.items) },
@@ -695,7 +695,7 @@ export const LIBRARY_ACTIONS = {
     input: z.object({
       content_item_id,
       date: z.string().nullish().describe(`The next recheck date as YYYY-MM-DD, "${NONE}" to clear it, or null to keep it.`),
-      cadence: z.enum([NONE, ...ENTRY_CADENCES] as unknown as [string, ...string[]]).nullish().describe(`How often it's rechecked, "${NONE}" for its topics' schedule, or null to keep it.`),
+      cadence: z.enum([NONE, ...ENTRY_CADENCES] as unknown as [string, ...string[]]).nullish().describe(`How often it is rechecked, "${NONE}" for its topics' schedule, or null to keep it.`),
     }),
     refresh: (i) => entryPages(i.content_item_id),
     preview: (i, { db }) => recheckPreview(db, i),
@@ -732,7 +732,7 @@ export const LIBRARY_ACTIONS = {
     undo: "reversed",
     input: z.object({
       content_item_id,
-      one_client: z.boolean().nullable().describe("true if it was written for one client, false if it's general, null to take the mark off and follow the tagging pass's read."),
+      one_client: z.boolean().nullable().describe("true if it was written for one client, false if it is general, null to take the mark off and follow the tagging pass's read."),
     }),
     refresh: (i) => entryPages(i.content_item_id),
     preview: (i, { db }) => oneClientPreview(db, i),
@@ -788,7 +788,7 @@ export const LIBRARY_ACTIONS = {
     run: (i, { db, principal }) => {
       const r = editContentItem(db, { content_item_id: i.content_item_id, title: i.title ?? undefined, body: i.body, note: i.note ?? undefined, base_version: i.base_version ?? undefined, actor_id: principal.actor_id, entry_save: true });
       if (!r.ok) return nope(r.message);
-      return { ok: true, message: r.demoted ? `Saved as version ${r.version}. It's back in review, since the approval covered the old words.` : `Saved as version ${r.version}.` } satisfies Said;
+      return { ok: true, message: r.demoted ? `Saved as version ${r.version}. It is back in review, since the approval covered the old words.` : `Saved as version ${r.version}.` } satisfies Said;
     },
   }),
 
@@ -897,7 +897,7 @@ export const LIBRARY_ACTIONS = {
     run: (i, { db, principal }) => {
       const r = createContentItem(db, { title: i.title, body: i.body, domain_tags: domainTagsFor("", `${i.title} ${i.body}`), actor_id: principal.actor_id });
       if (!r.ok) return nope(r.message);
-      return { ok: true as const, message: "Entry saved as version 1. It's unreviewed until its owner records trust.", id: r.item.content_item_id };
+      return { ok: true as const, message: "Entry saved as version 1. It is unreviewed until its owner records trust.", id: r.item.content_item_id };
     },
   }),
 

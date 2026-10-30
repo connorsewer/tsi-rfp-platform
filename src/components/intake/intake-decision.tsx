@@ -76,7 +76,7 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
           : routing && owner === NEW_PERSON && !newName.trim()
             ? "Name the person"
           : closing && !reason.trim()
-            ? "Say why it's closed"
+            ? "Say why it is closed"
             : null;
 
   function reset(next: IntakeDecisionItem | null) {

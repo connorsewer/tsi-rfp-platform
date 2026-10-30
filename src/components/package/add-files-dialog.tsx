@@ -130,7 +130,7 @@ export function AddFilesDialog({
             {result.attested && (
               <p className="rounded-sm bg-surface-subtle px-3 py-2 text-pretty">
                 {actorName(result.attested.by)} attested this package on {formatDateTime(result.attested.at, zone)}, before these arrived, so they are not part of that attestation and they are not inventoried yet. Attest
-                again once you&rsquo;ve checked them.
+                again once you have checked them.
               </p>
             )}
             {result.waits_for_read_again && (

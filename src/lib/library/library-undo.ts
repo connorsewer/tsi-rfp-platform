@@ -148,7 +148,7 @@ const reverseRestricted: Reverser = (db, e, by) => {
   const m = meta(e) as { before?: unknown; after?: unknown; marks_before?: Marks; marks_after?: Marks };
   if (!m.marks_before || !m.marks_after) return stays(`${named(e)} cannot be checked against what was changed, so it stays.`);
   const current = item.metadata as Meta;
-  if (canonical({ restricted: current.restricted ?? null, restricted_lifted: current.restricted_lifted ?? null }) !== canonical(m.marks_after)) return changed(e, "Whether it's restricted,");
+  if (canonical({ restricted: current.restricted ?? null, restricted_lifted: current.restricted_lifted ?? null }) !== canonical(m.marks_after)) return changed(e, "Whether it is restricted,");
   const { restricted: _r, restricted_lifted: _l, ...rest } = current;
   const metadata: Meta = {
     ...rest,

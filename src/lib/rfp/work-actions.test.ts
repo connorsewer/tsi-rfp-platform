@@ -74,7 +74,7 @@ describe("closing and reopening an RFP by hand (a super admin's word)", () => {
 
   it("asks why it closes, and never takes a reason it does not know", async () => {
     const { db, rfp_id } = setup();
-    expect(await runAction(def("rfp_close"), ADMIN, { rfp_id, reason: "lost", note: "x" }, { db })).toMatchObject({ ok: false, code: "invalid_input", message: "Pick why it's closing." });
+    expect(await runAction(def("rfp_close"), ADMIN, { rfp_id, reason: "lost", note: "x" }, { db })).toMatchObject({ ok: false, code: "invalid_input", message: "Pick why it is closing." });
   });
 
   it("settles a deadline only once it has passed", async () => {
@@ -128,7 +128,7 @@ describe("a hand close and a passed deadline on Ask's always-human card (WO-ask 
     expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).get()?.action_input).toEqual({ rfp_id: s.rfp_id });
     const view = (await cardViews(s.db, asAsk, [asAsk.correlation_id]))[id];
     expect(view.person?.map((f) => [f.name, f.label, f.kind, f.required, f.when ?? null])).toEqual([
-      ["reason", "Why it's closing", "choice", true, null],
+      ["reason", "Why it is closing", "choice", true, null],
       ["note", "Why, for the record", "line", false, null],
       ["keep_rfp_id", "Keep this one instead", "choice", true, { field: "reason", is: ["duplicate"] }],
     ]);
@@ -147,7 +147,7 @@ describe("a hand close and a passed deadline on Ask's always-human card (WO-ask 
   it("closes as the person says, via Ask, refusing a press with no reason, a reason the form does not offer, or no line", async () => {
     const s = setup();
     const id = await minted(s, close);
-    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { note: "Out of scope." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Why it\'s closing". Choose one and press again.' });
+    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { note: "Out of scope." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Why it is closing". Choose one and press again.' });
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "lost", note: "Out of scope." } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card does not offer that change/) });
     // The line is the run's to ask for: a duplicate needs none.
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "withdrawn" } })).toMatchObject({ ok: false, message: expect.stringContaining("Add a line on why, for the record.") });
@@ -232,7 +232,7 @@ describe("Today's directory acts", () => {
     const { db } = setup();
     expect(await runAction(def("person_set_away"), JOANNA, { person_id: "p-nobody", until: null }, { db })).toMatchObject({ ok: false });
     expect(await def("person_set_away").preview!({ person_id: "p-nobody", until: null }, { db, principal: JOANNA })).toMatchObject({ ok: false, message: expect.stringContaining("is not on People") });
-    expect(await def("recheck_packet_make").preview!({ owner_id: "p-neil" }, { db, principal: JOANNA })).toMatchObject({ ok: false, message: "Nothing of theirs is due for a recheck, or it's already out on a link." });
+    expect(await def("recheck_packet_make").preview!({ owner_id: "p-neil" }, { db, principal: JOANNA })).toMatchObject({ ok: false, message: "Nothing of theirs is due for a recheck, or it is already out on a link." });
   });
 });
 

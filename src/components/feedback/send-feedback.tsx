@@ -110,7 +110,7 @@ export function SendFeedback() {
 
 
   const send = async () => {
-    if (!body.trim()) return setError("Say what's wrong or what you'd like first.");
+    if (!body.trim()) return setError("Say what is wrong or what you would like first.");
     setSending(true);
     setError(null);
     const form = new FormData();
@@ -141,7 +141,7 @@ export function SendFeedback() {
 
   return (
     <>
-      <Tip text="Tell the team something's broken, or what you'd like">
+      <Tip text="Tell the team something's broken, or what you would like">
         <Button type="button" variant="ghost" size="sm" pending={taking} onClick={() => void start()} aria-label="Send feedback" className={cn(HIT_AREA, "pointer-coarse:h-7 pointer-coarse:min-h-0")}>
           <MessageSquarePlus aria-hidden />
           <span className="hidden md:inline">Feedback</span>
@@ -173,7 +173,7 @@ export function SendFeedback() {
             <DialogHeader>
               <DialogTitle>Send feedback</DialogTitle>
               <DialogDescription>
-                Goes straight to the team, with the page you&rsquo;re on. Their answer comes to{" "}
+                Goes straight to the team, with the page you are on. Their answer comes to{" "}
                 <TextLink inline href="/feedback" onClick={() => setOpen(false)}>
                   My feedback
                 </TextLink>

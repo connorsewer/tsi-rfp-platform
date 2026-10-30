@@ -53,7 +53,7 @@ export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id
     return nope(pkg ? "That is not the RFP's latest decision package. Read Decision again for its id." : "No decision package yet, so there is none to name. A no-pursue is recorded without one.");
   const state = rfp.lifecycle_state;
   if (revises) {
-    if (!final) return nope("There's no decision to revise yet. Record one first.");
+    if (!final) return nope("There is no decision to revise yet. Record one first.");
     if (canDecide(state)) return nope(`${quoted(label(final.decision))} leaves the RFP waiting on its pursue decision. Record the decision rather than revise it.`);
     if (!canRevise(state)) return nope("The plan has started, so the decision cannot be revised here. Close the RFP, or reopen it, from its details.");
   } else if (pkg ? !canDecide(state) : !!final || !canPassWithoutPackage(state)) {

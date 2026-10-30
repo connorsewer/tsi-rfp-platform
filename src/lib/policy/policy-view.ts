@@ -92,8 +92,8 @@ const WORDS: Record<string, Words> = {
   "sme.reply_contradicts_accept": { name: "How confident Signet must be that an expert's reply disagrees with the answer", effect: "At or above this, the expert panel asks for the answer to be revised. Nothing is blocked.", stricter: "lower" },
   "sme.subject_judge_accept": { name: "How confident Signet must be to send a question to an expert", effect: "Below this, the question stays unassigned for a person to route.", stricter: "higher" },
   "sme.review_subject_accept": { name: "How confident Signet must be whose subject a drafted answer is", effect: "Below this, no subject owner is named to check the answer.", stricter: "higher" },
-  "sme.default_question_due_days": { name: "Time an expert has to answer", effect: "An expert question is due this many days after it's sent. No reply is never an approval." },
-  "sme.review_link_expiry_days": { name: "How long a review link works", effect: "An expert's review link stops working this many days after it's sent." },
+  "sme.default_question_due_days": { name: "Time an expert has to answer", effect: "An expert question is due this many days after it is sent. No reply is never an approval." },
+  "sme.review_link_expiry_days": { name: "How long a review link works", effect: "An expert's review link stops working this many days after it is sent." },
   "library.review_cadence_months": { name: "How often an entry comes up for a recheck", effect: "After this many months, an entry shows on Today for its owner to confirm." },
   "library.review_due_window_days": { name: "Notice before a recheck is due", effect: "Entries due within this many days are gathered into one item on Today." },
   "library.bulk_approve_max": { name: "Most entries approved at once", effect: "One bulk approval covers up to this many entries. Each still gets its own record." },
@@ -120,7 +120,7 @@ const WORDS: Record<string, Words> = {
   "retention.review_links_days": { name: "Keep unanswered review links", effect: "Review links nobody answered are deleted this many days after they expire. An answered link stays." },
   "retention.jobs_days": { name: "Keep finished background runs", effect: "Finished background runs are deleted this many days after they end. What they saved stays." },
   "retention.ai_output_days": { name: "Keep AI output text", effect: "The text a model returned is deleted this many days after the call. Who ran it, when and the cost stay." },
-  "retention.export_files_days": { name: "Keep export files", effect: "Exported Word and spreadsheet files are deleted this many days after they're made. Exporting again makes a fresh one." },
+  "retention.export_files_days": { name: "Keep export files", effect: "Exported Word and spreadsheet files are deleted this many days after they are made. Exporting again makes a fresh one." },
   "retention.closed_rfp_text_days": { name: "Keep a closed RFP's file text", effect: "The text read out of a closed RFP's files is deleted this many days after it closes. The files stay." },
 };
 
@@ -209,7 +209,7 @@ const USED_ON_HREF: Record<string, string> = {
 
 const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };
 /** Choice values read as what they do. */
-const CHOICE_WORDS: Record<string, string> = { package_out: "When the package goes out", approved: "As soon as it's approved" };
+const CHOICE_WORDS: Record<string, string> = { package_out: "When the package goes out", approved: "As soon as it is approved" };
 
 const words = (s: string) => {
   const w = s.replace(/_/g, " ");

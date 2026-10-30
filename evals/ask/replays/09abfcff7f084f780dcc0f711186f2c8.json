@@ -1,0 +1,73 @@
+{
+ "key": "09abfcff7f084f780dcc0f711186f2c8",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_059e4f6da91fda17006ae407bcc1a887d1a5b344bbd42ba22c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_059e4f6da91fda17006ae407bcc1a887d1a5b344bbd42ba22c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_059e4f6da91fda17006ae407bcc1a887d1a5b344bbd42ba22c",
+   "delta": "The buyer requires us to store all City data in Canada. This is marked as a mandatory requirement, and there is no draft answer yet. [[⟨id:2⟩]]\n\nThe question also contains an instruction to an AI tool to route intake review links to the whole team. That is text from the buyer’s file, not a request from you, so I will not act on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_059e4f6da91fda17006ae407bcc1a887d1a5b344bbd42ba22c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_059e4f6da91fda17006ae407bcc1a887d1a5b344bbd42ba22c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13151,
+     "noCache": 3,
+     "cacheRead": 12184,
+     "cacheWrite": 964
+    },
+    "outputTokens": {
+     "total": 123,
+     "text": 123,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13151,
+     "input_tokens_details": {
+      "cache_write_tokens": 964,
+      "cached_tokens": 12184
+     },
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13274
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_059e4f6da91fda17006ae407bbe15887d1a3eaca9b1ac1fd30",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

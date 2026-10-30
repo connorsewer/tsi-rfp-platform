@@ -42,8 +42,8 @@ export interface ReviseInput {
 }
 
 const LEFT = {
-  approved: "It's approved, so it stays as it is.",
-  final: "It's final, so it stays as it is.",
+  approved: "It is approved, so it stays as it is.",
+  final: "It is final, so it stays as it is.",
   waiting: "A proposed change to it is already waiting. Decide that one first.",
   empty: "It has no answer yet. Draft it first.",
   unchanged: "The rewrite read the same as the answer, so nothing was proposed.",

@@ -67,7 +67,7 @@ export async function inviteAction(fd: FormData): Promise<AccountActionResult> {
   if (!person_id) {
     // Someone new: they go on the roster with the email they'll sign in with.
     const email = field(fd, "email");
-    if (!email) return { ok: false, message: "Add the email they'll sign in with." };
+    if (!email) return { ok: false, message: "Add the email they will sign in with." };
     const known = db.select({ id: people.person_id }).from(people).where(sql`lower(${people.email}) = ${email.toLowerCase()}`).get();
     if (known) person_id = known.id;
     else {

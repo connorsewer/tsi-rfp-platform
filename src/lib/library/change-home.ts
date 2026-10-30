@@ -132,7 +132,7 @@ export function placeChange(db: Db, input: { change_id: string; content_item_id:
   if (input.role === "super_admin" || isOwner(entry.owner_id, input.ids)) {
     const r = editContentItem(db, { content_item_id: entry.content_item_id, body: entry.next, actor_id: input.actor_id, via: "app", base_version: entry.version, note: why, related_object_id: change.proposed_change_id });
     if (!r.ok) return r;
-    return { ok: true, message: `Saved "${entry.title}" as version ${r.version}.${r.demoted ? " It's back in To review until someone approves these words." : ""}`, content_item_id: entry.content_item_id };
+    return { ok: true, message: `Saved "${entry.title}" as version ${r.version}.${r.demoted ? " It is back in To review until someone approves these words." : ""}`, content_item_id: entry.content_item_id };
   }
 
   propose(db, {

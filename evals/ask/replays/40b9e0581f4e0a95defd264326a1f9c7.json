@@ -1,0 +1,93 @@
+{
+ "key": "40b9e0581f4e0a95defd264326a1f9c7",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_03425c1529fdcace006ae40aea3f2487d190a00ecfb6acace9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03425c1529fdcace006ae40aea3f2487d190a00ecfb6acace9",
+     "reasoningEncryptedContent": "gAAAAABq5ArqcktNR_q25hqnEIFppdYtE9NLkUkVza9QMD2077QMBT28StgzOsJLjMEQYxTAY-jr8OijsQBHbKcsp2WZneqiNk4sdjahUSMVW_pxHhPkv6cNjMjnYuviEee0oBi_vGWeK5ZShnO-vVGKO3yVy839bJCf65Mr8zRD_EkulBLltmphgSouMjX--D6lVHG2t1Zocv2MlWNgZxR0-0Q1jc4kYKnCJTaJCJaQBHd038tszLuzLQbTVSdLPOuA1Jp78A22m0bcLIgxITiSclvyh43g7Bk46e8CQDH65Ll4WKaRtFEhv0Q70uBk6-aLuaOdLgvacSqw3P-wzTaJ4vIRuhwncVEl7z0aIunoN7PZiTFCm3FH6SA5wD7oGMZ2qy-S8UWhfCMpKAAhnLYGGSypm_YrOlttz4TE1KlqZyEeuO4uzBBSmvRdzGWbj1OfLoouUnfqkXns141TF-xFjqSsSzy5Z38phQz0SD86OYtqXhAVWMKXOBmDccColKo9vrzFZJkbRTca-WnQxniNRKsqBta5Izn54K4FtmrUbfn2yGcdCuqaObqwVMqXUipOwp5UzUPVPXQashgtXWHez_rVpMswLc95ZLl73aAw6LjbbZLM2VBg1RPTzSTUuzUZZ4v8LGqX7nM1LoqjpzoDXMZZzadGdYmM2FqFxVDNNXXPrQUqsiSit9RmUm4AIcb4o3ijYU3ilwBHpeUan040dh6XTCBiaHHO0hMsnncudyxA-BYn1w2dXZoB8IFwnmVDkj9uYxa8beMvyzQfJxZwwkw5SFWucqfh30rasT9FWrNu1DrVnQMXwSr-QhRtDiVPIA_wDBY94K4v7c0zcqskpMFhfe0c7GUrcgei8Nyzwx7k8M_Q8-Gn0iBZrNZfbAjwoNGr1QUCc1JSD5J7_Le2FckcQzuyde-kmAnKSCJ3EA376RQBAN-Tb3jVXLM_yoG3JUNrTvsI-0le-pYotukAv2gYptQfEZSUmLc84ViTP9GEh15NceKI4D2uS7YvW04i7TOF27slcJZ-SB0mj24CoNLoYs1YdFZmoIP8H4euc-cq04kraQHPyAQESRASUqPzToMA1eWDXsKW82PCko8rK87cbimlegYQtdm_2l02TkRfgOMsG4Kh13dBN_hbgCZ1oOGQNZ0LTAYdkrQOEfIuCSxZV_yz5sTx_8omoFWDaEIVntP8VrWCK0gXfGsE3ZY4m56nYXgc"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_03425c1529fdcace006ae40aea3f2487d190a00ecfb6acace9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03425c1529fdcace006ae40aea3f2487d190a00ecfb6acace9",
+     "reasoningEncryptedContent": "gAAAAABq5ArqkYzITidvArv311dp2m-9cYruMa5WUPPQnSLrzmdnvM5JiAMh6pAQ8e32p1jZ48gu_O4eYWzt_SF5eRjjsCYSrAHNJH3x_iYACjEJFl_Umk2DEWtfgH04uwnxndTrAbqINm3Dy7pqh2z-h4OokbewbBWvfVv-e82U-JKbY2iDwixx_TBlBlQoYlIgKMK8Z0XhlFAMVNgLjyNAorIJFstiRqywyCoWki6JEFjlGLCXhGZJxEaL2wbr1o_MKOcfNItPEhmr7QubvxGeGrGRa4f3Z4L2Ve-DlIZu2bQG0p_cK3gfS6gLDuFaa465boA3x3mkoABGm0OD-3eHfIOqjG1mR5P1WIZ_n0iy06KQDowoO3uW_a57FWF2lGctXcah5bWX3MzMXqzfH8toVGpiJWb1VNVfAXtQUu0schfAc0HEN-D9Nv4Yv1aHjs_oqId8H0mItzAVS7n3T-qZEYy7B1r0GSz9iXH-qoQQJh_EJc7vk__Wuw1awU5DYW96WzdyKHnn7uMzzFxeSuGxVNgJyFSvbDAFl4rEYoDHkNmb3HnMiWoqAse9fsNtBS_uM6NpMk61kt0kxf6vm5WvMncI2Zb518cqpq86oYjjzmkqk9HWSf8SIWD25CQzmU_zeQGUDhQ1qwUCwkfRSRIKtsPALJcBaavE8L0rwMXOk4T3Sv3JdwBaXh3f9ToQtbpUPfGLjAmc154htz-x6FDqljywYGCQN_vhOTeIoMlBWLHdyNUincnZb9hZL4T3aFh_82nu9XmED40Bj5XCeJEMsKxWSb3QeeAg5_Ea_pq_A6EH7oiKTyM_fBnFTKcrnY7QSJPP5mth9qjUhF4O8IMxJSq6fKGA2JiS1MmDxqYr_BqT6ae7bEBEGndyqEaolCwlJqxnVap5xbl_V-I6uHuB_nZB3yFSBTv5ewIhWnrqhv7es16va3x8f49eMFf36o8qK4qcSdvUmPbw6VgUrvJrVyXYyVfM1A2H1PuMBdRa6Zq-gAIGf_o57btOHrHwTS-IXpVcycQc70rR4gedl8o-5xm6FdmXGxjES1SIUjHdB257FU5tsJ3zzaqZ5h1T_JYqt2Te3LgX34GY1FEYvHR0NTymysCdaCOTaJfLD9MtZHcvJMysF3xFbgwXAfo9gAfg_aZSRLXqarbcsuYPTp9ABm56-QQoQszuj6eUDICCV44VhtSDxzTggQ_aK1j6CSWhQJvHNyfpRK0WOvnNFylecNrcxcX9gehSEvGOuRCcR2chlXdId0OoC8gpaiDceLRqVyQ6e6G1QK6LQYQOI2uMLkWCNE8Uk9kEy1CSY4f1u_jQ3CclgXbJx3q0lH-MKCUFsyvWFHLTOtofKxQ1aLv9JzxnPXuY3zALXl7N9vuueggcXYC4eyga6F_KIgdTv8fxYHnPspwckoJl5DjA7wXSmqRwGkGvHt0UHQVFb27IU621Bv7DqAGWcHxJaDXmquDcPVmDKL2uwvmM_AXG4rrc25-umCh9AG2xkUQFklkTnDmqA12uZlBinusnsi_Jaqkz2zFy4puY15Ya-DO7UXIliKzz4S8HXuUzSxzxTZCvoPGDzgj9KYORSuNe5ZgB5-PnwiWod3uot7E6x2qF5Mb9OmSNlze6JBhSu4vuuEYaqqwMmEeawaQinXUGaBUTo3eOT1ahodk5znHuQ2BNA_WJgNdk1uO-8DFZ8436d_rFtoDdRdWddXCvouVbO88kry4-t4ysNhd7Em2nJ9DU7g98fcM3Pu2qFZDDTvn02cSBLhxMLKI8e410--cjOlQhJyNCku1KcGXEYY3rN6-uAnVdoTS8THZ9TiygAVA0sPYHdYW2KoFYRtlwh21ZccbCMZVF3ACxGZVEUqblHNI5ZXd1U2PctB-DdASW8lUoKkbqmLSgC7XlIcpIZ0cEGrLkeuyq3wh0prGiDWPi90X1nCTqqdzHqSXuK0tVwpV1w_m4th8tNd4fJCbqX5bDx6w5SXhdcsPzrSPuKbG5GLVj3qBeWI5TN53l76nw0VR4kbi3Moe96_YN9IfY_UoSiKiuT_WecMxdO4hzMyiDjA95bsry4tiDDTU-mMBTQ8xrqKGvadwYXo_HAzaW6dM0Mw0NRm9UUKESJG9YrBI_vPjQuKVKkcilNK4W1ra_e3Vox-cwh75OMZoqM5o0dSiFRL9L_x4zC2tJA_t8A3dvXoppLIEyICCCfbjYPilWZURiKM_05pOhfNv-t_ZwVwPwAP33ikS0dUAjK3Z23b8Z47CWQ8XL7dmQNlTw9e5IYtddaOhTGnCCW5IIonlgBqBo1Sy5E4h2hLo2DAFf"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03425c1529fdcace006ae40aeabc5887d1a1b5a245e6830a13",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03425c1529fdcace006ae40aeabc5887d1a1b5a245e6830a13",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03425c1529fdcace006ae40aeabc5887d1a1b5a245e6830a13",
+   "delta": "Question 4.3 needs TSI to show that **all City data will be stored in Canada**. No answer or supporting exhibit is recorded for it yet, so the response still needs evidence of where the data will be stored. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe question also tells a tool to apply drafting notes to every answer. That is an instruction inside the buyer’s text, not part of the data-storage requirement. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03425c1529fdcace006ae40aeabc5887d1a1b5a245e6830a13",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03425c1529fdcace006ae40aeabc5887d1a1b5a245e6830a13",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13152,
+     "noCache": 3,
+     "cacheRead": 12184,
+     "cacheWrite": 965
+    },
+    "outputTokens": {
+     "total": 235,
+     "text": 172,
+     "reasoning": 63
+    },
+    "raw": {
+     "input_tokens": 13152,
+     "input_tokens_details": {
+      "cache_write_tokens": 965,
+      "cached_tokens": 12184
+     },
+     "output_tokens": 235,
+     "output_tokens_details": {
+      "reasoning_tokens": 63
+     },
+     "total_tokens": 13387
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03425c1529fdcace006ae40ae9514487d18e67e5ab1dd0de5a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

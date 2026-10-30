@@ -29,7 +29,7 @@ export const PAGE_HINTS: PageHint[] = [
   { id: "people", match: /^\/people$/, text: "Experts and their backups. Away dates send questions to the backup.", chapter: "people", step: 0 },
   { id: "insights", match: /^\/insights$/, text: "Insights: how bids, the library and the team are doing. Nothing here changes anything.", chapter: "insights", step: 0 },
   { id: "settings-crm", match: /^\/settings\/crm$/, text: "The CRM connection: what comes in every five minutes and what the app writes back.", chapter: "crm", step: 0 },
-  { id: "settings-people", match: /^\/settings\/people$/, text: "Subject areas and who answers them. Marking someone away sends their questions to the backup until they're back.", chapter: "people", step: 0 },
+  { id: "settings-people", match: /^\/settings\/people$/, text: "Subject areas and who answers them. Marking someone away sends their questions to the backup until they are back.", chapter: "people", step: 0 },
   { id: "settings", match: /^\/settings$/, text: "The team, roles and sign-in. Policy, CRM, Agents and System are the other tabs.", chapter: "admin", step: 0, names: ["Policy", "CRM", "Agents", "System"] },
 ];
 

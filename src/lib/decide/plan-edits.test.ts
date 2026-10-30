@@ -68,7 +68,7 @@ describe("adding and removing plan tasks", () => {
     const { db, rfp_id } = setup();
     expect(addTask(db, { rfp_id, title: " ", due: "2026-11-18", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "Give it a name." });
     expect(addTask(db, { rfp_id, title: "Courier", due: "", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "Choose a due date." });
-    expect(addTask(db, { rfp_id, title: "Courier", due: "2026-11-21", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That's after the submission deadline, Nov 20. Choose a day on or before it." });
+    expect(addTask(db, { rfp_id, title: "Courier", due: "2026-11-21", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That is after the submission deadline, Nov 20. Choose a day on or before it." });
     expect(addTask(db, { rfp_id, title: "Courier", due: "2026-11-20", actor_id: "nikki.parker" }).ok).toBe(true);
     expect(addTask(db, { rfp_id, title: "Courier", due: "2026-11-18", actor_id: "" }).ok).toBe(false);
     expect(eventsOf(db, "task.added")).toHaveLength(1);

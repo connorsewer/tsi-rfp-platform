@@ -119,7 +119,7 @@ export function endingWords(turn: ShownTurn, spend: MySpend | null, zone: string
     }
     case "needs_you": {
       const go = needsYou(turn);
-      return { says: go.says, more: go.href ? `It's on ${go.place}.` : undefined };
+      return { says: go.says, more: go.href ? `It is on ${go.place}.` : undefined };
     }
     default:
       return null;

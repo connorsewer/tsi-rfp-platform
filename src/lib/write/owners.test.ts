@@ -116,7 +116,7 @@ describe("assignQuestionOwners", () => {
     expect(ownerOf(db, exp.requirement_id)).toBe(lee.person_id);
     expect(ownerOf(db, rbac.requirement_id)).toBe(neil.person_id);
     expect(ownerOf(db, legal.requirement_id)).toBe(dani.person_id);
-    expect(undoOwnerBatch(db, { rfp_id: rfp.rfp_id, correlation_id: "owners-none", actor_id: NIKKI })).toEqual({ ok: false, error: "There's nothing to undo." });
+    expect(undoOwnerBatch(db, { rfp_id: rfp.rfp_id, correlation_id: "owners-none", actor_id: NIKKI })).toEqual({ ok: false, error: "There is nothing to undo." });
   });
 
   it("lets the actor take questions themself, and the Mine filter finds them", () => {

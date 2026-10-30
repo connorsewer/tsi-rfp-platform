@@ -114,13 +114,13 @@ export function AuthorizationForm({
   const blocked = unmet.length > 0;
   // One written condition is enough (authorizeSubmission's rule); a line that is only an item's name is not one.
   const missing = !method
-    ? "Choose how it's being submitted."
+    ? "Choose how it is being submitted."
     : blocked && !written
       ? "In Conditions, write who agreed to submit without them, and how."
       : !rationale.trim()
         ? blocked
           ? "Say why it can be submitted."
-          : "Say why it's ready."
+          : "Say why it is ready."
         : null;
 
   return (
@@ -227,7 +227,7 @@ export function AuthorizationForm({
       <ReasonField
         id={`${ids}-rationale`}
         name="rationale"
-        label={blocked ? "Why submit without them" : "Why it's ready"}
+        label={blocked ? "Why submit without them" : "Why it is ready"}
         value={rationale}
         onChange={setRationale}
         placeholder={blocked ? "Why this can be submitted with these checks not met" : "What makes this package ready"}

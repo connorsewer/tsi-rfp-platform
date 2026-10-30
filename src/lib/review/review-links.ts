@@ -248,7 +248,7 @@ export function recordReview(
   if (link.superseded) return { ok: false, message: `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
 
   if (link.request.target_type === "intake_event") return { ok: false, message: "This link asks whether to pursue an opportunity. Answer it on its page." };
-  if (link.request.target_type === "go_no_go_summary") return { ok: false, message: "This link shares a summary to read. There's nothing to record on it." };
+  if (link.request.target_type === "go_no_go_summary") return { ok: false, message: "This link shares a summary to read. There is nothing to record on it." };
   const action = input.action as ReviewerAction;
   if (!REVIEWER_ACTION.includes(action)) return { ok: false, message: "Choose one of the six actions." };
   const reason = input.reason?.trim() ?? "";

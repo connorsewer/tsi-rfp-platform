@@ -64,7 +64,7 @@ describe("the live region's words", () => {
     expect(words({ status: "over_allowance" })).toEqual({ says: "Signet is paused until Monday." });
     expect(words({ status: "interrupted" })).toEqual({ says: "Interrupted by an update." });
     expect(words({ status: "failed", note: "The model didn't answer", wrote: "nothing" })).toEqual({ says: "The model didn't answer. Nothing was changed." });
-    expect(words({ status: "needs_you", note: "Pick who owns section 3" })).toEqual({ says: "Pick who owns section 3.", more: "It's on Plan & assign." });
+    expect(words({ status: "needs_you", note: "Pick who owns section 3" })).toEqual({ says: "Pick who owns section 3.", more: "It is on Plan & assign." });
   });
 
   it("says when a paused Ask comes back: tomorrow for a day's allowance, else the weekday", () => {
@@ -111,13 +111,13 @@ describe("a turn that made a card", () => {
 describe("a turn that proposed new words", () => {
   const proposed = tool("answer_revise", { ok: true, proposed: { change_id: "pc-1", label: "3.3" }, waits: "The person reads the proposed words." });
 
-  it("says which answer's words wait, and that nothing changes until they're accepted", () => {
+  it("says which answer's words wait, and that nothing changes until they are accepted", () => {
     expect(paragraphs([text("I proposed shorter words."), proposed])).toEqual(["I proposed shorter words.", "New words for 3.3 wait for you to read."]);
     expect(heard(turn({ status: "done", live: false, parts: [proposed] }), spend, "America/Chicago")).toEqual(["New words for 3.3 wait for you to read.", "Nothing changes until you accept the new words."]);
   });
 
   it("hears nothing from an answer it left alone", () => {
-    expect(paragraphs([tool("answer_revise", { ok: true, left: { label: "3.3", why: "It's approved, so it stays as it is." } })])).toEqual([]);
+    expect(paragraphs([tool("answer_revise", { ok: true, left: { label: "3.3", why: "It is approved, so it stays as it is." } })])).toEqual([]);
   });
 });
 

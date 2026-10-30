@@ -177,7 +177,7 @@ export function fillRead(read: ViewRead, input: TableAsk, opts: { views: readonl
   if (input.sort && !Object.hasOwn(list.columns, input.sort.by)) return failed(`${list.label} on ${read.title} has no column called ${input.sort.by} to sort by.`, `Its columns: ${keysOf(list)}.`);
 
   const raw = (read.data as Record<string, unknown>)[input.list];
-  if (!Array.isArray(raw)) return failed(`${read.title} shows no ${list.label.toLowerCase()} with that query.`, "Read the page as you'd show it, or answer in a sentence.");
+  if (!Array.isArray(raw)) return failed(`${read.title} shows no ${list.label.toLowerCase()} with that query.`, "Read the page as you would show it, or answer in a sentence.");
   const rows = raw.filter(isRecord).filter((r) => list.keep?.(r) ?? true);
   if (rows.length < MIN_ROWS) return failed(`${read.title} has ${rows.length === 0 ? "no" : `only ${rows.length}`} ${list.label.toLowerCase()} there, too few for a table.`, SENTENCES);
 

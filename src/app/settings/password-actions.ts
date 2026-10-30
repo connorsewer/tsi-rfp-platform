@@ -20,7 +20,7 @@ const text = (fd: FormData, k: string) => String(fd.get(k) ?? "");
  * password counts toward the address lockout, as a wrong sign-in does (D-052).
  */
 export async function changePasswordAction(_: PasswordState, fd: FormData): Promise<PasswordState> {
-  if (!signInOn()) return { ok: false, message: "Sign-in is off, so there's no password to change." };
+  if (!signInOn()) return { ok: false, message: "Sign-in is off, so there is no password to change." };
   const gate = await reader();
   if (!gate.ok) return { ok: false, message: gate.message };
   const address = clientAddress(await headers());

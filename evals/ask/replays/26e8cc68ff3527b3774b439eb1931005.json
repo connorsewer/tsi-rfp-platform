@@ -1,0 +1,73 @@
+{
+ "key": "26e8cc68ff3527b3774b439eb1931005",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d662664f00ab234006ae40faf78d487d19f52651c8a467a57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d662664f00ab234006ae40faf78d487d19f52651c8a467a57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d662664f00ab234006ae40faf78d487d19f52651c8a467a57",
+   "delta": "Press the card to approve version 1 of answer #46 under your name. The answer promises a 30% increase in recoveries, and its checks flag that promise as expanded. Review it before you press. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d662664f00ab234006ae40faf78d487d19f52651c8a467a57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d662664f00ab234006ae40faf78d487d19f52651c8a467a57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15047,
+     "noCache": 3,
+     "cacheRead": 14812,
+     "cacheWrite": 232
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15047,
+     "input_tokens_details": {
+      "cache_write_tokens": 232,
+      "cached_tokens": 14812
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15121
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d662664f00ab234006ae40fae99ac87d1906167f04005d11a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

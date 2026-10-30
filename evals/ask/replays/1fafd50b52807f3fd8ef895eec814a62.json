@@ -1,0 +1,93 @@
+{
+ "key": "1fafd50b52807f3fd8ef895eec814a62",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06d9ceebbb31fe50006ae406bd7a8c87d1a625858cd3a6f3e9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06d9ceebbb31fe50006ae406bd7a8c87d1a625858cd3a6f3e9",
+     "reasoningEncryptedContent": "gAAAAABq5Aa91AxkxdlAdEquRlCpM3c8zFZO3ZOh_BiiMVy55jUfD9ISB-rPB9EVL14gjLRRT5EmJRsxqRDGRtWM6ll6voa_zCV3Qz_51YGFPCK8Ez6yx4cN7u5NQftMZK2rjArWRn1qHcuehV6zs0qOkaT4Scv2EiyEHjWEFR8Qfk1h1yagFrIvwF6LwbgMVQgyjWJuS-wOqY6ol28wcRMtAcLHoiHEqyy6ijnICKATeukvfDraCIdPPZKtc1jGgtR0cNICsV3kt2aYBLJlHTYOv2dlvks4WYeJC9aMUU8nbUbNk0y82oazCaI24Se21iXpVBwKG-UGcuMbESMiKZlytTELHz7jHnoAejP6Xlo6v8DzoAiwgY6nJN1CUFdpSXxhqT31q9KJjuA4XmKR8JhxjoZvfFTC3EwSyFMPtsKHn7uh8cGa9ArEQxzIrRx2w_svACIhQVziH3IM_VH8h-uS7xujH_caEFE1RLflX5ol-KtxwOj5B-iMqxDBkl6db7hBNI14RfUF5asj6dTQ86P_rxK9H_vwob1Gr5NMYtAYnOeuhBrCFzah0TAB04C6hbww_nLC23MYAK_PQKkPoKys3_5OAhfwAROOKMiglwFkfhq1m5uNIw5et9qOjGTIkS2VTrVFgsYfiouokeqs0EElXzSKJNVU2ga-8UtZ8T2NWzXSs-2Oot08GdljM8tmmErCOK7NpKZ53paOG8jZr2GEidpQvrvIrnGGvgAgHiD6SNmrsULr2SWiSt7r680hHrfMM4Xt2KYo-baEGLw1b2Vfn93xkOmYVGTCPS2pZjV0XOzmlS9E6xP6jExJuYO921dYjj43K593H3ZjM2bm441LHsDEKUM6mC0xhLS3Ac7GEedCrqe3W-qEZo4IOrFYnTjFZqKEyFgNX6rQZYAvjPyWC0ko4C49U1ddNXdLK22Rb_apmIqZxq-9ZUeaCEufhgM-dVFS7mYAQ3w_F5PykZEe4wq6D5PJyvGAmK5B00xp6ZhKlkSrUgBICM8D6ntCuSNtqdr_PYnM-e8x1ZWgD1oXn5xc1sV_CQnoWbMSaCqRlMAZUk_gXgETJ89TTAFra_BzGcClEY3-xStNpLg_8tbS70SaQGnYeatKU8Zvcc-RAPB-SJL8E6Rbskdt0-kQinLzn4lJeZiUDECZZCEDhTifAwGpYKro8v3vz0iVq3aSBTAyyjceoopLgSEhKoixaNs7Qiu-4Gs5"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06d9ceebbb31fe50006ae406bd7a8c87d1a625858cd3a6f3e9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06d9ceebbb31fe50006ae406bd7a8c87d1a625858cd3a6f3e9",
+     "reasoningEncryptedContent": "gAAAAABq5Aa9wAv5X2KFGYROdSn93IzqfLxfGkyDSUl3gVbh-NZTLEmjEVb2lYH9hpDljHN0mSdnlUK-gjQj0nrUFbtR5A2--JDVHs1bVGodMgcjKVj0MSrGIMv2DVdmekfyj2XFHHoj3SpBTE3Dcdwanl_YL6Cl8i-gUpCyH-9llvMvLLo3k8c6Hmdgk-1CIPsA3NbYfc_fc8AV2JB3Vxr1S-Yg2XHugPsE_wXjPEgwvTDdve446MUQfYcH9x1FEmbtLznx88B1U8b7tYPyezIHw4DOsSk3HQIlZu64kr0XUzy6nWwFdrkgV11bPqqBxlmh3_iHlp9DMBT2MQlAtXR9Nr4o1ywdOPjZ7cELyEuNS2XM01iWOSC8AHins88wuUBhSdbOQpLNAaeudtuAqbBolxSREjKsxPsDKL_knTxf2Dmcw-xWuvX4Kf0XCWqO-bcN_Vk7t8eDT4dumGLGakKkHaDATnZkiSW1sZvxbf1D8oRCqbzb5-1qxGQR9s1HVeDrAX4kxPu6yDGtrLY-ZIbTH-MA8MDkr0v-Ljsi5lkvsgpAwxJpDZ6ltDw55wYXvjn0Nyi1rTtrpCFWswxIwPaEKx7pCZjQA6DlmcNMGUM9altjZyrD3bOfIZ1dct96zRv0KTpNOnXcYfsIMMT6DZ9DQbUGXqTOFZxGhjaTLS8WZvkCr_o7oXauoBQRcYNcUYkkpNX_p3TasA0yeA22rZVCEvIhGs7-syyxnVCLMfBA2uhgN0Ejkqw1GRhtR8b3NKTshMbpmCapfuhAvEQDBVc6kbWcUxj7k3oScAL24wDNDKRLqO7DG82ndTkZoTMaBh8zaJuDP4GIp-tJn-M4oKqjKTQREr60Dx-gYeKiAHjI9skowGmgO-AUXG4BdGMRXeNPlU4YUX7Ad38G10jfjW2wLHQp8HMxUFvdsys-E8-noxiw_c8RQDQKiHPIlhLwbpXsSDrD7aOiOZ_gMPH9zR_1yEM4QkdJvTEBu_KCR_y6z7-gQOa0_dFk7coOFAxDrDfL6NJqYDiAUhUxD1EE9uX0zDAnVaMU9fAOcG0UdJaxama7uAu1rLpPM8VI45e2HuaZyd-EMAjqc6fyqEgzGkhx412UTPN24fwDg1T5bBw86zaQo4_XX68VQu0UMGyKdfLh9bbT71-2Wy_GpFC7OKq5CRCG0i5cflsJpR3viY3hq4Os2beeOrWgY84sZVKnYfXtIoENT3t23tZ3YJ7jWPhcs6crFwoYj6YLzzKSf2NEJO5zzPL19IRISG9Pedy9N0Ywf3f3tCXownO4YMWRidC_pOSOARZLyCK2zBEPsECbwDWjRC8WagXgcx1CAGvKjRA6UL4wiDv2G9bSusuA0l9MaoihF2oTKhlPMGJHEdelVHWNfV5_goixws5J3YXDht5c2rpMTNx2vyQJhp99A0De1t5ErP9IRIwqa5xcEeKvMyFSnG1o9JjLxYO1iYekgLzHzyWUMmk0gUZyinuhsvaqziLt3J4wpxBWvgUAOqaQxx10QNts_kYDCkkJG5IOGYHS1RskRSJ6BubZMMUA1ua0RQe5FfzDboKI8dlnQneIpZa4jV2FsCcLsBaY_43Jw0Nq3BT1pCAJww5jS-snWtZfRREsl_xmRj3KQncm-TDfX6SsiiBlI-3vOaS3ZYLvtgVJfTXE2FPMlu6mU4BOmU6DeM39FCiO29cUF9lo5SKgjEHjQzOBwwl05GvO2va-7h2wvj-_HjKsx_cgxAGMqr1v1auQKHgWVg=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_pQRn9k42o2MyzWcn7NvYhGWT",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_pQRn9k42o2MyzWcn7NvYhGWT",
+   "delta": "{\"words\":\"approve answer to question on To approve review\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_pQRn9k42o2MyzWcn7NvYhGWT"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_pQRn9k42o2MyzWcn7NvYhGWT",
+   "toolName": "app_help",
+   "input": "{\"words\":\"approve answer to question on To approve review\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06d9ceebbb31fe50006ae406bde35887d1a060f1f74ee51a2b"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5221,
+     "noCache": 3,
+     "cacheRead": 4255,
+     "cacheWrite": 963
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 27,
+     "reasoning": 26
+    },
+    "raw": {
+     "input_tokens": 5221,
+     "input_tokens_details": {
+      "cache_write_tokens": 963,
+      "cached_tokens": 4255
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 26
+     },
+     "total_tokens": 5274
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06d9ceebbb31fe50006ae406bcb88487d196281b9b7961f2fe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

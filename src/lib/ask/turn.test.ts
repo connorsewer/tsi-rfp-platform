@@ -121,12 +121,12 @@ describe("a turn", () => {
     expect(db.select().from(S.ask_conversations).get()!.marked_at).not.toBeNull();
 
     // The model read the person's page beside their message.
-    expect(JSON.stringify(sent[0].prompt)).toContain(`I'm on Harbor County Collections (/rfps/${rfp_id})`);
+    expect(JSON.stringify(sent[0].prompt)).toContain(`I am on Harbor County Collections (/rfps/${rfp_id})`);
   });
 
   it("keeps who the person picked with @ on their own message, and the model reads them by name and id", async () => {
     db.insert(S.people).values({ person_id: "p-neil", name: "Neil Brooks" }).run();
-    script.push(() => say("I'll ask Neil."), () => say("Done."));
+    script.push(() => say("I will ask Neil."), () => say("Done."));
     const started = await startAskTurn(db, W1, { conversation_id, message: "Ask @Neil Brooks about 4.3", context: { path: `/rfps/${rfp_id}`, rfp_id }, mentions: [{ person_id: "p-neil" }, { person_id: "p-forged" }] });
     if (!started.ok) throw new Error(started.message);
     await started.stream.pipeTo(new WritableStream());
@@ -145,7 +145,7 @@ describe("a turn", () => {
   });
 
   it("charges each step to the person, via Ask, with no words in the run (S5-08)", async () => {
-    script.push(() => call("spend_mine", {}), () => say("You've spent $0.01 this week."));
+    script.push(() => call("spend_mine", {}), () => say("You have spent $0.01 this week."));
     const out = await ask("How much have I spent this week?");
 
     const rows = runs(out.turn_id);
@@ -165,7 +165,7 @@ describe("a turn", () => {
   });
 
   it("names the manual each step ran under and hashes the instructions it was sent", async () => {
-    script.push(() => call("spend_mine", {}), () => say("You've spent $0.01 this week."));
+    script.push(() => call("spend_mine", {}), () => say("You have spent $0.01 this week."));
     const out = await ask("How much have I spent this week?");
 
     const rows = runs(out.turn_id);
@@ -180,8 +180,8 @@ describe("a turn", () => {
   it("ends at one clarifying question, and refuses a choice that offers an act (S1-16, R-21)", async () => {
     script.push(
       () => [
-        ...call("ask_clarify", { question: "Which one?", choices: ["Approve all", "Harbor County"], skip: "the RFP you're on" }, "c1").slice(0, 2),
-        { type: "tool-call", toolCallId: "c2", toolName: "ask_clarify", input: JSON.stringify({ question: "Which RFP?", choices: ["Harbor County Collections", "SGI 26-26"], skip: "the RFP you're on" }) },
+        ...call("ask_clarify", { question: "Which one?", choices: ["Approve all", "Harbor County"], skip: "the RFP you are on" }, "c1").slice(0, 2),
+        { type: "tool-call", toolCallId: "c2", toolName: "ask_clarify", input: JSON.stringify({ question: "Which RFP?", choices: ["Harbor County Collections", "SGI 26-26"], skip: "the RFP you are on" }) },
         { type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage: usage() },
       ],
     );
@@ -190,13 +190,13 @@ describe("a turn", () => {
     const calls = parts(out.turn_id).filter((p) => p.part.type === "tool-ask_clarify").map((p) => (p.part as { output: unknown }).output);
     expect(calls).toEqual([
       { ok: false, error: "A choice cannot offer an act: Approve all.", fix: expect.any(String) },
-      { ok: true, asked: "Which RFP?", choices: ["Harbor County Collections", "SGI 26-26"], skip: "the RFP you're on" },
+      { ok: true, asked: "Which RFP?", choices: ["Harbor County Collections", "SGI 26-26"], skip: "the RFP you are on" },
     ]);
     expect(script).toHaveLength(0);
   });
 
   it("streams the turn's cost so far after each step, and never saves it as a part (step 1 item 8)", async () => {
-    script.push(() => call("spend_mine", {}), () => say("You've spent $0.01 this week."));
+    script.push(() => call("spend_mine", {}), () => say("You have spent $0.01 this week."));
     const started = await startAskTurn(db, W1, { conversation_id, message: "How much have I spent?", context: { path: "/today" } });
     if (!started.ok) throw new Error(started.message);
     const chunks: Array<{ type: string; data?: unknown; transient?: boolean }> = [];
@@ -326,7 +326,7 @@ describe("a turn", () => {
   });
 
   it("builds the next turn's history from what was saved, tool results included", async () => {
-    script.push(() => call("page_read", { path: `/rfps/${rfp_id}` }), () => say(`It's in drafting [[/rfps/${rfp_id}]].`));
+    script.push(() => call("page_read", { path: `/rfps/${rfp_id}` }), () => say(`It is in drafting [[/rfps/${rfp_id}]].`));
     await ask("Where is this RFP?");
     script.push(() => say(`Still drafting [[/rfps/${rfp_id}]].`));
     const second = await ask("And now?");
@@ -344,7 +344,7 @@ describe("the first read", () => {
   const first = (turn_id: string) => parts(turn_id).filter((p) => p.role === "assistant" && p.step === 1).map((p) => p.part as Part & { output?: Record<string, unknown> });
 
   it("reads the person's page as them before the model runs, saves it as the turn's first step and streams it first", async () => {
-    script.push(() => say("It's in drafting."));
+    script.push(() => say("It is in drafting."));
     const started = await startAskTurn(db, W1, { conversation_id, message: "Where is this RFP?", context: { path: `/rfps/${rfp_id}`, title: "Harbor County Collections", rfp_id } });
     if (!started.ok) throw new Error(started.message);
     const chunks: Array<{ type: string }> = [];
@@ -538,7 +538,7 @@ describe("a workflow", () => {
     expect(await draft(W1, "/today")).toMatchObject({ ok: false, code: "invalid_input" });
     expect(turns()).toBe(0);
 
-    script.push(() => say("I'll put Draft all on a card."));
+    script.push(() => say("I will put Draft all on a card."));
     const started = await draft(W1, `/rfps/${rfp_id}/write`);
     if (!started.ok) throw new Error(started.message);
     await started.stream.pipeTo(new WritableStream());
@@ -685,7 +685,7 @@ describe("the acts a step offers", () => {
 
   it("offers no act_find and every read when Ask cannot act", async () => {
     vi.stubEnv("ASK_ACTS", "");
-    script.push(() => say("It's in drafting."));
+    script.push(() => say("It is in drafting."));
     await ask("Where is this RFP?");
 
     expect(offered(0)).not.toContain("act_find");

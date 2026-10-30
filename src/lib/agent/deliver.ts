@@ -233,9 +233,9 @@ export async function deliverDue(
       opened = hookSecrets(db, hook!, env);
     } catch (e) {
       // Sealed under a SECRETS_KEY that is gone or changed. Nothing can sign the post until a person saves the address again.
-      const why = e instanceof SecretUnavailable ? e.message : "The signing secret couldn't be read.";
+      const why = e instanceof SecretUnavailable ? e.message : "The signing secret could not be read.";
       db.update(agent_deliveries).set({ status: "failed", last_status: why }).where(eq(agent_deliveries.delivery_id, d.delivery_id)).run();
-      db.update(agent_hooks).set({ last_status: why, disabled_at: now.toISOString(), disabled_reason: "Turned off: its secret can't be read" }).where(eq(agent_hooks.hook_id, hook!.hook_id)).run();
+      db.update(agent_hooks).set({ last_status: why, disabled_at: now.toISOString(), disabled_reason: "Turned off: its secret cannot be read" }).where(eq(agent_hooks.hook_id, hook!.hook_id)).run();
       hook!.disabled_at = now.toISOString();
       failed++;
       continue;

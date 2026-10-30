@@ -143,7 +143,7 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
     expect(p.form).toMatchObject({ systemRecommendation: null, decisionPackageId: null, decisions: ["no_pursue"], evidence: [] });
   });
 
-  it("says above the page's form that a pursue waits on the Triage checks, as the page does, until they're confirmed (D-151)", async () => {
+  it("says above the page's form that a pursue waits on the Triage checks, as the page does, until they are confirmed (D-151)", async () => {
     const { db, rfp_id, pkg_id } = setup();
     db.delete(S.portal_checklists).where(eq(S.portal_checklists.rfp_id, rfp_id)).run();
     const p = await drawn(RECORD, db, { rfp_id, decision_package_id: pkg_id });
@@ -190,7 +190,7 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
 
   it("revises only a decision in force, before the plan starts, as a super admin's card that names it (D-091)", async () => {
     const { db, rfp_id, pkg_id } = setup();
-    expect(await refused(REVISE, db, { rfp_id, decision_package_id: pkg_id }, nikki)).toBe("There's no decision to revise yet. Record one first.");
+    expect(await refused(REVISE, db, { rfp_id, decision_package_id: pkg_id }, nikki)).toBe("There is no decision to revise yet. Record one first.");
     decided(db, rfp_id, "needs_diligence", "decision_pending");
     expect(await refused(REVISE, db, { rfp_id, decision_package_id: pkg_id }, nikki)).toBe('"Needs more diligence" leaves the RFP waiting on its pursue decision. Record the decision rather than revise it.');
     decided(db, rfp_id, "pursue", "pursue_approved");

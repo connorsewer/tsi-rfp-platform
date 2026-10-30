@@ -136,13 +136,13 @@ export function undoOwnerBatch(db: Db, input: { rfp_id: string; correlation_id: 
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.correlation_id), eq(workflow_events.event_type, "requirement.owner_assigned")))
     .all();
-  if (done.length === 0) return { ok: false, error: "There's nothing to undo." };
+  if (done.length === 0) return { ok: false, error: "There is nothing to undo." };
   const now = new Map(inDocumentOrder(db, input.rfp_id).map((q) => [q.requirement_id, q] as const));
   const back = done.flatMap((e) => {
     const q = e.related_object_id ? now.get(e.related_object_id) : undefined;
     return q && (q.proposed_domain_owner_id ?? null) === (e.new_state ?? null) ? [{ q, owner_id: e.previous_state ?? null }] : [];
   });
-  if (back.length === 0) return { ok: false, error: "Those questions have changed since, so there's nothing to undo." };
+  if (back.length === 0) return { ok: false, error: "Those questions have changed since, so there is nothing to undo." };
   const correlation_id = correlationId();
   db.transaction((tx) => {
     for (const { q, owner_id } of back)

@@ -24,8 +24,8 @@ describe("plain words", () => {
   });
 
   it("reads only what a person reads", () => {
-    const code = '// Park it on file\nconst a = "on file";\nconst b = <p>Kept on file</p>;\nconst c = `${n} can’t ship`;\nconst d = "on-file";';
-    expect(readableStrings(code, true).map((s) => s.text)).toEqual(["on file", "Kept on file", " can’t ship"]);
+    const code = '// Park it on file\nconst a = "on file";\nconst b = <p>Kept on file</p>;\nconst c = `${n} can’t ship`;\nconst d = "on-file";\nconst e = `it\'s ${state}`;';
+    expect(readableStrings(code, true).map((s) => s.text)).toEqual(["on file", "Kept on file", " can’t ship", "it's "]);
     const rule = (name: string) => PLAIN_RULES.find((r) => r.name === name)!.pattern;
     expect(rule("disposition").test('"Content-Disposition"')).toBe(false);
     expect(rule("disposition").test("Disposition (Won / Lost)")).toBe(false);

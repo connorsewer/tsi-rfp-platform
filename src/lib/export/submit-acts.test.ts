@@ -122,7 +122,7 @@ describe("Final QA", () => {
     expect(await preview(db, "placements_suggest", { rfp_id })).toMatchObject({ says: "Suggest where the response meets 1 open instruction" });
     const live = { rfp_id, correlation_id: "c", status: "running" as const, heartbeat_at: new Date().toISOString() };
     db.insert(S.jobs).values([{ ...live, kind: READ_KIND }, { ...live, kind: PLACE_KIND }]).run();
-    expect(await preview(db, "response_read_again", { rfp_id })).toMatchObject({ ok: false, message: "Nothing was started: the read of the whole response is already running. Its result shows on the RFP when it's back." });
+    expect(await preview(db, "response_read_again", { rfp_id })).toMatchObject({ ok: false, message: "Nothing was started: the read of the whole response is already running. Its result shows on the RFP when it is back." });
     expect(await preview(db, "placements_suggest", { rfp_id })).toMatchObject({ ok: false, code: "invalid_input" });
   });
 
@@ -295,7 +295,7 @@ describe("the outcome on Ask's always-human card", () => {
     });
     expect(await def("outcome_record").preview!({ rfp_id }, { db, principal: w1 })).not.toHaveProperty("offers");
     // No receipt, no outcome: Debrief doesn't offer the form yet.
-    expect(await def("outcome_record").preview!({ rfp_id: fx.rfps.DRAFT }, { db, principal: w1 })).toMatchObject({ ok: false, message: "No outcome yet: it's recorded on Debrief once the receipt is in. Record the receipt on Submit › Checklist first." });
+    expect(await def("outcome_record").preview!({ rfp_id: fx.rfps.DRAFT }, { db, principal: w1 })).toMatchObject({ ok: false, message: "No outcome yet: it is recorded on Debrief once the receipt is in. Record the receipt on Submit › Checklist first." });
 
     expect(await mintCard(db, def("outcome_record"), w1, { rfp_id, final_outcome: "won" })).toMatchObject({ ok: false, message: expect.stringMatching(/^final_outcome is the person's to fill on the card/) });
     const first = await card(db, "outcome_record", { rfp_id }, w1);

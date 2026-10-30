@@ -290,14 +290,14 @@ export const WORK_ACTIONS = {
     undo: "none",
     input: z.object({
       rfp_id,
-      reason: z.enum(Object.keys(CLOSE_REASONS) as [CloseReason, ...CloseReason[]], { error: "Pick why it's closing." }).describe("withdrawn, cancelled or duplicate."),
+      reason: z.enum(Object.keys(CLOSE_REASONS) as [CloseReason, ...CloseReason[]], { error: "Pick why it is closing." }).describe("withdrawn, cancelled or duplicate."),
       note: z.string().describe("A line on why, for the record."),
       keep_rfp_id: z.string().nullish().describe("For a duplicate, the RFP it copies, or null for any other reason."),
     }),
     // Why it closes, the line for the record and the RFP a duplicate copies are the person's, as the header's
     // Close form asks them. A line is needed for every reason but a duplicate: `closeRfp` says so when it's missing.
     person: [
-      { name: "reason", label: "Why it's closing", kind: "choice", required: true, options: (Object.keys(CLOSE_REASONS) as CloseReason[]).map((r) => ({ value: r, label: CLOSE_REASONS[r].label, ...(CLOSE_HINT[r] ? { hint: CLOSE_HINT[r] } : {}) })) },
+      { name: "reason", label: "Why it is closing", kind: "choice", required: true, options: (Object.keys(CLOSE_REASONS) as CloseReason[]).map((r) => ({ value: r, label: CLOSE_REASONS[r].label, ...(CLOSE_HINT[r] ? { hint: CLOSE_HINT[r] } : {}) })) },
       { name: "note", label: "Why, for the record", kind: "line" },
       { name: "keep_rfp_id", label: "Keep this one instead", kind: "choice", required: true, when: { field: "reason", is: ["duplicate"] } },
     ],
@@ -366,7 +366,7 @@ export const WORK_ACTIONS = {
     input: z.object({
       rfp_id,
       zoho_record_id: z.string().nullish().describe("The CRM record's id, as Today's question sends it, or null for the RFP's one open \"same RFP?\" question."),
-      same: z.boolean({ error: "Pick whether they're the same RFP." }).describe("true when they are the same bid."),
+      same: z.boolean({ error: "Pick whether they are the same RFP." }).describe("true when they are the same bid."),
     }),
     rfp: onRfp,
     refresh: everywhere,

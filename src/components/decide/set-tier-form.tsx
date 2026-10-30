@@ -43,7 +43,7 @@ export function SetTierForm({
   const missing = !tier
     ? "Choose a tier."
     : tier === currentTier
-      ? "That's the tier on record."
+      ? "That is the tier on record."
       : differs && !override.trim()
         ? "Say why this differs from the suggestion."
         : null;
@@ -81,7 +81,7 @@ export function SetTierForm({
             Why this differs from the suggestion
           </label>
           <p className={HELP}>
-            The suggested tier is {label(recommendedTier).toLowerCase()}. You&rsquo;re choosing {label(tier).toLowerCase()}. Both stay on the record.
+            The suggested tier is {label(recommendedTier).toLowerCase()}. You are choosing {label(tier).toLowerCase()}. Both stay on the record.
           </p>
           <Textarea id={`${ids}-override`} value={override} onChange={(e) => setOverride(e.target.value)} className="min-h-14" placeholder="What about this pursuit the suggestion did not weigh" />
         </div>

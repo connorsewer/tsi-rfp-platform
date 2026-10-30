@@ -154,7 +154,7 @@ export const policy = {
      * submission receipt names the version, "approved" as soon as it is approved, for a team that
      * answers the same questions on several RFPs at once.
      */
-    carry_rfp_approvals: approved<"package_out" | "approved">("package_out", "Connor Laughlin", "2026-10-15", "Connor chose 'When the package goes out'. Nikki may switch to 'As soon as it's approved', since Nikki's RFPs often share questions."),
+    carry_rfp_approvals: approved<"package_out" | "approved">("package_out", "Connor Laughlin", "2026-10-15", "Connor chose 'When the package goes out'. Nikki may switch to 'As soon as it is approved', since Nikki's RFPs often share questions."),
     /** D-027. Jev's read that one library answer can stand in for another folds them at or above this. The Inbox uses it too. */
     fold_accept: pending(0.85, "Nikki Parker", "Set with the refine pass (D-027); no labelled reads yet."),
     /** D-027. Jev's read that two answers to one question state different facts marks a conflict at or above this. */

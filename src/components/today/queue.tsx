@@ -187,7 +187,7 @@ export function OrderRule() {
         How this is ordered
       </summary>
       <p className="mt-2 text-pretty text-muted-foreground">
-        Groups: {groups.slice(0, -1).join(", ")} and {groups.at(-1)}. RFP work with no date of its own is due by the RFP&rsquo;s next milestone. Library work is grouped once a week under Anytime, and it always comes after RFP work. Inside a group, the earliest due date comes first. Acts due at the same time follow this order: {PRIORITIES.map((p) => PRIORITY_LABEL[p]).join(", ")}. There&rsquo;s no hidden score.
+        Groups: {groups.slice(0, -1).join(", ")} and {groups.at(-1)}. RFP work with no date of its own is due by the RFP&rsquo;s next milestone. Library work is grouped once a week under Anytime, and it always comes after RFP work. Inside a group, the earliest due date comes first. Acts due at the same time follow this order: {PRIORITIES.map((p) => PRIORITY_LABEL[p]).join(", ")}. There is no hidden score.
       </p>
     </details>
   );

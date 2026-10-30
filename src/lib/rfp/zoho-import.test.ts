@@ -281,7 +281,7 @@ describe("Zoho import", () => {
     const future = await read(["Yes", "-None-"]);
     const plan = planZohoImport(db, future.rows, future.headers);
     expect(plan.rows.map((r) => r.action)).toEqual(["skip", "skip"]);
-    expect(plan.rows[0]).toMatchObject({ future: true, hold_future: true, note: expect.stringMatching(/deleted in the app.*once the CRM says it's live/) });
+    expect(plan.rows[0]).toMatchObject({ future: true, hold_future: true, note: expect.stringMatching(/deleted in the app.*once the CRM says it is live/) });
     expect(plan.rows[1].note).toBe("Its RFP was deleted in the app");
     expect(plan.future_holds).toBe(1);
     applyZohoImport(db, future.rows, "nikki.parker", future.headers);
