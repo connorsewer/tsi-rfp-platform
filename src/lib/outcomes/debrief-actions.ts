@@ -47,7 +47,7 @@ const words = {
   // D-194 3c: the award as the notice or tabulation words it. Text with the unit in words, not numbers.
   award_value: z.string().nullish().describe("The award's total value as the notice words it (\"$1.2M over 3 years\"), or null when nobody said."),
   award_price: z.string().nullish().describe("The winning price or fee with its unit in words (\"18% contingency\", \"$4.10 per account\"), or null when nobody said."),
-  award_bidders: z.number({ error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` }).int({ error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` }).min(1, { error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` }).max(BIDDERS_MAX, { error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` }).nullish().describe("How many firms bid, or null when the notice doesn't say."),
+  award_bidders: z.number({ error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` }).int({ error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` }).min(1, { error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` }).max(BIDDERS_MAX, { error: `Bidders is a whole number from 1 to ${BIDDERS_MAX}.` }).nullish().describe("How many firms bid, or null when the notice does not say."),
 };
 type Words = { what_worked: string; what_to_change: string; awarded_to: string; award_value?: string | null; award_price?: string | null; award_bidders?: number | null };
 const awardOf = (i: Words) => ({ award_value: i.award_value, award_price: i.award_price, award_bidders: i.award_bidders });
@@ -186,7 +186,7 @@ export const DEBRIEF_ACTIONS = {
         const filled = [p.final_outcome && "the outcome", (p.what_worked || p.what_to_change) && "the debrief", hasAward(p) && "the award details", p.marks.length && `${p.marks.length} ${p.marks.length === 1 ? "mark" : "marks"}`].filter(Boolean) as string[];
         return {
           ok: true,
-          message: filled.length ? `Filled in ${filled.length > 1 ? `${filled.slice(0, -1).join(", ")} and ${filled.at(-1)}` : filled[0]}. Check them, then record.` : "Read it, but it doesn't say the outcome or give debrief points.",
+          message: filled.length ? `Filled in ${filled.length > 1 ? `${filled.slice(0, -1).join(", ")} and ${filled.at(-1)}` : filled[0]}. Check them, then record.` : "Read it, but it does not say the outcome or give debrief points.",
         };
       } catch (err) {
         return { ok: false, message: plainError(err) };

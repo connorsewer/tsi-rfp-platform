@@ -74,7 +74,7 @@ export function setRestricted(
   if (!item) return { ok: false, message: "No such library item." };
   const before = restrictedOf(item.metadata);
   const reasons: RestrictedReason[] = [...new Set<RestrictedReason>(input.reasons?.length ? input.reasons : (before?.reasons ?? ["client_contacts"]))];
-  if (!input.restricted && !before) return { ok: false, message: "It isn't restricted." };
+  if (!input.restricted && !before) return { ok: false, message: "It is not restricted." };
   if (input.restricted && before && before.reasons.length === reasons.length && reasons.every((x) => before.reasons.includes(x))) {
     return { ok: false, message: "It's already restricted." };
   }

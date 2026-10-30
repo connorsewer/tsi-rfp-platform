@@ -1,0 +1,73 @@
+{
+ "key": "7d472c3a7518b2d2d7e57ed646c089ad",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e8082dc8fbe99ad006ae3b2b264d087d283772804ef05ae7c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e8082dc8fbe99ad006ae3b2b264d087d283772804ef05ae7c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e8082dc8fbe99ad006ae3b2b264d087d283772804ef05ae7c",
+   "delta": "See this RFP’s **Key dates** on **Plan & assign**. The questions-due date is not listed there, so I cannot give you a deadline for questions. [[/rfps/⟨id:1⟩/plan]]\n\nYou can check the source of a date on **Fields**. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e8082dc8fbe99ad006ae3b2b264d087d283772804ef05ae7c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e8082dc8fbe99ad006ae3b2b264d087d283772804ef05ae7c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15564,
+     "noCache": 3,
+     "cacheRead": 15375,
+     "cacheWrite": 186
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 121,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15564,
+     "input_tokens_details": {
+      "cache_write_tokens": 186,
+      "cached_tokens": 15375
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15685
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e8082dc8fbe99ad006ae3b2b0d87887d28a707e731b1dbd83",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

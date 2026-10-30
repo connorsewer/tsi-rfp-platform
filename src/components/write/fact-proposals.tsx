@@ -82,7 +82,7 @@ export function FactProposals({ proposals, people }: { proposals: FactProposal[]
                   <Button size="sm" variant="outline" disabled={pending} onClick={() => setAdding(p)}>
                     Add as fact
                   </Button>
-                  <Tip text={"Not a fact TSI keeps. It won't be proposed again."}><Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => dismissProposalAct(p.key))}>
+                  <Tip text={"Not a fact TSI keeps. It will not be proposed again."}><Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => dismissProposalAct(p.key))}>
                     Dismiss
                   </Button></Tip>
                 </span>

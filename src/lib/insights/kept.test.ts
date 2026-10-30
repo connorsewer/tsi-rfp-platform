@@ -156,7 +156,7 @@ describe("a table kept on Insights (D-191)", () => {
     const before = count("insight_tables");
     for (let n = 1; n < TABLES_MAX; n++) db.insert(S.insight_tables).values({ actor_id: fx.people.W2.actor_id, title: "Rows on Test page", block: "table", from_path: "/test/rows", list: "rows", columns: ["label"], row_limit: MIN_ROWS + n }).run();
     const other = await drawn("W2", { from: "/test/rows", list: "rows", columns: ["label"], limit: 25 }, views);
-    expect(said(await addTable(db, as("W2"), { turn_id: other.turn_id, call: other.call }, { views }))).toBe("That table wasn't added: Insights holds 12 of your tables. Remove one first.");
+    expect(said(await addTable(db, as("W2"), { turn_id: other.turn_id, call: other.call }, { views }))).toBe("That table was not added: Insights holds 12 of your tables. Remove one first.");
     expect(await added("W2", first, views)).toBe(id);
     expect(count("insight_tables")).toBe(before + TABLES_MAX - 1);
   });
@@ -176,7 +176,7 @@ describe("a table kept on Insights (D-191)", () => {
     // A table that emptied isn't added either.
     page.rows = 3;
     const late = await drawn("V", { from: "/test/rows", list: "rows", columns: ["label"], limit: 5 }, testPage().views);
-    expect(said(await addTable(db, as("V"), { turn_id: late.turn_id, call: late.call }, { views }))).toBe("That table wasn't added: its page cannot show it now. Test page has only 3 rows there, too few for a table.");
+    expect(said(await addTable(db, as("V"), { turn_id: late.turn_id, call: late.call }, { views }))).toBe("That table was not added: its page cannot show it now. Test page has only 3 rows there, too few for a table.");
   });
 
   it("reads someone else's practice RFP as no page at all (D-132)", async () => {

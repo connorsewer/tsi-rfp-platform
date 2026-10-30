@@ -9,7 +9,7 @@ const key = () => `k${++n}`;
 const pick = (name: string, size: number) => ({ name, size });
 
 describe("files picked in the composer", () => {
-  it("go up one chip each, up to five on a message, and a line says how many didn't fit", () => {
+  it("go up one chip each, up to five on a message, and a line says how many did not fit", () => {
     const first = takeFiles([], [pick("a.pdf", 10), pick("b.pdf", 20)], key);
     expect(first.add.map((f) => [f.name, f.state])).toEqual([
       ["a.pdf", "uploading"],
@@ -18,8 +18,8 @@ describe("files picked in the composer", () => {
     expect(first.note).toBeNull();
     const more = takeFiles(first.add, [pick("c.pdf", 1), pick("d.pdf", 1), pick("e.pdf", 1), pick("f.pdf", 1), pick("g.pdf", 1)], key);
     expect(more.add.map((f) => f.name)).toEqual(["c.pdf", "d.pdf", "e.pdf"]);
-    expect(more.note).toBe("A message carries up to 5 files, so 2 weren't added. Send these, then attach the rest.");
-    expect(takeFiles([...first.add, ...more.add], [pick("h.pdf", 1)], key).note).toBe("A message carries up to 5 files, so 1 wasn't added. Send these, then attach the rest.");
+    expect(more.note).toBe("A message carries up to 5 files, so 2 were not added. Send these, then attach the rest.");
+    expect(takeFiles([...first.add, ...more.add], [pick("h.pdf", 1)], key).note).toBe("A message carries up to 5 files, so 1 was not added. Send these, then attach the rest.");
   });
 
   it("are refused on the chip, without going up, when empty or past the largest any page takes; a refused chip takes no room", () => {

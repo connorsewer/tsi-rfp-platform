@@ -302,7 +302,7 @@ describe("classifyIntake", () => {
     expect(result.row.recommended_action).toBe("urgent_review");
   });
 
-  it("takes the labels Jev is sure of and keeps the written reason (D-035)", async () => {
+  it("takes the labels the fact checker is sure of and keeps the written reason (D-035)", async () => {
     const row = notice("Collections RFP", "City of Winnipeg", "2026-09-01T10:00:00.000Z");
     const jev: JudgeResult["answers"] = [
       { kind: "choice", id: "fit", choice: "potential_fit", probabilities: { potential_fit: 0.97 } },
@@ -323,14 +323,14 @@ describe("classifyIntake", () => {
     expect(decisionItem(db, result.row, false)).toMatchObject({ suggestedLob: "TSI_CANADA", lineBeside: "ARM" });
   });
 
-  it("sends a notice to an owner when Jev reads it as work TSI does not do", async () => {
+  it("sends a notice to an owner when the fact checker reads it as work TSI does not do", async () => {
     const row = notice("Roof replacement bid", "County", "2026-09-01T10:00:00.000Z");
     const jev: JudgeResult["answers"] = [{ kind: "choice", id: "fit", choice: "obvious_non_fit", probabilities: { obvious_non_fit: 0.99 } }];
     const result = await classifyIntake(db, stubGateway("ok", jev), row.intake_event_id, "corr-5");
     if (result.status !== "ok") throw new Error(result.status);
     expect(result.row.classification).toBe("needs_owner_review");
     expect(result.row.recommended_action).toBe("route");
-    expect(result.row.recommendation_rationale).toMatch(/Jev reads this as work TSI does not do \(0\.99\)/);
+    expect(result.row.recommendation_rationale).toMatch(/The fact checker reads this as work TSI does not do \(0\.99\)/);
     // Labels Jev gave no read for stay with the written read.
     expect(result.row.recommended_line_of_business).toBe("ARM");
   });
@@ -417,7 +417,7 @@ describe("award notices (D-126)", () => {
     expect(noticeTarget(db, notice("New Bad Debt RFP", "Unity Health", "2026-10-10T10:00:00.000Z"))).toBeNull();
   });
 
-  it("goes by Jev's read of the notice's kind when Jev was sure, and the word lists otherwise", () => {
+  it("goes by the fact checker's read of the notice's kind when the fact checker was sure, and the word lists otherwise", () => {
     const rfp = unity("awaiting_outcome");
     const judged = (subject: string, label: string, probability: number) => {
       const row = notice(subject, "Unity Health", "2026-10-10T10:00:00.000Z");

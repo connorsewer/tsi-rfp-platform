@@ -60,7 +60,7 @@ function libraryPreview(db: Db, actor_id: string, i: LibraryInput): Preview {
   const replaced = i.replaces
     ? db.select({ id: content_items.content_item_id, title: content_items.title, origin: content_items.origin, version: content_items.version }).from(content_items).where(eq(content_items.content_item_id, i.replaces)).get()
     : undefined;
-  if (i.replaces && (!replaced || replaced.origin !== DOCUMENT_ORIGIN)) return nope("The document it replaces isn't in the library any more.");
+  if (i.replaces && (!replaced || replaced.origin !== DOCUMENT_ORIGIN)) return nope("The document it replaces is not in the library any more.");
   const facts = uploadFacts({ file_name: file.name, title: i.title, doc_type: i.doc_type, entity: i.entity, valid_through: i.valid_through }, new Date());
   const where = facts.shelf === "people" ? "People" : "the library";
   return {
@@ -125,7 +125,7 @@ const listed = (files: readonly AskFileRow[]) => {
 
 /** An edited Word copy, read as its page reads it before anything is stored: a .docx with the app's answer markers in it. */
 async function copyRead(file: AskFileRow): Promise<{ items: number } | ActionRefusal> {
-  if (file.ext !== ".docx") return nope("That file isn't a Word document (.docx).");
+  if (file.ext !== ".docx") return nope("That file is not a Word document (.docx).");
   const bytes = fileBytes(file);
   if (!bytes) return refusal("ask_file_missing");
   try {
@@ -174,7 +174,7 @@ function emailsPreview(db: Db, actor_id: string, i: EmailsInput): Preview {
   if (!files?.length) return refusal("ask_file_missing");
   // Intake's Import emails takes .eml files only.
   const other = files.find((f) => f.ext !== ".eml");
-  if (other) return nope(`${quoted(other.name)} isn't an email file. Import emails takes .eml files.`);
+  if (other) return nope(`${quoted(other.name)} is not an email file. Import emails takes .eml files.`);
   const total = files.reduce((n, f) => n + f.size_bytes, 0);
   if (total > UPLOAD_LIMIT_BYTES) return nope(`These files come to more than ${UPLOAD_LIMIT_MB} MB. Add them in smaller batches.`);
   return {
@@ -191,7 +191,7 @@ function personFilePreview(db: Db, actor_id: string, i: PersonFileInput): Previe
   const file = ownFile(db, actor_id, i.file_id);
   if (!file) return refusal("ask_file_missing");
   const person = db.select({ name: people.name }).from(people).where(eq(people.person_id, i.person_id)).get();
-  if (!person) return nope("That person isn't on People.");
+  if (!person) return nope("That person is not on People.");
   // People's dialog offers a file only for someone current.
   if (whoLeft(db.select({ person_id: domain_owners.person_id, effective_to: domain_owners.effective_to }).from(domain_owners).where(eq(domain_owners.person_id, i.person_id)).all()).length)
     return nope(`${person.name} is marked as left, so no file is added for them.`);

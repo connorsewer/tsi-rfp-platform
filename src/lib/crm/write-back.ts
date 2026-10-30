@@ -479,7 +479,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
       if (!p) return;
       const u = p.email ? userByEmail.get(p.email.toLowerCase()) : undefined;
       if (u) wantOwned(f, u.id, u.name, { user: true });
-      else wantOwned(f, "", p.name, { note: users.length ? `No CRM user has ${p.name}'s email, so it isn't written` : "The CRM's users weren't read, so it isn't written" });
+      else wantOwned(f, "", p.name, { note: users.length ? `No CRM user has ${p.name}'s email, so it is not written` : "The CRM's users were not read, so it is not written" });
     };
     if (own) {
       person(OWNED.lead, l.rfp_lead_id);
@@ -601,7 +601,7 @@ export async function applyCrmWriteBack(
       continue;
     }
     if (!a?.ok) {
-      result.failed.push({ name: r.name, message: a?.message ?? "The CRM didn't answer for this record." });
+      result.failed.push({ name: r.name, message: a?.message ?? "The CRM did not answer for this record." });
       continue;
     }
     result.records++;

@@ -88,7 +88,7 @@ export async function decomposeRequirements(
 ): Promise<DecomposeResult> {
   const empty = { requirements_written: 0, by_kind: {}, already_listed: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0, files: [], complete: false, disagreements: 0 };
   if (!canStartExtraction(db, rfp_id)) {
-    return { status: "skipped", reason: "This RFP is closed, so its package isn't read again.", ...empty };
+    return { status: "skipped", reason: "This RFP is closed, so its package is not read again.", ...empty };
   }
 
   // Only the files requirements are read from (sources.ts): a person's choice, else the RFP's questions by

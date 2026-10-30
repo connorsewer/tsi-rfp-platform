@@ -436,7 +436,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           title={planRunning ? "The plan is being drafted" : closed ? "No plan was drafted" : "No plan yet"}
           body={
             planRunning
-              ? "It's back-planned from the deadline for the suggested tier. You confirm the tier and the plan together when it's back."
+              ? "It's back-planned from the deadline for the suggested tier. You confirm the tier and the plan together when it is back."
               : closed
                 ? "This RFP closed before a plan was drafted."
                 : pursued
@@ -476,7 +476,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     <p className="text-table text-pretty text-muted-foreground">
                       {forms.stale === 1 ? "1 was" : `${forms.stale} were`} sorted by an older read. Sort again, or change one by hand.
                     </p>
-                    <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort again" busyLabel="Reading where each one is asked for" failure="They weren't sorted" />
+                    <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort again" busyLabel="Reading where each one is asked for" failure="They were not sorted" />
                   </div>
                 )}
                 {/* D-150, D-167: forms to complete, then exhibits to attach, each grouped by when it is due. */}
@@ -511,7 +511,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                       <h3 className="text-meta font-semibold text-muted-foreground">
                         Not sorted yet <span className="font-normal tabular-nums">{forms.unsortedForms.length}</span>
                       </h3>
-                      {canEdit && <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort these forms" busyLabel="Reading where each form is asked for" failure="The forms weren't sorted" />}
+                      {canEdit && <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort these forms" busyLabel="Reading where each form is asked for" failure="The forms were not sorted" />}
                     </div>
                     <FormList forms={forms.unsortedForms} move={null} edit={canEdit} rfp_id={rfp_id} />
                   </div>

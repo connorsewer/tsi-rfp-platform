@@ -52,7 +52,7 @@ export function OwnerInlineForm({
         moveOn.record(
           async () => {
             const r = await assign(formData);
-            return { ok: r.ok, message: r.ok ? "" : (r.error ?? "The owner wasn't recorded.") };
+            return { ok: r.ok, message: r.ok ? "" : (r.error ?? "The owner was not recorded.") };
           },
           { what: owner && lead ? "Deal owner and lead assigned" : owner ? "Deal owner assigned" : "Lead assigned", data: { owner, lead } },
         );

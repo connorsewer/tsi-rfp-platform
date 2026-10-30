@@ -34,7 +34,7 @@ export function TriageFields({ idPrefix, defaults, gap, wide = false }: { idPref
       <div className="grid gap-1.5">
         <p className="text-table text-pretty">
           {methods.length === 0
-            ? "The files don't say how this is submitted."
+            ? "The files do not say how this is submitted."
             : portal
               ? `Submitted by ${words(methods)}.`
               : `The files say this is submitted by ${words(methods)}; no portal checks.`}{" "}
@@ -114,7 +114,7 @@ export function TriageFields({ idPrefix, defaults, gap, wide = false }: { idPref
             name="access_blockers"
             rows={3}
             defaultValue={defaults.access_blockers.join("\n")}
-            placeholder={portal ? "What the portal would not let you reach. Leave empty if nothing." : "What you couldn't get from the buyer. Leave empty if nothing."}
+            placeholder={portal ? "What the portal would not let you reach. Leave empty if nothing." : "What you could not get from the buyer. Leave empty if nothing."}
           />
         </div>
       </div>

@@ -93,10 +93,10 @@ describe("adding and removing plan tasks", () => {
     expect(removed[1].metadata).toMatchObject({ title: "Draft security answers", added_by_hand: false, ai_run_id: "run-1" });
   });
 
-  it("won't touch a task on another RFP", () => {
+  it("will not touch a task on another RFP", () => {
     const { db, planned } = setup();
     const other = db.insert(rfp_opportunities).values({ rfp_name: "Other", issuer_name: "Other" }).returning().get();
-    expect(removeTask(db, { rfp_id: other.rfp_id, task_id: planned.task_id, actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That task isn't on this plan." });
+    expect(removeTask(db, { rfp_id: other.rfp_id, task_id: planned.task_id, actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That task is not on this plan." });
     expect(editTask(db, { rfp_id: other.rfp_id, task_id: planned.task_id, title: "x", actor_id: "nikki.parker" }).ok).toBe(false);
   });
 });
@@ -158,7 +158,7 @@ describe("editing milestones", () => {
     expect(setMilestoneStatus(db, { rfp_id, milestone_id: review.milestone_id, status: "complete", actor_id: "nikki.parker" })).toEqual({ ok: true, changed: false });
     setMilestoneStatus(db, { rfp_id, milestone_id: review.milestone_id, status: "at_risk", actor_id: "nikki.parker" });
     expect(read()).toMatchObject({ status: "at_risk", actual_at: null });
-    expect(setMilestoneStatus(db, { rfp_id, milestone_id: review.milestone_id, status: "blocked", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That isn't a milestone status." });
+    expect(setMilestoneStatus(db, { rfp_id, milestone_id: review.milestone_id, status: "blocked", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That is not a milestone status." });
     const evs = eventsOf(db, "milestone.status_changed");
     expect(evs.map((e) => [e.previous_state, e.new_state])).toEqual([
       ["not_started", "complete"],

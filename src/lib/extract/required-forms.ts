@@ -398,7 +398,7 @@ export async function sortRequiredForms(db: Db, gateway: Pick<AiGateway, "genera
   } catch (err) {
     const reason = plainError(err);
     record(db, rfp_id, correlation_id, actor, { sorted: 0, merged, ai_run_id, failed: reason });
-    return { status: "failed", sorted: 0, moved: 0, merged, message: `The forms weren't sorted. ${reason}`, ai_run_id };
+    return { status: "failed", sorted: 0, moved: 0, merged, message: `The forms were not sorted. ${reason}`, ai_run_id };
   }
 }
 

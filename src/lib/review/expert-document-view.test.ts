@@ -82,14 +82,14 @@ describe("the expert's page for a document (D-270)", () => {
     expect(db.select().from(expert_documents).get()?.finished_note).toBe("8.A is for Legal.");
   });
 
-  it("refuses an answer on a link that isn't the person's, or after the sender closed the review", () => {
+  it("refuses an answer on a link that is not the person's, or after the sender closed the review", () => {
     const { db, mike, lisa, art8, send } = seed();
     const s = send(mike.person_id);
     const other = sendDocument(db, { rfp_id: s.document.rfp_id, target: { heading_requirement_id: art8.requirement_id }, person_id: lisa.person_id, actor_id: "nikki.parker", now: NOW, ask_kind: "confirm_only" });
     if (!other.ok) throw new Error(other.message);
     const lisaToken = other.result.path!.replace(/^\/r\//, "");
     const mine = db.select().from(sme_questions).where(eq(sme_questions.sme_person_id, mike.person_id)).get()!;
-    expect(saveDocumentAnswer(db, { token: lisaToken, expert_document_id: s.document.expert_document_id, sme_question_id: mine.sme_question_id, answer: "x" })).toEqual({ ok: false, message: "That document isn't on this link." });
+    expect(saveDocumentAnswer(db, { token: lisaToken, expert_document_id: s.document.expert_document_id, sme_question_id: mine.sme_question_id, answer: "x" })).toEqual({ ok: false, message: "That document is not on this link." });
     const closed = closeDocument(db, { rfp_id: s.document.rfp_id, expert_document_id: s.document.expert_document_id, actor_id: "nikki.parker", now: NOW });
     expect(closed).toMatchObject({ ok: true, withdrawn: 2 });
     expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: mine.sme_question_id, answer: "x" })).toMatchObject({ ok: false });

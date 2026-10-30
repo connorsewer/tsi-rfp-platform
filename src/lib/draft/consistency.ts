@@ -63,7 +63,7 @@ export function consistencyPlan(db: Db, rfp_id: string): ConsistencyPlan {
   const answers = answersFor(db, rfp_id).filter((a) => !a.settled);
   const waiting = pendingTargets(db, answers.map((a) => a.requirement_id));
   const job = latestJob(db, rfp_id);
-  return { editable: answers.filter((a) => !waiting.has(a.requirement_id)).length, running: isJobLive(job), last: job && !isJobLive(job) ? (job.status === "failed" ? (job.error ?? "The last pass didn't finish.") : job.progress_message) : null };
+  return { editable: answers.filter((a) => !waiting.has(a.requirement_id)).length, running: isJobLive(job), last: job && !isJobLive(job) ? (job.status === "failed" ? (job.error ?? "The last pass did not finish.") : job.progress_message) : null };
 }
 
 /** Applies one edit's replacements to the answer's words. Null when a find isn't there exactly once. */
@@ -97,7 +97,7 @@ export async function proposeConsistency(db: Db, gateway: AiGateway, input: { rf
     },
     { rfp_id: input.rfp_id, correlation_id: input.batch_id },
   );
-  if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The pass couldn't be done safely.");
+  if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The pass could not be done safely.");
   const proposals: Proposal[] = [];
   for (const edit of run.output.result.edits) {
     // A label the model made up, an approved answer or one already edited this pass is skipped.
@@ -116,7 +116,7 @@ export type ConsistencyResult = { ok: true; message: string } | { ok: false; mes
 
 export function startConsistency(db: Db, gateway: AiGateway, input: { rfp_id: string; actor_id: string }): ConsistencyResult {
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
-  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  if (!rfp) return { ok: false, message: "That RFP does not exist." };
   if (isClosed(rfp.s)) return { ok: false, message: "This RFP is closed." };
   const plan = consistencyPlan(db, input.rfp_id);
   if (plan.running) return { ok: false, message: "The answers are already being read." };

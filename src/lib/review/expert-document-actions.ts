@@ -133,7 +133,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
   expert_document_close: defineAction({
     name: "expert_document_close",
     title: "Close an expert's document review",
-    describe: "Closes the review of a document sent to an expert: their page turns read only, and items they haven't answered come off their link.",
+    describe: "Closes the review of a document sent to an expert: their page turns read only, and items they have not answered come off their link.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -193,7 +193,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
   }),
 };
 
-const NO_DOCUMENT = "That document isn't on this RFP. Reload and try again.";
+const NO_DOCUMENT = "That document is not on this RFP. Reload and try again.";
 
 function docOn(db: Db, i: { rfp_id: string; expert_document_id: string }) {
   const d = db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, i.expert_document_id)).get();

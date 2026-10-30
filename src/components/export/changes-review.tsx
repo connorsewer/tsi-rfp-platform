@@ -526,7 +526,7 @@ export function ChangesReview({
       </div>
       {notAccepted.length > 0 && (
         <div role="status" className="flex flex-col gap-1 rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-table text-pretty">
-          <p className="font-semibold">{notAccepted.length === 1 ? "1 change wasn't accepted" : `${notAccepted.length} changes weren't accepted`}. Each still waits below.</p>
+          <p className="font-semibold">{notAccepted.length === 1 ? "1 change was not accepted" : `${notAccepted.length} changes were not accepted`}. Each still waits below.</p>
           <ul className="flex flex-col gap-0.5">
             {notAccepted.map((n) => (
               <li key={n.change_id}>

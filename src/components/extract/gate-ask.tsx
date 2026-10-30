@@ -36,7 +36,7 @@ export async function pressGates(rfpId: string, byPerson: Map<string, AskableGat
     if (due) fd.set("due", due);
     const r = await ask(rfpId, fd);
     if (!r.ok) {
-      refused.push(`${going.length === 1 ? `Gate ${going[0].name}` : `Gates ${labels(going.map((g) => g.name))}`} didn't go to ${nameOf(person)}: ${r.message}`);
+      refused.push(`${going.length === 1 ? `Gate ${going[0].name}` : `Gates ${labels(going.map((g) => g.name))}`} did not go to ${nameOf(person)}: ${r.message}`);
       continue;
     }
     said.push(r.message);
@@ -191,7 +191,7 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
                 })}
               </ul>
               <ExpertDue value={due || usualDue} onChange={setDue} />
-              {left > 0 && <p className="text-meta text-pretty text-muted-foreground">{left === 1 ? "1 other picked row isn't sent" : `${left} other picked rows aren't sent`}: not an open gate.</p>}
+              {left > 0 && <p className="text-meta text-pretty text-muted-foreground">{left === 1 ? "1 other picked row is not sent" : `${left} other picked rows are not sent`}: not an open gate.</p>}
               {error && <FormError>{error}</FormError>}
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>

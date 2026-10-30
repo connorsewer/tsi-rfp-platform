@@ -1,0 +1,73 @@
+{
+ "key": "3cfd0156fde8f35e8041a140cd0a6f33",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02f163f6b2fc00cd006ae3e2fe72b087d1848fc33651af59b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02f163f6b2fc00cd006ae3e2fe72b087d1848fc33651af59b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02f163f6b2fc00cd006ae3e2fe72b087d1848fc33651af59b3",
+   "delta": "Yes. **From RFPs** has seven answers waiting for library consideration. The newest is an expert reply from October 5 about hosted-system availability. It is offered as a new entry, but it is not an approved library answer. [[/content/inbox]][[sme_question:⟨id:3⟩]]\n\nThe payment-plans entry you are viewing has no proposed changes or new evidence recorded. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02f163f6b2fc00cd006ae3e2fe72b087d1848fc33651af59b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02f163f6b2fc00cd006ae3e2fe72b087d1848fc33651af59b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16588,
+     "noCache": 3,
+     "cacheRead": 16397,
+     "cacheWrite": 188
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 128,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16588,
+     "input_tokens_details": {
+      "cache_write_tokens": 188,
+      "cached_tokens": 16397
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16716
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02f163f6b2fc00cd006ae3e2fd96c887d1aaebd3b4580e4daf",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

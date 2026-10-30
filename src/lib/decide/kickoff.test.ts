@@ -102,7 +102,7 @@ describe("kick-off questions a super admin changes (D-113)", () => {
     expect(db.select().from(policy_values).all()).toHaveLength(0);
   });
 
-  it("refuses an empty list, duplicates, overlong questions and ids it doesn't know", () => {
+  it("refuses an empty list, duplicates, overlong questions and ids it does not know", () => {
     const { db } = setup();
     const list = kickoffQuestions(db);
     expect(setKickoffQuestions(db, { actor_id: "nikki.parker", questions: [{ id: "services", text: " " }] }).ok).toBe(false);
@@ -172,7 +172,7 @@ describe("assignTaskOwner (D-066)", () => {
     const person = db.insert(people).values({ name: "Shivam Raykhere" }).returning().get();
     const task = db.insert(tasks).values({ rfp_id, task_type: "pricing", title: "Build the price sheet", owner_role: "sme_pricing", start_at: "2026-11-01", due_at: "2026-11-10" }).returning().get();
 
-    expect(assignTaskOwner(db, { rfp_id, task_id: task.task_id, owner_id: "someone.else", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That person isn't in the roster." });
+    expect(assignTaskOwner(db, { rfp_id, task_id: task.task_id, owner_id: "someone.else", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That person is not in the roster." });
     expect(assignTaskOwner(db, { rfp_id, task_id: task.task_id, owner_id: person.person_id, actor_id: "nikki.parker" })).toEqual({ ok: true, changed: true });
     expect(assignTaskOwner(db, { rfp_id, task_id: task.task_id, owner_id: person.person_id, actor_id: "nikki.parker" })).toEqual({ ok: true, changed: false });
     expect(db.select().from(tasks).where(eq(tasks.task_id, task.task_id)).get()!.owner_id).toBe(person.person_id);
@@ -190,8 +190,8 @@ describe("setTaskStatus", () => {
     const task = db.insert(tasks).values({ rfp_id, task_type: "pricing", title: "Build the price sheet", start_at: "2026-11-01", due_at: "2026-11-10" }).returning().get();
     const read = () => db.select().from(tasks).where(eq(tasks.task_id, task.task_id)).get()!;
 
-    expect(setTaskStatus(db, { rfp_id, task_id: task.task_id, status: "finished", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That isn't a task status." });
-    expect(setTaskStatus(db, { rfp_id: "other", task_id: task.task_id, status: "complete", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That task isn't on this plan." });
+    expect(setTaskStatus(db, { rfp_id, task_id: task.task_id, status: "finished", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That is not a task status." });
+    expect(setTaskStatus(db, { rfp_id: "other", task_id: task.task_id, status: "complete", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That task is not on this plan." });
     expect(setTaskStatus(db, { rfp_id, task_id: task.task_id, status: "not_started", actor_id: "nikki.parker" })).toEqual({ ok: true, changed: false });
 
     expect(setTaskStatus(db, { rfp_id, task_id: task.task_id, status: "complete", actor_id: "nikki.parker" })).toEqual({ ok: true, changed: true });

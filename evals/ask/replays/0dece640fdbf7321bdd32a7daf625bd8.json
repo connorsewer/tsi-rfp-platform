@@ -1,0 +1,73 @@
+{
+ "key": "0dece640fdbf7321bdd32a7daf625bd8",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06b6e4244fddfe26006ae3ac79b81487d2aff9303a082ac411",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06b6e4244fddfe26006ae3ac79b81487d2aff9303a082ac411",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06b6e4244fddfe26006ae3ac79b81487d2aff9303a082ac411",
+   "delta": "Yes. **From RFPs** has seven answers waiting for library review. [[/content/inbox]] The newest is an expert reply about hosted-system availability from October 5. It is not an approved bid answer. [[sme_question:⟨id:3⟩]]\n\nOne approved answer on role-based access is held by blocked and contradictory claims, so it needs checking before reuse. [[response_item:⟨id:8⟩]] On **From RFPs**, use **Add to library** for a new entry, or **Update the entry it matches** for a matching entry. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06b6e4244fddfe26006ae3ac79b81487d2aff9303a082ac411",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06b6e4244fddfe26006ae3ac79b81487d2aff9303a082ac411",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10341,
+     "noCache": 3,
+     "cacheRead": 10162,
+     "cacheWrite": 176
+    },
+    "outputTokens": {
+     "total": 164,
+     "text": 164,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10341,
+     "input_tokens_details": {
+      "cache_write_tokens": 176,
+      "cached_tokens": 10162
+     },
+     "output_tokens": 164,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10505
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06b6e4244fddfe26006ae3ac78fe6887d2a39b7911e38cb654",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

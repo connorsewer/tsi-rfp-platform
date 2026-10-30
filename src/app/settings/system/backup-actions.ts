@@ -41,7 +41,7 @@ export async function checkBackupAction(): Promise<{ ok: boolean; message: strin
     revalidatePath("/settings/system");
     return c.ok
       ? { ok: true, message: `The backup opens: ${c.rfps.toLocaleString()} RFPs, ${c.entries.toLocaleString()} library entries and ${c.files.toLocaleString()} files.` }
-      : { ok: false, message: c.problem ?? "The backup didn’t open cleanly." };
+      : { ok: false, message: c.problem ?? "The backup did not open cleanly." };
   } catch (error) {
     return { ok: false, message: plain(error) };
   }

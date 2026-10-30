@@ -6,8 +6,8 @@ describe("plainError", () => {
 
   it("names the AI when nothing else is named, and the service when one is", () => {
     const down = new Error("fetch failed");
-    expect(plainError(down)).toBe("The AI service couldn't be reached, so nothing was run. Try again in a minute.");
-    expect(plainError(down, "The CRM")).toBe("The CRM couldn't be reached, so nothing was run. Try again in a minute.");
+    expect(plainError(down)).toBe("The AI service could not be reached, so nothing was run. Try again in a minute.");
+    expect(plainError(down, "The CRM")).toBe("The CRM could not be reached, so nothing was run. Try again in a minute.");
     expect(plainError(new Error("request timed out"), "The CRM")).toBe("The CRM took too long to answer, so nothing was saved. Try again.");
   });
 

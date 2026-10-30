@@ -30,7 +30,7 @@ export function wordCopy(db: Db, rfp_id: string, kind: WordCopyKind, role = "wri
     if (!proposalTakeable(rfp.state, role)) return { ok: false, error: proposalClosed(rfp.state) };
     // D-225: a super admin's copy before the proposal opens is a draft, and the file says so.
     if (!proposalOpen(rfp.state))
-      return { ok: true, copy: { href: `${base}/drafting/proposal/file`, label: "Branded proposal in Word, as a draft", holds: `The branded proposal for ${rfp.name} as it stands, marked DRAFT on every page because the tier and plan aren't confirmed yet. A question with no answer yet is left empty.` } };
+      return { ok: true, copy: { href: `${base}/drafting/proposal/file`, label: "Branded proposal in Word, as a draft", holds: `The branded proposal for ${rfp.name} as it stands, marked DRAFT on every page because the tier and plan are not confirmed yet. A question with no answer yet is left empty.` } };
     return { ok: true, copy: { href: `${base}/drafting/proposal/file`, label: "Branded proposal in Word", holds: `The branded proposal for ${rfp.name} as it stands, filled from the RFP and Draft › Proposal.` } };
   }
   const questions = db

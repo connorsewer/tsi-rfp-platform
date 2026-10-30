@@ -16,7 +16,7 @@ export const SUGGESTED_DISPOSITION: Record<string, readonly string[]> = {
 
 /** The two ways past an unmet gate, said under the choices once one is picked. */
 export const EXCEPTION_HELP: Record<string, string> = {
-  exception_approved: "TSI doesn't meet it, and leadership accepts the gap.",
+  exception_approved: "TSI does not meet it, and leadership accepts the gap.",
   equivalent_control_accepted: "TSI meets it another way, with an equivalent control.",
 };
 

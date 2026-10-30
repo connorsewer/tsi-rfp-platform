@@ -155,11 +155,11 @@ function ScanLine({ rfpId, scan, canReread }: { rfpId: string; scan: NonNullable
       )}
       {scan.not_read.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{count(scan.not_read.length, "page")} couldn&rsquo;t be read</summary>
+          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{count(scan.not_read.length, "page")} could not be read</summary>
           <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5">
             {scan.not_read.map((n) => (
               <li key={n.page}>
-                page {n.page} couldn&rsquo;t be read ({n.why});{" "}
+                page {n.page} could not be read ({n.why});{" "}
                 <Link href={`/rfps/${encodeURIComponent(rfpId)}/package`} className="rounded-xs underline underline-offset-4 outline-none focus-visible:focus-ring">
                   add a clearer copy
                 </Link>

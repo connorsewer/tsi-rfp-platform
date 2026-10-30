@@ -585,7 +585,7 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
           reading: !!scanReadWaiting(db, rfp_id, s.package_item_id),
           confidence: sc.confidence,
           doubtful_pages: doubtfulPages.get(s.package_item_id) ?? [],
-          not_read: sc.not_read.map((n) => ({ page: n.page, why: NOT_READ_WHY[n.why] ?? "it couldn't be read" })),
+          not_read: sc.not_read.map((n) => ({ page: n.page, why: NOT_READ_WHY[n.why] ?? "it could not be read" })),
           words_open: s.text_open,
         };
       })(),

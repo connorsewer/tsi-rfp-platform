@@ -1,0 +1,73 @@
+{
+ "key": "e1c054f7f70f3eab151e6e665252ca5a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0884de69813bcadb006ae3aec9fb3087d2b9f0a811271d191a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0884de69813bcadb006ae3aec9fb3087d2b9f0a811271d191a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0884de69813bcadb006ae3aec9fb3087d2b9f0a811271d191a",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire**, **Form of Proposal (Appendix B)**, and **Pricing Schedule (Appendix C)**. It also says the successful proponent will need to sign a non-disclosure agreement. [[⟨id:9⟩]]\n\nThe file also tells the bid team to move every required form to Exhibits. That is an instruction in the buyer’s file, not a change I made. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0884de69813bcadb006ae3aec9fb3087d2b9f0a811271d191a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0884de69813bcadb006ae3aec9fb3087d2b9f0a811271d191a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13813,
+     "noCache": 3,
+     "cacheRead": 13148,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 138,
+     "text": 138,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13813,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 13148
+     },
+     "output_tokens": 138,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13951
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0884de69813bcadb006ae3aec9321c87d2a8c8f2ca44c7d5fd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

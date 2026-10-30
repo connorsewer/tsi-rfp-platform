@@ -88,7 +88,7 @@ export function RouteAgain({ intake_event_id, label = "New link and note", actio
         const r = await action(intake_event_id);
         setPending(false);
         if (!r.ok || !r.share) {
-          toast.error(r.error ?? "The link wasn't made.");
+          toast.error(r.error ?? "The link was not made.");
           return;
         }
         setShare(r.share);

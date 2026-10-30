@@ -535,7 +535,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               {...field}
             />
             <div className="grid gap-3 @lg:grid-cols-2">
-              <Text k="rfp_number" label="RFP number" optional hint={`Without “${rfxWord} No.”: the template writes that. Left blank, the number line goes.`} {...field} />
+              <Text k="rfp_number" label="RFP number" optional hint={`Without “${rfxWord} No.”: the template writes that. Left blank, the file leaves out the number line.`} {...field} />
               <Text k="submitted_on" label="Date" hint="As it should read, like January 5, 2027." {...field} />
             </div>
             <Text k="rfp_title" label="RFP title" {...field} />
@@ -550,7 +550,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <Text k="buyer_org" label="Organization" {...field} />
             <div className="grid gap-3 @lg:grid-cols-2">
               <Text k="buyer_address" label="Street address" optional {...field} />
-              <Text k="buyer_city" label="City, state and ZIP" optional {...field} />
+              <Text k="buyer_city" label="City, province or state, and postal code" optional {...field} />
             </div>
             <Text k="salutation" label="Dear" hint="“Ms. Rivera” or “Dr. Rivera”. With no named person, “Evaluation Committee”." {...field} />
             <Text
@@ -655,7 +655,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                     <>This RFP asks for no executive summary of its own, so Signet drafts one from the answers when a drafting run ends.{" "}</>
                   )}
                   Left blank, the template&apos;s guidance stays for you to replace in Word.
-                  <span className="mt-1 block">**Bold**, *italic*, and lines starting “• ” or “1. ” keep their format.</span>
+                  <span className="mt-1 block">Type two stars around words for bold and one star for italic. Lines that start with “• ” or “1. ” stay a list.</span>
                 </>
               }
               area
@@ -704,11 +704,11 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                   </button>
                 )}
                 </div>
-                {/* After a press the reason shows as the error beside the button, so it is not said twice. */}
+                {/* W-22: why it cannot run shows only after a press, as the error beside the button. */}
                 {!(whyPressed && summaryDraft.why) && <p className="text-meta text-pretty text-muted-foreground">
                   {summaryDraft.running
                     ? "Signet is drafting the summary from the answers. It shows above when it's done."
-                    : (summaryDraft.why ?? `Charged to you. ${summaryDraft.writer === "signet" ? "It replaces Signet's draft above." : "It fills the lead and summary above."}`)}
+                    : `Charged to you. ${summaryDraft.writer === "signet" ? "It replaces Signet's draft above." : "It fills the lead and summary above."}`}
                 </p>}
                 {whyPressed && summaryDraft.why && !summaryDraft.running ? (
                   <FormError>{summaryDraft.why}</FormError>

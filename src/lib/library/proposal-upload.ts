@@ -67,7 +67,7 @@ export async function readSubmittedProposal(buffer: Buffer): Promise<ProposalRea
     return { pieces, pricing: all.length - pieces.length, saved_on: docxSavedOn(file) };
   } catch (err) {
     if (err instanceof ZipTooLargeError) return { error: err.message };
-    return { error: "That file couldn't be read as a Word document." };
+    return { error: "That file could not be read as a Word document." };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -87,7 +87,7 @@ export function proposalFacts(db: Db, input: { buyer: string; sent_on?: string |
   if (!buyer) return { error: "Say which buyer it went to." };
   if (buyer.length > BUYER_MAX) return { error: `Keep the buyer's name under ${BUYER_MAX} characters.` };
   const sent_on = input.sent_on?.trim() || read.saved_on;
-  if (!sent_on) return { error: "Say when it was sent. The file doesn't record when it was saved." };
+  if (!sent_on) return { error: "Say when it was sent. The file does not record when it was saved." };
   if (!DAY.test(sent_on) || Number.isNaN(Date.parse(sent_on))) return { error: "Give the date it was sent as a day, like 2026-10-14." };
   if (sent_on > dayInZone(now, teamZone())) return { error: "The date it was sent cannot be in the future." };
   const rfp_id = matchBid(db, buyer, sent_on);

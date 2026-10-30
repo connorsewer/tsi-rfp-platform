@@ -128,7 +128,7 @@ export default async function FeedbackPage(props: PageProps<"/feedback">) {
         <EmptyState icon={MessageSquareText}
           variant="panel"
           className="max-w-measure"
-          title={everyone ? "Nobody has sent feedback yet." : "You haven't sent feedback yet."}
+          title={everyone ? "Nobody has sent feedback yet." : "You have not sent feedback yet."}
           action={everyone ? undefined : <SendFeedbackButton />}
         />
       ) : (

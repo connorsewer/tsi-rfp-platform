@@ -246,7 +246,7 @@ export function sizeRefusal(method: string, pathname: string, headers: Headers, 
 export function crossSiteRefusal(method: string, headers: Headers, exempt: boolean, signedIn = false): Refusal | null {
   if (!WRITE_METHODS.has(method) || exempt) return null;
   const origin = headers.get("origin");
-  if (!origin) return signedIn ? { status: 403, message: "Not saved. That didn't come from a page on this site." } : null;
+  if (!origin) return signedIn ? { status: 403, message: "Not saved. That did not come from a page on this site." } : null;
   const host = (headers.get("x-forwarded-host") ?? headers.get("host") ?? "").split(",")[0].trim().toLowerCase();
   let from: string;
   try {

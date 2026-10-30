@@ -1,0 +1,93 @@
+{
+ "key": "e7cbcaaaf72d2ea7f3737064be200747",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0257f37728a7219b006ae3e75f90e887d1bd907a06c702a8c0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0257f37728a7219b006ae3e75f90e887d1bd907a06c702a8c0",
+     "reasoningEncryptedContent": "gAAAAABq4-df1IzJLtQb_z4IExH74qNYLH-eFTMaGSJWExdTY_vP-ajliksNM91OAvLkq-ZhePTi9Gj4js703wvAs6oc-njMDpT1YWXn6zsL4sM9VbDyjXf9S8_oV8JLs47icHUnn07uCYjN50h9Fg2Kgp3cd9cFL-8gA0Il0-AD7ulj1C1ZZHJ4LoR1lC2xsuR2pB9N_Xf1O0xib1HuqqQOJGUpSnCixZSGkZvHfjbSrVRch_htr26wN5cderXAdZaBIJAQDSPXffDM14SCuMOHJiDV7YhEhOQpm_Gs29QzYb5Wnqp04bdG9rWeNcpYUnAkt98v1ZK3J9EJ4_xQhz9jlQZYFUb5flAQ64lRn1l37mf579hHhLKU0cBa2yXLMHYL0g3zbyR0GKPiCu7dvZRW-ADPBFTv1fmRKsIHAfORUS-U-l141sHr2kyqFveHKiXClfts7QaXknXOVrqmUm_m2bA8MNVQLaTHb--l9CJmjVdPCOb7jeAqMCykua5p3ospY_jul_24ByP_71igRKd91x5Tx-VsLpEdbOnehu9LL2DHRYhYCd-FnB4MzipYJxkChTFQpqunE_cXwPTTGHCLkP4zuBztm86akxBKw3ClbfOrVZOUHymUAvo5Lp1-lETLuSRpi4ge38ScaW3z1xmaBmnGfzDHB8i0nPVW66QeBglp00ciU3RHveMC0Sgod4K1ePNx769zdqKLQhUWGyIyaTeH2SMVyqdABcGbX1tjRx67HhhB6uv3l2hlCxdhRqp6duHf4FX8cGh-75ofkAAD5rEYQeoc4QJB5-EUbuiwWisweNybVklI66w2ogBnTfMQO7WvxJW_jOko2g7WOy1lieUja1DTatdMLFCLUCSrtKRVGH4IQRF37fHDYx8IQr7WdRePay92aTRbMNA65xXGhCjlEynr3I9UxB-O26K7idqg1y_z-FGYbcxYhrKNrPBXC8CXhQbf1p3UR7SuEmS-tS0C-OuZzRUoV5chEFReSoRrl_E08wRBJY0mwMgV81wCOEPPaH8uilXRT6GqiPGxu3T2M9p3EWpak9tcP2zkKWY_O_Wuw-JCGFGkfxCy3xbu494TAMMkOX86R-pL4QqN4383ivGjEn0P0q4aDgN-WilbTHevnGfn0MAbNmdNOmYgQtfsCHpC2g9zV2z1020V69wrxOD9f2r-MCAddOoZuxRFg-XQd0kkon8NyQDSpCr2GQXM_oVM"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0257f37728a7219b006ae3e75f90e887d1bd907a06c702a8c0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0257f37728a7219b006ae3e75f90e887d1bd907a06c702a8c0",
+     "reasoningEncryptedContent": "gAAAAABq4-dguyBKG1vTtAXkBO19udv8DMbF2hmf0PJzNSzY1mGdE_nexL5FhLbv4qJcF3y8_IfDVMPpfehRUag9PXCHbODNTrKyAaNfJyjPmhSOVMer5e8R0cLEFXHiy5gtDwYKTrgDPNpBTBNdOk1nbXXly39exT4IQVBh4luIcTDhNmUdOHHfeikc2kNZ6q0do1IsdPZ5Vv98x5nTqSxPakoKJ76Rhfp96lnfo2ERNymrhTrU-UKD4kNeWdOXtj0OG1faBPWHWnYtu_Yquxgu0Skgqw7VSGpT5-qaLuxIFvRkTTZwk5zS8ubZG6Wmevb-64PfAZ2OZvFSfkfu_bGJLeuiqm1KT1R8gxFjtkXJaTqDhbnPFwSTMvMYjo61tUOVz1-KJsla-m-nIEM8eNerCz5s1_Htfh43ErAtlNGMef3iJAz33pYanHK2ZSm2iljyUVVMUxtKnczHBq5MspNULIHthyrE-Gjtgc6SjHrYQ6VnTzs_lZTfnQoHchd_vYLeCrjyTg5yt9Y9cXA_ebWOUsKyTlugAgxnVkaRZat-3SxBxQ9ulsh2zE9sQrGZnz0wTC4zxavhTM7IeePN8yFmqaRiAmIoWlF23iV7zaySijdFKUtTJfsss2h7mLnx24-x4OQr-GwKsxT48b7lkc8WX5_SiTi5HQTZt_k6q1fV2xH1Fvb7go3MMs-HNlFRPl2WpExEoiDJtW5pHrmOVd2gBPQs1DQBn6bkx6X7ZwvdKvYXUypr4gcKPsyEqlMQtF2-tBbv0mu8XyzI6_y7Nx3D-AIJaNsb3mDHIgecXRjRNw4rkBqIsDs3LsXBg_RtWFqv32tfXUkk5Gz54JoGD9WhCFbONyHn5YLYNQBwrpe9MmJbKG5sK-52IA9-FdDp6XK_2zckkSi-S27wNzKq71-bjN6SxoRqNYU_Tri_ealqo5z_-mpiswneJcIQdUYYvyuVYiGb34tstSup8ZGI9-kfs8jHsNQXtHU_FIoCOQzosr2ZCX9mtKVA46rehs4ajilRBEqOty_fdTr-tTuMhNwrU7pixdo4rMQ_mdFHdClRn0zD3KQ-7BFLcneUvrXK3YdIALpZePJTgzq9FFDfyQEWn2WUg7x1z1VIa5X5LdaGS8-sgjQaNSuxsEuaj3tqc52zIFQqxKK_xYTmam_50sKWe5M5wzYd0ZxG8_z_Jav-e3V_UGJ8nYZRrS4KjGVe8cK9tjYznmxkco8lbbmmg6gTQQJz4fcSUxLa_MPW893vI-nRYSZUCHZlXICA89b19pQW3HYSHNvEEAnKl-30zRQbGJa530k96qQA5TcVrHhx-ou6XNfkig2o-bSPMAyIbm6rwANWaUz5xyNd5zujGxs8AELoZ2z9AaOKK14iq1uFHi1gJkM39IyDaOwiczOSCcrDIJw2J0RWsrnhH3rWs7JztgQL05DDlr8cHf9ErCWWzqBXxzHYGrTCGOjiOul6aWb1zFmMZvqYIURNlCmcnhd80Ym8JJ980QK1ldnrV7RlkDWRpbN2KQscuX8A5OS8D6XDkeFUJ1soDTViW4p60K4w1hPs3sFCqcc2tF9Q_MNWUIwrdPnhknc5Did-7ibuqYJdSnRXz2rxFerqhzw8s761FubYtwjrWgCeL1z9pGkM3froBX7TVfZCtWWdVS_kflIq7_MHQSFn2beIWY8EYKMPJPUNOH1_f9PyD-vyycID69DfSYMO1dJKHCHdy-WQCI1sTIRZNIuVxtpsSQPBaY3VD8H8BvNUBQrgz2lHfa1ipSQxQzSLOoZyEVbVXQIBGjlFJrMxEGiKXySQYntqsYJXF4F8tofwkm2bCr2Urrptf6_vt7VEB6FDHcMIlTv7ZNIyDu5x2dL8S9uJtyBQxiiCLec_JmofpchnprVFzRDFC1nDmxALWhgVLsloLiC6VoqZMVhPNMbYC0mXVXBBfYfunBlvUZQg9czeIl8vRcbSrrWQWHklfXZ2oQPTN6DpOBazW94AR9ikPkp03RaK2lDZD3MPFhjJnQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0257f37728a7219b006ae3e760251c87d1b0eb06b597229d1a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0257f37728a7219b006ae3e760251c87d1b0eb06b597229d1a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0257f37728a7219b006ae3e760251c87d1b0eb06b597229d1a",
+   "delta": "**Cedar Plains Health System’s patient account collections RFP is in Draft.** Sadie Adams recorded a pursue decision and leads the bid. Wyn Okafor and Walt Brennan are the writers. [[/rfps/⟨id:1⟩]]\n\nThe deadline is **Friday, October 16, at 4:00 p.m. Chicago time**. The recorded submission method is the buyer’s supplier portal, but that field is not confirmed. [[/rfps/⟨id:1⟩]]\n\nOf 20 answers, **4 are approved, 11 await review, and 5 have no draft**. Three questions have no writer. [[/rfps/⟨id:1⟩/drafting]][[/rfps/⟨id:1⟩/plan]]\n\n**Main risk:** Two drafted answers are flagged. The answer about expected recovery results claims a guaranteed 30% first-year increase. Its check marks that claim as an expanded promise and says it is not in the facts registry. [[⟨id:17⟩]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0257f37728a7219b006ae3e760251c87d1b0eb06b597229d1a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0257f37728a7219b006ae3e760251c87d1b0eb06b597229d1a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14144,
+     "noCache": 3,
+     "cacheRead": 11532,
+     "cacheWrite": 2609
+    },
+    "outputTokens": {
+     "total": 397,
+     "text": 351,
+     "reasoning": 46
+    },
+    "raw": {
+     "input_tokens": 14144,
+     "input_tokens_details": {
+      "cache_write_tokens": 2609,
+      "cached_tokens": 11532
+     },
+     "output_tokens": 397,
+     "output_tokens_details": {
+      "reasoning_tokens": 46
+     },
+     "total_tokens": 14541
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0257f37728a7219b006ae3e75edfa087d1bcd9dbd48fdc6ae8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -212,7 +212,7 @@ export async function readZohoExport(data: ArrayBuffer | Buffer): Promise<{ rows
     }
     return { rows, headers: headers.filter(Boolean) };
   }
-  throw new Error("This isn't an export of the CRM's RFP module: no sheet has the Record Id and RFP Name columns.");
+  throw new Error("This is not an export of the CRM's RFP module: no sheet has the Record Id and RFP Name columns.");
 }
 
 const ENTITY_OF: Record<string, Entity> = { tsi: "TSI", "tsi canada": "TSI_CANADA", debtnext: "DEBTNEXT", uas: "UAS", vetvantage: "VETVANTAGE" };
@@ -540,7 +540,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     // (synced before the field was set) carries on as before: nothing closes or hides it.
     if (isFutureRfp(row) && !byZoho.has(record.record_id)) return { ...skip("Marked as a future RFP in the CRM. It comes in once the CRM says it's live"), future: true };
     const placement = placeZohoRecord(record);
-    if (!placement) return skip(`The CRM status "${record.status}" isn't one this import knows`);
+    if (!placement) return skip(`The CRM status "${record.status}" is not one this import knows`);
 
     for (const name of [record.proposal_lead, record.analyst, dealOwnerName(record)]) {
       if (name && !NOT_A_PERSON.test(name) && !match(name)) newPeople.add(name);

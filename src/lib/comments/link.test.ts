@@ -42,7 +42,7 @@ const comment = (requirement_id: string, body: string, for_person_id: string | n
 };
 
 describe("For on a comment (D-204, PR C)", () => {
-  it("names anyone on People, and is refused for someone who isn't", () => {
+  it("names anyone on People, and is refused for someone who is not", () => {
     expect(addComment(db, nikki, { rfp_id, requirement_id: q1, body: "Is 30 right?", for_person_id: "p-ryan" })).toMatchObject({ ok: true, message: "Commented on 3.3.1 for Ryan Hale." });
     const [e] = db.select().from(workflow_events).where(eq(workflow_events.event_type, "comment.added")).all();
     expect(e.metadata).toMatchObject({ for_person_id: "p-ryan" });
@@ -153,10 +153,10 @@ describe("comments on a review link (D-204, PR C)", () => {
     const open = comment(q1, "Is 30 right?");
     const reply = replyToThread(db, nikki, { rfp_id, thread_id: open, body: "Ryan?" });
     const { token, request } = link();
-    expect(replyOnLink(db, { token, thread_id: onOther, body: "x", now: T0 })).toEqual({ ok: false, message: "That comment isn't on this link." });
+    expect(replyOnLink(db, { token, thread_id: onOther, body: "x", now: T0 })).toEqual({ ok: false, message: "That comment is not on this link." });
     expect(replyOnLink(db, { token, thread_id: resolved, body: "x", now: T0 })).toMatchObject({ ok: false });
     // A reply's id isn't a thread.
-    expect(replyOnLink(db, { token, thread_id: reply.ok ? reply.comment_id! : "", body: "x", now: T0 })).toEqual({ ok: false, message: "That comment isn't on this link." });
+    expect(replyOnLink(db, { token, thread_id: reply.ok ? reply.comment_id! : "", body: "x", now: T0 })).toEqual({ ok: false, message: "That comment is not on this link." });
     expect(replyOnLink(db, { token, thread_id: open, body: "   ", now: T0 })).toEqual({ ok: false, message: "Write the reply first." });
     expect(replyOnLink(db, { token, thread_id: open, body: "x".repeat(2001), now: T0 })).toMatchObject({ ok: false });
     expect(replyOnLink(db, { token: "not-a-real-token-at-all-000000", thread_id: open, body: "x", now: T0 })).toMatchObject({ ok: false });

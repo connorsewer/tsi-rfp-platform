@@ -176,7 +176,7 @@ describe("a graphic in an answer, as Ask reads it", () => {
     db.insert(S.rfp_exhibits).values({ exhibit_id: "e1", rfp_id, version_id: "v1", added_by: "joanna.neal" } as typeof S.rfp_exhibits.$inferInsert).run();
     expect(figureNamer(db, rfp_id)("e1")).toBe("Org chart.png");
     // A failed read reads as the name alone, never an empty description.
-    db.insert(S.picture_reads).values({ sha256: pic, status: "failed", message: "The AI service didn't answer." }).run();
+    db.insert(S.picture_reads).values({ sha256: pic, status: "failed", message: "The AI service did not answer." }).run();
     expect(figureNamer(db, rfp_id)("e1")).toBe("Org chart.png");
     db.update(S.picture_reads).set({ status: "read", description: "An org chart [draft]\nof the team.", words: "Pat Lee" }).run();
     expect(figureNamer(db, rfp_id)("e1")).toBe("Org chart.png, An org chart draft of the team.");

@@ -40,7 +40,7 @@ export function useDiscardConfirm() {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>What you wrote isn&rsquo;t saved anywhere yet.</AlertDialogDescription>
+          <AlertDialogDescription>What you wrote is not saved anywhere yet.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Keep editing</AlertDialogCancel>

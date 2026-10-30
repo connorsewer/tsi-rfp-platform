@@ -14,7 +14,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
       <body className="min-h-full bg-background px-6 py-16 font-sans text-foreground antialiased">
         <title>Something went wrong · Signet</title>
         <main className="mx-auto flex max-w-pane flex-col items-start gap-2">
-          <h1 className="text-title font-semibold">{stale ? <>Signet was updated</> : <>Signet didn&rsquo;t load</>}</h1>
+          <h1 className="text-title font-semibold">{stale ? <>Signet was updated</> : <>Signet did not load</>}</h1>
           <p role="alert" className="max-w-md text-body text-pretty text-muted-foreground">
             {stale
               ? "Reload the page. If you were saving a change, make it again."

@@ -121,7 +121,7 @@ export async function draftSmeQuestion(
   let recipient: SmeRecipient;
   if (input.to) {
     const named = db.select().from(people).where(eq(people.person_id, input.to)).get();
-    if (!named) return { ok: false, error: "That person isn't on People." };
+    if (!named) return { ok: false, error: "That person is not on People." };
     recipient = { person_id: named.person_id, name: named.name, department: named.department, responsibility: named.rfp_responsibility, routing: "mentioned" };
   } else recipient = routeToOwner(db, input.domain, { lob: rfpLob(db, requirement.rfp_id) });
   const run = await gateway.generate(

@@ -29,7 +29,7 @@ const answered = (db: Db, row: Row) =>
     .where(and(eq(answer_comments.thread_id, row.thread_id), gt(answer_comments.ordinal, row.ordinal), isNull(answer_comments.withdrawn_at)))
     .get();
 
-const GONE = { ok: false, why: "That comment isn't here any more." } as const;
+const GONE = { ok: false, why: "That comment is not here any more." } as const;
 const ANSWERED = { ok: false, why: "Someone has replied to that comment since, so it stays." } as const;
 const CHANGED = { ok: false, why: "Someone has changed that comment since, so it stays." } as const;
 

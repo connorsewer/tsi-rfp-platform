@@ -162,7 +162,7 @@ describe("the checklist's final QA item", () => {
     expect(item().detail).toBe("Final QA cannot start yet. 1 of 2 questions has no approved answer.");
 
     approve(db, db.select().from(S.response_items).all().find((r) => r.status === "drafted")!.response_item_id);
-    expect(item().detail).toBe("Every question is approved. Final QA hasn't started.");
+    expect(item().detail).toBe("Every question is approved. Final QA has not started.");
     startFinalQa(db, { rfp_id: rfp.rfp_id, started_by: NIKKI });
     expect(item().detail).toBe(`Final QA started by ${NIKKI}. It needs a sign-off.`);
     const refused = authorizeSubmission(db, input);

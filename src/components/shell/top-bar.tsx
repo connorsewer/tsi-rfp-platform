@@ -39,7 +39,7 @@ export function TopBar({ staging = false }: { staging?: boolean }) {
             fact, said once in Settings › System, not marked here. */}
         {staging && (
           <Tag className="bg-surface-selected text-link">
-            <Tip plain text={"Staging copy. Changes here don't reach the live site."}><span>Staging</span></Tip>
+            <Tip plain text={"Staging copy. Changes here do not reach the live site."}><span>Staging</span></Tip>
           </Tag>
         )}
       </div>

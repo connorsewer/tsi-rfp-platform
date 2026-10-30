@@ -15,7 +15,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/r
   const { rfp_id, package_item_id } = await ctx.params;
   const db = getDb();
   const pdf = hiddenRfp(db, rfp_id, gate.me.actorId) ? null : storedPdf(db, rfp_id, package_item_id);
-  if (!pdf) return text("That file isn't one of this RFP's PDFs.", 404);
+  if (!pdf) return text("That file is not one of this RFP's PDFs.", 404);
   const ascii = pdf.name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
   return new Response(new Uint8Array(pdf.bytes), {
     headers: {

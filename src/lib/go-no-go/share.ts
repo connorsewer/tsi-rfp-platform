@@ -43,7 +43,7 @@ export function shareGoNoGo(db: Db, input: { rfp_id: string; person_id: string; 
 
 export function unshareGoNoGo(db: Db, input: { rfp_id: string; review_id: string; actor_id: string; now?: Date }): { ok: boolean; message: string } {
   const row = db.select().from(review_requests).where(eq(review_requests.review_id, input.review_id)).get();
-  if (!row || row.target_type !== "go_no_go_summary" || row.target_id !== input.rfp_id) return { ok: false, message: "That isn't a link to this RFP's summary." };
+  if (!row || row.target_type !== "go_no_go_summary" || row.target_id !== input.rfp_id) return { ok: false, message: "That is not a link to this RFP's summary." };
   const r = revokeReviewRequest(db, { review_id: input.review_id, actor_id: input.actor_id, now: input.now });
   return { ok: r.ok, message: r.message };
 }

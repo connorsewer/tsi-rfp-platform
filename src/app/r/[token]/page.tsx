@@ -44,7 +44,7 @@ export default async function ReviewLinkPage({ params, searchParams }: PageProps
   if (!entries.length) {
     return (
       <Frame>
-        <Notice title="This review link doesn't match an open request.">Ask the person who sent it.</Notice>
+        <Notice title="This review link does not match an open request.">Ask the person who sent it.</Notice>
       </Frame>
     );
   }

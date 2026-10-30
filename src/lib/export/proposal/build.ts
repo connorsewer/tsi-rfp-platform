@@ -1,3 +1,4 @@
+import { questionWords } from "@/lib/write/checkbox-options";
 import fs from "node:fs";
 import JSZip from "jszip";
 import { figureFiles } from "@/lib/exhibits/figure-files";
@@ -444,7 +445,7 @@ export function saveDraftedSummary(db: Db, input: { rfp_id: string; lead: string
  * while they are still Signet's; the words themselves don't change.
  */
 export function confirmSummaryWords(db: Db, input: { rfp_id: string; actor_id: string }): { ok: boolean; message: string } {
-  if (summaryWriter(db, input.rfp_id)?.by !== "signet") return { ok: false, message: "The summary isn't Signet's draft now, so there is nothing to confirm." };
+  if (summaryWriter(db, input.rfp_id)?.by !== "signet") return { ok: false, message: "The summary is not Signet's draft now, so there is nothing to confirm." };
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "proposal.settings_saved",
@@ -535,7 +536,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
       id: q.requirement_id,
       // "A." as the RFP prints it, before the question's words (Nikki, RIHCA 2026-10-21).
       label: printed(q),
-      text: printable(q.requirement_text),
+      text: questionWords(q),
       ...(bullets.has(q.requirement_id) ? { bullet: true } : {}),
       answer: {
         tag: formatTag({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "s" }),

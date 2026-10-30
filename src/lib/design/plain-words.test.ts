@@ -33,6 +33,9 @@ describe("plain words", () => {
     expect(rule("hold up").test("holds up to 40 answers")).toBe(false);
     expect(rule("can't").test("can&apos;t")).toBe(true);
     expect(rule("can't").test("RFP Requirement - TSI Can't Meet")).toBe(false);
+    expect(rule("contraction").test("It doesn’t say")).toBe(true);
+    expect(rule("contraction").test("It won't count")).toBe(true);
+    expect(rule("contraction").test("It does not say")).toBe(false);
     expect(rule("pick").test("Pick a date.")).toBe(true);
     expect(rule("pick").test("Pick rows")).toBe(false);
   });

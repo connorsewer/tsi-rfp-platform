@@ -299,7 +299,7 @@ export function decideProposed(
         if (change.target_type === "proposal_field") {
           // D-277: a line of the branded proposal, saved on Draft › Proposal as this person's words.
           const line = fieldOfTarget(change.target_id);
-          if (!line || line.rfp_id !== change.rfp_id) throw new Refusal("That line isn't on this RFP's proposal.", "stale_card");
+          if (!line || line.rfp_id !== change.rfp_id) throw new Refusal("That line is not on this RFP's proposal.", "stale_card");
           const r = acceptLineWords(t, { rfp_id: line.rfp_id, field: line.field, words, actor_id: input.actor_id, seen: input.seen_version });
           if (!r.ok) throw new Refusal(r.message, r.code);
           already = r.already;

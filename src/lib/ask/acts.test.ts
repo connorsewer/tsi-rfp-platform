@@ -122,7 +122,7 @@ describe("which acts Ask may take", () => {
     );
     expect(offered.test_rename.description).toBe("Renames a plan task. It runs as soon as you call it, as the person, and Undo this turn reverses it. Say what you did.");
     expect(offered.test_retitle.description).toBe(
-      "Retitles a plan task for good. It doesn't run: it puts a card in the conversation saying what it will do, and runs only if the person presses it. The card says it cannot be undone. Say what it will do, never that it is done.",
+      "Retitles a plan task for good. It does not run: it puts a card in the conversation saying what it will do, and runs only if the person presses it. The card says it cannot be undone. Say what it will do, never that it is done.",
     );
     expect(Object.keys(tools({ ...joanna, role: "super_admin" }))).toContain("test_admin_rename");
   });
@@ -153,11 +153,11 @@ describe("which acts Ask may take", () => {
     // What the model sees: an always-human act's person fields wait on its card, so its tool never offers them.
     const wrong = definitions().flatMap((d) => {
       const input = contextInput(d);
-      if (!(input instanceof z.ZodObject)) return [`${d.name}: its input isn't one object`];
+      if (!(input instanceof z.ZodObject)) return [`${d.name}: its input is not one object`];
       return Object.entries(input.shape as Record<string, z.ZodType>).flatMap(([key, field]) => {
         if (!field.safeParse(undefined).success) return [];
         if (!field.safeParse(null).success) return [`${d.name}.${key} can be left out but not null`];
-        return saysNull.test(field.description ?? "") ? [] : [`${d.name}.${key} doesn't say what null means`];
+        return saysNull.test(field.description ?? "") ? [] : [`${d.name}.${key} does not say what null means`];
       });
     });
     expect(wrong).toEqual([]);
@@ -388,7 +388,7 @@ describe("an act Ask runs", () => {
     const offered = tools();
     vi.stubEnv("ASK_ACTS", "");
     const r = await exec(offered, "test_rename", { rfp_id, task_id: "t1", title: "x" });
-    expect(r).toMatchObject({ ok: false, code: "not_allowed", error: "That change wasn't made: Signet doesn't make changes here. Make it on the page, with its own button." });
+    expect(r).toMatchObject({ ok: false, code: "not_allowed", error: "That change was not made: Signet does not make changes here. Make it on the page, with its own button." });
     expect(runs).toBe(0);
   });
 });
@@ -397,7 +397,7 @@ describe("an act on a card", () => {
   it("makes a card saying what pressing does, and runs nothing", async () => {
     const { call, db, rfp_id } = setup();
     const r = await call("test_retitle", { rfp_id, task_id: "t1", title: "Call SGI's buyer" });
-    expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do; don't say it is done." });
+    expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do; do not say it is done." });
     expect(runs).toBe(0);
     expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "test_retitle", batch_id: "turn-7", created_by: "joanna.neal", decision: "pending" }]);
     // The card the tool returned is kept with its call, for a Retry after the step is lost.
@@ -416,7 +416,7 @@ describe("an act that proposes words", () => {
     expect(r).toEqual({
       ok: true,
       proposed: { change_id: rows[0].proposed_change_id, label: "3.3" },
-      waits: "The person reads the proposed words in this conversation and accepts, edits or rejects them. Say what you proposed; don't say the answer changed.",
+      waits: "The person reads the proposed words in this conversation and accepts, edits or rejects them. Say what you proposed; do not say the answer changed.",
       recorded: { turn_id: "turn-7", via: "ask" },
     });
     expect(gatewaySeen).toBeUndefined();
@@ -468,8 +468,8 @@ describe("a marked conversation", () => {
     expect(await call("test_blind_rename", { rfp_id, task_id: "t1", title: "Third" }, "c3")).toEqual({
       ok: false,
       code: "not_allowed",
-      error: "That change wasn't made: this conversation read text from outside TSI, so Signet puts its changes on cards, and this act has none. Make it on the page, with its own button.",
-      fix: "The person sees this sentence under your answer, word for word. Don't repeat it, reword it or say you cannot: say in one sentence what they can do next, from its last sentence, and give them the page where it's done with page_open.",
+      error: "That change was not made: this conversation read text from outside TSI, so Signet puts its changes on cards, and this act has none. Make it on the page, with its own button.",
+      fix: "The person sees this sentence under your answer, word for word. Do not repeat it, reword it or say you cannot: say in one sentence what they can do next, from its last sentence, and give them the page where it is done with page_open.",
     });
     expect(task.title).toBe("First");
     expect(events()).toHaveLength(1);
@@ -499,7 +499,7 @@ describe("a call whose step and row were both lost", () => {
     expect(lost("test_rename", [minted, wrote({})])).toMatchObject({ ok: true, did: "Rename a task" });
   });
 
-  it("names a proposal from its own row, and says nothing for an act Ask doesn't run itself", () => {
+  it("names a proposal from its own row, and says nothing for an act Ask does not run itself", () => {
     const { db, rfp_id } = setup();
     const lost = lostOutcome(db, "turn-7", DEFS);
     const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label: "3.3" }).returning().get();
@@ -512,7 +512,7 @@ describe("a call whose step and row were both lost", () => {
     expect(lost("test_revise", [proposed])).toEqual({
       ok: true,
       proposed: { change_id: row.proposed_change_id, label: "3.3" },
-      waits: "The person reads the proposed words in this conversation and accepts, edits or rejects them. Say what you proposed; don't say the answer changed.",
+      waits: "The person reads the proposed words in this conversation and accepts, edits or rejects them. Say what you proposed; do not say the answer changed.",
       recorded: { turn_id: "turn-7", via: "ask" },
     });
     expect(lost("test_revise", [wrote({})])).toBeNull();

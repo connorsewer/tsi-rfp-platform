@@ -36,7 +36,7 @@ const rfpSummary = (r: Pick<Uploaded, "changed" | "lines_changed" | "unchanged" 
 
 /** D-236: the boxes whose picture stayed behind in the file, said on the page and on Ask's card alike. */
 const leftBehind = (n: number, one: string, many?: string) =>
-  n ? `${count(n, one, many)} in the file had a picture the app didn't keep. Keep the Word file for ${n === 1 ? "it" : "those"}.` : null;
+  n ? `${count(n, one, many)} in the file had a picture the app did not keep. Keep the Word file for ${n === 1 ? "it" : "those"}.` : null;
 
 /**
  * The words outside the boxes the app wrote itself, for an RFP's copy. D-277: a branded proposal's

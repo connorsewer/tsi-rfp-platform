@@ -129,9 +129,9 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
               More
               {flags.map((f) => (
                 <span key={f.words} className="font-semibold tabular-nums">
-                  <span className="sr-only">, </span>
+                  <span className="sr-only @xl/bar:not-sr-only">{" · "}</span>
                   {f.n}
-                  <span className="sr-only"> {f.words}</span>
+                  <span className="sr-only @xl/bar:not-sr-only"> {f.words}</span>
                 </span>
               ))}
             </>

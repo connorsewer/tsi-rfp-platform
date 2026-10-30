@@ -58,7 +58,7 @@ export function judgeAdapter(env: Record<string, string | undefined> = process.e
 /** D-159. No Jev key on a hosted copy: the read is "not checked", never a stand-in verdict. */
 export class JudgeUnavailableError extends Error {
   constructor() {
-    super("Jev isn't set up on this site (no TYPESAFE_API_KEY), so nothing was checked");
+    super("The fact checker is not set up on this site (no TYPESAFE_API_KEY), so nothing was checked");
     this.name = "JudgeUnavailableError";
   }
 }

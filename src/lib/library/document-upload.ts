@@ -102,7 +102,7 @@ export async function addLibraryDocument(db: Db, input: DocumentUploadInput, now
   let replaced: typeof content_items.$inferSelect | undefined;
   if (input.replaces) {
     replaced = db.select().from(content_items).where(eq(content_items.content_item_id, input.replaces)).get();
-    if (!replaced || replaced.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "The document it replaces isn't in the library any more." };
+    if (!replaced || replaced.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "The document it replaces is not in the library any more." };
   }
 
   const sha = createHash("sha256").update(input.buffer).digest("hex");

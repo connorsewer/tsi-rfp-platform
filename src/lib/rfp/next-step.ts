@@ -44,7 +44,7 @@ export type NextStepPlan = { ok: true; rfp: Rfp; before: NextStepSide; after: Ne
  */
 export function planNextStep(db: Db, input: { rfp_id: string; text: string | null; due?: string | null; actor_id?: string; at?: string }): NextStepPlan {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
-  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  if (!rfp) return { ok: false, message: "That RFP does not exist." };
   if (isDone(rfp.lifecycle_state)) return { ok: false, message: "It's sent or closed, so it has no next step." };
   const before = sideOf(rfp);
   const mine = personNextStep(rfp);
@@ -96,7 +96,7 @@ export const reverseNextStep: Reverser = (db, e, by) => {
   const m = (e.metadata ?? {}) as { before?: NextStepSide; after?: NextStepSide; updated_at?: unknown; updated_at_before?: unknown };
   const rfp = e.rfp_id ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, e.rfp_id)).get() : undefined;
   if (!rfp) return { ok: false, why: "That RFP cannot be found, so there is nothing to put back." };
-  if (!m.before || !m.after) return { ok: false, why: "The record doesn't say what the next step was before, so it stays as it is now." };
+  if (!m.before || !m.after) return { ok: false, why: "The record does not say what the next step was before, so it stays as it is now." };
   if (canonical(sideOf(rfp)) !== canonical(m.after)) return { ok: false, why: "The RFP's next step has changed since, so it stays as it is now." };
   const untouched = rfp.updated_at === m.updated_at && typeof m.updated_at_before === "string";
   db.update(rfp_opportunities)

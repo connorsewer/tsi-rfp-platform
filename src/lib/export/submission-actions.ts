@@ -140,7 +140,7 @@ function noArtifactsPreview(db: Db, id: string): Preview {
   };
 }
 
-const NO_INSTRUCTION = "That instruction isn't on this RFP's list of mandatory requirements. Read Submit › Checklist again for its id, under mandatory_requirements.";
+const NO_INSTRUCTION = "That instruction is not on this RFP's list of mandatory requirements. Read Submit › Checklist again for its id, under mandatory_requirements.";
 
 /**
  * D-030: an open instruction on the compliance matrix, named as the matrix names it, with the place D-121 suggested for it as the
@@ -151,7 +151,7 @@ function instructionPreview(db: Db, i: { rfp_id: string; requirement_id: string 
   if (!r || r.rfp_id !== i.rfp_id) return nope(NO_INSTRUCTION);
   if (r.kind === "question") return nope(`${named(r)} is a question: its approved answer meets it, so there is nothing to confirm.`);
   const row = complianceMatrix(db, i.rfp_id).rows.find((m) => m.id === i.requirement_id && m.type === "Instruction");
-  if (!row) return nope(r.kind === "instruction" ? "That instruction isn't mandatory, so the list of mandatory requirements doesn't have it and there is nothing to confirm." : NO_INSTRUCTION);
+  if (!row) return nope(r.kind === "instruction" ? "That instruction is not mandatory, so the list of mandatory requirements does not have it and there is nothing to confirm." : NO_INSTRUCTION);
   if (row.state === "met") return nope(`${row.ref} is already met: ${row.where}, ${row.note.charAt(0).toLowerCase()}${row.note.slice(1)}.`);
   if (row.state === "issue") return nope(`${row.ref}'s gate decides it (${row.note}), on Triage › Requirements.`);
   const placed = placementState(db, i.rfp_id).suggested[row.id];

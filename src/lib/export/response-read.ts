@@ -141,7 +141,7 @@ export function responseRead(db: Db, rfp_id: string): ResponseRead {
   const answers = approvedAnswers(db, rfp_id);
   const last = lastRead(db, rfp_id);
   const job = latestJob(db, rfp_id);
-  const failed = job?.status === "failed" && (!last || job.created_at > last.at) ? (job.error ?? "The read didn't finish.") : null;
+  const failed = job?.status === "failed" && (!last || job.created_at > last.at) ? (job.error ?? "The read did not finish.") : null;
   return {
     answers: answers.length,
     findings: [...(last?.findings ?? []), ...repeatedParagraphs(answers)],
@@ -169,7 +169,7 @@ export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "genera
       },
       { rfp_id, correlation_id },
     );
-    if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The read couldn't be done safely.");
+    if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The read could not be done safely.");
     const byLabel = new Map(answers.map((a) => [a.label.toLowerCase(), a]));
     findings = run.output.result.findings.flatMap((f) => {
       // A label the model made up is dropped; a finding left with none is dropped with it.

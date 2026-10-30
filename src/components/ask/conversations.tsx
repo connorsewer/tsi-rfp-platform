@@ -50,7 +50,7 @@ async function call(method: "PATCH" | "DELETE", body: Record<string, unknown>): 
   const res = await fetch("/api/ask/conversations", { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
   const json = (await res?.json().catch(() => null)) as { ok: boolean; conversation?: Item; message?: string } | null;
   if (json?.ok) return { ok: true, conversation: json.conversation };
-  return { ok: false, message: json?.message ?? "That didn't go through. Try again." };
+  return { ok: false, message: json?.message ?? "That did not go through. Try again." };
 }
 
 /** The meta line under a title: its day, then the RFPs it touched, two by name. */
@@ -117,7 +117,7 @@ function List({ current, rfpId, zone, onPick, onChanged, onDeleted, onClose, col
       const params = new URLSearchParams(q.trim() ? { q: q.trim() } : { view, ...(rfpId ? { rfp: rfpId } : {}), ...(before ? { before } : {}) });
       const res = await fetch(`/api/ask/conversations?${params}`).catch(() => null);
       const json = (await res?.json().catch(() => null)) as { ok?: boolean; conversations?: Item[]; more?: boolean } | null;
-      if (!json?.ok || !json.conversations) return setError("Your conversations didn't load. Close this and open it again.");
+      if (!json?.ok || !json.conversations) return setError("Your conversations did not load. Close this and open it again.");
       setError(null);
       setRows((r) => (before ? [...(r ?? []), ...json.conversations!] : json.conversations!));
       setMore(!!json.more);

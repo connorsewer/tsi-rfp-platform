@@ -464,12 +464,12 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       }).catch(() => null);
       if (!res) {
         drop();
-        return { ok: false, message: "Signet couldn't be reached. Check your connection and send it again." };
+        return { ok: false, message: "Signet could not be reached. Check your connection and send it again." };
       }
       if (!res.ok || !res.body) {
         drop();
         const body = await readJson<{ message?: string }>(res);
-        return { ok: false, message: body?.message ?? "Signet couldn't start that. Send it again." };
+        return { ok: false, message: body?.message ?? "Signet could not start that. Send it again." };
       }
 
       const turn_id = res.headers.get("x-ask-turn") ?? "pending";
@@ -505,7 +505,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         void load(idRef.current);
         const body = res ? await readJson<{ message?: string }>(res) : null;
         const press = turn.status === "paused" ? "Keep going" : "Retry";
-        return { ok: false, message: body?.message ?? (res ? `Signet couldn't carry that on. Press ${press} again.` : `Signet couldn't be reached. Check your connection and press ${press} again.`) };
+        return { ok: false, message: body?.message ?? (res ? `Signet could not carry that on. Press ${press} again.` : `Signet could not be reached. Check your connection and press ${press} again.`) };
       }
       return follow(res.body, turn_id, turn.parts, idRef.current);
     },
@@ -530,7 +530,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
     async (card_id: string, decision: "accepted" | "rejected" | "fresh", edits?: Record<string, unknown>): Promise<Pressed> => {
       // An always-human card's own fields come with its press, as the person filled them.
       const res = await fetch(`${ENDPOINT}/press`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ card_id, decision, ...(edits ? { edits } : {}) }) }).catch(() => null);
-      if (!res) return { ok: false, message: "Signet couldn't be reached. Check your connection and press again." };
+      if (!res) return { ok: false, message: "Signet could not be reached. Check your connection and press again." };
       const body = await readJson<{ ok?: boolean; code?: string; message?: string; link?: { path?: unknown; expires_at?: unknown }; links?: unknown; result?: { emailed_to?: unknown } }>(res);
       if (res.ok && body?.ok) {
         void load(idRef.current);
@@ -545,7 +545,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       }
       // A refusal for how things stand (anything but a form error) reads the card again, so its buttons match it.
       if (body?.code && !FORM_CODES.has(body.code)) void load(idRef.current);
-      return { ok: false, message: body?.message ?? "That didn't go through. Press again.", ...(body?.code ? { code: body.code } : {}) };
+      return { ok: false, message: body?.message ?? "That did not go through. Press again.", ...(body?.code ? { code: body.code } : {}) };
     },
     [load],
   );
@@ -567,11 +567,11 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
           ...(input.seen_version !== undefined ? { seen_version: input.seen_version } : {}),
         }),
       }).catch(() => null);
-      if (!res) return { ok: false, message: "Signet couldn't be reached. Check your connection and try again." };
+      if (!res) return { ok: false, message: "Signet could not be reached. Check your connection and try again." };
       const body = await readJson<{ ok?: boolean; message?: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>(res);
       void load(idRef.current);
       if (res.ok && body?.ok) return { ok: true, message: body.message ?? "Done.", ...(body.touched ? { touched: body.touched } : {}), ...(body.facts ? { facts: body.facts } : {}) };
-      return { ok: false, message: body?.message ?? "That didn't go through. Try again." };
+      return { ok: false, message: body?.message ?? "That did not go through. Try again." };
     },
     [load],
   );
@@ -584,11 +584,11 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   const undoTurn = useCallback(
     async (turn_id: string): Promise<Undid> => {
       const res = await fetch(`${ENDPOINT}/undo`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ turn_id }) }).catch(() => null);
-      if (!res) return { ok: false, message: "Signet couldn't be reached. Check your connection and press Undo again.", reversed: [], kept: [] };
+      if (!res) return { ok: false, message: "Signet could not be reached. Check your connection and press Undo again.", reversed: [], kept: [] };
       const body = await readJson<{ ok?: boolean; message?: string; reversed?: string[]; kept?: Kept[]; undo?: TurnUndo }>(res);
       if (body?.undo) setSnap((s) => ({ ...s, undo: { ...s.undo, [turn_id]: body.undo! } }));
       void load(idRef.current);
-      return { ok: !!(res.ok && body?.ok), message: body?.message ?? "That didn't go through. Press Undo again.", reversed: body?.reversed ?? [], kept: body?.kept ?? [] };
+      return { ok: !!(res.ok && body?.ok), message: body?.message ?? "That did not go through. Press Undo again.", reversed: body?.reversed ?? [], kept: body?.kept ?? [] };
     },
     [load],
   );
@@ -600,9 +600,9 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
   const flagTurn = useCallback(async (turn_id: string, note: string | null | "remove"): Promise<FlagResult> => {
     const remove = note === "remove";
     const res = await fetch(`${ENDPOINT}/flag`, { method: remove ? "DELETE" : "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(remove ? { turn_id } : { turn_id, note }) }).catch(() => null);
-    if (!res) return { ok: false, message: "Signet couldn't be reached. Check your connection and try again." };
+    if (!res) return { ok: false, message: "Signet could not be reached. Check your connection and try again." };
     const body = await readJson<{ ok?: boolean; flag?: TurnFlag; message?: string }>(res);
-    if (!res.ok || !body?.ok) return { ok: false, message: body?.message ?? "That didn't go through. Try again." };
+    if (!res.ok || !body?.ok) return { ok: false, message: body?.message ?? "That did not go through. Try again." };
     setSnap((s) => {
       const flags = { ...s.flags };
       if (remove) delete flags[turn_id];

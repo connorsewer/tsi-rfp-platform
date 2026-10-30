@@ -340,7 +340,7 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
   const refusal = draftingRefusal(db, input.rfp_id, now);
   if (refusal) return { ok: false, message: refusal };
   const lt = lastTime(db, input.rfp_id);
-  if (!lt) return { ok: false, message: "TSI hasn't submitted to this client before." };
+  if (!lt) return { ok: false, message: "TSI has not submitted to this client before." };
   // D-196: a question whose list waits on a confirm is left for after it.
   const held = heldByList(db, input.rfp_id);
   const todo = lt.matches.filter((m) => m.sent && !m.rework && !m.drafted && !held.has(m.requirement_id));

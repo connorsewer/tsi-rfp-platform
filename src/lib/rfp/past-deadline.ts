@@ -27,7 +27,7 @@ export function settlePastDeadline(db: Db, input: { rfp_id: string; choice: stri
   const choice = input.choice as PastDeadlineChoice;
   if (!(choice in PAST_DEADLINE_CHOICES)) return { ok: false, message: "Choose what happened." };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
-  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  if (!rfp) return { ok: false, message: "That RFP does not exist." };
   if (isDone(rfp.lifecycle_state)) return { ok: false, message: "This RFP is already sent or closed." };
   const note = input.note.trim();
   const reason = [PAST_DEADLINE_CHOICES[choice], note].filter(Boolean).join(": ");

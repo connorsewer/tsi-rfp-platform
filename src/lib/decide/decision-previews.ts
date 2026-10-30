@@ -50,7 +50,7 @@ export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id
   const final = decisionHistory(db, i.rfp_id)[0] ?? null;
   const named = i.decision_package_id?.trim() || null;
   if (named !== (pkg?.decision_package_id ?? null))
-    return nope(pkg ? "That isn't the RFP's latest decision package. Read Decision again for its id." : "No decision package yet, so there is none to name. A no-pursue is recorded without one.");
+    return nope(pkg ? "That is not the RFP's latest decision package. Read Decision again for its id." : "No decision package yet, so there is none to name. A no-pursue is recorded without one.");
   const state = rfp.lifecycle_state;
   if (revises) {
     if (!final) return nope("There's no decision to revise yet. Record one first.");
@@ -63,7 +63,7 @@ export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id
   const form = pursueForm({ pkg, roster: decisionRoster(db) });
   const from = pkg ? `, from its decision package of ${monthDay(pkg.generated_at)}` : " without a decision package";
   // The page's note above its form: a pursue rests on the Triage checks (D-151), so the card says so before the person picks one.
-  const waits = pkg && !triageAttested(db, i.rfp_id) ? "A pursue waits on the Triage checks. Confirm them on Triage › Files and checks; a no-pursue doesn't." : null;
+  const waits = pkg && !triageAttested(db, i.rfp_id) ? "A pursue waits on the Triage checks. Confirm them on Triage › Files and checks; a no-pursue does not." : null;
   return {
     says: revises
       ? `Record a revised pursue decision on ${rfp.rfp_name} in place of ${quoted(label(final!.decision))}, which stays on the record${from}, under your name`

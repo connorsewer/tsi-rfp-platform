@@ -97,10 +97,10 @@ describe("a card for an answer's change in the library", () => {
     expect(placeChangePreview(db, { ...on, home: "variant" }, neil)).toMatchObject({ from: "library_import" });
   });
 
-  it("refuses a change on another RFP, and an entry the change doesn't reach", () => {
+  it("refuses a change on another RFP, and an entry the change does not reach", () => {
     const { db, rfp, other, change_id, entry } = setup();
     const neil = { ids: [NEIL], role: "writer" as const };
-    expect(placeChangePreview(db, { rfp_id: "another-rfp", change_id, content_item_id: entry.content_item_id, home: "variant" }, neil)).toMatchObject({ code: "invalid_input", message: "That change isn't accepted on an answer on this RFP, so it has no entry to place." });
-    expect(placeChangePreview(db, { rfp_id: rfp.rfp_id, change_id, content_item_id: other.content_item_id, home: "variant" }, neil)).toMatchObject({ code: "invalid_input", message: "The entry doesn't read the words this change replaced." });
+    expect(placeChangePreview(db, { rfp_id: "another-rfp", change_id, content_item_id: entry.content_item_id, home: "variant" }, neil)).toMatchObject({ code: "invalid_input", message: "That change is not accepted on an answer on this RFP, so it has no entry to place." });
+    expect(placeChangePreview(db, { rfp_id: rfp.rfp_id, change_id, content_item_id: other.content_item_id, home: "variant" }, neil)).toMatchObject({ code: "invalid_input", message: "The entry does not read the words this change replaced." });
   });
 });

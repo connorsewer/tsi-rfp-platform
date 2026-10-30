@@ -66,7 +66,7 @@ export interface AiRunRow {
 }
 
 function runTier(r: Pick<Run, "kind" | "tier" | "judge_adapter">): string {
-  if (r.kind === "judge") return r.judge_adapter === "llm-fallback" ? "Fast tier, standing in for Jev" : "Jev";
+  if (r.kind === "judge") return r.judge_adapter === "llm-fallback" ? "Fast tier, standing in for the fact checker" : "Fact checker";
   if (r.kind === "embed") return "Meaning search";
   return r.tier === "reasoning" ? "Reasoning tier" : r.tier === "fast" ? "Fast tier" : "Not yet recorded";
 }
@@ -76,15 +76,15 @@ export function runOutcome(r: Pick<Run, "kind" | "status">): { ok: boolean; text
     case "ok":
       return { ok: true, text: "Finished." };
     case "refused_ceiling":
-      return { ok: false, text: r.kind === "judge" ? "Not checked: today's limit on Jev reads was reached." : "Not run: the AI spend limit was reached." };
+      return { ok: false, text: r.kind === "judge" ? "Not checked: today's limit on fact checks was reached." : "Not run: the AI spend limit was reached." };
     case "schema_invalid":
-      return { ok: false, text: "The answer came back in a form the app couldn't use, so nothing was saved." };
+      return { ok: false, text: "The answer came back in a form the app could not use, so nothing was saved." };
     case "cannot_complete_safely":
-      return { ok: false, text: "The AI said it couldn't do this safely from what it had, so it was left for a person." };
+      return { ok: false, text: "The AI said it could not do this safely from what it had, so it was left for a person." };
     default:
       return {
         ok: false,
-        text: r.kind === "judge" ? "Jev didn't answer, so the work went on without this read." : "The AI service didn't answer, so nothing was saved.",
+        text: r.kind === "judge" ? "The fact checker did not answer, so the work went on without this read." : "The AI service did not answer, so nothing was saved.",
       };
   }
 }

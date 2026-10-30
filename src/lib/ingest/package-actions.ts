@@ -100,7 +100,7 @@ function missingPreview(db: Db, i: { rfp_id: string; item: string }, handle: boo
   if (!item) {
     const other = findItem(handle ? state.handled.map((h) => h.item) : state.open, i.item);
     if (other) return nope(handle ? "That item is already handled." : "That item is still on the Suspected missing list.");
-    return nope("That item isn't on this RFP's Suspected missing list. Read Files and checks again for its words.");
+    return nope("That item is not on this RFP's Suspected missing list. Read Files and checks again for its words.");
   }
   return { item };
 }
@@ -128,7 +128,7 @@ const valueWords = (k: keyof typeof FIELD_WORDS, v: unknown) => (typeof v === "b
 
 function correctPreview(db: Db, i: Correction): Preview {
   const row = fileRow(db, i);
-  if (!row) return nope("That file isn't in this RFP's files. Read Files and checks again for its id.");
+  if (!row) return nope("That file is not in this RFP's files. Read Files and checks again for its id.");
   const next = corrected(row, i);
   if (next.document_type === KEEP_UNREAD && row.document_type !== KEEP_UNREAD) return nope("A file is kept without reading only as it's added. Once added, Signet has read it.");
   if (next.document_type !== row.document_type && !(SETTABLE_TYPES as readonly string[]).includes(next.document_type)) return nope(`A file's type is one of ${SETTABLE_TYPES.join(", ")}.`);
@@ -174,7 +174,7 @@ function addKeys(db: Db, i: AddendumInput): string[] {
 
 function addendumPreview(db: Db, i: AddendumInput): Preview {
   const impact = impactOf(db, i.rfp_id, i.package_item_id);
-  if (!impact) return nope("That addendum isn't in this RFP's files. Read Files and checks again, under addenda_to_check, for its id.");
+  if (!impact) return nope("That addendum is not in this RFP's files. Read Files and checks again, under addenda_to_check, for its id.");
   const dates = impact.dates.filter((d) => i.apply_dates.includes(d.field));
   const back = impact.mentions.filter((m) => m.response_item_id && m.answer_status !== "needs_source" && i.send_back.includes(m.requirement_id));
   const add = addKeys(db, i);
@@ -240,7 +240,7 @@ function stageCheckPreview(db: Db, i: { rfp_id: string; stage: Exclude<CheckStag
     if (other) return nope(`That check is one of the ${STAGE_NAME[other]} checks, not the ${STAGE_NAME[i.stage]} ones.`);
     return nope(`There is no ${STAGE_NAME[i.stage]} check by that key. Its checks are ${STAGE_CHECKS[i.stage].map((c) => `${c.key} (${c.label})`).join(", ")}.`);
   }
-  if (check.not_applicable) return nope(`${check.label} doesn't apply: this RFP isn't submitted through a portal.`);
+  if (check.not_applicable) return nope(`${check.label} does not apply: this RFP is not submitted through a portal.`);
   if (check.done) return nope(`${check.label} is already on the record${check.by ? `, confirmed by ${actorName(check.by)}` : ""}.`);
   return {
     says: `Confirm the ${STAGE_NAME[i.stage]} check ${quoted(check.label)} on ${rfp.name}, under your name`,
@@ -442,7 +442,7 @@ export const PACKAGE_ACTIONS = {
         await extractText(db, row.package_item_id, { correlation_id: crypto.randomUUID(), actor_type: "system" });
         return { ...done, message: `${done.message} Signet read it.` };
       } catch {
-        return { ...done, message: `${done.message} Its text couldn't be read.` };
+        return { ...done, message: `${done.message} Its text could not be read.` };
       }
     },
   }),
@@ -457,7 +457,7 @@ export const PACKAGE_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id }),
     preview: (i, { db }) => inventoryPreview(db, i),
-    lasting: "Reading the files runs a model, charged to you, and types each file a person hasn't corrected.",
+    lasting: "Reading the files runs a model, charged to you, and types each file a person has not corrected.",
     rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });

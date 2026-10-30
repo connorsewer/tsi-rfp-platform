@@ -274,7 +274,7 @@ export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemove
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
-            <AlertDialogDescription>It leaves the question list, drafting and the exports. The record keeps it. If Signet reads the RFP again, it won&rsquo;t add it back.</AlertDialogDescription>
+            <AlertDialogDescription>It leaves the question list, drafting and the exports. The record keeps it. If Signet reads the RFP again, it will not add it back.</AlertDialogDescription>
           </AlertDialogHeader>
           {error && (
             <FormError>

@@ -93,7 +93,7 @@ function ownSources(db: Db, row: typeof response_items.$inferSelect, m: Drafted)
 export const withdrawDraft: Reverser = (db, e, by) => {
   const m = (e.metadata ?? {}) as Drafted;
   const row = e.related_object_id ? db.select().from(response_items).where(eq(response_items.response_item_id, e.related_object_id)).get() : undefined;
-  if (!row) return stays("It isn't there any more.");
+  if (!row) return stays("It is not there any more.");
   const why = touched(db, e, row, m);
   if (why) return stays(why);
 

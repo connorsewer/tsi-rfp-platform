@@ -40,7 +40,7 @@ export async function retentionPreviewAction(path: string, days: number): Promis
   const gate = await superAdmin();
   if (!gate.ok) return gate;
   const c = retentionCategory(path);
-  if (!c || !Number.isFinite(days) || days < 0) return { ok: false, message: "That isn't a retention value." };
+  if (!c || !Number.isFinite(days) || days < 0) return { ok: false, message: "That is not a retention value." };
   // A cutoff past a century back counts nothing anyway, and a far larger one is no valid date.
   const count = wouldRemove(getDb(), c, Math.min(days, 36_500));
   return { ok: true, message: `${count} ${CATEGORY_WORDS[c]} past ${days} days.`, count, what: CATEGORY_WORDS[c], on: purgeOn() };

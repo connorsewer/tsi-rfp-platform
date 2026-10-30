@@ -42,7 +42,7 @@ function row(db: Db, rfp_id: string, id: string) {
   return r && onMatrix(r) ? r : undefined;
 }
 
-const GONE = "That row is gone, or isn't a question or instruction. Reload the matrix and try again.";
+const GONE = "That row is gone, or is not a question or instruction. Reload the matrix and try again.";
 
 function switchPreview(db: Db, i: { rfp_id: string; on: boolean; after_requirement_id?: string | null }): Preview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
@@ -250,7 +250,7 @@ export const MATRIX_ACTIONS = {
     who: "writer",
     undo: "none",
     lasting: "The words are saved as the next version of the notes, waiting for approval.",
-    input: z.object({ rfp_id, requirement_id, note_text: z.string(), open: z.number().int().positive().nullish().describe("The notes version the person has open, so a newer save isn't written over, or null when the row has no notes yet.") }),
+    input: z.object({ rfp_id, requirement_id, note_text: z.string(), open: z.number().int().positive().nullish().describe("The notes version the person has open, so a newer save is not written over, or null when the row has no notes yet.") }),
     preview: (i, { db }) => editPreview(db, i),
     rfp: onRfp,
     refresh: matrixPage,

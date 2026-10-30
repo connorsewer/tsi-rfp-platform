@@ -115,7 +115,7 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
     expect(p.offers?.decision).toEqual({
       options: [
         { value: "pursue", label: "Pursue" },
-        { value: "no_pursue", label: "Don't pursue" },
+        { value: "no_pursue", label: "Do not pursue" },
         { value: "conditional_pursue", label: "Pursue with conditions" },
         { value: "needs_diligence", label: "Needs more diligence" },
         { value: "park_pending_information", label: "Wait until information arrives" },
@@ -138,7 +138,7 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
     const p = await drawn(RECORD, db, { rfp_id, decision_package_id: null });
     // Pressing can only record a no-pursue, so the card says so, and Ask can tell the person a pursue waits on the package.
     expect(p.says).toBe("Record a no-pursue decision on SGI Benefits Admin without a decision package, under your name");
-    expect(p.offers?.decision).toEqual({ options: [{ value: "no_pursue", label: "Don't pursue" }], suggested: null });
+    expect(p.offers?.decision).toEqual({ options: [{ value: "no_pursue", label: "Do not pursue" }], suggested: null });
     expect(p.offers?.evidence_reference_ids).toEqual({ asked: false });
     expect(p.form).toMatchObject({ systemRecommendation: null, decisionPackageId: null, decisions: ["no_pursue"], evidence: [] });
   });
@@ -147,18 +147,18 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
     const { db, rfp_id, pkg_id } = setup();
     db.delete(S.portal_checklists).where(eq(S.portal_checklists.rfp_id, rfp_id)).run();
     const p = await drawn(RECORD, db, { rfp_id, decision_package_id: pkg_id });
-    const waits = "A pursue waits on the Triage checks. Confirm them on Triage › Files and checks; a no-pursue doesn't.";
+    const waits = "A pursue waits on the Triage checks. Confirm them on Triage › Files and checks; a no-pursue does not.";
     expect(p.form).toEqual({ ...pursueForm(decisionView(db, rfp_id)!), waits });
     expect(p.shows).toMatchObject({ waits });
     // Every decision is still offered: the press refuses a pursue with the page's sentence, and a no-pursue records.
     expect(p.offers?.decision?.options?.map((o) => o.value)).toContain("pursue");
   });
 
-  it("refuses a package that isn't the latest, and an RFP whose decision is in force or not open yet", async () => {
+  it("refuses a package that is not the latest, and an RFP whose decision is in force or not open yet", async () => {
     const { db, rfp_id, pkg_id } = setup();
     const newer = packageOn(db, rfp_id, 2);
-    expect(await refused(RECORD, db, { rfp_id, decision_package_id: pkg_id })).toBe("That isn't the RFP's latest decision package. Read Decision again for its id.");
-    expect(await refused(RECORD, db, { rfp_id, decision_package_id: null })).toBe("That isn't the RFP's latest decision package. Read Decision again for its id.");
+    expect(await refused(RECORD, db, { rfp_id, decision_package_id: pkg_id })).toBe("That is not the RFP's latest decision package. Read Decision again for its id.");
+    expect(await refused(RECORD, db, { rfp_id, decision_package_id: null })).toBe("That is not the RFP's latest decision package. Read Decision again for its id.");
     expect(await refused(RECORD, db, { rfp_id, decision_package_id: newer.decision_package_id })).toMatch(/^drew: /);
     const bare = setup("decision_pending", { pkg: false });
     expect(await refused(RECORD, bare.db, { rfp_id: bare.rfp_id, decision_package_id: "pkg-9" })).toBe("No decision package yet, so there is none to name. A no-pursue is recorded without one.");
@@ -229,7 +229,7 @@ describe("the pursue decision's card is made empty and filled only by the person
     expect(view.person?.filter((f) => f.suggested !== null).map((f) => f.name)).toEqual(["decision"]);
   });
 
-  it("records the suggestion as the person's, via Ask on the card's turn, and sends no override or executive it didn't ask for", async () => {
+  it("records the suggestion as the person's, via Ask on the card's turn, and sends no override or executive it did not ask for", async () => {
     const { db, rfp_id, pkg_id } = setup();
     const id = await minted(db, RECORD, { rfp_id, decision_package_id: pkg_id });
     const r = await press(db, pressedBy(joanna), { card_id: id, decision: "accepted", edits: { ...theirs, override_reason: "typed before switching", decision_owner_id: "p-dana", conditions: ["Licence in hand by award"] } });
@@ -257,13 +257,13 @@ describe("the pursue decision's card is made empty and filled only by the person
     const id = await minted(db, RECORD, { rfp_id, decision_package_id: pkg_id });
     const exec = { ...theirs, decision_source: "executive_override" };
     expect(await press(db, pressedBy(joanna), { card_id: id, decision: "accepted", edits: exec })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Executive who decided". Choose one and press again.' });
-    expect(await press(db, pressedBy(joanna), { card_id: id, decision: "accepted", edits: { ...exec, decision_owner_id: "p-ghost" } })).toMatchObject({ ok: false, message: expect.stringMatching(/^That press didn't count: the card doesn't offer that change/) });
+    expect(await press(db, pressedBy(joanna), { card_id: id, decision: "accepted", edits: { ...exec, decision_owner_id: "p-ghost" } })).toMatchObject({ ok: false, message: expect.stringMatching(/^That press did not count: the card does not offer that change/) });
     expect(decisions(db, rfp_id)).toEqual([]);
     expect(await press(db, pressedBy(joanna), { card_id: id, decision: "accepted", edits: { ...exec, decision_owner_id: "p-dana" } })).toMatchObject({ ok: true });
     expect(decisions(db, rfp_id)).toMatchObject([{ decision_source: "executive_override", decision_owner_id: "p-dana" }]);
   });
 
-  it("refuses a press without a required field, a choice the card doesn't offer, or a change to what Ask gave it, and runs nothing", async () => {
+  it("refuses a press without a required field, a choice the card does not offer, or a change to what Ask gave it, and runs nothing", async () => {
     const { db, rfp_id, pkg_id } = setup();
     const id = await minted(db, RECORD, { rfp_id, decision_package_id: pkg_id });
     const at = (edits: Record<string, unknown>) => press(db, pressedBy(joanna), { card_id: id, decision: "accepted", edits });
@@ -272,13 +272,13 @@ describe("the pursue decision's card is made empty and filled only by the person
     expect(await at({ ...theirs, rationale: "  " })).toMatchObject({ ok: false, message: 'Nothing was recorded: the card\'s field "Rationale" is empty. Fill it in and press again.' });
     // `committee_decision` is in the enum for older rows, never offered.
     for (const edits of [{ ...theirs, decision_source: "committee_decision" }, { ...theirs, evidence_reference_ids: ["package:other:gates"] }, { ...theirs, decision_package_id: null }])
-      expect(await at(edits)).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^That press didn't count/) });
+      expect(await at(edits)).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^That press did not count/) });
     expect(decisions(db, rfp_id)).toEqual([]);
 
     // Before a package exists, a pursue isn't offered at all.
     const bare = setup("analysis_in_progress", { pkg: false });
     const early = await minted(bare.db, RECORD, { rfp_id: bare.rfp_id, decision_package_id: null });
-    expect(await press(bare.db, pressedBy(joanna), { card_id: early, decision: "accepted", edits: { ...theirs, decision: "pursue" } })).toMatchObject({ ok: false, message: expect.stringMatching(/^That press didn't count/) });
+    expect(await press(bare.db, pressedBy(joanna), { card_id: early, decision: "accepted", edits: { ...theirs, decision: "pursue" } })).toMatchObject({ ok: false, message: expect.stringMatching(/^That press did not count/) });
     expect(await press(bare.db, pressedBy(joanna), { card_id: early, decision: "accepted", edits: { ...theirs, decision: "no_pursue", rationale: "Not our line." } })).toMatchObject({ ok: true });
     expect(decisions(bare.db, bare.rfp_id)).toMatchObject([{ decision: "no_pursue", decision_package_id: null, override_flag: false }]);
   });
@@ -295,7 +295,7 @@ describe("the pursue decision's card is made empty and filled only by the person
     const { db, rfp_id, pkg_id } = setup();
     decided(db, rfp_id, "pursue", "pursue_approved");
     const id = await minted(db, REVISE, { rfp_id, decision_package_id: pkg_id }, nikki);
-    const r = await press(db, pressedBy(nikki), { card_id: id, decision: "accepted", edits: { ...theirs, rationale: "The licence isn't in hand yet." } });
+    const r = await press(db, pressedBy(nikki), { card_id: id, decision: "accepted", edits: { ...theirs, rationale: "The licence is not in hand yet." } });
     expect(r).toMatchObject({ ok: true, message: "Decision revised. The RFP is now in Triage." });
     expect(decisions(db, rfp_id).map((d) => d.decision).sort()).toEqual(["needs_diligence", "pursue"]);
     expect(stateOf(db, rfp_id)).toBe("decision_pending");
@@ -313,7 +313,7 @@ describe("work before the decision on Ask's always-human card", () => {
     expect(p.shows).toMatchObject({ cap_hours: policy.decision.pre_decision_effort_cap_hours.value, permitted: policy.decision.pre_decision_permitted_task_types.value });
   });
 
-  it("refuses where the page wouldn't offer it: work already authorized, a decision recorded, or an RFP not yet waiting on one", async () => {
+  it("refuses where the page would not offer it: work already authorized, a decision recorded, or an RFP not yet waiting on one", async () => {
     const { db, rfp_id } = setup();
     await runAction(AUTHORIZE, { ...nikki, via: "button" }, { rfp_id, effort_cap_hours: 16, escalation_owner_id: "", rationale: "The pricing model takes a week." }, { db });
     expect(await refused(AUTHORIZE, db, { rfp_id })).toBe("Work before the decision is already authorized on this RFP: 16 hours, by Nikki Parker.");

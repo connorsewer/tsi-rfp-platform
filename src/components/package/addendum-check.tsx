@@ -95,7 +95,7 @@ export function AddendumCheck({
                           </span>
                         </span>
                         <span className="text-meta text-muted-foreground">
-                          {m.by === "jev" && <span className="text-foreground">Doesn&rsquo;t name the question; Jev reads it as changing it. </span>}
+                          {m.by === "jev" && <span className="text-foreground">Does not name the question; the fact checker reads it as changing it. </span>}
                           {m.excerpt}
                         </span>
                       </span>
@@ -107,7 +107,7 @@ export function AddendumCheck({
           )}
           {a.added.length > 0 && (
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1 text-muted-foreground">{a.added.length === 1 ? "It asks one thing the RFP doesn\u2019t have yet" : `It asks ${a.added.length} things the RFP doesn\u2019t have yet`}</legend>
+              <legend className="mb-1 text-muted-foreground">{a.added.length === 1 ? "It asks one thing the RFP does not have yet" : `It asks ${a.added.length} things the RFP does not have yet`}</legend>
               <ul className="flex flex-col gap-1.5">
                 {a.added.map((q) => (
                   <li key={q.key}>

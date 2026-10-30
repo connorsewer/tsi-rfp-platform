@@ -105,6 +105,17 @@ describe("Word round trip", () => {
     expect((await readTaggedDocx(restyled)).items[1].text).toBe("# Access\n\n# Keys\n\nMFA for every account.");
   });
 
+  it("writes an answer's Heading 3 as TSI Heading 3 and reads it back, from Word's Heading 4 and down too (D-334)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, response_text: "## Access\n\n### Keys\n\nMFA for every account." }).run();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    expect(xml).toContain('<w:pStyle w:val="TSIHeading3"/>');
+    expect((await readTaggedDocx(buffer)).items[1].text).toBe("## Access\n\n### Keys\n\nMFA for every account.");
+    const deeper = await editInWord(buffer, [['<w:pStyle w:val="TSIHeading3"/>', '<w:pStyle w:val="Heading5"/>']]);
+    expect((await readTaggedDocx(deeper)).items[1].text).toBe("## Access\n\n### Keys\n\nMFA for every account.");
+  });
+
   it("writes an answer's tables and Lead into the working copy and reads them back, a table added in Word too (D-278)", async () => {
     const { db, rfp_id, q2 } = seed();
     const text = "[[style:lead]] Three clients.\n\n| Client name | ChristianaCare |\n| Contact | Inez *Tarrach* |\n\n| Role | Lead |\n|---|---|\n| Manager | Jennifer |\n| Analyst | Sam |";
@@ -274,10 +285,10 @@ describe("Word round trip", () => {
     expect(r).toMatchObject({ ok: true, changed: 1, pictures: 0, pictures_left: 1 });
     if (!r.ok) throw new Error(r.message);
     // One line for the Upload edited copy and for Ask's card, which both say rfpCopyOutcome.
-    expect((await rfpCopyOutcome(db, rfp_id, file, r)).message).toBe("1 answer changed, 2 unchanged. 1 answer in the file had a picture the app didn't keep. Keep the Word file for it.");
+    expect((await rfpCopyOutcome(db, rfp_id, file, r)).message).toBe("1 answer changed, 2 unchanged. 1 answer in the file had a picture the app did not keep. Keep the Word file for it.");
   });
 
-  it("says when a library entry came back with a picture, which an entry's upload doesn't keep (D-236)", async () => {
+  it("says when a library entry came back with a picture, which an entry's upload does not keep (D-236)", async () => {
     const { db, entry } = seed();
     const { buffer } = await libraryWorkingCopy(db, [entry.content_item_id]);
     const picture = await pastedPicture(buffer);
@@ -286,10 +297,10 @@ describe("Word round trip", () => {
     const r = await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer: file, actor_id: "nikki.parker" });
     expect(r).toMatchObject({ ok: true, unchanged: 1, changed: 0, pictures: 0, pictures_left: 1 });
     if (!r.ok) throw new Error(r.message);
-    expect(libraryCopyOutcome(r).message).toBe("No entry changed, 1 unchanged. 1 entry in the file had a picture the app didn't keep. Keep the Word file for it.");
+    expect(libraryCopyOutcome(r).message).toBe("No entry changed, 1 unchanged. 1 entry in the file had a picture the app did not keep. Keep the Word file for it.");
     // Nothing left behind, nothing said.
     expect(libraryCopyOutcome({ ...r, pictures_left: 0 }).message).toBe("No entry changed, 1 unchanged.");
-    expect(libraryCopyOutcome({ ...r, pictures_left: 2 }).message).toContain("2 entries in the file had a picture the app didn't keep. Keep the Word file for those.");
+    expect(libraryCopyOutcome({ ...r, pictures_left: 2 }).message).toContain("2 entries in the file had a picture the app did not keep. Keep the Word file for those.");
   });
 
   it("carries bold, italic and bullets to Word and back unchanged (D-060)", async () => {
@@ -317,7 +328,7 @@ describe("Word round trip", () => {
     expect(back).toBe(sameBody.replace("**mail**, ", "**mail**, **now** "));
   });
 
-  it("refuses a file with no markers and one that isn't a .docx", async () => {
+  it("refuses a file with no markers and one that is not a .docx", async () => {
     const { db, rfp_id } = seed();
     expect(await importEditedDocument(db, { rfp_id, file_name: "x.docx", buffer: Buffer.from("not a zip"), actor_id: "nikki.parker" })).toMatchObject({ ok: false });
     const zip = new JSZip();

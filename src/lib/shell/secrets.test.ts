@@ -36,7 +36,7 @@ describe("secrets at rest", () => {
     expect(sealSecret(a, HERE, KEY)).toBe(a);
   });
 
-  it("doesn't open a value copied to another place", () => {
+  it("does not open a value copied to another place", () => {
     const a = sealSecret("whsec_abc", HERE, KEY);
     expect(() => openSecret(a, "agent_hooks.token:key-1", KEY)).toThrow(SecretUnavailable);
     expect(() => openSecret(a, "agent_hooks.secret:key-2", KEY)).toThrow(SecretUnavailable);
@@ -53,7 +53,7 @@ describe("secrets at rest", () => {
   it("says why when the key is gone, changed, or the value was tampered with", () => {
     const a = sealSecret("whsec_abc", HERE, KEY);
     expect(() => openSecret(a, HERE, {})).toThrow(SecretUnavailable);
-    expect(() => openSecret(a, HERE, {})).toThrow(/SECRETS_KEY isn't set/);
+    expect(() => openSecret(a, HERE, {})).toThrow(/SECRETS_KEY is not set/);
     expect(() => openSecret(a, HERE, { SECRETS_KEY: "j".repeat(44) })).toThrow(/different SECRETS_KEY/);
     const tampered = a.slice(0, -2) + (a.endsWith("A") ? "BB" : "AA");
     expect(() => openSecret(tampered, HERE, KEY)).toThrow(SecretUnavailable);

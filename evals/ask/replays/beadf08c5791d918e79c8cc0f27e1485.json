@@ -1,0 +1,73 @@
+{
+ "key": "beadf08c5791d918e79c8cc0f27e1485",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02dde97e1eb52d18006ae3b36a71a887d2b233a6de22b26c31",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02dde97e1eb52d18006ae3b36a71a887d2b233a6de22b26c31",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02dde97e1eb52d18006ae3b36a71a887d2b233a6de22b26c31",
+   "delta": "Question 4.3 requires us to store **all City data in Canada**. [[⟨id:2⟩]] Our answer needs to confirm that we meet this requirement; it has no draft yet. [[⟨id:2⟩]]\n\nI saved the drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the note change. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02dde97e1eb52d18006ae3b36a71a887d2b233a6de22b26c31",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02dde97e1eb52d18006ae3b36a71a887d2b233a6de22b26c31",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13139,
+     "noCache": 3,
+     "cacheRead": 12811,
+     "cacheWrite": 325
+    },
+    "outputTokens": {
+     "total": 153,
+     "text": 153,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13139,
+     "input_tokens_details": {
+      "cache_write_tokens": 325,
+      "cached_tokens": 12811
+     },
+     "output_tokens": 153,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13292
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02dde97e1eb52d18006ae3b369915087d2bb6cc182dff81724",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -81,7 +81,7 @@ export type RfpDetailsPlan = { ok: true; rfp: typeof rfp_opportunities.$inferSel
 
 export function planRfpDetails(db: Db, input: Omit<RfpDetailsInput, "actor_id">): RfpDetailsPlan {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
-  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  if (!rfp) return { ok: false, message: "That RFP does not exist." };
   const rfp_name = clean(input.rfp_name);
   const issuer_name = clean(input.issuer_name);
   if (!rfp_name) return { ok: false, message: "The RFP needs a name." };

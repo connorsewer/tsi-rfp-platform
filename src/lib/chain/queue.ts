@@ -68,11 +68,11 @@ export const QUIET_KINDS: readonly string[] = ["checks", "picture_read"];
 const iso = (t: number | Date = Date.now()) => new Date(t).toISOString();
 const get = (db: Db, job_id: string) => db.select().from(jobs).where(eq(jobs.job_id, job_id)).get();
 
-/** Failures a minute's wait may fix. They match the sentences `plainError` gives them. */
-const PASSING = /^The AI (service didn't answer|took too long to answer|service couldn't be reached)/;
+/** Failures a minute's wait may fix. They match the sentences `plainError` gives them, and the older contracted ones rows made before 10-29 still hold. */
+const PASSING = /^The AI (service (?:did not|didn't) answer|took too long to answer|service (?:could not|couldn't) be reached)/;
 export const isPassingFailure = (message: string | null | undefined): boolean => !!message && PASSING.test(message);
 
-/** "The AI service didn't answer, so nothing was saved. Trying again in 30 seconds." */
+/** "The AI service did not answer, so nothing was saved. Trying again in 30 seconds." */
 function retryLine(message: string, delay: number): string {
   const first = message.split(/(?<=\.)\s/)[0];
   return `${first} Trying again in ${delay >= 60_000 ? `${Math.round(delay / 60_000)} ${delay >= 120_000 ? "minutes" : "minute"}` : `${Math.round(delay / 1000)} seconds`}.`;

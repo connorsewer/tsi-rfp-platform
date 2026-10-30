@@ -97,7 +97,7 @@ export function WordDesk({ rfpId, mine, sections, all, notes, upload }: { rfpId:
       setDragging(false);
       const file = e.dataTransfer?.files[0];
       if (!file) return;
-      if (!/\.docx$/i.test(file.name)) return setError("That isn't a Word file. Drop the .docx you took out from here.");
+      if (!/\.docx$/i.test(file.name)) return setError("That is not a Word file. Drop the .docx you took out from here.");
       sendRef.current(file);
     };
     window.addEventListener("dragenter", enter);

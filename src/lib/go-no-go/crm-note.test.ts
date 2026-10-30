@@ -105,7 +105,7 @@ describe("the go/no-go note's stops (D-179)", () => {
     const split = setup({ link: "disagree" });
     expect(previewGoNoGoNote(split.db, { rfp_id: split.rfp_id, env: ENV })).toMatchObject({ ok: false, message: expect.stringMatching(/relinks/) });
     const none = setup({ link: "none" });
-    expect(previewGoNoGoNote(none.db, { rfp_id: none.rfp_id, env: ENV })).toMatchObject({ ok: false, message: expect.stringMatching(/isn't tied/) });
+    expect(previewGoNoGoNote(none.db, { rfp_id: none.rfp_id, env: ENV })).toMatchObject({ ok: false, message: expect.stringMatching(/is not tied/) });
     const closed = setup({ state: "no_pursue_closed" });
     expect(previewGoNoGoNote(closed.db, { rfp_id: closed.rfp_id, env: ENV })).toMatchObject({ ok: false, message: expect.stringMatching(/closed/) });
   });
@@ -134,7 +134,7 @@ describe("adding the note", () => {
   it("records nothing when the CRM refuses, and says so", async () => {
     const { db, rfp_id } = setup();
     const r = await addGoNoGoNote(db, memoryCrm([]).adapter, { rfp_id, actor_id: "neil.brooks", deal: false, env: ENV });
-    expect(r).toMatchObject({ ok: false, message: "The CRM didn't take the note: the RFP record (INVALID_DATA on id)." });
+    expect(r).toMatchObject({ ok: false, message: "The CRM did not take the note: the RFP record (INVALID_DATA on id)." });
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, NOTE_ADDED)).all()).toEqual([]);
   });
 

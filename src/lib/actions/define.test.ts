@@ -35,7 +35,7 @@ describe("runAction", () => {
     expect(await runAction(noteDef, as("writer"), { rfp_id, text: "Call the buyer", extra: 1 }, { db })).toEqual({ ok: true, message: "joanna.neal: Call the buyer" });
   });
 
-  it("refuses input that doesn't parse, naming the field, before anything else", async () => {
+  it("refuses input that does not parse, naming the field, before anything else", async () => {
     const { db, rfp_id } = setup("won_closed");
     const r = await runAction(noteDef, as("viewer"), { rfp_id, text: "" }, { db });
     expect(r).toMatchObject({ ok: false, code: "invalid_input", message: "Say what the note is." });
@@ -44,11 +44,11 @@ describe("runAction", () => {
     expect((typed as { message: string }).message).toMatch(/^rfp_id: /);
   });
 
-  it("refuses a role the definition doesn't allow", async () => {
+  it("refuses a role the definition does not allow", async () => {
     const { db, rfp_id } = setup();
     expect(await runAction(noteDef, as("viewer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed" });
     const admin = defineAction({ ...noteDef, name: "test_admin_note", who: "super_admin" });
-    expect(await runAction(admin, as("writer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed", message: "That change wasn't made: it's a super admin's to make. A super admin can make it on its page." });
+    expect(await runAction(admin, as("writer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed", message: "That change was not made: it is a super admin's to make. A super admin can make it on its page." });
     expect(await runAction(admin, as("super_admin"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: true });
   });
 
@@ -165,8 +165,8 @@ describe("Ask's door", () => {
       expect(await runAction(noteDef, viaAsk, { rfp_id, text: "Call the buyer" }, { db })).toEqual({
         ok: false,
         code: "not_allowed",
-        error: "That change wasn't made: Signet doesn't make changes here. Make it on the page, with its own button.",
-        message: "That change wasn't made: Signet doesn't make changes here. Make it on the page, with its own button.",
+        error: "That change was not made: Signet does not make changes here. Make it on the page, with its own button.",
+        message: "That change was not made: Signet does not make changes here. Make it on the page, with its own button.",
       });
     }
     acting("on", "on", "enforce");

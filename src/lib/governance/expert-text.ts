@@ -33,7 +33,7 @@ export function expertQuestionText(text: string): string {
 export const EXPERT_QUESTION_MAX_WORDS = 80;
 export const EXPERT_SUBJECT_MAX_WORDS = 10;
 /** The team's own words for its machinery, which mean nothing to someone in operations or IT. */
-const INSIDER = /\b(governed|evidence|snapshot|citations?|cited|drafter|library entr(?:y|ies)|SMEs?|subject[- ]matter experts?|requirement[ _]id)\b/gi;
+const INSIDER = /\b(governed|snapshot|citations?|cited|drafter|library entr(?:y|ies)|SMEs?|subject[- ]matter experts?|requirement[ _]id)\b/gi;
 
 /**
  * D-336. What makes an expert question hard for its reader: too long, a long subject, an id left

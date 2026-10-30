@@ -22,7 +22,7 @@ import { txDb } from "@/lib/domain/tx";
 export const CLOSE_REASONS = {
   withdrawn: { to: "withdrawn_closed", label: "We withdrew" },
   cancelled: { to: "cancelled_closed", label: "The issuer cancelled it" },
-  duplicate: { to: "cancelled_closed", label: "It's a duplicate" },
+  duplicate: { to: "cancelled_closed", label: "This is a duplicate" },
 } as const satisfies Record<string, { to: RfpLifecycleState; label: string }>;
 export type CloseReason = keyof typeof CLOSE_REASONS;
 
@@ -62,7 +62,7 @@ export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: 
   const note = input.note.trim();
   if (!note && kind !== "duplicate") return { ok: false, message: "Add a line on why, for the record." };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
-  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  if (!rfp) return { ok: false, message: "That RFP does not exist." };
   if (isClosed(rfp.lifecycle_state)) return { ok: false, message: "This RFP is already closed." };
   const { to, label } = CLOSE_REASONS[kind];
   const keep = kind === "duplicate" && input.keep_rfp_id ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.keep_rfp_id)).get() : undefined;
@@ -104,7 +104,7 @@ export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: 
   } catch (e) {
     return { ok: false, message: (e as Error).message };
   }
-  if (kind === "duplicate") return { ok: true, message: `Closed as a duplicate. It won't count as a bid.${moveCrm ? ` Its CRM record now follows ${keep!.rfp_name}.` : ""}` };
+  if (kind === "duplicate") return { ok: true, message: `Closed as a duplicate. It will not count as a bid.${moveCrm ? ` Its CRM record now follows ${keep!.rfp_name}.` : ""}` };
   return { ok: true, message: "Closed. Reopen it from the same place if that was a mistake." };
 }
 
@@ -126,7 +126,7 @@ export function handClose(db: Db, rfp_id: string) {
 export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string }): CloseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
-  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  if (!rfp) return { ok: false, message: "That RFP does not exist." };
   const closed = handClose(db, rfp.rfp_id);
   if (!closed) return { ok: false, message: "Only an RFP closed by hand can be reopened here. An outcome is changed from Debrief." };
   try {

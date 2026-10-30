@@ -1,0 +1,93 @@
+{
+ "key": "b83f8c098246021ee6931c47e094c7a0",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a0294d47666d662006ae3e8a0862087d18120f2899b04c725:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a0294d47666d662006ae3e8a0862087d18120f2899b04c725",
+     "reasoningEncryptedContent": "gAAAAABq4-ig3i49XvrNRMjnOe5n8zvBbBlxuLe31oUkQoYVmgagtfYyPenM5iAyHHF1N-ayNh3Crte6a9lXnb3AumkmrzEr-G97WQCpYu4Xshox16Ao95cv5sfEOdWyQ2J_F_P5-IqW_rCe48Qmsb55AoodG8cB29URQ5HOOtFrElNKZFStmKuMc81HBp0cpacUdj_3rcn-eGpcAWNaffw86CnI4gOdSiOIUVknQtvbHaWVqBsJCIRKGtzZyBCe9bPouXWPLcXgOU9dQY-9IMeD3CceCnifOnwH5GeDl_WLB_xAEl33t1V9oNOMtvS5hPRI85DbvxuSjt4Fy1GmLutyEHzffKzGq2BpKzbKxy8CUhnRmqGU-qD7X5ByJ9Wh5GG3xtD60johzJ3jhjuZCg1qVL0r2YWr0cPsP3E-kufHagG9JmPWxcvbBbSS2Dp6sx9uNljYAZvHCGppkAmSwPJ6ppjt1F89FNvSShW4cuaWY4GuejOArdyj-cRh2GAQ0lnfDGYSa_Lt4zSnH95LzYMmRAeF0qdfDXkNYO3EDIBw8VNQbXcQnpsXt6owXVijj21GOg7nwbPWTaNaYss83M9oJNESKSSlAEV6HwkB0mqWV2tnP1YkqtIYcY-WVfO_E8XWvc9ChJ9ljJe1Fi9UQE0RfQbXzQib2hBqJU3AjrpMhHFMJAOdwqi4aap9P0tTZdYVwr0efYfZ5HVojjqj_-EwCRgaErvgU8ddjNDYWkDNnVPiiSjJPi1vm0q2hyGpc3FpjcPaqcCKcFHPADk0bTbBVdxegPsikV68yh1mhXWoldZh1SMnu7JhIaTR8YhTjGjOp7FmtXYrG9DGZEWWR_FOq_DThnC_jSGqRsuZdkp7duLvolim5eoQfXMJRdWYvRCXC6PnZgId2fJMh2IHUC7In7anTP0ri2qhf0ay86PfEiX-rhDDIa58WyPzxx4VJyQcbBfgZf3kllRUtZxk9Pslcna-jg68eeGZECysQrdTa1GzlDd8YCMlSk68r1edv2pGq4u-2qYiHO_KKg_8_Ub7HV4o7MDvcHi9g-AOl_aq1Og5oYS0KU9OtwFc2FDwHnGlhwvC5dg0bZcOrKt1vD7A4iz4RNIaSdTgg5biUTBgZsDlHYmsJ1YMsxg_Dc5f-mfQLf5rqbf9P340sg2BcWM6ixb-Hg60zHEsiL2bF69Sy1r8z1bv0kl4JTHquyYkQcGpfTq4TNmU"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a0294d47666d662006ae3e8a0862087d18120f2899b04c725:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a0294d47666d662006ae3e8a0862087d18120f2899b04c725",
+     "reasoningEncryptedContent": "gAAAAABq4-ig5MJr6E-lXmRI3Pwwu4tfixcF7BFstn0EYqXItS3CtEbCk0Gpwrax0JOKuQ21Q4L5CAC-4DeP-fhriOIB2vVbBjFip8a5jqM5nhjg3s94Ea68JguwMB7Qiw5-RUfyg7ZuoT5frQb_aVsQK_7ajqrhZZI0KD06JB9uv9p8X4zy4VrTp7KlwOClDZJcd8DT_tMb1I4d0RgVCipNTjBQp24H-xjwZgdQV9AU9WUTGuDA0_CBfVkW8X5FsJZLB-N6GNaVVbJjPwutZTbl1RWIcuSFdFMa80LlRFZfLhmOSlRDJHIVOkbNseQfkQZUOM_nfJt6Pttp9ZNwXnONpKwzBcsWN0eW4Cd2i6TZpgKqb3mJ_e64zSd4TyDWQduWVBHUcDGwtzABrL5limuOu_uIAmHjSGMLX2EbmKswo1Si4x6HurDmz3vvkUKvR6ZRPlJvco6CqHo-CFPnCr2uBH3Dm_M8dZVf8o3j8QiyXFdobvXTRSv64hYwFOYuLCm1QyTg-dr0SXq-EeaJ561_W6rE_0MLxx9bBQsntgQihM6TcT9As08_jLfSE97B1xSr8sVBwuto6II9HPeDBGSI7j4SlUBxOUpgqn8XfoMuaVhzCUOKMUSk7c1W3uomR7JWtvR_A9ApkcHoO4OEpTUBYy3Mel72KVSm3bX72ycOoPZaHmHCkd47hPzrOxzSIdgKh4EDckFQ3t697hp9b-HT3Tai_Gk7JCS4z8gmO5PUlU1m-JvLfrE_ZI9eQd2atr_zMZDTI6GhI2BV6X-t7ZvmjBf9g9gb6O-E1OBme9zpNnkwnrL9WeJ9tzPV7zw3FvGACsfAviRKcllwwe2o5GAI_FGiXBVBBPmgeWX6R4idYt9f_963YeIW1S804jDBCRIxbRp0Xoh0mwv5m1iYWbMfJ0xe97K2RsRlB2mPs6CSrm3Ff4U4e4AKpDieU2UVQPqX2Um2z4BXkQCs9oTmwNWQBA87-6YWxlQnMEnQ0rRv3cr_d7aPisYUvhaLwkpuomRP4mzeuyEQK7vXRklj2Cd93f9ehQuiyTQd2B6Zqsnv0b__WWlvasEj4M57T1Eq_KB1iMAURgDlsfH5DiU32yiP4RjWaE2kElP72kqwaIc3Zp5jfeMSpcQAaCQuncJ-QIGbdyyN86-WDz8wZtCg5ehFvMvCRp6T5o3Q3lk3kKrTrDtUIgAC-hJb2CUeREQSEK5PfO4orCp6ddzg4sL97XJaLvS5SfBDjGWWqiYQBWLiyJ2M2m2b08RtgZWBC_L8Rfq8dxj-TclU4P-pk7yK9k6yWdG6pDlTkHmm3xSqFYSP_n3f83KrF4CVGkMlhRnhQsib_vmxkSh-CccRnV8i2G53VuUtrZiLC5kF_OU57ojvkjQz2BBpLjpCoE0kGBycaqf59PBYcFkiCks7QAD_CEMjeDv-Z8ShI_LdD_ZHVrEZR-gxZSXqW_wOsZxQAnUaUCqHqbF1Xc61K8P0W0i_7Hpudee18zmx9u5k3jI9ZMfBi94Gx2tDmQDWzCPdofd8uyqb9BGRsVTl8pot3xW3gqfZBLyqX3naa81kBGPTEJDoguP7Pdct6LDwZoMUjh2xh2wtaUwWiAxP"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_zT0SDSkvCOfTqEe26sgZ8QW8",
+   "toolName": "addendum_answer_record"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_zT0SDSkvCOfTqEe26sgZ8QW8",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"key\":\"⟨id:4⟩\",\"answer\":\"Recovery rates for 2023 to 2025 will be shared with shortlisted proponents only.\",\"send_back\":false}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_zT0SDSkvCOfTqEe26sgZ8QW8"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_zT0SDSkvCOfTqEe26sgZ8QW8",
+   "toolName": "addendum_answer_record",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"key\":\"⟨id:4⟩\",\"answer\":\"Recovery rates for 2023 to 2025 will be shared with shortlisted proponents only.\",\"send_back\":false}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a0294d47666d662006ae3e8a0b0e487d183be8de38401a586"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9694,
+     "noCache": 3,
+     "cacheRead": 9245,
+     "cacheWrite": 446
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 94,
+     "reasoning": 15
+    },
+    "raw": {
+     "input_tokens": 9694,
+     "input_tokens_details": {
+      "cache_write_tokens": 446,
+      "cached_tokens": 9245
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 15
+     },
+     "total_tokens": 9803
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a0294d47666d662006ae3e89fc1a087d1a835f484ce46c5b3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

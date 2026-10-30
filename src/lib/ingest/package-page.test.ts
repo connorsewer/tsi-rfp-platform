@@ -27,7 +27,7 @@ describe("what Signet did with each file", () => {
     db.insert(requirements).values({ rfp_id, requirement_text: "1.1 Describe your approach.", normalized_requirement: "1.1 describe your approach.", category: "experience", created_at: read }).run();
     expect(did(itn)).toBe("Read and listed");
     expect(did(terms)).toBe("Read, not listed");
-    expect(did(failed)).toBe("Couldn't read it");
+    expect(did(failed)).toBe("Could not read it");
     expect(did(zip)).toBe("Stored, no text");
     expect(did(kept)).toBe("Kept without reading");
   });

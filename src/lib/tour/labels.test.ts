@@ -93,7 +93,7 @@ describe("the tour, the guide and the hints name only what the app shows (D-272)
   const cards = TOUR_CHAPTERS.flatMap((c) => c.steps.map((s, i) => ({ id: `${c.key}.${i} ${s.title}`, ...s })));
 
   it("names controls a card's words say and the app still has", () => {
-    const bad = cards.flatMap((c) => (c.names ?? []).flatMap((n) => [...(shown(n) ? [] : [`${c.id}: "${n}" isn't in the app`]), ...(`${c.body} ${c.next ?? ""}`.includes(n) ? [] : [`${c.id}: "${n}" isn't in its words`])]));
+    const bad = cards.flatMap((c) => (c.names ?? []).flatMap((n) => [...(shown(n) ? [] : [`${c.id}: "${n}" is not in the app`]), ...(`${c.body} ${c.next ?? ""}`.includes(n) ? [] : [`${c.id}: "${n}" is not in its words`])]));
     expect(bad).toEqual([]);
   });
 

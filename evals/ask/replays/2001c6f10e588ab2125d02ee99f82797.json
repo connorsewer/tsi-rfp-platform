@@ -1,0 +1,73 @@
+{
+ "key": "2001c6f10e588ab2125d02ee99f82797",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0252c5c4370de933006ae3e7e33c9087d1953ec2b7f2e96a23",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0252c5c4370de933006ae3e7e33c9087d1953ec2b7f2e96a23",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0252c5c4370de933006ae3e7e33c9087d1953ec2b7f2e96a23",
+   "delta": "A writer or super admin can add the task on **Plan & assign**. Friday is October 9, 2026. I do not know where the task control is on that page. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0252c5c4370de933006ae3e7e33c9087d1953ec2b7f2e96a23",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0252c5c4370de933006ae3e7e33c9087d1953ec2b7f2e96a23",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5181,
+     "noCache": 3,
+     "cacheRead": 4959,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5181,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cached_tokens": 4959
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5255
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0252c5c4370de933006ae3e7e23e7887d18bd849d82bcfcf3b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

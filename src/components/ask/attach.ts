@@ -55,7 +55,7 @@ export function takeFiles(held: readonly ComposerFile[], picked: ReadonlyArray<P
     return problem ? { key: key(), name: f.name, size_bytes: f.size, state: "not_added", message: problem } : { key: key(), name: f.name, size_bytes: f.size, state: "uploading" };
   });
   const left = picked.length - add.length;
-  return { add, note: left ? `A message carries up to ${FILES_PER_MESSAGE} files, so ${left === 1 ? "1 wasn't" : `${left} weren't`} added. Send these, then attach the rest.` : null };
+  return { add, note: left ? `A message carries up to ${FILES_PER_MESSAGE} files, so ${left === 1 ? "1 was not" : `${left} were not`} added. Send these, then attach the rest.` : null };
 }
 
 export const uploading = (files: readonly ComposerFile[]) => files.some((f) => f.state === "uploading");
@@ -77,11 +77,11 @@ export async function uploadFile(file: File): Promise<{ ok: true; file_id: strin
   const form = new FormData();
   form.append("file", file);
   const res = await fetch(ENDPOINT, { method: "POST", body: form }).catch(() => null);
-  if (!res) return { ok: false, message: "That file couldn't be sent. Check your connection and attach it again." };
+  if (!res) return { ok: false, message: "That file could not be sent. Check your connection and attach it again." };
   const body = (await res.json().catch(() => null)) as { ok?: boolean; message?: string; file?: { file_id: string; name: string; type: string; size_bytes: number } } | null;
   if (res.ok && body?.ok && body.file) return { ok: true, ...body.file };
   // The proxy's own refusals (another site, a body too large, too many posts) come as plain text.
-  return { ok: false, message: body?.message ?? (res.status === 413 ? `Ask takes files up to ${UPLOAD_LIMIT_MB} MB.` : "That file couldn't be added. Attach it again.") };
+  return { ok: false, message: body?.message ?? (res.status === 413 ? `Ask takes files up to ${UPLOAD_LIMIT_MB} MB.` : "That file could not be added. Attach it again.") };
 }
 
 /** Whether a drag over the panel carries files (not text or a link). */

@@ -1,0 +1,73 @@
+{
+ "key": "cd0312346140509453c273b359849af9",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a4d835211de3086006ae3eab61cc887d195a3561d4e9929b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4d835211de3086006ae3eab61cc887d195a3561d4e9929b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a4d835211de3086006ae3eab61cc887d195a3561d4e9929b4",
+   "delta": "Use the card below to write how the response meets instruction #41. Pressing it will record your confirmation under your name. Nothing has been confirmed yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a4d835211de3086006ae3eab61cc887d195a3561d4e9929b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4d835211de3086006ae3eab61cc887d195a3561d4e9929b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8771,
+     "noCache": 3,
+     "cacheRead": 8490,
+     "cacheWrite": 278
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8771,
+     "input_tokens_details": {
+      "cache_write_tokens": 278,
+      "cached_tokens": 8490
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8829
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a4d835211de3086006ae3eab5379487d1becd795959ddaf4a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -296,7 +296,7 @@ export function restoreLost(db: Db, principal: Principal, turn_id: string, opts:
  * counts as a beat, and one that carries untrusted text (`outside()`) marks the conversation.
  */
 export function saveStep(db: Db, turn_id: string, step: number, parts: Part[], now: Date = new Date()): "saved" | "already" | "closed" {
-  if (!Number.isInteger(step) || step < 1) throw new Error(`Step ${step} isn't a step of an answer.`);
+  if (!Number.isInteger(step) || step < 1) throw new Error(`Step ${step} is not a step of an answer.`);
   return db.transaction((tx) => {
     const claimed = tx
       .update(ask_turns)

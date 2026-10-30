@@ -34,7 +34,7 @@ describe("one AI run, read from Activity (AI plan phase 2)", () => {
   it("finds the answer a check read from its correlation id, and says how it ended in plain words", () => {
     const { db, check } = seed();
     const d = runDetail(db, check);
-    expect(d).toMatchObject({ tier: "Jev", ok: false, outcome: "Jev didn't answer, so the work went on without this read." });
+    expect(d).toMatchObject({ tier: "Fact checker", ok: false, outcome: "The fact checker did not answer, so the work went on without this read." });
     expect(d.on.map((s) => s.label)).toEqual(["Question 4.01"]);
     expect(runOutcome({ kind: "generate", status: "refused_ceiling" }).text).toBe("Not run: the AI spend limit was reached.");
   });

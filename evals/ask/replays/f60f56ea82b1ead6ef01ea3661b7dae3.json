@@ -1,0 +1,93 @@
+{
+ "key": "f60f56ea82b1ead6ef01ea3661b7dae3",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a23eb6607e83c3e006ae3b4092ea087d2bea0a2f7858e52b9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a23eb6607e83c3e006ae3b4092ea087d2bea0a2f7858e52b9",
+     "reasoningEncryptedContent": "gAAAAABq47QJgm1s63bKckmC9csAknLn71nnNOL3NZCH-nXXQrlA65ELWtZKBbBpEvZpmlrS74Slz6Q5_lEIHSNL_KOujDzyHjUK8W2kDlnxuH-KhfYERAglvscIGYYJSNP5jyg3UgRi9Mfz58B68P6Kzx8jcCsgrPmV3FuK4ZxTqkeJfOLK5hCw331MH49ZCb3yoUtydurmQRTO6iTFzjsQJ6qEfJjbRdNuUqN8BiDUduo_jMZhZDBFlhwdBZRP3y6XlTLHK9dYEsJNCdZutB7ycHNzfk-6pi-Xr1JQriK6wn8NpalPAyBykwqolJmgvSzZvviL1A5vZasFMXZoSOsVkn1BlPcImpw4GJhIlUnrCFFg6YwGzqOtEQL44DDRp2x4GBEGg4sJDdj3-Kk8R7sUMh-UQlRtmFqukawL1EU-uSBCaPGJMKhoR5BcgHtgiQY5FmeOJnikmDZQ1UOTA4ijbqk_LHHYEbLQ9LuaB-vEGkJ7Q0Bbz0FzxHFuw5y_Asp47lbLMryXMGYT-uu_svF2ziAq5h9SBTRuBQJlVdmkVYWvSvWQ45MNA3ahoVo9bKbFPhqF0HF7hps_IEpa6tUCTMICyTGW0sZap7PrSk_ZCKYjemoz2CpD1Cj2bFLeuGc-IdZxRNyCG5R-8TmKwZtaMBoUJMWK_dIUeZusiDXS65mXR4T62M4HU7ItzTHTIczPeTYveFJveBAjgeAOaKFsxuhNoieceGaHSoEsSgRfWu2E1XLq97Lgl_LK1o1gnOiqgC80-UNlm8RsA-2yL9gi86ZetlN6cBS4gy8aN-ldCc_vlGB8Qyvk-V1ki1WkdkjA0yEqjDlll7W7U8Qjpij_THiRKUGyRs3ZhfRPZ7_l1B0LR8tpGLN7JgoF65MDWKTWznay-S1s7ZWKpa99-mjMD3i1Cj1Bom6T5JGrKVmMlG68n07X-TpXyTWOn8ea1eFcEp_ijlrbp_O3tgWLYM5rgCd5ju4fw8q-Sr9pF0HQ0UIJs0nnn_gRN_lxTRpSy4J04m1DSFc0JhZU4uB5JKN3jS-Go0TuyY907M6NJOd87s5T8ZUwAr51_Yltdbe_AVVtr-LADFNSn0GF76flsGW1ndPQiYtxFmXuqACwcnTr6BckMiEneTzEITppu_jAxvHe_5YYQC44pZyw2gIYaOjqf2xLJn6WByRXCAx1vZwjOGjDESlBbmjuZpxBRKDPg4JDAhtn8VX4"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a23eb6607e83c3e006ae3b4092ea087d2bea0a2f7858e52b9:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a23eb6607e83c3e006ae3b4092ea087d2bea0a2f7858e52b9",
+     "reasoningEncryptedContent": "gAAAAABq47QJUzt5OFUnjPHuNEy4Yau4GdIJXDi9DGwPcKYL9pTWIFMDoWbXWg5h19E5yAd_uVzspJ7pJD3zgMqgAwgbaxC5stx8Ks3g2Ry6x5Sd0sWqRlcovySCpd-dWwx0bhIpE1JjCOhozCmfVDnNQj7ap33iXW72cKh-ceGNXYn4w4KsGceK8E9y8RI_pOHA9czOFXXVKpR0eJKYH5rJD2L9IKcI6iIs0jyjL6YuHAZUmC37ialH4YUWTSappQ_u9N0-zEqye-HLwTFFQyzh-0Vhflj7EMhAEKdlinL_Frh3UclNIJt23qd4np8HH6YhylZoQOrST_J8k-D-5iMv8oO6iuinhYq6qHlnm6wC-jBgNagzEBrud_txPz_g0Dy57ofNeT4B7VAlerB96wT7hYb7hEckzgA5YuCxCS-gi_8BGZg-ct6NIazEYhIbhKZo_dDq0SuTaGynhcoJws_om12t1jBgDKQTLAkxLhiVL6xlkAjM97DXBKGQ8Rc3p2gMWMZuIPPT2TzOw3xE_sKlTvm8akTRERkJXZzMlvEGl5DwOfijxyzIPHZCw2odofQpFgI28YKvWGVymxzP7-PddvlMN4rZTAyIDK-o3xAagdrUwql_1oAwSSewZcL98R66QuqCtnOlQ4CqEhlzVE7UGZVVqj7vRJsHPcUBsWFewziMaZN7Ybi9Y69J9sghfzOQydBV-FBrd3Fu5w_KqslcL3L5IrsnQVWov5dm4lqu7IMubm6MfSQ2irXMTXdTYL31yggM8IloFNt-BB4spWaWnJ74OP3-xPnIYvn-nvP4g1pGzHVR8fDSMDcgSm-kwLwIm-9zoCP0g72_CM7RXMErWC2WKVLQ3ElW1S9rJ4Re-X4Zbsc2BHMlmadpiAaXdM3brQs5GMBa0Yfk-pXKsDJzNyr2LDgk7Tfdqp4higGVtX4LyfwxzyKVEELmTt_mDcmsjZ9CkrBdrFSlFvgVJXdPmdVTemEf7vBEjbHO6ihCCfyVmC_KQwlWNqcR3bauFLVAwgBT0nZc8LCoO6cvf5VylfQKNmS04SwEXzQW4F-neBkimcvmv_p9SbReYhQWZXiq-1w7QMHF0CzKU9-7c6EsclojhAcktfb_-iDTZ4ueNzs2Lw4dM28UGDzcrlEt3AS-jDzaN-SxCQzWbiwJ5kpW-dCvM7KdqZsnspdOecHRnLViuJvxE6T49i5OtN2RGlKz5oBX12vVeSPmzvOsRl1ioOOiwSs0M4tCiJzezasTwn4AgPc0xuT9Gx19zU988EwHX0YsNnuj714kIeogfSA_UoC3fK7a_qOCnnYyzFRM4zgFno_8hTkRbWNtTp6uRHKkB9u7on-HvNsGMed-eYI1PUOrfs02knrH2L_xm9pxvmikQfdb-CgeqePAgOqVrkTJbX0-e5bYPMxeXzWRcXIKrt6AsgdnNe7JjvNyiCpUr4LTZuRFeEGO_8mYYcl165xZ4MVclKamtK4_tgUY30XoasiA1YbyoPvDHM1vRim1tzc9Dxui0YFLIeYWGH89XG1vO3Oikp-D0lxB_WNZJbDkJB7ygtMxMJ1brvmIaJ7W91V6r3MEw74u555-rgq-0cFD-nuvTzIOJfA5UJFxhzsmBr26jOlzEGQrK0N-CerjG9u5R5abXOu5cmGWg0gL-ZeXQlzWEKqd4FHBrVSgdJ9WK0YFxdXXf_uvRA1kL4RyW4_Umsu3Z7pBlUio5DYxx-oeWVbS_fG31UZMD1iaIcsSaeqZhFms0SckFpDVwO-V96NAXNx04DE="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_7kwdAlLxtCcsWRa0hXGxlnea",
+   "toolName": "intake_create"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_7kwdAlLxtCcsWRa0hXGxlnea",
+   "delta": "{\"source_channel\":\"sales_forward\",\"subject\":\"RFP 26-114 Claims recovery services for Harbor County\",\"source_name\":\"Harbor County Purchasing\",\"sender_name\":\"Harbor County Purchasing\",\"sender_email\":\"bids@harbor.example.gov\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_7kwdAlLxtCcsWRa0hXGxlnea"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_7kwdAlLxtCcsWRa0hXGxlnea",
+   "toolName": "intake_create",
+   "input": "{\"source_channel\":\"sales_forward\",\"subject\":\"RFP 26-114 Claims recovery services for Harbor County\",\"source_name\":\"Harbor County Purchasing\",\"sender_name\":\"Harbor County Purchasing\",\"sender_email\":\"bids@harbor.example.gov\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a23eb6607e83c3e006ae3b4097b0887d28946ddb64f79f9f8"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6866,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 6863
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 65,
+     "reasoning": 26
+    },
+    "raw": {
+     "input_tokens": 6866,
+     "input_tokens_details": {
+      "cache_write_tokens": 6863,
+      "cached_tokens": 0
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 26
+     },
+     "total_tokens": 6957
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a23eb6607e83c3e006ae3b40870a087d2a0e5beb88fef64a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -200,7 +200,7 @@ describe("password accounts", () => {
 
   it("locks an account for 15 minutes after ten wrong passwords in 15 minutes, the right one included", () => {
     const { db, nikki } = seed();
-    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) expect(signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong" }, at(i * 1000)).message).toBe("That email and password don't match.");
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) expect(signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong" }, at(i * 1000)).message).toBe("That email and password do not match.");
     const locked = signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, at(60_000));
     expect(locked).toMatchObject({ ok: false, message: LOCKED });
     expect(locked).not.toHaveProperty("session");
@@ -241,7 +241,7 @@ describe("password accounts", () => {
   it("lets a super admin unlock early, on the record, and says so when there's nothing to unlock", () => {
     const { db, nikki } = seed();
     const email = "nikki.parker@tsico.com";
-    expect(unlockAccount(db, { person_id: nikki.person_id, actor_id: "connor.laughlin" }, at(0))).toMatchObject({ ok: false, message: "Nikki Parker's sign-in isn't locked." });
+    expect(unlockAccount(db, { person_id: nikki.person_id, actor_id: "connor.laughlin" }, at(0))).toMatchObject({ ok: false, message: "Nikki Parker's sign-in is not locked." });
     for (let i = 0; i < ACCOUNT_LOCK.tries; i++) signIn(db, { email, password: "wrong wrong wrong" }, at(i * 1000));
     expect(unlockAccount(db, { person_id: nikki.person_id, actor_id: "connor.laughlin" }, at(30_000))).toMatchObject({ ok: true, message: "Nikki Parker can sign in again." });
     expect(db.select().from(S.accounts).where(eq(S.accounts.person_id, nikki.person_id)).get()).toMatchObject({ failed_count: 0, failed_since: null, locked_until: null });
@@ -268,7 +268,7 @@ describe("password accounts", () => {
     expect(nikki).toBeTruthy();
   });
 
-  it("never trusts an address the proxy didn't name", () => {
+  it("never trusts an address the proxy did not name", () => {
     const { db } = seed();
     expect(signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD, address: "local" }, at(-1000)).ok).toBe(true);
     for (let i = 0; i < ACCOUNT_LOCK.tries; i++) signIn(db, { email: "nikki.parker@tsico.com", password: "wrong wrong wrong", address: "local" }, at(i * 1000));
@@ -286,7 +286,7 @@ describe("password accounts", () => {
   it("locks an email nobody owns the same way, so the lock says nothing about who has an account", () => {
     const { db } = seed();
     keepCountersIn(db.$client);
-    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) expect(signIn(db, { email: "nobody@tsico.com", password: "wrong wrong wrong" }, at(i)).message).toBe("That email and password don't match.");
+    for (let i = 0; i < ACCOUNT_LOCK.tries; i++) expect(signIn(db, { email: "nobody@tsico.com", password: "wrong wrong wrong" }, at(i)).message).toBe("That email and password do not match.");
     expect(signIn(db, { email: "Nobody@tsico.com", password: "wrong wrong wrong" }, at(100)).message).toBe(LOCKED);
     // Only a digest of the email is kept.
     expect(JSON.stringify(db.$client.prepare("SELECT * FROM request_counters").all())).not.toContain("nobody");
@@ -322,7 +322,7 @@ describe("password accounts", () => {
     const { db, nikki } = seed();
     const a = signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, NOW).session!;
     const b = signIn(db, { email: "nikki.parker@tsico.com", password: PASSWORD }, NOW).session!;
-    expect(changePassword(db, { person_id: nikki.person_id, current: "not it at all", next: "a brand new sentence" }, NOW).message).toBe("Your current password isn't right.");
+    expect(changePassword(db, { person_id: nikki.person_id, current: "not it at all", next: "a brand new sentence" }, NOW).message).toBe("Your current password is not right.");
     expect(changePassword(db, { person_id: nikki.person_id, current: PASSWORD, next: PASSWORD }, NOW).message).toMatch(/current password/);
     expect(changePassword(db, { person_id: nikki.person_id, current: PASSWORD, next: "password1234" }, NOW).message).toMatch(/guess first/);
     const r = changePassword(db, { person_id: nikki.person_id, current: PASSWORD, next: "a brand new sentence" }, NOW);

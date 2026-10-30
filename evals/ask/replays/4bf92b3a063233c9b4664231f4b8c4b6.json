@@ -1,0 +1,93 @@
+{
+ "key": "4bf92b3a063233c9b4664231f4b8c4b6",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09b635a33ac0f6d0006ae3ac39ba9887d2a7e7c9bb8b2a82af:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09b635a33ac0f6d0006ae3ac39ba9887d2a7e7c9bb8b2a82af",
+     "reasoningEncryptedContent": "gAAAAABq46w5zeuUbziFdQcdbKSvu39rHrOrrMedYNArmhjwYueqkVruaMw-wMM3nK8tGhcp8wJ_FvQ3dxGYS4yBgMCfhR4VG8r_y9Zqp9djWTuw9evzqgeicb6nj1HhEjC3d1zS--hSdUS1iXwm6C-GNa5gZAz4q4t2a-0W0vxoyH29jWN7RHrPanBvztAOLibaAlTb8Us4Q6PLP4pIZEFVx1VSVz4zJkS8_3a9o9S5MJ5cEJPmieD2We5au3nYpvmxKEIVa5WIzfitFFTSkoj419hbCjyVhe46etxoGczVH7g2HTmEZnZHbETaJryxI6GoJRnb29fy_v-fqleBDSjdRjqGBcUNnrYwizMwto4gC1vYeU6Sgd2RsOYzIXgb7ZaaduwmM-C8jqN69c9y33GklnErO-NatLKAKlKwN1MOOJ0pD7_I0IAvVzxQj4VAFEHmmxNfcqkBQ_HVZ9RWbeLMoieQtsOFJTAidY5UFkoAAkXLPnNeb-s8qjc8b2r22yfszk0EHvtCdLcZywBD8ZdVEknQSDnzEO7MyiYEdB1pwNPFXXOFja3pDjrd81DUciwQuOBTy2w4fSEOSlnTAikY8qzcF91yRMqsiGC857cj3JVsCnI8n0Pf4gC6cccWOQhszG4-lhgPttffqoh_fj7CwqYi25RAZbde3jCuA6AxPsnmEfnZeSAXPWozpJby0fN8AA-HLFsG8osbEsinBiZF2XQ9DCSLOoidAAzEh9ZRrSZUSb8HrhbUKYGmvTkOEkWMIcM0Dq_t_DRLT8vxK03g1gi_vygqqo-iCjAcsNreX8GlLJYnYupkAfsJBB_74h_cuQ9CJNkDYYaWe0E48tqqNbGcbpjteHIC0HDHV0oPrpZEuXXpl4l2S_7wA-0HHvk83RfbUslDUSMxJYSeDrMggTnPGZ9sYBz1_cU5K9dxmnR2i_rXTshIsjwQJXHBHFCIq-j_8C5IvDJvMQzpeV7Hr86D3cov7w0GGArxx2LiuyJNApfAIMwaKj-3rP48U1XOOAiAI6zvVgatZV3Hnqqyghq7EXTLHlkzH5rmCH81BlcDMa0eHam3lPc1YWJFmdTgqmlsXr4t1H8PsWFGmvN1ViBODjiQ1W-PFM-qUtI23iMRUVo9ThfI_sZsf_fACvnScBI5xBtvYSk2dUWI2RnsdvS2zyher3xdDeJfbASEo9qdOLQYG8cTtKaceeOjqpGm5h49Nh2u"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09b635a33ac0f6d0006ae3ac39ba9887d2a7e7c9bb8b2a82af:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09b635a33ac0f6d0006ae3ac39ba9887d2a7e7c9bb8b2a82af",
+     "reasoningEncryptedContent": "gAAAAABq46w6_-4AEmgwwaHtIbDjKRLdrhh5Pvq_l-i3_VfcfnSRs87IfxzQPMNuPbTnDmn2z_NwHxS80weKWZ10EAAKgJAt-QRDrvUTAtl5zTZumHr0q5zH1iqqgIuKevxb-Yw0XXXiN31EnYOJPPh7MCBmoO78Prl3kHo73_wXd4zMBwhMBxgM4ZdZv1WKB7sxpdjrF92UshYNvlwdkf260_Jqd-FOWRAiKsBs5ZHQmrrZ6mY0dVuG2EerAoI4XHw6DVfUjJ-6Ta2VX6js2o9wCDekizAsoC7epMRn4sTcXmnT-t-G_rYGhrPZ_bJ_xnKbYOD2U8BuzGVH-i8QygyMNF5rPEBRscB8xASE4mDNN1I6BcqEUitanUez91QlcX7pjN7z1bzh-RQgnmoeqVrI3v2-ZHUxYhVeTije5z1vjjkKPZY3WCsn5tisbR-gcVKvsTWojDDJugqbMKvIdEgWnBCQHMx5ITo4a7Y0KdzKxY95CnknrC7M1hI79AjX12p_-0EvB3aZ_73K-Lb5OfwAItEVPgHjKSRNj1sFRKwFXV7rSbD1VqbxW4MFRhspOxs6Qa-Q464DZCFpmlh0DnP3A09RLiOJgbJClUKuxkjWCWRQrLPA6yOXjbaMBAnTuFo5sNANFLyAu0bIyYmvI0dw6cThQRL5ncymbiUizLFFboHMMau7A2qp6vImwtuUA_AhJDOnvQarbgoz-vCSH20uvhOSL2TT3byQ8U6fKkzmiLpLm_1dMxlSxh4LDU9n0DWOXyOBL3FZ8ZoGlvoE2dCS1ahtSdlfNdX1ucfiBrlN4MfhEzky2-PvvrjJRAjdlH2sfNhPdvMrpiug3-xQXHif5VW8F9oXngVdNXoaPOlGpS5OQWhc5DG10YZJWC0Zi1wwdli6qPlkp8YLMa0aAu_B4EAuMNQIC6z_b4JyvArCZtL_E_XKeslNz2fxVWIhb4J5d0XS3cZoG_DT58WR8zGGyRA3SJ8Hy8i0bRs8phgbf_3yVZx7sel-KexkqY9NuxIctAY3i9mXwe1wyjpjs40w_8yGGuiEuKki4-dWYhBjwsGuWg2L_GKqqnN1rhIUXozLZnB9QHl5Hqb_jwb27wSaw6e_9Z9DTugsbeBrACCU1-c1Ki_9F-CsX33L2WLVbZiSiBmYeLZHTFH-crdzE4bismhOilFM09vYrFxUjR3mqsjqR1nPJ7qdwvNHGkm9VskuLRhbXzeCXfnYR4i0YnWS16jrmvzp8kJJDHlBMoxaY5qzyfGgIgREdKiDu3qMWwixPKwN3cbxEaxcaBOPBtG8PWJDn3ZB_IxojF8O-q4KMko2iKFJxvNhvQnRCKeog2EFFeP1y2gLv9q93EczMwxHd4dO7jkrLLqvJuheHojGWeUKecSirZGFlKduM26dAQFeBS93QgRwSRgQqWdEu4p14VcUe1hH1gd1S-S4veUvg73w5pD1kLPhWMtrX4wDjoIpmwgLhk4eEQCHNw-qSYFlpJWekKJ44OSoiKa7l40xrQJhNK2nbAg9muDC_JXWGBdm6sizcNEie-OlqnLuGOiQtrlO6der-lbGVT6zfp4ffMj4ScrXfTv1lObTTAOayzxZxGNMt8YfW7KBjaCqv2VztLpEoVk7FpD8pmnjffMz70HEaEuF_rBkfiWCIC8sF8uDehYsq5IoYmAbjk-1SqbEB3j3VPPOEQ_Rw6oZGXA-VGvDbHlH5lQBOn03APDvbiu-CpJv0SVExcK43wHeJOeyusuyAOXvfoZ7kJfQutN1iS7ryQ2ExhgPw4b30gf6vsSOKVwlcNoRxuWzcBskZDsgBMlTO8NxNAsSMLSkUljGjiYDFWkpz54="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_hqm4YvuYR6qoGc25gCeMAdOV",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_hqm4YvuYR6qoGc25gCeMAdOV",
+   "delta": "{\"query\":\"Payment plans for patients in hardship\",\"limit\":5}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_hqm4YvuYR6qoGc25gCeMAdOV"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_hqm4YvuYR6qoGc25gCeMAdOV",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Payment plans for patients in hardship\",\"limit\":5}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_09b635a33ac0f6d0006ae3ac3a0d8c87d2a9f6f85279732926"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14315,
+     "noCache": 3,
+     "cacheRead": 8136,
+     "cacheWrite": 6176
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 29,
+     "reasoning": 31
+    },
+    "raw": {
+     "input_tokens": 14315,
+     "input_tokens_details": {
+      "cache_write_tokens": 6176,
+      "cached_tokens": 8136
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 31
+     },
+     "total_tokens": 14375
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09b635a33ac0f6d0006ae3ac38d44487d2a4dce2eba69d3f6a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

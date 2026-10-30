@@ -44,11 +44,11 @@ export const policy = {
     /** D-038. Jev's read of a mandatory gate against the registered facts counts at or above this. */
     gate_judge_accept: pending(0.8, "Nikki Parker", "Checked on 11 gates: clear reads 0.90 to 1.00; a bare SOC 2 requirement read 0.70 and was left to the assessor."),
     /** D-031. An extracted deadline, time zone, solicitation number or issuer is copied onto the RFP when Jev reads its source as supporting it at or above this. */
-    field_copy_accept: pending(0.8, "Nikki Parker", "Set when the read-back was built (D-031); no labelled reads yet. Without a Jev read nothing is copied; a person confirms the field."),
+    field_copy_accept: pending(0.8, "Nikki Parker", "Set when the read-back was built (D-031); no labelled reads yet. Without a fact check nothing is copied; a person confirms the field."),
     /** A file the inventory calls TSI's own earlier response or background reading is left out of extraction only when Jev agrees at or above this. */
-    reference_file_accept: pending(0.8, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Without a Jev read the file stays in extraction."),
+    reference_file_accept: pending(0.8, "Nikki Parker", "Set in the fact checker audit (2026-09-27); no labelled reads yet. Without a fact check the file stays in extraction."),
     /** Jev's read of an approved contract answer (exception, accepted, or only described) replaces the keyword guess at or above this. */
-    contract_position_accept: pending(0.7, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Below it, or without a read, the keyword guess stands and legal still decides."),
+    contract_position_accept: pending(0.7, "Nikki Parker", "Set in the fact checker audit (2026-09-27); no labelled reads yet. Below it, or without a read, the keyword guess stands and legal still decides."),
     /** Hours from decision-package publication to a recorded bid decision. */
     decision_sla_hours: pending(48, "Nikki Parker / CRO", "Nikki asked for a deadline; no number is approved."),
     /** Default cap on pre-decision work. Nikki authorizes per RFP. */
@@ -70,7 +70,7 @@ export const policy = {
       "Equal weights until leadership sets priorities.",
     ),
     /** Jev's read of the result pasted notes state (won, lost, cancelled, no decision) fills the outcome form at or above this; below it the written read's result stands. */
-    outcome_read_accept: pending(0.8, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 8 notices and notes: every stated result right at 0.92 to 1.00; call notes that state no result read no decision 0.82."),
+    outcome_read_accept: pending(0.8, "Nikki Parker", "Set in the fact checker audit (2026-09-27); no labelled reads yet. Live reads of 8 notices and notes: every stated result right at 0.92 to 1.00; call notes that state no result read no decision 0.82."),
   },
   tiers: {
     /** Estimated annual value thresholds, USD. Above white_glove_min -> White Glove candidate. */
@@ -84,7 +84,7 @@ export const policy = {
     freshness_min: pending(0.75, "Nikki Parker", "Below this: content-owner review required."),
     promise_risk_min: pending(0.85, "Nikki Parker / Legal", "Below this: ops or legal review required."),
     /** Jev's calibrated read since D-026; complete answers read 0.86 to 0.96, a missed item about 0.1. */
-    requirement_coverage_min: pending(0.8, "Nikki Parker", "Below this: return to drafting. Lowered from the vault's 0.9 when Jev took over the read (D-026)."),
+    requirement_coverage_min: pending(0.8, "Nikki Parker", "Below this: return to drafting. Lowered from the vault's 0.9 when the fact checker took over the read (D-026)."),
     /** TypeSafe cookbook accept line; checked against Saskatchewan answers before the demo. */
     citation_check_accept: pending(0.8, "Connor Laughlin", "Plan §5d. Tuned on the spike."),
     /** D-034: Jev's stale read on a cited source; stale passages read 0.99 to 1.00, current ones at most 0.78. */
@@ -102,13 +102,13 @@ export const policy = {
     /** What first drafts may spend on one RFP when the plan is approved; the estimate runs about twice the measured cost. */
     autopilot_cap_usd: pending(1, "Connor Laughlin", "First drafts start with no work from you once the plan is approved, for the questions the library covers, up to this estimate. Env AUTOPILOT=off turns it off; AUTOPILOT_CAP_USD overrides the cap."),
     /** A suggested place for an instruction on the compliance matrix is kept only when Jev reads it as doing what the instruction requires at or above this. */
-    placement_accept: pending(0.5, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 10 placements: the five right ones 0.77 to 0.96, the five wrong ones 0.02 to 0.09."),
+    placement_accept: pending(0.5, "Nikki Parker", "Set in the fact checker audit (2026-09-27); no labelled reads yet. Live reads of 10 placements: the five right ones 0.77 to 0.96, the five wrong ones 0.02 to 0.09."),
     /** An addendum's answer is recorded against a question TSI logged only when Jev reads it as answering that question at or above this. */
-    addendum_answer_accept: pending(0.5, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 8 pairs: answers to TSI's question 0.74 to 0.97, answers to a nearby question 0.09 to 0.39."),
+    addendum_answer_accept: pending(0.5, "Nikki Parker", "Set in the fact checker audit (2026-09-27); no labelled reads yet. Live reads of 8 pairs: answers to TSI's question 0.74 to 0.97, answers to a nearby question 0.09 to 0.39."),
   },
   governance: {
     /** A number check that would go red holds at amber when TypeSafe's confidence in which registry fact the number states is below this. */
-    number_pick_confidence_min: pending(0.6, "Connor Laughlin", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads: clear picks 0.9 to 1.0, a 0.86 pick 0.73."),
+    number_pick_confidence_min: pending(0.6, "Connor Laughlin", "Set in the fact checker audit (2026-09-27); no labelled reads yet. Live reads: clear picks 0.9 to 1.0, a 0.86 pick 0.73."),
     /** flag: amber/green/red shown, nothing blocked. reject is off until the registry is populated. */
     number_check_mode: pending<"flag" | "reject">("flag", "Connor Laughlin", "Plan §5b rule 4; review B1."),
     /** D3: certification claims that may never appear as asserted. */
@@ -126,7 +126,7 @@ export const policy = {
     /** D-026. "Fill from domain owners": Jev's subject-area read routes a question the keyword table can't place at or above this. */
     subject_judge_accept: pending(0.6, "Nikki Parker", "Checked on sample questions: clear ones read 0.8 to 1.0, an ambiguous one 0.44 (left unassigned)."),
     /** A drafted answer names the subject area whose owner checks it when Jev reads that subject at or above this. */
-    review_subject_accept: pending(0.55, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 12 answers: every pick right, the lowest 0.51 (an org chart as company information)."),
+    review_subject_accept: pending(0.55, "Nikki Parker", "Set in the fact checker audit (2026-09-27); no labelled reads yet. Live reads of 12 answers: every pick right, the lowest 0.51 (an org chart as company information)."),
     default_question_due_days: pending(3, "Nikki Parker", "Silence is never approval (BR-015)."),
     /** D-018. A review link stops working this many days after it is made. */
     review_link_expiry_days: pending(14, "Connor Laughlin", "Connor confirmed 14 days with D-018 on 2026-09-23. Shown as pending until this page records approvals."),

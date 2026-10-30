@@ -141,7 +141,7 @@ export function linkNote(outcome: EmailOutcome, pasteNote: string): string {
   if (outcome.sent) return `Emailed to ${outcome.to}.`;
   if (outcome.why === "off") return pasteNote;
   if (outcome.why === "no_address") return `${outcome.message} Nothing was emailed: paste the link to them.`;
-  return `The email to ${outcome.to ?? "them"} didn't go (${outcome.message}). Paste the link to them.`;
+  return `The email to ${outcome.to ?? "them"} did not go (${outcome.message}). Paste the link to them.`;
 }
 
 /**
@@ -190,7 +190,7 @@ export async function sendTestEmail(db: Db, input: { to_name: string; to: string
   const m = deps.mailer ?? mailer();
   const env = deps.env ?? process.env;
   if (!m.configured()) return { ok: false, message: "The server has no relay yet. Add SMTP_URL and EMAIL_FROM in Railway." };
-  if (!siteUrl(env)) return { ok: false, message: "The server doesn't know its own address. Add APP_URL in Railway." };
+  if (!siteUrl(env)) return { ok: false, message: "The server does not know its own address. Add APP_URL in Railway." };
   if (!input.to?.includes("@")) return { ok: false, message: "Your People row has no email address." };
   const r = await m.send({
     to: input.to,

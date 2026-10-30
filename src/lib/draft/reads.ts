@@ -44,7 +44,7 @@ export function drafterReads(db: Db, rfp_id: string): DrafterReads | null {
 const list = (parts: string[]) => (parts.length < 2 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`);
 
 /**
- * "They'll read 2 of 9 kick-off answers and no drafting notes." with the advice
+ * "They will read 2 of 9 kick-off answers and no drafting notes." with the advice
  * "Record the kick-off first so the drafts read it." while kick-off answers are missing; "They'll
  * read the kick-off, the drafting notes and 3 win themes." when everything is filled. `advice` is
  * split so a page can make "kick-off" a link.
@@ -55,7 +55,7 @@ export function drafterReadsWords(r: DrafterReads): { reads: string; advice: { b
   const themes = r.themes ? `${r.themes} win ${r.themes === 1 ? "theme" : "themes"}` : null;
   const notes = r.notes ? "the drafting notes" : "no drafting notes";
   const parts = [kickoff, themes, notes].filter((p): p is string => !!p);
-  const reads = `They'll read ${list(parts)}.`;
+  const reads = `They will read ${list(parts)}.`;
   return { reads, advice: of > 0 && answered < of && !r.waived ? { before: "Record the ", link: "kick-off", after: " first so the drafts read it." } : null };
 }
 

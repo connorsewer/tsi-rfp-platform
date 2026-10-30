@@ -241,7 +241,7 @@ export function LinkReady({ name, link, onDone }: { name: string; link: string; 
   const copy = () =>
     void navigator.clipboard.writeText(link).then(
       () => setCopied(true),
-      () => toast.error("Couldn't copy. Select the link and copy it by hand."),
+      () => toast.error("Could not copy. Select the link and copy it by hand."),
     );
   return (
     <div className="grid gap-4">

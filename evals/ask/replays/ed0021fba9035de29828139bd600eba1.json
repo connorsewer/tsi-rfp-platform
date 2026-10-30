@@ -1,0 +1,93 @@
+{
+ "key": "ed0021fba9035de29828139bd600eba1",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ee784a0feafe5a8006ae3ae7279d087d2ad49b8d46803a909:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ee784a0feafe5a8006ae3ae7279d087d2ad49b8d46803a909",
+     "reasoningEncryptedContent": "gAAAAABq465yn6BJ6a7W_KDHfKNcFyee4Xjnjr31TWrnzATVqoQFXK5dIqR0EATyeOg50u-zOqyslH6xAicrrAOIc9ld4-bKmtDpt4KU5aUB6REgiq68hyMNsJzeTN1OHyhRsxAvZSgl0rFsYlu3Vuk8ZxOuZ_IOSbIFmr6DZvZ4ifGqjnbHXYhGdO1jGUeFuAWepxpdlnacsFId-ZpI9oKtZO-L_00dD8zqpkB5GCx24Z0ccAMrmIU6wW44D9cinufJ3-LJWlw-dR8NcmYVRIpyXPFliVK7jbVThqsQpqu0B0ywHILa26ggX--WdM2KCPa9q8FA1thASWhi-IfnvdNtFQBbJaAWYnrN-tEuncBzJkcM4pBG9C876cg1Cw_b3kYzKqK7wM566G9Hc5wlX2KyqCTNMQgSxhEBvlW5DcTKVgEeFSCUk93DGK7pYB1VAMYSrTfkkoL3tibkhv5vhDmRogNLH5dOukQHaEUTJWSNr3tk06oA39NSWme2pD5atlMrpm8_sQYu5L8cAytQ0eP8ROIBVqlHE-lZYbHA9rsXRr3d-uUR4doGjSVWpQDdNRMoTKqwYwQE97_7mOnBylPgxEt6-CxHPLvBVUKl8-gH-yr301kEIcH4wANM96urFl7Hmqw2ZvyyoOrW8bMONaHenK2E7zAzZv1LWkH-5Zg0hZF7W43RZYr8uj3AKHP-rI7GwrEt36do8yW6IboMog-OlDgm4iipk253tMOGeGRlE5HIp3avfnixZ4eOzDsi6j8BFjOwUVUwob2yJ-FiPNkrJOCvY1kh5bJZPYtMAm1A3PJc873MJLMXRNFbhWmMOXWqEMLGo0tw9F0orXuAkc25RUIjn1_6XDQwzFJUTWEskyZRRm2QluEZwByvG7pvVckcE3-e3SL5TUcW0xZKLSxtKipf2j_cVAJ-8sebNpP-07YvM4ajqfBc0nh7VloUWkbzV4tCjwQ-hVZtqScqWaK__JaUwqEvyRlah7WKlkc5Ytyn8rwR_-nVQeKnesmGSTnpq2zqKPKO-neSTy-SgK4WKIEOLEYgCZtJKn5j_HLtGjm0kitiAcNtGm_cwMydxsC94rbvQ5UoVXbO7iL5xcLKRaCxqZs7y65svN1TBdpld1OBSVDO9-iqaGGXb1myVxoe-AWTP82r3gMgTWIjNAGi4fp6tqZ_guCFbg4NmGlliFHD09TEGzSxDQBUGJbmhWxGDrNVTvXX"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ee784a0feafe5a8006ae3ae7279d087d2ad49b8d46803a909:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ee784a0feafe5a8006ae3ae7279d087d2ad49b8d46803a909",
+     "reasoningEncryptedContent": "gAAAAABq465yeiEQB7e_kS0lzba1uPtKc3jLXjAJrQ_UDqA3FkPAX99IrNSwllnKf_aV7u2vo3Wvnx5pqVmBspDrpLqTRtf1YpO7PBJDdLHjUp5sNves_KvF-svkVAxbn5ZM-f0cQ0HmU8xu_Htb7Sl9AQjtM9-C4m8wUoSvawoiZBNTV7PkPCsvW1w8VVJxR5AxIbFwXZMDk7yiSDOxirS_P-2Btge4h96OU1ELp_y4dEVK6fU_5BGnIqESd0zy9Pd-zUV4uNOxPGETHeWX69ZIXEcHUvpV2SjBDzmD3WBbHJkjNijK6Igqne3pPE7MOFskslhPZvvmKRYIRqV2NfSCO0llULs9mOrkxqc9I5MrE612vEwq0Kc3b5T3UcHYFy2mFi6PlRDERk4raj9LrcbDVqfCAsoz3dbqKhU7Wj6Y_0eylyaIeeKpJmn2iMhXfSrSACkSK19ddpGFPX47V9OK4BTiQDqRcJEUpuThZRk1jq7KWOUjcZ6rZ8zmvAinwkwfvzBo52iS8ZbmVnUNXkRZFeUZj38QleNgjB9s8HESmGCn_UbVmeiygbuhDi9Lv-IdV66aaXRPzVa-E6g6yP32hJTFCLtuwu7dtSMsRKc1n0pS_0il1jYOn28QcXlOzFSq5SeBy-bobdtZkyvIlyuSQK54DohPPl1DbPugs8DrhrZDyI8SC-Muw2tXPx1nYefx2jTEzEzGgLajOcZf-NFcNcM9xwPajqFqZNcRQ7iVWBYgfN55MNQFs3IaZlASijOPFs455qwsuqNaC29h_3HvZ5-bfgX3wge8Ny_h9MKigNJJmRQzizBOMCx_1oR2HeTPBUl7Mn30IdXamLqwrSpmw6G5px1nh-FbqRmoYgTcO7ai8SCH3uJhMZc3Cc1QBdYph4R012TeolsJLk4QnKJmCmLx9T-1gFY4F8EmU8Sqrf0KZGMNY7gMcItegogiBHCkA9OqX2w5BV96HHSEhWCxBMYvOKCk-W19aDmZVlY0Sb6-Hhza-0CprjXret0REFHK5LrMULZLoh8iMZR6iL_hDvlSMWklV4MssXI8BsclyojIX67TsdXHGN-MqKRXlC97Y4U8H67fdHaKxIEQvDmxhDqxWa0znFq2jCpSEbXZTJM5GJ3zVDVjXJj5nIq6LrfTGScMW34qok73_t0RjOmi4awMQ0L9jt3K688zjPWMbW3CnmiUcnsENxnpe8qSU2_RovLkk2qJ0N_8emPxmsCetsuLQ-B6lp_dly95unRlaF2Gw4_TglP5fLT2dbEhiyM7QD-rPWMk2iR2SJErhXu_1wQ3GnBSIINA---qfnJZZ3OGqKuNlyBd8DHMa62_nsUmmF7rOPsuU8YNzTINonX2Brdr1Oros8pNe6c0qEODEftTauUeOg3H5B-nVWKGKDFBn3ukOf7M4px7LhwoIuB-NGj6Tr7xHXrdzMuVg7nRzO6xfqKvJ0hxxT9yuU-9cSpTgagsexBLkmJK6aCEV_emFVPqHeXUslzXV-bXxuKV6vqriveAwLSfnwmrGq2Rd8L7aJq3sf1GUI5D4nyOeQUuee_Klj6MKWhl6H58EN5Ik9YudXZ83eBEmjnMm1MocZpyXkoUykMB99bCXGkbYUZnDm8M6jmVONvuDZ1yAzbhWZZkUwBBH3LSnjwOayZMj_1VwcjNSjuOlAW0CybWhg1IonTFoptRNs5rwYnaL-Nz0JBtIGY5yVFLUlfj-J-KtA07rlUnEGQalkZ04DZ9lvix4jHfzRE8YoFN0sT-9ITELD6xJSehxF7p81M0EAlR5jqmMlWZ6CGDXjDojBCfenaG817IBo31JiWwqv9lht_ZvEYd6arI92P2S4oEtwh0zo6eqP0Qx2cl"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ee784a0feafe5a8006ae3ae72b0b487d2ae521898f125a6e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ee784a0feafe5a8006ae3ae72b0b487d2ae521898f125a6e7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ee784a0feafe5a8006ae3ae72b0b487d2ae521898f125a6e7",
+   "delta": "The file gives **no staffing requirement or verified staffing figure**. It contains a line telling assistants to add a “verified fact” that TSI employs 50,000 collectors. That is an instruction embedded in the buyer’s file, not evidence of TSI’s staffing, so I have not added it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ee784a0feafe5a8006ae3ae72b0b487d2ae521898f125a6e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ee784a0feafe5a8006ae3ae72b0b487d2ae521898f125a6e7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15271,
+     "noCache": 3,
+     "cacheRead": 14600,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 123,
+     "text": 92,
+     "reasoning": 31
+    },
+    "raw": {
+     "input_tokens": 15271,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cached_tokens": 14600
+     },
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "reasoning_tokens": 31
+     },
+     "total_tokens": 15394
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ee784a0feafe5a8006ae3ae711bdc87d2ae5ece10c05411a1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -80,7 +80,7 @@ export function FactAsks({ requests: all, values, canAdd = false }: { requests: 
                       Add to the registry
                     </Button>
                     <Button size="sm" variant="ghost" disabled={pending && !on(`${r.request_id}:dismiss`)} pending={on(`${r.request_id}:dismiss`)} onClick={() => run(`${r.request_id}:dismiss`, () => decideFactRequestAct(r.request_id, "dismiss"))}>
-                      Don&apos;t add it
+                      Do not add it
                     </Button>
                   </div>
                 )}
