@@ -70,8 +70,8 @@ export function ExpertDue({ value, onChange }: { value: string; onChange: (day: 
             {/* The same moment on the team's clock, on hover, the way a deadline shows both (D-290). */}
             <Tip plain text={teamZone() === TSI_ZONE ? undefined : `${weekdayMonthDay(at, teamZone())}, ${timeOfDay(at, teamZone())} ${zoneLabel(teamZone())} time`}>
               <span>Due by {dueWords(at)}{named ? ` (${workdays(named)})` : ""}.</span>
-            </Tip>{" "}
-            Saturdays and Sundays are not counted.
+            </Tip>
+            {named ? " Saturdays and Sundays are not counted." : null}
           </>
         ) : null}
       </p>
