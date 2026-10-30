@@ -82,6 +82,13 @@ function readsToday(db: Db, uploaded_by: string, now: Date): number {
     .all().length;
 }
 
+/** D-337b2: what a card can check before the bytes are read: a type Signet reads, by name, and the size. */
+export function fileKindProblem(file_name: string, size_bytes: number): "too_large" | "wrong_type" | "empty" | null {
+  if (!size_bytes) return "empty";
+  if (size_bytes > EXPERT_FILE_MAX_BYTES) return "too_large";
+  return isExt(path.extname(file_name).toLowerCase()) ? null : "wrong_type";
+}
+
 /** Checks the bytes are the type the name says, before anything is kept. Null when they are. */
 export function fileProblem(file_name: string, buffer: Buffer): AddRefusal["code"] | null {
   if (!buffer.length) return "empty";
@@ -250,7 +257,14 @@ function finish(db: Db, row: ExpertFileRow, set: Partial<ExpertFileRow>, metadat
     const now = set.results ? tx.select({ results: expert_file_reads.results }).from(expert_file_reads).where(eq(expert_file_reads.expert_file_read_id, row.expert_file_read_id)).get() : undefined;
     const typed = new Map((now?.results ?? []).flatMap((r) => (r.typed !== undefined ? [[r.sme_question_id, r.typed] as const] : [])));
     if (set.results && typed.size) set = { ...set, results: set.results.map((r) => (typed.has(r.sme_question_id) ? { ...r, typed: typed.get(r.sme_question_id) } : r)) };
-    const done = tx.update(expert_file_reads).set(set).where(eq(expert_file_reads.expert_file_read_id, row.expert_file_read_id)).returning().get();
+    // D-337b2: a file a writer removed while Signet read it stays removed, and the reading is dropped.
+    const done = tx
+      .update(expert_file_reads)
+      .set(set)
+      .where(and(eq(expert_file_reads.expert_file_read_id, row.expert_file_read_id), eq(expert_file_reads.status, "reading")))
+      .returning()
+      .get();
+    if (!done) return tx.select().from(expert_file_reads).where(eq(expert_file_reads.expert_file_read_id, row.expert_file_read_id)).get()!;
     recordEvent(tx, {
       correlation_id: `expert-file-${row.expert_file_read_id}`,
       rfp_id: row.rfp_id,

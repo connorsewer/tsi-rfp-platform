@@ -66,6 +66,8 @@ export const ACT_PAGE: Record<string, string> = {
   sme_question_send: "/rfps/[rfp_id]/review",
   sme_question_expert_set: "/rfps/[rfp_id]/review",
   sme_answer_record: "/rfps/[rfp_id]/review",
+  // D-337b2: a file an expert emailed, from a file attached in Ask.
+  sme_file_add: "/rfps/[rfp_id]/review",
   buyer_questions_mark_sent: "/rfps/[rfp_id]/qa",
   buyer_answer_record: "/rfps/[rfp_id]/qa",
   addendum_answer_record: "/rfps/[rfp_id]/qa",

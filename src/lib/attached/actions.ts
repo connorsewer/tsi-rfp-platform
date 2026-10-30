@@ -25,6 +25,8 @@ import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { allowanceUsedUp } from "@/lib/ask/spend";
 import { whoLeft } from "@/lib/people/directory";
 import { rfpShortName } from "@/lib/rfp/short-name";
+import { fileKindProblem, refusalWords } from "@/lib/review/expert-files";
+import { addWriterFile, canAddWriterFile } from "@/lib/review/writer-files";
 import { ASK_FILE_LIMITS, fileBytes, ownFile, ownFiles, viewOf, type AskFileRow } from "./files";
 
 /**
@@ -204,6 +206,28 @@ function personFilePreview(db: Db, actor_id: string, i: PersonFileInput): Previe
     says: `Add ${named(file)} to People as ${person.name}'s ${i.doc_type === "bio" ? "bio" : "résumé"}, ${quoted(facts.title)}, unreviewed`,
     shows: { file: viewOf(file), person: person.name, type: DOC_TYPE_LABELS[facts.doc_type], title: facts.title },
     versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16), [`people:${i.person_id}`]: digest(person.name) },
+    from: "ask_file",
+  };
+}
+
+type ExpertFileInput = { rfp_id: string; sme_question_id: string; file_id: string };
+
+/** D-337b2: the expert-question page's own checks on a file a writer adds, before the card is made and at the press. */
+function expertFilePreview(db: Db, actor_id: string, i: ExpertFileInput): Preview {
+  const file = ownFile(db, actor_id, i.file_id);
+  if (!file) return refusal("ask_file_missing");
+  // The card reads the row: its type by name and its size. The press checks the bytes, as the page's upload does.
+  const problem = fileKindProblem(file.name, file.size_bytes);
+  if (problem) return nope(refusalWords(problem, "TSI").replace(", or write your reply", ", or paste what they said"));
+  const scope = canAddWriterFile(db, i.rfp_id, i.sme_question_id);
+  if ("ok" in scope) return nope(scope.message);
+  const expert = db.select({ name: people.name }).from(people).where(eq(people.person_id, scope.person_id)).get()?.name ?? "the expert";
+  return {
+    says: scope.gate
+      ? `Add ${named(file)} to ${expert}'s gate question ${quoted(scope.question.subject)} as a file they sent. Signet keeps it and does not read it, and it records nothing`
+      : `Add ${named(file)} as a file ${expert} sent. Signet reads it to find answers to ${expert}'s open questions on this RFP, and it records nothing`,
+    shows: { file: viewOf(file), expert, question: scope.question.subject, read: !scope.gate },
+    versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16), [`sme_questions:${scope.question.sme_question_id}`]: digest(scope.question.status) },
     from: "ask_file",
   };
 }
@@ -416,6 +440,43 @@ export const ASK_FILE_ACTIONS = {
       const person = db.select({ name: people.name }).from(people).where(eq(people.person_id, i.person_id)).get()!;
       const r = await addLibraryDocument(db, { file_name: file.name, buffer, actor_id: principal.actor_id, title: i.title, doc_type: i.doc_type, person: person.name });
       return r.ok ? { ok: true as const, message: r.message, content_item_id: r.id } : nope(r.message);
+    },
+  }),
+
+  /**
+   * D-337b2 through Ask: Expert questions' Add a file the expert sent, on a file the person attached.
+   * It places the file and starts Signet's reading, charged to the person; it never records an answer.
+   * The person records with sme_answer_record, on its own card. On a gate question the file is kept, never read.
+   */
+  sme_file_add: defineAction({
+    name: "sme_file_add",
+    title: "Add a file the expert sent",
+    describe: "Adds a file the person attached as one an expert emailed, on their open question; it records no answer.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id: z.string().min(1).describe("The RFP's id."),
+      sme_question_id: z.string().min(1).describe("The expert question's id, from the RFP's Expert questions page (questions[].id)."),
+      file_id,
+    }),
+    preview: (i, { db, principal }) => expertFilePreview(db, principal.actor_id, i),
+    rfp: (i) => i.rfp_id,
+    lasting: "The file stays with the expert's open questions until a writer removes it on Expert questions.",
+    refresh: (i) => [`/rfps/${i.rfp_id}`],
+    run: async (i, { db, principal, gateway }) => {
+      const p = expertFilePreview(db, principal.actor_id, i);
+      if ("ok" in p) return p;
+      const file = ownFile(db, principal.actor_id, i.file_id)!;
+      const buffer = fileBytes(file);
+      if (!buffer) return refusal("ask_file_missing");
+      const r = addWriterFile(db, await gatewayOf(gateway), { rfp_id: i.rfp_id, sme_question_id: i.sme_question_id, file_name: file.name, buffer, actor_id: principal.actor_id, via: "ask" });
+      if (!r.ok) return nope(r.message);
+      return {
+        ok: true as const,
+        message: r.gate ? `Added ${file.name}. Signet keeps it and does not read it.` : `Added ${file.name}. Signet is reading it. Its lines are Signet's reading, not the expert's words, and nothing is recorded until a person records an answer.`,
+        expert_file_read_id: r.row.expert_file_read_id,
+      };
     },
   }),
 };

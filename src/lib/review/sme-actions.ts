@@ -22,6 +22,7 @@ import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
 import { approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, routeToOwner, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
 import { readSmeReply } from "./sme-check";
 import { askOnGates, planGateAsk, type GateAskSkipped } from "./gate-ask";
+import { filesForRecord, markRecorded, WRITER_FILE_LIMIT } from "./writer-files";
 
 /**
  * Drafting a question to an expert, defined once. Ask runs it, as the person,
@@ -511,6 +512,11 @@ export const SME_ACTIONS = {
       rfp_id,
       sme_question_id: z.string().min(1).describe("The question's id, from the RFP's Expert questions page (questions[].id)."),
       answer_text: z.string().describe("What the expert said, in their words."),
+      expert_file_read_ids: z
+        .array(z.string().min(1))
+        .max(WRITER_FILE_LIMIT)
+        .nullish()
+        .describe("D-337b2: files the expert emailed that a writer added on this question (Expert questions' open question, files.files[].expert_file_read_id), recorded with this answer, or null for none."),
     }),
     // The expert's words are the record. The card shows Ask's wording of them beside the words they came
     // from (the person's message, or a record Ask read), the person may change it, and the press is their word that it's so.
@@ -521,9 +527,11 @@ export const SME_ACTIONS = {
       if (!q) return refuse("invalid_input", NO_SME_QUESTION);
       if (q.status === "withdrawn") return refuse("invalid_input", "This question is withdrawn, so it takes no answer.");
       if (!i.answer_text.trim()) return refuse("invalid_input", "Paste what the expert said.");
+      const files = filesForRecord(db, { rfp_id: i.rfp_id, sme_question_id: q.sme_question_id, expert_file_read_ids: i.expert_file_read_ids ?? [] });
+      if ("ok" in files) return refuse("invalid_input", files.message);
       return {
-        says: `Record the expert's answer to the question ${aboutOf(db, q)}, read first against the question and its draft`,
-        shows: { question: aboutOf(db, q), status: q.status },
+        says: `Record the expert's answer to the question ${aboutOf(db, q)}, read first against the question and its draft${files.length ? `, with ${files.length === 1 ? "the file" : "the files"} ${files.map((f) => f.file_name).join(", ")}` : ""}`,
+        shows: { question: aboutOf(db, q), status: q.status, ...(files.length ? { files: files.map((f) => f.file_name) } : {}) },
         versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.answer_text) },
       };
     },
@@ -533,9 +541,20 @@ export const SME_ACTIONS = {
       const question = questionOn(db, i);
       if (!question) return { ok: false, message: "No such question." };
       const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
+      // D-337b2: every file is checked before anything is read or recorded; one that fails refuses them all.
+      const files = filesForRecord(db, { rfp_id: i.rfp_id, sme_question_id: question.sme_question_id, expert_file_read_ids: i.expert_file_read_ids ?? [] });
+      if ("ok" in files) return { ok: false, message: files.message };
       const reply_read = i.answer_text.trim() ? await readSmeReply(db, g, question, i.answer_text, `sme-reply-${question.sme_question_id}-${Date.now()}`) : null;
-      const result = recordAnswer(db, { sme_question_id: question.sme_question_id, answer_text: i.answer_text, actor_id: principal.actor_id, reply_read });
-      return result.ok ? { ok: true, message: "Answer recorded." } : { ok: false, message: result.error };
+      const result = recordAnswer(db, {
+        sme_question_id: question.sme_question_id,
+        answer_text: i.answer_text,
+        actor_id: principal.actor_id,
+        reply_read,
+        files: files.map((f) => ({ expert_file_read_id: f.expert_file_read_id, file_name: f.file_name })),
+      });
+      if (!result.ok) return { ok: false, message: result.error };
+      markRecorded(db, files, question.sme_question_id);
+      return { ok: true, message: "Answer recorded." };
     },
   }),
 };
