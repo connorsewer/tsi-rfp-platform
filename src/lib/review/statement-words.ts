@@ -30,6 +30,8 @@ export interface ExpertStatement {
 
 export interface StatementChoice {
   statement_id: string;
+  /** The words the expert saw, so a choice never lands on words a writer changed since. */
+  text: string;
   answer: StatementAnswer;
   correction?: string | null;
 }
@@ -67,7 +69,7 @@ export function ownStatementWords(answer_text: string, rows: Parameters<typeof s
 }
 
 /** Why an expert's send is refused, naming the statement by its number; null when it may go. */
-export function missingChoice(statements: ReadonlyArray<{ id: string; position: number }>, choices: ReadonlyArray<StatementChoice>, words: string): string | null {
+export function missingChoice(statements: ReadonlyArray<{ id: string; position: number }>, choices: ReadonlyArray<Omit<StatementChoice, "text">>, words: string): string | null {
   const by = new Map(choices.map((c) => [c.statement_id, c]));
   const ordered = [...statements].sort((a, b) => a.position - b.position);
   for (const [i, s] of ordered.entries()) {

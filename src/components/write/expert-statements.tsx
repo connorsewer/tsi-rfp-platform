@@ -108,7 +108,7 @@ export function ExpertStatements({ rfpId, row, first, set, names }: { rfpId: str
   return (
     <div className="flex flex-col gap-2">
       <p className="text-meta text-muted-foreground">
-        {v.items.length} of {STATEMENT_LIMIT}. {first} chooses Yes, No or Change on each.
+        {v.items.length} of {STATEMENT_LIMIT} statements. {first} chooses Yes, No or Change on each.
       </p>
       <ol className="flex flex-col">
         {v.items.map((s, i) => (

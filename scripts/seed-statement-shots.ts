@@ -102,17 +102,17 @@ recordExpertAnswer(db, {
   token: doneLink.token,
   answer_text: "Ask Sam in IT about the storage region. I think it moved last year.",
   statements: [
-    { statement_id: d[0].id, answer: "yes" },
-    { statement_id: d[1].id, answer: "change", correction: "TSI keeps recordings for 24 months on this account, then deletes them." },
-    { statement_id: d[2].id, answer: "yes" },
-    { statement_id: d[3].id, answer: "no" },
+    { statement_id: d[0].id, text: d[0].text, answer: "yes" },
+    { statement_id: d[1].id, text: d[1].text, answer: "change", correction: "TSI keeps recordings for 24 months on this account, then deletes them." },
+    { statement_id: d[2].id, text: d[2].text, answer: "yes" },
+    { statement_id: d[3].id, text: d[3].text, answer: "no" },
   ],
 });
 const lou = expert("Lou Patel");
 const words = ask(lou.person_id, "awaiting_response");
 const w = made(words);
 const wordsLink = link(words, lou.person_id);
-recordExpertAnswer(db, { token: wordsLink.token, answer_text: "The first two are right. I do not know about the others.", statements: [{ statement_id: w[0].id, answer: "yes" }, { statement_id: w[1].id, answer: "yes" }] });
+recordExpertAnswer(db, { token: wordsLink.token, answer_text: "The first two are right. I do not know about the others.", statements: [{ statement_id: w[0].id, text: w[0].text, answer: "yes" }, { statement_id: w[1].id, text: w[1].text, answer: "yes" }] });
 
 // The expert: statements to check, one long.
 const max = expert("Max Diaz");

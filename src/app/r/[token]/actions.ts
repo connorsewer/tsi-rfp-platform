@@ -21,9 +21,9 @@ function choicesOf(v: unknown): StatementChoice[] {
   if (!Array.isArray(v)) return [];
   return v.slice(0, STATEMENT_LIMIT).flatMap((c) => {
     if (!c || typeof c !== "object") return [];
-    const { statement_id, answer, correction } = c as Record<string, unknown>;
-    if (typeof statement_id !== "string" || (answer !== "yes" && answer !== "no" && answer !== "change")) return [];
-    return [{ statement_id, answer, correction: typeof correction === "string" ? correction.slice(0, 600) : null }];
+    const { statement_id, text, answer, correction } = c as Record<string, unknown>;
+    if (typeof statement_id !== "string" || typeof text !== "string" || (answer !== "yes" && answer !== "no" && answer !== "change")) return [];
+    return [{ statement_id, text: text.slice(0, 300), answer, correction: typeof correction === "string" ? correction.slice(0, 600) : null }];
   });
 }
 

@@ -131,17 +131,17 @@ describe("statements an expert checks (D-338)", () => {
     const [s1, s2, s3, s4] = shown;
 
     // A change with no words, and a statement from elsewhere, are refused and nothing is kept.
-    expect(recordExpertAnswer(db, { token: link.token, answer_text: "", statements: [{ statement_id: s2.id, answer: "change" }], now: T0 })).toMatchObject({ ok: false });
-    expect(recordExpertAnswer(db, { token: link.token, answer_text: "", statements: [{ statement_id: "other", answer: "yes" }], now: T0 })).toMatchObject({ ok: false });
+    expect(recordExpertAnswer(db, { token: link.token, answer_text: "", statements: [{ statement_id: s2.id, text: s2.text, answer: "change" }], now: T0 })).toMatchObject({ ok: false });
+    expect(recordExpertAnswer(db, { token: link.token, answer_text: "", statements: [{ statement_id: "other", text: "TSI records every call.", answer: "yes" }], now: T0 })).toMatchObject({ ok: false });
     expect(db.select().from(expert_statement_answers).all()).toHaveLength(0);
 
     const done = recordExpertAnswer(db, {
       token: link.token,
       answer_text: "Ask Sam about storage.",
       statements: [
-        { statement_id: s1.id, answer: "yes" },
-        { statement_id: s2.id, answer: "change", correction: " TSI keeps recordings for 24 months. " },
-        { statement_id: s3.id, answer: "no" },
+        { statement_id: s1.id, text: s1.text, answer: "yes" },
+        { statement_id: s2.id, text: s2.text, answer: "change", correction: " TSI keeps recordings for 24 months. " },
+        { statement_id: s3.id, text: s3.text, answer: "no" },
       ],
       now: T0,
     });
@@ -168,13 +168,26 @@ describe("statements an expert checks (D-338)", () => {
     expect(setStatements(db, { rfp_id: rfp.rfp_id, sme_question_id: q.sme_question_id, statements: [], actor_id: "neil" })).toMatchObject({ ok: false });
   });
 
+  it("refuses a choice made on words a writer changed after the link went out", () => {
+    const { db, rfp, jen, q } = seed("awaiting_response");
+    setStatements(db, { rfp_id: rfp.rfp_id, sme_question_id: q.sme_question_id, statements: [{ text: "TSI keeps recordings for 36 months." }], actor_id: "neil" });
+    const link = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: jen.person_id, requested_by: "neil", now: T0 });
+    if (!link.ok) throw new Error(link.message);
+    const [seen] = expertQuestionFor(db, link.request).question!.statements;
+    // The expert has the page open; a writer changes the words under the same statement.
+    setStatements(db, { rfp_id: rfp.rfp_id, sme_question_id: q.sme_question_id, statements: [{ id: seen.id, text: "TSI keeps recordings for 7 years." }], actor_id: "neil" });
+    expect(recordExpertAnswer(db, { token: link.token, answer_text: "", statements: [{ statement_id: seen.id, text: seen.text, answer: "yes" }], now: T0 })).toEqual({ ok: false, message: "These statements changed. Open the question again." });
+    expect(db.select().from(expert_statement_answers).all()).toHaveLength(0);
+    expect(db.select().from(sme_questions).get()!.status).toBe("awaiting_response");
+  });
+
   it("lets words go without choices, and an answer with choices only", () => {
     const { db, rfp, jen, q } = seed("awaiting_response");
     setStatements(db, { rfp_id: rfp.rfp_id, sme_question_id: q.sme_question_id, statements: [{ text: "TSI records every call." }], actor_id: "neil" });
     const link = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: jen.person_id, requested_by: "neil", now: T0 });
     if (!link.ok) throw new Error(link.message);
     const [s1] = statementsFor(db, q.sme_question_id);
-    expect(recordExpertAnswer(db, { token: link.token, answer_text: "", statements: [{ statement_id: s1.id, answer: "yes" }], now: T0 })).toMatchObject({ ok: true, message: "Sent. You said Yes to 1." });
+    expect(recordExpertAnswer(db, { token: link.token, answer_text: "", statements: [{ statement_id: s1.id, text: s1.text, answer: "yes" }], now: T0 })).toMatchObject({ ok: true, message: "Sent. You said Yes to 1." });
     expect(db.select().from(sme_questions).get()!.answer_text).toBe("Statements checked:\nYes: TSI records every call.");
   });
 });

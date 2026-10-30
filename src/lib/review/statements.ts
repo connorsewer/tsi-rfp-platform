@@ -226,10 +226,11 @@ function putStatements(
  * the person the link is for, inside the send's own transaction. Unchosen statements stay unchecked.
  */
 export function choicesProblem(db: Db | Tx, sme_question_id: string, choices: ReadonlyArray<StatementChoice>): string | null {
-  const ids = new Set(active(db, sme_question_id).map((r) => r.statement_id));
+  const texts = new Map(active(db, sme_question_id).map((r) => [r.statement_id, r.text]));
   const seen = new Set<string>();
   for (const c of choices) {
-    if (!ids.has(c.statement_id) || seen.has(c.statement_id)) return "These statements changed. Open the question again.";
+    // A writer may edit a statement after the link went out; a choice counts only for the words the expert saw.
+    if (texts.get(c.statement_id) !== c.text || seen.has(c.statement_id)) return "These statements changed. Open the question again.";
     seen.add(c.statement_id);
     if (c.answer === "change" && !c.correction?.trim()) return "Write what is right for each statement you change.";
   }

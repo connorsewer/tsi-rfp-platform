@@ -53,7 +53,7 @@ export function StatementChecks({
                 aria-label={s.text}
                 disabled={disabled}
                 value={c?.answer ?? null}
-                onValueChange={(v) => onChange({ statement_id: s.id, answer: v as StatementAnswer, correction: c?.correction ?? null })}
+                onValueChange={(v) => onChange({ statement_id: s.id, text: s.text, answer: v as StatementAnswer, correction: c?.correction ?? null })}
                 className="grid w-full grid-cols-3 overflow-hidden rounded-md border border-border sm:w-80"
               >
                 {CHOICES.map((o) => (
