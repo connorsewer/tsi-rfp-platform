@@ -198,7 +198,7 @@ export const MATRIX_ACTIONS = {
 
   matrix_link: defineAction({
     name: "matrix_link",
-    title: "Link a row to where it's answered",
+    title: "Link a row to where it is answered",
     describe: "Records a person's word that a question, or a heading such as an exhibit, answers a compliance matrix row, so the matrix the buyer receives names it.",
     class: "confirm",
     who: "writer",

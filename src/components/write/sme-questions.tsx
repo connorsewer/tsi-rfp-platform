@@ -1175,10 +1175,10 @@ export function SmeQuestions({
                             </Button>
                             {open.link.on && (
                               <p className="mt-1 text-meta text-muted-foreground">
-                                It&rsquo;s on {firstName(open.person.name)}
+                                It is on {firstName(open.person.name)}
                                 &rsquo;s expert link. A new link replaces
                                 the one they have, which stops working for every RFP, so
-                                you&rsquo;d send them the new one.
+                                you would send them the new one.
                               </p>
                             )}
                           </div>
@@ -1212,7 +1212,9 @@ export function SmeQuestions({
                 {open.status !== "pending_dispatch_approval" &&
                   open.status !== "withdrawn" && (
                     <WorkbenchSection id="sme-answer-h" title="Their answer">
-                      {open.answer ? (
+                      {open.answer && open.fromFile ? (
+                        <FileReply rfpId={rfpId} row={open} at={open.answer.at ? formatDateTime(open.answer.at, zone) : null} />
+                      ) : open.answer ? (
                         <>
                           <p className="font-reading text-reading whitespace-pre-wrap text-pretty">
                             {open.answer.text}
@@ -1259,6 +1261,63 @@ export function SmeQuestions({
           )}
         </Workbench>
       )}
+    </div>
+  );
+}
+
+/**
+ * D-337. A reply the expert sent with files: their own words, then "Files sent with this answer",
+ * each file once with Download and the lines Signet found in it under its name, so a writer never
+ * takes Signet's reading for the expert's words. D-337b1: a gate's supporting files sit in the same
+ * list, kept and never read.
+ */
+function FileReply({ rfpId, row, at }: { rfpId: string; row: SmeRow; at: string | null }) {
+  const f = row.fromFile!;
+  const read = f.files.some((x) => !x.kept);
+  return (
+    <div className="flex flex-col gap-3">
+      <section aria-labelledby="sme-their-words-h" className="flex flex-col gap-1">
+        <h3 id="sme-their-words-h" className="text-table font-semibold">Their words</h3>
+        {f.typed ? (
+          <p className="font-reading text-reading whitespace-pre-wrap text-pretty">{f.typed}</p>
+        ) : (
+          <p className="text-body text-muted-foreground">They typed nothing.</p>
+        )}
+      </section>
+      <section aria-labelledby="sme-file-lines-h" className="flex flex-col gap-2">
+        <h3 id="sme-file-lines-h" className="text-table font-semibold">Files sent with this answer</h3>
+        {read && <p className="text-table text-pretty text-muted-foreground">Lines under a file are Signet&rsquo;s reading of it. They are not the expert&rsquo;s words.</p>}
+        <ul className="flex flex-col gap-3">
+          {f.files.map((file) => (
+            <li key={file.id} className="flex flex-col gap-2">
+              <p className="text-table text-pretty">
+                <span className="break-words">{file.name}</span>
+                {" · "}
+                <a href={`/rfps/${rfpId}/expert-files/${file.id}`} download className={LINK_INLINE}>
+                  Download<span className="sr-only"> {file.name}</span>
+                </a>
+              </p>
+              {file.kept ? (
+                <p className="text-table text-muted-foreground">Saved, not read by Signet.</p>
+              ) : file.lines.length ? (
+                <ul className="flex flex-col gap-2 pl-4">
+                  {file.lines.map((l, i) => (
+                    <li key={i} className="flex flex-col gap-0.5">
+                      <span className="text-table text-muted-foreground">{l.where}:</span>
+                      <q className="font-reading text-reading text-pretty">{l.text}</q>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-table text-muted-foreground">Signet found no lines for this question in this file. Open the file to read it.</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className="text-meta text-muted-foreground">
+        Sent by {row.person?.name ?? "the expert"} on the expert link{at ? `, ${at}` : ""}
+      </p>
     </div>
   );
 }

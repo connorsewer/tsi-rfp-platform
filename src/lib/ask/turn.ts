@@ -124,7 +124,7 @@ const CONTEXT_PART = "data-context";
 
 /** The person's page and selection, as the model reads them beside the message. */
 function contextText(c: TurnContext): string {
-  const lines = [`I'm on ${c.title ? `${c.title} (${c.path})` : c.path}.`];
+  const lines = [`I am on ${c.title ? `${c.title} (${c.path})` : c.path}.`];
   if (c.question_ids?.length) lines.push(`Questions picked: ${c.question_ids.join(", ")}.`);
   if (c.selection) {
     const { text } = stripPlanted(c.selection.slice(0, 4_000), { buyer: false });

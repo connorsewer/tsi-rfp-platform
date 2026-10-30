@@ -1,0 +1,73 @@
+{
+ "key": "a55322afc4f2b0dfb6c20fb44019d517",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07ca1ac90af60755006ae40f0bc17887d18741ce8fa5f4be0e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ca1ac90af60755006ae40f0bc17887d18741ce8fa5f4be0e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07ca1ac90af60755006ae40f0bc17887d18741ce8fa5f4be0e",
+   "delta": "The review card is ready for Xena Patel. Pressing it will send her a link to the “SOC 2 Type II report” entry; it has not been sent yet. [[/content/⟨id:1⟩]]\n\nYour reason is: “The audit period looks out of date.” The card does not show a place to include that reason, so I cannot confirm Xena will receive it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07ca1ac90af60755006ae40f0bc17887d18741ce8fa5f4be0e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07ca1ac90af60755006ae40f0bc17887d18741ce8fa5f4be0e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9350,
+     "noCache": 3,
+     "cacheRead": 9227,
+     "cacheWrite": 120
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9350,
+     "input_tokens_details": {
+      "cache_write_tokens": 120,
+      "cached_tokens": 9227
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9449
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07ca1ac90af60755006ae40f0af33487d19c952f0374389ab2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

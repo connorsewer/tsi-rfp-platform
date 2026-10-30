@@ -253,8 +253,8 @@ export function setAway(db: Db, input: { person_id: string; until: string | null
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
   if (!p) return { ok: false, message: "That person is not in the roster." };
   const until = input.until?.trim() || null;
-  if (until && !/^\d{4}-\d{2}-\d{2}$/.test(until)) return { ok: false, message: "Choose the last day they're away." };
-  if (until && until < isoDay(now)) return { ok: false, message: "That day has passed. Choose the last day they're away." };
+  if (until && !/^\d{4}-\d{2}-\d{2}$/.test(until)) return { ok: false, message: "Choose the last day they are away." };
+  if (until && until < isoDay(now)) return { ok: false, message: "That day has passed. Choose the last day they are away." };
   if ((p.away_until ?? null) === until) return { ok: true, message: until ? `${p.name} is already away through then.` : `${p.name} is not marked away.` };
   db.update(people).set({ away_until: until }).where(eq(people.person_id, p.person_id)).run();
   logEvent(db, {

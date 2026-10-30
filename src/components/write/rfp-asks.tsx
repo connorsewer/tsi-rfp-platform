@@ -285,7 +285,7 @@ export function RfpAsks({ view, part, rfpId, acts }: { view: RfpAsksView; part: 
                       A commitment, so a person confirms it; Signet does not tick these.{" "}
                       {confirm && (
                         <button type="button" className={LINK_ALONE} onClick={() => confirm(a.id, true)}>
-                          I&apos;ve checked it
+                          I have checked it
                         </button>
                       )}
                     </span>

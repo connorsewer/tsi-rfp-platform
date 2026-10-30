@@ -82,7 +82,7 @@ export function setEntryRecheck(db: Db, input: { content_item_id: string; date?:
   if (!item) return { ok: false, message: "No such library item." };
   if (item.content_type === "attachment") return { ok: false, message: "A document renews from its valid-through date." };
   const cadence = input.cadence === undefined ? undefined : input.cadence || null;
-  if (cadence && !isEntryCadence(cadence)) return { ok: false, message: "Pick how often it's rechecked." };
+  if (cadence && !isEntryCadence(cadence)) return { ok: false, message: "Pick how often it is rechecked." };
   const date = input.date === undefined ? undefined : input.date || null;
   if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return { ok: false, message: "Choose a date." };
   const next = date === undefined ? undefined : date ? reviewDateIso(date) : null;
@@ -187,7 +187,7 @@ export function editAndApprove(
   if (!edited.ok) return edited;
   // The checks' flags on the new words need a person's reason, not this act's own note.
   if (!input.note?.trim() && beforeApprove(db, input.content_item_id)?.blocking) {
-    return { ok: true, version: edited.version, message: `Saved as version ${edited.version}. It's in review: the checks flagged the new words, so approving needs a reason.` };
+    return { ok: true, version: edited.version, message: `Saved as version ${edited.version}. It is in review: the checks flagged the new words, so approving needs a reason.` };
   }
   const approval = recordTrustDecisionCore(db, {
     content_item_id: input.content_item_id,
@@ -196,7 +196,7 @@ export function editAndApprove(
     actor_id: input.actor_id,
     note: `Approved with the edit that made version ${edited.version}.${input.note?.trim() ? ` ${input.note.trim()}` : ""}`,
   });
-  if (!approval.ok) return { ok: true, version: edited.version, message: `Saved as version ${edited.version}, and it's in review: ${approval.message}` };
+  if (!approval.ok) return { ok: true, version: edited.version, message: `Saved as version ${edited.version}, and it is in review: ${approval.message}` };
   return { ok: true, version: edited.version, message: `Saved as version ${edited.version} and approved${conditions ? " with the same conditions" : ""}.` };
 }
 

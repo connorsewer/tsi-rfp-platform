@@ -20,7 +20,7 @@ export const NEXT_MOVE = {
   addendum_review: "What did the latest addendum change on this RFP?",
   stage_checks: "Which checks on this RFP are still open?",
   send_buyer_questions: "Which buyer questions on this RFP are ready to send?",
-  start_final_qa: "What's left before final QA on this RFP?",
+  start_final_qa: "What is left before final QA on this RFP?",
   waiting_sme: "Which expert questions on this RFP are still waiting?",
   waiting_buyer: "What are we waiting on the buyer for on this RFP?",
 } as const satisfies Partial<Record<ActKind, string>>;
@@ -112,7 +112,7 @@ export function nextMove(acts: readonly ActAt[], rfp_id: string | null, names?: 
  * Ask's empty state off an RFP: the app's own three. ask-panel.tsx says the same in its `Empty`
  * (next-move.test.ts keeps the two equal); Today's suggestions fill from them.
  */
-export const appMoves = (viewer: boolean): string[] => ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
+export const appMoves = (viewer: boolean): string[] => ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What is waiting on my review?"];
 
 export const TODAY_MOVES = 3;
 

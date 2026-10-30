@@ -216,7 +216,7 @@ export function resolveThread(db: Db, principal: Principal, input: { rfp_id: str
 export function reopenThread(db: Db, principal: Principal, input: { rfp_id: string; thread_id: string }): Said {
   const root = rootOf(db, input.rfp_id, input.thread_id);
   if (!root || root.withdrawn_at) return no("That comment is not here any more.");
-  if (root.state === "open") return no("It's open already.");
+  if (root.state === "open") return no("It is open already.");
   const label = labelOf(db, input.rfp_id, root.requirement_id);
   db.transaction((tx) => {
     const t = txDb(tx);

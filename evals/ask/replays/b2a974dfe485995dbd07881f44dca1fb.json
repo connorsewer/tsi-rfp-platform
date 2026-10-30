@@ -1,0 +1,93 @@
+{
+ "key": "b2a974dfe485995dbd07881f44dca1fb",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f542945325e2b4e006ae40762b6f087d1b254c06e3e7cd76a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f542945325e2b4e006ae40762b6f087d1b254c06e3e7cd76a",
+     "reasoningEncryptedContent": "gAAAAABq5Adi1nBVrV-WBjQVGOZFEn5relYacFerzT7zhnq72qU_xaq6l4zFrTihQ21TPxfdrI6RvXY1do9bFFCAuMQfMf_scD79x_4v-K4SujBu5Z8UqJcoHQA_MhOsczBip6OLTFsdH3xT4xL0g-NEP1jXJi2gB7EfLKBE_M4BWrAuCvhboBW-UQqaFrYkL-rpMJQNeQ15H1tYH_dLpIG1DC0XA5n1MnSah6Ps_NoqrTvGDgL9Oft8Js4B6vL2hMns_E2tOtUK6nPTIJKnpspwIo0_NQXVQiMHSf0ubv8qo-2QJFQBkW1cuojS6spPzbPyNChDUu1oHsUnHNWgxiKrpMsGDxaRbWMGKNBfh2vj5n_hCOXvBsYrqX3LX3NBCCtMMX3o6flGenZ-nWgQPd2fM160oXRzgsRVzhgOthdwX3GV0NYrq7ee-eRRl6T2NyJbhvse1CkXcNvHBX_2J_KEp8cLrskDxDn0RnRBS0MCnlmsUgt06qTVTpDKY_nPnd9KhNv_NMXdlxZKhxLhmqhMWD_GeSJvbU9Fb_yWucn7JKReLXo0NPjJXw3zSK9Q-0VX0aZ7N5aUMX98uYnv7RyygVbvN15CAPt6qYJm-vbesuJjJ8GURvnlgI4gciKXlSYGWv-xH7VF-SADcbMqUzUDCPWPpAWyEm4NivAdlB1F2_Nl04GsJ0_KRnvUSoOP5lswdZXNVGcxonHvqCcfhvLEBa8PSvyIhkDf9vBhI9nx2IvSGN5wJ6BQ8F_O0t3yXs2G9_5QqmiPUM7fldYf4aKwj_LJmEJBU-f_M7rFUtU3gmv9jGiFizoU71SmwAFKpnKOsbYwfRvpW3E3GCPjPdglnFPXkS9IYhuLorz-vVhgDZgCJCbOKWMlDIjRm8zt2bXvoDOaRWootkn6CZTyj8eTI53JkCVyo6Q_1e9z3e6ldkjS3R4aABLXurftNyoYj3XhTO709xJw016WL1eacRh7jh8fHXHg0DrTyB6Fz2ebxGdQiCURmJGSHz0wFXJumP4dlS6FL7ASebqxDWHPkYGjXk9gOyNvjMPe9crKcRCdJ3Rz3nwHpFAdxnmPGH0ovE4q2FrRK2BRREOyzomCkAbMOrC1zawkDvgjU1f_ZE53z6Kn6IVPV7pyEe5Hrz_UVTaWNWx8RdrGSoUz3CS2UYyosrEu4w2z90A0wZx1RS33Sb8dEq11aymzQfzL6sbx1QbvsKT1Q5dO"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f542945325e2b4e006ae40762b6f087d1b254c06e3e7cd76a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f542945325e2b4e006ae40762b6f087d1b254c06e3e7cd76a",
+     "reasoningEncryptedContent": "gAAAAABq5AdjuYkB9itSxyCZSVV0bt7tXnhe8AhlJDX8QVUU5pqBnlP4qN3f7JGbzK1mcYHir-qdP5h-fmRRM6sSeFIH6JEQTdLxm4egX3kYFzCfJ_g1Xn66iYpWf2RegkTclHZfWfNJCGrvyl4BdJJxNAfoaQhUYf3Sa-9_2iOCGxIEVaVQnC4u5on9VXQ3-1FahYwfqVKSWADd9LPsyIzC66s1mkqwcOvfe9wLaWxxnlzBsNT18v4SllJI8I_WsxafGbSRpIGfAIfJ_FAgxp2HfL6BVNu8I_N9secf8bwnpzWGIypQg2yN0gduY9BrkbLA9j_cZCR8C6VV3PnwKdEKDh_w0XqAQnJW-s2nzu-gQLXm1I51ElzBhS2Z7iYuBGx2p74b68T7HclRcLd240incBswQJJ_DBxykN_Cz0j6DKTpFR2KTTYktavMvpXahECryOjk-JXjGXlfS3tPJekmK1yyjQGkf8EwjDMqrW8Zolpw-_T87VL5JuAPUV4sMVzxiRui291qeOEQ7fdTGxK8bSi_WK4J5QsDKQNJURlw-_if8WCrF6HqVXH3GXxNZYR-2RNDdTK4HdeedMKwoZPJgShHiI8pJF28gGIY0ghEPhuWhW7axQOo1JyIM8XrHBQObYCyQ8PdHhmgXzslFXfs8eiyqd1sl5e0AMiLywlilI8jvdJ1iKFgRb405mAwbjOGqXAJF6iVIGB4jMkFrxWhvLie6yWCV7XHPHQ3sMT02XRK-LnBYuNx7x9Q5ok3zspEhAwVRqt0a9DWoMIrXSThWR5M66XSvfOlZzuwHHE5DoFLAx-7CxRiWZXYUF4PEj771w3uT5seZOHo7jWtW_fs2KknnKsk7XPK4V9f83olUwkzXnp8v0_jAOKGSg4Eo5Xh7-RmjkMJrmODQHV17Yp7_Liawy5xNMxhZVYtPgT4yIaq1Srtt15YSpQGcogJ_p5pyw40PYrHf7Ii_JpbHuSBXhz6lCWfWZk9zkQ7XWrtaDjyI0v8SQjYMkkzlejYE5F1lQvf0syCa8YUaV3z-fhpdbApDYY24ajyGusrbxvK9GO-Rhaxf7lam-0JjP0fd1e9uimFZlTZscQSBKhVeK_HRfTvd6268Zj5-7-Y2jYcScuX7lhXgCssp2mcgyZuQ1r6ioZSe6B1RIzI_rIf1qE7e1P0uoY41jPKcuQvWPyZJCl9WbrxoyhK4qHjUvCQhNEKSXryN-owYzkhfQyK_ustFD3DMihFHddzMdqMNUe1GcyqD5Wo_PrjfuItpdB6DhXQ9f3uv5I2n6-lU9lk0_OiozBAxk980piZqxP_0uzuo2Xi1G-4Ewo0HWqmXomfthDmNw80XBcmGEJyl6MpPda6YA1_LLkMlSQ80B6B8_zmrAjPf_ttP7fCt963yxZkEnwSz_uVWbgNih0UdgL2FEdrKD1Db-BHfzZ4vELUNzYR18hazoBNi1NTMyEkahBjh3vaYBIvI8xn5sLZpzo7o8uOBvzRtrzkhlgpcuJAag_T-XRKOJZliWJcihnIGes11U2NR1pWbDMTCeSgrdRe4tCgfjMemKtnnYCtzv282BU8r3BjMOgSfOcJnn7GLJ1XPigcQcPPjLyfWsdSfoS0sqGQ6JyMCzBP9z40XAMrNahs_ZLhZn437f2JBdXw6LmmfP2xpeWeq0bXt8Qq6ETtNERESyki0SShrt7ieejHrje3fS9P_2fKszbShixDyikB4feHUh83elF7owtsYIuO8w_bw8XhtJINxzHe1ola2umwWwEtx8tuFMYNb0AxqxHFn_gPRxtPiicTz_M_jvIFFJJHeGGXfV_jhrSd10Bf5xKRmA2w2HXrmEE="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_v80ItuLl89bA4HeoN3BROVHU",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_v80ItuLl89bA4HeoN3BROVHU",
+   "delta": "{\"words\":\"decide proposed change from Word on Proposed changes\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_v80ItuLl89bA4HeoN3BROVHU"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_v80ItuLl89bA4HeoN3BROVHU",
+   "toolName": "app_help",
+   "input": "{\"words\":\"decide proposed change from Word on Proposed changes\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f542945325e2b4e006ae4076355ac87d186a90dbc59d39bc6"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4632,
+     "noCache": 3,
+     "cacheRead": 4255,
+     "cacheWrite": 374
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 28,
+     "reasoning": 32
+    },
+    "raw": {
+     "input_tokens": 4632,
+     "input_tokens_details": {
+      "cache_write_tokens": 374,
+      "cached_tokens": 4255
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 32
+     },
+     "total_tokens": 4692
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f542945325e2b4e006ae40762104087d18e69fe6984cc5a2c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

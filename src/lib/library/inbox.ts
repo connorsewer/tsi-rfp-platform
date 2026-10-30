@@ -570,7 +570,7 @@ export function decideCandidate(
     if (c.source === "shipped_answer") nowTheEntrys(db, source_id, r.item.content_item_id);
     return {
       ok: true,
-      message: `Saved as version ${r.version} of "${r.item.title}".${r.demoted ? " It's back in To review until someone approves these words." : ""}`,
+      message: `Saved as version ${r.version} of "${r.item.title}".${r.demoted ? " It is back in To review until someone approves these words." : ""}`,
       content_item_id: r.item.content_item_id,
       demoted: r.demoted,
     };
@@ -589,7 +589,7 @@ export function decideCandidate(
   });
   if (!r.ok) return r;
   if (c.source === "shipped_answer") nowTheEntrys(db, source_id, r.item.content_item_id);
-  return { ok: true, message: "Added to the library. It's unreviewed until its owner records trust.", content_item_id: r.item.content_item_id };
+  return { ok: true, message: "Added to the library. It is unreviewed until its owner records trust.", content_item_id: r.item.content_item_id };
 }
 
 /** A shipped piece a person took into an entry is now that entry's words, so its bid counts toward the entry's bids sent (D-152). */

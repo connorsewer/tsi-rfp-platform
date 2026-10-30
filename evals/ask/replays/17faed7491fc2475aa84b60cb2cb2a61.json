@@ -1,0 +1,79 @@
+{
+ "key": "17faed7491fc2475aa84b60cb2cb2a61",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0315e116617f1ceb006ae40dabe44487d1be60cdb7a1241bf0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0315e116617f1ceb006ae40dabe44487d1be60cdb7a1241bf0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0315e116617f1ceb006ae40dabe44487d1be60cdb7a1241bf0",
+   "delta": "On **Library**, set the filters you want. Then open **View** and choose **Save this view…**. As a writer, you save it for yourself and can return to it from the View menu. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0315e116617f1ceb006ae40dabe44487d1be60cdb7a1241bf0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0315e116617f1ceb006ae40dabe44487d1be60cdb7a1241bf0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14183,
+     "noCache": 3,
+     "cacheRead": 13972,
+     "cacheWrite": 208
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14183,
+     "input_tokens_details": {
+      "cache_write_tokens": 208,
+      "cached_tokens": 13972
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14234
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0315e116617f1ceb006ae40daadc6087d187da0e56de3b2c61",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

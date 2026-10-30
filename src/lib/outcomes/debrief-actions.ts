@@ -171,7 +171,7 @@ export const DEBRIEF_ACTIONS = {
     preview: (i): ActionPreview | ActionRefusal => {
       const n = i.notes.trim().length;
       if (n < NOTES_MIN) return nope("Paste the notice or the notes first.");
-      if (n > NOTES_MAX) return nope(`That's more than ${NOTES_MAX.toLocaleString("en-US")} characters. Paste the notice or the part of the notes about the result.`);
+      if (n > NOTES_MAX) return nope(`That is more than ${NOTES_MAX.toLocaleString("en-US")} characters. Paste the notice or the part of the notes about the result.`);
       return { says: "Read the pasted notes and fill in the outcome and debrief forms", shows: { characters: n }, versions: {} };
     },
     lasting: "The read runs a model, charged to you, and fills in the forms on Debrief; nothing is recorded until a person records it.",

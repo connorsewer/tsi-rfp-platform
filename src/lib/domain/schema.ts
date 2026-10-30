@@ -1185,6 +1185,40 @@ export const sme_questions = sqliteTable(
 );
 
 /**
+ * D-337. A file an expert sent, on their link or by email to a writer, and Signet's reading of it
+ * against that expert's open questions on one RFP. The reading is Signet's, never the expert's words:
+ * nothing here records an answer (only sending does, through `recordAnswer`). The file is kept under
+ * a generated name in the RFP's uploads folder, so backups and an RFP's delete take it with the rest.
+ */
+export const expert_file_reads = sqliteTable(
+  "expert_file_reads",
+  {
+    expert_file_read_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    sme_person_id: text().references(() => people.person_id),
+    /** As the sender named it, shown back to people only. Never a path. */
+    file_name: text().notNull(),
+    /** Relative to the app root, under a generated name. */
+    file_path: text().notNull(),
+    checksum: text().notNull(),
+    mime_type: text(),
+    uploaded_via: text({ enum: E.EXPERT_FILE_VIA }).notNull(),
+    /** The expert's person_id on a link; the writer's first.last. */
+    uploaded_by: text().notNull(),
+    uploaded_at: now().notNull(),
+    status: text({ enum: E.EXPERT_FILE_READ_STATUS }).notNull().default("reading"),
+    failure: text({ enum: E.EXPERT_FILE_FAILURE }),
+    /** One per question read against, in the order asked. Quotes are the file's own words, checked against its text. */
+    // D-337b1: `typed` is what the person typed with the send, kept as typed so a page never re-parses the recorded reply.
+    results: json<Array<{ sme_question_id: string; answered: boolean; answer: string | null; quotes: Array<{ text: string; page: number | null; file_name?: string }>; typed?: string }>>(),
+    ai_run_id: text(),
+    /** When the expert sent it as their reply, or a writer recorded it. */
+    sent_at: text(),
+  },
+  (t) => [index("expert_file_reads_rfp_idx").on(t.rfp_id, t.uploaded_at)],
+);
+
+/**
  * D-116. Sentence-check pairs a person labels in Settings › System: a sentence
  * of a drafted answer and the passage the check reads it against. Sampled from the app's own
  * drafts; `shown` is what the check read then, kept only to spread the sample and never shown to

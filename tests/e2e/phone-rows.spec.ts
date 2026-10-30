@@ -104,15 +104,19 @@ test("from 1280 down to 800 the RFP header stays two rows and Export has one hom
     expect(chip.y, `the deadline is under the name at ${width}`).toBeGreaterThanOrEqual(name.y + name.height - 1);
     const facts = header.locator("[data-rfp-facts]");
     expect((await facts.boundingBox())!.y, `tier sits on the deadline's row at ${width}`).toBeLessThan(chip.y + chip.height);
-    // Export is either in the header or in More, never both and never neither.
-    const inline = await header.locator("[data-export]").isVisible();
+    // Export is either in the header or in More, never both and never neither. The header folds after
+    // it measures the new width, so the check is asked again until that has settled.
     const more = header.getByRole("button", { name: "More for this RFP" });
-    await more.click();
     const menu = page.getByRole("menu");
-    const folded = await menu.getByText("Export", { exact: true }).isVisible();
-    await page.keyboard.press("Escape");
-    await expect(menu).toBeHidden();
-    expect(inline !== folded, `Export shows once at ${width} (inline ${inline}, in More ${folded})`).toBe(true);
+    const homes = async () => {
+      const inline = await header.locator("[data-export]").isVisible();
+      await more.click();
+      const folded = await menu.getByText("Export", { exact: true }).isVisible();
+      await page.keyboard.press("Escape");
+      await expect(menu).toBeHidden();
+      return `inline ${inline}, in More ${folded}`;
+    };
+    await expect.poll(homes, { message: `Export shows once at ${width}`, timeout: 5_000 }).toMatch(/^inline (true, in More false|false, in More true)$/);
   }
   await context.close();
 });

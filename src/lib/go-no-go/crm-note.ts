@@ -43,7 +43,7 @@ function goNoGoNoteTargets(db: Db, rfp_id: string, env: Record<string, string | 
     .from(rfp_opportunities)
     .where(eq(rfp_opportunities.rfp_id, rfp_id))
     .get();
-  if (!rfp) return { ok: false, message: "There's no RFP with that id." };
+  if (!rfp) return { ok: false, message: "There is no RFP with that id." };
   if (isClosed(rfp.state)) return { ok: false, message: "This RFP is closed, so nothing more goes to its CRM record." };
   const blocked = crmCreateBlocked(db, env);
   if (blocked) return { ok: false, message: blocked.replace("nothing is added to it", "no note is added") };

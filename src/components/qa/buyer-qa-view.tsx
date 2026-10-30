@@ -272,7 +272,7 @@ function AddendumAnswerRow({ rfpId, a, acts }: { rfpId: string; a: OpenAddendumA
       <form className="flex flex-col gap-2" onKeyDown={(e) => (e.key === "Escape" ? setEditing(false) : submitOnModEnter(e))} action={(fd) => record.run(fd, setError)}>
         <input type="hidden" name="key" value={a.key} />
         {editing ? (
-          <Textarea name="answer" aria-label="The buyer's answer, as you'll record it" defaultValue={a.answer} autoFocus className="min-h-20" />
+          <Textarea name="answer" aria-label="The buyer's answer, as you will record it" defaultValue={a.answer} autoFocus className="min-h-20" />
         ) : (
           <blockquote className="border-l-2 border-border pl-3 font-reading text-reading text-pretty whitespace-pre-line">{a.answer}</blockquote>
         )}

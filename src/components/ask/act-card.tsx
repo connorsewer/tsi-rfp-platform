@@ -336,7 +336,7 @@ export const fieldsFor = (person: readonly CardPersonField[], values: PersonValu
 function LinkList({ links }: { links: PressedLinks }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-table text-pretty">Copy each link and send it yourself. They&rsquo;re shown once.</p>
+      <p className="text-table text-pretty">Copy each link and send it yourself. They are shown once.</p>
       <ul className="flex flex-col gap-1.5">
         {links.map((l) => (
           <li key={l.path} className="flex items-center gap-2">

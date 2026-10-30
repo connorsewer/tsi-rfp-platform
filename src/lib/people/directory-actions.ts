@@ -158,7 +158,7 @@ export const DIRECTORY_ACTIONS = {
     person: [],
     preview: (i, { db }): Preview => {
       const packet = packetsToSend(db).find((p) => p.owner_id === i.owner_id);
-      if (!packet) return nope("Nothing of theirs is due for a recheck, or it's already out on a link.");
+      if (!packet) return nope("Nothing of theirs is due for a recheck, or it is already out on a link.");
       return { says: `Make a recheck link for ${packet.owner_name} over ${packet.items.length} ${packet.items.length === 1 ? "entry" : "entries"}`, versions: { [`recheck:${packet.owner_id}`]: digest(packet.items.map((x) => x.content_item_id)) } };
     },
     run: async (i, { db, principal }): Promise<Said & { path?: string; emailed_to?: string | null }> => {

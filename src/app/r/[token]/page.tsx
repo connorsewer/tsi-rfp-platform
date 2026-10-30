@@ -29,7 +29,10 @@ export const metadata: Metadata = { title: "Review request · TSI", description:
 export default async function ReviewLinkPage({ params, searchParams }: PageProps<"/r/[token]">) {
   await showViewerTimes();
   const { token } = await params;
-  const { entry, doc } = await searchParams;
+  const { entry, doc, file: fileParam, rfp: rfpParam } = await searchParams;
+  // D-337: the file an expert sent on this page, and on a person's page the RFP card it was sent from.
+  const file = typeof fileParam === "string" ? fileParam : null;
+  const rfp = typeof rfpParam === "string" ? rfpParam : null;
   const db = getDb();
   // D-341: a browser signed in to Signet as someone else sees the page without its answer boxes.
   const locked = await linkLocked(db, token);
@@ -49,15 +52,15 @@ export default async function ReviewLinkPage({ params, searchParams }: PageProps
     </>
   );
   const link = resolveReviewLink(db, token);
-  if (link.state !== "unknown") return withBanner(<ReviewEntry db={db} token={token} link={link} locked={locked?.text} />);
+  if (link.state !== "unknown") return withBanner(<ReviewEntry db={db} token={token} link={link} file={file} locked={locked?.text} />);
 
   // D-212: an expert's one link for an RFP lists everything routed to them on it.
   const desk = deskByToken(db, token);
-  if (desk) return withBanner(<ExpertLinkPage db={db} desk={desk} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} locked={locked?.text} />);
+  if (desk) return withBanner(<ExpertLinkPage db={db} desk={desk} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} file={file} locked={locked?.text} />);
 
   // D-273: an expert's one link across RFPs lists everything routed to them, RFP by RFP.
   const page = pageByToken(db, token);
-  if (page) return withBanner(<ExpertPageLink db={db} page={page} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} locked={locked?.text} />);
+  if (page) return withBanner(<ExpertPageLink db={db} page={page} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} file={file} rfp={rfp} locked={locked?.text} />);
 
   const entries = packetEntries(db, token);
   if (!entries.length) {

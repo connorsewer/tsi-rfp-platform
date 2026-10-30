@@ -209,7 +209,7 @@ describe("sme_question_draft (S2d-3)", () => {
     db.update(S.people).set({ away_until: "2099-10-14" }).where(eq(S.people.person_id, "p-neil")).run();
     const { asAsk } = turnOf(db, rfp_id, [{ person_id: "p-neil" }]);
     const r = await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", to: "p-neil" }, { db, gateway });
-    expect(r).toMatchObject({ ok: false, code: "not_allowed", message: "No question was drafted to Neil Brooks: they're away through Oct 14. Maria Lopez covers pricing. Pick Maria Lopez with @ instead." });
+    expect(r).toMatchObject({ ok: false, code: "not_allowed", message: "No question was drafted to Neil Brooks: they are away through Oct 14. Maria Lopez covers pricing. Pick Maria Lopez with @ instead." });
     // Away through a day gone by is back.
     db.update(S.people).set({ away_until: "2000-01-01" }).where(eq(S.people.person_id, "p-neil")).run();
     expect(await runAction(DRAFT, asAsk, { rfp_id, requirement_id, open_question: "Which rate card?", to: "p-neil" }, { db, gateway })).toMatchObject({ ok: true });
@@ -344,9 +344,9 @@ describe("an expert question's due date, link and answer", () => {
     expect(await DUE.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db, principal: asAsk })).toMatchObject({ says: "Make the expert question to Neil Brooks about 4.2 due Mar 15" });
     expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db })).toMatchObject({ ok: true });
     // The same day again changes nothing and says so, as the page always has; a card for it is refused.
-    expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db })).toEqual({ ok: true, message: "That's already the due date." });
+    expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db })).toEqual({ ok: true, message: "That is already the due date." });
     expect(eventsOf(s.db, "sme_question.due_changed")).toHaveLength(1);
-    expect(await DUE.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "That's already the due date." });
+    expect(await DUE.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-15" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "That is already the due date." });
     expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2020-01-01" }, { db: s.db })).toMatchObject({ ok: false, message: "Pick today or a later day." });
     s.db.update(S.sme_questions).set({ status: "answered", answer_text: "Rate card B." }).run();
     expect(await runAction(DUE, asAsk, { rfp_id: s.rfp_id, sme_question_id: s.id, due: "2027-03-20" }, { db: s.db })).toMatchObject({ ok: false });
@@ -395,7 +395,7 @@ describe("an expert question's due date, link and answer", () => {
     expect(await EXPERT.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: "p-wyn" }, { db: s.db, principal: asAsk })).toMatchObject({
       says: "Pass the expert question on pricing about 4.2 to Wyn Okafor. Their earlier link for it stops working",
     });
-    expect(await EXPERT.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: "p-neil" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "They're already the one asked." });
+    expect(await EXPERT.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: "p-neil" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "They are already the one asked." });
     expect(await runAction(EXPERT, atButton, { rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: "p-wyn" }, { db: s.db })).toMatchObject({ ok: true, message: "Passed on. The earlier link stopped working, so make a new one for them." });
     expect(questions(s.db)[0].sme_person_id).toBe("p-wyn");
     expect(s.db.select().from(S.review_requests).get()!.status).toBe("revoked");

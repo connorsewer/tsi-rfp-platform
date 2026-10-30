@@ -7,7 +7,7 @@ import type { RouteShare } from "@/app/intake/actions";
 import { firstName } from "@/lib/text/first-name";
 import { RouteAgain } from "./route-share";
 
-const SAYS = { pursue: "says pursue", pass: "says pass", not_mine: "says it's not theirs" } as const;
+const SAYS = { pursue: "says pursue", pass: "says pass", not_mine: "says it is not theirs" } as const;
 
 /**
  * D-176. Where a routed item stands with the person it went to, in one or two lines, and the way

@@ -327,7 +327,7 @@ export const INTAKE_ACTIONS = {
       solicitation_number: optional("The buyer's solicitation number"),
       rfx_type: optional("The RFP type"),
       due: z.string().nullish().describe("The due day, as YYYY-MM-DD, or null when nobody knows yet."),
-      reason: optional("Why it's worth pursuing"),
+      reason: optional("Why it is worth pursuing"),
     }),
     refresh: everywhere,
     preview: (i, { db }): Preview => {

@@ -1017,7 +1017,7 @@ function Detail({
             // Read again cut the file differently and kept this row because someone worked on it (Code, #727).
             <p className="max-w-measure border-l-2 border-gov-unverified-border pl-3 text-table text-pretty">
               <b className="font-semibold text-gov-unverified">Check its words against the file.</b> The RFP was read again and cut differently, so these words no longer match a passage on its page.{" "}
-              {edit ? "If they run two things together, use Split; if they're half of one, use Join." : "A writer can split or join it."}
+              {edit ? "If they run two things together, use Split; if they are half of one, use Join." : "A writer can split or join it."}
             </p>
           )}
           {row.reads_differ && (

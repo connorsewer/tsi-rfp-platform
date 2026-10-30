@@ -1,0 +1,73 @@
+{
+ "key": "11ac2b72a2cc21ed81275974e7029b78",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cab67d0a41a9846006ae40eb59e7487d1b2df45457074ebd5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cab67d0a41a9846006ae40eb59e7487d1b2df45457074ebd5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cab67d0a41a9846006ae40eb59e7487d1b2df45457074ebd5",
+   "delta": "The decision package is not written yet. [[/rfps/⟨id:1⟩/decision]] Press the card to start it. Once it is ready, you can record the decision to pursue and enter your rationale on Decision. The decision has not been recorded."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cab67d0a41a9846006ae40eb59e7487d1b2df45457074ebd5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cab67d0a41a9846006ae40eb59e7487d1b2df45457074ebd5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7571,
+     "noCache": 3,
+     "cacheRead": 7346,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7571,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cached_tokens": 7346
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7649
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cab67d0a41a9846006ae40eb4629087d18ac2b023a1f32bf4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

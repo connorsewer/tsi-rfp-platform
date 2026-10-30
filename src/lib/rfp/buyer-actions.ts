@@ -128,7 +128,7 @@ export const BUYER_ACTIONS = {
     undo: "reversed",
     input: z.object({
       rfp_id,
-      requirement_id: z.string().min(1).nullish().describe("The RFP question it's about, from the Requirements or Draft page, or null for the RFP as a whole."),
+      requirement_id: z.string().min(1).nullish().describe("The RFP question it is about, from the Requirements or Draft page, or null for the RFP as a whole."),
       question: question.describe("The question for the buyer, in the person's words."),
     }),
     preview: (i, { db }) => addPreview(db, i),

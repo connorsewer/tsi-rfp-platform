@@ -639,7 +639,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           objectLabel: `${short} · ${state.reason ?? "no reason given"}`,
           dueAt: blockerDue,
           dueLabel: null,
-          evidenceSummary: `${by} sent ${name} back${state.reason ? `: “${state.reason}”` : ""}. Mark it ready again when it's done.`,
+          evidenceSummary: `${by} sent ${name} back${state.reason ? `: “${state.reason}”` : ""}. Mark it ready again when it is done.`,
           href: `${root}/drafting/document#section-${section.section_id}`,
           stage: "Draft › Document",
           formKind: "link",
@@ -1395,7 +1395,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       // after the sync asked, or the bid's own deadline if that comes first.
       dueAt: matchDue(m.suggested_at, rfp.submission_deadline, m.crm_due),
       dueLabel: null,
-      evidenceSummary: "Someone added this bid to the CRM under another name. Until a person says whether it's the same RFP, the CRM sync holds it back rather than adding a second copy.",
+      evidenceSummary: "Someone added this bid to the CRM under another name. Until a person says whether it is the same RFP, the CRM sync holds it back rather than adding a second copy.",
       // The RFP page asks the same question, in a line under its header.
       href: `/rfps/${rfp.rfp_id}#crm-match`,
       stage: "RFP",
@@ -1996,7 +1996,7 @@ function documentActs(db: Db, rfp_id: string, at: { base: { rfpId: string; rfpNa
         dueAt: done ? null : d.due_at,
         dueLabel: null,
         evidenceSummary: done
-          ? `${who} said they're done with ${d.document.title}${d.open ? `, with ${d.open} left unanswered` : ""}. Read the answers, then close the review on Requirements.`
+          ? `${who} said they are done with ${d.document.title}${d.open ? `, with ${d.open} left unanswered` : ""}. Read the answers, then close the review on Requirements.`
           : `${d.document.title} is on ${who}'s link: ${d.answered} of ${d.total} answered${d.due_at ? `, due ${shortDate(d.due_at)}` : ""}.`,
         href: `${at.root}/requirements`,
         stage: "Requirements › Sent to experts",

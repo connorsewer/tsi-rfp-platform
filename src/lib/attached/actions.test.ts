@@ -187,7 +187,7 @@ describe("adding attached files to an RFP's Files and checks (package_add_files)
     expect(db.select().from(package_items).all()).toEqual([]);
 
     const ran = await runAction(PACKAGE, WENDY, { rfp_id, file_ids, note: "Addendum 2" }, { db, gateway });
-    expect(ran).toMatchObject({ ok: true, message: "Added 2 files. The inventory is running again so they're typed.", package_item_ids: [expect.any(String), expect.any(String)] });
+    expect(ran).toMatchObject({ ok: true, message: "Added 2 files. The inventory is running again so they are typed.", package_item_ids: [expect.any(String), expect.any(String)] });
     expect(db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all().map((p) => p.original_filename)).toEqual(["Addendum 2 - revised pricing form.docx", "Q&A answers round 2.txt"]);
     expect(temp.chain).toEqual([[db, gateway, rfp_id, "files_added"]]);
   });

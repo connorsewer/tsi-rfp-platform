@@ -58,7 +58,7 @@ export function duplicateCandidates(db: Db, rfp_id: string): DuplicateCandidate[
 export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: string; actor_id: string; keep_rfp_id?: string }): CloseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const kind = input.reason as CloseReason;
-  if (!(kind in CLOSE_REASONS)) return { ok: false, message: "Pick why it's closing." };
+  if (!(kind in CLOSE_REASONS)) return { ok: false, message: "Pick why it is closing." };
   const note = input.note.trim();
   if (!note && kind !== "duplicate") return { ok: false, message: "Add a line on why, for the record." };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();

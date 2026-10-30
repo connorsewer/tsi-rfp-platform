@@ -20,7 +20,8 @@ import { people, requirements, review_requests, rfp_opportunities, sme_questions
 import { makeExpertRequest } from "@/lib/review/expert-desk";
 import { entryRef } from "@/lib/review/review-links";
 import { SESSION_COOKIE } from "@/lib/shell/actor";
-import { recordExpertAnswerAction, replyOnLinkAction, saveDocumentAnswerAction } from "./actions";
+import { recordExpertAnswerAction, replyOnLinkAction, saveDocumentAnswerAction, sendFileAction, sendGateFilesAction } from "./actions";
+import { POST as upload } from "./upload/route";
 
 describe("acts through a link (D-341)", () => {
   it("refuses a Signet person the link does not name, and records nothing", async () => {
@@ -45,6 +46,11 @@ describe("acts through a link (D-341)", () => {
     expect(await recordExpertAnswerAction(entry, "AES-256.")).toEqual({ ok: false, message: sentence });
     expect(await replyOnLinkAction(entry, "t", "Hello")).toEqual({ ok: false, message: sentence });
     expect(await saveDocumentAnswerAction(made.token, "d", q.sme_question_id, "AES-256.")).toEqual({ ok: false, message: sentence });
+    expect(await sendFileAction(entry, rfp.rfp_id, ["f"], {})).toEqual({ ok: false, message: sentence });
+    expect(await sendGateFilesAction(entry, ["f"], "", "meets")).toEqual({ ok: false, message: sentence });
+    const sent = await upload(new Request(`http://x/r/${entry}/upload`, { method: "POST", headers: { "content-length": "10" }, body: "0123456789" }), { params: Promise.resolve({ token: entry }) });
+    expect(sent.status).toBe(403);
+    expect(await sent.json()).toEqual({ ok: false, message: sentence });
     expect(db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, q.sme_question_id)).get()!.answer_text).toBeNull();
 
     // Signed out, the same act goes through as Mike.

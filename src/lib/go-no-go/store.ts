@@ -33,7 +33,7 @@ export type MakeResult = { ok: true; version: GoNoGoVersion } | { ok: false; mes
 
 /** Freezes the summary as the records stand now. Refresh is the same act again: earlier versions stay. */
 export function makeGoNoGo(db: Db, input: { rfp_id: string; actor_id: string; correlation_id?: string; now?: Date }): MakeResult {
-  if (!canMakeGoNoGo(db, input.rfp_id)) return { ok: false, message: "There's nothing to summarize yet. The summary opens once the decision package is made or a decision is recorded." };
+  if (!canMakeGoNoGo(db, input.rfp_id)) return { ok: false, message: "There is nothing to summarize yet. The summary opens once the decision package is made or a decision is recorded." };
   const summary = goNoGoSummary(db, input.rfp_id, input.now);
   const hash = summaryHash(summary);
   const row = recordEvent(db, {

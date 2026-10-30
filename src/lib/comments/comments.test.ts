@@ -99,7 +99,7 @@ describe("a thread", () => {
     const { comment_id: thread_id } = start();
     resolveThread(db, neil, { rfp_id, thread_id });
     expect(reopenThread(db, nikki, { rfp_id, thread_id })).toMatchObject({ ok: true });
-    expect(reopenThread(db, nikki, { rfp_id, thread_id })).toMatchObject({ ok: false, message: "It's open already." });
+    expect(reopenThread(db, nikki, { rfp_id, thread_id })).toMatchObject({ ok: false, message: "It is open already." });
     expect(events("comment.resolved")).toHaveLength(1);
     expect(events("comment.reopened")).toHaveLength(1);
   });

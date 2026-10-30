@@ -93,7 +93,7 @@ export function storeAskFile(db: Db, actor_id: string, file: { name: string; byt
   if (size > ASK_FILE_LIMITS.bytes) return { ok: false, status: 413, message: `That file is ${formatBytes(size)}. Ask takes files up to ${UPLOAD_LIMIT_MB} MB.` };
   const day = attachedToday(db, actor_id, now);
   if (day.files + 1 > ASK_FILE_LIMITS.day_files || day.bytes + size > ASK_FILE_LIMITS.day_bytes)
-    return { ok: false, status: 429, message: "That's as many files as Ask takes from one person in a day. Add more on the Library or the RFP's Files and checks page." };
+    return { ok: false, status: 429, message: "That is as many files as Ask takes from one person in a day. Add more on the Library or the RFP's Files and checks page." };
   const ext = storedExt(name);
   try {
     if (ext === ".docx" || ext === ".pptx") checkZip(file.bytes, DOCX_LIMITS, "This file");

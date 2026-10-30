@@ -66,7 +66,7 @@ export function ShareSummary({ people, sequence, share }: { people: Array<{ id: 
           </Button>
         </div>
         <p role="status" className="text-meta text-pretty text-muted-foreground">
-          Nothing was sent: paste it into an email or Teams. It opens this version of the summary and nothing else, even after a newer one is made, with no account, and stops working on {formatDateTime(result.expires_at ?? null, zone)}. This is the only time it&rsquo;s shown.
+          Nothing was sent: paste it into an email or Teams. It opens this version of the summary and nothing else, even after a newer one is made, with no account, and stops working on {formatDateTime(result.expires_at ?? null, zone)}. This is the only time it is shown.
         </p>
         <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => (setResult(null), setPerson(""), setCopied(false))}>
           Share with someone else

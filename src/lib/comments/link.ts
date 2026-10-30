@@ -99,7 +99,7 @@ export function replyOnLink(db: Db, input: { token: string; thread_id: string; b
     )
     .get();
   if (!root) return { ok: false, message: "That comment is not on this link." };
-  if (root.state !== "open") return { ok: false, message: "Someone at TSI resolved that comment, so it's closed." };
+  if (root.state !== "open") return { ok: false, message: "Someone at TSI resolved that comment, so it is closed." };
 
   const reviewer = db.select({ id: people.person_id, name: people.name }).from(people).where(eq(people.person_id, request.reviewer_person_id)).get();
   if (!reviewer) return { ok: false, message: "This link does not match an open request. Ask the person who sent it." };
@@ -115,7 +115,7 @@ export function replyOnLink(db: Db, input: { token: string; thread_id: string; b
       ),
     )
     .get()?.n ?? 0;
-  if (sent >= LINK_REPLY_MAX) return { ok: false, message: "That's as many replies as one link takes. Ask the person who sent it to carry on with you." };
+  if (sent >= LINK_REPLY_MAX) return { ok: false, message: "That is as many replies as one link takes. Ask the person who sent it to carry on with you." };
 
   const label = labelOf(db, q.rfp_id, q.requirement_id);
   const comment_id = crypto.randomUUID();
@@ -152,6 +152,6 @@ export function replyOnLink(db: Db, input: { token: string; thread_id: string; b
     });
   });
   const landed = db.select({ id: answer_comments.comment_id }).from(answer_comments).where(eq(answer_comments.comment_id, comment_id)).get();
-  if (!landed) return { ok: false, message: "Someone at TSI resolved that comment, so it's closed." };
+  if (!landed) return { ok: false, message: "Someone at TSI resolved that comment, so it is closed." };
   return { ok: true, message: `Thanks, ${firstName(reviewer.name)}. Your reply is on the comment.` };
 }

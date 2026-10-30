@@ -198,7 +198,7 @@ export function decideEditProposal(
   if (!r.ok) return r;
   return {
     ok: true,
-    message: `Saved as version ${r.version} of "${r.item.title}".${r.demoted ? " It's back in To review until someone approves these words." : ""}`,
+    message: `Saved as version ${r.version} of "${r.item.title}".${r.demoted ? " It is back in To review until someone approves these words." : ""}`,
     demoted: r.demoted,
     content_item_id: r.item.content_item_id,
   };

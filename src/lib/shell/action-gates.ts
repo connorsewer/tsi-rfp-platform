@@ -117,6 +117,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     replyOnLinkAction: [],
     saveDocumentAnswerAction: [],
     finishDocumentAction: [],
+    sendFileAction: [],
+    sendGateFilesAction: [],
   },
   "app/rfps/[rfp_id]/chain-actions.ts": {
     dismissStepAction: ["writer"],
@@ -492,6 +494,8 @@ export const OPEN: Record<string, string> = {
   "app/r/[token]/actions.ts replyOnLinkAction": "authenticated by the review link's token, and scoped to the open threads on its own question (D-046, D-204)",
   "app/r/[token]/actions.ts saveDocumentAnswerAction": "authenticated by the expert link's token, and scoped to the items of a document sent to that person (D-212, D-270)",
   "app/r/[token]/actions.ts finishDocumentAction": "authenticated by the expert link's token, and scoped to a document sent to that person (D-212, D-270)",
+  "app/r/[token]/actions.ts sendFileAction": "authenticated by the expert link's token, and scoped to a file that person sent on it (D-337)",
+  "app/r/[token]/actions.ts sendGateFilesAction": "authenticated by the gate question's own link token, and scoped to files that person sent on it, kept and never read (D-337b1)",
   "app/settings/zone-actions.ts saveMyZoneAction": "a person's own time zone, for them alone (D-164)",
 };
 

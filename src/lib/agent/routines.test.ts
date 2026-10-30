@@ -459,7 +459,7 @@ describe("delivery (D-103)", () => {
     const second = recorder(204);
     expect(await deliverDue(db, new Date(), second.post, env)).toEqual({ sent: 0, failed: 1 });
     expect(second.calls).toHaveLength(0);
-    expect(db.select().from(S.agent_hooks).get()).toMatchObject({ disabled_reason: "Turned off: its secret can't be read", last_status: expect.stringMatching(/SECRETS_KEY is not set/) });
+    expect(db.select().from(S.agent_hooks).get()).toMatchObject({ disabled_reason: "Turned off: its secret cannot be read", last_status: expect.stringMatching(/SECRETS_KEY is not set/) });
   });
 
   it("signs with a secret the first version sealed, then seals it again for its own address", async () => {

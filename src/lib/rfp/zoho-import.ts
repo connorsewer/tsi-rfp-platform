@@ -533,12 +533,12 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     seen.add(record.record_id);
     // D-296: a record deleted here while the CRM called it future comes in once the CRM says it's live.
     if (deleted.has(record.record_id)) {
-      if (isFutureRfp(row)) return { ...skip("Its RFP was deleted in the app. It's marked as a future RFP in the CRM, so it comes in once the CRM says it's live"), future: true, hold_future: !held.has(record.record_id) };
+      if (isFutureRfp(row)) return { ...skip("Its RFP was deleted in the app. It is marked as a future RFP in the CRM, so it comes in once the CRM says it is live"), future: true, hold_future: !held.has(record.record_id) };
       if (!held.has(record.record_id)) return skip("Its RFP was deleted in the app");
     }
     // D-266: a future RFP never adds one, nor links to one started here. One already in the app
     // (synced before the field was set) carries on as before: nothing closes or hides it.
-    if (isFutureRfp(row) && !byZoho.has(record.record_id)) return { ...skip("Marked as a future RFP in the CRM. It comes in once the CRM says it's live"), future: true };
+    if (isFutureRfp(row) && !byZoho.has(record.record_id)) return { ...skip("Marked as a future RFP in the CRM. It comes in once the CRM says it is live"), future: true };
     const placement = placeZohoRecord(record);
     if (!placement) return skip(`The CRM status "${record.status}" is not one this import knows`);
 
@@ -582,7 +582,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
       return {
         ...base,
         action: "skip",
-        note: `Looks like "${maybe_same.rfp_name}", started in the app. Waits for a person to say whether it's the same RFP`,
+        note: `Looks like "${maybe_same.rfp_name}", started in the app. Waits for a person to say whether it is the same RFP`,
         placement,
         rfp_id: null,
         app_owned: false,
@@ -686,7 +686,7 @@ export function applyZohoImport(
           event_type: "crm.future_held",
           actor_type: opts.actor_type ?? "user",
           actor_id,
-          reason: `"${row.name}" was deleted here and the CRM marks it as a future RFP: it comes in once the CRM says it's live`,
+          reason: `"${row.name}" was deleted here and the CRM marks it as a future RFP: it comes in once the CRM says it is live`,
           related_object_type: "crm_record",
           related_object_id: row.record_id,
           metadata: { zoho_record_id: row.record_id, crm_name: row.name, crm_issuer: row.issuer },
@@ -834,7 +834,7 @@ function closeDuplicate(db: Db, dup_id: string, kept_id: string, actor_id: strin
     actor_id,
     previous_state: dup.lifecycle_state,
     new_state: "cancelled_closed",
-    reason: "It's a duplicate: the CRM record belongs to the RFP worked in the app",
+    reason: "It is a duplicate: the CRM record belongs to the RFP worked in the app",
     metadata: { via: "zoho_import", close_reason: "duplicate", duplicate_of: kept_id },
   });
 }

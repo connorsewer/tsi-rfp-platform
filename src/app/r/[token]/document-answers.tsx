@@ -131,7 +131,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
 
   const doneButton = !readOnly && (
     <Button type="button" className="min-h-11 w-fit sm:min-h-9" onClick={() => (openIds.length ? setFinishing(true) : finish())} disabled={pendingFinish}>
-      I&rsquo;m done, tell {sender}
+      I am done, tell {sender}
     </Button>
   );
 
@@ -375,7 +375,7 @@ function ItemCard({
                 </>
               )}
             </label>
-            <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={verdict === "cannot" ? "Say in a line why, and it saves." : "What we'd attach to show it, if anything."} rows={2} aria-invalid={state === "failed" || undefined} />
+            <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={verdict === "cannot" ? "Say in a line why, and it saves." : "What we would attach to show it, if anything."} rows={2} aria-invalid={state === "failed" || undefined} />
           </>
         )}
         {state === "failed" && <FormError inline>Not saved. {failure ?? "Try again."}</FormError>}

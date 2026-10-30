@@ -258,7 +258,7 @@ export function recordReview(
   if (link.superseded) return { ok: false, message: `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
 
   if (link.request.target_type === "intake_event") return { ok: false, message: "This link asks whether to pursue an opportunity. Answer it on its page." };
-  if (link.request.target_type === "go_no_go_summary") return { ok: false, message: "This link shares a summary to read. There's nothing to record on it." };
+  if (link.request.target_type === "go_no_go_summary") return { ok: false, message: "This link shares a summary to read. There is nothing to record on it." };
   const action = input.action as ReviewerAction;
   if (!REVIEWER_ACTION.includes(action)) return { ok: false, message: "Choose one of the six actions." };
   const reason = input.reason?.trim() ?? "";
@@ -337,9 +337,11 @@ export function recordReview(
 /**
  * The expert answers the drafted question through the link, in their own words. The
  * answer lands on the expert question under their name, exactly as a pasted reply would, and the
- * link is spent. Nothing is approved and no model runs on a public link.
+ * link is spent. Nothing is approved, and the reply records no model's words. D-337: one model call
+ * may run for a link, to read a file the expert sent (charged to who asked, ten a day); its reading
+ * is shown as Signet's, and `expert_file_read_ids` name the files on the event (D-337b1: up to five).
  */
-export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; verdict?: Verdict | null; now?: Date }): RecordResult {
+export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; verdict?: Verdict | null; expert_file_read_ids?: readonly string[]; now?: Date }): RecordResult {
   const now = input.now ?? new Date();
   const link = resolveReviewLink(db, input.token, now);
   if (link.state === "unknown" || link.request?.target_type !== "sme_question") return { ok: false, message: "This link does not match an open question. Ask the person who sent it." };
@@ -355,10 +357,10 @@ export function recordExpertAnswer(db: Db, input: { token: string; answer_text: 
   const text = input.answer_text.trim() || (verdict === "meets" ? MEETS_WORDS : "");
   if (!text) return { ok: false, message: "Write your answer first." };
 
-  return db.transaction(() => recordOnce(db, request, text, question && verdict ? { question, verdict } : null, now));
+  return db.transaction(() => recordOnce(db, request, text, question && verdict ? { question, verdict } : null, now, input.expert_file_read_ids));
 }
 
-function recordOnce(db: Db, request: typeof review_requests.$inferSelect, text: string, verdict: { question: typeof sme_questions.$inferSelect; verdict: Verdict } | null, now: Date): RecordResult {
+function recordOnce(db: Db, request: typeof review_requests.$inferSelect, text: string, verdict: { question: typeof sme_questions.$inferSelect; verdict: Verdict } | null, now: Date, files?: readonly string[]): RecordResult {
   const answered = recordAnswer(db, { sme_question_id: request.target_id, answer_text: text, actor_id: request.reviewer_person_id });
   if (!answered.ok) return { ok: false, message: answered.error };
   const done = db
@@ -369,7 +371,7 @@ function recordOnce(db: Db, request: typeof review_requests.$inferSelect, text: 
     .get();
   if (!done) return { ok: false, message: "Your answer is already recorded." };
   if (verdict) recordVerdict(db, { question: verdict.question, verdict: verdict.verdict, person_id: request.reviewer_person_id, now });
-  event(db, done, "review_request.recorded", request.reviewer_person_id, "open", null, { via: "review_link", answered_question: true, characters: text.length });
+  event(db, done, "review_request.recorded", request.reviewer_person_id, "open", null, { via: "review_link", answered_question: true, characters: text.length, ...(files?.length ? { expert_file_read_ids: [...files] } : {}) });
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, request.reviewer_person_id)).get()?.name ?? "you";
   const first = firstName(name);
   return { ok: true, request: done, message: `Thanks, ${first}. Your answer is recorded.` };
