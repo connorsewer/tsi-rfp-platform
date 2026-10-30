@@ -21,6 +21,7 @@ import { confirmList } from "./list-confirm";
 import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, undoPlacesRead } from "./destinations";
 import { ANSWER_DESTINATION, HEADING_PRINT } from "@/lib/domain/enums";
 import { PRINT_WORDS, setHeadingPrint } from "./heading-print";
+import { setQuestionPrint } from "./question-print";
 import { confirmWords } from "./text-check";
 import * as P from "./requirement-previews";
 
@@ -188,6 +189,26 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => setHeadingPrint(db, principal, i),
   }),
 
+  /** D-342: whether a question's words print above its answer in the Word response. */
+  requirement_question_print_set: defineAction({
+    name: "requirement_question_print_set",
+    title: "Include or leave out a question's words",
+    describe: "Sets whether one question's words and number are included above its answer in the Word response, or only its answer is, in its place under its heading.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_id: z.string().min(1).describe("The question's id, from the RFP's Requirements page."),
+      print: z.boolean().describe("True includes the question's words above its answer (the usual); false leaves them out, and writers still see them in Signet."),
+    }),
+    preview: (i, { db }) => P.questionPrintPreview(db, i),
+    rfp: onRfp,
+    // Its card lands on Requirements, where the question's row is; the RFP's layout refreshes Draft and Writing too.
+    refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}`],
+    run: (i, { db, principal }): Said => setQuestionPrint(db, principal, i),
+  }),
+
   /** D-243: a person's word that the suggested places stand, for the rows picked (a heading takes its section) or every row. */
   destinations_confirm: defineAction({
     name: "destinations_confirm",
@@ -352,7 +373,12 @@ export const REQUIREMENT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "reversed",
-    input: z.object({ rfp_id, ...fields, after: z.string().nullish().describe("The id of the row to add it under, from the RFP's Requirements page, or null to place it by its number or at the end.") }),
+    input: z.object({
+      rfp_id,
+      ...fields,
+      after: z.string().nullish().describe("The id of the row to add it under, from the RFP's Requirements page, or null to place it by its number or at the end."),
+      question_print: z.boolean().nullish().describe("For a question: false leaves its words out of the Word response, so only its answer is included (a place for text under a heading); true, or null for the usual, includes them."),
+    }),
     preview: (i, { db }) => P.addPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,

@@ -13,6 +13,7 @@ import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescript
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
@@ -130,6 +131,8 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
   const start = values ?? (below ? BLANK_HEADING : BLANK);
   const [open, setOpen] = useState(false);
   const [v, setV] = useState<RequirementDraft>(start);
+  // D-342: a question added by hand can leave its words out of the response, to hold text under a heading.
+  const [withWords, setWithWords] = useState(true);
   const { pending, error, setError, run } = useAct(rfpId);
   const set = (k: Exclude<keyof RequirementDraft, "details">) => (x: string) => setV((s) => ({ ...s, [k]: x }));
   const setDetail = (k: keyof RequirementDetailsDraft) => (x: string) => setV((s) => ({ ...s, details: { ...s.details!, [k]: x } }));
@@ -148,6 +151,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
         variant={editing || below ? "ghost" : "outline"}
         onClick={() => {
           setV(start);
+          setWithWords(true);
           setError(null);
           setOpen(true);
         }}
@@ -163,7 +167,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
               e.preventDefault();
               if (pending) return;
               const { details: d, ...words } = v;
-              run(save, { ...words, ...(details && d ? d : {}), ...(requirementId ? { requirement_id: requirementId } : {}), ...(below ? { after: below.id } : {}) }, () => setOpen(false), (m) => (others ? `${m} ${picked === 1 ? "The picked row is" : `The ${picked} picked rows are`} unchanged.` : m));
+              run(save, { ...words, ...(details && d ? d : {}), ...(requirementId ? { requirement_id: requirementId } : {}), ...(below ? { after: below.id } : {}), ...(!editing && v.kind === "question" && !withWords ? { question_print: "false" } : {}) }, () => setOpen(false), (m) => (others ? `${m} ${picked === 1 ? "The picked row is" : `The ${picked} picked rows are`} unchanged.` : m));
             }}
           >
             <DialogHeader>
@@ -198,6 +202,13 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
                 <ChoiceSelect value={v.kind} onValueChange={set("kind")} options={KIND_OPTIONS} />
               </FormField>
             </div>
+            {!editing && v.kind === "question" && (
+              // 44 px to a touch, the whole line pressable (Design, D-342).
+              <label className="-my-1 flex w-fit items-center gap-2 text-table pointer-coarse:min-h-11">
+                <Checkbox checked={withWords} onCheckedChange={(c) => setWithWords(c === true)} />
+                Include the question&apos;s words in the response
+              </label>
+            )}
             {details && (
               <>
                 <div className="grid gap-4 sm:grid-cols-2">

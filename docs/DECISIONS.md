@@ -304,6 +304,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-344 | 2026-10-30 | The Feedback box opens at once; the picture of the page comes in beside it | here | Amends D-239 |
 | D-347 | 2026-10-30 | Only what reads as page furniture stays off the requirements list | here | Amends D-195 |
 | D-343 | 2026-10-30 | Expert due days count Monday to Friday, and the Due choices show their dates | here | Amends D-300 |
+| D-342 | 2026-10-30 | A writer can leave a question's words out of the response; only its answer is included | here | |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -2152,3 +2153,12 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** The `due` input's description says the usual days are working days (Monday to Friday). That text is in every send tool, so this is a key mover. No new act.
 - **Not changed.** Due dates already set stay as they are; no live row is rewritten. Holidays count as working days (not in this change). "Change due date" on a sent question is a date picker, as before. The line about a due after the RFP's deadline is unchanged.
 - `src/lib/review/due-choice.ts` (`workdayAfter`, `workdays`, `weekendNote`), `src/components/write/expert-due.tsx`, `src/lib/policy/policy-view.ts`.
+
+## D-342 · 2026-10-30 · A writer can leave a question's words out of the response; only its answer is included
+- **Why.** On Oakland, Nikki added question #120 only to have a place for text under "Company Introduction". Its words say "Delete question upon export.", and the Word response printed them, in bold, above the answer (Nikki call, 29 Oct). Some RFPs also ask for answers without the questions written again. A switch on the question keeps one rule: every answer belongs to a question. Connor approved, 10-30.
+- **The setting.** `requirements.question_print` (migration 0076): null is included, the usual; false leaves the question's words and its label ("A.", "1.2") out of the Word response and As in Word. The answer stays in its place, under its heading. Put back, the column is null again. Draft › Answers and Document › Writing still show the words, with a quiet line "Only the answer is included in the response."
+- **Where a writer sets it.** The question's sheet on Triage › Requirements has "In the response": Question and answer, or Answer only, from a menu whose two choices read "Include the question's words" and "Do not include the question's words", with a check on the one that stands. The answer's More on Draft › Answers has the same act; its toast carries Undo. The list row shows a quiet "Answer only". Add a question has a checkbox, "Include the question's words in the response", selected by default. A heading's line on the same sheet is now named "In the response" too.
+- **Word.** `answer_only` on the question's body item (`build.ts`): `fill.ts` writes only the answer's content control. A compliance matrix row that points at it takes the answer's page, by a bookmark at the start of the answer. Changes from Word finds answers by their content controls, so it is unchanged (tested). The matrix's "Where answered" still says "Answer 1.2"; whether to add its heading is a question for Nikki.
+- **Ask.** `requirement_question_print_set` (do, writer, Undo this turn reverses it, event `requirement.question_print_set`); its card lands on Requirements. `requirement_add` takes `question_print`. Ask's requirements view says when a question's words are left out. One help topic. R-310 plants a line asking for every question's words to be left out; S2-141 asks for one. Key mover.
+- **Not changed.** No live row is changed: after it is live, Nikki or Neil sets Oakland #120 to Answer only.
+- `src/lib/extract/question-print.ts`, `src/lib/extract/question-print-words.ts`, `src/components/extract/question-print.tsx`, `src/lib/export/proposal/fill.ts`.

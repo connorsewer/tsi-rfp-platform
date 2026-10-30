@@ -90,6 +90,8 @@ function opened(r: RequirementView, lines: Lines) {
     answer_slot: r.slot,
     goes: goes(r.goes),
     ...prints(r.prints),
+    // D-342: said only when a writer left the question's words out; requirement_question_print_set takes print true to put them back.
+    ...(r.question_words && !r.question_words.print && { question_words: { in_response: false, words: "Answer only: only the answer is included in the Word response, under its heading", ...(r.question_words.by && { set_by: r.question_words.by }) } }),
     part_of: r.parent_label,
     owner: r.owner ? { id: r.owner.id, name: r.owner.name } : null,
     // What people settled for the same words on other RFPs, as the row says it.

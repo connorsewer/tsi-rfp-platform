@@ -64,6 +64,8 @@ import { getDb } from "@/lib/domain/db";
 import { writingTeam } from "@/lib/write/owners";
 import { AskBuyer } from "@/components/write/ask-buyer";
 import { askBuyerAction } from "../qa/actions";
+import { setQuestionPrintAction } from "../requirements/actions";
+import { ANSWER_ONLY_LINE } from "@/lib/extract/question-print-words";
 import { expertLine } from "@/lib/draft/batch";
 import { takesWord } from "@/lib/export/takes-word";
 import { me as signedIn } from "@/lib/shell/me";
@@ -489,6 +491,7 @@ export default async function WriteAnswersPage({
                   <h2 id="question" className="text-title-sm font-semibold text-pretty">
                     {r.boxes ? withChoice(r.text, r.boxes.marked) : r.text}
                   </h2>
+                  {!r.question_print && <p className="text-meta text-muted-foreground">{ANSWER_ONLY_LINE}</p>}
                   {r.boxes && <QuestionBoxes key={`boxes-${r.requirement_id}-${r.boxes.marked.join("|")}`} rfpId={rfp_id} requirementId={r.requirement_id} boxes={r.boxes} canWrite={canWrite} mark={markOptionsAction} />}
                   {/* D-305: on a phone each act on this line (Assign, Ask the buyer, Ask an expert, Comment) is 44 px tall. */}
                   <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-table pointer-coarse:items-center pointer-coarse:[&_button]:inline-flex pointer-coarse:[&_button]:min-h-11 pointer-coarse:[&_button]:items-center">
@@ -724,6 +727,7 @@ export default async function WriteAnswersPage({
                   redraft: { cost: perDraft ? `about ${usd(perDraft)}` : null, run: draftOneAnswer },
                   tie: { req: reqOption, others: otherExhibits, questions: questionsOf(db, rfp_id) },
                   graphic: { text: item.response_text },
+                  ...(canWrite ? { questionWords: { print: r.question_print, set: setQuestionPrintAction } } : {}),
                   ...(takesWord(signed.role) ? { wordHref: `/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}` } : {}),
                 }}
               />

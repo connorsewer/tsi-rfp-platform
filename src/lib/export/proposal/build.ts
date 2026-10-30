@@ -538,6 +538,8 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
       label: printed(q),
       text: questionWords(q),
       ...(bullets.has(q.requirement_id) ? { bullet: true } : {}),
+      // D-342: a writer left the question's words out, so only its answer prints, in its place.
+      ...(q.question_print === false ? { answer_only: true } : {}),
       answer: {
         tag: formatTag({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "s" }),
         alias: `Answer ${label ?? `#${q.ordinal + 1}`}`,

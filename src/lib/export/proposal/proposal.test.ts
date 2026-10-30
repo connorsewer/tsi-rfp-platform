@@ -501,6 +501,35 @@ describe("an RFP's proposal", () => {
     expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki" })).toMatchObject({ ok: true, found: 3, changed: 0 });
   });
 
+  it("leaves a question's words and label out when a writer said so, keeps its answer in place, and comes back from Word unchanged (D-342)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    db.update(S.requirements).set({ question_print: false }).where(eq(S.requirements.requirement_id, q2.requirement_id)).run();
+    const body = proposalBody(db, rfp_id, "latest");
+    expect(body.map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.kind === "question" ? `${b.label}${b.answer_only ? " answer only" : ""}` : b.kind))).toEqual(["H1 Company", "4.01", "4.02 answer only", "H1 Pricing", "4.03"]);
+    const { buffer } = await buildProposal(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    expect(xml).not.toContain("Describe your staffing.");
+    expect(xml).not.toContain(">4.02");
+    expect(xml).toContain("Provide an executive summary.");
+    expect(xml.indexOf(">Company<")).toBeLessThan(xml.indexOf(">Collectors<"));
+    expect(xml.indexOf(">Collectors<")).toBeLessThan(xml.indexOf(">Pricing<"));
+    expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki" })).toMatchObject({ ok: true, found: 3, changed: 0 });
+  });
+
+  it("gives a matrix row the page of an answer printed without its question (D-342)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    switchMatrix(db, { person_id: "p-nikki", actor_id: "nikki", role: "writer", via: "button", correlation_id: "c" }, { rfp_id, on: true });
+    db.update(S.requirements).set({ matrix_print: true }).where(eq(S.requirements.rfp_id, rfp_id)).run();
+    db.update(S.requirements).set({ question_print: false }).where(eq(S.requirements.requirement_id, q2.requirement_id)).run();
+    const { buffer } = await buildProposal(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    const ref = /PAGEREF (\S+) \\h/g;
+    const names = [...xml.matchAll(ref)].map((m) => m[1]);
+    expect(names.length).toBeGreaterThan(0);
+    for (const n of names) expect(xml, n).toContain(`w:name="${n}"`);
+    expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki" })).toMatchObject({ ok: true, found: 3, changed: 0 });
+  });
+
   it("keeps only what a person changed, so the app's own values keep flowing", () => {
     const { db, rfp_id, lead } = seed();
     const { settings } = proposalSettings(db, rfp_id);

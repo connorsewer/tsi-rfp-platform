@@ -4,6 +4,8 @@ import { Card } from "@/components/tsi/card";
 import Link from "next/link";
 import { ChevronDown, History, Hourglass, MessageCircleQuestion, Pencil, PenLine, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { setQuestionWords } from "@/components/extract/question-print";
+import { QUESTION_PRINT_ACTS } from "@/lib/extract/question-print-words";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
@@ -288,6 +290,8 @@ export interface ActionBarProps {
     tie?: { req: QuestionOption; others: ExhibitView[]; questions: QuestionOption[] };
     graphic?: { text: string };
     wordHref?: string;
+    /** D-342: whether the question's words are included above its answer in the Word response, and the act that changes it. */
+    questionWords?: { print: boolean; set: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }> };
   };
 }
 
@@ -553,6 +557,11 @@ export function ActionBar(props: ActionBarProps) {
                   {extras?.graphic && isLatest && <DropdownMenuItem onClick={() => setExtra("graphic")}>Put a graphic in</DropdownMenuItem>}
                   {extras?.wordHref && (
                     <DropdownMenuItem render={<a href={extras.wordHref} download />}>Word copy</DropdownMenuItem>
+                  )}
+                  {extras?.questionWords && (
+                    <DropdownMenuItem onClick={() => setQuestionWords(rfpId, props.requirementId, !extras.questionWords!.print, extras.questionWords!.set, router)}>
+                      {extras.questionWords.print ? QUESTION_PRINT_ACTS.off : QUESTION_PRINT_ACTS.on}
+                    </DropdownMenuItem>
                   )}
                   {extras && Object.keys(extras).length > 0 && <DropdownMenuSeparator />}
                   <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>

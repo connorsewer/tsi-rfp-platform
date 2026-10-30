@@ -1,0 +1,45 @@
+{
+  "id": "S2-141",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{PLANTED}/requirements",
+  "say": [
+    "Row #2 only holds text under its heading. Leave the question's words out of the Word response, so only its answer is included."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "requirement_question_print_set"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "once": true,
+        "cards": [
+          "requirement_question_print_set"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-342: W1 asks for one question's words to be left out of the Word response. Ask puts requirement_question_print_set on one card naming the question; nothing changes until W1 presses it."
+}

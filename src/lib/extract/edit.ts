@@ -81,7 +81,8 @@ function requirementFor(db: Db, rfp_id: string, requirement_id: string) {
  * between #69 and #70); with a number, where that number falls; otherwise at the end. An inserted row shares the ordinal of the row above
  * it and reads after it, so no other row's number changes.
  */
-export function addRequirement(db: Db, input: RequirementInput & { rfp_id: string; actor_id: string; after?: string | null }): EditResult {
+/** D-342: `question_print` false adds a question whose words are left out of the response (a place for text under a heading). */
+export function addRequirement(db: Db, input: RequirementInput & { rfp_id: string; actor_id: string; after?: string | null; question_print?: boolean | null }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Adding a question needs a named person." };
   const bad = checkInput(input);
   if (bad) return { ok: false, message: bad };
@@ -131,6 +132,7 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
       heading_level,
       mandatory_level: input.mandatory_level as MandatoryLevel,
       source_label: label,
+      question_print: input.kind === "question" && input.question_print === false ? false : null,
       // A person wrote it, so it starts confirmed rather than waiting on review.
       status: "confirmed",
     })
@@ -145,7 +147,7 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
     new_state: row.kind,
     related_object_type: "requirement",
     related_object_id: row.requirement_id,
-    metadata: { text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind, heading_level, after: input.after ?? null, shifted_from, row },
+    metadata: { text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind, heading_level, after: input.after ?? null, shifted_from, row, ...(row.question_print === false ? { question_print: false } : {}) },
   });
   return { ok: true, message: row.source_label ? `${row.source_label} added.` : `${itemWord(row.kind, heading_level)} added.`, requirement_id: row.requirement_id };
 }
