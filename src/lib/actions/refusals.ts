@@ -116,7 +116,7 @@ export const REFUSALS = {
     code: "rfp_closed",
     did: "Nothing on this RFP changes",
     // How it closed, in the stage bar's words (`rfpIs`): "closed (lost)".
-    why: `it's ${a.state?.endsWith("_closed") ? rfpIs(a.state) : "closed"}`,
+    why: `it is ${a.state?.endsWith("_closed") ? rfpIs(a.state) : "closed"}`,
     next: "A super admin can reopen an RFP that was closed by hand, from its details.",
   }),
   outside_no_card: () => ({

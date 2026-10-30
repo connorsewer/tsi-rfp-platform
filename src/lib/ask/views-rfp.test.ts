@@ -67,7 +67,7 @@ describe("every page of an RFP", () => {
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
     const closed = (await read("/requirements")).rfp;
     expect(closed).toEqual({ name: "Harbor County", state: "closed (lost)", closed: true, closed_says: closedRefusal("lost_closed").message });
-    expect(closed?.closed_says).toBe("Nothing on this RFP changes: it's closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.");
+    expect(closed?.closed_says).toBe("Nothing on this RFP changes: it is closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.");
     // A page that isn't an RFP's says nothing of one, and an RFP the person can't read says nothing of itself.
     expect(await readView(db, nikki, "/rfps/nope", VIEWS)).not.toHaveProperty("rfp");
   });

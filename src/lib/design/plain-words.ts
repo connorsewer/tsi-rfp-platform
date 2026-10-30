@@ -57,8 +57,9 @@ export function readableStrings(code: string, tsx: boolean): Array<{ line: numbe
     let text: string | undefined;
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) text = n.text;
     else if (ts.isJsxText(n)) text = n.getText();
-    // A key, a class list or an id is one word in lower case; words a person reads have a space or a capital.
-    if (text && (/\s/.test(text.trim()) || /^\s+\S/.test(text) || /^[A-Z]/.test(text.trim()))) out.push({ line: sf.getLineAndCharacterOfPosition(n.getStart()).line + 1, text });
+    // A key, a class list or an id is one word in lower case; words a person reads have a space or a capital,
+    // or a short form's apostrophe (`it's ${state}` is a template head with neither).
+    if (text && (/\s/.test(text.trim()) || /^\s+\S/.test(text) || /^[A-Z]/.test(text.trim()) || /\w['’]\w/.test(text))) out.push({ line: sf.getLineAndCharacterOfPosition(n.getStart()).line + 1, text });
     ts.forEachChild(n, visit);
   };
   visit(sf);

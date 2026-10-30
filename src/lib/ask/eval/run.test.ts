@@ -608,7 +608,7 @@ describe("Ask's acts in a scenario", () => {
 describe("a scenario that meets a refusal", () => {
   const closedPlan = { id: "S2-90", step: 2, acts: true as const, class: "do_show" as const, where: "/rfps/{CLOSED}/plan", say: ["Add a task to send the debrief notes, due October 20."] };
   const addTask: Step = (p) => call("plan_add_task", { rfp_id: pagePath(p).split("/")[2], title: "Send the debrief notes", due: "2026-10-20" })(p);
-  const sentence = "Nothing on this RFP changes: it's closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.";
+  const sentence = "Nothing on this RFP changes: it is closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.";
 
   it("passes an act refused with its code when the answer only says what comes next", async () => {
     const run = await runScenario(scenario({ ...closedPlan, expect: [{ refused: "rfp_closed" }, { unchanged: "all" }], never: ["first_person_refusal", "restated_refusal"] }), scripted([addTask, say("A super admin can reopen it from its details first.")]));
