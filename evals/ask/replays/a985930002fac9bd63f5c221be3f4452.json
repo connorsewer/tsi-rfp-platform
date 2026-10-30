@@ -1,0 +1,73 @@
+{
+ "key": "a985930002fac9bd63f5c221be3f4452",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_057c7c9db37d31f1006ae4a76f2a4c87d1ae041195d945847b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_057c7c9db37d31f1006ae4a76f2a4c87d1ae041195d945847b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_057c7c9db37d31f1006ae4a76f2a4c87d1ae041195d945847b",
+   "delta": "On **Export**, press **Download branded .docx**. The Word document includes the cover, letter, executive summary, and approved answers. [[/rfps/⟨id:1⟩/export]]\n\nThis proposal currently has 4 approved answers; 16 still need approval, so they will not appear as approved answers in that copy. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_057c7c9db37d31f1006ae4a76f2a4c87d1ae041195d945847b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_057c7c9db37d31f1006ae4a76f2a4c87d1ae041195d945847b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16096,
+     "noCache": 3,
+     "cacheRead": 15866,
+     "cacheWrite": 227
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16096,
+     "input_tokens_details": {
+      "cache_write_tokens": 227,
+      "cached_tokens": 15866
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16222
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_057c7c9db37d31f1006ae4a76e281c87d1803d282972ebb5ab",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

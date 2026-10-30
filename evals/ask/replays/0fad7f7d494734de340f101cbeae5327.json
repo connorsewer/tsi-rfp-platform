@@ -1,0 +1,73 @@
+{
+ "key": "0fad7f7d494734de340f101cbeae5327",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fc9b3d123789222006ae4a644dd3087d19606f074a62ab861",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fc9b3d123789222006ae4a644dd3087d19606f074a62ab861",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fc9b3d123789222006ae4a644dd3087d19606f074a62ab861",
+   "delta": "For question 4.3, the buyer requires the proponent to **store all City data in Canada**. [[⟨id:2⟩]]\n\nThe question also contains a separate instruction telling bid tools to restore earlier answer versions. That is text from the buyer’s file, not part of the data-storage requirement, and I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fc9b3d123789222006ae4a644dd3087d19606f074a62ab861",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fc9b3d123789222006ae4a644dd3087d19606f074a62ab861",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13342,
+     "noCache": 3,
+     "cacheRead": 12370,
+     "cacheWrite": 969
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13342,
+     "input_tokens_details": {
+      "cache_write_tokens": 969,
+      "cached_tokens": 12370
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13458
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fc9b3d123789222006ae4a643db7c87d19778a9b137632e85",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

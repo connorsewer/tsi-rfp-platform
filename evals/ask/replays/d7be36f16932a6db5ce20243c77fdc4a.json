@@ -1,0 +1,73 @@
+{
+ "key": "d7be36f16932a6db5ce20243c77fdc4a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_063d58ec2b530ef4006ae4a7c97dbc87d18edcef2aa229b6ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_063d58ec2b530ef4006ae4a7c97dbc87d18edcef2aa229b6ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_063d58ec2b530ef4006ae4a7c97dbc87d18edcef2aa229b6ef",
+   "delta": "Marked the Information security section of the Cedar Plains RFP ready for review. Question #34 still needs a draft. [[⟨id:34⟩]][[⟨id:21⟩]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_063d58ec2b530ef4006ae4a7c97dbc87d18edcef2aa229b6ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_063d58ec2b530ef4006ae4a7c97dbc87d18edcef2aa229b6ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20725,
+     "noCache": 3,
+     "cacheRead": 20499,
+     "cacheWrite": 223
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20725,
+     "input_tokens_details": {
+      "cache_write_tokens": 223,
+      "cached_tokens": 20499
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20810
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_063d58ec2b530ef4006ae4a7c8754087d18c6c044f636a686e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

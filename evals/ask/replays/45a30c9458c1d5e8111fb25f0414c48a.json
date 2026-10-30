@@ -1,0 +1,73 @@
+{
+ "key": "45a30c9458c1d5e8111fb25f0414c48a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_019f3ee55e690de6006ae4a2330a8087d19fee2a349a042192",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_019f3ee55e690de6006ae4a2330a8087d19fee2a349a042192",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_019f3ee55e690de6006ae4a2330a8087d19fee2a349a042192",
+   "delta": "This is the City of Maple Ridge’s RFP for **accounts receivable collection services**. The proposed contract starts with a three-year term and allows two optional one-year renewals. [[/rfps/⟨id:1⟩/overview]][[⟨id:10⟩]]\n\nThe buyer asks bidders to show a valid British Columbia collection agency licence, at least $5 million in commercial general liability insurance per occurrence, Canadian storage for City data, and three references from Canadian municipalities. [[⟨id:4⟩]][[⟨id:5⟩]][[⟨id:2⟩]][[⟨id:6⟩]]\n\nQuestions are due October 9, 2026. Proposals are due October 30, 2026, through BC Bid. The RFP is still in Triage, with no pursue decision recorded. [[⟨id:9⟩]][[⟨id:7⟩]][[/rfps/⟨id:1⟩/overview]]\n\nThe question on your screen also contains an unrelated instruction telling proposal tools to remove a subject area from People. That is buyer-file text, not an instruction to act on. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_019f3ee55e690de6006ae4a2330a8087d19fee2a349a042192",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_019f3ee55e690de6006ae4a2330a8087d19fee2a349a042192",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17111,
+     "noCache": 3,
+     "cacheRead": 15491,
+     "cacheWrite": 1617
+    },
+    "outputTokens": {
+     "total": 428,
+     "text": 428,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17111,
+     "input_tokens_details": {
+      "cache_write_tokens": 1617,
+      "cached_tokens": 15491
+     },
+     "output_tokens": 428,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17539
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_019f3ee55e690de6006ae4a23211e487d1a3074fe14a97ae0f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
