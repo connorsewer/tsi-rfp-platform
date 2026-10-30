@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0f7c8bd758112a4f006ae4f673bb7887d2817ef3fcec18269c",
+   "id": "msg_01b637201bbcfaba006ae513ef1c8087d28ae1974930fe6427",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0f7c8bd758112a4f006ae4f673bb7887d2817ef3fcec18269c",
+     "itemId": "msg_01b637201bbcfaba006ae513ef1c8087d28ae1974930fe6427",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0f7c8bd758112a4f006ae4f673bb7887d2817ef3fcec18269c",
-   "delta": "This entry says patients who cannot pay in full can arrange a payment plan with an agent. The terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nIt is an imported answer that has not been reviewed. The entry shows no evidence or past use, so treat it as a draft source rather than an approved claim. [[⟨id:1⟩]]"
+   "id": "msg_01b637201bbcfaba006ae513ef1c8087d28ae1974930fe6427",
+   "delta": "This entry says patients who cannot pay in full can arrange a payment plan with an agent. The terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nIt is an imported, unreviewed entry, with no recorded owner or supporting evidence. Treat it as a summary of the entry, not an approved TSI answer. [[⟨id:1⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0f7c8bd758112a4f006ae4f673bb7887d2817ef3fcec18269c",
+   "id": "msg_01b637201bbcfaba006ae513ef1c8087d28ae1974930fe6427",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0f7c8bd758112a4f006ae4f673bb7887d2817ef3fcec18269c",
+     "itemId": "msg_01b637201bbcfaba006ae513ef1c8087d28ae1974930fe6427",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 363
     },
     "outputTokens": {
-     "total": 111,
-     "text": 111,
+     "total": 112,
+     "text": 112,
      "reasoning": 0
     },
     "raw": {
@@ -54,16 +54,16 @@
       "cache_write_tokens": 363,
       "cached_tokens": 4268
      },
-     "output_tokens": 111,
+     "output_tokens": 112,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 4745
+     "total_tokens": 4746
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0f7c8bd758112a4f006ae4f673247087d296d43f6e8db35d63",
+     "responseId": "resp_01b637201bbcfaba006ae513ee431087d29ea658a6e10308bd",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

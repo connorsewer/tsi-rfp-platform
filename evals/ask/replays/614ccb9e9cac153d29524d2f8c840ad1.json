@@ -1,0 +1,73 @@
+{
+ "key": "614ccb9e9cac153d29524d2f8c840ad1",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_012005d31c495fce006ae513dc687887d2a96443370b6249ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012005d31c495fce006ae513dc687887d2a96443370b6249ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_012005d31c495fce006ae513dc687887d2a96443370b6249ae",
+   "delta": "The table shows the first 25 mandatory requirements. The full filtered list has 84 rows. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_012005d31c495fce006ae513dc687887d2a96443370b6249ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012005d31c495fce006ae513dc687887d2a96443370b6249ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14403,
+     "noCache": 3,
+     "cacheRead": 14152,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14403,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cached_tokens": 14152
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14454
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_012005d31c495fce006ae513db423887d29cce643efb5d0e11",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

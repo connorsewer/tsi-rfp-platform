@@ -1,0 +1,73 @@
+{
+ "key": "f24fd6155f716f6ba0cebd32bb012c3a",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0df483d8d5152b6d006ae51c60df3087d2a97cae14e011db57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0df483d8d5152b6d006ae51c60df3087d2a97cae14e011db57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0df483d8d5152b6d006ae51c60df3087d2a97cae14e011db57",
+   "delta": "A super admin closes the Cedar Plains RFP on **The RFP**. [[/rfps/⟨id:1⟩]] Ask them to use **More for this RFP → Close this RFP…** and record that TSI withdrew. It is still open. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0df483d8d5152b6d006ae51c60df3087d2a97cae14e011db57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0df483d8d5152b6d006ae51c60df3087d2a97cae14e011db57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7963,
+     "noCache": 3,
+     "cacheRead": 7759,
+     "cacheWrite": 201
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7963,
+     "input_tokens_details": {
+      "cache_write_tokens": 201,
+      "cached_tokens": 7759
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8076
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0df483d8d5152b6d006ae51c60056087d2b0dd2d985e2a364c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

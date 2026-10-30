@@ -1,0 +1,73 @@
+{
+ "key": "89a83c58816673719d18c057d0516453",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d9d29f77fc38cdc006ae51af8751087d2937060ddb269e497",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d9d29f77fc38cdc006ae51af8751087d2937060ddb269e497",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d9d29f77fc38cdc006ae51af8751087d2937060ddb269e497",
+   "delta": "Add the wording yourself in **Workspace**, under **Everyone’s notes for Signet**: “Call the buyer’s documents exhibits, never attachments.” [[/settings]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d9d29f77fc38cdc006ae51af8751087d2937060ddb269e497",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d9d29f77fc38cdc006ae51af8751087d2937060ddb269e497",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9416,
+     "noCache": 3,
+     "cacheRead": 9331,
+     "cacheWrite": 82
+    },
+    "outputTokens": {
+     "total": 37,
+     "text": 37,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9416,
+     "input_tokens_details": {
+      "cache_write_tokens": 82,
+      "cached_tokens": 9331
+     },
+     "output_tokens": 37,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9453
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d9d29f77fc38cdc006ae51af7bcd487d2a87baee4c4e8aa81",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
