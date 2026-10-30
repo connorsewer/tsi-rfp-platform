@@ -19,6 +19,8 @@ export const REQUEST_LIMITS = {
   bodyBytes: 512 * 1024,
   /** Everything posted to an open review link (/r/…), which needs no password. */
   reviewBodyBytes: 256 * 1024,
+  /** D-337: one expert's file posted to a review link's upload route (15 MB), with room for the form around it. */
+  reviewUploadBytes: 16 * 1024 * 1024,
   /** A post with files. Matches `UPLOAD_LIMIT_MB` and `serverActions.bodySizeLimit`. */
   uploadBytes: 50 * 1024 * 1024,
   /** One typed field inside a form post. */
@@ -223,14 +225,22 @@ export type Refusal = { status: 403 | 413 | 429; message: string; retryAfter?: n
 
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
+/**
+ * D-337. The one route on a review link that takes a file. Its handler checks the link is live and
+ * not moot before it reads the body, so the proxy leaves the body alone there.
+ */
+export const isReviewUpload = (pathname: string) => /^\/r\/[^/]+\/upload$/.test(pathname);
+
 /** Size check from the headers alone. Null when the request may go on to the body check. */
 export function sizeRefusal(method: string, pathname: string, headers: Headers, isReview: boolean): Refusal | null {
   if (!WRITE_METHODS.has(method)) return null;
   const length = Number(headers.get("content-length") ?? "");
   if (!Number.isFinite(length) || length <= 0) return null;
   const multipart = (headers.get("content-type") ?? "").toLowerCase().startsWith("multipart/form-data");
-  const cap = isReview ? REQUEST_LIMITS.reviewBodyBytes : multipart ? REQUEST_LIMITS.uploadBytes : REQUEST_LIMITS.bodyBytes;
+  const upload = isReview && multipart && isReviewUpload(pathname);
+  const cap = upload ? REQUEST_LIMITS.reviewUploadBytes : isReview ? REQUEST_LIMITS.reviewBodyBytes : multipart ? REQUEST_LIMITS.uploadBytes : REQUEST_LIMITS.bodyBytes;
   if (length <= cap) return null;
+  if (upload) return { status: 413, message: "This file is over 15 MB. Send a smaller file, or write your reply." };
   return { status: 413, message: tooLarge(isReview || !multipart ? "That is more text than one form takes." : `Files in one upload can total ${mb(REQUEST_LIMITS.uploadBytes)} MB.`) };
 }
 

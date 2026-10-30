@@ -17,7 +17,8 @@ import { RichBlocks } from "@/components/tsi/rich-text";
 import { encode } from "@/components/tsi/governance-map";
 import { stripMarkers, stripMarkersKeepLines } from "@/components/write/citations";
 import { ReviewLinkForm } from "@/components/review-link/review-form";
-import { ExpertAnswerForm } from "@/components/review-link/expert-answer-form";
+import { ExpertAnswerForm, type AnswerFile } from "@/components/review-link/expert-answer-form";
+import { fileReading, fileScope } from "@/lib/review/expert-file-link";
 import type { Db } from "@/lib/domain/db";
 import { plainText } from "@/lib/text/rich";
 import {
@@ -37,6 +38,7 @@ import { Card } from "@/components/tsi/card";
 import { Frame, Notice, firstName, isPast } from "./frame";
 import {
   recordExpertAnswerAction,
+  sendFileAction,
   recordReviewAction,
   replyOnLinkAction,
 } from "./actions";
@@ -170,11 +172,14 @@ export function ReviewEntry({
   token,
   link,
   nav,
+  file = null,
 }: {
   db: Db;
   token: string;
   link: FoundLink;
   nav?: PacketNav;
+  /** D-337: the file the expert sent on this page, from `?file=`, to show Signet's reading of it. */
+  file?: string | null;
 }) {
   const { request } = link;
   if (request.target_type === "intake_event")
@@ -199,6 +204,7 @@ export function ReviewEntry({
         request={request}
         done={link.state === "completed"}
         nav={nav}
+        file={file}
       />
     );
   const packet = reviewPacketFor(db, request);
@@ -470,12 +476,14 @@ function ExpertQuestion({
   request,
   done,
   nav,
+  file,
 }: {
   db: Db;
   token: string;
   request: ReviewRequestRow;
   done: boolean;
   nav?: PacketNav;
+  file: string | null;
 }) {
   const p = expertQuestionFor(db, request);
   const requester = actorName(request.requested_by);
@@ -483,6 +491,7 @@ function ExpertQuestion({
   const overdue = !done && isPast(request.due_at);
   const threads = threadsOnLink(db, request);
   const back = nav ? <BackToList nav={nav} recheck={false} /> : null;
+  const attached = done ? undefined : answerFile(db, token, file);
   if (!p.question) {
     return (
       <Frame>
@@ -599,17 +608,26 @@ function ExpertQuestion({
       {!done && (
         // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
         <ReplyBar
-          line={p.question.gate ? "Can TSI meet this? Choose one, then say why if it's a no." : "Answer in your own words; a sentence or two is plenty."}
-          act="Answer"
+          defaultOpen={!!attached?.reading && !attached.reading.sent}
+          line={p.question.gate ? "Can TSI meet this? Choose one, then say why if it's a no." : attached?.reading && !attached.reading.sent ? "Your file is ready to send." : attached ? "Answer in your own words, or send a file." : "Answer in your own words; a sentence or two is plenty."}
+          act={attached?.reading && !attached.reading.sent ? "Review and send" : "Answer"}
           title={`Your reply to ${firstName(requester)}`}
         >
           <ExpertAnswerForm
             firstName={who}
             gate={p.question.gate}
             record={recordExpertAnswerAction.bind(null, token)}
+            file={attached}
           />
         </ReplyBar>
       )}
     </Frame>
   );
+}
+
+/** D-337: the file parts of a question's reply, when this link can take a file (open, not a gate, RFP not moot). */
+function answerFile(db: Db, token: string, file: string | null): AnswerFile | undefined {
+  const scope = fileScope(db, token);
+  if ("ok" in scope || !scope.questions.length) return undefined;
+  return { reading: file ? fileReading(db, scope, file) : null, upload: `/r/${encodeURIComponent(token)}/upload`, send: sendFileAction.bind(null, token, null) };
 }

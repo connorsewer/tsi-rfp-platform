@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
@@ -10,8 +10,9 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
  * beside the button says what the reply is, or why approving isn't offered (a blocked claim).
  * The page keeps room at its foot so the bar never covers the last words.
  */
-export function ReplyBar({ line, act, title, children }: { line: ReactNode; act: string; title: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function ReplyBar({ line, act, title, children, defaultOpen = false }: { line: ReactNode; act: string; title: string; children: ReactNode; /** D-337: open at once, when a file the expert sent is waiting to be sent. */ defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   return (
     <>
       <div aria-hidden className="h-24" />
@@ -24,8 +25,11 @@ export function ReplyBar({ line, act, title, children }: { line: ReactNode; act:
         </div>
       </div>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="max-h-[90dvh] gap-4 overflow-y-auto px-4 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-measure sm:rounded-t-md sm:px-6">
-          <SheetTitle className="pr-10 text-title-sm font-semibold text-pretty">{title}</SheetTitle>
+        <SheetContent side="bottom" initialFocus={defaultOpen ? () => titleRef.current ?? true : undefined} className="max-h-[90dvh] gap-4 overflow-y-auto px-4 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:mx-auto sm:max-w-measure sm:rounded-t-md sm:px-6">
+          {/* Opened by itself for a file waiting to send, focus lands on the heading, so a phone's keyboard does not cover the reading (D-337). */}
+          <SheetTitle ref={titleRef} tabIndex={-1} className="pr-10 text-title-sm font-semibold text-pretty outline-none">
+            {title}
+          </SheetTitle>
           {children}
         </SheetContent>
       </Sheet>
