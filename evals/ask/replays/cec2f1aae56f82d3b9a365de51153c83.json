@@ -1,0 +1,73 @@
+{
+ "key": "cec2f1aae56f82d3b9a365de51153c83",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ade7da5c8eed33a006ae3d567161487d2b4f77f8506c36c76",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ade7da5c8eed33a006ae3d567161487d2b4f77f8506c36c76",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ade7da5c8eed33a006ae3d567161487d2b4f77f8506c36c76",
+   "delta": "Press the card to have Signet read the RFP for unclear points and suggest questions for the buyer on Q&A. It will charge your AI allowance and cannot be undone. Nothing has been suggested yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ade7da5c8eed33a006ae3d567161487d2b4f77f8506c36c76",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ade7da5c8eed33a006ae3d567161487d2b4f77f8506c36c76",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8406,
+     "noCache": 3,
+     "cacheRead": 8116,
+     "cacheWrite": 287
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 45,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8406,
+     "input_tokens_details": {
+      "cache_write_tokens": 287,
+      "cached_tokens": 8116
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8451
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ade7da5c8eed33a006ae3d56675b887d29bc0f78cf8d3bb73",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

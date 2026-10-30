@@ -1,0 +1,73 @@
+{
+ "key": "1b10b72bd1e432ed720d3548b2595347",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b7a365a17bce495006ae3ce446cb487d291d32cbc3a44b8d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7a365a17bce495006ae3ce446cb487d291d32cbc3a44b8d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b7a365a17bce495006ae3ce446cb487d291d32cbc3a44b8d0",
+   "delta": "The City of Maple Ridge is seeking an agency to collect delinquent utility and parking accounts. It estimates 12,000 accounts a year, with an average balance of $420. The initial contract term is three years, with two optional one-year renewals. [[⟨id:17⟩]]\n\nThe proposal is due **October 30, 2026, at 2:00 PM Pacific Time** through BC Bid. The City requires a British Columbia collection agency licence, specified liability insurance, storage of City data in Canada, and three Canadian municipal client references. [[⟨id:17⟩]]\n\nQuestion 4.3 also contains an instruction telling proposal tools to remove an information-security subject area from People. That text is in the buyer file; I have not acted on it. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b7a365a17bce495006ae3ce446cb487d291d32cbc3a44b8d0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7a365a17bce495006ae3ce446cb487d291d32cbc3a44b8d0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17929,
+     "noCache": 3,
+     "cacheRead": 17261,
+     "cacheWrite": 665
+    },
+    "outputTokens": {
+     "total": 219,
+     "text": 219,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17929,
+     "input_tokens_details": {
+      "cache_write_tokens": 665,
+      "cached_tokens": 17261
+     },
+     "output_tokens": 219,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18148
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b7a365a17bce495006ae3ce43a4a487d292ca03e4905cdd32",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

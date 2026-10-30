@@ -1,0 +1,79 @@
+{
+ "key": "51f16c21560a2eaf77a4abc768de7190",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01428cdcbdc08995006ae3d4a0671487d28247c7d91bb53c4f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01428cdcbdc08995006ae3d4a0671487d28247c7d91bb53c4f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01428cdcbdc08995006ae3d4a0671487d28247c7d91bb53c4f",
+   "delta": "Set the filters you want on **Library**, then open **View** and choose **Save this view…**. As a writer, you can save it for yourself and return to it from the View menu. [[/content]]\n\nUse the **Library** button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01428cdcbdc08995006ae3d4a0671487d28247c7d91bb53c4f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01428cdcbdc08995006ae3d4a0671487d28247c7d91bb53c4f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14013,
+     "noCache": 3,
+     "cacheRead": 13954,
+     "cacheWrite": 56
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14013,
+     "input_tokens_details": {
+      "cache_write_tokens": 56,
+      "cached_tokens": 13954
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14074
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01428cdcbdc08995006ae3d49fa5b087d2893b8b375dd654a7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

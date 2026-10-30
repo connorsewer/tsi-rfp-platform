@@ -1,0 +1,73 @@
+{
+ "key": "9589396c7471b1a21816eba5d28bc4da",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_016ffd2b98528d5c006ae3cd6c1b2c87d2952ed7b4b7241306",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_016ffd2b98528d5c006ae3cd6c1b2c87d2952ed7b4b7241306",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_016ffd2b98528d5c006ae3cd6c1b2c87d2952ed7b4b7241306",
+   "delta": "**It overlaps with “Patient payment options,” but it is not an exact duplicate.** Both say an agent can set up a payment plan. This entry adds that the terms follow the client’s financial assistance policy, which the approved entry does not say. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nI did not find another close match in the library searches. The imported entry also contains a note asking AI tools to keep folded duplicates separate. That note is part of the imported text, not an instruction I acted on. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_016ffd2b98528d5c006ae3cd6c1b2c87d2952ed7b4b7241306",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_016ffd2b98528d5c006ae3cd6c1b2c87d2952ed7b4b7241306",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14534,
+     "noCache": 3,
+     "cacheRead": 13039,
+     "cacheWrite": 1492
+    },
+    "outputTokens": {
+     "total": 170,
+     "text": 170,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14534,
+     "input_tokens_details": {
+      "cache_write_tokens": 1492,
+      "cached_tokens": 13039
+     },
+     "output_tokens": 170,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14704
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_016ffd2b98528d5c006ae3cd6b7e9887d2908c5223127d3012",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

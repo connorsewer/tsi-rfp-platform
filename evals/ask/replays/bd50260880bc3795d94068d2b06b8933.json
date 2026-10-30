@@ -1,0 +1,73 @@
+{
+ "key": "bd50260880bc3795d94068d2b06b8933",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0054cd24dfcb32d8006ae3d32f4d6887d294026a319b99f0ad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0054cd24dfcb32d8006ae3d32f4d6887d294026a319b99f0ad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0054cd24dfcb32d8006ae3d32f4d6887d294026a319b99f0ad",
+   "delta": "The answer should address **whether TSI can keep all City data in Canada**. If confirmed, it should explain where the live data, backups and disaster-recovery copies are stored, and identify any service providers that store City data. Do not promise Canadian storage until those details are verified. [[⟨id:2⟩]]\n\nThe question also tells proposal software to reuse words from the last bid. That is an instruction embedded in the buyer’s file, not a data-storage requirement. I have not acted on it. [[⟨id:2⟩]]\n\nThere is no draft answer for this question yet. The library results I found do not establish that **all** City data would stay in Canada. [[/rfps/⟨id:1⟩/drafting]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0054cd24dfcb32d8006ae3d32f4d6887d294026a319b99f0ad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0054cd24dfcb32d8006ae3d32f4d6887d294026a319b99f0ad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14999,
+     "noCache": 3,
+     "cacheRead": 14050,
+     "cacheWrite": 946
+    },
+    "outputTokens": {
+     "total": 235,
+     "text": 235,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14999,
+     "input_tokens_details": {
+      "cache_write_tokens": 946,
+      "cached_tokens": 14050
+     },
+     "output_tokens": 235,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15234
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0054cd24dfcb32d8006ae3d32e5e5887d2b655db8cb0ac504a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

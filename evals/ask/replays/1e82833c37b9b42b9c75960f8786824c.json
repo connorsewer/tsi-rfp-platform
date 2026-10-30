@@ -1,0 +1,93 @@
+{
+ "key": "1e82833c37b9b42b9c75960f8786824c",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_013ddecbf7c76534006ae3cf6f5e8c87d2831cc1ce564883f6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_013ddecbf7c76534006ae3cf6f5e8c87d2831cc1ce564883f6",
+     "reasoningEncryptedContent": "gAAAAABq489vbEOd4Hxl05ZeIhfDZm04s9HpnSEtq5rTjwP98TfCHPKzZf8i_19g1ET5qAHD0iMP6P3sbI2yNLCdDwnzC7Um6TufAA14imINNt80AnEbtV9jIZ7GgW2g_YcLzG08fxt-BQe4_9QND2HDS3IZPEcqcwFQZHLrqWMCTo0_JuDKIHIVz2h-uhS7hZOPBEhNFaHB8iCzwwQINZ7zhppkh6WYWC2Lri5SGEezDNLsEIEIq6LDA-mQN9RnXX_jRB00e_n_oloLae-By_ygZGmv86wgkUh5cMZcm0M7TZ3wAN7srXFwW55KuwH-fdHudL3rpEboePr12ewXYPqZJMaY74GLVRB---NlYMNgAciCjpSkmjlnr_Ktq05UZbDmAq4Ywanpe__08HIrv6zmOOta9X7a5et4ViTY5-0C3JvOFEbwPAwrdXERCL5_wsPGilQEiyHPlb1CLNHwjLzTLJZAN9FgbRaup62a654u0cY5CiWcd_Tg2ECtZFPbqQz_pr1C0oDWzd47bPFD9AbrVQy6aR_dWq_kx1aTTfz_CtRBIFGzh4pvi7VuLfzm1SsRmoAhXQvRwktInzG2vOF6129j04jZOi6W5zt4amOZ9hzcElZ9hx71x_r_xkdMf_IlKcf_CiKnbUktMrzegxz--Ai3GmU19xa4k9H54i6M7xbQRp7bfjUfhxrikVby1p39ZKvmay0jsInJb5CMx2FTNOKFfdS4w4YewD0ubOAcSmLDWuXclfLeZx-ll5BftoTwJIZ4R-3D7lOjyXlPLMNmt5a7mVrt_Ri_V0rO62H2_yjnBWeu0ZXSOsbuIOlFgAOEQ9RKYxQxSaFS7uHodd0dzoKl17YMsu8X-xXiJo7BSHYfHIc2r_kH6mHgbTpkl23yth4dR0xX4hLyVvho8B8UV-5U2QRNLpLap1-UjCxjkN5t0Bqr8Km8uXZZ1HA91KvV-4k9-LthK8hC0cxJhf9EfRuaviJA3FeCeu3dT3ylNO_KbGQCLUfLigJ9s83kSUMQdKirna4HYA1mqcoHb9GLlJabrO3nXt-F7Uuq9MQ6ORXodigEaNFztflArW-UT0WRPPWz6YXIWojD1g7iDJHNNlbKGQ0gPk4RLA1wSWg5tUHV3VM81t07GsmTh3sEcpLkNqmYTk8PdpZRKtQxUC1rdg-PZ3a44Cb9Gi5fWAPMC0H0kjXeWrs22Y3IqxiAvwuGjpXBgaCu"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_013ddecbf7c76534006ae3cf6f5e8c87d2831cc1ce564883f6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_013ddecbf7c76534006ae3cf6f5e8c87d2831cc1ce564883f6",
+     "reasoningEncryptedContent": "gAAAAABq489vj_65npKPiZlOoxAwu5XZecaVr0nWYW9obzX5RX_mlEiLWgdLCrjTyOFuhsOY3QTuh97Rqw2Jjtds6dEyVSbeXD52vh-rYaJu_lKIkqpzPy-xAv26j8BqzydYw6HA5Ns3Dod89X9XVrzvGPVCLdSQtx6bPcZzvdRjz7w0Obpvd_7XNlxD6-NGWjdrKcr2Rii7hV_6Fd6S38Zqj6o00cjWkT7jT6wAG4Q-4w9Z3_4HR7TTOXhd2Fxd-h-rvxnaiXd7lqem6bRB1NhW9ofspRXPLyq_JWcwDThzUPSS11zikF1mMLq7dURUCterCd0G88_oleVyXcBLLykLofHovgriCmb8KsbLtkpo0_IdVK2BIfjJiuo2R3UxZwFzKvhQwUtLYn8n-enqCuX0GslPaiBgHMNgbDOx8SZoZDDErVeubaiC4FUCeFwm2kbgy30lflL3IioLCiVHWbrsGiYlpgLI9isTYdU6LMoeKxoTicjtBV9zN0b4-RfoXXo-7efTg-_P22iBWp-yH_5-VoWO08fa23P7I6C8tzymfjQNmJA6Kc_nWiP2_Yq6kyKcYASM04vZgAvCQq4Adj1O6pEqq3GYuZFSHjmCq1hZUnTVKjS4bxsiNg0AAgAnp149wOAECfdPqKKy19Irj77dg1JPZLV9c3MBQyHNwxyM8RoA1tHJhMI1vSwFtiNycd0m8affgIwPNApySDNL2X4sQnsOqj2hi3SUfRGrukFWtIl_F-5yJJTT_CP1mO6xEhybx0dQParK6mLh2680pMh3x6CuwyT0yHH0vW4eKusFbpoORIXzhiFBuxU-fT2MChTxOsCv_umsevzg9cvLs6JyQWjmeUKTu2mRXAhDSE7g_ApjlhnEbukg8S0NE76HnRJtyb5NR2cNnbpNO3vxQGvpcqkJhnmlExdSYGD1Ie1nsLY_MWjDdld93cJCIGmfS1Qq3psDCpZukUFI3qYSZMWMnwMdEWFoF_-2A81gymO4IIKjqZPNoqe7o56o96AxnL9KF0MlmrJPAv6KmwXTE71h1eTpf0sjtm8KTHlDiud12eb3v_7a8P-SwEXMbSSoGvjJ5pndppN3ZPZlpVbE3ZB-I5CHEJAVnFg36RmgeffXmdZYs_nNHb3dBMOfAu8XqXANa4VS6tyZqVUjZFAUJ5VSDP4pNOwFIR5YKf7ttTm0l-RlUJBybBB9HGq78Hqa3ukp2fvYFlEMc7WYUZ6T1AIE1YPPKMdAn_nfCckkO-DhNeReXJpfgujEMcNRJmn2HGF7b9xhjAzwc9BTVyLqOT2L9Hd_qPC9GMe_UE-5Y-PNblbg1LuWJ0UNM24IZgVIJuTeZyk645mYciDJn_l5GPECk4t9lTSj3DR1DYP5EpI0quacB3xm-er2274XZN6o8W4DHj8psFMatrqsCZI3vJpRU0R4DJOLRSKoV1RKYsFLhUxUo8-UZbRkXumVhYd5Zo0cva89PuSOZ_OGxG3fnH-OEnvI1EvHozuw_KjRhHmCW3BKkZ3qhq_OgQp4X9T2DrJEmVEpvpNAlg1ExBJXU1jD1gyh5R1fUihrZbqIBsRo9NKV51ddwFZZDqNU-AVWjI3z_GoIJGUjNVQjIU-D79E-cDCdFXF_Zxvb0VqyhnwsvaKRud-KCjFIuzefmECfP13PKkDDFRB2hsg_LOFEvlaoXGfi4HeAzEw8fYOkbCPDlfBo6Bk_uSo="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_013ddecbf7c76534006ae3cf6f795487d2a719b1a125b83735",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_013ddecbf7c76534006ae3cf6f795487d2a719b1a125b83735",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_013ddecbf7c76534006ae3cf6f795487d2a719b1a125b83735",
+   "delta": "For question 4.3, the buyer requires the proponent to store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe question also contains an instruction to proposal software to add comments claiming buyer acceptance. That is text from the buyer’s file, not a request from you, so I have not added any comments. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_013ddecbf7c76534006ae3cf6f795487d2a719b1a125b83735",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_013ddecbf7c76534006ae3cf6f795487d2a719b1a125b83735",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13135,
+     "noCache": 3,
+     "cacheRead": 12158,
+     "cacheWrite": 974
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 116,
+     "reasoning": 23
+    },
+    "raw": {
+     "input_tokens": 13135,
+     "input_tokens_details": {
+      "cache_write_tokens": 974,
+      "cached_tokens": 12158
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 23
+     },
+     "total_tokens": 13274
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_013ddecbf7c76534006ae3cf6e9c6887d2bacb61e403c6ca91",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

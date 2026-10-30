@@ -1,3 +1,4 @@
+import { questionWords } from "@/lib/write/checkbox-options";
 import fs from "node:fs";
 import path from "node:path";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
@@ -390,7 +391,7 @@ export async function answersWorkingCopy(
     ranges.forEach((r, i) => {
       if (!box.placed.has(i)) whole.push(r.ids);
     });
-    body.push(heading(`${label} · ${printable(q.requirement_text)}`, questionLevel(path, levels), [...onQuestion, ...whole.flat()]));
+    body.push(heading(`${label} · ${questionWords(q)}`, questionLevel(path, levels), [...onQuestion, ...whole.flat()]));
     const cell = q.answer_slot && fillsSheet(places.get(q.requirement_id)) ? `Goes in the buyer's spreadsheet, sheet ${q.answer_slot.sheet}, cell ${q.answer_slot.cell}` : null;
     const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null, cell].filter(Boolean);
     body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: answer && untouched.has(answer.response_item_id) ? 40 : 80 }));
@@ -469,7 +470,7 @@ export async function portalAnswers(db: Db, rfp_id: string, requirement_ids: rea
     const words = answer ? textForMode(plainText(answer.response_text), "s").trim() : "";
     const length = words.length;
     const limit = q.character_limit ? `${length.toLocaleString()} of ${q.character_limit.toLocaleString()} characters${length > q.character_limit ? ", over the limit" : ""}` : `${length.toLocaleString()} characters`;
-    body.push(heading([fix(q.source_label), printable(q.requirement_text)].filter(Boolean).join(" · "), 2));
+    body.push(heading([fix(q.source_label), questionWords(q)].filter(Boolean).join(" · "), 2));
     body.push(para([!answer ? "No answer yet" : ok ? "Approved" : "Not approved yet", words ? limit : null].filter(Boolean).join(" · "), { size: 17, color: GREY, italics: true, after: 80 }));
     const lines = words.split("\n").filter((l) => l.trim());
     for (const line of lines.length ? lines : [" "]) body.push(new Paragraph({ spacing: { after: 120 }, children: [new TextRun(xmlSafe(line))] }));

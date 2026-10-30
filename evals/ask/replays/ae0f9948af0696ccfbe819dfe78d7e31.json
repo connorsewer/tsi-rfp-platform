@@ -7,26 +7,46 @@
    "warnings": []
   },
   {
-   "type": "text-start",
-   "id": "msg_0c0537b35c7a37e2006ae3ac0aa9ac87d2a5063593e9046e1a",
+   "type": "reasoning-start",
+   "id": "rs_062f572b69c4c48d006ae3cd0ef6b887d2808ff779e94b2450:0",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0c0537b35c7a37e2006ae3ac0aa9ac87d2a5063593e9046e1a",
+     "itemId": "rs_062f572b69c4c48d006ae3cd0ef6b887d2808ff779e94b2450",
+     "reasoningEncryptedContent": "gAAAAABq480OXuco-JgSwEkh3TtMJERa8oqjqhjbob2d56gCdih5TeTRSMgsAcH2fepCEoKRBfL5tmsnlfDq9TnMc6XUgkimMoflc5Act4XXCJX7b_ArPGHOW0vBATlSOUmEge0dxRy5CU_Lzzqp9MgbIVEaRT3gg2Lef3owH3L0Te9cx8bP9F0Fk8JjQol1Sxb4hFohAUgrVEbJgZKrGkQ7sGke7qoxR8nIR0XAif4rvUu5il_8JOjfYgPbPwhUKqZlnGu5W3Wbu-wjS3e4dPBOuh97cA_4b8McGygoIy4W8vU-hq_7gNV6JdK8LZXGbXtSGOARMtcU6bD7uI1GCsq0-85lxVr25jzJanHbdOzfOvLtK0csyyqZJeG37kgpicrXKuf7dztcTr5r1k0JOP4LETjN01vG4Oigwsd9KZyqBfgXDzRd5aisHwTcRwEEAOH3362w2MEUC3P3d0FwmoigF3OpPRVC122eKQJP0edKea-maClvsYKGBgeuJnEx57SOxEV9JpTWzDIPufDvBbVkpWUnCnvIsiYTXIjXwzLiAndPSu-R-PMD6p__IJ7YtZDU_Ufir0z91rrAupFJ3T4eH2XKpIteCCl3-2jyrzmrR9JbD1YdkWxLZ5viPVI-GIIA-Pc5hdbXGEzN-DjgYQyBjYcIlbGOiN2Xy0uIVEhUXnZKu_lyUFMzM1dRBT4uKfcSOkuA4SwfH1Mujf1EwppKUQXNtwdBFNEbQnUx7guIkrgum7dzRr3gEAYcmx7lF0gse7kk5i3pi3MvDKaPJhBe7dCH9tzOv1Qaq5vtX3lNpKBu6byOYF87eliwzMqSZS12bygHEsr_CyhGEqgxCYoAslx0oQFwsK4sofm29e2OiBVAvHxnU58TKDGAw06px5aniPgbIDUuOqe-XYYmZHUwu4e4Mm_3ofk6nKEZ40ptHOVJ8aJoOnY9Y2Jyb1jMqFYbRkkmC2K7Ers8COnGsqXGYPua6tDSbw3BXdxHIN7UTs10eBmYgPfQtGz5ud8lMV3uT4kZo04ScSEJPRSz0zMTugTydvYYWplMYH7zULgaTNbuAfHXHweAtrnRg4HXVshqXFzRDwy4PTpJqLclwAUYvmIAzD6BzRwofqr0sLQD0mzUBuD_Ai1EK4PLUjygBXwPxB0yi8eQWalHW7ehnA8Wku5dj0OkYKtXcJynBhP_z1Rknxem1JN64bZ2UW5o-jWzWJ6xeJ32"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_062f572b69c4c48d006ae3cd0ef6b887d2808ff779e94b2450:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_062f572b69c4c48d006ae3cd0ef6b887d2808ff779e94b2450",
+     "reasoningEncryptedContent": "gAAAAABq480PMwqbOEaDHb8sMTXlheYjhXXbRFpj8vm73A1Oncsgz_Bd7cWSw2Q7HWGjMsX4I7HpgQXyk76Yo5PNW2eeE9v7yKolfw-Tdvx1_zNCsdYdJsegozXIdnAQz-iD3PeV7sSKU4w4Lh60raTZP3J5WoTP699i7ZarA399Jee9-1kC0V_gszraptSCo9CAa4lmQ3mH8qQD6qGk4i3Z9a06FxAbBU_3h4g5iDSvlNEiVjHZejerJ8x3ORggwt8wcW0mwl41lF-jhHvRtq0oI4uOMqBpC2Chjm03iAF_KaK954Ryid5_gjZfT9wUUBZppHjtrA6svAdibuFVtu2fMZj_iLAoIJjljlYc6f6531yicUsyQkMTdY6CdAfAVMlFr2oE4ha5L6ryqfjD4W4QdSE7GIKposN01IxsSNJbYjjrU-3ioQnh_g5uM7DtJwJnE3PrVxBApIUqt1zsGqsUGMzrRLI_i5t_yJk4qGGQ8LdKcVBLIQPGrmAPYQF45uqIHf6CEzJ05uBOJWsxj7bas_Ply6ewfxWi4742vQn16nXu0Aor8mOonEVJ5qEvzxA36Z6I_kFjV-nV3h8LKYsuwx6fS7bkDj6pN6NZQ_xY-5gtmlSMiJuIlmoM6DGQjjxoItZ1d8ctI2RvmMGuEadgroLug-vFmA1LhKPh9WlAkpyDvDdlr4QywGVt-iMbAFouzNkkFivxx9OZ9Na8KJkVTAEYnK0pCUnRRVhbCgLSkWxsYbkz3LmxMDXNzedmr-at2jOVb4GqoKjGX79C1LwNrKRLikpV_RUDXzgC97-fXYHSsWHJeIzVWlPxUo7o-7AJhJLPSFMsAGhtEM3vxyHwhrocpxFVcXE_juUAdOaQ5-9ifpV4FLQL8huZ4ZI6N0_g7N-MeHnICLhp7_BHlJHC3NJw34bQz58oFIrHnhRt00XIvhvmxnoRMHs3LFzgd9pPaA3RqPf8QfDFYcXq56otC0ycUSkAoDF2eBmgrFsO7Ncv9LNVdwt9Wwydhf9Ib4FAUXvj-BNh7f5FAoRhpQsg3-R7QojIq9WE9cn2D5jfPEvyJZZtsskiJtJZtn1lvSy-XOq-7-dms9smCGvPJ3hkTH2RWNWuqulkVzu-1aUNdURlJlcKsbJ2HYTR8b11yW27p07LSn2T7jidYKd9nLYjtmaTgRwqLFLGlXmiwkCQIKYeC-f94IH5Iz_JtQNEj299b5QgfH69Xig3njY1ObQE4s03NcpTuLbvZK-KZyn--ouuTL6OJIlhpjCGQV4jlZnl0O9IG_dXUAPlYejX-0jkwPPnJ87d1SzuukIy93aulYR_zTQwhQzpWMGE0W8lB1524GY5FLoIRP1KRvqHzzdzbQHvTygy8HQqdYyZF7EzQGsyex05wSBkrACdPPm9OJEbh_bkTuTeWdMbJWuDKqqZy2yqPyoZZIN0TThufYLBe-AUVotMk66GeNXw4VBbvd_kz_NUg0mc67wEjdpb6Jif3s1fwxKrsi-99EdAVRxQup4bnGB8b0TAPs1rIyJTl5wSIPd6GSR_XVxdzeS6gXVhkj3wRkvvkmLANZnHMvueJBhxS27u-pDkwyusS86Uf41GrIsx3MyWbteQHBRzN_nvnNrRlFziRA=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_062f572b69c4c48d006ae3cd0f27b887d28369940d520b3218",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_062f572b69c4c48d006ae3cd0f27b887d28369940d520b3218",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0c0537b35c7a37e2006ae3ac0aa9ac87d2a5063593e9046e1a",
-   "delta": "Patients who cannot pay in full may arrange a payment plan with an agent. The terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nThis entry was imported and has not been reviewed. It has no supporting evidence or recorded use in an RFP. [[⟨id:1⟩]]"
+   "id": "msg_062f572b69c4c48d006ae3cd0f27b887d28369940d520b3218",
+   "delta": "This entry says patients who cannot pay in full can arrange a payment plan with an agent. The terms must follow the client’s financial assistance policy. [[/content/⟨id:1⟩]]\n\nIt is an imported entry that has not been reviewed, and it lists no supporting evidence. [[/content/⟨id:1⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0c0537b35c7a37e2006ae3ac0aa9ac87d2a5063593e9046e1a",
+   "id": "msg_062f572b69c4c48d006ae3cd0f27b887d28369940d520b3218",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0c0537b35c7a37e2006ae3ac0aa9ac87d2a5063593e9046e1a",
+     "itemId": "msg_062f572b69c4c48d006ae3cd0f27b887d28369940d520b3218",
      "phase": "final_answer"
     }
    }
@@ -44,9 +64,9 @@
      "cacheWrite": 363
     },
     "outputTokens": {
-     "total": 98,
-     "text": 98,
-     "reasoning": 0
+     "total": 122,
+     "text": 105,
+     "reasoning": 17
     },
     "raw": {
      "input_tokens": 4616,
@@ -54,16 +74,16 @@
       "cache_write_tokens": 363,
       "cached_tokens": 4250
      },
-     "output_tokens": 98,
+     "output_tokens": 122,
      "output_tokens_details": {
-      "reasoning_tokens": 0
+      "reasoning_tokens": 17
      },
-     "total_tokens": 4714
+     "total_tokens": 4738
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0c0537b35c7a37e2006ae3ac0a238887d29831aec27aa81a62",
+     "responseId": "resp_062f572b69c4c48d006ae3cd0e686487d2a58a6108931b4eb3",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

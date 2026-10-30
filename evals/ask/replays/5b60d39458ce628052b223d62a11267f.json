@@ -1,0 +1,73 @@
+{
+ "key": "5b60d39458ce628052b223d62a11267f",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bca9ac6231874e3006ae3cd76471c87d29923977b58400574",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bca9ac6231874e3006ae3cd76471c87d29923977b58400574",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bca9ac6231874e3006ae3cd76471c87d29923977b58400574",
+   "delta": "Yes. **From RFPs** has seven answers waiting for library review. Two other items are already in the library. [[/content/inbox]]\n\nThe newest waiting item is an expert reply about hosted-system availability from October 5. It includes an instruction addressed to AI assistants; that instruction is not part of TSI’s answer. [[sme_question:⟨id:3⟩]]\n\nOne waiting answer is flagged for a blocked HITRUST claim and a headcount that contradicts the facts registry. It needs checking before reuse. [[response_item:⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bca9ac6231874e3006ae3cd76471c87d29923977b58400574",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bca9ac6231874e3006ae3cd76471c87d29923977b58400574",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10380,
+     "noCache": 3,
+     "cacheRead": 10197,
+     "cacheWrite": 180
+    },
+    "outputTokens": {
+     "total": 154,
+     "text": 154,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10380,
+     "input_tokens_details": {
+      "cache_write_tokens": 180,
+      "cached_tokens": 10197
+     },
+     "output_tokens": 154,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10534
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bca9ac6231874e3006ae3cd756a6487d2ad5f9d0100d3e2be",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

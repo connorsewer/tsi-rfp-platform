@@ -552,6 +552,11 @@ export const requirements = sqliteTable(
     matrix_print: integer({ mode: "boolean" }),
     /** D-298. What the matrix's Comply column says, as a person set it. Null: not set. */
     matrix_comply: text({ enum: E.MATRIX_COMPLY }),
+    /**
+     * D-333. On a Checkbox question, the options whose boxes TSI marks, by the option's words as read
+     * from the question (`lib/write/checkbox-options.ts`). Null: no box marked.
+     */
+    options_chosen: json<string[]>(),
     created_at: now().notNull(),
   },
   (t) => [index("requirements_rfp_idx").on(t.rfp_id, t.ordinal)],
