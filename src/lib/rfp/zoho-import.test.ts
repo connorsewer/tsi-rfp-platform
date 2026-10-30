@@ -328,8 +328,8 @@ describe("Zoho import", () => {
     expect(releaseDeletedCrmRecord(db, { crm_record_id: "123", actor_id: "nikki.parker" })).toMatchObject({ ok: false });
     expect(releaseDeletedCrmRecord(db, { crm_record_id: "900006", actor_id: " " })).toMatchObject({ ok: false });
     const r = releaseDeletedCrmRecord(db, { crm_record_id: "900006", actor_id: "nikki.parker" });
-    expect(r).toMatchObject({ ok: true, message: expect.stringMatching(/comes in as a new RFP with the next sync/) });
-    expect(releaseDeletedCrmRecord(db, { crm_record_id: "900006", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: expect.stringMatching(/already comes in/) });
+    expect(r).toMatchObject({ ok: true, message: expect.stringMatching(/comes in again with the next sync/) });
+    expect(releaseDeletedCrmRecord(db, { crm_record_id: "900006", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: expect.stringMatching(/already let in/) });
     const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.deleted_released")).all();
     expect(ev).toHaveLength(1);
     expect(ev[0]).toMatchObject({ rfp_id: null, actor_id: "nikki.parker", related_object_type: "crm_record", related_object_id: "900006" });

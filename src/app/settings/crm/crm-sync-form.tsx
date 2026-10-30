@@ -3,7 +3,7 @@
 import { countLocale } from "@/lib/format/count";
 import { TextLink } from "@/components/tsi/text-link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { checkCrmConnection, previewCrmSync, releaseCrmRecord, runCrmSync, type CrmImportPreview } from "./actions";
@@ -35,6 +35,7 @@ export function CrmSyncForm({ started }: { started: boolean }) {
   };
 
   const read = () => {
+    shown.current++;
     setError(null);
     setNote(null);
     setPreview(null);
@@ -45,7 +46,13 @@ export function CrmSyncForm({ started }: { started: boolean }) {
     });
   };
 
+  const cancel = () => {
+    shown.current++;
+    setPreview(null);
+  };
+
   const sync = () => {
+    shown.current++;
     startSync(async () => {
       const r = await runCrmSync();
       if (!r.ok) return setError(r.message);
@@ -56,18 +63,25 @@ export function CrmSyncForm({ started }: { started: boolean }) {
   };
 
   // D-346: lets a record whose RFP was deleted here come in again, then reads the CRM again so the preview shows it to add.
+  // A read, sync or cancel after the press wins: the late read is dropped.
   const [adding, setAdding] = useState<string | null>(null);
   const [, startAdd] = useTransition();
+  const shown = useRef(0);
   const addAgain = (record_id: string) => {
     setError(null);
     setAdding(record_id);
+    const mine = shown.current;
     startAdd(async () => {
       try {
         const r = await releaseCrmRecord(record_id);
         if (!r.ok) return setError(r.message);
         toast(r.message);
         const next = await previewCrmSync();
-        if (!next.ok) return setError(next.message);
+        if (shown.current !== mine) return;
+        if (!next.ok) {
+          setPreview(null);
+          return setError(next.message);
+        }
         setPreview(next.preview);
       } finally {
         setAdding(null);
@@ -142,7 +156,7 @@ export function CrmSyncForm({ started }: { started: boolean }) {
                 {writes > 0 ? `Sync ${countLocale(writes, "record")}` : "Start syncing"}
               </Button>
             )}
-            <Button type="button" variant="ghost" disabled={syncing} onClick={() => setPreview(null)}>
+            <Button type="button" variant="ghost" disabled={syncing} onClick={cancel}>
               Cancel
             </Button>
           </span>

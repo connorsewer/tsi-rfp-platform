@@ -165,7 +165,7 @@ export function PlanView({
                     {r.action === "skip" ? `Skipped. ${r.note}` : r.note}
                     {addAgain && r.deleted_here && (
                       <span className="mt-1.5 block">
-                        <Button type="button" variant="outline" size="sm" pending={adding === r.record_id} disabled={!!adding && adding !== r.record_id} onClick={() => addAgain(r.record_id)}>
+                        <Button type="button" variant="outline" size="sm" pending={adding === r.record_id} onClick={() => addAgain(r.record_id)}>
                           Add it again
                         </Button>
                       </span>

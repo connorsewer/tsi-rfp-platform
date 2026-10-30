@@ -6,6 +6,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { deleteRfp } from "@/lib/rfp/delete";
 
 // People's roster and subject-area acts, a super admin's, and the CRM's cards.
 beforeEach(() => {
@@ -65,6 +66,33 @@ describe("the CRM's cards", () => {
     const { db } = setup();
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Acme Health RFP", issuer_name: "Acme Health", lifecycle_state: "drafting" }).returning().get();
     expect(await mintCard(db, def("crm_create_record"), JOANNA, { rfp_id: rfp.rfp_id, new_account: "Acme Health", contact_last_name: "Rivera" })).toMatchObject({ ok: false, message: expect.stringContaining("Writing to the CRM is off") });
+  });
+
+  it("adds a deleted RFP again from the CRM by its record or its name, and never undoes a later delete (D-346)", async () => {
+    const { db } = setup();
+    const removed = (name: string, record: string) => {
+      const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: name, issuer_name: "Maryland Transportation Authority", zoho_rfp_record_id: record, lifecycle_state: "decision_pending" }).returning().get();
+      expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: "nikki.parker" }, null).ok).toBe(true);
+    };
+    removed("MTA Collection Services", "7171038000002334101");
+    removed("MTA Toll Violations", "7171038000002334102");
+    const act = def("crm_record_release");
+    expect(await mintCard(db, act, JOANNA, { crm_record_id: "abc" })).toMatchObject({ ok: false, message: "That isn't a CRM record." });
+    expect(await mintCard(db, act, JOANNA, { crm_record_id: "7171038000000000000" })).toMatchObject({ ok: false, message: expect.stringContaining("No RFP was deleted here") });
+    expect(await mintCard(db, act, JOANNA, { deleted_rfp_name: "mta" })).toMatchObject({ ok: false, message: expect.stringContaining("Several deleted RFPs") });
+    expect(await mintCard(db, act, JOANNA, { deleted_rfp_name: "harborview" })).toMatchObject({ ok: false, message: expect.stringContaining("No deleted RFP") });
+
+    const card = await mintCard(db, act, JOANNA, { deleted_rfp_name: "mta collection" });
+    expect(card).toMatchObject({ ok: true, says: 'Add "MTA Collection Services" again from the CRM, as a new RFP' });
+    // A second card for the same record, pressed after the record was let in and deleted again, is stale.
+    const old = await mintCard(db, act, JOANNA, { crm_record_id: "7171038000002334101" });
+    if (!card.ok || !old.ok) return;
+    expect(await press(db, { ...JOANNA, via: "button" }, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: true });
+    expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "crm.deleted_released")).all()).toHaveLength(1);
+    expect(await mintCard(db, act, JOANNA, { crm_record_id: "7171038000002334101" })).toMatchObject({ ok: false, message: expect.stringContaining("already let in") });
+    removed("MTA Collection Services", "7171038000002334101");
+    expect(await press(db, { ...JOANNA, via: "button" }, { card_id: old.card_id, decision: "accepted" })).toMatchObject({ ok: false });
+    expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "crm.deleted_released")).all()).toHaveLength(1);
   });
 
   it("makes no card to sync while the CRM isn't connected", async () => {

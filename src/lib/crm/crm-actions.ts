@@ -6,7 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { deletedCrmRecordsNamed, deletedRfpNameFor, releaseDeletedCrmRecord, releasedCrmRecordIds } from "@/lib/rfp/delete";
+import { ALREADY_RELEASED, deletedCrmRecord, deletedCrmRecordsNamed, releaseDeletedCrmRecord, releasedCrmRecordIds } from "@/lib/rfp/delete";
 import { createCrmRecord, crmCreateBlocked, crmRecordName, rfpsToAddToCrm, type CrmCreateInput } from "./create";
 import { previewCrmSync, runCrmSync, summary } from "./sync";
 import { crm } from "./zoho";
@@ -59,7 +59,7 @@ const ReleaseInput = z.object({
 });
 
 /** The one CRM record the input names, or why it names none. */
-function releaseTarget(db: Parameters<typeof deletedRfpNameFor>[0], i: z.output<typeof ReleaseInput>): string | { ok: false; message: string } {
+function releaseTarget(db: Parameters<typeof deletedCrmRecord>[0], i: z.output<typeof ReleaseInput>): string | { ok: false; message: string } {
   if (i.crm_record_id) return i.crm_record_id;
   const found = deletedCrmRecordsNamed(db, i.deleted_rfp_name ?? "");
   if (found.length === 1) return found[0].crm_record_id;
@@ -153,14 +153,14 @@ export const CRM_ACTIONS = {
     preview: (i, { db }): Preview => {
       const id = releaseTarget(db, i);
       if (typeof id !== "string" || !CRM_ID.test(id)) return nope(typeof id === "string" ? "That isn't a CRM record." : id.message);
-      const name = deletedRfpNameFor(db, id);
-      if (name === null) return nope("No RFP was deleted here for that CRM record.");
-      const released = releasedCrmRecordIds(db).has(id);
-      if (released) return nope("That CRM record already comes in with the next sync.");
+      const deleted = deletedCrmRecord(db, id);
+      if (!deleted) return nope("No RFP was deleted here for that CRM record.");
+      if (releasedCrmRecordIds(db).has(id)) return nope(ALREADY_RELEASED);
       return {
-        says: `Add ${quoted(name || id)} again from the CRM, as a new RFP`,
+        says: `Add ${quoted(deleted.name || id)} again from the CRM, as a new RFP`,
         shows: { crm_record_id: id },
-        versions: { [`crm_release:${id}`]: digest(id, released) },
+        // A delete after the card was drawn makes it stale, so an old card never undoes it.
+        versions: { [`crm_release:${id}`]: digest(id, deleted.sequence) },
       };
     },
     lasting: "The next sync adds the RFP again from the CRM for everyone, and deleting it again keeps it out again.",
