@@ -1,0 +1,73 @@
+{
+ "key": "2d966e8fce5c739ff98dba3f73fea004",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_092eb9c3997c303e006ae4d443acb087d28b303dae77492c99",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_092eb9c3997c303e006ae4d443acb087d28b303dae77492c99",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_092eb9c3997c303e006ae4d443acb087d28b303dae77492c99",
+   "delta": "The CRM connection is not set up, so the sync cannot run. [[/settings/crm]] A super admin needs to set up the connection on **CRM**. After that, use **Sync now**, then **Add it again** beside Harborview Water District. The next sync will add it as a new RFP; its old work will not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_092eb9c3997c303e006ae4d443acb087d28b303dae77492c99",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_092eb9c3997c303e006ae4d443acb087d28b303dae77492c99",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7170,
+     "noCache": 3,
+     "cacheRead": 7091,
+     "cacheWrite": 76
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7170,
+     "input_tokens_details": {
+      "cache_write_tokens": 76,
+      "cached_tokens": 7091
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7253
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_092eb9c3997c303e006ae4d4429da087d2a99a9982ce303735",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

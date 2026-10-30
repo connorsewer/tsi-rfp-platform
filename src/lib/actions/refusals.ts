@@ -53,6 +53,7 @@ const VERSIONED: Record<string, string> = {
   areas: "the subject area",
   crm_rfp: "the RFP's CRM record",
   crm_sync: "what the CRM holds",
+  crm_release: "the deleted CRM record",
   portal_watch: "what the buyer portals list",
   section: "the section",
   drafting: "the questions to draft",

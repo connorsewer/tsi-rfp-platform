@@ -383,6 +383,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     previewCrmWrite: ["writer"],
     runCrmImport: ["acting"],
     runCrmSync: ["writer"],
+    releaseCrmRecord: ["writer"],
     runCrmWrite: ["operator"],
     setCrmWriteAction: ["operator"],
     setCrmOwnedWritesAction: ["operator"],

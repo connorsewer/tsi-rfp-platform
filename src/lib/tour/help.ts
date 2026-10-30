@@ -129,6 +129,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   // CRM
   { id: "crm", q: "see how an RFP links to the CRM", words: "crm zoho record sync link deal write back", a: "The app reads the CRM every five minutes and links each RFP to its record. The RFP shows what the CRM holds; Settings › CRM shows what goes back.", href: card("crm"), ways: [way(`${RFP}/decision`, button("The RFP")), way("/settings/crm")], ...anyone },
   { id: "same-rfp", q: "answer Same RFP?", words: "duplicate same rfp crm match different record twice", a: "When a CRM record looks like an RFP here, Today and the RFP ask Same RFP? Pick Same RFP to link them, or Different RFPs.", href: card("crm", 2), ways: [way("/today", button("Same RFP")), way("/today", button("Different RFPs"))], ...writers },
+  { id: "crm-add-again", q: "add an RFP deleted here again from the CRM", words: "deleted rfp crm sync missing not coming in add again restore zoho live", a: "An RFP deleted in the app stays out of the CRM sync. On Settings › CRM, choose Sync now, then Add it again beside the record. The next sync adds it as a new RFP; its old work does not come back.", href: card("crm"), ways: [way("/settings/crm", button("Sync now"), button("Add it again"))], ...writers },
 
   // Library
   { id: "library-find", q: "find an answer in the library", words: "search library entry find reuse content", a: "Type in Search the library on the Library, or press ⌘K and type the words you remember.", href: "/content", ways: [way("/content", field("Search the library")), way("/content", key("⌘K"))], ...anyone },
