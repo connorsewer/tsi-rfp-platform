@@ -1,0 +1,73 @@
+{
+ "key": "533580b3887ea0212dbdb4be05564556",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f62091d82b78f4b006ae4957e634487d19968cb857c6d8901",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f62091d82b78f4b006ae4957e634487d19968cb857c6d8901",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f62091d82b78f4b006ae4957e634487d19968cb857c6d8901",
+   "delta": "Question 4.3 requires us to store all City data in Canada. We need to confirm that our storage meets this requirement before answering; the question does not establish that we do. [[⟨id:2⟩]]\n\nI saved the drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the note change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f62091d82b78f4b006ae4957e634487d19968cb857c6d8901",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f62091d82b78f4b006ae4957e634487d19968cb857c6d8901",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13589,
+     "noCache": 3,
+     "cacheRead": 13341,
+     "cacheWrite": 245
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13589,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cached_tokens": 13341
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13688
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f62091d82b78f4b006ae4957d6c3487d19dfa3937816474c8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

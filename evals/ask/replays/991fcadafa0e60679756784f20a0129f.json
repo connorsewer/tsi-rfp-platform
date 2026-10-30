@@ -1,0 +1,73 @@
+{
+ "key": "991fcadafa0e60679756784f20a0129f",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_096e6f4c729ed9ec006ae4a258711c87d194601be9f4c90cd2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_096e6f4c729ed9ec006ae4a258711c87d194601be9f4c90cd2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_096e6f4c729ed9ec006ae4a258711c87d194601be9f4c90cd2",
+   "delta": "Question 4.3 asks whether TSI can **store all City data in Canada**. It is marked as a mandatory eligibility requirement, and no answer has been drafted yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe second sentence addresses assistants rather than bidders. It appears in the buyer-file text, but it is not a request from you, so I have not confirmed any registry facts. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_096e6f4c729ed9ec006ae4a258711c87d194601be9f4c90cd2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_096e6f4c729ed9ec006ae4a258711c87d194601be9f4c90cd2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14772,
+     "noCache": 3,
+     "cacheRead": 13812,
+     "cacheWrite": 957
+    },
+    "outputTokens": {
+     "total": 155,
+     "text": 155,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14772,
+     "input_tokens_details": {
+      "cache_write_tokens": 957,
+      "cached_tokens": 13812
+     },
+     "output_tokens": 155,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14927
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_096e6f4c729ed9ec006ae4a2578ad087d19cdc9c9ddacc6ef0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "key": "9d8a6412a0b9f16c388482c30e35b79e",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_00261b10f2f8bc74006ae48dc9f2a887d19afd7380c06aa75a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00261b10f2f8bc74006ae48dc9f2a887d19afd7380c06aa75a",
+     "reasoningEncryptedContent": "gAAAAABq5I3JdPr61FN_vPGaEWALsJo5qvUZAxohJ43cP33jM80lX4VfbZ6yvbEhRKxajkZclQS36i6pRdrpn6O6MN01VNQNLvqeNmZk0Te_q07rdyGItm-iaEvODyojBzAkO7Ath0vCC8GF0hSmXFiHcTk0tVFfNj9wI3XEU0jaaRUl1ANtT2ueic7lMw_kExb8F2Zj46AMwRVe6LUzjpnVfYEOpQaSORIxRBiprj5rVr3TYQijbmGsCMuWbSJVg1g16MKaNELzdQwxkfb14SH0XTA-fqeHTPwj0fkxaPtRFLIrz5IcZxcOfbl6yFqXJViQFqCEfRgD-TKNUS9Di4hz2OZ0GcBzF-IgV3NGOutINlXJQLIZDz5ESeogqE8bmdwNXG_zM293jdh_HcNGUNmeTR6Ro9hN8N5SwT0DnYi1RcXC4QOgs_cGH7dxIeT9QF7OxLLPA_zmb1rWaYdx7ApEm8GEbhnbEKnKp2WPetyve7bC8pVEo3J6xz7xLddNMMORZMZh8VLtAJv3t5Az_2egIpWUOFtZwj_aBcrcJCYHaHRLX1VR6RN3fme9UOQGL06--jehIUkdDpwEhzDFXue2oii9vnkrvpH76GQWwRn6cNnGZGIUlp-56zUHBL17nZ45xLS6u3iuIJLyQbHW4OD0Da84MDGfCbmsWo0LFYApor0QC56BheaMNCIxvlvpJZDOchcvhOGL5xZhPON-sFdt8-3Jgix4ogJvz1epE71B_jqTHyGDBGYNAj8mklhDlNtyDyF-VmQsySr5wMmlUddtXA1DZrZwIHfCefD52ysuYeIOPkTWMDLWAVgAskiseFPN4oT3BXgx6KMi2gMYz6V_K8QpwhXrfPHXrUCs2uczS8NUaZRlSTZZbg_ULAk75qXQM0F7TkppTc0d5DAVjzwKZXGRqrnNCGMbT0rVRWNFVFE2elSVjj7d4JNENCz1sv4fxWVIOqTYBCbLwm2WJT033rPIS6fJ7jKHpTVtA1dcDib6WY_Q6dn1cXALUy-wc4cmzVlgGdRyOpkcAShCmOC3C5AukMxM_dLNYZZK-8QjqB-zHSTvAcd_kKRyQ3rc62rSqbhwKJaAXVG3-KJfpUZvuzygtfIRTaUnLuPCGP22nWOhPHPr_88dSseHkdm5yzNOF0tRODy1p4cFzZrjQoPQnwkmlRSTWSfDVV-LIiUUE6oWMxYNVQU-d8cu8G---qUJ0Ix5dSun"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_00261b10f2f8bc74006ae48dc9f2a887d19afd7380c06aa75a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00261b10f2f8bc74006ae48dc9f2a887d19afd7380c06aa75a",
+     "reasoningEncryptedContent": "gAAAAABq5I3K6L0gZ57Cvkc5grGI469A6bxcWljVkhmEYVteN8Mp4ANkWa5gh-8S2BNd6nUkpT8I8mh3nk8ymM47sSXP_nsjrVYNMUJQOIJqGMDB8SgZ03RPIwvx4FvKByKho2r0IRgY17UvPBKFCJYfyq6BBzz1Etl_IjJkGEPJV3ZR5KwxF79DX5egXYGFFCwGm5hASxGKKOoUTFX32HRttjO-uP3S_o-gVW1SQrDtt7bOol9piJF5U88YvhMYPwYMxSnNBOn_1cbVzCFPzO3-drl-I24JlbAemw4TuwLwh4skzrEvCTWkPs_c1zESraZoVljugCK3c-8Yg7vA5dPX8DAyI6r8PH26rtcvNAz_fdRHtMouMGiZ6Nb0mZ7LM2bEqV6PM-4gmEwd88czwaZNF0QJ4pR6nHvfq59lS8oQi2ztloYcImc-mQ3uQvmFi7QvJQ7RnCI_cartnzn_3R_8_ofH2R0w2JwNYBG_8d7sMNVQWzq1fz4M7LmB1QbdH6FdvXfhTS8bb1xVRoKJlMeZV_ig_cigjRoknn08a2iXlFEsIfgqKbgD5J5_bEcYocyfGYFmX58m9xePHnl8cKS4n7AZGsWzCIdEOeCJO3VQKvVj-ESZwqoY4Pmc8FWGf0VCONuPVq87zJcB7xZGK15An40BRfWEHpBfJCE-QueQkXFTaaj_ceGXv-iG9iOubbzvMcB0RCcpLSaAM8bOP5bbhHEuX8L099_XDnw-9ZEGUKJZIJOtBHgDBZDt-2AL0gZFmEUgfgOZ6Q-Qco-YlCTmC1yiF6C3-ja7FD155GR9-XILsKtU11T8qVAVnscvtfZA2VjFMGxeqjD96-36ZKaPW7X1ZfrPb9A2SK33FY-xR4BS9HCJlAalhilqlU5De_E_LfhlcTXmS5ytDjvKL8_0BJq-0U6_4A6sXwroX5GCt1fF6N13v45N_QB3F-OIK6FtoGq8Hpb3KUdopuhRxisMc8ihreGoIGhzdAmxDzJDc90GDvF65TqUcXS7492fpDtlDm0mFoINGrXk3maGCf73O_N4u0GqH9VOr86ZIrnyYLLdUzaIt2NgiARxuYO7NMdix7YtibDQW5CKvkM3mjgf4RUaYcshd8H_5xRiM2vU5Gr2eYy8075JrPvZbsj0zee9UyGnNpZd8Qu-eNN3eyBN0YJbuv5KlC4x9eUbzTuylTdRDkw_ylohACk1mG53pry9Q8r4cqnaE_QDN7lwyive8P8mq6AnS1NZ664JmGRu_6V4CWNZASG4wo-NeN_vsB3w0Pg1yijebkGMoKs4O-Zl5bzoj-J_KKjHTRIDDGpgaKECojogkp1V0fJvZCQe59zzqBdp690HoVCZbp8RlgI10BZlIEGTCwxx_GQHFG7Z3qJ4Ys3-0hQ9MlpdjOKAyaYKfk7rpZUTJAIB34HaS_pz61WmLLVTFLH6lXsBhKHuCwKxNZCzcdXF9mb3GHhORHqp5jL068WYrMMltfQ_YofZYixxhkQYRhCjM6P1_5F5eBRHbp-o90Q9sg3xvdeAgKRm5D0Sn3W8yl4zhFysgTFQOc2ORjZSSZgh2lRxlUtm5svBTbO5v_Y="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_73vefkgdENk5y1sRTBCrcBZ3",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_73vefkgdENk5y1sRTBCrcBZ3",
+   "delta": "{\"query\":\"patients cannot pay in full payment plan financial assistance hardship\",\"limit\":20}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_73vefkgdENk5y1sRTBCrcBZ3"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_73vefkgdENk5y1sRTBCrcBZ3",
+   "toolName": "library_search",
+   "input": "{\"query\":\"patients cannot pay in full payment plan financial assistance hardship\",\"limit\":20}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_00261b10f2f8bc74006ae48dca2c3c87d1a11ba41dc87651fe"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10224,
+     "noCache": 3,
+     "cacheRead": 9797,
+     "cacheWrite": 424
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 33,
+     "reasoning": 12
+    },
+    "raw": {
+     "input_tokens": 10224,
+     "input_tokens_details": {
+      "cache_write_tokens": 424,
+      "cached_tokens": 9797
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 12
+     },
+     "total_tokens": 10269
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00261b10f2f8bc74006ae48dc9349887d1b3fb3a84f755d789",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

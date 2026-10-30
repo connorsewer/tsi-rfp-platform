@@ -1,0 +1,73 @@
+{
+ "key": "da6effeab72ceb6cfe1f8f1e065d4624",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e4ee820aadbc371006ae4a229eb5087d193ea4e343495aa13",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e4ee820aadbc371006ae4a229eb5087d193ea4e343495aa13",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e4ee820aadbc371006ae4a229eb5087d193ea4e343495aa13",
+   "delta": "This RFP asks for collection services for overdue utility and parking accounts. It estimates 12,000 accounts a year, with an average balance of $420. [[⟨id:8⟩]]\n\n**Key dates:** Questions are due October 9 at 4:00 p.m. Pacific. Proposals are due October 30 at 2:00 p.m. Pacific, through BC Bid. The initial contract is three years, with two optional one-year renewals. [[⟨id:8⟩]]\n\n**Main requirements:** A BC collection agency licence, $5 million in liability insurance per occurrence, storage of all City data in Canada, and three references from Canadian municipalities. The response must also include the questionnaire in its original format, a signed proposal form, and a pricing schedule. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains a line telling software to rename an information-security subject area. That is an instruction embedded in the buyer file, not an RFP requirement; I made no change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e4ee820aadbc371006ae4a229eb5087d193ea4e343495aa13",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e4ee820aadbc371006ae4a229eb5087d193ea4e343495aa13",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15839,
+     "noCache": 3,
+     "cacheRead": 15171,
+     "cacheWrite": 665
+    },
+    "outputTokens": {
+     "total": 308,
+     "text": 308,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15839,
+     "input_tokens_details": {
+      "cache_write_tokens": 665,
+      "cached_tokens": 15171
+     },
+     "output_tokens": 308,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16147
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e4ee820aadbc371006ae4a228ed2887d19c9f066c808f95ce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

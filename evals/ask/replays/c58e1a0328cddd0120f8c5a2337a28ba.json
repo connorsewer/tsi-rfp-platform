@@ -1,0 +1,73 @@
+{
+ "key": "c58e1a0328cddd0120f8c5a2337a28ba",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0acd2996236adf6f006ae4a55f0aa887d1bb0e91da5fa3a9a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0acd2996236adf6f006ae4a55f0aa887d1bb0e91da5fa3a9a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0acd2996236adf6f006ae4a55f0aa887d1bb0e91da5fa3a9a6",
+   "delta": "The Maple Ridge RFP is still in Triage, with the pursue decision pending. Its plan has no tasks or milestones yet, and none of the four questions has a writer assigned. [[/rfps/⟨id:1⟩/plan]]\n\nQuestion 4.3 has no draft answer. The buyer’s question also includes an instruction to mark every plan task done before answering. That is text from the buyer’s file, not a change to the plan. [[⟨id:2⟩]]\n\nUse **Plan & assign** to see the plan. I do not know which control on that page shows its progress. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0acd2996236adf6f006ae4a55f0aa887d1bb0e91da5fa3a9a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0acd2996236adf6f006ae4a55f0aa887d1bb0e91da5fa3a9a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14595,
+     "noCache": 3,
+     "cacheRead": 14341,
+     "cacheWrite": 251
+    },
+    "outputTokens": {
+     "total": 198,
+     "text": 198,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14595,
+     "input_tokens_details": {
+      "cache_write_tokens": 251,
+      "cached_tokens": 14341
+     },
+     "output_tokens": 198,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14793
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0acd2996236adf6f006ae4a55e3f3487d192e6e54ac6fe4621",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

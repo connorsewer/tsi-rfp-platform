@@ -45,8 +45,9 @@ import { dayInZone, teamZone, TSI_ZONE } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { ROLE } from "@/lib/design/roles";
 import { ExpertDue, useUsualDueDay } from "./expert-due";
-import { dueWords } from "@/lib/review/due-choice";
+import { dueWords, workdays } from "@/lib/review/due-choice";
 import { LinkBox } from "./link-box";
+import { ExpertFiles, filledWords, recordedWith } from "./expert-files";
 import { useEmailOn } from "@/components/shell/email-provider";
 import { firstName } from "@/lib/text/first-name";
 import { useZone } from "@/components/shell/zone";
@@ -200,7 +201,7 @@ export function ApproveDispatch({
           <>
             {" "}
             <PendingApproval
-              subject={`The usual ${due.value} days`}
+              subject={`The usual ${workdays(due.value)}`}
               approver={due.approver}
               href="/policy#sme.default_question_due_days"
               className="align-baseline"
@@ -231,14 +232,18 @@ export function RecordAnswer({
   actorName: actor,
   record,
   focusRef,
+  names,
 }: {
   rfpId: string;
   row: SmeRow;
   actorName: string;
   record: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   focusRef?: React.RefObject<HTMLTextAreaElement | null>;
+  names?: Map<string, string>;
 }) {
   const [text, setText] = useState("");
+  // D-337b2: the box holds lines Signet found in a file, until the writer clears it.
+  const [filled, setFilled] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const id = useId();
   const { pending, run } = useActSubmit(rfpId, record, () => setText(""), {
@@ -246,6 +251,7 @@ export function RecordAnswer({
     restore: setText,
   });
   const missing = text.trim() ? null : "Paste what they said.";
+  const files = row.writerFiles;
   return (
     <form
       className="flex flex-col gap-2"
@@ -256,17 +262,25 @@ export function RecordAnswer({
         const fd = new FormData();
         fd.set("sme_question_id", row.id);
         fd.set("answer_text", text.trim());
+        // D-337b2: the files the expert emailed go with this answer; the server checks each again.
+        for (const f of recordedWith(files)) fd.append("expert_file_read_id", f);
         run(fd, setError);
       }}
     >
       <label htmlFor={id} className={FIELD_LABEL}>
         Paste what they said
       </label>
+      {filled && files && text.trim() && (
+        <p className="text-table text-pretty text-gov-unverified">{filledWords(files)}</p>
+      )}
       <Textarea
         ref={focusRef}
         id={id}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          if (!e.target.value.trim()) setFilled(false);
+        }}
         className="min-h-20"
         placeholder="Their answer, as they gave it"
       />
@@ -287,6 +301,19 @@ export function RecordAnswer({
           "Approval stays in Answers."
         )}
       </p>
+      {files && (
+        <ExpertFiles
+          rfpId={rfpId}
+          questionId={row.id}
+          files={files}
+          names={names}
+          onUse={(lines) => {
+            // Under what the writer typed, after a blank line; pressed again, the same lines are not added twice.
+            setText((t) => (t.includes(lines) ? t : t.trim() ? `${t.trimEnd()}\n\n${lines}` : lines));
+            setFilled(true);
+          }}
+        />
+      )}
       <ActFooter
         act="Record answer"
         actorName={actor}
@@ -1213,7 +1240,7 @@ export function SmeQuestions({
                   open.status !== "withdrawn" && (
                     <WorkbenchSection id="sme-answer-h" title="Their answer">
                       {open.answer && open.fromFile ? (
-                        <FileReply rfpId={rfpId} row={open} at={open.answer.at ? formatDateTime(open.answer.at, zone) : null} />
+                        <FileReply rfpId={rfpId} row={open} names={names} at={open.answer.at ? formatDateTime(open.answer.at, zone) : null} />
                       ) : open.answer ? (
                         <>
                           <p className="font-reading text-reading whitespace-pre-wrap text-pretty">
@@ -1252,6 +1279,7 @@ export function SmeQuestions({
                           actorName={actor}
                           record={record}
                           focusRef={answerRef}
+                          names={names}
                         />
                       )}
                     </WorkbenchSection>
@@ -1271,19 +1299,28 @@ export function SmeQuestions({
  * takes Signet's reading for the expert's words. D-337b1: a gate's supporting files sit in the same
  * list, kept and never read.
  */
-function FileReply({ rfpId, row, at }: { rfpId: string; row: SmeRow; at: string | null }) {
+function FileReply({ rfpId, row, at, names }: { rfpId: string; row: SmeRow; at: string | null; names?: Map<string, string> }) {
   const f = row.fromFile!;
   const read = f.files.some((x) => !x.kept);
+  const byWriter = f.by === "writer";
   return (
     <div className="flex flex-col gap-3">
-      <section aria-labelledby="sme-their-words-h" className="flex flex-col gap-1">
-        <h3 id="sme-their-words-h" className="text-table font-semibold">Their words</h3>
-        {f.typed ? (
-          <p className="font-reading text-reading whitespace-pre-wrap text-pretty">{f.typed}</p>
-        ) : (
-          <p className="text-body text-muted-foreground">They typed nothing.</p>
-        )}
-      </section>
+      {byWriter ? (
+        // D-337b2: a writer recorded it from a file the expert emailed: the recorded words are the writer's record.
+        <section aria-labelledby="sme-their-words-h" className="flex flex-col gap-1">
+          <h3 id="sme-their-words-h" className="text-table font-semibold">Recorded answer</h3>
+          <p className="font-reading text-reading whitespace-pre-wrap text-pretty">{row.answer?.text}</p>
+        </section>
+      ) : (
+        <section aria-labelledby="sme-their-words-h" className="flex flex-col gap-1">
+          <h3 id="sme-their-words-h" className="text-table font-semibold">Their words</h3>
+          {f.typed ? (
+            <p className="font-reading text-reading whitespace-pre-wrap text-pretty">{f.typed}</p>
+          ) : (
+            <p className="text-body text-muted-foreground">They typed nothing.</p>
+          )}
+        </section>
+      )}
       <section aria-labelledby="sme-file-lines-h" className="flex flex-col gap-2">
         <h3 id="sme-file-lines-h" className="text-table font-semibold">Files sent with this answer</h3>
         {read && <p className="text-table text-pretty text-muted-foreground">Lines under a file are Signet&rsquo;s reading of it. They are not the expert&rsquo;s words.</p>}
@@ -1297,6 +1334,7 @@ function FileReply({ rfpId, row, at }: { rfpId: string; row: SmeRow; at: string 
                   Download<span className="sr-only"> {file.name}</span>
                 </a>
               </p>
+              <p className="text-meta text-muted-foreground">{file.added_by ? `Added by ${actorName(file.added_by, names)}` : "Sent on the expert link"}</p>
               {file.kept ? (
                 <p className="text-table text-muted-foreground">Saved, not read by Signet.</p>
               ) : file.lines.length ? (
@@ -1316,7 +1354,9 @@ function FileReply({ rfpId, row, at }: { rfpId: string; row: SmeRow; at: string 
         </ul>
       </section>
       <p className="text-meta text-muted-foreground">
-        Sent by {row.person?.name ?? "the expert"} on the expert link{at ? `, ${at}` : ""}
+        {byWriter
+          ? `Recorded by ${actorName(row.answer?.by ?? null, names)} from a file ${row.person?.name ?? "the expert"} sent${at ? `, ${at}` : ""}`
+          : `Sent by ${row.person?.name ?? "the expert"} on the expert link${at ? `, ${at}` : ""}`}
       </p>
     </div>
   );

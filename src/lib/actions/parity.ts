@@ -67,6 +67,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/rfps/[rfp_id]/exhibits/actions.ts uploadExhibits": FILE("exhibit_add_from_ask_file"),
   "app/rfps/[rfp_id]/exhibits/actions.ts uploadExhibitVersion": FILE("exhibit_new_version_from_ask_file"),
   "app/rfps/[rfp_id]/package/actions.ts addFiles": FILE("package_add_files"),
+  "app/rfps/[rfp_id]/review/actions.ts removeExpertFileAction": "no Ask way by design: a file placed by mistake is taken out on the page, beside the list of files and Signet's reading of them, by the writer who sees it; an answer already recorded with it keeps it (D-337b2)",
   "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy": FILE("rfp_upload_edited_copy"),
   "app/settings/actions.ts loadDemoPackages": "loads the demo's sample packages, a setup step done by hand",
   "app/settings/agents/actions.ts createKeyAction": OPERATOR,

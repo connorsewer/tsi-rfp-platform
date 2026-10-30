@@ -275,7 +275,10 @@ export function approveDispatch(db: Db, input: { sme_question_id: string; approv
 }
 
 /** The answer comes back by whatever means; a person types it here. */
-export function recordAnswer(db: Db, input: { sme_question_id: string; answer_text: string; actor_id: string; reply_read?: SmeReplyRead | null } & EventActor): SmeUpdate {
+export function recordAnswer(
+  db: Db,
+  input: { sme_question_id: string; answer_text: string; actor_id: string; reply_read?: SmeReplyRead | null; files?: ReadonlyArray<{ expert_file_read_id: string; file_name: string }> } & EventActor,
+): SmeUpdate {
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
   if (!input.answer_text.trim()) return { ok: false, error: "Paste what the expert said." };
@@ -294,6 +297,8 @@ export function recordAnswer(db: Db, input: { sme_question_id: string; answer_te
     characters: input.answer_text.length,
     // D-037: Jev's read of the reply, when one was taken before recording.
     ...(input.reply_read ? { reply_read: input.reply_read } : {}),
+    // D-337b2: the files the expert emailed that a writer recorded with this answer.
+    ...(input.files?.length ? { expert_file_read_ids: input.files.map((f) => f.expert_file_read_id), file_names: input.files.map((f) => f.file_name) } : {}),
   }, input.correlation_id);
   return { ok: true, question };
 }
