@@ -241,6 +241,11 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
       if (a?.code === "SUCCESS" && a.details?.id) return { ok: true as const, id: String(a.details.id) };
       return { ok: false as const, message: a ? `${a.code ?? "error"}${a.details?.api_name ? ` on ${a.details.api_name}` : ""}` : "no answer" };
     },
+    async rfpRecordGone(record_id) {
+      // A record the CRM doesn't hold answers 204 with no body (`call` gives null); any error throws.
+      const json = await get<{ data?: Array<{ id?: unknown }> }>(`/${RFP_MODULE}/${encodeURIComponent(record_id)}`);
+      return json === null;
+    },
     async readRfps() {
       const f = await rfpFields();
       if (!f.some((x) => x.api_name === "id")) throw new CrmError("The CRM's RFP module did not list its Record Id field.");
