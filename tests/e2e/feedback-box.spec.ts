@@ -38,3 +38,26 @@ test("a picture code load that never finishes still opens the box, and Send work
   await send.click();
   await expect(page.getByText("Sent to the team.")).toBeVisible();
 });
+
+test("on a phone, Send stays put when the picture comes in", async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    window.requestIdleCallback = () => 0;
+  });
+  await page.goto("/today");
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  // A slow server: the picture code comes, late.
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Send feedback" }).click();
+  const box = page.getByRole("dialog", { name: "Send feedback" });
+  await expect(box.getByText("Taking a picture of the page.")).toBeVisible();
+  const send = box.getByRole("button", { name: "Send", exact: true });
+  const before = await send.boundingBox();
+  await expect(box.getByRole("img", { name: "The picture that goes with the note" })).toBeVisible({ timeout: 10_000 });
+  await expect(box.getByRole("button", { name: "Remove picture" })).toBeVisible();
+  expect((await send.boundingBox())?.y).toBe(before?.y);
+});

@@ -44,7 +44,12 @@ export const CAPTURE_MS = 8000;
 
 /** The picture code, loaded once: when the browser is idle after a page opens, or on the first press. */
 let screenshotCode: Promise<typeof import("modern-screenshot")> | null = null;
-const loadScreenshotCode = () => (screenshotCode ??= import("modern-screenshot").catch((e) => ((screenshotCode = null), Promise.reject(e))));
+let codeLoaded = false;
+const loadScreenshotCode = () =>
+  (screenshotCode ??= import("modern-screenshot").then(
+    (m) => ((codeLoaded = true), m),
+    (e) => ((screenshotCode = null), Promise.reject(e)),
+  ));
 
 /** The box and its overlay, which open while the picture is drawn and must not be in it; and the toasts, which aren't the page. */
 const notThePage = (node: Node) =>
@@ -66,6 +71,8 @@ async function pictureOfPage(): Promise<Blob | null> {
       filter: (node) => !notThePage(node),
     });
   }, CAPTURE_MS);
+  // A load still hanging when time ran out is let go, so the next press asks the server again.
+  if (!codeLoaded) screenshotCode = null;
   return blob && blob.size > 0 && blob.size <= MAX_BYTES ? blob : null;
 }
 
@@ -176,7 +183,7 @@ export function SendFeedback() {
 
   return (
     <>
-      <Tip text="Tell the team something's broken, or what you would like">
+      <Tip text="Tell the team something is broken, or what you would like">
         <Button type="button" variant="ghost" size="sm" onClick={start} aria-label="Send feedback" className={cn(HIT_AREA, "pointer-coarse:h-7 pointer-coarse:min-h-0")}>
           <MessageSquarePlus aria-hidden />
           <span className="hidden md:inline">Feedback</span>
@@ -246,11 +253,12 @@ export function SendFeedback() {
                   </div>
                 ) : (
                   <p className="text-meta text-pretty text-muted-foreground">
-                    {shooting === "failed" ? "No picture was taken. You can paste a screenshot here, or add one." : "No picture. Paste a screenshot here, drop one in, or add one."}
+                    {shooting === "failed" ? "No picture was taken. You can paste a screenshot here, or add one." : "No picture. You can paste a screenshot here, or add one."}
                   </p>
                 )}
               </div>
-              <div className="flex flex-wrap gap-1">
+              {/* Two rows of acts on a narrow box in every state, so the picture's second act does not move Send. */}
+              <div className="flex flex-wrap content-start gap-1 max-sm:min-h-[3.75rem]">
                 {preview && (
                   <Button type="button" variant="ghost" size="sm" className={HIT_Y} onClick={() => ownPicture(null)}>
                     <X aria-hidden />
