@@ -11,7 +11,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { expert_file_reads, jobs, people, requirement_gates, requirements, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { addExpertFile, readExpertFile } from "./expert-files";
 import { smeView } from "./sme-view";
-import { addWriterFile, filesForRecord, linesForBox, markRecorded, removeWriterFile, WRITER_LIMIT_WORDS, writerFiles } from "./writer-files";
+import { addWriterFile, filesForRecord, writerFailure, linesForBox, markRecorded, removeWriterFile, WRITER_LIMIT_WORDS, writerFiles } from "./writer-files";
 
 const T0 = new Date("2026-10-30T16:00:00.000Z");
 const days = (n: number) => new Date(T0.getTime() + n * 24 * 60 * 60 * 1000);
@@ -135,6 +135,13 @@ describe("A writer adds a file the expert sent (D-337b2)", () => {
     db.update(sme_questions).set({ status: "answered" }).where(eq(sme_questions.sme_question_id, keep.sme_question_id)).run();
     expect(add(db, rfp.rfp_id, keep.sme_question_id)).toMatchObject({ ok: false, message: expect.stringMatching(/not waiting for an answer/) });
     expect(add(db, rfp.rfp_id, elsewhere.sme_question_id)).toMatchObject({ ok: false, message: expect.stringMatching(/not on this RFP/) });
+  });
+});
+
+describe("A file Signet could not read (D-337b2)", () => {
+  it("says why to the writer, with Download or paste as the next act", () => {
+    expect(writerFailure("no_text", "Max")).toBe("Signet cannot read the words in this file. It may be a scanned picture. Download it to read it yourself, or paste what Max said.");
+    for (const code of ["no_text", "timed_out", "model_failed"] as const) expect(writerFailure(code, "Max")).toMatch(/Download it to read it yourself, or paste what Max said\.$/);
   });
 });
 

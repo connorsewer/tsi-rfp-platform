@@ -1,5 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { EXPERT_FILE_FAILURE } from "@/lib/domain/enums";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { expert_file_reads, people, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
@@ -7,7 +8,7 @@ import { actorName } from "@/lib/shell/people";
 import { firstName } from "@/lib/text/first-name";
 import { asksAboutGate } from "./gate-verdicts";
 import { readInBackground } from "./expert-file-link";
-import { addExpertFile, EXPERT_FILES_PER_REPLY, markFileSent, refusalWords, type ExpertFileRow } from "./expert-files";
+import { addExpertFile, EXPERT_FILES_PER_REPLY, markFileSent, type ExpertFileRow } from "./expert-files";
 import type { WriterFiles } from "./writer-file-words";
 
 export { linesForBox, type WriterFile, type WriterFiles } from "./writer-file-words";
@@ -31,6 +32,14 @@ const isOpen = (s: string) => (OPEN as readonly string[]).includes(s);
 export const WRITER_FILE_LIMIT = EXPERT_FILES_PER_REPLY;
 export const WRITER_LIMIT_WORDS = `You can add up to ${WRITER_FILE_LIMIT} files. Remove a file to add another.`;
 const NOT_HERE = "Add the file again. Signet cannot find it on this question.";
+
+/** Why Signet could not read a writer's file, said to the writer, with their next act. */
+export function writerFailure(code: (typeof EXPERT_FILE_FAILURE)[number], expert: string): string {
+  const next = `Download it to read it yourself, or paste what ${expert} said.`;
+  if (code === "no_text") return `Signet cannot read the words in this file. It may be a scanned picture. ${next}`;
+  if (code === "timed_out") return `Signet took too long to read this file. ${next}`;
+  return `Signet could not read this file just now. ${next}`;
+}
 
 export interface WriterScope {
   rfp_id: string;
@@ -228,12 +237,11 @@ export function writerFiles(db: Db, rfp_id: string, sme_question_id: string): Wr
   const live = liveFiles(db, scope);
   const here = live.filter((f) => f.still.includes(sme_question_id) && (scope.gate ? f.row.status === "kept" : f.row.status !== "kept"));
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, scope.person_id)).get()?.name ?? "the expert";
-  const writer = (id: string) => firstName(actorName(id));
   const files = here.map(({ row }) => ({
     id: row.expert_file_read_id,
     name: row.file_name,
     status: row.status,
-    failure: row.status === "failed" && row.failure ? refusalWords(row.failure, writer(row.uploaded_by)).replace(", or write your reply", ", or paste what they said") : null,
+    failure: row.status === "failed" && row.failure ? writerFailure(row.failure, firstName(name)) : null,
     added_by: row.uploaded_by,
   }));
   const lines = here.flatMap(({ row }) => {

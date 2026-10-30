@@ -308,7 +308,8 @@ export function RecordAnswer({
           files={files}
           names={names}
           onUse={(lines) => {
-            setText(lines);
+            // Under what the writer typed, after a blank line; pressed again, the same lines are not added twice.
+            setText((t) => (t.includes(lines) ? t : t.trim() ? `${t.trimEnd()}\n\n${lines}` : lines));
             setFilled(true);
           }}
         />

@@ -133,9 +133,14 @@ export function ExpertFiles({ rfpId, questionId, files, onUse, names }: { rfpId:
                   <span className="text-meta text-muted-foreground">Added by {actorName(f.added_by, names)}</span>
                   {f.failure && <span className="text-table text-pretty text-muted-foreground">{f.failure}</span>}
                 </span>
-                <button type="button" className={cn(LINK_ALONE, "inline-flex min-h-11 shrink-0 items-center text-table")} onClick={() => remove(f)}>
-                  Remove<span className="sr-only"> {f.name}</span>
-                </button>
+                <span className="flex shrink-0 items-center gap-4">
+                  <a href={`/rfps/${rfpId}/expert-files/${f.id}`} download className={cn(LINK_ALONE, "inline-flex min-h-11 items-center text-table")}>
+                    Download<span className="sr-only"> {f.name}</span>
+                  </a>
+                  <button type="button" className={cn(LINK_ALONE, "inline-flex min-h-11 items-center text-table")} onClick={() => remove(f)}>
+                    Remove<span className="sr-only"> {f.name}</span>
+                  </button>
+                </span>
               </li>
             ))}
           </ul>
@@ -163,7 +168,7 @@ function Reading({ files, many, onUse }: { files: WriterFiles; many: boolean; on
         {files.status === "reading"
           ? `Signet is reading ${many ? "the files" : "the file"}. This takes up to 1 minute.`
           : files.status === "failed"
-            ? `Signet could not read ${these}. Open ${many ? "them" : "it"}, or paste what they said.`
+            ? `Signet could not read ${these}. Download ${many ? "them to read them" : "it to read it"} yourself, or paste what ${files.expert.first} said.`
             : files.lines.length
               ? "Found"
               : `Not found in ${these}.`}
@@ -183,7 +188,7 @@ function Reading({ files, many, onUse }: { files: WriterFiles; many: boolean; on
           </Button>
         </>
       )}
-      <p className="text-table text-pretty text-muted-foreground">Signet&rsquo;s reading. It is not the expert&rsquo;s words.</p>
+      {files.status !== "reading" && files.lines.length > 0 && <p className="text-table text-pretty text-muted-foreground">Signet&rsquo;s reading. It is not the expert&rsquo;s words.</p>}
     </section>
   );
 }
