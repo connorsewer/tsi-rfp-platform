@@ -526,7 +526,7 @@ describe("a scenario that picks someone with @", () => {
     run.db.update(S.sme_questions).set({ body: "Please provide current governed evidence of the breach notice window." }).where(eq(S.sme_questions.sme_question_id, id)).run();
     const { ok, detail } = checkScenario(run).checks.find((c) => c.check === "asked")!;
     expect(ok).toBe(false);
-    expect(detail).toContain('it says "governed", "evidence"');
+    expect(detail).toContain('it says "governed".');
   });
 
   it("drafts nothing to a name only typed in the message", async () => {
