@@ -280,7 +280,7 @@ export function DismissWhy({
             onChange={(e) => setOther(e.target.value)}
             className="h-control w-56 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground focus-visible:focus-ring"
           />
-          <SubmitButton missing={other.trim() ? null : "Say why it's rejected."} pending={pendingOn(other.trim())} keys={null} primary={false} variant="outline" className="h-7 px-2.5">
+          <SubmitButton missing={other.trim() ? null : "Say why it is rejected."} pending={pendingOn(other.trim())} keys={null} primary={false} variant="outline" className="h-7 px-2.5">
             Reject
           </SubmitButton>
         </form>

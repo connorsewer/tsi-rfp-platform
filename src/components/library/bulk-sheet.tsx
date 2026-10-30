@@ -257,7 +257,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
           <SheetTitle>Link made</SheetTitle>
           <SheetDescription>
             One link opens all the entries for {roster[reviewer] ?? "the reviewer"}.{" "}
-            {emailedTo ? `It was emailed to ${emailedTo}. It\u2019s shown once here too.` : "Copy it into your own email. It\u2019s shown once, and nothing was sent."}
+            {emailedTo ? `It was emailed to ${emailedTo}. It is shown once here too.` : "Copy it into your own email. It is shown once, and nothing was sent."}
           </SheetDescription>
         </SheetHeader>
         <div className="flex items-center gap-2 px-4">

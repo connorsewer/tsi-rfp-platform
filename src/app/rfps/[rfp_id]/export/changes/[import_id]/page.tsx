@@ -96,7 +96,7 @@ function AlsoInFile({ rfpId, extras }: { rfpId: string; extras: Pick<WordExtras,
   const parts = [`${count(extras.loose.length, "paragraph")} typed outside the answer boxes`];
   return (
     <Card id="also-in-file" title="Also in the file" meta={extras.loose.length} bodyClassName="flex flex-col gap-3 p-4">
-      <p className="text-table text-pretty text-muted-foreground">{parts.join(" and ")}. They do not change any answer; they&rsquo;re here so nothing written in Word is lost. Work what matters into its answer.</p>
+      <p className="text-table text-pretty text-muted-foreground">{parts.join(" and ")}. They do not change any answer; they are here so nothing written in Word is lost. Work what matters into its answer.</p>
       <ul className="flex flex-col gap-3">
         {extras.loose.map((l, i) => (
           <li key={`l${i}`} className="flex flex-col gap-1 border-l-2 border-border-strong pl-3 text-table">

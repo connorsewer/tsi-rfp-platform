@@ -24,7 +24,7 @@ const plural = (n: number, one: string) => `${n.toLocaleString("en-US")} ${one}$
  */
 export function wordCopy(db: Db, rfp_id: string, kind: WordCopyKind, role = "writer"): { ok: true; copy: WordCopy } | { ok: false; error: string } {
   const rfp = db.select({ name: rfp_opportunities.rfp_name, state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp) return { ok: false, error: "There's no RFP with that id." };
+  if (!rfp) return { ok: false, error: "There is no RFP with that id." };
   const base = `/rfps/${rfp_id}`;
   if (kind === "proposal") {
     if (!proposalTakeable(rfp.state, role)) return { ok: false, error: proposalClosed(rfp.state) };

@@ -286,7 +286,7 @@ describe("press", () => {
     expect(runs).toBe(0);
   });
 
-  it("refuses a card that's gone, or an act that's no longer pressable", async () => {
+  it("refuses a card that is gone, or an act that is no longer pressable", async () => {
     const { db, rfp_id } = setup();
     expect(await press(db, maker, { card_id: "nope", decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "stale_card" });
     const id = await minted(db, rfp_id);
@@ -334,7 +334,7 @@ describe("press", () => {
     expect(await press(db, joel, { card_id: sent.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: true, version: 2, target: { target_type: "content_item" } });
   });
 
-  it("gives every refusal of a text change a code: words that can't be saved (invalid_input), an entry that's gone (stale_card)", async () => {
+  it("gives every refusal of a text change a code: words that can't be saved (invalid_input), an entry that is gone (stale_card)", async () => {
     const { db, rfp_id } = setup();
     const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label: "4.01" }).returning().get();
     db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "We use RBAC." }).run();
@@ -435,7 +435,7 @@ describe("cardViews", () => {
     const admins = defineAction({ ...final, who: "super_admin" });
     expect((await cardViews(db, joanna, [turn_id], () => admins as unknown as ActionDef))[card_id].held).toBe("That change was not made: it is a super admin's to make. A super admin can make it on its page.");
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
-    expect((await views(db, joanna, [turn_id]))[card_id].held).toBe("Nothing on this RFP changes: it's closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.");
+    expect((await views(db, joanna, [turn_id]))[card_id].held).toBe("Nothing on this RFP changes: it is closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.");
   });
 
   it("keeps where a card's words came from when nobody at TSI wrote them, and says so (oversight L2 on #384)", async () => {
@@ -619,7 +619,7 @@ describe("a card's states", () => {
     expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ dismiss: false, fresh: false });
     expect((await views(db, { ...joanna, role: "viewer" }, [turn_id]))[card_id].dismiss).toBe(false);
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
-    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ held: expect.stringContaining("it's closed (lost)"), dismiss: true, stale: null });
+    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ held: expect.stringContaining("it is closed (lost)"), dismiss: true, stale: null });
     expect(await press(db, joanna, { card_id, decision: "rejected" }, look)).toMatchObject({ ok: true });
   });
 

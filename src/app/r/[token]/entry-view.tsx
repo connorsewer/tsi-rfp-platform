@@ -610,7 +610,7 @@ function ExpertQuestion({
         // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
         <ReplyBar
           defaultOpen={!!attached?.reading && !attached.reading.sent}
-          line={p.question.gate ? "Can TSI meet this? Choose one, then say why if it's a no." : attached?.reading && !attached.reading.sent ? "Your file is ready to send." : attached ? "Answer in your own words, or send a file." : "Answer in your own words; a sentence or two is plenty."}
+          line={p.question.gate ? "Can TSI meet this? Choose one, then say why if it is a no." : attached?.reading && !attached.reading.sent ? "Your file is ready to send." : attached ? "Answer in your own words, or send a file." : "Answer in your own words; a sentence or two is plenty."}
           act={attached?.reading && !attached.reading.sent ? "Review and send" : "Answer"}
           title={`Your reply to ${firstName(requester)}`}
         >

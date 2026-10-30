@@ -167,7 +167,7 @@ test("a dead address with Ask open hydrates without an error", async ({ browser 
   page.on("console", (m) => m.type() === "error" && !/status of 404/.test(m.text()) && errors.push(m.text()));
   const response = await page.goto("/content/00000000-0000-4000-8000-000000000000?ask=new");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "There’s nothing at this address" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "There is nothing at this address" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Close Ask" })).toBeVisible();
   await settle(page);
   await context.close();

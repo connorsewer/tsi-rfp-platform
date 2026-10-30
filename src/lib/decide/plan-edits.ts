@@ -42,7 +42,7 @@ export function pastDeadline(db: Db, rfp_id: string, day: string): string | null
   const at = readInstant(rfp?.deadline, rfp?.zone);
   if (!at) return null;
   const last = dayInZone(at, zoneOr(rfp?.zone));
-  return day.slice(0, 10) > last ? `That's after the submission deadline, ${plannedDay(last)}. Choose a day on or before it.` : null;
+  return day.slice(0, 10) > last ? `That is after the submission deadline, ${plannedDay(last)}. Choose a day on or before it.` : null;
 }
 
 export function cleanTitle(title: string): string | { error: string } {

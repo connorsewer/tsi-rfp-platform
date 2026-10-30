@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   if (!askOn()) return off();
-  const body = await bodyOf(request, Patch, "Name the conversation, and its new name, whether it's pinned or whether it's shared.");
+  const body = await bodyOf(request, Patch, "Name the conversation, and its new name, whether it is pinned or whether it is shared.");
   if (body instanceof NextResponse) return body;
   const principal = await who();
   if (!principal) return signedOut();

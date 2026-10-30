@@ -290,7 +290,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       return [
         {
           key: "printed_matrix",
-          label: "Every row of the compliance matrix says where it's answered and what Comply says",
+          label: "Every row of the compliance matrix says where it is answered and what Comply says",
           ok: parts.length === 0,
           blocking: true,
           detail: parts.length ? `${parts.join("; ")}. Notes go in the matrix only once approved.` : `All ${printing.length} included rows are answered, with Comply set.`,

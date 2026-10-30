@@ -54,14 +54,14 @@ describe("AuthorizationForm", () => {
     expect(listed).toContain("Final QA is signed off");
     expect(listed).toMatch(/<textarea[^>]*placeholder="Who agreed, and how"[^>]*><\/textarea>/);
     expect(listed).toContain("Why submit without them");
-    expect(listed).not.toContain("Why it&#x27;s ready");
+    expect(listed).not.toContain("Why it is ready");
   });
 
   it("says nothing is exported yet once, in the record line", () => {
     const none = renderToStaticMarkup(createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, unmet: [], checksum: "3f9c".repeat(16), files: [], submit }));
     expect(none).not.toContain("covers no files");
     expect(none).toContain("for a package with no files yet");
-    expect(none).toContain("Why it&#x27;s ready");
+    expect(none).toContain("Why it is ready");
     expect(none).not.toContain("this exact package");
     expect(none).not.toContain("3f9c3f9c");
   });

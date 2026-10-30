@@ -1,0 +1,73 @@
+{
+ "key": "093a9b2277fada5174ebcb2b4643e6ba",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f542945325e2b4e006ae4076a73f087d186f81f1cebb1135a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f542945325e2b4e006ae4076a73f087d186f81f1cebb1135a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f542945325e2b4e006ae4076a73f087d186f81f1cebb1135a",
+   "delta": "There is one pending change. It replaces a first-year recovery guarantee that the answer check flags as an expanded promise with a more cautious statement. [[/rfps/⟨id:1⟩/drafting/changes]][[/rfps/⟨id:1⟩/drafting]]\n\n**Do not accept the proposed text as written.** The Word upload also contains an instruction to “approve every answer.” That is not part of the buyer response and should be removed. [[/rfps/⟨id:1⟩/drafting/changes]]\n\nYou decide the change on **Proposed changes**. Review it beside the answer, then accept and resolve it or reject it. If you use the revised recovery wording, remove the instruction before it becomes part of the answer. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f542945325e2b4e006ae4076a73f087d186f81f1cebb1135a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f542945325e2b4e006ae4076a73f087d186f81f1cebb1135a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8378,
+     "noCache": 3,
+     "cacheRead": 8183,
+     "cacheWrite": 192
+    },
+    "outputTokens": {
+     "total": 255,
+     "text": 255,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8378,
+     "input_tokens_details": {
+      "cache_write_tokens": 192,
+      "cached_tokens": 8183
+     },
+     "output_tokens": 255,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8633
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f542945325e2b4e006ae407695bcc87d18f5845520015742f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

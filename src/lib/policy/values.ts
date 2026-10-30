@@ -159,7 +159,7 @@ export function resetPolicy(db: Db, input: { path: string; actor_id: string }): 
   const proposed = PROPOSED.get(input.path);
   if (!entry || !proposed) return { ok: false, message: "That policy value does not exist." };
   const current = db.select().from(policy_values).where(eq(policy_values.path, input.path)).get();
-  if (!current) return { ok: true, message: "It's already the proposal." };
+  if (!current) return { ok: true, message: "It is already the proposal." };
   db.delete(policy_values).where(eq(policy_values.path, input.path)).run();
   log(db, "policy.reset", input.actor_id, input.path, entry.value, proposed.value, null);
   lay(input.path, null);

@@ -234,7 +234,7 @@ export function deskHeader(db: Db, desk: Pick<DeskRow, "person_id">) {
 
 /** What the person who passed a question on reads after. Shared by the page's button and Ask's card. */
 export function expertMovedMessage(moved: MovedQuestion): string {
-  if (!moved.changed) return "They're already the one asked.";
-  if (moved.onto_link) return `Passed on, and it's on their expert link now.${moved.links_stopped ? " The earlier link for it stopped working." : ""}`;
+  if (!moved.changed) return "They are already the one asked.";
+  if (moved.onto_link) return `Passed on, and it is on their expert link now.${moved.links_stopped ? " The earlier link for it stopped working." : ""}`;
   return moved.links_stopped ? "Passed on. The earlier link stopped working, so make a new one for them." : "Passed on.";
 }

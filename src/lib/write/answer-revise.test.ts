@@ -95,9 +95,9 @@ describe("proposing new words for an answer", () => {
     const before = drafter.calls.length;
     const set = (status: "approved" | "final" | "drafted") => db.update(response_items).set({ status }).where(eq(response_items.requirement_id, requirement_id)).run();
     set("approved");
-    expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "It's approved, so it stays as it is." } });
+    expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "It is approved, so it stays as it is." } });
     set("final");
-    expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "It's final, so it stays as it is." } });
+    expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "It is final, so it stays as it is." } });
     set("drafted");
     propose(db, { rfp_id, source: "notes", actor_id: "nikki.parker", proposals: [{ target_type: "response_item", target_id: requirement_id, base_version: 1, base_text: V1, current_version: 1, proposed_text: "Waiting words." }] });
     expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "A proposed change to it is already waiting. Decide that one first." } });

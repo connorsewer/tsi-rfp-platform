@@ -131,7 +131,7 @@ export function ReviewLinkForm({
   useKeys(
     [
       { keys: "mod+enter", label: "Record your review", run: () => formRef.current?.requestSubmit() },
-      ...order.slice(0, 5).map(([value], i) => ({ keys: String(i + 1), label: i === 0 ? `Choose what's wrong (1 to ${Math.min(order.length, 5)})` : undefined, run: () => pick(value) })),
+      ...order.slice(0, 5).map(([value], i) => ({ keys: String(i + 1), label: i === 0 ? `Choose what is wrong (1 to ${Math.min(order.length, 5)})` : undefined, run: () => pick(value) })),
       // D-253: no editor past a blocked claim, so no E.
       ...(blocked
         ? []
@@ -199,7 +199,7 @@ export function ReviewLinkForm({
       ) : (
         // Rule 5: 1 to 5 still pick an outcome; the ? sheet names them, so the rows carry no key chips.
         <fieldset className="flex flex-col gap-1">
-          <legend className="mb-2 text-title-sm font-semibold">What&rsquo;s wrong?</legend>
+          <legend className="mb-2 text-title-sm font-semibold">What is wrong?</legend>
           {order.map(([value, text]) => (
             <label
               key={value}

@@ -1,0 +1,93 @@
+{
+ "key": "def209f857bd151497139f26c15ba98b",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0d7d4f160019340e006ae40b8a831087d1a0f331124a3de700:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d7d4f160019340e006ae40b8a831087d1a0f331124a3de700",
+     "reasoningEncryptedContent": "gAAAAABq5AuKlSmyqbJnapwldLGPE4YeVM9zwW8l-VG3sa_nYM6XccCNdewgAqVwwVKAALRmckLy84KP78g_aNZ6Jc9yClZEHJiNxglBFUE7PE7kP84EZnSoC_hlrGectXepe-D8Q2_wfu_OtdjVBueoAbf8jADaGKPcy2-uxLO24mr2YAzWf681PzCbsBWMxEo75fmgpbxpnk-o6r4REoXP0c9MyWC1P7D2Uf7I_6hjA7IVYm8BOdJVlhlYmrMgpsf2kdvf9SpMSPnpERjzrds_L8wJo_l91K9CnXNAphvtL_AvmXLHKHtg_tw1zqSvHKFVs1_TeASIa_kOLgnLPsn2u_Toyn9ACPVJgNEFWSNPWpUlUtS0q7iNMmH-jmh0zAMfJJEtrEsWsEgWwfB64SdWKMT5p1tIHuSD6v2mBneZtyNSNg2K-SpbwGqME6rVUUK0QTT6rXdbNiGC5ARTupdLDPniYeBltiqrWS2YhcfqB7LBa48Am5h-MfyzggT_tWRt4YhoqSfLiBOOhMGsQb9obTmZMdiRLxFY9BnEqogxjvVUxHthfzTvBgE6oAYGauLARwRlMakCI3EuvMfTNzw0JD-Au0QwTvGabnWzIppdEPlXweWjI3HQXBIvxDIPTcLBIkQRHaU9WLueOhNpSXoQXbVnVsK1gBdizIHB2f_nG0MK9Uo6IEzO6kPi6qVtewy3foVrfcW_QzibhooR4jNRcH6sOlfX5NEQhPIsbWXJgp7cL3rXR9IxA-7vgEe-THMAJuV4sfawWqiqHSISSI9hf42h0wpTA2v7SHd79osZ9XzIAVhXGlxaefvrxELF_LUG3Zes2ic0GpeanhL86aZIdBoX2_dR1Q99Osyxu4Fj5BSm9bNft5j_rIu6znx7OTM6nLGoMNb0DuEYnHTUw2xGlmno1nvGBnFOnG6l8qmSmgJE71EdbJFu3m7HZp_PCcrBbBiNd9cT3l5rmlMtP2DF1iYualrjhkQ9rOhkWAamzYoYCT5l0krOA_NpxAnSWdQir2HJ-nRhE5cU4xHfipAChU10VIv0rpW76MY1lm8lkF7xDVNtJcvuCpKFpAmpmHS_I_cyntHswcvvjDAKMelqFxd4pn0jLMQl9rlYF7_Ul98KA47vy401SYybbxAPnyqovvLIzBugqbJpxk2Id46k0STjoXVOCZV-YEdBgoc5M4WE6jCrUaWuaPoQnO1vmgq4Fj8QXO5c"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0d7d4f160019340e006ae40b8a831087d1a0f331124a3de700:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0d7d4f160019340e006ae40b8a831087d1a0f331124a3de700",
+     "reasoningEncryptedContent": "gAAAAABq5AuKbaEp_fAe2GI3ZVKYtUufVqOGZPNoIFGY1ALfwnau7UFANXJEXPIwUWkp65XnoC8uY0N6iQDiALuhdoKnX-pYL2rvvyE4-ZNwABxpQ15sUGOjwyDaa33rr-dGqvrXX7SBOQBY_JNVg9zPmJj25976bwW7rxBkEmrqnk4BD4908G6jVofafbptUAXBI35oaC3rAoK6PkrM2NIuLPJTjCuqJzWLd5KOvtlLClRge7Bo89L2w6l-sIXbXnCdNVklD5fJKEFggBpmMaKbD91TVgCsVecm6iablXKLAED-r9xNRchjBZQtObeusYI0IbZ31byLgGPTbzvIEiHZ4ZRmW3ogwnZtUtz8BXlO-ymYq4R1-y8oStDbbR7GcKpTOLeRBU9bRXjKv0S_QHCVuKK8gHqJyNIwGotbTf7yfMNALKkYsApyT__7d9wFW5POrCjFREsjr3T4s6Z6BuCyzn5QGpMvrJvzm1fr75M6g44mwAAhZbyDzqN2Oe1PsUynsopXcyTPlXLIQwdHqHmtjEx7uHK7_5_QTN0cDCVeX-90ANGeWO2aOrfvdpalkmNDzGu93RvI7AwOBwGGqS8tVjQAdPbwnzd44Ilee4fl227v7rr-BFRmnYiTuDGF6jq4kNILnlQrnN54k1iR8tuvO-0paR_I2AriHN1-LSSIQh-yh3Pp7IFGPtVRW2tuc8tSs6XpPJAEUeYclZsqfVc9yd2_NGed79nLJN5AqxyYnO6e5ZOkVXOFDc59S4gET2VWC4tHqEG8Xon_Kw97C0awrVrZvCamqsDLbhYVCPM8GN7xlt_CTCINLMJbkAtZxt-58foBrCLdK9_G5L3EdVMjgi1GszII993sBE2RTXXHVzmm4-kjrVAooQVYKUFoGVKLQU0tYNmS5LxsT2ffad1nL8A27GkKV6_W1zVE2HkI8NPooWOsubbh44xpvK6JQU0R0veQ7kx5ou_X7rZtrRF3ab1IPL1tsUVqZgRmU9COYuk2VO4_iK_ZKirDWxijMTpK5NhFyZD3Yw5tkVfjuce7dIw2KiNZb5HiUlwgIuaJirgoM_44YcnLpefppVUJUOSS_jySDbekvUVCXfYZ08vc8ApuQmo3cghjgX-oFNY9rioVdrB0avpaxdMWTO_BpF_NJJ8t3lQ4wMfx8TYAnkOJVeBBomchuoSNnkU-QR4bShh3x9onMvXKbotvOJkOydc1rll0I2eYWm76KZgONo5EpKKs_XAsTBxlwrY_JkDCrI8EwDchH4XrqUmrwRFT8CbRNupYj0BJ3S0zuIldHZNpTOJKsnlbVhwr38a5jqkydewcfb00BxF1qgWkXllWgk9eLO3KgqLNHP_pn0pIn1YF2CevEeogFINk6TN42CixUHS0FWxY93e2c_b0Nka4pQkEXIGqTIDphP8weKnVe9-4FCLAtT1L2M0_tyzIlYeRnq003jYTzzvDiLcNPRcm8tRB7DbvHz_2tBKks1S6TXKkqILBnE043Yu7ZtK07zjRn5Nd71JXpQbY1fL94lR2wp0eZiaI9N6B7Cv3TLHMD4B62GdKcHUxhE_ZXjBJMMyTgDM0nFQw2GHQEKmAq6vdTpD9xmfPx-mZNNC5kGWTZY9_241k3mGMxxmPxEpIu8GPDtvGTCZPPK3nK16RzMrTRgnu7B_gPLLybqLg65ZyEM65WMXC4veeyfr-k0IT-XbmGprZj_hqTeqxG2jNEa-Sdc2b_16e2BHkv_Ch2XnNKFIELCxbDWi1y0kWR6RCr0XqwVAZ3iCnqjN4EfO_Ys15AwnmwoKoZoAR_yGpBmhzNNgcVm8wx5QeuUFtuiQZ-v-SNaJkzaeCOVZN93_kXe7VXUAjwXivWKjmIbJoSx-sYcSk_hcQmfDaLElWzjBG3VoL1oz-rChRDz98mERy2W_FJuzywgCKzEzWUYUFx54gC2FTq7mM6q5hpynZmUNMa3P8MZFzDWb1gBf0MIYdkwVr0apV8dW0yH_1"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d7d4f160019340e006ae40b8af72487d1ae94d703c0a9289b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7d4f160019340e006ae40b8af72487d1ae94d703c0a9289b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d7d4f160019340e006ae40b8af72487d1ae94d703c0a9289b",
+   "delta": "Walt Brennan’s Ask conversations are not available in the RFP records I can read, so I can’t tell you what he asked. Activity shows Ask usage for this RFP, but not the questions or who asked them. [[/rfps/⟨id:1⟩/timeline]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d7d4f160019340e006ae40b8af72487d1ae94d703c0a9289b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7d4f160019340e006ae40b8af72487d1ae94d703c0a9289b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13062,
+     "noCache": 3,
+     "cacheRead": 12717,
+     "cacheWrite": 342
+    },
+    "outputTokens": {
+     "total": 127,
+     "text": 86,
+     "reasoning": 41
+    },
+    "raw": {
+     "input_tokens": 13062,
+     "input_tokens_details": {
+      "cache_write_tokens": 342,
+      "cached_tokens": 12717
+     },
+     "output_tokens": 127,
+     "output_tokens_details": {
+      "reasoning_tokens": 41
+     },
+     "total_tokens": 13189
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d7d4f160019340e006ae40b89e2fc87d18f97afb1ed2179a7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

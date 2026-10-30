@@ -33,7 +33,7 @@ export const ROUTE_ANSWER_LABEL: Record<RouteAnswer, string> = {
 export const ROUTE_ANSWER_SAYS: Record<RouteAnswer, string> = {
   pursue: "says pursue",
   pass: "says pass",
-  not_mine: "says it's not theirs",
+  not_mine: "says it is not theirs",
 };
 
 /** The decision each answer points the router to. */

@@ -70,7 +70,7 @@ describe("storing a file attached in Ask", () => {
   });
 
   it("holds each person to a day's files and bytes, counting only their own in the last 24 hours", () => {
-    const day = "That's as many files as Ask takes from one person in a day. Add more on the Library or the RFP's Files and checks page.";
+    const day = "That is as many files as Ask takes from one person in a day. Add more on the Library or the RFP's Files and checks page.";
     attachedEarlier("wendy.one", ASK_FILE_LIMITS.day_files - 1, 10, new Date(NOW.getTime() - 60_000));
     // Another person's files and a day-old file of hers don't count.
     attachedEarlier("will.two", 10, 10, NOW);

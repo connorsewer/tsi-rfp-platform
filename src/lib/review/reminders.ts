@@ -139,7 +139,7 @@ export const remindersFor = (db: Db, ids: readonly string[], now: Date = new Dat
  * a gate as "Can TSI meet this?", and never the link: a token is shown once, so it points to the link they have.
  */
 export function reminderText(db: Db, r: ExpertReminder, sender: string, now: Date = new Date()): string {
-  const lines = r.asks.map((a) => `- ${a.rfp_name}: ${a.what} ${a.overdue ? "It was due by" : "It's due by"} ${dueWords(a.due_at)}.`);
+  const lines = r.asks.map((a) => `- ${a.rfp_name}: ${a.what} ${a.overdue ? "It was due by" : "It is due by"} ${dueWords(a.due_at)}.`);
   // A stopped link gets no promise here: the person makes the new one on the page and sends it with this.
   const link = hasOpenPage(db, r.person_id, now) ? ["", "You can find it on the expert link I sent you before. If you lost the link, tell me and I will send a new one."] : [];
   const many = r.asks.length > 1;

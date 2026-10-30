@@ -279,7 +279,7 @@ describe("what a table refuses, in the app's words with a fix", () => {
     expect(await fill("W1", { from: `${requirements()}?filter=artifacts`, list: "rows", columns: ["label"] })).toEqual({
       ok: false,
       error: "Requirements shows no requirements with that query.",
-      fix: "Read the page as you'd show it, or answer in a sentence.",
+      fix: "Read the page as you would show it, or answer in a sentence.",
     });
   });
 
@@ -319,7 +319,7 @@ describe("ask_show, the tool", () => {
     const toModel = (tools.ask_show as unknown as { toModelOutput: (o: unknown) => { type: string; value: unknown } }).toModelOutput({ toolCallId: "c", input, output: first });
     expect(toModel).toEqual({ type: "json", value: receipt });
     for (let i = 1; i < BLOCKS_PER_TURN; i++) expect(await run(tools.ask_show, input)).toMatchObject({ ok: true });
-    expect(await run(tools.ask_show, input)).toEqual({ ok: false, error: `You've shown ${BLOCKS_PER_TURN} tables in this turn.`, fix: "Answer the rest in sentences, citing the pages." });
+    expect(await run(tools.ask_show, input)).toEqual({ ok: false, error: `You have shown ${BLOCKS_PER_TURN} tables in this turn.`, fix: "Answer the rest in sentences, citing the pages." });
   });
 
   it("tells a person Ask acts for the table's keep, its call, which insights_keep_table names it by (D-217)", async () => {

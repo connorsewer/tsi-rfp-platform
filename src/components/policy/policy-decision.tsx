@@ -39,11 +39,11 @@ const label = (k: string) => {
   const w = k.replace(/_/g, " ");
   return w.charAt(0).toUpperCase() + w.slice(1);
 };
-const CHOICE_LABEL: Record<string, string> = { flag: "Flag", reject: "Reject", package_out: "When the package goes out", approved: "As soon as it's approved" };
+const CHOICE_LABEL: Record<string, string> = { flag: "Flag", reject: "Reject", package_out: "When the package goes out", approved: "As soon as it is approved" };
 /** What a choice does, under the picker, where its words alone don't say. */
 const CHOICE_EFFECT: Record<string, string> = {
   package_out: "The library counts an approved answer once its package goes out, so only words the client received.",
-  approved: "The library counts an answer as soon as it's approved, so other RFPs open now can use it the same day.",
+  approved: "The library counts an answer as soon as it is approved, so other RFPs open now can use it the same day.",
 };
 
 export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: PolicyActs }) {
@@ -73,7 +73,7 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
       toast.error(p.message);
       return false;
     }
-    const today = p.count === 0 ? "None are past that today." : `Today that's ${p.count.toLocaleString("en-US")} of them.`;
+    const today = p.count === 0 ? "None are past that today." : `Today that is ${p.count.toLocaleString("en-US")} of them.`;
     const was = row.approved ? `Deleted after ${row.value}` : "Kept: nothing is deleted while it waits for approval";
     // The row's own note says exactly what goes and what stays.
     return confirm.ask({

@@ -247,7 +247,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       {milestones.length > 0 && canConfirm && (
         <Card id="confirm-h" title="Confirm tier and plan" attrs={{ "data-main-act": "" }} className="scroll-mt-4" bodyClassName="flex max-w-measure flex-col gap-3 p-4">
           {planRunning ? (
-            <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it&rsquo;s back.</p>
+            <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it is back.</p>
           ) : (
             <>
               <div className="flex flex-col gap-1 text-table">
@@ -436,7 +436,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           title={planRunning ? "The plan is being drafted" : closed ? "No plan was drafted" : "No plan yet"}
           body={
             planRunning
-              ? "It's back-planned from the deadline for the suggested tier. You confirm the tier and the plan together when it is back."
+              ? "It is back-planned from the deadline for the suggested tier. You confirm the tier and the plan together when it is back."
               : closed
                 ? "This RFP closed before a plan was drafted."
                 : pursued

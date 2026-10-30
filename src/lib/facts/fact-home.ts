@@ -447,7 +447,7 @@ export const FACT_HOME_ACTIONS = {
     input: z.object({
       rfp_id: z.string().min(1).describe("The RFP's id."),
       gate_id: z.string().min(1).describe("The gate's id, from the RFP's Requirements page."),
-      statement: z.string().trim().min(1).max(STATEMENT_MAX).describe("What's true, in the person's words, naming what holds it: for example \"The Genesis contact center platform is FedRAMP Moderate authorized.\""),
+      statement: z.string().trim().min(1).max(STATEMENT_MAX).describe("What is true, in the person's words, naming what holds it: for example \"The Genesis contact center platform is FedRAMP Moderate authorized.\""),
       holder: z.enum(HOLDERS).describe("What holds it: tsi for TSI itself, platform for a TSI platform or system, vendor for a vendor or partner."),
       said_by: z.string().trim().max(SAID_BY_MAX).nullish().describe("Who said so and when, or null when the person did not say."),
     }),

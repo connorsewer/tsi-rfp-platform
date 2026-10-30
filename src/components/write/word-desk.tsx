@@ -164,7 +164,7 @@ export function WordDesk({ rfpId, mine, sections, all, notes, upload }: { rfpId:
                 <Checkbox className="mt-0.5" checked={out} onCheckedChange={(v) => setOut(v === true)} />
                 <span className="flex flex-col">
                   Mark these as being edited by me in Word
-                  <span className="text-meta text-tertiary">The Document says they&rsquo;re in Word with you until you bring the file back. Nobody is locked out.</span>
+                  <span className="text-meta text-tertiary">The Document says they are in Word with you until you bring the file back. Nobody is locked out.</span>
                 </span>
               </label>
             </div>

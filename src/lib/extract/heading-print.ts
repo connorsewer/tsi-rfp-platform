@@ -75,7 +75,7 @@ type Row = typeof requirements.$inferSelect;
 const DEFAULT_REASON = "The RFP's headings go in the table of contents.";
 const CONTEXT_REASON = "It reads as the buyer's own background or instructions, which TSI's proposals leave out.";
 
-const ANSWERED_REASON = "It reads as the buyer's own context, but questions sit under it, so it's a section TSI answers.";
+const ANSWERED_REASON = "It reads as the buyer's own context, but questions sit under it, so it is a section TSI answers.";
 
 /** A context heading with questions under it is a section TSI answers, so it stays in the table of contents (Connor, 20 Oct). */
 function suggestion(r: Row, empty: boolean): { value: HeadingPrint; reason: string } {
@@ -161,7 +161,7 @@ export function setHeadingPrint(db: Db, principal: Principal, input: { rfp_id: s
   if (!isHeading(r)) return { ok: false, message: "Only a heading has a place in the proposal. Mark the row a heading first." };
   const after = input.print || null;
   if (after !== null && !isHeadingPrint(after)) return { ok: false, message: `Choose where it goes: ${HEADING_PRINT.map((p) => PRINT_WORDS[p]).join(", ")}.` };
-  if (after === r.heading_print) return { ok: false, message: after ? `Nothing changed: it's already ${PRINT_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set where it goes." };
+  if (after === r.heading_print) return { ok: false, message: after ? `Nothing changed: it is already ${PRINT_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set where it goes." };
   write(db, principal, r, after, after ? "changed" : "cleared");
   if (!after) return { ok: true, message: "It goes back to the suggestion." };
   return {

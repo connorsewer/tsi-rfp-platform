@@ -44,7 +44,7 @@ export const NOTE_ACTIONS = {
     undo: "none",
     lasting: "The note is read in every conversation until someone removes it in Settings.",
     input: z.object({
-      scope: z.enum(NOTE_SCOPES).describe("mine: read only in this person's conversations. team: read in everyone's, only when the person says it's for the team."),
+      scope: z.enum(NOTE_SCOPES).describe("mine: read only in this person's conversations. team: read in everyone's, only when the person says it is for the team."),
       text: TEXT.describe(`The note, in the person's own words from their message, as one line of up to ${NOTE_MAX} characters.`),
     }),
     editable: ["text"],

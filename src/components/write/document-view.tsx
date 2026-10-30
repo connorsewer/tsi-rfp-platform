@@ -232,7 +232,7 @@ export function DocumentView({
               )}
               {!print && s.review?.returned && (
                 <p className="mt-2 max-w-[68ch] border-l-2 border-activity pl-3 text-table text-pretty text-secondary-text">
-                  {s.review.by_name} reopened this{s.review.reason ? `: “${s.review.reason}”` : "."} Mark it ready again when it&rsquo;s done.
+                  {s.review.by_name} reopened this{s.review.reason ? `: “${s.review.reason}”` : "."} Mark it ready again when it is done.
                 </p>
               )}
               <div className={cn("flex flex-col gap-6", (s.title || print) && "mt-4")}>

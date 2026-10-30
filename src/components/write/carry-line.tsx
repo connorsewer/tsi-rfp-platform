@@ -41,7 +41,7 @@ export function CarryLine({ line, keep, canWrite }: { line: Line; keep: Keep; ca
   if (line.state === "will_add")
     return (
       <p className="mt-1 mb-1.5 text-table text-pretty text-muted-foreground">
-        {line.when === "package_out" ? "When the package goes out, the library adds these words as a new entry." : "The library adds these words as a new entry."} It&apos;s approved on the condition: {line.condition}
+        {line.when === "package_out" ? "When the package goes out, the library adds these words as a new entry." : "The library adds these words as a new entry."} It is approved on the condition: {line.condition}
         {clientLine}{" "}
         {keepButton}
       </p>

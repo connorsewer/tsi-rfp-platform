@@ -104,7 +104,7 @@ export function editNote(db: Db, principal: Principal, input: { rfp_id: string; 
 /** A person approves the latest notes on a row, so they print. The version they read is the one approved. */
 export function approveNote(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string; version: number }): Said {
   // A person's word, at the page's button. No Ask way and no agent key, by design.
-  if (principal.via !== "button") return { ok: false, message: "Approving notes is a person's word on what the buyer reads, so it's done on the matrix page." };
+  if (principal.via !== "button") return { ok: false, message: "Approving notes is a person's word on what the buyer reads, so it is done on the matrix page." };
   const n = currentNote(db, input.requirement_id);
   if (!n || n.rfp_id !== input.rfp_id) return { ok: false, message: "There are no notes on this row to approve." };
   if (n.version !== input.version) return { ok: false, message: `Version ${n.version} of these notes was saved after the one you read. Read it, then approve.` };

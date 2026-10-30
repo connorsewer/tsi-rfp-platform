@@ -64,7 +64,7 @@ function suggestOne(r: Row, file: { name: string | null; type: string } | undefi
   if (r.answer_slot) return { value: "spreadsheet", reason: "It has an answer cell in the buyer's spreadsheet." };
   if (file && FORM_FILES.includes(file.type)) return { value: "buyer_form", reason: `It was read from ${file.name ?? "one of the buyer's forms"}, one of the buyer's forms.` };
   if (r.response_type === "form" || r.response_type === "pricing") return { value: "buyer_form", reason: `Its answer type is ${r.response_type === "form" ? "Form" : "Pricing"}.` };
-  return { value: "word", reason: "It's answered in our response." };
+  return { value: "word", reason: "It is answered in our response." };
 }
 
 type PlaceRead = NonNullable<Row["place_read"]>;

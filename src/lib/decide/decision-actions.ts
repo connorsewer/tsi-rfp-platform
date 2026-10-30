@@ -157,7 +157,7 @@ export const DECISION_ACTIONS = {
     run: (i, { db, principal }): Said =>
       attempt(() => {
         addTeamNote(db, principal, { rfp_id: i.rfp_id, text: i.note });
-        return latestPackage(db, i.rfp_id) ? "Note added. Generate a new version of the package for it to weigh the note." : "Note added. The decision package will weigh it when it's written.";
+        return latestPackage(db, i.rfp_id) ? "Note added. Generate a new version of the package for it to weigh the note." : "Note added. The decision package will weigh it when it is written.";
       }),
   }),
 

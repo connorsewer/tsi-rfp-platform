@@ -426,7 +426,7 @@ export function batchSummary(items: ReadonlyArray<{ kind: CarryKind }>): string 
  */
 export function confirmApprovals(db: Db, input: { person_id: string; rfp_id: string; actor_id: string; only?: readonly string[] }): { ok: true; message: string; report: CarryReport } | { ok: false; message: string } {
   const batch = othersApprovals(db, input.actor_id).find((b) => b.person_id === input.person_id && b.rfp_id === input.rfp_id);
-  if (!batch) return { ok: false, message: "There's nothing from that person on that RFP for you to confirm. It may have been confirmed or decided already." };
+  if (!batch) return { ok: false, message: "There is nothing from that person on that RFP for you to confirm. It may have been confirmed or decided already." };
   const shown = input.only ? new Set(input.only) : null;
   const ids = new Set(batch.items.map((i) => i.response_item_id).filter((id) => !shown || shown.has(id)));
   if (!ids.size) return { ok: false, message: "None of the answers shown can be confirmed now. They may have been confirmed or decided already." };

@@ -1,0 +1,73 @@
+{
+ "key": "548fde64641f4fbc30b71e89df5025d0",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0875a531764674ae006ae40623723c87d1882c124c14866578",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0875a531764674ae006ae40623723c87d1882c124c14866578",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0875a531764674ae006ae40623723c87d1882c124c14866578",
+   "delta": "The remaining 58 are on [Requirements, filtered to mandatory questions](/rfps/⟨id:1⟩/requirements?mandatory=mandatory&kind=question). [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0875a531764674ae006ae40623723c87d1882c124c14866578",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0875a531764674ae006ae40623723c87d1882c124c14866578",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19302,
+     "noCache": 3,
+     "cacheRead": 19064,
+     "cacheWrite": 235
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19302,
+     "input_tokens_details": {
+      "cache_write_tokens": 235,
+      "cached_tokens": 19064
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19383
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0875a531764674ae006ae40622bfb887d1b687da34f6d78191",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

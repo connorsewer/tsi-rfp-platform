@@ -227,7 +227,7 @@ export function DecisionForm({
         </label>
         {differs && (
           <p className={HELP}>
-            The package suggests {label(systemRecommendation ?? "").toLowerCase()}. You&rsquo;re recording {label(decision).toLowerCase()}. Both stay on the record.
+            The package suggests {label(systemRecommendation ?? "").toLowerCase()}. You are recording {label(decision).toLowerCase()}. Both stay on the record.
           </p>
         )}
         <Textarea
@@ -236,7 +236,7 @@ export function DecisionForm({
           value={rationale}
           onChange={(e) => setRationale(e.target.value)}
           className="min-h-16"
-          placeholder={differs ? "What the package missed, or what outweighs it" : "Why this call, in the words you'd use in the debrief"}
+          placeholder={differs ? "What the package missed, or what outweighs it" : "Why this call, in the words you would use in the debrief"}
         />
       </div>
 

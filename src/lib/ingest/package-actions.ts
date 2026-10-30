@@ -130,7 +130,7 @@ function correctPreview(db: Db, i: Correction): Preview {
   const row = fileRow(db, i);
   if (!row) return nope("That file is not in this RFP's files. Read Files and checks again for its id.");
   const next = corrected(row, i);
-  if (next.document_type === KEEP_UNREAD && row.document_type !== KEEP_UNREAD) return nope("A file is kept without reading only as it's added. Once added, Signet has read it.");
+  if (next.document_type === KEEP_UNREAD && row.document_type !== KEEP_UNREAD) return nope("A file is kept without reading only as it is added. Once added, Signet has read it.");
   if (next.document_type !== row.document_type && !(SETTABLE_TYPES as readonly string[]).includes(next.document_type)) return nope(`A file's type is one of ${SETTABLE_TYPES.join(", ")}.`);
   if (!(VERSION_STATUS as readonly string[]).includes(next.version_status)) return nope(`A file's version is one of ${VERSION_STATUS.join(", ")}.`);
   const changed = (Object.keys(FIELD_WORDS) as (keyof typeof FIELD_WORDS)[]).filter((k) => next[k] !== row[k]);

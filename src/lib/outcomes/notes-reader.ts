@@ -81,7 +81,7 @@ export async function readOutcomeNotes(db: Db, gateway: AiGateway, input: { rfp_
   if (!rfp) return { ok: false, error: "No such RFP." };
   const text = input.text.trim();
   if (text.length < NOTES_MIN) return { ok: false, error: "Paste the notice or the notes first." };
-  if (text.length > NOTES_MAX) return { ok: false, error: `That's more than ${NOTES_MAX.toLocaleString("en-US")} characters. Paste the notice or the part of the notes about the result.` };
+  if (text.length > NOTES_MAX) return { ok: false, error: `That is more than ${NOTES_MAX.toLocaleString("en-US")} characters. Paste the notice or the part of the notes about the result.` };
 
   const answers = debriefAnswers(db, input.rfp_id);
   const jev = readResult(gateway, rfp.rfp_name, text, { rfp_id: input.rfp_id, correlation_id: input.correlation_id });

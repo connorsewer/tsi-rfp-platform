@@ -416,7 +416,7 @@ export function ActionBar(props: ActionBarProps) {
 
   // Send back stays live; pressed with no reason, the field says what it needs (as Approve's reason does).
   const sendBack = useCallback(() => {
-    if (!reason.trim()) return act.setError("Say what's missing first; the drafter reads it.");
+    if (!reason.trim()) return act.setError("Say what is missing first; the drafter reads it.");
     act.run(props.sendBack, { response_item_id: responseItemId, reason });
   }, [reason, act, props.sendBack, responseItemId]);
 
@@ -495,7 +495,7 @@ export function ActionBar(props: ActionBarProps) {
       {discard.dialog}
       {mode === "sendback" && (
         <InlineForm
-          label="What's missing"
+          label="What is missing"
           hint="The drafter reads this reason. The answer goes back to drafting; nothing is deleted."
           value={reason}
           onChange={setReason}
@@ -904,7 +904,7 @@ export function AskExpertSheet({
               ) : (
                 // A question goes to a subject area's owner; with none on file there is nobody to ask yet.
                 <p id={did} className="text-table text-pretty text-muted-foreground">
-                  No subject area has an owner yet, so there&rsquo;s nobody to route this to.{" "}
+                  No subject area has an owner yet, so there is nobody to route this to.{" "}
                   <TextLink inline href="/settings/people">
                     Add owners in People
                   </TextLink>

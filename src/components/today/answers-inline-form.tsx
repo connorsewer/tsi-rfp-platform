@@ -174,7 +174,7 @@ export function AnswersInlineForm({
           {returning && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor={`${ids}-reason`} className={FIELD_LABEL}>
-                What&rsquo;s missing
+                What is missing
               </label>
               <Textarea id={`${ids}-reason`} autoFocus value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-14" rows={2} placeholder="The drafter reads this" />
             </div>
@@ -189,7 +189,7 @@ export function AnswersInlineForm({
       <ActBar actor={actorName}>
         {returning ? (
           <>
-            <SubmitButton missing={reason.trim() ? null : "Say what's missing."}>
+            <SubmitButton missing={reason.trim() ? null : "Say what is missing."}>
               Send back
             </SubmitButton>
             <Button type="button" variant="ghost" onClick={() => setReturning(false)}>

@@ -189,7 +189,7 @@ export function invite(db: Db, input: { person_id: string; role: Role; actor_id:
     p = db.update(people).set({ email: given }).where(eq(people.person_id, p.person_id)).returning().get();
     recordEvent(db, { correlation_id: `account-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", actor_id: input.actor_id, event_type: "person.updated", previous_state: p.name, new_state: p.name, related_object_type: "person", related_object_id: p.person_id, metadata: { before: { email: null }, after: { email: given } } });
   }
-  if (!p.email) return { ok: false, message: `Add ${p.name}'s email first. It's what they sign in with.` };
+  if (!p.email) return { ok: false, message: `Add ${p.name}'s email first. It is what they sign in with.` };
   const clash = emailOwner(db, p.email);
   if (clash && clash !== p.person_id) return { ok: false, message: `Someone else signs in with ${p.email}.` };
   const t = token();
@@ -495,14 +495,14 @@ export function changePassword(db: Db, input: { person_id: string; current: stri
   const p = db.select({ name: people.name, email: people.email }).from(people).where(eq(people.person_id, input.person_id)).get();
   const problem = passwordProblem(input.next, p ?? {});
   if (problem) return { ok: false, message: problem };
-  if (passwordOk(input.next, a.password_hash)) return { ok: false, message: "That's your current password. Choose a new one." };
+  if (passwordOk(input.next, a.password_hash)) return { ok: false, message: "That is your current password. Choose a new one." };
   const session = db.transaction((tx) => {
     tx.update(accounts).set({ password_hash: hashPassword(input.next), password_set_at: now.toISOString(), ...UNLOCKED }).where(eq(accounts.person_id, a.person_id)).run();
     endSessions(tx, a.person_id, now);
     log(tx, "account.password_changed", a.actor_id, a.person_id, null, null, { name: p?.name ?? null });
     return startSession(txDb(tx), a.person_id, now);
   });
-  return { ok: true, message: "Password changed. You're still signed in here; everywhere else signs in again. Agent keys acting for you keep working.", session };
+  return { ok: true, message: "Password changed. You are still signed in here; everywhere else signs in again. Agent keys acting for you keep working.", session };
 }
 
 const nameOf = (db: Db | Tx, person_id: string) => db.select({ n: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.n ?? "They";

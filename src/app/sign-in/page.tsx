@@ -26,7 +26,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
     return (
       <SignInFrame
         title="Set up sign-in"
-        lede="Everyone now signs in as themselves. Start with you: you'll be the first super admin, then invite the team from Settings › Workspace."
+        lede="Everyone now signs in as themselves. Start with you: you will be the first super admin, then invite the team from Settings › Workspace."
         footer="This page shows only until the first super admin is set up."
       >
         <FirstAdminForm act={firstAdminAction} keyName={process.env.ADMIN_PASSWORD ? "Admin password" : "Site password"} />

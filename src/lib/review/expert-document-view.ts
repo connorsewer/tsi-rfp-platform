@@ -394,7 +394,7 @@ export function documentStatuses(db: Db, rfp_id: string): DocumentStatus[] {
  */
 const reopenDocument: Reverser = (db, e, by) => {
   const doc = e.related_object_id ? db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, e.related_object_id)).get() : undefined;
-  if (!doc) return { ok: false, why: "That review is gone, so there's nothing to reopen." };
+  if (!doc) return { ok: false, why: "That review is gone, so there is nothing to reopen." };
   if (!doc.closed_at) return { ok: false, why: "That review is open already." };
   const since = db.select({ id: sme_questions.sme_question_id }).from(sme_questions).where(eq(sme_questions.expert_document_id, doc.expert_document_id)).all().map((q) => q.id);
   const later = db

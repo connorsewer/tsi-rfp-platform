@@ -167,7 +167,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             <span aria-hidden className="ml-2 inline-block whitespace-nowrap text-meta text-muted-foreground">
               Not applicable
             </span>
-            <span className="block text-pretty text-muted-foreground">Submitted outside Signet, so there&rsquo;s none on record here.</span>
+            <span className="block text-pretty text-muted-foreground">Submitted outside Signet, so there is none on record here.</span>
           </span>
         </li>
       );
@@ -363,7 +363,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             />
           )}
           {pastSubmission ? (
-            !authorization && <Quiet>Already submitted or closed, so there&rsquo;s nothing to authorize here.</Quiet>
+            !authorization && <Quiet>Already submitted or closed, so there is nothing to authorize here.</Quiet>
           ) : !canWrite ? (
             !authorization && <WhoCan action="app/rfps/[rfp_id]/submission/actions.ts submitAuthorization" act="record the authorization" />
           ) : authorization ? (

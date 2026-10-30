@@ -886,8 +886,8 @@ function Empty({
   const asks = pageMoves?.length
     ? pageMoves
     : rfpName
-    ? ["Where does this RFP stand?", "Which questions still need an answer?", "What's due this week?"]
-    : ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
+    ? ["Where does this RFP stand?", "Which questions still need an answer?", "What is due this week?"]
+    : ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What is waiting on my review?"];
   // D3: where the page has a next act Ask can take for the person, it comes first and the questions keep two places.
   const moves = act ? [act, ...asks.filter((m) => m !== act).slice(0, 2)] : asks;
   return (

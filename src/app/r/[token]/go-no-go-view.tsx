@@ -53,7 +53,7 @@ export async function GoNoGoLinkView({ db, link }: { db: Db; link: FoundLink }) 
       <SummaryPrintStyle />
       <div className="flex flex-col gap-2 print:hidden">
         <p className="text-meta text-pretty text-tertiary">
-          {reader ? `For ${firstName(reader)}, from ${firstName(name(request.requested_by))}. ` : ""}No account is needed and there&rsquo;s nothing to answer. The link works until {monthDayYear(request.expires_at, zone)}.
+          {reader ? `For ${firstName(reader)}, from ${firstName(name(request.requested_by))}. ` : ""}No account is needed and there is nothing to answer. The link works until {monthDayYear(request.expires_at, zone)}.
         </p>
         {newer && <p className="text-table text-pretty text-foreground">A newer summary was made on {monthDayYear(newer, zone)}. This is the version you were sent.</p>}
         <div>

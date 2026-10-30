@@ -66,7 +66,7 @@ export class AddFilesError extends Error {}
 export function addedLine(added: ReadonlyArray<Pick<AddedFile, "supersedes">>, typing: boolean): string {
   const replaced = added.filter((a) => a.supersedes).length;
   const n = added.length;
-  const them = n === 1 ? "it's" : "they're";
+  const them = n === 1 ? "it is" : "they are";
   return `Added ${n} ${n === 1 ? "file" : "files"}${replaced ? `, ${replaced} replacing an earlier copy` : ""}.${typing ? ` The inventory is running again so ${them} typed.` : ` Read the files so ${them} typed.`}`;
 }
 

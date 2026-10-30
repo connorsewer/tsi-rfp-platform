@@ -30,7 +30,7 @@ describe("an RFP's next step in a person's words (D-213)", () => {
     const due = row().next_action_due_at;
     expect(setNextStep(db, { rfp_id: rfp.rfp_id, text: "Call the buyer", actor_id: "neil.brooks" })).toMatchObject({ ok: true });
     expect(row()).toMatchObject({ next_action: "Call the buyer", next_action_due_at: due, next_action_set: { by: "neil.brooks", was: { next_action: "Draft the responses" } } });
-    expect(setNextStep(db, { rfp_id: rfp.rfp_id, text: "Call the buyer", actor_id: "neil.brooks" })).toMatchObject({ ok: false, message: "That's the next step already." });
+    expect(setNextStep(db, { rfp_id: rfp.rfp_id, text: "Call the buyer", actor_id: "neil.brooks" })).toMatchObject({ ok: false, message: "That is the next step already." });
 
     expect(setNextStep(db, { rfp_id: rfp.rfp_id, text: null, actor_id: "nikki.parker" })).toMatchObject({ ok: true });
     expect(row()).toMatchObject({ next_action: "Draft the responses", next_action_due_at: "2026-10-01", next_action_set: null });
