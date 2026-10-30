@@ -23,6 +23,7 @@ import { approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BO
 import { readSmeReply } from "./sme-check";
 import { askOnGates, planGateAsk, type GateAskSkipped } from "./gate-ask";
 import { filesForRecord, markRecorded, WRITER_FILE_LIMIT } from "./writer-files";
+import { draftFor, makeStatements, NO_DRAFT, setStatements, statementListProblem, statementQuestion, statementsFor, STATEMENT_LIMIT } from "./statements";
 
 /**
  * Drafting a question to an expert, defined once. Ask runs it, as the person,
@@ -283,6 +284,73 @@ export const SME_ACTIONS = {
       if (!result.ok) return { ok: false, message: result.error };
       if (!result.changed) return { ok: true, message: "Nothing changed." };
       return { ok: true, message: result.sent ? "Question reworded. The link shows the new words; an email already sent kept the earlier ones." : "Question reworded." };
+    },
+  }),
+
+  /**
+   * D-338. Short statements the expert checks with Yes, No or Change. With no list, Signet makes them
+   * from the draft answer (only before the question is sent, so the expert never sees words no person
+   * read); with a list, the person sets them: kept ones by id, new ones without, left-out ones removed.
+   */
+  sme_statements_set: defineAction({
+    name: "sme_statements_set",
+    title: "Set statements for an expert to check",
+    describe: "Sets the short statements an expert checks on an expert question, or makes them from its draft answer when none are given.",
+    lasting: "The statements show on the expert's link until they answer; a writer can change them on Expert questions until then.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      sme_question_id: z.string().min(1).describe("The question's id, from the RFP's Expert questions page (questions[].id)."),
+      statements: z
+        .array(
+          z.object({
+            id: z.string().min(1).nullish().describe("A statement's id to keep it (questions[].statements[].id), or null for a new one."),
+            text: z.string().max(300).describe("The statement as the expert reads it: one short sentence."),
+          }),
+        )
+        .max(STATEMENT_LIMIT)
+        .nullish()
+        .describe("The whole list in order, or null for Signet to make statements from the question's draft answer."),
+    }),
+    preview: (i, { db }) => {
+      const q = statementQuestion(db, i.rfp_id, i.sme_question_id);
+      if ("ok" in q) return refuse("invalid_input", q.message);
+      if (i.statements == null) {
+        if (q.status !== "draft" && q.status !== "pending_dispatch_approval") return refuse("invalid_input", "The expert already has this question. Give the statements to set.");
+        if (!draftFor(db, q)) return refuse("invalid_input", NO_DRAFT);
+        return {
+          says: `Make short statements from the draft answer for the expert question ${aboutOf(db, q)}. They wait on Review, where a person can change them before approving the question`,
+          shows: { question: aboutOf(db, q) },
+          versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, statementsFor(db, q.sme_question_id).map((s) => s.text).join("\n")) },
+        };
+      }
+      const problem = statementListProblem(db, q.sme_question_id, i.statements);
+      if (problem) return refuse("invalid_input", problem);
+      const before = statementsFor(db, q.sme_question_id);
+      return {
+        says: `Set ${i.statements.length} statement${i.statements.length === 1 ? "" : "s"} for the expert to check on the question ${aboutOf(db, q)}`,
+        shows: { question: aboutOf(db, q), before: before.map((s) => s.text), after: i.statements.map((s) => s.text.trim()) },
+        versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, before.map((s) => s.text).join("\n")) },
+      };
+    },
+    rfp: (i) => i.rfp_id,
+    refresh: (i) => [`/rfps/${i.rfp_id}/review`],
+    run: async (i, { db, principal, gateway }) => {
+      if (i.statements != null) {
+        const r = setStatements(db, { rfp_id: i.rfp_id, sme_question_id: i.sme_question_id, statements: i.statements, actor_id: principal.actor_id });
+        return r.ok ? { ok: true, message: r.message } : { ok: false, message: r.message };
+      }
+      const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
+      try {
+        const r = await makeStatements(db, g, { rfp_id: i.rfp_id, sme_question_id: i.sme_question_id, actor_id: principal.actor_id, correlation_id: principal.correlation_id, via: principal.via === "ask" ? "ask" : "button" });
+        return r.ok ? { ok: true, message: r.message } : { ok: false, message: r.message };
+      } catch (err) {
+        if (err instanceof SpendCeilingError) return refusal("drafter_stopped", { scope: err.scope, period: err.period });
+        if (err instanceof Error && err.name === "GenerateError") return refusal("act_failed", { act: "Make statements from the draft" });
+        throw err;
+      }
     },
   }),
 

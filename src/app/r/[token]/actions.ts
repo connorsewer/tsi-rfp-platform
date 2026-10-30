@@ -11,9 +11,21 @@ import { eq } from "drizzle-orm";
 import { expert_documents } from "@/lib/domain/schema";
 import { finishDocument, saveDocumentAnswer } from "@/lib/review/expert-document-view";
 import { sendFileOnLink, sendGateFiles } from "@/lib/review/expert-file-link";
+import { STATEMENT_LIMIT, type StatementChoice } from "@/lib/review/statement-words";
 
 /** D-271: the only verdicts a link may carry; anything else is no verdict. */
 const verdictOf = (v: unknown) => (v === "meets" || v === "cannot" ? v : null);
+
+/** D-338: only well-formed choices pass; the server checks each against the question's statements. */
+function choicesOf(v: unknown): StatementChoice[] {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, STATEMENT_LIMIT).flatMap((c) => {
+    if (!c || typeof c !== "object") return [];
+    const { statement_id, answer, correction } = c as Record<string, unknown>;
+    if (typeof statement_id !== "string" || (answer !== "yes" && answer !== "no" && answer !== "change")) return [];
+    return [{ statement_id, answer, correction: typeof correction === "string" ? correction.slice(0, 600) : null }];
+  });
+}
 
 export interface RecordReviewResult {
   ok: boolean;
@@ -39,8 +51,8 @@ export async function recordReviewAction(
 }
 
 /** The expert's answer to a drafted question, recorded as the reviewer named on the link. */
-export async function recordExpertAnswerAction(token: string, answer: string, verdict?: unknown): Promise<RecordReviewResult> {
-  const result = recordExpertAnswer(getDb(), { token, answer_text: answer, verdict: verdictOf(verdict) });
+export async function recordExpertAnswerAction(token: string, answer: string, verdict?: unknown, statements?: unknown): Promise<RecordReviewResult> {
+  const result = recordExpertAnswer(getDb(), { token, answer_text: answer, verdict: verdictOf(verdict), statements: choicesOf(statements) });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/r/${token}`);
   if (result.request.rfp_id) {

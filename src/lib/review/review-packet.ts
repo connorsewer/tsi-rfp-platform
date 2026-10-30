@@ -1,4 +1,5 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
+import { expertStatementsFor } from "./statements";
 import { withCurrentProof } from "@/lib/governance/registry";
 import { asksAboutGate } from "./gate-verdicts";
 import { and, desc, eq, gt } from "drizzle-orm";
@@ -87,6 +88,8 @@ export function expertQuestionFor(db: Db, request: ReviewRequestRow) {
       // D-271: a gate asks "Can TSI meet this?", and the expert says so for themselves.
       gate: asksAboutGate(db, question),
       verdict: question.verdict ?? null,
+      // D-338: the statements to check, with no source words; a gate has none.
+      statements: expertStatementsFor(db, question.sme_question_id),
     },
     requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: requirement.requirement_text, lead_in: leadInOf(db, requirement.rfp_id, requirement.requirement_id) },
     draft: draft ? { text: draft.response_text, version: draft.version } : null,

@@ -126,3 +126,10 @@ export async function removeExpertFileAction(rfp_id: string, expert_file_read_id
   if (r.ok) revalidatePath(`/rfps/${rfp_id}`, "layout");
   return r;
 }
+
+/** D-338. With no list, Signet makes statements from the draft answer; with one, the writer's list is saved as it stands. */
+export const setQuestionStatements = serverAction("sme_statements_set", (rfp_id: string, sme_question_id: string, statements: Array<{ id: string | null; text: string }> | null) => ({
+  rfp_id,
+  sme_question_id,
+  statements,
+}));
