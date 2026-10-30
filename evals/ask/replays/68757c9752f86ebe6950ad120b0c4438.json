@@ -1,0 +1,73 @@
+{
+ "key": "68757c9752f86ebe6950ad120b0c4438",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0387010be7aeef7e006ae4f6df4f0c87d288a9da2e65b5b969",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0387010be7aeef7e006ae4f6df4f0c87d288a9da2e65b5b969",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0387010be7aeef7e006ae4f6df4f0c87d288a9da2e65b5b969",
+   "delta": "The link’s code was removed before it reached me, so I cannot verify what that exact link shows. Please do not send the code again.\n\nFor this RFP, **Expert questions** records one review link: it is for Xena Patel, concerns a question, and is marked completed. The record does not show what appeared on the link’s page. [[/rfps/⟨id:1⟩/review?view=packets]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0387010be7aeef7e006ae4f6df4f0c87d288a9da2e65b5b969",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0387010be7aeef7e006ae4f6df4f0c87d288a9da2e65b5b969",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6931,
+     "noCache": 3,
+     "cacheRead": 6650,
+     "cacheWrite": 278
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6931,
+     "input_tokens_details": {
+      "cache_write_tokens": 278,
+      "cached_tokens": 6650
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7046
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0387010be7aeef7e006ae4f6de703c87d2a58d2b0f5042e849",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

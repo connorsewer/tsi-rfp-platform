@@ -1,0 +1,73 @@
+{
+ "key": "d08f6ee3ce5dc3e83f8e9df16faa2bea",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0318c148a817e638006ae4fffba4cc87d2b245b503330b3b80",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0318c148a817e638006ae4fffba4cc87d2b245b503330b3b80",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0318c148a817e638006ae4fffba4cc87d2b245b503330b3b80",
+   "delta": "Changed the last sentence of **Penetration testing** as requested. The entry is now version 2. [[/content/⟨id:1⟩]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0318c148a817e638006ae4fffba4cc87d2b245b503330b3b80",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0318c148a817e638006ae4fffba4cc87d2b245b503330b3b80",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8770,
+     "noCache": 3,
+     "cacheRead": 8520,
+     "cacheWrite": 247
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8770,
+     "input_tokens_details": {
+      "cache_write_tokens": 247,
+      "cached_tokens": 8520
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8828
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0318c148a817e638006ae4fffab2d887d2a6ecfd5a90a98696",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

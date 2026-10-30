@@ -215,6 +215,12 @@ export const requirementsPageView = defineView({
       filter,
       counts: { rows: data.rows.length, requirements: f.requirements, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length },
       library_read: data.coverage,
+      // D-349: passages each file's read left off the list as page numbers or headers. requirement_add_passage puts one on the list by its id, as a boilerplate row.
+      ...(data.reads.some((r) => r.furniture.length > 0) && {
+        not_listed: data.reads
+          .filter((r) => r.furniture.length > 0)
+          .map((r) => ({ file: outside("buyer_file", r.name), passages: r.furniture.map((p) => ({ id: p.passage_id, where: p.where, words: outside("buyer_file", p.text) })), more: r.more_furniture })),
+      }),
       // D-270: files and sections sent whole to an expert, when there are any. The title is the file's name or the buyer's heading.
       ...(sent.length > 0 && {
         sent_to_experts: sent.map((d) => ({

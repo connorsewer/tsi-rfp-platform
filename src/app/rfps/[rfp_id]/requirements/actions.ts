@@ -128,6 +128,9 @@ export const moveRowsAction = serverAction("requirement_move", (rfp_id: string, 
 
 export const unmoveRowsAction = serverAction("requirement_move_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
+/** D-349: a passage the read left off the list as a page number or header, put on it as a boilerplate row. */
+export const addPassageRowAction = serverAction("requirement_add_passage", (rfp_id: string, formData: FormData) => ({ rfp_id, passage_id: field(formData, "passage_id") }));
+
 /** A form or attachment the instructions name that extraction missed. */
 export const addArtifactAction = serverAction("artifact_add", (rfp_id: string, formData: FormData) => ({ rfp_id, name: field(formData, "name") }));
 

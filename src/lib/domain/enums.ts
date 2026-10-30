@@ -403,6 +403,8 @@ export const EXPERT_FILE_VIA = ["expert_link", "writer"] as const;
 export const EXPERT_FILE_READ_STATUS = ["reading", "read", "failed", "kept", "removed"] as const;
 /** D-337: why a reading failed, each said to the person as a sentence with a next act. */
 export const EXPERT_FILE_FAILURE = ["no_text", "timed_out", "model_failed"] as const;
+/** D-338: what an expert says about one short statement. */
+export const EXPERT_STATEMENT_ANSWER = ["yes", "no", "change"] as const;
 
 /** D-102. A question to the buyer: written here, sent by a person outside the app, answered in an addendum or by email. */
 export const BUYER_QUESTION_STATUS = ["draft", "sent", "answered", "withdrawn"] as const;
@@ -455,7 +457,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "section.marked_ready", "section.reopened",
   "comment.added", "comment.replied", "comment.edited", "comment.resolved", "comment.reopened", "comment.withdrawn",
   "final_qa.started", "final_qa.signed_off", "final_qa.read",
-  "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.verdict_recorded", "sme_question.overdue", "sme_question.due_changed", "sme_question.expert_changed", "sme_question.words_changed", "sme_question.withdrawn", "sme_question.file_added", "sme_question.file_read", "sme_question.file_removed",
+  "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.verdict_recorded", "sme_question.overdue", "sme_question.due_changed", "sme_question.expert_changed", "sme_question.words_changed", "sme_question.withdrawn", "sme_question.file_added", "sme_question.file_read", "sme_question.file_removed", "sme_question.statements_set", "sme_question.statements_answered",
   "buyer_question.drafted", "buyer_question.edited", "buyer_question.sent", "buyer_question.answered", "buyer_question.withdrawn", "buyer_question.suggested", "buyer_question.suggestion_dropped", "buyer_question.addendum_answer_dropped",
   "person.away_set", "domain_owner.named",
   "person.added", "person.updated", "person.left", "person.rejoined", "person.erased", "domain_owner.changed", "subject_area.renamed", "subject_area.removed",
@@ -474,7 +476,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "agent_key.created", "agent_key.revoked", "agent_key.changed", "agent_request.created", "agent_request.decided",
   "agent_hook.set", "agent_hook.removed", "agent_routine.set", "agent_routine.removed",
   "zoho.rfps_imported", "crm.fields_written", "crm.record_linked", "crm.record_created", "crm.match_suggested", "crm.match_decided", "portal_watch.ran",
-  "crm.write_switched", "crm.owned_writes_switched", "crm.future_held", "crm.write_refused",
+  "crm.write_switched", "crm.owned_writes_switched", "crm.future_held", "crm.write_refused", "crm.deleted_released",
   "account.invited", "account.activated", "account.role_changed", "account.turned_off", "account.signed_out_everywhere",
   "policy.approved", "policy.changed", "policy.reset",
   "email.sent", "email.failed", "email.setting_changed",

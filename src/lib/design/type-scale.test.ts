@@ -114,6 +114,9 @@ describe("type scale", () => {
       "components/rfp/your-move-chip.tsx",
       // D-327 part c: an RFP's name is its panel row's title cell, 500 like a table's.
       "components/insights/panel.tsx",
+      // D-338: Yes, No and Change and "What is right?" are control labels; the Yes, No, Changed chips carry them too.
+      "components/review-link/statement-checks.tsx",
+      "components/review-link/checked-statements.tsx",
       // PR 6: the control role is 500 by rule 8, so the roles file names it.
       "lib/design/roles.ts",
     ]);

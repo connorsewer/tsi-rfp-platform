@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { addRoutePerson } from "@/app/intake/actions";
 import { routeChoices } from "@/lib/intake/intake-view";
-import { approveQuestionDispatch, changeQuestionDue, changeQuestionExpert, changeQuestionWords, draftQuestion, recordQuestionAnswer } from "./actions";
+import { approveQuestionDispatch, changeQuestionDue, changeQuestionExpert, changeQuestionWords, draftQuestion, recordQuestionAnswer, setQuestionStatements } from "./actions";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { readableCitations } from "@/components/write/citations";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -72,6 +72,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         record={recordQuestionAnswer}
         setDue={canEdit ? changeQuestionDue : undefined}
         reword={canEdit ? changeQuestionWords : undefined}
+        statements={canEdit ? setQuestionStatements : undefined}
         expert={canEdit ? { set: changeQuestionExpert, people: routeChoices(db), addPerson: (await seesSuperAdminEdits()) ? addRoutePerson : undefined } : undefined}
         // The list's one act, at the inline end of its own toolbar (rule 16).
         toolbar={ask}

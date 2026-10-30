@@ -1,6 +1,8 @@
 import { LeadInNote } from "@/components/write/lead-in-note";
 import { dueWords } from "@/lib/review/due-choice";
 import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
+import { ownStatementWords, sentLine } from "@/lib/review/statement-words";
+import { CheckedStatements } from "@/components/review-link/checked-statements";
 import { weekdayMonthDay } from "@/lib/format/date";
 import {
   formatDateTime,
@@ -23,7 +25,7 @@ import type { Db } from "@/lib/domain/db";
 import { plainText } from "@/lib/text/rich";
 import {
   REVIEWER_ACTION_LABEL,
-  type LinkState,
+  type FoundLink,
   type ReviewerAction,
   type ReviewRequestRow,
 } from "@/lib/review/review-links";
@@ -55,7 +57,7 @@ import { cn } from "@/lib/utils";
 /** A longer excerpt is cut at six lines and opens whole; a shorter one is never cut, so no cut goes without the control. */
 const LONG_EXCERPT = 400;
 
-export type FoundLink = Exclude<LinkState, { state: "unknown" }>;
+export type { FoundLink } from "@/lib/review/review-links";
 
 /** Where an entry sits in its packet, when it was opened from the packet's own link (D-125). */
 export interface PacketNav {
@@ -64,6 +66,8 @@ export interface PacketNav {
   index: number;
   /** D-212: opened from an expert's one link, which lists their questions for the RFP and grows as more arrive. */
   expert?: boolean;
+  /** D-341: the list's own address when it is not the packet's link, as on an expert's page read inside Signet. */
+  home?: string;
 }
 
 const entryPath = (nav: PacketNav, e: PacketEntry) =>
@@ -144,7 +148,7 @@ function BackToList({ nav, recheck }: { nav: PacketNav; recheck: boolean }) {
   ).length;
   return (
     <a
-      href={`/r/${nav.packet}`}
+      href={nav.home ?? `/r/${nav.packet}`}
       className={cn(LINK_INLINE, "self-start text-body")}
     >
       Back to{" "}
@@ -173,12 +177,15 @@ export function ReviewEntry({
   token,
   link,
   nav,
+  locked = null,
   file = null,
 }: {
   db: Db;
   token: string;
   link: FoundLink;
   nav?: PacketNav;
+  /** D-341: why this browser may not answer here; the page shows without its answer boxes. */
+  locked?: string | null;
   /** D-337: the file the expert sent on this page, from `?file=`, to show Signet's reading of it. */
   file?: string | null;
 }) {
@@ -190,6 +197,7 @@ export function ReviewEntry({
         token={token}
         request={request}
         state={link.state}
+        locked={!!locked}
       />
     );
   if (request.target_type === "go_no_go_summary")
@@ -205,6 +213,7 @@ export function ReviewEntry({
         request={request}
         done={link.state === "completed"}
         nav={nav}
+        locked={!!locked}
         file={file}
       />
     );
@@ -246,7 +255,7 @@ export function ReviewEntry({
   const library = request.target_type === "content_item";
   // D-204: the team's open comments on this question, and the checks' notes, sit above the words to confirm.
   const threads: LinkThread[] = library ? [] : threadsOnLink(db, request);
-  const canReply = link.state === "open";
+  const canReply = link.state === "open" && !locked;
   const flaggedNow = !!answer?.flags.some(
     (f) => f.verdict === "blocked" || f.verdict === "red",
   );
@@ -429,7 +438,7 @@ export function ReviewEntry({
         >
           Ask {firstName(requester)} for a link to the new version.
         </Notice>
-      ) : answer ? (
+      ) : answer && !locked ? (
         // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
         <ReplyBar
           line={
@@ -477,6 +486,7 @@ function ExpertQuestion({
   request,
   done,
   nav,
+  locked,
   file,
 }: {
   db: Db;
@@ -484,6 +494,7 @@ function ExpertQuestion({
   request: ReviewRequestRow;
   done: boolean;
   nav?: PacketNav;
+  locked: boolean;
   file: string | null;
 }) {
   const p = expertQuestionFor(db, request);
@@ -493,6 +504,8 @@ function ExpertQuestion({
   const threads = threadsOnLink(db, request);
   const back = nav ? <BackToList nav={nav} recheck={false} /> : null;
   const attached = done ? undefined : answerFile(db, token, file);
+  const checked = p.question?.statements.filter((s) => s.answer) ?? [];
+  const words = p.question ? ownStatementWords(ownWords(p.question.answer_text, p.question.verdict), p.question.statements) : "";
   if (!p.question) {
     return (
       <Frame>
@@ -517,9 +530,16 @@ function ExpertQuestion({
           {p.question.verdict && (
             <p className="text-body font-semibold">{VERDICT_LABEL[p.question.verdict]}.</p>
           )}
-          {ownWords(p.question.answer_text, p.question.verdict) && (
+          {/* D-338: the choices on the statements, then their own words without the lines the choices added. */}
+          {checked.length > 0 && (
+            <>
+              <p className="text-body font-semibold">{sentLine(checked.map((s) => s.answer!))}</p>
+              <CheckedStatements rows={p.question.statements} />
+            </>
+          )}
+          {words && (
             <p className="text-body whitespace-pre-line text-pretty text-muted-foreground">
-              &ldquo;{ownWords(p.question.answer_text, p.question.verdict)}&rdquo;
+              &ldquo;{words}&rdquo;
             </p>
           )}
           <p className="text-body text-muted-foreground">
@@ -586,7 +606,7 @@ function ExpertQuestion({
           <LinkComments
             threads={threads}
             replyingAs={p.reviewer?.name ?? null}
-            reply={done ? undefined : replyOnLinkAction.bind(null, token)}
+            reply={done || locked ? undefined : replyOnLinkAction.bind(null, token)}
           />
         </section>
       )}
@@ -606,11 +626,11 @@ function ExpertQuestion({
         </details>
       )}
 
-      {!done && (
+      {!done && !locked && (
         // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
         <ReplyBar
           defaultOpen={!!attached?.reading && !attached.reading.sent}
-          line={p.question.gate ? "Can TSI meet this? Choose one, then say why if it is a no." : attached?.reading && !attached.reading.sent ? "Your file is ready to send." : attached ? "Answer in your own words, or send a file." : "Answer in your own words; a sentence or two is plenty."}
+          line={p.question.gate ? "Can TSI meet this? Choose one, then say why if it is a no." : attached?.reading && !attached.reading.sent ? "Your file is ready to send." : p.question.statements.length ? "Choose Yes, No or Change on each statement." : attached ? "Answer in your own words, or send a file." : "Answer in your own words; a sentence or two is plenty."}
           act={attached?.reading && !attached.reading.sent ? "Review and send" : "Answer"}
           title={`Your reply to ${firstName(requester)}`}
         >
@@ -619,6 +639,7 @@ function ExpertQuestion({
             gate={p.question.gate}
             record={recordExpertAnswerAction.bind(null, token)}
             file={attached}
+            statements={p.question.statements}
           />
         </ReplyBar>
       )}

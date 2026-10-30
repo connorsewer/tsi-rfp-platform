@@ -668,6 +668,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   intake_import_emails: () => "/intake",
   person_add_file: () => "/people",
   sme_file_add: (r) => r && `/rfps/${r}/review`,
+  sme_statements_set: (r) => r && `/rfps/${r}/review`,
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
   requirement_set_levels: (r) => r && `/rfps/${r}/requirements`,
   answer_send_back: (r) => r && `/rfps/${r}/drafting`,
@@ -697,6 +698,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   // The CRM link is the RFP header's; its timeline records the new record.
   crm_create_record: (r) => r && `/rfps/${r}/timeline`,
   crm_sync: () => "/rfps",
+  // The next sync adds it; Settings › CRM shows it waiting to be added.
+  crm_record_release: () => "/settings/crm",
   // Slice C, Submit: Final QA's start and read on Final QA, the placements on the Checklist's matrix, the debrief on Debrief.
   final_qa_start: (r) => r && `/rfps/${r}/review/final-qa`,
   response_read_again: (r) => r && `/rfps/${r}/review/final-qa`,

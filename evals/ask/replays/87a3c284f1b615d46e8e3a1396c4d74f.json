@@ -1,0 +1,73 @@
+{
+ "key": "87a3c284f1b615d46e8e3a1396c4d74f",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_092c97f7cf0ad627006ae4ff581bdc87d2929d674646a8319e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_092c97f7cf0ad627006ae4ff581bdc87d2929d674646a8319e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_092c97f7cf0ad627006ae4ff581bdc87d2929d674646a8319e",
+   "delta": "I could not find a deleted CRM-linked RFP named Harborview Water District, so I did not release it for import. The CRM page also shows that the connection is off. [[/settings/crm]]\n\nOn **CRM**, use **Sync now**, then **Add it again** beside the Harborview record if it appears. The next sync adds a new RFP; the old work does not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_092c97f7cf0ad627006ae4ff581bdc87d2929d674646a8319e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_092c97f7cf0ad627006ae4ff581bdc87d2929d674646a8319e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7078,
+     "noCache": 3,
+     "cacheRead": 6999,
+     "cacheWrite": 76
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7078,
+     "input_tokens_details": {
+      "cache_write_tokens": 76,
+      "cached_tokens": 6999
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7170
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_092c97f7cf0ad627006ae4ff576a7887d2bcf72a43a710dd80",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1224,6 +1224,52 @@ export const expert_file_reads = sqliteTable(
 );
 
 /**
+ * D-338. Short statements an expert checks with Yes, No or Change, made from the draft answer of an
+ * expert question (AI-TASK-043) or written by a writer. `source` is the draft's own words the
+ * statement came from; never shown to the expert. Removed statements stay, with `removed_at`.
+ */
+export const expert_statements = sqliteTable(
+  "expert_statements",
+  {
+    statement_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    sme_question_id: text().notNull().references(() => sme_questions.sme_question_id),
+    position: integer().notNull(),
+    text: text().notNull(),
+    source: text(),
+    /** first.last of the writer who set it; `ai_run_id` when Signet made it. */
+    set_by: text().notNull(),
+    ai_run_id: text(),
+    /** True once a writer changed Signet's words. */
+    edited: integer({ mode: "boolean" }).notNull().default(false),
+    created_at: now().notNull(),
+    removed_at: text(),
+  },
+  (t) => [index("expert_statements_question_idx").on(t.sme_question_id, t.position)],
+);
+
+/**
+ * D-338. Append-only: one row per answer to a statement, by the person who gave it. Today that is the
+ * expert the question is to; the shape allows answers from more people later (who prepared, who signed).
+ */
+export const expert_statement_answers = sqliteTable(
+  "expert_statement_answers",
+  {
+    answer_id: uuid().primaryKey(),
+    statement_id: text()
+      .notNull()
+      .references(() => expert_statements.statement_id, { onDelete: "cascade" }),
+    answer: text({ enum: E.EXPERT_STATEMENT_ANSWER }).notNull(),
+    /** What is right, on a Change. */
+    correction: text(),
+    person_id: text().notNull().references(() => people.person_id),
+    review_id: text(),
+    answered_at: now().notNull(),
+  },
+  (t) => [index("expert_statement_answers_statement_idx").on(t.statement_id)],
+);
+
+/**
  * D-116. Sentence-check pairs a person labels in Settings › System: a sentence
  * of a drafted answer and the passage the check reads it against. Sampled from the app's own
  * drafts; `shown` is what the check read then, kept only to spread the sample and never shown to

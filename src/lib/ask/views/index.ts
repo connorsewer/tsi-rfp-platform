@@ -17,6 +17,7 @@ import { debriefView } from "./debrief";
 import { decisionPageView } from "./decision";
 import { documentView } from "./document";
 import { expertQuestionsView } from "./expert-questions";
+import { expertPageView } from "./expert-page";
 import { exhibitsPageView } from "./exhibits";
 import { exportView } from "./export";
 import { fieldsPageView } from "./fields";
@@ -70,6 +71,7 @@ export const VIEWS: readonly View[] = [
   documentView,
   exhibitsPageView,
   expertQuestionsView,
+  expertPageView,
   exportView,
   fieldsPageView,
   finalQaView,

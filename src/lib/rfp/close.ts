@@ -7,6 +7,8 @@ import { blanksFrom, crmFields, personMatcher, recordCrmLink, sameIssuer, toReco
 import { transition } from "@/lib/decide/context";
 import { isClosed } from "./lifecycle";
 import { txDb } from "@/lib/domain/tx";
+import type { CrmAdapter } from "@/lib/crm/adapter";
+import { log } from "@/lib/log/logger";
 
 /**
  * Closing an RFP by hand, and undoing it. Three reasons, each a closed state the rest of
@@ -17,6 +19,8 @@ import { txDb } from "@/lib/domain/tx";
  *
  * A duplicate names the RFP it copies. When only the copy is linked to the CRM, the link moves
  * to the RFP kept, so the kept one goes on getting the CRM's changes and write-back (D-144).
+ * D-348: so does it when the kept RFP's own CRM record was deleted in the CRM, since a dead
+ * link holds nothing worth keeping.
  */
 
 export const CLOSE_REASONS = {
@@ -55,10 +59,36 @@ export function duplicateCandidates(db: Db, rfp_id: string): DuplicateCandidate[
     .map((r) => ({ rfp_id: r.rfp_id, name: r.rfp_name, state: r.lifecycle_state, crm: Boolean(r.zoho_rfp_record_id) }));
 }
 
-export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: string; actor_id: string; keep_rfp_id?: string }): CloseResult {
+/**
+ * D-348: whether the CRM says this RFP record no longer exists, asked of that one record. An act calls it
+ * before `closeRfp`. False when the CRM is not set up, can't answer or answers anything but "no such record":
+ * a link then stays where it is.
+ */
+export async function crmRecordGone(adapter: Pick<CrmAdapter, "configured" | "rfpRecordGone">, record_id: string): Promise<boolean> {
+  if (!adapter.configured() || !adapter.rfpRecordGone) return false;
+  try {
+    return await adapter.rfpRecordGone(record_id);
+  } catch (e) {
+    log.warn("crm", "could not ask the CRM whether a record exists", { record_id, error: (e as Error).message });
+    return false;
+  }
+}
+
+/** D-348: the kept RFP's CRM record a duplicate close should ask the CRM about, when the copy's link could replace it. */
+export function keptCrmLinkToCheck(db: Db, input: { rfp_id: string; reason: string; keep_rfp_id?: string }): string | null {
+  if (input.reason !== "duplicate" || !input.keep_rfp_id) return null;
+  const [rfp, keep] = [input.rfp_id, input.keep_rfp_id].map((id) => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).get());
+  if (!rfp?.zoho_rfp_record_id || !keep?.zoho_rfp_record_id || keep.zoho_rfp_record_id === rfp.zoho_rfp_record_id) return null;
+  return keep.zoho_rfp_record_id;
+}
+
+export function closeRfp(
+  db: Db,
+  input: { rfp_id: string; reason: string; note: string; actor_id: string; keep_rfp_id?: string; /** D-348: the kept RFP's CRM record the CRM says is gone. */ keep_crm_gone?: string },
+): CloseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const kind = input.reason as CloseReason;
-  if (!(kind in CLOSE_REASONS)) return { ok: false, message: "Pick why it is closing." };
+  if (!(kind in CLOSE_REASONS)) return { ok: false, message: "Choose why it is closing." };
   const note = input.note.trim();
   if (!note && kind !== "duplicate") return { ok: false, message: "Add a line on why, for the record." };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
@@ -67,15 +97,19 @@ export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: 
   const { to, label } = CLOSE_REASONS[kind];
   const keep = kind === "duplicate" && input.keep_rfp_id ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.keep_rfp_id)).get() : undefined;
   if (kind === "duplicate" && input.keep_rfp_id && (!keep || keep.rfp_id === rfp.rfp_id)) return { ok: false, message: "Choose the RFP this one copies." };
-  // The CRM link follows the RFP kept, unless that one has its own.
-  const moveCrm = Boolean(keep && rfp.zoho_rfp_record_id && !keep.zoho_rfp_record_id);
+  // The CRM link follows the RFP kept, unless that one has its own that the CRM still holds (D-348).
+  // Only the record the CRM was asked about: a link made while it answered is live.
+  const keepDead = Boolean(input.keep_crm_gone && keep?.zoho_rfp_record_id === input.keep_crm_gone);
+  const moveCrm = Boolean(keep && rfp.zoho_rfp_record_id && (!keep.zoho_rfp_record_id || keepDead));
   try {
     // One transaction, so a close that fails leaves the CRM link where it was.
     db.transaction((txn) => {
       const tx = txDb(txn);
       if (keep && moveCrm) {
         tx.update(rfp_opportunities).set({ zoho_rfp_record_id: null, zoho_deal_id: null }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
-        tx.update(rfp_opportunities).set({ zoho_rfp_record_id: rfp.zoho_rfp_record_id, zoho_deal_id: keep.zoho_deal_id ?? rfp.zoho_deal_id }).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();
+        tx.update(rfp_opportunities).set({ zoho_rfp_record_id: rfp.zoho_rfp_record_id, zoho_deal_id: keepDead ? (rfp.zoho_deal_id ?? keep.zoho_deal_id) : (keep.zoho_deal_id ?? rfp.zoho_deal_id) }).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();
+        // The dead record's stored copy goes, so the kept RFP holds one CRM record, as every reader expects.
+        if (keepDead) tx.delete(zoho_rfp_records).where(eq(zoho_rfp_records.zoho_record_id, keep.zoho_rfp_record_id!)).run();
         tx.update(zoho_rfp_records).set({ rfp_id: keep.rfp_id }).where(eq(zoho_rfp_records.rfp_id, rfp.rfp_id)).run();
         // D-148: the kept RFP takes what the CRM knows that it left blank (the writer, the owner), and
         // dates the two disagree on wait for a person rather than being written over in the CRM.
@@ -97,14 +131,14 @@ export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: 
         actor_id: input.actor_id,
         actor_type: "user",
         reason: [label, note || keep?.rfp_name].filter(Boolean).join(": "),
-        metadata: { by_hand: true, close_reason: kind, note: note || null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm } : {}) },
+        metadata: { by_hand: true, close_reason: kind, note: note || null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm, ...(keepDead && moveCrm ? { crm_replaced: keep.zoho_rfp_record_id } : {}) } : {}) },
         patch: { next_action: null, blocker: null },
       });
     });
   } catch (e) {
     return { ok: false, message: (e as Error).message };
   }
-  if (kind === "duplicate") return { ok: true, message: `Closed as a duplicate. It will not count as a bid.${moveCrm ? ` Its CRM record now follows ${keep!.rfp_name}.` : ""}` };
+  if (kind === "duplicate") return { ok: true, message: `Closed as a duplicate. It will not count as a bid.${moveCrm ? ` Its CRM record now follows ${keep!.rfp_name}.${keepDead ? " The old CRM record was deleted in the CRM, so it was replaced." : ""}` : ""}` };
   return { ok: true, message: "Closed. Reopen it from the same place if that was a mistake." };
 }
 

@@ -53,7 +53,9 @@ const ROUTES = new Set(
 );
 
 /** Pages Ask reads that need no "How do I…" of their own, and why. Keep it short: a page people look for gets a topic. */
-const NO_HOW: Record<string, string> = {};
+const NO_HOW: Record<string, string> = {
+  "/people/[person_id]/expert-page": "an expert's page read inside Signet: nothing is done on it, and People's expert-page topic leads to it",
+};
 
 describe("help names only what the app shows (D-272)", () => {
   it("presses only controls the app still has", () => {

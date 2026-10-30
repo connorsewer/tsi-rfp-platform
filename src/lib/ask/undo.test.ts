@@ -218,6 +218,15 @@ const CASES: Record<
   },
   // Requirements. A new row in the middle moves the rows below it down a place, and back.
   requirement_add: { input: (s) => ({ rfp_id: s.rfp_id, after: s.references.requirement_id, text: "Describe your disaster recovery.", label: "4.2.1", mandatory_level: "mandatory", kind: "question", heading_level: null }) },
+  // D-349: a cover line the read left off as a header, put on the list, and off it again.
+  requirement_add_passage: {
+    before: async (s) => {
+      const file = s.db.insert(S.package_items).values({ rfp_id: s.rfp_id, source_type: "manual_upload", original_filename: "RFP.pdf", normalized_display_name: "RFP.pdf", captured_by: "joanna.neal", storage_reference: "unused/RFP.pdf" }).returning().get().package_item_id;
+      s.db.insert(S.document_passages).values({ passage_id: "p-cover", package_item_id: file, rfp_id: s.rfp_id, ordinal: 0, shape: "paragraph", text: "WR Berkley Request for Proposal", page: 1, locator: "page 1", anchor: [], style: {}, char_count: 31 }).run();
+      s.db.insert(S.requirement_reads).values({ rfp_id: s.rfp_id, package_item_id: file, correlation_id: "read-1", passage_count: 1, accounted: 1, furniture_ids: ["p-cover"], complete: true }).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, passage_id: "p-cover" }),
+  },
   requirement_edit: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, text: "Name three client references.", label: "4.2", mandatory_level: "scored", kind: "question", heading_level: null }) },
   requirement_set_kinds: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.pricing.requirement_id], kind: "heading", heading_level: 2 }) },
   requirement_set_levels: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], mandatory_level: "requested" }), changes: 2 },

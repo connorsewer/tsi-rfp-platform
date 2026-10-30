@@ -13,7 +13,8 @@ import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/li
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
 import { unjoinRows, unsplitRow } from "./requirement-undo";
-import { MOVE_MOST, moveRequirements, unmoveRequirements } from "./move";
+import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
+import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
@@ -385,6 +386,21 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => addRequirement(db, { ...i, actor_id: principal.actor_id, after: i.after ?? null }),
   }),
 
+  /** D-349: a passage the read left off the list as a page number or header, put on it as a boilerplate row. */
+  requirement_add_passage: defineAction({
+    name: "requirement_add_passage",
+    title: "Add a passage as a row",
+    describe: "Puts a passage the reading left off the list as a page number or header on the list as a boilerplate row, where it reads in its file; it then leaves that list.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, passage_id: z.string().min(1).describe("The passage's id, from the RFP's Requirements page (not_listed).") }),
+    preview: (i, { db }) => P.addPassagePreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => addPassageRow(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
   /** A question extraction got wrong, corrected in place. A re-run keeps the correction. */
   requirement_edit: defineAction({
     name: "requirement_edit",
@@ -623,18 +639,18 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => unsplitRow(db, principal, i),
   }),
 
-  /** D-313: picked rows moved under a heading, earlier or later in the list, keeping their words, page link and gates. */
+  /** D-313: picked rows moved under a heading, earlier or later in the list, keeping their words, page link and gates. D-349: or to the top of the list. */
   requirement_move: defineAction({
     name: "requirement_move",
     title: "Move rows under a heading",
-    describe: "Moves rows under a heading earlier or later in the list; each keeps its words, number, page link, gates and work.",
+    describe: "Moves rows under a heading earlier or later in the list, or to the top of the list; each keeps its words, number, page link, gates and work.",
     class: "do",
     who: "writer",
     undo: "reversed",
     input: z.object({
       rfp_id,
       requirement_ids: z.array(z.string().min(1)).min(1).max(MOVE_MOST).describe("Each row's id, from the RFP's Requirements page: the rows to move, in any order; they keep the order they read in."),
-      under: z.string().min(1).describe("The id of the heading to move them under, from the RFP's Requirements page."),
+      under: z.string().min(1).describe(`The id of the heading to move them under, from the RFP's Requirements page, or "${TOP_OF_LIST}" to put them at the top of the list, before the first row.`),
     }),
     preview: (i, { db }) => P.movePreview(db, i),
     rfp: onRfp,

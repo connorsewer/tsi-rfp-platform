@@ -1,0 +1,73 @@
+{
+ "key": "3740cd55549d92c7ba366d0a5a6cb55a",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06fd662778708c71006ae4fec487ac87d288cacf990d624a3e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06fd662778708c71006ae4fec487ac87d288cacf990d624a3e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06fd662778708c71006ae4fec487ac87d288cacf990d624a3e",
+   "delta": "See **Key dates** on **Plan & assign**, beside the plan. The dates are confirmed on **Fields**. [[/rfps/⟨id:1⟩/plan]]\n\nFor this RFP, the questions-due date is not recorded there. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06fd662778708c71006ae4fec487ac87d288cacf990d624a3e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06fd662778708c71006ae4fec487ac87d288cacf990d624a3e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16230,
+     "noCache": 3,
+     "cacheRead": 16053,
+     "cacheWrite": 174
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16230,
+     "input_tokens_details": {
+      "cache_write_tokens": 174,
+      "cached_tokens": 16053
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16341
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06fd662778708c71006ae4fec3a0a887d2947263b59b6914e7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

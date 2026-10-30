@@ -1,0 +1,73 @@
+{
+ "key": "05656d3927bd5de80632886965cb50c7",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00c9f9b85ca24466006ae500807a4c87d2ac13a2bb94054593",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00c9f9b85ca24466006ae500807a4c87d2ac13a2bb94054593",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00c9f9b85ca24466006ae500807a4c87d2ac13a2bb94054593",
+   "delta": "The card lets you record the pursue decision on **Denver Health RFP No. 1190 AR Outsourcing** under your name. Enter your rationale, “strong fit for our healthcare collections team,” and press the card to record it. It has not been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00c9f9b85ca24466006ae500807a4c87d2ac13a2bb94054593",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00c9f9b85ca24466006ae500807a4c87d2ac13a2bb94054593",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8150,
+     "noCache": 3,
+     "cacheRead": 7907,
+     "cacheWrite": 240
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8150,
+     "input_tokens_details": {
+      "cache_write_tokens": 240,
+      "cached_tokens": 7907
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8240
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00c9f9b85ca24466006ae5007f811087d2a3d5ecf7de36836f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

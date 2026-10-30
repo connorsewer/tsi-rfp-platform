@@ -29,7 +29,8 @@ import { normalize } from "./requirements";
 import { readFilePlan } from "./read-file";
 import { rereadRefusal, touchedRequirementIds } from "./reread";
 import { rowsFromFile } from "./sources";
-import { headingName, planMove } from "./move";
+import { placeName, planMove } from "./move";
+import { planPassageRow } from "./add-passage";
 
 /**
  * What each Requirements act's card says before anyone presses it, and what it
@@ -84,6 +85,21 @@ export function addPreview(db: Db, i: Fields & { rfp_id: string; after?: string 
     // Where it goes rests on the list as it stands: a row added or moved since moves the card on.
     versions: above ? rowVersion(above) : { [`requirements:${i.rfp_id}`]: digest(ids.sort((a, b) => a.id.localeCompare(b.id))) },
     ...(above ? { from: "buyer_file" as const } : {}),
+  };
+}
+
+/** D-349: the passage that becomes a boilerplate row, and where it goes. */
+export function addPassagePreview(db: Db, i: { rfp_id: string; passage_id: string }): Preview {
+  const plan = planPassageRow(db, i);
+  if (typeof plan === "string") return nope(plan);
+  const above = plan.after ? rowOf(db, i.rfp_id, plan.after) : undefined;
+  const ids = db.select({ id: requirements.requirement_id, o: requirements.ordinal }).from(requirements).where(eq(requirements.rfp_id, i.rfp_id)).all();
+  const page = plan.passage.page ? ` from page ${plan.passage.page}` : "";
+  return {
+    says: `Add ${quoted(clipAtWord(plan.text, 120))}${page} as a boilerplate row, ${above ? `after ${named(above)}` : "where it reads in the file"}.`,
+    shows: { text: plan.text, label: plan.passage.label ?? null, kind: kindWords("boilerplate", null) },
+    versions: { [`requirements:${i.rfp_id}`]: digest(ids.sort((a, b) => a.id.localeCompare(b.id)).map((r) => `${r.id}:${r.o}`)) },
+    from: "buyer_file",
   };
 }
 
@@ -234,9 +250,9 @@ export function movePreview(db: Db, i: { rfp_id: string; requirement_ids: readon
   const rows = few ? moved.map(named).join(", ") : `${moved.length} rows, ${moved.slice(0, 3).map(named).join(", ")} and more,`;
   const relevelled = levels.length ? `. ${count(levels.length, "heading")} among them ${levels.length === 1 ? "becomes" : "become"} level ${[...new Set(levels.map((c) => c[2]))].join(" and ")}, so ${levels.length === 1 ? "it nests" : "they nest"} under it` : "";
   return {
-    says: `Move ${rows} to the end of ${quoted(headingName(under))}. ${few && moved.length === 1 ? "It keeps its" : "They keep their"} words, page links and gates${relevelled}.`,
-    shows: { under: headingName(under), moved: moved.map(named), levels: levels.map(([id, from, to]) => ({ row: named(moved.find((r) => r.requirement_id === id)!), from, to })) },
-    versions: Object.assign({}, rowVersion(under), ...moved.map(rowVersion)),
+    says: `Move ${rows} ${under ? `to the end of ${quoted(placeName(plan))}` : "to the top of the list"}. ${few && moved.length === 1 ? "It keeps its" : "They keep their"} words, page links and gates${relevelled}.`,
+    shows: { under: placeName(plan), moved: moved.map(named), levels: levels.map(([id, from, to]) => ({ row: named(moved.find((r) => r.requirement_id === id)!), from, to })) },
+    versions: Object.assign({}, ...(under ? [rowVersion(under)] : []), ...moved.map(rowVersion)),
     from: "buyer_file",
   };
 }

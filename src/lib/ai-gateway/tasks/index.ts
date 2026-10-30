@@ -25,6 +25,7 @@ import { pictureReaderTask } from "./picture-reader";
 import { proposalSummaryWriterTask } from "./proposal-summary-writer";
 import { proposalAsksReaderTask } from "./proposal-asks-reader";
 import { expertFileReaderTask } from "./expert-file-reader";
+import { statementSplitterTask } from "./statement-splitter";
 
 export {
   pictureReaderTask,
@@ -103,4 +104,5 @@ export const TASKS = {
   "AI-TASK-040": proposalSummaryWriterTask,
   "AI-TASK-041": proposalAsksReaderTask,
   "AI-TASK-042": expertFileReaderTask,
+  "AI-TASK-043": statementSplitterTask,
 } as const;

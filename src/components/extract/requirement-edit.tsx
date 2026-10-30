@@ -11,7 +11,8 @@ import { FormField } from "@/components/tsi/form-field";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { TOP_OF_LIST } from "@/lib/extract/top-of-list";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -912,8 +913,10 @@ const headingLine = (h: { source_label: string | null; text: string }) => headin
 /**
  * D-313. "Move under…" on the picked rows' bar: every heading in the list, indented by its level, and
  * the rows go to the end of the one picked, earlier or later in the list. They keep their words, page
- * link and gates. A refusal says why in a toast; a move comes with Undo.
+ * link and gates. A refusal says why in a toast; a move comes with Undo. D-349: or to the top of the
+ * list, before every row.
  */
+
 export function MovePicked({ rfpId, ids, headings, move, unmove, onDone }: { rfpId: string; ids: string[]; headings: Array<{ id: string; source_label: string | null; text: string; heading_level: number | null }>; move: Act; unmove?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; onDone: () => void }) {
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -942,8 +945,14 @@ export function MovePicked({ rfpId, ids, headings, move, unmove, onDone }: { rfp
         <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-96 w-auto max-w-[min(28rem,calc(100vw-2rem))] min-w-56 overflow-y-auto">
+        <DropdownMenuGroup>
+          <DropdownMenuItem onClick={() => go(TOP_OF_LIST)} className="pointer-coarse:min-h-11">
+            Top of the list
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
         {choices.length === 0 ? (
-          <p className="px-2 py-1.5 text-meta text-muted-foreground">There are no headings to move them under. Mark a row as a heading first.</p>
+          <p className="px-2 py-1.5 text-meta text-muted-foreground">To move rows under a heading, first mark a row as a heading.</p>
         ) : (
           <DropdownMenuGroup>
             <DropdownMenuLabel>{`Move ${ids.length === 1 ? "the row" : `${ids.length} rows`} to the end of:`}</DropdownMenuLabel>
