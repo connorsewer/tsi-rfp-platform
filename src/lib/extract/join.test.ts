@@ -78,9 +78,11 @@ describe("joinRows", () => {
       row(0, "The State will evaluate these requirements on a pass/fail basis.", ["p0"]),
       row(1, "Mandatory Requirements. The following will be considered", ["p1"]),
       row(2, "on a pass/fail basis:", ["p1"]),
-      row(3, "Minimum 5 years Revenue Cycle Management experience", ["p2"]),
-      row(4, "Submission of 2-3 references as indicated in Section 4.2.3 of this RFP.", ["p3"]),
-      row(5, "Work Plan for Deliverables\t200 points", ["p4"], "1"),
+      // One bulleted passage read as two rows: the second goes on after a space, with no second bullet.
+      row(3, "Minimum 5 years Revenue", ["p2"]),
+      row(4, "Cycle Management experience", ["p2"]),
+      row(5, "Submission of 2-3 references as indicated in Section 4.2.3 of this RFP.", ["p3"]),
+      row(6, "Work Plan for Deliverables\t200 points", ["p4"], "1"),
     ];
     const r = joinRows(db, { rfp_id, requirement_ids: rows.map((x) => x.requirement_id), actor_id: "joana" });
     expect(r.ok).toBe(true);

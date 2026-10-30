@@ -437,9 +437,11 @@ function joinedText(db: Db, rows: readonly Row[]): string {
   };
   return rows.reduce((text, r, i) => {
     if (i === 0) return marker(r, true) + r.requirement_text.trimEnd();
-    const m = marker(r, false);
     const last = rows[i - 1].passage_ids.at(-1);
-    const own = !!m || (!!last && !!r.passage_ids[0] && r.passage_ids[0] !== last);
+    // A row cut from inside the passage the row above ends in goes on with a space: the passage's marker is already above.
+    if (last && r.passage_ids[0] === last) return `${text} ${r.requirement_text.trim()}`;
+    const m = marker(r, false);
+    const own = !!m || (!!last && !!r.passage_ids[0]);
     return `${text}${own ? "\n" : " "}${m}${r.requirement_text.trim()}`;
   }, "");
 }
