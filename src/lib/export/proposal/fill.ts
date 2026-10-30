@@ -637,6 +637,8 @@ function startsPage(blocks: Block[]): Block[] {
   // D-342: an answer printed without its question can come first; its first paragraph takes the break.
   if (first?.kind === "sdt" && !first.xml.includes("<w:pageBreakBefore")) {
     const at = first.xml.indexOf("<w:sdtContent>");
+    // Word ignores a break inside a table cell, so an answer that opens with a table takes an empty paragraph above it.
+    if (at >= 0 && first.xml.startsWith("<w:tbl", at + "<w:sdtContent>".length)) return [{ kind: "p", xml: "<w:p><w:pPr><w:pageBreakBefore/></w:pPr></w:p>" }, ...blocks];
     const p = at < 0 ? null : /<w:p(?=[ >])[^>]*>(<w:pPr>(?:<w:pStyle [^>]*\/>)?(?:<w:keepNext[^>]*\/>)?(?:<w:keepLines[^>]*\/>)?)?/.exec(first.xml.slice(at));
     if (!p) return blocks;
     const start = at + p.index;

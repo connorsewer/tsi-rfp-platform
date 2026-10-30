@@ -531,6 +531,22 @@ describe("an RFP's proposal", () => {
     expect(xml.slice(sdt, words)).toMatch(/<w:pPr><w:pStyle [^>]*\/><w:pageBreakBefore\/>/);
   });
 
+  it("starts the page above an answer printed without its question that opens with a table (D-342)", async () => {
+    const { db, rfp_id, q1, q2 } = seed();
+    db.delete(S.requirements).where(eq(S.requirements.kind, "heading")).run();
+    db.delete(S.response_items).where(eq(S.response_items.requirement_id, q1.requirement_id)).run();
+    db.delete(S.requirements).where(eq(S.requirements.requirement_id, q1.requirement_id)).run();
+    db.update(S.requirements).set({ question_print: false }).where(eq(S.requirements.requirement_id, q2.requirement_id)).run();
+    db.update(S.response_items).set({ response_text: "| Role | Count |\n| --- | --- |\n| Collectors | 12 |" }).where(eq(S.response_items.requirement_id, q2.requirement_id)).run();
+    const { buffer } = await buildProposal(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    const sdt = xml.indexOf("<w:sdtContent><w:tbl");
+    expect(sdt).toBeGreaterThan(0);
+    // The break sits on its own paragraph just before the answer, never inside the table's first cell.
+    expect(xml.slice(xml.lastIndexOf("<w:p>", sdt), sdt)).toMatch(/^<w:p><w:pPr><w:pageBreakBefore\/><\/w:pPr><\/w:p><w:sdt>/);
+    expect(xml.slice(sdt, xml.indexOf("</w:tbl>", sdt))).not.toContain("pageBreakBefore");
+  });
+
   it("gives a matrix row the page of an answer printed without its question (D-342)", async () => {
     const { db, rfp_id, q2 } = seed();
     switchMatrix(db, { person_id: "p-nikki", actor_id: "nikki", role: "writer", via: "button", correlation_id: "c" }, { rfp_id, on: true });
