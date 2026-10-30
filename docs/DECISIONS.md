@@ -301,6 +301,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-337 | 2026-10-29 | An expert can send a file instead of typing; Signet reads it against their open questions and shows only lines found in it | here | Follows D-212, D-271 |
 | D-337b1 | 2026-10-30 | Up to five files in one reply; a gate's supporting files are kept, never read, and never decide it | here | Amends D-337 |
 | D-344 | 2026-10-30 | The Feedback box opens at once; the picture of the page comes in beside it | here | Amends D-239 |
+| D-343 | 2026-10-30 | Expert due days count Monday to Friday, and the Due choices show their dates | here | Amends D-300 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -1855,6 +1856,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - `src/lib/rfp/{zoho-import.ts,delete.ts}`, `src/lib/crm/sync.ts`, `src/lib/domain/enums.ts`, `src/lib/activity/events.ts` and the import's tests.
 
 ## D-300 · 2026-10-26 · An expert ask picks when it's due as it goes out
+- **Amended by D-343:** the usual days and the three named choices count working days (Monday to Friday), and the choices show their dates.
 - **Why.** Nikki's team call (26 Oct), Connor yes: the first real expert test (UCLA) needs a due date the sender chooses, not a fixed three days from the moment of approval.
 - **What changes.** All four sends to an expert carry one shared Due control (`src/components/write/expert-due.tsx`): the AskExpertSheet's link, Approve on Expert questions, Send to an expert and a gate's links. The choices are Tomorrow, In 2 days, In 3 days (the policy's usual days; calendar days from today on the team's clock, weekends included) and Pick a day (today or later). Every choice ends at the end of that day on TSI's Eastern clock, the same as a due date moved later (D-164), and the line under it says so once with the zone: "Due by the end of Tue, Oct 27, Eastern time." The control opens on the usual days, or on a day picked while the question waited; it never remembers the last send. A due after the RFP's deadline gets one quiet line that never blocks.
 - **One clock.** A send nobody touches is due at the end of the usual day, not now + 72 hours (`usualDueAt`, `src/lib/review/due-choice.ts`), at draft, at approval and on the reviewer packet. A question waiting for approval picks its due on Approve, so it no longer shows Change due date.
@@ -2118,3 +2120,12 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Now.** The box opens when Feedback is pressed. The Picture area says "Taking a picture of the page." and "If you send now, the note goes without the picture.", then shows the picture, or "No picture was taken. You can paste a screenshot here, or add one." One 8 s limit covers loading the code and drawing the page. The Picture area keeps one height in every state, so Send does not move. The picture leaves out the box, its overlay and the toasts. The code loads while the browser is idle after a page opens. A picture that lands after the person chose their own, or after the box closed, is dropped.
 - **Ask.** No change: `feedback_send` is Ask's way; the picture of the page is the page's own.
 - `src/components/feedback/send-feedback.tsx`, `src/components/feedback/within-limit.ts`, `tests/e2e/feedback-box.spec.ts`.
+
+## D-343 · 2026-10-30 · Expert due days count Monday to Friday, and the Due choices show their dates
+- **Why.** Lisa's two Oregon items were sent on Wednesday, Oct 28, with the usual 3 days, so they were due on Saturday, Oct 31. Nikki's email to the experts said Friday (library hour, 29 Oct). Connor approved, 10-30.
+- **Now.** The usual days (`sme.default_question_due_days`, still 3) count Monday to Friday: sent Wednesday, due the end of Monday; sent Friday, Saturday or Sunday, due the end of Wednesday (`workdayAfter`, `src/lib/review/due-choice.ts`). One function serves every send: the dialogs (`ExpertDue`), the server's sends and drafts (`usualDueAt`), the reviewer packet, and Ask's three send cards (`sendDueAt`). A test checks that nothing else counts calendar days for a due.
+- **The Due choice.** The three named choices are the next 1, 2 and 3 working days, shown by their dates ("Thu, Oct 29", "Fri, Oct 30", "Mon, Nov 2"), then "Choose a day". The line says "Due by the end of Mon, Nov 2, Eastern time (3 working days). Saturdays and Sundays are not counted." A policy outside 1 to 3 adds its own day as a fourth choice, and the box opens on it. A day chosen by hand can still be a Saturday or Sunday (an expert may agree to it); one quiet line says "This is a Saturday. Monday is the next working day." and never blocks.
+- **Policy.** The row reads "Working days an expert has to answer"; its effect says Monday to Friday. The value stays 3.
+- **Ask.** The `due` input's description says the usual days are working days (Monday to Friday). That text is in every send tool, so this is a key mover. No new act.
+- **Not changed.** Due dates already set stay as they are; no live row is rewritten. Holidays count as working days (not in this change). "Change due date" on a sent question is a date picker, as before. The line about a due after the RFP's deadline is unchanged.
+- `src/lib/review/due-choice.ts` (`workdayAfter`, `workdays`, `weekendNote`), `src/components/write/expert-due.tsx`, `src/lib/policy/policy-view.ts`.
