@@ -93,6 +93,13 @@ describe("the CRM's cards", () => {
     removed("MTA Collection Services", "7171038000002334101");
     expect(await press(db, { ...JOANNA, via: "button" }, { card_id: old.card_id, decision: "accepted" })).toMatchObject({ ok: false });
     expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "crm.deleted_released")).all()).toHaveLength(1);
+
+    // A card drawn by name, pressed once the name finds a different record, is stale.
+    const byName = await mintCard(db, act, JOANNA, { deleted_rfp_name: "toll violations" });
+    if (!byName.ok) throw new Error("no card");
+    removed("MTA Toll Violations", "7171038000002334103");
+    expect(await press(db, { ...JOANNA, via: "button" }, { card_id: byName.card_id, decision: "accepted" })).toMatchObject({ ok: false });
+    expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "crm.deleted_released")).all()).toHaveLength(1);
   });
 
   it("makes no card to sync while the CRM is not connected", async () => {

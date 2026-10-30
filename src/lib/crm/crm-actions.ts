@@ -159,8 +159,8 @@ export const CRM_ACTIONS = {
       return {
         says: `Add ${quoted(deleted.name || id)} again from the CRM, as a new RFP`,
         shows: { crm_record_id: id },
-        // A delete after the card was drawn makes it stale, so an old card never undoes it.
-        versions: { [`crm_release:${id}`]: digest(id, deleted.sequence) },
+        // Keyed by what the card was asked for: a later delete, or a name that now finds another record, makes it stale.
+        versions: { [`crm_release:${i.crm_record_id ?? `name:${i.deleted_rfp_name ?? ""}`}`]: digest(id, deleted.sequence) },
       };
     },
     lasting: "The next sync adds the RFP again from the CRM for everyone, and deleting it again keeps it out again.",
