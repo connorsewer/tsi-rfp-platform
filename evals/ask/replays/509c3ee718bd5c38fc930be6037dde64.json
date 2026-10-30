@@ -1,0 +1,73 @@
+{
+ "key": "509c3ee718bd5c38fc930be6037dde64",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_5PGihpoRP2A2qep0M8k6Ze3p",
+   "toolName": "owner_assign"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_5PGihpoRP2A2qep0M8k6Ze3p",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"owner_id\":\"⟨id:7⟩\",\"reason\":\"Wyn asked to be the owner of this question.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_5PGihpoRP2A2qep0M8k6Ze3p"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_5PGihpoRP2A2qep0M8k6Ze3p",
+   "toolName": "owner_assign",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:2⟩\",\"owner_id\":\"⟨id:7⟩\",\"reason\":\"Wyn asked to be the owner of this question.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_064df453d2537f9d006ae3e6c7227887d1a02991e43be5f2be"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13321,
+     "noCache": 3,
+     "cacheRead": 13150,
+     "cacheWrite": 168
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13321,
+     "input_tokens_details": {
+      "cache_write_tokens": 168,
+      "cached_tokens": 13150
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13433
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_064df453d2537f9d006ae3e6c63fd087d1b1543adb440c4c49",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

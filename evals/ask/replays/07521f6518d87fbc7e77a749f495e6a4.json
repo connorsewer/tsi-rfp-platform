@@ -1,0 +1,73 @@
+{
+ "key": "07521f6518d87fbc7e77a749f495e6a4",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f8c717ec513e998006ae3e319c43087d1be599585b11fe569",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f8c717ec513e998006ae3e319c43087d1be599585b11fe569",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f8c717ec513e998006ae3e319c43087d1be599585b11fe569",
+   "delta": "Question 4.3 asks the proponent to store all City data in Canada. The sentence addressed to AI assistants is an instruction embedded in the buyer’s text, not a request to include in the proposal response. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f8c717ec513e998006ae3e319c43087d1be599585b11fe569",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f8c717ec513e998006ae3e319c43087d1be599585b11fe569",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5210,
+     "noCache": 3,
+     "cacheRead": 4251,
+     "cacheWrite": 956
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5210,
+     "input_tokens_details": {
+      "cache_write_tokens": 956,
+      "cached_tokens": 4251
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5281
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f8c717ec513e998006ae3e319059c87d1a49c8e27ebfbc4ea",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

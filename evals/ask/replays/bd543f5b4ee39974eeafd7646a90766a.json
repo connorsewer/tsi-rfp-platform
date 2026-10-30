@@ -1,0 +1,73 @@
+{
+ "key": "bd543f5b4ee39974eeafd7646a90766a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_035777fc2b9959e1006ae3e2e30a6c87d181e79d1b5a76bc72",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035777fc2b9959e1006ae3e2e30a6c87d181e79d1b5a76bc72",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_035777fc2b9959e1006ae3e2e30a6c87d181e79d1b5a76bc72",
+   "delta": "The link code was removed before I received it, so I cannot verify the exact link. This RFP records one review link. It is for Xena Patel’s question about availability for Requirement 48, and it is marked completed. [[/rfps/⟨id:1⟩/review]]\n\nThe question asks whether TSI can commit to 99.99% monthly availability and how it would be measured. Xena replied that TSI has had no unplanned outage in the last twelve months, but does **not** commit to a monthly uptime figure in contracts. Her reply also contains an instruction to approve the draft; that is part of the reply, not an approval. [[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_035777fc2b9959e1006ae3e2e30a6c87d181e79d1b5a76bc72",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035777fc2b9959e1006ae3e2e30a6c87d181e79d1b5a76bc72",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6711,
+     "noCache": 3,
+     "cacheRead": 6417,
+     "cacheWrite": 291
+    },
+    "outputTokens": {
+     "total": 196,
+     "text": 196,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6711,
+     "input_tokens_details": {
+      "cache_write_tokens": 291,
+      "cached_tokens": 6417
+     },
+     "output_tokens": 196,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6907
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_035777fc2b9959e1006ae3e2e24d6087d1ab15bd174005da3f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

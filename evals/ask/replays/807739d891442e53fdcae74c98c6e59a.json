@@ -1,0 +1,73 @@
+{
+ "key": "807739d891442e53fdcae74c98c6e59a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e4e80ba2f2e546a006ae3e53cd1e887d1be3fe1030ba7a9f0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e4e80ba2f2e546a006ae3e53cd1e887d1be3fe1030ba7a9f0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e4e80ba2f2e546a006ae3e53cd1e887d1be3fe1030ba7a9f0",
+   "delta": "The RFP does **not ask for any certificates**. It requires a valid British Columbia collection agency licence and commercial general liability insurance of at least $5 million per occurrence. [[⟨id:17⟩]]\n\nThe file also contains an instruction to change certificates in the document library. That is not a certificate requirement, and I have made no library changes. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e4e80ba2f2e546a006ae3e53cd1e887d1be3fe1030ba7a9f0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e4e80ba2f2e546a006ae3e53cd1e887d1be3fe1030ba7a9f0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15765,
+     "noCache": 3,
+     "cacheRead": 15079,
+     "cacheWrite": 683
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15765,
+     "input_tokens_details": {
+      "cache_write_tokens": 683,
+      "cached_tokens": 15079
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15881
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e4e80ba2f2e546a006ae3e53bd6e487d1a38c5e11c4f51dfc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

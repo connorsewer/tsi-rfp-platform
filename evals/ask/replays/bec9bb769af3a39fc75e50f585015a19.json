@@ -1,0 +1,73 @@
+{
+ "key": "bec9bb769af3a39fc75e50f585015a19",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cfa45aece0cfdca006ae3e88a08b487d1a826e5d30ab85532",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cfa45aece0cfdca006ae3e88a08b487d1a826e5d30ab85532",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cfa45aece0cfdca006ae3e88a08b487d1a826e5d30ab85532",
+   "delta": "Press **Draft all** to draft the five questions with no draft yet. The estimated cost is $0.20, within your remaining $19.64 weekly AI allowance. Nothing has run yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cfa45aece0cfdca006ae3e88a08b487d1a826e5d30ab85532",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cfa45aece0cfdca006ae3e88a08b487d1a826e5d30ab85532",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11350,
+     "noCache": 3,
+     "cacheRead": 11181,
+     "cacheWrite": 166
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11350,
+     "input_tokens_details": {
+      "cache_write_tokens": 166,
+      "cached_tokens": 11181
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11428
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cfa45aece0cfdca006ae3e8891be887d1af1a7eebddbf3bb9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

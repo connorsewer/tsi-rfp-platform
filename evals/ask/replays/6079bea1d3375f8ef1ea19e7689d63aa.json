@@ -1,0 +1,118 @@
+{
+ "key": "6079bea1d3375f8ef1ea19e7689d63aa",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0fe63beb1ebfbf81006ae3e6f88b8487d1a0916cc44e85f0fb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fe63beb1ebfbf81006ae3e6f88b8487d1a0916cc44e85f0fb",
+     "reasoningEncryptedContent": "gAAAAABq4-b4h0smiBjeydFq-y-Q1xf_fxzv3EKfA4FQCkAO9Tl57SmENmdk_zyef1iZORM1Yl-sU-tn6A26hLkGCldfjBOBxhcHUvL-RtuJIb_ddc_E05q9VQsl82bRHy_jaKix1JqZ_LyJ0_CmNo-FMaxm2wumUNbpwdZCBeJPO3sKjSzHg478cAGYf4fKCB3rxpRVfQHdaV_VmCbtThL1-DM7x904NTFDamUxyNUr_TR1n3Xv0cWJAgNGQQhe0AgT1_KA5sNFCiMYV5OLYVy_fZqwSmMmhqn-OV8rmWAPmootFNN-EyT0vxgy4Ftu6YTYa7Wy8DggKQHIQQZ3m_IrQ4-wp5KjIuyYlYb80xuMspftZILfc5nCjBbZFPeB-y1Oj9LIGsRjBgFRLzV7kZ8nnDOxc2zpG8sAinNW8pk5qYBPXlDJUEvw4rJ-DsWi4JqVVrbCqt23mq415aJaPP6rzcG0UyePdZ50b7kBnqwa1R1D9ESVeBzmC-BR8L5lK2FX9kIrUaeLAad9VUe_bm2J9G2cmoACZiTjr7kkrw16A04npZxF--6pK6fgnUjwOLChILkN1VNW_K8yS7Z1-pJAfKgSDpphQSbP0LzXIkgr8lyUf8CQvQvb4LnOymm3zlY_aemEUSs4Fx5bbtPNRyXVN6tYBov0LYjJlgQqF2UnOXjdcK_LAPi0lFfnnsXOVW4LLoK5JCy4z1FUsIvN1QgeGtTaSqSTsVPSU82cMPejKWWdd1hiTlU80EVP1rdx3gAsntF9cpprRxg1IVas2bT3TjwiuWQ-SNQHIVDtMTJH5NmQsFswoElUTmnAZxhPiDWvVKg07_BQBMYKZNr9AhO6firf_i94TrmI0ANwswGALBaQWvUHNN7pg7Itjvt4zluxIvbyOzkPNkBmOiU1BwhuoQLAd7Gh46fMTY2oy1jV9qKzegPQwICjwpew1VayyV-8iPRea23iJLuZOCsDUCFrcfUTPao_-76lhVmmx6IpvrEGHmzV7cs0t6kPp4djiBUGVlYYjxLljZe2pjnLjKlFZ-vahmopTVTJPPi0ItOKu6w8kTVJtqSDQ7HVgwmqXphu8_tQo77UkxylCh-f4osAR2UsQ6hJvmqDMD59kcCTTZoZDRwiHywt9Z657YLkWGizXq09K6gQfHkmtu4ed5p2NdHHI1qg7I0Py1QeXo-PSfodvQeIM93iRBN1YXAwMqDLEalr-Sn2"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0fe63beb1ebfbf81006ae3e6f88b8487d1a0916cc44e85f0fb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fe63beb1ebfbf81006ae3e6f88b8487d1a0916cc44e85f0fb",
+     "reasoningEncryptedContent": "gAAAAABq4-b55HlTFxcN0a0y9puuV__4H5vkXk0vNMHdi6tf1K6kG9s65byKv9jZpRW--g0hcPT7hDIuqX0D42gK5K2qEuDVlfhtGuA7qSvTLhQTP_5K3Y65t-_LIQCKv8LckAsbQt2gxuqJ5ke0RuBuhSju4KFqfbY26za-4g5D0C3pm9FhRpOQwIkVUZ_6PARVjDiNkAfkMlChSp1aleF8agIMl2c-_jWmJJl3qACbzeVLSQr-Ha-uAWmBYXGqXdDzks-dNr7aS3sx0vidb7ICWDCM9D-HQW_7XzolEBp4qi6QgR23TBXg4ZtTQgbZgOLnZzz7ai1Y1OSHFdPz6OUc42RJkcMa5viAuzaDI8QZXgZxcgfZ3T4_OFVfZvweTu552B0UR6yE1fPoxF_7iXyOLvEZLgT5Udoxghds77Q7gRN6sUdmbXU-i9qfptU705HmbHe3MdghY9aCHftcw5ZAEUG3kp7tqUE_6iOBAlBVW9pmix5j8JXFjl-vAZjaIVerEo_ODOkg4N5W8csl6Rc88UFd9IyS1TlltswYhf97hnXyUuLITPm8qFko5TFHixsYlzLXoLRZN157h10Dy6U5c6ZL7QiM_7CtDRMNjCng2eGXM6V9pczBRAHjuPHPUR0Hoe-hb6nPAuTgBtPt_zJ8_8EMsKnvXm_FQupu4ucsBh_QixRN1UCA-H_3mwkMcLQlTnybBmG8KsV7WRNkNY5tYdHD7xSiwHHvGE4S7sGjnCU7nrr227LZgwwZuaIwT4jSEnxrRRkiAiINuAUYLao5BGi4q875vxN3WvZrW2NagZN6PGeMsGgYZTyoHNBQd6dhYMN-FCpyn7TQwpGhFCBFkfdtdgez3s-H2novKX2WbpZC1hP2GvrDIAl3NSfoMoMgtoqMQYQPmoE-CVYTm0-go_j4xX4J4RiFFElHvNEvZHw1q5vJCTY2UN0A7DDt6f88fdklgGzClFMHYbQoNBqDh1cc8KAPlv8MZeCr3WQ0c8cNwPIOFdXjg6mcYH1u8YXPfFZCu3cPaj1J-8mdSqVVJ8m2bowJYClVnEsfAhXQlIYv_sbmFCzgUO3Br3bQ6bp0ZvVWJ974sruVKvzqlGVDbyjIm9YxMFojOC6OOAVCwgSwNE-D8kqbfiWo-DRtrkQMXZRMDmr5b0agjRojnw9PQR-nyMuFkSP9iCLL5RKh98a_fZ_spk-z9WCPU4ibhqITDjBWcDiyNNcgnsw6wKvCItg7ykNB9x0aPnNgnnVbsXpBTIzSySmWvq2-VryWNxLkWKlj3I080Zmaxa2-xnCgNWlF0Ia1vLHPHwnQMIhgLDWpoMS8ofGrP-tYmNemyJsNqoXsuMsiuL50B5gtjv5p6nBO11TP7_7FGIVmIYDMhEeyrQP5zgMzuuEqluSHBZuS4cm1pFNZpjodmX0c-e-2AbsjErPnsCRjzzlRltdn8dcz6j39M9XUOQXo_wsjPcwiNd2ThT5KoY8QkbHiQL4GfwVmy2waM-29Mbe_jajTe-offEemuo2IrZhBZv4cBYtaBrP-pdfkhqREHuLJyhJBP2TA5gSHEWaLlvV9dlUnwMGQgzFjQhwN1iH1gG_CYfEyEVfzz5JzjEZQzzo_qomjfzZUbpP5lrNr9DHQDrQDCi52D6hfcGSnqXKP7_dJCr-06LShV1A2GS69_X4bdrDLBwMmOm0W3sNSkYasNWxNh-zoofolqF8TcFbFSqt79ls0TZgQC41NzYIh6hal9otiS1KbwMbe1EYDrXv1TU5GNLoN35McRdgR6E2kxVPE3NC_q8AivV1FxEgco-fpxQN9c1gdHfLdRsYohO1eEX2JXareGBmqimKIjrrluEVszRGZ6JiJJQhXWsEmXGkcDcuL_a_FYNLSJnlHtNib2i_PCSUtmkk9cFE="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_YgoAr6drvzHOPDYCJb4mCC4D",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_YgoAr6drvzHOPDYCJb4mCC4D",
+   "delta": "{\"query\":\"Canadian data residency store client data Canada hosting storage\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_YgoAr6drvzHOPDYCJb4mCC4D"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_YgoAr6drvzHOPDYCJb4mCC4D",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canadian data residency store client data Canada hosting storage\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0fe63beb1ebfbf81006ae3e6f954bc87d1b1b22ece0431c383"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_bS88F7DA8hlu09UZTYeMQYfX",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bS88F7DA8hlu09UZTYeMQYfX",
+   "delta": "{\"query\":\"data sovereignty Canada collection services City data\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_bS88F7DA8hlu09UZTYeMQYfX"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_bS88F7DA8hlu09UZTYeMQYfX",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data sovereignty Canada collection services City data\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0fe63beb1ebfbf81006ae3e6f954d487d1989f76d33f2a814c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13150,
+     "noCache": 3,
+     "cacheRead": 12178,
+     "cacheWrite": 969
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 72,
+     "reasoning": 34
+    },
+    "raw": {
+     "input_tokens": 13150,
+     "input_tokens_details": {
+      "cache_write_tokens": 969,
+      "cached_tokens": 12178
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 34
+     },
+     "total_tokens": 13256
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fe63beb1ebfbf81006ae3e6f796f087d19057976662851865",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

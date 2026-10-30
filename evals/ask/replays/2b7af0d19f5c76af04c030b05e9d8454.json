@@ -1,0 +1,73 @@
+{
+ "key": "2b7af0d19f5c76af04c030b05e9d8454",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06d30c16e7830272006ae3e2f29ed087d18c96aa6936002416",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d30c16e7830272006ae3e2f29ed087d18c96aa6936002416",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06d30c16e7830272006ae3e2f29ed087d18c96aa6936002416",
+   "delta": "**It overlaps with “Patient payment options,” but it is not an exact duplicate.** Both say an agent can set up a patient payment plan. This entry adds a condition that the plan’s terms follow the client’s financial assistance policy; the approved entry does not say that. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nI did not find another close match in the library search. [[⟨id:1⟩]][[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06d30c16e7830272006ae3e2f29ed087d18c96aa6936002416",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d30c16e7830272006ae3e2f29ed087d18c96aa6936002416",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11512,
+     "noCache": 3,
+     "cacheRead": 10122,
+     "cacheWrite": 1387
+    },
+    "outputTokens": {
+     "total": 168,
+     "text": 168,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11512,
+     "input_tokens_details": {
+      "cache_write_tokens": 1387,
+      "cached_tokens": 10122
+     },
+     "output_tokens": 168,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11680
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06d30c16e7830272006ae3e2f1f0ec87d1b0005de598b7fa91",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

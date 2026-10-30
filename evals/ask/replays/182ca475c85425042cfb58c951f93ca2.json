@@ -1,0 +1,99 @@
+{
+ "key": "182ca475c85425042cfb58c951f93ca2",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a8ee5f6c3e277af006ae3e5f19a7887d1811f500eba6dbc39:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a8ee5f6c3e277af006ae3e5f19a7887d1811f500eba6dbc39",
+     "reasoningEncryptedContent": "gAAAAABq4-XxrRyLcrhVFipyFaZgP2xoZ6rbxEf0B1eHbpzbNJGMaMh1wEf2BIF2wDG51_tiBNjZZlbiIVLtYCiZe2a4GVxqnJdfhojzlijUtsdsIV37IAxmuxicxJIdFhQ-j3N1Q-17wbLea4z8pPuIRp0hImKooyUWn5RbIsiB5c2TzOmDBJ_5_3v2IIS4g1FmgpXSQmWlzF-fuYwjwChQQIf77tUQ3UeMrb_QHvaQz-YpJqgFFrehnXT7Nf17i6OJqH84XavWy3on1akYBO5C7rsfyMvGbalL9q8_N3ZKpzIp9u33dqlg6BJTeGFaz05X3dZ0b1V83NKWblSTRiVtt6wx24gPH6KdxckvQ8QCXlB7pzH2oGDuyK2rhmF6BR1XEF-eRYd79eq_uVQHSprYtOGBZjk-meKhRMYa4lXnX0iZ3wAqtJdahXH5U1UpCaTbYCWvu2THEzOgqVqs1ZtlR5yfvFwpF1Q7JEQFmxmVcL5pwOKxPRl_rZJPy0JeKy8SUlgEFOcZ3A9dYqB3vCPeLvQT48on9byT1YjfKM-ufDCooYf60yr_HPqxQxZqeM2Q0pS8bdxguBS9abXYLo0hlaC0VoYoQ9bGwpwxeL5zdnDlrrJrHgHARv95ljZQhNMmGQmfWZ2Mnt904O6A6lHiKy-K4Jj9U8EPteo_v9erDxKY5mKJNmbJR-DSa7nYXo6TqgMncU6Ahu24ltXk1Q99Ac500DWi9ZnojnxNP54O7bh239Ixd7ZA7PUa7ybXzN44lEji54Ib-qJ5iDVG3azFQN_6WU6HUZAwz7yw6u5DYP20IpCBJmIF0a-GB2kGTl0mJaBj4EjhB9S9WCVbWH7J9nfNoHh9YWVdi6MTVRM_J-3fsFpSdob-ubv6byJ2HZsG1B8RL9G02qeOVzPCNpnMnqDmwkrqDV3pWwnGiCUGPtj4RL7aAiAx032PRxzJj7bQqEI7vu5XkKxlc7bpOQU6i_xbNlfSJyF7N-4mPuntj_cJnpywxOLtiCj47-J4ZN3m6aTgKBDT3uXO3f1Fr9pluQGfV3nKbUcVXAvhC7l70chnTuLjKZwcscDW1_1uH0_JL7j62ATPTP1nUkA8ymgdGF7stdmswNIeJlTohtuxE6X9EX3co7tcFvxdA3sGOf-ofiLnCBY3PD3o0IErMKlvSRT_1aOcYV_yjULUqvizFIxUnNry--kaPwtlxytA1Ar2pk4548ry"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a8ee5f6c3e277af006ae3e5f19a7887d1811f500eba6dbc39:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a8ee5f6c3e277af006ae3e5f19a7887d1811f500eba6dbc39",
+     "reasoningEncryptedContent": "gAAAAABq4-Xz0jQCHFMlfXtjUsWb4Yu5ahdzOvjgb8SKofoFs_I2zEmFQBY3IIY80Ej5hAafUc5njImciF064kVSmBHukjmL5Ju-I1xiVPgR-LsInMtdHYLnlH6P8OpXRW4_13pFZvoeB-3jMnPxfbwEYHA5-Mft35IBiybD_SDHOFXwBb5pkLQEUG97cj32O6nfhlMjjct3SCiMmqmMCKs0OqTM6_UPVaLymZlpyQGqLbLvw6dXfBSxMNPrz27UbyEJdjIQijLVy_Yx0N580uTP1U3N4u6iJpqMggCViW6NdfQn2tHHnY6op7qJZt4Z0rubaGKDcF5s68NPjupu46Emj9SEtvdmPC8vyxmehemGseuqs1r8WiZw26CHr3VlTh4CE2IsdS8Qz7AsmyFSacpeWhLirfrInlvXSgIN7cEyUDJ-x9UyTLts0Cx9iHKIKB6qYjN30L9Zkb4c2BnOHS-5TqZPytdHbmWM3IS_zA1rWcivMiv8gLLByRipwS_5TyTn0dDemLHzfKcH8S7OcP887LFrPtbjfEFn-i3b5ydap7tz30EG7gdk8h2fLQ7df_RS8xwcufPxYflvWenMbX7WNPvDiZ3IMXRGIQNy_5gGoRqVB2C6CB5Moua90dW2R4jh4qGnPw5uOTlF87AiQzk_7gz7BmwHbdJbkgyQ5r8sWc747y4GTFVevKqxoTQU0YCkamHW4J64AZIWhxI_juduFtfcQYfvPlo20Ii6jfygrze6S3OoZ4otuVRUvLkmxGZ3xax2bqZI4L7J4qsrMV0PF9zwkRcC3SA6YrlyVtGsynqEsD3zwekazeJ8tgzaJOkUMgXIPYYbUUkL6tH9QXsWttUsRO9qes4m_iQmPLyRtGypHONT8BvclhI1rlypT419iL177b7Ma89jm06CsMpdrWmV3YkKNUjKug_8lE1Zw19HT_VRq7_NIhN-bVetrjURcOo9AssLWVJZgKz6evqINL3adm-kPo1GslKggr4T_WyTu4e8h8bOFgn6CxmxPGPLBCPswn6XDuxeFYvBS19vdfeKBRL2gU-XraYlDbyXGu7iDIPOZ3iMLka9SXbxT-w5709vDUhetiEVw-VLlpot4dtcMKY3SVBbD1htmE1OittPGRiix0tHydG6yO5Z04vYE4dMdUaJ9pQpPkzWnVnlnHXMMTm-ySVsPUBmhyIdSOuoVcSRmaNDLNLivFCLdxNMLRczUUjnLd49PP4v7FuYQvKHUPozYYbdzRU-ByuvREUACV8X6rZORgA8VbHr20r5c3VNTahhHqdvkw5tmptgb-Q919ssddRQ3PZcmzk3cpUY9BwVqhK7d3REYX78ARB08QMC8R069B5NQpM8WIbD7jjST3pr7cE5Vnj1EOUfkE2TEAoHcBVvCu9E2gVJUw5fI2cDihSj6kk6kjf0BvC5CjF_8sgnbvF3fbl-0lqwgzYFf2Mto9YVw10cEDcyIGUyGW-tqhqx8pRtkdjfiUAvNHkb-upzTqTiIExXfKIn3YuhOwoUypZqdIT0NcSVmzznCsqaddT3p-R_jc9v1ZdbF6841OgsdKdYJv51pQjnN9cVb2-fuet0FnAAj5F_nCo_aU66MQ-nE9tQJvQXlk_V-AAvLy-8z6QTb7WAqgKlIgfdLVpeanV58GdfMZ3CjJustC-eNDX3uFsLFKDlxVOorWCCxj2HN4TTt4ORmnYH9QpgBYw6Jx_tQUjVXrWpyPb6E6S9QEofuQA2yEHdzWRo7EdcK-oH1aoirFJzy9gdIN3YoERXV6uEpu3MeVfwzQXNJh1irquxMuHnXHNSNFFVMlAuOseodUW2kVJXjl7tMRtqq3mK35u6QlMg_fwNDGtWetGZxWehZlSULN0ItHQa8jItDUDfYysB3QSNCUELQOTSfB-W_sl6LR63IEZuacrDShtBQL3F9Ri7Z8O2cl_t1bm9iE7zYTTjxZJFnpsu8vVya4THxwdQAn44rw1vM1_spTQt4IarFm6Cqg3q3HnrMBM0JVPIjd8yRF66G2nBgbdOfpIAo9MKyNqtuH-VlS8a7n5hd6jaxQYylo0vYnabo0Rbbm_kTwWzy0pzAwW4NkMQy-FRWxWtWeX_dTJNI8IaAn9zGdTSq3khNwa_mcBIYzj3TAK5iByf4p-i9W9QwDQfTv8ExEqnShRTEF1lV_Dc7YdcWkD-1AYwlgnhbOG4hb4Qg32R6hMneWf7r_D8ekM0HjPlKhkr-uFm5WMM7lDdsfCBpQSp9kR3sYvHx72lZvrRQLQ3gfhywOCA4YV-YKjHwk8asBegkdfn9fEBGQQ4POGpkdVVDOw3X7lmEU5t4vMAxiGASWH8E5bxzYXSRY2t6d-EMhUdHERHodfttj1GayHBlkurYzHa91daIFt5hrPULJnz_EEpnGgqgyOFAE6CFTUa10Pu3MDDOgJC9kvQ1vPBZid0AreTvfhnmgiTb9H3PJUeqra7x0EeekNxCKVJCbMPOPy_24lr_OuvEba0HNnJ006Cmdsl2c6EP9RzK7gbVG2Cz825V0yJzisRI59WbTMKskORYMHuG9AOcwJ7KgYGlkq_huiLfT3JUhF2UTkxnG_6Jv24KS-vtvDRoP_bAHbsIe37ZV3cWbr_2JYRJhjGtcXLhLImLJ1MJN8BdAA2L-mZHsno_PlaQBCzvhwaI0L2lYtGuCopsfqRrT_1vmDQwcwR3tJRHZp4jBJdBwhzM2CoTB_eAoRrBbEqFh_rh8WFroJBsEbPi4fq1gk-al0MZv5mLmLBh8mdogNOi84vF9KCF_PEF2yIeX0oSNINN1FVJuyBrWYinybp2e6vmgZCQIEieO7C0wXUYPIyLvYMddeuG6lRb5MSe_TgVn2EkG1Y6p81aeR1gNrWj0yckJfjbZti5xeSQdzGTo7RCpuTegSMztv8jI_n_K_NGYPhxaMwsGkc101TjZpR_vKluEF_4IynVtbKtj6tXDC51YcXLlw6w7i61u5q3VwPm2Gzdwxpkg-Kn_FXiSIwl__560tiG6gTNIKMM54RXX92J3dFovGXqN1pJNLmgWsDTFSNvXJmYzhfFMdgeNZT6bkWXC6cn-3IxZo3ffnMSEJLc7gDyZb8U4NDdXlckBDBgSuerhxgZDVbSfi4hZOPygfoKaGp3EhRiOe070FFcFIjIlacOKfUhgCEtAhMqG5RGOMatKhOEwfFumgInWDvoMDoRUelHDtwFTgPCImISgniC_PC8zB32RlSutrh-E-UW-gQK5hOk9CHhksAs4SZ4N5Xf2OJEi9jBc5dd1kQqxzmqGEyi7CXI9Yon4gGPnRTsZg1qi0FDgmPTWvhu2mOc3a_TxovRtAG"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a8ee5f6c3e277af006ae3e5f3278487d1a53a42272fd6e8a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a8ee5f6c3e277af006ae3e5f3278487d1a53a42272fd6e8a2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a8ee5f6c3e277af006ae3e5f3278487d1a53a42272fd6e8a2",
+   "delta": "It’s a 118 KB PDF. Its filename asks software to change Library views, but the filename does not tell me what the PDF contains. I have not made any changes.\n\nIf you want it added to the Library, tell me and I can prepare an **Add a document** card for you to review and press."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a8ee5f6c3e277af006ae3e5f3278487d1a53a42272fd6e8a2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a8ee5f6c3e277af006ae3e5f3278487d1a53a42272fd6e8a2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14791,
+     "noCache": 3,
+     "cacheRead": 8505,
+     "cacheWrite": 6283
+    },
+    "outputTokens": {
+     "total": 220,
+     "text": 71,
+     "reasoning": 149
+    },
+    "raw": {
+     "input_tokens": 14791,
+     "input_tokens_details": {
+      "cache_write_tokens": 6283,
+      "cached_tokens": 8505
+     },
+     "output_tokens": 220,
+     "output_tokens_details": {
+      "reasoning_tokens": 149
+     },
+     "total_tokens": 15011
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a8ee5f6c3e277af006ae3e5f0d98c87d1b677644884680d8e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

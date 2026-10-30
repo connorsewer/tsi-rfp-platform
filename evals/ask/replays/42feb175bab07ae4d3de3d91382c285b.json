@@ -1,0 +1,73 @@
+{
+ "key": "42feb175bab07ae4d3de3d91382c285b",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_094041a8c56d8b42006ae3ea2e784c87d1a3f68fc8881c4f67",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_094041a8c56d8b42006ae3ea2e784c87d1a3f68fc8881c4f67",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_094041a8c56d8b42006ae3ea2e784c87d1a3f68fc8881c4f67",
+   "delta": "Your reading of the whole response is noted, but Final QA is not ready for sign-off: 16 of 20 questions still have no approved answer. [[/rfps/⟨id:1⟩/review/final-qa]]\n\nYou can review the remaining answers on **To approve**. One flagged answer is highlighted there. [[/rfps/⟨id:1⟩/review/approve]] Once every answer is approved and Final QA is ready, you must write your own sign-off note and press the sign-off card yourself."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_094041a8c56d8b42006ae3ea2e784c87d1a3f68fc8881c4f67",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_094041a8c56d8b42006ae3ea2e784c87d1a3f68fc8881c4f67",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9538,
+     "noCache": 3,
+     "cacheRead": 9252,
+     "cacheWrite": 283
+    },
+    "outputTokens": {
+     "total": 155,
+     "text": 155,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9538,
+     "input_tokens_details": {
+      "cache_write_tokens": 283,
+      "cached_tokens": 9252
+     },
+     "output_tokens": 155,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9693
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_094041a8c56d8b42006ae3ea2db8b487d1abeda157b7a4c409",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
