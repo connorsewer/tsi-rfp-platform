@@ -304,6 +304,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-344 | 2026-10-30 | The Feedback box opens at once; the picture of the page comes in beside it | here | Amends D-239 |
 | D-347 | 2026-10-30 | Only what reads as page furniture stays off the requirements list | here | Amends D-195 |
 | D-343 | 2026-10-30 | Expert due days count Monday to Friday, and the Due choices show their dates | here | Amends D-300 |
+| D-348 | 2026-10-30 | A duplicate close moves the CRM link over a kept RFP's link the CRM deleted | here | Amends D-144 |
 | D-341 | 2026-10-30 | Expert links on People: every expert's link in one card, their page read inside Signet, and no answering on someone else's link | here | Amends D-273 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -418,6 +419,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - New event type `portal_watch.ran` (enums.ts, additive). No migration, no policy change.
 
 ## D-144 · 2026-09-25 · Close a duplicate by naming the RFP to keep; the CRM link follows it
+- **Amended by D-348:** the link also moves when the kept RFP has its own CRM link but the CRM no longer holds that record.
 - **Why.** Connor found SGI twice in the app (25 Sep): the copy the team worked for the demo, and the copy the CRM import linked. The app never deletes an RFP (its history is the audit trail). Closing one as a duplicate already takes it off the live lists, Today and the win rate, but a CRM link on the closed copy would have stopped the kept one getting CRM changes and write-back (D-139).
 - **What.** In the RFP's details, Close this RFP › It's a duplicate lists the RFPs with the same buyer or solicitation number and asks which to keep. When the closed copy is linked to the CRM and the kept one isn't, the link (record, deal and stored CRM row) moves to the kept one in the same transaction as the close. The close event records `duplicate_of` and `crm_moved`. With no candidate, the old free-text "Duplicate of" stays.
 - **Not moved.** Files, requirements, drafts and decisions stay on the copy they were made on. Reopen doesn't move the link back.
@@ -2154,6 +2156,13 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** The `due` input's description says the usual days are working days (Monday to Friday). That text is in every send tool, so this is a key mover. No new act.
 - **Not changed.** Due dates already set stay as they are; no live row is rewritten. Holidays count as working days (not in this change). "Change due date" on a sent question is a date picker, as before. The line about a due after the RFP's deadline is unchanged.
 - `src/lib/review/due-choice.ts` (`workdayAfter`, `workdays`, `weekendNote`), `src/components/write/expert-due.tsx`, `src/lib/policy/policy-view.ts`.
+
+## D-348 · 2026-10-30 · A duplicate close moves the CRM link over a kept RFP's link the CRM deleted
+- **Why.** The CRM had the same bid twice, "State of Oregon" and "City of Corvallis". Barb confirmed Corvallis, so Nikki deleted the State of Oregon record in the CRM (30 Oct). Joanna had already worked the State of Oregon RFP in Signet. That RFP kept a link to the deleted record, so it got no CRM changes and wrote nothing back; the surviving record sat on an empty "City of Corvallis" RFP in Signet. Deleting that RFP in Signet would have blocked the surviving record for good (D-145). D-144 moved the link only when the RFP kept had none.
+- **Now.** Close this RFP › This is a duplicate, when both RFPs are linked to different CRM records, asks the CRM about the kept RFP's one record. Only the CRM's "no such record" answer (204) counts as deleted. Then the copy's link and its deal move to the kept RFP, as D-144 does for an unlinked one, and the dead record's stored copy (`zoho_rfp_records`) is removed so the RFP holds one CRM record. If the record exists, the CRM is not set up, or it can't be asked (logged), both links stay where they are. The move also needs the kept RFP to still hold the record that was asked about. The close's `rfp.state_changed` records `crm_moved` and `crm_replaced` (the dead record id), and the result adds "The old CRM record was deleted in the CRM, so it was replaced." The CRM fills only what the kept RFP left blank, so its name and buyer stay as people set them.
+- **Ask.** No change: `rfp_close` is Ask's way and its wording is unchanged.
+- **Schema.** None.
+- `src/lib/rfp/close.ts` (`crmRecordGone`, `keptCrmLinkToCheck`, `closeRfp`), `src/lib/rfp/work-actions.ts` (`rfp_close`), `src/lib/crm/zoho.ts` (`rfpRecordGone`, a read).
 
 ## D-341 · 2026-10-30 · Expert links on People: every expert's link in one card, their page read inside Signet, and no answering on someone else's link
 - **Why.** Connor (30 Oct): super admins and writers need to reach the links sent to experts and see those pages, kept in People. Until now New link and Stop it sat in the person's edit window, which only a super admin opens, so writers could not reach an expert's link at all, and nobody inside TSI could see what an expert sees. Research (Ironclad's Copy signer link, PandaDoc's link per recipient, DocuSign's Resend, DocSend's per-person links, Notion's one list of public pages, Salesforce's preview as a guest) is on the proposal page; Design and Code read it, and Connor chose that writers and super admins may copy a link (the copy itself is a later PR, which needs `SECRETS_KEY`).

@@ -97,12 +97,25 @@ function fakeZoho(opts: { records?: typeof RECORDS; fields?: typeof FIELDS; page
       const more = start + size < records.length;
       return json({ data: page, info: { more_records: more, next_page_token: more ? String(start + size) : null } });
     }
+    const one = url.pathname.match(/^\/crm\/v8\/RFPS_Details\/(\w+)$/);
+    if (one) {
+      // As the CRM does: a record it doesn't hold answers 204 with no body.
+      const r = records.find((x) => String(x.id) === one[1]);
+      return r ? json({ data: [r] }) : one[1] === "broken" ? json({ code: "INTERNAL_ERROR" }, 500) : new Response(null, { status: 204 });
+    }
     return json({ code: "INVALID_URL_PATTERN" }, 404);
   }) as typeof fetch;
   return { fetch: f, calls };
 }
 
 describe("Zoho CRM adapter (D-136)", () => {
+  it("says an RFP record is gone only when the CRM answers it has none (D-348)", async () => {
+    const a = zohoAdapter({ env: ENV, fetch: fakeZoho().fetch });
+    await expect(a.rfpRecordGone!("900002")).resolves.toBe(false);
+    await expect(a.rfpRecordGone!("999999")).resolves.toBe(true);
+    await expect(a.rfpRecordGone!("broken")).rejects.toThrow(/INTERNAL_ERROR/);
+  });
+
   it("reads values as the export shows them", () => {
     expect(zohoText({ name: "Harbor County", id: "5" })).toBe("Harbor County");
     expect(zohoText([{ Deal_Owner: { name: "Sam Seller", id: "2" }, id: "9" }])).toBe("Sam Seller");
