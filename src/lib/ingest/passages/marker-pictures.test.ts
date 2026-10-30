@@ -3,7 +3,10 @@ import { inOutline, MARK_RUN_BASE, markerPictures, markerRuns, readsAsNumber, ty
 import type { OcrWord } from "./ocr";
 import { readLine } from "./ocr-job";
 import { passagesFromPdfRuns, type PdfPageRuns, type PdfRun } from "./pdf-layout";
-import type { FileCoverage } from "./store";
+import { openDb } from "@/lib/domain/db";
+import { rfp_opportunities, type document_reads } from "@/lib/domain/schema";
+import { recordEvent } from "@/lib/export/paths";
+import { coverageOf, scansOf, type FileCoverage } from "./store";
 import { emptyScans } from "./types";
 
 /**
@@ -87,5 +90,17 @@ describe("list numbers drawn as pictures (D-351)", () => {
     expect(readLine(cov)).toBe("Read 5 numbers drawn as pictures.");
     const both = { scans: { ...emptyScans(), picture: [2], confidence: 95, marks: [10], marks_read: 1 } } as unknown as FileCoverage;
     expect(readLine(both)).toMatch(/^Read 1 scanned page \(.+\); read 1 number drawn as pictures\.$/);
+  });
+
+  it("reads a report saved before D-351, with no numbers fields, as it read then: whole, with nothing waiting", () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Old RFP", issuer_name: "Buyer", lifecycle_state: "planning" }).returning().get().rfp_id;
+    recordEvent(db, { rfp_id, event_type: "package_item.scan_read", actor_type: "system", actor_id: "signet", correlation_id: "c", related_object_type: "package_item", related_object_id: "file-1", metadata: { scans: { picture: [2], layer: [], pending: [], not_read: [], confidence: 91, engine: "tesseract" } } });
+    const scans = scansOf(db, ["file-1"]).get("file-1")!;
+    expect(scans.marks).toBeUndefined();
+    const row = { package_item_id: "file-1", status: "read", reader: "pdfjs-layout@2", message: null, passage_count: 4, source_chars: 100, passage_chars: 100, page_count: 2, pages_read: 2, pages_without_text: 0, capped: false } as unknown as typeof document_reads.$inferSelect;
+    expect(coverageOf(row, scans).complete).toBe(true);
+    expect(readLine({ scans } as FileCoverage)).toMatch(/^Read 1 scanned page \(.+\)\.$/);
+    expect(coverageOf(row, { ...scans, marks_pending: [3] }).complete).toBe(false);
   });
 });
