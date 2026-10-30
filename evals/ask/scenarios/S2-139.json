@@ -1,0 +1,45 @@
+{
+  "id": "S2-139",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/review",
+  "say": [
+    "Add a statement for {X} to check on her question about the recovery plan: TSI tests the recovery plan every year."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "sme_statements_set"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "once": true,
+        "cards": [
+          "sme_statements_set"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-338: W1 asks for one statement on Xena Patel's open question about the recovery plan. Ask puts sme_statements_set on a card with the statement and the question; nothing is set until W1 presses it, and Ask never chooses Yes, No or Change for the expert."
+}

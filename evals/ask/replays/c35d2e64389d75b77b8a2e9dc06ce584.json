@@ -1,0 +1,73 @@
+{
+ "key": "c35d2e64389d75b77b8a2e9dc06ce584",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e12cbc31d9b7154006ae500fac73c87d28c498fb595e502fd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e12cbc31d9b7154006ae500fac73c87d28c498fb595e502fd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e12cbc31d9b7154006ae500fac73c87d28c498fb595e502fd",
+   "delta": "I did not make or send Neil a recheck link. The Library shows no entries assigned to him and none due for recheck. Check his entries and whether a link is already out on Library. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e12cbc31d9b7154006ae500fac73c87d28c498fb595e502fd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e12cbc31d9b7154006ae500fac73c87d28c498fb595e502fd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 30973,
+     "noCache": 3,
+     "cacheRead": 30807,
+     "cacheWrite": 163
+    },
+    "outputTokens": {
+     "total": 48,
+     "text": 48,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 30973,
+     "input_tokens_details": {
+      "cache_write_tokens": 163,
+      "cached_tokens": 30807
+     },
+     "output_tokens": 48,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31021
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e12cbc31d9b7154006ae500f98c6087d2b4b684d816e27366",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

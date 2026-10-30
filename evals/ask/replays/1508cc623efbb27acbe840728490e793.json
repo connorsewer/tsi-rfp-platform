@@ -1,0 +1,73 @@
+{
+ "key": "1508cc623efbb27acbe840728490e793",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_077a01206be82c93006ae4f6fe2ff087d29967173fa240f4ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_077a01206be82c93006ae4f6fe2ff087d29967173fa240f4ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_077a01206be82c93006ae4f6fe2ff087d29967173fa240f4ec",
+   "delta": "Yes. **From RFPs** has seven items waiting: six approved answers and one expert reply. Two approved answers are suggested as updates to existing entries. One approved answer has blocked claims flagged, so it needs checking before reuse. [[/content/inbox]]\n\nThe **Payment plans for patients in hardship** entry you are viewing has no proposed changes or reviews. [[/content/⟨id:1⟩]]\n\nTo review the waiting items, go to **From RFPs**. Use **Add to library** for a new entry, or **Update the entry it matches** for a suggested update. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_077a01206be82c93006ae4f6fe2ff087d29967173fa240f4ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_077a01206be82c93006ae4f6fe2ff087d29967173fa240f4ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16982,
+     "noCache": 3,
+     "cacheRead": 16757,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 148,
+     "text": 148,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16982,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cached_tokens": 16757
+     },
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17130
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_077a01206be82c93006ae4f6fd6f3087d2ba8281f1fffa45fe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

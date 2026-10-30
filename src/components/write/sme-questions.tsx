@@ -40,6 +40,8 @@ import {
   type SmeRow,
 } from "@/lib/review/sme-rows";
 import { actorName } from "@/lib/shell/people";
+import { ExpertStatements, StatementsAnswer, type StatementsAct } from "./expert-statements";
+import { CheckedStatements } from "@/components/review-link/checked-statements";
 import { usePolicy } from "@/components/policy/policy-provider";
 import { dayInZone, teamZone, TSI_ZONE } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
@@ -745,6 +747,7 @@ export function SmeQuestions({
   setDue,
   expert,
   reword,
+  statements,
   toolbar,
   live = true,
 }: {
@@ -763,6 +766,8 @@ export function SmeQuestions({
   expert?: ExpertChange;
   /** D-210: rewords the question before it is answered. Left out, the words read only. */
   reword?: (rfp_id: string, fd: FormData) => Promise<ActResult>;
+  /** D-338: makes or sets the statements the expert checks. Left out, they read only. */
+  statements?: StatementsAct;
   /** The list's act (Ask an expert), at the inline end of its toolbar. */
   toolbar: React.ReactNode;
 }) {
@@ -1141,6 +1146,16 @@ export function SmeQuestions({
                   )}
                 </WorkbenchSection>
 
+                {open.statements && !open.answer && open.statements.changeable && (statements || open.statements.items.length > 0) && (
+                  <WorkbenchSection id="sme-statements-h" title={`Statements for ${open.person ? firstName(open.person.name) : "the expert"} to check`}>
+                    {statements ? (
+                      <ExpertStatements key={`st-${open.id}`} rfpId={rfpId} row={open} first={open.person ? firstName(open.person.name) : "the expert"} set={statements} names={names} />
+                    ) : (
+                      <CheckedStatements rows={open.statements.items} />
+                    )}
+                  </WorkbenchSection>
+                )}
+
                 <WorkbenchSection id="sme-dispatch-h" title="Dispatch">
                   {open.dispatch ? (
                     <>
@@ -1243,9 +1258,13 @@ export function SmeQuestions({
                         <FileReply rfpId={rfpId} row={open} names={names} at={open.answer.at ? formatDateTime(open.answer.at, zone) : null} />
                       ) : open.answer ? (
                         <>
-                          <p className="font-reading text-reading whitespace-pre-wrap text-pretty">
-                            {open.answer.text}
-                          </p>
+                          {open.statements?.items.length ? (
+                            <StatementsAnswer row={open} first={open.person ? firstName(open.person.name) : "The expert"} />
+                          ) : (
+                            <p className="font-reading text-reading whitespace-pre-wrap text-pretty">
+                              {open.answer.text}
+                            </p>
+                          )}
                           <p className="text-meta text-muted-foreground">
                             Recorded by {actorName(open.answer.by, names)}
                             {open.answer.at

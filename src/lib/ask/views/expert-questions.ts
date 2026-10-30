@@ -41,6 +41,19 @@ function openQuestion(r: SmeRow, now: Date, live: boolean, name: (id: string | n
     // D-337b2: files the expert emailed that a writer added, not yet recorded with this question. Their lines are
     // Signet's reading, never the expert's words; sme_answer_record takes the ids, on a card a person presses.
     files: r.writerFiles?.files.length ? expertFiles(r.writerFiles, name) : null,
+    // D-338: the short statements the expert checks, with the draft words each came from; a correction is the expert's words.
+    statements: r.statements
+      ? {
+          signet_can_make: r.statements.can_make && r.statements.draft,
+          can_change: r.statements.changeable,
+          items: r.statements.items.map((s) => ({
+            id: s.id,
+            text: s.text,
+            from_draft: s.source,
+            checked: s.answer ? { answer: s.answer.answer, correction: s.answer.correction ? outside("expert_reply", s.answer.correction) : null } : null,
+          })),
+        }
+      : null,
   };
 }
 

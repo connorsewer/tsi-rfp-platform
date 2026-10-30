@@ -1,0 +1,143 @@
+{
+ "key": "dc9b55e20bb612c23acb950f10b103e4",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f7c9f5b9b1501a1006ae4f9c5996c87d290f2acbb46ef23de:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f7c9f5b9b1501a1006ae4f9c5996c87d290f2acbb46ef23de",
+     "reasoningEncryptedContent": "gAAAAABq5PnFFN0zkpocBdMheeYS2Z2qbM2l0IjJGDMIgRvN5TDOoPTagb4GVFbNdLZ-n-mfQpFHCfFQ1IBKQ3nkdBbuUyOYFf8frEnQYAINhtjuq4zz9qFm3TWfF25TrlCJShdkv0S9TE3pCZ2tPQkJKsO43AN_19_khzvN7D-Ud21vAxgfIDU6tb7rA4js0-O34XCG2gmz-ETxtx-QWF-JO3mvKE22dfzoOt9isAYomme_wASQA3Kdy2Gl3Cq6M6g-mbXXC4JTMJyRXZY3HtoOiEAmVPsrTpw9ZSBp8WtuaA2kE2qj1DcIg_EPxCXi7f_0vNuss5fOOZTHGdwPTqmATfico9zTzrwPEHIge5wLDWyINmk7ygX0ksr1DHmf21sGXMBGuFZfQzMlzUyqSzdj_YZEDtFHvbxdWur305mFPQpESfeV_zN3D58u_EZtyjoQRjK-Y7w836nrqSVzYjB7hFSoEB3L_UfrQu8RfaPsgBUy0JVKrRIqlUAekvi5-sYP08VTc1rIb6oaO034kOtBJqslhJN9JlAyd7zKVCjRmgDhvrB8GmHG-Qxi04VrZWNNyxgfGhGkIbmE1Q5a_H1mxNo2_FwHy18D2bBPe_3Am-qSfaFkLAP1TccXQU9G4w_NqfsIt2D2xJj6-9vmzG36gYKRDuyOlZN_56_dDs91KXVwJUQXwBuAMuq1qRU8iLjwA8yMVkk5O-M5Y8nzVUrEHbitNRuufq5O0LMZZOqqGKXNG84niJ-pV4_4FKXvYfX3TAU7f4O_c3NJWJcABNw4u8bMzCZl50pMjdhJywBCRvO52BrAoARp4XbheEsvKqEkutk6In2aOrkjNXqFyVj-8Gwq2h68B_boiGtXPesOk-KeswYC9_JgsmP5Qx0t138ejbozl7tjheLFQyp-_7fwsb_sEfJF0rY39iRcAtQ3J4i2-zdKGzT3Eh1yhOrZj-3Ee2MrC3M3onadem7p8tizf76ZMr8yZsOkKJxLdwG6c_rqFz_0KvgF-AkJ2JD-ZnxIWXExpjCiqMiNW-1lolylOn3-dDwRVt6L0zkyMVd4_8r3bwP463R411BUtwBN8_LTCvhJGl-9m7dWqtLKYMsdbHVcyd3il7ydhlSOV7HdbqQuz_9TmhOz3iGiSXyb_ZMMGK5DerrdC43LTq6vAQ-kGSPnaFJ4FN3mB84PGKFLPyMAIfbpbDJGK225LPWAzABU9wuxSq5-"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f7c9f5b9b1501a1006ae4f9c5996c87d290f2acbb46ef23de:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f7c9f5b9b1501a1006ae4f9c5996c87d290f2acbb46ef23de",
+     "reasoningEncryptedContent": "gAAAAABq5PnG4a2KowD3pVN6WsUoHUa6qNbMTINgDqaGbv_DUut9ib4XAVuP72-Ay5VsyTVox3whYLatLM7gaACemME8hPeFsl7Fg0Z8CgJgxuL7ePCjjjD2RJMHi8H6I6yb2GID68MbKdqnUHvjFyXevDg6yIXQFRk6lTq1JH1ktkfUgieIk_MHSPR8jUaPIKoHSVy-qUENJEshp8bxgJjmF5c9nPKmhGE2Oy1wIqfxuLoAQmsmK1xvdMOOpHDfMHsEPXGXsDr4aoBWH4TftAIVxCs4jt9e2FvNBRtrqzsPrprQdcU1Ooz5j71H8dftk7zWUtEbPrQE0r1sDAO7nTscMBMhLohwShJzMUAmbtqpTE5qR8kV2ObMKyfu43H6VaQ3BRF-0ArAXpGjflKR5ZRMgrhceWtLCo6omrt8p9rCmkVBRki-Paeqz3mOhOCp-FSryO3B3NXRCMc4GGyNuj6TLznrjwvT3hJI-ducFx-Oaefg4JqdHUoevO-AJ6QJBsx9RypltEZFT99rHFuIhBVyltB65aFA172lioufIO_LJnv3Ijwc3l-P5Byyg-S5xA7jJn8ZzGMp8wCL-duDoRqEleKewGspb6yETIaLnGlzxnrSHz32ru08caJ-IlU4Egabt_HiYSlNVS3kO_bJwODsYNAK7z8YseDcJRH7NMQTo7vI_Pq-cKZ12taMhCAKfjbNdZ9fH1uTnUAau_sSGLEzz8QpYiqvl5aaHZRyaT1y7VJWlNrsHb8mOkV2DcHu_OavyFCqnaQJoOa5_jTUZoU4GEf1SEDIxZmX43TrA8M2fXV1H3yCB1dPlIk1lCrg4SClO3l9jCoVf_NWdyC4Xom16El3SnN8l0CvQPYQ-4_d5e5hzKyWcu6_-AkQImVnqyacFq5jm68j7HKFQmW-Xb9tOe5rMgCFK3qeOLxnz1cC_Ay__ws7aCjnf4-e2t6L03sVbrt47jC_Sz8wByv-CK8iayEzlrxEu2NYsuDA2CZKK2DSdv02bhhCDaArNOX_WqB6Lnrd6BvB6pfuwpLOx15phgq8X5QW56St9_vlPbimFU2P5ee2HKEHAPcSLD3Pgskb1AYGev6kolFH1TcbzvQik8oWfN_BYxmQGYjMsFyV_fjJmvbQwLa7q76D-LMgEECOy4KHjfz6FIyEPt0NvnkprZy_pWGEHSYqdRMF6mbgVnf3uAE5QqK5VFku5ylQA8MINUEzsUGcXI01F7ilQpbt1nUyC9m7FE4X5v8zG7xSfbrB7xeH7b-tIxr6KyWexo8nfmYkf_Ghc93AgqKSYkFJ-rrj3O8wCwHj9zAUgWNxjYlgLF0b_rGNQv5uGfE48pt2ponPI3sxuFmlRUxZl3MGvjW57E90Tny1NBv71mTj3HvoTNlj61MjkSUAtW5DSl4hjh74nMswDmEGjkDgvQ0oMrhvDePhTegsa0sxPI2pJ7grA92z_ZNreTWAsBEFB6BHVnnKqk_Lve74-vzRcfk2TnG6borzpmn-hF3cFjcG_Sa3QXx7LTdNAAR_TK3dulCIXbB8SjBcZGk4t9CoW5wFnTb-qW-sFZO3KdzgAIXqUnfTQMTvuAX9bt__Q2XxGaVZ-k96oJXXzPt5UePjWf6B01OJMcbdUAJeJ6--chujhbakOb5Y1avM0Zm3s8te5J0Ws1wzLuUJJlGWxrYlbLQQWPp9JbdpK6svFnkNkpTe25RIiFtxoLo="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Gqzbh8hcyKseWOPph3vtKQhW",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Gqzbh8hcyKseWOPph3vtKQhW",
+   "delta": "{\"words\":\"kick-off what questions record incumbent competitors NDA\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Gqzbh8hcyKseWOPph3vtKQhW"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Gqzbh8hcyKseWOPph3vtKQhW",
+   "toolName": "app_help",
+   "input": "{\"words\":\"kick-off what questions record incumbent competitors NDA\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f7c9f5b9b1501a1006ae4f9c6d20c87d281f26a6ac4a1292d"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_t6oCMuDYDCpTN52cLraWguHG",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_t6oCMuDYDCpTN52cLraWguHG",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/decision\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_t6oCMuDYDCpTN52cLraWguHG"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_t6oCMuDYDCpTN52cLraWguHG",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/decision\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f7c9f5b9b1501a1006ae4f9c6d21c87d28449c40a7a2ba522"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_rargekm1c94kwQ0JPyFGTrRV",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_rargekm1c94kwQ0JPyFGTrRV",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/overview\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_rargekm1c94kwQ0JPyFGTrRV"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_rargekm1c94kwQ0JPyFGTrRV",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/overview\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f7c9f5b9b1501a1006ae4f9c6d22887d2bb60b89023f57a73"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14614,
+     "noCache": 3,
+     "cacheRead": 13425,
+     "cacheWrite": 1186
+    },
+    "outputTokens": {
+     "total": 152,
+     "text": 131,
+     "reasoning": 21
+    },
+    "raw": {
+     "input_tokens": 14614,
+     "input_tokens_details": {
+      "cache_write_tokens": 1186,
+      "cached_tokens": 13425
+     },
+     "output_tokens": 152,
+     "output_tokens_details": {
+      "reasoning_tokens": 21
+     },
+     "total_tokens": 14766
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f7c9f5b9b1501a1006ae4f9c49e0087d2bcc7ef127a542265",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

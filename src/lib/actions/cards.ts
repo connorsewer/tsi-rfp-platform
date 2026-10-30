@@ -668,6 +668,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   intake_import_emails: () => "/intake",
   person_add_file: () => "/people",
   sme_file_add: (r) => r && `/rfps/${r}/review`,
+  sme_statements_set: (r) => r && `/rfps/${r}/review`,
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
   requirement_set_levels: (r) => r && `/rfps/${r}/requirements`,
   answer_send_back: (r) => r && `/rfps/${r}/drafting`,

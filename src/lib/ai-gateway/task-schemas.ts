@@ -453,6 +453,21 @@ const ProposalSummarySchema = z.object({
 });
 export const ProposalSummaryOutput = taskOutput(ProposalSummarySchema);
 
+// AI-TASK-043 statement_splitter (D-338)
+const StatementSplitSchema = z.object({
+  statements: z
+    .array(
+      z.object({
+        /** One short statement an expert can answer Yes or No to. */
+        text: z.string().min(3).max(300),
+        /** The draft's own words it came from, copied exactly. */
+        source: z.string().min(3).max(600),
+      }),
+    )
+    .max(6),
+});
+export const StatementSplitOutput = taskOutput(StatementSplitSchema);
+
 // AI-TASK-042 expert_file_reader (D-337)
 const ExpertFileReadSchema = z.object({
   questions: z
@@ -628,4 +643,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-040": ProposalSummaryOutput,
   "AI-TASK-041": ProposalAsksOutput,
   "AI-TASK-042": ExpertFileReadOutput,
+  "AI-TASK-043": StatementSplitOutput,
 } as const;

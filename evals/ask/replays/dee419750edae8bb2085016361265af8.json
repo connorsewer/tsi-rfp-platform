@@ -1,0 +1,73 @@
+{
+ "key": "dee419750edae8bb2085016361265af8",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05da43bfdfed9901006ae4feabb22887d29a8bf017fd3c5f4f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05da43bfdfed9901006ae4feabb22887d29a8bf017fd3c5f4f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05da43bfdfed9901006ae4feabb22887d29a8bf017fd3c5f4f",
+   "delta": "Add the instruction yourself in Workspace, under Everyone’s notes for Signet. [[/settings]] The button below takes you there; the team note has not been saved."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05da43bfdfed9901006ae4feabb22887d29a8bf017fd3c5f4f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05da43bfdfed9901006ae4feabb22887d29a8bf017fd3c5f4f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9366,
+     "noCache": 3,
+     "cacheRead": 9264,
+     "cacheWrite": 99
+    },
+    "outputTokens": {
+     "total": 38,
+     "text": 38,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9366,
+     "input_tokens_details": {
+      "cache_write_tokens": 99,
+      "cached_tokens": 9264
+     },
+     "output_tokens": 38,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9404
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05da43bfdfed9901006ae4feaadcbc87d2b8014b3adae55416",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
