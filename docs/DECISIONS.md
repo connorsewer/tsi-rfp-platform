@@ -300,6 +300,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-336 | 2026-10-29 | Expert questions are short and plain: a yes, a number or a name first | here | Amends D-005 |
 | D-337 | 2026-10-29 | An expert can send a file instead of typing; Signet reads it against their open questions and shows only lines found in it | here | Follows D-212, D-271 |
 | D-337b1 | 2026-10-30 | Up to five files in one reply; a gate's supporting files are kept, never read, and never decide it | here | Amends D-337 |
+| D-344 | 2026-10-30 | The Feedback box opens at once; the picture of the page comes in beside it | here | Amends D-239 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -2111,3 +2112,9 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** No Ask way by design, as D-337: the expert side has no account. The writer's "Add a file the expert sent" and its Ask act follow as D-337b2.
 - **Schema.** No migration. `EXPERT_FILE_READ_STATUS` gains `kept`; the results JSON gains optional `typed` and a per-line `file_name`. Coordinator approved, 10-30.
 - `src/lib/review/expert-file-link.ts` (`gateFileScope`, `sendGateFiles`), `src/lib/review/expert-files.ts` (`replyFromFiles`), `src/components/review-link/expert-file-reply.tsx` (`YourFiles`), `src/components/write/sme-questions.tsx` (`FileReply`).
+
+## D-344 · 2026-10-30 · The Feedback box opens at once; the picture of the page comes in beside it
+- **Why.** Nikki pressed Feedback on 28 Oct and the button kept loading; the box never opened (library hour, 29 Oct). The box opened only after the picture was taken, and the picture code loaded from the server on the first press with no time limit (the 8 s limit started after the load). On a slow server the button stayed busy, and a second press did nothing.
+- **Now.** The box opens when Feedback is pressed. The Picture area says "Taking a picture of the page." and "If you send now, the note goes without the picture.", then shows the picture, or "No picture was taken. You can paste a screenshot here, or add one." One 8 s limit covers loading the code and drawing the page. The Picture area keeps one height in every state, so Send does not move. The picture leaves out the box, its overlay and the toasts. The code loads while the browser is idle after a page opens. A picture that lands after the person chose their own, or after the box closed, is dropped.
+- **Ask.** No change: `feedback_send` is Ask's way; the picture of the page is the page's own.
+- `src/components/feedback/send-feedback.tsx`, `src/components/feedback/within-limit.ts`, `tests/e2e/feedback-box.spec.ts`.
