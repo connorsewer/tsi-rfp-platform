@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { closeRfp, crmRecordsGone, duplicateCandidates, handClose, keptCrmLinkToCheck, reopenRfp } from "./close";
+import { closeRfp, crmRecordGone, duplicateCandidates, handClose, keptCrmLinkToCheck, reopenRfp } from "./close";
 
 const NIKKI = "nikki.parker";
 
@@ -64,25 +64,29 @@ describe("closing an RFP by hand", () => {
     expect(keptCrmLinkToCheck(db, input)).toBe("dead1");
     expect(keptCrmLinkToCheck(db, { ...input, reason: "withdrawn" })).toBeNull();
 
-    const adapter = (ids: string[], fail = false) => ({
+    const adapter = (gone: boolean | "fail") => ({
       configured: () => true,
-      readRfps: async () => {
-        if (fail) throw new Error("Could not reach the CRM.");
-        return { headers: ["Record Id"], rows: ids.map((id, line) => ({ cells: { "Record Id": id }, line })) };
+      rfpRecordGone: async () => {
+        if (gone === "fail") throw new Error("Could not reach the CRM.");
+        return gone;
       },
     });
-    expect([...(await crmRecordsGone(adapter(["live1"]), ["dead1"]))]).toEqual(["dead1"]);
-    expect([...(await crmRecordsGone(adapter(["live1", "dead1"]), ["dead1"]))]).toEqual([]);
-    // A CRM it can't read, or one not set up, never moves a link.
-    expect([...(await crmRecordsGone(adapter([], true), ["dead1"]))]).toEqual([]);
-    expect([...(await crmRecordsGone({ ...adapter([]), configured: () => false }, ["dead1"]))]).toEqual([]);
+    expect(await crmRecordGone(adapter(true), "dead1")).toBe(true);
+    expect(await crmRecordGone(adapter(false), "dead1")).toBe(false);
+    // A CRM it can't ask, or one not set up, never moves a link.
+    expect(await crmRecordGone(adapter("fail"), "dead1")).toBe(false);
+    expect(await crmRecordGone({ ...adapter(true), configured: () => false }, "dead1")).toBe(false);
 
-    const r = closeRfp(db, { ...input, keep_crm_gone: true });
-    expect(r).toMatchObject({ ok: true, message: expect.stringMatching(/CRM record now follows State of Oregon/) });
+    // Told about another record (the kept RFP was relinked while the CRM answered), nothing moves.
+    expect(closeRfp(db, { ...input, keep_crm_gone: "other" }).message).not.toMatch(/CRM record/);
+    expect(reopenRfp(db, { rfp_id: copy.rfp_id, actor_id: NIKKI }).ok).toBe(true);
+    const r = closeRfp(db, { ...input, keep_crm_gone: "dead1" });
+    expect(r).toMatchObject({ ok: true, message: expect.stringMatching(/CRM record now follows State of Oregon.*The old CRM record was deleted in the CRM, so it was replaced\./) });
     const byId = (id: string) => db.select().from(S.rfp_opportunities).all().find((x) => x.rfp_id === id)!;
     expect(byId(worked.rfp_id)).toMatchObject({ zoho_rfp_record_id: "live1", zoho_deal_id: "deal-live", lifecycle_state: "drafting" });
     expect(byId(copy.rfp_id)).toMatchObject({ zoho_rfp_record_id: null, lifecycle_state: "cancelled_closed" });
-    expect(db.select().from(S.zoho_rfp_records).all().find((z) => z.zoho_record_id === "live1")).toMatchObject({ rfp_id: worked.rfp_id });
+    // The dead record's stored copy is gone: the kept RFP holds the one live record.
+    expect(db.select().from(S.zoho_rfp_records).all()).toEqual([expect.objectContaining({ zoho_record_id: "live1", rfp_id: worked.rfp_id })]);
     expect(db.select().from(S.workflow_events).all().filter((e) => e.event_type === "rfp.state_changed").at(-1)).toMatchObject({ metadata: expect.objectContaining({ crm_moved: true, crm_replaced: "dead1" }) });
   });
 

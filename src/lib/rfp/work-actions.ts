@@ -9,7 +9,7 @@ import { crm } from "@/lib/crm/zoho";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { CLOSE_REASONS, closeRfp, crmRecordsGone, duplicateCandidates, handClose, keptCrmLinkToCheck, reopenRfp, type CloseReason } from "./close";
+import { CLOSE_REASONS, closeRfp, crmRecordGone, duplicateCandidates, handClose, keptCrmLinkToCheck, reopenRfp, type CloseReason } from "./close";
 import { createRfpRow, newRfpProblem, sameRfp } from "./create";
 import { entityForLine } from "./entity";
 import { planRfpDetails, updateRfpDetails, wallInput, type RfpDetailsInput } from "./details";
@@ -291,7 +291,7 @@ export const WORK_ACTIONS = {
     undo: "none",
     input: z.object({
       rfp_id,
-      reason: z.enum(Object.keys(CLOSE_REASONS) as [CloseReason, ...CloseReason[]], { error: "Pick why it is closing." }).describe("withdrawn, cancelled or duplicate."),
+      reason: z.enum(Object.keys(CLOSE_REASONS) as [CloseReason, ...CloseReason[]], { error: "Choose why it is closing." }).describe("withdrawn, cancelled or duplicate."),
       note: z.string().describe("A line on why, for the record."),
       keep_rfp_id: z.string().nullish().describe("For a duplicate, the RFP it copies, or null for any other reason."),
     }),
@@ -310,7 +310,7 @@ export const WORK_ACTIONS = {
       const input = { rfp_id: i.rfp_id, reason: i.reason, note: i.note, actor_id: principal.actor_id, keep_rfp_id: i.keep_rfp_id || undefined };
       // D-348: when both are linked, the copy's link replaces the kept one's only if the CRM deleted that record.
       const check = keptCrmLinkToCheck(db, input);
-      const keep_crm_gone = check ? (await crmRecordsGone(crm(), [check])).has(check) : false;
+      const keep_crm_gone = check && (await crmRecordGone(crm(), check)) ? check : undefined;
       return closeRfp(db, { ...input, keep_crm_gone });
     },
   }),
