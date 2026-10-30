@@ -254,7 +254,7 @@ describe("decomposeRequirements", () => {
     expect(r.by_kind).toEqual({ lead_in: 1, question: 1, boilerplate: 2 });
   });
 
-  it("never lets the first read hide a passage as furniture: a question the second read finds becomes a row, the rest are listed", async () => {
+  it("never lets the first read hide a passage as furniture: a question the second read finds becomes a row, the rest are boilerplate", async () => {
     const { db, rfp_id } = setup();
     addTextFile(db, rfp_id, "RFP.txt", SCOPE);
     const gateway = createExtractStubGateway({
@@ -265,12 +265,33 @@ describe("decomposeRequirements", () => {
     });
     const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
     expect(rowsOf(db, rfp_id).map((x) => [x.kind, x.second_read_kind, x.requirement_text])).toEqual([
+      ["boilerplate", null, "SCOPE"],
       ["question", "furniture", "Describe your approach."],
       ["question", null, "Name your tooling."],
     ]);
     expect(r.disagreements).toBe(1);
     const [read] = readsOf(db, rfp_id);
-    expect(read.furniture_ids).toHaveLength(1);
+    expect(read.furniture_ids).toHaveLength(0);
+    expect(read.complete).toBe(true);
+  });
+
+  it("keeps a cover page the first read calls furniture as rows, and lists only what reads as page furniture (D-347)", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", "State of Minnesota\n\nSWIFT Event # 2000018796\n\nTable of Contents\n\nPage 2 of 15\n\n7\n\n1. Describe your approach.\n");
+    const gateway = createExtractStubGateway({
+      outputs: {
+        "AI-TASK-036": classified([1, 2, 3, 4, 5].map((n) => passageClass(`P${n}`, { kind: "furniture" })).concat(passageClass("P6"))),
+        "AI-TASK-037": { status: "ok", failure: null, result: { passages: [1, 2, 3, 4, 5].map((n) => ({ id: `P${n}`, kind: "boilerplate" })).concat({ id: "P6", kind: "question" }) } },
+      },
+    });
+    await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(rowsOf(db, rfp_id).map((x) => [x.kind, x.requirement_text])).toEqual([
+      ["boilerplate", "State of Minnesota"],
+      ["boilerplate", "SWIFT Event # 2000018796"],
+      ["question", "Describe your approach."],
+    ]);
+    const [read] = readsOf(db, rfp_id);
+    expect(read.furniture_ids).toHaveLength(3);
     expect(read.complete).toBe(true);
   });
 

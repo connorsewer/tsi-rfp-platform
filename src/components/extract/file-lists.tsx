@@ -116,7 +116,7 @@ export function FileLists({
               <p className="text-meta text-muted-foreground">{quiet}</p>
             )}
             {r.unaccounted.length > 0 && <Passages summary={`${count(r.unaccounted.length + r.more_unread, "passage")} not read yet`} items={r.unaccounted} more={r.more_unread} />}
-            {r.furniture.length > 0 && <Passages summary={`${count(r.furniture.length + r.more_furniture, "passage")} are page numbers or headers, not listed`} items={r.furniture} more={r.more_furniture} />}
+            {r.furniture.length > 0 && <Passages summary={r.furniture.length + r.more_furniture === 1 ? "1 passage is a page number or header, not listed" : `${count(r.furniture.length + r.more_furniture, "passage")} are page numbers or headers, not listed`} items={r.furniture} more={r.more_furniture} />}
           </li>
         );
       })}
