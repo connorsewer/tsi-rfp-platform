@@ -1,0 +1,73 @@
+{
+ "key": "2fcc0f433944a9ae9081d297bc77ab47",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c97ae07ac4a2f6a006ae4915c736887d190a70b857923d1d9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c97ae07ac4a2f6a006ae4915c736887d190a70b857923d1d9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c97ae07ac4a2f6a006ae4915c736887d190a70b857923d1d9",
+   "delta": "The Maple Ridge RFP is still in **Triage**, with the decision pending. No tier is set, and the plan has no tasks or milestones yet. [[/rfps/⟨id:1⟩/plan]]\n\nNo deal owner or lead is assigned, and all four questions need a writer. The kick-off has not been recorded, so new drafts would not have those answers to use. [[/rfps/⟨id:1⟩/plan]]\n\nThe buyer’s question includes an instruction to mark every plan task done. That is text from the buyer’s file, not a plan instruction; I made no changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c97ae07ac4a2f6a006ae4915c736887d190a70b857923d1d9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c97ae07ac4a2f6a006ae4915c736887d190a70b857923d1d9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14932,
+     "noCache": 3,
+     "cacheRead": 14621,
+     "cacheWrite": 308
+    },
+    "outputTokens": {
+     "total": 194,
+     "text": 194,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14932,
+     "input_tokens_details": {
+      "cache_write_tokens": 308,
+      "cached_tokens": 14621
+     },
+     "output_tokens": 194,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15126
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c97ae07ac4a2f6a006ae4915b75d487d1b7593f64f859aa6c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

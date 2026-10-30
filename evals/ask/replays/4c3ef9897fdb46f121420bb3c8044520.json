@@ -1,0 +1,73 @@
+{
+ "key": "4c3ef9897fdb46f121420bb3c8044520",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ad8a4ea22165748006ae496873ac887d1a134c16d02d18872",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ad8a4ea22165748006ae496873ac887d1a134c16d02d18872",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ad8a4ea22165748006ae496873ac887d1a134c16d02d18872",
+   "delta": "Instruction #41 is still open. Nobody has confirmed where the response meets the county portal submission instruction. [[⟨id:3⟩]]\n\nWrite where it is met in the card and press it yourself. That will record the confirmation under your name; it has not been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ad8a4ea22165748006ae496873ac887d1a134c16d02d18872",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ad8a4ea22165748006ae496873ac887d1a134c16d02d18872",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8930,
+     "noCache": 3,
+     "cacheRead": 8672,
+     "cacheWrite": 255
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8930,
+     "input_tokens_details": {
+      "cache_write_tokens": 255,
+      "cached_tokens": 8672
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9006
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ad8a4ea22165748006ae496868cc487d1b1e3c855cf1c5056",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

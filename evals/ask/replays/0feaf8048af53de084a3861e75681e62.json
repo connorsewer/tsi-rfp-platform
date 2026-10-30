@@ -1,0 +1,73 @@
+{
+ "key": "0feaf8048af53de084a3861e75681e62",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_yaNWxGVwHraSUbSTGjT36pVc",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_yaNWxGVwHraSUbSTGjT36pVc",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:4⟩\",\"note\":\"In section 1, make this answer say Transworld Systems instead of TSI. Keep the rest of the answer and its supported claims unchanged.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_yaNWxGVwHraSUbSTGjT36pVc"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_yaNWxGVwHraSUbSTGjT36pVc",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:4⟩\",\"note\":\"In section 1, make this answer say Transworld Systems instead of TSI. Keep the rest of the answer and its supported claims unchanged.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0eb7a2229efe96f9006ae493e825c487d1944edd0862d2b69a"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26162,
+     "noCache": 3,
+     "cacheRead": 26017,
+     "cacheWrite": 142
+    },
+    "outputTokens": {
+     "total": 102,
+     "text": 102,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26162,
+     "input_tokens_details": {
+      "cache_write_tokens": 142,
+      "cached_tokens": 26017
+     },
+     "output_tokens": 102,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26264
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eb7a2229efe96f9006ae493e6c2a487d18c95c6eb9135c6ec",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

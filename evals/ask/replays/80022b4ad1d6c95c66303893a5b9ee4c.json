@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_ViSy5QX1Uu6vrwK5de7D8L1H",
+   "id": "call_Rn3AZ5XgoH7Z8T800PJWvrtO",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_ViSy5QX1Uu6vrwK5de7D8L1H",
+   "id": "call_Rn3AZ5XgoH7Z8T800PJWvrtO",
    "delta": "{\"words\":\"find question number on Document page\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_ViSy5QX1Uu6vrwK5de7D8L1H"
+   "id": "call_Rn3AZ5XgoH7Z8T800PJWvrtO"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_ViSy5QX1Uu6vrwK5de7D8L1H",
+   "toolCallId": "call_Rn3AZ5XgoH7Z8T800PJWvrtO",
    "toolName": "app_help",
    "input": "{\"words\":\"find question number on Document page\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0def4249939102f2006ae40bca1a4487d1a2772eb0a3fd34e4"
+     "itemId": "fc_02257a4b57c23533006ae49353bde887d1a6cf7d68d2a081ed"
     }
    }
   },
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0def4249939102f2006ae40bc95b5487d1bf0611c92073f5c2",
+     "responseId": "resp_02257a4b57c23533006ae493531ff487d19eef2d357dde623b",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

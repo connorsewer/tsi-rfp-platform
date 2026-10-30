@@ -399,8 +399,8 @@ export const SME_VERDICT = ["meets", "cannot"] as const;
 
 /** D-337: who put a file in for Signet to read against expert questions: the expert on their link, or a writer with a file the expert emailed. */
 export const EXPERT_FILE_VIA = ["expert_link", "writer"] as const;
-/** D-337: a reading of an expert's file. A failed one names why in `failure`. D-337b1: `kept` is a file sent with a gate verdict, kept and never read. */
-export const EXPERT_FILE_READ_STATUS = ["reading", "read", "failed", "kept"] as const;
+/** D-337: a reading of an expert's file. A failed one names why in `failure`. D-337b1: `kept` is a file sent with a gate verdict, kept and never read. D-337b2: `removed` is a writer's file taken out of the reading; an answer recorded with it keeps it. */
+export const EXPERT_FILE_READ_STATUS = ["reading", "read", "failed", "kept", "removed"] as const;
 /** D-337: why a reading failed, each said to the person as a sentence with a next act. */
 export const EXPERT_FILE_FAILURE = ["no_text", "timed_out", "model_failed"] as const;
 
@@ -455,7 +455,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "section.marked_ready", "section.reopened",
   "comment.added", "comment.replied", "comment.edited", "comment.resolved", "comment.reopened", "comment.withdrawn",
   "final_qa.started", "final_qa.signed_off", "final_qa.read",
-  "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.verdict_recorded", "sme_question.overdue", "sme_question.due_changed", "sme_question.expert_changed", "sme_question.words_changed", "sme_question.withdrawn", "sme_question.file_added", "sme_question.file_read",
+  "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.verdict_recorded", "sme_question.overdue", "sme_question.due_changed", "sme_question.expert_changed", "sme_question.words_changed", "sme_question.withdrawn", "sme_question.file_added", "sme_question.file_read", "sme_question.file_removed",
   "buyer_question.drafted", "buyer_question.edited", "buyer_question.sent", "buyer_question.answered", "buyer_question.withdrawn", "buyer_question.suggested", "buyer_question.suggestion_dropped", "buyer_question.addendum_answer_dropped",
   "person.away_set", "domain_owner.named",
   "person.added", "person.updated", "person.left", "person.rejoined", "person.erased", "domain_owner.changed", "subject_area.renamed", "subject_area.removed",

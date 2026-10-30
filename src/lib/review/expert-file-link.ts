@@ -101,7 +101,7 @@ export function gateFileScope(db: Db, token: string, now: Date = new Date()): (F
 }
 
 /** Starts the reading in the background, charged to `spend_owner`. */
-export function readInBackground(db: Db, gateway: AiGateway, row: ExpertFileRow, input: { sme_question_ids: readonly string[]; spend_owner: string }) {
+export function readInBackground(db: Db, gateway: AiGateway, row: ExpertFileRow, input: { sme_question_ids: readonly string[]; spend_owner: string; via?: "button" | "ask" }) {
   enqueue(
     db,
     {
@@ -109,7 +109,7 @@ export function readInBackground(db: Db, gateway: AiGateway, row: ExpertFileRow,
       rfp_id: row.rfp_id,
       correlation_id: `expert-file-${row.expert_file_read_id}`,
       progress_message: "Reading an expert's file",
-      payload: { expert_file_read_id: row.expert_file_read_id, sme_question_ids: [...input.sme_question_ids], spend_owner: input.spend_owner, via: "button" },
+      payload: { expert_file_read_id: row.expert_file_read_id, sme_question_ids: [...input.sme_question_ids], spend_owner: input.spend_owner, via: input.via ?? "button" },
     },
     { gateway },
   );

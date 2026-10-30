@@ -6,6 +6,7 @@ import { routeToOwner } from "./sme";
 import { smeReplyNote, type SmeReplyRead } from "./sme-check";
 import type { SmeRow } from "./sme-rows";
 import { expertQuestionText } from "@/lib/governance/expert-text";
+import { sentWith, writerFiles } from "./writer-files";
 import { lineWhere, splitFileReply } from "./file-reply";
 import { dayInZone, teamZone } from "@/lib/time/zone";
 
@@ -18,6 +19,8 @@ import { dayInZone, teamZone } from "@/lib/time/zone";
 export { SME_FILTERS, inFilter, isOpen, isOverdue, type SmeFilter, type SmeRow } from "./sme-rows";
 
 const ORDER: Record<string, number> = { pending_dispatch_approval: 0, overdue: 1, awaiting_response: 2, approved_for_dispatch: 2, draft: 3, answered: 4, withdrawn: 5 };
+
+const OPEN_FOR_FILES = new Set(["awaiting_response", "overdue", "approved_for_dispatch"]);
 
 export function smeView(db: Db, rfp_id: string): SmeRow[] {
   const rows = db.select().from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all();
@@ -71,18 +74,33 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
   );
   // D-337: files experts sent, by the questions they went with, in the order sent, each with the
   // lines Signet found for that question; D-337b1: and what the expert typed, as they typed it.
-  const sentFiles = new Map<string, { typed: string | undefined; files: NonNullable<SmeRow["fromFile"]>["files"] }>();
-  for (const f of db.select().from(expert_file_reads).where(eq(expert_file_reads.rfp_id, rfp_id)).all().filter((f) => f.sent_at).sort((a, b) => a.sent_at!.localeCompare(b.sent_at!) || a.uploaded_at.localeCompare(b.uploaded_at)))
-    for (const r of f.results ?? []) {
-      const had = sentFiles.get(r.sme_question_id) ?? { typed: undefined, files: [] };
-      const lines = f.status === "read" && r.answered ? r.quotes.map((x) => ({ where: lineWhere(x.page, null), text: x.text })) : [];
-      sentFiles.set(r.sme_question_id, { typed: had.typed ?? r.typed, files: [...had.files, { id: f.expert_file_read_id, name: f.file_name, kept: f.status === "kept", lines }] });
+  // D-337b2: only the questions a file was recorded with (a writer's file goes one question at a time),
+  // and who put each file in: the expert on their link, or a writer with a file the expert emailed.
+  const sentFiles = new Map<string, { typed: string | undefined; by: "expert" | "writer"; files: NonNullable<SmeRow["fromFile"]>["files"] }>();
+  for (const f of db.select().from(expert_file_reads).where(eq(expert_file_reads.rfp_id, rfp_id)).all().filter((f) => f.sent_at).sort((a, b) => a.sent_at!.localeCompare(b.sent_at!) || a.uploaded_at.localeCompare(b.uploaded_at))) {
+    const sent = new Set(sentWith(f));
+    for (const r of (f.results ?? []).filter((x) => sent.has(x.sme_question_id))) {
+      const had = sentFiles.get(r.sme_question_id) ?? { typed: undefined, by: f.uploaded_via === "writer" ? ("writer" as const) : ("expert" as const), files: [] };
+      const lines = (f.status === "read" || f.status === "removed") && r.answered ? r.quotes.map((x) => ({ where: lineWhere(x.page, null), text: x.text })) : [];
+      // A removed file Signet never read (kept for a gate, or removed while reading) shows as saved, not read.
+      const kept = f.status === "kept" || (f.status === "removed" && !f.ai_run_id);
+      sentFiles.set(r.sme_question_id, {
+        ...had,
+        typed: had.typed ?? r.typed,
+        files: [...had.files, { id: f.expert_file_read_id, name: f.file_name, kept, lines, added_by: f.uploaded_via === "writer" ? f.uploaded_by : null }],
+      });
     }
+  }
   const fromFile = (id: string, answer: string | null): SmeRow["fromFile"] | undefined => {
     const sent = sentFiles.get(id);
     if (!sent || !answer) return undefined;
     // A reply sent before D-337b1 kept no typed words: they are read back from the recorded reply.
-    return { typed: sent.typed ?? splitFileReply(answer)?.typed ?? "", files: sent.files };
+    return { typed: sent.typed ?? splitFileReply(answer)?.typed ?? "", by: sent.by, files: sent.files };
+  };
+  // D-337b2: an open question's files a writer added, and Signet's reading of them for that question.
+  const withFiles = (id: string) => {
+    const w = writerFiles(db, rfp_id, id);
+    return w ? { writerFiles: w } : {};
   };
   const lob = rfpLob(db, rfp_id);
   const routes = new Map<string, ReturnType<typeof routeToOwner>>();
@@ -136,6 +154,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
         ...(marked.has(q.sme_question_id) ? { marked: true as const } : {}),
         answer: q.answer_text ? { text: q.answer_text, at: q.answered_at, by: answeredBy.get(q.sme_question_id) ?? null, note: replyNotes.get(q.sme_question_id) ?? null } : null,
         ...(fromFile(q.sme_question_id, q.answer_text) ? { fromFile: fromFile(q.sme_question_id, q.answer_text) } : {}),
+        ...(q.sme_person_id && !q.answer_text && OPEN_FOR_FILES.has(q.status) && !q.expert_document_id ? withFiles(q.sme_question_id) : {}),
       };
     })
     .sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9) || (a.due_at ?? "9").localeCompare(b.due_at ?? "9"));

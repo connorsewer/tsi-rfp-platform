@@ -333,6 +333,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     changeQuestionExpert: ["writer"],
     draftQuestion: ["writer"],
     recordQuestionAnswer: ["writer"],
+    removeExpertFileAction: ["writer"],
     restoreAnswer: ["writer"],
     saveEdit: ["writer"],
     sendAnswerBack: ["writer"],
