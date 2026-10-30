@@ -39,10 +39,11 @@ export interface SmeRow {
   /** Ask drafted it in a conversation that read text from outside TSI, so the approval says so. */
   marked?: true;
   answer: { text: string; at: string | null; by: string | null; note: SmeReplyNote | null } | null;
-  /** D-337: files the expert sent with their reply, newest first. */
-  files?: Array<{ id: string; name: string }>;
-  /** D-337: a reply sent with a file, split into the expert's own words and the lines Signet found in the file. */
-  fromFile?: { typed: string; lines: Array<{ where: string; text: string }>; file_name: string };
+  /**
+   * D-337: a reply sent with files: the expert's own words, and each file once with the lines Signet
+   * found in it (none for a gate's supporting files, which are kept and never read, D-337b1).
+   */
+  fromFile?: { typed: string; files: Array<{ id: string; name: string; kept: boolean; lines: Array<{ where: string; text: string }> }> };
 }
 
 /**

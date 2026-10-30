@@ -326,12 +326,12 @@ export function ExpertPageLink({ db, page, token, entry, doc = null, file = null
 }
 
 /**
- * D-337. "Answer these with one file" under an RFP card's questions, when two or more of them can
+ * D-337. "Answer these with files" under an RFP card's questions, when two or more of them can
  * take a file (open, not a gate, RFP not moot). One question opens on its own page, with the file beside its reply box.
  */
 function CardFile({ db, token, rfp_id, file }: { db: Db; token: string; rfp_id: string | null; file: string | null }) {
   const scope = fileScope(db, token, rfp_id);
   if ("ok" in scope || scope.questions.length < 2) return null;
-  const reading = file ? fileReading(db, scope, file) : null;
+  const reading = file ? fileReading(db, scope, file.split(",")) : null;
   return <CardFileReply reading={reading} upload={`/r/${encodeURIComponent(token)}/upload${rfp_id ? `?rfp=${encodeURIComponent(rfp_id)}` : ""}`} send={sendFileAction.bind(null, token, rfp_id)} rfp_id={rfp_id} />;
 }
