@@ -234,7 +234,7 @@ export function joinRowsPreview(db: Db, i: { rfp_id: string; requirement_ids: re
   if (typeof plan === "string") return nope(plan);
   const { into, joined, text } = plan;
   return {
-    says: `Join ${joined.map(named).join(", ")} into ${named(into)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
+    says: `Join ${joined.map(named).join(", ")} into ${named(into)}, so it reads: ${quoted(clipAtWord(text.replace(/\n/g, " "), 160))}`,
     shows: { into: named(into), joined: joined.map(named), text },
     versions: Object.assign({}, rowVersion(into), ...joined.map(rowVersion)),
     from: "buyer_file",

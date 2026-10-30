@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, gte, ne, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
-import { required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
+import { document_passages, required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
@@ -374,14 +374,15 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
   const why = hangsOff(d);
   if (why) return { ok: false, message: `${name(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.` };
   if (d.gate) return { ok: false, message: `${name(next)} has a gate. Record it as not a gate first, then join.` };
-  const text = `${r.requirement_text.trimEnd()} ${next.requirement_text.trim()}`;
+  const text = joinedText(db, [r, next]);
   if (text.length > 8000) return { ok: false, message: "Together they are too long for one question." };
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const source_reference_ids = [...new Set([...r.source_reference_ids, ...next.source_reference_ids])];
+  const passage_ids = [...new Set([...r.passage_ids, ...next.passage_ids])];
   db.transaction((tx) => {
     tx.update(requirements)
-      .set({ requirement_text: text, normalized_requirement: text, source_reference_ids })
+      .set({ requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids })
       .where(eq(requirements.requirement_id, r.requirement_id))
       .run();
     tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, next.requirement_id)).run();
@@ -397,8 +398,8 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
     metadata: {
       changed: ["requirement_text"],
       joined: next.requirement_id,
-      before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids },
-      after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids },
+      before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids, passage_ids: r.passage_ids },
+      after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids },
     },
   });
   recordEvent(db, {
@@ -415,6 +416,36 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
     metadata: { text: next.requirement_text, label: next.source_label, kind: next.kind, heading_level: next.heading_level, status: next.status, joined_into: r.requirement_id },
   });
   return { ok: true, message: `${name(next)} joined into ${name(r)}.`, requirement_id: r.requirement_id };
+}
+
+/**
+ * D-350. Joined rows' words as the file lays them out (Joana, State of Minnesota): a row that starts its own
+ * passage in the file starts a new line, and a row the file prints with a bullet or a number keeps it in
+ * front, since the joined row loses its own number. Rows cut from inside one passage, or typed by a person,
+ * join with a space, as a sentence the read cut in two does.
+ */
+function joinedText(db: Db, rows: readonly Row[]): string {
+  const firsts = rows.map((r) => r.passage_ids[0]).filter((id): id is string => !!id);
+  const printed = new Map(
+    (firsts.length ? db.select({ id: document_passages.passage_id, text: document_passages.text, body_start: document_passages.body_start }).from(document_passages).where(inArray(document_passages.passage_id, firsts)).all() : []).map((p) => [
+      p.id,
+      p.text.slice(0, p.body_start).trim(),
+    ]),
+  );
+  // The top row's own number shows beside it in the list, so only its bullet goes in its words.
+  const marker = (r: Row, top: boolean) => {
+    const m = printed.get(r.passage_ids[0] ?? "") || (top ? "" : (r.source_label ?? ""));
+    return !m || (top && r.source_label) || r.requirement_text.trimStart().startsWith(m) ? "" : `${m} `;
+  };
+  return rows.reduce((text, r, i) => {
+    if (i === 0) return marker(r, true) + r.requirement_text.trimEnd();
+    const last = rows[i - 1].passage_ids.at(-1);
+    // A row cut from inside the passage the row above ends in goes on with a space: the passage's marker is already above.
+    if (last && r.passage_ids[0] === last) return `${text} ${r.requirement_text.trim()}`;
+    const m = marker(r, false);
+    const own = !!m || (!!last && !!r.passage_ids[0]);
+    return `${text}${own ? "\n" : " "}${m}${r.requirement_text.trim()}`;
+  }, "");
 }
 
 /** The most rows one Join takes: a run picked on the page, not a whole file. */
@@ -448,7 +479,7 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
     if (why) return `${name(r)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`;
     if (d.gate) return `${name(r)} has a gate. Record it as not a gate first, then join.`;
   }
-  const text = [into.requirement_text.trimEnd(), ...joined.map((r) => r.requirement_text.trim())].join(" ");
+  const text = joinedText(db, rows);
   if (text.length > 8000) return "Together they are too long for one question.";
   return { into, joined, text };
 }
@@ -467,8 +498,9 @@ export function joinRows(db: Db, input: { rfp_id: string; requirement_ids: reado
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const source_reference_ids = [...new Set([r, ...joined].flatMap((x) => x.source_reference_ids))];
+  const passage_ids = [...new Set([r, ...joined].flatMap((x) => x.passage_ids))];
   db.transaction((tx) => {
-    tx.update(requirements).set({ requirement_text: text, normalized_requirement: text, source_reference_ids }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    tx.update(requirements).set({ requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids }).where(eq(requirements.requirement_id, r.requirement_id)).run();
     for (const j of joined) tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, j.requirement_id)).run();
     recordEvent(tx, {
       rfp_id: input.rfp_id,
@@ -481,8 +513,8 @@ export function joinRows(db: Db, input: { rfp_id: string; requirement_ids: reado
       metadata: {
         changed: ["requirement_text"],
         joined: joined.map((j) => j.requirement_id),
-        before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids },
-        after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids },
+        before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids, passage_ids: r.passage_ids },
+        after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids },
       },
     });
     for (const j of joined) {

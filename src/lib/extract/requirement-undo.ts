@@ -84,7 +84,7 @@ const reverseAdded: Reverser = (db, e, by) => {
 };
 
 /** The fields an edit, a change of kind or a join changes in place. */
-const EDITED = ["requirement_text", "normalized_requirement", "source_label", "mandatory_level", "kind", "heading_level", "source_reference_ids", "second_read_kind", "heading_print", ...DETAIL_FIELDS] as const;
+const EDITED = ["requirement_text", "normalized_requirement", "source_label", "mandatory_level", "kind", "heading_level", "source_reference_ids", "passage_ids", "second_read_kind", "heading_print", ...DETAIL_FIELDS] as const;
 
 /** An edit goes back by an edit, before and after swapped, while every field it changed still holds what it left. */
 const reverseEdited: Reverser = (db, e, by) => {

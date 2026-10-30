@@ -832,7 +832,7 @@ export function RequirementsView({
                       <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")}>
                         {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
                             row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
-                        <span className="line-clamp-2 max-sm:line-clamp-3" title={r.text}>
+                        <span className="line-clamp-2 whitespace-pre-line max-sm:line-clamp-3" title={r.text}>
                           {r.text}
                         </span>
                         {/* A heading's marks go on a quiet line under its title, so neither cuts the other at any width. */}
@@ -994,7 +994,8 @@ function Detail({
     >
       <div className="grid gap-5 px-4 py-4 @xl:px-7 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          {row.scan ? <ScannedWords text={row.text} scan={row.scan} className="max-w-measure font-reading text-reading text-pretty" /> : <p className="max-w-measure font-reading text-reading text-pretty">{row.text}</p>}
+          {/* D-350: joined rows keep the file's lines, bullets and numbers. */}
+          {row.scan ? <ScannedWords text={row.text} scan={row.scan} className="max-w-measure font-reading text-reading text-pretty whitespace-pre-line" /> : <p className="max-w-measure font-reading text-reading text-pretty whitespace-pre-line">{row.text}</p>}
           {row.scan && <ScanLegend text={row.text} scan={row.scan} />}
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
             <IdentityTag hue={requirementKindHue(row.kind)}>{kindLabel(row)}</IdentityTag>
