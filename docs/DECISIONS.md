@@ -301,6 +301,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-337 | 2026-10-29 | An expert can send a file instead of typing; Signet reads it against their open questions and shows only lines found in it | here | Follows D-212, D-271 |
 | D-337b1 | 2026-10-30 | Up to five files in one reply; a gate's supporting files are kept, never read, and never decide it | here | Amends D-337 |
 | D-344 | 2026-10-30 | The Feedback box opens at once; the picture of the page comes in beside it | here | Amends D-239 |
+| D-348 | 2026-10-30 | A duplicate close moves the CRM link over a kept RFP's link the CRM deleted | here | Amends D-144 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -414,6 +415,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - New event type `portal_watch.ran` (enums.ts, additive). No migration, no policy change.
 
 ## D-144 · 2026-09-25 · Close a duplicate by naming the RFP to keep; the CRM link follows it
+- **Amended by D-348:** the link also moves when the kept RFP has its own CRM link but the CRM no longer holds that record.
 - **Why.** Connor found SGI twice in the app (25 Sep): the copy the team worked for the demo, and the copy the CRM import linked. The app never deletes an RFP (its history is the audit trail). Closing one as a duplicate already takes it off the live lists, Today and the win rate, but a CRM link on the closed copy would have stopped the kept one getting CRM changes and write-back (D-139).
 - **What.** In the RFP's details, Close this RFP › It's a duplicate lists the RFPs with the same buyer or solicitation number and asks which to keep. When the closed copy is linked to the CRM and the kept one isn't, the link (record, deal and stored CRM row) moves to the kept one in the same transaction as the close. The close event records `duplicate_of` and `crm_moved`. With no candidate, the old free-text "Duplicate of" stays.
 - **Not moved.** Files, requirements, drafts and decisions stay on the copy they were made on. Reopen doesn't move the link back.
@@ -2118,3 +2120,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Now.** The box opens when Feedback is pressed. The Picture area says "Taking a picture of the page." and "If you send now, the note goes without the picture.", then shows the picture, or "No picture was taken. You can paste a screenshot here, or add one." One 8 s limit covers loading the code and drawing the page. The Picture area keeps one height in every state, so Send does not move. The picture leaves out the box, its overlay and the toasts. The code loads while the browser is idle after a page opens. A picture that lands after the person chose their own, or after the box closed, is dropped.
 - **Ask.** No change: `feedback_send` is Ask's way; the picture of the page is the page's own.
 - `src/components/feedback/send-feedback.tsx`, `src/components/feedback/within-limit.ts`, `tests/e2e/feedback-box.spec.ts`.
+
+## D-348 · 2026-10-30 · A duplicate close moves the CRM link over a kept RFP's link the CRM deleted
+- **Why.** The CRM had the same bid twice, "State of Oregon" and "City of Corvallis". Barb confirmed Corvallis, so Nikki deleted the State of Oregon record in the CRM (30 Oct). Joanna had already worked the State of Oregon RFP in Signet. That RFP kept a link to the deleted record, so it got no CRM changes and wrote nothing back; the surviving record sat on an empty "City of Corvallis" RFP in Signet. Deleting that RFP in Signet would have blocked the surviving record for good (D-145). D-144 moved the link only when the RFP kept had none.
+- **Now.** Close this RFP › This is a duplicate, when both RFPs are linked to different CRM records, reads the CRM once. If the CRM no longer holds the kept RFP's record, the copy's link (and its deal) moves to the kept RFP, as D-144 does for an unlinked one. If the record still exists, or the CRM is not set up or can't be read, both links stay where they are. The close's `rfp.state_changed` records `crm_moved` and `crm_replaced` (the dead record id). The CRM fills only what the kept RFP left blank, so its name and buyer stay as people set them.
+- **Ask.** No change: `rfp_close` is Ask's way and its wording is unchanged.
+- **Schema.** None.
+- `src/lib/rfp/close.ts` (`crmRecordsGone`, `keptCrmLinkToCheck`, `closeRfp`), `src/lib/rfp/work-actions.ts` (`rfp_close`).

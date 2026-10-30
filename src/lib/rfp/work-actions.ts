@@ -5,10 +5,11 @@ import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import { decideMatch, openMatchSuggestions, copyHolding } from "@/lib/crm/match";
+import { crm } from "@/lib/crm/zoho";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { CLOSE_REASONS, closeRfp, duplicateCandidates, handClose, reopenRfp, type CloseReason } from "./close";
+import { CLOSE_REASONS, closeRfp, crmRecordsGone, duplicateCandidates, handClose, keptCrmLinkToCheck, reopenRfp, type CloseReason } from "./close";
 import { createRfpRow, newRfpProblem, sameRfp } from "./create";
 import { entityForLine } from "./entity";
 import { planRfpDetails, updateRfpDetails, wallInput, type RfpDetailsInput } from "./details";
@@ -305,7 +306,13 @@ export const WORK_ACTIONS = {
     refresh: everywhere,
     preview: (i, { db }) => closePreview(db, i),
     lasting: "It leaves the live list and Today until a super admin reopens it, and a duplicate hands its CRM link to the RFP it copies.",
-    run: (i, { db, principal }): Said => closeRfp(db, { rfp_id: i.rfp_id, reason: i.reason, note: i.note, actor_id: principal.actor_id, keep_rfp_id: i.keep_rfp_id || undefined }),
+    run: async (i, { db, principal }): Promise<Said> => {
+      const input = { rfp_id: i.rfp_id, reason: i.reason, note: i.note, actor_id: principal.actor_id, keep_rfp_id: i.keep_rfp_id || undefined };
+      // D-348: when both are linked, the copy's link replaces the kept one's only if the CRM deleted that record.
+      const check = keptCrmLinkToCheck(db, input);
+      const keep_crm_gone = check ? (await crmRecordsGone(crm(), [check])).has(check) : false;
+      return closeRfp(db, { ...input, keep_crm_gone });
+    },
   }),
 
   rfp_reopen: defineAction({
