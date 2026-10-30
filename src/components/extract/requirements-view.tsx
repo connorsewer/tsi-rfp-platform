@@ -86,6 +86,8 @@ export interface EditActs {
   joinRows?: Act;
   unjoinRows?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
   moveRows?: Act;
+  /** D-349: a passage left off the list as a page number or header, put on it as a boilerplate row. */
+  addPassage?: Act;
   unmoveRows?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
   /** D-194 3e: a fact proposed on a gate unmet for lack of TSI evidence. */
   propose?: Act;
@@ -585,6 +587,7 @@ export function RequirementsView({
           rfpId={rfpId}
           reads={data.reads}
           confirm={confirm}
+          addPassage={edit?.addPassage}
           actorName={actorName}
           canReread={!!edit}
           checking={p.check ? { mode: p.check, file: p.file } : null}

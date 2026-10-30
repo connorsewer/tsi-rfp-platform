@@ -27,6 +27,7 @@ export function FileLists({
   rfpId,
   reads,
   confirm,
+  addPassage,
   actorName,
   canReread,
   checking,
@@ -39,6 +40,8 @@ export function FileLists({
   reads: FileReadView[];
   /** Left out for a viewer. */
   confirm?: Confirm;
+  /** D-349: a passage left off the list put on it as a boilerplate row; left out for a viewer. */
+  addPassage?: Confirm;
   /** Who a confirm records as, until the signed-in name is known. */
   actorName: string;
   canReread: boolean;
@@ -116,7 +119,7 @@ export function FileLists({
               <p className="text-meta text-muted-foreground">{quiet}</p>
             )}
             {r.unaccounted.length > 0 && <Passages summary={`${count(r.unaccounted.length + r.more_unread, "passage")} not read yet`} items={r.unaccounted} more={r.more_unread} />}
-            {r.furniture.length > 0 && <Passages summary={r.furniture.length + r.more_furniture === 1 ? "1 passage is a page number or header, not listed" : `${count(r.furniture.length + r.more_furniture, "passage")} are page numbers or headers, not listed`} items={r.furniture} more={r.more_furniture} />}
+            {r.furniture.length > 0 && <Passages summary={r.furniture.length + r.more_furniture === 1 ? "1 passage is a page number or header, not listed" : `${count(r.furniture.length + r.more_furniture, "passage")} are page numbers or headers, not listed`} items={r.furniture} more={r.more_furniture} add={addPassage && ((id) => addPassage(rfpId, passageForm(id)))} />}
           </li>
         );
       })}
@@ -197,20 +200,61 @@ export function LostLetters({ lost }: { lost: NonNullable<FileReadView["lost_let
   );
 }
 
-/** Passages left out of the list, folded, so none leaves it unseen. */
-function Passages({ summary, items, more }: { summary: string; items: FileReadView["furniture"]; more: number }) {
+const passageForm = (id: string) => {
+  const fd = new FormData();
+  fd.set("passage_id", id);
+  return fd;
+};
+
+/**
+ * Passages left out of the list, folded, so none leaves it unseen. D-349: a writer puts one the read
+ * took for a page number or header on the list, as a boilerplate row where it reads in the file.
+ */
+function Passages({ summary, items, more, add }: { summary: string; items: Array<{ passage_id?: string; where: string; text: string }>; more: number; add?: (passage_id: string) => Promise<GateActionResult> }) {
   return (
     <details className="group text-meta text-muted-foreground">
       <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{summary}</summary>
       <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5">
         {items.map((p, i) => (
-          <li key={i}>
+          <li key={p.passage_id ?? i}>
             <span className="text-tertiary">{p.where}:</span> {p.text}
+            {add && p.passage_id && <AddAsRow id={p.passage_id} add={add} />}
           </li>
         ))}
         {more > 0 && <li className="text-tertiary">and {more.toLocaleString()} more</li>}
       </ul>
     </details>
+  );
+}
+
+/** D-349: one passage put on the list; the row it makes holds it, so the passage leaves this list on refresh. */
+function AddAsRow({ id, add }: { id: string; add: (passage_id: string) => Promise<GateActionResult> }) {
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  return (
+    <>
+      {" "}
+      <Button
+        type="button"
+        variant="link"
+        size="xs"
+        pending={pending}
+        className="h-auto px-0 align-baseline"
+        onClick={() =>
+          start(async () => {
+            setError(null);
+            const r = await add(id);
+            if (!r.ok) return setError(r.message);
+            toast(r.message);
+            router.refresh();
+          })
+        }
+      >
+        Add as a row
+      </Button>
+      {error && <FormError>{error}</FormError>}
+    </>
   );
 }
 

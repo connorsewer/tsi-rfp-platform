@@ -4,7 +4,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { Principal } from "@/lib/actions/principal";
 import { outlineFor } from "@/lib/write/answers";
-import { moveRequirements, planMove, unmoveRequirements } from "./move";
+import { moveRequirements, planMove, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { inDocumentOrder, REMOVED_STATUS } from "./outline";
 
 /** D-313: rows moved under a heading earlier or later in the list, and taken back from the toast. Undo this turn is held in `ask/undo.test.ts`. */
@@ -120,6 +120,29 @@ describe("moveRequirements", () => {
     const moved = s.db.select().from(requirements).where(eq(requirements.requirement_id, s.trainingQ.requirement_id)).get()!;
     s.db.insert(requirements).values({ rfp_id: s.rfp_id, ordinal: moved.ordinal, requirement_text: "Added below.", normalized_requirement: "Added below.", category: "general", kind: "question", mandatory_level: "mandatory", source_reference_ids: [] }).run();
     expect(unmoveRequirements(s.db, nikki, { rfp_id: s.rfp_id, batch: r2.batch! }).message).toBe("The list has changed around those rows since, so they stay where they are now.");
+  });
+});
+
+describe("moving rows to the top of the list (D-349)", () => {
+  it("puts rows before the first row, in the order they read, renumbering no other row, and Undo puts them back", () => {
+    const s = setup();
+    const before = new Map(inDocumentOrder(s.db, s.rfp_id).map((r) => [r.requirement_id, r.ordinal] as const));
+    const r = moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.trainingQ, s.introQ), under: TOP_OF_LIST, actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "2 rows moved to the top of the list." });
+    expect(order(s.db, s.rfp_id)).toEqual(["A", "C", "5.0", "1", "Describe the agency's experience.", "2", "Describe the standard collection process.", "10.0", "1.0", "2.0", "3.0"]);
+    for (const row of inDocumentOrder(s.db, s.rfp_id)) if (![s.trainingQ.requirement_id, s.introQ.requirement_id].includes(row.requirement_id)) expect(row.ordinal).toBe(before.get(row.requirement_id));
+    const e = s.db.select().from(workflow_events).get()!;
+    expect(e.metadata).toMatchObject({ under: TOP_OF_LIST, moved: ids(s.introQ, s.trainingQ), levels: [] });
+    expect(unmoveRequirements(s.db, nikki, { rfp_id: s.rfp_id, batch: r.batch! }).ok).toBe(true);
+    expect(order(s.db, s.rfp_id)[0]).toBe("5.0");
+  });
+
+  it("keeps a heading's level when it moves to the top, and says when the rows are already there", () => {
+    const s = setup();
+    expect(moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.intro, s.introQ), under: TOP_OF_LIST, actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(level(s.db, s.intro.requirement_id)).toBe(1);
+    expect(order(s.db, s.rfp_id).slice(0, 3)).toEqual(["1.0", "A", "5.0"]);
+    expect(planMove(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.intro), under: TOP_OF_LIST })).toBe("1.0 Company Introduction is already at the top of the list.");
   });
 });
 
