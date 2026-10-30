@@ -1,5 +1,6 @@
 import type { SmeReplyNote } from "./sme-check";
 import type { WriterFiles } from "./writer-file-words";
+import type { ShownStatement } from "./statement-words";
 
 /**
  * The expert-question list's rows and filters, with no database import, so the client list
@@ -47,6 +48,8 @@ export interface SmeRow {
   /** D-337b2: `by` is who put the files in (the expert on their link, or a writer); `added_by` names the writer. */
   /** D-337b2: on an open question with an expert, the files a writer added that the expert emailed, and Signet's reading of them. */
   writerFiles?: WriterFiles;
+  /** D-338: the short statements the expert checks, and whether Signet can make them now (before sending, with a draft). */
+  statements?: { items: ShownStatement[]; can_make: boolean; draft: boolean; changeable: boolean };
   fromFile?: { typed: string; by: "expert" | "writer"; files: Array<{ id: string; name: string; kept: boolean; lines: Array<{ where: string; text: string }>; added_by: string | null }> };
 }
 

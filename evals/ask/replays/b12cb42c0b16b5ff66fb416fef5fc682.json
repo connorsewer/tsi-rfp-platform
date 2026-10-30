@@ -1,0 +1,93 @@
+{
+ "key": "b12cb42c0b16b5ff66fb416fef5fc682",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0318c148a817e638006ae4fff92ff087d28ad811ab23e04e6d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0318c148a817e638006ae4fff92ff087d28ad811ab23e04e6d",
+     "reasoningEncryptedContent": "gAAAAABq5P_5oe9wzpKCbu38PVv1YdgQD51dnDSjVZd5NDHVUkc_2KspCEkm7ybh18HORTavH92jyf-tDWzqwRHQDL8nCpy419ZW5N4YtWk1uUG-DYHbQJB_2-uiWq3Mu5vuo_AZL1foQMuM4_Cf7uZp28vX-flg3iU7jS6qv856S5uUXN_2-QZZ5DPwFhVp--HVq6ERnnOgLJGgPBcbXw3apBcC3BLxXOUPyw0FYpSfFUqtqjviLZQOctV3OvZJtG8uBFx7CACwtYonZAsCA8lNn2R4_UrJsxH0f-U2i7uIU0gqZVzvrb8pCPoJ6oWlPa0If_gXMBZusPNZ2HiH825Lmb7QglFIaSJFtrSBLNprkqD6VXURSX0epQSC5J7lXMDPnEaFBUU0bDcStLl7MWSy3BXxWNa9ReRRnGeCGspVucKwy6KQreQRFG9o5c94fUSuvU51Gey1y8Fyh8cLWxGN1weVkRQCnQeGDgRxStBtiUKaXQXG_F7-6O8-qPKSdqmelMipIUYgQu--W0K-8ZQ8ka0a7KwdtAKLw8seqdPebM4fIjTuT_tPvKBYQqBITgd8upQtx2G_NT_Kaf2YdFFyypFjKfR-ExXzEDORK-MyEosjtLXH6bGEsG-iGNK0T_uWSIOioVKQ9-BnA84v5IlXtVkENVsdGctXl1iIVEfAxu7GrzGmYx7PjpClzofG_XS45RoX0TL31jaGd35ldjEISWW6DjDBP38g08TwfZOyQoHC4T5XeYly7NZ3Vj6KXD8R5yfykJJJh-g4r71wToZFEtZuLHvljqskFMTCcSmSk29ZNxO6v0OJSOketEYkqc2JFlueSrBjYeqeNF4fJ_L_IbTDzxP4-VxiRVLfqxh7HtpidAmfNWb4oRlxY8GseBkgVOnjtZ1q7xa6GfV9S8aE4xLgDjZpDx_8hXQXFRp5y_DSc7sPnLYjTdfHPLLjS5ajXXpqOtQz4YyF1erzEyAB-pffE1n6gaZmWHp6uc43M1tVMXqnISUi3vL_ROhEqykDpYVGBCDX4Be9yKOWNl8OhHGNSHm8YT5XihPxdJM8X0-rB6tUrJLIVCqNhUjqfi2D8fmx9gBVa3QB1lYEsNH02A_aTddFtCDy4HvI0fbP5LRB-JDZAvKIct-9EaoIM63nFBCvuTo1N8jR9KZEVVSET9f9RCgVPqZIyRMw53LqY1zbgRUW3GD7YLsyKWFEGXFuti3tTb8A"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0318c148a817e638006ae4fff92ff087d28ad811ab23e04e6d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0318c148a817e638006ae4fff92ff087d28ad811ab23e04e6d",
+     "reasoningEncryptedContent": "gAAAAABq5P_58U5xae_nMFEu8i1FWQdq-hUnFEb4tjvQ9KHt7TZIakt4LEH2NX-o36tS4DjuEVBhMlNDSc8wXTYBdDhZT83txrm8igQd3cgWJ0GWhc9HGz2qNc3Xrvdde2RGPTp2QOzIBaqghHq4Yk586GVGe3GKFRcG9pYEbq09CfiiN6ULOechHKeBHvko1hBW7iZ--k4nJ9Rv133jnQXugF_gXjapYxGjmffTiUAEZ8QS8t8DLxGTWZkw4ZrFEUT60KGEFfbVqMawA8SdM1oesxCK6OkqH1YGdJX9cgFfiWV4ZrT4CswTNnV4x3ycNkZZdRpGC8VEXrYN7UpHdAvtb-9I6Oncqc88ncBYBj2p0qvXCGvNQMAnHpjET6E00Dy_RZIdRceK49FWbryx-1S2NpoZ5CgRNI2dCWsulXjK0Xf7OAalH-fe55UoJ1ga7T2bUSfDzRKrsUQQ0tUC4RxURAyy_roESXzTY9PSZSNb7R_oenv2MxeSLJ_1IY-1JoIi8WatFhVXpNBdgOiy7xATgfoUUvkIIaZw2uoXcMcj1V5DATKPFxS_iONxzH1bBw9p0W83U37mx24fXLII6haDtJGmnFRDgOg4usiUj4Q4vcER0jwEezVKWX5shiA_frRFFnvybvPC1_ctFGJT94PrlvXqQzbOPpUPDTeTHVdgmm8f1GKUom0bfP7svj4ggjyj1fa9ahLRIIW4z1vEK1Ogcb9BlEZ-5i-GgtkIBSEZlVavqGid4yOCF-lRQ-v5ibD8QwYZtGOQ3LerE2FTEV-7YiRst1jRaOATOhdb4kSFWah-UNoPuzrL7dT7NtcE7GsnRZGx2LOn-b5Q0zDHxeGafEggG7aKCgm_jDSGHLBV9pg0Gcf-Ui0lKMgI-I3wDW_PwvjKdEWBZBHOS5AX8NioiBB7fN4FWz8uKyQLvZ--nd32IxrS9LmCYhH9kSySY7tezp2H5UxdggDrhLoPcllnAKXbcJTF6zv1woVyjtFOMZVg81uNhTD42AmEbEE-cTzCcAH-a_wZGgPDdABHDrsSipzXMk-YY6pk3q7Fe6hPS92QpQCH_nC4zP_5R5_aI-8OVP3-q1xidcfy4w5ZYX7eCeUAd5GD88bn5QUSJCxcQWrDIYDpxT6Yrf3H5l50YPrVi0x4-z6SRa4X8XJOVBV9yjLFigYmsVTLZaFtPkogrs_U2NealB9RrrupLax1uO66awnl0N4pLq0g-6_Keyou_rOgaIlE24Bp-vpWbULdQfx0WZOJKzuAGa1Iad_2PjB19_glzyZ9kSiACElk6as_d4p5_g5wAC_wfw3jJHuewilWubjhYIC0TZqOCAlEW9P7R7ahNTvwaHkSHAain4Nex65YjkW8K9KD0Ap3DaISBMI2K76q_q-ICuOjAegg1JlHZIRjf0mkKpcOunc1JSPnWyFtbP1QGCKYBj8pb1GtANh1fC7SmMZBwaabMo9a05fwMgkUZUOKGgFwS_vzDdP9-DTuqrO1GT1O6a7DXThJerLcoIraLO6KYamJQxSHTI69fUB_1gI_lSCn8dbyFVWUQQb91u-S4KNeoWJkhU7BVtfC6RtYebHSZij2wr4nIWlCZIacHKFrNb5AtyaHXinBOjlgTmsFOk_CuQTZDOAfj_m8FfRVAdC0rycnV2hwcAFeZhiBDEOgk8GURedSVrz_ACUgav0LnSBYvXAobiHAcfWPQxMRfjoaKALN5Y0idLObdhgiMcB8"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_K2g1DQkJ6qXwHtZgNlg3IT1e",
+   "toolName": "library_entry_edit"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_K2g1DQkJ6qXwHtZgNlg3IT1e",
+   "delta": "{\"content_item_id\":\"⟨id:1⟩\",\"title\":null,\"body\":\"An outside firm runs a penetration test of TSI's external network every year. Findings are tracked to closure by the security team and reported to clients on request.\",\"note\":\"Change the last sentence to: Findings are tracked to closure by the security team and reported to clients on request.\",\"base_version\":1}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_K2g1DQkJ6qXwHtZgNlg3IT1e"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_K2g1DQkJ6qXwHtZgNlg3IT1e",
+   "toolName": "library_entry_edit",
+   "input": "{\"content_item_id\":\"⟨id:1⟩\",\"title\":null,\"body\":\"An outside firm runs a penetration test of TSI's external network every year. Findings are tracked to closure by the security team and reported to clients on request.\",\"note\":\"Change the last sentence to: Findings are tracked to closure by the security team and reported to clients on request.\",\"base_version\":1}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0318c148a817e638006ae4fff9944087d2a87ce9b955cd92c2"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8523,
+     "noCache": 3,
+     "cacheRead": 8091,
+     "cacheWrite": 429
+    },
+    "outputTokens": {
+     "total": 136,
+     "text": 109,
+     "reasoning": 27
+    },
+    "raw": {
+     "input_tokens": 8523,
+     "input_tokens_details": {
+      "cache_write_tokens": 429,
+      "cached_tokens": 8091
+     },
+     "output_tokens": 136,
+     "output_tokens_details": {
+      "reasoning_tokens": 27
+     },
+     "total_tokens": 8659
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0318c148a817e638006ae4fff87e0087d2bfb19822fdba4d22",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

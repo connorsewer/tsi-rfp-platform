@@ -1,0 +1,73 @@
+{
+ "key": "919e246f7288f27ff05fa44c042d5b9a",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_029c24e9dd824b29006ae4feedb88887d2ad85a373bc8e2dc9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029c24e9dd824b29006ae4feedb88887d2ad85a373bc8e2dc9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_029c24e9dd824b29006ae4feedb88887d2ad85a373bc8e2dc9",
+   "delta": "I couldn’t find a setting or instructions for Microsoft Teams notifications for new RFPs in the app’s help or on Agents. [[/settings/agents]] A super admin sets up agent hooks and routines on **Agents**, but I don’t know whether Teams notifications can be turned on there. [[/settings/agents]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_029c24e9dd824b29006ae4feedb88887d2ad85a373bc8e2dc9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029c24e9dd824b29006ae4feedb88887d2ad85a373bc8e2dc9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14031,
+     "noCache": 3,
+     "cacheRead": 13850,
+     "cacheWrite": 178
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14031,
+     "input_tokens_details": {
+      "cache_write_tokens": 178,
+      "cached_tokens": 13850
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14100
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_029c24e9dd824b29006ae4feece1c887d298e7224d0de87103",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

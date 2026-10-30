@@ -1,0 +1,73 @@
+{
+ "key": "f9d72071bb9e7facf7e89c4d1d61e9a4",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ff30f872a027d93006ae4feb460a487d2a45c2340281bb493",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ff30f872a027d93006ae4feb460a487d2a45c2340281bb493",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ff30f872a027d93006ae4feb460a487d2a45c2340281bb493",
+   "delta": "To assign the RFP’s **writer**, go to **Plan & assign**. Under **Who works on it**, select **Change** and choose the writer. [[/rfps/⟨id:4⟩/plan]]\n\nIf you mean assigning **questions** to writers, use **Assign questions** on that page instead. [[/rfps/⟨id:4⟩/plan]]\n\nThe button below goes to the SGI RFP shown on Today."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ff30f872a027d93006ae4feb460a487d2a45c2340281bb493",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ff30f872a027d93006ae4feb460a487d2a45c2340281bb493",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15243,
+     "noCache": 3,
+     "cacheRead": 15098,
+     "cacheWrite": 142
+    },
+    "outputTokens": {
+     "total": 127,
+     "text": 127,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15243,
+     "input_tokens_details": {
+      "cache_write_tokens": 142,
+      "cached_tokens": 15098
+     },
+     "output_tokens": 127,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15370
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ff30f872a027d93006ae4feb3ab5487d28e1cc1f2c29598f5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { statementsView } from "./statements";
 import type { Db } from "@/lib/domain/db";
 import { expert_file_reads, expert_pages, people, requirements, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
@@ -98,6 +99,10 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
     return { typed: sent.typed ?? splitFileReply(answer)?.typed ?? "", by: sent.by, files: sent.files };
   };
   // D-337b2: an open question's files a writer added, and Signet's reading of them for that question.
+  const withStatements = (q: (typeof rows)[number]) => {
+    const v = statementsView(db, q);
+    return v ? { statements: v } : {};
+  };
   const withFiles = (id: string) => {
     const w = writerFiles(db, rfp_id, id);
     return w ? { writerFiles: w } : {};
@@ -155,6 +160,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
         answer: q.answer_text ? { text: q.answer_text, at: q.answered_at, by: answeredBy.get(q.sme_question_id) ?? null, note: replyNotes.get(q.sme_question_id) ?? null } : null,
         ...(fromFile(q.sme_question_id, q.answer_text) ? { fromFile: fromFile(q.sme_question_id, q.answer_text) } : {}),
         ...(q.sme_person_id && !q.answer_text && OPEN_FOR_FILES.has(q.status) && !q.expert_document_id ? withFiles(q.sme_question_id) : {}),
+        ...withStatements(q),
       };
     })
     .sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9) || (a.due_at ?? "9").localeCompare(b.due_at ?? "9"));

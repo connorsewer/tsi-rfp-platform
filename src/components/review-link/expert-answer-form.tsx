@@ -10,6 +10,8 @@ import type { VerdictWord } from "@/lib/review/verdict-words";
 import { VerdictChoice } from "./verdict-choice";
 import { READING_NOTE, ReadingList, SendAFile, uploadTo, useFilePick, YourFiles } from "./expert-file-reply";
 import type { FileReading } from "@/lib/review/expert-file-link";
+import { missingChoice, type ExpertStatement, type StatementChoice } from "@/lib/review/statement-words";
+import { StatementChecks } from "./statement-checks";
 
 /**
  * D-337: a question's own link can send files beside the reply box (up to five, D-337b1). On a gate
@@ -38,16 +40,32 @@ const CHOOSE_FIRST = "Choose We meet this or We cannot meet this as written firs
  * one button; ⌘↵ sends too. The draft stays in the field if sending fails. On a gate
  * (D-271) they first say whether TSI meets it; "can't" needs a line on why.
  */
-export function ExpertAnswerForm({ firstName, gate = false, record, file }: { firstName: string; gate?: boolean; record: (answer: string, verdict?: VerdictWord) => Promise<{ ok: boolean; message: string }>; file?: AnswerFile }) {
+export function ExpertAnswerForm({
+  firstName,
+  gate = false,
+  record,
+  file,
+  statements = [],
+}: {
+  firstName: string;
+  gate?: boolean;
+  record: (answer: string, verdict?: VerdictWord, statements?: StatementChoice[]) => Promise<{ ok: boolean; message: string }>;
+  file?: AnswerFile;
+  /** D-338: short statements to check with Yes, No or Change; never on a gate. */
+  statements?: readonly ExpertStatement[];
+}) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [verdict, setVerdict] = useState<VerdictWord | null>(null);
+  const [choices, setChoices] = useState<Record<string, StatementChoice>>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const id = useId();
   // Hooks run on every render; the file parts show only when this link can take a file.
   const pick = useFilePick(uploadTo(file?.upload ?? ""), file?.reading ?? null);
   const attached = file?.reading && !file.reading.sent ? file.reading : null;
+  // A file waiting to go is the reply; the statements stay unchecked for the writer to see.
+  const checks = !gate && !attached ? statements : [];
   const missing = gate
     ? !verdict
       ? attached
@@ -56,9 +74,11 @@ export function ExpertAnswerForm({ firstName, gate = false, record, file }: { fi
       : verdict === "cannot" && !text.trim()
         ? "Say in a line why TSI cannot meet it."
         : null
-    : attached || text.trim()
-      ? null
-      : "Write your answer first.";
+    : checks.length
+      ? missingChoice(checks, Object.values(choices), text)
+      : attached || text.trim()
+        ? null
+        : "Write your answer first.";
   const send = () => {
     if (missing || pending) return;
     setError(null);
@@ -70,7 +90,7 @@ export function ExpertAnswerForm({ firstName, gate = false, record, file }: { fi
           ? await file.send(ids, text, verdict ?? undefined)
           : attached && file && !file.gate && qid
             ? await file.send(ids, { [qid]: text })
-            : await record(text, verdict ?? undefined);
+            : await record(text, verdict ?? undefined, checks.length ? Object.values(choices) : undefined);
       if (!r.ok) return setError(r.message);
       window.scrollTo({ top: 0, behavior: scrollBehavior() });
       router.refresh();
@@ -101,6 +121,7 @@ export function ExpertAnswerForm({ firstName, gate = false, record, file }: { fi
           <SendAFile pick={pick} />
         </>
       )}
+      {checks.length > 0 && <StatementChecks firstName={firstName} statements={checks} choices={choices} onChange={(c) => setChoices((m) => ({ ...m, [c.statement_id]: c }))} disabled={pending} />}
       <label htmlFor={id} className={gate ? "text-body font-semibold" : "text-title-sm font-semibold"}>
         {gate ? (
           verdict === "cannot" ? (
@@ -110,7 +131,7 @@ export function ExpertAnswerForm({ firstName, gate = false, record, file }: { fi
               Anything to add? <span className="font-normal text-muted-foreground">Optional</span>
             </>
           )
-        ) : attached ? (
+        ) : attached || checks.length ? (
           <>
             Anything to add, {firstName}? <span className="font-normal text-muted-foreground">Optional</span>
           </>
@@ -128,8 +149,8 @@ export function ExpertAnswerForm({ firstName, gate = false, record, file }: { fi
             e.currentTarget.form?.requestSubmit();
           }
         }}
-        className={gate ? "min-h-24 font-reading text-base pointer-fine:text-reading" : "min-h-40 font-reading text-base pointer-fine:text-reading"}
-        placeholder={gate ? (verdict === "cannot" ? "For example: 72 hours is too short; we can commit to 5 business days." : "For example: we hold SOC 2 Type II.") : "Answer in your own words. Plain notes are fine."}
+        className={gate || checks.length ? "min-h-24 font-reading text-base pointer-fine:text-reading" : "min-h-40 font-reading text-base pointer-fine:text-reading"}
+        placeholder={gate ? (verdict === "cannot" ? "For example: 72 hours is too short; we can commit to 5 business days." : "For example: we hold SOC 2 Type II.") : checks.length ? "You can write a short note." : "Answer in your own words. Plain notes are fine."}
       />
       {file?.gate ? (
         <>

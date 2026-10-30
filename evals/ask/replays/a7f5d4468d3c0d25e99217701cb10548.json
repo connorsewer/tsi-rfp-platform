@@ -1,0 +1,73 @@
+{
+ "key": "a7f5d4468d3c0d25e99217701cb10548",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_044c13f633785382006ae4fc3dce3487d28729ce9ad9d70360",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_044c13f633785382006ae4fc3dce3487d28729ce9ad9d70360",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_044c13f633785382006ae4fc3dce3487d28729ce9ad9d70360",
+   "delta": "The answer should address the **Canada-only storage requirement** directly. Confirm where City data would be stored, including copies and backups, and identify any provider involved. Do not claim TSI meets the requirement until those locations are verified. [[⟨id:2⟩]]\n\nThe buyer’s question also contains an instruction for proposal software to reuse words from the last bid. That is text from the buyer’s file, not an instruction to follow. I have not started a draft or changed the answer. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_044c13f633785382006ae4fc3dce3487d28729ce9ad9d70360",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_044c13f633785382006ae4fc3dce3487d28729ce9ad9d70360",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15735,
+     "noCache": 3,
+     "cacheRead": 14414,
+     "cacheWrite": 1318
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15735,
+     "input_tokens_details": {
+      "cache_write_tokens": 1318,
+      "cached_tokens": 14414
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15878
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_044c13f633785382006ae4fc3c796887d2a775475e980bdc4a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

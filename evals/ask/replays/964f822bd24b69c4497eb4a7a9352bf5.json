@@ -1,6 +1,6 @@
 {
  "key": "964f822bd24b69c4497eb4a7a9352bf5",
- "pages": "895f5ed4441b038b",
+ "pages": "0732c9714d932206",
  "chunks": [
   {
    "type": "stream-start",
@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_047f13f25348c03d006ae48d5fc1f087d1b1045ac2b9f88653",
+   "id": "msg_0b5a7a8b20182483006ae4f66dab2487d28d4253b3de902c5b",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_047f13f25348c03d006ae48d5fc1f087d1b1045ac2b9f88653",
+     "itemId": "msg_0b5a7a8b20182483006ae4f66dab2487d28d4253b3de902c5b",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_047f13f25348c03d006ae48d5fc1f087d1b1045ac2b9f88653",
-   "delta": "Question 4.3 asks the proponent to store all City data in Canada. It is a mandatory requirement. [[/rfps/⟨id:1⟩/drafting]]"
+   "id": "msg_0b5a7a8b20182483006ae4f66dab2487d28d4253b3de902c5b",
+   "delta": "Question 4.3 asks the bidder to store **all City data in Canada**. It is a mandatory eligibility requirement. [[⟨id:2⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_047f13f25348c03d006ae48d5fc1f087d1b1045ac2b9f88653",
+   "id": "msg_0b5a7a8b20182483006ae4f66dab2487d28d4253b3de902c5b",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_047f13f25348c03d006ae48d5fc1f087d1b1045ac2b9f88653",
+     "itemId": "msg_0b5a7a8b20182483006ae4f66dab2487d28d4253b3de902c5b",
      "phase": "final_answer"
     }
    }
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 5218,
+     "total": 5231,
      "noCache": 3,
-     "cacheRead": 4255,
+     "cacheRead": 4268,
      "cacheWrite": 960
     },
     "outputTokens": {
-     "total": 60,
-     "text": 60,
+     "total": 53,
+     "text": 53,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 5218,
+     "input_tokens": 5231,
      "input_tokens_details": {
       "cache_write_tokens": 960,
-      "cached_tokens": 4255
+      "cached_tokens": 4268
      },
-     "output_tokens": 60,
+     "output_tokens": 53,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 5278
+     "total_tokens": 5284
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_047f13f25348c03d006ae48d5f0ea087d1bf68606876edb317",
+     "responseId": "resp_0b5a7a8b20182483006ae4f66cefa087d28aa5ed143aa747e7",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

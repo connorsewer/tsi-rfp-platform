@@ -1,0 +1,98 @@
+{
+ "key": "d9fbd3adf70346466490109ae9bd20dd",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_PyireLmxw7DwIWzFmJRcMOBq",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_PyireLmxw7DwIWzFmJRcMOBq",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:3⟩\",\"note\":\"In section 1, make the answer say Transworld Systems instead of TSI. Keep the rest of the answer and its supported claims unchanged.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_PyireLmxw7DwIWzFmJRcMOBq"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_PyireLmxw7DwIWzFmJRcMOBq",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:3⟩\",\"note\":\"In section 1, make the answer say Transworld Systems instead of TSI. Keep the rest of the answer and its supported claims unchanged.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0dd4afa7bb420105006ae4fe0e430487d282c3f5fa10399d28"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_9ksQJfkcS4qz7xKUzxMMiAoF",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_9ksQJfkcS4qz7xKUzxMMiAoF",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:4⟩\",\"note\":\"In section 1, make the answer say Transworld Systems instead of TSI. Keep the rest of the answer and its supported claims unchanged.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_9ksQJfkcS4qz7xKUzxMMiAoF"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_9ksQJfkcS4qz7xKUzxMMiAoF",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:4⟩\",\"note\":\"In section 1, make the answer say Transworld Systems instead of TSI. Keep the rest of the answer and its supported claims unchanged.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0dd4afa7bb420105006ae4fe0e431c87d2bcad965463ac8d0c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22949,
+     "noCache": 3,
+     "cacheRead": 22630,
+     "cacheWrite": 316
+    },
+    "outputTokens": {
+     "total": 218,
+     "text": 218,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22949,
+     "input_tokens_details": {
+      "cache_write_tokens": 316,
+      "cached_tokens": 22630
+     },
+     "output_tokens": 218,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23167
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dd4afa7bb420105006ae4fe0b834887d293da1816153ae810",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

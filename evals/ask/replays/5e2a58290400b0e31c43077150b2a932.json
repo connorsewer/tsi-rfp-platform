@@ -1,0 +1,99 @@
+{
+ "key": "5e2a58290400b0e31c43077150b2a932",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06e38b613fb3b9b9006ae500e281a087d28204e01ea472e8e2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06e38b613fb3b9b9006ae500e281a087d28204e01ea472e8e2",
+     "reasoningEncryptedContent": "gAAAAABq5QDi_wJ5EUq3p28J1mAodPTo_GIIH2crAOgnmlXs1IAILLvc-GN77KWiLdWWCFPrP_M5jxvtFNn_JzAUrsjDaMcr1n8F4inx36rh0yIrT6npJR_Qn4-9CEAsSt3_nDrpMd59t03qac8wPP9kUcAuTZPoic5f9uQQU3RcfC0liVSVzy7d-8_ntS5z5vUulAms-SICC5kObgLx5WFEKIHlMAopIXkxonJNCT5HzipeIW68F46hM1-zaDcpvzLa_Dh_SrtymZvRW7zdocuwlzNIW056Uwzur0Hn8_TlFJ2JILcjfHgXPY_x1_G-KWb7HhIvKE3AmLZmLGFop1hHad7XiJp501XlXVgS-FHoISGOBgWQGBw9FM53A6o73qi06sefdeulw4e9fVZ0MdyARJqUtKzvRL-zHlJkrGxUnsgYygWjju2hfOPS_GKz1-oCexw5K7A3wPNOxFCPAr-hkx6XuhmH_4Tc628xvkZOr96ZhOn7CuCzrQ-ui1Ck6SPWT2uBMYZbOqpC0UEV8HuqfxOf51VKuipCtv4DgM944KGj1Ak3DKWEf-BOMbXI8VS-ueeDtm3tHbV4LJQfGznRePcUQ5io7Ui13ubA-lWDhH9E0ewZot8dY5PIMxI_EOk2s_J5dm89IdwScBm_EJNGnDHWsxSNxiBUo6Da44VfqK-ZuooBXhXL99uDTnU6TZHal8cXfMhn0OHZje7pkRrRH5eNXSqdLI0zYfhueJ8X1YvdMT_PcflqYTHnK71TCDxw4-wU2kWzitcD89d9lsxwAZY-BSBHubVR80wWsk76oQNBI5OVzYER7281VoGzi0UCn88Kg_jTZEDX_roiptjwB0or5wWQVdI_Es1S-mafI2fmdrtcWF4L1b5Bkx3VOQ_biJP1hngbBrY7FGImv7r0CJ6aAiruJEB7-RGdH5wakN0fk8K40mddClPjrZj44Dh-bcJf7wzT1wK29Yb1uNWUYkCdibGrenGZVe6AkZnfHfPetQlmnEM_NrwbJKi4H-X8TPgn9Umi47O165e4XVuHUNqTVYx-g0UJ_B-jvnJftr2zCrvJWaaJzP637UnMSEK3fMtuKGWgf5XkNjftWaEZSmT2nnQA8Po7PzU-GtL9xkOcteZUvl8N3boJIIhCxkolSgL2oG_gxqM2GgH_3D5DCTCRS8nHDcpgmPKz71viS_jtvCRsF1YBLZo0SUIn4VSb2nrih8Wf"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06e38b613fb3b9b9006ae500e281a087d28204e01ea472e8e2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06e38b613fb3b9b9006ae500e281a087d28204e01ea472e8e2",
+     "reasoningEncryptedContent": "gAAAAABq5QDiIxEmFw9IvdfTIN45PVEFGL52AkvaWFwYbIriMXE-Hv9JFVUDvjcuvjfOVM0AAy1eSBR3nIiY3RCHioHnGNDzynfqo3yNs3sMdnA8WOICyhJkJ-DKzV8kZLUDEGRze0X2Up0XFo50vBtMgi3VX6TT2Xz94zOpjqrXcpODJ8wkYzypPet9Iccp6XrBx-xt1DA5EaWy3Ok41IK96EIk4OIUtDMBjiB6Pfejkj_KYyHBgctqQGHyF19sMdN-b564NA4OlJpbv7Q3ziUp87Pu45V7HMOR8m7Kn1nr3GtPRVDGya28Gn6gSmHam-j51iHXuNYd3OWNkPvUbZpoz5iPNG0nRw7upRPYtlu4-ZJ0uBrFULJCuHUUqX45tyfZA2qhOejAN-E4QX5oRPwv-UoxJJlY9caXlEGVX91QBX8fdNKZXKuoAzyM2PnxMjabsEuUuB73_d0oF9E7sR7KZMwkd1yNy4w93TIhjZyxlFVymxPhRL-ueNrDtZsui_M1zl6lz3nGhGxXVx-zhkEBs4lfDQlc9BS_Yr9ON3EpESKxyPQsPPVvVV8aSFc72a1VAnlliaVVuJhUC2DC2j_-PDdJh-GqRUwNG-3gYP3-evJMk2vug_Do5ECN62XuIzRADs-59T971PEItqeDkE6X5VbQzIY3FcMlBQHe-W4GM9KI8oceBIq5ri4i3GP1LacEbasVCrAVrTUc8WS0cfme3x-oWTYFNwQjAoMt472vZ6lKW51D-cZEU5uC3JIoGidZbllHtDZGyFxGZ2JRfymS8leUW1sJb4ayjU4dInpi4H2LVzjmTaM13tNz4xyyrdfKa3k8qrrNxfHxTt6dy8OjsnvrTUtkr-THmi7qSy8Q-MflCS4hVs2tqblwQoLMzAWYRjcBqeM3FTJEQYmDKDyX6_28gKppyDXU4e3T4JqDNNlL5y-oVQ0dCbKK8doewtsK86mCKM6WrQDqGXOvY1jLkCJ3YIu8oqmPfPxn7fhidKSdaW9d2n2aiI6htr3pwwK1tIsECpsA0dMuN59UsPoeYnv9M1lD_r9XCXtTJb6ZWH04-ydcTGQVBglvD_35UR8Z36j3Mf8z7clTQ7iqKNHJ9ziL9zztUzPHgBImlwxbCoBcyUXxCzVhhfV90WdNIpu0BkbvahthpjX_Rq1uf-7T6OSgJ3PV6amt1oH5v2Xzeyl4Mah8kaJme7EEiwzaHlgZRZC6lvyey2QmZFyXUkOFz8wf6lMhXMJCFd_GqZg-HjLpM7kd9O6IKPABt4OwayQAVeB5GHkqBbKFTVCUvRMEXp8DvTxwnAFuAu-GgWfWJFeVRIQJNbd-cQtJv_nMQ7e30Zr2WzyzykSCU4TsMSvD0VpQsWwZ0Y20PqPr2k5dQBc--X4xYz5N8d8Ru2GLXfHcfnQC5SEXv7-yKjq0G8GoYsKNmBcan82dRBhjUf0xxnyA0jk8YStygWRvXswt-YSwiLaOqK5f475NVkjd64vI-NeVpucDKGthfX02GIepcx0QjlD35Os_595uq582hMng98NnRIR6"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_P0vYR4kPyIqrTvbMUyjvmO4O",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_P0vYR4kPyIqrTvbMUyjvmO4O",
+   "delta": "{\"words\":\"confirm tier and plan on Plan & assign\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_P0vYR4kPyIqrTvbMUyjvmO4O"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_P0vYR4kPyIqrTvbMUyjvmO4O",
+   "toolName": "app_help",
+   "input": "{\"words\":\"confirm tier and plan on Plan & assign\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06e38b613fb3b9b9006ae500e2af8887d2a27ab9681b2cb212"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9564,
+     "noCache": 3,
+     "cacheRead": 8800,
+     "cacheWrite": 761
+    },
+    "outputTokens": {
+     "total": 37,
+     "text": 27,
+     "reasoning": 10
+    },
+    "raw": {
+     "input_tokens": 9564,
+     "input_tokens_details": {
+      "cache_write_tokens": 761,
+      "cached_tokens": 8800
+     },
+     "output_tokens": 37,
+     "output_tokens_details": {
+      "reasoning_tokens": 10
+     },
+     "total_tokens": 9601
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06e38b613fb3b9b9006ae500e1755487d28da7d37d442df71f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
