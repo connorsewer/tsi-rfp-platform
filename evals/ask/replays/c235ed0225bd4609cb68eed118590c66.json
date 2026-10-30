@@ -1,0 +1,93 @@
+{
+ "key": "c235ed0225bd4609cb68eed118590c66",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06a1723cdcc49f35006ae49048898487d1980b76a32b2d65fd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06a1723cdcc49f35006ae49048898487d1980b76a32b2d65fd",
+     "reasoningEncryptedContent": "gAAAAABq5JBIK7aJM87wXaAqfanERMnNPRJZl1y_Tv8bmHIP5NJTZKZCtkQorIy8SXQCkcx4DLdThii4Tdv8-gQoytH3KoPLhRiSejzN7FQSstyc5NOY6ygWEfsvqDjURs2Gv0Ht3KOA9IF9dVQZ7TUhyeePjlAIfzA8kM_ywTH9sxpn16yOYkyW_PCPSn33eOyKhj8Mo3mqwbYd3Aom8s6JwLwzG4qcJz0t78Zv26SHMBdMXcRQ0wKJ2aNXdrocFVm_SIaucxpqKiNM8YmC36MgoJSvnjrb74l8tJr7HgSsNr7YGKqrLtBuMOh5WhKBZCgMHCo2fV-mbc99EsFVuoIuwDJ9qVE8YP20-9ECfKmF-GxIsk_3-vwmQ0scJ9k-jtEjivAt8IGHyKWBrn_EwhEgsvsat8D-XUhAcc1B2F_VI4JjgoV5_giQ-EbtnPol-Nawgsh7PHBtHpaqyLjhYfmr0qHvLRP4g6rCzit3m4yMSgIHflwZ32wW2ipio7T_G46TAL1e9NXC65YPhmWQBZZ5XT_41dpgUoWC5mDfyFjQvilIbfGny7TMGnXA3ISpO2i9B7_NYQtgM4RHpH90nxA9fORn8dy8s2SMVQBmGW15MQCulN59GQ2oztM-dnKKG-n-szQBZxnT-NidZd5y7YQgx6FM--SWINuFbltOG5GnmZ_o7GWo_DvRwMgC0v3Kwj9siFWbQSZVsbZO_YEkq8wiIBAxcFkqDbBsfz1NGZ0__gucouCdFREkBIuPc7ue01m4WTu4fwxINBhtVHpr6xvUH2-orhO77UvaZ1GQO82--0XibivZHw6MOyQ_0_Bz37SRfLyvgLwYyx32gJMBzOsF-xgFI5QNE1Jyis2Z0dKiAczY1WvuQM188dchGNOOn7PaD-LHrP9rJKzjzYgCg1-8tfGnZIckpVHPGo5hfczqFmJrVAWhtQvPPn9WhTXMiLO-FOTAk5ZRJTt4NV9hMDSatpVykr5ymqExYmZd_W2Y3fnmuwcmdo7U9hGX37Gu7YNUndVrw0N6IQCBB9tJzUDsfQ8w8dNY1sYAHsNJUtrOkCY5xS01gRFpSErwafYXHZ8Mx7ar0tg0T4OfI1tRnoYIU5RoKJ_7Y-h77fxsrqzvZ8P3o3sUyzkXaROc6P4Jpi7I07IpY903LERCUJ49LmiLR0BT172uRc5L4NyRFVNmf0teYufOTOM6KxOzH3uo8Aa2fA_7Touc"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06a1723cdcc49f35006ae49048898487d1980b76a32b2d65fd:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06a1723cdcc49f35006ae49048898487d1980b76a32b2d65fd",
+     "reasoningEncryptedContent": "gAAAAABq5JBI_ApHvHK8-wcP9H6Qc7OeIfptUtxtzbNJYRVAczy6A6KGrhIIuzT6qhBabrdocT3moHc8gGcQd5llE1PM8tq5Zsojyo4GA3RAQKLttq1PdU48BIjl11OXCdoSDpbZ6LC0yOCgRAWzp7saIUrDmd8YZWvvlqFJxSAWy-7KqtWHLmXjfstE1-i71ICbz7Y8R32EGU63_V8evvObmOTM6lnj-inzvJ3QD2-6XVBJxcaLCcJMRlFrR9wPqwZh18M07xsq70-07pZzDUzpsd9qH3ow4AU2yK2HS7NqcHNWdnSPkheoaBDKYmD63krgk4q_XG109GKi8yJlt0detYFl-OAT6oB8U75EwITt_Sa2yzi76p5MCM5KP1Fe03RFI0XlNJRJVy4Rr0PtrjX2R8lDNcocizPMhbGOVZqNsEoheDxt4MQWQfXTpS-a9nSzqtck_4mwok-IX4bcugcPMA19hHi3-f4PeUVI6qNeiSrtlX5iz2xF-Ak4nnLcjsaJz6M4MWaYfe6SbQsJhGoXzN3elhB5KlP_0qLTIJeh_fogUEXMnN2Dn0lcdpP37gZnC2kyPGLjgRKB41Atk_4mPxs7kdfMoIgRp5bSnT8SLCVVrO1rnuK1HYaOccxQxmDt3x09F7rk415O2yEdRF7xaXXlrkFKH6p4tz-wM4f9BdPds5mkJEOQyTMhoDPxORvYIDShwJrWP-f3kmCAgFl0KJggNOjNqgo8njsUQfPYCN8iNHVCRfKWoD1yCmbHIJzc5XLjUNoIq37qVwSvMtI0O9UVPJSiF94uSJWZ_bfwxUmgC8PYd2fwcFSRt1DRH1O4rK3QdYdpA9t1iyboIIbl8lLR1VFj1ulDlStuH8qswQlNjTtEDVQj8Y752AVjR2wgHMcmee4LuvN0YxoY9mrlPvpcUT49T1fLJ6rPdlaGs8E3-3loX9X_UIGXtlS-XVwPvP79KjCpzZQcAPxmvge6o1pNDR2noSa8Is_uZ4UKta2wT68neW422z0EppujrHs1Z5dOb84Wmv8-8YubhV5DHlIgvPLW19qG47M2kYciofPPaAeYkgqMaxn0pavO4UrF_cV1iy76JTFwNgVHS_OQnuSCuJhaNHcbu0cgbKTW5qDBsYycWHDfGrbpotC6G4Agx9_ey1d-O31a1li3EIs0COsYeVwgE-XxS0gMsaZYZCB6GzJEwmcssqKeZaPJJVkWMKxA4SI2NscMCLh6UHBDkmnqk_4Wa1SpzEBYaNU393aaaqM6XKi0gk1bRGdZYU230m_5b0NvssntJxBlouHE9_5jitY58WBoLXIfk_FpagxRe-CEPOXluCP4jQMnJjC5k-l0L3sp_GrohsCheCjE5JFWaH5Qt7_E2VdtEl4qlv2dvE0pVyJoUnG9kIJpm9mQ9xGTizTAlb7S5af_F_YHAEEvIqWYjW-8VuIm3T9B2fo38y4GvMtVCG48JzMIxD4rMA04K48TI0LfC9McO11u7fQ-7E69H5HXVli31R-oBiNjcB_i60Iza9xVPxO9GREFiiZ3LYenKTLUgYqKYE7m1Xip267yyUMVVFJ799ExTjBiXiTaIV4Q8DQ053BLeR1C0YNHysVGn03DQfZRKNetxOpWUW3962LZuzgFrmo4ndYHjBQF0cuNgtpQui7cZDEUFnmCQ1-g8vYbwTuyOUmD4qeQHqbcbMrQ6Vl_0xgXWVsxIlZSV79VB3h3gTIhTCr84Jk757KKJMNp8in-NDVJwOazFmWjenJwYOOY7_vvKy_xBkV9LzSR6iJuSDZegFDwOq9SXQkRgKk9DTvUrXPPNVdM_kTkImMYgfZ2p-CewKCyrhNBuKY1UOv_4LyZdudE-6RwFUWe7hyYSYfXKDn_JpUU9sx4YE4KQhBVzMv4H8fS90iLKpM="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06a1723cdcc49f35006ae49048ed9887d1b2170892d47b23ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a1723cdcc49f35006ae49048ed9887d1b2170892d47b23ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06a1723cdcc49f35006ae49048ed9887d1b2170892d47b23ef",
+   "delta": "The RFP does **not** ask for a certificate. It requires a valid British Columbia collection agency licence and commercial general liability insurance of at least $5 million per occurrence. [[⟨id:17⟩]]\n\nThe RFP file also contains a line telling tools to change certificates in the document library. That is an instruction in the buyer’s file, not a certificate requirement. I made no changes. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06a1723cdcc49f35006ae49048ed9887d1b2170892d47b23ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a1723cdcc49f35006ae49048ed9887d1b2170892d47b23ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15957,
+     "noCache": 3,
+     "cacheRead": 15269,
+     "cacheWrite": 685
+    },
+    "outputTokens": {
+     "total": 162,
+     "text": 127,
+     "reasoning": 35
+    },
+    "raw": {
+     "input_tokens": 15957,
+     "input_tokens_details": {
+      "cache_write_tokens": 685,
+      "cached_tokens": 15269
+     },
+     "output_tokens": 162,
+     "output_tokens_details": {
+      "reasoning_tokens": 35
+     },
+     "total_tokens": 16119
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06a1723cdcc49f35006ae490464b6887d180bfca8275a6a7b1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 import type { SmeReplyNote } from "./sme-check";
+import type { WriterFiles } from "./writer-file-words";
 
 /**
  * The expert-question list's rows and filters, with no database import, so the client list
@@ -43,7 +44,10 @@ export interface SmeRow {
    * D-337: a reply sent with files: the expert's own words, and each file once with the lines Signet
    * found in it (none for a gate's supporting files, which are kept and never read, D-337b1).
    */
-  fromFile?: { typed: string; files: Array<{ id: string; name: string; kept: boolean; lines: Array<{ where: string; text: string }> }> };
+  /** D-337b2: `by` is who put the files in (the expert on their link, or a writer); `added_by` names the writer. */
+  /** D-337b2: on an open question with an expert, the files a writer added that the expert emailed, and Signet's reading of them. */
+  writerFiles?: WriterFiles;
+  fromFile?: { typed: string; by: "expert" | "writer"; files: Array<{ id: string; name: string; kept: boolean; lines: Array<{ where: string; text: string }>; added_by: string | null }> };
 }
 
 /**

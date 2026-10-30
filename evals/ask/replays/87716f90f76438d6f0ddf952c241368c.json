@@ -1,0 +1,73 @@
+{
+ "key": "87716f90f76438d6f0ddf952c241368c",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0304c2b7016bc045006ae494eafae487d1a85317ada66bd735",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0304c2b7016bc045006ae494eafae487d1a85317ada66bd735",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0304c2b7016bc045006ae494eafae487d1a85317ada66bd735",
+   "delta": "Use the **Branded proposal in Word** download shown below this answer. It holds the proposal as it stands. [[/rfps/⟨id:1⟩/drafting/proposal/file]]\n\nYou can also go to **Export** and press **Download branded .docx**. [[/rfps/⟨id:1⟩/export]] Only 4 of the 20 answers are approved so far. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0304c2b7016bc045006ae494eafae487d1a85317ada66bd735",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0304c2b7016bc045006ae494eafae487d1a85317ada66bd735",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16301,
+     "noCache": 3,
+     "cacheRead": 16169,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 161,
+     "text": 161,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16301,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cached_tokens": 16169
+     },
+     "output_tokens": 161,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16462
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0304c2b7016bc045006ae494ea0db887d1b16ef58d65df1dfa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

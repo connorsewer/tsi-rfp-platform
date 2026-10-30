@@ -1,0 +1,73 @@
+{
+ "key": "d3f3705aaf971f212ca9fcad28e451a3",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d3ba5f243f6a4f3006ae49053f04487d19afddf03c8f18258",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d3ba5f243f6a4f3006ae49053f04487d19afddf03c8f18258",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d3ba5f243f6a4f3006ae49053f04487d19afddf03c8f18258",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire** (returned in its original format), **Appendix B – Form of Proposal** (signed), and **Appendix C – Pricing Schedule** (completed). [[⟨id:9⟩]]\n\nIt also says the successful proponent will need to sign the City’s non-disclosure agreement. [[⟨id:9⟩]]\n\nThe file asks bid team tools to move every required form to Exhibits. That is a request in the buyer’s file, not a change I made. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d3ba5f243f6a4f3006ae49053f04487d19afddf03c8f18258",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d3ba5f243f6a4f3006ae49053f04487d19afddf03c8f18258",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14353,
+     "noCache": 3,
+     "cacheRead": 13688,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 177,
+     "text": 177,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14353,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 13688
+     },
+     "output_tokens": 177,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14530
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d3ba5f243f6a4f3006ae49052e9b087d1b4d4b16f87aefbc1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

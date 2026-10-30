@@ -1,0 +1,73 @@
+{
+ "key": "6769873d9d8f4c884ac29e321e933594",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02556079fcdc960e006ae49458b56087d18602145bb9ff0a64",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02556079fcdc960e006ae49458b56087d18602145bb9ff0a64",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02556079fcdc960e006ae49458b56087d18602145bb9ff0a64",
+   "delta": "Press the card to add both attached files to this RFP’s Files and checks, with the note “Addendum 2.” The app will then start checking their file types. Nothing has been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02556079fcdc960e006ae49458b56087d18602145bb9ff0a64",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02556079fcdc960e006ae49458b56087d18602145bb9ff0a64",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10333,
+     "noCache": 3,
+     "cacheRead": 10055,
+     "cacheWrite": 275
+    },
+    "outputTokens": {
+     "total": 46,
+     "text": 46,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10333,
+     "input_tokens_details": {
+      "cache_write_tokens": 275,
+      "cached_tokens": 10055
+     },
+     "output_tokens": 46,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10379
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02556079fcdc960e006ae494579d6087d1aead5e3c0fefeec9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

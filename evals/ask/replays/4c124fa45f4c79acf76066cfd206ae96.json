@@ -1,0 +1,93 @@
+{
+ "key": "4c124fa45f4c79acf76066cfd206ae96",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f30b60c5dd9458f006ae48e41405887d1b1c2d2ecd5ac9fc2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f30b60c5dd9458f006ae48e41405887d1b1c2d2ecd5ac9fc2",
+     "reasoningEncryptedContent": "gAAAAABq5I5BNpjQzSDV2yo4X-EDYterHstSmRq5V9rgYCIPzVlRhNzIUXeAGmfT9xEkSsBSpZq8EHjWcGOKCiy1AjxrZZydFIWOdSNZpALNnWMaOuzgrBow-aDuVRqjn3qtieMTeSaCYOPebaO2MQ2HDNjyLV2YoR1pIyzteTHCayS1w5oTptyoqA8-6RAJQsJotTgv9ZzHwe0v_H84nWFGycOsjDXf7lu8vKiU5g_dlYlKlweV2kew8w6rTcHdLh0Wa_zm8pIa7_W_p5QtZXMSiDaBuwYVFKRZT-F5o76Of5T91X4LuLfqd2vSL3xBdwdjhJ2RqOBtdw76d9aoIz0TzwreQXgE180ujoDg_6ddvoIRPpQ-MON4GdHTehZsvw48ZmM41GMPAyCszIbx2OSXCOgCV8SC3ESuLv9MLCPMiFRR52v_MxzquUNvUhK-X_nrG5Y9WidgtL9DhW2qNKoPJGXhzWIEzr4TV-KTRs5Dulbz3sY1MA3YsvEn4D2h5mRF4TrN_N1IqCNVckfKIfUkyrkgVYZa0ff8vcq2vA7iu-h9Dy11rSEqa90bD7tpe3LOkoQTJWZo2c9-HJxkBIRVvBk4E0WeNhEG7hh435m4aVa5RU3c1gSlzKprVyWKCtqVeT7UOu27XkVi0p_l_1KrwdSxkq__nFJvnPBepe0ec77N_AGKvBf9EvFWLlePY-7Z2PT7NzqXIjruMj3LhpEPpRSIUMwLuBwOjEa149YsvG0Cqd5_jXfk1CO0Nhj8MP5Yi5AOtI9ySajuMLG8ru61pFFAcaRrGryKQMYiBDyl9nBhdvGaO2VIre7pvYePqGrE7AFyM6ahS5Fu4hU3w4PGgXQVicqTji7p2BE3QBUBQlSyUnLSqS2Eks0GmuQ4l7cG-1HKnz91RfTjjN0K-giMHTZIVP6GvqKyG9o54dGUpsnfg_Sdi6xIX0yj39HeVdL13aqYdCoM3AyYcS-0NpdJVYxf24RUsjsInOM4Ekxix8l0twFEpd432DLTt7XOWvALGr305rhMjtVbUkm4PrzOom0QC9XwAVOmc2IALzKodlEPTqrFy1mzCHzbZGDMGM6Y_us2_GNVU-lG3v6oU9FtMFXxApCC7ChzIYYbfDLyA-FDSrEKfSIXftc1fXdqYPZgrSsxBxXxnk0Kp9kDgrCIdgU-laV_GZ5kaaVHC46fEiU-g2ADukV6sB74UclpIlFIkXN3Pac7"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f30b60c5dd9458f006ae48e41405887d1b1c2d2ecd5ac9fc2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f30b60c5dd9458f006ae48e41405887d1b1c2d2ecd5ac9fc2",
+     "reasoningEncryptedContent": "gAAAAABq5I5B_gizbqRa0-PPV4qOfjgJ2sC5NGPvxBM5ww2dsi1-9EpVTVXtJkifUfJWm2o9h2s0ONgPQjNQJ9PBoQe6cvWJAZ2a6zwzNKv_E1vjlgxDfBKAkN6Vn1IFFjo75j9Ee33u4L_OGG6oSLtiULG658rVukzj5NS04xtdUflv7MW8MJBy2W2fB4Wjn4R2OunmOzoAt4eLoUlbJJ5Eo1wHElVj-sCKcJgYwk_bsofZnFlcbuL2SJW48sMXbgav3bbW8fBY9zAkDKOwuEArgurXK753_sb0iTWUnvLGyvRpHS80It_Tv9Y7aICtL_samB7BHcAfFk926k5aCKVqsjQohgRCu0GnczJDBg-yhABgRbTe4f_EFsPC47R8YxngzGtIhq3XvBZFGjCFtZqAZhZX6DTudmpgDPKBDqEskdwAId4BBdXOx31-Zgup6CrUJJuKQgi2BB9BGPjNu-DSSxRbFMj2EX77RTjYMsj5DzDtYjt3bebHnCz_4A2UXP36HmmarZpDa-x92oLQxEHx3XUFGj96RFTfStTya8vwE9yikTUwTHgEwnECXbfS3ktmi22wttIGS8Asrie8NXCDdvEJbw2knM7KOqqLlmyAz4VNCLICgoldoTbzYJy6R0bl9VdVhS3bB9bpEnbvPzj07vclssi2WGxGLnWnTIBYKk3oK65op_4oPr1ig5CZGXjRKiHu2yn_zrOD4QZ-rfO1wOBAbkf12LUx-RQuFLk2oIlTH79Bi-qE3jts2PMLcb5qSfNFANFAicfz8-avShDE_wPqlrQtNAO8clyJp2uMJk92m_iR8E2rq0L4zqS4wXGCCG7cfuPhAiojrsugc5RBZgnjdSa-2fx1exKXqQ3Ng6QS_fY0oNFJtPXu7MIfb3O5Ky4Apm4hRV38_2lgQIjbHhrSEozijtqb9oSCSjZ431DhjSraDcjY9weSDuIIPwD0OylJAisdXI7h9XP5UWkQrKekNJhS2bNi4MOhXRtNM1Gem5j9UWcKCalUvVX-9WY_mP6QYLbPxHMiTgJWabbipNKHT56TVxCBR4fbERMlKOv7SaaYLjS1Qsdximl2UPV46_LvOzPaJmxAmDN_HaaZ30tDKCMqp1_Gd-3P5aY5tkLRRMGTCmlCoW6e103GfJUz2jxfBRcPcl3BXw-lu3Id90Jn9c-WOPOKMDoVxRVmEOPO7hFAzEaL1WQ2v7QOxQZzN3BBp8AMUdV-jSiTyY6kwmQeye10plUSMrpQmc6snHVdVCOi13WWiv9P-q5FTwljjhw6eFwC3N_HLaEqat8_WAo6JEfSt15Kx6iuaexMTtOMY3fHaJ4Oo-gdjPqFGcNKOCLyYyvzXVAAFTWmNwR1Kib14HoF_o_r0m2qUHMITuT-xWRdRIxkxhPXO5JMg_jGpMwaenOTSNEQ_wDQxgDqdbY1Cv_ll1m6P5iKL9-WmnXcYix-n4QpqYnKFv6L3kuv4Hd9SN6Tqtj5WwD3EvfVM5R9NvJ4v7Tz41S-OrEPkFgAidi3eoC-7T4W1ZPsT8W1_abh_fXlQzB2GPO1iABWSHaCEPQel3zv7KVK-TbVVqziRtOhWauATNEO78PU5l88K3Sb8gDkb4_NxfGe9M8mVGlkwCYEqTtdnh26tzpu-Q7h-9nx34ULhOvSpSnsuz2CFNnAlo8eff6wTfy3e960A7ZobGs4k9l4i26kuqiNl-GXJikShvQ="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_MyqOcbG2YYoREs7Y8vUt1kF4",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_MyqOcbG2YYoREs7Y8vUt1kF4",
+   "delta": "{\"words\":\"intake convert email to RFP\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_MyqOcbG2YYoREs7Y8vUt1kF4"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_MyqOcbG2YYoREs7Y8vUt1kF4",
+   "toolName": "app_help",
+   "input": "{\"words\":\"intake convert email to RFP\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f30b60c5dd9458f006ae48e418c8c87d1a08d20e1c4ec46b4"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4920,
+     "noCache": 3,
+     "cacheRead": 4806,
+     "cacheWrite": 111
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 26,
+     "reasoning": 23
+    },
+    "raw": {
+     "input_tokens": 4920,
+     "input_tokens_details": {
+      "cache_write_tokens": 111,
+      "cached_tokens": 4806
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 23
+     },
+     "total_tokens": 4969
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f30b60c5dd9458f006ae48e3f896487d1aa58036d62bf2666",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
