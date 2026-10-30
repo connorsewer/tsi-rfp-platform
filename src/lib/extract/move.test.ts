@@ -124,13 +124,13 @@ describe("moveRequirements", () => {
 });
 
 describe("moving rows to the top of the list (D-349)", () => {
-  it("puts rows before the first row, in the order they read, renumbering no other row, and Undo puts them back", () => {
+  it("puts rows before the first row, in the order they read, with no number below #1, and Undo puts them back", () => {
     const s = setup();
-    const before = new Map(inDocumentOrder(s.db, s.rfp_id).map((r) => [r.requirement_id, r.ordinal] as const));
     const r = moveRequirements(s.db, { rfp_id: s.rfp_id, requirement_ids: ids(s.trainingQ, s.introQ), under: TOP_OF_LIST, actor_id: "nikki.parker" });
     expect(r).toMatchObject({ ok: true, message: "2 rows moved to the top of the list." });
     expect(order(s.db, s.rfp_id)).toEqual(["A", "C", "5.0", "1", "Describe the agency's experience.", "2", "Describe the standard collection process.", "10.0", "1.0", "2.0", "3.0"]);
-    for (const row of inDocumentOrder(s.db, s.rfp_id)) if (![s.trainingQ.requirement_id, s.introQ.requirement_id].includes(row.requirement_id)) expect(row.ordinal).toBe(before.get(row.requirement_id));
+    // The moved rows take 0 and 1; the rows after them move down only as far as they must.
+    expect(inDocumentOrder(s.db, s.rfp_id).map((r) => r.ordinal)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     const e = s.db.select().from(workflow_events).get()!;
     expect(e.metadata).toMatchObject({ under: TOP_OF_LIST, moved: ids(s.introQ, s.trainingQ), levels: [] });
     expect(unmoveRequirements(s.db, nikki, { rfp_id: s.rfp_id, batch: r.batch! }).ok).toBe(true);

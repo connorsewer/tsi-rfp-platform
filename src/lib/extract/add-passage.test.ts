@@ -41,6 +41,8 @@ describe("adding a passage left off the list as a row (D-349)", () => {
     const r = addPassageRow(s.db, { rfp_id: s.rfp_id, passage_id: "p0", actor_id: JOANA });
     expect(r).toMatchObject({ ok: true, message: "Added as a row: State of Minnesota" });
     expect(order(s)).toEqual(["State of Minnesota", "Describe your approach.", "Describe your staffing."]);
+    // The file's first row moves down a place, so no number goes below #1.
+    expect(inDocumentOrder(s.db, s.rfp_id).map((r) => r.ordinal)).toEqual([0, 1, 2]);
     const added = s.db.select().from(requirements).where(eq(requirements.requirement_id, r.requirement_id!)).get()!;
     expect(added).toMatchObject({ kind: "boilerplate", mandatory_level: "informational", status: "confirmed", passage_ids: ["p0"] });
     expect(added.source_reference_ids).toHaveLength(1);
@@ -66,6 +68,7 @@ describe("adding a passage left off the list as a row (D-349)", () => {
     const e = s.db.select().from(workflow_events).get() as WorkflowEventRow;
     expect(reverserOf(e)!(s.db, e, { principal: joana, undoes_turn: r.batch! })).toEqual({ ok: true });
     expect(order(s)).toEqual(["Describe your approach.", "Describe your staffing."]);
+    expect(inDocumentOrder(s.db, s.rfp_id).map((r) => r.ordinal)).toEqual([0, 1]);
     expect(fileReads(s.db, s.rfp_id)[0].furniture.map((p) => p.passage_id)).toEqual(["p0", "p1", "p2"]);
   });
 
@@ -73,10 +76,10 @@ describe("adding a passage left off the list as a row (D-349)", () => {
     const s = setup();
     const add = (passage_id: string, actor_id = JOANA) => addPassageRow(s.db, { rfp_id: s.rfp_id, passage_id, actor_id }).message;
     expect(add("p9")).toBe("That passage is gone. Read the file again, or reload the page.");
-    expect(add("p3")).toBe("That passage is not on the list of page numbers or headers. Reload the page.");
+    expect(add("p3")).toBe("That passage is no longer in the note about page numbers or headers. Reload the page.");
     expect(add("p0", "")).toBe("Adding a row needs a named person.");
     addPassageRow(s.db, { rfp_id: s.rfp_id, passage_id: "p0", actor_id: JOANA });
-    expect(add("p0")).toBe("A row already holds that passage.");
+    expect(add("p0")).toBe("A row already has that passage.");
     expect(s.db.select().from(requirements).all()).toHaveLength(3);
   });
 });

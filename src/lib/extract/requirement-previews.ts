@@ -95,7 +95,7 @@ export function addPassagePreview(db: Db, i: { rfp_id: string; passage_id: strin
   const ids = db.select({ id: requirements.requirement_id, o: requirements.ordinal }).from(requirements).where(eq(requirements.rfp_id, i.rfp_id)).all();
   const page = plan.passage.page ? ` from page ${plan.passage.page}` : "";
   return {
-    says: `Add ${quoted(clipAtWord(plan.text, 120))}${page} as a boilerplate row, ${above ? `under ${named(above)}` : "where it reads in the file"}.`,
+    says: `Add ${quoted(clipAtWord(plan.text, 120))}${page} as a boilerplate row, ${above ? `after ${named(above)}` : "where it reads in the file"}.`,
     shows: { text: plan.text, label: plan.passage.label ?? null, kind: kindWords("boilerplate", null) },
     versions: { [`requirements:${i.rfp_id}`]: digest(ids.sort((a, b) => a.id.localeCompare(b.id)).map((r) => `${r.id}:${r.o}`)) },
     from: "buyer_file",

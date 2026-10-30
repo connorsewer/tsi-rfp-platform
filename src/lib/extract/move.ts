@@ -10,6 +10,7 @@ import { txDb } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/export/paths";
 import { clipAtWord } from "@/lib/text/clip";
 import type { EditResult } from "./edit";
+import { TOP_OF_LIST } from "./top-of-list";
 import { HEADING_LEVELS, headingPaths, headingWords, isHeading, levelOf, REMOVED_STATUS } from "./outline";
 
 /**
@@ -26,15 +27,15 @@ import { HEADING_LEVELS, headingPaths, headingWords, isHeading, levelOf, REMOVED
  * One `requirement.moved` event holds every ordinal and level it changed; Undo puts them back.
  *
  * D-349: the top of the list is a place to move to as well (Joana, State of Minnesota: the cover page
- * lines she added had to read before #1). The rows take the ordinals just before the first row's, so
- * no other row is renumbered, and headings among them keep their levels.
+ * lines she added had to read before #1). The rows take the first ordinals and the other rows move
+ * down only as far as they must, so no ordinal goes below 0 and "#N" reads the same on every page.
+ * Headings among them keep their levels.
  */
 
 /** How many rows one move takes; the page picks at most a screenful's worth more than this. */
 export const MOVE_MOST = 300;
 
-/** D-349: the `under` a move takes to put the rows at the top of the list, before every heading. */
-export const TOP_OF_LIST = "top";
+export { TOP_OF_LIST };
 
 type Requirement = typeof requirements.$inferSelect;
 type Row = Requirement & { rowid: number };
@@ -141,9 +142,17 @@ function planTop(all: Row[], live: Row[], ids: string[]): string | MovePlan {
   const rest = all.filter((r) => !picked.has(r.requirement_id));
   const already = live.slice(0, moved.length).every((r) => picked.has(r.requirement_id));
   if (already || !rest.length) return `${moved.length === 1 ? `${named(moved[0])} is` : "They are"} already at the top of the list.`;
-  // Just before the first other row, removed rows too, so every other row keeps its ordinal and "#N".
-  const first = Math.min(...rest.map((r) => r.ordinal));
-  const ordinals: Change[] = moved.flatMap((r, k) => (r.ordinal === first - moved.length + k ? [] : [[r.requirement_id, r.ordinal, first - moved.length + k] as Change]));
+  // The moved rows first, from the lowest ordinal there is (0 on a list nobody moved before); each other row keeps its own while it still reads after the one before.
+  const start = Math.min(...all.map((r) => r.ordinal));
+  const ordinals: Change[] = [];
+  let prev: { ordinal: number; rowid: number } | null = null;
+  for (const r of [...all.filter((r) => picked.has(r.requirement_id)), ...rest]) {
+    // A row that would share the place before it moves down too, so no row picks up a letter ("#9a").
+    const keeps: boolean = !picked.has(r.requirement_id) && !!prev && r.ordinal > prev.ordinal;
+    const ordinal: number = keeps ? r.ordinal : prev ? prev.ordinal + 1 : start;
+    if (ordinal !== r.ordinal) ordinals.push([r.requirement_id, r.ordinal, ordinal]);
+    prev = { ordinal, rowid: r.rowid };
+  }
   return { under: null, moved, ordinals, levels: [] };
 }
 

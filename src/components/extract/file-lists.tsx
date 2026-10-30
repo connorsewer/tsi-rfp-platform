@@ -240,7 +240,8 @@ function AddAsRow({ id, add }: { id: string; add: (passage_id: string) => Promis
         variant="link"
         size="xs"
         pending={pending}
-        className="h-auto px-0 align-baseline"
+        // On touch it takes its own 44 px line under the passage (HIT_Y); with a mouse it sits in the line.
+        className="h-auto px-0 align-baseline pointer-coarse:flex pointer-coarse:min-h-11"
         onClick={() =>
           start(async () => {
             setError(null);
