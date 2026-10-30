@@ -277,13 +277,13 @@ export function ExpertPageLink({ db, page, token, entry, doc = null, locked = nu
  * D-341. The same page, read inside Signet by a writer or super admin with no link: every item shows its
  * own state and nothing can be answered. It works for every expert, whether their link opens or not.
  */
-export function ExpertPagePreview({ db, person_id, base, entry, doc, locked }: { db: Db; person_id: string; base: string; entry: string | null; doc: string | null; locked: string }) {
+export function ExpertPagePreview({ db, person_id, base, entry, doc, locked, hidden }: { db: Db; person_id: string; base: string; entry: string | null; doc: string | null; locked: string; hidden: (rfp_id: string) => boolean }) {
   if (doc) {
     const found = db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, doc)).get();
-    const view = found && found.person_id === person_id ? documentPage(db, { rfp_id: found.rfp_id, person_id }, "", doc) : null;
+    const view = found && found.person_id === person_id && !hidden(found.rfp_id) ? documentPage(db, { rfp_id: found.rfp_id, person_id }, "", doc) : null;
     if (view) return <DocumentView token="" base={base} page={view} locked preview />;
   }
-  const sections = pageSections(db, { person_id }, "", new Date(), { base });
+  const sections = pageSections(db, { person_id }, "", new Date(), { base }).filter((s) => !hidden(s.rfp_id));
   return <ExpertPageList db={db} person_id={person_id} token="" base={base} sections={sections} entry={entry} worksUntil={null} locked={locked} preview />;
 }
 

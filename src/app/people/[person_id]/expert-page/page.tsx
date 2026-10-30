@@ -4,6 +4,7 @@ import { LINK_ALONE } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { shownMe } from "@/lib/shell/me";
+import { hiddenRfp } from "@/lib/shell/missing";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { cn } from "@/lib/utils";
 import { ExpertPagePreview } from "../../../r/[token]/expert-link-view";
@@ -24,7 +25,8 @@ export default async function ExpertPageView({ params, searchParams }: PageProps
   const db = getDb();
   const person = db.select({ id: people.person_id, name: people.name }).from(people).where(eq(people.person_id, person_id)).get();
   if (!person) notFound();
-  if ((await shownMe()).role === "viewer") {
+  const me = await shownMe();
+  if (me.role === "viewer") {
     return (
       <Frame kind="Expert page">
         <Notice title="Your role cannot see expert pages.">Ask a writer or a super admin if you need to see what an expert was sent.</Notice>
@@ -45,6 +47,8 @@ export default async function ExpertPageView({ params, searchParams }: PageProps
         base={base}
         entry={typeof entry === "string" ? entry : null}
         doc={typeof doc === "string" ? doc : null}
+        // D-132: a practice RFP shows only to the person working it, here as on its own pages.
+        hidden={(rfp_id) => hiddenRfp(db, rfp_id, me.actorId)}
         locked={`${person.name} answers on their expert link. Their answers show here as soon as they send them.`}
       />
     </>
