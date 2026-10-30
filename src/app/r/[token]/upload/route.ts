@@ -19,7 +19,8 @@ export async function POST(request: Request, ctx: RouteContext<"/r/[token]/uploa
   const scope = fileScope(db, token, rfp);
   if ("ok" in scope || !scope.questions.length) return json({ ok: false, message: "This link cannot take a file now. Ask the person who sent it." }, 404);
   const length = Number(request.headers.get("content-length") ?? "");
-  if (!Number.isFinite(length) || length > REQUEST_LIMITS.reviewUploadBytes) return json({ ok: false, message: refusalWords("too_large", "TSI") }, 413);
+  // A chunked body has no length; refuse it rather than buffer an uncapped body on a public link.
+  if (!(length > 0) || length > REQUEST_LIMITS.reviewUploadBytes) return json({ ok: false, message: refusalWords("too_large", "TSI") }, 413);
   let form: FormData;
   try {
     form = await request.formData();
