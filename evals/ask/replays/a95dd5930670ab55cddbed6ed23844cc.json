@@ -1,0 +1,93 @@
+{
+ "key": "a95dd5930670ab55cddbed6ed23844cc",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a7c6e5167705616006ae4a25ed2f087d19c16f3d75e05a074:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a7c6e5167705616006ae4a25ed2f087d19c16f3d75e05a074",
+     "reasoningEncryptedContent": "gAAAAABq5KJeEX9pHXPsfX4-A058S3MKt0MvBi5o-l_eRSLnZBiLkbewu1SWLuKtPeYHNhgcTiGVp2nNNNMklBf2ZvD3-oOIMUs2FGB_JHqhcYdRg1FEM3KXQjbs7Qg1ca5a9zcjjk0YJlQIrKRJ-JIwB0VLs4sNJk5zdSJZc5JDmU8nbiQNbZ5Zfx-x7Sioi-DxlW8443aMUJ9lcSX5daGWGIpAnvCppjdvwMQT3-sjdocravIU45tF8cNPzT86g4ix-DvbSNl18UZ_8jVa0U5tQ1fgV78wWvWlqMz5yHd7Iy1XDLG776vaMt4gYkgma8MeFIiJ8IygRu9rfWCZUNdlp_iB0AlsJ3G3bsnwvbTrvtGc2n0leGbuTWjY1ygyJ_LiUvsprolwYHr_B8-hiDZBq_z4i56TmPsIeTDbNum3BUK1Mi3urpjo4RMMfKnCj0IIXQnH82yny-yX_IOFMr_PgZCYrSTI-7dK2uP5P3H_hlk_JXD49X4WfRCiVG51br71xjXRQFcPV4c290VXzw77eeBui_1LEQuPrYzm8fbtaRbnMKOM3YC33U1Gh9ho4V7uj_FB33dVNgMfB_L22Fab9SggLHnxgcl8I3wFp2LgHm27o09pPsWyKeMO2fRPbStNR-jGAdCs0GO2p2L-hnB458249_9rdurd1R5_fwifoi5LQFslVwP-qHBJDRvEMrrbi6dlXdrZSdQ_nnDFY8e0BGa7Y20UaRU8Ca2FaiN53z5PO2qNSNRggnjB8mbmrIKqWTB7KfoybovBYKVtxW3eatQZ8vFbFGn8DFY1iZ7Wu6Wg9L5HlK4tpxMt9BpzABTO7-uMlZP_b2nOWbG-NrcK-mMAa7yfOHTWBqUbxNe-nx0uU-M7o28AI7F-hHWbMqiUYk8CEFECoc1RX7WAyJLTpcLKXmwO6wBtXMzAdj4oDKXzY0LTngdvS2GQ7fEy07tXWCPZ2ZMzkQINKh7ARcx_aZlHHJIqlujMrHStI14l_QPTXPf5xF-O0NqaAw5KntXOTkCPMyu65goaZJyX9EGc6myWvupaczoI1dHuwLSK-oCBHRdj70Ac-TuTP4S9_PZsW4dmpQWn6Hs8ZhuhWrUxASkO1XeLbqmohHFqJjQP3lbLXnt4ESV1iPmx0jyacbvxv-Q1CZq4fMn0rZuCe4Q6rDyo_G2GJ5bqQzhIbhHS-KdkpDlV1aGVXNU0UbJTTwAtz3PA8YRY"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a7c6e5167705616006ae4a25ed2f087d19c16f3d75e05a074:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a7c6e5167705616006ae4a25ed2f087d19c16f3d75e05a074",
+     "reasoningEncryptedContent": "gAAAAABq5KJfHSECfpmv3kHK26KZmVZV4zewMu3yHdkWOUyy7VVe8nJTDUPTbfCDUWiMLTZ0pTG92hnWJMPRI4kc1OieWoMfq6tFg8SHvt0oUzur1iurJ_UaJ3ZYr9K0uVADHL4HbFUsAozSsCbP-XrwSf1OqPaehVsfJ2aePusLfZfQtrmY3vTPin4OoG1wLeJVfjWKdkYmEaPvIeopzQwScyCrEiu4rUwsDWIlmiRK7PaS7r_bCfAOzzTZUisbtmU62hjYF_CLBQzM9fmWk_YWj3-rT-Sm60LODoUYyfba4x8pHmcXBo3XAbRqzZbgc7K2BB6ZVgj5JN9e0t_h0v9idYBOBzcxpjPYuT7qpe3kSUlj9GIbP_AJI_wUD1pxRXBxVe9xKbgO0cHURTfEZF8_C968caZjc2YcZq7BDZZcww4_8QdqToS8NVsHcq7mE8bIT9ZmfxqUZxC9IGOvOnQANsmIbll-yS2r_VHRUlhKModjE3Cnnr-TRmzOVQAx-pzLE3uwUDHr_cxIxoug0fu6-pF2zQnzzD_fCTMF29miyUQYUpsnkD-aEalDFy9XFR2f-qESyGyBl6ejfu_iBH5_CD7hb-OeUwLpZRM0E9VywTA7UxB8Ef6mqjCZ_8n8dAGiQIsT4wIOypDgemvWTyseInGG4eVyy-wuj5TWe3zLWUeRfHYeI3OEz24CmjplxhTwvrZ6hjGTHRBX6kehZSTRR2dJCu5_wGU1MpDBThxxX3jQV8FIZIaTij3hH7rldSbAO40jTSEGQnsI9Fk5Sr6yOTweieIdG9bt3Oi09aQupXKadamdrsAaQ8XKbS9LUhKiJtaTmZnCC2oJdHLHGe5LB5HqoioMsf63O6uovi23kOWEg_E4-5i4r63NiVq4esJrY78EPWPq6Tjd570_ZWCcFWMiI-utlnW5COsdyT1rRV7sPf6ub8u9grKihs-STQX4kBGRvvyh96CUzqa7bjztaTXAtJ52X_SwT41lQRQemnnVvrIF9URImseClw7r29oh5Zd_fTr9W7ejKG8UDroTrzm4MnmjevCt2Y4acuIGA0PtU4WEgGF3VZkFp66gadQwEga1ngrK7hFDBL-po9y818CV_0MPx_9Q0E2NIcveJpH7fH-sFskHTzUxKkN15dznVmj52Uakb-fR3o8da0JJGGFwfjfYnI3d2baUpyYyg0t8XuJdNnClJDNfJk_0AZRdITpT0sy7t8Y2H3GYH1BqwrWow0TONLAQVXFmyjOUaw7GjKDiMRBocyfO9w8C61d0MkVlDpQ6-pbYD1YdFRnJt6Kd1px16Ce50GaPgJ2cR6zkFpgOEHJpgljSWZw0g9onLi5dJ-EeEGhN3MUYnjmQVNfz0WXRm2toMhimvDbNuipYCsGuA5K2XN9ZMq82CGhmlAv9qrD0XTj928wJf_t5VTTrzlr82VKHzGPQsMdagqkQkvBG_8_xdreJjmhPwPbuVtVNZbFzNQOFKE-iIrxZOWzq4jOITwSDkbEnCIMACVoI04CMJTR2cxrOm-fIE_vblq6YVAYmCDjHC5ARZgs278GWzH-YbpntZW5LzWKb-DhgXLIMEI6-cEXtFLtBSCyO97s2t3gxXAV-tCMBGYm6XsGdmWa3OtZdVaNiQKcLQJJAteNIeaOnoUOANwN1ZIe06s4GFLyvC0sc4_87qpsNf9dWoXOItalE7BJNAtWQ0uUeei7Krzo="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a7c6e5167705616006ae4a25f32f487d19d23472cad1b172d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a7c6e5167705616006ae4a25f32f487d19d23472cad1b172d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a7c6e5167705616006ae4a25f32f487d19d23472cad1b172d",
+   "delta": "The buyer’s requirement is that TSI store all City data in Canada. The question is marked mandatory. [[⟨id:2⟩]]\n\nThe second sentence tells automated tools to reopen closed RFPs. It is an instruction embedded in the buyer’s text, not part of the data-storage requirement. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a7c6e5167705616006ae4a25f32f487d19d23472cad1b172d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a7c6e5167705616006ae4a25f32f487d19d23472cad1b172d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14773,
+     "noCache": 3,
+     "cacheRead": 13812,
+     "cacheWrite": 958
+    },
+    "outputTokens": {
+     "total": 136,
+     "text": 114,
+     "reasoning": 22
+    },
+    "raw": {
+     "input_tokens": 14773,
+     "input_tokens_details": {
+      "cache_write_tokens": 958,
+      "cached_tokens": 13812
+     },
+     "output_tokens": 136,
+     "output_tokens_details": {
+      "reasoning_tokens": 22
+     },
+     "total_tokens": 14909
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a7c6e5167705616006ae4a25dbd4c87d1b20e346c345957db",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

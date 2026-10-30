@@ -210,9 +210,15 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
   await dialog.getByRole("button", { name: "Make it a gate" }).click();
   await expect(record).toBeVisible();
 
-  // Back as it was: no gate on the row.
-  await page.getByRole("button", { name: "Remove as a gate" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Remove as a gate" }).click();
+  // Back as it was: no gate on the row. The pane redraws with "Made a gate by …" first; on CI's runner the sticky
+  // bar and that line were still over Remove as a gate when a pointer press came, so it is pressed from the keyboard.
+  await expect(page.locator("p", { hasText: /^Made a gate by / })).toBeVisible();
+  const remove = page.getByRole("button", { name: "Remove as a gate" });
+  await remove.focus();
+  await page.keyboard.press("Enter");
+  const confirm = page.getByRole("alertdialog");
+  await confirm.getByRole("button", { name: "Remove as a gate" }).click();
+  await expect(confirm).toBeHidden();
   await expect(page.getByRole("button", { name: "Make a gate", exact: true })).toBeVisible();
 });
 

@@ -16,6 +16,7 @@ import { NONE_MARKED, requirementFiles } from "./sources";
 import { recordEvent } from "@/lib/domain/events";
 import { withoutReversed } from "@/lib/actions/reverse";
 import { lessonsFor } from "./learned";
+import { staysFurniture } from "./page-furniture";
 import { count } from "@/lib/format/count";
 
 /**
@@ -221,10 +222,12 @@ export async function decomposeRequirements(
     // further down the file still resolves.
     const order = candidates.map(shortId);
     const starts = rowStarts(order, classes);
+    // D-347: furniture the passage's own words don't bear out becomes a row, as boilerplate.
+    const offList = new Set([...staysFurniture(candidates, (p) => classes.get(shortId(p))?.kind === "furniture")].map(shortId));
     const groups = new Map<string, string[]>();
     for (const id of order) {
       const s = starts.get(id);
-      if (s && (classes.get(s)!.kind !== "furniture" || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
+      if (s && (!offList.has(s) || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
     }
     const rowOf = new Map<string, string>();
     // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
