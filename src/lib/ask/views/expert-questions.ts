@@ -38,6 +38,24 @@ function openQuestion(r: SmeRow, now: Date, live: boolean, name: (id: string | n
       r.answer && r.status !== "pending_dispatch_approval" && r.status !== "withdrawn"
         ? { text: outside("expert_reply", r.answer.text), at: r.answer.at, by: name(r.answer.by), jev: r.answer.note?.text ?? null }
         : null,
+    // D-337b2: files the expert emailed that a writer added, not yet recorded with this question. Their lines are
+    // Signet's reading, never the expert's words; sme_answer_record takes the ids, on a card a person presses.
+    files: r.writerFiles?.files.length ? expertFiles(r.writerFiles, name) : null,
+  };
+}
+
+function expertFiles(w: NonNullable<SmeRow["writerFiles"]>, name: (id: string | null) => string | null) {
+  return {
+    kept_not_read: w.gate,
+    reading: w.status === "reading",
+    files: w.files.map((f) => ({ expert_file_read_id: f.id, name: outside("ask_file", f.name), state: f.status, added_by: name(f.added_by), why_not_read: f.failure })),
+    signets_reading: w.gate
+      ? null
+      : {
+          note: `Signet's reading of the files. These lines are not ${w.expert.name}'s words, and nothing is recorded until a person records an answer.`,
+          found: w.lines.length > 0,
+          lines: w.lines.map((l) => ({ text: outside("expert_reply", l.text), page: l.page, file: outside("ask_file", l.file_name) })),
+        },
   };
 }
 
