@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
-import { addFileOnLink, fileScope } from "@/lib/review/expert-file-link";
+import { addFileOnLink, fileScope, gateFileScope } from "@/lib/review/expert-file-link";
 import { EXPERT_FILE_MAX_BYTES, refusalWords } from "@/lib/review/expert-files";
 import { REQUEST_LIMITS } from "@/lib/shell/request-guard";
 
@@ -14,9 +14,12 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(request: Request, ctx: RouteContext<"/r/[token]/upload">) {
   const { token } = await ctx.params;
-  const rfp = new URL(request.url).searchParams.get("rfp");
+  const url = new URL(request.url);
+  const rfp = url.searchParams.get("rfp");
+  // D-337b1: `?for=gate` is a supporting file sent with a gate verdict, kept and never read.
+  const gate = url.searchParams.get("for") === "gate";
   const db = getDb();
-  const scope = fileScope(db, token, rfp);
+  const scope = gate ? gateFileScope(db, token) : fileScope(db, token, rfp);
   if ("ok" in scope || !scope.questions.length) return json({ ok: false, message: "This link cannot take a file now. Ask the person who sent it." }, 404);
   const length = Number(request.headers.get("content-length") ?? "");
   // A chunked body has no length; refuse it rather than buffer an uncapped body on a public link.
@@ -31,9 +34,9 @@ export async function POST(request: Request, ctx: RouteContext<"/r/[token]/uploa
   const file = form.get("file");
   if (files.length !== 1 || !(file instanceof File) || !file.size) return json({ ok: false, message: "Choose one file." }, 400);
   if (file.size > EXPERT_FILE_MAX_BYTES) return json({ ok: false, message: refusalWords("too_large", "TSI") }, 413);
-  const r = addFileOnLink(db, gateway, { token, rfp_id: rfp, file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()) });
+  const r = addFileOnLink(db, gateway, { token, rfp_id: rfp, file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), gate });
   if (!r.ok) return json(r, 400);
-  return json({ ok: true, message: "Signet is reading your file.", id: r.row.expert_file_read_id }, 200);
+  return json({ ok: true, message: gate ? "Saved, not read by Signet." : "Signet is reading your file.", id: r.row.expert_file_read_id }, 200);
 }
 
 const json = (body: unknown, status: number) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });

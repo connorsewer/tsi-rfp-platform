@@ -18,7 +18,7 @@ import { encode } from "@/components/tsi/governance-map";
 import { stripMarkers, stripMarkersKeepLines } from "@/components/write/citations";
 import { ReviewLinkForm } from "@/components/review-link/review-form";
 import { ExpertAnswerForm, type AnswerFile } from "@/components/review-link/expert-answer-form";
-import { fileReading, fileScope } from "@/lib/review/expert-file-link";
+import { fileReading, fileScope, gateFileScope } from "@/lib/review/expert-file-link";
 import type { Db } from "@/lib/domain/db";
 import { plainText } from "@/lib/text/rich";
 import {
@@ -39,6 +39,7 @@ import { Frame, Notice, firstName, isPast } from "./frame";
 import {
   recordExpertAnswerAction,
   sendFileAction,
+  sendGateFilesAction,
   recordReviewAction,
   replyOnLinkAction,
 } from "./actions";
@@ -625,9 +626,16 @@ function ExpertQuestion({
   );
 }
 
-/** D-337: the file parts of a question's reply, when this link can take a file (open, not a gate, RFP not moot). */
+/**
+ * D-337: the file parts of a question's reply, when this link can take files (open, RFP not moot).
+ * D-337b1: on a gate they are supporting files, kept and never read, sent with the verdict.
+ */
 function answerFile(db: Db, token: string, file: string | null): AnswerFile | undefined {
+  const ids = file ? file.split(",") : [];
+  const upload = `/r/${encodeURIComponent(token)}/upload`;
+  const gate = gateFileScope(db, token);
+  if (!("ok" in gate)) return { gate: true, reading: ids.length ? fileReading(db, gate, ids) : null, upload: `${upload}?for=gate`, send: sendGateFilesAction.bind(null, token) };
   const scope = fileScope(db, token);
   if ("ok" in scope || !scope.questions.length) return undefined;
-  return { reading: file ? fileReading(db, scope, file) : null, upload: `/r/${encodeURIComponent(token)}/upload`, send: sendFileAction.bind(null, token, null) };
+  return { reading: ids.length ? fileReading(db, scope, ids) : null, upload, send: sendFileAction.bind(null, token, null) };
 }

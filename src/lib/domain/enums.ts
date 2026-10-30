@@ -399,8 +399,8 @@ export const SME_VERDICT = ["meets", "cannot"] as const;
 
 /** D-337: who put a file in for Signet to read against expert questions: the expert on their link, or a writer with a file the expert emailed. */
 export const EXPERT_FILE_VIA = ["expert_link", "writer"] as const;
-/** D-337: a reading of an expert's file. A failed one names why in `failure`. */
-export const EXPERT_FILE_READ_STATUS = ["reading", "read", "failed"] as const;
+/** D-337: a reading of an expert's file. A failed one names why in `failure`. D-337b1: `kept` is a file sent with a gate verdict, kept and never read. */
+export const EXPERT_FILE_READ_STATUS = ["reading", "read", "failed", "kept"] as const;
 /** D-337: why a reading failed, each said to the person as a sentence with a next act. */
 export const EXPERT_FILE_FAILURE = ["no_text", "timed_out", "model_failed"] as const;
 

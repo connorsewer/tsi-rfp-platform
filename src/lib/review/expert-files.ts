@@ -14,6 +14,7 @@ import { extractDocxText } from "@/lib/ingest/text/docx";
 import { extractXlsxText } from "@/lib/ingest/text/xlsx";
 import { extractPlainText } from "@/lib/ingest/text/plain";
 import type { ExtractedChunk } from "@/lib/ingest/text/types";
+import { lineWhere } from "./file-reply";
 
 /**
  * D-337. An expert sends a file instead of an answer (a policy, a scorecard). Signet reads it against
@@ -29,6 +30,8 @@ export type ExpertFileFailure = (typeof EXPERT_FILE_FAILURE)[number];
 
 export const EXPERT_FILE_MAX_MB = 15;
 export const EXPERT_FILE_MAX_BYTES = EXPERT_FILE_MAX_MB * 1024 * 1024;
+/** D-337b1: files one reply may carry, read or kept. */
+export const EXPERT_FILES_PER_REPLY = 5;
 /** Files one expert link may have read in a day; each reading is a model call charged to the person who asked. */
 export const EXPERT_FILE_DAILY = 10;
 /** What a reading may hand the model of a file, in characters. A longer file is read from its start. */
@@ -112,6 +115,8 @@ export function addExpertFile(
     buffer: Buffer;
     via: (typeof EXPERT_FILE_VIA)[number];
     uploaded_by: string;
+    /** D-337b1: a supporting file sent with a gate verdict, kept and never read. */
+    keep?: boolean;
     writer?: string;
     now?: Date;
     root?: string;
@@ -145,6 +150,7 @@ export function addExpertFile(
         uploaded_via: input.via,
         uploaded_by: input.uploaded_by,
         uploaded_at: now.toISOString(),
+        status: input.keep ? "kept" : "reading",
       })
       .returning()
       .get();
@@ -156,7 +162,7 @@ export function addExpertFile(
       actor_id: input.uploaded_by,
       related_object_type: "expert_file_read",
       related_object_id: id,
-      new_state: "reading",
+      new_state: row.status,
       metadata: { uploaded_via: input.via, bytes: input.buffer.length, type: ext.slice(1), sme_person_id: input.sme_person_id },
     });
     return { ok: true as const, row };
@@ -240,6 +246,10 @@ export function heldToFile(
 
 function finish(db: Db, row: ExpertFileRow, set: Partial<ExpertFileRow>, metadata: Record<string, unknown>): ExpertFileRow {
   return db.transaction((tx) => {
+    // Sent while Signet read: what the person typed stays beside each question when the reading lands.
+    const now = set.results ? tx.select({ results: expert_file_reads.results }).from(expert_file_reads).where(eq(expert_file_reads.expert_file_read_id, row.expert_file_read_id)).get() : undefined;
+    const typed = new Map((now?.results ?? []).flatMap((r) => (r.typed !== undefined ? [[r.sme_question_id, r.typed] as const] : [])));
+    if (set.results && typed.size) set = { ...set, results: set.results.map((r) => (typed.has(r.sme_question_id) ? { ...r, typed: typed.get(r.sme_question_id) } : r)) };
     const done = tx.update(expert_file_reads).set(set).where(eq(expert_file_reads.expert_file_read_id, row.expert_file_read_id)).returning().get();
     recordEvent(tx, {
       correlation_id: `expert-file-${row.expert_file_read_id}`,
@@ -308,30 +318,45 @@ export async function readExpertFile(
   }
 }
 
+const nameList = (names: readonly string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+
 /**
- * What a send records for one question: the person's own line, then the file's own lines that
- * Signet found for it, then the file's name. Never Signet's answer. Null when there is nothing to
- * record for this question (no line typed, and the file has nothing for it once read).
+ * What a send records for one question: the person's own line, then the lines Signet found for it
+ * in each file (naming the file when there are several), then the files' names. Never Signet's
+ * answer. Null when there is nothing to record for this question (no line typed, and every file
+ * has nothing for it once read). A file still being read, failed or kept goes with the reply anyway.
  */
-export function replyFromFile(row: Pick<ExpertFileRow, "file_name" | "status" | "results">, sme_question_id: string, typed: string): string | null {
+export function replyFromFiles(rows: ReadonlyArray<Pick<ExpertFileRow, "file_name" | "status" | "results">>, sme_question_id: string, typed: string): string | null {
+  if (!rows.length) return null;
   const own = typed.trim();
-  const found = row.status === "read" ? row.results?.find((r) => r.sme_question_id === sme_question_id && r.answered) : undefined;
-  const lines = (found?.quotes ?? []).map((q) => `${q.page ? `From page ${q.page}` : "From the file"}: "${q.text}"`);
-  const unread = row.status === "reading" || row.status === "failed";
+  const many = rows.length > 1;
+  const lines = rows.flatMap((row) => {
+    const found = row.status === "read" ? row.results?.find((r) => r.sme_question_id === sme_question_id && r.answered) : undefined;
+    return (found?.quotes ?? []).map((q) => `${lineWhere(q.page, many ? row.file_name : null)}: "${q.text}"`);
+  });
+  const unread = rows.some((r) => r.status !== "read");
   if (!own && !lines.length && !unread) return null;
-  return [own, ...lines, `Sent the file ${row.file_name}.`].filter(Boolean).join("\n\n");
+  const names = rows.map((r) => r.file_name);
+  return [own, ...lines, many ? `Sent the files ${nameList(names)}.` : `Sent the file ${names[0]}.`].filter(Boolean).join("\n\n");
 }
+
+/** One file's reply (D-337). */
+export const replyFromFile = (row: Pick<ExpertFileRow, "file_name" | "status" | "results">, sme_question_id: string, typed: string) => replyFromFiles([row], sme_question_id, typed);
 
 /**
  * Marks a file as sent: the expert sent it as their reply, or a writer recorded it. Sent before
  * Signet finished reading, the questions it went with are kept as unread rows, so the writer's
  * page still finds the file; a reading that finishes later puts its own rows in their place.
  */
-export function markFileSent(db: Db, expert_file_read_id: string, sent_for: readonly string[], now: Date = new Date()) {
+export function markFileSent(db: Db, expert_file_read_id: string, sent_for: readonly string[], now: Date = new Date(), typed: Readonly<Record<string, string>> = {}) {
   const row = db.select().from(expert_file_reads).where(eq(expert_file_reads.expert_file_read_id, expert_file_read_id)).get();
   if (!row) return;
   const known = new Set((row.results ?? []).map((r) => r.sme_question_id));
-  const results = [...(row.results ?? []), ...sent_for.filter((id) => !known.has(id)).map((id) => ({ sme_question_id: id, answered: false, answer: null, quotes: [] }))];
+  const sent = new Set(sent_for);
+  // D-337b1: what the person typed is kept as typed beside each question it went with, so pages read it from here.
+  const results = [...(row.results ?? []), ...sent_for.filter((id) => !known.has(id)).map((id) => ({ sme_question_id: id, answered: false, answer: null, quotes: [] }))].map((r) =>
+    sent.has(r.sme_question_id) ? { ...r, typed: (typed[r.sme_question_id] ?? "").trim() } : r,
+  );
   db.update(expert_file_reads).set({ sent_at: now.toISOString(), results }).where(eq(expert_file_reads.expert_file_read_id, expert_file_read_id)).run();
 }
 
