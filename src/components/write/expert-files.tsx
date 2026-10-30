@@ -168,7 +168,7 @@ function Reading({ files, many, onUse }: { files: WriterFiles; many: boolean; on
         {files.status === "reading"
           ? `Signet is reading ${many ? "the files" : "the file"}. This takes up to 1 minute.`
           : files.status === "failed"
-            ? `Signet could not read ${these}. Download ${many ? "them to read them" : "it to read it"} yourself, or paste what ${files.expert.first} said.`
+            ? "Nothing was read."
             : files.lines.length
               ? "Found"
               : `Not found in ${these}.`}
