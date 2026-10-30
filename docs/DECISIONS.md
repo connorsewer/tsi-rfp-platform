@@ -310,6 +310,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-349 | 2026-10-30 | Add as a row on passages left off as page numbers or headers; Top of the list in Move under | here | Follows D-347, amends D-313 |
 | D-338 | 2026-10-30 | Experts check short statements with Yes, No or Change; Signet makes them from the draft before the question is sent | here | Follows D-336, D-337 |
 | D-350 | 2026-10-30 | Joined rows keep the file's lines, bullets and numbers, and every passage | here | Amends D-282 |
+| D-351 | 2026-10-30 | List numbers a PDF draws as small pictures are read, so a heading keeps its number | here | Follows D-195, D-305 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -2211,3 +2212,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** No new act. `requirement_join` and `requirement_join_next` give the new words; the preview sentence shows them on one line.
 - Rows joined before this keep their words. Undo of the join and joining again gives the new layout.
 - `src/lib/extract/{edit.ts,requirement-undo.ts,requirement-previews.ts,join.test.ts}`, `src/components/extract/requirements-view.tsx`.
+
+## D-351 · 2026-10-30 · List numbers a PDF draws as small pictures are read, so a heading keeps its number
+- **Why.** Joana, State of Minnesota (30 Oct): "Some numbers in the beginning of the headings weren't captured." In that PDF the "1." "2." "3." in front of the Phase headings, and about 100 numbers like them on 21 of its 48 pages, are small pictures, not text. The text reader saw nothing there, so the headings had no number. Connor chose to build the fix on 30 Oct.
+- **Now.** The PDF reader notes each small upright picture (36 points a side at most). One with no text over it, no taller than the line, and the first text of a line just to its right is read as a number: the scanned-page engine reads that box alone, enlarged, as one word (`src/lib/ingest/passages/marker-pictures.ts`, `ocr-child.mjs` regions). A number is kept only when the engine is 80 or more sure and it reads as a number with its mark ("2.", "B)") or a dotted number ("4.1"); a dotted number must also follow the number kept before it in the outline, since the engine can read "5.1.1" as "51.1" and be sure of it. A kept number goes in as a run of the line it numbers, with that line's font and weight, so the cutter joins it as the line's marker and the passage gets its label, as a number drawn as its own text object does.
+- **When.** Only with `SCAN_READ` on, like scanned pages, and in the same background job. A file with such pictures is not whole until they are read (`marks_pending` on the scan report), so the RFP's first read waits for them; the job's line says "Read N numbers drawn as pictures". The numbers read are kept beside the scanned pages' cache (`<file>.marks.json`), so reading the file again does not run the engine again. No AI model, no new table or enum.
+- RFPs already read keep their rows. Reading a file again gives its headings the numbers, which rewrites its rows like any read again; for a live RFP that waits for a person's go.
+- **Ask.** No change: Ask reads rows and their labels.
+- `src/lib/ingest/passages/{marker-pictures.ts,marker-pictures.test.ts,pdf.ts,pdf-runs-worker.mjs,ocr.ts,ocr-child.mjs,ocr-job.ts,store.ts,scan-detect.ts,types.ts}`.

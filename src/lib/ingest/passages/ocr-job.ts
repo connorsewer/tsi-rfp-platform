@@ -50,8 +50,10 @@ const fileName = (db: Db, id: string): string => {
 /** Queues the read of a file's pending scanned pages. Nothing when there are none, the feature is off, or one is already queued. */
 export function queueScanRead(db: Db, coverage: FileCoverage, ctx: { rfp_id: string; package_item_id: string; correlation_id: string }) {
   const n = coverage.scans.pending.length;
-  if (!scanReadOn() || !n || live(db, ctx.package_item_id)) return null;
-  return enqueue(db, { kind: OCR_KIND, rfp_id: ctx.rfp_id, correlation_id: ctx.correlation_id, progress_message: `Reading ${count(n, "scanned page")}`, payload: { package_item_id: ctx.package_item_id } });
+  const marks = coverage.scans.marks_pending?.length ?? 0;
+  if (!scanReadOn() || !(n || marks) || live(db, ctx.package_item_id)) return null;
+  const progress_message = n ? `Reading ${count(n, "scanned page")}` : `Reading the numbers drawn as pictures on ${count(marks, "page")}`;
+  return enqueue(db, { kind: OCR_KIND, rfp_id: ctx.rfp_id, correlation_id: ctx.correlation_id, progress_message, payload: { package_item_id: ctx.package_item_id } });
 }
 
 /** A page's words as the page text Ask and search read: one line to a printed line. */
@@ -80,7 +82,9 @@ export function writeScanChunks(db: Db, package_item_id: string, pages: number[]
 /** The job's closing line: how many pages were read, how sure, and what wasn't read. */
 export function readLine(cov: FileCoverage): string {
   const s = cov.scans;
-  const parts = [`Read ${count(s.picture.length, "scanned page")}${s.confidence != null ? ` (${bandLine(s.confidence)})` : ""}`];
+  const parts = s.picture.length || !s.marks?.length ? [`Read ${count(s.picture.length, "scanned page")}${s.confidence != null ? ` (${bandLine(s.confidence)})` : ""}`] : [];
+  // D-351: list numbers drawn as pictures on text pages.
+  if (s.marks?.length) parts.push(`${parts.length ? "read" : "Read"} ${count(s.marks_read ?? 0, "number")} drawn as pictures`);
   if (s.not_read.length) parts.push(`${count(s.not_read.length, "page")} could not be read`);
   return `${parts.join("; ")}.`;
 }

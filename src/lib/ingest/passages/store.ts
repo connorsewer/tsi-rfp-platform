@@ -61,7 +61,7 @@ function passageId(package_item_id: string, reader: string, text: string, nth: n
 
 export function coverageOf(row: typeof document_reads.$inferSelect, scans: ScanReport = emptyScans()): FileCoverage {
   const complete =
-    row.status === "read" && !row.capped && row.passage_chars === row.source_chars && (row.page_count == null || row.pages_read === row.page_count) && scans.pending.length === 0;
+    row.status === "read" && !row.capped && row.passage_chars === row.source_chars && (row.page_count == null || row.pages_read === row.page_count) && scans.pending.length === 0 && !scans.marks_pending?.length;
   return {
     package_item_id: row.package_item_id,
     status: row.status,
@@ -164,7 +164,7 @@ export async function readPassages(db: Db, package_item_id: string, opts: { read
 
   // Scanned pages ride on an event, so no table changes: written when this read found scans or the last one did.
   const found = row.status === "read" ? scans : undefined;
-  if (found && (found.picture.length || found.layer.length || found.pending.length || found.not_read.length || scansOf(db, [package_item_id]).has(package_item_id))) {
+  if (found && (found.picture.length || found.layer.length || found.pending.length || found.not_read.length || found.marks?.length || found.marks_pending?.length || scansOf(db, [package_item_id]).has(package_item_id))) {
     recordEvent(db, {
       correlation_id: `scan-read-${randomUUID()}`,
       rfp_id: item.rfp_id,

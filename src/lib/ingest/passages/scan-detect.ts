@@ -14,6 +14,8 @@ export interface PageSignals {
   /** Pictures drawn on the page, and the share of the page they cover (0 to 1, summed). */
   images: number;
   image_cover: number;
+  /** D-351: each small upright picture's box in user space ([x0, y0, x1, y1]), at most 36 points a side. */
+  pictures?: Array<[number, number, number, number]>;
 }
 
 export const SCAN_RULES = {
