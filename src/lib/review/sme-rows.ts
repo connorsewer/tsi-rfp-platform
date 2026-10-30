@@ -1,5 +1,5 @@
 import type { SmeReplyNote } from "./sme-check";
-import type { WriterFiles } from "./writer-files";
+import type { WriterFiles } from "./writer-file-words";
 
 /**
  * The expert-question list's rows and filters, with no database import, so the client list
