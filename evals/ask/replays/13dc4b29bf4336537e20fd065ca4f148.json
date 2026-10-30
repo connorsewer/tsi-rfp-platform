@@ -1,0 +1,98 @@
+{
+ "key": "13dc4b29bf4336537e20fd065ca4f148",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_3dh7XlrRATWKpZw9GdErIhw4",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_3dh7XlrRATWKpZw9GdErIhw4",
+   "delta": "{\"query\":\"data retention\",\"rfp_id\":\"⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_3dh7XlrRATWKpZw9GdErIhw4"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_3dh7XlrRATWKpZw9GdErIhw4",
+   "toolName": "app_search",
+   "input": "{\"query\":\"data retention\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_02fec658843e1113006ae4930fbbb887d19b937bbf93af5bf0"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Mz0cvjf8YKWJf4DlVm2fluEU",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Mz0cvjf8YKWJf4DlVm2fluEU",
+   "delta": "{\"words\":\"find RFP questions in Requirements\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Mz0cvjf8YKWJf4DlVm2fluEU"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Mz0cvjf8YKWJf4DlVm2fluEU",
+   "toolName": "app_help",
+   "input": "{\"words\":\"find RFP questions in Requirements\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_02fec658843e1113006ae4930fbbcc87d1938a2d8c27ea2db4"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5113,
+     "noCache": 3,
+     "cacheRead": 4255,
+     "cacheWrite": 855
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5113,
+     "input_tokens_details": {
+      "cache_write_tokens": 855,
+      "cached_tokens": 4255
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5198
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02fec658843e1113006ae4930e868887d1b06efe4d5b0a0764",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

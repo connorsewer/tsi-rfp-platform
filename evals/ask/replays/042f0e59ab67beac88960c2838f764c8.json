@@ -1,0 +1,73 @@
+{
+ "key": "042f0e59ab67beac88960c2838f764c8",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fd7369ecf497194006ae495947bbc87d1862313b2afef38dd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd7369ecf497194006ae495947bbc87d1862313b2afef38dd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fd7369ecf497194006ae495947bbc87d1862313b2afef38dd",
+   "delta": "Press the card to send the **SOC 2 Type II report** entry to Xena Patel for review. It has not been sent yet. [[⟨id:16⟩]][[⟨id:21⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fd7369ecf497194006ae495947bbc87d1862313b2afef38dd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd7369ecf497194006ae495947bbc87d1862313b2afef38dd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11139,
+     "noCache": 3,
+     "cacheRead": 10920,
+     "cacheWrite": 216
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11139,
+     "input_tokens_details": {
+      "cache_write_tokens": 216,
+      "cached_tokens": 10920
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11218
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fd7369ecf497194006ae49593837487d19089b9670bbaa845",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
