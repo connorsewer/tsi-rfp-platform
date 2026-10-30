@@ -131,7 +131,7 @@ describe("assignQuestionOwners", () => {
     const { db, rfp, rbac, instruction, neil } = seed();
     const one = { kind: "questions" as const, requirement_ids: [rbac.requirement_id] };
     expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: neil.person_id, actor_id: " " }).ok).toBe(false);
-    expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: "somebody.else", actor_id: NIKKI })).toEqual({ ok: false, error: "That person isn't in the roster." });
+    expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: "somebody.else", actor_id: NIKKI })).toEqual({ ok: false, error: "That person is not in the roster." });
     expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [instruction.requirement_id] }, owner_id: neil.person_id, actor_id: NIKKI }).ok).toBe(false);
     expect(assignQuestionOwners(db, { rfp_id: "other-rfp", scope: one, owner_id: neil.person_id, actor_id: NIKKI }).ok).toBe(false);
     expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: null, actor_id: NIKKI }).ok).toBe(false);

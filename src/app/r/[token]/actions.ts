@@ -82,7 +82,7 @@ export async function saveDocumentAnswerAction(token: string, expert_document_id
 
 /** D-270. "I'm done, tell <sender>": recorded as the person the link names. */
 export async function finishDocumentAction(token: string, expert_document_id: unknown, note: unknown): Promise<RecordReviewResult> {
-  if (typeof expert_document_id !== "string") return { ok: false, message: "That document isn't on this link." };
+  if (typeof expert_document_id !== "string") return { ok: false, message: "That document is not on this link." };
   const result = finishDocument(getDb(), { token, expert_document_id, note: typeof note === "string" ? note : null });
   if (!result.ok) return result;
   revalidatePath(`/r/${token}`);

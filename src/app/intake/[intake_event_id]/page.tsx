@@ -197,7 +197,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                   <p className="text-table text-pretty text-muted-foreground">
                     {detail.portal || row.portal_url ? (
                       <>
-                        {portalName} didn&rsquo;t list any files with this notice.
+                        {portalName} did not list any files with this notice.
                         {noticeUrl && (
                           <>
                             {" "}

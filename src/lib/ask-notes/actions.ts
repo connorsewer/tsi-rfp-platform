@@ -25,9 +25,9 @@ const TEXT = z.string().max(NOTE_MAX * 4);
 
 /** Everyone's notes change only from a person's own words: never in a conversation that read outside text (D-223). */
 const outside = (p: Principal, scope: NoteScope, did: string) => (p.marked && scope === "team" ? refusal("ask_note_outside", { did }) : null);
-const KEPT = "That note wasn't kept";
-const CHANGED = "That note wasn't changed";
-const REMOVED = "That note wasn't removed";
+const KEPT = "That note was not kept";
+const CHANGED = "That note was not changed";
+const REMOVED = "That note was not removed";
 
 /** The version a card read: the list's notes as they stand, so a note added or changed meanwhile stales it. */
 const listVersion = (db: Db, actor_id: string, scope: NoteScope) => ({ [`ask_notes:${scope === "mine" ? actor_id : "team"}`]: digest(notesFor(db, actor_id)[scope]) });
@@ -83,8 +83,8 @@ export const NOTE_ACTIONS = {
       const refused = outside(principal, row.scope, CHANGED);
       if (refused) return refused;
       const text = noteText(i.text);
-      if (row.text === text) return refusal("ask_note_words", { did: "That note wasn't changed", why: "it already says that" });
-      const words = wordsRefused(db, principal.actor_id, row.scope, text, "That note wasn't changed", row.note_id);
+      if (row.text === text) return refusal("ask_note_words", { did: "That note was not changed", why: "it already says that" });
+      const words = wordsRefused(db, principal.actor_id, row.scope, text, "That note was not changed", row.note_id);
       if (words) return words;
       return { says: `Change a note for Signet, ${FOR[row.scope]}, to ${quoted(text)}`, shows: { scope: row.scope, was: row.text, text }, versions: { [`ask_notes:${row.note_id}`]: digest(row.text) } };
     },
@@ -121,7 +121,7 @@ export const NOTE_ACTIONS = {
       const refused = row && outside(principal, row.scope, REMOVED);
       if (refused) return refused;
       const gone = removeNote(db, principal, i.note_id);
-      return isActionRefusal(gone) ? gone : { ok: true, message: "Signet won't read that note again." };
+      return isActionRefusal(gone) ? gone : { ok: true, message: "Signet will not read that note again." };
     },
   }),
 };

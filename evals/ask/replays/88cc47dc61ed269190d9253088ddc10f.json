@@ -1,0 +1,73 @@
+{
+ "key": "88cc47dc61ed269190d9253088ddc10f",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0058c62e2785f299006ae3e9779d6887d1976921862a97cca7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0058c62e2785f299006ae3e9779d6887d1976921862a97cca7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0058c62e2785f299006ae3e9779d6887d1976921862a97cca7",
+   "delta": "When Xena Patel has an expert request waiting, you can make a new link on People. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0058c62e2785f299006ae3e9779d6887d1976921862a97cca7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0058c62e2785f299006ae3e9779d6887d1976921862a97cca7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15890,
+     "noCache": 3,
+     "cacheRead": 15781,
+     "cacheWrite": 106
+    },
+    "outputTokens": {
+     "total": 27,
+     "text": 27,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15890,
+     "input_tokens_details": {
+      "cache_write_tokens": 106,
+      "cached_tokens": 15781
+     },
+     "output_tokens": 27,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15917
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0058c62e2785f299006ae3e976d29887d19d8ca75b7627aac4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

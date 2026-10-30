@@ -11,7 +11,7 @@ type Result = { ok: boolean; message: string };
 
 const CHOICES = [
   { value: "supports", key: "y", label: "Supports", help: "The passage says it" },
-  { value: "says_nothing", key: "n", label: "Says nothing", help: "The passage doesn't say it" },
+  { value: "says_nothing", key: "n", label: "Says nothing", help: "The passage does not say it" },
   { value: "contradicts", key: "c", label: "Contradicts", help: "The passage says the opposite" },
   { value: "skip", key: "s", label: "Skip", help: "Cannot tell, or not a real claim" },
 ] as const;

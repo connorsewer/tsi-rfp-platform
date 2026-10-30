@@ -304,7 +304,7 @@ export function IntakeDecisionFields({
         value={d.reason}
         onChange={d.setReason}
         help={d.converting ? "Goes on the audit trail with the new RFP." : d.closing ? "Required when you close an item. Kept on the record with your name." : undefined}
-        placeholder={d.converting ? "Anything the team should know" : d.closing ? "Why this isn't worth tracking" : "Anything the next person should know"}
+        placeholder={d.converting ? "Anything the team should know" : d.closing ? "Why this is not worth tracking" : "Anything the next person should know"}
       />
     </>
   );

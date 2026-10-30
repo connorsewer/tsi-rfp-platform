@@ -493,7 +493,7 @@ function NothingOpen({ view, needs, first }: { view: TodayView; needs: number; f
 }
 
 function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
-  const text = view === "needs" ? "Nothing needs you right now." : view === "waiting" ? "Nothing is waiting on anyone else." : "You haven't recorded anything today.";
+  const text = view === "needs" ? "Nothing needs you right now." : view === "waiting" ? "Nothing is waiting on anyone else." : "You have not recorded anything today.";
   return (
     <div className="px-(--gutter) py-8 text-table">
       <p className="text-foreground">{text}</p>

@@ -102,7 +102,7 @@ describe("POST /api/ask/undo", () => {
     jar.cookies[SESSION_COOKIE] = acceptInvite(db, { token: invited.token!, password: "a long enough password" }).session!;
     const other = await post({ turn_id });
     expect(other.status).toBe(403);
-    expect(await other.json()).toEqual({ ok: false, code: "not_allowed", error: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations.", message: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations." });
+    expect(await other.json()).toEqual({ ok: false, code: "not_allowed", error: "Nothing was done: that turn is not one of yours, or it no longer exists. Open the conversation again from Your conversations.", message: "Nothing was done: that turn is not one of yours, or it no longer exists. Open the conversation again from Your conversations." });
     expect(owner()).toBe(neil);
   });
 });

@@ -44,7 +44,7 @@ describe("policy lines against measured reads (AI plan 2.4)", () => {
 
   it("writes measured lines as a table and lists the rest", () => {
     const md = linesMarkdown(reportLines([r(0.9, true), r(0.5, false)], 0.02), { target: 0.02, sources: ["reads.jsonl (2 reads)"], generated_at: "2026-09-25T12:00:00.000Z" });
-    expect(md).toContain("| `decision.gate_judge_accept` | takes Jev's read of a mandatory gate | 2 (1 should act) | 0.8 | 0% | 0% |");
+    expect(md).toContain("| `decision.gate_judge_accept` | takes the fact checker's read of a mandatory gate | 2 (1 should act) | 0.8 | 0% | 0% |");
     expect(md).toContain("- `intake.triage_accept` at 0.8");
     expect(md).toContain("Read from: reads.jsonl (2 reads).");
   });

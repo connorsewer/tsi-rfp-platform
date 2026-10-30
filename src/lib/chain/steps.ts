@@ -105,7 +105,7 @@ const WORK: Record<Exclude<StepKind, "extraction" | "reread">, Work> = {
     const readForAnswers = await readAddendumAnswers(db, gateway, rfp_id, addendaLog(db, rfp_id).map((a) => a.package_item_id), correlation_id).catch(() => 0);
     // D-151: files in and read make the package ready; extraction follows without waiting for an attestation.
     markPackageReady(db, rfp_id, correlation_id, "chain.inventory");
-    return `Inventory done: ${count(r.updated, "file")} classified${r.suspected_missing.length ? `, ${r.suspected_missing.length} suspected missing` : ""}${read ? `; Jev read ${count(read, "addendum passage")} against the questions` : ""}${readForNew ? `; ${count(readForNew, "addendum")} read for new questions` : ""}${readForAnswers ? `; ${count(readForAnswers, "addendum")} read for the buyer's answers` : ""}.`;
+    return `Inventory done: ${count(r.updated, "file")} classified${r.suspected_missing.length ? `, ${r.suspected_missing.length} suspected missing` : ""}${read ? `; the fact checker read ${count(read, "addendum passage")} against the questions` : ""}${readForNew ? `; ${count(readForNew, "addendum")} read for new questions` : ""}${readForAnswers ? `; ${count(readForAnswers, "addendum")} read for the buyer's answers` : ""}.`;
   },
   coverage: async (db, gateway, rfp_id, correlation_id) => coverageSentence(await readCoverage(db, gateway, rfp_id, correlation_id)),
   decision_package: async (db, gateway, rfp_id, correlation_id) => {
@@ -289,7 +289,7 @@ function failedStep(db: Db, rfp_id: string, job_id: string): JobRow | null {
  */
 export function retryStep(db: Db, gateway: AiGateway, rfp_id: string, job_id: string, actor_id: string): StartResult {
   const job = failedStep(db, rfp_id, job_id);
-  if (!job) return { ok: false, message: "That step isn't stopped any more." };
+  if (!job) return { ok: false, message: "That step is not stopped any more." };
   const theirs = chargeOfPayload(job.payload).owner !== SYSTEM_OWNER;
   return startStep(db, gateway, rfp_id, job.kind as StepKind, { after: "retry", actor_id, charge: theirs ? chargedToStarter(actor_id) : null });
 }
@@ -300,7 +300,7 @@ export function retryStep(db: Db, gateway: AiGateway, rfp_id: string, job_id: st
  */
 export function dismissStep(db: Db, rfp_id: string, job_id: string, actor_id: string): { ok: boolean; message: string } {
   const job = failedStep(db, rfp_id, job_id);
-  if (!job) return { ok: false, message: "That step isn't stopped any more." };
+  if (!job) return { ok: false, message: "That step is not stopped any more." };
   db.update(jobs)
     .set({ payload: { ...job.payload, dismissed_by: actor_id, dismissed_at: new Date().toISOString() } })
     .where(eq(jobs.job_id, job_id))

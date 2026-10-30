@@ -47,7 +47,7 @@ export interface MatrixActs {
 
 const COMPLY_WORD: Record<Comply, string> = { yes: "Yes", exception: "Yes, with exception" };
 /** A Yes whose gate later went undecided or failed (D-271): it stays marked until a person sets Comply again. */
-const STALE_WORD = "Yes, but its gate isn't met";
+const STALE_WORD = "Yes, but its gate is not met";
 
 /** One line of a row's state under its requirement: where it's answered, then its notes. */
 function whereLine(r: MatrixRowView): string {

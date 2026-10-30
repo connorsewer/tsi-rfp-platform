@@ -262,10 +262,10 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
     if (def.class !== "confirm") throw new Error(`${def.name} cannot name person fields or items: only a confirm act has an always-human card (WO-ask step 3).`);
     const shape = def.input instanceof z.ZodObject ? (def.input.shape as Record<string, unknown>) : null;
     const missing = [...(def.person ?? []).map((f) => f.name), ...(def.items ? [def.items] : [])].filter((name) => !shape || !Object.hasOwn(shape, name));
-    if (missing.length) throw new Error(`${def.name} names ${missing.join(", ")}, which its input doesn't have.`);
+    if (missing.length) throw new Error(`${def.name} names ${missing.join(", ")}, which its input does not have.`);
     for (const f of def.person ?? []) {
       if (f.when && (f.when.field === f.name || !def.person!.some((g) => g.name === f.when!.field && g.kind === "choice")))
-        throw new Error(`${def.name}.${f.name} is asked when ${f.when.field} is picked, which isn't another of its person fields' choices.`);
+        throw new Error(`${def.name}.${f.name} is asked when ${f.when.field} is picked, which is not another of its person fields' choices.`);
       if (f.options && f.kind !== "choice" && f.kind !== "picks") throw new Error(`${def.name}.${f.name} has options, so it is a choice or picks.`);
     }
   }
@@ -273,7 +273,7 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
     if (def.class !== "confirm" || !def.person) throw new Error(`${def.name} cannot name wording: only a confirm act with person fields has an always-human card (WO-ask step 3, 2c).`);
     const shape = def.input instanceof z.ZodObject ? (def.input.shape as Record<string, unknown>) : null;
     const missing = def.wording.map((f) => f.name).filter((name) => !shape || !Object.hasOwn(shape, name));
-    if (missing.length) throw new Error(`${def.name} names ${missing.join(", ")} as wording, which its input doesn't have.`);
+    if (missing.length) throw new Error(`${def.name} names ${missing.join(", ")} as wording, which its input does not have.`);
     const both = def.wording.filter((f) => def.person!.some((g) => g.name === f.name));
     if (both.length) throw new Error(`${def.name}.${both[0].name} is wording and a person field: Ask may word the record, never the person's own field.`);
   }

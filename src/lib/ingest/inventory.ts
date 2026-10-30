@@ -107,7 +107,7 @@ export async function runInventory(gateway: AiGateway, db: Db, rfp_id: string, c
       const name = match.original_filename ?? match.normalized_display_name;
       if (!(await referenceAgreed(gateway, name, firstChars(db, match.package_item_id, 1500), { rfp_id, correlation_id }))) {
         version_status = "unknown";
-        rationale = `${rationale} Kept in extraction: Jev didn't confirm it is reference only.`;
+        rationale = `${rationale} Kept in extraction: The fact checker did not confirm it is reference only.`;
       }
     }
     db.update(package_items)

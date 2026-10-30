@@ -221,7 +221,7 @@ function useColumns(nowIso: string, acts: RowActs) {
               {/* An unconfirmed time zone is said in the tooltip and to screen readers, not by truncating the cell. */}
               <span
                 className={cn("block truncate", !r.submission_timezone && "underline decoration-dotted underline-offset-4")}
-                title={r.submission_timezone ? undefined : "The package didn't name a time zone. The time shows on your clock until someone confirms it."}
+                title={r.submission_timezone ? undefined : "The package did not name a time zone. The time shows on your clock until someone confirms it."}
               >
                 {formatDeadlineTime(r.submission_deadline, r.submission_timezone, r.deadline_source, zone)}
                 {!r.submission_timezone && <span className="sr-only">, time zone not confirmed</span>}

@@ -159,7 +159,7 @@ export default async function WriteAnswersPage({
           <EmptyState
             icon={ClipboardCheck}
             className="px-0"
-            title="Nothing waiting for approval."
+            title={todraft ? "Nothing to approve until answers are drafted." : "Nothing waiting for approval."}
             body={todraft ? `${notDrafted(todraft)}.` : undefined}
             // Drafting is Draft's work: the link goes there, not to a To approve list filtered to drafts.
             action={todraft ? <TextLink href={`/rfps/${rfp_id}/drafting?filter=todraft`}>Go to Draft</TextLink> : undefined}
@@ -185,7 +185,7 @@ export default async function WriteAnswersPage({
   const openComments = openCounts(db, rfp_id);
   const openTotal = [...openComments.values()].reduce((n, c) => n + c, 0);
   const forYou = threadsForYou(db, [signed.personId, signed.actorId], { rfp_ids: [rfp_id] });
-  const tail = `${flagged ? ` · ${flagged} flagged` : ""}${openTotal ? ` · ${count(openTotal, "open comment")}${forYou.length ? `, ${forYou.length} for you` : ""}` : ""}${declined ? ` · ${declined} the library couldn't answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
+  const tail = `${flagged ? ` · ${flagged} flagged` : ""}${openTotal ? ` · ${count(openTotal, "open comment")}${forYou.length ? `, ${forYou.length} for you` : ""}` : ""}${declined ? ` · ${declined} the library could not answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
   const remainingHint =
     drafting && job
       ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
@@ -639,7 +639,7 @@ export default async function WriteAnswersPage({
                       {aiUntouched && !approveView && <p className="-mt-1 mb-3 text-meta text-muted-foreground">{AI_UNTOUCHED_LINE}</p>}
                       {detail.sourceSet === null && item.ai_run_id && (
                         <p className="mb-3 text-meta text-tertiary">
-                          The sources the draft saw weren&rsquo;t recorded for this version, so citations
+                          The sources the draft saw were not recorded for this version, so citations
                           show as &ldquo;source&rdquo;.
                         </p>
                       )}

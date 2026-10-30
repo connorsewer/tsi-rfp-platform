@@ -60,7 +60,7 @@ describe("the compliance matrix (D-298)", () => {
   it("never says Yes while the row's gate is undecided (D-271)", () => {
     const s = setup();
     s.db.insert(requirement_gates).values({ rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, gate_category: "license", system_classification: "pass_candidate", system_rationale: "A state license.", confidence: 0.8, final_disposition: "unresolved" }).run();
-    expect(setMatrixComply(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, comply: "yes" })).toMatchObject({ ok: false, message: expect.stringContaining("gate isn't decided") });
+    expect(setMatrixComply(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, comply: "yes" })).toMatchObject({ ok: false, message: expect.stringContaining("gate is not decided") });
     expect(setMatrixComply(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, comply: "exception" }).ok).toBe(true);
     expect(buyerMatrix(s.db, s.rfp_id).rows.find((r) => r.id === s.skip.requirement_id)).toMatchObject({ comply: "exception", comply_hold: expect.any(String) });
   });
@@ -132,7 +132,7 @@ describe("the compliance matrix (D-298)", () => {
     s.db.insert(requirement_gates).values({ rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, gate_category: "license", system_classification: "pass_candidate", system_rationale: "A state license.", confidence: 0.8, final_disposition: "unresolved" }).run();
     const m = buyerMatrix(s.db, s.rfp_id);
     expect([m.stale_yes, m.rows.find((r) => r.id === s.skip.requirement_id)?.comply_stale]).toEqual([1, true]);
-    expect(submissionChecklist(s.db, s.rfp_id).find((i) => i.key === "printed_matrix")?.detail).toContain("1 row says Yes although its gate isn't met");
+    expect(submissionChecklist(s.db, s.rfp_id).find((i) => i.key === "printed_matrix")?.detail).toContain("1 row says Yes although its gate is not met");
     s.db.update(requirement_gates).set({ final_disposition: "fail" }).where(eq(requirement_gates.requirement_id, s.skip.requirement_id)).run();
     expect(buyerMatrix(s.db, s.rfp_id).rows.find((r) => r.id === s.skip.requirement_id)).toMatchObject({ comply_stale: true, comply_hold: expect.stringContaining("not met") });
     setMatrixComply(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, comply: "exception" });

@@ -251,11 +251,11 @@ function logEvent(
 export function setAway(db: Db, input: { person_id: string; until: string | null; actor_id: string }, now: Date = new Date()): DirectoryActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
-  if (!p) return { ok: false, message: "That person isn't in the roster." };
+  if (!p) return { ok: false, message: "That person is not in the roster." };
   const until = input.until?.trim() || null;
   if (until && !/^\d{4}-\d{2}-\d{2}$/.test(until)) return { ok: false, message: "Choose the last day they're away." };
   if (until && until < isoDay(now)) return { ok: false, message: "That day has passed. Choose the last day they're away." };
-  if ((p.away_until ?? null) === until) return { ok: true, message: until ? `${p.name} is already away through then.` : `${p.name} isn't marked away.` };
+  if ((p.away_until ?? null) === until) return { ok: true, message: until ? `${p.name} is already away through then.` : `${p.name} is not marked away.` };
   db.update(people).set({ away_until: until }).where(eq(people.person_id, p.person_id)).run();
   logEvent(db, {
     event_type: "person.away_set",
@@ -275,7 +275,7 @@ export function nameSubjectPerson(
 ): DirectoryActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
-  if (!p) return { ok: false, message: "That person isn't in the roster." };
+  if (!p) return { ok: false, message: "That person is not in the roster." };
   const area = currentRows(db, input.domain).filter((r) => (r.subdomain ?? null) === (input.subject ?? null) && (r.line_of_business ?? null) === (input.line_of_business ?? null));
   if (area.some((r) => r.role_type === input.role)) return { ok: false, message: `That subject area already has ${input.role === "primary" ? "an owner" : "a backup"}. Reload to see it.` };
   if (area.some((r) => r.person_id === p.person_id && (r.role_type === "primary" || r.role_type === "backup"))) return { ok: false, message: `${p.name} already covers it. Pick someone else.` };
@@ -314,7 +314,7 @@ function cleanPerson(input: PersonInput): { ok: true; value: Required<PersonInpu
   const value = { name: t(input.name) ?? "", title: t(input.title), department: t(input.department), email: t(input.email), phone: t(input.phone), rfp_responsibility: t(input.rfp_responsibility) };
   if (!value.name) return { ok: false, message: "Give them a name." };
   if (value.name.length > 120) return { ok: false, message: "That name is too long." };
-  if (value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) return { ok: false, message: "That email doesn't look right." };
+  if (value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) return { ok: false, message: "That email does not look right." };
   return { ok: true, value };
 }
 
@@ -345,7 +345,7 @@ function signsInWith(db: Db, email: string, person_id: string): boolean {
 export function updatePerson(db: Db, input: PersonInput & { person_id: string; actor_id: string }): DirectoryActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
-  if (!p) return { ok: false, message: "That person isn't in the roster." };
+  if (!p) return { ok: false, message: "That person is not in the roster." };
   const c = cleanPerson(input);
   if (!c.ok) return c;
   const before: Record<string, string | null> = {};
@@ -371,9 +371,9 @@ export function updatePerson(db: Db, input: PersonInput & { person_id: string; a
 export function markLeft(db: Db, input: { person_id: string; actor_id: string }, now: Date = new Date()): DirectoryActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
-  if (!p) return { ok: false, message: "That person isn't in the roster." };
+  if (!p) return { ok: false, message: "That person is not in the roster." };
   const rows = db.select().from(domain_owners).where(and(eq(domain_owners.person_id, p.person_id), isNull(domain_owners.effective_to))).all();
-  if (!rows.length) return { ok: false, message: `${p.name} doesn't cover any subject area, so there's nothing to hand over.` };
+  if (!rows.length) return { ok: false, message: `${p.name} does not cover any subject area, so there is nothing to hand over.` };
   db.update(domain_owners).set({ effective_to: now.toISOString() }).where(inArray(domain_owners.domain_owner_id, rows.map((r) => r.domain_owner_id))).run();
   logEvent(db, { event_type: "person.left", actor_id: input.actor_id, previous_state: "current", new_state: "left", related_object_type: "person", related_object_id: p.person_id, metadata: { name: p.name, ended: rows.map((r) => r.domain_owner_id) } });
   const areas = rows.filter((r) => r.role_type === "primary").length;
@@ -384,7 +384,7 @@ export function markLeft(db: Db, input: { person_id: string; actor_id: string },
 export function markRejoined(db: Db, input: { person_id: string; actor_id: string }): DirectoryActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
-  if (!p) return { ok: false, message: "That person isn't in the roster." };
+  if (!p) return { ok: false, message: "That person is not in the roster." };
   const last = db
     .select()
     .from(workflow_events)
@@ -436,7 +436,7 @@ export function setAreaPerson(
   const area = currentRows(db, input.domain).filter((r) => sameArea(r, input));
   const held = area.filter((r) => r.role_type === input.role);
   const p = input.person_id ? db.select().from(people).where(eq(people.person_id, input.person_id)).get() : null;
-  if (input.person_id && !p) return { ok: false, message: "That person isn't in the roster." };
+  if (input.person_id && !p) return { ok: false, message: "That person is not in the roster." };
   if (input.role === "primary" && !p) return { ok: false, message: "A subject area needs an owner. Remove the area instead." };
   if (p && held.length === 1 && held[0].person_id === p.person_id) return { ok: true, message: `${p.name} already ${input.role === "primary" ? "owns" : "backs up"} ${areaName(input)}.` };
   if (!p && !held.length) return { ok: true, message: `${areaName(input)} has no backup.` };
@@ -481,7 +481,7 @@ export function renameSubjectArea(db: Db, input: AreaKey & { to: string; actor_i
   const to = input.to.trim().replace(/\s+/g, " ");
   if (!to) return { ok: false, message: "Name the subject area." };
   const rows = currentRows(db, input.domain).filter((r) => sameArea(r, input));
-  if (!rows.length) return { ok: false, message: "That subject area isn't on the list any more. Reload to see." };
+  if (!rows.length) return { ok: false, message: "That subject area is not on the list any more. Reload to see." };
   if (to === input.subject) return { ok: true, message: "Nothing changed." };
   if (currentRows(db).some((r) => !rows.includes(r) && (r.subdomain ?? "").toLowerCase() === to.toLowerCase() && (r.line_of_business ?? null) === (input.line_of_business ?? null)))
     return { ok: false, message: `${to} is already a subject area.` };
@@ -493,7 +493,7 @@ export function renameSubjectArea(db: Db, input: AreaKey & { to: string; actor_i
 export function removeSubjectArea(db: Db, input: AreaKey & { actor_id: string }): DirectoryActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const rows = currentRows(db, input.domain).filter((r) => sameArea(r, input));
-  if (!rows.length) return { ok: false, message: "That subject area isn't on the list any more. Reload to see." };
+  if (!rows.length) return { ok: false, message: "That subject area is not on the list any more. Reload to see." };
   db.delete(domain_owners).where(inArray(domain_owners.domain_owner_id, rows.map((r) => r.domain_owner_id))).run();
   logEvent(db, { event_type: "subject_area.removed", actor_id: input.actor_id, previous_state: areaName(input), new_state: null, related_object_type: "subject_area", related_object_id: rows[0].domain_owner_id, metadata: { domain: input.domain, subject: input.subject, line_of_business: input.line_of_business, held: rows.map((r) => ({ person_id: r.person_id, role: r.role_type, since: r.effective_from })) } });
   return { ok: true, message: `Removed ${areaName(input)}.` };

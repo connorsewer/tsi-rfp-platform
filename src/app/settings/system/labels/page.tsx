@@ -43,7 +43,7 @@ export default async function LabelChecksPage() {
   const allDone = !item && !pair;
   // The last read was just labeled: its card keeps an undo (link and U), so the pair card must not take U.
   const readsUndo = !item && !!lastLabeledCase(db);
-  const back = <TextLink href="/settings/system#check-accuracy">Open Check accuracy</TextLink>;
+  const back = <TextLink href="/settings/system#check-accuracy">Open Check accuracy on System</TextLink>;
   return (
     <PageFrame width="reading">
       <PageHeader title="Label checks" />
@@ -52,10 +52,10 @@ export default async function LabelChecksPage() {
           {item ? (
             <div className="py-4"><LabelCase key={item.case_id} item={{ id: item.case_id, question: item.question, state: item.state }} line={actWords(item.line)} canUndo={!!lastLabeledCase(db)} label={labelCaseAction} undo={undoCaseAction} /></div>
           ) : (
-            <EmptyState icon={Tags} title={reads.total ? "Every read is labeled." : "No reads to label yet."} body={reads.total ? undefined : "Reads arrive as the app uses Jev, mostly ones near a policy line, so there is nothing to start here."} action={readsUndo ? <UndoLastRead undo={undoCaseAction} /> : reads.total ? undefined : <TextLink href="#claim-checks">Go to Claim checks</TextLink>} />
+            <EmptyState icon={Tags} title={reads.total ? "Every read is labeled." : "No reads to label yet."} body={reads.total ? undefined : "They arrive when Signet checks an answer near a policy line. There is nothing to start here."} action={readsUndo ? <UndoLastRead undo={undoCaseAction} /> : reads.total ? undefined : <TextLink href="#claim-checks">Go to Claim checks</TextLink>} />
           )}
         </Card>
-        <Card id="claims-h" title="Claim checks" meta={meter(pairsDone, pairs.total, "Pairs labeled")} attrs={{ id: "claim-checks" }} className="scroll-mt-4" bodyClassName="px-4">
+        <Card id="claims-h" title="Check accuracy samples" meta={meter(pairsDone, pairs.total, "Pairs labeled")} attrs={{ id: "claim-checks" }} className="scroll-mt-4" bodyClassName="px-4">
           {pair ? (
             <div className="py-4"><LabelPair
               key={pair.pair_id}

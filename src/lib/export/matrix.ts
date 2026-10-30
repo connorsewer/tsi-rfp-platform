@@ -134,7 +134,7 @@ export function setMatrixPrint(db: Db, principal: Principal, input: { rfp_id: st
 export function complyHold(db: Db, requirement_id: string): { yes: string | null; failed: boolean } {
   const g = db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, requirement_id)).get();
   if (!g) return { yes: null, failed: false };
-  if (g.final_disposition === "unresolved") return { yes: "Its gate isn't decided yet, so Comply cannot say Yes.", failed: false };
+  if (g.final_disposition === "unresolved") return { yes: "Its gate is not decided yet, so Comply cannot say Yes.", failed: false };
   if (g.final_disposition === "fail") return { yes: "Its gate was decided as not met, so Comply is an exception, with notes that say how.", failed: true };
   return { yes: null, failed: false };
 }
@@ -312,7 +312,7 @@ export function buyerMatrix(db: Db, rfp_id: string): BuyerMatrix {
     const n = notes.get(r.requirement_id);
     const l = links.get(r.requirement_id) ?? [];
     const g = gates.get(r.requirement_id);
-    const hold = g?.final_disposition === "unresolved" ? "Its gate isn't decided yet, so Comply cannot say Yes until it is." : g?.final_disposition === "fail" ? "Its gate was decided as not met, so Comply is an exception, with notes that say how." : null;
+    const hold = g?.final_disposition === "unresolved" ? "Its gate is not decided yet, so Comply cannot say Yes until it is." : g?.final_disposition === "fail" ? "Its gate was decided as not met, so Comply is an exception, with notes that say how." : null;
     const place: BuyerMatrixRow["place"] = r.kind === "question" ? "question" : l.length ? "linked" : n ? "notes" : "none";
     rows.push({
       id: r.requirement_id,

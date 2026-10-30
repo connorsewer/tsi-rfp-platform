@@ -79,7 +79,7 @@ export function slaConsequence(input: { due: string | null; deadline: string | n
       ? `The decision was due ${fmt(due)}. Each day it waits comes off the plan's ${planDays} days.`
       : `The decision was due ${fmt(due)}.`;
   }
-  if (planDays === null) return `Due ${fmt(due)}. The submission deadline isn't extracted, so the plan's length isn't known.`;
+  if (planDays === null) return `Due ${fmt(due)}. The submission deadline is not extracted, so the plan's length is not known.`;
   return `Deciding on ${fmt(due)} leaves the plan ${Math.max(0, planDays - toDue)} of its ${planDays} days.`;
 }
 

@@ -25,8 +25,8 @@ export interface JudgedLine {
 }
 
 export const JUDGED_LINES: JudgedLine[] = [
-  { path: "intake.triage_accept", acts: "above", act: "stores Jev's label for a notice" },
-  { path: "decision.gate_judge_accept", acts: "above", act: "takes Jev's read of a mandatory gate" },
+  { path: "intake.triage_accept", acts: "above", act: "stores the fact checker's label for a notice" },
+  { path: "decision.gate_judge_accept", acts: "above", act: "takes the fact checker's read of a mandatory gate" },
   { path: "decision.loss_theme_accept", acts: "above", act: "counts a loss under a theme" },
   { path: "drafting.citation_check_accept", view: "green", acts: "above", act: "shows a sentence green" },
   { path: "drafting.citation_check_accept", view: "red", acts: "above", act: "flags a sentence red" },
@@ -41,7 +41,7 @@ export const JUDGED_LINES: JudgedLine[] = [
   { path: "decision.reference_file_accept", acts: "above", act: "leaves a file out of extraction as reference" },
   { path: "decision.contract_position_accept", acts: "above", act: "labels TSI's position on a contract term" },
   { path: "drafting.placement_accept", acts: "above", act: "keeps a suggested place where an instruction is met" },
-  { path: "decision.outcome_read_accept", acts: "above", act: "fills the outcome form with Jev's read of pasted notes" },
+  { path: "decision.outcome_read_accept", acts: "above", act: "fills the outcome form with the fact checker's read of pasted notes" },
   { path: "drafting.addendum_answer_accept", acts: "above", act: "links an addendum's answer to the question TSI logged" },
   { path: "drafting.reworded_accept", acts: "above", act: "links two questions to share one answer" },
   { path: "drafting.addendum_change_accept", acts: "above", act: "flags an answer an addendum changes" },
@@ -156,7 +156,7 @@ export function linesMarkdown(reports: LineReport[], opts: { target: number; sou
     "",
     `Generated ${opts.generated_at.slice(0, 16).replace("T", " ")} UTC by \`scripts/eval-policy-lines.ts\`. Every value is still pending approval in \`src/config/policy.ts\`; nothing here changes one.`,
     "",
-    `A *wrong act* is a read the app acted on when a person says it shouldn't have. A *missed act* is one that should have moved something and stayed under the line. The suggested line keeps wrong acts at or under ${pct(opts.target)} and misses the fewest.`,
+    `A *wrong act* is a read the app acted on when a person says it should not have. A *missed act* is one that should have moved something and stayed under the line. The suggested line keeps wrong acts at or under ${pct(opts.target)} and misses the fewest.`,
     "",
     `Read from: ${opts.sources.length ? opts.sources.join("; ") : "no labeled reads yet"}.`,
     "",

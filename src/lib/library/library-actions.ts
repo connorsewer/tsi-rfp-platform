@@ -99,7 +99,7 @@ function ownerPreview(db: Db, i: { content_item_id: string; owner_id: string | n
   if (!item) return nope(MISSING);
   const owner = i.owner_id?.trim() || null;
   const name = owner ? nameOf(db, owner) : null;
-  if (owner && !name) return nope("That person isn't in the roster.");
+  if (owner && !name) return nope("That person is not in the roster.");
   if ((item.owner_id ?? null) === owner) return nope("That's already the owner.");
   return {
     says: owner ? `Make ${name} the owner of ${titled(item)}` : `Clear the owner of ${titled(item)}`,
@@ -116,7 +116,7 @@ function tagsPreview(db: Db, i: { content_item_id: string; field: TagField; valu
   if (!item) return nope(MISSING);
   const want = [...new Set(i.values)];
   const unknown = want.find((v) => !TAG_VALUES[i.field].includes(v));
-  if (unknown) return nope(`"${unknown}" isn't one of the ${i.field === "topic" ? "topics" : "lines of business"}.`);
+  if (unknown) return nope(`"${unknown}" is not one of the ${i.field === "topic" ? "topics" : "lines of business"}.`);
   const before = item[TAG_FIELDS[i.field]] ?? [];
   if (want.length === before.length && want.every((v) => before.includes(v))) return nope("Nothing changed.");
   return {
@@ -221,7 +221,7 @@ function restrictedPreview(db: Db, i: { content_item_id: string; restricted: boo
   const before = restrictedOf(item.metadata);
   const reasons = (i.reasons ?? []) as (typeof RESTRICTED_REASONS)[number][];
   if (i.restricted && !reasons.length) return nope("Choose what it holds.");
-  if (!i.restricted && !before) return nope("It isn't restricted.");
+  if (!i.restricted && !before) return nope("It is not restricted.");
   if (i.restricted && before && before.reasons.length === reasons.length && reasons.every((r) => before.reasons.includes(r))) return nope("It's already restricted.");
   const m = item.metadata as Record<string, unknown>;
   return {
@@ -254,7 +254,7 @@ function editPreview(db: Db, i: { content_item_id: string; title?: string | null
 function bulkOwnerPreview(db: Db, i: { content_item_ids: string[]; owner_id: string | null }): Preview {
   const owner = i.owner_id?.trim() || null;
   const name = owner ? nameOf(db, owner) : null;
-  if (owner && !name) return nope("That person isn't in the roster.");
+  if (owner && !name) return nope("That person is not in the roster.");
   const rows = entriesOf(db, i.content_item_ids);
   if (!rows.length) return nope(MISSING);
   const todo = rows.filter((r) => (r.owner_id ?? null) !== owner);
@@ -272,7 +272,7 @@ function bulkTagsPreview(db: Db, i: { content_item_ids: string[]; field: TagFiel
   const remove = new Set(i.remove ?? []);
   if (!add.length && !remove.size) return nope("Choose what to add or remove.");
   const unknown = [...add, ...remove].find((v) => !TAG_VALUES[i.field].includes(v));
-  if (unknown) return nope(`"${unknown}" isn't one of the ${i.field === "topic" ? "topics" : "lines of business"}.`);
+  if (unknown) return nope(`"${unknown}" is not one of the ${i.field === "topic" ? "topics" : "lines of business"}.`);
   if (add.some((v) => remove.has(v))) return nope("The same value cannot be added and removed.");
   const rows = entriesOf(db, i.content_item_ids);
   if (!rows.length) return nope(MISSING);
@@ -308,7 +308,7 @@ function bulkDatePreview(db: Db, i: { content_item_ids: string[]; date: string |
 
 function suggestedPreview(db: Db, i: { person_id: string; content_item_ids?: string[] | null }): Preview {
   const name = nameOf(db, i.person_id);
-  if (!name) return nope("That person isn't in the roster.");
+  if (!name) return nope("That person is not in the roster.");
   if (i.content_item_ids && !i.content_item_ids.length) return nope("Choose at least one entry.");
   const only = i.content_item_ids ? new Set(i.content_item_ids) : null;
   const picked = suggestedEntries(db, i.person_id).filter((s) => !only || only.has(s.id));
@@ -340,7 +340,7 @@ function keepSeparatePreview(db: Db, i: { content_item_id: string }): Preview {
   const item = entryOf(db, i.content_item_id);
   if (!item) return nope(MISSING);
   const of = (item.metadata as { refine?: { duplicate_of?: string } }).refine?.duplicate_of;
-  if (!of) return nope("This entry isn't folded into another.");
+  if (!of) return nope("This entry is not folded into another.");
   const into = entryOf(db, of);
   return {
     says: `Keep ${titled(item)} separate from ${into ? titled(into) : "the answer it was folded into"}, so drafting can use it again`,
@@ -383,7 +383,7 @@ function repeatedPreview(db: Db, i: { proposal_id: string; as: "accept" | "dismi
 
 function carryUndoPreview(db: Db, i: { content_item_id: string; version: number }): Preview {
   const t = takenFromRfps(db).find((x) => x.content_item_id === i.content_item_id && x.version === i.version);
-  if (!t) return nope("That version didn't come from an RFP approval in the last month.");
+  if (!t) return nope("That version did not come from an RFP approval in the last month.");
   if (!t.current) return nope(`${quoted(t.title)} has changed since, so version ${t.version} stays.`);
   if (t.added)
     return {
@@ -444,7 +444,7 @@ function replacePreviewCard(db: Db, i: { find: string; replace: string; matchCas
 
 /** The statuses the review queue holds (`reviewQueue`): sent back to review, stale, or never reviewed. */
 const WAITING = new Set<string>(["review_needed", "stale", "imported_unreviewed"]);
-const NOT_QUEUED = "That entry isn't in this queue any more.";
+const NOT_QUEUED = "That entry is not in this queue any more.";
 
 /**
  * A person's trust decision on one entry, drawn without their choice, note or conditions: the entry, its
@@ -642,7 +642,7 @@ export const LIBRARY_ACTIONS = {
       const view = listViews(db).find((v) => v.id === i.view_id)!;
       return { says: `Archive the view “${view.name}”`, shows: { view: view.name, assignee: view.assigneeName }, versions: { [`library_views:${view.id}`]: digest(view.assigneeId) } };
     },
-    lasting: "The view leaves the View menu; its entries don't change.",
+    lasting: "The view leaves the View menu; its entries do not change.",
     run: (i, { db, principal }) => said(archiveView(db, i, viewActor(principal))),
   }),
 
@@ -662,7 +662,7 @@ export const LIBRARY_ACTIONS = {
   library_entry_set_type: defineAction({
     name: "library_entry_set_type",
     title: "Set a library entry's type",
-    describe: "Sets what kind of answer a library entry is; a document's type comes from its file and isn't changed.",
+    describe: "Sets what kind of answer a library entry is; a document's type comes from its file and is not changed.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -1095,7 +1095,7 @@ export const LIBRARY_ACTIONS = {
 
   library_inbox_read: defineAction({
     name: "library_inbox_read",
-    title: "Have Jev read the Inbox's close matches",
+    title: "Have the fact checker read the Inbox's close matches",
     describe: "Has the fact checker read the Inbox's close matches that word overlap cannot decide, up to 100 at a time.",
     class: "do",
     who: "writer",
@@ -1109,7 +1109,7 @@ export const LIBRARY_ACTIONS = {
     },
     lasting: "Each read is kept and reused, and what it spends counts against your week.",
     run: async (_i, { db }) => {
-      const failed = nope("The fact checker couldn't read them just now. Try again in a minute.");
+      const failed = nope("The fact checker could not read them just now. Try again in a minute.");
       try {
         const r = await readInboxMatches(db, (state, questions, opts) => judge(state, questions, opts, db), `inbox-read-${randomUUID()}`);
         if (!r.read && r.failed) return failed;

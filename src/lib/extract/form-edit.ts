@@ -152,7 +152,7 @@ const reverseEdit: Reverser = (db, e, by) => {
   const m = (e.metadata ?? {}) as Meta;
   const a = e.related_object_id ? db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, e.related_object_id)).get() : undefined;
   if (!a || a.merged_into) return { ok: false, why: "The form is gone, so there is nothing to put back." };
-  if (!m.before || !m.after) return { ok: false, why: "The record doesn't say what the form was before, so it stays as it is now." };
+  if (!m.before || !m.after) return { ok: false, why: "The record does not say what the form was before, so it stays as it is now." };
   const now = fieldsOf(a);
   if ((["name", "timing", "condition"] as const).some((k) => canonical(now[k]) !== canonical(m.after![k] ?? null))) return { ok: false, why: `${a.name} has changed since, so it stays as it is now.` };
   const back = {

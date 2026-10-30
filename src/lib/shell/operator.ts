@@ -62,7 +62,7 @@ export function operatorWho(db: Db | Tx, list: readonly string[]): string {
 }
 
 /** The refusal an act gives a super admin who doesn't operate. */
-export const operatorOnly = (who: string) => `Only ${who} can change this. It keeps the platform running, so it isn't a super admin's change.`;
+export const operatorOnly = (who: string) => `Only ${who} can change this. It keeps the platform running, so it is not a super admin's change.`;
 
 /**
  * Whether changing a People row's email touches the list: a listed address given to someone, or

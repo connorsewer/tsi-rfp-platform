@@ -479,7 +479,7 @@ export async function portalAnswers(db: Db, rfp_id: string, requirement_ids: rea
     {
       title: rfp.rfp_name,
       subtitle: "Portal answers",
-      lines: [`${day()}.`, "Each answer that goes in the buyer's portal, as plain text to copy into its field. Edits made here don't come back to the RFP: change an answer in Signet and download this again."],
+      lines: [`${day()}.`, "Each answer that goes in the buyer's portal, as plain text to copy into its field. Edits made here do not come back to the RFP: change an answer in Signet and download this again."],
     },
     body,
   );

@@ -46,7 +46,7 @@ export function LoopHealthCard({ health: h, lastRead }: { health: LoopHealth; la
             <span className="text-meta text-muted-foreground">{!lastRead
                 ? "Checked once a week."
                 : lastRead.read.failed && lastRead.read.failed >= lastRead.read.judge_calls
-                  ? `The check on ${shortDate(lastRead.at)} couldn't run.`
+                  ? `The check on ${shortDate(lastRead.at)} could not run.`
                   : `Last checked ${shortDate(lastRead.at)}.`}</span>
           </span>
         </Row>

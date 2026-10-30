@@ -197,7 +197,7 @@ function sameAsk(): JudgeQuestion {
     kind: "noul",
     id: "same_ask",
     question:
-      "Both questions come from the same RFP. Do question A and question B ask the vendor for the same information, so that one answer fully serves both? Answer no when they differ in who or what they cover (for example new staff and existing staff, or employees and subcontractors), or when one asks for something the other doesn't.",
+      "Both questions come from the same RFP. Do question A and question B ask the vendor for the same information, so that one answer fully serves both? Answer no when they differ in who or what they cover (for example new staff and existing staff, or employees and subcontractors), or when one asks for something the other does not.",
   };
 }
 
@@ -439,7 +439,7 @@ export function copySameAnswer(
 export function unlinkSameQuestion(db: Db, input: { rfp_id: string; requirement_id: string; actor_id: string }): { ok: boolean; message: string } {
   if (!input.actor_id) return { ok: false, message: "A named person has to decide this." };
   const g = sameQuestions(db, input.rfp_id).get(input.requirement_id);
-  if (!g) return { ok: false, message: "This question isn't linked to another." };
+  if (!g) return { ok: false, message: "This question is not linked to another." };
   const correlation_id = `reworded-unlink-${input.requirement_id}-${Date.now()}`;
   for (const other of [g.primary_id, ...g.others].filter((id) => id !== input.requirement_id)) {
     recordEvent(db, {

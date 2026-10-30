@@ -145,7 +145,7 @@ export const SME_ACTIONS = {
     // A marked conversation may put it on a card (ASK_ACTS_MARKED=cards): the card says who it goes to, read as the press will.
     preview: (i, { db, principal }) => {
       const requirement = requirementOn(db, i);
-      if (!requirement) return refuse("invalid_input", "requirement_id: that question isn't on this RFP.");
+      if (!requirement) return refuse("invalid_input", "requirement_id: that question is not on this RFP.");
       const r = routed(db, i, principal.turn_id);
       if ("ok" in r) return r;
       return {
@@ -155,7 +155,7 @@ export const SME_ACTIONS = {
     },
     run: async (i, { db, principal, gateway }) => {
       const requirement = requirementOn(db, i);
-      if (!requirement) return refuse("invalid_input", "requirement_id: that question isn't on this RFP.");
+      if (!requirement) return refuse("invalid_input", "requirement_id: that question is not on this RFP.");
       const r = routed(db, i, principal.turn_id);
       if ("ok" in r) return r;
       const answer = db
@@ -540,7 +540,7 @@ export const SME_ACTIONS = {
   }),
 };
 
-const NO_SME_QUESTION = "That expert question isn't on this RFP. Read Expert questions again for its id.";
+const NO_SME_QUESTION = "That expert question is not on this RFP. Read Expert questions again for its id.";
 
 const questionOn = (db: Db, i: { rfp_id: string; sme_question_id: string }) =>
   db

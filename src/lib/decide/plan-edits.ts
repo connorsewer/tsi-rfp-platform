@@ -108,7 +108,7 @@ export function editTask(db: Db, input: { rfp_id: string; task_id: string; title
   const actor_id = needActor(input.actor_id);
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
   const task = db.select().from(tasks).where(and(eq(tasks.task_id, input.task_id), eq(tasks.rfp_id, input.rfp_id))).get();
-  if (!task) return { ok: false, error: "That task isn't on this plan." };
+  if (!task) return { ok: false, error: "That task is not on this plan." };
 
   let title = task.title;
   if (input.title !== undefined) {
@@ -156,7 +156,7 @@ export function removeTask(db: Db, input: { rfp_id: string; task_id: string; act
   const actor_id = needActor(input.actor_id);
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
   const task = db.select().from(tasks).where(and(eq(tasks.task_id, input.task_id), eq(tasks.rfp_id, input.rfp_id))).get();
-  if (!task) return { ok: false, error: "That task isn't on this plan." };
+  if (!task) return { ok: false, error: "That task is not on this plan." };
   if (!canRemoveTask(task)) return { ok: false, error: "This task has started, so it stays on the plan. Set its status to Dropped instead." };
   db.delete(tasks).where(eq(tasks.task_id, task.task_id)).run();
   emit(db, {
@@ -191,7 +191,7 @@ export function editMilestone(db: Db, input: { rfp_id: string; milestone_id: str
   const actor_id = needActor(input.actor_id);
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
   const milestone = loadMilestone(db, input.rfp_id, input.milestone_id);
-  if (!milestone) return { ok: false, error: "That milestone isn't on this plan." };
+  if (!milestone) return { ok: false, error: "That milestone is not on this plan." };
 
   let title = milestone.title;
   if (input.title !== undefined) {
@@ -234,10 +234,10 @@ export function editMilestone(db: Db, input: { rfp_id: string; milestone_id: str
 export function setMilestoneStatus(db: Db, input: { rfp_id: string; milestone_id: string; status: string; actor_id: string; now?: Date }): PlanEditResult {
   const actor_id = needActor(input.actor_id);
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
-  if (!(MILESTONE_STATUS_CHOICES as readonly string[]).includes(input.status)) return { ok: false, error: "That isn't a milestone status." };
+  if (!(MILESTONE_STATUS_CHOICES as readonly string[]).includes(input.status)) return { ok: false, error: "That is not a milestone status." };
   const status = input.status as MilestoneStatusChoice;
   const milestone = loadMilestone(db, input.rfp_id, input.milestone_id);
-  if (!milestone) return { ok: false, error: "That milestone isn't on this plan." };
+  if (!milestone) return { ok: false, error: "That milestone is not on this plan." };
   if (milestone.status === status) return { ok: true, changed: false };
   const actual_at = status === "complete" ? (input.now ?? new Date()).toISOString() : null;
   db.update(project_milestones).set({ status, actual_at }).where(eq(project_milestones.milestone_id, milestone.milestone_id)).run();

@@ -85,7 +85,7 @@ describe("Ask's tools", () => {
     expect(await run(tools.file_read, { file_id: "nope" })).toMatchObject({ ok: false, fix: expect.stringContaining("/package") });
     expect(await run(tools.file_read, { file_id: file.package_item_id, from: 9 })).toMatchObject({ ok: false, error: "The file ends before line 9." });
     const unread = db.insert(S.package_items).values({ rfp_id: rfp.rfp_id, source_type: "addendum", normalized_display_name: "Addendum 3", captured_by: "wendy.one", storage_reference: "y" }).returning().get();
-    expect(await run(tools.file_read, { file_id: unread.package_item_id })).toMatchObject({ ok: false, error: "The app hasn't read this file's text yet." });
+    expect(await run(tools.file_read, { file_id: unread.package_item_id })).toMatchObject({ ok: false, error: "The app has not read this file's text yet." });
 
     // A line longer than one read comes cut, and says so, rather than reading on past its tail.
     const dense = db.insert(S.package_items).values({ rfp_id: rfp.rfp_id, source_type: "addendum", original_filename: "Rates.xlsx", normalized_display_name: "Rates", captured_by: "wendy.one", storage_reference: "z", text_extracted_at: "2026-10-01T00:00:00Z" }).returning().get();
@@ -124,7 +124,7 @@ describe("Ask's tools", () => {
     expect(await run(tools.page_open, { path: "/today" })).not.toHaveProperty("rfp");
   });
 
-  it("say how to fix a read of a page that isn't there", async () => {
+  it("say how to fix a read of a page that is not there", async () => {
     expect(await run(tools.page_read, { path: "/nowhere" })).toMatchObject({ ok: false, error: "Signet cannot read /nowhere yet.", fix: expect.stringContaining("/rfps/<rfp_id>/plan") });
     expect(await run(tools.page_read, { path: `/rfps/${rfp.rfp_id}` })).toMatchObject({ ok: true, path: `/rfps/${rfp.rfp_id}` });
   });

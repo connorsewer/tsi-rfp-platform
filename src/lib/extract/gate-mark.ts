@@ -44,7 +44,7 @@ export type MadeVia = "row" | "owner";
 export const OWNER_CLEARED = "Its owner was cleared.";
 
 /** What a person-made gate says where the system's would give its reasons. */
-export const PERSON_MADE_RATIONALE = "A person made this a gate. The system didn't suggest it.";
+export const PERSON_MADE_RATIONALE = "A person made this a gate. The system did not suggest it.";
 
 
 const named = (r: Pick<Requirement, "source_label" | "ordinal">) => r.source_label ?? `#${r.ordinal + 1}`;
@@ -322,7 +322,7 @@ const reverseGateAdded: Reverser = (db, e, by) => {
 /** A gate Ask took off goes back as it was, while its row is still there and has no other gate. */
 const reverseGateRemoved: Reverser = (db, e, by) => {
   const g = meta(e).gate as Gate | undefined;
-  if (!g) return { ok: false, why: "The record doesn't say what that gate was, so it stays off." };
+  if (!g) return { ok: false, why: "The record does not say what that gate was, so it stays off." };
   const row = db.select().from(requirements).where(eq(requirements.requirement_id, g.requirement_id)).get();
   if (!row || row.status === REMOVED_STATUS) return { ok: false, why: "Its requirement is no longer on the list, so the gate stays off." };
   if (gateOf(db, g.requirement_id)) return stays;

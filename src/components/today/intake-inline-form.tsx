@@ -141,7 +141,7 @@ export function IntakeInlineForm({
           const data = { id: item.id, state: d.snapshot() };
           const run = async () => {
             const r = await commit();
-            return { ok: r.ok, message: r.ok ? "" : (r.error ?? "The outcome wasn't recorded.") };
+            return { ok: r.ok, message: r.ok ? "" : (r.error ?? "The outcome was not recorded.") };
           };
           if (rest.length === 0) {
             moveOn.record(run, { what, data });
@@ -154,7 +154,7 @@ export function IntakeInlineForm({
         start(async () => {
           const r = await d.submit(actions, item.id);
           if (!r.ok) {
-            setError(r.error ?? "The outcome wasn't recorded.");
+            setError(r.error ?? "The outcome was not recorded.");
             return;
           }
           if (d.routing) {

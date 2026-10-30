@@ -40,7 +40,7 @@ export async function readOneFile(db: Db, gateway: AiGateway, rfp_id: string, pa
     await readAddendumAnswers(db, gateway, rfp_id, [package_item_id], correlation_id, { again: true });
     const answers = openAddendumAnswers(db, rfp_id).filter((a) => a.package_item_id === package_item_id).length;
     const added = addendumAdditions(db, rfp_id, package_item_id).length;
-    if (!answers && !added) return `Read ${name} as an addendum: no buyer answers or new questions found that aren't already handled.`;
+    if (!answers && !added) return `Read ${name} as an addendum: no buyer answers or new questions found that are not already handled.`;
     return `Read ${name} as an addendum: ${[answers && `${count(answers, "answer")} from the buyer waiting on Q&A`, added && `${count(added, "new question")} offered`].filter(Boolean).join(", ")}.`;
   }
 

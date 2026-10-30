@@ -44,8 +44,8 @@ const taskOf = (db: Db, rfp_id: string, task_id: string) => db.select().from(tas
 const milestoneOf = (db: Db, rfp_id: string, milestone_id: string) =>
   db.select().from(project_milestones).where(and(eq(project_milestones.milestone_id, milestone_id), eq(project_milestones.rfp_id, rfp_id))).get();
 
-const NO_TASK = "That task isn't on this RFP's plan. Read the plan again for its id.";
-const NO_MILESTONE = "That milestone isn't on this RFP's plan. Read the plan again for its id.";
+const NO_TASK = "That task is not on this RFP's plan. Read the plan again for its id.";
+const NO_MILESTONE = "That milestone is not on this RFP's plan. Read the plan again for its id.";
 
 /** The deadline a moved date is checked against, as a version: a card that re-dates something moves on when the deadline does. */
 const deadlineVersion = (db: Db, rfp_id: string) => {
@@ -95,7 +95,7 @@ export function sortPreview(db: Db, i: { rfp_id: string }): Preview {
 
 export function movePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; kind: "form" | "document" }): Preview {
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, i.required_artifact_id)).get();
-  if (!a || a.rfp_id !== i.rfp_id || a.merged_into) return nope("That document isn't on this RFP's list. Read Plan & assign again for its id.");
+  if (!a || a.rfp_id !== i.rfp_id || a.merged_into) return nope("That document is not on this RFP's list. Read Plan & assign again for its id.");
   const where = i.kind === "form" ? "Forms" : "Exhibits";
   if (a.kind === i.kind) return nope(`${quoted(a.name)} is already under ${where}.`);
   return {
@@ -109,8 +109,8 @@ export function movePreview(db: Db, i: { rfp_id: string; required_artifact_id: s
 /** D-250: where an exhibit goes out, a Word appendix or a file we upload; null hands it back to the suggestion. */
 export function exhibitPlacePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; goes_in: string | null }): Preview {
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, i.required_artifact_id)).get();
-  if (!a || a.rfp_id !== i.rfp_id || a.merged_into) return nope("That document isn't on this RFP's list. Read Plan & assign again for its id.");
-  if (a.kind !== "document") return nope(`${quoted(a.name)} isn't under Exhibits. Move it there first.`);
+  if (!a || a.rfp_id !== i.rfp_id || a.merged_into) return nope("That document is not on this RFP's list. Read Plan & assign again for its id.");
+  if (a.kind !== "document") return nope(`${quoted(a.name)} is not under Exhibits. Move it there first.`);
   const after = i.goes_in || null;
   if (after !== null && after !== "appendix" && after !== "upload") return nope("Pick appendix (a Word appendix) or upload (a file we upload), or null for the suggestion.");
   if (after === a.goes_in) return nope(after ? `Nothing changed: ${quoted(a.name)} already goes in that way.` : "Nothing changed: nobody had set where it goes.");
@@ -188,7 +188,7 @@ export function assignPreview(db: Db, i: { rfp_id: string; task_id: string; owne
   let to: string;
   if (owner_id) {
     const person = db.select({ name: people.name }).from(people).where(eq(people.person_id, owner_id)).get();
-    if (!person && owner_id !== principal.actor_id) return nope("That person isn't in the roster. Read who.team on Plan & assign for their id.");
+    if (!person && owner_id !== principal.actor_id) return nope("That person is not in the roster. Read who.team on Plan & assign for their id.");
     to = person?.name ?? actorName(owner_id);
   } else {
     to = roleLabel(task.owner_role);
@@ -202,7 +202,7 @@ export function assignPreview(db: Db, i: { rfp_id: string; task_id: string; owne
 }
 
 export function taskStatusPreview(db: Db, i: { rfp_id: string; task_id: string; status: string }): Preview {
-  if (!(TASK_STATUS_CHOICES as readonly string[]).includes(i.status)) return nope(`That isn't a task status. Use one of ${TASK_STATUS_CHOICES.join(", ")}.`);
+  if (!(TASK_STATUS_CHOICES as readonly string[]).includes(i.status)) return nope(`That is not a task status. Use one of ${TASK_STATUS_CHOICES.join(", ")}.`);
   const task = taskOf(db, i.rfp_id, i.task_id);
   if (!task) return nope(NO_TASK);
   if (task.status === i.status) return nope(`${quoted(task.title)} is ${statusWords(i.status)} already.`);
@@ -290,7 +290,7 @@ export function editMilestonePreview(db: Db, i: { rfp_id: string; milestone_id: 
 }
 
 export function milestoneStatusPreview(db: Db, i: { rfp_id: string; milestone_id: string; status: string }): Preview {
-  if (!(MILESTONE_STATUS_CHOICES as readonly string[]).includes(i.status)) return nope(`That isn't a milestone status. Use one of ${MILESTONE_STATUS_CHOICES.join(", ")}.`);
+  if (!(MILESTONE_STATUS_CHOICES as readonly string[]).includes(i.status)) return nope(`That is not a milestone status. Use one of ${MILESTONE_STATUS_CHOICES.join(", ")}.`);
   const m = milestoneOf(db, i.rfp_id, i.milestone_id);
   if (!m) return nope(NO_MILESTONE);
   if (m.status === i.status) return nope(`${quoted(m.title)} is ${statusWords(i.status)} already.`);
@@ -315,7 +315,7 @@ export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
   if (t.approved) return nope(last ? `Confirmed: ${label(last.assigned_tier).toLowerCase()} tier, recorded by ${actorName(last.assigned_by)}. The plan is the plan of record.` : "Confirmed. The plan is the plan of record.");
   if (!t.pursued) return nope("The tier and plan are confirmed once the RFP is pursued.");
   if (!t.milestones.length)
-    return nope(t.planRunning ? "The plan is being drafted. You confirm the tier and the plan together when it's back." : "The plan isn't drafted yet. Draft it on Plan & assign, then confirm.");
+    return nope(t.planRunning ? "The plan is being drafted. You confirm the tier and the plan together when it is back." : "The plan is not drafted yet. Draft it on Plan & assign, then confirm.");
   if (!t.suggested) return nope("Run the tier recommendation before assigning a tier.");
   if (t.planRunning) return nope(`The plan is being redrawn for the ${label(t.tier ?? t.suggested).toLowerCase()} tier. Confirm it on Plan & assign when it's back.`);
   return {

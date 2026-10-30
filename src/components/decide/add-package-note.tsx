@@ -60,7 +60,7 @@ export function AddPackageNote({
           onChange={(e) => setNote(e.target.value)}
           rows={3}
           className="min-h-20"
-          placeholder="What you know about this bid that the RFP doesn't say"
+          placeholder="What you know about this bid that the RFP does not say"
           autoFocus
         />
         <p className={HELP}>The package reads the team&rsquo;s notes and says where it disagrees. Nothing here is treated as fact.</p>

@@ -73,7 +73,7 @@ export type LabelResult = { ok: true } | { ok: false; error: string };
 export function recordLabel(db: Db, input: { pair_id: string; label: string; note?: string; actor_id: string }): LabelResult {
   if (!(LABELS as readonly string[]).includes(input.label)) return { ok: false, error: "Pick supports, says nothing, contradicts or skip." };
   const row = db.select().from(judge_labels).where(eq(judge_labels.pair_id, input.pair_id)).get();
-  if (!row) return { ok: false, error: "That pair isn't in the sample any more." };
+  if (!row) return { ok: false, error: "That pair is not in the sample any more." };
   db.update(judge_labels)
     .set({ label: input.label, note: input.note?.trim() || null, labeled_by: input.actor_id, labeled_at: new Date().toISOString() })
     .where(eq(judge_labels.pair_id, input.pair_id))
@@ -143,7 +143,7 @@ defineJobKind(MEASURE_KIND, {
     const score = scoreReads(reads);
     const lines = reportLines(readsFromJudgeEval(reads), TARGET).filter((l) => l.line.path === "drafting.citation_check_accept");
     const result: Measurement = { at: new Date().toISOString(), score, lines, accept, reads };
-    const message = score.failed === score.pairs ? "Jev didn't answer. Try again later." : `Read ${score.pairs - score.failed} of ${score.pairs} pairs: ${Math.round(score.agreement * 100)}% agree with the labels.`;
+    const message = score.failed === score.pairs ? "The fact checker did not answer. Try again later." : `Read ${score.pairs - score.failed} of ${score.pairs} pairs: ${Math.round(score.agreement * 100)}% agree with the labels.`;
     db.update(jobs)
       .set({ status: score.failed === score.pairs ? "failed" : "succeeded", progress: 1, progress_message: message, result, finished_at: new Date().toISOString() })
       .where(eq(jobs.job_id, job.job_id))

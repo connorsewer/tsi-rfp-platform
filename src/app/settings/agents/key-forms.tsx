@@ -62,7 +62,7 @@ export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
     return (
       <div className="flex flex-col gap-3 rounded-md border border-border bg-surface-subtle p-4">
         <p className="text-table font-semibold">Key for {made.name}</p>
-        <p className="text-meta text-muted-foreground">Copy it now. It won&apos;t be shown again, and only its fingerprint is kept.</p>
+        <p className="text-meta text-muted-foreground">Copy it now. It will not be shown again, and only its fingerprint is kept.</p>
         <div className="flex flex-wrap items-center gap-2">
           <code className="min-w-0 flex-1 rounded-sm border border-border bg-surface px-2 py-1.5 font-mono text-meta break-all select-all">{made.key}</code>
           <Button
@@ -71,7 +71,7 @@ export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
             onClick={() =>
               navigator.clipboard.writeText(made.key).then(
                 () => toast.success("Copied."),
-                () => toast.error("Couldn't copy. Select the key and copy it."),
+                () => toast.error("Could not copy. Select the key and copy it."),
               )
             }
           >
@@ -274,7 +274,7 @@ function KeyEditRow({ k, close }: { k: KeyRowView; close: () => void }) {
   const daysChanged = days.trim() !== String(daysLeft);
   const sameLanes = [...lanes].sort().join() === k.lanes.filter((l) => l !== "read").sort().join();
   const dirty = name.trim() !== k.name || !sameLanes || Number(cap) !== k.cap_usd || daysChanged;
-  useUnsavedGuard(dirty, `Your changes to ${k.name} aren't saved.`);
+  useUnsavedGuard(dirty, `Your changes to ${k.name} are not saved.`);
   useKeys([{ keys: "escape", label: "Cancel the change", run: close }], { within: ref, group: "Agent keys" });
 
   const missing = !name.trim() ? "Name the key." : cap.trim() === "" ? "Set a daily cap." : days.trim() === "" ? "Say how many days it lasts." : null;
@@ -304,7 +304,7 @@ function KeyEditRow({ k, close }: { k: KeyRowView; close: () => void }) {
     <TableFullRow colSpan={6} className="py-3">
       <form ref={ref} onSubmit={onSubmit} aria-label={`Change ${k.name}`} className="flex flex-col gap-4">
         <div className="grid gap-4 @md:grid-cols-2">
-          <FormField label="Name" hint={`Its key starts ${k.hint}. It isn't shown again.`} className="@md:col-span-2">
+          <FormField label="Name" hint={`Its key starts ${k.hint}. It is not shown again.`} className="@md:col-span-2">
             <Input aria-required maxLength={40} autoComplete="off" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
           </FormField>
           <FormField label="Daily cap, USD" hint={`$0 to $${MAX_CAP}.`}>
@@ -368,7 +368,7 @@ export function CopyText({ text }: { text: string }) {
         onClick={() =>
           navigator.clipboard.writeText(text).then(
             () => toast.success("Copied."),
-            () => toast.error("Couldn't copy. Select the text and copy it."),
+            () => toast.error("Could not copy. Select the text and copy it."),
           )
         }
       >

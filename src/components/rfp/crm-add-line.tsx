@@ -223,8 +223,8 @@ function CrmAddDialog({ rfpId, onClose, preview, contacts, create }: { rfpId: st
               <dl className="grid grid-cols-[minmax(0,12rem)_1fr] gap-x-3 gap-y-1 rounded-md border border-border p-3 text-table max-sm:grid-cols-1 max-sm:gap-y-0">
                 {[
                   ...p.fields.map((f) => [f.label, f.shown] as const),
-                  ["RFP Record Owner", p.owner ? p.owner.name : "The CRM connection’s user (you aren’t a CRM user)"] as const,
-                  ...(p.lead ? [["Proposal Lead", p.lead.name] as const] : p.lead_not_in_crm ? [["Proposal Lead", `Left empty: ${p.lead_not_in_crm} isn’t a CRM user`] as const] : []),
+                  ["RFP Record Owner", p.owner ? p.owner.name : "The CRM connection’s user (you are not a CRM user)"] as const,
+                  ...(p.lead ? [["Proposal Lead", p.lead.name] as const] : p.lead_not_in_crm ? [["Proposal Lead", `Left empty: ${p.lead_not_in_crm} is not a CRM user`] as const] : []),
                 ].map(([k, v]) => (
                   <div key={k} className="contents">
                     <dt className="text-muted-foreground max-sm:mt-1.5 max-sm:first:mt-0 max-sm:text-meta">{k}</dt>

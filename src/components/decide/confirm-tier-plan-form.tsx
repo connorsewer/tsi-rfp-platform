@@ -95,7 +95,7 @@ export function ConfirmTierPlanForm({
           <p className={HELP}>
             The suggested tier is {label(recommendedTier).toLowerCase()}. You&rsquo;re choosing {label(tier).toLowerCase()}. Both stay on the record.
           </p>
-          <Textarea id={`${ids}-override`} value={override} onChange={(e) => setOverride(e.target.value)} className="min-h-14" placeholder="What about this pursuit the suggestion didn't weigh" />
+          <Textarea id={`${ids}-override`} value={override} onChange={(e) => setOverride(e.target.value)} className="min-h-14" placeholder="What about this pursuit the suggestion did not weigh" />
         </div>
       )}
 

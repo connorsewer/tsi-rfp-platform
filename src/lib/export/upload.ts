@@ -307,10 +307,10 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
   try {
     zip = await JSZip.loadAsync(buffer);
   } catch {
-    throw new Error("That file isn't a Word document (.docx).");
+    throw new Error("That file is not a Word document (.docx).");
   }
   const xml = await zip.file("word/document.xml")?.async("string");
-  if (!xml) throw new Error("That file isn't a Word document (.docx).");
+  if (!xml) throw new Error("That file is not a Word document (.docx).");
   const doc = new DOMParser().parseFromString(xml, "text/xml") as unknown as { getElementsByTagNameNS(ns: string, n: string): ArrayLike<XNode> };
   const rels = await relsOf(zip);
   const items: ReadItem[] = [];

@@ -21,12 +21,12 @@ export function isPast(iso: string | null, now = new Date(), timezone?: string |
   return !!d && d.getTime() <= now.getTime();
 }
 
-/** A moment on the viewer's clock (the team's unless given), the same on the server and in any browser (D-052, D-164). */
+/** A moment on the viewer's clock (the team's unless given), the same on the server and in any browser (D-052, D-164). It names the zone ("CDT"), so a time never reads without one (D-305). */
 export function formatDateTime(iso: string | null, zone: string = shownZone()): string {
   if (!iso) return "Not set";
   const d = readInstant(iso);
   if (!d) return iso;
-  return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: zone });
+  return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: zone, timeZoneName: "short" });
 }
 
 /**

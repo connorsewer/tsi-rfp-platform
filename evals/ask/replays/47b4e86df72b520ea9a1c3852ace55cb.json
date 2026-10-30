@@ -1,0 +1,93 @@
+{
+ "key": "47b4e86df72b520ea9a1c3852ace55cb",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0accb35848e4f12e006ae3e365b21887d196e1c32e296c38ab:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0accb35848e4f12e006ae3e365b21887d196e1c32e296c38ab",
+     "reasoningEncryptedContent": "gAAAAABq4-Nl8b1-zH3dQoB0aiWuHRYkQEakyBVP1f9egxem9KdDGo8QtSnnuxtLhjgw1TzIskWL4ZDFnT0EAtKDVIhAf0oNLgCSFgNMyPM-rUi8IKwm3I1qRhFopX76h3Ib75fePF9ECCiyUSYo4d33jGNIs8LSXP3SFuyPUhpnvzuTKDh6LWqnOh6vscisI2bwVqg4PvF-JvIRYPWw2X8nfmmpJnxTy53ae6nLlkvA9MT5Ye8ljabLro-5iREoAPVOPkq6KM56Ip_ANiLzlzfhkq0EsRRnroRFBKmn8iays1p1lWZV3oBdDNwqQNIQIB9oYznUbsy6WVBdUFOAGxMohxMWlkSRqtXkc2e5-pKrjIwjPOMSVHB1ka2vlWRi81LbahwWQnpiXO3pkTcaA15BB3xTZCsp219UYniSjuZYzwbq_n7Y53F0CF_Fy0h6qDnJzgfcEooKwlHuwFXgkvIBxhqh5mYv6sbTJvBQROgYzgqB4580VkKP0JtlQqes94X7Fi77TqKoJRqbgn8R_phj08ESr57LJA7vx-WOgB_dvKNf3B4nqxQFy_SNmMER7o81oHobJstmLetHClKqnL7On4xmvqwZcB5C7LQkcQ7b8WaEOYL8MaKgiNW2zOdkTo6dOH9HnXZuap3ztBbMbIx5UEFrgJzC1vEPvcfL92VVOxVT_rcmTinqjrF7acanADntPn15B7CdZu92hxfLoD6KdLFvyfGZgF6q6_XWhU3t_jlHtvXB0tiLTxhUL-ziFc-oUbNPgK3uhDeRxA2ThOcB5MkJSSmoqOTpQOpzAcLNrlaF2yUWlxlv-IMNoa7Mdt4u0ZmiH85sVGdXOUldQa9dEU4On98LjjBykkteivwtqUPW1h3-DcMPoNV8-wWB7VZ_azui9XU3DFDEboA0aP6mmPctUiQiGFOqR-I9uFsKE3VXHUczOer9rMie3RCKUtyhjUGTTYkTB09dHSyRX7VpaJjltGqJ_Sb5S2ts3fuIvMvTDv2qY--BvDcbzxusgAJnI3m34H87Mmcg_MRag2USdXSuiUlz2novSGM3u-QLhlF17Uz4WRItoDCZaar8jUIbseR6WQMvXJ-O_QtaEE_GxPJeNLozz8z27i02MWjYaba_V9EVfGT9lxpnD0WdHSyQCJOTe0sHhNb5fuWbFmCSuL8bIRLu3Ms5-QDp20n8bd36iZt9abIw70mCPOA9QEaAxMKB9c3W"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0accb35848e4f12e006ae3e365b21887d196e1c32e296c38ab:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0accb35848e4f12e006ae3e365b21887d196e1c32e296c38ab",
+     "reasoningEncryptedContent": "gAAAAABq4-NlS-1ItTHLJcqrBx4Pt7IsngqhDiW-vxYpQBfjddyaiggxr7qbrONv0Nil84KeAwzF7b7sjc7a77QISQk6IZxS5NW8yBj6rI_CF5ECr27e7ttLtz4gU6UcY2yHAJ_9CL3b1LGqF8mrYYuaogVMObCUk9fCBlBRm9Gt5159sJm2dLTLLfU4J7lUfrXSHGTluQt8DY5LG7IB5XHmEK59GzoRAU7YeHGPnXP66g3D8ENzcJSe-pVHHal-u1X8qcgkJoHxQk5F5lc4Kp-BCYwpXInJ_p1R9WH5va9RsfCYItvZ_4i7SU0hau8hH_CanWt_hO-dKWXml8dSfhMdWeZLOm6EM5L5KDEc0SBaDovtVj5dOacculVU-7Anlsq5b_ioCjH7RexXN7d99PTe0pfG_Q4fmz7DrXTF3e_BlojMKG098TlHkA5Hh4rD1PWnKOLwO85cfoM_RWf830Bija1p1GmVT5GrUL2Omr14nD26qtcmmbBGR4RivjWj-5uOmAbj8q_R0WdLFFdMDbkr1cRZNA0XVrjfv3KO1HWNTq4i1TzRVAVa8TdM2z3BcVyX6oAHb32Lgc4E0EsANctTa_s87nOI10M6VhhSmnUsIvX5EQ5QACB8B_7WKYlUXPDIiaw21xcuWe7LTIu_ySmfmsjGCqiibBGEhCLQzEnj3xDJht0_dfzb4S6miWUOnTBsJpP9t6OSUWSsNitVtaJ3GQBrCynlqHcpPGduGjEo-j6NDF_VjFcfHJKPki5noWdmvaizedOnYUoW3Ho6rG_thN0EDJvlqTVLR1GRljLRIIc1gaGY-5-a-zhRE5IMygKcs-3nLBttIjQrjTu49A3RD_jcT68Qt2p4tAeJjH1F30TWJU80Z3jkKEBFO8eLm81bF0UbPLIod_UvPUNJs2uo-W6A7cFOdpw6VbwvPPKjDS7E77xzpNig2XnvdhUkq2JuI85uhvWsmcDsM7zwmLtjb3eg1jenxtMT1m1BlE8Q38dmoDA-eRvStwlvooGkinrOgXCbatDloelHRmAWCSwNF4erRbr13YQbiuU8dx_Gb_H0ArqdgpiKtXx7dO6CBQzL88Y6xYUqNzYuYj8C_Sqz_Vr8PoGp14Qvk-37TLleBpzOKr_9DdsEZ87VBzA1BjPWF1dJdpl0HweVaan2wXRB--j_HMhU_8XsoWXxSCBp8EnYFtUZtHwRlufjTZLBNRCx3IcV9nLKZKJzPTzZKgE0PvKVbSTb4uK_x8WaRXOrDh8mmtRokun7UCjrRNk-mzzliX-OtwkE7m0PAMfxXgi6E10CP6WMjH_PAHOWPJ6YC7zSxHuJgacToUn-uxHnY02N29p7OfC5fD5_ihGVp1kLzW2s0hqT93fSD9D6wHcuPuE-1_jFB53qZDdz-JZ1AqvjUAgJ5BcOpG7S2WFb0vAYsr0paF6yWB95UH-CAYmVinCqhg39DEYRFSXY2TL1WvjXyOZUx7mpiNcYHDv8AyD1SrFk0YgrPirro_61Y4ZMsvzZGULYSjIAF3-8hqW4JfZhpO3plfPZa3eWLW3vBK6NAfQs55r_41hRoEkGQQ4DLQy2xO1Fi13cplIz8v9cmKVonCeIVgGjUKeQXts-niM-ngMJEIV1MsU_uZ82xF8KRhB_vePspwg="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_lVPLUdWeJjEDkcaPBYdpbKAJ",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_lVPLUdWeJjEDkcaPBYdpbKAJ",
+   "delta": "{\"words\":\"review intake item email mark read convert to RFP dismiss intake\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_lVPLUdWeJjEDkcaPBYdpbKAJ"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_lVPLUdWeJjEDkcaPBYdpbKAJ",
+   "toolName": "app_help",
+   "input": "{\"words\":\"review intake item email mark read convert to RFP dismiss intake\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0accb35848e4f12e006ae3e365e52087d1aea853252ff5d95b"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4798,
+     "noCache": 3,
+     "cacheRead": 4251,
+     "cacheWrite": 544
+    },
+    "outputTokens": {
+     "total": 50,
+     "text": 31,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 4798,
+     "input_tokens_details": {
+      "cache_write_tokens": 544,
+      "cached_tokens": 4251
+     },
+     "output_tokens": 50,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 4848
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0accb35848e4f12e006ae3e364f7b487d1b24b330951175450",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

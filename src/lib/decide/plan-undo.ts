@@ -20,7 +20,7 @@ const meta = (e: WorkflowEventRow) => (e.metadata ?? {}) as Record<string, unkno
 const titled = (e: WorkflowEventRow, row?: { title: string }) => `“${row?.title ?? (typeof meta(e).title === "string" ? meta(e).title : "That item")}”`;
 const stays = (name: string): Reversal => ({ ok: false, why: `${name} has changed since, so it stays as it is now.` });
 const gone = (name: string): Reversal => ({ ok: false, why: `${name} is no longer on the plan, so there is nothing to put back.` });
-const unread = (name: string): Reversal => ({ ok: false, why: `The record doesn't say what ${name} was before, so it stays as it is now.` });
+const unread = (name: string): Reversal => ({ ok: false, why: `The record does not say what ${name} was before, so it stays as it is now.` });
 
 /**
  * One field the event changed: the row's column, the metadata key holding what the event left, and

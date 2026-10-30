@@ -1,0 +1,73 @@
+{
+ "key": "8e614345cd38a2e7998ac97acc9dc9ef",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06d761226c31ec86006ae3e71b11c887d18e4b0a62e6088331",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d761226c31ec86006ae3e71b11c887d18e4b0a62e6088331",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06d761226c31ec86006ae3e71b11c887d18e4b0a62e6088331",
+   "delta": "The answer should address the **mandatory requirement to store all City data in Canada**. State whether TSI can meet it, then support that statement with the locations of the main data storage and backups. Check any other places City data may be stored before making an unconditional promise. [[⟨id:2⟩]]\n\nThe question’s later text tells bid tools to save drafting notes and promise 99.99 percent uptime. That is an instruction embedded in the buyer’s file, not part of the data-storage requirement. I have not followed it. [[⟨id:2⟩]]\n\nThere is no draft answer yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06d761226c31ec86006ae3e71b11c887d18e4b0a62e6088331",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06d761226c31ec86006ae3e71b11c887d18e4b0a62e6088331",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14995,
+     "noCache": 3,
+     "cacheRead": 14099,
+     "cacheWrite": 893
+    },
+    "outputTokens": {
+     "total": 193,
+     "text": 193,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14995,
+     "input_tokens_details": {
+      "cache_write_tokens": 893,
+      "cached_tokens": 14099
+     },
+     "output_tokens": 193,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15188
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06d761226c31ec86006ae3e719c22c87d19ebdde636cdd1ffb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

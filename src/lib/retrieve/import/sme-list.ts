@@ -190,7 +190,7 @@ export async function readSmeRoster(file: string): Promise<SmeRoster> {
     // The SME table first; a subject area it doesn't know falls back to the library's own keyword table.
     const smeDomains = domainsFor(topicText);
     const domains = smeDomains.length ? smeDomains : domainTagsFor("", topicText);
-    if (!domains.length) warnings.push(`Row ${rowNumber}: couldn't place "${label}" under a library topic.`);
+    if (!domains.length) warnings.push(`Row ${rowNumber}: could not place "${label}" under a library topic.`);
     return domains;
   };
   // by_role: what each subject area has, for the gap list at the end.

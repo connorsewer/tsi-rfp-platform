@@ -111,7 +111,7 @@ export async function composeAnswer(db: Db, gateway: Pick<AiGateway, "generate">
     { rfp_id: null, correlation_id, source_reference_ids: ordered.map((r) => r.content_item_id), ...(spend_owner ? { spend_owner, via: "button" as const } : {}) },
   );
   const cost_usd = run.usage.cost_usd ?? 0;
-  if (run.output.status !== "ok" || !run.output.result) return { refused: run.output.failure?.summary ?? "The library doesn't answer this safely. Ask the entry's owner." };
+  if (run.output.status !== "ok" || !run.output.result) return { refused: run.output.failure?.summary ?? "The library does not answer this safely. Ask the entry's owner." };
   const out = run.output.result;
   return {
     text: bracketMarkers(out.response_text),

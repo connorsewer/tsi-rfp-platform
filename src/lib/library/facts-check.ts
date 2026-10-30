@@ -188,7 +188,7 @@ export async function checkLibraryFacts(
       record(r.id, meta, mark);
       writeLinks(db, r.id, r.hash, [...links, ...linksFromFlags(certs, certFact?.fact_id)]);
       report.checked++;
-      if (report.checked % 200 === 0) opts.onProgress?.(`${report.checked} checked, ${report.flagged} flagged, ${report.judge_calls} Jev calls`);
+      if (report.checked % 200 === 0) opts.onProgress?.(`${report.checked} checked, ${report.flagged} flagged, ${report.judge_calls} the fact checker calls`);
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, opts.concurrency ?? 6) }, worker));

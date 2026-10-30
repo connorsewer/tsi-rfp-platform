@@ -60,7 +60,7 @@ const sourceWord = (s: string) => {
 const USE_WORD: Record<FactUse["verdict"], string> = { green: "", amber: "unconfirmed", red: "differs", blocked: "blocked" };
 const USE_TITLE: Record<FactUse["verdict"], (label: string) => string> = {
   green: (l) => `Answer ${l} states this fact and matches it`,
-  amber: (l) => `Answer ${l} states this fact, but the number check couldn't confirm it`,
+  amber: (l) => `Answer ${l} states this fact, but the number check could not confirm it`,
   red: (l) => `Answer ${l} states a figure that differs from this fact. Open it to fix the answer`,
   blocked: (l) => `Answer ${l} states a figure the registry blocks. Open it to fix the answer`,
 };

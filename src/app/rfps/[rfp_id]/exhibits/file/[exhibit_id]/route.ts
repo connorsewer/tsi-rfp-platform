@@ -26,10 +26,10 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/ex
   const { rfp_id, exhibit_id } = await ctx.params;
   const db = getDb();
   const e = hiddenRfp(db, rfp_id, gate.me.actorId) ? undefined : exhibitRow(db, rfp_id, exhibit_id);
-  if (!e) return text("That file isn't one of this RFP's exhibits.", 404);
+  if (!e) return text("That file is not one of this RFP's exhibits.", 404);
   const url = new URL(request.url);
   const v = db.select().from(exhibit_versions).where(eq(exhibit_versions.version_id, url.searchParams.get("v") || e.version_id)).get();
-  if (!v || v.exhibit_id !== e.exhibit_id) return text("That version isn't this exhibit's.", 404);
+  if (!v || v.exhibit_id !== e.exhibit_id) return text("That version is not this exhibit's.", 404);
   let inside = false;
   try {
     inside = fs.realpathSync(path.resolve(v.stored_path)).startsWith(fs.realpathSync(path.resolve(EXHIBIT_DIR, rfp_id, exhibit_id)) + path.sep);

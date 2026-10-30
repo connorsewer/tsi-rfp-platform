@@ -30,7 +30,7 @@ defineJobKind(PICTURE_READ_KIND, {
     if (!bytes) throw new Error("The picture's file is missing.");
     const r = await readPicture(db, gateway, { sha256: v.sha256, bytes, mime: v.mime, name: v.name, rfp_id: job.rfp_id, spend_owner: v.added_by });
     // The tray line names the file; a failed read says the picture itself is fine (Design, #673).
-    const message = r.status === "read" || r.status === "already" ? `Read ${v.name}.` : `Couldn't read ${v.name}. The picture is saved and still works.`;
+    const message = r.status === "read" || r.status === "already" ? `Read ${v.name}.` : `Could not read ${v.name}. The picture is saved and still works.`;
     db.update(jobs).set({ status: "succeeded", progress: 1, progress_message: message, result: { message, status: r.status, ...(r.message ? { reason: r.message } : {}) }, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
   },
 });

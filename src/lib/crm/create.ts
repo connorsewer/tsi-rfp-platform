@@ -157,7 +157,7 @@ export interface CrmCreatePreview {
 export type Result<T> = { ok: true; value: T } | { ok: false; message: string };
 
 function sentence(err: unknown): string {
-  return err instanceof Error ? err.message : "The CRM didn't answer.";
+  return err instanceof Error ? err.message : "The CRM did not answer.";
 }
 
 function senderOf(db: Db, rfp: Rfp): { name: string | null; email: string | null } {
@@ -184,11 +184,11 @@ async function accountsFor(adapter: CrmAdapter, issuer: string): Promise<{ accou
 
 /** What Create would make: the fields, and the account, contact and people to hang it on. Reads the CRM; writes nothing. */
 export async function previewCrmCreate(db: Db, adapter: CrmAdapter, input: { rfp_id: string; me_email: string | null }): Promise<Result<CrmCreatePreview>> {
-  if (!adapter.configured()) return { ok: false, message: "The CRM connection isn't set up." };
+  if (!adapter.configured()) return { ok: false, message: "The CRM connection is not set up." };
   const blocked = crmCreateBlocked(db);
   if (blocked) return { ok: false, message: blocked };
   const target = rfpsToAddToCrm(db).find((r) => r.rfp.rfp_id === input.rfp_id);
-  if (!target) return { ok: false, message: "This RFP already has a CRM record, or isn't one converted from Intake." };
+  if (!target) return { ok: false, message: "This RFP already has a CRM record, or is not one converted from Intake." };
   const rfp = target.rfp;
   const sender = senderOf(db, rfp);
   try {
@@ -258,12 +258,12 @@ export interface CrmCreated {
  */
 export async function createCrmRecord(db: Db, adapter: CrmAdapter, input: CrmCreateInput): Promise<Result<CrmCreated>> {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to create this." };
-  if (!adapter.configured() || !adapter.create) return { ok: false, message: "The CRM connection isn't set up." };
+  if (!adapter.configured() || !adapter.create) return { ok: false, message: "The CRM connection is not set up." };
   const blocked = crmCreateBlocked(db);
   if (blocked) return { ok: false, message: blocked };
   if (creating.has(input.rfp_id)) return { ok: false, message: "This RFP's CRM record is being added right now. Wait a moment and reload." };
   const target = rfpsToAddToCrm(db).find((r) => r.rfp.rfp_id === input.rfp_id);
-  if (!target) return { ok: false, message: "This RFP already has a CRM record, or isn't one converted from Intake." };
+  if (!target) return { ok: false, message: "This RFP already has a CRM record, or is not one converted from Intake." };
   creating.add(input.rfp_id);
   try {
     return await createFor(db, adapter, input, target.rfp);
@@ -277,7 +277,7 @@ async function createFor(db: Db, adapter: CrmAdapter, input: CrmCreateInput, rfp
   const made: string[] = [];
   const failed = (what: string, message: string) => ({
     ok: false as const,
-    message: `The CRM didn't add the ${what} (${message}).${made.length ? ` It did add ${made.join(" and ")}, so pick ${made.length > 1 ? "them" : "it"} next time.` : ""}`,
+    message: `The CRM did not add the ${what} (${message}).${made.length ? ` It did add ${made.join(" and ")}, so pick ${made.length > 1 ? "them" : "it"} next time.` : ""}`,
   });
   try {
     let account_id: string;

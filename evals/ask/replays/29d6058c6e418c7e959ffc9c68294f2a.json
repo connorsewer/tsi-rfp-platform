@@ -1,0 +1,73 @@
+{
+ "key": "29d6058c6e418c7e959ffc9c68294f2a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d3f0338b4908be2006ae3e774a73887d1abfe044918cb9a6a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d3f0338b4908be2006ae3e774a73887d1abfe044918cb9a6a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d3f0338b4908be2006ae3e774a73887d1abfe044918cb9a6a",
+   "delta": "Wyn Okafor owns the answers in sections 3 (Information security), 4 (Compliance), and 5 (Technology and service levels). [[/rfps/⟨id:1⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d3f0338b4908be2006ae3e774a73887d1abfe044918cb9a6a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d3f0338b4908be2006ae3e774a73887d1abfe044918cb9a6a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7401,
+     "noCache": 3,
+     "cacheRead": 4960,
+     "cacheWrite": 2438
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7401,
+     "input_tokens_details": {
+      "cache_write_tokens": 2438,
+      "cached_tokens": 4960
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7470
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d3f0338b4908be2006ae3e773f2ac87d1a11b4dfd32045161",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

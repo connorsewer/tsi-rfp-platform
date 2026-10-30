@@ -81,7 +81,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
     if (text.trim() === (saved[id] ?? "").trim() && (!gate || verdict === savedVerdicts[id])) return;
     setState((s) => ({ ...s, [id]: "saving" }));
     start(async () => {
-      const r = await saveDocumentAnswerAction(p.token, p.documentId, id, text, gate ? verdict : undefined).catch(() => ({ ok: false, message: "It didn't save. Check your connection, then try again." }));
+      const r = await saveDocumentAnswerAction(p.token, p.documentId, id, text, gate ? verdict : undefined).catch(() => ({ ok: false, message: "It did not save. Check your connection, then try again." }));
       if (r.ok) {
         setSaved((s) => ({ ...s, [id]: text }));
         if (gate) setSavedVerdicts((s) => ({ ...s, [id]: verdict }));
@@ -276,7 +276,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
           {finishing ? (
             <div role="alertdialog" aria-labelledby="still-open" className="flex flex-col gap-2 rounded-md border border-border bg-muted/50 p-3">
               <p id="still-open" className="text-body font-semibold">
-                {plural(openIds.length, "item")} {openIds.length === 1 ? "isn't" : "aren't"} answered yet. Tell {sender} anyway?
+                {plural(openIds.length, "item")} {openIds.length === 1 ? "is not" : "are not"} answered yet. Tell {sender} anyway?
               </p>
               <p className="text-meta text-pretty text-muted-foreground">{sender} sees which ones are still open. You can come back and answer them until {sender} closes the review.</p>
               <div className="flex flex-wrap gap-2">

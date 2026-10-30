@@ -44,7 +44,7 @@ const NIGHTLY: BackupBy = { actor_type: "system", actor_id: "backup" };
  */
 export function backupProblem(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
-  return /^(The backup|The bucket|The database copy|No backup|A backup|Backups are off)/.test(message) ? message : "The backup bucket couldn’t be reached. Check its variables on the web service in Railway.";
+  return /^(The backup|The bucket|The database copy|No backup|A backup|Backups are off)/.test(message) ? message : "The backup bucket could not be reached. Check its variables on the web service in Railway.";
 }
 
 /** Each run and each check, good or failed, is on the record; never the bucket's name or keys. */

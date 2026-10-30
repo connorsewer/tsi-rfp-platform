@@ -367,7 +367,7 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
   const next = input.next_id && input.next_id !== input.requirement_id ? requirementFor(db, input.rfp_id, input.next_id) : null;
   if (!r || !next) return { ok: false, message: "One of those rows is gone. Reload and try again." };
   const name = (x: typeof r) => x.source_label ?? `#${x.ordinal + 1}`;
-  if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: "Headings aren't joined. Edit the heading's words instead." };
+  if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: "Headings are not joined. Edit the heading's words instead." };
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);
   if (why) return { ok: false, message: `${name(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.` };
@@ -438,7 +438,7 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
   const fileOf = fileOfRows(db, input.rfp_id, rows);
   if (new Set(rows.map((r) => fileOf.get(r.requirement_id) ?? null)).size > 1) return "Only rows from one file join.";
   const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
-  if (rows.some((r) => r.kind === "heading")) return "Headings aren't joined. Unpick the heading, or edit its words instead.";
+  if (rows.some((r) => r.kind === "heading")) return "Headings are not joined. Unpick the heading, or edit its words instead.";
   const [into, ...joined] = rows;
   for (const r of joined) {
     const d = requirementDependents(db, r.requirement_id);
@@ -590,7 +590,7 @@ function splitPoint(text: string, input: Pick<SplitInput, "at" | "second_starts"
   if (!words) return "Say where the second row starts.";
   const hits: number[] = [];
   for (let i = text.indexOf(words); i >= 0; i = text.indexOf(words, i + 1)) if (wordStart(i)) hits.push(i);
-  if (!hits.length) return `${JSON.stringify(words)} doesn't start a word in this row, past its first.`;
+  if (!hits.length) return `${JSON.stringify(words)} does not start a word in this row, past its first.`;
   if (hits.length > 1) return `${JSON.stringify(words)} appears ${hits.length} times in this row. Quote more of the words the second row starts with.`;
   return hits[0];
 }

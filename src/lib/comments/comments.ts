@@ -71,9 +71,9 @@ export function addComment(
   if (typeof body !== "string") return body;
   // "For" offers everyone on People, signed in or not: an expert reads it on their review link.
   const forPerson = input.for_person_id ? db.select({ id: people.person_id, name: people.name }).from(people).where(eq(people.person_id, input.for_person_id)).get() : null;
-  if (input.for_person_id && !forPerson) return no("That person isn't on People any more. Choose someone else.");
+  if (input.for_person_id && !forPerson) return no("That person is not on People any more. Choose someone else.");
   const q = db.select({ id: requirements.requirement_id }).from(requirements).where(and(eq(requirements.rfp_id, input.rfp_id), eq(requirements.requirement_id, input.requirement_id))).get();
-  if (!q) return no("That question isn't on this RFP any more.");
+  if (!q) return no("That question is not on this RFP any more.");
   const quote = (input.quote ?? "").replace(/\s+/g, " ").trim().slice(0, QUOTE_MAX);
   let anchor: { version: number | null; start: number | null } = { version: null, start: null };
   if (input.response_item_id) {
@@ -82,12 +82,12 @@ export function addComment(
       .from(response_items)
       .where(and(eq(response_items.response_item_id, input.response_item_id), eq(response_items.requirement_id, input.requirement_id)))
       .get();
-    if (!item) return no("That version of the answer isn't here any more. Open the page again.");
+    if (!item) return no("That version of the answer is not here any more. Open the page again.");
     anchor = { version: item.version, start: null };
     if (quote) {
       if (quoteKey(quote).length < 2) return no("Select a few more words to comment on.");
       const found = findQuote(item.text, quote);
-      if (!found) return no("Those words aren't in the answer any more. Select them again.");
+      if (!found) return no("Those words are not in the answer any more. Select them again.");
       anchor.start = found.start;
     }
   } else if (quote) {
@@ -130,7 +130,7 @@ export function replyToThread(db: Db, principal: Principal, input: { rfp_id: str
   const body = bodyOf(input.body);
   if (typeof body !== "string") return body;
   const root = rootOf(db, input.rfp_id, input.thread_id);
-  if (!root || root.withdrawn_at) return no("That comment isn't here any more.");
+  if (!root || root.withdrawn_at) return no("That comment is not here any more.");
   const label = labelOf(db, input.rfp_id, root.requirement_id);
   const comment_id = crypto.randomUUID();
   const reopens = root.state === "resolved";
@@ -168,7 +168,7 @@ export function editComment(db: Db, principal: Principal, input: { rfp_id: strin
   const body = bodyOf(input.body);
   if (typeof body !== "string") return body;
   const row = db.select().from(answer_comments).where(and(eq(answer_comments.rfp_id, input.rfp_id), eq(answer_comments.comment_id, input.comment_id))).get();
-  if (!row || row.withdrawn_at) return no("That comment isn't here any more.");
+  if (!row || row.withdrawn_at) return no("That comment is not here any more.");
   if (row.author_id !== principal.actor_id) return no("Only the person who wrote a comment changes its words. Reply instead.");
   if (row.body === body) return no("Those are the words it already has.");
   const at = new Date().toISOString();
@@ -194,7 +194,7 @@ export function editComment(db: Db, principal: Principal, input: { rfp_id: strin
 /** Resolve says the thread is settled. It says nothing about the words; Ask resolves only as the person, and Undo this turn takes it back (D-211). */
 export function resolveThread(db: Db, principal: Principal, input: { rfp_id: string; thread_id: string }): Said {
   const root = rootOf(db, input.rfp_id, input.thread_id);
-  if (!root || root.withdrawn_at) return no("That comment isn't here any more.");
+  if (!root || root.withdrawn_at) return no("That comment is not here any more.");
   if (root.state === "resolved") return no("Someone resolved it already.");
   const label = labelOf(db, input.rfp_id, root.requirement_id);
   db.transaction((tx) => {
@@ -215,7 +215,7 @@ export function resolveThread(db: Db, principal: Principal, input: { rfp_id: str
 
 export function reopenThread(db: Db, principal: Principal, input: { rfp_id: string; thread_id: string }): Said {
   const root = rootOf(db, input.rfp_id, input.thread_id);
-  if (!root || root.withdrawn_at) return no("That comment isn't here any more.");
+  if (!root || root.withdrawn_at) return no("That comment is not here any more.");
   if (root.state === "open") return no("It's open already.");
   const label = labelOf(db, input.rfp_id, root.requirement_id);
   db.transaction((tx) => {
@@ -241,7 +241,7 @@ export function reopenThread(db: Db, principal: Principal, input: { rfp_id: stri
  */
 export function withdrawComment(db: Db, principal: Principal, input: { rfp_id: string; comment_id: string }): Said {
   const row = db.select().from(answer_comments).where(and(eq(answer_comments.rfp_id, input.rfp_id), eq(answer_comments.comment_id, input.comment_id))).get();
-  if (!row || row.withdrawn_at) return no("That comment isn't here any more.");
+  if (!row || row.withdrawn_at) return no("That comment is not here any more.");
   if (row.author_id !== principal.actor_id) return no("Only the person who wrote a comment withdraws it.");
   const after = threadRows(db, row.thread_id).filter((r) => !r.withdrawn_at && r.ordinal > row.ordinal);
   if (after.length) return no("Someone has replied, so it stays. Resolve the thread instead.");

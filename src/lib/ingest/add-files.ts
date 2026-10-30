@@ -81,7 +81,7 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
     .from(rfp_opportunities)
     .where(eq(rfp_opportunities.rfp_id, rfp_id))
     .get();
-  if (!rfp) throw new AddFilesError("That RFP doesn't exist.");
+  if (!rfp) throw new AddFilesError("That RFP does not exist.");
 
   const added_by = input.added_by.trim();
   if (!added_by) throw new AddFilesError("Name the person adding these files.");

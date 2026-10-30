@@ -39,7 +39,7 @@ type CreateIn = z.output<typeof CreateInput>;
 
 /** The record the person saw, in the shape `createCrmRecord` takes, or why it can't be made. */
 function createShape(i: CreateIn): Omit<CrmCreateInput, "actor_id"> | string {
-  if (!isId(i.crm_account_id) || !isId(i.crm_contact_id) || !isId(i.crm_owner_id) || !isId(i.crm_lead_id)) return "That isn't a CRM record.";
+  if (!isId(i.crm_account_id) || !isId(i.crm_contact_id) || !isId(i.crm_owner_id) || !isId(i.crm_lead_id)) return "That is not a CRM record.";
   const account = i.crm_account_id ? { id: i.crm_account_id } : i.new_account?.trim() ? { new: i.new_account.trim() } : null;
   if (!account) return "Choose the CRM account, or name a new one.";
   const contact = i.crm_contact_id
@@ -67,10 +67,10 @@ export const CRM_ACTIONS = {
       // While writing to the CRM is off, no card is made at all.
       const blocked = crmCreateBlocked(db);
       if (blocked) return nope(blocked);
-      if (!crm().configured()) return nope("The CRM connection isn't set up.");
+      if (!crm().configured()) return nope("The CRM connection is not set up.");
       const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
       if (!rfp) return refusal("act_rfp_missing");
-      if (!rfpsToAddToCrm(db).some((r) => r.rfp.rfp_id === rfp.rfp_id)) return nope("This RFP already has a CRM record, or isn't one converted from Intake.");
+      if (!rfpsToAddToCrm(db).some((r) => r.rfp.rfp_id === rfp.rfp_id)) return nope("This RFP already has a CRM record, or is not one converted from Intake.");
       const shape = createShape(i);
       if (typeof shape === "string") return nope(shape);
       const account = "new" in shape.account ? `a new account ${quoted(shape.account.new)}` : "the CRM account picked";
@@ -103,7 +103,7 @@ export const CRM_ACTIONS = {
     input: z.object({}),
     refresh: () => ["/"],
     preview: async (_i, { db }): Promise<Preview> => {
-      if (!crm().configured()) return nope("The CRM connection isn't set up.");
+      if (!crm().configured()) return nope("The CRM connection is not set up.");
       try {
         const plan = await previewCrmSync(db, crm());
         const { new: added, update } = plan.counts;

@@ -306,7 +306,7 @@ export function erasePerson(
 ): EraseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
-  if (!p) return { ok: false, message: "That person isn't in the roster." };
+  if (!p) return { ok: false, message: "That person is not in the roster." };
   if (isErased(p)) return { ok: false, message: "They're already erased." };
   if (input.confirm.trim().toLowerCase() !== p.name.trim().toLowerCase()) return { ok: false, message: `Type ${p.name} exactly as it shows to confirm.` };
   const account = db.select().from(accounts).where(eq(accounts.person_id, p.person_id)).get() ?? null;

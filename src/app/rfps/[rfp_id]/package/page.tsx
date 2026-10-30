@@ -118,7 +118,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               ))}
               {markedSinceRead.map((id) => (
                 <p key={id}>
-                  {nameOf.get(id)} is marked Read but hasn&rsquo;t been read yet. {canEdit ? "Read the RFP again to read it in." : "A writer can read the RFP again to read it in."}
+                  {nameOf.get(id)} is marked Read but has not been read yet. {canEdit ? "Read the RFP again to read it in." : "A writer can read the RFP again to read it in."}
                 </p>
               ))}
             </div>
@@ -133,7 +133,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                       {changes.since_inventory.length === 1 ? "One file arrived" : `${changes.since_inventory.length} files arrived`}{" "}
                       {changes.inventory_ran ? "after the last inventory" : "after the RFP was created"}
                     </b>{" "}
-                    and {changes.since_inventory.length === 1 ? "isn't" : "aren't"} typed yet: {fileList(changes.since_inventory)}. Read the files.
+                    and {changes.since_inventory.length === 1 ? "is not" : "are not"} typed yet: {fileList(changes.since_inventory)}. Read the files.
                   </p>
                 )}
                 {changes.since_attestation.length > 0 && attestedBy && (

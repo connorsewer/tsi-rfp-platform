@@ -600,7 +600,7 @@ function ExpertEditor({
         startAdd(async () => {
           const added = await add(name.trim(), email.trim());
           if (!added.ok || !added.person_id)
-            return setError(added.error ?? "They weren't added.");
+            return setError(added.error ?? "They were not added.");
           send(added.person_id);
         });
       }}

@@ -1,0 +1,73 @@
+{
+ "key": "4f33b2f1e208836a593c8d67f8e271df",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0aa9bbfe82ca47cf006ae3e5ced55087d1bb513c9eb7b391d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aa9bbfe82ca47cf006ae3e5ced55087d1bb513c9eb7b391d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0aa9bbfe82ca47cf006ae3e5ced55087d1bb513c9eb7b391d1",
+   "delta": "Yes. **From RFPs** shows seven items waiting for library action: six approved RFP answers and one expert reply. It shows no figures or repeated edits waiting. [[/content/inbox]]\n\nThe page does not show that these items are assigned specifically to you. One approved answer is held by claim and fact warnings, so it needs checking before reuse. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0aa9bbfe82ca47cf006ae3e5ced55087d1bb513c9eb7b391d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aa9bbfe82ca47cf006ae3e5ced55087d1bb513c9eb7b391d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10633,
+     "noCache": 3,
+     "cacheRead": 10319,
+     "cacheWrite": 311
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10633,
+     "input_tokens_details": {
+      "cache_write_tokens": 311,
+      "cached_tokens": 10319
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10716
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0aa9bbfe82ca47cf006ae3e5cdfa5487d1baf48c571ce41e36",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

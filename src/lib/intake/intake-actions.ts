@@ -386,7 +386,7 @@ export const INTAKE_ACTIONS = {
       intake_event_id,
       review_outcome: z.enum(INTAKE_REVIEW_OUTCOME, { error: "Choose an outcome." }).describe(`The outcome: one of ${[...CLOSES, "routed", "parked", "pending"].join(", ")}.`),
       reason: optional("Why; closing or passing needs one"),
-      routed_to: z.string().nullish().describe("The person it goes to, from People, or null when it isn't routed."),
+      routed_to: z.string().nullish().describe("The person it goes to, from People, or null when it is not routed."),
     }),
     // The outcome, who it goes to and the reason are the person's, as the item's outcome form asks them.
     // Closing needs a reason, which the run asks for (`reviewProblem`): only the outcome is needed every time.
@@ -431,7 +431,7 @@ export const INTAKE_ACTIONS = {
     preview: (i, { db }): Preview => {
       const row = itemOf(db, i.intake_event_id);
       if (!row) return refusal("intake_missing");
-      if (row.review_outcome !== "routed") return nope(`${named(row)} isn't routed to anyone, so it has no link to send again.`);
+      if (row.review_outcome !== "routed") return nope(`${named(row)} is not routed to anyone, so it has no link to send again.`);
       return { says: `Make a fresh link for ${named(row)}, so the old one stops working`, versions: itemVersion(row), from: row.source_channel === "portal_notification" ? "portal_listing" : "intake_email" };
     },
     run: async (i, ctx): Promise<IntakeResult> => {

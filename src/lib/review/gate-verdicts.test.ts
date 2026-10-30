@@ -142,7 +142,7 @@ describe("each expert's verdict on a gate (D-271)", () => {
     const l = toLisa();
     expect(gate(a8)).toMatchObject({ final_disposition: "unresolved", decided_by: null });
     const reopened = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement_gate.disposition_recorded")).all().at(-1)!;
-    expect(reopened.reason).toBe("Someone else was asked and hasn't said yet.");
+    expect(reopened.reason).toBe("Someone else was asked and has not said yet.");
     expect(closeDocument(db, { rfp_id: rfp.rfp_id, expert_document_id: l.id, actor_id: "nikki.parker", now: NOW })).toMatchObject({ ok: true, withdrawn: 1 });
     expect(gate(a8)).toMatchObject({ final_disposition: "pass", decision_notes: "Every expert asked said TSI meets it: Mike Morris." });
   });

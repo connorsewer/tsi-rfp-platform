@@ -158,7 +158,7 @@ function setValue(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_busi
 
 export function placeFact(db: Db, input: { change_id: string; fact_id: string; home: FactHome; actor_id: string; ids: readonly string[]; role: Role }): FactHomeResult {
   const found = acceptedChange(db, input.change_id);
-  if (!found) return { ok: false, message: "That change isn't accepted on an answer, so it has no figure to place." };
+  if (!found) return { ok: false, message: "That change is not accepted on an answer, so it has no figure to place." };
   const hit = found.facts.find((f) => f.fact.fact_id === input.fact_id);
   if (!hit) return { ok: false, message: "The change no longer gives this fact a new figure." };
   const { fact, now } = hit;
@@ -230,7 +230,7 @@ export function openFactRequests(db: Db): FactRequestRow[] {
       const p = proposalOf(db, r.fact_id);
       if (!p) return [];
       // A proposal that doesn't say what holds it stays listed, so a super admin can close it; adding it refuses.
-      const proposed = isActionRefusal(p) ? { holder: null, holder_words: "Not recorded", held_by: "What holds it wasn't recorded", said_by: null } : { ...p, holder_words: HOLDER_WORDS[p.holder], held_by: HELD_BY[p.holder] };
+      const proposed = isActionRefusal(p) ? { holder: null, holder_words: "Not recorded", held_by: "What holds it was not recorded", said_by: null } : { ...p, holder_words: HOLDER_WORDS[p.holder], held_by: HELD_BY[p.holder] };
       return [{ ...row, label: "New fact", value_text: "", kb: false, proposed }];
     }
     return [{ ...row, label: f.label, value_text: f.value_text, kb: f.source !== APP_SOURCE, proposed: null }];
@@ -334,9 +334,9 @@ const registryVersion = (fact: FactRow) => ({ [`facts_registry:${fact.fact_id}`]
 /** A card for placing an answer's new figure: kept for this RFP, scoped to its line of business, or the fact's own value. */
 export function placeFactPreview(db: Db, input: { rfp_id: string; change_id: string; fact_id: string; home: FactHome }, who: { ids: readonly string[]; role: Role }): Preview {
   const found = acceptedChange(db, input.change_id);
-  if (found?.rfp_id !== input.rfp_id) return nope("That change isn't accepted on an answer on this RFP, so it has no figure to place.");
+  if (found?.rfp_id !== input.rfp_id) return nope("That change is not accepted on an answer on this RFP, so it has no figure to place.");
   const hit = found.facts.find((f) => f.fact.fact_id === input.fact_id);
-  if (!hit) return nope("The change doesn't give this fact a new figure.");
+  if (!hit) return nope("The change does not give this fact a new figure.");
   const { fact } = hit;
   const value = valueWords(hit.now, fact.unit);
   const versions = { [`proposed_changes:${input.change_id}`]: digest(found.change.decision, found.change.edited_text ?? found.change.proposed_text), ...registryVersion(fact) };
@@ -416,7 +416,7 @@ export const FACT_HOME_ACTIONS = {
     lasting: "Answers are read against the figure where it is placed, until someone changes it on Facts.",
     run: (i, { db, principal }): FactHomeResult => {
       const c = db.select({ rfp_id: proposed_changes.rfp_id }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, i.change_id)).get();
-      if (c?.rfp_id !== i.rfp_id) return { ok: false, message: "That change isn't on this RFP." };
+      if (c?.rfp_id !== i.rfp_id) return { ok: false, message: "That change is not on this RFP." };
       return placeFact(db, { ...i, actor_id: principal.actor_id, ids: ids(principal), role: principal.role });
     },
   }),
@@ -449,7 +449,7 @@ export const FACT_HOME_ACTIONS = {
       gate_id: z.string().min(1).describe("The gate's id, from the RFP's Requirements page."),
       statement: z.string().trim().min(1).max(STATEMENT_MAX).describe("What's true, in the person's words, naming what holds it: for example \"The Genesis contact center platform is FedRAMP Moderate authorized.\""),
       holder: z.enum(HOLDERS).describe("What holds it: tsi for TSI itself, platform for a TSI platform or system, vendor for a vendor or partner."),
-      said_by: z.string().trim().max(SAID_BY_MAX).nullish().describe("Who said so and when, or null when the person didn't say."),
+      said_by: z.string().trim().max(SAID_BY_MAX).nullish().describe("Who said so and when, or null when the person did not say."),
     }),
     editable: ["statement", "said_by"],
     rfp: (i) => i.rfp_id,

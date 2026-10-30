@@ -21,7 +21,7 @@ function relationWords(c: Comparison): string {
     case "kept_separate":
       return "Kept apart: someone said these are different answers.";
     case "none":
-      return "The library check hasn't shown these as a pair.";
+      return "The library check has not shown these as a pair.";
   }
 }
 

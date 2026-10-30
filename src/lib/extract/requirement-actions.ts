@@ -649,7 +649,7 @@ export const REQUIREMENT_ACTIONS = {
   artifact_remove: defineAction({
     name: "artifact_remove",
     title: "Take a form off the list",
-    describe: "Takes a required form or exhibit off the list, which works only while it isn't marked provided.",
+    describe: "Takes a required form or exhibit off the list, which works only while it is not marked provided.",
     class: "do",
     who: "writer",
     undo: "reversed",

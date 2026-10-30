@@ -184,7 +184,7 @@ export function SendToExpert({
             ))}
             {addForm && target?.package_item_id && (
               <div className="grid gap-1.5 rounded-md border border-border p-3">
-                <p className="text-table text-pretty">Does the response have to include {title}, signed or filled in? List it on Forms so it isn&rsquo;t missed at submission.</p>
+                <p className="text-table text-pretty">Does the response have to include {title}, signed or filled in? List it on Forms so it is not missed at submission.</p>
                 {listed ? (
                   <p className="text-meta text-muted-foreground">Listed on Forms.</p>
                 ) : (

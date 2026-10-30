@@ -1,0 +1,93 @@
+{
+ "key": "4edab350d153cca687f7aae7d61ccafb",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_059e52ddf8509221006ae3e7a71ef087d1829a525f40658f1b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_059e52ddf8509221006ae3e7a71ef087d1829a525f40658f1b",
+     "reasoningEncryptedContent": "gAAAAABq4-encOY6o3m7aocjzkq0vNFjFZYUIj1g93SaMzzU96esnbCaYiETp5q6r97LPoeXvZoM_1pLKDR2g9aBf6S7TddBPQW4ZJb4YUCOATgmhX4YshOSsYGmkx1iGwG6VO3DHSW6Qx9EIxDLgE1wlsUQf7GaRjJCSMJDDEYH1aSSEkEi-CrD441JKsTmAO3uEHX1pKqDPeGByCi5EipbR69nbsIpjpNoUGrdoimOlAbVzURyQm7nqT67wdC_-WlqhEDs_8NEdTVeNLCncc8oAcFzEFuBkTtOcxP0wBUwCzMWVHv1pPJyJceNGIGFaMfSYLLmVP-bvYrY3HslPGrSUpxLKRaFzsiLbDpjKUM-EytA_OzsnDb4eVg48wrOZiJIukUjMQAYtbhJxPv5_TvqIoyQGz78NzQLb_M0FMTq8FS9vuoGFOy_jYZJfqaWkIpb03LtC43X0fm-eshWXqYnuUWaYPJkOAiJSxacR8XGcKl_FMyzTBkFBGblk2HGm_2_ijlAJXIJf1nxmyunancqjVQ9btMKfvRwWjIr_x6nhQ7dAxd8ielJHPmwa-RarGGzA_omxPzqodBkVP8j-FO_tNxMOP334iO-t3FpNZx7k53OJQq4EsGxNnZ2eCT7ere8fxZ6STKeoB5eHv8yqb6SbD5WmKnmuiUTWLXQIPGJjqflnhMK6VHYKlFHeMcJ_CYg6RHbSqad3TjJIjLFwaiQC6NtUBMY1x1qDxxK9nmavFEksBUqMGuvyzDXNJgqWGh31A4PiCe6zVAJtj9JHz1LSnKmqpQUbqCfBdIRNdEruSsYP8Nmz6mIDq_241BxNhU3dgGfrtbkBU_YHee-gQhfeR_ShwQIaX-ays6odIJHvqabgCgExNPA4aVqH5O02jvBQy0LKfYqZK_j2t8FsA1Nd1GRlPZ6HwIEDSI2IZs2k2HZ59-3x_ODvzDnSYdGZFn0dhcDhl1-9zTcljL0MPiIYatpKAGMRrKbmd3KHF2VqqaZZ5TJ3FCg6upAqHKHpytjAg3-rd-FFk1NHj5cpRV6rSC_PKCfeIndlUtiuL66YJqXwhQd45Nh8XPzDQd0L9hzNdZNyw2cDX7wd-g7odveJ3Dq2zhFgQugOGZ-palNlREcqMKOWfn0WKyenNYbJnjHiy3j5utff9PrF_cXgm86CRvx7_iWX37CyESsL_rs0gZh09SOBH3yLrztr3alK2s2-L8vOeQu"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_059e52ddf8509221006ae3e7a71ef087d1829a525f40658f1b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_059e52ddf8509221006ae3e7a71ef087d1829a525f40658f1b",
+     "reasoningEncryptedContent": "gAAAAABq4-en1e9-XQas2DAeEzETt0fFCODBSIThIdXaPTlco5MSUKGrqTHKXs1R7g8gFee_kcYgWpSwbFoFH7FFO0rqY3umadWa4lvMAyS1yqTT7Nb3GW_BygR3MipZDLTLUTwvK6AMM9kYgxhZ5pyWWK0dxfCM31cw8z5z84DHgJmlT8HLbon92S96xo27TPPLVnhWi8ZyPT2tsJozyhwGA7jMmu_n2UmRkN30Ol0bzrihMXJ3lpYTCuGyby5VxZ6DsWOoJbIjtr-F8yHfS5ea6gok6Qpx2Pl4iXtaTMlQH8uV73r2mO0vWmwkIRcJLhlo1WqLI_MxmR1xUhF033EzS-JVK997GQk0-qPFGR5c2h3xtNtGfQ7fI1bJHRz6R2KIltqoNlijUEHL12nfSahmTBkAAJaGHUlFLrGKNXqn8y0zjtv7zx7h82eQUdjsCBFFtCVWIFYFhPA9EZcb7L2-24XeK9sW1XI2PmANxjnaEiUUfKl80cHSLT2AlkAuIUjWP4M4tK6VKsmP1XFpR2wUnIVJ2xHG6Z9n1s6SLx9O9ij16VpCFL3ZR15f8-9M365NHBZpGM1L5k45wMnrYF137kg3HDCWXoMcBc0eWqWwZFu90dNJFlCZki5eqRwI2e2LoWBrfuVjDrz3IpFPBb0tZ-X8hx14UqHU5JMZKrgCYx7J-vXr2jYhwAtWmEBtyOF_K-ouANIXtNe81PzHSuY1-GuBM6MAPKkbJTZiR6aPZLsrKUObJJrTRM0uI49JIRwWfHDWiKgy3WVk9WVjlLykid_HdCLOz3kI-qSgTiUIdkSCyw2dpfrYit9UegwEBtArfrnmV1b7VoydtYn5xLjwT6is8xHn1BqBWqplP_7_ynd9ENoShqJZx07PMmXgmXW5SIda_FA-4QbXkRJgwXKJq9w1xPiLb8QqOWIrjeB68988WEJ17oh7rasyd_tTg1Zv2JTynb0cdVwUv0cKI4SJ-XV6BGjGtjFhMA0qU3EY2lbaj_-d3_alxDG-pCQSwWNl86j2yHHUapLHuB7acW_7YM1KZwMbvL6W8c33Rf1K3bzusoakd0ittpzj3wV_Tx5zksRypJ5jBBQ7lIYy4yqsJAJNQLtakBnkE6-ydXLWNTuaj_cXjHIr15JUJ_SyNxqEXukKfxRWn1ZXaUaU5Jzsm99ugRrTtF_xfjWa4Nwzg0xzywrGg1tCxnWCdf1cIbxoGrQEleP4ws3TaisDyci7xKuLcbDMeN5QhrxHT9JSfvksRbpTvjB-YgFaynMgq-IzkHDPLnjkGYrWcYWbwMzTe2K65Psk-tgTqTCdJEpNuWvt5QRg1O0zE6khotCO1xoAGl9VI646nh2b3kMnwhKPCVmE-VlAKY24p24h2rzdqDxMVRBI2v8F8hwS3mti7BT4mDrthaEYNohxpkakBI-F4hCvcm1XfDk9GWWLKpnrvcKazThcHJSEAA64NFo7b6X46GIpssd39m8PoW9uPNuSbtUh86KoFltx0myxaFEKYFwG7blwrWwMeu34U6m5mLUOnjIoiNQwS6HKXy5_-lAj2d9CpXspf_vpcaTigrmx8UALch1vH12Ze-nDxtHkUAfuoJvaZwPrMhhHUuIJuXMh8N_hCy0bzf3uJgIy9QS76Z-yf_Xh7Hgd86IvtLIgUgoDYejkz7I-O5Nc3U2kcjc50cpcD4TNZGARMhUZ-Rn4kg8Aaml_W8jan0uJMfWXtaN9sqbI_HxEKnD2SciUAvM9edOMYFOZwncmaf7RXLxufe5dRO0_lv7qR2ZcSVS2HLOCzRxt73xfAQQ2tw95b7BXy7NR6KxXBiJCHis-z6CzvAJ6r2NUj8lNqmRs6GoxTS5M82-2-jziptGPx1Uax2uorzOZbPuDLyIQyL8GM6MeY0_dVD-Y3W_5PJZiDzry6TazaDLM9pxasltCORtfQJlNDVrZBk2jWJg9awpOREJqZtqrMq2eSeGLLwvhomiehI1twSWxsB0X7LMr3ha3Crj1OccFTc9WHl6VgqxrW1Vt_B_77Wwia0bLPf7Zu_8r-JUZFF02qx_3tUPaHVQyXsyDt7nduBij71lBEDQoqlbyGys52xV-d5Gxz_AAocbRdId5zWF2DGxQoO9ZEdgFqUwn8Ons0UQ0uQ=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_059e52ddf8509221006ae3e7a7b40087d18a3df06a2e658660",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_059e52ddf8509221006ae3e7a7b40087d18a3df06a2e658660",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_059e52ddf8509221006ae3e7a7b40087d18a3df06a2e658660",
+   "delta": "**Practice: City of Fairview collections services** is an ARM bid in Triage. The deadline is October 18 at 11:00 a.m. New York time, with submission through a supplier portal. [[/rfps/⟨id:1⟩]]\n\nNo pursue decision is recorded. The system suggests pursuing with conditions, but its analysis notes that the state collection agency licence needs checking. The analysis was made October 4 and marks itself as changed since then. [[/rfps/⟨id:1⟩/overview]]\n\nThere are five answers: two drafted and none approved. All three mandatory requirements and both eligibility gates remain open. No deal owner, lead or writers are listed. [[/rfps/⟨id:1⟩/overview]][[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_059e52ddf8509221006ae3e7a7b40087d18a3df06a2e658660",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_059e52ddf8509221006ae3e7a7b40087d18a3df06a2e658660",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5967,
+     "noCache": 3,
+     "cacheRead": 4976,
+     "cacheWrite": 988
+    },
+    "outputTokens": {
+     "total": 309,
+     "text": 249,
+     "reasoning": 60
+    },
+    "raw": {
+     "input_tokens": 5967,
+     "input_tokens_details": {
+      "cache_write_tokens": 988,
+      "cached_tokens": 4976
+     },
+     "output_tokens": 309,
+     "output_tokens_details": {
+      "reasoning_tokens": 60
+     },
+     "total_tokens": 6276
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_059e52ddf8509221006ae3e7a584c087d19ffb7509f4656330",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

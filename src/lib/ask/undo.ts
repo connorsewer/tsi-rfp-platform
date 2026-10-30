@@ -602,7 +602,7 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
         dismissed ? `Dismissed ${count(dismissed, "card")} it left for you.` : null,
       ];
       if (stop) {
-        const message = [...did, stop.why, older > 0 ? `Undo stopped there, so ${count(older, "older change")} ${older === 1 ? "stays" : "stay"} too.` : "Undo stopped there.", "Look at it on the page; pressing Undo again won't change it."];
+        const message = [...did, stop.why, older > 0 ? `Undo stopped there, so ${count(older, "older change")} ${older === 1 ? "stays" : "stay"} too.` : "Undo stopped there.", "Look at it on the page; pressing Undo again will not change it."];
         return { ...refuse("moved_on", message.filter(Boolean).join(" ")), ...report };
       }
       if (!reversed.length && !dismissed && !withdrawn) return { ...refusal(kept.length ? "undo_all_kept" : "undo_nothing_left"), ...report };

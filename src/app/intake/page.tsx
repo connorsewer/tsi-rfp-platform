@@ -65,7 +65,7 @@ export default async function IntakePage() {
         <p role="status" className="mx-(--gutter) mb-3 flex max-w-measure items-start gap-2 text-table text-pretty">
           <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
           <span>
-            The classifier couldn&rsquo;t read {failed === 1 ? "one item" : `${failed} items`}. Route {failed === 1 ? "it" : "them"} by hand; nothing waits on it. Each item&rsquo;s page has the details.
+            The classifier could not read {failed === 1 ? "one item" : `${failed} items`}. Route {failed === 1 ? "it" : "them"} by hand; nothing waits on it. Each item&rsquo;s page has the details.
           </span>
         </p>
       )}

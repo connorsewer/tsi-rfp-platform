@@ -90,7 +90,7 @@ describe("rechecks due", () => {
     db.insert(S.answer_outcome_marks).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_item_id: answer.response_item_id, mark: "rework", note: "The report date was a year old.", marked_by: DEMO_ACTOR_ID, marked_at: "2026-09-15T00:00:00.000Z" }).run();
 
     expect(rechecksDue(db, NOW).map((i) => [i.title, i.why])).toEqual([
-      ["Office count", "Jev reads it as out of date"],
+      ["Office count", "The fact checker reads it as out of date"],
       ["SOC 2 report", "Marked for rework on SGI collections: The report date was a year old"],
     ]);
     const [act] = openActs(db, DEMO_ACTOR_ID, NOW).filter((a) => a.kind === "recheck_library");

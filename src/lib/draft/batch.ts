@@ -191,7 +191,7 @@ export async function draftAll(
 /** "12 of 40 drafted, 3 the library couldn't answer, 2 expert questions to approve". */
 function progressLine(drafted: number, declined: number, asked: number, of?: number): string {
   const d = of ? `${drafted} of ${of} drafted` : `${drafted} drafted`;
-  return [d, declined ? `${declined} the library couldn't answer` : null, asked ? expertLine(asked) : null].filter(Boolean).join(", ");
+  return [d, declined ? `${declined} the library could not answer` : null, asked ? expertLine(asked) : null].filter(Boolean).join(", ");
 }
 
 /** Said plainly: nothing goes to an expert until a person approves it (rule 8). */

@@ -164,7 +164,7 @@ export function assignQuestionOwners(
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
   const owner_id = input.owner_id?.trim() || null;
   if (owner_id && owner_id !== actor_id && !db.select({ id: people.person_id }).from(people).where(eq(people.person_id, owner_id)).get()) {
-    return { ok: false, error: "That person isn't in the roster." };
+    return { ok: false, error: "That person is not in the roster." };
   }
   const picked = input.scope.kind === "questions" || input.scope.kind === "rows" ? input.scope.requirement_ids : null;
   const noun = input.scope.kind === "rows" ? "requirement" : "question";
@@ -175,7 +175,7 @@ export function assignQuestionOwners(
 
   const questions = questionsInScope(db, input.rfp_id, input.scope);
   if (picked && questions.length !== new Set(picked).size) {
-    return { ok: false, error: input.scope.kind === "rows" ? "Only questions and instructions on this RFP take an owner." : "One of those isn't a question on this RFP." };
+    return { ok: false, error: input.scope.kind === "rows" ? "Only questions and instructions on this RFP take an owner." : "One of those is not a question on this RFP." };
   }
   if (questions.length === 0) {
     return { ok: false, error: input.scope.kind === "unassigned" ? "Every question already has an owner." : "No questions in that group." };

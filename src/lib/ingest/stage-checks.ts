@@ -257,7 +257,7 @@ function stageCheckViews(status: StageStatus, name: (actorId: string | null) => 
 export function setSubmissionMethod(db: Db, input: { rfp_id: string; method: string; actor_id: string }): { ok: true; message: string } | { ok: false; message: string } {
   if (!(SUBMISSION_METHOD as readonly string[]).includes(input.method)) return { ok: false, message: "Pick how this is submitted." };
   const rfp = db.select({ methods: rfp_opportunities.submission_method, updated_at: rfp_opportunities.updated_at }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
-  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  if (!rfp) return { ok: false, message: "That RFP does not exist." };
   const after = [input.method];
   const updated_at = new Date().toISOString();
   db.update(rfp_opportunities).set({ submission_method: after, updated_at }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
@@ -273,7 +273,7 @@ export function setSubmissionMethod(db: Db, input: { rfp_id: string; method: str
     // The RFP's last change, both sides, so Undo this turn can put it back while nothing else has changed it (`rfp/details-undo`).
     metadata: { before: { submission_method: rfp.methods }, after: { submission_method: after }, updated_at_before: rfp.updated_at, updated_at },
   });
-  return { ok: true, message: portalExpected(after) ? "Recorded: submitted through a portal." : "Recorded. The portal checks don't apply." };
+  return { ok: true, message: portalExpected(after) ? "Recorded: submitted through a portal." : "Recorded. The portal checks do not apply." };
 }
 
 /** What the StageChecks card shows for a Draft, Review or Submit stage, or null once its checks are met. */
@@ -284,7 +284,7 @@ export function stageCard(db: Db, rfp_id: string, stage: Exclude<CheckStage, "tr
   return {
     stage,
     title: `${STAGE_NAME[stage]} checks`,
-    note: `Needed before ${STAGE_GATE[stage]}. Each is recorded with your name${status.portal ? "" : "; the portal ones don't apply"}.`,
+    note: `Needed before ${STAGE_GATE[stage]}. Each is recorded with your name${status.portal ? "" : "; the portal ones do not apply"}.`,
     checks: stageCheckViews(status, (id) => actorName(id, roster)),
     /** The files never said how it's submitted, and a portal check is still open: ask once, first. */
     ask_method: status.methods.length === 0 && status.open.some((c) => c.portal_only),

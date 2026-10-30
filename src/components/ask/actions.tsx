@@ -73,7 +73,7 @@ export function CopyAction({ label, icon, text, say, className }: { label: strin
     try {
       await navigator.clipboard.writeText(text());
     } catch {
-      say("Couldn't copy. Select the words and copy them instead.");
+      say("Could not copy. Select the words and copy them instead.");
       return;
     }
     if (!copied) say("Copied.");

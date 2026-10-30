@@ -220,7 +220,7 @@ describe("required forms: a run", () => {
     const gateway = createExtractStubGateway({
       outputs: {
         "AI-TASK-033": () => {
-          throw new Error("The AI service didn't answer.");
+          throw new Error("The AI service did not answer.");
         },
       },
     });

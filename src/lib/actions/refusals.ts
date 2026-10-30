@@ -102,16 +102,16 @@ export function movedOn(read: Record<string, number | string> | null, now: Recor
 }
 
 export const REFUSALS = {
-  ask_acts_off: () => ({ code: "not_allowed", did: "That change wasn't made", why: "Signet doesn't make changes here", next: "Make it on the page, with its own button." }),
-  role_writer: () => ({ code: "not_allowed", did: "That change wasn't made", why: "your role reads this but doesn't change it", next: "A writer or a super admin can make it." }),
-  role_super_admin: () => ({ code: "not_allowed", did: "That change wasn't made", why: "it's a super admin's to make", next: "A super admin can make it on its page." }),
+  ask_acts_off: () => ({ code: "not_allowed", did: "That change was not made", why: "Signet does not make changes here", next: "Make it on the page, with its own button." }),
+  role_writer: () => ({ code: "not_allowed", did: "That change was not made", why: "your role reads this but does not change it", next: "A writer or a super admin can make it." }),
+  role_super_admin: () => ({ code: "not_allowed", did: "That change was not made", why: "it is a super admin's to make", next: "A super admin can make it on its page." }),
   // D-132: an RFP no row has and someone else's practice RFP read alike.
-  act_rfp_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that RFP cannot be found", next: "Open it from RFPs and make the change there." }),
+  act_rfp_missing: () => ({ code: "invalid_input", did: "That change was not made", why: "that RFP cannot be found", next: "Open it from RFPs and make the change there." }),
   // A person an act names who isn't on People.
-  person_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that person isn't on People", next: "Open People and pick them there." }),
-  intake_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that intake item cannot be found", next: "Open it from Intake and decide it there." }),
-  intake_decided: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that intake item is already on an RFP or closed", next: "Open it from Intake to see what was decided." }),
-  area_missing: () => ({ code: "invalid_input", did: "That change wasn't made", why: "that subject area isn't on People any more", next: "Open People and pick it there." }),
+  person_missing: () => ({ code: "invalid_input", did: "That change was not made", why: "that person is not on People", next: "Open People and pick them there." }),
+  intake_missing: () => ({ code: "invalid_input", did: "That change was not made", why: "that intake item cannot be found", next: "Open it from Intake and decide it there." }),
+  intake_decided: () => ({ code: "invalid_input", did: "That change was not made", why: "that intake item is already on an RFP or closed", next: "Open it from Intake to see what was decided." }),
+  area_missing: () => ({ code: "invalid_input", did: "That change was not made", why: "that subject area is not on People any more", next: "Open People and pick it there." }),
   closed: (a: { state: string | null | undefined }) => ({
     code: "rfp_closed",
     did: "Nothing on this RFP changes",
@@ -121,15 +121,15 @@ export const REFUSALS = {
   }),
   outside_no_card: () => ({
     code: "not_allowed",
-    did: "That change wasn't made",
+    did: "That change was not made",
     why: "this conversation read text from outside TSI, so Signet puts its changes on cards, and this act has none",
     next: "Make it on the page, with its own button.",
   }),
-  act_failed: (a: { act: string }) => ({ code: "invalid_input", did: `${a.act} didn't run`, why: "the act gave no reason", next: "Try it on its page." }),
+  act_failed: (a: { act: string }) => ({ code: "invalid_input", did: `${a.act} did not run`, why: "the act gave no reason", next: "Try it on its page." }),
   // The proposal's own sentences go to the buyer with no source or check behind them, so a person types them.
-  proposal_prose: () => ({ code: "not_allowed", did: "The proposal's details weren't saved", why: "its own sentences are a person's to write", next: "Type them on Draft › Proposal." }),
+  proposal_prose: () => ({ code: "not_allowed", did: "The proposal's details were not saved", why: "its own sentences are a person's to write", next: "Type them on Draft › Proposal." }),
   // D-194 3e: a proposal whose record doesn't say what holds the fact is never added as TSI's.
-  proposal_holder_missing: () => ({ code: "invalid_input", did: "That fact wasn't added", why: "its proposal doesn't say what holds it", next: "Don't add it, and propose it again on its gate." }),
+  proposal_holder_missing: () => ({ code: "invalid_input", did: "That fact was not added", why: "its proposal does not say what holds it", next: "Do not add it, and propose it again on its gate." }),
   // Only the person's own @-pick names an expert, and only someone who can be asked now.
   sme_to_away: (a: { who: string; until: string; area: string; cover: string | null }) => ({
     code: "not_allowed",
@@ -144,31 +144,31 @@ export const REFUSALS = {
     next: a.cover && a.area ? `${a.cover} covers ${a.area}. Pick ${a.cover} with @ instead.` : "Leave the subject area to choose who is asked.",
   }),
   /** The field and what's wrong with it, as the act's own schema says (`withField`): the model reads it and fixes the call. */
-  input_misfit: (a: { says?: string } = {}) => ({ code: "invalid_input", machine: a.says || "That input doesn't fit this act." }),
+  input_misfit: (a: { says?: string } = {}) => ({ code: "invalid_input", machine: a.says || "That input does not fit this act." }),
   call_other: () => ({ code: "invalid_input", machine: "That call id belongs to a different call. Give each tool call its own id." }),
 
-  card_gone: () => ({ code: "stale_card", did: "That press didn't count", why: "the card is gone", next: "Make a fresh card." }),
+  card_gone: () => ({ code: "stale_card", did: "That press did not count", why: "the card is gone", next: "Make a fresh card." }),
   card_decided: (a: { decision: string }) => ({
     code: "stale_card",
-    did: "That press didn't count",
+    did: "That press did not count",
     why: `the card was already ${a.decision === "rejected" ? "dismissed" : "pressed"}`,
     next: "Make a fresh card to act again.",
   }),
-  card_not_person: () => ({ code: "not_allowed", did: "That press didn't count", why: "only a person can press a card", next: "Press it in the Ask panel." }),
-  card_not_mine: (a: { owner: string }) => ({ code: "not_allowed", did: "That press didn't count", why: `the card belongs to ${a.owner}`, next: "They can press it." }),
-  card_sealed: () => ({ code: "stale_card", did: "That press didn't count", why: "the card changed after it was made", next: "Make a fresh card." }),
-  card_uncardable: () => ({ code: "stale_card", did: "That press didn't count", why: "that act cannot be pressed from a card any more", next: "Make the change on its page." }),
+  card_not_person: () => ({ code: "not_allowed", did: "That press did not count", why: "only a person can press a card", next: "Press it in the Ask panel." }),
+  card_not_mine: (a: { owner: string }) => ({ code: "not_allowed", did: "That press did not count", why: `the card belongs to ${a.owner}`, next: "They can press it." }),
+  card_sealed: () => ({ code: "stale_card", did: "That press did not count", why: "the card changed after it was made", next: "Make a fresh card." }),
+  card_uncardable: () => ({ code: "stale_card", did: "That press did not count", why: "that act cannot be pressed from a card any more", next: "Make the change on its page." }),
   card_moved_on: (a: { what: string }) => ({ code: "moved_on", did: "Nothing was changed", why: `${a.what} changed after this card was made`, next: "Make a fresh card to act on it as it is now." }),
   /** The same card, read by someone its maker shared it with: only the maker makes a fresh card. */
   card_moved_on_theirs: (a: { what: string; owner: string }) => ({ code: "moved_on", did: "Nothing was changed", why: `${a.what} changed after this card was made`, next: `${a.owner} can make a fresh card.` }),
   card_fresh_theirs: (a: { owner: string }) => ({ code: "not_allowed", did: "No fresh card was made", why: `the card belongs to ${a.owner}`, next: "They can make a fresh card from it." }),
-  card_fixed: () => ({ code: "invalid_input", did: "That press didn't count", why: "the card doesn't offer that change", next: "Make a fresh card with the new value." }),
+  card_fixed: () => ({ code: "invalid_input", did: "That press did not count", why: "the card does not offer that change", next: "Make a fresh card with the new value." }),
   /** An outside agent's card (D-189): only the person it was filed for presses it, from their Today; the agent makes any fresh one. */
-  card_agent_theirs: (a: { owner: string }) => ({ code: "not_allowed", did: "That press didn't count", why: `an agent filed this card for ${a.owner}`, next: "Only they can press it, from their Today." }),
+  card_agent_theirs: (a: { owner: string }) => ({ code: "not_allowed", did: "That press did not count", why: `an agent filed this card for ${a.owner}`, next: "Only they can press it, from their Today." }),
   card_agent_moved_on: (a: { what: string }) => ({ code: "moved_on", did: "Nothing was changed", why: `${a.what} changed after the agent made this card`, next: "Decline it, and the agent can make a fresh one." }),
   card_agent_fresh: () => ({ code: "not_allowed", did: "No fresh card was made", why: "an agent made this card", next: "Decline it, and the agent can make a fresh one." }),
   // How things stand, not a form error: the card's input is fixed, so pressing again, or a fresh card from it, refuses the same way.
-  card_bad_input: () => ({ code: "stale_card", did: "Nothing was changed", why: "the act couldn't run as the card has it", next: "Make the change on its page." }),
+  card_bad_input: () => ({ code: "stale_card", did: "Nothing was changed", why: "the act could not run as the card has it", next: "Make the change on its page." }),
   /**
    * D-181 rule 12: Ask asked for an always-human card with a field only the person fills (their reason, their pick),
    * or for one at all from somewhere other than a conversation. Its answer to the model: the card is made with those fields empty.
@@ -191,20 +191,20 @@ export const REFUSALS = {
   card_person_missing: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the card's field "${a.field}" is empty`, next: "Fill it in and press again." }),
   /** The same, for a choice nothing is picked in, or a box the act needs ticked. */
   card_person_unpicked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `nothing is picked for "${a.field}"`, next: "Choose one and press again." }),
-  card_person_unticked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the box "${a.field}" isn't ticked`, next: "Tick it if it's so, and press again." }),
+  card_person_unticked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the box "${a.field}" is not selected`, next: "Select the box if this is true, and press again." }),
   /** The person unchecked every record a card listed: nothing is left to run on. */
   card_items_none: () => ({ code: "invalid_input", did: "Nothing was recorded", why: "every item on the card is unchecked", next: "Check at least one, or dismiss the card." }),
 
   // Confirming a file's requirements list (parsing step 3, D-196)
-  list_no_read: () => ({ code: "invalid_input", did: "The list wasn't confirmed", why: "that file hasn't been read for requirements", next: "Read it from its row on Files, then confirm its list." }),
+  list_no_read: () => ({ code: "invalid_input", did: "The list was not confirmed", why: "that file has not been read for requirements", next: "Read it from its row on Files, then confirm its list." }),
   list_confirmed: () => ({ code: "invalid_input", did: "Nothing changed", why: "that list is already confirmed on its latest read", next: "It says who confirmed it, on Requirements." }),
   list_not_whole: (a: { unread: number; read_once: number; /** Scanned pages still waiting to be read (parsing step 4). */ pending?: number[]; /** Scanned pages that couldn't be read, named on Files. */ pages_not_read?: number[] }) => {
     const pages = (n: number[]) => (n.length === 1 ? `page ${n[0]}` : `pages ${n.join(", ")}`);
     const pending = a.pending ?? [];
-    const named = a.pages_not_read?.length ? ` (${pages(a.pages_not_read)} couldn't be read from the scan)` : "";
+    const named = a.pages_not_read?.length ? ` (${pages(a.pages_not_read)} could not be read from the scan)` : "";
     return {
       code: "invalid_input",
-      did: "The list wasn't confirmed",
+      did: "The list was not confirmed",
       // Rows read once are refused like unread passages: the second read never checked them.
       why: pending.length
         ? `${pages(pending)} of the file ${pending.length === 1 ? "is" : "are"} a scanned page still being read${named}`
@@ -216,25 +216,25 @@ export const REFUSALS = {
   },
   list_kinds_open: (a: { count: number }) => ({
     code: "invalid_input",
-    did: "The list wasn't confirmed",
+    did: "The list was not confirmed",
     why: a.count === 1 ? "the kind of 1 row still needs confirming" : `the kinds of ${a.count} rows still need confirming`,
     next: "Pick each one's kind, then confirm.",
   }),
   /** Parsing step 4: rows read from a scanned page need a person to check their words against the scan first. */
   list_text_open: (a: { count: number }) => ({
     code: "invalid_input",
-    did: "The list wasn't confirmed",
-    why: `the words of ${a.count === 1 ? "1 row haven't" : `${a.count} rows haven't`} been checked against the scan`,
+    did: "The list was not confirmed",
+    why: `the words of ${a.count === 1 ? "1 row have not" : `${a.count} rows have not`} been checked against the scan`,
     next: "Check the words of each against the page, then confirm.",
   }),
   /** Parsing step 4: a question read from a scan isn't drafted until a person checks its words against the page. */
-  text_not_checked: (a: { file: string }) => ({ code: "invalid_input", did: "Nothing was drafted", why: `the words read from ${a.file} haven't been checked against the scan`, next: "Check them against the page on Requirements." }),
+  text_not_checked: (a: { file: string }) => ({ code: "invalid_input", did: "Nothing was drafted", why: `the words read from ${a.file} have not been checked against the scan`, next: "Check them against the page on Requirements." }),
   /** D-196, the hold on Draft: a question read from a file waits on a person's confirm of that file's list. */
-  list_not_confirmed: (a: { file: string }) => ({ code: "invalid_input", did: "Nothing was drafted", why: `the requirements list read from ${a.file} isn't confirmed`, next: "Check it against the RFP's pages and confirm it on Requirements." }),
+  list_not_confirmed: (a: { file: string }) => ({ code: "invalid_input", did: "Nothing was drafted", why: `the requirements list read from ${a.file} is not confirmed`, next: "Check it against the RFP's pages and confirm it on Requirements." }),
 
   drafter_stopped: (a: { scope: "person" | "pool" | "people"; period?: "day" | "week" }) => ({
     code: "over_allowance",
-    did: "The drafter didn't run",
+    did: "The drafter did not run",
     why: a.scope === "person" ? ownAllowance(a.period).why : a.scope === "people" ? NOTES.spend_people.why : NOTES.spend_pool.why,
     next: a.scope === "person" ? ownAllowance(a.period).next : NOTES.spend_pool.next,
   }),
@@ -247,21 +247,21 @@ export const REFUSALS = {
   job_no_account: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this has no account", next: "Someone who can sign in should start it again." }),
 
   signed_out: () => ({ code: "not_allowed", did: "Signet cannot answer", why: "you're signed out", next: "Sign in again to use Ask." }),
-  conversation_missing: () => ({ code: "not_allowed", did: "That conversation cannot be opened", why: "it isn't one of yours, or its link is wrong", next: "What you ask next starts a new one." }),
-  conversation_running: () => ({ code: "invalid_input", did: "That conversation wasn't deleted", why: "Signet is still working in it", next: "Delete it once that finishes." }),
-  conversation_card_waiting: () => ({ code: "invalid_input", did: "That conversation wasn't deleted", why: "its card on Needs you is still waiting", next: "Decide it first." }),
-  conversation_title: () => ({ code: "invalid_input", did: "The name wasn't changed", why: "a conversation's name is 1 to 80 characters", next: "Type a shorter name, or press Esc to keep it." }),
-  conversation_share_practice: () => ({ code: "invalid_input", did: "That conversation wasn't shared", why: "it read your practice RFP", next: "It stays yours." }),
-  turn_missing: () => ({ code: "not_allowed", did: "Nothing was done", why: "that turn isn't one of yours, or it no longer exists", next: "Open the conversation again from Your conversations." }),
-  flag_unfinished: () => ({ code: "invalid_input", did: "That answer wasn't flagged", why: "only a finished answer can be", next: "Flag it once Signet has finished." }),
-  flag_note_long: () => ({ code: "invalid_input", did: "That answer wasn't flagged", why: "what was wrong is 500 characters at most", next: "Say it shorter, or leave the line empty." }),
+  conversation_missing: () => ({ code: "not_allowed", did: "That conversation cannot be opened", why: "it is not one of yours, or its link is wrong", next: "What you ask next starts a new one." }),
+  conversation_running: () => ({ code: "invalid_input", did: "That conversation was not deleted", why: "Signet is still working in it", next: "Delete it once that finishes." }),
+  conversation_card_waiting: () => ({ code: "invalid_input", did: "That conversation was not deleted", why: "its card on Needs you is still waiting", next: "Decide it first." }),
+  conversation_title: () => ({ code: "invalid_input", did: "The name was not changed", why: "a conversation's name is 1 to 80 characters", next: "Type a shorter name, or press Esc to keep it." }),
+  conversation_share_practice: () => ({ code: "invalid_input", did: "That conversation was not shared", why: "it read your practice RFP", next: "It stays yours." }),
+  turn_missing: () => ({ code: "not_allowed", did: "Nothing was done", why: "that turn is not one of yours, or it no longer exists", next: "Open the conversation again from Your conversations." }),
+  flag_unfinished: () => ({ code: "invalid_input", did: "That answer was not flagged", why: "only a finished answer can be", next: "Flag it once Signet has finished." }),
+  flag_note_long: () => ({ code: "invalid_input", did: "That answer was not flagged", why: "what was wrong is 500 characters at most", next: "Say it shorter, or leave the line empty." }),
   message_empty: () => ({ code: "invalid_input", did: "Nothing was sent", why: "the message is empty", next: "Type a question first." }),
-  edit_unfinished: () => ({ code: "invalid_input", did: "That question wasn't edited", why: "only a finished question in this conversation can be", next: "Wait for its answer, or ask a new one." }),
+  edit_unfinished: () => ({ code: "invalid_input", did: "That question was not edited", why: "only a finished question in this conversation can be", next: "Wait for its answer, or ask a new one." }),
   retry_not_failed: () => ({ code: "invalid_input", did: "Nothing was tried again", why: "only a turn that failed can be retried", next: "Ask it again instead." }),
   retry_max: (a: { tries: number }) => ({ code: "invalid_input", did: "Nothing was tried again", why: `Signet has tried this ${a.tries} times`, next: "Ask it again in your own words." }),
   retry_moved_on: () => ({ code: "invalid_input", did: "Nothing was tried again", why: "the conversation has moved on since", next: "Ask it again." }),
   // Keep going on a paused turn carries the same turn on.
-  continue_not_paused: () => ({ code: "invalid_input", did: "Nothing was continued", why: "that answer isn't paused", next: "Ask again from the box." }),
+  continue_not_paused: () => ({ code: "invalid_input", did: "Nothing was continued", why: "that answer is not paused", next: "Ask again from the box." }),
   continue_moved_on: () => ({ code: "invalid_input", did: "Nothing was continued", why: "the conversation moved on since", next: "Ask the question again." }),
   undo_running: () => ({ code: "invalid_input", did: "Nothing was undone", why: "this turn is still running", next: "Stop it first, then undo it." }),
   undo_drafting: () => ({ code: "invalid_input", did: "Nothing was undone", why: "Draft all is still running", next: "Stop it first, then undo it." }),
@@ -276,31 +276,31 @@ export const REFUSALS = {
   step_not_stopped: () => ({ code: "invalid_input", did: "Nothing was changed", why: "no step is stopped on this RFP's status line", next: "The status line shows what is running now." }),
 
   // Ask's tables kept on Insights (D-191)
-  insight_full: (a: { max: number }) => ({ code: "invalid_input", did: "That table wasn't added", why: `Insights holds ${a.max} of your tables`, next: "Remove one first." }),
-  insight_unshown: (a: { says: string }) => ({ code: "invalid_input", did: "That table wasn't added", why: "its page cannot show it now", next: a.says }),
-  insight_missing: () => ({ code: "not_allowed", did: "That table wasn't removed", why: "it isn't one of yours, or it's already gone", next: "Open Insights again to see your tables." }),
+  insight_full: (a: { max: number }) => ({ code: "invalid_input", did: "That table was not added", why: `Insights holds ${a.max} of your tables`, next: "Remove one first." }),
+  insight_unshown: (a: { says: string }) => ({ code: "invalid_input", did: "That table was not added", why: "its page cannot show it now", next: a.says }),
+  insight_missing: () => ({ code: "not_allowed", did: "That table was not removed", why: "it is not one of yours, or it is already gone", next: "Open Insights again to see your tables." }),
   // D-218: a file attached in Ask that isn't the person's, or whose bytes are gone, reads alike.
-  ask_file_missing: () => ({ code: "invalid_input", did: "That file wasn't added", why: "it isn't one of the files you attached in Ask", next: "Attach it again, then ask once more." }),
-  insight_kept: (a: { title: string }) => ({ code: "invalid_input", did: "That table wasn't added again", why: `it's already on your Insights as ${a.title}`, next: "Open Insights, Mine, to see it." }),
+  ask_file_missing: () => ({ code: "invalid_input", did: "That file was not added", why: "it is not one of the files you attached in Ask", next: "Attach it again, then ask once more." }),
+  insight_kept: (a: { title: string }) => ({ code: "invalid_input", did: "That table was not added again", why: `it is already on your Insights as ${a.title}`, next: "Open Insights, Mine, to see it." }),
   // D-215: notes for Ask. D-223: in a conversation that read outside text, only everyone's refuse.
   ask_note_words: (a: { did: string; why: string }) => ({ code: "invalid_input", did: a.did, why: a.why, next: "Write it as one short line, then try again." }),
   ask_note_same: (a: { did: string; for: string; group: string }) => ({ code: "invalid_input", did: a.did, why: `Signet already has that note ${a.for}`, next: `Open Settings, ${a.group}, to see it.` }),
-  ask_notes_full: (a: { max: number; for: string; group: string }) => ({ code: "invalid_input", did: "That note wasn't kept", why: `Signet keeps ${a.max} notes ${a.for}`, next: `Remove one in Settings, ${a.group}, first.` }),
-  ask_note_missing: () => ({ code: "not_allowed", did: "That note wasn't changed", why: "it isn't one of your notes or the team's, or it's already gone", next: "Open Settings to see the notes Signet reads." }),
+  ask_notes_full: (a: { max: number; for: string; group: string }) => ({ code: "invalid_input", did: "That note was not kept", why: `Signet keeps ${a.max} notes ${a.for}`, next: `Remove one in Settings, ${a.group}, first.` }),
+  ask_note_missing: () => ({ code: "not_allowed", did: "That note was not changed", why: "it is not one of your notes or the team's, or it is already gone", next: "Open Settings to see the notes Signet reads." }),
   ask_note_outside: (a: { did: string }) => ({
     code: "not_allowed",
     did: a.did,
-    why: "this conversation read text from outside TSI, so Signet doesn't change notes for everyone here",
+    why: "this conversation read text from outside TSI, so Signet does not change notes for everyone here",
     next: "Add or change it yourself in Settings, Everyone's notes for Signet.",
   }),
 
-  feedback_empty: () => ({ code: "invalid_input", did: "That feedback wasn't sent", why: "it has no words", next: "Say what's wrong or what you'd like, then send it." }),
-  feedback_long: (a: { max: number }) => ({ code: "invalid_input", did: "That wasn't sent", why: `feedback is ${a.max.toLocaleString("en-US")} characters at most`, next: "Say it shorter, or send it as two notes." }),
-  feedback_picture: () => ({ code: "invalid_input", did: "That feedback wasn't sent", why: "the screenshot isn't a PNG or JPEG of 10 MB or less", next: "Take the screenshot again, or send the note without it." }),
-  feedback_missing: () => ({ code: "not_allowed", did: "Nothing was done", why: "that feedback isn't yours to answer, or it no longer exists", next: "Open My feedback to see your notes." }),
-  feedback_today: (a: { max: number }) => ({ code: "invalid_input", did: "That feedback wasn't sent", why: `one person sends ${a.max} notes a day at most`, next: "Send the rest tomorrow, or put them in one note." }),
+  feedback_empty: () => ({ code: "invalid_input", did: "That feedback was not sent", why: "it has no words", next: "Say what is wrong or what you would like, then send it." }),
+  feedback_long: (a: { max: number }) => ({ code: "invalid_input", did: "That was not sent", why: `feedback is ${a.max.toLocaleString("en-US")} characters at most`, next: "Say it shorter, or send it as two notes." }),
+  feedback_picture: () => ({ code: "invalid_input", did: "That feedback was not sent", why: "the screenshot is not a PNG or JPEG of 10 MB or less", next: "Take the screenshot again, or send the note without it." }),
+  feedback_missing: () => ({ code: "not_allowed", did: "Nothing was done", why: "that feedback is not yours to answer, or it no longer exists", next: "Open My feedback to see your notes." }),
+  feedback_today: (a: { max: number }) => ({ code: "invalid_input", did: "That feedback was not sent", why: `one person sends ${a.max} notes a day at most`, next: "Send the rest tomorrow, or put them in one note." }),
 
-  ask_off: () => ({ code: "not_allowed", machine: "Ask isn't on here." }),
+  ask_off: () => ({ code: "not_allowed", machine: "Ask is not on here." }),
   ask_acts_route_off: () => ({ code: "not_allowed", machine: "Signet cannot act here." }),
   as_json: (a: { what: string }) => ({ code: "invalid_input", machine: `Send the ${a.what} as JSON.` }),
   request_shape: (a: { says: string }) => ({ code: "invalid_input", machine: a.says }),
@@ -347,7 +347,7 @@ export const NOTES = {
   spend_people: { did: "Signet stopped", why: "the share of this week's AI allowance for people is used up", next: "Settings › System shows the week's spend; the allowance is set by policy." },
   provider_key: { did: "Signet stopped", why: "the AI provider turned the request away", next: "A super admin can check its key on Settings › System." },
   provider_busy: { did: "Signet stopped", why: "the AI provider is busy", next: "Try again in a minute." },
-  provider_down: { did: "Signet stopped", why: "the AI provider didn't answer", next: "Try again in a minute." },
+  provider_down: { did: "Signet stopped", why: "the AI provider did not answer", next: "Try again in a minute." },
   provider_refused: { did: "Signet stopped", why: "the AI provider refused this request", next: "Try again, or ask it in other words." },
   tool_misused: { did: "Signet stopped", why: "it called a tool the wrong way", next: "Try again, or ask it in other words." },
   no_answer: { did: "Signet stopped", why: "it gave no answer", next: "Try again, or ask it in other words." },

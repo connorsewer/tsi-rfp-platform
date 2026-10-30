@@ -72,8 +72,11 @@ export function FacetMenu({
 function Face({ name, value, labelFor }: { name: string; value: string | null; labelFor: (v: string) => string }) {
   return (
     <>
-      {name}
-      {value && <span className="text-muted-foreground">: {labelFor(value)}</span>}
+      <span>
+        {name}
+        {value && ":"}
+      </span>
+      {value && <span className="text-muted-foreground">{labelFor(value)}</span>}
       <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
     </>
   );

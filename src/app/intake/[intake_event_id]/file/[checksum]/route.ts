@@ -18,7 +18,7 @@ export async function GET(request: Request, ctx: RouteContext<"/intake/[intake_e
   const { intake_event_id, checksum } = await ctx.params;
   if (!/^[a-f0-9]{64}$/.test(checksum)) return new Response("No such file.", { status: 404 });
   const file = stagedFile(getDb(), intake_event_id, checksum);
-  if (!file) return new Response("This file isn't on this copy of the site.", { status: 404 });
+  if (!file) return new Response("This file is not on this copy of the site.", { status: 404 });
 
   const mime = mimeForFile(file.original_filename);
   const name = file.original_filename;

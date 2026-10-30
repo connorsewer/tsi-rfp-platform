@@ -94,7 +94,7 @@ describe("show_table", () => {
   it("shows only an RFP's lists, refused before reading, and takes only a list's own filters", async () => {
     for (const page of ["/today", `/rfps/${fx.rfps.DRAFT}/plan`, "https://evil.example/rfps/x/requirements", "//evil.example/x"])
       expect(String((await show("W2", { ...ROWS, page })).error), page).toMatch(/^(show_table shows only these pages|A page is a path in this app)/);
-    expect(await show("W2", { ...ROWS, page: `${requirements()}?person=${fx.people.W1.actor_id}` })).toMatchObject({ error: expect.stringContaining("doesn't filter") });
+    expect(await show("W2", { ...ROWS, page: `${requirements()}?person=${fx.people.W1.actor_id}` })).toMatchObject({ error: expect.stringContaining("does not filter") });
     expect(await show("W2", { ...ROWS, page: requirements(), list: "headings" })).toMatchObject({ error: expect.stringContaining("no list called headings") });
   });
 

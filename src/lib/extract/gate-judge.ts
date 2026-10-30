@@ -84,7 +84,7 @@ export function applyGateRead(model: GateOpinion, read: GateRead | undefined, ac
   if (!read || read.probability < accept) return model;
   const jev = AS_CLASSIFICATION[read.choice];
   if (jev === model.system_classification) return { ...model, confidence: read.probability };
-  const said = `Jev reads the registered facts as ${IN_WORDS[read.choice]} (${read.probability.toFixed(2)}${read.calibrated ? "" : ", estimated"})`;
+  const said = `The fact checker reads the registered facts as ${IN_WORDS[read.choice]} (${read.probability.toFixed(2)}${read.calibrated ? "" : ", estimated"})`;
   if (model.system_classification === "unresolved") return { ...model, system_rationale: `${model.system_rationale} ${said}.` };
   return { system_classification: "unresolved", system_rationale: `${model.system_rationale} ${said}, so a person decides it.`, confidence: model.confidence };
 }

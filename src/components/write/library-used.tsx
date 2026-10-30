@@ -129,7 +129,7 @@ function SendSheet({
       }
       toast(r.message);
       setSentTitles(new Map(titles));
-      if (r.failed?.length) setError(`These didn't send: ${r.failed.map((f) => titles.get(f.content_item_id) ?? f.content_item_id).join("; ")}.`);
+      if (r.failed?.length) setError(`These did not send: ${r.failed.map((f) => titles.get(f.content_item_id) ?? f.content_item_id).join("; ")}.`);
       setLinks(r.links ?? []);
       setPackets(r.packets ?? null);
       onSent();
@@ -152,7 +152,7 @@ function SendSheet({
       <SheetContent side="right">
         <SheetHeader>
           <SheetTitle>Send for review</SheetTitle>
-          <SheetDescription>Each reviewer gets a link to the entry, and you send it. Trust doesn&rsquo;t change until a person approves it in the library.</SheetDescription>
+          <SheetDescription>Each reviewer gets a link to the entry, and you send it. Trust does not change until a person approves it in the library.</SheetDescription>
         </SheetHeader>
         {links ? (
           <>

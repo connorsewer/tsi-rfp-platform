@@ -445,7 +445,7 @@ export function saveDraftedSummary(db: Db, input: { rfp_id: string; lead: string
  * while they are still Signet's; the words themselves don't change.
  */
 export function confirmSummaryWords(db: Db, input: { rfp_id: string; actor_id: string }): { ok: boolean; message: string } {
-  if (summaryWriter(db, input.rfp_id)?.by !== "signet") return { ok: false, message: "The summary isn't Signet's draft now, so there is nothing to confirm." };
+  if (summaryWriter(db, input.rfp_id)?.by !== "signet") return { ok: false, message: "The summary is not Signet's draft now, so there is nothing to confirm." };
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "proposal.settings_saved",

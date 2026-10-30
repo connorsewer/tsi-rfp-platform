@@ -127,7 +127,7 @@ const cleanNote = (note: string | null | undefined) => note?.trim().slice(0, 500
 
 export function approvePolicy(db: Db, input: { path: string; actor_id: string; note?: string | null }, now: Date = new Date()): PolicyResult {
   const entry = entryAt(input.path);
-  if (!entry || !PROPOSED.has(input.path)) return { ok: false, message: "That policy value doesn't exist." };
+  if (!entry || !PROPOSED.has(input.path)) return { ok: false, message: "That policy value does not exist." };
   const current = db.select().from(policy_values).where(eq(policy_values.path, input.path)).get();
   const row = { path: input.path, value_json: current?.value_json ?? null, approved_by: input.actor_id, approved_at: now.toISOString(), note: cleanNote(input.note) };
   db.insert(policy_values).values(row).onConflictDoUpdate({ target: policy_values.path, set: row }).run();
@@ -140,7 +140,7 @@ export function approvePolicy(db: Db, input: { path: string; actor_id: string; n
 export function changePolicy(db: Db, input: { path: string; value: unknown; actor_id: string; note?: string | null }, now: Date = new Date()): PolicyResult {
   const entry = entryAt(input.path);
   const proposed = PROPOSED.get(input.path);
-  if (!entry || !proposed) return { ok: false, message: "That policy value doesn't exist." };
+  if (!entry || !proposed) return { ok: false, message: "That policy value does not exist." };
   const problem = policyProblem(input.path, input.value);
   if (problem) return { ok: false, message: problem };
   // A sentence is saved as one line: trimmed, every run of spaces and line breaks one space.
@@ -157,7 +157,7 @@ export function changePolicy(db: Db, input: { path: string; value: unknown; acto
 export function resetPolicy(db: Db, input: { path: string; actor_id: string }): PolicyResult {
   const entry = entryAt(input.path);
   const proposed = PROPOSED.get(input.path);
-  if (!entry || !proposed) return { ok: false, message: "That policy value doesn't exist." };
+  if (!entry || !proposed) return { ok: false, message: "That policy value does not exist." };
   const current = db.select().from(policy_values).where(eq(policy_values.path, input.path)).get();
   if (!current) return { ok: true, message: "It's already the proposal." };
   db.delete(policy_values).where(eq(policy_values.path, input.path)).run();

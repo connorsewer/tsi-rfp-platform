@@ -56,7 +56,7 @@ export function EmailForm({
                     confirm.ask({
                       title: "Turn on email to people?",
                       change: { from: "Off: links are shown to copy", to: "On: the app emails them" },
-                      body: "From now, the app emails the people on People the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is late. Links made before now aren't sent.",
+                      body: "From now, the app emails the people on People the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is late. Links made before now are not sent.",
                       confirm: "Turn on email",
                     }),
             )

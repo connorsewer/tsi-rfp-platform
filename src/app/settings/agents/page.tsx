@@ -42,7 +42,7 @@ const ROUTINE_PROMPT =
 function outcome(status: string | null): string {
   if (!status) return "no answer";
   if (/^\d+$/.test(status)) return `it answered ${status}`;
-  if (/ENOTFOUND|EAI_AGAIN/.test(status)) return "that address wasn't found";
+  if (/ENOTFOUND|EAI_AGAIN/.test(status)) return "that address was not found";
   if (/ECONNREFUSED/.test(status)) return "nothing is listening there";
   if (/timed out/.test(status)) return "no answer in 10 seconds";
   if (/private address/.test(status)) return "it points inside a private network";
@@ -68,7 +68,7 @@ const SECRETS_LINE = {
 function wakeView(db: Db, key: AgentKeyRow): WakeAddressView | null {
   const h = hookFor(db, key.key_id);
   if (!h) return null;
-  const last = h.last_delivery_at ? `Last woke ${monthDayTime(h.last_delivery_at)}` : "Hasn't woken it yet";
+  const last = h.last_delivery_at ? `Last woke ${monthDayTime(h.last_delivery_at)}` : "Has not woken it yet";
   return {
     format: h.format,
     url: h.url,
@@ -170,7 +170,7 @@ export default async function AgentsPage() {
         </SettingsGroup>
 
         {canMake && (
-          <SettingsGroup id="new-key" title="New key" description="Each key acts for the person who makes it, within its lanes and daily cap, until it expires or that person can no longer sign in. Everything it changes is recorded under its name.">
+          <SettingsGroup id="new-key" title="New key" description="Each key acts for the person who makes it, within the areas it may change and its daily cap, until it expires or that person can no longer sign in. Everything it changes is recorded under its name.">
             <NewKeyForm canGrant={operates} />
           </SettingsGroup>
         )}

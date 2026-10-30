@@ -426,14 +426,14 @@ export async function readPlaces(db: Db, gateway: Pick<AiGateway, "generate">, r
       for (const [id, place] of kept) tx.update(requirements).set({ place_read: place }).where(eq(requirements.requirement_id, id)).run();
     });
     record(db, rfp_id, correlation_id, by, { placed: kept.length, dropped, ai_run_id, before });
-    const message = kept.length ? `The RFP's instructions say where ${count(kept.length, "heading or question goes", "headings and questions go")}.` : "The RFP's instructions don't say where any answers go.";
+    const message = kept.length ? `The RFP's instructions say where ${count(kept.length, "heading or question goes", "headings and questions go")}.` : "The RFP's instructions do not say where any answers go.";
     const sig = (rows: Array<[string, PlaceRead | null]>) => JSON.stringify(rows.map(([id, p]) => `${id}:${p?.value}:${p?.quote}`).sort());
     const changed = sig(before.map((r) => [r.id, r.place_read])) !== sig(kept);
     return { status: "ok", placed: kept.length, changed, message, ai_run_id };
   } catch (err) {
     const reason = plainError(err);
     record(db, rfp_id, correlation_id, by, { placed: 0, dropped: 0, ai_run_id, failed: reason });
-    return { status: "failed", placed: 0, message: `The instructions weren't read. ${reason}`, ai_run_id };
+    return { status: "failed", placed: 0, message: `The instructions were not read. ${reason}`, ai_run_id };
   }
 }
 

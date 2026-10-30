@@ -107,7 +107,7 @@ describe("emailing a link (D-142)", () => {
     expect(linkNote(none, "")).toContain("Pat Moss has no email address on People.");
     const refused = await emailLink(s.db, { kind: "recheck", person_id: s.dana.person_id, path: "/r/x", requested_by: "nikki.parker", review_ids: ["r1"], count: 3 }, { mailer: fakeMailer({ fail: "535 auth failed" }), env: ENV });
     expect(refused).toMatchObject({ sent: false, why: "failed" });
-    expect(linkNote(refused, "")).toBe("The email to Dana Lee didn't go (535 auth failed). Paste the link to them.");
+    expect(linkNote(refused, "")).toBe("The email to Dana Lee did not go (535 auth failed). Paste the link to them.");
     expect(s.db.select().from(workflow_events).where(eq(workflow_events.event_type, "email.failed")).all()).toHaveLength(1);
   });
 
@@ -135,7 +135,7 @@ describe("reminders (D-142)", () => {
     expect(await sendReminders(s.db, { mailer: m, env: ENV, now: late })).toBe(0);
   });
 
-  it("doesn't remind once the review is recorded", async () => {
+  it("does not remind once the review is recorded", async () => {
     const s = seed();
     setEmailOn(s.db, { on: true, actor_id: "joana.silva" });
     const link = questionLink(s);

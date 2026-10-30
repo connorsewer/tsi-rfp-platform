@@ -1,0 +1,73 @@
+{
+ "key": "26eeb5faa044693315a4488fe8ad25d1",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00bde3fd760130d9006ae3e8c4dd2087d191619e147414039e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00bde3fd760130d9006ae3e8c4dd2087d191619e147414039e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00bde3fd760130d9006ae3e8c4dd2087d191619e147414039e",
+   "delta": "The requirements table is off your Insights. Undo this turn to restore it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00bde3fd760130d9006ae3e8c4dd2087d191619e147414039e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00bde3fd760130d9006ae3e8c4dd2087d191619e147414039e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6757,
+     "noCache": 3,
+     "cacheRead": 6587,
+     "cacheWrite": 167
+    },
+    "outputTokens": {
+     "total": 19,
+     "text": 19,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6757,
+     "input_tokens_details": {
+      "cache_write_tokens": 167,
+      "cached_tokens": 6587
+     },
+     "output_tokens": 19,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6776
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00bde3fd760130d9006ae3e8c438c887d1969c848583d78b86",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

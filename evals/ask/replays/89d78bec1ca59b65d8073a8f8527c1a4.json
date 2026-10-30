@@ -1,0 +1,79 @@
+{
+ "key": "89d78bec1ca59b65d8073a8f8527c1a4",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0aac07d9330fabe6006ae3e982e1a087d1823532ea827cc127",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aac07d9330fabe6006ae3e982e1a087d1823532ea827cc127",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0aac07d9330fabe6006ae3e982e1a087d1823532ea827cc127",
+   "delta": "On **Plan & assign**, check the tasks, milestones, and kick-off questions, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]\n\nThe tier and plan already show **standard** as confirmed. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0aac07d9330fabe6006ae3e982e1a087d1823532ea827cc127",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aac07d9330fabe6006ae3e982e1a087d1823532ea827cc127",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9830,
+     "noCache": 3,
+     "cacheRead": 9487,
+     "cacheWrite": 340
+    },
+    "outputTokens": {
+     "total": 104,
+     "text": 104,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9830,
+     "input_tokens_details": {
+      "cache_write_tokens": 340,
+      "cached_tokens": 9487
+     },
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9934
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0aac07d9330fabe6006ae3e98207bc87d1a9e61a14bc691a05",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

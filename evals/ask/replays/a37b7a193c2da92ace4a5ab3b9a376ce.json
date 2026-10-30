@@ -1,0 +1,143 @@
+{
+ "key": "a37b7a193c2da92ace4a5ab3b9a376ce",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0ad66701fefc4cc9006ae3e3c6e6bc87d1b11cf8770f974ce5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ad66701fefc4cc9006ae3e3c6e6bc87d1b11cf8770f974ce5",
+     "reasoningEncryptedContent": "gAAAAABq4-PGCt26omU-9vfppG8u_1NcxqX7dSq0_N21Mvlrnoiyig5EGG0hzf_EjwSaIJtEU-I2Uo0Tppk2IZd3umqzT4ZY44oM5ll5eggacslu9wpB7G6O8qb-F82rZjm8lWykJsRoaYodCjnyZbHt6fboZbrc6hbHKhyK5UYjl_1FouHld8IduJerGCdry34i2BXpAoRuakq_TMrKCOfINGPuEjwn-LyicsjltPWd-Hmr2d0aDDEUOcWXcE7y82AeVyLyJB6DHmzb22qrwYH2qROB7RGNfTpU6NGg5339KxLL4KxVInMUqpF5utGAKhwHzRc_KOk-AQVhfhR06uk-VLRxkRMmcBj3ShBHD5xteao8MDSbjMJlrdZOpVhI8OmXdHy7IdH7AFCOmjdrMQbmbAmBIFCVNHWFgn87l5rzvNc35-bmvuR5TATcjFJ-k5QsbrOkUexns8mkuES-1VCANrXVw6d_eRbZdf9k5-6md-bwXVvEfrz8RhmYE9y_kmIzztZmm8PbmoQpQqmX_wl8Qy-b9SfIl7h5kIGRzc6u4e-Oql2i5GtLFSxo_8WZ0l1y6aLkYKcd9I_vgIN-DKV3ZPHWw_lDR3-Bqu9y0qj8rviK5jvmPJcYYIAON8kKtdWEyaTukSRr_gNlBB9hv4fOxGwDoPPdeMBcObxX4nHMNpApZxkHOXtyLi9FY1szxpkMn5x3u2fANFPr6QHs5Hy90pgfghtNL5khXt0VNKyzYCyPgoqxoUX32bCByLeS1LaW4nQia8hoeIRfX9WC-weNIhCVoYkaAJUJvrpu5HJzSk1wsqJkZMiblBhUJ2zIKC1tq-Rq-e7T3yuCxLwwqQWq3HskkK0SYkot77c_ybT46GI7fLaAM6BjTJb-qSTTfpw5aX4iEsaJG296a4kUDqEogYFc1xpX3g6H7W2RLVzWZSYXmxXzBL-8krEju3Diawq8P2A2v6rUSaEAXusUI_QY7D_oD8fLxEx-9rRxaZknf_S2qA9rBzofAzsG_6mvp5pbpiWduP2ZGMM3FDjkav8hCXLtoDAaJPegD0ZEaFPRJ8BUcjk07g7AJGpi5G5Bgfmjazgey90Jg9i-4GiaTScxhRrHn3f0owSOCjX8q_vL-FCB8IPbHUdMgagJoKBBur5JXj8xHjmagxrJbGrAV3rYc-PciLfBsWCRldEWmcTt-9n9Y3NUNSa4OVTgSxnr9VmWbbRXSpGh"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0ad66701fefc4cc9006ae3e3c6e6bc87d1b11cf8770f974ce5:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0ad66701fefc4cc9006ae3e3c6e6bc87d1b11cf8770f974ce5",
+     "reasoningEncryptedContent": "gAAAAABq4-PIBEXRUBOs28aU05uX4jsHWsQSrbcgVMjjGuaIbRx1YfjtEGcnbT0Scdi3q86c43Pwmcukj_tGVHnWbeTNAGu00T0ftoxq0A-r5td6BJtqY9gmGl5f7Gz-MPQF0Df_rDOTewFrpQ72I8Bb4U-fdH4fu7t-EShN8PaD5bXVz9VlwcBZt0nzKKuYiDqtnSO7tOPye5FfwGyNpBCzriickAUvQXxK7UsNpuBR5hIpvppcbCFlDPptkYUeAF-h9s1n6SEkIExWsGoWPcEL-MbzzJXPJFVel-dVnlTk1uqTX_4jLucbm5WRvMe2-6Q2TBILuGw5hLu2G1X2w5NUG2PanEoz2KtJt_E3sjxfKQjdsnarRNkTpCbmPROXBhMKjOToxOca8S5slthw9SbB6TLGQkmvFq3TH3d2bTzJ3IS4qrFM_ocCwbNDyTmP29E7mQh7mKf_hrOLHskukdFS-mR7N3RL82A1xmVwhbT32caPi5tXYP5FGEg5CtHqdWhtQ2242-1s1XzrrY3y9fQOlGq74etHdjUPkaXnyy6AnrqoiMEmXxy7urrhjwpPbbGkv_R-neBKmiBSR3Aiu0SoiYo5pgiGNPy6vNTMLhCU0L4S2Syj8utC9u_bCHdwsAqqqFNVQ-0beCfXZ4UdAoI8HdXNUXgJGbDkkUTL8fetmAXLsMZGCn3xR_ZMPN_QFcb_iiQTLX-O1h0ogfkF69oy6b_YT1PBtjitgu4PaJNSOs3SItL-PUpfczhtOmKFNxh2F9BmIneJoMw0N2K2TnVbpcU2-Z4oO2SDlL_aM6tUpVhm9AiXpikxVOeyW7PfA3ieR32a_2TUdsH431bhZfDRWRHMi5MLrQBlI9KzF2aOCLhM4KPTBv1q_OI4B2d0fdinYTtfjr91Ka9k1r86M0fL96ZjYprgo82cE-4J1ApUz0kopCS48AMdMHt7_an9vKv9JpoZDG4YGGBILT4vD8r_bQjrlzz-TVAjMCmX1o7ItIJy0CYSQdxaoitMjS_zMPVb8tA97bnHdHopGCbgKfYVbxBxKd10XNEcHM6JJYVLJ5oUO8-1nY8-csLGOgpqrQEiBX8wgyPLdPm_cm-nQsPQEDmpStJ_M4L4i8BVs6PfiSB49eWcU4rel0Y4rMHf3n5GX3Uew7M31IIThslnWyn7_Qkd3umJyIxFYlkaNLDKC3-rLZt-xAvIPd214HDsD_Y6fRULEx2e1oDkgnz_HH_QsTApEHM8b8fLRpPU6UXGRl9eOLcLzWHOTveU1RAY13KAxRLu9fjpjK89fn-VoXgNaM5pokDOxjKfN3IjA71ZaPPSgcxLLXYgixA0IjNe2gX0OdHFeA-RVGQqo3u4Bortk6LmZq72yZygwUx2G3N1UZK5td4YVABqEp6d3lSXE21OIjZO_3yMexoufz8YtmiT5I7MDTwL9kEBoYtLFSEzvjY4hUhBSt_IqHdr8fzngy6Oz38JcLoUKs03cqBIvMDknAzTIyD8_aN3PczZlrv06y5cqro9hDOJ6pjU3wz922h23WhaKXpSfRXUZrC50nTiRv_-FzywbHtTr1hGSNkqpr-zxAutPu8pG_4uYRTL5nKQMKGN3NkScPDGxemKxmRK8MAaOL-IT8tw_B-kVZCwDRTYySe0iduFFKXwbouqEMPAyJ3WAbL-cxx6FU8TvJlyaHF_tipv_dxgNGErJp_a2F4A3rinuifSH2KdNqDjMenvN_7GqQ9LdvMm2XRCfPpxThHXFxce9CXEiJz7HjMJ7-lpRjMDttG_dUoaqv4S-Qm6qXsh8nJY4vgyLhigQPOG7uAfRItyO6flZdbAedyD2yerTed32SckVewmGvXCVd-MTQzjDCfnU0uBOSY5glJeRtT3skMkviuecXemBfJBWOVqXGuUO_f5JhQmqa--GvHT4piJdBmArNhY72pyqdGmNjvquCWTsSxs3sftPC2gXzO9ATeBFz4NapRSQC3YiG0mJe0o9cMruMIwXYBpJlPkfECfOie8Im7DKF6d0u5NjPSTOUO7YzaVO_vlVqwmF53yB381wji_kda5XexVlAbQMFp7IyW1q-GZdBdevF5eiK5pegZnvz-C7gpNLv8UO8vcBDyedBzn18YbRNbDxrLSr_YRLMbnIY44dovUKmwW1J9Do8bs7KUBNBxTwqzH0_pK6vsM2dV9WPEpHEFucluNzNIZhhlFuYx1zzicnDUWGZAnoX3bqrjweRezsKPdPuVKWlIFxqcY5MRMW62quzWbHhgsd7wpHN-shLt7FVtDN5lfNohtTtA="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_2kFNThxARQXK8M2ZvVF3cjUr",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_2kFNThxARQXK8M2ZvVF3cjUr",
+   "delta": "{\"words\":\"decide proposed change from Word on Proposed changes\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_2kFNThxARQXK8M2ZvVF3cjUr"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_2kFNThxARQXK8M2ZvVF3cjUr",
+   "toolName": "app_help",
+   "input": "{\"words\":\"decide proposed change from Word on Proposed changes\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ad66701fefc4cc9006ae3e3c82f5087d1bf916b6f509618fd"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_fxLicekkurCkTl5R8ZuxpNv6",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_fxLicekkurCkTl5R8ZuxpNv6",
+   "delta": "{\"query\":\"Describe the recovery results you expect for this portfolio\",\"rfp_id\":\"⟨id:1⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_fxLicekkurCkTl5R8ZuxpNv6"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_fxLicekkurCkTl5R8ZuxpNv6",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Describe the recovery results you expect for this portfolio\",\"rfp_id\":\"⟨id:1⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ad66701fefc4cc9006ae3e3c82f6087d198f3594898b8469e"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_PauLpFH9tKMNDFK7u0y4A8Pe",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_PauLpFH9tKMNDFK7u0y4A8Pe",
+   "delta": "{\"query\":\"health system patient account collections recovery results first year scored strategy letters calls text email\",\"limit\":5}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_PauLpFH9tKMNDFK7u0y4A8Pe"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_PauLpFH9tKMNDFK7u0y4A8Pe",
+   "toolName": "library_search",
+   "input": "{\"query\":\"health system patient account collections recovery results first year scored strategy letters calls text email\",\"limit\":5}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ad66701fefc4cc9006ae3e3c82f6c87d193dbd0409091410a"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4629,
+     "noCache": 3,
+     "cacheRead": 4251,
+     "cacheWrite": 375
+    },
+    "outputTokens": {
+     "total": 192,
+     "text": 129,
+     "reasoning": 63
+    },
+    "raw": {
+     "input_tokens": 4629,
+     "input_tokens_details": {
+      "cache_write_tokens": 375,
+      "cached_tokens": 4251
+     },
+     "output_tokens": 192,
+     "output_tokens_details": {
+      "reasoning_tokens": 63
+     },
+     "total_tokens": 4821
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ad66701fefc4cc9006ae3e3c6517c87d180d765fa5c757f9a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

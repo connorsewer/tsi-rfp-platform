@@ -149,7 +149,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
       try {
         r = await p.held.commit();
       } catch {
-        r = { ok: false, message: "That didn't save. Check your connection and try again." };
+        r = { ok: false, message: "That did not save. Check your connection and try again." };
       }
       if (r.ok) p.held.onCommitted?.(r);
       else

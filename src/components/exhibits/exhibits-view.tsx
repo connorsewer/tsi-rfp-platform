@@ -249,7 +249,7 @@ export function UploadDialog({ rfpId, open, onOpenChange, questions, tieTo }: { 
                 <span className="font-medium tabular-nums">{req.label}</span>
                 <span className="min-w-0 flex-1 truncate text-muted-foreground">{req.text}</span>
                 {!tieTo && (
-                  <button type="button" aria-label={`Don't tie to ${req.label}`} onClick={() => setReq(null)} className="grid size-6 place-items-center rounded-xs text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
+                  <button type="button" aria-label={`Do not tie to ${req.label}`} onClick={() => setReq(null)} className="grid size-6 place-items-center rounded-xs text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
                     <X aria-hidden className="size-3.5" />
                   </button>
                 )}

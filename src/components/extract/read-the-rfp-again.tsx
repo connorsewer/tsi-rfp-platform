@@ -55,7 +55,7 @@ export function ReadTheRfpAgain({
             <AlertDialogTitle>Read the RFP again?</AlertDialogTitle>
             <AlertDialogDescription>
               The files, fields, requirements and required forms are read again with the current reader. Anything a person confirmed stays as it is: a corrected file, a confirmed field, a sorted form, and any requirement
-              someone added or changed or that has an owner, a draft, an expert question or a decided gate. Open gates are suggested again. The decision package isn&rsquo;t rewritten.
+              someone added or changed or that has an owner, a draft, an expert question or a decided gate. Open gates are suggested again. The decision package is not rewritten.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error && (

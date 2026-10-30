@@ -98,7 +98,7 @@ export async function readCoverage(db: Db, gateway: RetrieveGateway | undefined,
 
   const rows = read.filter((r): r is CoverageRow => r.level !== null);
   if (read.some((r) => r.level === null) && !read.some((r) => r.best)) {
-    throw new Error("Jev couldn't read the library against these questions. Try again later.");
+    throw new Error("The fact checker could not read the library against these questions. Try again later.");
   }
   const result: CoverageRead = { at: new Date().toISOString(), rows, counts: countOf(rows), unread: read.length - rows.length };
   recordEvent(db, {
@@ -150,5 +150,5 @@ export function coverageSentence(c: Pick<CoverageRead, "counts">): string {
 /** The decision package's line (trusted counts only), or null before the read. */
 export function coverageSummary(db: Db, rfp_id: string): string | null {
   const c = latestCoverage(db, rfp_id);
-  return c ? `Library coverage (Jev's read of the library against each question, before drafting): ${coverageSentence(c)}` : null;
+  return c ? `Library coverage (the fact checker's read of the library against each question, before drafting): ${coverageSentence(c)}` : null;
 }

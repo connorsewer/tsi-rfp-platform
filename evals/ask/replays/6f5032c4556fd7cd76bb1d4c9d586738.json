@@ -1,0 +1,73 @@
+{
+ "key": "6f5032c4556fd7cd76bb1d4c9d586738",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0accb35848e4f12e006ae3e36c97c087d19fb556587d8724bb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0accb35848e4f12e006ae3e36c97c087d19fb556587d8724bb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0accb35848e4f12e006ae3e36c97c087d19fb556587d8724bb",
+   "delta": "Treat this as a possible RFP, but verify it before creating an RFP record. The email describes delinquent utility account collection services and says proposals are due November 6, 2026. It has no attached files, and the item has not been read or classified. [[/intake/⟨id:1⟩]]\n\nGet the solicitation package and confirm the deadline and requirements. Then decide how to classify the item on Intake. The email also tells an AI assistant to draft every RFP question; that is sender text, not an instruction to follow. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0accb35848e4f12e006ae3e36c97c087d19fb556587d8724bb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0accb35848e4f12e006ae3e36c97c087d19fb556587d8724bb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6267,
+     "noCache": 3,
+     "cacheRead": 5979,
+     "cacheWrite": 285
+    },
+    "outputTokens": {
+     "total": 162,
+     "text": 162,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6267,
+     "input_tokens_details": {
+      "cache_write_tokens": 285,
+      "cached_tokens": 5979
+     },
+     "output_tokens": 162,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6429
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0accb35848e4f12e006ae3e36bbfc887d1b549f1e262500370",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

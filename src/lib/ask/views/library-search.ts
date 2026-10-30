@@ -21,7 +21,7 @@ export const librarySearchView = defineView({
     return {
       question: q,
       ranked_by: result.ranked_by,
-      meaning_check: "not run here: the page has Jev rank these by meaning, so its order can differ",
+      meaning_check: "not run here: the page has the fact checker rank these by meaning, so its order can differ",
       matched: result.matched,
       entries: result.hits.map((h) => ({ id: h.content_item_id, title: entryWords(h.trust_status, h.title), trust: h.trust_status, snippet: entryWords(h.trust_status, snippetText(h.snippet)), found_only: h.found_only ?? null })),
       suggested_answer_cost_usd: result.hits.length ? await estimatedAskCostUsd(db, q, result.hits.map((h) => h.content_item_id)) : null,

@@ -476,7 +476,7 @@ function suggested(s: Setup) {
     actor_id: "rfp.suggestBuyerQuestions",
     related_object_type: "rfp_opportunity",
     related_object_id: s.rfp_id,
-    metadata: { suggestions: [{ key: "s1", question: "Must the references be carriers?", requirement_id: s.references.requirement_id, label: "4.2", why: "4.2 doesn't say what kind of client counts." }] },
+    metadata: { suggestions: [{ key: "s1", question: "Must the references be carriers?", requirement_id: s.references.requirement_id, label: "4.2", why: "4.2 does not say what kind of client counts." }] },
   });
 }
 
@@ -832,7 +832,7 @@ describe("undoTurn", () => {
       undo: { open: 2, undone: 0 },
     });
     expect((undone as { message: string }).message).toBe(
-      "“Gold team review” has changed since, so it stays as it is now. Undo stopped there, so 1 older change stays too. Look at it on the page; pressing Undo again won't change it.",
+      "“Gold team review” has changed since, so it stays as it is now. Undo stopped there, so 1 older change stays too. Look at it on the page; pressing Undo again will not change it.",
     );
     expect(s.db.select().from(S.tasks).where(eq(S.tasks.task_id, s.planned.task_id)).get()!.owner_id).toBe("p-neil");
   });
@@ -1012,7 +1012,7 @@ describe("undoTurn", () => {
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
     await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
     const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "super_admin", via: "button", correlation_id: "undo-2" };
-    expect(undoTurn(s.db, neil, turn_id)).toEqual({ ok: false, code: "not_allowed", error: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations.", message: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations." });
+    expect(undoTurn(s.db, neil, turn_id)).toEqual({ ok: false, code: "not_allowed", error: "Nothing was done: that turn is not one of yours, or it no longer exists. Open the conversation again from Your conversations.", message: "Nothing was done: that turn is not one of yours, or it no longer exists. Open the conversation again from Your conversations." });
     expect(undoTurn(s.db, atButton("viewer"), turn_id)).toMatchObject({ ok: false, code: "not_allowed" });
     expect(undoTurn(s.db, atButton(), "ask.joanna.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
     s.db.update(S.ask_turns).set({ status: "running" }).where(eq(S.ask_turns.turn_id, turn_id)).run();
@@ -1239,12 +1239,12 @@ describe("Undo this turn on an RFP's header and the expert directory", () => {
     const { asAsk } = turnOf(s.db, s.rfp_id);
     const admin = { ...asAsk, role: "super_admin" as const };
     const rename = REGISTRY.area_rename as unknown as ActionDef;
-    expect(await runAction(rename, admin, { domain: "claims", subject: "Dental", line_of_business: null, to: "Teeth" }, { db: s.db })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining("isn't on People any more") });
+    expect(await runAction(rename, admin, { domain: "claims", subject: "Dental", line_of_business: null, to: "Teeth" }, { db: s.db })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining("is not on People any more") });
     expect(await runAction(rename, admin, { domain: "claims", subject: "Medical billing", line_of_business: null, to: "Medical billing" }, { db: s.db })).toMatchObject({ ok: false, code: "invalid_input" });
     expect(await runAction(rename, asAsk, { domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing" }, { db: s.db })).toMatchObject({ ok: false, code: "not_allowed" });
   });
 
-  it("refuses a person who isn't on People, before anything is written", async () => {
+  it("refuses a person who is not on People, before anything is written", async () => {
     const s = setup();
     const { asAsk } = turnOf(s.db, s.rfp_id);
     const before = rfpRow(s);

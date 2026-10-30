@@ -32,8 +32,8 @@ function blockedLines(flags: GovernanceFlag[]): string[] {
 
 const NUMBERS: Record<BeforeApprove["numbers"], string | null> = {
   read: null,
-  older_text: "The figures were read against the facts list before the text last changed; they haven't been read since.",
-  never: "The figures haven't been read against the facts list yet.",
+  older_text: "The figures were read against the facts list before the text last changed; they have not been read since.",
+  never: "The figures have not been read against the facts list yet.",
 };
 
 /**

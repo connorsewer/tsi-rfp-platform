@@ -29,7 +29,7 @@ const TEXT_LINE: Record<string, string> = {
   read: "Text read",
   no_text: "Stored. No text found, so it may be a scan",
   not_readable: "Stored. This format has no text to read",
-  failed: "Stored. The text couldn't be read",
+  failed: "Stored. The text could not be read",
   kept: "Kept without reading",
 };
 
@@ -129,7 +129,7 @@ export function AddFilesDialog({
             </ul>
             {result.attested && (
               <p className="rounded-sm bg-surface-subtle px-3 py-2 text-pretty">
-                {actorName(result.attested.by)} attested this package on {formatDateTime(result.attested.at, zone)}, before these arrived, so they aren&rsquo;t part of that attestation and they aren&rsquo;t inventoried yet. Attest
+                {actorName(result.attested.by)} attested this package on {formatDateTime(result.attested.at, zone)}, before these arrived, so they are not part of that attestation and they are not inventoried yet. Attest
                 again once you&rsquo;ve checked them.
               </p>
             )}

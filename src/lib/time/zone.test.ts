@@ -71,8 +71,8 @@ describe("deadline display and countdowns", () => {
     expect(formatDeadlineTime(LATE_OCT_15, null)).toBe("Oct 15, 10:59 PM CDT");
     expect(formatDeadlineTime("2026-10-03T19:00:00.000Z", "CST")).toBe("Oct 3, 2:00 PM CDT");
     expect(formatDeadlineTime("2026-10-03T19:00:00.000Z", "local time")).toBe("Oct 3, 2:00 PM CDT, given as local time");
-    expect(formatDateTime(LATE_OCT_15)).toBe("Oct 15, 2026, 10:59 PM");
-    expect(formatDateTime(LATE_OCT_15, "America/New_York")).toBe("Oct 15, 2026, 11:59 PM");
+    expect(formatDateTime(LATE_OCT_15)).toBe("Oct 15, 2026, 10:59 PM CDT");
+    expect(formatDateTime(LATE_OCT_15, "America/New_York")).toBe("Oct 15, 2026, 11:59 PM EDT");
   });
 
   it("counts calendar days on the deadline's clock", () => {

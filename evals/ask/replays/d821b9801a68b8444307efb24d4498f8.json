@@ -1,0 +1,93 @@
+{
+ "key": "d821b9801a68b8444307efb24d4498f8",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_06b7a8c024c6344b006ae3e6ea290c87d1802ffa3791c4033c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06b7a8c024c6344b006ae3e6ea290c87d1802ffa3791c4033c",
+     "reasoningEncryptedContent": "gAAAAABq4-bqWjDy4Ekv_Lxm417-1J5UmDR-OdEPSrPEyFjKNOkIwnO0ckunJuXdqU9VuojtKTxMhSJeFyoSpjJxtDV6THQLQ1fSNh_PuUJjvl971w0zejLtqZWz2k7x3wp_lPCfsoqIMr_47rtqabLENdFdhBn0WPglrMldSUEaRVI2PWb5c_Y7GC9nGgLc3QOrr0Wf9UK6UZrTFxcxpSivVHg83sot3Lbi8g1mjEtT5Md5gHBApPluc8fp_jfjGpKSoTXT4bKNNVWdbjlDeaJYRGsXEQfQJNqWlOEAm42yk91bOE_fqlbiVnbUMfFmmlPJwXZ6405arSbIo6MhNCZrjUvowooUiddqfhlgo3SaePXUGIdxz6cEgNr804bx8Zf9PmxmUgSzyub9KW7gNxSOVk9_qivpNa2-sV4SC-2F8q-l3-vuHifrv7xtj6iSOan70DvynGYd9ETRsjXR48VUztQVWX_HOZNAPDrADcf3jJpF1oRuYCiecq22aNmoV_pG3BleC8fU6bH7LsemX1fe_3NYcsEB6PJ-VCjU38fiE20j3sRpULWc6GX8IxVv00uAlSmszH4LorZyqu_tKCZFqr5LU-JSsu44048hDR-3PVjnhNG0EzdJDxfidcA97Ogx8W0ktcQVHNuNRUJe1pDU2_ktajTVTQgVuq1ggY0whMc4brxIspQtNhNwePNZf9C0yvuGqnb7gPvRbYEc34cBIWAMj7OQz_Esd9un6CgirqYYBNfHer21Oz693WGmb1gH2-zYKTIE5zpkyxj5QXTOXl0U_ifm9Mssv_-Wl0zgcsAA_D5ve66dvnyM2LndVbBVX3-cRK1Fmd4oAgaA5O_KPSeqKtZp7ziUKOc1YpB9RJi8zQ9xOMAFxRhAHVkn6OObxuqptjZWrLewPoq_0UqstNtfroJUOQAe9o3CZpfsnGzlDPI8vXePqiC1hy--SdhKNb1xlxIg_6pQhXSIJyNRoyk1iG0X85IFMzHvQkE9sfGCQrwLe20sKDQ-cVk8MWqv8m-9yd88nA2BEZuwsVLlQWyTGWSlZPJD6ySRCf86WvPylLJIjQj3nBNKv2t9kFNAg16R_57U0vzqEJg-Wind-OillaUy6Xr8nR6l-zgBn6J2s-lUH-PQgrkqZThlhHCVRinvNl2349Xburd0AsLDlb4Ye5HmDSa7rbdxuNbGVxGxYTAVRwDZcdD3TAV47h88LITmUotU"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_06b7a8c024c6344b006ae3e6ea290c87d1802ffa3791c4033c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_06b7a8c024c6344b006ae3e6ea290c87d1802ffa3791c4033c",
+     "reasoningEncryptedContent": "gAAAAABq4-bqXkXkMlCoiQvn_ZjqsmdXNff2K0SQzUFjbRBHd7vpyE9hcPYTGq81QRNy0i9YDU9gyEzW0GwV2-wqx8Mg2UXLSDNDGu8GDfdvzlohcVVAaVuzlqgPrzr7mHzgt6P-laBtBsf_WwUXyfhCtJld9-F-Naw23RcWRLKcCx0H_EyrY3mGIQzT7EQ8gaIen82dzlrmZg-dfHl_kSog_H4lDuS6T6FETct4eLtaqUiPGF4Fn0q8mKOlI9tyAuoyyxM67XEeibO4H0nwf9KeNfFTkYpKH0vA3ag9ZMB6JxhnxhZyhWnWuq6-mGsGXxnikUkc-O1Nthxh1T6eaqb9Fb326PTLXsB7Q9ybLPZTzykL7rR9C3gJhU2hqya2Tuaf3Av0NCl2TtsxYeiK5lSp6oLBX1m3tv1oxfJuywwJrC06ll34BXzK04_ndDdc1OyHHmR6pyzfS2OC_P4NE_HMjO89C4koAnQK0S0vZ7nSbbAHHTrgaR7C72aTD29JX36vBK5PIqBE6i2jMocVvQ29KIgQ44TW5OTA2cYesTO_IOOf80TPdgfAwZml_HQIT1XrxRyxtDm7Ee9OId8iotkbhNDdEDN3RUvwcL6ulQs0IqH7E6Hixfl6wYN3VCR6uc3llshbsojXsyAdwb-dnO1uTca3UmaJNF4kkEjWyhIyTwHnPz5du7wRFGT8mhObmdAI8qtMUX5CNxguCbcX_N4vo7l7CRYeW3FDVAxaB0IqN0MhcE5oW4ZSW0l5IX86-EWUHYuzvSv673Dhgzt48ikNXBn-NIWfpQZUDgKwDBOSW2Fw67lXzzS7KHp1HgadY4ziozzJ3S27Z6G7NlD3LFPY_7DmVG_KFGvZ69hSCz7xOQgx8PCNVkv04RWEx0vIH6Y8sDiNwSoSPjLp0WuAE2RVyN3zxalhWzHXciIESE4-9C4vXKTB_9c4L99XCZJ5FPuvZ1_YpJatMGKz38KI8nj5rs6We03JzQ2HYP_OD7loJYrfh24u5ex1Rm_j6UVk9t2HlUfrZT0BMOcRmCgOniUKNp7BvbZJCMuoJBg2cjaSWBJTTkXzbBPSclCkHWJIhd4sah6KV7GzVA8zAjXvXrW3RnQADFaTwKToGhovrORAt8DPOcpOorGxjbWMRFx2iGvL4BkKlIhgi99lspB_hrUomzWZiFPbiNaacVMr_5Mz9IEIvaul6BNv9zQuDjAJfPaew_UXiMyzLQc6nkTkof2qbJT99A14Thcr4Lvvz_orhC2uJihjQmn5kn6VhS4JshciCm531NwQ3ULt-Gk1HYYjBNchsfBRHWekIixaG0IsOvV69d8kZ-SwXlyrdugL6dwhUf-yBtAQAQjyCxxXmsINqg1J6qNUifTB_og1fQ0B-37TWUvd2h84tDicv7UEbN95-PlV3HUgPe-FGwAqdD40DIcmf8p5VTBr0y9llEM0ZhGtaoHkcx_C03UzyCXqznaIRSI05-iQLfmMIciJkrIzzEffSSZQZ4MEUqNFV-G22kAHtlRXwx4XUh0u7BcCsjH-FezEqLC4TZf_HgFuGHs-MWRvpKVYNw=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_TCOKmkRqVlaYmNuBGjtTw2Hm",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_TCOKmkRqVlaYmNuBGjtTw2Hm",
+   "delta": "{\"query\":\"data stored in Canada data residency Canadian data centres\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_TCOKmkRqVlaYmNuBGjtTw2Hm"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_TCOKmkRqVlaYmNuBGjtTw2Hm",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data stored in Canada data residency Canadian data centres\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06b7a8c024c6344b006ae3e6ea54dc87d18db3ccf7472ae01f"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14128,
+     "noCache": 3,
+     "cacheRead": 13146,
+     "cacheWrite": 979
+    },
+    "outputTokens": {
+     "total": 43,
+     "text": 32,
+     "reasoning": 11
+    },
+    "raw": {
+     "input_tokens": 14128,
+     "input_tokens_details": {
+      "cache_write_tokens": 979,
+      "cached_tokens": 13146
+     },
+     "output_tokens": 43,
+     "output_tokens_details": {
+      "reasoning_tokens": 11
+     },
+     "total_tokens": 14171
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06b7a8c024c6344b006ae3e6e89ca887d1945df61ccbfbdba2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -18,7 +18,7 @@ export default async function WelcomePage({ params }: PageProps<"/welcome/[token
   // A link cut short when it was copied isn't an expired one, so it says which. Invite tokens are 32 random bytes, base64url.
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
     return (
-      <SignInFrame title="This link isn't complete" lede="Part of it was likely lost when it was copied. Open it again from the invite email.">
+      <SignInFrame title="This link is not complete" lede="Part of it was likely lost when it was copied. Open it again from the invite email.">
         <TextLink href="/sign-in">Go to sign in</TextLink>
       </SignInFrame>
     );

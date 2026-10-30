@@ -70,7 +70,7 @@ export function freshnessChecks(db: Db): FreshnessItem[] {
       rfp_id: rfp.rfp_id,
       rfp_name: rfpShortName(rfp),
       kind: "summary_before_files",
-      text: `The decision summary was written before ${l.files === 1 ? "a file was" : `${l.files} files were`} added. It doesn't read ${l.files === 1 ? "it" : "them"}.`,
+      text: `The decision summary was written before ${l.files === 1 ? "a file was" : `${l.files} files were`} added. It does not read ${l.files === 1 ? "it" : "them"}.`,
       href: `/rfps/${rfp.rfp_id}/decision`,
     });
   }

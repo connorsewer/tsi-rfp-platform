@@ -28,11 +28,11 @@ describe("pressGates", () => {
     expect(r.refused).toEqual([]);
   });
 
-  it("keeps going after one person's refusal and names the gates that didn't go", async () => {
+  it("keeps going after one person's refusal and names the gates that did not go", async () => {
     const { ask, calls } = asker(["dana"]);
     const r = await pressGates("rfp", new Map([["dana", [gate("4.1"), gate("4.2")]], ["lee", [gate("4.5")]]]), ask, nameOf);
     expect(calls.map((c) => c.to)).toEqual(["dana", "lee"]);
-    expect(r.refused).toEqual(["Gates 4.1 and 4.2 didn't go to Dana Reyes: Nothing to send."]);
+    expect(r.refused).toEqual(["Gates 4.1 and 4.2 did not go to Dana Reyes: Nothing to send."]);
     expect(r.packets.map((p) => p.reviewer)).toEqual(["Lee Park"]);
   });
 });

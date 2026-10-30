@@ -88,7 +88,7 @@ describe("toPrune", () => {
     for (const k of kept.slice(KEEP_DAILY)) expect(new Date(`${k.slice(PREFIX.length, PREFIX.length + 10)}T12:00:00Z`).getUTCDay()).toBe(1);
   });
 
-  it("never touches keys it didn't write", () => {
+  it("never touches keys it did not write", () => {
     expect(toPrune([...keys, `${PREFIX}notes.txt`, `${PREFIX}2020-01-01.manual.tar.gz`])).not.toContain(`${PREFIX}notes.txt`);
     expect(toPrune(keys.slice(0, 5))).toEqual([]);
   });
@@ -240,7 +240,7 @@ describe("a backup and its restore test", () => {
 describe("backupProblem", () => {
   it("keeps the backup's own sentences and says anything else in general terms", () => {
     expect(backupProblem(new Error("The bucket holds no backup yet."))).toBe("The bucket holds no backup yet.");
-    expect(backupProblem(new TypeError("fetch failed: getaddrinfo ENOTFOUND my-bucket.example"))).toBe("The backup bucket couldn’t be reached. Check its variables on the web service in Railway.");
-    expect(backupProblem("odd")).toMatch(/^The backup bucket couldn’t be reached/);
+    expect(backupProblem(new TypeError("fetch failed: getaddrinfo ENOTFOUND my-bucket.example"))).toBe("The backup bucket could not be reached. Check its variables on the web service in Railway.");
+    expect(backupProblem("odd")).toMatch(/^The backup bucket could not be reached/);
   });
 });

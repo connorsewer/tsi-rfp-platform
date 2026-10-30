@@ -87,7 +87,7 @@ describe("what the RFP asks the letter and summary for (D-269)", () => {
 
     writeSummary(s.db, s.rfp_id, "TSI has served public agencies since 1989 as a collections partner.");
     const gw = gatewayOf(reads(s), (state) => (String(state.ask).includes("background") ? 0.93 : 0.12));
-    expect(await checkPart(s.db, gw, { rfp_id: s.rfp_id, part: "summary", correlation_id: "c1" })).toMatchObject({ ok: true, message: "Checked. Signet doesn't see 1 of them in the summary." });
+    expect(await checkPart(s.db, gw, { rfp_id: s.rfp_id, part: "summary", correlation_id: "c1" })).toMatchObject({ ok: true, message: "Checked. Signet does not see 1 of them in the summary." });
     // Only the two content asks went to the judge; the style ask never does, and the made-up quote was dropped.
     expect(gw.judged.map((j) => j.ask)).toEqual(["The company's background", "Understanding of the RFI's major objectives"]);
     const read = s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "proposal.asks_read")).get()!;
