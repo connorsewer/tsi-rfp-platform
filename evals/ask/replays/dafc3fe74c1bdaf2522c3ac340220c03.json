@@ -1,0 +1,73 @@
+{
+ "key": "dafc3fe74c1bdaf2522c3ac340220c03",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0672c6310e50351e006ae500c0da8487d2ac864146fdf45b1b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0672c6310e50351e006ae500c0da8487d2ac864146fdf45b1b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0672c6310e50351e006ae500c0da8487d2ac864146fdf45b1b",
+   "delta": "This RFP is not ready to submit to Cedar Plains. The **Checklist** shows five blocking checks unmet or unchecked, including 16 of 20 answers without approval, Final QA, forms and exhibits, a pricing form, and signed forms. [[/rfps/⟨id:1⟩/submission]]\n\nYou authorize the submission and record its receipt on **Checklist** after those checks are resolved. No package files have been exported or authorized yet. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0672c6310e50351e006ae500c0da8487d2ac864146fdf45b1b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0672c6310e50351e006ae500c0da8487d2ac864146fdf45b1b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16357,
+     "noCache": 3,
+     "cacheRead": 16175,
+     "cacheWrite": 179
+    },
+    "outputTokens": {
+     "total": 149,
+     "text": 149,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16357,
+     "input_tokens_details": {
+      "cache_write_tokens": 179,
+      "cached_tokens": 16175
+     },
+     "output_tokens": 149,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16506
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0672c6310e50351e006ae500c0107087d29d1880318dc8df14",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

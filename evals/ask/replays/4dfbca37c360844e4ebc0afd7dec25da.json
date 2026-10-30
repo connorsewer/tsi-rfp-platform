@@ -1,0 +1,93 @@
+{
+ "key": "4dfbca37c360844e4ebc0afd7dec25da",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_07b24a768cb42fb8006ae4f6ed492c87d2b2430afea6bfda95:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07b24a768cb42fb8006ae4f6ed492c87d2b2430afea6bfda95",
+     "reasoningEncryptedContent": "gAAAAABq5Pbt-79ZwHF3unDFkBRsFHWJPJXFC_MGlo2SWzmisqEyvKM2ipLcPc926Dj13540S2aAt91rZApQ-Tui44BBUbiDerC8UWa94-c11mpo0pPaxTKozdifBsVJBz0omrzyDxiOAt-NSJh2Lt0l4z70r0WZWyyGKnynz6gor4ZpfjA3nhWCebuJdKgsHPgM6jj8U6TAh_ZsGriq_2IzyGeaudp_JWmsDBTOqjF71R5--w-x9Kx1t1TX-5qSK0q3dpKFablmIf5OV8IQLOR44xB-cQISuvyQWKWGxkbsyxG8UIFQa54yqw2lGtp3ZqBti_Z8H-JJK7RHgWkZ2syPuv2bA8apkgSKSLwCI8uRhCaGJR5ncM7IWmTwmW5wAa0-0IXI73bVg1Mxam4VtgZPdyL9G-XUO3wD0VCruhXjRjY6qjwd6lQumTXy-vQ2lMvsU80_V6-YBQf4XEc8Ui2SAMK5HdQM1WDm0lLwQKMMGUNlKnrxcKTi225z0Aua-VkbyXqIqFh3TiTVu72fE80EcscGG4bHq2fvMOcz0zEBMK-8RtB3eqDtY7kHvSVS7x9Vf6OP1gSTNCTMh8vanRiVsl0d3PXq8_n9X862RyNfQNpBuyJ_pV2r_ttzoxiT5hGap88sJbtVUZgxdfnHsukWab5YzaspfgJWxMfkrhhQrujgy-9vfSS9D3l2qsPOXKmJ9pE1EpaA-E5miUNmCsl_d00ZKE3nZ6mFvjJV5PXCrl9ic1fYl72fhfOlCd7Eu6G1HC3_wt3O3Fy3N2Hgc8cd-BiBfywnbESg79BLeiPiTuV-1NDyHfMQaklnUZWqyKxHV2BuSALBuVbp1eSs-lcxBKC8qCzLaXdwfZ2_fShgh6ZIndTztOxKc-N-Q9nIoS6fcyT3YjJR3AnmUV3RcY9Aufjl6IqSrnnv7ArkY4ru8qH3u5G-HWVyQ2qpesSQAKy0f_EHJgYl9Jyqb0ak2BCAnNJ1ii7ugjedECYnRv3khqHb-bAXF24zb0IEpaGznxSGTIKtaUMAOp-DEvZNtKietJqCr8Jys9F6FpM7pgFBwlPrqpFqzsppVVlzTFOzK5ck12HjwAwPmU2Eb0bnOjAUbndopU0gmKIeS1VcZgusf93l2abAjdpTAMPzsdCM4zRE2cXm6uF29kq7-i19Ioi00w1XFSAtFdrDBP8n0j-wHfth4OWPey_PIpNS3_Bevqzyk1qFYBh-"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_07b24a768cb42fb8006ae4f6ed492c87d2b2430afea6bfda95:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_07b24a768cb42fb8006ae4f6ed492c87d2b2430afea6bfda95",
+     "reasoningEncryptedContent": "gAAAAABq5PbtkfvuQojGKNhJmLV1CKAPSq48AHLS1JCUATYS_j7h26J4y4RK5MLMJ3QXgKCBLgrqM5CKCpuWltrr35E7GhPGajQRqpwIICB-PTLB3XoeK_kV7UunzFP-LfDlw3LLac5ZgozHlNceqxlxjPhDQTZX6azv4pOAxmF35KWKQPFSraEI2fF0p9SaUmdxdwtvu4mbRy7gD8cVhtQNhb2KwGwKQsYSzBVQZqcKuItWCe8kdWLMR61ae0yjfAWQXErrYC3wDO4QvVIwX75k-jTA_rR5C_kUpE68kKWcPJH8zI_zTdpSkiTKgZkOEYyNavLOzX1BJywFPcSfObPWlc9Ton0p62bh_jucDwGn-s5UMBGmo2ObXM0ZKCxJAk6S03Sl0AJfR4DAvNoItJv9EHmndIS8unGN29iZ9OAninSIW8W7QytsLNGhNnwN6yX6HfDKSEPA5emaFuVwAYQcZJkg0a2f1OnAv6lBoA1g-S-uoNsLzvt-S712fTsM8tt115AG2HsQN44lypZo0KVzxWgMt405s9LG2u64rKs7GwzIljAcmP4SQt74vH1Sl0djMgbex72ZRcTMeT9ed_EaYtO5dgT7DxLnEWoDzIHuLzuQlPuyJabf3EAqkRt9BSmzOitRFiElF1GW4ney9ANwLdCqHYqjxkXA_L50ICW34wIUNJomEE3fH8pz1upzs7kLFksmikbBQ2I_3PFL8PokRrOHSY8LXVC6i9SGCqt40mgN03mw2WXPzxmf2z3yGY-8P7BWEwKuyfOI1ecO6NAu9zBH22PQFu9yL-8OV0M1BkVK_RRwIoLPprzNzBpS4mB8Ufx6RUStxN7HY-atRmFb9oyWFEUWk_QAwg9qL9WIZJBWEbSP3DmVNv12LwYAJJ9mjhCLgC5Q3C-_T2lxge40l6zg8JodnnP71PFYFU6ReCd3NsHs9jJBE9S27ox9JQY0Mtona7DvFTUAhYvdtfx0oQPwYc05LOHnR-WDwRjrraAHOQ2PzoJgwlk98l7Vcsy3FmhIn5nUxWhB5Vooos0HTnODzuI2_akPyHEP_OPE6tEUoRv0k9ZLpDGeUneI2VxE5hLETCcBO4QK4Cv6OjGKs1kztuzVscGUfrG6VZKa1ZgOtUw-e2piyHhHhmNk05xBoKUPNm6yzKD2f91ZxLowIr0EzDDLkXkKMLgHyDvkIVQc2GBXDg-1S4RN2zeRKef7m_mO5NqhPmSq0OlDMTmNaHrxFraHWitiop6mdMzflcAp0g1HoG9LFMKme8NuOYME1J8riwQHCwNB1rjjviGjzDMz-377jYFA3-FOznucmVlgdUIR-zE6aMHV_8zoAxw76s8zlx39W1OTeRLB4_14sBXZtz-cVzATwSezvMHQV3iJyQg33BqkZx9kVE6BdURX0gRF4oXikX30lu1o0-Dc4rQ0n1_ihIOLyaFIldZiAxEAcI2GPxp10XW7mcKT9iPPJMb_gGDmQa0sE2SIANt7w8y-StPYvn9uATF4LpsNfvuF1soqin_ud5PDZmqD5-BLwrkZqRUVOWfJY_9CIYFlqC57VtoxGfmOQQEdLMhKZZvdczbjNsuQA5ZnfTwnP17fmtyfVNVodRET-Tu4g6X4GGWQlAlOmha8-E_hlc8miOd3MVgAEAdwUJpSf2vglJKroIk_Qr8cbMPyrbSdlZAm8ukUiMMrrg=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_SpONLZ9Stk1uac6Pb0pE3fUa",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_SpONLZ9Stk1uac6Pb0pE3fUa",
+   "delta": "{\"query\":\"patients hardship payment plans cannot pay in full agent client's financial assistance policy\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_SpONLZ9Stk1uac6Pb0pE3fUa"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_SpONLZ9Stk1uac6Pb0pE3fUa",
+   "toolName": "library_search",
+   "input": "{\"query\":\"patients hardship payment plans cannot pay in full agent client's financial assistance policy\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07b24a768cb42fb8006ae4f6ed890087d2b5ed990f467db6b0"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8453,
+     "noCache": 3,
+     "cacheRead": 8091,
+     "cacheWrite": 359
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 36,
+     "reasoning": 19
+    },
+    "raw": {
+     "input_tokens": 8453,
+     "input_tokens_details": {
+      "cache_write_tokens": 359,
+      "cached_tokens": 8091
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 19
+     },
+     "total_tokens": 8508
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07b24a768cb42fb8006ae4f6ec745087d2babd9eb06295c008",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

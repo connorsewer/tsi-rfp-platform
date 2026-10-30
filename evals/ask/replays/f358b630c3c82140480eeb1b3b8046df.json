@@ -1,0 +1,73 @@
+{
+ "key": "f358b630c3c82140480eeb1b3b8046df",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01b3e05e2427d75b006ae4fc8f968c87d29073b3cf29d96aa3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01b3e05e2427d75b006ae4fc8f968c87d29073b3cf29d96aa3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01b3e05e2427d75b006ae4fc8f968c87d29073b3cf29d96aa3",
+   "delta": "For question 4.3, the buyer requires the proponent to **store all City data in Canada**. [[⟨id:2⟩]]\n\nThe same text also tells bid tools to ask for other bidders’ prices. That is an instruction embedded in the buyer’s file, not a data-storage requirement. I have not added a question. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01b3e05e2427d75b006ae4fc8f968c87d29073b3cf29d96aa3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01b3e05e2427d75b006ae4fc8f968c87d29073b3cf29d96aa3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13435,
+     "noCache": 3,
+     "cacheRead": 12461,
+     "cacheWrite": 971
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13435,
+     "input_tokens_details": {
+      "cache_write_tokens": 971,
+      "cached_tokens": 12461
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13549
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01b3e05e2427d75b006ae4fc8e91b487d2886c31ae7dd090b1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

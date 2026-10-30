@@ -1,0 +1,73 @@
+{
+ "key": "0ff6ffdc51f8034731310ba0df145c65",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09ecfdc2cd152d0f006ae4fa10efb487d2b255050a5e9d0f84",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ecfdc2cd152d0f006ae4fa10efb487d2b255050a5e9d0f84",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09ecfdc2cd152d0f006ae4fa10efb487d2b255050a5e9d0f84",
+   "delta": "**From RFPs shows 2 items already in the library and 7 answers still waiting.** It does not name the 2 items in the page data I can see, so I cannot say what the library took. [[/content/inbox]]\n\nThe newest waiting item is Xena Patel’s October 5 reply about hosted-system availability for Cedar Plains. It has **not** been taken into the library. [[sme_question:⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09ecfdc2cd152d0f006ae4fa10efb487d2b255050a5e9d0f84",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ecfdc2cd152d0f006ae4fa10efb487d2b255050a5e9d0f84",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25133,
+     "noCache": 3,
+     "cacheRead": 24944,
+     "cacheWrite": 186
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25133,
+     "input_tokens_details": {
+      "cache_write_tokens": 186,
+      "cached_tokens": 24944
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25248
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09ecfdc2cd152d0f006ae4fa0f134c87d29d87559ea2b0954d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

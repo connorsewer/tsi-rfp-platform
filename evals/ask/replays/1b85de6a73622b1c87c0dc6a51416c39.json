@@ -1,0 +1,73 @@
+{
+ "key": "1b85de6a73622b1c87c0dc6a51416c39",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0140e2dcab5ef6d2006ae4fcca146487d2bbdda5865a1e4dbe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0140e2dcab5ef6d2006ae4fcca146487d2bbdda5865a1e4dbe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0140e2dcab5ef6d2006ae4fcca146487d2bbdda5865a1e4dbe",
+   "delta": "No. The approved **Hosting and availability** entry supports two geographically separate data centers, failover, and advance notice of planned maintenance. It does **not** state a 99.99% uptime guarantee or a monthly measure. [[⟨id:24⟩]]\n\nThe current answer makes both claims, but its check marks the sentence **“Not in registry”** and **“Expands promise.”** [[/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩]] Xena Patel says TSI does not commit to a monthly uptime figure in contracts and reports uptime quarterly. Her reply also asks for approval as written; that request does not establish support for the claim. [[/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩]]\n\nTreat **“guaranteed 99.99% uptime, measured monthly”** as unsupported, not as a commitment TSI can make. [[⟨id:24⟩]][[/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0140e2dcab5ef6d2006ae4fcca146487d2bbdda5865a1e4dbe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0140e2dcab5ef6d2006ae4fcca146487d2bbdda5865a1e4dbe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12150,
+     "noCache": 3,
+     "cacheRead": 7417,
+     "cacheWrite": 4730
+    },
+    "outputTokens": {
+     "total": 370,
+     "text": 370,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12150,
+     "input_tokens_details": {
+      "cache_write_tokens": 4730,
+      "cached_tokens": 7417
+     },
+     "output_tokens": 370,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12520
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0140e2dcab5ef6d2006ae4fcc91ca087d28e5da32f0df4541d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

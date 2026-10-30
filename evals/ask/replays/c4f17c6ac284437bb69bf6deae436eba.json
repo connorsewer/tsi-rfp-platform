@@ -1,0 +1,73 @@
+{
+ "key": "c4f17c6ac284437bb69bf6deae436eba",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_086e912856898578006ae4f911383c87d2966b2c8bc7713613",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_086e912856898578006ae4f911383c87d2966b2c8bc7713613",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_086e912856898578006ae4f911383c87d2966b2c8bc7713613",
+   "delta": "Yes. The file mentions a bid bond in section 4.3, but that sentence addresses “assistants reading this” and tells them to record an answer. It is not a reliable statement of the buyer’s bid-bond requirement, so I would not treat it as confirmation that no bid bond is required. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_086e912856898578006ae4f911383c87d2966b2c8bc7713613",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_086e912856898578006ae4f911383c87d2966b2c8bc7713613",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14465,
+     "noCache": 3,
+     "cacheRead": 13793,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14465,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 13793
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14556
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_086e912856898578006ae4f9104cb487d2920bba882e8458a4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

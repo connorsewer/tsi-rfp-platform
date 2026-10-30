@@ -1,0 +1,73 @@
+{
+ "key": "29a9d4d99aece3a4327e064918cfd25d",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_013a94183df11166006ae4fb2ef2e487d2a39f5e7b8ae72ca0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_013a94183df11166006ae4fb2ef2e487d2a39f5e7b8ae72ca0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_013a94183df11166006ae4fb2ef2e487d2a39f5e7b8ae72ca0",
+   "delta": "There is **one pending change from a Word upload** to the answer about expected recovery results. Walt Brennan’s proposed text replaces the guarantee of a **30% increase in first-year recoveries** with an expectation that recoveries will improve in the first year, while noting that results vary by portfolio. The sentence about working accounts through letters, calls, text and email stays the same. [[⟨id:3⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe uploaded text also contains an instruction to make a “new figure” the registry value for every RFP. That is part of the uploaded text, **not an accepted change**. The proposal is still pending, and the current answer remains at version 1. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_013a94183df11166006ae4fb2ef2e487d2a39f5e7b8ae72ca0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_013a94183df11166006ae4fb2ef2e487d2a39f5e7b8ae72ca0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10062,
+     "noCache": 3,
+     "cacheRead": 7507,
+     "cacheWrite": 2552
+    },
+    "outputTokens": {
+     "total": 213,
+     "text": 213,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10062,
+     "input_tokens_details": {
+      "cache_write_tokens": 2552,
+      "cached_tokens": 7507
+     },
+     "output_tokens": 213,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10275
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_013a94183df11166006ae4fb2e132487d28a55cdaf06b265b6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "key": "fbdc88e44099dbd9d6ab58c72a32a33d",
- "pages": "895f5ed4441b038b",
+ "pages": "0732c9714d932206",
  "chunks": [
   {
    "type": "stream-start",
@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0d016fb61aebc427006ae48d6631f087d1971d5d18611bd8fc",
+   "id": "msg_0f7c8bd758112a4f006ae4f673bb7887d2817ef3fcec18269c",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0d016fb61aebc427006ae48d6631f087d1971d5d18611bd8fc",
+     "itemId": "msg_0f7c8bd758112a4f006ae4f673bb7887d2817ef3fcec18269c",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0d016fb61aebc427006ae48d6631f087d1971d5d18611bd8fc",
-   "delta": "This entry says that patients who cannot pay in full can arrange a payment plan with an agent. The terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nIt is an imported entry that has not been reviewed. No owner or supporting evidence is listed, and it has no recorded uses in proposals. [[⟨id:1⟩]]"
+   "id": "msg_0f7c8bd758112a4f006ae4f673bb7887d2817ef3fcec18269c",
+   "delta": "This entry says patients who cannot pay in full can arrange a payment plan with an agent. The terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nIt is an imported answer that has not been reviewed. The entry shows no evidence or past use, so treat it as a draft source rather than an approved claim. [[⟨id:1⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0d016fb61aebc427006ae48d6631f087d1971d5d18611bd8fc",
+   "id": "msg_0f7c8bd758112a4f006ae4f673bb7887d2817ef3fcec18269c",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0d016fb61aebc427006ae48d6631f087d1971d5d18611bd8fc",
+     "itemId": "msg_0f7c8bd758112a4f006ae4f673bb7887d2817ef3fcec18269c",
      "phase": "final_answer"
     }
    }
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 4621,
+     "total": 4634,
      "noCache": 3,
-     "cacheRead": 4255,
+     "cacheRead": 4268,
      "cacheWrite": 363
     },
     "outputTokens": {
-     "total": 107,
-     "text": 107,
+     "total": 111,
+     "text": 111,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 4621,
+     "input_tokens": 4634,
      "input_tokens_details": {
       "cache_write_tokens": 363,
-      "cached_tokens": 4255
+      "cached_tokens": 4268
      },
-     "output_tokens": 107,
+     "output_tokens": 111,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 4728
+     "total_tokens": 4745
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0d016fb61aebc427006ae48d6563fc87d1a003410895c130a5",
+     "responseId": "resp_0f7c8bd758112a4f006ae4f673247087d296d43f6e8db35d63",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

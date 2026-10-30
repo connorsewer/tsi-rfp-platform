@@ -1,0 +1,93 @@
+{
+ "key": "099d881c57ddadbe6aa9ead2e7bbbe20",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_05da43bfdfed9901006ae4fea9e09087d2bfb163a8e5618d25:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05da43bfdfed9901006ae4fea9e09087d2bfb163a8e5618d25",
+     "reasoningEncryptedContent": "gAAAAABq5P6pUb5kST_Pt0gEnxCJemuqqucDPXkiB3seT4ky9Ms4dM0ez6FlU11yjH8TsvocwoADgaqlO6-qWBxq9jY7h9kO08DvjoeGidLpza9ftRLGRecqWHEy5xiT10DGo1HCsD3EE4_fdeM20xlojD_m84v84E_GEc7UH9-v0lmfnNOtynnf_0l2Y9xt6RG_l6sMPH2vA_9GflFT07JceMhXhUAT3tjNmsCsh1SUrF_Lb1I9H5rv7TNl216h8QQOQ-WyXbE5BsoSXvWfjcLtlU7-3wDhzH9mt-jmsGSAMRoGlJ6gRPD4dIEMqwqqgsTb6iS-ysFE6_EqzRDKXEYIPOCD9Yuqep9wFheI4ojt68TuzA_tD8CE_B2WDu3dJbl3J1fJc6_OPkh83ntmTBYfyQAxU3ci8f2nq51ThhndUXaD1ZUf34RmfZlSk8QaWyqgI2S8ECCXWQ3v3cOh_CUnKC5TybNMz2akRI37P2yx-7d9hxAV4k-Ihv3JghluDBLJ8L5uWiJUFhLAX71U39ghQtc6boyG45TdAhn0-XH_o2AqbkmqUPMlr5DRbLSGwD9VsTUsoDx4tPurzRPTYVynY03LYw5FRVg3Qv4oJ_sH1VBuEub22rl5fIrXHbZZ44sYq5C2GS0b3bfKDx9LV84Oi0qNqCF2gPL_iz5p0P6e6mBX9z8q96cE4odUr4rc4hRKCF2dzRpvSYUF1SkhdLxA7DTOPO2BSXoE_o05Vk0yVA68_RkR39MWezR1IT9dD_OtB4B1O_k6y3Lc-44PmBfuybZpU19Ocg6MVZO9uk2drzdWAtL1AdtJZuIdw6XytZ98zzAWl1EJ-xPhFmQQcNQ97tqo_52nEYDljsQAFPQhNsaO39HjfCtgWyFNNSf9lKJUCjnXDUms4w0kPcNskUMWeFQgi4XRA5pOjeHBfZ43g16VcFJWcnegjWTxSTtrLyjQ4uqQB8GaoL1aEwNXrlttswy-mtyys2Nkw_XoNpONvC2GFdQP3CIbrUdoqFClrelyNxaXMYdVrSMUE6i3660KoRtjmXv-72CR4jq9CF1FiZDlu5v3TceSCPni2zADMNrFlbpOL7HcUiRqNEjHmMvcZKHs6lTfvYa6k0v_kMgQzNM3DL6zfFpvVmoAI8xJCaEeczy0V8H2sBI_AUnVk4x7fjH1pggUmn1BRpVF5kvpVrJCI5_dDvkHNghjISDofN2w6GYEOk-g"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_05da43bfdfed9901006ae4fea9e09087d2bfb163a8e5618d25:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_05da43bfdfed9901006ae4fea9e09087d2bfb163a8e5618d25",
+     "reasoningEncryptedContent": "gAAAAABq5P6q2rgkZV80Jdj9QEuIBAiZfdAyRJAAlSF9rVfUsfcgwdrdNG1D_nTKT0tNhAwEuqU1gf9T8ncV3BOtKM-6eA14FpzgJz5GcuDPc5drRn_EYXp39GrWdlrxR6nwZHUT2G9pVyWhD0v3NhBc9Yx8jbWAnjMVVTOQAI2nmaq28XD0lZ6PydEhSCwrqLVahV0xbPpzcggWs_Fz36lvNlMVyz_QTf7WJus6ICsL3PKi-kH5CFbLu9lYa8injtOO_vvhOaN_NaXvbTYWjkTM4lB8wXwYkRyJ7vrO2ShU5m7QPt9120j_0SsUD7tyjqfs0sNZX7f0s8Si1RaOoZewnQSRot0TsvaveRwYoblgYuyyLin1pP3lcnUanqL7KdeouJI7_dcanWwlUff8X2b_8Z-S4Mx7qqc87ljiaUFeEnV0aI9XeCIgXmO65r5xSGX4B82Z5V-7R1Y2fYvw2Fur4YuoHaqxHPHxFOy9YT2-bvOB-v4h39WkT0jmsfcVkU4lNiU1dmVr0sHrdkU9kdYTgH3_Bb-uyp41WuXPbFFJ25jFPAtLB2fWA6WGMUZJD1vDUH_xB-oveTwz4q3VDiAQ3tHFJ4Uhm_uDSxBzCnwpti2YpVcWUp55oCwU-md-qMhthIIdEByx_3Gc6G8bzXv8JV60uSeVx1mLV7FozK2mpzKKMt_g2CEgLBNUtzsZSrrYf6s8pfLPwS08jwATKXDLMGHpDUIkPjWvvmsZd-OUnEdpZMCXPM41izcBYlts0zb5Yo9wiWHbsp5RTWnh36AyiXpH6CDwlxTPRgV-OHQ6mQYqrMKkBnXFl71m-6ukED-84svrW6l5eiSJaZDJ5wTKeVogDiZ3xIJHjN8Ob0_5tR_BOa6jC5DPff-6OB7dPoxR6d5z79gVIfrVkbIlhK93vrDLuzGbtIngIv5cgziUxEyRgLiNi1GxhJUHXbcFs121HoY3SNDXBtm0rWMBgqk0wRgV3d_A3aVwRE68qfRWgc0ImjX5bvD7CDFjiIvwXlhmCevN50G0Udz4Tnb5nLxGGkUlNS5BJt6mBaO9TDiJI5EmExvvzDa0G91FxeEZhQKIVjawbDyQB2MtlxgqnLG6ZWkr6EmwNQOcOfRD_JrZUnBlwFpDCByAK-9Jrk7oj26ZCr-j6JBB01YiTDWuaFNfsTk3cv0LqI4RxZ-syI_eBuHoOnTd9fmM1pDy-dgnigATGB-8zioThG3mY5leNbmNeYU7H7nZ5FdOtx1YKVST-NAoEgjtHVeYeN_DEqkRAh1f9X7_NDMTEVC1t0EfH_C11J8UelOZPJqzV3f4V7dzO65ZXUTfzUOuvoFIE7We_fA1NRB0XEPk6HsZdtn0uGtTG6vABI3aH0PdFIj8wis7Tbxqjt6sLXlK1Q8_u4oUnYMluHK6vgTXagbXcPpRqAp7RuJkG4VIzp-usUZ2oEi3OTCLCfuhQRD2WwfhnW3FUpz5SdyOd0IwxL0FgnkMr85sT1wUB6Hlrl_chGRanYkX2RjYPXfAH5yBm_YBzgHdSR_Uk7INW8AgGwN0QF2qPMpz-CeBnhYnfXAVguLi_zPL3QBqoZXHTUPLob8pYeyBKqTNY04QnLlM3hnMneEBowh5gDqYrOL5634bk_lxOmJs-ZR-VnDYzvfoA-iTPViWz2doQ234xu2lCCynKPk6Xjvu1eL-q4LbPRE9HUq78yjWwul2UNBhJarBxtOhiCCvN8syPS3W9n2vh3WjOpyqTuN09tRjuh3zvY6bep3TCVOnCUIYv1_XUWE4CLUZVF3GRm6WxPUmpyiD"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Cd4eKC0woM4BMeQxvEBbX4db",
+   "toolName": "page_open"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Cd4eKC0woM4BMeQxvEBbX4db",
+   "delta": "{\"path\":\"/settings\",\"row\":\"\",\"card\":\"Everyone's notes for Signet\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Cd4eKC0woM4BMeQxvEBbX4db"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Cd4eKC0woM4BMeQxvEBbX4db",
+   "toolName": "page_open",
+   "input": "{\"path\":\"/settings\",\"row\":\"\",\"card\":\"Everyone's notes for Signet\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_05da43bfdfed9901006ae4feaa43ac87d286a4bc5f0816de35"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9267,
+     "noCache": 3,
+     "cacheRead": 9091,
+     "cacheWrite": 173
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 32,
+     "reasoning": 31
+    },
+    "raw": {
+     "input_tokens": 9267,
+     "input_tokens_details": {
+      "cache_write_tokens": 173,
+      "cached_tokens": 9091
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 31
+     },
+     "total_tokens": 9330
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05da43bfdfed9901006ae4fea9256c87d2a5fc8b8776534b5a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
