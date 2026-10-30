@@ -112,6 +112,8 @@ describe("type scale", () => {
       // D-288, D-289: the deadline chip and the Your move chip carry control labels, 500 like a tab's.
       "components/tsi/deadline-chip.tsx",
       "components/rfp/your-move-chip.tsx",
+      // D-327 part c: an RFP's name is its panel row's title cell, 500 like a table's.
+      "components/insights/panel.tsx",
       // PR 6: the control role is 500 by rule 8, so the roles file names it.
       "lib/design/roles.ts",
     ]);

@@ -167,6 +167,25 @@ export function stripMarkers(text: string): string {
     .trim();
 }
 
+const SPACED_MARKER = new RegExp(`[ \\t]*${MARKER.source}`, "g");
+
+/**
+ * D-334: the markers taken out as stripMarkers takes them, with the lines kept, for a page that draws
+ * the answer's blocks (headings, Lead, lists, tables). stripMarkers runs everything onto one line, so a
+ * "# " or Lead mark at the start made the whole answer one heading.
+ */
+export function stripMarkersKeepLines(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => {
+      const lead = /^[ \t]*/.exec(line)![0];
+      const rest = line.slice(lead.length).replace(SPACED_MARKER, "").replace(/(?:^|\s)\[?[0-9a-f]*(?:-[0-9a-f]+){2,}\]/g, "").replace(/[ \t]{2,}/g, " ").trim();
+      return rest ? `${lead}${rest}` : "";
+    })
+    .join("\n")
+    .trim();
+}
+
 /**
  * The phrase to mark for a flag: a number check quotes the exact number it read
  * at the start of its detail ("4,900 employees" is not…); otherwise the claim.

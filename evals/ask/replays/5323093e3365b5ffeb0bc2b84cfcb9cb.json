@@ -1,0 +1,79 @@
+{
+ "key": "5323093e3365b5ffeb0bc2b84cfcb9cb",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0398d1f55aa8bf0a006ae3d637de8887d28a1458f57d6adcba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0398d1f55aa8bf0a006ae3d637de8887d28a1458f57d6adcba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0398d1f55aa8bf0a006ae3d637de8887d28a1458f57d6adcba",
+   "delta": "Question 34 asks how TSI would notify Cedar Plains of a data breach and how quickly. [[⟨id:21⟩]]\n\nI added **“Prepare Cedar Plains data breach notification process and timing”** to the plan, due October 12. Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0398d1f55aa8bf0a006ae3d637de8887d28a1458f57d6adcba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0398d1f55aa8bf0a006ae3d637de8887d28a1458f57d6adcba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11420,
+     "noCache": 3,
+     "cacheRead": 11177,
+     "cacheWrite": 240
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11420,
+     "input_tokens_details": {
+      "cache_write_tokens": 240,
+      "cached_tokens": 11177
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11502
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0398d1f55aa8bf0a006ae3d636c78887d2a17cdceded999efa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

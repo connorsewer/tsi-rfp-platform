@@ -237,6 +237,10 @@ describe("yes/no answers carry their support", () => {
   it("tells the drafter", () => {
     expect(formatConstraints({ response_type: "yes_no", character_limit: null, page_limit: null, answer_slot: null } as never)).toContain("A bare Yes or No is not an answer.");
     expect(formatConstraints({ response_type: "narrative", character_limit: null, page_limit: 2, answer_slot: null } as never)).toContain("Hard limit 2 pages, about 900 words.");
+    // D-333: the drafter supports the box a person marked, and never marks one.
+    const boxes = { response_type: "checkbox", requirement_text: "Less than the MSA? All \u2610 None \u2610 Some \u2610", character_limit: null, page_limit: null, answer_slot: null };
+    expect(formatConstraints({ ...boxes, options_chosen: ["None"] } as never)).toContain("TSI marks the box for None;");
+    expect(formatConstraints({ ...boxes, options_chosen: null } as never)).toContain("The question's boxes are All, None, Some. A writer marks the box: never name the option TSI chooses.");
   });
 });
 

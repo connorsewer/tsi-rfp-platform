@@ -1,0 +1,73 @@
+{
+ "key": "674a576c9d7eef9f4ba569a410b6eec7",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0412ea3b74a30dae006ae3b1f80bbc87d299b6ee8ffbdc4e29",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0412ea3b74a30dae006ae3b1f80bbc87d299b6ee8ffbdc4e29",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0412ea3b74a30dae006ae3b1f80bbc87d299b6ee8ffbdc4e29",
+   "delta": "I proposed shortening the encryption answer to one sentence. The proposed words are waiting for you to review; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0412ea3b74a30dae006ae3b1f80bbc87d299b6ee8ffbdc4e29",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0412ea3b74a30dae006ae3b1f80bbc87d299b6ee8ffbdc4e29",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14645,
+     "noCache": 3,
+     "cacheRead": 14408,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14645,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cached_tokens": 14408
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14698
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0412ea3b74a30dae006ae3b1f7287887d28e5efe90e8b5b4e2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

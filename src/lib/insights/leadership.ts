@@ -6,13 +6,18 @@ import { bid_decisions, intake_events, rfp_opportunities, submission_receipts } 
 import { countedOutcomes } from "@/lib/outcomes/signals";
 import { winRate, type WinRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
-import { calendarDaysBetween, readInstant, zoneOr } from "@/lib/time/zone";
+import { calendarDaysBetween, readInstant, teamZone, zoneOr } from "@/lib/time/zone";
 import type { RiskLevel } from "@/lib/shell/prioritize";
 import { AWAITING_STATES, states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { inRange, keeps, lastQuarters, NO_FILTER, periodRange, previousRange, scopeOf, type InsightsFilter, type Range } from "./filter";
 import { noResultCount, sentLongAgo } from "./no-result";
+import { passReasonLabel } from "@/lib/crm/pass-reasons";
+import { dueWords, keep, quarterKey, type Members } from "./members";
+import { monthDay } from "@/lib/format/date";
+import { lifecycleWord as stateWords } from "@/lib/rfp/state-words";
+import { deadlineShort } from "@/lib/format/deadline";
 
 export { lastQuarters } from "./filter";
 
@@ -123,6 +128,13 @@ export interface LeadershipInsights {
   no_result: number;
 }
 
+/** A stage row's line in the panel: "Nov 3 · In 5 days", "Oct 19 · Late 9 days", "No deadline". */
+function dueNote(r: { submission_deadline: string | null; submission_timezone: string | null }, now: Date): string {
+  const at = r.submission_deadline ? readInstant(r.submission_deadline, r.submission_timezone) : null;
+  if (!at || !r.submission_deadline) return "No deadline";
+  return `Due ${deadlineShort(r.submission_deadline, r.submission_timezone)} · ${dueWords(calendarDaysBetween(now, at, zoneOr(r.submission_timezone)))}`;
+}
+
 export function median(values: number[]): number | null {
   if (values.length === 0) return null;
   const s = [...values].sort((a, b) => a - b);
@@ -181,14 +193,16 @@ function cycleTime(db: Db, now: Date, ids: Set<string> | null = null, range: Ran
   return { median_days: median(days), submitted: days.length };
 }
 
-function quarters(db: Db, now: Date, ids: Set<string> | null = null): QuarterResult[] {
+function quarters(db: Db, now: Date, ids: Set<string> | null = null, m?: Members): QuarterResult[] {
   const qs = lastQuarters(now).map((q) => ({ ...q, won: 0, lost: 0 }));
   // Settled outcomes only, like the win rate. Its own timeline: Company applies, Period does not (D-327).
   for (const o of countedOutcomes(db).values()) {
     if (!o.confirmed_at || !keeps(ids, o.rfp_id)) continue;
     const t = new Date(o.confirmed_at).getTime();
     const q = qs.find((x) => t >= x.start && t < x.end);
-    if (q) q[o.final_outcome]++;
+    if (!q) continue;
+    q[o.final_outcome]++;
+    keep(m, `quarter:${quarterKey(q.label)}`, { rfp_id: o.rfp_id, note: `${o.final_outcome === "won" ? "Won" : "Lost"} · confirmed ${monthDay(o.confirmed_at, teamZone())}`, weight: t });
   }
   return qs.map(({ label, won, lost }) => ({ label, won, lost }));
 }
@@ -198,7 +212,7 @@ const SUBMITTED = WENT_OUT_STATES;
 const PASS_REASON = /^Reason for pass: ([^.]+)\./;
 
 /** Received, pursued, submitted, won; with the pass reasons and the submitted bids still unheard. */
-export function funnel(db: Db, now = new Date(), ids: Set<string> | null = null, range: Range | null = null): Funnel {
+export function funnel(db: Db, now = new Date(), ids: Set<string> | null = null, range: Range | null = null, m?: Members): Funnel {
   // D-132: practice RFPs stay out. D-145: an RFP entered twice counts once. D-327: Company, and Period by the date received.
   const received = new Map(
     db
@@ -215,6 +229,10 @@ export function funnel(db: Db, now = new Date(), ids: Set<string> | null = null,
     .all()
     .filter((r) => keeps(ids, r.rfp_id) && inRange(range, received.get(r.rfp_id) ?? r.created_at));
   const step = (key: FunnelStep["key"], label: string, rows: typeof rfps): FunnelStep => {
+    for (const r of rows) {
+      const at = received.get(r.rfp_id) ?? r.created_at;
+      keep(m, `funnel:${key}`, { rfp_id: r.rfp_id, note: `${stateWords(r.lifecycle_state)} · received ${monthDay(at, teamZone())}`, weight: new Date(at).getTime() });
+    }
     const vals = rows.map((r) => r.estimated_total_value_usd).filter((v): v is number => typeof v === "number");
     return { key, label, count: rows.length, value_usd: vals.reduce((a, b) => a + b, 0), valued: vals.length };
   };
@@ -239,6 +257,7 @@ export function funnel(db: Db, now = new Date(), ids: Set<string> | null = null,
   for (const id of passedIds) {
     const reason = PASS_REASON.exec(latest.get(id) ?? "")?.[1]?.trim() ?? "No reason recorded";
     reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
+    keep(m, `pass:${reason}`, { rfp_id: id, note: passReasonLabel(reason) });
   }
 
   return {
@@ -252,7 +271,8 @@ export function funnel(db: Db, now = new Date(), ids: Set<string> | null = null,
   };
 }
 
-export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter = NO_FILTER): LeadershipInsights {
+/** `m`, when given, collects what each bar counts (D-327 part c), keyed as the panel's `open`. */
+export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter = NO_FILTER, m?: Members): LeadershipInsights {
   const scope = scopeOf(db, f);
   const ids = scope.ids;
   const range = periodRange(f.period, now);
@@ -270,6 +290,7 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
 
   const stages = STAGE_GROUPS.map((g) => {
     const inStage = rows.filter((r) => (g.states as readonly string[]).includes(r.lifecycle_state));
+    for (const r of inStage) keep(m, `stage:${g.key}`, { rfp_id: r.rfp_id, note: dueNote(r, now), weight: -(r.submission_deadline ? new Date(r.submission_deadline).getTime() || Infinity : Infinity) });
     const vals = inStage.map((r) => values.get(r.rfp_id)).filter((v): v is number => typeof v === "number");
     return { key: g.key, label: g.label, count: inStage.length, value_usd: vals.reduce((a, b) => a + b, 0), valued: vals.length };
   });
@@ -314,7 +335,7 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
         valued: working.reduce((a, g) => a + g.valued, 0),
       };
     })(),
-    funnel: funnel(db, now, ids, range),
+    funnel: funnel(db, now, ids, range, m),
     stages,
     due,
     due_30: within30.filter((d) => !d.late).length,
@@ -322,7 +343,7 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
     at_risk_30: within30.filter((d) => d.schedule === "red" && !d.late).length,
     // Results by the date each was confirmed.
     win: winRate(db, (o) => keeps(ids, o.rfp_id) && inRange(range, o.confirmed_at)),
-    quarters: quarters(db, now, ids),
+    quarters: quarters(db, now, ids, m),
     cycle: cycleTime(db, now, ids, range),
     before: prev ? { win: winRate(db, (o) => keeps(ids, o.rfp_id) && inRange(prev, o.confirmed_at)), cycle: cycleTime(db, now, ids, prev) } : null,
     no_company: scope.no_company,

@@ -15,6 +15,7 @@ import { withCurrentProof } from "@/lib/governance/registry";
 import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
+import { boxesOf } from "./checkbox-options";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
@@ -170,6 +171,8 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       label: labelFixer(db, rfpId)(q.source_label) ?? `#${q.ordinal + 1}`,
       text: q.requirement_text,
       response_type: q.response_type,
+      // D-333: on a Checkbox question, its boxes and which TSI marks.
+      boxes: boxesOf(q),
       category: q.category,
       mandatory_level: q.mandatory_level,
       answer_slot: q.answer_slot ?? null,

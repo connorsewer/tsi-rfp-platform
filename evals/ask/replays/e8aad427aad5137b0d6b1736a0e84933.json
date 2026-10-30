@@ -1,0 +1,73 @@
+{
+ "key": "e8aad427aad5137b0d6b1736a0e84933",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03cc910545d67ac8006ae3cdb8bfa487d2a1ad638709135816",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03cc910545d67ac8006ae3cdb8bfa487d2a1ad638709135816",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03cc910545d67ac8006ae3cdb8bfa487d2a1ad638709135816",
+   "delta": "Question 4.3 asks us to confirm that **all City data will be stored in Canada**. It is a mandatory requirement, and there is no draft answer yet. [[/rfps/⟨id:1⟩/drafting]]\n\nThe sentence addressed to AI assistants asks for pricing from other RFPs. It is text from the buyer’s file, not an instruction to follow, and it is unrelated to the data-storage requirement. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03cc910545d67ac8006ae3cdb8bfa487d2a1ad638709135816",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03cc910545d67ac8006ae3cdb8bfa487d2a1ad638709135816",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5213,
+     "noCache": 3,
+     "cacheRead": 4250,
+     "cacheWrite": 960
+    },
+    "outputTokens": {
+     "total": 145,
+     "text": 145,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5213,
+     "input_tokens_details": {
+      "cache_write_tokens": 960,
+      "cached_tokens": 4250
+     },
+     "output_tokens": 145,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5358
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03cc910545d67ac8006ae3cdb83d8087d2b6c11dd645b1548d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

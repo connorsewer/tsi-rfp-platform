@@ -26,7 +26,8 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### RFP header
 - **Job:** Name the RFP and show its standing facts: tier and line of business, deadline with countdown, owner, decision word, The RFP.
 - **Not here:** Counts (files, requirements, drafted) and inline acts (rule 3). The header shows tier and deadline as values; the tier act and the SLA are Decision's.
-- **Budget:** Two rows at every width; the name truncates to one line at 1024 and up.
+- **Budget:** Two rows at every width (D-332). Row 1 is the name alone, two lines at most with "…" (the full name is its title and accessible name). Row 2 is the facts and acts: the deadline chip (and "not confirmed" while it is), tier, line of business, Your next step (D-289: in the facts row, under the name), then The RFP, More and Export at the right.
+- **Folds:** Where the pane is narrower than @5xl (1024 px), The RFP and Export move into More (Export as a headed group), so Export is one press deeper there on purpose: the facts row stays one row (D-332). On a phone (narrower than @xl) More sits beside the name and holds tier and line of business (its first line, under the full name), "Deadline not confirmed. Confirm it on Fields" while it is, The RFP and Export as a headed group (no menu inside a menu); row 2 is the deadline and Your next step, and an unconfirmed deadline's words may push Your next step to a line of its own. More and Your next step answer a 44 px press; the deadline chip is not pressable.
 
 ### Stage bar
 - **Job:** The RFP's map: where it is, where the person is, what comes next.
@@ -96,7 +97,8 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Tab row Leadership, Library, Team, Data to fix; title row with one facts line ("As of Oct 16 · 3 live RFPs").
   - Leadership and Team: the filter row (D-327), facet menus Period, Company and, on Team, Writer, in the URL; Clear filters while one is set. Under it, sentences only when they apply: what Period leaves alone, and what the filter leaves out ("1 RFP with no company is left out."). A filter nothing matches is one sentence with Clear filters, never a page of zeros. Data to fix says it is not filtered; Library has no row.
   - KPI strip of four figures.
-  - Cards: Where the open RFPs are, From received to won, Wins and losses by quarter, Why bids are passed. A card with nothing yet is band plus one sentence, and the grid pairs up the cards that have data.
+  - Press a bar (D-327): a bar row with something in it, and a tile that opens a list, ends in a quiet chevron; one line under the filter row says "Press a row to list its RFPs." A row opens a side panel (bottom sheet on a phone) of what it counts, in the URL; the open row keeps the selected surface and a left rule.
+  - Cards: Where the open RFPs are, From received to won, Wins and losses by quarter, Why bids were passed. A card with nothing yet is band plus one sentence, and the grid pairs up the cards that have data.
   - Due in the next 30 days.
 - **Not here:** Live RFP facts (decision, owner, tier) are the RFP's own. This page restates none beyond the 30-day list.
 - **Budget at 1280:** KPI strip and the first two populated cards above the fold. No blank chart frames. Bar rows in sibling cards share one label width. One hairline around the KPIs. No act buttons beyond Export and the cards' Download; a card with nothing yet has no Download.
@@ -225,7 +227,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Everyone on the RFP, on arrival; anyone with nothing to do in the current stage lands here.
 - **Primary act:** The "your move" button, if the person has one (rule 3). If it is blocked the press explains. Otherwise the page acts on nothing.
 - **Regions, in order:**
-  - Decision card: the RFP's full name leads as the brief line (the header cuts it to one line), with the issuer if the name omits it and Submit by; then the recorded decision as the one figure, with who and when; last, one line for the analysis ("Risk high · Changed since the Sep 21 package · Open Decision", the one link), led by "Suggested: <word>" while nobody has decided. No read well, confidence or reasoning: those are Decision's. No separate Brief or Analysis card.
+  - Decision card: the RFP's full name leads as the brief line where the header clamps it (two lines at most, D-332), with the issuer if the name omits it and Submit by; then the recorded decision as the one figure, with who and when; last, one line for the analysis ("Risk high · Changed since the Sep 21 package · Open Decision", the one link), led by "Suggested: <word>" while nobody has decided. No read well, confidence or reasoning: those are Decision's. No separate Brief or Analysis card.
   - Where it stands: the KPIs on one figure size, in a grid that never leaves an orphan row (5 on one row from @xl, 6 as 3+3), one computed run count.
   - How far along: the run chart; while held (until a drafted or approved line has two points) its sentence is a footer line of Where it stands.
   - Side column: Your move (one card, ending "N more of yours on this RFP · Today"), Recent activity (five lines).
@@ -250,7 +252,8 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Count line, once ("84 requirements · 83 questions, 1 instruction · 33 open gates · 31 suggest likely pass").
   - One quiet line under it: "No compliance matrix in the response. Include one", or "Compliance matrix in the response, after 10 Pricing. Open it". It links to Draft › Compliance matrix, which holds the switch (D-332); there is no checkbox here.
   - Toolbar on one row (`ListToolbar`): views (All, Gates; Forms and exhibits once there is one), Type, Requirement level, Find, then "Goes in: N to confirm" while any answer place waits, Read the RFP again and Add question at the end.
-  - Full-bleed table: No., Requirement, then Type, Requirement level and Answer type, each only when the rows differ, then Gate. A row whose answer goes somewhere other than our Word response carries its place ("Buyer's spreadsheet") as a quiet word in the Requirement cell, not a column; "Goes in" is a toolbar act, not a facet.
+  - Full-bleed table: No., Requirement, then Type, Requirement level and Answer type, each only when the rows differ, then Gate. The place most rows go is said once, in the norm line over the rows ("Goes in the buyer's spreadsheet unless the row shows a different place"); our Word response needs no line when it is the usual place. A row that goes somewhere else carries its place ("Our Word response", "Buyer's spreadsheet") as a quiet line under its words in the Requirement cell, not a column; "Goes in" is a toolbar act, not a facet (D-332).
+  - The requirement's words take at most 2 lines at every width and 3 on a phone, ending in "…" between words. The whole text stays in the row for a screen reader, in its title, and in the detail a click opens (on touch, a tap).
 - **Not here:** Forms and exhibits are on Exhibits and are not a segment while the count is 0.
 - **Budget at 1280:** Toolbar on one row with the rail open. No., Requirement and Gate always; Type, Requirement level and Answer type only when they vary. The majority kind and the majority gate are quiet words; only exceptions carry a chip. Labels are mono.
 

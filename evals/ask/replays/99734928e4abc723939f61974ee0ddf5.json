@@ -1,0 +1,79 @@
+{
+ "key": "99734928e4abc723939f61974ee0ddf5",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05e62df4154c8557006ae3b266710887d2bf480da45e33e934",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05e62df4154c8557006ae3b266710887d2bf480da45e33e934",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05e62df4154c8557006ae3b266710887d2bf480da45e33e934",
+   "delta": "Press the card to add the attached capabilities statement to the Library as **TSI capabilities statement 2026**. It will be unreviewed until someone reviews it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05e62df4154c8557006ae3b266710887d2bf480da45e33e934",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05e62df4154c8557006ae3b266710887d2bf480da45e33e934",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14887,
+     "noCache": 3,
+     "cacheRead": 14626,
+     "cacheWrite": 258
+    },
+    "outputTokens": {
+     "total": 38,
+     "text": 38,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14887,
+     "input_tokens_details": {
+      "cache_write_tokens": 258,
+      "cached_tokens": 14626
+     },
+     "output_tokens": 38,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14925
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05e62df4154c8557006ae3b26595d087d297fc79b5f5d85a8e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

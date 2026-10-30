@@ -1,0 +1,1 @@
+ALTER TABLE `requirements` ADD `options_chosen` text;

@@ -1,0 +1,73 @@
+{
+ "key": "ec38a11b071570167746b17d662e64b3",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_WvnvOQEBdlflvZrblrdvcdPG",
+   "toolName": "page_open"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_WvnvOQEBdlflvZrblrdvcdPG",
+   "delta": "{\"path\":\"/settings\",\"row\":\"\",\"card\":\"Everyone's notes for Signet\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_WvnvOQEBdlflvZrblrdvcdPG"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_WvnvOQEBdlflvZrblrdvcdPG",
+   "toolName": "page_open",
+   "input": "{\"path\":\"/settings\",\"row\":\"\",\"card\":\"Everyone's notes for Signet\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a18775836eac038006ae3d63ffa0c87d2b1f7d0a0729569a9"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8865,
+     "noCache": 3,
+     "cacheRead": 8706,
+     "cacheWrite": 156
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8865,
+     "input_tokens_details": {
+      "cache_write_tokens": 156,
+      "cached_tokens": 8706
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8895
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a18775836eac038006ae3d63f3c1c87d2ad8cf0cf9ec18d69",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

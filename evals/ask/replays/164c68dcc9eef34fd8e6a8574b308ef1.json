@@ -1,0 +1,73 @@
+{
+ "key": "164c68dcc9eef34fd8e6a8574b308ef1",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a5451f9eb153035006ae3d5ac7c6087d2a6f1b8aad74dffdc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a5451f9eb153035006ae3d5ac7c6087d2a6f1b8aad74dffdc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a5451f9eb153035006ae3d5ac7c6087d2a6f1b8aad74dffdc",
+   "delta": "Renamed the subject area to **Security controls and testing**. Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a5451f9eb153035006ae3d5ac7c6087d2a6f1b8aad74dffdc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a5451f9eb153035006ae3d5ac7c6087d2a6f1b8aad74dffdc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7286,
+     "noCache": 3,
+     "cacheRead": 7127,
+     "cacheWrite": 156
+    },
+    "outputTokens": {
+     "total": 25,
+     "text": 25,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7286,
+     "input_tokens_details": {
+      "cache_write_tokens": 156,
+      "cached_tokens": 7127
+     },
+     "output_tokens": 25,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7311
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a5451f9eb153035006ae3d5abe68487d2b2be83d3053b8a80",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

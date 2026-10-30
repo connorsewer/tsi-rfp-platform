@@ -1,0 +1,73 @@
+{
+ "key": "af0d715bf136900a4314fc1906847e36",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ef4bf177e12a9b2006ae3d4ca182487d28b49f91566503ea5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef4bf177e12a9b2006ae3d4ca182487d28b49f91566503ea5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ef4bf177e12a9b2006ae3d4ca182487d28b49f91566503ea5",
+   "delta": "Press **Branded proposal in Word** below to download the proposal as it stands. You can also go to **Export** and press **Download branded .docx**. [[/rfps/⟨id:1⟩/export]]\n\nThis bid has 4 approved answers and 16 still to approve, so review the Word copy before sending it to the buyer. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ef4bf177e12a9b2006ae3d4ca182487d28b49f91566503ea5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef4bf177e12a9b2006ae3d4ca182487d28b49f91566503ea5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16205,
+     "noCache": 3,
+     "cacheRead": 16073,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 131,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16205,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cached_tokens": 16073
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16336
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ef4bf177e12a9b2006ae3d4c91eb887d29aa2d2db9114566d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

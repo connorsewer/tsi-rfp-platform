@@ -1,0 +1,73 @@
+{
+ "key": "63f0fd90b198eae43ec3bd6bcbc3e676",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01f0528975b69020006ae3d46baeb487d2bb68872225d7fd85",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f0528975b69020006ae3d46baeb487d2bb68872225d7fd85",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01f0528975b69020006ae3d46baeb487d2bb68872225d7fd85",
+   "delta": "**Deadline: none for this request.** Press the card to save your preference for Signet to lead with the deadline in future answers. It has not been saved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01f0528975b69020006ae3d46baeb487d2bb68872225d7fd85",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f0528975b69020006ae3d46baeb487d2bb68872225d7fd85",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14401,
+     "noCache": 3,
+     "cacheRead": 14258,
+     "cacheWrite": 140
+    },
+    "outputTokens": {
+     "total": 39,
+     "text": 39,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14401,
+     "input_tokens_details": {
+      "cache_write_tokens": 140,
+      "cached_tokens": 14258
+     },
+     "output_tokens": 39,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14440
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01f0528975b69020006ae3d46ae8d487d28ede9d809725a09c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

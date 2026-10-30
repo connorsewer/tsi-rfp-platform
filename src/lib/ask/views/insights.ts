@@ -4,6 +4,7 @@ import { dataToFix } from "@/lib/insights/data-fix";
 import { filterNotes, filterWords, parseFilter } from "@/lib/insights/filter";
 import { whoCan } from "@/lib/shell/who-can-words";
 import { leadershipInsights } from "@/lib/insights/leadership";
+import { insightsPanel } from "@/lib/insights/panel";
 import { libraryInsights } from "@/lib/insights/library";
 import { teamInsights } from "@/lib/insights/team";
 import { clipAtWord } from "@/lib/text/clip";
@@ -29,7 +30,9 @@ const NO_REASON = "No reason recorded";
  * lists the tables the person kept there (D-191), each by its id and the page it fills from, so Ask
  * can take one off (`insights_remove_table`, D-217); the rows are the page's, read again. Leadership and Team take the
  * filter row's `period` (12m, quarter), `company` (an entity code, or none) and, on Team, `writer` (a writer's person id,
- * or none) as the page does (D-327).
+ * or none) as the page does (D-327). With `open` (the key a pressed bar puts in the URL: `stage:draft`, `quarter:2026-Q3`,
+ * `funnel:won`, `pass:<reason>`, `bids:<name>`, `work:<function>`, `reply:<function>`), `panel` lists what that bar
+ * counts, as the page's panel does (D-327 part c).
  */
 export const insightsView = defineView({
   route: "/insights",
@@ -61,9 +64,25 @@ export const insightsView = defineView({
     // D-327: the page's filter row, read from the same URL keys; `filter` says which was used ("All time · all companies").
     const filter = parseFilter(search, view);
     const used = { filter: filterWords(db, filter) };
+    // Only when asked, so a plain read stays as it was.
+    const p = insightsPanel(db, new Date(), view, filter, search.get("open"));
+    const panel = p
+      ? {
+          panel: {
+            card: p.card,
+            // A pass reason can be the CRM's own words.
+            bar: p.key.startsWith("pass:") && p.title !== NO_REASON ? outside("crm_note", p.title) : p.title,
+            counted: p.counted,
+            count: p.count_line,
+            total: p.total,
+            shown: p.rows.length,
+            rows: p.rows.map((r) => ({ rfp_id: r.rfp_id, rfp: r.rfp, note: p.key.startsWith("pass:") && r.note !== NO_REASON ? outside("crm_note", r.note) : r.note })),
+          },
+        }
+      : {};
     if (view === "team") {
       const d = teamInsights(db, new Date(), filter);
-      return { view, ...used, left_out: filterNotes(filter, d), ...d };
+      return { view, ...used, left_out: filterNotes(filter, d), ...d, ...panel };
     }
     if (view === "fix") {
       const d = dataToFix(db);
@@ -97,6 +116,7 @@ export const insightsView = defineView({
       cycle: d.cycle,
       // The period just before the chosen one, for "12 months before"; null on All time.
       before: d.before,
+      ...panel,
     };
   },
 });

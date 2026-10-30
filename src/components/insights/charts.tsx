@@ -1,61 +1,37 @@
-"use client";
-
 import { usdCompact } from "@/lib/format/money";
-import { Bar, BarChart, CartesianGrid, Rectangle, ResponsiveContainer, Tooltip, XAxis, YAxis, type RectangleProps, type TooltipContentProps } from "recharts";
 import { cn } from "@/lib/utils";
-import { usePrefersReducedMotion } from "@number-flow/react";
 import type { QuarterResult, StageCount } from "@/lib/insights/leadership";
+import { quarterKey } from "@/lib/insights/members";
 import { RECEDE, SERIES } from "./format";
-import { BarList, BarRow } from "./parts";
+import { BarList, BarRow, opener, type Opener } from "./parts";
 
 /**
- * Insights charts. dataviz rules: a neutral data ramp (ink, then the gray that recedes), so
- * blue stays for focus and activity; thin marks with 2px data ends; a recessive grid; text in
- * text tokens; and a hover band across the whole slot (interactive-hit-areas) so no bar has
- * to be aimed at. Every value is also printed, so the tooltip only adds detail.
+ * Insights charts, all on the one bar row (D-327 part c): a neutral data ramp (ink, then the gray that
+ * recedes), so blue stays for focus and activity; thin marks with 2px data ends; every value printed.
+ * A row with something in it opens the panel of what it counts.
  */
-
-
-function Tip({ active, payload, label }: TooltipContentProps) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="rounded-sm border border-border bg-popover px-2.5 py-1.5 text-meta shadow-overlay">
-      <p className="font-semibold text-foreground">{label}</p>
-      {payload.map((p) => (
-        <p key={String(p.dataKey)} className="flex items-center gap-1.5 text-muted-foreground tabular-nums">
-          <span aria-hidden className="size-2 rounded-bar" style={{ background: p.color }} />
-          {p.name}: {p.value}
-        </p>
-      ))}
-    </div>
-  );
-}
-
-/** Waiting bids have their own view on RFPs; every other stage filters the live list. */
-const stageHref = (key: string) => (key === "awaiting" ? "/rfps?view=awaiting-outcome" : `/rfps?stage=${key}`);
 
 const stageDetail = (s: StageCount) =>
   `${s.label}: ${s.count} ${s.count === 1 ? "RFP" : "RFPs"}${s.valued > 0 ? `, ${usdCompact(s.value_usd)} estimated${s.valued < s.count ? ` (${s.valued} of ${s.count} valued)` : ""}` : ""}`;
 
 /**
- * Open RFPs by stage, in process order. Plain rows rather than an SVG chart: the label, a
- * thin bar on the ink ramp and the printed value line up like a table, and an empty stage
- * shows no mark at all.
+ * Open RFPs by stage, in process order. The label, a thin bar on the ink ramp and the printed value line
+ * up like a table, and an empty stage shows no mark at all.
  */
-export function StageChart({ stages }: { stages: StageCount[] }) {
+export function StageChart({ stages, open }: { stages: StageCount[]; open?: Opener }) {
   const max = Math.max(1, ...stages.map((s) => s.count));
   return (
     <BarList label="Open RFPs by stage">
       {stages.map((s) => (
-        // A stage with RFPs in it opens them; an empty one is a plain row with no hover.
+        // A stage with RFPs in it lists them; an empty one is a plain row with no hover.
         <BarRow
           key={s.key}
           label={s.label}
           quiet={s.count === 0}
           max={max}
           segments={[{ value: s.count }]}
-          href={s.count > 0 ? stageHref(s.key) : undefined}
-          ariaLabel={s.count > 0 ? `${stageDetail(s)}. Open them` : undefined}
+          {...opener(open, `stage:${s.key}`, s.count > 0)}
+          ariaLabel={s.count > 0 ? `${stageDetail(s)}. List them` : undefined}
           title={stageDetail(s)}
           value={
             <>
@@ -70,45 +46,30 @@ export function StageChart({ stages }: { stages: StageCount[] }) {
   );
 }
 
-/** Won and lost per quarter, the win rate under each quarter's label. */
-export function QuarterChart({ quarters }: { quarters: QuarterResult[] }) {
-  const still = usePrefersReducedMotion();
-  // Won and lost are printed under each quarter, not only in the tooltip.
-  const data = quarters.map((q) => ({ ...q, rate: q.won + q.lost ? `${q.won} won · ${q.lost} lost` : "No outcomes", share: q.won + q.lost ? `${Math.round((q.won / (q.won + q.lost)) * 100)}% won` : "" }));
-  const max = Math.max(1, ...data.map((d) => d.won + d.lost));
+/** Won and lost per quarter, oldest first: won in ink, lost in the gray that recedes, the win rate printed. */
+export function QuarterChart({ quarters, open }: { quarters: QuarterResult[]; open?: Opener }) {
+  const max = Math.max(1, ...quarters.map((q) => q.won + q.lost));
   return (
-    <div role="img" aria-label={`Won and lost by quarter: ${data.map((d) => `${d.label} ${d.won} won, ${d.lost} lost`).join("; ")}`}>
-      {/* The wrapper is the chart's one named image; Recharts' keyboard layer would be a second, unnamed stop. */}
-      <ResponsiveContainer width="100%" height={228}>
-        <BarChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 4, bottom: 0, left: 4 }} barCategoryGap="28%">
-          <CartesianGrid vertical={false} stroke="var(--data-grid)" />
-          <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--border-strong)" }} height={62} tick={<QuarterTick data={data} />} interval={0} />
-          <YAxis hide allowDecimals={false} domain={[0, max]} />
-          <Tooltip content={Tip} cursor={{ fill: "var(--surface-hover)" }} isAnimationActive={false} />
-          {/* The top segment of each column carries the rounded end, so a quarter with no losses still ends round. */}
-          <Bar dataKey="won" name="Won" stackId="o" fill={SERIES} maxBarSize={24} isAnimationActive={!still} animationDuration={600} shape={(p: RectangleProps & { payload?: QuarterResult }) => <Rectangle {...p} radius={p.payload?.lost ? 0 : [2, 2, 0, 0]} />} />
-          <Bar dataKey="lost" name="Lost" stackId="o" fill={RECEDE} maxBarSize={24} radius={[2, 2, 0, 0]} isAnimationActive={!still} animationDuration={600} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
-function QuarterTick(p: { x?: number | string; y?: number | string; payload?: { value: string; index: number }; data: Array<{ label: string; rate: string; share: string }> }) {
-  const d = p.data.find((q) => q.label === p.payload?.value);
-  return (
-    <g transform={`translate(${Number(p.x ?? 0)},${Number(p.y ?? 0)})`}>
-      <text y={12} textAnchor="middle" fontSize={12} fill="var(--foreground)">
-        {p.payload?.value}
-      </text>
-      <text y={28} textAnchor="middle" fontSize={12} fill="var(--muted-foreground)" className="tabular-nums">
-        {d?.rate}
-      </text>
-      {d?.share && (
-        <text y={44} textAnchor="middle" fontSize={12} fill="var(--muted-foreground)" className="tabular-nums">
-          {d.share}
-        </text>
-      )}
-    </g>
+    <BarList label="Won and lost by quarter" labelWidth="5rem">
+      {quarters.map((q) => {
+        const decided = q.won + q.lost;
+        const words = decided ? `${q.won} won · ${q.lost} lost · ${Math.round((q.won / decided) * 100)}% won` : "No outcomes";
+        return (
+          <BarRow
+            key={q.label}
+            label={q.label}
+            quiet={decided === 0}
+            max={max}
+            segments={[
+              { value: q.won, color: SERIES },
+              { value: q.lost, color: RECEDE },
+            ]}
+            {...opener(open, `quarter:${quarterKey(q.label)}`, decided > 0)}
+            ariaLabel={`${q.label}: ${words}${decided ? ". List them" : ""}`}
+            value={<span className={cn(decided > 0 && "text-foreground")}>{words}</span>}
+          />
+        );
+      })}
+    </BarList>
   );
 }

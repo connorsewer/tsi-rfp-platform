@@ -1,3 +1,4 @@
+import { questionWords } from "@/lib/write/checkbox-options";
 import fs from "node:fs";
 import JSZip from "jszip";
 import { figureFiles } from "@/lib/exhibits/figure-files";
@@ -535,7 +536,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
       id: q.requirement_id,
       // "A." as the RFP prints it, before the question's words (Nikki, RIHCA 2026-10-21).
       label: printed(q),
-      text: printable(q.requirement_text),
+      text: questionWords(q),
       ...(bullets.has(q.requirement_id) ? { bullet: true } : {}),
       answer: {
         tag: formatTag({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "s" }),

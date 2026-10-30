@@ -71,7 +71,9 @@ import { actorName } from "@/lib/shell/people";
 import type { AnswerFilter } from "@/lib/write/answers";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction } from "./actions";
+import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction, markOptionsAction } from "./actions";
+import { QuestionBoxes } from "@/components/write/question-boxes";
+import { withChoice } from "@/lib/write/checkbox-options";
 import { assignQuestionOwner } from "./owner-actions";
 import { runGovernanceChecks } from "./governance-actions";
 import { createReviewLink } from "./review-link-actions";
@@ -485,8 +487,9 @@ export default async function WriteAnswersPage({
                   {/* The RFP header owns the page's h1. */}
                   <LeadInNote rows={leadInOf(db, rfp_id, r.requirement_id)} />
                   <h2 id="question" className="text-title-sm font-semibold text-pretty">
-                    {r.text}
+                    {r.boxes ? withChoice(r.text, r.boxes.marked) : r.text}
                   </h2>
+                  {r.boxes && <QuestionBoxes key={`boxes-${r.requirement_id}-${r.boxes.marked.join("|")}`} rfpId={rfp_id} requirementId={r.requirement_id} boxes={r.boxes} canWrite={canWrite} mark={markOptionsAction} />}
                   {/* D-305: on a phone each act on this line (Assign, Ask the buyer, Ask an expert, Comment) is 44 px tall. */}
                   <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-table pointer-coarse:items-center pointer-coarse:[&_button]:inline-flex pointer-coarse:[&_button]:min-h-11 pointer-coarse:[&_button]:items-center">
                     <div className="flex items-baseline gap-2">

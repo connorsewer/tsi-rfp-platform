@@ -9,7 +9,7 @@ import { content_item_versions, content_items, document_imports, proposed_change
 import { commentsFromWord, type FromWordCounts } from "@/lib/comments/word";
 import { batch, propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
 import { txDb } from "@/lib/domain/tx";
-import { headingStyle, leadStyle, parseBlocks, spansToMd, tableMd, type Block, type Span } from "@/lib/text/rich";
+import { headingLevel, headingStyle, leadStyle, parseBlocks, spansToMd, tableMd, type Block, type HeadingLevel, type Span } from "@/lib/text/rich";
 import { normalizeText, parseFieldTag, parseTag, restoreMarkers, textForMode, type FieldTag, type Tag } from "./word-tags";
 import { lineFromWord } from "./proposal/build";
 import { isWordField } from "./proposal/word-fields";
@@ -189,14 +189,15 @@ function typedListLine(text: string): { line: string; depth: number; ordered: bo
 }
 
 /**
- * D-276: a paragraph in TSI Heading 1 or 2, or in Word's own Heading 1 to 9, comes back as the
- * answer's "# " or "## " line: a person may pick either in Word. Heading 3 and down read as "## ".
+ * D-276: a paragraph in TSI Heading 1 to 3, or in Word's own Heading 1 to 9, comes back as the
+ * answer's "# ", "## " or "### " line: a person may pick either in Word. Heading 4 and down read as
+ * "### " (D-334).
  */
-function headingLevel(p: XNode): 1 | 2 | null {
+function headingLevelOf(p: XNode): HeadingLevel | null {
   const pPr = children(p).find((c) => isW(c, "pPr"));
   const styleNode = pPr && children(pPr).find((c) => isW(c, "pStyle"));
   const m = styleNode ? /^(?:TSI)?Heading([1-9])$/i.exec(attr(styleNode, "val")) : null;
-  return m ? (m[1] === "1" ? 1 : 2) : null;
+  return m ? headingLevel(Number(m[1])) : null;
 }
 
 /** A control's paragraphs and tables in order (D-278), looking inside anything else that holds them. */
@@ -259,7 +260,7 @@ function controlText(content: XNode, authors: Set<string>): string {
       run = null;
       continue;
     }
-    const level = words.trim() ? headingLevel(p) : null;
+    const level = words.trim() ? headingLevelOf(p) : null;
     if (level) {
       if (out) out += "\n\n";
       out += `${headingStyle(level).mark}${words.replace(/\s*\n\s*/g, " ").trim()}`;

@@ -1,0 +1,93 @@
+{
+ "key": "3b55bf262b2465d7868af07f7f3752d5",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_071c7e0e0fd2e09f006ae3b114e73c87d29d1011c778a05dc2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_071c7e0e0fd2e09f006ae3b114e73c87d29d1011c778a05dc2",
+     "reasoningEncryptedContent": "gAAAAABq47EUIBVlrGQeTYGnHfbv-2y0HcxUQkveErrzJ8avKTiPa9Kr-jkhmWIu-WLGOHi_tBZ6KUx-A-AV4EW0VL6JMv6BXCdWvUk_1PcZSzcFlJvK0iEahmodDc9ioS--37zMYrnDnBf0fndUlYCeSREx5tOnOti4fK2iBFcn41eGngu8O2xSErHHYmdzWD_U_pt_AGg-AUOO-6mSBJ2bLbO2N8EMi4Q_E_ZxMkOpOoMcltEdlZn4tMrsPbJ65gjkkNfeQLyh0CCGlc9dD9qYGEY68YxJ4q4f7Almgu1eEhBG_8VylS4Tw5t34wWLcUAsRkQp2mkOvSFbT_QPQVjQWSYmincl7AfOR1rNBofZDuG89zFV0JcPBZefA9tPj9_4yFkFyJUUFVS3kpo8bLjNIk4uuT3rB4zxpOGrTJyrkk9RabDV1QapA5h0m0LyZwf-NqltciPAfxbcCr0doGZp03pDV-ZfaPU_98QVRnWyv3JjPu_WSvRN_XJabP0Go5apPoqGJM4Bx-BzfyRg5b8bH7f_AN4DCRi1xaa_3U7rRzoRMN4NWSOxrf7FHQdNYbb3XIaMchA7o9nrVoJH3U5yKIz5wrrPb99rDzJ-jt1a5iduG5OToyK4G8pSgtJBTPMVIiiznMrsDKqHL918dV2a9fCW1b0fH0Ddc5FXvqGuvCzwsyly0dCXfpKsVfCG50vIwNGWz2602VWKuiT2leDMAHVDPcxMBe---V9Ed0o3iTrhNIsBsxe5MX-sopQeO6CI3Pkub9TPSYaD75nAC7AnCrlVRo2Ms42QOAu0__sG56VbkJr7HqJibl_JW8IpIX-6FA9YPgzTiXUpnto2bXO96AozY_j0n1w6QlZubD2GwvGacfmew3qcQCGm3o4ALx0LxuzlV5K8f5VZBId9j5TelN04H5N0Mp27TAFug6bYSK1qbsv4xic2405kVH2XE-bGm4Yadb6_MvntwAKgPWQuRSmIWNKJDFgkJIGRBPpEjzkcRoyNQbxAQZ3wUs6vcizjMGl5PJi7F64Etuwkju06zOKOz4rwQUmVoF_FrOyd-fPCqglvzdlI-MORBfveMQ0qKdErSZlA7r1Unz-PBMP7j_7bxG5KZhHFxF2-HcV2xuFjOl7rz37dj317ofsbqKBVckyROe_VMOYxfoS-IQPAgBO-ewEafA-dhYS37A36xRRuRxFD_cImB6t6oYh63fmKDTNOG5Lp"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_071c7e0e0fd2e09f006ae3b114e73c87d29d1011c778a05dc2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_071c7e0e0fd2e09f006ae3b114e73c87d29d1011c778a05dc2",
+     "reasoningEncryptedContent": "gAAAAABq47EV90iY8bIVw8SQd4m9rN0b2UBbE8FpbXcVTVA_cTfoVVx-tdS-aQ1X2kMXdA21tIvYuyzKYag7JAA6oXvW8-ZQQQq1Jp2HDnIS5XlYbX4k-ktVo63fVW4ny2MeVGnUv9Cx_xYx50asRzbOFmCvv1i_vldKpZoLRSkQKJ5qluYxcdK0TJWBQCYCD_b8aMCkUdNZx-40C8x_UL9WdRIl0xVxFZd2c0mPk4NaztQZRtpzES4EgyrP-Z_D8hnpovoftEAHdKvGhJsHQgzEqyl79wj0SPeAqVn6NMDMMgTteeNxlwpfq-4PQwKeAjPRmHcDaR_4Ubs86FhSjGliSpKOABi6nyGavDFRhnWyAHPkqqa15eJCN5W3mFJlMau0Tf-AnRwk7DLzgnQgv2-D7ezQ0pC0UOfECOCVe7kTq1AfqRNWkLWOLW49d_E9Z8-fmg--VChCUlyL6-zxpAzZVrzFLOEnHOoVOA_ZWQY1_5TxOvZquvHR9n3NdSiysGnpm3JCs65DmtUR6KRY5gTLyyH2CRkHL7asMflhCFiPHTs5FWvOjCsdz0wMreyhIJAvCJefiyXJkW5zRY_of0nSycyXI0U-KHuPrqnWevoScXM_lOsQTIqmu0YbZzMIoTzlPxbYzJNOlb9HJdndKOLdNW6DKdjiOcFC5jsKeUQouq6EdFyAgchFAMEqj0uiSbV3gSxVb1sYSIjcF-TAv93YWrfEKKpz-haB-t2HyAXPOolIaSBRKQm4a1r00ug3kIfL_a5ALPU4P41HBJtWMlTAaEqcBGK6hnm_iImETQ7ZkA9R9Zf7ZdivnkM_gR7TUK9pV64F7S9LQ2px7sBafPKBteT8gJLcortwS_5p9URCIh-zeXf4_LVM39rNlXeqdt6cAQzEYh6wzFlXdUJBHw_Paw3KWwrrihM2fPFdGvKKXSKshF0v6rLv2NVC-6F_mmaU-kxgLO0Eu2cy9FYZExQyEwXWxXIq5o1Uo71b6lTQSwEr2w4e5Fp2eThjVRJZpduH15UrhGwnVRqnbSj0yOlv8k4PTFdF0oHZ2VbviZs-P5_MBFtT7Fa77h2JFFR9SjmZO88mZq069TuAZEOGHQOC27bEANrS_HbXSp4oqwBNkW1FVaH_N1es8foz9n6tdHJeqyqfII35S4BNs3Q2I7c9BgyLYcRF4e6LRwB82w_oGCnAyXMqMV88d1hphx3M-dZlE8LmSpHriEr7YYwlNifCVPm9jczGe_YNx3q7CU1T_5GL4xwleJgldBynx6BC1uvD4asObOeOzfKuTjO9feWE3y8XSLhvhq-hEWJ-NBTI-WhK0vHBnM-Be0oKCmZ4md5MxFD1eY8GsTlscxAbTNkGv1v2TPFDY-2YwkvvdxekSEjLyMdw0Zd2gM2evvZgwQXJpx0WIyXTvafHlZfe_okbwu5e14c-tZOiVBuqnpTl6T8JZmTTIy1KdwO5u1UzrY3NU_WGWGWjuJ_r4L51nwWD0Uc7fbL3n4mqFzKTYlDdWRjQKOPDDAFD3nT3bZeQ0jDZfJzmzEKDTmyBqhWHz5F217ki5G8oTZj8kOKimGzPQMdrIBUozl44ZSBfZOKwWUwp8sz7lkII4M09X9LXcklX88-2SKOVCWMe_lT1cWdqDT61_LyRvI-urvs0nRLPSjclPz2cyuDlVFCkX-7MdU2lQmFAHF56AAcun6qE-hIofmHQeUaWTKrnlqbnZ1-eH6zb9ypdq8lU"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_u8xYEbN1w2ayWpD7OYesoMcV",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_u8xYEbN1w2ayWpD7OYesoMcV",
+   "delta": "{\"words\":\"set my personal time zone profile time zone\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_u8xYEbN1w2ayWpD7OYesoMcV"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_u8xYEbN1w2ayWpD7OYesoMcV",
+   "toolName": "app_help",
+   "input": "{\"words\":\"set my personal time zone profile time zone\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_071c7e0e0fd2e09f006ae3b1152efc87d2a8aca9905e04cfa5"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5109,
+     "noCache": 3,
+     "cacheRead": 4250,
+     "cacheWrite": 856
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 27,
+     "reasoning": 26
+    },
+    "raw": {
+     "input_tokens": 5109,
+     "input_tokens_details": {
+      "cache_write_tokens": 856,
+      "cached_tokens": 4250
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 26
+     },
+     "total_tokens": 5162
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_071c7e0e0fd2e09f006ae3b11442a887d2b55d8edc5b81a8c1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

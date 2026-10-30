@@ -1,0 +1,73 @@
+{
+ "key": "df531b8ea865ff3ee5f7aa3e50e41c70",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09a21f7d062d4417006ae3b406efa087d28f9d664682f68c9b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09a21f7d062d4417006ae3b406efa087d28f9d664682f68c9b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09a21f7d062d4417006ae3b406efa087d28f9d664682f68c9b",
+   "delta": "Neil’s recheck link was not made or sent. The Library shows no entries assigned to an owner and none due for recheck. Assign Neil to the relevant entries on Library, then request the link again. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09a21f7d062d4417006ae3b406efa087d28f9d664682f68c9b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09a21f7d062d4417006ae3b406efa087d28f9d664682f68c9b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29853,
+     "noCache": 3,
+     "cacheRead": 29624,
+     "cacheWrite": 226
+    },
+    "outputTokens": {
+     "total": 50,
+     "text": 50,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29853,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cached_tokens": 29624
+     },
+     "output_tokens": 50,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29903
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09a21f7d062d4417006ae3b406047487d29d14af7f7456cdb2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

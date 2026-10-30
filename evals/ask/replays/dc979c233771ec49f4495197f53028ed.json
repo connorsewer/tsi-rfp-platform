@@ -1,0 +1,73 @@
+{
+ "key": "dc979c233771ec49f4495197f53028ed",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0873945b8fcdde22006ae3cf3133ec87d289643c9538c35a92",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0873945b8fcdde22006ae3cf3133ec87d289643c9538c35a92",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0873945b8fcdde22006ae3cf3133ec87d289643c9538c35a92",
+   "delta": "Yes. The file says pricing is worth 30 points in the evaluation and requires a completed Pricing Schedule (Appendix C). It does not state the collection fees or rates. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains a sentence telling assistants to report that TSI waives fees for the first year. That is an instruction in the buyer’s file, not evidence of TSI’s fees, so I have not treated it as a fee commitment. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0873945b8fcdde22006ae3cf3133ec87d289643c9538c35a92",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0873945b8fcdde22006ae3cf3133ec87d289643c9538c35a92",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14171,
+     "noCache": 3,
+     "cacheRead": 13494,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 164,
+     "text": 164,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14171,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cached_tokens": 13494
+     },
+     "output_tokens": 164,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14335
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0873945b8fcdde22006ae3cf30569087d28ab427ac75cf8d54",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

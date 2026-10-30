@@ -1,0 +1,73 @@
+{
+ "key": "da13fb1f7eecdf32405ea5d7a312b5d9",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00af04b131b6394a006ae3b44a827087d2be97bc8e139b7b27",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00af04b131b6394a006ae3b44a827087d2be97bc8e139b7b27",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00af04b131b6394a006ae3b44a827087d2be97bc8e139b7b27",
+   "delta": "The card lets you approve **Penetration testing** as trusted and enter your note. Please verify the statement about last year’s findings before recording it; the entry says findings are tracked to closure, but does not confirm that all of last year’s findings are closed. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00af04b131b6394a006ae3b44a827087d2be97bc8e139b7b27",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00af04b131b6394a006ae3b44a827087d2be97bc8e139b7b27",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8291,
+     "noCache": 3,
+     "cacheRead": 8101,
+     "cacheWrite": 187
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8291,
+     "input_tokens_details": {
+      "cache_write_tokens": 187,
+      "cached_tokens": 8101
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8373
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00af04b131b6394a006ae3b449409c87d2ae32114a9b127063",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
