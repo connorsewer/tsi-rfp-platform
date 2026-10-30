@@ -80,7 +80,7 @@ describe("a Plan & assign card says what pressing does", () => {
   it("adds, renames and re-dates on the plan's own days, and keeps every day on or before the deadline", () => {
     const { db, rfp_id, task_id, milestone_id, deadline_id } = setup();
     expect(says(db, "plan_add_task", { rfp_id, title: "  Book   the courier ", due: "2026-11-18" })).toBe('Add "Book the courier" to the plan, due Nov 18');
-    expect(refusal(db, "plan_add_task", { rfp_id, title: "Book the courier", due: "2026-11-21" })).toBe("That's after the submission deadline, Nov 20. Choose a day on or before it.");
+    expect(refusal(db, "plan_add_task", { rfp_id, title: "Book the courier", due: "2026-11-21" })).toBe("That is after the submission deadline, Nov 20. Choose a day on or before it.");
     expect(refusal(db, "plan_add_task", { rfp_id, title: " ", due: "2026-11-18" })).toBe("Give it a name.");
 
     expect(says(db, "plan_edit_task", { rfp_id, task_id, title: "Draft the security answers", due: "2026-11-10" })).toBe('Rename "Draft security answers" to "Draft the security answers"');

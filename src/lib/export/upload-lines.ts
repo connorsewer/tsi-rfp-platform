@@ -61,7 +61,7 @@ export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, res
   const loose = extras?.loose.length ? `${count(extras.loose.length, "paragraph")} outside the answer boxes to read` : null;
   const comments = fromWordLine(result.comments);
   return {
-    message: [[rfpSummary(result), loose, comments ? `${comments}; they're on the Document` : null].filter(Boolean).join(". ") + ".", leftBehind(result.pictures_left, "answer")].filter(Boolean).join(" "),
+    message: [[rfpSummary(result), loose, comments ? `${comments}; they are on the Document` : null].filter(Boolean).join(". ") + ".", leftBehind(result.pictures_left, "answer")].filter(Boolean).join(" "),
     href: result.changed || result.pictures || loose ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : comments ? `/rfps/${rfp_id}/drafting/document` : undefined,
   };
 }

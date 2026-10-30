@@ -33,7 +33,7 @@ const KEEP: Record<PictureView["kind"], (p: PictureView) => string> = {
 
 const DECIDED: Record<PictureView["kind"], [string, string]> = {
   new_version: ["Accepted: the new version is in use everywhere the graphic is.", "Kept the version in use."],
-  new_graphic: ["Accepted: it's on the RFP and in the answer.", "Left out."],
+  new_graphic: ["Accepted: it is on the RFP and in the answer.", "Left out."],
   taken_out: ["Accepted: taken out of the answer.", "Kept in the answer."],
 };
 

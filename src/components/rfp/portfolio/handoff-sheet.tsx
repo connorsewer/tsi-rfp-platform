@@ -16,8 +16,8 @@ import { cn } from "@/lib/utils";
 const QUESTIONS: Array<[keyof Omit<HandoffCard, "text">, string]> = [
   ["where", "Where is it"],
   ["who", "Who owns it"],
-  ["next", "What's next"],
-  ["blocked", "What's blocked"],
+  ["next", "What is next"],
+  ["blocked", "What is blocked"],
 ];
 
 type Result = { ok: boolean; message: string };

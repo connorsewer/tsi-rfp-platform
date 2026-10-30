@@ -26,7 +26,7 @@ export const FIELD_LABEL: Record<string, string> = {
   required_certifications: "Required certifications",
   incumbent: "Current provider",
   objectives: "Buyer's objectives",
-  background: "Why they're buying",
+  background: "Why they are buying",
   service_volumes: "Volumes",
   evaluation_criteria: "Evaluation criteria",
   buyer_contact_name: "Buyer's contact",

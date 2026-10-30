@@ -37,7 +37,7 @@ export const GO_NO_GO_ACTIONS = {
     refresh: (i) => [`/rfps/${i.rfp_id}/decision`],
     lasting: "A new version of the summary is kept beside the earlier ones, and anything already shared keeps showing its own.",
     preview: (i, { db }) => {
-      if (!canMakeGoNoGo(db, i.rfp_id)) return refuse("invalid_input", "There's nothing to summarize yet. The summary opens once the decision package is made or a decision is recorded.");
+      if (!canMakeGoNoGo(db, i.rfp_id)) return refuse("invalid_input", "There is nothing to summarize yet. The summary opens once the decision package is made or a decision is recorded.");
       const pkg = latestPackage(db, i.rfp_id);
       const last = latestGoNoGo(db, i.rfp_id);
       return {

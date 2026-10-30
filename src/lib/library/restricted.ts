@@ -76,7 +76,7 @@ export function setRestricted(
   const reasons: RestrictedReason[] = [...new Set<RestrictedReason>(input.reasons?.length ? input.reasons : (before?.reasons ?? ["client_contacts"]))];
   if (!input.restricted && !before) return { ok: false, message: "It is not restricted." };
   if (input.restricted && before && before.reasons.length === reasons.length && reasons.every((x) => before.reasons.includes(x))) {
-    return { ok: false, message: "It's already restricted." };
+    return { ok: false, message: "It is already restricted." };
   }
   const at = input.at ?? new Date().toISOString();
   const rest: Record<string, unknown> = { ...item.metadata };

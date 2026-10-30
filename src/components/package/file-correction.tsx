@@ -155,7 +155,7 @@ export function FileCorrection({
                     <Input type="number" inputMode="numeric" min={ROUND_MIN} max={ROUND_MAX} value={round} onChange={(e) => setRound(e.target.value)} className="w-28" aria-invalid={yearBad || undefined} />
                   </FormField>
                 )}
-                <p className="text-meta text-muted-foreground">No requirements or fields are listed from a background file. Ask can read and cite it, unless it&rsquo;s kept without reading.</p>
+                <p className="text-meta text-muted-foreground">No requirements or fields are listed from a background file. Ask can read and cite it, unless it is kept without reading.</p>
               </>
             ) : (
               <>

@@ -17,7 +17,7 @@ export const PLAIN_RULES: Array<{ name: string; pattern: RegExp; use: string }> 
   { name: "on file", pattern: /\bon file\b/i, use: "“saved”, “existing”" },
   { name: "SME", pattern: /\bSMEs?\b/, use: "“expert”" },
   { name: "can't", pattern: /\bcan(?:['’]|&apos;|&rsquo;)t\b(?! Meet\b)/i, use: "“cannot” (the CRM's picklist value “RFP Requirement - TSI Can't Meet” keeps its text)" },
-  { name: "contraction", pattern: /\b(?:does|did|is|are|was|were|has|have|had|could|would|should|do|must|need|wo)n(?:['’]|&apos;|&rsquo;)t\b/i, use: "the two words: “does not”, “will not”" },
+  { name: "contraction", pattern: /\b(?:(?:does|did|is|are|was|were|has|have|had|could|would|should|do|must|need|wo)n(?:['’]|&apos;|&rsquo;)t|(?:it|there|what|that|here|who|where|how|let|I|you|we|they)(?:['’]|&apos;|&rsquo;)(?:s|ll|ve|re|d|m))\b/i, use: "the two words: “does not”, “it is”, “you will”, “we have”" },
   { name: "must-have", pattern: /\bmust-have\b/i, use: "“a requirement that can make TSI not eligible”" },
   { name: "rule out", pattern: /\brules? (?:TSI )?out\b/i, use: "“make TSI not eligible”" },
   { name: "print", pattern: /\b(?:Not printed|prints? (?:as|in)|[Hh]ow it prints|As it prints)\b/, use: "“include”, “Not included”" },

@@ -76,7 +76,7 @@ const VERSIONED: Record<string, string> = {
   package_items: "the RFP's files",
   ask_files: "the attached file",
   portal_checklists: "the Triage checks",
-  submission_method: "how it's submitted",
+  submission_method: "how it is submitted",
   rfp_duplicates: "the RFPs it may duplicate",
   intake_offers: "what the intake item offers",
   rfp: "the RFP's stage",
@@ -134,7 +134,7 @@ export const REFUSALS = {
   sme_to_away: (a: { who: string; until: string; area: string; cover: string | null }) => ({
     code: "not_allowed",
     did: `No question was drafted to ${a.who}`,
-    why: `they're away through ${a.until}`,
+    why: `they are away through ${a.until}`,
     next: a.cover ? `${a.cover} covers ${a.area}. Pick ${a.cover} with @ instead.` : `Nobody else covers ${a.area}. Ask again once ${a.who} is back.`,
   }),
   sme_to_gone: (a: { who: string; area: string | null; cover: string | null }) => ({
@@ -246,7 +246,7 @@ export const REFUSALS = {
   job_turned_off: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this cannot sign in any more", next: "Someone who can should start it again." }),
   job_no_account: () => ({ code: "not_allowed", did: "Nothing more was done", why: "the person who started this has no account", next: "Someone who can sign in should start it again." }),
 
-  signed_out: () => ({ code: "not_allowed", did: "Signet cannot answer", why: "you're signed out", next: "Sign in again to use Ask." }),
+  signed_out: () => ({ code: "not_allowed", did: "Signet cannot answer", why: "you are signed out", next: "Sign in again to use Ask." }),
   conversation_missing: () => ({ code: "not_allowed", did: "That conversation cannot be opened", why: "it is not one of yours, or its link is wrong", next: "What you ask next starts a new one." }),
   conversation_running: () => ({ code: "invalid_input", did: "That conversation was not deleted", why: "Signet is still working in it", next: "Delete it once that finishes." }),
   conversation_card_waiting: () => ({ code: "invalid_input", did: "That conversation was not deleted", why: "its card on Needs you is still waiting", next: "Decide it first." }),
@@ -272,7 +272,7 @@ export const REFUSALS = {
 
   // Slice C (Package, Submission, Decision): an act that would change nothing, and a background step's state.
   act_no_change: (a: { what: string }) => ({ code: "invalid_input", did: "Nothing was changed", why: `${a.what.replace(/^./, (c) => c.toLowerCase())} already reads that way`, next: "Say what should be different." }),
-  step_running: (a: { step: string }) => ({ code: "invalid_input", did: "Nothing was started", why: `${a.step.replace(/^The /, "the ")} is already running`, next: "Its result shows on the RFP when it's back." }),
+  step_running: (a: { step: string }) => ({ code: "invalid_input", did: "Nothing was started", why: `${a.step.replace(/^The /, "the ")} is already running`, next: "Its result shows on the RFP when it is back." }),
   step_not_stopped: () => ({ code: "invalid_input", did: "Nothing was changed", why: "no step is stopped on this RFP's status line", next: "The status line shows what is running now." }),
 
   // Ask's tables kept on Insights (D-191)
@@ -311,7 +311,7 @@ export const REFUSALS = {
   conversation_one_rfp: () => ({ code: "invalid_input", machine: "Only a conversation about one RFP is filed under it." }),
   page_path: () => ({ code: "invalid_input", machine: "Name a page in the app by its path, such as /rfps/…/plan." }),
   page_unread: (a: { path: string }) => ({ code: "invalid_input", machine: `Signet cannot read ${a.path} yet.` }),
-  page_missing: (a: { path: string }) => ({ code: "invalid_input", machine: `There's no such page: ${a.path}.` }),
+  page_missing: (a: { path: string }) => ({ code: "invalid_input", machine: `There is no such page: ${a.path}.` }),
   // A pinned record that's forged, missing or not the person's to see reads the same.
   item_unread: () => ({ code: "invalid_input", machine: "Not found or not yours to see." }),
   // D-191: only a table Ask drew, from the person's own turn, is added; the client names the call, never the question.

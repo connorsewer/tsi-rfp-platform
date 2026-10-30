@@ -52,7 +52,7 @@ export function SectionHandOff({ rfpId, section, canWrite }: { rfpId: string; se
         section.drafted > 0 &&
         // A section with an answer still to draft isn't ready to hand off: say what's left instead.
         (undrafted > 0 ? (
-          <span className="text-tertiary">{undrafted === 1 ? "1 answer" : `${undrafted} answers`} to draft before it&rsquo;s ready</span>
+          <span className="text-tertiary">{undrafted === 1 ? "1 answer" : `${undrafted} answers`} to draft before it is ready</span>
         ) : (
           <Button variant="outline" size="sm" onClick={mark}>
             Mark {short} ready

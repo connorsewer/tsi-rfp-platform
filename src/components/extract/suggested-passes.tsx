@@ -99,7 +99,7 @@ function SuggestedPasses({
         });
       }}
     >
-      <p className="text-meta text-pretty text-muted-foreground">Check the ones you&rsquo;ve read. Each is recorded as its own pass under your name, with the rationale below.</p>
+      <p className="text-meta text-pretty text-muted-foreground">Check the ones you have read. Each is recorded as its own pass under your name, with the rationale below.</p>
       <div className="flex items-center gap-3 text-table">
         <button type="button" className={LINK_ALONE} onClick={() => setChecked(new Set(passes.map((g) => g.gate.gate_id)))}>
           Check all {passes.length}

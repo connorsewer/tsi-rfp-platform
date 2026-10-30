@@ -179,7 +179,7 @@ export function handoffCard(row: HandoffSubject, now: Date = new Date()): Handof
     ? `${row.owner_name} owns it${row.lead_name ? `, with ${row.lead_name} as RFP lead` : ", and no RFP lead is assigned"}.`
     : `No owner is assigned${row.lead_name ? `, though ${row.lead_name} is the RFP lead` : " and no RFP lead is assigned"}. Assign one from the RFP header or the RFPs list.`;
   const next = isClosed(row.lifecycle_state)
-    ? "It's closed. Nothing is left to do."
+    ? "It is closed. Nothing is left to do."
     : isAwaiting(row.lifecycle_state) && !row.next_action
     ? "Nothing is left to do on it but record the outcome."
     : row.next_action

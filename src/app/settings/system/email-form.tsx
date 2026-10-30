@@ -87,7 +87,7 @@ export function EmailForm({
                   confirm.ask({
                     title: `Make ${nameOf(id)} the owner of email?`,
                     change: { from: nameOf(ownerId), to: nameOf(id) },
-                    body: `${nameOf(id)} can then turn email on or off and send a test. ${ownerId ? `${nameOf(ownerId)} no longer can, unless they're a super admin.` : ""}`.trim(),
+                    body: `${nameOf(id)} can then turn email on or off and send a test. ${ownerId ? `${nameOf(ownerId)} no longer can, unless they are a super admin.` : ""}`.trim(),
                     confirm: "Change owner",
                   }),
               )

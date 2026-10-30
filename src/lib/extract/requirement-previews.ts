@@ -202,7 +202,7 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   if (why) return nope(`${named(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`);
   if (d.gate) return nope(`${named(next)} has a gate. Record it as not a gate first, then join.`);
   const text = `${r.requirement_text.trimEnd()} ${next.requirement_text.trim()}`;
-  if (text.length > 8000) return nope("Together they're too long for one question.");
+  if (text.length > 8000) return nope("Together they are too long for one question.");
   return {
     says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
     shows: { into: named(r), joined: named(next), text },
@@ -412,7 +412,7 @@ export function coveragePreview(db: Db, i: { rfp_id: string }): Preview {
     .all();
   if (!questions.length) return nope("There are no questions to read the library against yet.");
   const job = latestStepJob(db, i.rfp_id, "coverage");
-  if (isJobLive(job)) return nope("The library is being read against the questions now. Its read shows on Requirements when it's back.");
+  if (isJobLive(job)) return nope("The library is being read against the questions now. Its read shows on Requirements when it is back.");
   const last = latestCoverage(db, i.rfp_id);
   return {
     says: `${last ? "Read the library again" : "Read the library"} against the RFP's ${count(questions.length, "question")}`,
@@ -505,7 +505,7 @@ export function headingPrintPreview(db: Db, i: { rfp_id: string; requirement_id:
   if (r.kind !== "heading") return nope("Only a heading has a place in the proposal. Mark the row a heading first.");
   const after = i.print || null;
   if (after !== null && !isHeadingPrint(after)) return nope(`Choose where it goes: ${HEADING_PRINT.map((p) => PRINT_WORDS[p]).join(", ")}.`);
-  if (after === r.heading_print) return nope(after ? `Nothing changed: it's already ${PRINT_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set where it goes.");
+  if (after === r.heading_print) return nope(after ? `Nothing changed: it is already ${PRINT_WORDS[after].toLowerCase()}.` : "Nothing changed: nobody had set where it goes.");
   return {
     says: after ? (after === "hidden" ? `Leave ${named(r)} out of the proposal` : `Put ${named(r)} ${PRINT_WORDS[after].toLowerCase()}`) : `Give ${named(r)} back its suggested place in the proposal`,
     shows: { requirement: named(r), before: r.heading_print ? PRINT_WORDS[r.heading_print] : null, after: after ? PRINT_WORDS[after] : null },

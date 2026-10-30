@@ -67,7 +67,7 @@ export function drawPreview(db: Db, i: { rfp_id: string }): Preview {
   if (!rfp) return nope("That RFP cannot be found.");
   if (!(PLANNABLE_STATES as readonly string[]).includes(rfp.state)) return nope(`Only an RFP being pursued gets a plan. This one is at ${quoted(label(rfp.state))}.`);
   const job = latestStepJob(db, i.rfp_id, "plan");
-  if (isJobLive(job)) return nope("The plan is already being drafted. It shows on Plan & assign when it's back.");
+  if (isJobLive(job)) return nope("The plan is already being drafted. It shows on Plan & assign when it is back.");
   const taskIds = db.select({ id: tasks.task_id }).from(tasks).where(eq(tasks.rfp_id, i.rfp_id)).all().map((t) => t.id).sort();
   const milestoneIds = db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, i.rfp_id)).all().map((m) => m.id).sort();
   const has = taskIds.length + milestoneIds.length > 0;
@@ -317,7 +317,7 @@ export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
   if (!t.milestones.length)
     return nope(t.planRunning ? "The plan is being drafted. You confirm the tier and the plan together when it is back." : "The plan is not drafted yet. Draft it on Plan & assign, then confirm.");
   if (!t.suggested) return nope("Run the tier recommendation before assigning a tier.");
-  if (t.planRunning) return nope(`The plan is being redrawn for the ${label(t.tier ?? t.suggested).toLowerCase()} tier. Confirm it on Plan & assign when it's back.`);
+  if (t.planRunning) return nope(`The plan is being redrawn for the ${label(t.tier ?? t.suggested).toLowerCase()} tier. Confirm it on Plan & assign when it is back.`);
   return {
     says: `Confirm the tier and plan for ${rfp.rfp_name}, under your name`,
     shows: { rfp: rfp.rfp_name, suggested: t.suggested, planned_for: t.planned, milestones: t.milestones.length, tasks: t.tasks.length, kickoff_recorded: !!t.kickoff },

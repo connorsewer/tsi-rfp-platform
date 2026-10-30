@@ -168,7 +168,7 @@ describe("erasePerson", () => {
     expect(named).toEqual([]);
 
     expect(actorName(former)).toBe("Former colleague");
-    expect(erasePerson(db, { person_id: maya.person_id, actor_id: "nikki.parker", confirm: placeholder }, NOW)).toMatchObject({ ok: false, message: "They're already erased." });
+    expect(erasePerson(db, { person_id: maya.person_id, actor_id: "nikki.parker", confirm: placeholder }, NOW)).toMatchObject({ ok: false, message: "They are already erased." });
 
     // The rows it rewrote keep their stored hashes, the tombstone lists them, and the chain holds.
     const stored = new Map(db.select().from(S.workflow_events).all().map((e) => [e.sequence, e.hash]));
@@ -186,7 +186,7 @@ describe("erasePerson", () => {
     const { db, nikki, maya } = seed();
     expect(erasePerson(db, { person_id: maya.person_id, actor_id: "nikki.parker", confirm: "Maya" }, NOW)).toMatchObject({ ok: false, message: "Type Maya Chen exactly as it shows to confirm." });
     expect(erasePerson(db, { person_id: nikki.person_id, actor_id: "nikki.parker", confirm: "Nikki Parker" }, NOW)).toMatchObject({ ok: false, message: "You cannot erase yourself. Ask another super admin." });
-    expect(eraseBlockers(db, nikki.person_id, NOW).map((b) => b.text)).toEqual(["They're the only super admin who can sign in. Make someone else a super admin first."]);
+    expect(eraseBlockers(db, nikki.person_id, NOW).map((b) => b.text)).toEqual(["They are the only super admin who can sign in. Make someone else a super admin first."]);
   });
 
   it("refuses while they own open work, and names each piece with where to hand it over", () => {

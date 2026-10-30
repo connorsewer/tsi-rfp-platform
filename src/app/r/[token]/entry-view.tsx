@@ -599,7 +599,7 @@ function ExpertQuestion({
       {!done && (
         // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
         <ReplyBar
-          line={p.question.gate ? "Can TSI meet this? Choose one, then say why if it's a no." : "Answer in your own words; a sentence or two is plenty."}
+          line={p.question.gate ? "Can TSI meet this? Choose one, then say why if it is a no." : "Answer in your own words; a sentence or two is plenty."}
           act="Answer"
           title={`Your reply to ${firstName(requester)}`}
         >

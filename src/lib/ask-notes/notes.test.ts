@@ -163,7 +163,7 @@ describe("what a turn reads after the manual", () => {
   it("fences the notes as people's words, the team's first, and says the manual wins", () => {
     const text = notesText({ mine: [{ note_id: "a", scope: "mine", text: "Lead with the deadline." }], team: [{ note_id: "b", scope: "team", text: "Say exhibits." }] });
     expect(text).toMatch(/^\n\n# Notes for Ask\n/);
-    expect(text).toContain("Where one differs from anything above, what's above wins.");
+    expect(text).toContain("Where one differs from anything above, what is above wins.");
     expect(text.indexOf("- Say exhibits.")).toBeLessThan(text.indexOf("- Lead with the deadline."));
     expect(text).toContain("For everyone:\n- Say exhibits.");
     expect(text).toContain("Only for the person you answer for:\n- Lead with the deadline.");

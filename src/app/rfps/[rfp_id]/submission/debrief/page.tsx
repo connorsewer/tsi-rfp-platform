@@ -161,7 +161,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
               <EmptyState
                 icon={Trophy}
                 className="py-0"
-                title="No outcome yet. It's recorded here once the receipt is in."
+                title="No outcome yet. It is recorded here once the receipt is in."
                 action={
                   // S-18: one next step, the header's. Past the deadline it is "Did this go out?" on Submit; before it, a receipt
                   // needs an authorization first, so the link names the step that is open now.

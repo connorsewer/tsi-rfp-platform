@@ -204,7 +204,7 @@ export function eraseBlockers(db: Db, person_id: string, now: Date = new Date())
   const ids = actor ? [person_id, actor] : [person_id];
   const out: EraseBlocker[] = [];
 
-  if (lastSuperAdmin(db, person_id)) out.push({ text: "They're the only super admin who can sign in. Make someone else a super admin first.", href: null });
+  if (lastSuperAdmin(db, person_id)) out.push({ text: "They are the only super admin who can sign in. Make someone else a super admin first.", href: null });
 
   const rfps = db
     .select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name, lead: rfp_opportunities.rfp_lead_id, owner: rfp_opportunities.opportunity_owner_id, writers: rfp_opportunities.proposal_writer_ids })
@@ -307,7 +307,7 @@ export function erasePerson(
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
   if (!p) return { ok: false, message: "That person is not in the roster." };
-  if (isErased(p)) return { ok: false, message: "They're already erased." };
+  if (isErased(p)) return { ok: false, message: "They are already erased." };
   if (input.confirm.trim().toLowerCase() !== p.name.trim().toLowerCase()) return { ok: false, message: `Type ${p.name} exactly as it shows to confirm.` };
   const account = db.select().from(accounts).where(eq(accounts.person_id, p.person_id)).get() ?? null;
   if (account?.actor_id === input.actor_id) return { ok: false, message: "You cannot erase yourself. Ask another super admin." };

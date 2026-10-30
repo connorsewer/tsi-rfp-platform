@@ -117,7 +117,7 @@ describe("Files and checks", () => {
     files(db, rfp_id);
     expect(await preview(db, "package_inventory", { rfp_id })).toMatchObject({ says: "Read the RFP's 1 file and type each one" });
     db.insert(S.jobs).values({ kind: "inventory", rfp_id, correlation_id: "c", status: "running", heartbeat_at: new Date().toISOString() }).run();
-    expect(await preview(db, "package_inventory", { rfp_id })).toMatchObject({ ok: false, message: "Nothing was started: the inventory is already running. Its result shows on the RFP when it's back." });
+    expect(await preview(db, "package_inventory", { rfp_id })).toMatchObject({ ok: false, message: "Nothing was started: the inventory is already running. Its result shows on the RFP when it is back." });
   });
 
   it("refuses an addendum that is not in the files", async () => {

@@ -140,7 +140,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   <p className={changes.since_inventory.length > 0 ? "text-muted-foreground" : undefined}>
                     {actorName(attestedBy.by, roster)} attested the package on {formatDateTime(attestedBy.at)}, before{" "}
                     {changes.since_attestation.length === 1 ? "one file" : `${changes.since_attestation.length} files`} arrived
-                    {changes.since_inventory.length > 0 ? "" : `: ${fileList(changes.since_attestation)}`}. Confirm the Triage checks again once you&rsquo;ve checked{" "}
+                    {changes.since_inventory.length > 0 ? "" : `: ${fileList(changes.since_attestation)}`}. Confirm the Triage checks again once you have checked{" "}
                     {changes.since_attestation.length === 1 ? "it" : "them"}.
                   </p>
                 )}

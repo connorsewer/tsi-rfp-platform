@@ -32,7 +32,7 @@ describe("Ask's suggestions on Today, in ShellState", () => {
     // Two RFPs want an owner and one an attestation: the ghost asks about the first owner, so no chip does, and the always-human act has none.
     const acts = openActs(db, NIKKI.actorId);
     expect(nextMove(acts, null, rfpNames(db, acts, NIKKI.actorId))).toBe("Who could own Denver Health?");
-    expect(shellState(db, "/today", NIKKI.actorId, undefined, NIKKI).askMoves).toEqual(["What needs me today?", "Which RFPs are due next?", "What's waiting on my review?"]);
+    expect(shellState(db, "/today", NIKKI.actorId, undefined, NIKKI).askMoves).toEqual(["What needs me today?", "Which RFPs are due next?", "What is waiting on my review?"]);
   });
 
   it("names the acts it is handed, so Today's list isn't worked out twice, and never someone else's practice RFP", () => {

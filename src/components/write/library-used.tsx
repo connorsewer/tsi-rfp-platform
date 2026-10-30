@@ -47,7 +47,7 @@ function defaultNote(items: LibraryUsedRow[]): string {
   if (!labels.length) return "";
   const shown = labels.length > 6 ? [...labels.slice(0, 5), `${labels.length - 5} more`] : labels;
   const list = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`;
-  return `Cited in ${list} of this RFP. Confirm it's still accurate, or edit it.`;
+  return `Cited in ${list} of this RFP. Confirm it is still accurate, or edit it.`;
 }
 
 function CopyLink({ path }: { path: string }) {
@@ -157,7 +157,7 @@ function SendSheet({
         {links ? (
           <>
             <div className="flex flex-col gap-2 px-4 text-table">
-              <p>Copy each link and send it yourself. They&rsquo;re shown once.</p>
+              <p>Copy each link and send it yourself. They are shown once.</p>
               <ul className="flex flex-col gap-1.5">
                 {packets?.map((l) => (
                   <li key={l.path} className="flex items-center gap-2">
@@ -255,7 +255,7 @@ function SendSheet({
               </label>
               <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
                 What should they check?
-                <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it's still accurate and who owns it." />
+                <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it is still accurate and who owns it." />
               </label>
               <RecordsAs actorName="Nikki Parker" className={HELP} note={<>. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</>} />
               {error && (

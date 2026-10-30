@@ -304,7 +304,7 @@ const STATUS_WORDS: Record<string, string> = {
 };
 
 /** The cover's line when the team's comments travel (word-extras.ts knows it as the app's own words). */
-export const COMMENTS_LINE = "Comments from the team are on the words they're about; reply, add or resolve them in Word and they come back when the file is uploaded to the RFP.";
+export const COMMENTS_LINE = "Comments from the team are on the words they are about; reply, add or resolve them in Word and they come back when the file is uploaded to the RFP.";
 
 const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 const day = () => new Date().toISOString().slice(0, 10);

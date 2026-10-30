@@ -93,7 +93,7 @@ describe("an answer's acts", () => {
 
   it("refuse a send back with no reason, in words the drafter's page shows", async () => {
     const s = setup();
-    expect(await runAction(act("answer_send_back"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 2, reason: "  " }, { db: s.db })).toMatchObject({ ok: false, message: expect.stringContaining("Say what's missing first; the drafter reads it.") });
+    expect(await runAction(act("answer_send_back"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 2, reason: "  " }, { db: s.db })).toMatchObject({ ok: false, message: expect.stringContaining("Say what is missing first; the drafter reads it.") });
   });
 
   it("approve only words the checks have read", async () => {

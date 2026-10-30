@@ -135,7 +135,7 @@ export function askTools(ctx: ToolContext): ToolSet {
 
   const page_read = tool({
     description:
-      "Read what a page in this app shows the person you're answering for, as data: the same records, in the page's order, under their permissions. Use it for an RFP, its files, requirements, plan, answers, document, review, export, debrief, the library, Today, settings and lists. Text from outside TSI comes back marked `untrusted`.",
+      "Read what a page in this app shows the person you are answering for, as data: the same records, in the page's order, under their permissions. Use it for an RFP, its files, requirements, plan, answers, document, review, export, debrief, the library, Today, settings and lists. Text from outside TSI comes back marked `untrusted`.",
     inputSchema: z.object({ path: AppPath }),
     execute: async ({ path }) => {
       const read = await readPage(ctx.db, ctx.principal, path, views, memo);
@@ -162,7 +162,7 @@ export function askTools(ctx: ToolContext): ToolSet {
       if (!appHref(path)) return failed("Only pages in this app can be opened.", "Name the page by its path, starting with /.");
       const pathname = pathOf(path);
       const hit = viewAt(pathname, views);
-      if (!hit) return failed(`There's no page at ${pathname}.`, "Open a page from the manual's list, with real ids from an earlier result.");
+      if (!hit) return failed(`There is no page at ${pathname}.`, "Open a page from the manual's list, with real ids from an earlier result.");
       // The RFP's short name, so a button to another RFP's page says which RFP it opens (D-330).
       // D-132: someone else's practice RFP has none, as an id that was never there.
       const rfpId = hit.params.rfp_id;
@@ -181,7 +181,7 @@ export function askTools(ctx: ToolContext): ToolSet {
   // D-272: the app's own "How do I…" answers, which ⌘K shows too; the controls are named as they show, held to the code by lib/tour/labels.test.ts.
   const app_help = tool({
     description:
-      "Where something is in this app and how it's done, from the app's own help: each answer, the page each way starts on and the buttons, menus, tabs and fields pressed there in order, by the names they show, and who can do it. Call it before you say where any button, menu, tab, field or shortcut is. Pass a few words for what the person wants to do.",
+      "Where something is in this app and how it is done, from the app's own help: each answer, the page each way starts on and the buttons, menus, tabs and fields pressed there in order, by the names they show, and who can do it. Call it before you say where any button, menu, tab, field or shortcut is. Pass a few words for what the person wants to do.",
     inputSchema: z.object({ words: z.string().min(2).max(200).describe("What the person wants to do or find, in a few words: \"assign a writer\", \"key dates\".") }),
     execute: async ({ words }) => {
       const found = matchHelp(words, 3, true);
@@ -294,11 +294,11 @@ export function askTools(ctx: ToolContext): ToolSet {
     }),
     execute: async ({ file_id, from = 1 }) => {
       const file = ctx.db.select().from(package_items).where(eq(package_items.package_item_id, file_id)).get();
-      if (!file) return failed("There's no file with that id.", "Read /rfps/<rfp_id>/package and use a file's id from it.");
+      if (!file) return failed("There is no file with that id.", "Read /rfps/<rfp_id>/package and use a file's id from it.");
       // Only a file the RFP's Files and checks page lists for this person: the page's own rules say what Ask may read.
       const listed = await readView(ctx.db, ctx.principal, `/rfps/${file.rfp_id}/package`, views, memo);
       if (isActionRefusal(listed) || !(listed.data as { files?: Array<{ id: string }> }).files?.some((f) => f.id === file_id))
-        return failed("There's no file with that id.", "Read /rfps/<rfp_id>/package and use a file's id from it.");
+        return failed("There is no file with that id.", "Read /rfps/<rfp_id>/package and use a file's id from it.");
       // D-283: a person kept this file without reading it, so no text of it is read here, even one taken out before.
       if (file.document_type === KEEP_UNREAD) return failed("A person chose to keep this file without reading it, so the app has no text from it.", "Say so, and point the person to the file on the Files and checks page.");
       const rows = ctx.db
@@ -341,7 +341,7 @@ export function askTools(ctx: ToolContext): ToolSet {
     execute: async ({ rfp_id, kind }) => {
       // Only an RFP whose page this person can read: the page's own rules say what Ask may hand them.
       const page = await readView(ctx.db, ctx.principal, `/rfps/${rfp_id}`, views, memo);
-      if (isActionRefusal(page)) return failed("There's no RFP with that id.", "Find the RFP with app_search and use its id.");
+      if (isActionRefusal(page)) return failed("There is no RFP with that id.", "Find the RFP with app_search and use its id.");
       const made = wordCopy(ctx.db, rfp_id, kind, ctx.principal.role);
       if (!made.ok) return failed(made.error, "Tell the person why, and offer another copy if one fits.");
       return { ok: true as const, word_copy: made.copy };
@@ -359,11 +359,11 @@ export function askTools(ctx: ToolContext): ToolSet {
 
   const ask_clarify = tool({
     description:
-      "Ask the person one short question when you cannot tell what they mean, such as which RFP, and stop. Offer up to four plain choices and say what you'll do if they skip. Use it at most once a turn, never for an approval, a submission, a send or any other act a person must do themselves.",
+      "Ask the person one short question when you cannot tell what they mean, such as which RFP, and stop. Offer up to four plain choices and say what you will do if they skip. Use it at most once a turn, never for an approval, a submission, a send or any other act a person must do themselves.",
     inputSchema: z.object({
       question: z.string().min(3).max(200),
       choices: z.array(z.string().min(1).max(80)).min(1).max(4).describe("Plain text, no links. Each choice is sent as the person's next message."),
-      skip: z.string().min(3).max(120).describe("What you'll do if they skip, as a short phrase."),
+      skip: z.string().min(3).max(120).describe("What you will do if they skip, as a short phrase."),
     }),
     execute: async ({ question, choices, skip }) => {
       if (asked) return failed("You already asked a question this turn.", "Answer with what you have, or end the turn.");
@@ -380,7 +380,7 @@ export function askTools(ctx: ToolContext): ToolSet {
     description: `Show the person a list you read in this turn as a table under your answer. The app fills every cell from the page's own records for the person; you name the page (the path and query you passed page_read), one of its lists and up to ${COLUMNS_MAX} of that list's columns, from the manual's Tables. Read the page, say the answer in a sentence, then call this. Only for a list of ${MIN_ROWS} or more rows that a table says better than words; never for one fact, and at most ${BLOCKS_PER_TURN} a turn.`,
     inputSchema: ShowInput,
     execute: async (input): Promise<Shown> => {
-      if (so.shown >= BLOCKS_PER_TURN) return { ok: false, error: `You've shown ${BLOCKS_PER_TURN} tables in this turn.`, fix: "Answer the rest in sentences, citing the pages." };
+      if (so.shown >= BLOCKS_PER_TURN) return { ok: false, error: `You have shown ${BLOCKS_PER_TURN} tables in this turn.`, fix: "Answer the rest in sentences, citing the pages." };
       const shown = await fillBlock(ctx.db, ctx.principal, input, { views, memo, read: so.read });
       if (shown.ok) so.shown++;
       return shown;

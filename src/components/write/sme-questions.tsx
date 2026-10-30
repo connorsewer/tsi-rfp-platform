@@ -1175,10 +1175,10 @@ export function SmeQuestions({
                             </Button>
                             {open.link.on && (
                               <p className="mt-1 text-meta text-muted-foreground">
-                                It&rsquo;s on {firstName(open.person.name)}
+                                It is on {firstName(open.person.name)}
                                 &rsquo;s expert link. A new link replaces
                                 the one they have, which stops working for every RFP, so
-                                you&rsquo;d send them the new one.
+                                you would send them the new one.
                               </p>
                             )}
                           </div>
