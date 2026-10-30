@@ -16,7 +16,7 @@ import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
  * D-176. A routed intake item, for the person it went to: everything the team knows about it,
  * the files, and one question. No account; the link is the credential and closes once answered.
  */
-export function IntakeRouteView({ db, token, request, state }: { db: Db; token: string; request: ReviewRequestRow; state: "open" | "completed" | "revoked" | "expired" }) {
+export function IntakeRouteView({ db, token, request, state, locked = false }: { db: Db; token: string; request: ReviewRequestRow; state: "open" | "completed" | "revoked" | "expired"; locked?: boolean }) {
   const requester = actorName(request.requested_by);
   const from = firstName(requester);
   if (state === "revoked") {
@@ -134,7 +134,7 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
         </Card>
       )}
 
-      {!done && <RouteAnswerForm firstName={firstName(person)} record={recordRouteAnswerAction.bind(null, token)} />}
+      {!done && !locked && <RouteAnswerForm firstName={firstName(person)} record={recordRouteAnswerAction.bind(null, token)} />}
     </Frame>
   );
 }

@@ -30,6 +30,8 @@ export interface DocumentAnswersProps {
   file: boolean;
   closed: { by: string; on: string } | null;
   finished: boolean;
+  /** D-341: this browser may not answer here (a Signet person on someone else's link, or the page read inside Signet). */
+  locked?: boolean;
 }
 
 const first = (name: string) => name.split(" ")[0];
@@ -59,7 +61,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
   const [finishError, setFinishError] = useState<string | null>(null);
   const [pendingFinish, startFinish] = useTransition();
 
-  const readOnly = !!p.closed;
+  const readOnly = !!p.closed || !!p.locked;
   const gates = new Set(items.filter((i) => i.kind === "gate").map((i) => i.sme_question_id));
   // A gate is done with a verdict ("can't" with its line on why); a question with words.
   const done = (id: string) => {

@@ -17,7 +17,8 @@ import { ROLE_LABEL, accountsByPerson } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
 import { shownMe } from "@/lib/shell/me";
 import { addPersonFile, createSubjectArea, newExpertPageAction, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft, stopExpertPageAction } from "./actions";
-import { pageSummary } from "@/lib/review/expert-page";
+import { expertLinkRows, pageSummary } from "@/lib/review/expert-page";
+import { ExpertLinksCard } from "@/components/people/expert-links-card";
 import { erasePersonAction } from "./account-actions";
 import { filesByPerson } from "@/lib/people/files";
 import { areaEntries } from "@/lib/library/owner";
@@ -88,6 +89,9 @@ export default async function PeoplePage() {
   // Two gaps, counted apart so neither clashes with the area count: areas short of a person, and topics with no area at all.
   const uncovered = areas.filter((a) => !a.owner || !a.backup).length;
   const lines = LINE_OF_BUSINESS.filter((l) => l !== "TSI_CANADA");
+  // D-341: writers and super admins see every expert's link, and act on it, in one place.
+  const expertLinks = canAway ? expertLinkRows(db) : [];
+  const needLinks = expertLinks.filter((r) => r.needs_link).length;
 
   if (people.length === 0) {
     return (
@@ -111,6 +115,14 @@ export default async function PeoplePage() {
           <>
             {count(areas.length, "subject area")} · {count(current.length, "person", "people")}
             {away > 0 && ` · ${away} away`}
+            {needLinks > 0 && (
+              <>
+                {" · "}
+                <TextLink href="#expert-links-h">
+                  Expert links, {needLinks} {needLinks === 1 ? "needs" : "need"} a new link
+                </TextLink>
+              </>
+            )}
             {uncovered > 0 && (
               <>
                 {" · "}
@@ -273,7 +285,7 @@ export default async function PeoplePage() {
                     <span className="flex min-w-0 items-center gap-2">
                       <Avatar name={p.name} size="sm" />
                       {edits ? (
-                        <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs, files: files.get(p.person_id) }} save={savePerson} setLeft={setPersonLeft} addFile={addPersonFile} erase={erasePersonAction} expertLink={{ link: pageSummary(db, p.person_id), make: newExpertPageAction, stop: stopExpertPageAction }} />
+                        <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs, files: files.get(p.person_id) }} save={savePerson} setLeft={setPersonLeft} addFile={addPersonFile} erase={erasePersonAction} expertLink={pageSummary(db, p.person_id)} />
                       ) : (
                         <span className="truncate" title={p.name}>{p.name}</span>
                       )}
@@ -317,6 +329,8 @@ export default async function PeoplePage() {
           </TableBody>
         </Table>
       </Card>
+
+      {expertLinks.length > 0 && <ExpertLinksCard rows={expertLinks} make={newExpertPageAction} stop={stopExpertPageAction} />}
     </PageFrame>
   );
 }

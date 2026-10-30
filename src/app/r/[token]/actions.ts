@@ -10,6 +10,7 @@ import { replyOnLink } from "@/lib/comments/link";
 import { eq } from "drizzle-orm";
 import { expert_documents } from "@/lib/domain/schema";
 import { finishDocument, saveDocumentAnswer } from "@/lib/review/expert-document-view";
+import { linkLocked } from "@/lib/review/link-guard";
 
 /** D-271: the only verdicts a link may carry; anything else is no verdict. */
 const verdictOf = (v: unknown) => (v === "meets" || v === "cannot" ? v : null);
@@ -19,11 +20,19 @@ export interface RecordReviewResult {
   message: string;
 }
 
+/** D-341: a browser signed in as someone other than the person the link names records nothing through it. */
+async function refused(token: string): Promise<RecordReviewResult | null> {
+  const locked = await linkLocked(getDb(), token);
+  return locked ? { ok: false, message: locked.text } : null;
+}
+
 /** The actor is the reviewer named on the request, never whoever holds the link (D-018). */
 export async function recordReviewAction(
   token: string,
   input: { action: string; reason?: string; conditions?: string; edited_text?: string; requested_domain?: string },
 ): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
   const db = getDb();
   const result = recordReview(db, { token, ...input });
   if (!result.ok) return { ok: false, message: result.message };
@@ -39,6 +48,8 @@ export async function recordReviewAction(
 
 /** The expert's answer to a drafted question, recorded as the reviewer named on the link. */
 export async function recordExpertAnswerAction(token: string, answer: string, verdict?: unknown): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
   const result = recordExpertAnswer(getDb(), { token, answer_text: answer, verdict: verdictOf(verdict) });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/r/${token}`);
@@ -50,6 +61,8 @@ export async function recordExpertAnswerAction(token: string, answer: string, ve
 
 /** D-176. A routed person's answer: pursue, pass, or someone else, recorded under their name. */
 export async function recordRouteAnswerAction(token: string, answer: string, note: string): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
   const result = recordRouteAnswer(getDb(), { token, answer, note });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/r/${token}`);
@@ -59,6 +72,8 @@ export async function recordRouteAnswerAction(token: string, answer: string, not
 
 /** D-204. The reviewer's reply on a comment, recorded under the name on the link; the link scopes which threads. */
 export async function replyOnLinkAction(token: string, thread_id: unknown, body: unknown): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
   if (typeof thread_id !== "string" || typeof body !== "string") return { ok: false, message: "Write the reply first." };
   const db = getDb();
   const result = replyOnLink(db, { token, thread_id, body });
@@ -71,6 +86,8 @@ export async function replyOnLinkAction(token: string, thread_id: unknown, body:
 
 /** D-270. One answer on a document sent whole, saved as the person the link names; a later save replaces it until the review closes. */
 export async function saveDocumentAnswerAction(token: string, expert_document_id: unknown, sme_question_id: unknown, answer: unknown, verdict?: unknown): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
   if (typeof expert_document_id !== "string" || typeof sme_question_id !== "string" || typeof answer !== "string") return { ok: false, message: "Write your answer first." };
   const db = getDb();
   const result = saveDocumentAnswer(db, { token, expert_document_id, sme_question_id, answer, verdict: verdictOf(verdict) });
@@ -82,6 +99,8 @@ export async function saveDocumentAnswerAction(token: string, expert_document_id
 
 /** D-270. "I'm done, tell <sender>": recorded as the person the link names. */
 export async function finishDocumentAction(token: string, expert_document_id: unknown, note: unknown): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
   if (typeof expert_document_id !== "string") return { ok: false, message: "That document is not on this link." };
   const result = finishDocument(getDb(), { token, expert_document_id, note: typeof note === "string" ? note : null });
   if (!result.ok) return result;

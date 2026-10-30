@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { formatDeadline } from "@/components/rfp/dates";
 import { getDb, type Db } from "@/lib/domain/db";
 import { resolveReviewLink } from "@/lib/review/review-links";
 import { reviewPacketFor } from "@/lib/review/review-packet";
 import { RECHECK_ASK, packetEntries, packetEntryPath, type PacketEntry } from "@/lib/library/recheck-packets";
-import { Frame, Notice } from "./frame";
+import { Frame, LockedBanner, Notice } from "./frame";
+import { linkLocked } from "@/lib/review/link-guard";
 import { Card } from "@/components/tsi/card";
 import { ReviewEntry } from "./entry-view";
 import { ExpertLinkPage, ExpertPageLink } from "./expert-link-view";
@@ -29,16 +31,33 @@ export default async function ReviewLinkPage({ params, searchParams }: PageProps
   const { token } = await params;
   const { entry, doc } = await searchParams;
   const db = getDb();
+  // D-341: a browser signed in to Signet as someone else sees the page without its answer boxes.
+  const locked = await linkLocked(db, token);
+  const banner = locked && (
+    <LockedBanner text={locked.text}>
+      {deskByToken(db, token) || pageByToken(db, token) ? (
+        <a href={`/people/${locked.person_id}/expert-page`} className={cn(LINK_ALONE, "text-table")}>
+          See their page in Signet
+        </a>
+      ) : null}
+    </LockedBanner>
+  );
+  const withBanner = (view: ReactNode) => (
+    <>
+      {banner}
+      {view}
+    </>
+  );
   const link = resolveReviewLink(db, token);
-  if (link.state !== "unknown") return <ReviewEntry db={db} token={token} link={link} />;
+  if (link.state !== "unknown") return withBanner(<ReviewEntry db={db} token={token} link={link} locked={locked?.text} />);
 
   // D-212: an expert's one link for an RFP lists everything routed to them on it.
   const desk = deskByToken(db, token);
-  if (desk) return <ExpertLinkPage db={db} desk={desk} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} />;
+  if (desk) return withBanner(<ExpertLinkPage db={db} desk={desk} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} locked={locked?.text} />);
 
   // D-273: an expert's one link across RFPs lists everything routed to them, RFP by RFP.
   const page = pageByToken(db, token);
-  if (page) return <ExpertPageLink db={db} page={page} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} />;
+  if (page) return withBanner(<ExpertPageLink db={db} page={page} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} locked={locked?.text} />);
 
   const entries = packetEntries(db, token);
   if (!entries.length) {
@@ -50,8 +69,8 @@ export default async function ReviewLinkPage({ params, searchParams }: PageProps
   }
   const index = typeof entry === "string" && /^\d{1,3}$/.test(entry) ? Number(entry) : null;
   const picked = index === null ? undefined : entries.find((e) => e.index === index);
-  if (picked && picked.link.state !== "unknown") return <ReviewEntry db={db} token={picked.token} link={picked.link} nav={{ packet: token, entries, index: picked.index }} />;
-  return <PacketIndex db={db} packet={token} entries={entries} />;
+  if (picked && picked.link.state !== "unknown") return withBanner(<ReviewEntry db={db} token={picked.token} link={picked.link} nav={{ packet: token, entries, index: picked.index }} locked={locked?.text} />);
+  return withBanner(<PacketIndex db={db} packet={token} entries={entries} />);
 }
 
 /** D-029. The packet link: who it's for, and each entry with whether it's done. */

@@ -22,7 +22,7 @@ import type { Db } from "@/lib/domain/db";
 import { plainText } from "@/lib/text/rich";
 import {
   REVIEWER_ACTION_LABEL,
-  type LinkState,
+  type FoundLink,
   type ReviewerAction,
   type ReviewRequestRow,
 } from "@/lib/review/review-links";
@@ -52,7 +52,7 @@ import { cn } from "@/lib/utils";
 /** A longer excerpt is cut at six lines and opens whole; a shorter one is never cut, so no cut goes without the control. */
 const LONG_EXCERPT = 400;
 
-export type FoundLink = Exclude<LinkState, { state: "unknown" }>;
+export type { FoundLink } from "@/lib/review/review-links";
 
 /** Where an entry sits in its packet, when it was opened from the packet's own link (D-125). */
 export interface PacketNav {
@@ -61,6 +61,8 @@ export interface PacketNav {
   index: number;
   /** D-212: opened from an expert's one link, which lists their questions for the RFP and grows as more arrive. */
   expert?: boolean;
+  /** D-341: the list's own address when it is not the packet's link, as on an expert's page read inside Signet. */
+  home?: string;
 }
 
 const entryPath = (nav: PacketNav, e: PacketEntry) =>
@@ -141,7 +143,7 @@ function BackToList({ nav, recheck }: { nav: PacketNav; recheck: boolean }) {
   ).length;
   return (
     <a
-      href={`/r/${nav.packet}`}
+      href={nav.home ?? `/r/${nav.packet}`}
       className={cn(LINK_INLINE, "self-start text-body")}
     >
       Back to{" "}
@@ -170,11 +172,14 @@ export function ReviewEntry({
   token,
   link,
   nav,
+  locked = null,
 }: {
   db: Db;
   token: string;
   link: FoundLink;
   nav?: PacketNav;
+  /** D-341: why this browser may not answer here; the page shows without its answer boxes. */
+  locked?: string | null;
 }) {
   const { request } = link;
   if (request.target_type === "intake_event")
@@ -184,6 +189,7 @@ export function ReviewEntry({
         token={token}
         request={request}
         state={link.state}
+        locked={!!locked}
       />
     );
   if (request.target_type === "go_no_go_summary")
@@ -199,6 +205,7 @@ export function ReviewEntry({
         request={request}
         done={link.state === "completed"}
         nav={nav}
+        locked={!!locked}
       />
     );
   const packet = reviewPacketFor(db, request);
@@ -239,7 +246,7 @@ export function ReviewEntry({
   const library = request.target_type === "content_item";
   // D-204: the team's open comments on this question, and the checks' notes, sit above the words to confirm.
   const threads: LinkThread[] = library ? [] : threadsOnLink(db, request);
-  const canReply = link.state === "open";
+  const canReply = link.state === "open" && !locked;
   const flaggedNow = !!answer?.flags.some(
     (f) => f.verdict === "blocked" || f.verdict === "red",
   );
@@ -422,7 +429,7 @@ export function ReviewEntry({
         >
           Ask {firstName(requester)} for a link to the new version.
         </Notice>
-      ) : answer ? (
+      ) : answer && !locked ? (
         // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
         <ReplyBar
           line={
@@ -470,12 +477,14 @@ function ExpertQuestion({
   request,
   done,
   nav,
+  locked,
 }: {
   db: Db;
   token: string;
   request: ReviewRequestRow;
   done: boolean;
   nav?: PacketNav;
+  locked: boolean;
 }) {
   const p = expertQuestionFor(db, request);
   const requester = actorName(request.requested_by);
@@ -576,7 +585,7 @@ function ExpertQuestion({
           <LinkComments
             threads={threads}
             replyingAs={p.reviewer?.name ?? null}
-            reply={done ? undefined : replyOnLinkAction.bind(null, token)}
+            reply={done || locked ? undefined : replyOnLinkAction.bind(null, token)}
           />
         </section>
       )}
@@ -596,7 +605,7 @@ function ExpertQuestion({
         </details>
       )}
 
-      {!done && (
+      {!done && !locked && (
         // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
         <ReplyBar
           line={p.question.gate ? "Can TSI meet this? Choose one, then say why if it's a no." : "Answer in your own words; a sentence or two is plenty."}
