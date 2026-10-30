@@ -74,7 +74,7 @@ describe("closing and reopening an RFP by hand (a super admin's word)", () => {
 
   it("asks why it closes, and never takes a reason it does not know", async () => {
     const { db, rfp_id } = setup();
-    expect(await runAction(def("rfp_close"), ADMIN, { rfp_id, reason: "lost", note: "x" }, { db })).toMatchObject({ ok: false, code: "invalid_input", message: "Pick why it is closing." });
+    expect(await runAction(def("rfp_close"), ADMIN, { rfp_id, reason: "lost", note: "x" }, { db })).toMatchObject({ ok: false, code: "invalid_input", message: "Choose why it is closing." });
   });
 
   it("settles a deadline only once it has passed", async () => {

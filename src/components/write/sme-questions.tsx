@@ -45,7 +45,7 @@ import { dayInZone, teamZone, TSI_ZONE } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { ROLE } from "@/lib/design/roles";
 import { ExpertDue, useUsualDueDay } from "./expert-due";
-import { dueWords } from "@/lib/review/due-choice";
+import { dueWords, workdays } from "@/lib/review/due-choice";
 import { LinkBox } from "./link-box";
 import { ExpertFiles, filledWords, recordedWith } from "./expert-files";
 import { useEmailOn } from "@/components/shell/email-provider";
@@ -201,7 +201,7 @@ export function ApproveDispatch({
           <>
             {" "}
             <PendingApproval
-              subject={`The usual ${due.value} days`}
+              subject={`The usual ${workdays(due.value)}`}
               approver={due.approver}
               href="/policy#sme.default_question_due_days"
               className="align-baseline"

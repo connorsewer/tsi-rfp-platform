@@ -127,6 +127,7 @@ export const policy = {
     subject_judge_accept: pending(0.6, "Nikki Parker", "Checked on sample questions: clear ones read 0.8 to 1.0, an ambiguous one 0.44 (left unassigned)."),
     /** A drafted answer names the subject area whose owner checks it when Jev reads that subject at or above this. */
     review_subject_accept: pending(0.55, "Nikki Parker", "Set in the fact checker audit (2026-09-27); no labelled reads yet. Live reads of 12 answers: every pick right, the lowest 0.51 (an org chart as company information)."),
+    /** D-300, D-343. Working days (Monday to Friday) from the send to the end of the due day. */
     default_question_due_days: pending(3, "Nikki Parker", "Silence is never approval (BR-015)."),
     /** D-018. A review link stops working this many days after it is made. */
     review_link_expiry_days: pending(14, "Connor Laughlin", "Connor confirmed 14 days with D-018 on 2026-09-23. Shown as pending until this page records approvals."),

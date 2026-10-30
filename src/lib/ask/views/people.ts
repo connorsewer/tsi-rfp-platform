@@ -3,6 +3,7 @@ import { directoryView, isAway, type Contact } from "@/lib/people/directory";
 import { signInOn } from "@/lib/shell/actor";
 import { teamZone } from "@/lib/time/zone";
 import { onboardingProgress } from "@/lib/tour/checklist";
+import { expertLinkRows } from "@/lib/review/expert-links";
 import { defineView } from "../view";
 
 /** People: who answers each subject area and who covers for them, and everyone on the roster. */
@@ -18,10 +19,25 @@ export const peopleView = defineView({
     const accounts = signInOn() && principal.role === "super_admin" ? accountsByPerson(db) : null;
     const started = accounts ? onboardingProgress(db) : null;
     const cover = (c: Contact | null) => (c ? { name: c.name, away: isAway(c, today) } : null);
+    // D-341: each expert's one link, as the Expert links card shows it to writers and super admins. Never the link itself.
+    const expertLinks = principal.role === "viewer" ? null : expertLinkRows(db);
     return {
       areas: areas.map((a) => ({ topic: a.domain, subject: a.subject, line_of_business: a.line_of_business, owner: cover(a.owner), backup: cover(a.backup), left: a.left })),
       without_owner_or_backup: areas.filter((a) => !a.owner || !a.backup).length,
       topics_nobody_covers: domains.filter((d) => !covered.has(d)),
+      ...(expertLinks
+        ? {
+            expert_links: expertLinks.map((r) => ({
+              name: r.name,
+              link: r.state === "open" ? "works" : r.state === "lapsed" ? "expired" : r.state === "stopped" ? "stopped" : "none yet",
+              until_or_since: r.at,
+              questions_waiting: r.waiting,
+              on_rfps: r.rfps,
+              needs_new_link: r.needs_link,
+              their_page: `/people/${r.person_id}/expert-page`,
+            })),
+          }
+        : {}),
       people: people.map((p) => {
         const account = accounts?.get(p.person_id);
         return {

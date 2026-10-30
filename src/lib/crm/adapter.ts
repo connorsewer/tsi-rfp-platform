@@ -41,6 +41,8 @@ export interface CrmAdapter {
    * (column label -> text). `headers` are the labels in field order.
    */
   readRfps(): Promise<{ rows: ZohoRow[]; headers: string[] }>;
+  /** D-348. True only when the CRM answers that this RFP record does not exist; throws when it can't be asked. */
+  rfpRecordGone?(record_id: string): Promise<boolean>;
   /** D-139. Sets fields on existing RFP records. One answer per record; a refused record doesn't stop the rest. */
   updateRfps(updates: readonly CrmUpdate[]): Promise<CrmUpdateAnswer[]>;
   /** D-180. Accounts whose name or fields carry these words, best first. */

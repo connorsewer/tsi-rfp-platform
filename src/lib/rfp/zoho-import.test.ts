@@ -10,7 +10,7 @@ import { openActs } from "@/lib/today/acts";
 import { portfolioRows } from "./portfolio";
 import { inView, lifecycleFacts } from "./portfolio-views";
 import { closeRfp } from "./close";
-import { deleteRfp } from "./delete";
+import { deleteRfp, deletedCrmRecordsNamed, releaseDeletedCrmRecord } from "./delete";
 import { assignRfpOwners } from "./owner";
 import { updateRfpDetails, wallInput } from "./details";
 import { applyZohoImport, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
@@ -300,6 +300,53 @@ describe("Zoho import", () => {
     // Deleted again once live, it stays out.
     del("900006");
     expect(planZohoImport(db, live.rows, live.headers).rows[0]).toMatchObject({ action: "skip", note: "Its RFP was deleted in the app" });
+  });
+
+  it("lets a person add a record deleted here again, with the next sync (D-346)", async () => {
+    const { db, file } = await imported([ROWS[5], ROWS[4]]);
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    const del = (record: string) => {
+      const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, record)).get()!;
+      expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: "nikki.parker" }, null).ok).toBe(true);
+    };
+    del("900006");
+    del("900005");
+    const read = async (flags: [string, string]) => readZohoExport(await exportFile([{ ...ROWS[5], "Future / Anticipated RFP?": flags[0] }, { ...ROWS[4], "Future / Anticipated RFP?": flags[1] }]));
+
+    // Never marked future (the MTA case): out, and offered to a person.
+    const live = await read(["", "Yes"]);
+    const plan = planZohoImport(db, live.rows, live.headers);
+    expect(plan.rows[0]).toMatchObject({ action: "skip", note: "Its RFP was deleted in the app", deleted_here: true });
+    // A future one already comes in on its own once live, so it is not offered.
+    expect(plan.rows[1]).toMatchObject({ action: "skip", future: true });
+    expect(plan.rows[1].deleted_here).toBeUndefined();
+
+    // Ask has only the name a person says.
+    const named = deletedCrmRecordsNamed(db, plan.rows[0].name.slice(0, 12).toUpperCase());
+    expect(named.map((n) => n.crm_record_id)).toContain("900006");
+    expect(deletedCrmRecordsNamed(db, "no such rfp")).toEqual([]);
+    expect(releaseDeletedCrmRecord(db, { crm_record_id: "123", actor_id: "nikki.parker" })).toMatchObject({ ok: false });
+    expect(releaseDeletedCrmRecord(db, { crm_record_id: "900006", actor_id: " " })).toMatchObject({ ok: false });
+    const r = releaseDeletedCrmRecord(db, { crm_record_id: "900006", actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: expect.stringMatching(/The next sync brings it in as a new RFP/) });
+    expect(releaseDeletedCrmRecord(db, { crm_record_id: "900006", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: expect.stringMatching(/already let in/) });
+    const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.deleted_released")).all();
+    expect(ev).toHaveLength(1);
+    expect(ev[0]).toMatchObject({ rfp_id: null, actor_id: "nikki.parker", related_object_type: "crm_record", related_object_id: "900006" });
+
+    expect(deletedCrmRecordsNamed(db, plan.rows[0].name).map((n) => n.crm_record_id)).not.toContain("900006");
+    // The next sync adds it as a new RFP; the other stays out.
+    expect(planZohoImport(db, live.rows, live.headers).rows[0]).toMatchObject({ action: "new" });
+    expect(applyZohoImport(db, live.rows, "nikki.parker", live.headers)).toMatchObject({ created: 1 });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900005")).get()).toBeUndefined();
+
+    // A record let in again that the CRM marks future still waits until it is live.
+    releaseDeletedCrmRecord(db, { crm_record_id: "900005", actor_id: "nikki.parker" });
+    expect(planZohoImport(db, live.rows, live.headers).rows[1]).toMatchObject({ action: "skip", future: true });
+
+    // Deleted again, it stays out again and is offered again.
+    del("900006");
+    expect(planZohoImport(db, live.rows, live.headers).rows[0]).toMatchObject({ action: "skip", deleted_here: true });
   });
 
   it("takes the deal owner from the CRM's Deal Owner, not whoever made the record, and keeps it current (D-301)", async () => {

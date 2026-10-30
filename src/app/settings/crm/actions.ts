@@ -88,6 +88,9 @@ export async function previewCrmSync(): Promise<{ ok: true; preview: CrmImportPr
 /** D-136. Only from the preview's Sync button. Reads the CRM again and writes it in one go. Defined once in `lib/crm/crm-actions.ts`. */
 export const runCrmSync = serverAction("crm_sync", () => ({}));
 
+/** D-346. From a sync preview row skipped because its RFP was deleted here. Defined once in `lib/crm/crm-actions.ts`. */
+export const releaseCrmRecord = serverAction("crm_record_release", (crm_record_id: string) => ({ crm_record_id }));
+
 /** D-139. What writing back would do: reads the CRM now and compares. Writes nothing. */
 export async function previewCrmWrite(): Promise<{ ok: true; plan: CrmWritePlan } | { ok: false; message: string }> {
   const gate = await writer();

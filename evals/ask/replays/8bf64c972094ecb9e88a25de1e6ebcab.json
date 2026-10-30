@@ -1,0 +1,73 @@
+{
+ "key": "8bf64c972094ecb9e88a25de1e6ebcab",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fe56a6db11a0470006ae4a5b3b19487d1a105543c906e489e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe56a6db11a0470006ae4a5b3b19487d1a105543c906e489e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fe56a6db11a0470006ae4a5b3b19487d1a105543c906e489e",
+   "delta": "#42 is **to draft**. It has no answer yet, and **Wyn Okafor** is its writer. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fe56a6db11a0470006ae4a5b3b19487d1a105543c906e489e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe56a6db11a0470006ae4a5b3b19487d1a105543c906e489e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13848,
+     "noCache": 3,
+     "cacheRead": 13590,
+     "cacheWrite": 255
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 49,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13848,
+     "input_tokens_details": {
+      "cache_write_tokens": 255,
+      "cached_tokens": 13590
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13897
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fe56a6db11a0470006ae4a5b2d42c87d1aed38e224c761b0f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

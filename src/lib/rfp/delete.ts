@@ -241,14 +241,81 @@ export function deletedCrmRecordIds(db: Db): Set<string> {
 /**
  * D-296: deleted records the sync has since seen marked as future in the CRM (`crm.future_held`,
  * newer than the record's latest delete). Each comes in once the CRM says it's live, as a new RFP.
+ * D-346: so does one a person let in again (`crm.deleted_released`). A later delete keeps it out again.
  */
-export function futureHeldCrmRecordIds(db: Db): Set<string> {
+export function releasedCrmRecordIds(db: Db): Set<string> {
   const rows = db.all<{ id: string }>(sql`
     select h.related_object_id as id from ${workflow_events} h
-    where h.event_type = 'crm.future_held'
+    where h.event_type in ('crm.future_held', 'crm.deleted_released')
       and h.sequence > coalesce((
         select max(d.sequence) from ${workflow_events} d, json_each(d.metadata, '$.crm_record_ids') r
         where d.event_type = 'rfp.deleted' and r.value = h.related_object_id
       ), -1)`);
   return new Set(rows.map((r) => r.id));
+}
+
+/** D-346: the RFP deleted here for a CRM record, from its latest delete (its name and the delete's sequence), or null when none was. */
+export function deletedCrmRecord(db: Db, crm_record_id: string): { name: string; sequence: number } | null {
+  const row = db.get<{ name: string | null; sequence: number }>(sql`
+    select json_extract(d.metadata, '$.rfp_name') as name, d.sequence as sequence from ${workflow_events} d, json_each(d.metadata, '$.crm_record_ids') r
+    where d.event_type = 'rfp.deleted' and r.value = ${crm_record_id}
+    order by d.sequence desc limit 1`);
+  return row ? { name: row.name ?? "", sequence: row.sequence } : null;
+}
+
+/**
+ * D-346: deleted RFPs whose name holds these words, newest first, for Ask, which has only the name
+ * a person says. One per delete, by its first CRM record (the RFP's own link); records already let in
+ * again, or deleted again later, are left out.
+ */
+export function deletedCrmRecordsNamed(db: Db, words: string): Array<{ crm_record_id: string; name: string }> {
+  const want = words.trim().toLowerCase();
+  if (!want) return [];
+  const released = releasedCrmRecordIds(db);
+  const rows = db.all<{ sequence: number; id: string; name: string | null }>(sql`
+    select d.sequence as sequence, r.value as id, json_extract(d.metadata, '$.rfp_name') as name from ${workflow_events} d, json_each(d.metadata, '$.crm_record_ids') r
+    where d.event_type = 'rfp.deleted' order by d.sequence desc, r.key`);
+  const seenRecord = new Set<string>();
+  const seenDelete = new Set<number>();
+  const out: Array<{ crm_record_id: string; name: string }> = [];
+  for (const r of rows) {
+    const first = !seenDelete.has(r.sequence);
+    seenDelete.add(r.sequence);
+    // A record's latest delete is the one that counts.
+    const latest = !seenRecord.has(r.id);
+    seenRecord.add(r.id);
+    if (!first || !latest || released.has(r.id) || !(r.name ?? "").toLowerCase().includes(want)) continue;
+    out.push({ crm_record_id: r.id, name: r.name ?? "" });
+  }
+  return out;
+}
+
+/** A record let in again, or one D-296 holds, comes in once the CRM says it is live. */
+export const ALREADY_RELEASED = "That CRM record is already let in. The sync adds it once the CRM says the RFP is live.";
+
+export type ReleaseResult = { ok: true; message: string; name: string } | { ok: false; message: string };
+
+/**
+ * D-346: a person lets a CRM record whose RFP was deleted here come in again. The next sync adds it
+ * as a new RFP from what the CRM holds; nothing the deleted RFP held comes back. A record the CRM
+ * still marks as future waits until the CRM says it is live, as D-296 says.
+ */
+export function releaseDeletedCrmRecord(db: Db, input: { crm_record_id: string; actor_id: string }): ReleaseResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const deleted = deletedCrmRecord(db, input.crm_record_id);
+  if (!deleted) return { ok: false, message: "No RFP was deleted here for that CRM record." };
+  if (releasedCrmRecordIds(db).has(input.crm_record_id)) return { ok: false, message: ALREADY_RELEASED };
+  const name = deleted.name;
+  recordEvent(db, {
+    correlation_id: input.crm_record_id,
+    rfp_id: null,
+    event_type: "crm.deleted_released",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    reason: `Let the CRM record for "${name}" come in again`,
+    related_object_type: "crm_record",
+    related_object_id: input.crm_record_id,
+    metadata: { zoho_record_id: input.crm_record_id, deleted_rfp_name: name },
+  });
+  return { ok: true, name, message: `Added "${name}" again. The next sync brings it in as a new RFP. The old files and answers do not come back.` };
 }
