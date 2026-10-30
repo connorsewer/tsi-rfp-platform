@@ -251,7 +251,7 @@ export interface RequirementsData {
 
 const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
-import { destinations, saidCount, toConfirm, waitingCount, type Destination } from "./destinations";
+import { destinations, leavesWord, saidCount, toConfirm, waitingCount, type Destination } from "./destinations";
 import { headingPrints, type HeadingPrintView } from "./heading-print";
 import { printsQuestion, questionPrintSetters } from "./question-print";
 export { restoreLabels } from "@/lib/rfp/source-label";
@@ -353,10 +353,11 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const goes = destinations(db, rfp_id, roster);
   const prints = headingPrints(db, rfp_id, { roster });
   const wordsSetBy = reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>();
-  const pathsOf = wordsSetBy.size ? headingPaths(reqs) : new Map<string, typeof reqs>();
+  const pathsOf = reqs.some((r) => r.question_print === false) ? headingPaths(reqs) : new Map<string, typeof reqs>();
   const questionWordsOf = (r: (typeof reqs)[number]): QuestionWordsView | null => {
     if (r.kind !== "question") return null;
-    if (printsQuestion(r)) return { print: true, by: null, at: null, heading: null };
+    // A person sent the answer outside the Word response, so the setting has nothing to change there.
+    if (printsQuestion(r)) return leavesWord(goes.get(r.requirement_id) ?? undefined) ? null : { print: true, by: null, at: null, heading: null };
     const w = wordsSetBy.get(r.requirement_id);
     return { print: false, by: w?.by ?? null, at: w?.at ?? null, heading: pathsOf.get(r.requirement_id)?.at(-1)?.requirement_text ?? null };
   };

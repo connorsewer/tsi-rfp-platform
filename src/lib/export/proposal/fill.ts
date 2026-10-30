@@ -634,6 +634,15 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
  */
 function startsPage(blocks: Block[]): Block[] {
   const first = blocks[0];
+  // D-342: an answer printed without its question can come first; its first paragraph takes the break.
+  if (first?.kind === "sdt" && !first.xml.includes("<w:pageBreakBefore")) {
+    const at = first.xml.indexOf("<w:sdtContent>");
+    const p = at < 0 ? null : /<w:p(?=[ >])[^>]*>(<w:pPr>(?:<w:pStyle [^>]*\/>)?(?:<w:keepNext[^>]*\/>)?(?:<w:keepLines[^>]*\/>)?)?/.exec(first.xml.slice(at));
+    if (!p) return blocks;
+    const start = at + p.index;
+    const head = p[1] ? `${p[0]}<w:pageBreakBefore/>` : `${p[0]}<w:pPr><w:pageBreakBefore/></w:pPr>`;
+    return [{ ...first, xml: first.xml.slice(0, start) + head + first.xml.slice(start + p[0].length) }, ...blocks.slice(1)];
+  }
   if (!first || first.kind !== "p" || styleOf(first.xml) === "Heading1" || first.xml.includes("<w:pageBreakBefore")) return blocks;
   // Word wants it after the style and the keep-with marks, in that order.
   const xml = first.xml.includes("<w:pPr>")

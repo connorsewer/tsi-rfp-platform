@@ -8,6 +8,7 @@ import { addRequirement } from "./edit";
 import { QUESTION_PRINT_REVERSERS, printsQuestion, setQuestionPrint } from "./question-print";
 import { questionPrintLine } from "./question-print-words";
 import { questionPrintPreview } from "./requirement-previews";
+import { touchedRequirementIds } from "./reread";
 import { requirementsView } from "./requirements-view";
 
 const NIKKI: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "c-1" };
@@ -45,6 +46,14 @@ describe("D-342: a question's words in the response", () => {
     expect(fresh(db, holder.requirement_id).question_print).toBeNull();
   });
 
+  it("keeps the question through Read the RFP again", () => {
+    const { db, rfp_id, holder, real } = setup();
+    setQuestionPrint(db, NIKKI, { rfp_id, requirement_id: holder.requirement_id, print: false });
+    const kept = touchedRequirementIds(db, rfp_id);
+    expect(kept.has(holder.requirement_id)).toBe(true);
+    expect(kept.has(real.requirement_id)).toBe(false);
+  });
+
   it("is undone in Ask while nobody has changed it since", () => {
     const { db, rfp_id, holder } = setup();
     setQuestionPrint(db, NIKKI, { rfp_id, requirement_id: holder.requirement_id, print: false });
@@ -74,6 +83,8 @@ describe("D-342: a question's words in the response", () => {
     const added = addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Company introduction", mandatory_level: "mandatory", kind: "question", after: holder.requirement_id, question_print: false });
     expect(added.ok).toBe(true);
     expect(fresh(db, added.requirement_id!).question_print).toBe(false);
+    // The sheet says who left them out, and the heading the answer is under.
+    expect(requirementsView(db, rfp_id).rows.find((r) => r.id === added.requirement_id)!.question_words).toMatchObject({ print: false, heading: "Company Introduction", by: expect.any(String) });
     // A heading never takes it.
     const h = addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Staffing", mandatory_level: "mandatory", kind: "heading", heading_level: 1, question_print: false });
     expect(fresh(db, h.requirement_id!).question_print).toBeNull();

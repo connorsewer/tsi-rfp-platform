@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
@@ -23,16 +23,20 @@ type Row = typeof requirements.$inferSelect;
 /** Whether the question's words print above its answer. */
 export const printsQuestion = (r: Pick<Row, "question_print">): boolean => r.question_print !== false;
 
-/** Who last set it on each question, from the events: the column holds only the value. */
+/** Who last set it on each question, from the events: the column holds only the value. A question added with its words left out counts its adding. */
 export function questionPrintSetters(db: Db, rfp_id: string, roster?: Map<string, string>): Map<string, { by: string; at: string }> {
   const out = new Map<string, { by: string; at: string }>();
   const rows = db
-    .select({ id: workflow_events.related_object_id, by: workflow_events.actor_id, at: workflow_events.event_at })
+    .select({ id: workflow_events.related_object_id, type: workflow_events.event_type, by: workflow_events.actor_id, at: workflow_events.event_at, metadata: workflow_events.metadata })
     .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement.question_print_set")))
+    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["requirement.question_print_set", "requirement.added"])))
     .orderBy(desc(workflow_events.sequence))
     .all();
-  for (const e of rows) if (e.id && !out.has(e.id)) out.set(e.id, { by: actorName(e.by, roster), at: e.at });
+  for (const e of rows) {
+    if (!e.id || out.has(e.id)) continue;
+    if (e.type === "requirement.added" && (e.metadata as { question_print?: boolean } | null)?.question_print !== false) continue;
+    out.set(e.id, { by: actorName(e.by, roster), at: e.at });
+  }
   return out;
 }
 

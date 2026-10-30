@@ -66,6 +66,7 @@ import { AskBuyer } from "@/components/write/ask-buyer";
 import { askBuyerAction } from "../qa/actions";
 import { setQuestionPrintAction } from "../requirements/actions";
 import { ANSWER_ONLY_LINE } from "@/lib/extract/question-print-words";
+import { destinations, leavesWord } from "@/lib/extract/destinations";
 import { expertLine } from "@/lib/draft/batch";
 import { takesWord } from "@/lib/export/takes-word";
 import { me as signedIn } from "@/lib/shell/me";
@@ -727,7 +728,8 @@ export default async function WriteAnswersPage({
                   redraft: { cost: perDraft ? `about ${usd(perDraft)}` : null, run: draftOneAnswer },
                   tie: { req: reqOption, others: otherExhibits, questions: questionsOf(db, rfp_id) },
                   graphic: { text: item.response_text },
-                  ...(canWrite ? { questionWords: { print: r.question_print, set: setQuestionPrintAction } } : {}),
+                  // D-342: not offered when a person sent the answer outside the Word response, unless its words are already left out.
+                  ...(canWrite && (!r.question_print || !leavesWord(destinations(db, rfp_id).get(r.requirement_id))) ? { questionWords: { print: r.question_print, set: setQuestionPrintAction } } : {}),
                   ...(takesWord(signed.role) ? { wordHref: `/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}` } : {}),
                 }}
               />

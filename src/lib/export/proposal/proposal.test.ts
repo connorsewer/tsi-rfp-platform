@@ -516,6 +516,21 @@ describe("an RFP's proposal", () => {
     expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki" })).toMatchObject({ ok: true, found: 3, changed: 0 });
   });
 
+  it("starts the response on a new page when an answer printed without its question comes first (D-342)", async () => {
+    const { db, rfp_id, q1, q2 } = seed();
+    // No headings, and the summary question gone: 4.02's answer is the response's first block.
+    db.delete(S.requirements).where(eq(S.requirements.kind, "heading")).run();
+    db.delete(S.response_items).where(eq(S.response_items.requirement_id, q1.requirement_id)).run();
+    db.delete(S.requirements).where(eq(S.requirements.requirement_id, q1.requirement_id)).run();
+    db.update(S.requirements).set({ question_print: false }).where(eq(S.requirements.requirement_id, q2.requirement_id)).run();
+    const { buffer } = await buildProposal(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    const words = xml.indexOf(">Our team:<");
+    const sdt = xml.lastIndexOf("<w:sdt>", words);
+    expect(sdt).toBeGreaterThan(0);
+    expect(xml.slice(sdt, words)).toMatch(/<w:pPr><w:pStyle [^>]*\/><w:pageBreakBefore\/>/);
+  });
+
   it("gives a matrix row the page of an answer printed without its question (D-342)", async () => {
     const { db, rfp_id, q2 } = seed();
     switchMatrix(db, { person_id: "p-nikki", actor_id: "nikki", role: "writer", via: "button", correlation_id: "c" }, { rfp_id, on: true });
