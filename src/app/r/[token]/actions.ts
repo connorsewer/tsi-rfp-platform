@@ -10,6 +10,7 @@ import { replyOnLink } from "@/lib/comments/link";
 import { eq } from "drizzle-orm";
 import { expert_documents } from "@/lib/domain/schema";
 import { finishDocument, saveDocumentAnswer } from "@/lib/review/expert-document-view";
+import { sendFileOnLink } from "@/lib/review/expert-file-link";
 
 /** D-271: the only verdicts a link may carry; anything else is no verdict. */
 const verdictOf = (v: unknown) => (v === "meets" || v === "cannot" ? v : null);
@@ -88,4 +89,17 @@ export async function finishDocumentAction(token: string, expert_document_id: un
   revalidatePath(`/r/${token}`);
   revalidatePath("/today");
   return result;
+}
+
+/** D-337. Sends the reply with the file: the expert's own lines and the file's lines found for each question, as the person the link names. */
+export async function sendFileAction(token: string, rfp_id: unknown, expert_file_read_id: unknown, lines: unknown): Promise<RecordReviewResult> {
+  if (typeof expert_file_read_id !== "string") return { ok: false, message: "Send the file again." };
+  const typed: Record<string, string> = {};
+  if (lines && typeof lines === "object") for (const [k, v] of Object.entries(lines)) if (typeof v === "string") typed[k] = v.slice(0, 20_000);
+  const db = getDb();
+  const r = sendFileOnLink(db, { token, rfp_id: typeof rfp_id === "string" ? rfp_id : null, expert_file_read_id, lines: typed });
+  if (!r.ok) return r;
+  revalidatePath(`/r/${token}`);
+  revalidatePath(`/rfps/${r.rfp_id}`, "layout");
+  return { ok: true, message: r.message };
 }

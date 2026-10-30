@@ -53,9 +53,13 @@ describe("sizeRefusal", () => {
     expect(sizeRefusal("POST", "/intake", h({ ...multipart, "content-length": String(REQUEST_LIMITS.uploadBytes + 1) }), false)?.status).toBe(413);
   });
 
-  it("holds open review links to a quarter megabyte, files or not", () => {
+  it("holds open review links to a quarter megabyte of text, and one expert's file to 16 MB (D-337)", () => {
     const multipart = { "content-type": "multipart/form-data; boundary=x" };
+    expect(sizeRefusal("POST", "/r/abc", h({ "content-length": String(REQUEST_LIMITS.reviewBodyBytes + 1) }), true)?.status).toBe(413);
+    expect(sizeRefusal("POST", "/r/abc/upload", h({ ...multipart, "content-length": String(15 * 1024 * 1024) }), true)).toBeNull();
+    expect(sizeRefusal("POST", "/r/abc/upload", h({ ...multipart, "content-length": String(REQUEST_LIMITS.reviewUploadBytes + 1) }), true)?.status).toBe(413);
     expect(sizeRefusal("POST", "/r/abc", h({ ...multipart, "content-length": String(REQUEST_LIMITS.reviewBodyBytes + 1) }), true)?.status).toBe(413);
+    expect(sizeRefusal("POST", "/r/abc/upload", h({ "content-length": String(REQUEST_LIMITS.reviewBodyBytes + 1) }), true)?.status).toBe(413);
   });
 });
 
