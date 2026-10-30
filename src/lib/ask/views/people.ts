@@ -3,7 +3,7 @@ import { directoryView, isAway, type Contact } from "@/lib/people/directory";
 import { signInOn } from "@/lib/shell/actor";
 import { teamZone } from "@/lib/time/zone";
 import { onboardingProgress } from "@/lib/tour/checklist";
-import { expertLinkRows } from "@/lib/review/expert-page";
+import { expertLinkRows } from "@/lib/review/expert-links";
 import { defineView } from "../view";
 
 /** People: who answers each subject area and who covers for them, and everyone on the roster. */

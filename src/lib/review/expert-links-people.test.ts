@@ -2,12 +2,13 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { acceptInvite, invite, signOut } from "@/lib/auth/accounts";
 import { openDb, type Db } from "@/lib/domain/db";
-import { people, requirements, review_requests, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
+import { expert_desks, expert_pages, people, requirements, review_requests, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
 import { makeExpertRequest } from "./expert-desk";
-import { expertLinkRows, remakePage, stopPage } from "./expert-page";
+import { remakePage, stopPage } from "./expert-page";
+import { expertLinkRows } from "./expert-links";
 import { pageSections } from "./expert-page-view";
 import { lockedFor } from "./link-guard";
-import { entryRef } from "./review-links";
+import { createReviewRequest, entryRef } from "./review-links";
 
 const now = new Date();
 const later = (n: number) => new Date(now.getTime() + n * 24 * 60 * 60 * 1000);
@@ -53,6 +54,13 @@ describe("a Signet person on someone else's link (D-341)", () => {
     expect(lockedFor(db, entryRef(token, review.review_id), neils)?.person_id).toBe(mike.person_id);
     // An expert inside TSI with an account answers on their own link.
     expect(lockedFor(db, token, sessionFor(mike.person_id, "mike@tsi.example"))).toBeNull();
+    // The person's link across RFPs, and an item's own link, name the same person.
+    const across = remakePage(db, { person_id: mike.person_id, actor_id: "nikki.parker" });
+    if (!across.ok) throw new Error(across.message);
+    expect(lockedFor(db, across.token, neils)?.person_id).toBe(mike.person_id);
+    const own = createReviewRequest(db, { target_type: "sme_question", target_id: review.target_id, reviewer_person_id: mike.person_id, requested_by: "nikki.parker" });
+    if (!own.ok) throw new Error(own.message);
+    expect(lockedFor(db, own.token, neils)?.person_id).toBe(mike.person_id);
     // A session that ended never locks anything.
     signOut(db, neils);
     expect(lockedFor(db, token, neils)).toBeNull();
@@ -73,6 +81,20 @@ describe("People › Expert links (D-341)", () => {
     ]);
     remakePage(db, { person_id: lisa.person_id, actor_id: "nikki.parker" });
     expect(expertLinkRows(db).find((r) => r.name === "Lisa Reese")).toMatchObject({ state: "open", needs_link: false });
+  });
+
+  it("asks for a new link when an older RFP link opens another RFP only", () => {
+    const { db, ucla, fau, mike, send } = seed();
+    send(ucla.rfp_id, mike.person_id, "Encryption at rest?");
+    send(fau.rfp_id, mike.person_id, "SOC 2 within 12 months?");
+    // The link across RFPs expired; an RFP link from before still opens UCLA's items, and only those.
+    db.update(expert_pages).set({ expires_at: later(-1).toISOString() }).run();
+    db.update(expert_desks).set({ status: "revoked" }).where(eq(expert_desks.rfp_id, fau.rfp_id)).run();
+    db.update(expert_desks).set({ expires_at: later(5).toISOString() }).where(eq(expert_desks.rfp_id, ucla.rfp_id)).run();
+    expect(expertLinkRows(db)[0]).toMatchObject({ state: "lapsed", rfp_links: 1, waiting: 2, needs_link: true });
+    // With FAU's item answered, everything waiting is on UCLA, which the older link opens.
+    db.update(review_requests).set({ status: "completed", completed_at: now.toISOString() }).where(eq(review_requests.rfp_id, fau.rfp_id)).run();
+    expect(expertLinkRows(db)[0]).toMatchObject({ waiting: 1, needs_link: false });
   });
 
   it("shows the page inside Signet with no link, even after the link stopped", () => {

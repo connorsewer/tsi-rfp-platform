@@ -2,7 +2,7 @@ import { Avatar } from "@/components/tsi/avatar";
 import { Card } from "@/components/tsi/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { weekdayMonthDay } from "@/lib/format/date";
-import type { ExpertLinkRow } from "@/lib/review/expert-page";
+import type { ExpertLinkRow } from "@/lib/review/expert-links";
 import { cn } from "@/lib/utils";
 import { HIT_Y } from "@/components/ui/hit-area";
 import { LINK_ALONE } from "@/components/tsi/text-link";
