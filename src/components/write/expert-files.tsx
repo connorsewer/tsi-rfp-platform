@@ -140,7 +140,9 @@ export function ExpertFiles({ rfpId, questionId, files, onUse, names }: { rfpId:
             ))}
           </ul>
           <p className="text-table text-pretty text-muted-foreground">
-            Remove takes the file out of the reading for all of {first}&rsquo;s open questions on this RFP. A question that already has this file in its recorded answer keeps it.
+            {files.gate
+              ? "Remove takes the file off this question."
+              : `Remove takes the file out of the reading for all of ${first}’s open questions on this RFP. A question that already has this file in its recorded answer keeps it.`}
           </p>
         </section>
       )}

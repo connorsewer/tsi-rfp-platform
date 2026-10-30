@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import { expert_file_reads, people, requirement_gates, requirements, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
 import { addExpertFile } from "@/lib/review/expert-files";
+import { recordAnswer } from "@/lib/review/sme";
 
 const SGI = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
 const db = openDb(process.env.DATABASE_PATH!);
@@ -85,10 +86,7 @@ file(ola.person_id, "Certificate of insurance.pdf", { results: [none(gate.sme_qu
 // Recorded by a writer from a file the expert emailed.
 const pia = expert("Pia Novak");
 const done = ask(pia.person_id, "How long we keep call recordings", "How many months do we keep call recordings?");
-db.update(sme_questions)
-  .set({ status: "answered", answered_at: now, answer_text: "“Recordings are kept for 36 months and then deleted.” (page 4, Call recording policy.pdf)\n\nFrom the file Call recording policy.pdf that Pia Novak sent by email." })
-  .where(eq(sme_questions.sme_question_id, done.sme_question_id))
-  .run();
+recordAnswer(db, { sme_question_id: done.sme_question_id, actor_id: "nikki.parker", answer_text: "\u201cRecordings are kept for 36 months and then deleted.\u201d (page 4, Call recording policy.pdf)\n\nFrom the file Call recording policy.pdf that Pia Novak sent by email." });
 file(pia.person_id, "Call recording policy.pdf", { status: "read", ai_run_id: "shot", sent_at: now, results: [{ ...found(done.sme_question_id, [KEEP_LINE]), typed: "" }] });
 
 fs.writeFileSync(
