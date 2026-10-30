@@ -1,11 +1,12 @@
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { expert_pages, people, requirements, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { expert_file_reads, expert_pages, people, requirements, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { routeToOwner } from "./sme";
 import { smeReplyNote, type SmeReplyRead } from "./sme-check";
 import type { SmeRow } from "./sme-rows";
 import { expertQuestionText } from "@/lib/governance/expert-text";
+import { splitFileReply } from "./file-reply";
 import { dayInZone, teamZone } from "@/lib/time/zone";
 
 /**
@@ -68,6 +69,10 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
       .all()
       .map((r) => `${r.q}:${r.who}`),
   );
+  // D-337: files experts sent, by the questions they went with.
+  const sentFiles = new Map<string, Array<{ id: string; name: string }>>();
+  for (const f of db.select().from(expert_file_reads).where(eq(expert_file_reads.rfp_id, rfp_id)).all().filter((f) => f.sent_at).sort((a, b) => b.sent_at!.localeCompare(a.sent_at!)))
+    for (const r of f.results ?? []) sentFiles.set(r.sme_question_id, [...(sentFiles.get(r.sme_question_id) ?? []), { id: f.expert_file_read_id, name: f.file_name }]);
   const lob = rfpLob(db, rfp_id);
   const routes = new Map<string, ReturnType<typeof routeToOwner>>();
   const route = (domain: string) => {
@@ -119,6 +124,8 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
         link: { on: !!q.sme_person_id && onLink.has(`${q.sme_question_id}:${q.sme_person_id}`), has: !!q.sme_person_id && hasLink.has(q.sme_person_id) },
         ...(marked.has(q.sme_question_id) ? { marked: true as const } : {}),
         answer: q.answer_text ? { text: q.answer_text, at: q.answered_at, by: answeredBy.get(q.sme_question_id) ?? null, note: replyNotes.get(q.sme_question_id) ?? null } : null,
+        ...(sentFiles.has(q.sme_question_id) ? { files: sentFiles.get(q.sme_question_id) } : {}),
+        ...(sentFiles.has(q.sme_question_id) && q.answer_text && splitFileReply(q.answer_text) ? { fromFile: splitFileReply(q.answer_text)! } : {}),
       };
     })
     .sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9) || (a.due_at ?? "9").localeCompare(b.due_at ?? "9"));

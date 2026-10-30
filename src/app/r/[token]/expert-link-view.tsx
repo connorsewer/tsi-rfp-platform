@@ -17,6 +17,9 @@ import { pageSections, rfpSection, waiting, type DocRow, type RfpSection } from 
 import { pageLapsed, type PageRow } from "@/lib/review/expert-page";
 import { monthDay } from "@/lib/format/date";
 import { Frame, Notice, firstName, isPast } from "./frame";
+import { CardFileReply } from "@/components/review-link/expert-file-reply";
+import { fileReading, fileScope } from "@/lib/review/expert-file-link";
+import { sendFileAction } from "./actions";
 
 /**
  * D-212. An expert's one link for one RFP: every question and answer review routed to them on it,
@@ -30,6 +33,7 @@ export function ExpertLinkPage({
   token,
   entry,
   doc = null,
+  file = null,
 }: {
   db: Db;
   desk: DeskRow;
@@ -37,6 +41,8 @@ export function ExpertLinkPage({
   entry: string | null;
   /** D-270: a document sent whole, opened on its own page. */
   doc?: string | null;
+  /** D-337: the file the expert sent from this page. */
+  file?: string | null;
 }) {
   const requester = firstName(actorName(desk.created_by));
   if (desk.status === "revoked") {
@@ -78,10 +84,11 @@ export function ExpertLinkPage({
           token={picked.token}
           link={link}
           nav={{ packet: token, entries: section.entries, index: picked.index, expert: true }}
+          file={file}
         />
       );
   }
-  return <ExpertList db={db} desk={desk} token={token} section={section} requester={requester} />;
+  return <ExpertList db={db} desk={desk} token={token} section={section} requester={requester} file={file} />;
 }
 
 /** D-270: a document sent whole, on its own page, with the way back to everything on the link. */
@@ -165,12 +172,14 @@ function ExpertList({
   token,
   section,
   requester,
+  file,
 }: {
   db: Db;
   desk: DeskRow;
   token: string;
   section: RfpSection;
   requester: string;
+  file: string | null;
 }) {
   const name = deskHeader(db, desk) ?? "the named reviewer";
   const { docs: docRows, todo, done: rest, things } = section;
@@ -207,6 +216,7 @@ function ExpertList({
           <ol className="flex flex-col divide-y divide-divider">
             {todo.map((e) => <EntryRow key={e.token} e={e} />)}
           </ol>
+          <CardFile db={db} token={token} rfp_id={null} file={file} />
         </Card>
       ) : docTodo.length ? null : (
         <Notice level={2} title="Nothing is waiting for you.">
@@ -229,7 +239,7 @@ function ExpertList({
  * and what they finished in the last 30 days under them. `?entry=<id>` and `?doc=<id>` open one item
  * as on an RFP's link, with the way back to this page and on to the next on the same RFP.
  */
-export function ExpertPageLink({ db, page, token, entry, doc = null }: { db: Db; page: PageRow; token: string; entry: string | null; doc?: string | null }) {
+export function ExpertPageLink({ db, page, token, entry, doc = null, file = null, rfp = null }: { db: Db; page: PageRow; token: string; entry: string | null; doc?: string | null; file?: string | null; rfp?: string | null }) {
   const requester = firstName(actorName(page.created_by));
   if (page.status === "revoked") {
     return (
@@ -258,7 +268,7 @@ export function ExpertPageLink({ db, page, token, entry, doc = null }: { db: Db;
     const all = sections.flatMap((s) => s.entries).map((e, i) => ({ ...e, index: i + 1 }));
     const picked = all.find((e) => e.path.endsWith(`?entry=${entry}`));
     const link = picked ? resolveReviewLink(db, picked.token) : null;
-    if (picked && link && link.state !== "unknown") return <ReviewEntry db={db} token={picked.token} link={link} nav={{ packet: token, entries: all, index: picked.index, expert: true }} />;
+    if (picked && link && link.state !== "unknown") return <ReviewEntry db={db} token={picked.token} link={link} nav={{ packet: token, entries: all, index: picked.index, expert: true }} file={file} />;
   }
   const name = deskHeader(db, page) ?? "you";
   const waitingOn = sections.filter((s) => s.things);
@@ -294,6 +304,7 @@ export function ExpertPageLink({ db, page, token, entry, doc = null }: { db: Db;
             {s.docs.filter((d) => d.open).map((d) => <DocRowView key={d.doc.expert_document_id} row={d} token={token} />)}
             {s.todo.map((e) => <EntryRow key={e.token} e={e} />)}
           </ol>
+          <CardFile db={db} token={token} rfp_id={s.rfp_id} file={rfp === s.rfp_id ? file : null} />
         </Card>
       ))}
       {!waitingOn.length && (
@@ -312,4 +323,15 @@ export function ExpertPageLink({ db, page, token, entry, doc = null }: { db: Db;
       )}
     </Frame>
   );
+}
+
+/**
+ * D-337. "Answer these with one file" under an RFP card's questions, when two or more of them can
+ * take a file (open, not a gate, RFP not moot). One question opens on its own page, with the file beside its reply box.
+ */
+function CardFile({ db, token, rfp_id, file }: { db: Db; token: string; rfp_id: string | null; file: string | null }) {
+  const scope = fileScope(db, token, rfp_id);
+  if ("ok" in scope || scope.questions.length < 2) return null;
+  const reading = file ? fileReading(db, scope, file) : null;
+  return <CardFileReply reading={reading} upload={`/r/${encodeURIComponent(token)}/upload${rfp_id ? `?rfp=${encodeURIComponent(rfp_id)}` : ""}`} send={sendFileAction.bind(null, token, rfp_id)} rfp_id={rfp_id} />;
 }

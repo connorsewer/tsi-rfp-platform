@@ -453,6 +453,25 @@ const ProposalSummarySchema = z.object({
 });
 export const ProposalSummaryOutput = taskOutput(ProposalSummarySchema);
 
+// AI-TASK-042 expert_file_reader (D-337)
+const ExpertFileReadSchema = z.object({
+  questions: z
+    .array(
+      z.object({
+        /** The question's id from the task input. */
+        sme_question_id: z.string().min(1).max(80),
+        /** True only when the file's words answer the question. */
+        answered: z.boolean(),
+        /** The answer in at most three plain sentences, from the file's words only; null when not answered. */
+        answer: z.string().max(900).nullable(),
+        /** The file's own words the answer rests on, each copied exactly from one passage. */
+        quotes: z.array(z.object({ passage_id: z.string().min(1).max(80), text: z.string().min(3).max(600) })).max(4),
+      }),
+    )
+    .max(40),
+});
+export const ExpertFileReadOutput = taskOutput(ExpertFileReadSchema);
+
 // AI-TASK-041 proposal_asks_reader (D-269)
 const ProposalAsksSchema = z.object({
   asks: z
@@ -608,4 +627,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-039": DestinationReadOutput,
   "AI-TASK-040": ProposalSummaryOutput,
   "AI-TASK-041": ProposalAsksOutput,
+  "AI-TASK-042": ExpertFileReadOutput,
 } as const;
