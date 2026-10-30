@@ -312,6 +312,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-350 | 2026-10-30 | Joined rows keep the file's lines, bullets and numbers, and every passage | here | Amends D-282 |
 | D-342 | 2026-10-30 | A writer can leave a question's words out of the response; only its answer is included | here | |
 | D-351 | 2026-10-30 | List numbers a PDF draws as small pictures are read, so a heading keeps its number | here | Follows D-195, D-305 |
+| D-352 | 2026-10-30 | A removed requirement row can be put back, under its file and from the Remove message | here | Follows D-282 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -2230,3 +2231,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - RFPs already read keep their rows. Reading a file again gives its headings the numbers, which rewrites its rows like any read again; for a live RFP that waits for a person's go.
 - **Ask.** No change: Ask reads rows and their labels.
 - `src/lib/ingest/passages/{marker-pictures.ts,marker-pictures.test.ts,pdf.ts,pdf-runs-worker.mjs,ocr.ts,ocr-child.mjs,ocr-job.ts,store.ts,scan-detect.ts,types.ts}`.
+
+## D-352 · 2026-10-30 · A removed requirement row can be put back, under its file and from the Remove message
+- **Why.** Joana, State of Minnesota (30 Oct): she removed the lead-in under Attachments by mistake, could not choose its words in the file again, and Ask said there was no Undo. Removal only marks a row removed, so it can come back as it was. Connor approved on 30 Oct.
+- **Now.** Two places. Under each file on Requirements, a note closed by default, "N rows were removed", shows only when that file has rows a person or Ask removed. Each lists the row's whole words, its type before ("Lead-in", "Heading 2", in the list's own type words), who removed it and when (with the zone), and **Put back** (its own name, "Put back: <first words>"; 44 px tall on touch; pending while it runs). Rows typed by hand are in a last note, "Rows added by hand". Right after a Remove, its message reads "Removed: <first words>" with Undo and ⌘Z.
+- Put back uses the reverser Undo this turn uses (`requirement-undo.ts`): the row returns with its type, level, place and passages. It is refused when the row is on the list already, when its words were joined into another row (that row's Split or the join's Undo takes it back, so the note leaves joined rows out), and when a live row has the same words ("A row with the same words is already on the list."). Rows Signet took off itself in a read again are not listed. The file's row count leaves removed rows out, as before. Viewers see the note but not Put back.
+- **Ask.** New act `requirement_restore` (writer, Undo this turn removes the row again, under the first removal's name). The Requirements view lists `removed` rows with their ids. S2-144, R-313.
+- No new table, enum or event type: a put back is `requirement.added` with `restored: true`, as a Remove's Undo always was.
+- `src/lib/extract/{removed-rows.ts,requirement-undo.ts,requirement-actions.ts,requirement-previews.ts,requirements-view.ts,put-back.test.ts}`, `src/components/extract/{file-lists.tsx,requirement-edit.tsx,requirements-view.tsx}`, `src/lib/ask/views/requirements.ts`, `src/lib/tour/help.ts`.

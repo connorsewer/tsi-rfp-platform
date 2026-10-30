@@ -31,6 +31,7 @@ import { rereadRefusal, touchedRequirementIds } from "./reread";
 import { rowsFromFile } from "./sources";
 import { placeName, planMove } from "./move";
 import { planPassageRow } from "./add-passage";
+import { lastRemoval } from "./requirement-undo";
 
 /**
  * What each Requirements act's card says before anyone presses it, and what it
@@ -204,6 +205,24 @@ export function removePreview(db: Db, i: { rfp_id: string; requirement_id: strin
   return {
     says: `Remove ${named(r)}: ${quoted(clipAtWord(r.requirement_text, 120))}`,
     shows: { requirement: named(r), text: r.requirement_text },
+    versions: rowVersion(r),
+    from: "buyer_file",
+  };
+}
+
+/** D-352: a removed row and what it comes back as, or why it cannot. */
+export function restorePreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
+  const r = db.select().from(requirements).where(eq(requirements.requirement_id, i.requirement_id)).get();
+  if (!r || r.rfp_id !== i.rfp_id) return nope(NO_ROW);
+  if (r.status !== REMOVED_STATUS) return nope(`${named(r)} is on the list already.`);
+  const e = lastRemoval(db, i.rfp_id, r.requirement_id);
+  const m = (e?.metadata ?? {}) as { kind?: string; heading_level?: number | null; joined_into?: string };
+  if (!e || typeof m.kind !== "string") return nope(`The record does not say how ${named(r)} was removed, so it cannot be put back.`);
+  if (typeof m.joined_into === "string") return nope("Its words are in the row it was joined into. Undo that join instead.");
+  const word = itemWord(m.kind, m.heading_level ?? null);
+  return {
+    says: `Put back ${named(r)} as ${word === "Question" ? "a question" : `${/^[AEIOU]/.test(word) ? "an" : "a"} ${word.toLowerCase()}`}, where it was: ${quoted(clipAtWord(r.requirement_text, 120))}`,
+    shows: { requirement: named(r), text: r.requirement_text, kind: m.kind },
     versions: rowVersion(r),
     from: "buyer_file",
   };

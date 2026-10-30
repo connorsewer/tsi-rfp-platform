@@ -73,6 +73,8 @@ export interface EditActs {
   add: Act;
   save: Act;
   remove: Act;
+  /** D-352: a removed row put back, from the note under its file and the Remove toast's Undo. */
+  restore?: (rfp_id: string, requirement_id: string) => Promise<GateActionResult>;
   addArtifact: Act;
   /** Several rows' kind at once. */
   kinds: Act;
@@ -597,6 +599,8 @@ export function RequirementsView({
           only={p.file}
           onEveryFile={() => void setP({ file: null, check: null })}
           gated={gated}
+          removed={data.removed}
+          putBack={edit?.restore}
         />
         {matrix && p.filter !== "artifacts" && <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} empty={matrix.empty} canWrite={matrix.canWrite} />}
         {experts && p.filter !== "artifacts" && <SentToExperts rfpId={rfpId} docs={experts.docs} close={experts.close} newLink={experts.newLink} />}
@@ -1082,7 +1086,7 @@ function Detail({
               {!g && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} />}
               {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} startOpen={act === "join"} />}
               {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} startOpen={act === "split"} />}
-              <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
+              <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} words={row.text} remove={edit.remove} restore={edit.restore} onRemoved={onClose} />
             </div>
           )}
           <div>

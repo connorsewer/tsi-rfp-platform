@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lt, ne, or, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
 import { reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/reverse";
@@ -63,6 +63,7 @@ const reverseAdded: Reverser = (db, e, by) => {
   const added = m.row as Requirement | undefined;
   const row = requirementRow(db, id);
   if (!row) return gone(named(added));
+  if (m.restored === true) return removeAgain(db, e, by, row);
   if (!added) return unread(named(row));
   if (canonical(row) !== canonical(added)) return stays(named(row));
   if (workOn(db, id)) return { ok: false, why: `${named(row)} has work on it now, so it stays.` };
@@ -82,6 +83,29 @@ const reverseAdded: Reverser = (db, e, by) => {
   });
   return { ok: true };
 };
+
+/**
+ * D-352. A row put back comes off the list again, as Remove takes it off, while it still reads as it came back
+ * and nobody has worked on it since.
+ */
+function removeAgain(db: Db, e: WorkflowEventRow, by: Parameters<Reverser>[2], row: Requirement): Reversal {
+  const m = meta(e);
+  if (row.status === REMOVED_STATUS) return gone(named(row));
+  if (row.kind !== m.kind || row.status !== m.status || (row.heading_level ?? null) !== (m.heading_level ?? null)) return stays(named(row));
+  if (workOn(db, row.requirement_id)) return { ok: false, why: `${named(row)} has work on it now, so it stays.` };
+  db.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, row.requirement_id)).run();
+  appendEvent(db, by.principal, {
+    rfp_id: e.rfp_id,
+    event_type: "requirement.removed",
+    previous_state: row.kind,
+    new_state: REMOVED_STATUS,
+    reason: by.reason ?? UNDID,
+    related_object_type: "requirement",
+    related_object_id: row.requirement_id,
+    metadata: { text: row.requirement_text, label: row.source_label, kind: row.kind, heading_level: row.heading_level, status: row.status, ...reverses(e, by) },
+  });
+  return { ok: true };
+}
 
 /** The fields an edit, a change of kind or a join changes in place. */
 const EDITED = ["requirement_text", "normalized_requirement", "source_label", "mandatory_level", "kind", "heading_level", "source_reference_ids", "passage_ids", "second_read_kind", "heading_print", ...DETAIL_FIELDS] as const;
@@ -326,4 +350,40 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
     throw err;
   }
   return { ok: true, message: `${named(requirementRow(db, edited.related_object_id ?? ""))} and the ${removed.length === 1 ? "row" : `${removed.length} rows`} joined into it are separate again.` };
+}
+
+/** The reason a row put back carries, which Activity shows beside it. */
+export const PUT_BACK = "Put back on Requirements.";
+
+/** The removal a removed row would be put back from: its latest, while nothing has put it back since. */
+export function lastRemoval(db: Db, rfp_id: string, requirement_id: string): WorkflowEventRow | null {
+  const e = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.related_object_id, requirement_id), eq(workflow_events.event_type, "requirement.removed")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  return (e as WorkflowEventRow | undefined) ?? null;
+}
+
+/**
+ * D-352 (Joana, State of Minnesota). A row removed from the list goes back as it was: its kind, its level, its
+ * place and its passages, by the reverser Undo this turn uses. A row joined into another is refused, since its
+ * words are already in that row.
+ */
+export function putBackRow(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string }): { ok: boolean; message: string; requirement_id?: string } {
+  const row = requirementRow(db, input.requirement_id);
+  if (!row || row.rfp_id !== input.rfp_id) return { ok: false, message: "That row is gone. Reload the page." };
+  if (row.status !== REMOVED_STATUS) return { ok: false, message: `${named(row)} is on the list already.` };
+  const e = lastRemoval(db, input.rfp_id, row.requirement_id);
+  if (!e) return { ok: false, message: `The record does not say how ${named(row)} was removed, so it cannot be put back.` };
+  const into = meta(e).joined_into;
+  if (typeof into === "string") return { ok: false, message: `Its words are in ${named(requirementRow(db, into))} now, since it was joined into it. Undo that join, or use Split on ${named(requirementRow(db, into))}.` };
+  const key = normalize(row.requirement_text);
+  const live = db.select({ text: requirements.requirement_text }).from(requirements).where(and(eq(requirements.rfp_id, input.rfp_id), ne(requirements.status, REMOVED_STATUS))).all();
+  if (live.some((r) => normalize(r.text) === key)) return { ok: false, message: "A row with the same words is already on the list." };
+  const done = reverseRemoved(db, e, { principal, undoes_turn: e.correlation_id, reason: PUT_BACK });
+  if (!done.ok) return { ok: false, message: done.why };
+  const words = row.requirement_text.length > 60 ? `${row.requirement_text.slice(0, 60).replace(/\s+\S*$/, "")}…` : row.requirement_text;
+  return { ok: true, message: `Put back: ${words}`, requirement_id: row.requirement_id };
 }

@@ -12,7 +12,7 @@ import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
-import { unjoinRows, unsplitRow } from "./requirement-undo";
+import { putBackRow, unjoinRows, unsplitRow } from "./requirement-undo";
 import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
@@ -552,6 +552,21 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => removeRequirement(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-352: a row taken off the list goes back as it was. */
+  requirement_restore: defineAction({
+    name: "requirement_restore",
+    title: "Put back a removed requirement",
+    describe: "Puts a row someone removed back on the list as it was, with its type, level, place and page link, unless it was joined into another row.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, requirement_id: requirement_id.describe("The removed row's id, from `removed` in the RFP's Requirements view.") }),
+    preview: (i, { db }) => P.restorePreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => putBackRow(db, principal, i),
   }),
 
   /** D-174: one question the extraction split in two, joined back into the row above. */
