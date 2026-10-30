@@ -1,0 +1,73 @@
+{
+ "key": "952721558587e1c05770f35723ac71f6",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b87289032863972006ae40eb9931887d18aabd2cf04dae32f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b87289032863972006ae40eb9931887d18aabd2cf04dae32f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b87289032863972006ae40eb9931887d18aabd2cf04dae32f",
+   "delta": "Press the card to write the decision package from this RFP’s requirements, gates and library. The run starts only when you press it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b87289032863972006ae40eb9931887d18aabd2cf04dae32f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b87289032863972006ae40eb9931887d18aabd2cf04dae32f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7501,
+     "noCache": 3,
+     "cacheRead": 7341,
+     "cacheWrite": 157
+    },
+    "outputTokens": {
+     "total": 32,
+     "text": 32,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7501,
+     "input_tokens_details": {
+      "cache_write_tokens": 157,
+      "cached_tokens": 7341
+     },
+     "output_tokens": 32,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7533
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b87289032863972006ae40eb8de4887d192e9c5f7fa2b9ad9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

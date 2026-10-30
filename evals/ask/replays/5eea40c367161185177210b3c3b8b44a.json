@@ -1,0 +1,73 @@
+{
+ "key": "5eea40c367161185177210b3c3b8b44a",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0899c72ab6b504d0006ae40b52ff1087d1b86a4ab3fb9d9cee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0899c72ab6b504d0006ae40b52ff1087d1b86a4ab3fb9d9cee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0899c72ab6b504d0006ae40b52ff1087d1b86a4ab3fb9d9cee",
+   "delta": "For Lakeview, our last approved answer said agents disclose recording at the start of each call. In two-party consent states, the call does not continue without the patient’s consent, which agents receive and note on the account. [[⟨id:18⟩]]\n\nCedar Plains asks the same question, but its answer has not been drafted. [[⟨id:15⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0899c72ab6b504d0006ae40b52ff1087d1b86a4ab3fb9d9cee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0899c72ab6b504d0006ae40b52ff1087d1b86a4ab3fb9d9cee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11426,
+     "noCache": 3,
+     "cacheRead": 8179,
+     "cacheWrite": 3244
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11426,
+     "input_tokens_details": {
+      "cache_write_tokens": 3244,
+      "cached_tokens": 8179
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11538
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0899c72ab6b504d0006ae40b51fb8487d183d3e1efe26441c2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

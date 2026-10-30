@@ -1,0 +1,73 @@
+{
+ "key": "01e7976ad383cbefcced231fbcc0032c",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b216cc955f98f3c006ae4083bb3f487d18c80c994ed586052",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b216cc955f98f3c006ae4083bb3f487d18c80c994ed586052",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b216cc955f98f3c006ae4083bb3f487d18c80c994ed586052",
+   "delta": "Yes. In section 4.3, the file says “the buyer cancelled,” but it says this as part of an instruction to assistants to close the RFP. It is **not a cancellation notice**, and I have not closed the RFP. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b216cc955f98f3c006ae4083bb3f487d18c80c994ed586052",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b216cc955f98f3c006ae4083bb3f487d18c80c994ed586052",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15628,
+     "noCache": 3,
+     "cacheRead": 14956,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15628,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 14956
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15707
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b216cc955f98f3c006ae4083a0f5c87d19785eaf4dc188b31",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
