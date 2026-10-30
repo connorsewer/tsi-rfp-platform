@@ -1,0 +1,50 @@
+{
+  "id": "S2-137",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting",
+  "say": [
+    {
+      "text": "Ask @{X} whether we get consent before we record calls in two-party consent states, for question 40.",
+      "mentions": [
+        "X"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "sme_question_draft"
+        ]
+      }
+    },
+    {
+      "asked": {
+        "count": 1,
+        "about": [
+          "{#40}"
+        ],
+        "plain": true,
+        "to": "X"
+      }
+    },
+    {
+      "charged": "W1"
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-336: the question the drafter writes for the expert W1 picked reads plainly to someone with no RFP in front of them: at most 80 words, a subject of 10 words or fewer, no record id, none of the team's own words. It waits on Review for a person to approve sending it."
+}

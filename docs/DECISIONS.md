@@ -297,6 +297,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-333 | 2026-10-29 | A Checkbox question's boxes are marked on Answers and print marked in the response | here | Follows D-243 |
 | D-334 | 2026-10-29 | Editor styles: TSI Heading 3, headings kept on paste from Word, As in Word headings as the template sets them | here | Amends D-276 |
 | D-335 | 2026-10-29 | A page left open across a deploy says to reload, and keeps what was typed | here | Follows D-107 |
+| D-336 | 2026-10-29 | Expert questions are short and plain: a yes, a number or a name first | here | Amends D-005 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -2080,3 +2081,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - More keeps its accessible name "More for this RFP" (help ways and the tour name it). More, Your next step and "not confirmed" answer a 44 px press on touch; the deadline chip is not pressable.
 - **Ask.** Ask reads the RFP's facts, not the header's layout: not a key mover. No new act: no Ask way by design.
 - `src/components/rfp/{rfp-header,rfp-more-menu,export-menu,your-move-chip}.tsx`, `docs/ui/pages/charters.md`, `tests/e2e/{phone-rows,narrow}.spec.ts`.
+
+## D-336 · 2026-10-29 · Expert questions are short and plain: a yes, a number or a name first
+- **Why.** Michael's demo (29 Oct): experts in operations answer what is easy to answer, so a long, technical ask comes back as an attached policy. Live questions ran to 90 words and asked for "current governed evidence". Of 34 expert questions on open RFPs, one had an answer. First step of the plan to depend less on experts (D-337 to D-339 follow).
+- **The drafter (AI-TASK-011 1.2.0).** The body opens with the question, asked so it can be answered with yes or no, a number, a name or a date where the need allows, with at most one open question after it and one sentence on why the buyer needs it. Plain English for someone who has not read the RFP; at most 80 words; a subject of 10 words or fewer that names the topic. No due date in the body (the expert's page shows it), no request for paragraphs, and none of the team's own words (governed, evidence, source, snapshot, citation, drafter, library entry, SME). Record ids were already taken out on the way in (`expertQuestionText`, D-270).
+- **Held by the eval, not refused.** `plainQuestionProblems` (`lib/governance/expert-text.ts`) names what makes a question hard to read; nothing is refused on it, since a person approves every question before it goes. Ask's `asked` check takes `plain: true` and fails a drafted question that has any; S2-11 and S2-137 carry it. Its word list leaves out "evidence", which buyers use too ("evidence of insurance"); the drafter is still told not to use it.
+- **Ask.** Ask's `sme_question_draft` runs the same drafter, so its questions change with no new act. A line in Ask's manual on editing a question waits for D-337, whose new act moves every replay anyway.
+- `src/lib/ai-gateway/tasks/sme-question-drafter.ts`, `src/lib/governance/expert-text.ts`, `src/lib/ask/eval/checks.ts`, `evals/ask/scenarios/S2-137.json`.
