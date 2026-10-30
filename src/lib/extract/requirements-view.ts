@@ -4,7 +4,7 @@ import { carriedKind, lessonsFor, taughtLines } from "./learned";
 import { readableLocator } from "@/lib/decide/decision-view";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_passages, package_items, required_artifacts, requirement_gates, requirement_reads, sme_questions, source_references } from "@/lib/domain/schema";
+import { document_passages, package_items, required_artifacts, requirement_gates, requirement_reads, requirements, sme_questions, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
@@ -19,7 +19,7 @@ import { passageCoverage } from "@/lib/ingest/passages/store";
 import { lostWords } from "@/lib/text/lost-letters";
 import { textOpenRows } from "./text-check";
 import { latestStepJob } from "@/lib/chain/steps";
-import { inDocumentOrder, isHeading, levelOf } from "./outline";
+import { inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
 import { fileOfRows, listStates } from "./list-confirm";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 
@@ -188,8 +188,8 @@ export interface FileReadView {
   unaccounted: Array<{ where: string; text: string }>;
   /** Passages not read beyond the ones listed. */
   more_unread: number;
-  /** Passages the read called page furniture and listed no row for, where they are and how they start. */
-  furniture: Array<{ where: string; text: string }>;
+  /** Passages the read called page furniture and listed no row for, where they are and how they start. D-349: a row a person added from one takes it off. */
+  furniture: Array<{ passage_id: string; where: string; text: string }>;
   more_furniture: number;
   read_once: number;
   complete: boolean;
@@ -414,7 +414,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   return {
     rows,
-    reads: fileReads(db, rfp_id, roster),
+    reads: fileReads(db, rfp_id, roster, reqs),
     artifacts: artifacts.map((a) => {
       const lib = libraryStates.get(a.required_artifact_id);
       return {
@@ -512,7 +512,8 @@ export function lostLettersOf(db: Db, ids: string[]): Map<string, FileReadView["
 }
 
 /** The latest requirements read of each file still in the package, with who confirmed its list, in name order. */
-export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): FileReadView[] {
+/** `rows`: the RFP's live rows when the caller has them, so their passages are not read again. */
+export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db), rows?: ReadonlyArray<{ passage_ids: string[] | null }>): FileReadView[] {
   const states = listStates(db, rfp_id);
   if (!states.length) return [];
   const reads = new Map(db.select().from(requirement_reads).where(inArray(requirement_reads.requirement_read_id, states.map((s) => s.requirement_read_id))).all().map((r) => [r.package_item_id, r] as const));
@@ -525,7 +526,12 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
       .filter((f) => f.mime === "application/pdf" || !!f.name?.toLowerCase().endsWith(".pdf"))
       .map((f) => f.id),
   );
-  const unreadIds = [...reads.values()].flatMap((r) => [...r.unaccounted_ids.slice(0, UNREAD_SHOWN), ...r.furniture_ids.slice(0, UNREAD_SHOWN)]);
+  // D-349: a passage a row holds is on the list, so it leaves "not listed".
+  const held = new Set(
+    (rows ?? db.select({ passage_ids: requirements.passage_ids, status: requirements.status }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.status !== REMOVED_STATUS)).flatMap((r) => r.passage_ids ?? []),
+  );
+  const notListed = (ids: string[]) => ids.filter((id) => !held.has(id));
+  const unreadIds = [...reads.values()].flatMap((r) => [...r.unaccounted_ids.slice(0, UNREAD_SHOWN), ...notListed(r.furniture_ids).slice(0, UNREAD_SHOWN)]);
   const passages = new Map(unreadIds.length ? db.select().from(document_passages).where(inArray(document_passages.passage_id, unreadIds)).all().map((p) => [p.passage_id, p] as const) : []);
   const said = (c: { by: string; at: string } | null) => (c ? { by: actorName(c.by, roster), at: c.at } : null);
   const covers = new Map(passageCoverage(db, rfp_id).map((c) => [c.package_item_id, c] as const));
@@ -551,10 +557,11 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
     const listed = (ids: string[]) =>
       ids.slice(0, UNREAD_SHOWN).flatMap((id) => {
         const p = passages.get(id);
-        return p ? [{ where: p.page ? `page ${p.page}` : readableLocator(p.locator), text: p.text.length > 140 ? `${p.text.slice(0, 139)}…` : p.text }] : [];
+        return p ? [{ passage_id: id, where: p.page ? `page ${p.page}` : readableLocator(p.locator), text: p.text.length > 140 ? `${p.text.slice(0, 139)}…` : p.text }] : [];
       });
-    const shown = listed(r.unaccounted_ids);
-    const furniture = listed(r.furniture_ids);
+    const shown = listed(r.unaccounted_ids).map(({ where, text }) => ({ where, text }));
+    const offList = notListed(r.furniture_ids);
+    const furniture = listed(offList);
     return {
       package_item_id: s.package_item_id,
       name: s.name,
@@ -569,7 +576,7 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
       unaccounted: shown,
       more_unread: r.unaccounted_ids.length - shown.length,
       furniture,
-      more_furniture: r.furniture_ids.length - furniture.length,
+      more_furniture: offList.length - furniture.length,
       read_once: s.read_once,
       complete: s.complete,
       message: r.message,

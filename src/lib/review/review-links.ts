@@ -193,6 +193,16 @@ export function resolveReviewLink(db: Db, token: string, now = new Date()): Link
   return linkStateOf(db, request, now);
 }
 
+/**
+ * D-341. An item as its expert's page shows it, read inside Signet by a writer with no link at all: the
+ * item's own state, with the link's expiry set aside, since the view is about the item, not the link.
+ */
+export function previewLinkState(db: Db, request: ReviewRequestRow, now = new Date()): FoundLink {
+  return linkStateOf(db, request, now, "9999-12-31T00:00:00.000Z");
+}
+
+export type FoundLink = Exclude<LinkState, { state: "unknown" }>;
+
 /** What an expert's one link carries: expert questions, and answers sent for review. */
 export const DESK_TARGETS: string[] = ["sme_question", "response_item"];
 

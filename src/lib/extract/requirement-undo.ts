@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
 import { reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/reverse";
@@ -7,7 +7,7 @@ import { txDb } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
-import { answer_comments, answer_outcome_marks, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, answer_outcome_marks, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { DETAIL_FIELDS } from "./details";
 import { reverseMoved } from "./move";
@@ -67,6 +67,8 @@ const reverseAdded: Reverser = (db, e, by) => {
   if (canonical(row) !== canonical(added)) return stays(named(row));
   if (workOn(db, id)) return { ok: false, why: `${named(row)} has work on it now, so it stays.` };
   db.delete(requirements).where(eq(requirements.requirement_id, id)).run();
+  // D-349: a row added from a passage wrote its own page link, which goes with it.
+  if (m.from_flagged_passage === true && row.source_reference_ids.length) db.delete(source_references).where(inArray(source_references.source_reference_id, row.source_reference_ids)).run();
   const from = typeof m.shifted_from === "number" ? m.shifted_from : null;
   if (from !== null) db.update(requirements).set({ ordinal: sql`${requirements.ordinal} - 1` }).where(and(eq(requirements.rfp_id, row.rfp_id), gt(requirements.ordinal, from))).run();
   appendEvent(db, by.principal, {

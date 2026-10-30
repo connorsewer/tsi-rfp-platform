@@ -1,0 +1,73 @@
+{
+ "key": "51fe5ac3a6e21e00fd15adfc22682257",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03add9def9ac27be006ae4c57bb66487d2ae75dd99ffb5cc4a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03add9def9ac27be006ae4c57bb66487d2ae75dd99ffb5cc4a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03add9def9ac27be006ae4c57bb66487d2ae75dd99ffb5cc4a",
+   "delta": "Press the card to add **Xena Patel resume 2026.pdf** to Xena Patel’s page as an unreviewed résumé. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03add9def9ac27be006ae4c57bb66487d2ae75dd99ffb5cc4a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03add9def9ac27be006ae4c57bb66487d2ae75dd99ffb5cc4a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9485,
+     "noCache": 3,
+     "cacheRead": 9269,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 36,
+     "text": 36,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9485,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cached_tokens": 9269
+     },
+     "output_tokens": 36,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9521
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03add9def9ac27be006ae4c57b057c87d2a1cd1cfd02135ecb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

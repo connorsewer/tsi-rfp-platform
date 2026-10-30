@@ -137,6 +137,8 @@ const SOURCES: Record<string, Source[]> = {
   link_id: [{ file: `${VIEW}/matrix.ts`, returns: /links: r\.links\.map\(\(l\) => \(\{ link_id: l\.link_id,/ }],
   // D-337b2: files a writer added on an open expert question, as Expert questions' open question lists them.
   expert_file_read_ids: [{ file: `${VIEW}/expert-questions.ts`, returns: /files: w\.files\.map\(\(f\) => \(\{ expert_file_read_id: f\.id,/ }],
+  // D-349: a passage a file's read left off the list, as Requirements' not_listed gives it.
+  passage_id: [{ file: `${VIEW}/requirements.ts`, returns: /passages: r\.furniture\.map\(\(p\) => \(\{ id: p\.passage_id,/ }],
   note_id: [{ file: `${VIEW}/settings.ts`, returns: /const line = \(\{ note_id, text \}: \{ note_id: string; text: string \}\) => \(\{ note_id, text \}\);/ }],
 };
 
@@ -144,6 +146,7 @@ const SOURCES: Record<string, Source[]> = {
 const ELSEWHERE: Record<string, string> = {
   scope_id: "A fact value's scope is an RFP's id or a line of business, both read on Facts beside the value.",
   to: "Only a person picked with @ in the person's own message (S2d-3); a found or read id is refused.",
+  crm_record_id: "The CRM sync preview on Settings › CRM sends it; Ask sends null and names the deleted RFP in deleted_rfp_name.",
   zoho_record_id: "Today's button sends it; Ask sends null, which takes the RFP's one open \"same RFP?\" question, named on the RFP's page.",
   job_id: "Only the status line's own buttons send it; Ask leaves it out and the act takes the step stopped on the line (slice C).",
   // The CRM's own ids, never the app's: only the RFP page's CRM preview lists them.

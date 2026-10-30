@@ -18,6 +18,19 @@ export function Frame({ children, kind = "Review request" }: { children: ReactNo
   );
 }
 
+/**
+ * D-341. Above a page that cannot be answered from this browser: a Signet person on someone else's link,
+ * or an expert's page read inside Signet. Says why, and where to go instead.
+ */
+export function LockedBanner({ text, children }: { text: string; children?: ReactNode }) {
+  return (
+    <div role="status" className="mx-auto flex max-w-measure flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-6 sm:px-6">
+      <p className="min-w-0 flex-1 basis-64 rounded-md border border-border bg-muted/50 px-3 py-2 text-table text-pretty">{text}</p>
+      {children}
+    </div>
+  );
+}
+
 export function Notice({ title, children, level = 1 }: { title: string; children?: ReactNode; level?: 1 | 2 }) {
   const H = level === 1 ? "h1" : "h2";
   return (
