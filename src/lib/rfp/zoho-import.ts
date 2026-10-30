@@ -7,7 +7,7 @@ import { cellText } from "@/lib/ingest/text/xlsx";
 import { validZone } from "@/lib/time/zone";
 import { readRfxType } from "./rfx-type";
 import { isClosed, isLive, WENT_OUT_STATES } from "./lifecycle";
-import { deletedCrmRecordIds, futureHeldCrmRecordIds } from "./delete";
+import { deletedCrmRecordIds, releasedCrmRecordIds } from "./delete";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { txDb } from "@/lib/domain/tx";
 import { sameBidScore, matchDecisions, suggestedPairs } from "@/lib/crm/match";
@@ -113,6 +113,8 @@ export interface CrmImportPlanRow {
   deal_owner_change?: { from: string | null; to: string } | null;
   /** D-296: a deleted record the CRM marks as future, seen so for the first time since its delete; the import notes it. */
   hold_future?: boolean;
+  /** D-346: skipped only because its RFP was deleted here; a person may let it in again. */
+  deleted_here?: boolean;
   /** D-148: an RFP started in the app that looks like this record's bid; a person says whether it is. */
   maybe_same?: { rfp_id: string; rfp_name: string; copy_rfp_id: string | null; ask: boolean } | null;
   record: ZohoRecord | null;
@@ -503,7 +505,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
   const worked = workedRfpIds(db);
   // D-145: a record whose RFP a person deleted here stays out; the CRM keeps it, the app doesn't.
   const deleted = deletedCrmRecordIds(db);
-  const held = futureHeldCrmRecordIds(db);
+  const held = releasedCrmRecordIds(db);
   const imported = new Map(db.select().from(zoho_rfp_records).all().map((z) => [z.zoho_record_id, z] as const));
   const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).all();
   const match = personMatcher(roster);
@@ -534,7 +536,8 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     // D-296: a record deleted here while the CRM called it future comes in once the CRM says it's live.
     if (deleted.has(record.record_id)) {
       if (isFutureRfp(row)) return { ...skip("Its RFP was deleted in the app. It's marked as a future RFP in the CRM, so it comes in once the CRM says it's live"), future: true, hold_future: !held.has(record.record_id) };
-      if (!held.has(record.record_id)) return skip("Its RFP was deleted in the app");
+      // D-346: a person may let it in again from Settings › CRM.
+      if (!held.has(record.record_id)) return { ...skip("Its RFP was deleted in the app"), deleted_here: true };
     }
     // D-266: a future RFP never adds one, nor links to one started here. One already in the app
     // (synced before the field was set) carries on as before: nothing closes or hides it.

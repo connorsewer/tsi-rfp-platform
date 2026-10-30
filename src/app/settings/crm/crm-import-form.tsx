@@ -114,7 +114,17 @@ export function CrmImportForm() {
 }
 
 /** What a plan will do, beside its button: stages, new people, the exceptions and the columns. Shared by the file import and the CRM sync (D-136). */
-export function PlanView({ preview }: { preview: CrmImportPreview }) {
+export function PlanView({
+  preview,
+  addAgain,
+  adding,
+}: {
+  preview: CrmImportPreview;
+  /** D-346: the CRM sync offers to let a record whose RFP was deleted here come in again. The file import does not. */
+  addAgain?: (record_id: string) => void;
+  /** The record whose Add it again is on its way. */
+  adding?: string | null;
+}) {
   const exceptions = preview.rows.filter((r) => r.action === "skip" || (r.action === "update" && r.note));
   return (
     <>
@@ -151,7 +161,16 @@ export function PlanView({ preview }: { preview: CrmImportPreview }) {
                     <span className="block truncate">{r.name}</span>
                     <span className="block text-meta text-muted-foreground">{[r.crm_number, r.crm_status].filter(Boolean).join(" · ")}</span>
                   </TableCell>
-                  <TableCell className="text-pretty">{r.action === "skip" ? `Skipped. ${r.note}` : r.note}</TableCell>
+                  <TableCell className="text-pretty">
+                    {r.action === "skip" ? `Skipped. ${r.note}` : r.note}
+                    {addAgain && r.deleted_here && (
+                      <span className="mt-1.5 block">
+                        <Button type="button" variant="outline" size="sm" pending={adding === r.record_id} disabled={!!adding && adding !== r.record_id} onClick={() => addAgain(r.record_id)}>
+                          Add it again
+                        </Button>
+                      </span>
+                    )}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

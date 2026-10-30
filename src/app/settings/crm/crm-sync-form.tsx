@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { checkCrmConnection, previewCrmSync, runCrmSync, type CrmImportPreview } from "./actions";
+import { checkCrmConnection, previewCrmSync, releaseCrmRecord, runCrmSync, type CrmImportPreview } from "./actions";
 import { PlanView } from "./crm-import-form";
 import { FormError } from "@/components/tsi/form-error";
 
@@ -52,6 +52,26 @@ export function CrmSyncForm({ started }: { started: boolean }) {
       toast(r.message);
       setPreview(null);
       router.refresh();
+    });
+  };
+
+  // D-346: lets a record whose RFP was deleted here come in again, then reads the CRM again so the preview shows it to add.
+  const [adding, setAdding] = useState<string | null>(null);
+  const [, startAdd] = useTransition();
+  const addAgain = (record_id: string) => {
+    setError(null);
+    setAdding(record_id);
+    startAdd(async () => {
+      try {
+        const r = await releaseCrmRecord(record_id);
+        if (!r.ok) return setError(r.message);
+        toast(r.message);
+        const next = await previewCrmSync();
+        if (!next.ok) return setError(next.message);
+        setPreview(next.preview);
+      } finally {
+        setAdding(null);
+      }
     });
   };
 
@@ -111,7 +131,7 @@ export function CrmSyncForm({ started }: { started: boolean }) {
               </ul>
             </div>
           )}
-          <PlanView preview={preview} />
+          <PlanView preview={preview} addAgain={addAgain} adding={adding} />
           <span className="inline-flex flex-wrap items-center gap-3">
             {/* The first sync starts the five-minute timer, so it runs even when nothing changes. */}
             {/* Once started, with nothing to write there is no act, only the line. */}

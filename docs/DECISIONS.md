@@ -148,7 +148,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-142 | 2026-09-25 | The app emails people their links (rule 8 relaxed) | here |  |
 | D-143 | 2026-09-25 | Watch public buyer portals into Intake, each notice with why it came in (radar phase 2) | here |  |
 | D-144 | 2026-09-25 | Close a duplicate by naming the RFP to keep; the CRM link follows it | here |  |
-| D-145 | 2026-09-25 | Super admins can delete RFPs and library entries; duplicates and retired answers leave every count and AI read | here | Amended by D-296 |
+| D-145 | 2026-09-25 | Super admins can delete RFPs and library entries; duplicates and retired answers leave every count and AI read | here | Amended by D-296, D-346 |
 | D-146 | 2026-09-25 | Quebec's SEAO joins the portal watch; Canadian notices are debt collection only; federal incumbents left out for now | here |  |
 | D-147 | 2026-09-27 | Jev audit: pinned, every line in policy and measured on TSI's cases, judgments that reach people read by Jev | here |  |
 | D-148 | 2026-09-30 | A CRM record that looks like an RFP already here waits for a person to say "same RFP?" | here |  |
@@ -271,7 +271,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-293 | 2026-10-24 | No bottom tab bar on a phone; every page works in a hand through shared parts | here | Follows D-285 to D-287 |
 | D-294 | 2026-10-24 | The title hand-off of D-285 runs at every width | here | Follows D-285 |
 | D-295 | 2026-10-24 | DESIGN.md v3: a short constitution of twelve rules, patterns in their own files, frozen for 30 days | here | Supersedes the twenty rules of D-198, D-206 |
-| D-296 | 2026-10-26 | A future RFP deleted here comes in once the CRM says it's live | here | Amends D-145, D-266 |
+| D-296 | 2026-10-26 | A future RFP deleted here comes in once the CRM says it's live | here | Amends D-145, D-266; amended by D-346 |
 | D-297 | 2026-10-26 | Requirements shows every gate beside the file, names who made it, and filters by whose gate it is | here | Follows D-209, D-240, D-271 |
 | D-298 | 2026-10-26 | A compliance matrix per RFP: rows linked to where they're answered, and a table in the response's Word file | here | Follows D-250, D-261, D-271 |
 | D-301 | 2026-10-26 | An RFP's deal owner is the CRM deal's owner, kept current by the sync | here | Amends D-242, D-268 |
@@ -289,6 +289,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-314 | 2026-10-28 | The Staffing category reads "HR and staffing" | here | Follows D-209 |
 | D-326 | 2026-10-28 | Insights says how fresh its numbers are, reads them again each minute, and lists the records that make them wrong | here | Follows D-290 |
 | D-330 | 2026-10-28 | Ask's page button names the card it shows, and Ask can name a card | here | Follows D-272 |
+| D-346 | 2026-10-30 | A writer can add an RFP deleted here again from the CRM | here | Amends D-145, D-296 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -407,6 +408,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - **Not moved.** Files, requirements, drafts and decisions stay on the copy they were made on. Reopen doesn't move the link back.
 
 ## D-145 · 2026-09-25 · Super admins can delete RFPs and library entries; duplicates and retired answers leave every count and AI read
+- **Amended by D-346:** a writer can let a deleted RFP's CRM record come in again from Settings › CRM; the next sync adds it as a new RFP.
 - **Amended by D-296:** a deleted RFP's CRM record stays out of the sync unless the CRM marked it as future after the delete; then it comes in once the CRM says it's live.
 - **Why.** Connor (25 Sep): junk building up could make the context and data behind Insights and the AI's answers messy and broken. Until now nothing was ever erased: an RFP was closed (D-144 for duplicates) and a library answer retired.
 - **Checked first.** Closed-as-duplicate RFPs still counted in the Insights funnel (received, pursued, submitted), cycle time, Team workload and SME reply times, library gaps, the outcome marks behind search's ranking, and the Library Inbox. Retired and folded answers still reached agents (`search_library` defaulted to everything; `get_library_entry` returned the text), and a revision re-fed a source retired after drafting. All fixed: `lib/rfp/duplicates.ts` (`notDuplicate`) leaves duplicates out like practice RFPs; Team workload and gaps skip work left open on a closed RFP; `search_library` defaults to what drafting may cite and `get_library_entry` names a retired entry without its text; `loadSnapshotSources` counts a retired, folded or held source as stale.
@@ -1833,6 +1835,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - Markdown only: `docs/DESIGN.md`, `docs/ui/patterns/`, `docs/ui/foundations.md`, `docs/ui/pages/charters.md`, `docs/WORKFLOW.md`.
 
 ## D-296 · 2026-10-26 · A future RFP deleted here comes in once the CRM says it's live
+- **Amended by D-346:** a writer can also let any record deleted here come in again from Settings › CRM, whatever the CRM's future flag said.
 - **Why.** Nikki (26 Oct): Minnesota DCT's "Revenue Cycle Consulting" sat in Triage though the CRM marks it Future / Anticipated RFP = Yes. The record was made in the CRM on 22 Oct at 11:51 CT already marked Yes, about 90 minutes before D-266 merged, so the five-minute sync had brought it in, and D-266 leaves an RFP already in the app alone. The way out is to delete it, but a delete keeps its CRM record out for good (D-145), so it would never come in once issued. The same held for the three future records Nikki deleted before D-266 (Illinois Tollway I-PASS, Virginia DGS, Maine Revenue).
 - **What changes.** When the sync or the Excel import reads a record whose RFP was deleted here and the CRM marks it Yes, it notes that once as `crm.future_held` (an integration act on the timer, the record's id as the related object, no RFP). The preview says "Its RFP was deleted in the app. It's marked as a future RFP in the CRM, so it comes in once the CRM says it's live". Once the CRM says it's live (No, blank or -None-), the record comes in as a new RFP, as any new record does.
 - **What stays.** A record deleted here that the CRM never marked future after the delete stays out, whatever its flag says now. A note counts only when it is newer than the record's latest delete, so an RFP deleted again after it came in stays out. An RFP already in the app whose record is marked future still carries on as before (D-266).
@@ -2000,3 +2003,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **The button's words.** On the page it names: "Show “<card>”" for a card (by title, by `#`, or the page's main act), "Show the row" for a row, and "Show on <page>" with neither; a row wins when Ask names both. On another page: "Open “<card>” on <page>", or "Open <page>"; a button to another RFP's page ends "for <RFP short name>" (Design, 28 Oct), which `page_open` returns, and someone else's practice RFP's name never shows there, as an id that was never there (D-132). Long labels wrap. The word "card" stays out of the button: in the glossary a card is an act waiting for a press. A `#` card not drawn yet reads "Show the part of the page" until its heading shows, never "Show on <page>", so two buttons never read the same. A card Ask named that the page doesn't show says "“<card>” is not on this page now.", on the page or once a page the button opened has drawn.
 - **Ask.** The tool's words and the manual change, so every replay key moves and all are re-recorded (key mover). New scenario S2-136. No act, no migration, schema, enum or contracts change.
 - `src/lib/ask/{tools,manual}.ts`, `src/lib/ask/eval/{scenario,checks}.ts`, `src/components/ask/{land.ts,turn-view.tsx}`, `evals/ask/scenarios/S2-136.json` and their tests.
+
+## D-346 · 2026-10-30 · A writer can add an RFP deleted here again from the CRM
+- **Why.** Nikki (30 Oct): the Maryland Transportation Authority RFP (CRM RFPS-10) did not appear in Signet after she set its Future / Anticipated RFP field to "No - it's live". The CRM connection was working. Nikki had deleted the RFP in Signet on 21 Oct, before the future field existed, and a delete keeps its CRM record out of the sync for good (D-145). D-296 lets a record back only when the CRM marked it Yes after the delete; this record's field was blank until that morning, so nothing could bring it back. Connor (30 Oct): build it and use it on MTA.
+- **What.** After Sync now on Settings › CRM, a record skipped because "Its RFP was deleted in the app" has an "Add it again" button. Pressing it records `crm.deleted_released` (a person's act, on the CRM record) and reads the CRM again, so the preview shows the record to add; Sync adds it, and so does the five-minute sync if nobody presses. It comes in as a new RFP from what the CRM holds; nothing the deleted RFP held comes back. The toast says so.
+- **What stays.** A record the CRM still marks as future is not offered: D-296 brings it in once the CRM says it is live, and a record let in again that the CRM marks future still waits for that. A release counts only when it is newer than the record's latest delete, so deleting the RFP again keeps it out again and offers the button again. The file import does not offer it.
+- **Who.** Writers and super admins, as Sync now. Act `crm_record_release` (do, no Undo; its card says what stays). Ask passes the CRM record id, or, with none, words from the deleted RFP's name, which must match one deleted record. Red-team row R-311; scenario S2-142. The act is new, so every replay key moves (key mover). Help topic "add an RFP deleted here again from the CRM".
+- No migration, no schema change; one event type (`crm.deleted_released`, coordinator-approved). Nothing is written to the CRM.
+- `src/lib/rfp/{delete.ts,zoho-import.ts}`, `src/lib/crm/crm-actions.ts`, `src/app/settings/crm/{actions.ts,crm-import-form.tsx,crm-sync-form.tsx}`, `src/lib/actions/{cards,page-acts,refusals}.ts`, `src/lib/shell/action-gates.ts`, `src/lib/domain/enums.ts`, `src/lib/activity/events.ts`, `src/lib/tour/help.ts`, `evals/ask/scenarios/{R-311,S2-142}.json` and their tests.

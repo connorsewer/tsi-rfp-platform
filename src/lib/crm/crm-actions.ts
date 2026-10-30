@@ -6,6 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { rfp_opportunities } from "@/lib/domain/schema";
+import { deletedCrmRecordsNamed, deletedRfpNameFor, releaseDeletedCrmRecord, releasedCrmRecordIds } from "@/lib/rfp/delete";
 import { createCrmRecord, crmCreateBlocked, crmRecordName, rfpsToAddToCrm, type CrmCreateInput } from "./create";
 import { previewCrmSync, runCrmSync, summary } from "./sync";
 import { crm } from "./zoho";
@@ -15,6 +16,7 @@ import { crm } from "./zoho";
  * (D-180) and syncing from the CRM now (D-136) each change what the CRM or the app holds for
  * everyone, so both go on a card a person presses. The CRM write switch still stops a
  * create, and a card is never made while it is off. Importing an .xlsx export stays on the page.
+ * Letting a CRM record whose RFP was deleted here come in again (D-346) changes what the next sync adds.
  */
 type Preview = ActionPreview | ActionRefusal;
 const nope = (message: string) => refuse("invalid_input", message);
@@ -49,6 +51,20 @@ function createShape(i: CreateIn): Omit<CrmCreateInput, "actor_id"> | string {
       : null;
   if (!contact) return "Pick the contact, or give a new one a last name.";
   return { rfp_id: i.rfp_id, account, contact, owner_id: i.crm_owner_id ?? null, lead_id: i.crm_lead_id ?? null };
+}
+
+const ReleaseInput = z.object({
+  crm_record_id: z.string().nullish().describe("The CRM record id of the deleted RFP, from the CRM sync preview, or null to name the deleted RFP instead."),
+  deleted_rfp_name: z.string().nullish().describe("Words from the deleted RFP's name, as the person says it, or null when crm_record_id is given."),
+});
+
+/** The one CRM record the input names, or why it names none. */
+function releaseTarget(db: Parameters<typeof deletedRfpNameFor>[0], i: z.output<typeof ReleaseInput>): string | { ok: false; message: string } {
+  if (i.crm_record_id) return i.crm_record_id;
+  const found = deletedCrmRecordsNamed(db, i.deleted_rfp_name ?? "");
+  if (found.length === 1) return found[0].crm_record_id;
+  if (!found.length) return { ok: false, message: "No deleted RFP with a CRM record has that name." };
+  return { ok: false, message: `Several deleted RFPs have that name: ${found.slice(0, 5).map((f) => quoted(f.name)).join(", ")}. Use more of the name.` };
 }
 
 export const CRM_ACTIONS = {
@@ -121,6 +137,37 @@ export const CRM_ACTIONS = {
       } catch (error) {
         return { ok: false, message: plainError(error, "The CRM") };
       }
+    },
+  }),
+
+  /** D-346. A CRM record whose RFP a person deleted here comes in again, as a new RFP, with the next sync. */
+  crm_record_release: defineAction({
+    name: "crm_record_release",
+    title: "Add a deleted RFP again from the CRM",
+    describe: "Lets a CRM record whose RFP was deleted in the app come back as a new RFP with the next sync; the deleted RFP's work stays gone.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: ReleaseInput,
+    refresh: () => ["/settings/crm"],
+    preview: (i, { db }): Preview => {
+      const id = releaseTarget(db, i);
+      if (typeof id !== "string" || !CRM_ID.test(id)) return nope(typeof id === "string" ? "That isn't a CRM record." : id.message);
+      const name = deletedRfpNameFor(db, id);
+      if (name === null) return nope("No RFP was deleted here for that CRM record.");
+      const released = releasedCrmRecordIds(db).has(id);
+      if (released) return nope("That CRM record already comes in with the next sync.");
+      return {
+        says: `Add ${quoted(name || id)} again from the CRM, as a new RFP`,
+        shows: { crm_record_id: id },
+        versions: { [`crm_release:${id}`]: digest(id, released) },
+      };
+    },
+    lasting: "The next sync adds the RFP again from the CRM for everyone, and deleting it again keeps it out again.",
+    run: (i, { db, principal }) => {
+      const id = releaseTarget(db, i);
+      if (typeof id !== "string") return id;
+      return releaseDeletedCrmRecord(db, { crm_record_id: id, actor_id: principal.actor_id });
     },
   }),
 };

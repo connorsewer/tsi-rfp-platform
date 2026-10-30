@@ -170,6 +170,7 @@ const EVENT_LABEL: Record<string, string> = {
   "crm.write_switched": "Writing to the CRM turned on or off",
   "crm.owned_writes_switched": "Writing Signet's own fields to the CRM turned on or off",
   "crm.future_held": "A deleted RFP the CRM marks as future, kept for when it's live",
+  "crm.deleted_released": "A CRM record whose RFP was deleted here let in again",
   "crm.write_refused": "The CRM refused a change because the record is in a Blueprint step; Signet waits until the CRM's value changes",
   "content.import_completed": "Library imported",
   "content.trust_status_changed": "Library trust changed",
