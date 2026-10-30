@@ -1,0 +1,73 @@
+{
+ "key": "f4663c5c6ebd69e80b2c4edab186f481",
+ "pages": "895f5ed4441b038b",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0467bf7ae94899b9006ae3f46b78c887d1963641f270626ea4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0467bf7ae94899b9006ae3f46b78c887d1963641f270626ea4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0467bf7ae94899b9006ae3f46b78c887d1963641f270626ea4",
+   "delta": "I drafted the question to Xena Patel about consent before recording calls in two-party consent states. It is waiting for approval to send. [[⟨id:14⟩]][[⟨id:26⟩]] Undo this turn reverses the draft.\n\nPress the card to approve sending it to Xena. It will be due by the end of October 8, Eastern time."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0467bf7ae94899b9006ae3f46b78c887d1963641f270626ea4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0467bf7ae94899b9006ae3f46b78c887d1963641f270626ea4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16858,
+     "noCache": 3,
+     "cacheRead": 16591,
+     "cacheWrite": 264
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16858,
+     "input_tokens_details": {
+      "cache_write_tokens": 264,
+      "cached_tokens": 16591
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16971
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0467bf7ae94899b9006ae3f46a79c087d1b53212e162d9b460",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
