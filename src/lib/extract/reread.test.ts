@@ -31,15 +31,15 @@ type Kind = "question" | "instruction" | "boilerplate";
 /**
  * The reader's output by passage of LIST: P1 its lead-in, P2 to P8 its items ("- Areas to Cover" is
  * P2, "- Proposed platform" P3, "- Functional capabilities…" P4, "- Migration approach" P5,
- * "- Migration" P6, "- Q one" P7, "- Q two" P8). A passage left out is page furniture, so no row.
+ * "- Migration" P6, "- Q one" P7, "- Q two" P8). A passage left out gets no answer, so no row.
  * `["P3", "instruction"]` joins a passage onto the one before it.
  */
 const classesFor = (spec: Record<string, Kind | [string, Kind]>) => (input: unknown) => {
   const ids = (input as { passage_ids: string[] }).passage_ids;
   return classified(
-    ids.map((id) => {
+    ids.flatMap((id) => {
       const k = spec[id];
-      if (!k) return passageClass(id, { kind: "furniture" });
+      if (!k) return [];
       const [continues, kind] = Array.isArray(k) ? k : [null, k];
       return passageClass(id, { kind, continues, parent: id === "P1" ? null : "P1", category: "implementation", mandatory_level: "requested" });
     }),
@@ -105,8 +105,8 @@ describe("rereadRequirements", () => {
       "c2",
       "nikki.parker",
     );
-    // "Migration" is the kept row's passage, so it isn't added twice.
-    expect(r).toEqual({ replaced: 2, kept: 1, written: 3, questions: 3, from_unread: 0 });
+    // "Migration" is the kept row's passage, so it isn't added twice. The four passages the read gave no answer are listed, not dropped.
+    expect(r).toEqual({ replaced: 2, kept: 1, written: 3, questions: 3, from_unread: 0, note: "; 4 passages not read yet; read again to finish" });
     expect(rows(db)).toEqual([
       { text: "Areas to Cover in Your Proposal", kind: "boilerplate", ordinal: 0 },
       { text: "Proposed platform", kind: "question", ordinal: 1 },
