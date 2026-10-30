@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { inOutline, MARK_RUN_BASE, markerPictures, markerRuns, readsAsNumber, type Box } from "./marker-pictures";
-import type { OcrWord } from "./ocr";
+import { OCR_LIMITS, type OcrWord } from "./ocr";
+import { regionCrop } from "./region-crop.mjs";
 import { readLine } from "./ocr-job";
 import { passagesFromPdfRuns, type PdfPageRuns, type PdfRun } from "./pdf-layout";
 import { openDb } from "@/lib/domain/db";
@@ -87,9 +88,11 @@ describe("list numbers drawn as pictures (D-351)", () => {
 
   it("says how many numbers it read in the job's line", () => {
     const cov = { scans: { ...emptyScans(), marks: [10, 11], marks_read: 5 } } as unknown as FileCoverage;
-    expect(readLine(cov)).toBe("Read 5 numbers drawn as pictures.");
+    expect(readLine(cov)).toBe("Read 5 list numbers that the file shows as pictures.");
     const both = { scans: { ...emptyScans(), picture: [2], confidence: 95, marks: [10], marks_read: 1 } } as unknown as FileCoverage;
-    expect(readLine(both)).toMatch(/^Read 1 scanned page \(.+\); read 1 number drawn as pictures\.$/);
+    expect(readLine(both)).toMatch(/^Read 1 scanned page \(.+\); read 1 list number that the file shows as a picture\.$/);
+    const none = { scans: { ...emptyScans(), marks: [10], marks_read: 0 } } as unknown as FileCoverage;
+    expect(readLine(none)).toBe("Could not read the list numbers that the file shows as pictures.");
   });
 
   it("reads a report saved before D-351, with no numbers fields, as it read then: whole, with nothing waiting", () => {
@@ -102,5 +105,15 @@ describe("list numbers drawn as pictures (D-351)", () => {
     expect(coverageOf(row, scans).complete).toBe(true);
     expect(readLine({ scans } as FileCoverage)).toMatch(/^Read 1 scanned page \(.+\)\.$/);
     expect(coverageOf(row, { ...scans, marks_pending: [3] }).complete).toBe(false);
+  });
+  it("draws only the box on a large sheet, never the whole page: a 36 by 48 inch drawing stays far under the pixel cap", () => {
+    const scale = 400 / 72;
+    const [w, h] = [36 * 72, 48 * 72];
+    const viewport = { width: w * scale, height: h * scale, convertToViewportPoint: (x: number, y: number) => [x * scale, (h - y) * scale] };
+    const crop = regionCrop(viewport, [36.4, 624.2, 44.1, 631.6], OCR_LIMITS.maxPixels)!;
+    expect(crop.width * crop.height).toBeLessThan(10_000);
+    expect(w * h * scale * scale).toBeGreaterThan(OCR_LIMITS.maxPixels);
+    // A box that would need more than the cap is not drawn at all.
+    expect(regionCrop(viewport, [0, 0, w, h], OCR_LIMITS.maxPixels)).toBeNull();
   });
 });

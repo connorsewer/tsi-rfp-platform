@@ -84,7 +84,11 @@ export function readLine(cov: FileCoverage): string {
   const s = cov.scans;
   const parts = s.picture.length || !s.marks?.length ? [`Read ${count(s.picture.length, "scanned page")}${s.confidence != null ? ` (${bandLine(s.confidence)})` : ""}`] : [];
   // D-351: list numbers drawn as pictures on text pages.
-  if (s.marks?.length) parts.push(`${parts.length ? "read" : "Read"} ${count(s.marks_read ?? 0, "number")} drawn as pictures`);
+  if (s.marks?.length) {
+    const n = s.marks_read ?? 0;
+    const line = n ? `read ${count(n, "list number")} that the file shows as ${n === 1 ? "a picture" : "pictures"}` : "could not read the list numbers that the file shows as pictures";
+    parts.push(parts.length ? line : line[0].toUpperCase() + line.slice(1));
+  }
   if (s.not_read.length) parts.push(`${count(s.not_read.length, "page")} could not be read`);
   return `${parts.join("; ")}.`;
 }

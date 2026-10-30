@@ -10,6 +10,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { createCanvas } from "@napi-rs/canvas";
+import { regionCrop } from "./region-crop.mjs";
 import { createWorker } from "tesseract.js";
 
 const require = createRequire(import.meta.url);
@@ -19,36 +20,30 @@ const { filePath, pages, dpi, maxSide, maxPixels, regions } = JSON.parse(process
 // each cut out with a margin and enlarged, as one word.
 const REGION_SCALE = 400 / 72;
 async function readRegions(page, boxes) {
+  // Each box is drawn on its own, on a canvas the size of the box: a large sheet is never drawn whole (D-351).
   const viewport = page.getViewport({ scale: REGION_SCALE });
-  const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "white";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  await page.render({ canvasContext: ctx, viewport, canvas }).promise;
   const words = [];
   let line = 0;
-  for (const [x0, y0, x1, y1] of boxes) {
+  for (const box of boxes) {
     line++;
-    const margin = Math.max(y1 - y0, 4) * 0.6;
-    const [ax, ay] = viewport.convertToViewportPoint(x0 - margin, y1 + margin);
-    const [bx, by] = viewport.convertToViewportPoint(x1 + margin, y0 - margin);
-    const left = Math.max(0, Math.floor(Math.min(ax, bx)));
-    const top = Math.max(0, Math.floor(Math.min(ay, by)));
-    const width = Math.min(canvas.width - left, Math.ceil(Math.abs(bx - ax)));
-    const height = Math.min(canvas.height - top, Math.ceil(Math.abs(by - ay)));
-    if (width < 2 || height < 2) continue;
-    const crop = createCanvas(width, height);
-    crop.getContext("2d").drawImage(canvas, left, top, width, height, 0, 0, width, height);
-    const r = await worker.recognize(crop.toBuffer("image/png"), {}, { blocks: true });
+    const crop = regionCrop(viewport, box, maxPixels);
+    if (!crop) continue;
+    const view = page.getViewport({ scale: REGION_SCALE, offsetX: -crop.left, offsetY: -crop.top });
+    const canvas = createCanvas(crop.width, crop.height);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, crop.width, crop.height);
+    await page.render({ canvasContext: ctx, viewport: view, canvas }).promise;
+    const r = await worker.recognize(canvas.toBuffer("image/png"), {}, { blocks: true });
     for (const block of r.data.blocks ?? [])
       for (const paragraph of block.paragraphs ?? [])
         for (const l of paragraph.lines ?? [])
           for (const w of l.words ?? []) {
             const text = String(w.text ?? "").trim();
             if (!text) continue;
-            const [px, py] = viewport.convertToPdfPoint(left + w.bbox.x0, top + w.bbox.y1);
-            const [qx, qy] = viewport.convertToPdfPoint(left + w.bbox.x1, top + w.bbox.y0);
-            words.push({ text, conf: Math.round(Number(w.confidence) || 0), x0: Math.min(px, qx), x1: Math.max(px, qx), y0: Math.min(py, qy), y1: Math.max(py, qy), line, line_base: Math.min(py, qy), line_size: y1 - y0 });
+            const [px, py] = view.convertToPdfPoint(w.bbox.x0, w.bbox.y1);
+            const [qx, qy] = view.convertToPdfPoint(w.bbox.x1, w.bbox.y0);
+            words.push({ text, conf: Math.round(Number(w.confidence) || 0), x0: Math.min(px, qx), x1: Math.max(px, qx), y0: Math.min(py, qy), y1: Math.max(py, qy), line, line_base: Math.min(py, qy), line_size: box[3] - box[1] });
           }
   }
   return words;
