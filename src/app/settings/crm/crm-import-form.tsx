@@ -147,7 +147,7 @@ export function PlanView({
 
       {exceptions.length > 0 && (
         <div className="overflow-x-auto">
-          <Table aria-label="Records skipped or matched to RFPs already in the app">
+          <Table stack aria-label="Records skipped or matched to RFPs already in the app">
             <TableHeader>
               <TableRow>
                 <TableHead>CRM record</TableHead>
@@ -157,11 +157,11 @@ export function PlanView({
             <TableBody>
               {exceptions.map((r) => (
                 <TableRow key={`${r.line}-${r.record_id}`}>
-                  <TableCell className="max-w-72">
+                  <TableCell stack="lead" className="max-w-72 max-sm:max-w-none">
                     <span className="block truncate">{r.name}</span>
                     <span className="block text-meta text-muted-foreground">{[r.crm_number, r.crm_status].filter(Boolean).join(" · ")}</span>
                   </TableCell>
-                  <TableCell className="text-pretty">
+                  <TableCell stack="body" className="text-pretty">
                     {r.action === "skip" ? `Skipped. ${r.note}` : r.note}
                     {addAgain && r.deleted_here && (
                       <span className="mt-1.5 block">
