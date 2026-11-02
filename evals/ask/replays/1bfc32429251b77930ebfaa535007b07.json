@@ -1,0 +1,73 @@
+{
+ "key": "1bfc32429251b77930ebfaa535007b07",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_066534f6a1f05452006ae8c0d52a8087d1b0f741ef3b978587",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_066534f6a1f05452006ae8c0d52a8087d1b0f741ef3b978587",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_066534f6a1f05452006ae8c0d52a8087d1b0f741ef3b978587",
+   "delta": "You submit the proposal to Cedar Plains yourself. It is **not ready to submit now**: 16 of 20 questions lack approved answers, Final QA is not signed off, the required forms are not in the package, and no files have been exported. [[/rfps/⟨id:1⟩/submission]]\n\nUse **Checklist** to review what remains. A person must authorize the submission and record the receipt there; neither has happened. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_066534f6a1f05452006ae8c0d52a8087d1b0f741ef3b978587",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_066534f6a1f05452006ae8c0d52a8087d1b0f741ef3b978587",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16510,
+     "noCache": 3,
+     "cacheRead": 16265,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 149,
+     "text": 149,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16510,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cached_tokens": 16265
+     },
+     "output_tokens": 149,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16659
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_066534f6a1f05452006ae8c0d45d0c87d186bf80fdc21e8ed1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

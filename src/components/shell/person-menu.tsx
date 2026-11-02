@@ -3,14 +3,12 @@
 import { BookOpenText, CircleHelp, Compass, Eye, LogOut, Map as MapIcon, RotateCcw, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { resetOnboardingAction } from "@/app/onboarding-actions";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/tsi/avatar";
 import { TOUR_START } from "@/lib/tour/steps";
 import { withGuide } from "@/lib/tour/guide";
 import { cn } from "@/lib/utils";
-import { usePalette } from "./palette-context";
 import { viewAsWriter } from "./view-as";
-import { PlatformKeys } from "@/components/tsi/kbd-hint";
 import { Tip } from "@/components/tsi/tip";
 
 /**
@@ -39,7 +37,6 @@ export function PersonMenu({
   viewAs?: boolean;
 }) {
   const router = useRouter();
-  const palette = usePalette();
   // D-131: the welcome, the tour and the page notes, from the start, for this person only.
   const startOver = async () => {
     await resetOnboardingAction();
@@ -64,12 +61,10 @@ export function PersonMenu({
             <span className="truncate text-foreground">{name}</span>
             {role && <span className="font-normal">{role}</span>}
           </DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => palette.setOpen(true)}>
+          {/* D-345: the Help page; ⌘K still finds every topic from any page. */}
+          <DropdownMenuItem onClick={() => router.push("/help")}>
             <CircleHelp aria-hidden className="text-muted-foreground" />
             Help
-            <DropdownMenuShortcut>
-              <PlatformKeys>⌘K</PlatformKeys>
-            </DropdownMenuShortcut>
           </DropdownMenuItem>
           {/* D-173: the map of the whole process, over whatever page is open. */}
           <DropdownMenuItem onClick={() => router.push(withGuide(window.location.pathname, window.location.search, true), { scroll: false })}>
