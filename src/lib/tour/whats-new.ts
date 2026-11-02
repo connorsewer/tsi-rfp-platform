@@ -1,0 +1,104 @@
+import type { Role } from "@/lib/auth/accounts";
+import { atLeast } from "./how";
+
+/**
+ * D-345. What is new in Signet, newest first, in plain words for the writing team. It starts on Oct 19,
+ * when the team began using Signet (Connor, 30 Oct). The Help page shows it, and Ask reads it through
+ * `app_help`, so both say the same thing.
+ *
+ * Every PR that changes what a person sees adds one line here (AGENTS.md). One line is one change a person
+ * can see, not a PR title. `whats-new.test.ts` holds the words to the plain-words rules and each link to a
+ * real help topic or page.
+ */
+export interface WhatsNewLine {
+  /** The day it went live, as YYYY-MM-DD (Eastern). */
+  date: string;
+  /** The page it is on, by the name the page shows. */
+  place: string;
+  /** One or two short sentences. */
+  text: string;
+  /** The "How do I…" topic that shows how, by its id in help.ts. */
+  topic?: string;
+  /** Or a page to open, when no topic fits. */
+  href?: string;
+  /** The least role that sees the change. */
+  who: Role;
+}
+
+const anyone = { who: "viewer" } as const;
+const writers = { who: "writer" } as const;
+const admins = { who: "super_admin" } as const;
+
+export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-02", place: "Every RFP", text: "On a phone, the RFP name shows in full on up to three lines. The deadline and your next step share one line under it.", topic: "the-rfp", ...anyone },
+  { date: "2026-11-02", place: "Requirements", text: "A row removed by mistake can be put back. Open “N rows were removed” under its file and choose Put back. Undo on the Remove message also puts it back.", topic: "put-back", ...writers },
+  { date: "2026-11-02", place: "Help", text: "Help is at the bottom of the rail. It lists every How do I topic for your role, and What is new lists each change since Oct 19.", topic: "help", ...anyone },
+  { date: "2026-11-02", place: "Files", text: "When a PDF draws a heading's number as a small picture, Signet now reads the number. Read the file again to give its headings their numbers.", topic: "reread", ...writers },
+  { date: "2026-11-02", place: "Requirements", text: "You can leave a question's words out of the Word response. Only its answer is included, under its heading. Use this for a question you added only so there is a place for text under a heading.", topic: "question-words", ...writers },
+
+  { date: "2026-10-30", place: "Expert questions", text: "Due dates for experts now skip Saturday and Sunday. The Due choices show the date, for example “Tue, Nov 4”.", topic: "expert", ...writers },
+  { date: "2026-10-30", place: "Expert questions", text: "Before a question is sent, Signet can make short statements from the draft answer. The expert answers Yes, No or Change for each statement.", topic: "expert", ...writers },
+  { date: "2026-10-30", place: "Expert questions", text: "An expert can send up to five files in one reply. A writer can also add a file the expert sent by email. Signet reads it, and the writer records the answer.", topic: "expert-questions", ...writers },
+  { date: "2026-10-30", place: "People", text: "People has an Expert links card. Writers can see each expert's page there and copy their link.", topic: "expert-link", ...writers },
+  { date: "2026-10-30", place: "Feedback", text: "The Feedback box opens at once. The picture of the page is added a moment later. You can send without it.", topic: "feedback", ...anyone },
+  { date: "2026-10-30", place: "Settings › CRM", text: "After Sync now, an RFP that was deleted in Signet has Add it again. Press it to bring the CRM record back in.", topic: "crm-add-again", ...writers },
+  { date: "2026-10-30", place: "Requirements", text: "Passages that Signet left off as page numbers or headers have Add as a row. Move under… can also put rows at the top of the list.", topic: "not-listed", ...writers },
+  { date: "2026-10-30", place: "Requirements", text: "When you join rows, the new row keeps their lines, bullets and numbers.", topic: "requirements", ...writers },
+  { date: "2026-10-30", place: "Requirements", text: "Signet leaves off the list only text that is clearly a page number or a page header.", topic: "not-listed", ...writers },
+  { date: "2026-10-30", place: "Close this RFP", text: "When you close an RFP as a duplicate, its CRM link moves to the RFP you keep if the CRM deleted that RFP's own record.", topic: "close-rfp", ...admins },
+
+  { date: "2026-10-29", place: "Draft › Answers", text: "On a Checkbox question, select the boxes TSI marks. The Word response shows those boxes marked.", topic: "checkbox-boxes", ...writers },
+  { date: "2026-10-29", place: "Draft › Answers", text: "The editor has TSI Heading 3. Headings you paste from Word stay headings. As in Word now looks like the Word file.", topic: "revise", ...writers },
+  { date: "2026-10-29", place: "Draft › Compliance matrix", text: "The compliance matrix has its own tab. The list on Triage › Checklist is now called Mandatory requirements.", topic: "matrix", ...writers },
+  { date: "2026-10-29", place: "Insights", text: "Press a bar to see the RFPs it counts. You can also download Insights as an Excel file.", topic: "insights", ...anyone },
+  { date: "2026-10-29", place: "Insights", text: "Leadership and Team have Period and Company above the numbers. Team also has Writer.", topic: "insights-filter", ...anyone },
+  { date: "2026-10-29", place: "Every RFP", text: "The top of an RFP has two rows. The full name is on the first row. Facts and buttons are on the second.", topic: "the-rfp", ...anyone },
+  { date: "2026-10-29", place: "Every page", text: "Late work has one Late mark, with the same words, on every page.", topic: "today", ...anyone },
+  { date: "2026-10-29", place: "Every page", text: "When Signet is updated while a page is open, the page says to reload. What you typed is kept.", ...anyone },
+  { date: "2026-10-29", place: "Every page", text: "Many labels and messages now use simpler words.", ...anyone },
+
+  { date: "2026-10-28", place: "Insights", text: "Insights has a Data to fix tab. It lists RFPs with facts that are missing or wrong.", topic: "insights", ...anyone },
+  { date: "2026-10-28", place: "Ask", text: "When Ask links to a page, its button names the card it opens there.", ...anyone },
+  { date: "2026-10-28", place: "Phone", text: "On a phone, every button and link is large enough to press with a finger.", ...anyone },
+
+  { date: "2026-10-27", place: "Today", text: "When an expert's answer is late, Today shows a row with a reminder you can copy and send.", topic: "expert-remind", ...writers },
+  { date: "2026-10-27", place: "Draft › Compliance matrix", text: "The Word response can include a compliance matrix, with the page where each requirement is answered.", topic: "matrix", ...writers },
+  { date: "2026-10-27", place: "Requirements", text: "Move under… puts the rows you select under a heading, earlier or later in the list.", topic: "move-rows", ...writers },
+  { date: "2026-10-27", place: "Requirements", text: "Set the requirement level on many rows at once, from the bar at the bottom of the list.", topic: "how-required", ...writers },
+  { date: "2026-10-27", place: "Requirements", text: "A section with nothing to decide goes to an expert as one gate row.", topic: "send-section", ...writers },
+  { date: "2026-10-27", place: "Draft › Answers", text: "Signet does not choose a question's writer by itself. The writing team chooses the writer.", topic: "question-owners", ...writers },
+  { date: "2026-10-27", place: "Library › Facts", text: "A super admin can add a fact with Add a fact.", topic: "facts", ...admins },
+
+  { date: "2026-10-26", place: "Requirements", text: "Requirements shows every gate beside the file, says who made it, and can show only your gates.", topic: "gate-review", ...writers },
+  { date: "2026-10-26", place: "RFPs", text: "An RFP's deal owner comes from the CRM deal's owner and stays up to date.", topic: "crm", ...anyone },
+  { date: "2026-10-26", place: "RFPs", text: "An RFP the CRM marks as future comes into Signet when the CRM says it is live.", topic: "crm", ...anyone },
+  { date: "2026-10-26", place: "Submit › Checklist", text: "The checklist asks “Did this go out?” after the response is sent.", topic: "checklist", ...writers },
+
+  { date: "2026-10-25", place: "Phone", text: "On a phone, lists show as rows. Filters and a row's details open from the bottom of the screen.", ...anyone },
+
+  { date: "2026-10-23", place: "Requirements", text: "When a gate goes to several experts, each expert gives their own answer. The gate passes only when all of them say TSI meets it.", topic: "gate-pass", ...writers },
+  { date: "2026-10-23", place: "Requirements", text: "You can send a whole file, or one heading's section, to an expert.", topic: "send-section", ...writers },
+  { date: "2026-10-23", place: "Requirements", text: "Select rows that sit next to each other and join them into one row. The message after it has Undo.", topic: "requirements", ...writers },
+  { date: "2026-10-23", place: "Files", text: "Signet reads every file you add. Files shows what Signet did with each one.", topic: "package", ...writers },
+  { date: "2026-10-23", place: "Draft › Proposal", text: "Every proposal has an executive summary unless you say no. Signet drafts it from the answers, and the page saves as you type.", topic: "proposal", ...writers },
+  { date: "2026-10-23", place: "Changes from Word", text: "Edits to the executive summary, the letter and the closing page come back from Word as changes to accept.", topic: "word-changes", ...writers },
+  { date: "2026-10-23", place: "People", text: "Each expert has one link for every RFP.", topic: "expert-link", ...writers },
+  { date: "2026-10-23", place: "Every RFP", text: "The salesperson on an RFP is called the deal owner. The person who writes an answer is called the writer.", topic: "assign", ...writers },
+
+  { date: "2026-10-22", place: "Draft › Answers", text: "Answers can have headings, tables and a Lead paragraph. They keep TSI's styles in Word.", topic: "revise", ...writers },
+  { date: "2026-10-22", place: "Draft › Answers", text: "Each line in an answer is its own paragraph, in Signet and in Word.", topic: "revise", ...writers },
+  { date: "2026-10-21", place: "Every page", text: "⌘K, the tour and Ask answer “How do I…” questions from the same help topics.", topic: "search", ...anyone },
+  { date: "2026-10-20", place: "Requirements", text: "Each heading can be in the table of contents, in the response only, or left out.", topic: "heading-print", ...writers },
+  { date: "2026-10-20", place: "Plan & assign", text: "Plan & assign lists the buyer's key dates in one place. Today reminds you before each one.", topic: "key-dates", ...anyone },
+  { date: "2026-10-19", place: "Library", text: "Add a submitted proposal, under Add, takes a Word response TSI already sent. Its answers go to Library › From RFPs.", topic: "library-from-rfps", ...writers },
+  { date: "2026-10-19", place: "Settings", text: "A change in Settings that reaches everyone shows a review step first.", topic: "settings", ...admins },
+];
+
+/** The lines this role sees, newest first. */
+export const whatsNewFor = (role: Role, lines: readonly WhatsNewLine[] = WHATS_NEW) => lines.filter((l) => atLeast(role, l.who));
+
+/** Where a line's Show me goes: its help topic on the Help page, or its page. */
+export const whatsNewHref = (l: WhatsNewLine) => (l.topic ? `/help#${l.topic}` : (l.href ?? null));
+
+/** The newest day in the list, for the dot on Help. */
+export const LATEST_NEW = WHATS_NEW.reduce((a, l) => (l.date > a ? l.date : a), "");

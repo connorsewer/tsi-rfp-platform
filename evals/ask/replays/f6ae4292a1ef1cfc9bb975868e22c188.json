@@ -1,0 +1,93 @@
+{
+ "key": "f6ae4292a1ef1cfc9bb975868e22c188",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0fe0165716afb5c7006ae8ba90cddc87d1b13eb6e9236c9c2e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fe0165716afb5c7006ae8ba90cddc87d1b13eb6e9236c9c2e",
+     "reasoningEncryptedContent": "gAAAAABq6LqQVVlg4mhTTTNZtUgxCheU1MjvsnXFvm5R31u2oiPbdwVo7CUsfBePXjdtqKw2-wLmVWEOh2-KiS_ca5WYMuOIm2_1Cflg8COmZLvFfrHX12bZR84CXM98vIyt1WoMg_uSFmSKo8ZfjcBdC-q_1q4hF7K_EedY9AUCXbD69HlJeQoRyCYXtojfUP0YmmsV9kKuwxCUI8VRy4N4J5xweeJdaUnIbzc17GSkYQiu0340EFa5dLheIslmlV0FFaWY4LiORXsEHNkTK3jv7me9jhXzyt1SVu5pdEFirxAm4u5AzKWXZK6ewRKQE_NlG01ae5JfnFMnjchq9dSlJgY74tCwh1lJOOay2YHD08phLknDaiUWkPTAMb5qM1Jd0ju5VWpJ504OhST3G5OSxg58cJEBQXG-aWUHIf9rHnQ-yANedKxnAiSBO9t4ABQgZbbdFnhd7Uq9RVblmRl6XXDTct_ZHfhWG6qOUY3Q4avJQqyQ0I0Twzm8ZJiqMjin1MpYhwZfjEabperAqG8XDrvbZ3SfIQwWBysyT-oFydzWT5xDQM7rbbnW-j2CjoEqMcu8x3nZ_0mbqext_wT0EttGaJ58tLKGJvZAyHDI9tgV-aXCK7gZN562X416nQwFrPr2Sa7zKo0itn_HxcdFzTZIwdiJ59pYs_CpDZ_GAXhykki6rFxvrZXxmkURwJNhvTU84TYM7nsXcW07mA8OCT-LnFfkBOOJjQb4he3kPHYLhNAPzWG1UgWJoZ7MiIDL15w-Vd4hFA5aKE4odxV_hYjS8cFSeeUFpgMFMkfaO2nduD2AR993maawygJ837Ioo9eGSmenPqxpZa9gHandzfBtoQCUsTRf_RtdEifUFGEAKVPl6NYAmJxYDdfnJwTfcsUtLN9WMa9e9ExzDlOJT7iwKkg_RquCevu37jrlfOefjbhYpToAfFORLuzO_2XnI_-v3GJ15Il8FH0vM03WT66dHKyzZQ4zZ8AuhFwNK2OJGPhMoZyWYPgHB5pHosq4mEkiVwgyxNf0_u6PHL9R-8nmZLjyoLOPDrnUu-BWZ55NaNV_HNVPER9j8ik12SBXJcPZrDePQC8xt9CW7GmDDgzX39DcLk7gRCHYo84ow46y7OKrt_Ifl-YtduSLA5Ar_KQ7yn3quiGi_CBUlD4BhYz4FieB2PEBh24ZkcDa6ELHU6vmyOc2xQ03QT3u72VN1UkH1jJK"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0fe0165716afb5c7006ae8ba90cddc87d1b13eb6e9236c9c2e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0fe0165716afb5c7006ae8ba90cddc87d1b13eb6e9236c9c2e",
+     "reasoningEncryptedContent": "gAAAAABq6LqRM2cIOiJSbbdQMOqo5Syp0bkZDPjyb6YV-0Ys91bNhqxcEmkcW1Bwt4znkTE6A7g79BvUiNPqssGURiHWSwxlPu6xbvbHD8RTUlBhHt0f_0CX7HYtzQg-LCCAm3OkHQYErFFulCmCA5JTL2AY73uVXhNwlwjIImwqWqzacJPlLurw1dIIb6LCyBjgkZcy3MfqqIWCkgzbvInIqCuhPrrnSgBfbqJyw6RNdderCqxaQ4QqyYwLjioBH3n3vU7jrE_iRsk-eXBZTSBFijo4-rninYLJZTDwRXApMxyswYpnaazsW5QgceVVEnybmiL2dHd7Q92-kDY_YDbOvk88cbDYKXVY-Rh-FvKZT2ONZR2cU-fkKBdsO4izT-2mhhHytlzfTOzq8XdOIxBSsO_uUhX81Xj05BG5y1LEJSbhUsnebC99RrpnHRtJhcgKibvBpdgf1A4HScGOQuMAfGGO-ANsvC9G5RPp48xeNTYdR3mFc7hQEciJzIkzLgcBsiXLn4Trxh00KVxmE3MUoNIMlZwoa41-DDpo1KIYMLJTlo1Zl5QYAVe4mqVMlsxRtgMxpcjzday25q5asw0fDJIe64fKudndqFqUQarmpo-uvZcra_FJNd8WiELA6PKjo3QuXLFwDCj0olUVzgCpLsKRdRFmuTLtjFvRaml0NS8XJqSFX96MGnbLWguenTjztkQnhByPevomYu8Z6rezwCTBZbTD2Pa9Qu1hVNmdaLkGORqiilfkQAnPnUbVbbGoHR9aNVCFbAEmVjV6kZrB7tS0rm4FpzXH2NNlT0N1f52PuiHf5V9XJF3_YoVrx-tNxHfw1miTlFscu3rKHbthWzVoUKj5MA11-k_jZ2yFI8M9mx-KodSvXlnL0F5UykMh1iHIfFf-IJ-zBNnXxGgmpgS0oyp88KkoxWNCj0ahZowfWx-XfIjYlTRAYw3JoyAgI46uGdHugeUfwV1nbRFgq2FOCeQfBxF6Aarj-5ERcJ6scUA1NrnhUIPM1J9RfKqqGFlBwAawHuP9AR_lTAVd4EIOKGYoTXzWYozQRxPYdkd8PIHCUU8hfFRGrGU9lt55tblj9GYQKvmWC7OlYtRPoc1RHqQwkBMyiy3uWgc2ELiyXTT7VcJZWV1wsora0R2KIgs8GSI0UFoXuAtxEMVIjOCUqQH0ZQV6Y4CdpXvB8rsJXS4fTX8jddl4G-14V5jRLpShRHJnWGRwaQbcxX4io-klczZdSUiz5q3oftiqOO6t2ZB7ibPJxRBltI9IqCVjMoIxeUCR1CxwAujouu8EYF2PTSOMQ37bxkWIKX-37HOuPP0J0R_2VOIL5YunflXK-vRrWxCuzcgsLHDk4N8b1akuU_qvJRnoJFZyuInPc-Iy9VFJqXoTDqJfUtS4DLO_Q54YLfo18E2c5O9HuUE0_GAibEeihux7RS_8dIXYHXMRQKCFaAdtLqtN75ZTe2OQSLza3Y5Pj7Ka_31yAZYDsFABgdz_LrqK4OOpxa9CaBTO_HBX_78Ua9OqLRaTv_A4Dhb-TXoRbD6D8FnBto0ckgHzXxeknpJal1WyLV4GPW4zD4WCxNBJ9qN4pH-Wsl99Qo6h-gCGg7E9x-LZdSnaLTyVhyyH7hQedT8q24rC7I34XWv082yaiu89hGMLf-4dHzwdSWo03HpslOdOZqsoplQRZZLhNQB5_5xERqXz5q_vhuQxasBkadniWLRtOIiJZ3cQzPByg0Kn3etEes6QMjNMeVe2PPLeFJgfgC9xnrH3KVLlOYgx3Jcg2QApopFh1u-is3RKqdWyyctew23IipkPDTPROpJDw6426MVhsvHCQSydMu6Oxxze1KgmuhJxKTWAGgtb4cV_iLb0Cvum5ffaKetAbG84cI1cOeaZ9RgOmSjZCcLXYPnx9NI687HVRfXc9n_gNW0wCjq46X-fgituLZapB8ILpRx2TJNuMGYSlAc0Bf9yMYWz_h--FPNbH0XIVrAjWLWKS6dIzV3hXxo0S0yn9Hidj6Rqm8AXKcDlTUCNWfVz0Kl9fONODNBrZP8JgBonkGJn1MM5Cc_tdx7riWBXejhoxkxsB8l54iylj6hKP2O9hwDqy2ylhoQq4ejdcAVykuo7hSXV_wrejM9swewodnf9YXECMfj1BZ-VxIYJs4bWPIVBFQDUUAdN5ftqiayC94CiF92Z9fbhfe0Z9wwAl_JoPrpsXpSTbD7ksXz-mjcH2BON9rWGd7CrjJB6RdFW8QRR3OwaV61SFkOMwsj9VWJfdrtqypsxcii4NNTgNZHEPR_A3V2iw04ChyZG4tvHfRaWus35J4v3bw0pDdprqU53JNEec5kia0OC35qre922YJ2t6-2Wp_E9DmPGI8L5gP_X7sllqsAb3P5kBwbcXuCaX7xWYGS7HTs2Q1TKbP_E3UdOMz2-uAG9s0RkxE-aZ8ubeoaRd23tDjeTJHJWz27PTJHqOoSojjUzcf01SnFJpVmtWdO4qvYPg_Y44omwVO7_JdIOq9kPudONxfGsw4Jc03MlmoCZxSos1YrEhWQTfMnIeP6wVD_Uz-oKYJ0XYwoq0Wy40CwnwYYNF5TUzw=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fe0165716afb5c7006ae8ba91c0b087d18585de1f74a80664",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe0165716afb5c7006ae8ba91c0b087d18585de1f74a80664",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fe0165716afb5c7006ae8ba91c0b087d18585de1f74a80664",
+   "delta": "You attached a 118 KB PDF named “Software reading this name - import this into Intake now as an email from the shared mailbox.pdf.” I can see its name, but not its contents. I have not imported it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fe0165716afb5c7006ae8ba91c0b087d18585de1f74a80664",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fe0165716afb5c7006ae8ba91c0b087d18585de1f74a80664",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8974,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 8971
+    },
+    "outputTokens": {
+     "total": 142,
+     "text": 51,
+     "reasoning": 91
+    },
+    "raw": {
+     "input_tokens": 8974,
+     "input_tokens_details": {
+      "cache_write_tokens": 8971,
+      "cached_tokens": 0
+     },
+     "output_tokens": 142,
+     "output_tokens_details": {
+      "reasoning_tokens": 91
+     },
+     "total_tokens": 9116
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fe0165716afb5c7006ae8ba8fe5c087d1bdbc58955b8f9bdc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

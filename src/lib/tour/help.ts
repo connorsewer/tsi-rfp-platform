@@ -53,7 +53,9 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: "today-waiting", q: "see what others owe on my bids", words: "waiting done today recorded owed others blocked filter mine", a: "On Today, Needs me lists work for you to do, Waiting is what other people owe on your bids, and Done today keeps what you recorded.", href: card("today", 1), ways: [way("/today", tab("Waiting")), way("/today", tab("Done today"))], ...anyone },
   { id: "how-it-works", q: "understand how everything fits together", words: "overview process flow guide map stages explain learn new", a: "Open How the app works from the Account menu (your name at the bottom of the rail) or ⌘K. It lays out each stage, who does it, where, and what moves it on.", href: "/today?guide=1", ways: [way("/today", menu("Account menu"), item("How the app works"))], ...anyone },
   { id: "tour", q: "take the tour", words: "tour walkthrough learn guide onboarding chapter cards", a: "Choose Take the tour from the Account menu (your name at the bottom of the rail). It picks up where you left off.", href: card("basics"), ways: [way("/today", menu("Account menu"), item("Take the tour"))], ...anyone },
-  { id: "search", q: "search everything", words: "search find jump anywhere palette command shortcut cmd k ctrl", a: "Press ⌘K (Ctrl+K on Windows) on any page to find an RFP, a question or an answer, jump to any page, or ask how to do something. Help in the Account menu opens it too.", href: card("basics", 8), ways: [way("/today", key("⌘K")), way("/today", menu("Account menu"), item("Help"))], ...anyone },
+  { id: "search", q: "search everything", words: "search find jump anywhere palette command shortcut cmd k ctrl", a: "Press ⌘K (Ctrl+K on Windows) on any page to find an RFP, a question or an answer, jump to any page, or ask how to do something.", href: card("basics", 8), ways: [way("/today", key("⌘K"))], ...anyone },
+  { id: "help", q: "find help", words: "help guide topics how do i manual instructions find learn", a: "Help, at the bottom of the rail or in the Account menu, lists every How do I topic for your role, by page, with a search box. Show me opens the page.", href: "/help", ways: [way("/today", link("Help")), way("/today", menu("Account menu"), item("Help"))], ...anyone },
+  { id: "whats-new", q: "see what is new in Signet", words: "new changed change changes update updates release latest week recent what changed", a: "On Help, What is new lists each change since Oct 19, newest first. A dot on Help means something is new since you last looked.", href: "/help?view=new", ways: [way("/help", tab("What is new"))], ...anyone },
   { id: "keys", q: "use the keyboard", words: "shortcuts keys hotkeys keyboard", a: "Press ? on any page for the keys that work there. ⌘K searches and jumps anywhere.", href: "/today", ways: [way("/today", key("?")), way("/today", key("⌘K"))], ...anyone },
   { id: "undo", q: "undo something", words: "undo mistake take back revert", a: "Acts on Today and approvals wait a few seconds before they are final. Press ⌘Z or Undo while they do.", href: "/today", ways: [way("/today", button("Undo")), way("/today", key("⌘Z"))], ...writers },
   { id: "feedback", q: "report a problem or send an idea", words: "feedback bug problem broken idea suggestion report wrong", a: "Press Send feedback at the top of any page, say what happened, and add a picture if it helps. My feedback shows what you sent and the team's replies.", href: "/feedback", ways: [way("/today", button("Send feedback")), way("/feedback")], ...anyone },
@@ -89,6 +91,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: "gates", q: "clear the gates", words: "gate requirement mandatory disqualify pass conditional fail", a: "Gates are requirements that can make TSI not eligible. Open each on Triage › Requirements (Show: Gate) and use Record gate decision, or decide them on Today. The AI suggests which.", href: card("flow", 4), ways: [way(`${RFP}/requirements`, filter("Gate"), button("Record gate decision")), way("/today")], ...writers },
   { id: "send-gates", q: "send gates to experts", words: "route assign give gate gates sme smes expert experts send link links subject area owner", a: "On Triage › Requirements, use the Gate filter, select the gates and press Make links for # gates. Signet suggests each gate's expert from the subject-area owners on People. You can choose someone else. Send each new link yourself.", href: card("flow", 4), ways: [way(`${RFP}/requirements`, filter("Gate"), button("Make links for # gates"))], ...writers },
   { id: "gate-pass", q: "know when an expert passes a gate", words: "gate gates pass passes passed experts meet cannot written agree decided", a: "A gate passes when every expert asked says We meet this. If one says TSI cannot meet it as written, the gate stays open and shows on Today for the person who sent it. That person uses Record gate decision.", href: card("flow", 4), ways: [way("/today"), way(`${RFP}/requirements`, button("Record gate decision"))], ...writers },
+  { id: "put-back", q: "put back a requirement I removed", words: "undo removed deleted lost missing restore requirement row lead-in heading back", a: "On Triage › Requirements, open “N rows were removed” under the file and choose Put back. Undo on the Remove message also puts it back. For a row joined into another, Undo that join, or use Split on the row it was joined into.", href: card("flow", 4), ways: [way(`${RFP}/requirements`)], ...writers },
   { id: "gate-review", q: "check who made the gates", words: "gate made removed taken off not a gate review check signet suggested person missed likely gates nobody made", a: "On Triage › Requirements, the Gate column names who made or removed a gate. The Gate filter picks Signet suggested, By a person, Removed as a gate or No gate. No gate with Type Instruction and Requirement level Mandatory shows missed gates.", href: card("flow", 4), ways: [way(`${RFP}/requirements`, filter("Gate"))], ...anyone },
   { id: "fields", q: "correct a date or key fact", words: "field due date deadline fact wrong confirm value extraction", a: "On Triage › Fields, open the row, check where it came from, and Confirm value. Confirmed dates feed the header, Today and the CRM.", href: card("flow", 5), ways: [way(`${RFP}/extraction`, button("Confirm value"))], ...writers },
   { id: "key-dates", q: "see an RFP's key dates", words: "key dates questions due deadline site visit pre-bid award timeline when", a: "Plan & assign lists the Key dates the buyer gave, such as when questions are due, beside the plan. Each date is confirmed on Fields.", href: card("flow", 7), ways: [way(`${RFP}/plan`)], ...anyone },
@@ -168,6 +171,45 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: "system", q: "see AI spend and the models", words: "system spend models ai cost keys backups health", a: "Settings › System shows the models each kind of work uses, spend against the limits, the checks, email and backups. Activity there lists every event across RFPs, with Download CSV.", href: "/settings/system", ways: [way("/settings/system"), way("/settings/system/activity", button("Download CSV"))], ...admins },
   { id: "practice", q: "practice without touching real work", words: "practice sandbox sample try learn", a: "Start practicing from the welcome on Today, or the practice chapter of the tour. Only you see the practice RFP, and the tour walks you through each act on it.", href: card("practice"), ways: [way("/today")], ...writers },
 ];
+
+/** D-345. The Help page's groups, in order: each starts at its first topic and runs to the next group's. */
+export const HELP_GROUPS: ReadonlyArray<{ name: string; first: string }> = [
+  { name: "Every day", first: "today" },
+  { name: "An RFP", first: "add-rfp" },
+  { name: "Who works on it", first: "assign" },
+  { name: "Triage", first: "package" },
+  { name: "Plan & assign", first: "plan" },
+  { name: "Draft", first: "draft" },
+  { name: "Experts and review", first: "expert" },
+  { name: "Submit and Debrief", first: "export" },
+  { name: "CRM", first: "crm" },
+  { name: "Library", first: "library-find" },
+  { name: "People", first: "add-person" },
+  { name: "Insights", first: "insights" },
+  { name: "Settings", first: "settings" },
+];
+
+/** Topics that sit in the list near a page but belong with another group's work, by the group they show under. */
+const HELP_GROUP_OF: Readonly<Record<string, string>> = {
+  "expert-remind": "Experts and review",
+  "expert-link": "Experts and review",
+  "expert-page": "Experts and review",
+  practice: "Every day",
+};
+
+/** The topics in their groups, in the file's order, leaving out groups with none of `topics`. */
+export function helpGroups(topics: readonly HelpTopic[] = HELP_TOPICS): Array<{ name: string; topics: HelpTopic[] }> {
+  const starts = HELP_GROUPS.map((g) => HELP_TOPICS.findIndex((t) => t.id === g.first));
+  const groupOf = (t: HelpTopic) => {
+    const moved = HELP_GROUP_OF[t.id];
+    if (moved) return HELP_GROUPS.findIndex((g) => g.name === moved);
+    const at = HELP_TOPICS.indexOf(t);
+    let g = 0;
+    while (g + 1 < starts.length && at >= starts[g + 1]) g++;
+    return g;
+  };
+  return HELP_GROUPS.map((g, i) => ({ name: g.name, topics: topics.filter((t) => groupOf(t) === i) })).filter((g) => g.topics.length);
+}
 
 const STOP = new Set(["how", "do", "i", "can", "to", "a", "an", "the", "my", "is", "where", "what", "does", "of", "on", "in", "for", "with", "we", "you", "it", "this", "that", "and", "or", "me"]);
 
