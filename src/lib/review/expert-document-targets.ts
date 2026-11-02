@@ -76,7 +76,7 @@ export function sendTargets(db: Db, rfp_id: string, now: Date = new Date()): Sen
   const asking = under(ownable.filter((r) => !added.has(r.requirement_id)));
   const sectionOf = (id: string) => (asking.has(id) || !holding.has(id) ? null : under(ownable).has(id) ? ("has" as const) : ("adds" as const));
   const label = (x: (typeof all)[number]) => fix(x.source_label);
-  const confirmAdds = (h: (typeof all)[number]) => confirmAddsGate([h, ...all.filter((r) => (paths.get(r.requirement_id) ?? []).some((p) => p.requirement_id === h.requirement_id))], h, gates, label);
+  const confirmAdds = (h: (typeof all)[number]) => confirmAddsGate(all.filter((r) => (paths.get(r.requirement_id) ?? []).some((p) => p.requirement_id === h.requirement_id)), h, gates, label);
   const items: SendItem[] = [];
   for (const r of ownable) {
     const g = gates.get(r.requirement_id);

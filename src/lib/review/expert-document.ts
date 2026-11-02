@@ -78,7 +78,7 @@ export interface DocumentPlan {
   section_gates: Record<string, string>;
   /** D-312: the send asks one thing about a section of boilerplate, so "only confirm" asks it the same way. */
   one_ask: boolean;
-  /** D-353: "only confirm" on a section with no open gate: the added gate row stands for the section's mandatory rows. */
+  /** D-353: "only confirm" on a section with no gate: the added gate row stands for the section's mandatory rows. */
   covers_section: boolean;
 }
 
@@ -119,18 +119,25 @@ export function sectionQuestion(title: string): { subject: string; body: string 
 }
 
 /**
- * D-353: whether "only confirm" on a heading's section adds one gate row for it: the section holds rows to confirm,
- * no gate in it is open, and no gate row was added for this heading before (D-312 or D-353).
+ * D-353: whether "only confirm" on a heading's section adds one gate row for it: the section holds a mandatory
+ * instruction, none of its rows is a gate (or each was recorded Not a gate), and no gate row was added for this heading before.
  */
-export function confirmAddsGate<T extends Row>(rows: T[], heading: T, gates: Map<string, { final_disposition: string; decided_by: string | null }>, label: (h: T) => string | null): boolean {
-  if (!rows.some((r) => r.kind !== "heading")) return false;
-  if (rows.some((r) => GATEABLE_KINDS.includes(r.kind) && isOpenGate(gates.get(r.requirement_id)))) return false;
+export function confirmAddsGate<T extends Row>(rows: T[], heading: T, gates: Map<string, { final_disposition: string }>, label: (h: T) => string | null): boolean {
+  // Only a mandatory instruction is something the row can stand for; questions still need their answers.
+  if (!rows.some((r) => r.kind === "instruction" && r.mandatory_level === "mandatory")) return false;
+  // A gate in the section, open or decided, is asked about as it is (D-271): a new expert reopens a pass.
+  if (rows.some((r) => GATEABLE_KINDS.includes(r.kind) && isGate(gates.get(r.requirement_id)))) return false;
   const paths = headingPaths(rows);
-  return ![...sectionGates(rows, label).keys()].some((id) => paths.get(id)?.at(-1)?.requirement_id === heading.requirement_id);
+  if ([...sectionGates(rows, label).keys()].some((id) => paths.get(id)?.at(-1)?.requirement_id === heading.requirement_id)) return false;
+  // The row goes straight under the heading. A heading that holds the next one only because it sits right
+  // before it (outline.ts `holds`, "beside") would lose it, and its rows with it: no row then.
+  const [first, ...rest] = rows;
+  const placed = headingPaths([first, { ...first, requirement_id: `${first.requirement_id}:gate`, kind: "instruction" as const, source_label: null, heading_level: null }, ...rest]);
+  return rest.every((r) => placed.get(r.requirement_id)?.some((h) => h.requirement_id === heading.requirement_id));
 }
 
-/** A gate nobody has decided yet: what an expert's "We meet this" would still settle. */
-export const isOpenGate = (g: { final_disposition: string; decided_by: string | null } | undefined) => !!g && g.final_disposition === "unresolved" && !g.decided_by;
+/** A gate that stands, in any state: one recorded Not a gate is no gate. */
+const isGate = (g: { final_disposition: string } | undefined) => !!g && g.final_disposition !== "not_a_gate";
 
 function fileName(db: Db, package_item_id: string): string | null {
   const f = db.select({ name: package_items.normalized_display_name, original: package_items.original_filename, rfp: package_items.rfp_id }).from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
@@ -187,7 +194,7 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
     }
     return { ok: true, plan: { ...base, mode: "whole_file", items: [], owned_elsewhere: [], already: [], decided: [] } };
   }
-  // D-353: "only confirm" on a section with no open gate and no gate row of its own asks one thing, on one gate row
+  // D-353: "only confirm" on a section with no gate and no gate row of its own asks one thing, on one gate row
   // added under its heading, as D-312 does; the compliance matrix then counts the section's mandatory rows by it.
   if (input.ask_kind === "confirm_only" && range.heading && confirmAddsGate(range.rows, range.heading, gates, (x) => fix(x.source_label))) {
     const title = headingWords(range.heading, (x) => fix(x.source_label));

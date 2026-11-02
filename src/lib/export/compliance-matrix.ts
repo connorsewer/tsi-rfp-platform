@@ -13,6 +13,7 @@ import { textForMode } from "./word-tags";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
 import { headingPaths, inDocumentOrder } from "@/lib/extract/outline";
+import { fileOfRows } from "@/lib/extract/list-confirm";
 import { sectionGates } from "@/lib/review/section-gate";
 
 /**
@@ -145,6 +146,8 @@ function sectionCover(db: Db, rfp_id: string, label: (r: typeof requirements.$in
   const out = new Map<string, { gate_row: string; words: string }>();
   if (!found.size) return out;
   const paths = headingPaths(all);
+  // The outline runs on across files; a section's gate covers only rows from its heading's own file.
+  const files = fileOfRows(db, rfp_id, all);
   const byHeading = new Map<string, { gate_row: string; words: string }>();
   for (const [id, words] of found) {
     const h = paths.get(id)?.at(-1);
@@ -153,7 +156,9 @@ function sectionCover(db: Db, rfp_id: string, label: (r: typeof requirements.$in
   for (const r of all) {
     if (found.has(r.requirement_id)) continue;
     const near = [...(paths.get(r.requirement_id) ?? [])].reverse().find((h) => byHeading.has(h.requirement_id));
-    if (near) out.set(r.requirement_id, byHeading.get(near.requirement_id)!);
+    const file = files.get(r.requirement_id);
+    // A hand-added row has no file of its own: it is in the section it was put in.
+    if (near && (!file || file === files.get(near.requirement_id))) out.set(r.requirement_id, byHeading.get(near.requirement_id)!);
   }
   return out;
 }
