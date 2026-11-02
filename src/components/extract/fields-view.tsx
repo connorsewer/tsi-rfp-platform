@@ -144,10 +144,10 @@ export function FieldsView({
   const showStatus = !columnNorm(listed.filter((f) => f.status !== "missing").map((f) => f.status), { quietWhenUsual: false }).drop;
   const columns = 2 + (showStatus ? 1 : 0) + (showSource ? 1 : 0);
   // D-357 (X-25): the confidence band most scored rows share is said once, over the rows; those rows draw no meter, so the
-  // eye goes to the ones that differ. A band needs nothing done, so its rows are quiet.
+  // eye goes to the ones that differ. Only High or Medium goes quiet: Low asks a person to check, so its meter stays on every row.
   const metered = (f: (typeof listed)[number]) => f.status !== "missing" && f.status !== "human_confirmed" && f.id !== SUMMARY_FIELD_ID;
   const usualBand = usualOf(listed.filter(metered).map((f) => (f.confidence === null || f.confidence === undefined ? "none" : bandFor(f.confidence))));
-  const bandWord = usualBand && usualBand !== "none" ? BAND_WORD[usualBand] : undefined;
+  const bandWord = usualBand === "high" || usualBand === "medium" ? BAND_WORD[usualBand] : undefined;
   const quietMeter = (f: (typeof listed)[number]) => !!bandWord && f.confidence !== null && f.confidence !== undefined && bandFor(f.confidence) === usualBand;
 
   return (
@@ -175,7 +175,7 @@ export function FieldsView({
           <EmptyState icon={FileSearch} variant="panel" className="px-4 @xl:px-7" title="Nothing read yet. The fields are read with the RFP's files." action={<TextLink href={`/rfps/${rfpId}/package`}>Open Files</TextLink>} />
         </div>
       ) : (
-        <Table scroll="pane" fixed inset="page" stack frameClassName="border-t border-border" className="tabular-nums" aria-label="Extracted fields" norms={bandWord ? [{ column: "Confidence", usual: bandWord, say: `Confidence is ${bandWord} unless the row shows a different level` }] : undefined}>
+        <Table scroll="pane" fixed inset="page" stack frameClassName="border-t border-border" className="tabular-nums" aria-label="Extracted fields" norms={bandWord ? [{ column: "Confidence", usual: bandWord, say: `Confidence is ${bandWord.toLowerCase()} unless the row shows a different level` }] : undefined}>
           <TableHeader sticky>
             <TableRow>
               <TableHead className="w-[8.5rem] @2xl:w-[200px]">Field</TableHead>

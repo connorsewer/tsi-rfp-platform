@@ -437,7 +437,7 @@ export function LibraryUsedView({
           </div>
         </div>
       </div>
-      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Library entries this RFP cites" norms={!trustEvery && usualTrustWord ? [{ column: "Trust", usual: usualTrustWord, say: `Trust is ${usualTrustWord} unless the row shows a different state` }] : undefined}>
+      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Library entries this RFP cites" norms={!trustEvery && usualTrustWord ? [{ column: "Trust", usual: usualTrustWord, say: `Trust is ${usualTrustWord.toLowerCase()} unless the row shows a different state` }] : undefined}>
         <TableHeader sticky>
           <TableRow>
             <TableHead className="w-[44px]">

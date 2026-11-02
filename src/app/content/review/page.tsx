@@ -1,4 +1,3 @@
-import { Tip } from "@/components/tsi/tip";
 import { ClipboardCheck } from "lucide-react";
 import { ContentEditor } from "@/components/library/detail/content-editor";
 import { ContentPanel, TrustChip } from "@/components/library/detail/panels";
@@ -59,10 +58,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
   // "Unreviewed" (first) and "Sent back or stale" (returned) need no line: the view's name says it.
   const notYet = view === "first" || view === "returned" ? 0 : queue.rows.filter((r) => r.trust !== "review_needed" && r.trust !== "stale").length;
   const notYetLine = notYet > 0 && (
-    <Tip plain text="A row with no mark is unreviewed: nobody has reviewed it yet.">
-      {/* D-357 (X-27): the trust state's one word, as the Library and Library used say it. */}
-      <span>{` · ${fmt(notYet)} unreviewed`}</span>
-    </Tip>
+    // D-357 (X-27): the trust state's one word, as the Library and Library used say it.
+    <span>{` · ${fmt(notYet)} unreviewed`}</span>
   );
 
   // One line of facts, and only the ones that aren't at their default. The entry's
