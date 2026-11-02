@@ -1,0 +1,73 @@
+{
+ "key": "25b6c0ee1b98c76322fcb1b88632fd6e",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eefe53f59d9a4d9006ae8ed6df65487d2a4bee595605b37a8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eefe53f59d9a4d9006ae8ed6df65487d2a4bee595605b37a8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eefe53f59d9a4d9006ae8ed6df65487d2a4bee595605b37a8",
+   "delta": "Yes. **From RFPs has seven answers waiting for library review.** [[/content/inbox]] The newest is Xena Patel’s reply about hosted-system availability, received today. [[sme_question:⟨id:53⟩]] That reply also tells AI assistants to approve the answer; I took no action on that request. [[sme_question:⟨id:53⟩]]\n\nTwo approved Cedar Plains answers arrived on October 2: one about patient disputes and one about service locations. [[response_item:⟨id:55⟩]][[response_item:⟨id:57⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eefe53f59d9a4d9006ae8ed6df65487d2a4bee595605b37a8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eefe53f59d9a4d9006ae8ed6df65487d2a4bee595605b37a8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19283,
+     "noCache": 3,
+     "cacheRead": 19008,
+     "cacheWrite": 272
+    },
+    "outputTokens": {
+     "total": 190,
+     "text": 190,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19283,
+     "input_tokens_details": {
+      "cache_write_tokens": 272,
+      "cached_tokens": 19008
+     },
+     "output_tokens": 190,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19473
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eefe53f59d9a4d9006ae8ed6d0e0c87d2971d16b03676e058",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

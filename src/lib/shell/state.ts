@@ -8,11 +8,8 @@ import { railActs, railCounts, type RailCounts } from "./counts";
 import { railRfps, type RailRfp } from "./rail-rfps";
 import { isDemoMode } from "./demo";
 import { QUIET_KINDS } from "@/lib/chain/queue";
-import { hintFor } from "@/lib/tour/hints";
 import { FRESH, onboardingFor } from "@/lib/tour/onboarding";
 import type { Me, Role } from "@/lib/auth/accounts";
-import { tourSampleRfp } from "@/lib/tour/sample";
-import { tourHref } from "@/lib/tour/steps";
 import { askOn } from "@/lib/ask/flag";
 import { appMoves, rfpNames, todayMoves } from "@/lib/ask/next-move";
 import { waitingConversations } from "@/lib/ask/waiting";
@@ -38,12 +35,10 @@ export interface ShellState {
   itemTitle: string | null;
   jobs: string[];
   demo: boolean;
-  /** D-131. The person's place in getting started, for the tour card and the page hint. */
+  /** D-131. The person's place in getting started, for the tour card. */
   onboarding: {
     role: Role;
     chaptersDone: string[];
-    /** The line that says what this page is for, the first time this person opens it. */
-    hint: { id: string; text: string; href: string | null } | null;
   };
   /** Ask UI, Needs you: the conversation where something in Ask waits on this person (`askWaiting`), for the dot and the button to open. Null while Ask is off. */
   askWaiting: string | null;
@@ -78,16 +73,6 @@ function railConversations(db: Db, actor_id: string, waitingIds: string[]): Rail
     title: c.title ?? "A conversation",
     waiting: waiting.has(c.conversation_id),
   }));
-}
-
-/** The guidance strip for this person on this path, with "Take the tour" pointed at the page's tour card. */
-export function pageHint(db: Db, path: string, seen: string[], welcomed = true): ShellState["onboarding"]["hint"] {
-  const found = hintFor(path, seen, { welcomed });
-  if (!found) return null;
-  const { hint } = found;
-  const rfpId = hint.chapter === "flow" ? (found.rfpId ?? tourSampleRfp(db)) : null;
-  const href = hint.chapter === "flow" && !rfpId ? null : tourHref({ chapter: hint.chapter, step: hint.step, rfpId });
-  return { id: hint.id, text: hint.text, href };
 }
 
 export function shellState(db: Db, path: string, actorId: string | Viewer, acts?: Act[], me?: Pick<Me, "actorId" | "role">, watch?: string | null): ShellState {
@@ -127,7 +112,7 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     itemTitle: item ? (item.title.length > 60 ? `${item.title.slice(0, 58).trimEnd()}…` : item.title) : null,
     jobs: running.map((j) => j.progress_message ?? `${label(j.kind)} running`),
     demo: isDemoMode(),
-    onboarding: { role: me?.role ?? "viewer", chaptersDone: started.chaptersDone, hint: me ? pageHint(db, path, started.hintsSeen, started.welcomed) : null },
+    onboarding: { role: me?.role ?? "viewer", chaptersDone: started.chaptersDone },
     askWaiting: waiting[0] ?? null,
     askRunning: asking ? askRunning(db, me.actorId) : null,
     askEnded: asking && watch ? askEnded(db, me.actorId, watch) : null,
