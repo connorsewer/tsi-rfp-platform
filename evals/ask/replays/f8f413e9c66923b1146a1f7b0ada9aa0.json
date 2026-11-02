@@ -1,0 +1,73 @@
+{
+ "key": "f8f413e9c66923b1146a1f7b0ada9aa0",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d2bb97e401346e9006ae8c098bdac87d1b2ab237c94fb003b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2bb97e401346e9006ae8c098bdac87d1b2ab237c94fb003b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d2bb97e401346e9006ae8c098bdac87d1b2ab237c94fb003b",
+   "delta": "The card lets you approve **Penetration testing** as trusted and enter your note. It will record your decision only when you press it. [[/content/⟨id:1⟩]]\n\nThe entry says findings are tracked to closure, but it does not confirm that last year’s findings are all closed. Please check that claim before adding it to the note. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d2bb97e401346e9006ae8c098bdac87d1b2ab237c94fb003b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d2bb97e401346e9006ae8c098bdac87d1b2ab237c94fb003b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8789,
+     "noCache": 3,
+     "cacheRead": 8565,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8789,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cached_tokens": 8565
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8904
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d2bb97e401346e9006ae8c097fc0487d1802faf26d3c835ef",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

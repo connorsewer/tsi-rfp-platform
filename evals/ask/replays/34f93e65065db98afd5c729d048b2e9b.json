@@ -1,0 +1,73 @@
+{
+ "key": "34f93e65065db98afd5c729d048b2e9b",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02b131af4a76a39e006ae8b7f8927887d1a697ad3c5dcd2870",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02b131af4a76a39e006ae8b7f8927887d1a697ad3c5dcd2870",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02b131af4a76a39e006ae8b7f8927887d1a697ad3c5dcd2870",
+   "delta": "The change list shows one Library update, dated October 19: **Add a submitted proposal** will take a Word response TSI already sent and place its answers in **From RFPs**. [[/help]]\n\nThat date is later than today, October 5, so I cannot confirm the feature is available now. The Library currently shows no import since September 26. [[/help]][[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02b131af4a76a39e006ae8b7f8927887d1a697ad3c5dcd2870",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02b131af4a76a39e006ae8b7f8927887d1a697ad3c5dcd2870",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20154,
+     "noCache": 3,
+     "cacheRead": 17037,
+     "cacheWrite": 3114
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20154,
+     "input_tokens_details": {
+      "cache_write_tokens": 3114,
+      "cached_tokens": 17037
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20241
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02b131af4a76a39e006ae8b7f7cd3087d185c37975bdd7e994",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
