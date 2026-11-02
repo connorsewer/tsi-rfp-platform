@@ -79,7 +79,6 @@ describe("type scale", () => {
       "components/rfp/overview/next-done.tsx",
       "components/rfp/rfp-drawer.tsx",
       "components/rfp/stage-bar.tsx",
-      "components/shell/page-hint.tsx",
       "components/shell/rail.tsx",
       "components/today/facet-chips.tsx",
       "components/today/queue.tsx",

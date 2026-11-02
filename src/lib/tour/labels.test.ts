@@ -5,7 +5,6 @@ import { VIEWS } from "@/lib/ask/views";
 import { STAGES } from "@/lib/rfp/stages";
 import { GUIDE_STAGES } from "./guide";
 import { HELP_TOPICS } from "./help";
-import { PAGE_HINTS } from "./hints";
 import { TOUR_CHAPTERS } from "./steps";
 
 /**
@@ -91,7 +90,7 @@ describe("help names only what the app shows (D-272)", () => {
   });
 });
 
-describe("the tour, the guide and the hints name only what the app shows (D-272)", () => {
+describe("the tour and the guide name only what the app shows (D-272)", () => {
   const cards = TOUR_CHAPTERS.flatMap((c) => c.steps.map((s, i) => ({ id: `${c.key}.${i} ${s.title}`, ...s })));
 
   it("names controls a card's words say and the app still has", () => {
@@ -115,10 +114,5 @@ describe("the tour, the guide and the hints name only what the app shows (D-272)
       if (g.key !== "intake") for (const w of g.where) expect(tabs.get(g.label), `${g.key}: ${w}`).toContain(w);
       for (const act of g.next.split(/, then /)) expect(shown(act), `${g.key}: ${act}`).toBe(true);
     }
-  });
-
-  it("names in a page's hint only controls the app still has", () => {
-    const bad = PAGE_HINTS.flatMap((h) => (h.names ?? []).filter((n) => !shown(n) || !h.text.includes(n)).map((n) => `${h.id}: ${n}`));
-    expect(bad).toEqual([]);
   });
 });

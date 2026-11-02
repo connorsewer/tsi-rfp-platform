@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_xpPyfEOsct3tGEckffxvYYiW",
+   "id": "call_VtMg3j693oxpD9Cd2SDsGcPC",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_xpPyfEOsct3tGEckffxvYYiW",
-   "delta": "{\"words\":\"what is new expert due dates\"}"
+   "id": "call_VtMg3j693oxpD9Cd2SDsGcPC",
+   "delta": "{\"words\":\"what is new in Signet expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_xpPyfEOsct3tGEckffxvYYiW"
+   "id": "call_VtMg3j693oxpD9Cd2SDsGcPC"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_xpPyfEOsct3tGEckffxvYYiW",
+   "toolCallId": "call_VtMg3j693oxpD9Cd2SDsGcPC",
    "toolName": "app_help",
-   "input": "{\"words\":\"what is new expert due dates\"}",
+   "input": "{\"words\":\"what is new in Signet expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_009ffa248e0341aa006ae8d176426087d1ba411a75430491e5"
+     "itemId": "fc_0743701347bd38e8006ae8e197fabc87d2909de980d7cd4612"
     }
    }
   },
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 7700,
+     "total": 7698,
      "noCache": 3,
      "cacheRead": 0,
-     "cacheWrite": 7697
+     "cacheWrite": 7695
     },
     "outputTokens": {
-     "total": 23,
-     "text": 23,
+     "total": 26,
+     "text": 26,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 7700,
+     "input_tokens": 7698,
      "input_tokens_details": {
-      "cache_write_tokens": 7697,
+      "cache_write_tokens": 7695,
       "cached_tokens": 0
      },
-     "output_tokens": 23,
+     "output_tokens": 26,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 7723
+     "total_tokens": 7724
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_009ffa248e0341aa006ae8d1751a9c87d1adfbbd5ae172cd6a",
+     "responseId": "resp_0743701347bd38e8006ae8e197180087d28e3f1cd737acaca6",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

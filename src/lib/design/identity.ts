@@ -11,7 +11,7 @@ import type { NavPlace } from "@/lib/shell/nav";
 
 export const IDENTITY_HUES = ["violet", "teal", "orchid", "cyan", "slate"] as const;
 export type IdentityHue = (typeof IDENTITY_HUES)[number];
-/** A tile's hue: an identity hue, or blue for Today and the guidance strip. */
+/** A tile's hue: an identity hue, or blue for Today. */
 export type TileHue = IdentityHue | "blue";
 
 export const PLACE_HUE: Record<NavPlace["icon"], TileHue> = {

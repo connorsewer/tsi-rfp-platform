@@ -12,7 +12,7 @@ Pattern file under [DESIGN.md](../../DESIGN.md) v3 (D-295). Folded into DESIGN.m
 - Don't put green or any celebratory colour on a count, a finished stage or an "all good" line; finished is ink.
 - Don't let an identity hue, a card or a tint make a system output look approved; the system's read stays in its labelled well with its dashed "suggested" mark.
 - Don't use 500 on running text or on a table cell other than the row's title cell.
-- Don't put intro paragraphs under page titles, or a guidance strip inside an RFP.
+- Don't put intro paragraphs or a guidance strip under page titles (D-360).
 - Don't show a count in the RFP header, or the same fact twice on one screen.
 - Don't print a key on a button that isn't the screen's one primary submit.
 - Don't put a card inside a card, or wrap a single line in one.
