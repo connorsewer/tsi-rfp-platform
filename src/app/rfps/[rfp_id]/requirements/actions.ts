@@ -100,6 +100,9 @@ export const assignRowOwnersAction = serverAction("owner_assign_rows", (rfp_id: 
 /** A soft remove, refused while a draft, an expert question or a gate depends on it. */
 export const removeRequirementAction = serverAction("requirement_remove", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id") }));
 
+/** D-352: a removed row put back on the list, from the note under its file or the Remove toast's Undo. */
+export const restoreRowAction = serverAction("requirement_restore", (rfp_id: string, requirement_id: string) => ({ rfp_id, requirement_id }));
+
 /** D-174: one question the extraction split in two, joined back into the row above. */
 export const joinWithNextAction = serverAction("requirement_join_next", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), next_id: field(formData, "next_id") }));
 
