@@ -14,7 +14,7 @@ One shape, everywhere, Ask included: an app sentence that says what did not happ
 
 ## Explanations
 
-- (v2 rule 17, also in page-frame.md) **Explanations.** A sentence that explains how the app works appears once, where the act is, one line at most. Longer explanations live in the tour card or in a `Tip` behind an info icon beside the heading they explain. Anything shown to teach a new person (a guidance strip, the welcome, Ask's empty-state note) stays until they hide it or turn guidance off, and for 14 days at most. While guidance is on, a card's header band may carry one tertiary line on what the section is for. "Hide guidance" in the rail footer turns all of it off at once and "Show guidance" brings it back (D-206).
+- (v2 rule 17, also in page-frame.md) **Explanations.** A sentence that explains how the app works appears once, where the act is, one line at most. Longer explanations live in the tour card or in a `Tip` behind an info icon beside the heading they explain. Anything shown to teach a new person (the welcome, Ask's empty-state note) stays until they hide it. No page shows a guidance strip (D-360).
 
 ## How the page answers back
 
