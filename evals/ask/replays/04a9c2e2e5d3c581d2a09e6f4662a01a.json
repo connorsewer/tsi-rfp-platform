@@ -7,47 +7,27 @@
    "warnings": []
   },
   {
-   "type": "reasoning-start",
-   "id": "rs_0911b640c8c87a68006ae8d39a68cc87d29950637bf8297232:0",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "rs_0911b640c8c87a68006ae8d39a68cc87d29950637bf8297232",
-     "reasoningEncryptedContent": "gAAAAABq6NOaEwJiYWfpEtPxPRNLRGhVtRu4nHz8oQ5rDMQ-6AabcgudxJy1KFdvunCEca9vRe6F0ypB-Jo8LAMbizvpWBcxWMVKgznhVm8rylcjwvLGSVVe32ym8GZBt7HgC_KelMnmOrr4Wp2tZ5MDygA6RA_VYM_IY740xRbsIGszItJemnli0GN1qnVjZWPwhme2xhAVJ4NBrOvPhQKT4emXaCgFgNprg-eNMA4t6p6X1y41aazb6693k4gEVl9rWgQNcgtLRY3aDqBxFojjSYz4WEXtL5K7R_vyaUy9WG-FVmueL6ddCBVlyOCFN9I3wcFQ1pngxNljaCoW2HNPgEji_sxLBJrwk5eGqQQu8tb3JiX9fW7NuPEJHD5FdMvugriDHyYWdtqoSHA4apK3LwwUlfd8VmrgmivUzgv7k9gQiT_xxkY515ouPhVeXuviVmP6KOm5nqF5sSkaUlsDE6cN5186VB_4vvhX5h-wM4HYSdZ7QiNXPoNVjeD3wTPAAV5J0gb3PYvajPkWieVf9WeYIOtnTdccJ3Vdf903FoaH5gyf0kqr8SzFKL-t6hnrEyjKZkMTTQu0vI7ZQu6k9Pu4NhQ4YR0cp_ysSStZ6TLXiknaMHTzX8F9DV1TxHwK3nGNEWBSuoSFGDggEUOxMJOmn6Y2l8J3JIi8-p3EWhpvCXtDcuPROZhUR1MjY8uv3shecDFzKj3k-WL6FGjU1ZaqIWDPnkzqnN7yII4HAK6MmVw3nHCvV1vYv2nrxtuyNG7fOWgxrg05fQMIqFwg6KXeRtL7lG13825RRZqgasymwz_OcAvruBDf2sjwcpNKsTG9pwoXmkvfc16FMnmhW2CxVH0H4gr6OVDIq8KdsBvcGjDoMyx_om5fKbDxzFRBqtR1l5QTea-PNMDsDJvQQN74TsPHMUXHpVQ7gtmlmdfVvTeDN6gcXuo3YXaoZnD2a9ktJsEBIaOaLQdtedAHeMkbUYWUBauGxRRO8hCVWNIUjafpBtXvi090PxF1xfvWkRxpzdcq-sAdtbkb4H0swtyDgWMEFAaO72TCssfBTdG5Hb4Y3izKhn9q6ZTf84QCUZsjEEdzk0x-sTfl0K7z3A1HIMx6sCxsUXpFdB0Ww9J8PypuS2bFKrHMsSvQqh9ENTfAAFCAeG16W4qlAGjmptgbqhVZfDzLX6N8dEWm0s90DbMCiEn2Qo_QeUDQOosS71iDTozF"
-    }
-   }
-  },
-  {
-   "type": "reasoning-end",
-   "id": "rs_0911b640c8c87a68006ae8d39a68cc87d29950637bf8297232:0",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "rs_0911b640c8c87a68006ae8d39a68cc87d29950637bf8297232",
-     "reasoningEncryptedContent": "gAAAAABq6NOaBCfOUEcTFk5kM_DXszzCWyuZElNPpZj7A9hkWQY2C92S0Cc4RgDg5GZron7nwt2kawQ6pcm4-w7L6OSRsYbcz4ipY0J9GvTtaGWE9c69tK5_9GN6_kL_KzmFM1wDwYXN13kUepNMiWTrl26ADqfvfryViHJL0iygCfXJN1kgwXKWfe1-psrW1D9-vOT4Y-9EOdrMKXWsPnIzZl2CJRP3cnkACG_8wYX6rEMK7JFtek_7zYBsDfLbvuvsCiYtrfI-MzkqgKj9u3FPf8RRKKUR9mRM9NjCO04bV44FKUDnIZtOWp29rxuewPkRViquCaAf-8YtYGd8Q0m58gJAQn7arjrCq5iRVJ2z6SL4GHU7GoLpFyP7J6ijAs4IEO3aLON-5MYCkgwaZ9Fdz8NrBERv-W5nwtmh10pukZOHSKjyAAoVCEuO-Bf8i9wDxOA1_7B9DFlgsUWIgOJFXOajerAR8Ylhj-z3ca5llcjz8Rb7oBr8-jLcEkow-G8eS0gg2f61dvRS_fhlMss94W6_Qay7pozW45uytPv-RGltMB2bP8cFRQ8QHEMVQhQvrIlfCRscKbdp4_0b7BDCX9uYZZTQRlOKv2u4BuIAlkZSIefbsoSiu-OVZQKiyKQEYz3Q2v2k2Xug-p3pJTJqFNFfnM5FgyYySOP-COzfkrfQH5bhvgmNrSOHxDB6VqnOQ19RA2mqVCOYLe38iZ045C7HzzljPccuVUPrGpUwbcnRfErH5hlNWFc4OzIdO3wouDhh---tCNDtmVj80Rv0fnzrS79RbO1BAczwhokVotwYDB0ALn7_BbAQJy9PauIY1VZvkyezI5sjmcVYzrW6Shh5Jx8oXvXNn8OlIRPJ1RL2liscxkDsWgGPfFP4m27Wmp0h8JJUcX0z8InuG7M8AhR3HHaqxZjrvFzHiCkUOeXS8v0t4Zp3ODzmX6U9sIufteI8oZkxeLEUulXJAk_HfDvDutEzmRvGjlTskOT7oyZVW9yIBQIXJhdigjdwdO_ZAuPrVljDb3LgHp1ScWUGz18ay0OQzprOH18elh1MOtR-T6_MIBugyMqXSZjXrCt9O1jTZDk33cmP4LMJvaNxDDlHZ6BDXNEOeKSR8NVg4BsrZMHceXCfPz-mDac-jf4fJHRRGkcj3-Iiqkj3G0tjNJsKfgw-NDkfH9YzLSZcxvuVeYYUPdJikhZVjt0u0QIfrl5yBSI-BsFfDbRuP-Gf-9VhFfiZeHw8kLsXMT-LAOERu_KKfRR0pc05Wm3VFKOd_COJ2jfeDqYdkNvvyA2BNYFqN-kfGZ9dUs4b4mXP7ybc9w04bfKaiB2dvP2n91wSy66CaiHT67SVL3NCl1ltMDvARRCe7OekAeOOg05rm_l78NxqU3-RQXVVQapCS1TakiI0urpt69OAs8cJ0zQW2yz679wACHszugOQ4BwlGmBHTw8U5R0rHT4G-TYaGlrF4_mP57U2NBpn-_d9H9EwhvNgUNglhPMm2_QQ8f-hrFEbbcipE8wkBq34PvoP4E49oh6wkpiypC8FxUJzrvpSwl_qT3Bqpw=="
-    }
-   }
-  },
-  {
    "type": "tool-input-start",
-   "id": "call_AyIOjdFCpJikxapK2vIDkflL",
+   "id": "call_xpPyfEOsct3tGEckffxvYYiW",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_AyIOjdFCpJikxapK2vIDkflL",
-   "delta": "{\"words\":\"what is new in Signet for expert due dates\"}"
+   "id": "call_xpPyfEOsct3tGEckffxvYYiW",
+   "delta": "{\"words\":\"what is new expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_AyIOjdFCpJikxapK2vIDkflL"
+   "id": "call_xpPyfEOsct3tGEckffxvYYiW"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_AyIOjdFCpJikxapK2vIDkflL",
+   "toolCallId": "call_xpPyfEOsct3tGEckffxvYYiW",
    "toolName": "app_help",
-   "input": "{\"words\":\"what is new in Signet for expert due dates\"}",
+   "input": "{\"words\":\"what is new expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0911b640c8c87a68006ae8d39a90d087d2854487927ff2703a"
+     "itemId": "fc_009ffa248e0341aa006ae8d176426087d1ba411a75430491e5"
     }
    }
   },
@@ -58,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 7691,
+     "total": 7700,
      "noCache": 3,
      "cacheRead": 0,
-     "cacheWrite": 7688
+     "cacheWrite": 7697
     },
     "outputTokens": {
-     "total": 41,
-     "text": 29,
-     "reasoning": 12
+     "total": 23,
+     "text": 23,
+     "reasoning": 0
     },
     "raw": {
-     "input_tokens": 7691,
+     "input_tokens": 7700,
      "input_tokens_details": {
-      "cache_write_tokens": 7688,
+      "cache_write_tokens": 7697,
       "cached_tokens": 0
      },
-     "output_tokens": 41,
+     "output_tokens": 23,
      "output_tokens_details": {
-      "reasoning_tokens": 12
+      "reasoning_tokens": 0
      },
-     "total_tokens": 7732
+     "total_tokens": 7723
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0911b640c8c87a68006ae8d399b4dc87d29d14b3c5e7579f05",
+     "responseId": "resp_009ffa248e0341aa006ae8d1751a9c87d1adfbbd5ae172cd6a",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

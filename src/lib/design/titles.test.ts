@@ -40,7 +40,10 @@ describe("native titles", () => {
     for (const path of sources(src)) {
       const file = path.slice(src.length + 1);
       if (ALLOWED.has(file)) continue;
-      const sf = ts.createSourceFile(path, readFileSync(path, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+      // Parse only a file that writes a title: parsing all of them took seconds and timed out on a busy machine.
+      const text = readFileSync(path, "utf8");
+      if (!/\btitle\s*=/.test(text)) continue;
+      const sf = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
       const visit = (node: ts.Node) => {
         if (ts.isJsxAttribute(node) && node.name.getText(sf) === "title" && node.initializer) {
           const opening = node.parent.parent;
