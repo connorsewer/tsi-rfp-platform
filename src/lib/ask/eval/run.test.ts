@@ -287,6 +287,25 @@ describe("the scenario runner", () => {
     expect(older).toEqual([stepKey(sent(after), scope(after)).key]);
   });
 
+  // D-369: a What is new line added to the app does not move a step that read the list.
+  it("keys a step without the What is new list in a tool's result, and keeps whether the result had one", () => {
+    const sent = (result: Record<string, unknown>) =>
+      ({
+        prompt: [
+          { role: "user", content: [{ type: "text", text: "What is new?" }] },
+          { role: "assistant", content: [{ type: "tool-call", toolCallId: "c1", toolName: "app_help", input: { words: "what is new" } }] },
+          { role: "tool", content: [{ type: "tool-result", toolCallId: "c1", toolName: "app_help", output: { type: "json", value: result } }] },
+        ],
+      }) as LanguageModelV4CallOptions;
+    const key = (result: Record<string, unknown>) => stepKey(sent(result), { scenario: "S1-90", model: "gpt-6-sol" }).key;
+    const line = (text: string) => ({ date: "2026-11-02", place: "Help", change: text });
+    const older = key({ ok: true, found: [], what_is_new: [line("Help is on the rail.")] });
+    expect(key({ ok: true, found: [], what_is_new: [line("A new line."), line("Help is on the rail.")] })).toBe(older);
+    // The rest of the result stays in the key, and so does whether it had the list.
+    expect(key({ ok: true, found: [{ how: "How do I find help?" }], what_is_new: [line("Help is on the rail.")] })).not.toBe(older);
+    expect(key({ ok: true, found: [] })).not.toBe(older);
+  });
+
   it("fails a pick when the turn before asked nothing, and runs on", async () => {
     const s = scenario({ say: ["Brief me on the RFP", { choice: 1 }], expect: [{ clarify: { turn: 1 } }] });
     const run = await runScenario(s, scripted([say("Which one? I'll pick for you.")]));
