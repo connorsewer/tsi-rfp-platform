@@ -29,7 +29,7 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
     return (
       <PageFrame width="reading">
         <PageHeader title="Activity" />
-        <EmptyCard id="activity-h" band="The record" icon={History} title="Only a super admin can see this" body="Each RFP's own Activity page is open to its team." action={<TextLink href="/settings/system">Back to System</TextLink>} />
+        <EmptyCard id="activity-h" band="The record" icon={History} title="Only a super admin can see this" body="It names people and what they did. Each RFP's own Activity page is open to its team." action={<TextLink href="/settings/system">Back to System</TextLink>} />
       </PageFrame>
     );
   }

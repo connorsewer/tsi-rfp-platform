@@ -103,7 +103,7 @@ export default async function CrmSettingsPage() {
             </div>
           </SettingsGroup>
         )}
-        <SettingsGroup id="import" title="Import from the CRM" state="Export the RFP module from the CRM as Excel and choose it here.">
+        <SettingsGroup id="import" title="Import from the CRM" state="Export the RFP module from the CRM as Excel and choose it here. You see what it would do before anything is written.">
           {/* The form, then what it does, in the group's one content column like every other group. */}
           <div className="grid gap-5">
             {canImport ? <CrmImportForm /> : <WhoCan action="app/settings/crm/actions.ts runCrmImport" act="import from the CRM" />}

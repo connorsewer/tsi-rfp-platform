@@ -119,7 +119,7 @@ export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
             ))}
           </div>
         )}
-        <p className="text-meta text-pretty text-muted-foreground">{canGrant ? "Reading is always on." : "Reads only. A super admin can give an agent more."}</p>
+        <p className="text-meta text-pretty text-muted-foreground">{canGrant ? "Reading is always on." : "Reads only."} A person approves, sends and submits in Today.{!canGrant && " A super admin can give an agent more."}</p>
       </fieldset>
       {error && (
         <FormError>

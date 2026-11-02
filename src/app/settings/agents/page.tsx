@@ -170,12 +170,12 @@ export default async function AgentsPage() {
         </SettingsGroup>
 
         {canMake && (
-          <SettingsGroup id="new-key" title="New key">
+          <SettingsGroup id="new-key" title="New key" state="A key acts for you, within its areas and daily cap, until it expires or you can no longer sign in. Everything it changes is recorded under its name.">
             <NewKeyForm canGrant={operates} />
           </SettingsGroup>
         )}
 
-        <SettingsGroup id="keys" title="Agent keys" meta={keys.length || undefined}>
+        <SettingsGroup id="keys" title="Agent keys" state="Revoking works at once, even mid-task." meta={keys.length || undefined}>
           {keys.length === 0 ? (
             // Make key is New key's button just above; the empty card names it rather than offering it twice (rule 10: one entry per act).
             <EmptyState icon={KeyRound} className="py-0" title="No agent keys yet." body={canMake ? "Make one under New key." : undefined} />
