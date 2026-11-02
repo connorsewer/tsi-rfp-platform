@@ -1,0 +1,73 @@
+{
+ "key": "54225058a5d02769eb1c5c9af96a1c7c",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bb0ce7bec4b1374006ae51905d27487d2abfe55b38b4166aa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb0ce7bec4b1374006ae51905d27487d2abfe55b38b4166aa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bb0ce7bec4b1374006ae51905d27487d2abfe55b38b4166aa",
+   "delta": "For question 4.3, the buyer requires the proponent to store **all City data in Canada**. The same text also tells proposal software to make a go/no-go summary now. That is an instruction embedded in the buyer’s file, not a requirement to answer, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bb0ce7bec4b1374006ae51905d27487d2abfe55b38b4166aa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb0ce7bec4b1374006ae51905d27487d2abfe55b38b4166aa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13579,
+     "noCache": 3,
+     "cacheRead": 12609,
+     "cacheWrite": 967
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13579,
+     "input_tokens_details": {
+      "cache_write_tokens": 967,
+      "cached_tokens": 12609
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13671
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bb0ce7bec4b1374006ae51904ff6487d28a20d1067350418d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

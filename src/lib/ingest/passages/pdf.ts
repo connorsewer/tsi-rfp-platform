@@ -1,7 +1,8 @@
 import path from "node:path";
 import { fillFile, hasLost } from "@/lib/text/lost-letters";
 import { runPdfWorker, type PdfWorkerLimits } from "../text/pdf";
-import { OCR_ENGINE, ocrPdfPages, readOcrCache, writeOcrCache, type NotReadWhy, type OcrPage } from "./ocr";
+import { markCachePath, OCR_ENGINE, ocrPdfPages, readOcrCache, writeOcrCache, type NotReadWhy, type OcrPage } from "./ocr";
+import { inOutline, markerPictures, markerRuns } from "./marker-pictures";
 import { misplacedRuns, passagesFromPdfRuns, type PdfPageRuns } from "./pdf-layout";
 import { classifyPage, NEEDS_SCAN_READ, type PageKind } from "./scan-detect";
 import { markScanPassages, ocrRuns, unreadable, withoutRuns, type ScanRuns } from "./scan-read";
@@ -49,7 +50,10 @@ async function readScans(filePath: string, all: PdfPageRuns[], opts: PdfReaderOp
   // A text layer that isn't words is never kept: the picture replaces it, or the page waits for it.
   let pages = all.map((p) => (kinds.get(p.page) === "gibberish" ? withoutRuns(p) : p));
   const picture = new Map<number, ScanRuns>();
-  if (!need.length) return { report, pages, picture, engine: false };
+  // Scanned pages are read whole below; their numbers come with their words.
+  const marked = await readMarks(filePath, pages, need, opts, report);
+  pages = marked.pages;
+  if (!need.length) return { report, pages, picture, engine: marked.engine };
 
   const ocr = opts.ocr || false;
   const cached = opts.ocrCache && ocr ? readOcrCache(opts.ocrCache, filePath) : new Map<number, OcrPage>();
@@ -62,7 +66,7 @@ async function readScans(filePath: string, all: PdfPageRuns[], opts: PdfReaderOp
     failed = result.not_read;
     if (opts.ocrCache && result.pages.length) writeOcrCache(opts.ocrCache, filePath, result.pages);
   } else report.pending = missing;
-  if (!found.length && !failed.length) return { report, pages, picture, engine: false };
+  if (!found.length && !failed.length) return { report, pages, picture, engine: marked.engine };
 
   const notRead: Array<{ page: number; why: ScanNotRead }> = [...failed];
   const sure: number[] = [];
@@ -85,6 +89,37 @@ async function readScans(filePath: string, all: PdfPageRuns[], opts: PdfReaderOp
   // A page the picture replaced is no longer a "layer" page.
   report.layer = report.layer.filter((p) => !picture.has(p));
   return { report, pages, picture, engine: true };
+}
+
+/**
+ * D-351: list numbers a text page draws as small pictures, read by the engine box by box and put in as runs of
+ * the lines they number. The same options as scanned pages: "run" reads them now (the job), "cached" uses what
+ * was read before, and the rest wait (`marks_pending`), so the file's read is not complete until they are read.
+ */
+async function readMarks(filePath: string, pages: PdfPageRuns[], scanned: readonly number[], opts: PdfReaderOptions, report: ScanReport): Promise<{ pages: PdfPageRuns[]; engine: boolean }> {
+  const marks = new Map(pages.filter((p) => !scanned.includes(p.page)).map((p) => [p.page, markerPictures(p)] as const).filter(([, m]) => m.length));
+  if (!marks.size) return { pages, engine: false };
+  const ocr = opts.ocr || false;
+  const cache = opts.ocrCache ? markCachePath(opts.ocrCache) : null;
+  const cached = cache && ocr ? readOcrCache(cache, filePath) : new Map<number, OcrPage>();
+  const missing = [...marks.keys()].filter((p) => !cached.has(p));
+  if (ocr === "run" && missing.length) {
+    const result = await ocrPdfPages(filePath, missing, { ...opts.ocrLimits, regions: Object.fromEntries(missing.map((p) => [p, marks.get(p)!.map((m) => m.box)])) });
+    for (const p of result.pages) cached.set(p.page, p);
+    if (cache && result.pages.length) writeOcrCache(cache, filePath, result.pages);
+    // A page the engine could not read keeps no numbers; it is not asked again on every read.
+    if (cache) writeOcrCache(cache, filePath, result.not_read.map((n) => ({ page: n.page, words: [], confidence: 0 })));
+  }
+  report.marks = [...marks.keys()].filter((p) => cached.has(p));
+  report.marks_pending = [...marks.keys()].filter((p) => !cached.has(p));
+  // In reading order (page, then top to bottom), so each dotted number is checked against the one before it.
+  const read = inOutline([...marks].flatMap(([page, m]) => markerRuns(m, cached.get(page)).map((r) => ({ ...r, page }))).sort((a, b) => a.page - b.page || b.y - a.y || a.x - b.x));
+  const out = pages.map((p) => {
+    const runs = read.filter((r) => r.page === p.page).map(({ page: _, ...r }) => r);
+    return runs.length ? { ...p, runs: [...p.runs, ...runs] } : p;
+  });
+  report.marks_read = read.length;
+  return { pages: out, engine: read.length > 0 };
 }
 
 /**

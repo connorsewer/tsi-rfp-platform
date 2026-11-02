@@ -53,10 +53,10 @@ export function PrintLine({ rfpId, row, set }: { rfpId: string; row: Requirement
   return (
     <div className="flex flex-col gap-1 text-table">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="shrink-0 text-muted-foreground">In the proposal</span>
+        <span className="shrink-0 text-muted-foreground">In the response</span>
         {set ? (
           <DropdownMenu>
-            <DropdownMenuTrigger aria-busy={pending || undefined} aria-label={`In the proposal: ${PRINT_WORDS[p.value]}. Change it`} className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "-ml-2")}>
+            <DropdownMenuTrigger aria-busy={pending || undefined} aria-label={`In the response: ${PRINT_WORDS[p.value]}. Change it`} className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "-ml-2")}>
               {PRINT_WORDS[p.value]}
               <ChevronDown aria-hidden />
             </DropdownMenuTrigger>

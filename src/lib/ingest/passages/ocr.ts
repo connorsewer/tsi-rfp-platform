@@ -83,8 +83,17 @@ function residentMb(pid: number | undefined): number | undefined {
 }
 
 /** Reads `pages` (numbers from 1) of the PDF at `filePath`. Never throws for the file: what couldn't be read comes back named. */
-export async function ocrPdfPages(filePath: string, pages: number[], opts: Partial<OcrLimits> & { /** The child's environment, for a test that takes the network away. */ env?: NodeJS.ProcessEnv } = {}): Promise<OcrResult> {
-  const { env, ...given } = opts;
+export async function ocrPdfPages(
+  filePath: string,
+  pages: number[],
+  opts: Partial<OcrLimits> & {
+    /** The child's environment, for a test that takes the network away. */
+    env?: NodeJS.ProcessEnv;
+    /** D-351: read only these boxes of each page (user space), each as one word, not the whole page. */
+    regions?: Record<number, Array<[number, number, number, number]>>;
+  } = {},
+): Promise<OcrResult> {
+  const { env, regions, ...given } = opts;
   const limits = { ...OCR_LIMITS, ...given };
   const wanted = pages.slice(0, limits.maxPages);
   const over = pages.slice(limits.maxPages).map((page) => ({ page, why: "page_limit" as const }));
@@ -94,7 +103,7 @@ export async function ocrPdfPages(filePath: string, pages: number[], opts: Parti
     const done: OcrPage[] = [];
     let stop: { why: NotReadWhy; message: string } | null = null;
     // `execArgv: []`: the child must not inherit a debugger or loader flag from the server.
-    const child = fork(/* turbopackIgnore: true */ CHILD, [JSON.stringify({ filePath, pages: wanted, dpi: limits.dpi, maxSide: limits.maxSide, maxPixels: limits.maxPixels })], { execArgv: [], ...(env ? { env } : {}), stdio: ["ignore", "ignore", "ignore", "ipc"] });
+    const child = fork(/* turbopackIgnore: true */ CHILD, [JSON.stringify({ filePath, pages: wanted, dpi: limits.dpi, maxSide: limits.maxSide, maxPixels: limits.maxPixels, ...(regions ? { regions } : {}) })], { execArgv: [], ...(env ? { env } : {}), stdio: ["ignore", "ignore", "ignore", "ipc"] });
     let settled = false;
     let pageTimer: NodeJS.Timeout;
     const armPage = () => {
@@ -150,6 +159,9 @@ export async function ocrPdfPages(filePath: string, pages: number[], opts: Parti
  * again re-cuts its passages from the same words without running the engine for minutes. It is only a
  * cache: lose it and the next read runs the engine again. The RFP's deletion and the backup take it with `data/`.
  */
+/** D-351: the numbers read from a file's small pictures, kept apart from its scanned pages' words. */
+export const markCachePath = (cache: string) => cache.replace(/\.json$/, ".marks.json");
+
 export const ocrCachePath = (rfp_id: string, package_item_id: string, dataDir = path.join(process.cwd(), "data")) =>
   // OCR_CACHE_DIR is for tests, so they never write into the repo's own data/.
   path.join(process.env.OCR_CACHE_DIR || path.join(dataDir, "ocr"), rfp_id, `${package_item_id}.json`);

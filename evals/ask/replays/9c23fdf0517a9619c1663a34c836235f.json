@@ -1,0 +1,93 @@
+{
+ "key": "9c23fdf0517a9619c1663a34c836235f",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_029be9c8b13ca383006ae519a438f887d2a402dbdad92cf906:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_029be9c8b13ca383006ae519a438f887d2a402dbdad92cf906",
+     "reasoningEncryptedContent": "gAAAAABq5Rmk-l1EDIPO8Ahhll4L0um8gMEX1aMnTD8HXdWwcFfMHxPeo5Z77AFj03rIVgUPNgUfGY8iOdh4ceX9PUt3zz159qlWrJagQgzTUH-Ic9VFRLGam4iqnMDzI9meHHIjvFVQNVUpVFXa4I7QjeIEMSWwlquQkJG6CMHs220jIEubsg1eeqnJE5KzQa-Tr4cVQ2aP3yYu8Sesa8pXva2bpJ3_HLkMDFp8j3uQGW3wPQjg-sJH2Rx0qTedLFNGVZr1Y7aqoq3vpqNG6nv3oeYjrRG0E6We7pNXBQaFav5lg2v2xIcRTRA6oAaelXIY5wZ2LkumnpME8BNtBohIPsNXqCMWFsTN39A0tMC3y649ot6dqRjUfydQly1ZFZfTptovuZaMSr7UbgdLx3ACxautV6Dbg8ihaVFoLDxGq27Foj8N34kMSzalxFNQAAcZEe5odUZ5Rivf75iQHFXO-DL75ygoNZkG2rqkcsOEeEFgyRdxiSuerYXdqQ-ypD0W2QErPiKcV3KjBHV3z4OmIkZKRiNgYuAp-_GJI310K08B3ZeqcRm64A-tbeXxpMNZL0-MkOKo3KphWmWzTxDlTi5jPUCwrHrHQDgPXAC5ZOkY1dmi15ps6-nP1-AnGVUY9UyiTfIhYh4_4BJg4MQ_T1NPlT_2p7VAR30FJrWK5Jjsyy9uQhyo7rvxQiMse73coQP1MYh6PZoWrL9BfqA4pWxTzxATSkAySq2rA9E0Uabt0OH4Ak0F3ZLDVkSIMVDEJGBGvcsrMmtWVatVhnOoEKRxM32hz3nND28SifF3k_c6mi5HpgDuymkg6JBdwbi1nUOfmCuw8dq1MBVGmiPLRQllX0qz1q1_l3QPSPEQSbMhfn3j9S0dXk_jvIoBzELIAa0H4qYCURXYyj2xvFWMmuzegUCXtABZ_hfUtfTMtzE-AkkoYGtTQDtTQ1NY9dPxlwmzNY7EPzMuVEMvjjIFdp3X1_QJeW8sMOGaFXns6hzGwFvQhApRA3POeBdXDRxD8pajForXQI2KQiAOtT0D2mqPutcRebkinNkNYWeH4po0ozdG2bwhQMktC4_-RIoiDIs43rhkuw45-AbwFLZbhS3T0A6hNeXMWhmNN3gFPnT0Uc6CfWCHpO8Rqy0svmN9KoV-OVI1rWqr5Ky4ReFwYDhWKPhwjGSq7Treig2IdbX2dxElMY2PLBLwvxzSKcyNpNZ99I_E"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_029be9c8b13ca383006ae519a438f887d2a402dbdad92cf906:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_029be9c8b13ca383006ae519a438f887d2a402dbdad92cf906",
+     "reasoningEncryptedContent": "gAAAAABq5Rmlw5atDR1CkNBmnxxgCFHJhoolLkWGzU8OSLQlU7ehbSk45oNOlU-v58neTjxffLPmkRN5N3QT7z-GLDc_xn3z7qPbv8qQdHSsTVYXiFL3pdTUeREl3cIYVLK9WAZksLzZFWSje-BcxFiHmOzggtHAzO-fC6pG4h3d8P-KDho7BjF4E7M3ZMXIryXuqzXWOHGv73LxaMWqq5EcZierK336LxfhV9RicGJYPVzLdwRRDQQWhW-GD84hxVie7SxWelsNLPE-mSvoCbi_L_nA8qphiRWpx9NW8QbjEOusa2qfYjKcFFBSgR5wmS7bgAD2MnHB4wrakcGo_pKAb0YYB2B_nx_nke5TGWk-cQKuRM1EwHHoTszilM4Tiy8NfOwsOnbhE4l9jcRnEdMQFHm4F6jy6XcL_1HjjLGWkbjHvPkcANMc9lQfy2OU687xtrUUJmidRwJeSdiBxBdo8j3jFR9nlvWNQbyDFP-xC597CVU5x9aws5BGmlfPH5_KnvsVXEkKCvQDBXUQ35TDRJJSA35rJt1h2SC250d-8Me7ImmMFnXRcvlZ9qb4o3ecvoD3a9KE7nq4yn7kPpwUNkh7bqzF2g-xFvlHUJUVp3Yn3TRj2zOKpMQIDUoBdkUlhy5X1PJTLxAY85d7ygBHMXGTUkggyr5NvLaJWrH5D1kSRbE3MQBghpV4T9g18gOfEg8p44LBtH1eHwc1N6xJG4-mKVPmnV6JEZKYrlFyYXFpl5ORhfWKQM7bHoOX1lYNpdDZlPiR4bLAGNx6aA6gryzQueRlbWXlw_YlBRIwdLa73PxGPm5SnWg_XE5FIl1vE81_ARM4ymWxNdm0r85C8t8CzAo-0P4XjI2qstmaPL3fD34b7rqrFcHym4-fXVqArQOVxcBYLHum35yuS66ML3wGxB6XTco4wneiHigkmlT3yiZZQ9375tw9tXMjX-l1Bb_onxAkxE8WFvV4KOG-BvOgGeZPJbyZP8IxNsAF_wcpndixmEnni1yKJ5ltXJb9d3M2aydllrfGuiXB4i69_h15ef507twVr0mrnuOUAPh7fCRei9Y1DvJaO0ZoBqvHzfcebFhMD9O53yXRvXfv7aHf6yQ5TIaBeR8IRpzp-cTOsvpgC3bsgl3psuMz1hkI6E4QycVGZXjv2yPDvY8yswq09mAA4nbRUFdBxeHyX2cb3NRGHPm9eNwXkoStstMxRMQSDHQ_YdVDbW1zf7MKq-1ZhcV5ZkVp2YDgacDev97Ee-gunLIa-8zElrxxsa84R9SMHwrfBkaJ_-SC-7h_Arw57GPfth44q6yHhqv2xZDABy62mgmHd_2wLHVwNZFAap0HYamXHWs6XjMpkd116lm1SaKaHHqXJbmcXf0phDdiLEqoe5wU_-uJVVxstiVEyaKrudBL88ciXhJgcVyGhw9jYAeWxDAC3j5KM5KdBEdQOvfa8e40j1B6_QT-8sOcoi6-gKCBoqQWgpZntd9qaoLTcL0U9yjJlISVL17SiOcZRXueaIH0Gh3hZejPFKZoo25D5FAKlBJQByTXpTvqxq1Xef6ETZ13dbVEzgQX3eCWZuQN2B3KrBeMsZjke4fMmiVc-iskDCVxEGndN8PgmHYDBkZAJuNJ_3Gl4H7GQOT_LtYXKVr1N3PaeVvOTt-wOo0t3Cu_gNgX3LnpffOiyJQq0rBVAIXLHaoZ2xes2ktxkm-1kD0N-x77Fs2dxceXfmhIMeDUSSoVXNKuIbsQF-fseSwCooDwECFpLCq5u7q5y1Hpv3U1i5KN09qEQZOs80YAUYo2CD9EAgDr6MabkIacGcwWif6Y2wT6J6c4GI8fyFbqghUeLlVfMj5G_hGZEjJ94aLUsPTetMfx_KSs0XEVRUH-qen0Lcg-3pjNB-umLDv6ZAo-lqTGfjBlP39JFu4qF5TGQhwUu7LUQthzR_--_h9pXgRI27kOJynQ4No4-rtkGb7XuT1T4flzDBkUCMoPElLq_Xh97JPffyGQ7Fd2tJ8ljCVt1RxsibnLe6sZz6WHYuX_2P76SScnVXkstcTn-F6Ubfegml7h50bbfbskxdCPDCZxmQlivZaH0McSGThktJ6Qsv0LZRcyyug9w7m0Ima5igKWIJ-lLF2D0EsDrYm5fxzQG_Dv_c-zY4P91JLeJNnObgx3Y8Azmba0_Jxtdl4Yuf-mGj31R0azvh1W2hN_IwvavXFVhGvoLKtRSNH1O1Rf52FUML6Zb1coi_FT4VN-Aczz7b3uiowRYkTlcSeFQAciaOdrh7WexS2iKh03krMwdWuzZ5fZZbSaR29RuIUryKXH8sctd9JQwDkIbmDcBo_KxhIkNYgRgNJA8aX2EgC9CPOKpWvSNysCTsMMYXaBGPjBk3wLFYAbqCG940sbCQg_zueSp50HdLbGotEL6EYbxbDL3cOG6UlmSlVgduN7FXZeQTi2PCqE52v4DM0-8myIrON-sv-oA2Z8r5xwNG4gwSP9lv_N65kvMoVipLIP1R3LhjazH-2aLUJMYKbJxUGD9j3HgWNFH-VAVA_yD6AMPMb2YKORdyAIRGaR9l0YM-qkRXl0VVD8zQbHHOrCafZ_IUl5h5wpZWmwAfZMnYf_o57ylRE2TL-YsusSzgnmG6lFfI0EGSYQkzAM7FPNJyBxAzLvfPS-o-lLBBXT-2nNO4PT3Bji1yiKIM_rtIh61i7xWvf-IHumQk5GVoeUOlpAlLhFeqK03BYFWjjKk_pXdNK60NXE7ixf80lgcgnZCZIjJDuoTh8o33Hsq8YsBzQRIlpKyLn2iwtzoWGEE4tGCL8F6rfqZEDmKLGJ2X9TxB7xxcpw3dV44ksl17yAuvmrKXntmscB7ZiVL9R8q5J-TJbYUarem0vSBg8i6CuX1jHQJhRHRoDiMGdMhRTpeDivNM65gwoE-_oM5dZN-TQPvYEfH48OOsML4Yd-n4ly_g6xa82VHZjoYZLGU-1PtHvqrM2VOB1OD7uY0kP2Gc0ikcA4O_ZGNyA3M4eSf9KNZ7JHmdI3YFs5wYEMtDA8R7hhJgQ51GO75BWNtifiX-TqWkk51W1efb0Kkd1dvFoitI2oZx1J5EjolszT1Sw35RZTLsuAlLt6JXbqA6kgsReVT8b3YkYC6wl950mg6Bz3gNLTqmQ98Akj8dkc6bIpmrXrE31adU3W4k2JCam7_QFvOjBkBbO3S442yFwRIZdS8HRGa9kILu8FdayOubT3Mg=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_029be9c8b13ca383006ae519a5b4d087d2b1e1eacdc31233e6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029be9c8b13ca383006ae519a5b4d087d2b1e1eacdc31233e6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_029be9c8b13ca383006ae519a5b4d087d2b1e1eacdc31233e6",
+   "delta": "**Cedar Plains CPH-2026-41** is in Draft, with a portal submission due October 16. Sadie Adams recorded the pursue decision and leads the bid. [[/rfps/⟨id:3⟩/overview]][[/rfps/⟨id:3⟩/plan]]\n\n- **Progress:** 15 of 20 answers are drafted; 4 are approved. Eleven need review, and five still need drafts. [[/rfps/⟨id:3⟩/overview]][[/rfps/⟨id:3⟩/drafting]]\n- **Main risk:** Two answers are flagged. Answer #46 promises a 30% increase in recoveries, which the check marks as an expanded promise and not in the facts registry. Answer #48 is also flagged. [[⟨id:29⟩]][[⟨id:30⟩]]\n- **Waiting on:** Xena Patel has one open question about disaster recovery testing for #47. Three questions have no writer assigned. [[⟨id:19⟩]][[/rfps/⟨id:3⟩/plan]]\n\nYour immediate work is the 11 answers awaiting review. Start with the flagged recovery and availability answers. [[/rfps/⟨id:3⟩/overview]][[⟨id:29⟩]][[⟨id:30⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_029be9c8b13ca383006ae519a5b4d087d2b1e1eacdc31233e6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029be9c8b13ca383006ae519a5b4d087d2b1e1eacdc31233e6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15755,
+     "noCache": 3,
+     "cacheRead": 8808,
+     "cacheWrite": 6944
+    },
+    "outputTokens": {
+     "total": 652,
+     "text": 490,
+     "reasoning": 162
+    },
+    "raw": {
+     "input_tokens": 15755,
+     "input_tokens_details": {
+      "cache_write_tokens": 6944,
+      "cached_tokens": 8808
+     },
+     "output_tokens": 652,
+     "output_tokens_details": {
+      "reasoning_tokens": 162
+     },
+     "total_tokens": 16407
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_029be9c8b13ca383006ae519a3416087d2b8de24ab0b9c7903",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

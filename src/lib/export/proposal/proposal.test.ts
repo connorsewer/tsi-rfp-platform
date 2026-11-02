@@ -501,6 +501,66 @@ describe("an RFP's proposal", () => {
     expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki" })).toMatchObject({ ok: true, found: 3, changed: 0 });
   });
 
+  it("leaves a question's words and label out when a writer said so, keeps its answer in place, and comes back from Word unchanged (D-342)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    db.update(S.requirements).set({ question_print: false }).where(eq(S.requirements.requirement_id, q2.requirement_id)).run();
+    const body = proposalBody(db, rfp_id, "latest");
+    expect(body.map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.kind === "question" ? `${b.label}${b.answer_only ? " answer only" : ""}` : b.kind))).toEqual(["H1 Company", "4.01", "4.02 answer only", "H1 Pricing", "4.03"]);
+    const { buffer } = await buildProposal(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    expect(xml).not.toContain("Describe your staffing.");
+    expect(xml).not.toContain(">4.02");
+    expect(xml).toContain("Provide an executive summary.");
+    expect(xml.indexOf(">Company<")).toBeLessThan(xml.indexOf(">Collectors<"));
+    expect(xml.indexOf(">Collectors<")).toBeLessThan(xml.indexOf(">Pricing<"));
+    expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki" })).toMatchObject({ ok: true, found: 3, changed: 0 });
+  });
+
+  it("starts the response on a new page when an answer printed without its question comes first (D-342)", async () => {
+    const { db, rfp_id, q1, q2 } = seed();
+    // No headings, and the summary question gone: 4.02's answer is the response's first block.
+    db.delete(S.requirements).where(eq(S.requirements.kind, "heading")).run();
+    db.delete(S.response_items).where(eq(S.response_items.requirement_id, q1.requirement_id)).run();
+    db.delete(S.requirements).where(eq(S.requirements.requirement_id, q1.requirement_id)).run();
+    db.update(S.requirements).set({ question_print: false }).where(eq(S.requirements.requirement_id, q2.requirement_id)).run();
+    const { buffer } = await buildProposal(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    const words = xml.indexOf(">Our team:<");
+    const sdt = xml.lastIndexOf("<w:sdt>", words);
+    expect(sdt).toBeGreaterThan(0);
+    expect(xml.slice(sdt, words)).toMatch(/<w:pPr><w:pStyle [^>]*\/><w:pageBreakBefore\/>/);
+  });
+
+  it("starts the page above an answer printed without its question that opens with a table (D-342)", async () => {
+    const { db, rfp_id, q1, q2 } = seed();
+    db.delete(S.requirements).where(eq(S.requirements.kind, "heading")).run();
+    db.delete(S.response_items).where(eq(S.response_items.requirement_id, q1.requirement_id)).run();
+    db.delete(S.requirements).where(eq(S.requirements.requirement_id, q1.requirement_id)).run();
+    db.update(S.requirements).set({ question_print: false }).where(eq(S.requirements.requirement_id, q2.requirement_id)).run();
+    db.update(S.response_items).set({ response_text: "| Role | Count |\n| --- | --- |\n| Collectors | 12 |" }).where(eq(S.response_items.requirement_id, q2.requirement_id)).run();
+    const { buffer } = await buildProposal(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    const sdt = xml.indexOf("<w:sdtContent><w:tbl");
+    expect(sdt).toBeGreaterThan(0);
+    // The break sits on its own paragraph just before the answer, never inside the table's first cell.
+    expect(xml.slice(xml.lastIndexOf("<w:p>", sdt), sdt)).toMatch(/^<w:p><w:pPr><w:pageBreakBefore\/><\/w:pPr><\/w:p><w:sdt>/);
+    expect(xml.slice(sdt, xml.indexOf("</w:tbl>", sdt))).not.toContain("pageBreakBefore");
+  });
+
+  it("gives a matrix row the page of an answer printed without its question (D-342)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    switchMatrix(db, { person_id: "p-nikki", actor_id: "nikki", role: "writer", via: "button", correlation_id: "c" }, { rfp_id, on: true });
+    db.update(S.requirements).set({ matrix_print: true }).where(eq(S.requirements.rfp_id, rfp_id)).run();
+    db.update(S.requirements).set({ question_print: false }).where(eq(S.requirements.requirement_id, q2.requirement_id)).run();
+    const { buffer } = await buildProposal(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    const ref = /PAGEREF (\S+) \\h/g;
+    const names = [...xml.matchAll(ref)].map((m) => m[1]);
+    expect(names.length).toBeGreaterThan(0);
+    for (const n of names) expect(xml, n).toContain(`w:name="${n}"`);
+    expect(await importEditedDocument(db, { rfp_id, file_name: "p.docx", buffer, actor_id: "nikki" })).toMatchObject({ ok: true, found: 3, changed: 0 });
+  });
+
   it("keeps only what a person changed, so the app's own values keep flowing", () => {
     const { db, rfp_id, lead } = seed();
     const { settings } = proposalSettings(db, rfp_id);

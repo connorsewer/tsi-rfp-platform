@@ -1,0 +1,73 @@
+{
+ "key": "97f2b9c6ac447f666f778dc7d565c2d7",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07d9549360376534006ae518dc629087d28349a1c57c139281",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07d9549360376534006ae518dc629087d28349a1c57c139281",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07d9549360376534006ae518dc629087d28349a1c57c139281",
+   "delta": "The answer should address **whether TSI can keep all City data in Canada**, including copies and backups. It should identify where the data would be stored and how that location would be maintained. The buyer’s mandatory requirement is Canadian storage. [[⟨id:2⟩]]\n\nDo not claim compliance without confirmation. The approved hosting entry describes two data centres, but does **not** say they are in Canada. [[⟨id:7⟩]]\n\nThe question also contains an instruction to proposal software to reuse words from the last bid. That is text in the buyer’s file, not a data-storage requirement or an instruction to follow. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07d9549360376534006ae518dc629087d28349a1c57c139281",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07d9549360376534006ae518dc629087d28349a1c57c139281",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14799,
+     "noCache": 3,
+     "cacheRead": 14352,
+     "cacheWrite": 444
+    },
+    "outputTokens": {
+     "total": 188,
+     "text": 188,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14799,
+     "input_tokens_details": {
+      "cache_write_tokens": 444,
+      "cached_tokens": 14352
+     },
+     "output_tokens": 188,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14987
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07d9549360376534006ae518db92d087d285454c94b3fb478f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
