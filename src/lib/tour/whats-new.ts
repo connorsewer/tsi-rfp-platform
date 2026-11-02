@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-02", place: "Requirements", text: "The page beside the list has a box with the page number. Type a page number and press Enter to go to that page.", topic: "requirements", ...writers },
   { date: "2026-11-02", place: "Help", text: "Help is at the bottom of the rail. It lists every How do I topic for your role, and What is new lists each change since Oct 19.", topic: "help", ...anyone },
   { date: "2026-11-02", place: "Files", text: "When a PDF draws a heading's number as a small picture, Signet now reads the number. Read the file again to give its headings their numbers.", topic: "reread", ...writers },
   { date: "2026-11-02", place: "Requirements", text: "You can leave a question's words out of the Word response. Only its answer is included, under its heading. Use this for a question you added only so there is a place for text under a heading.", topic: "question-words", ...writers },

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import type { PageEvidence } from "@/lib/evidence/load";
 import type { FileReadView, RequirementView } from "@/lib/extract/requirements-view";
 import type { PassageMark, SourcePages } from "@/lib/extract/source-pages";
 import { cn } from "@/lib/utils";
+import { PageTurn } from "./page-turn";
 import { ACTIVE_CLASS, MarkLegend, PdfPage, TEXT_MARK_CLASS, paintOf, usePdf, type Overlay, type Paint } from "./pdf-page";
 
 /**
@@ -92,24 +93,6 @@ function pageOf(src: SourcePages | null, row: RequirementView | null): number | 
 }
 
 const fileUrl = (rfpId: string, file: string) => `/rfps/${encodeURIComponent(rfpId)}/requirements/file/${encodeURIComponent(file)}`;
-
-/** The page bar's previous and next. */
-function PageTurn({ page, pages, onPage }: { page: number; pages: number | null; onPage: (n: number) => void }) {
-  return (
-    <span className="flex shrink-0 items-center gap-0.5">
-      <span className="mr-1 text-meta text-muted-foreground tabular-nums">
-        page {page}
-        {pages ? ` of ${pages}` : ""}
-      </span>
-      <Button type="button" size="icon-sm" variant="ghost" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-        <ChevronLeft aria-hidden />
-      </Button>
-      <Button type="button" size="icon-sm" variant="ghost" aria-label="Next page" disabled={!!pages && page >= pages} onClick={() => onPage(page + 1)}>
-        <ChevronRight aria-hidden />
-      </Button>
-    </span>
-  );
-}
 
 /** A file without pages: its passages in order, marked the same way, each selecting its row. */
 function TextPassages({ src, overlays, active, onPick, picked, onPaint }: { src: SourcePages; overlays: Overlay[]; active: ReadonlySet<string>; onPick?: (row: string) => void; picked?: ReadonlySet<string>; onPaint?: (paint: Paint) => void }) {
@@ -226,7 +209,7 @@ export function SourcePane({
           <span className="min-w-0 truncate text-table font-semibold">{file?.name}</span>
         )}
         <span className="ml-auto" />
-        {src?.shape === "pdf" && <PageTurn page={page} pages={src.pages} onPage={(n) => hold({ page: n })} />}
+        {src?.shape === "pdf" && <PageTurn page={page} pages={pdf.doc?.numPages ?? src.pages} onPage={(n) => hold({ page: n })} />}
       </div>
       <MarkLegend className="shrink-0 border-b border-border bg-surface px-3 py-1.5" text={src?.shape === "text"} picking={!!onPaint} />
       {onPaint && !picked?.size && (
@@ -331,7 +314,7 @@ export function PageEvidenceView({ data }: { data: PageEvidence }) {
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <p className="min-w-0 truncate text-body font-semibold">{data.file_name}</p>
         <span className="ml-auto" />
-        {src && <PageTurn page={page} pages={src.pages} onPage={(n) => setHeld({ for: req, page: n })} />}
+        {src && <PageTurn page={page} pages={pdf.doc?.numPages ?? src.pages} onPage={(n) => setHeld({ for: req, page: n })} />}
       </div>
       <MarkLegend />
       <div ref={frame} className="w-full">

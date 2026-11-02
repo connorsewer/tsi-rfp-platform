@@ -313,6 +313,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-342 | 2026-10-30 | A writer can leave a question's words out of the response; only its answer is included | here | |
 | D-351 | 2026-10-30 | List numbers a PDF draws as small pictures are read, so a heading keeps its number | here | Follows D-195, D-305 |
 | D-345 | 2026-11-02 | Help in Signet: a Help item on the rail, How do I… by page, and What is new since Oct 19, read by Ask too | here | Follows D-272 |
+| D-367 | 2026-11-02 | Type a page number to go to that page of the RFP's file | here | Follows D-196, D-222 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -2239,3 +2240,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **What is new.** `/help?view=new`: `lib/tour/whats-new.ts`, newest first by day, each line with the page it is on, one or two plain sentences, Show me (its help topic) and the least role that sees it. The last seven days are open; older days fold under Earlier changes. A rule in AGENTS.md: every PR that changes what a person sees adds one line. `whats-new.test.ts` holds the words (no "print", "export", "tick", "pick" or short forms), the order, each topic link and its role.
 - **Ask.** A view for `/help` (What is new and the topic list for the role). `app_help` also returns `what_is_new` when the words ask what is new or what changed, so "what changed this week" gets a true answer. Two help topics: "find help" and "see what is new in Signet". The tool's description changed, so every replay key moves (key mover). S2-145.
 - No migration, no schema, enum or contract change. `src/app/help/page.tsx`, `src/components/help/help-page.tsx`, `src/components/shell/rail.tsx`, `src/components/shell/person-menu.tsx`, `src/lib/tour/{help,whats-new}.ts`, `src/lib/shell/whats-new-seen.ts`, `src/lib/ask/views/help.ts`, `src/lib/ask/tools.ts`.
+
+## D-367 · 2026-11-02 · Type a page number to go to that page of the RFP's file
+- **Why.** Joana, feedback on 2 Nov (Requirements): to reach a far page of the file beside the list she pressed the arrows many times. She asked for a place to type the page number.
+- **Now.** Every PDF page bar has the page number in a small box, then "/ 40", then Previous page and Next page: the file beside the Requirements list, the whole page in the Evidence tab, and an exhibit's preview (one component, `PageTurn` in `src/components/extract/page-turn.tsx`). Type a number and press Enter to go to that page. A number past the last page goes to the last page, and 0 goes to page 1. Leaving the box without Enter puts the current page back. The box's name for a screen reader is "Page, 1 to 40". No helper text. On a touch screen the box and both arrows are 44 px.
+- The last page is now the PDF's own page count where the file is open, not the last page with a passage on it, so a file whose last pages hold no text can still be turned to its end.
+- **Ask.** No Ask way by design: turning a page is a view, and nothing is written.
+- No migration, no schema, enum or contract change. `src/components/extract/{page-turn.tsx,page-turn.test.ts,source-pane.tsx}`, `src/components/exhibits/exhibit-preview.tsx`, `tests/e2e/requirements-pages.spec.ts`.
