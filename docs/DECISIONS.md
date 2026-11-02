@@ -312,6 +312,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-350 | 2026-10-30 | Joined rows keep the file's lines, bullets and numbers, and every passage | here | Amends D-282 |
 | D-342 | 2026-10-30 | A writer can leave a question's words out of the response; only its answer is included | here | |
 | D-351 | 2026-10-30 | List numbers a PDF draws as small pictures are read, so a heading keeps its number | here | Follows D-195, D-305 |
+| D-358 | 2026-11-02 | Expert questions: Record answer comes straight after the question, and the question's own changes go in More | here | Follows D-337, D-338 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -2230,3 +2231,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - RFPs already read keep their rows. Reading a file again gives its headings the numbers, which rewrites its rows like any read again; for a live RFP that waits for a person's go.
 - **Ask.** No change: Ask reads rows and their labels.
 - `src/lib/ingest/passages/{marker-pictures.ts,marker-pictures.test.ts,pdf.ts,pdf-runs-worker.mjs,ocr.ts,ocr-child.mjs,ocr-job.ts,store.ts,scan-detect.ts,types.ts}`.
+
+## D-358 · 2026-11-02 · Expert questions: Record answer comes straight after the question, and the question's own changes go in More
+- **Why.** The 11-02 design check-in (W-27, W-28). After D-337 and D-338 the detail ran about 1,114 px: Question, Statements, Dispatch, Their answer, with Record answer last, below the fold in a 900 px window. It showed five secondary buttons and three links, and "Add a statement" was grey text with no border. Connor approved the pick (2 Nov).
+- **Now.** The detail reads Question, Their answer (Record answer), Statements for the expert to check, then Dispatch. Copy subject and body, Change due date and Change expert move into a More menu at the end of the title; choosing Change due date or Change expert opens the same form under the title as before. "C" still copies the question. Each section keeps at most one secondary act (Edit words, Add a statement, Make a link), and "Add a statement" is drawn as an outline button like its neighbours.
+- **Ask.** Ask's acts for these (copy, change the due day, change the expert, record the answer) are unchanged; only where the buttons sit moved. Not a key mover.
+- Left from W-27: fold Dispatch to one line once sent, and hide an empty Statements section until one exists.
+- `src/components/write/{sme-questions,expert-statements}.tsx`, `docs/ui/pages/charters.md`.

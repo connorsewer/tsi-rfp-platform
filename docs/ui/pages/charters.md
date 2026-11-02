@@ -403,9 +403,9 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Views: Expert questions and Reviewer packets.
   - List with a filter only when more than one state exists.
-  - Detail: title, one Overdue mark, due date, expert, then cards Question, Dispatch and Their answer.
+  - Detail: title with More at its end (Copy subject and body, Change due date, Change expert), one Late mark, due date, expert, then sections Question, Their answer (with Record answer), Statements for the expert to check (D-338), and Dispatch (D-358: the act comes straight after the question; how it was asked follows).
 - **Not here:** The packet is the expert's page, `/r/[token]`. Approving the answer is To approve.
-- **Budget at 1280:** Detail head is two lines. Three cards. One primary (Record answer, with the shortcut hint), one secondary.
+- **Budget at 1280:** Detail head is two lines. Four sections. One primary (Record answer, with the shortcut hint), and at most one secondary per section (Edit words, Add a statement, Make a link); the question's own changes are in More (D-358).
 
 ### Buyer Q&A · `/rfps/[rfp_id]/qa` (a Plan & assign view)
 - **Job:** Collect the questions to ask the buyer before the questions deadline.

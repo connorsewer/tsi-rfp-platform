@@ -67,7 +67,7 @@ export function ExpertStatements({ rfpId, row, first, set, names }: { rfpId: str
     return (
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="sm"
         className="self-start"
         onClick={() => {
