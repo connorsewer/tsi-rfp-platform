@@ -167,7 +167,7 @@ export function SendToExpert({
     if (section === "adds") return { head: `${who} gets the whole section to read, with one question`, body: `“Can TSI accept it as written?” Nothing in this section is a gate or a question, so one gate row is added under its heading. It goes on the list of mandatory requirements, open until someone decides it.` };
     if (section === "has") return { head: `${who} gets the whole section to read, with one question`, body: `“Can TSI accept it as written?” ${!owners.length ? "The gate row is already under its heading." : owners.length === 1 ? `${owners[0]} owns the gate and is asked too. ${who} is asked as well.` : `${labels(owners)} own the gate and are asked too. ${who} is asked as well.`}` };
     // D-353: no row in the section is a gate, so its one answer goes on one gate row that stands for the section.
-    if (ask === "confirm_only" && confirmAdds) return { head: `${who} gets the whole section to read, with one question`, body: `“Can TSI accept it as written?” No row in this section is a gate, so one gate row is added under its heading. When the gate passes, every mandatory row in the section with no gate of its own counts as met.` };
+    if (ask === "confirm_only" && confirmAdds) return { head: `${who} gets the whole section to read, with one question`, body: `“Can TSI accept it as written?” No row in this section is a gate, so one gate row is added under its heading. When the gate passes, the mandatory rows in this section count as met. A row that has its own gate keeps its own gate.` };
     if (ask === "confirm_only") return { head: `${who} gets one question for all of it`, body: `"Can TSI meet everything in this section?" ${who} sees its rows to read, answers nothing else, and owns none of them.` };
     const total = count.gates + count.questions + count.already.length;
     const parts = [count.gates ? `${plural(count.gates, "gate")} (${who} will see "Can TSI meet this?")` : null, count.questions ? plural(count.questions, "question") : null, count.already.length ? `${plural(count.already.length, "item")} already on their link` : null].filter(Boolean);
@@ -214,7 +214,7 @@ export function SendToExpert({
             }}
           >
             <DialogHeader>
-              <DialogTitle className="text-pretty">{head ? <>Send &ldquo;{head.name}&rdquo; to an expert</> : "Send to an expert"}</DialogTitle>
+              <DialogTitle className="pr-8 text-pretty">{head ? <>Send &ldquo;{head.name}&rdquo; to an expert</> : "Send to an expert"}</DialogTitle>
               {head?.file && <p className="-mt-1 text-table text-pretty text-muted-foreground">{head.file}</p>}
               <DialogDescription className="text-pretty">
                 They see it whole on their one expert link, in the document&rsquo;s order, and answer as they go. {emailOn ? "The app emails them the link." : "Nothing sends: you paste the link."}
