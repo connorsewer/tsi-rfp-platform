@@ -1,4 +1,5 @@
 import { openProposalsByGate, proposable } from "@/lib/facts/propose";
+import { removedRows, type RemovedRowView } from "./removed-rows";
 import { madeByPerson } from "./gate-mark";
 import { carriedKind, lessonsFor, taughtLines } from "./learned";
 import { readableLocator } from "@/lib/decide/decision-view";
@@ -244,6 +245,8 @@ export interface RequirementsData {
   /** The latest requirements read of each file, in name order; empty before the first read on passages. */
   reads: FileReadView[];
   artifacts: ArtifactView[];
+  /** D-352: rows someone removed, to put back. */
+  removed: RemovedRowView[];
   facts: { requirements: number; questions: number; slots: number; gates: number; unresolved: number; places_to_confirm: number; places_suggested: number; places_said: number; instructions: number };
   /** D-069: the library read's counts, whether one is running, and when it last ran. */
   coverage: { counts: Record<CoverageLevel, number>; at: string | null; running: boolean } | null;
@@ -437,6 +440,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   return {
     rows,
     reads: fileReads(db, rfp_id, roster, reqs),
+    removed: removedRows(db, rfp_id, roster),
     artifacts: artifacts.map((a) => {
       const lib = libraryStates.get(a.required_artifact_id);
       return {

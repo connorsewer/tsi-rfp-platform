@@ -231,6 +231,11 @@ const CASES: Record<
   requirement_set_kinds: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.pricing.requirement_id], kind: "heading", heading_level: 2 }) },
   requirement_set_levels: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], mandatory_level: "requested" }), changes: 2 },
   requirement_remove: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.phones.requirement_id }) },
+  // D-352: Neil removed it by hand, earlier: undoing Ask's put back removes it again, under Neil's removal.
+  requirement_restore: {
+    before: async (s) => run(s.db, "requirement_remove", NEIL, { rfp_id: s.rfp_id, requirement_id: s.phones.requirement_id }),
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.phones.requirement_id }),
+  },
   requirement_join_next: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, next_id: s.phones.requirement_id }), changes: 2 },
   requirement_join: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id] }), changes: 2 },
   requirement_move: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], under: s.scope.requirement_id }) },
