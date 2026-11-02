@@ -312,6 +312,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-350 | 2026-10-30 | Joined rows keep the file's lines, bullets and numbers, and every passage | here | Amends D-282 |
 | D-342 | 2026-10-30 | A writer can leave a question's words out of the response; only its answer is included | here | |
 | D-351 | 2026-10-30 | List numbers a PDF draws as small pictures are read, so a heading keeps its number | here | Follows D-195, D-305 |
+| D-359 | 2026-11-02 | One time format: "Sep 21, 11:54 PM Central time" on every page | here | Follows D-052, D-164, D-305 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -2230,3 +2231,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - RFPs already read keep their rows. Reading a file again gives its headings the numbers, which rewrites its rows like any read again; for a live RFP that waits for a person's go.
 - **Ask.** No change: Ask reads rows and their labels.
 - `src/lib/ingest/passages/{marker-pictures.ts,marker-pictures.test.ts,pdf.ts,pdf-runs-worker.mjs,ocr.ts,ocr-child.mjs,ocr-job.ts,store.ts,scan-detect.ts,types.ts}`.
+
+## D-359 · 2026-11-02 · One time format: "Sep 21, 11:54 PM Central time" on every page
+- **Why.** The 11-02 design check-in (P-27, W-29, E-31, X-19). Times were written three ways: "Oct 22, 2:00 PM UTC−6", "Sep 21, 2026, 11:54 PM CDT" and "Thu, Sep 24, 11:54 PM Central time", two of them on one Review screen. Today said "received Sep 20, 9:00 AM" with no zone, Activity's times had none, and one approval read Sep 21 on Activity and Sep 22 on From RFPs because From RFPs read the day on UTC. Neil and Joanna read English as a second language, and "CDT" is a code, not words. Connor approved the pick (2 Nov).
+- **Now.** `momentWords` (`src/lib/format/date.ts`) writes a moment as "Sep 21, 11:54 PM Central time": the year only when it is not this year, the zone as its name from the zone list (`zoneWords`; a zone not on the list keeps its short name, and UTC stays "UTC"). `formatDateTime` (Dispatch, Files and checks, Intake item, Fields and about 60 more places) uses it. The RFP header's two clocks say "Oct 22, 2:00 PM Eastern time (1:00 PM Central time)". Today's intake line says the zone. Activity's Time column is headed by its clock ("Central time"), said once. From RFPs reads a day on the viewer's clock, as Activity does, so an approval has one date.
+- Times are on the person's own clock (the team's, America/Chicago, unless they chose another, D-164); due days still end at 11:59 PM Eastern (D-300).
+- Left: a deadline the source gave only as an offset ("UTC−6") keeps the offset until a person names the RFP's zone on Fields; the other small "Sep 24, 2:05 PM" forms in Settings rows are next.
+- **Ask.** Ask reads instants, and its answers already say times with the zone; not a key mover. No new act.
+- `src/lib/format/date.ts`, `src/lib/rfp/dates.ts`, `src/components/{activity/activity-view,library/inbox-review,today/intake-inline-form,write/link-box}.tsx`, `docs/ui/patterns/words.md`, tests.

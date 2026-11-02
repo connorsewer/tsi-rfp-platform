@@ -1,4 +1,4 @@
-import { dayInZone, teamZone } from "@/lib/time/zone";
+import { dayInZone, teamZone, zoneLabel } from "@/lib/time/zone";
 import { shownZone } from "@/lib/time/request-zone";
 
 /**
@@ -10,6 +10,28 @@ import { shownZone } from "@/lib/time/request-zone";
  * Each takes an ISO instant (anything `new Date` reads). An unreadable one prints "Invalid Date",
  * the same as the inline calls these replace.
  */
+
+/**
+ * D-359: a zone as people say it, "Central time" (plain English: a name, never "CDT" or "UTC−6"). A zone not on the
+ * list keeps its short name ("GMT+1"), and UTC stays "UTC".
+ */
+export function zoneWords(zone: string, at: Date = new Date()): string {
+  if (zone === "UTC") return "UTC";
+  const label = zoneLabel(zone);
+  if (label !== zone.replace(/_/g, " ")) return `${label} time`;
+  return new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "short" }).formatToParts(at).find((p) => p.type === "timeZoneName")?.value ?? label;
+}
+
+/**
+ * D-359: the one way a moment is written in a sentence or a fact line: "Sep 21, 11:54 PM Central time", with the year only
+ * when it is not this year ("Dec 30, 2025, 4:00 PM Central time"). Every page that says when something happened uses it.
+ */
+export function momentWords(iso: string, zone: string = shownZone(), now: Date = new Date()): string {
+  const d = new Date(iso);
+  const year = dayInZone(d, zone).slice(0, 4) !== dayInZone(now, zone).slice(0, 4);
+  const when = d.toLocaleString("en-US", { month: "short", day: "numeric", ...(year ? { year: "numeric" as const } : {}), hour: "numeric", minute: "2-digit", timeZone: zone });
+  return `${when} ${zoneWords(zone, d)}`;
+}
 
 /** "Sep 24". */
 export const monthDay = (iso: string, zone: string = shownZone()): string => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: zone });

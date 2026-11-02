@@ -4,7 +4,7 @@ import { markRecorded, useMoveOn } from "@/components/tsi/human-act";
 import { useHeldKeys, useRestore, useUndo } from "@/components/shell/undo";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { bandFor } from "@/lib/draft/confidence";
-import { monthDayTime } from "@/lib/format/date";
+import { momentWords } from "@/lib/format/date";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
@@ -201,7 +201,7 @@ export function IntakeInlineForm({
                 {label(item.channel)}
                 {item.sender ? ` · ${item.sender}` : ""}
                 {item.senderEmail ? ` <${item.senderEmail}>` : ""}
-                {item.portal ? ` · ${item.portal}` : ""} · received {monthDayTime(item.received, zone)} ·{" "}
+                {item.portal ? ` · ${item.portal}` : ""} · received {momentWords(item.received, zone)} ·{" "}
                 <Link href={`/intake/${item.id}`} className="prose-link focus-visible:focus-ring">
                   Open in Intake
                 </Link>

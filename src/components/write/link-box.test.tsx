@@ -21,7 +21,7 @@ describe("the link box's expiry line", () => {
       desk: true,
     });
     expect(text).toContain(
-      "It works until Oct 30, 3:34 AM CDT. Anything else you ask Dana about, on any RFP, goes on the same link, and the end date moves later each time.",
+      "It works until Oct 30, 3:34 AM Central time. Anything else you ask Dana about, on any RFP, goes on the same link, and the end date moves later each time.",
     );
     expect(text).not.toContain("once they answer");
   });
@@ -31,7 +31,7 @@ describe("the link box's expiry line", () => {
       path: "/r/abc",
       expiresAt: "2026-12-01T15:00:00.000Z",
     });
-    expect(text).toContain("It works until Dec 1, 9:00 AM CST.");
+    expect(text).toContain("It works until Dec 1, 9:00 AM Central time.");
     expect(text).not.toContain("once they answer");
   });
 });

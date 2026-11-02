@@ -52,7 +52,7 @@ describe("key dates (D-259)", () => {
     // The pickers send the instant a picked time means (D-259): 2 PM Eastern.
     confirmField(db, { extracted_field_id: pre.extracted_field_id, human_value: "2026-10-01T18:00:00.000Z", confirmed_by: NIKKI });
     const shown = rfpBrief(db, rfp.rfp_id, []).fields.find((f) => f.label === "Pre-bid meeting")!.value;
-    expect(shown).toBe("Oct 1, 2:00 PM EDT");
+    expect(shown).toBe("Oct 1, 2:00 PM Eastern time");
     expect(decisionInputs(db, rfp.rfp_id).fields.find((f) => f.field_name === "pre_bid_datetime")!.value).toBe("2026-10-01T14:00:00");
   });
 });
