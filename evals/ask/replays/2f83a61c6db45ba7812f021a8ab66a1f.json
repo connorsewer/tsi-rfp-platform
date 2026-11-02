@@ -1,0 +1,73 @@
+{
+ "key": "2f83a61c6db45ba7812f021a8ab66a1f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07aa352281f51b23006ae8fcd0158087d2adb5cff30f2b77d2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07aa352281f51b23006ae8fcd0158087d2adb5cff30f2b77d2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07aa352281f51b23006ae8fcd0158087d2adb5cff30f2b77d2",
+   "delta": "The card below is for instruction #41. Enter where the response meets the portal submission instruction, then press the card to record your confirmation. Nothing has been confirmed yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07aa352281f51b23006ae8fcd0158087d2adb5cff30f2b77d2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07aa352281f51b23006ae8fcd0158087d2adb5cff30f2b77d2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9078,
+     "noCache": 3,
+     "cacheRead": 8815,
+     "cacheWrite": 260
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9078,
+     "input_tokens_details": {
+      "cache_write_tokens": 260,
+      "cached_tokens": 8815
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9139
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07aa352281f51b23006ae8fccf55cc87d29be25d791beb89f2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
