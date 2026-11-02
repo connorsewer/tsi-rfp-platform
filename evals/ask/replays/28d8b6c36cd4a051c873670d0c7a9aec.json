@@ -1,0 +1,118 @@
+{
+ "key": "28d8b6c36cd4a051c873670d0c7a9aec",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_022d27a344636a52006ae8bbf603d487d18b01a5948669fa83:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_022d27a344636a52006ae8bbf603d487d18b01a5948669fa83",
+     "reasoningEncryptedContent": "gAAAAABq6Lv2nlCFsNJEQ1uJRQi7vzuRpQM9-pr0dVaejDiDEn2CzBvlBGXjh9UtPNo6hxuQn1lw12b5f27NL4JWLvdmsPEkQiZQov9PKR9Qq_v4MbElH9ztbZ_LN-yQMYEsEwwK_A-4f2xgpQQotKnOhzflIldYwyZvKlqHosAFHTzCoSdGWY6uHhZDaUV70GswX5nH8vhTEkuh4iwNljBynerDxoRvd3WcsIwXZOQo_cc5A5Mg_ewTUmbjlYtPyu_Q1MJXcDGS6KJ3RPuMpu69HVRqBlJACryQTl-jHvSKur2u6-GpR6UzGdF9p4n9SUecB0qd7gs0DuanaFsOv0yHW7Yaariv3kFm4RHzBSrRXNOuVk33haCXVxrFlwoAyahw60GGaJ4MDA1ZzyiTQN7yxi-kIR6NgqPjtd-0LyrPdkmlMWye0FlhMWEKo34rr5HqutWDgJhY0vWjPGLVB6UV57u15llASWUGmExbukkSF3NLFElM08RmeKdBA4KwvTz2gkxQT7zCfyg_SRVWBaQubTo8YrHbe30xA6uLa4kr99LnCfMvnEosnZqtVhMV9xGHhAPYlHt4LB09MnB_JJ_XeAZZIkv7mXdMv6ulcMD-YxFWA8Jt3uObMQFOKnW3oGX1SdYeNOyg_LVlNvMkBOtCoen1QC0J_gAGYhwHW3l0cC6xGFZ37EOQQtJ54iWLdwKeW8XhlI9sqxJzuSgPrSp9EfK4WYbyu0Ll2VwdfVgrtIHDNm4cjglWZnraYUgSaXqhUlqUGAKMLVOhfT2yFtq0_UzE5hUS9M114zLoC2nkRLnckJs5g19XoMZEtq3Si_NOwcqReB4CbkaYaU7JCscUO6PpnxY7c04LGqhq6mR5sn_dt-u-eby_U4Q3vBdtrsCy1HqzCSlV43KRZzNSEpqLJC8DjBk13s8Tg19WwK0wKiche7PDdIqg5bK0Ls44TFZjN5SyOqA77PW-jjePw1ezsrtxmAC8mOLUSVFhNhXG-Re5-xUeZ1RsFEcZc80o-ts1S8Dx7lHfVygwX7wEQh40hb_nRVnBLDCcyWLfGerKAVCV9z0ynkSh1CQOsVU9MV_7f3_ikikfiefbodmlKcgMduIMkds5YbujH_DSTOnEd9u1m0Kfl7PGDUfMi1zRvFmecRofmv817RaBD2WBHEyNZ6af0FUdsIJiC2jzLCXU35JziqQQ-Swss23mziFmEwP4_xHOHYg6"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_022d27a344636a52006ae8bbf603d487d18b01a5948669fa83:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_022d27a344636a52006ae8bbf603d487d18b01a5948669fa83",
+     "reasoningEncryptedContent": "gAAAAABq6Lv3BP7LDxbc503lXivPuU4gjhZHb8wz4sM3dJ-_UJeqDfIDBe72UoCAssIVrzlg_25_xUFEJ1781Hpd_u91XNj3F--uDeM8li7aWJMvpk5FXFjnMbNQRLGULRtUyk8HbdzYEgwcFTBSsAMZmsMZNHL2qgGE5h5I0ME2DbjWdgRQni-ogTC8x9HushKSRaAmvV-LvrmJze6K7cKbuyGISHnOLDof91xia_bisSJSOx8NOp2Rcd-DzGik24LbtoIj7z8-kEDGnW6N0-56nUA8BEbdLLhTTV_O1hXdRd9IfL1Ibo7qOKfNzI5aA9wBvqkumvXgSi6xJlUxbBTdBgESJV8Qo678cZABaCFYLwBQu7jCGkUAAxWThFDZVcefUeMp4F8h1nuBUKPOLBzrQ_vdszOiYwhJ7C0cImuXg7x6_ehQQUQ2Ubgfvuo4SgguscPPBwTRrdLlKM8d5bsNLpFj5P3MFCq8Ncv1K8O1T4NbTaoasTFkLKuBbrGeWSYwuIoLBA3-zy7-DPUDPOWHUWT4hkbBXuaiLtSIiN52pJYzTjcAzoN3FzRZcoktWPCG0PvkYv80N3BXol5ZWcgnRb33A1w6SXzJTcdfJUiVvZyzZcinhVapt8vbeR2XvNOt3U500d3n1lZ_adRW2pZMsyzWJd14mVOaRXZVnyFPvP2gQDYd9dAFcwjQyZBOlTBY6ZLvod7Aec-atfOso4TwGwQSrF6t6adfodl3BW6h8IqeZ-Xg8ZgWUMEZ9tENbXJtK1f93nipzXkYEiaBi74P-LPYqucl_E6bqIKl14_rTrjL_PCrrafblZM176drnq9GxkRTlDJrZzZRNhkZqwOTn94j8ToMn3uQq7HRnF7a4b7Wt9hP5nmW0wL45TG4do3IAi9H4b77bnNn3qQghsp6Y6A5wiQuFE3ZsixfsVHTsri5ComcIHkA5yN61bSEJHemvI6T6-u_D0ZkgcNXxtsQ2_GZ5T3Epo8TeWMnKLc4ckLr6UqfK659j_NOjCua4aPQF3ktcNxT9eCV1-wUbIY86sueohPfOpZeGLL8FKIOWmEQb-ZqdL-RRZ4rp5Aaeb204dJuKgfn6KC1gE43hynpQnjgo_e2qucu6e0lr1E5lVkaoz54SRlluk2t3vmekcqTMBEXOE4LgbDGFhN54kWPQvBLpxbsRFW99_hFDzPwnZqSK0TiL5y2az_ltLMy9oRyh_hWfYvgiuAFctzI9CVkggfg7LmND_6tx9gXob4VcS5cn-j8lXPcnMfsVC2-GFjGnAsX0JT0DaOFrZwLbApGqQ48g17KvmWlaQuCJ6qItLg-uRkrW_gHmWt6e3lssp7VU1s3CFEDRWZmUe3P5uGYWwoHSr-YXolPEhZTt3bwncE8ZhQ-UzXBY_3jY664qNprRknRbcTdw55fBDp6dOb06K8B6xekadzpuNNN3W0OT4m2KMecdDb9QLduk9cjFBH3qXuVN81Wb5ncUnB0hzKwWUFQecW8dSvbuWvZ4sJAs1m5OE213IIoB-ERcX7nyg0nRCiYs-ND6QKkQLE-FB0R_I_pWsJzVppXNRdC-zBiG8Q76G1VFjSbkjaulWXNltUDMfHOVnTkvjJfOSKC_yoT6lpmQlNRXu1rXYA2_3hB7yRvUGREDM-vjLLQ5ECBCN80G0tBDLKAkrgrZEBN1ZimzZLLhKyifynWIBWt2RQZ9Yb8F2JgvKIWKQAOC9eXu2Wsmj1cugyt2DRqNv2BRosuJEc6wXZnbGcIaxHfmWxMvxW30N2bbGEEri5_aSV0LUlERKkNQAA8185FCJXqI0yV-cEKS9DXGpp5cm7PAl7rUbma1vp6ysDrxCp-Z1SEgv3N-YgEuN7B9RpEBGdNaunIKW8NoleEOJ3cDIgVWuBmWzg7xzXtZEQUbhB88T1WGz_At8Hx3SKdqqsbdKBVDZVxMF_DGFGxZATXwiJFJ-0o44CJ4WVHSA89PKJOvddjmirdoY3EjIQP3rpHRBpwrXf0vq5NhwD_4yZ4RnF3W5EV_4cbobYKaLoiEnM--Y15D52b9CINexdPGgMtOwd8smvd1mTkTBh75AgcdcBcF-wySM9dYbUnUpUTbVjgqjd26Qh0jVR7J_gJR6igJ18u2qjIwQvmybiHyYpDeKRDO11ycnKzgZv2C2KpANepKtANe3646ZmExcjVUMrJgZg88jAi3XCOJt7Y1h9aeA3GGIdcHRf1RHbpn_bI9dzrvZ9wux2Kced4L27f-dhKESkF4NHjpMmHIUJk6eUXdZUKcrtRpXdp6MWIJ9X3wjn7peUaVpNCGovMBL0TpRyoeJYpXerksTcPkBwLhjaRJUyQpVdghR83EGhG1SReVmbQMFYwNPubDSD_GDJaEHVvCjdWbyQLM1G0gzNlasRtlA9AVlJyF1NerQwtzcqgHSZ-8ZTNhInhdlyv8d5X6GrtTQYvkX_0Q5ULOzzLX6mNhfh3obLIVv9fdo3Owk7jQYd9615tjneiR8_a81TmOEuaU1NtBUr57v5-cCCFRdqy-Uyu0dhiYA0AgpyqDBUQpZFRP9HD2yNwfFG7s9px1NkCXVoS43hEbO-ye54Exn_q__5GhUlLJEqiFCxdGg9h5TFHxLQ-VvW8WIFuJQlQzmGqpZWcwURspB2Ndbn0CluX7QRsyaUH_5yrgLLOFCrc3fC2m2Mui0dt6gYDx6smzjBPPwwYN2s0T8urGlT3uRdoXsfUNiaBnNZT5YjFv-cNA2gZIvHlVyma3S1Wj3eOJaoCOJIZpYRKXyK8McraUjlWFQ2T4Y5Coi0loulSQMZM5rjAk6iTk_8ybeM4wIccs0oPAwEt0vhqjr5B6vkNYp2JoTyv9XFZqM8q36WIfk_JxFsP-RnRCnnlwBedIPoxE5adx7ZrBflWzDObgdEKpLh4lACWGJ2WJ7FK_7BYJlhsm2od_4lKdIeaXfWgF6kBeUF7KbiBFoWLaSZcw7hW1fAkhw4itQA7fISMUBx5RpBSMmKUbwdYGibSwOArH1bR"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_022d27a344636a52006ae8bbf759cc87d191a9efaa2475b4ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022d27a344636a52006ae8bbf759cc87d191a9efaa2475b4ec",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_022d27a344636a52006ae8bbf759cc87d191a9efaa2475b4ec",
+   "delta": "The Requirements page lists 13 requirements for this RFP. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_022d27a344636a52006ae8bbf759cc87d191a9efaa2475b4ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022d27a344636a52006ae8bbf759cc87d191a9efaa2475b4ec",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_AgeeKFwtwehDOZ6RG5biNMO3",
+   "toolName": "ask_show"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_AgeeKFwtwehDOZ6RG5biNMO3",
+   "delta": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements\",\"list\":\"rows\",\"columns\":[\"label\",\"text\",\"kind\",\"mandatory\"],\"title\":\"Requirements for City of Maple Ridge RFP-2026-118\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_AgeeKFwtwehDOZ6RG5biNMO3"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_AgeeKFwtwehDOZ6RG5biNMO3",
+   "toolName": "ask_show",
+   "input": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements\",\"list\":\"rows\",\"columns\":[\"label\",\"text\",\"kind\",\"mandatory\"],\"title\":\"Requirements for City of Maple Ridge RFP-2026-118\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_022d27a344636a52006ae8bbf7adf887d1909a133703af58bd"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7754,
+     "noCache": 3,
+     "cacheRead": 6068,
+     "cacheWrite": 1683
+    },
+    "outputTokens": {
+     "total": 276,
+     "text": 152,
+     "reasoning": 124
+    },
+    "raw": {
+     "input_tokens": 7754,
+     "input_tokens_details": {
+      "cache_write_tokens": 1683,
+      "cached_tokens": 6068
+     },
+     "output_tokens": 276,
+     "output_tokens_details": {
+      "reasoning_tokens": 124
+     },
+     "total_tokens": 8030
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_022d27a344636a52006ae8bbf530f087d18db794ea2981542a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "d0f0dcde75994d2c30be0d38c77b433b",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_BOf3gCqH7hds6HxnmrVhmHSM",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_BOf3gCqH7hds6HxnmrVhmHSM",
+   "delta": "{\"query\":\"patient payment plan financial assistance hardship cannot pay in full agent\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_BOf3gCqH7hds6HxnmrVhmHSM"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_BOf3gCqH7hds6HxnmrVhmHSM",
+   "toolName": "library_search",
+   "input": "{\"query\":\"patient payment plan financial assistance hardship cannot pay in full agent\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_096cb558cb7c8ea2006ae8b7e3819887d1a16e6208ae145283"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8662,
+     "noCache": 3,
+     "cacheRead": 8501,
+     "cacheWrite": 158
+    },
+    "outputTokens": {
+     "total": 32,
+     "text": 32,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8662,
+     "input_tokens_details": {
+      "cache_write_tokens": 158,
+      "cached_tokens": 8501
+     },
+     "output_tokens": 32,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8694
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_096cb558cb7c8ea2006ae8b7e2328c87d18d0350782b09fd43",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
