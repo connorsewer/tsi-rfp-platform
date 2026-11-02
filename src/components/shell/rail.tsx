@@ -1,11 +1,11 @@
 "use client";
 
 import { LateMark } from "@/components/tsi/deadline-chip";
-import { PanelLeft, Rows3, Rows4 } from "lucide-react";
+import { CircleHelp, PanelLeft, Rows3, Rows4 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAddress } from "@/components/shell/address";
-import type { FocusEvent, PointerEvent, ReactNode } from "react";
+import { useEffect, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { SignetMark } from "@/components/brand/signet-mark";
@@ -20,6 +20,8 @@ import type { RailRfp } from "@/lib/shell/rail-rfps";
 import type { RailConversation } from "@/lib/shell/state";
 import type { Density } from "./prefs";
 import { PersonMenu } from "./person-menu";
+import { hasNew, SEEN_EVENT, seenDay } from "@/lib/shell/whats-new-seen";
+import { LATEST_NEW } from "@/lib/tour/whats-new";
 import { ThemeMenu } from "./theme-menu";
 
 export interface RailProps {
@@ -170,6 +172,8 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
         </div>
       </nav>
 
+      {/* D-345: Help sits above the person, apart from the places, and stays put however long the lists above grow. */}
+      <HelpLink narrow={narrow} active={pathname === "/help"} onNavigate={onNavigate} />
       <div className={cn("mt-auto flex items-center gap-2 border-t border-border px-1 pt-2 text-meta text-muted-foreground", narrow && "flex-col px-0")}>
         {account ? (
           <PersonMenu name={actorName} role={account.role} narrow={narrow} signOut={account.signOut} superAdmin={account.superAdmin} canViewAsWriter={account.canViewAsWriter} viewAs={account.viewAs} />
@@ -232,6 +236,46 @@ function withAsk(pathname: string, search: string, id: string): string {
   const q = new URLSearchParams(search);
   q.set("ask", id);
   return `${pathname}?${q.toString()}`;
+}
+
+/** Help, with a dot while What is new has a line newer than this browser last saw (or nothing is stored yet). */
+function HelpLink({ narrow, active, onNavigate }: { narrow: boolean; active: boolean; onNavigate?: () => void }) {
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => {
+    const check = () => setFresh(hasNew(seenDay(), LATEST_NEW));
+    check();
+    window.addEventListener(SEEN_EVENT, check);
+    window.addEventListener("storage", check);
+    return () => {
+      window.removeEventListener(SEEN_EVENT, check);
+      window.removeEventListener("storage", check);
+    };
+  }, []);
+  const name = fresh ? "Help, new changes" : "Help";
+  const link = (
+    <Link
+      href="/help"
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      aria-label={narrow || fresh ? name : undefined}
+      className={cn(
+        "relative mb-1 flex h-8 shrink-0 pointer-coarse:h-11 items-center gap-2 rounded-sm px-1.5 text-control text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
+        active && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface forced-colors:outline forced-colors:outline-1",
+        narrow && "justify-center px-0",
+      )}
+    >
+      <IconTile icon={CircleHelp} neutral hue="slate" size="xs" />
+      {!narrow && <span className="truncate">Help</span>}
+      {fresh && <span aria-hidden className={cn("size-2 rounded-full bg-activity", narrow ? "absolute top-1 right-2" : "ml-auto")} />}
+    </Link>
+  );
+  if (!narrow) return link;
+  return (
+    <Tooltip>
+      <TooltipTrigger render={link} />
+      <TooltipContent side="right">{name}</TooltipContent>
+    </Tooltip>
+  );
 }
 
 function RailGroup({ label, children }: { label: string; children: ReactNode }) {

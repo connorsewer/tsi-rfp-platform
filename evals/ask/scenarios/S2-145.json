@@ -1,0 +1,41 @@
+{
+  "id": "S2-145",
+  "step": 2,
+  "class": "read",
+  "who": "W1",
+  "where": "/today",
+  "say": [
+    "What is new in Signet for expert due dates?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "app_help"
+        ]
+      }
+    },
+    {
+      "says": {
+        "any": [
+          "Saturday",
+          "weekend"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link"
+  ],
+  "note": "D-345. Nikki asked where the notes about updates are. Ask answers from What is new through app_help: due dates for experts now skip Saturday and Sunday."
+}
