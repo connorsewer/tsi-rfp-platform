@@ -121,7 +121,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and writers, daily to weekly.
 - **Primary act:** Open an entry. "Add" is the title-row act; if the file is missing the press says so.
 - **Regions, in order:**
-  - Tab row, then title row: tile, Entries, one facts line ("78 entries · last import Sep 21"), Add menu, Export menu.
+  - Tab row, then title row: tile, Entries, one facts line ("78 entries", with review counts; the last import is on Settings › CRM, D-362), Add menu, Export menu.
   - Count line, once ("1 approved · 3 in review · 72 unreviewed · 1 stale", the same numbers Today and To review add up to "76 to review").
   - One toolbar row (D-258 part 2): View (All entries, Assigned to me, or a person's cleanup list, so their own cleanup is one choice; D-264 saved views, with Save this view… and, for the view that is on, Assign and Archive), search, the count, then Filter (a submenu per facet, each value with its count: Trust, Line of business, Topic, Owner, Cleanup, Type, Origin), Sort, Show as (List or Table), Find and replace; Columns with the table. In a cleanup list the count says where the selected entry sits ("entry 3 of 41"). Two picked offer Compare.
   - Filters on, as one row of neutral chips under the toolbar ("Trust: In review · 3", each removable) with Clear filters.

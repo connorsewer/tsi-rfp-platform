@@ -59,12 +59,13 @@ export default async function LibraryInboxPage() {
       <PageHeader
         title="From RFPs"
         meta={
-          <>
-            {waiting || in_library ? parts.length ? parts.join(" · ") : "Nothing to decide" : null}
-            {in_library > 0 && ` · ${countGrouped(in_library, "approved answer")} already in the library word for word`}
-            {swept_at && (waiting || in_library ? " · " : null)}
-            {swept_at && `Edits to drafted answers compared ${shortDate(swept_at)}`}
-          </>
+          [
+            waiting || in_library ? (parts.length ? parts.join(" · ") : "Nothing to decide") : null,
+            in_library > 0 ? `${countGrouped(in_library, "approved answer")} already in the library word for word` : null,
+            swept_at ? `Edits to drafted answers compared ${shortDate(swept_at)}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ") || undefined
         }
         secondary={canWrite ? <CompareEdits again={!!swept_at} compare={compareEdits} /> : undefined}
       />
@@ -81,7 +82,7 @@ export default async function LibraryInboxPage() {
               decide={decideInboxCandidate}
               batched={new Set(batches.flatMap((b) => b.items.map((i) => `response_item:${i.response_item_id}`)))}
               lead={
-                unread > 0 && <InboxRead unread={unread} estimate={unread ? inboxReadEstimate(db) : null} read={readInboxWithJev} />
+                unread > 0 && <InboxRead unread={unread} estimate={inboxReadEstimate(db)} read={readInboxWithJev} />
               }
             />
           )}
