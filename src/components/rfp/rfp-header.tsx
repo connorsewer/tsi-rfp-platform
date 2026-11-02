@@ -119,9 +119,12 @@ export function RfpHeader({
             moves up beside the name and tier, line of business, The RFP and Export fold into it, so the second row is the
             deadline and Your next step. An unconfirmed deadline keeps its words and may push Your next step to a line of its own. */}
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-          <h1 data-rfp-title className="line-clamp-2 min-w-0 basis-full text-rfp-title font-semibold @max-xl:order-first @max-xl:grow @max-xl:basis-[calc(100%-3.5rem)]" title={rfp.rfp_name}>
+          <h1 data-rfp-title className="line-clamp-2 min-w-0 basis-full @max-xl:line-clamp-3 text-rfp-title font-semibold @max-xl:order-first @max-xl:grow @max-xl:basis-[calc(100%-3.5rem)]" title={rfp.rfp_name}>
             {rfp.rfp_name}
           </h1>
+          {/* D-354: on a phone the deadline and Your next step keep one line; the chip's words give way ("…") before it wraps. Wider,
+              this wrapper is no box at all and its parts sit in the row as before. */}
+          <div data-rfp-facts-row className="contents @max-xl:flex @max-xl:min-w-0 @max-xl:basis-full @max-xl:items-center @max-xl:gap-x-3">
           {closed ? (
             <span className="shrink-0 text-control text-muted-foreground tabular-nums">
               Closed {frame.closedAt ? `${monthDayYear(frame.closedAt)} · ` : ""}
@@ -156,6 +159,7 @@ export function RfpHeader({
             </IdentityTag>
           )}
           {move && <YourMoveChip move={move} />}
+          </div>
           <span data-rfp-acts className="ml-auto flex shrink-0 items-center gap-3 @max-xl:-order-1 @max-xl:ml-0">
             {/* The CRM record's number and status, the deal owner and the decision live in The RFP. */}
             {theRfp && <span data-rfp-link className="inline-flex @max-5xl:hidden">{theRfp}</span>}

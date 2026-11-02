@@ -259,9 +259,14 @@ test("the RFP header tucks away and the top bar takes its name", async ({ browse
 
     // Below 576px the header stays and the name scrolls away with the work; from 576px it folds.
     if (viewport.width < 576) {
-      // D-332: on a phone the name may take two lines, and the top bar still takes it over once both have scrolled away.
+      // D-354: on a phone the name may take three lines, so the fixture's name shows whole, and the deadline and Your next step
+      // share one line under it: two rows, never three. The top bar still takes the name over once both have scrolled away.
       const lines = await title.evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)));
-      expect(lines, `the name takes two lines at most at ${viewport.width}`).toBeLessThanOrEqual(2);
+      expect(lines, `the name takes three lines at most at ${viewport.width}`).toBeLessThanOrEqual(3);
+      expect(await title.evaluate((h) => h.scrollHeight <= h.clientHeight + 1), `the name is not cut at ${viewport.width}`).toBe(true);
+      const row = header.locator("[data-rfp-facts-row]");
+      const tops = await row.evaluate((r) => [...r.children].filter((c) => c.getBoundingClientRect().height > 0).map((c) => Math.round(c.getBoundingClientRect().top)));
+      expect(new Set(tops).size, `the deadline and Your next step share one line at ${viewport.width}`).toBeLessThanOrEqual(1);
       await title.hover();
       await page.mouse.wheel(0, 600);
     }
