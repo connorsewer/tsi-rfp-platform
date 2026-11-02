@@ -1,0 +1,73 @@
+{
+ "key": "57f51c59ae63a913a947956520d06948",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_077e0639bf76adc7006ae8d183019087d1bc26bb694f54077b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_077e0639bf76adc7006ae8d183019087d1bc26bb694f54077b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_077e0639bf76adc7006ae8d183019087d1bc26bb694f54077b",
+   "delta": "Added **Signed addenda acknowledgement** to this RFP’s forms and exhibits. [[⟨id:9⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_077e0639bf76adc7006ae8d183019087d1bc26bb694f54077b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_077e0639bf76adc7006ae8d183019087d1bc26bb694f54077b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13589,
+     "noCache": 3,
+     "cacheRead": 13373,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13589,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cached_tokens": 13373
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13643
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_077e0639bf76adc7006ae8d1820ddc87d1bbeb3002221bfb76",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

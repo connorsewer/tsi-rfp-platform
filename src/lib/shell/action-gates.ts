@@ -321,6 +321,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     recordSuggestedPasses: ["writer"],
     removeArtifactAction: ["writer"],
     removeRequirementAction: ["writer"],
+    restoreRowAction: ["writer"],
     rereadAction: ["writer"],
     sendExpertDocumentAction: ["writer"],
     unmarkGateAction: ["writer"],
