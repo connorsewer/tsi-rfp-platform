@@ -162,9 +162,6 @@ export function useMoveOn<D = undefined>(restore?: (data: D) => void) {
   };
 }
 
-/** The one line under every act's reason field: what happens to the words. */
-export const REASON_HELP = "Kept on the record with your name.";
-
 /**
  * DESIGN.md always-human act: the reason field every decision form shares. "Why" (or the act's own
  * required label, "Why it's ready"), the optional marker when the act lets it be blank, the field,
@@ -181,7 +178,7 @@ export function ReasonField({
   rows = 2,
   className,
   textareaClassName,
-  help = REASON_HELP,
+  help,
 }: {
   id: string;
   /** The form key the server action reads, where the form posts FormData. */
@@ -194,7 +191,7 @@ export function ReasonField({
   rows?: number;
   className?: string;
   textareaClassName?: string;
-  /** The one helper line, where the act says more than the default (closing an intake item needs a reason). */
+  /** A helper line only where the act needs one (closing an intake item needs a reason). The footer's "Records as" already says the words are kept with the person's name (D-362). */
   help?: string;
 }) {
   return (
@@ -209,12 +206,14 @@ export function ReasonField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        aria-describedby={`${id}-help`}
+        aria-describedby={help ? `${id}-help` : undefined}
         className={cn("min-h-14", textareaClassName)}
       />
-      <p id={`${id}-help`} className={HELP}>
-        {help}
-      </p>
+      {help && (
+        <p id={`${id}-help`} className={HELP}>
+          {help}
+        </p>
+      )}
     </div>
   );
 }

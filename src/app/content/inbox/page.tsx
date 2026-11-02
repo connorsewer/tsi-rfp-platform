@@ -62,8 +62,8 @@ export default async function LibraryInboxPage() {
           <>
             {waiting || in_library ? parts.length ? parts.join(" · ") : "Nothing to decide" : null}
             {in_library > 0 && ` · ${countGrouped(in_library, "approved answer")} already in the library word for word`}
-            {waiting || in_library ? " · " : null}
-            {swept_at ? `Edits to drafted answers compared ${shortDate(swept_at)}` : "Edits to drafted answers not compared yet"}
+            {swept_at && (waiting || in_library ? " · " : null)}
+            {swept_at && `Edits to drafted answers compared ${shortDate(swept_at)}`}
           </>
         }
         secondary={canWrite ? <CompareEdits again={!!swept_at} compare={compareEdits} /> : undefined}
@@ -81,16 +81,7 @@ export default async function LibraryInboxPage() {
               decide={decideInboxCandidate}
               batched={new Set(batches.flatMap((b) => b.items.map((i) => `response_item:${i.response_item_id}`)))}
               lead={
-                <>
-                  <p className="text-meta text-pretty text-muted-foreground">
-                    Added answers start unreviewed; updated entries go to{" "}
-                    <TextLink inline href="/content/review" className="text-meta">
-                      To review
-                    </TextLink>
-                    .
-                  </p>
-                  <InboxRead unread={unread} estimate={unread ? inboxReadEstimate(db) : null} read={readInboxWithJev} />
-                </>
+                unread > 0 && <InboxRead unread={unread} estimate={unread ? inboxReadEstimate(db) : null} read={readInboxWithJev} />
               }
             />
           )}

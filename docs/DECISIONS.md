@@ -319,6 +319,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-369 | 2026-11-02 | Ask's stored replays are keyed without the What is new list | here | Follows D-184, D-345 |
 | D-367 | 2026-11-02 | Type a page number to go to that page of the RFP's file | here | Follows D-196, D-222 |
 | D-361 | 2026-11-02 | Settings groups say their state, never what they are for | here | Follows D-360 |
+| D-362 | 2026-11-02 | Library and Insights keep their state lines; a reason field has no helper line unless the act needs one | here | Follows D-361 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2288,3 +2289,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Kept.** Sign-in (who the record names), Your password (signs you out elsewhere), Everyone's notes (read in everyone's conversations), CRM import (you see what it would do first), sync and write-back (what the app writes), the spend ceilings, Ask's privacy line, Backups' schedule, Portal watch's "A person decides every notice", a key's limits (it acts for its maker, a person approves, sends and submits, revoking works at once), and why the record across RFPs is for super admins.
 - **Ask.** No change: Ask's Settings view reads settings values, not these lines.
 - `src/components/tsi/settings-group.tsx`, `src/app/settings/{page.tsx,settings-forms.tsx}`, `src/app/settings/crm/page.tsx`, `src/app/settings/agents/{page.tsx,key-forms.tsx}`, `src/app/settings/system/{page.tsx,activity/page.tsx,labels/page.tsx,ask-flags/page.tsx}`.
+
+## D-362 · 2026-11-02 · Library and Insights keep their state lines; a reason field has no helper line unless the act needs one
+- **Why.** Connor (2 Nov) and the words audit he approved (https://claude.ai/artifact/M6KVJEPQgyue3XuhV4gKp1). Third of seven PRs (D-360 to D-366).
+- **Now.** To review drops the tooltip on "N not reviewed yet" (the count says it). From RFPs drops "Added answers start unreviewed; updated entries go to To review." and says when edits were last compared only once they have been (Compare edits says the rest); the lead band is not drawn when it has nothing in it. Entries drops "last import" from its count line (Settings › CRM keeps it). `ReasonField` has no default helper: "Records as" under it already says the words are kept with the person's name; a required note says "A note is required.", and closing an intake item keeps its own line. Insights drops "Press a row to list its RFPs.", and an empty Win rate or Days tile says only "None yet"; "the latest version of each answer" moves from under the Due card to the Answers approved header's tooltip.
+- **Kept.** People's "N library topics have no area yet." (a state with an act); Before you approve's line that the figures have not been read yet.
+- **Ask.** No change: Ask reads view data, not these lines.
+- `src/app/content/{review,inbox}/page.tsx`, `src/components/library/{library-view,trust-decision-form,inbox-review}.tsx`, `src/components/tsi/human-act.tsx`, `src/app/insights/page.tsx`, `src/components/insights/leadership-view.tsx`, `tests/e2e/insights-panel.spec.ts`, `docs/ui/patterns/human-act.md`, `docs/ui/pages/charters.md`.

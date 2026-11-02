@@ -98,7 +98,7 @@ export function LeadershipView({
           format={{ style: "percent", maximumFractionDigits: 0 }}
           sub={
             [
-              decided > 0 ? `${d.win.won} won of ${decided} with a final result` : d.win.unsettled === 0 && noResult === 0 ? "Starts with the first recorded award" : null,
+              decided > 0 ? `${d.win.won} won of ${decided} with a final result` : null,
               d.win.unsettled > 0 ? `${d.win.unsettled} waiting on the CRM` : null,
               noResult > 0 ? `${noResult} with no result after ${NO_RESULT_AFTER_DAYS} days` : null,
             ]
@@ -112,7 +112,7 @@ export function LeadershipView({
           label="Days from intake to submission"
           value={d.cycle.median_days === null ? null : Math.round(d.cycle.median_days)}
           unit="days"
-          sub={d.cycle.submitted > 0 ? `Median of ${d.cycle.submitted} ${d.cycle.submitted === 1 ? "submission" : "submissions"} ${CYCLE_SPAN[period]}` : "Measured once a submission receipt is recorded"}
+          sub={d.cycle.submitted > 0 ? `Median of ${d.cycle.submitted} ${d.cycle.submitted === 1 ? "submission" : "submissions"} ${CYCLE_SPAN[period]}` : null}
           more={[period !== "all" && "By submission date", d.before && before(period, d.before.cycle.median_days === null ? null : `${Math.round(d.before.cycle.median_days)} days`)]}
         />
       </Tiles>
@@ -150,7 +150,7 @@ export function LeadershipView({
         </div>
       )}
 
-      <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note={`${asOfToday}Approved counts the latest version of each answer.`} table empty={d.due.length === 0 && "Nothing due"}>
+      <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note={asOfToday ? "As of today" : undefined} table empty={d.due.length === 0 && "Nothing due"}>
         <DueTable rows={d.due} label={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} />
       </ChartCard>
     </div>
@@ -168,9 +168,12 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
           <TableHead hide="2xl" className="w-[16%]">
             State
           </TableHead>
-          <TableHead hide="xl" className="w-[9rem]">
-            Answers approved
-          </TableHead>
+          {/* D-362: what the column counts is on its header, where the question comes up, not under the card. */}
+          <Tip plain describes text="The latest version of each answer.">
+            <TableHead hide="xl" className="w-[9rem]">
+              Answers approved
+            </TableHead>
+          </Tip>
           <TableHead className="w-[6.5rem]">Schedule</TableHead>
         </TableRow>
       </TableHeader>
