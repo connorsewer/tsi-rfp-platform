@@ -317,6 +317,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-354 | 2026-11-02 | The RFP header on a phone: the name whole in up to three lines, the deadline and Your next step on one line | here | Amends D-332 pick 5 |
 | D-360 | 2026-11-02 | No page shows a guidance strip; the tour stays in the person menu, ⌘K and Today | here | Amends D-131, D-206 |
 | D-369 | 2026-11-02 | Ask's stored replays are keyed without the What is new list | here | Follows D-184, D-345 |
+| D-367 | 2026-11-02 | Type a page number to go to that page of the RFP's file | here | Follows D-196, D-222 |
 | D-353 | 2026-11-02 | Only confirming a section with no gate adds one gate row that stands for its mandatory rows | here | Amends D-312, D-030 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -2275,6 +2276,14 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **What it gives up.** A stored answer that quotes a What is new line is replayed as recorded, even after that line is reworded. `whats-new.test.ts` holds the lines' words and links, and S2-145 checks that Ask answers from the list. To check Ask's answer against new lines, re-record the scenarios that read the list (`--only R-114,S2-145`).
 - **Why not the alternatives.** Moving What is new into its own tool that replays stub would change what Ask can do and need a new tool in every red-team `tools.only` list. Pinning the eval to a fixed list would add a test switch to app code. Keying without the list changes only the eval's own code.
 - No migration, no schema, enum or contract change. No change a person sees. `src/lib/ask/eval/{replay.ts,run.test.ts}`, `docs/evals/ask.md`, `AGENTS.md`; R-114 and S2-145 re-recorded once.
+## D-367 · 2026-11-02 · Type a page number to go to that page of the RFP's file
+- **Why.** Joana, feedback on 2 Nov (Requirements): to reach a far page of the file beside the list she pressed the arrows many times. She asked for a place to type the page number.
+- **Now.** Every PDF page bar has the page number in a small box, then "/ 40", then Previous page and Next page: the file beside the Requirements list, the whole page in the Evidence tab, and an exhibit's preview (one component, `PageTurn` in `src/components/extract/page-turn.tsx`). Type a number and press Enter to go to that page. A number past the last page goes to the last page, and 0 goes to page 1. Leaving the box (on a phone, a tap on the page) also goes to the typed page; an empty box puts the current page back. The box's name for a screen reader is "Page, 1 to 40". No helper text. On a touch screen the box and both arrows are 44 px.
+- A page turned to is let go once another row is selected, so selecting a row again turns back to its words (before, it showed the page last turned to).
+- The last page is now the PDF's own page count where the file is open, not the last page with a passage on it, so a file whose last pages hold no text can still be turned to its end.
+- **Ask.** No Ask way by design: turning a page is a view, and nothing is written.
+- No migration, no schema, enum or contract change. `src/components/extract/{page-turn.tsx,page-turn.test.ts,source-pane.tsx}`, `src/components/exhibits/exhibit-preview.tsx`, `tests/e2e/requirements-pages.spec.ts`.
+
 
 
 ## D-353 · 2026-11-02 · Only confirming a section with no gate adds one gate row that stands for its mandatory rows
