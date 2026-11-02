@@ -34,6 +34,7 @@ import { isPersonsOwn } from "@/lib/rfp/mine";
 export function RfpHeader({
   frame,
   actorId,
+  personId,
   theRfp,
   closeState = "open",
   duplicates,
@@ -47,6 +48,8 @@ export function RfpHeader({
 }: {
   frame: RfpFrame;
   actorId: string;
+  /** D-355: the person's People row; the team fields can hold it instead of the actor id (as the rail reads them). */
+  personId?: string;
   theRfp?: React.ReactNode;
   /** Edit RFP details, Close and Reopen show only to someone whose save works (a super admin, D-111). */
   canEdit?: boolean;
@@ -76,7 +79,7 @@ export function RfpHeader({
   const tsiAt = tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource);
   const exact = `${formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}${tsiAt ? ` (${tsiAt})` : ""}`;
   // Late and the person's own is the blue chip (DESIGN.md rule 3), by the one rule Today and the rail read (D-355).
-  const mine = isPersonsOwn(rfp, [actorId], ownAct);
+  const mine = isPersonsOwn(rfp, [actorId, ...(personId ? [personId] : [])], ownAct);
   const details = canEdit
     ? {
         values: {

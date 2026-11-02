@@ -4,7 +4,7 @@ import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { jobs, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpSignalCounts } from "@/lib/intake/intake";
-import { compareActs, type Act } from "@/lib/today/acts";
+import { compareActs, isMyMove, type Act } from "@/lib/today/acts";
 import { handoffCard, prioritize, priorityLevel, riskLevel } from "@/lib/shell/prioritize";
 import type { PortfolioRow } from "./portfolio-views";
 import { trackedOnlyRfpIds } from "./crm-tracked";
@@ -73,6 +73,7 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
       // The CRM line has no due date of its own: an old stored one would read as overdue.
       next_action_due_at: act ? act.dueAt : r.next_action ? r.next_action_due_at : null,
       next_action_href: act?.href ?? null,
+      next_action_mine: act ? isMyMove(act) : false,
       next_step_by: mine ? actorName(mine.by, names) : null,
       next_step_at: mine ? mine.at : null,
       blocker: isDone(r.lifecycle_state) ? null : r.blocker,

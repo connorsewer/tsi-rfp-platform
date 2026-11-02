@@ -77,18 +77,18 @@ function DueWords({ iso, timezone, now, inline = false }: { iso: string; timezon
  * still ahead), the step carries the mark ("Late 38 days", as Today says it). Null when it is the deadline's own day,
  * which the Deadline cell already says (rule 6).
  */
-function ownDueDay(r: PortfolioRow, zone: string, now: Date): { late: string } | { day: string } | null {
+function ownDueDay(r: PortfolioRow, zone: string, now: Date): { late: string; mine: boolean } | { day: string } | null {
   if (!r.next_action_due_at) return null;
   const day = monthDay(r.next_action_due_at, zone);
   if (r.submission_deadline && monthDay(r.submission_deadline, zone) === day) return null;
   const late = stepLateWords(r.next_action_due_at, now);
   const deadlineLate = deadlineState(r.submission_deadline, r.submission_timezone, now)?.kind === "late";
-  return late && !deadlineLate ? { late } : { day: `Due ${day}` };
+  return late && !deadlineLate ? { late, mine: !!r.next_action_mine } : { day: `Due ${day}` };
 }
 
 /** The step's own due day: the late mark, or the day in quiet words. */
-function OwnDue({ due, inline = false }: { due: { late: string } | { day: string }; inline?: boolean }) {
-  if ("late" in due) return <LateMark size="sm" words={due.late} className={inline ? "shrink-0" : "mt-0.5"} />;
+function OwnDue({ due, inline = false }: { due: { late: string; mine: boolean } | { day: string }; inline?: boolean }) {
+  if ("late" in due) return <LateMark size="sm" words={due.late} mine={due.mine} className={inline ? "shrink-0" : "mt-0.5"} />;
   return inline ? <span className="shrink-0 text-meta text-muted-foreground">{due.day}</span> : <Second>{due.day}</Second>;
 }
 

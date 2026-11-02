@@ -13,7 +13,7 @@ import { configuredMailboxSource } from "@/lib/intake/mailbox/sources";
 import { seedIntakeQueue } from "@/lib/intake/seed";
 import { checkMailbox, importEmailFiles } from "./actions";
 import { isDemoMode } from "@/lib/shell/demo";
-import { me } from "@/lib/shell/me";
+import { me, shownMe } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Intake · Signet" };
@@ -46,7 +46,9 @@ export default async function IntakePage() {
   const canWrite = role !== "viewer";
   // The same due rule Today's intake act reads; the unrouted queue is a writer's only once routed to them (Connor 10-21).
   const oldestLate = oldest ? stepLateWords(intakeDueAt(oldest.received), new Date()) : null;
-  const queueIsMine = role !== "viewer" && role !== "writer";
+  // As Today shows it: a super admin seeing the app as a writer gets no intake act, so the mark is not theirs either.
+  const shownRole = (await shownMe()).role;
+  const queueIsMine = shownRole !== "viewer" && shownRole !== "writer";
 
   return (
     <div data-bleed className="@container flex h-full min-h-0 flex-col">
