@@ -217,7 +217,8 @@ export function IntakeList({
       <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border @max-2xl:hidden" aria-label="Intake queue">
         <TableHeader sticky>
           <TableRow>
-            <TableHead className="w-[104px]">Received</TableHead>
+            {/* A late oldest row puts "Late 41 days" under its day, so the column makes room for the mark. */}
+            <TableHead className={late ? "w-[136px]" : "w-[104px]"}>Received</TableHead>
             <TableHead className="w-auto">Subject</TableHead>
             {!sharedSource && (
               <TableHead hide="4xl" className="w-[170px]">
