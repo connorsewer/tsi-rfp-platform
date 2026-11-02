@@ -11,11 +11,13 @@ import { FormError } from "@/components/tsi/form-error";
 import { useZone } from "@/components/shell/zone";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { FileReadView } from "@/lib/extract/requirements-view";
+import type { RemovedRowView } from "@/lib/extract/removed-rows";
 import { count } from "@/lib/format/count";
 import { scanSummary } from "@/lib/ingest/passages/scan-bands";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
 
 type Confirm = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
+type PutBack = (rfp_id: string, requirement_id: string) => Promise<GateActionResult>;
 
 /**
  * D-196. One line per file the requirements come from, above the list: how many
@@ -35,6 +37,8 @@ export function FileLists({
   only,
   onEveryFile,
   gated,
+  removed = [],
+  putBack,
 }: {
   rfpId: string;
   reads: FileReadView[];
@@ -53,9 +57,15 @@ export function FileLists({
   onEveryFile: () => void;
   /** Draft waits on confirmed lists on this RFP (D-196). */
   gated: boolean;
+  /** D-352: rows someone removed, each under its file; rows typed by hand last. */
+  removed?: RemovedRowView[];
+  /** Left out for a viewer, who sees the removed rows but cannot put one back. */
+  putBack?: PutBack;
 }) {
   const zone = useZone();
   if (!reads.length) return null;
+  const files = new Set(reads.map((r) => r.package_item_id));
+  const byHand = removed.filter((x) => !x.file || !files.has(x.file));
   return (
     <ul aria-label="Requirements by file" className="mt-1 flex flex-col gap-2.5 text-table">
       {reads.map((r) => {
@@ -120,10 +130,74 @@ export function FileLists({
             )}
             {r.unaccounted.length > 0 && <Passages summary={`${count(r.unaccounted.length + r.more_unread, "passage")} not read yet`} items={r.unaccounted} more={r.more_unread} />}
             {r.furniture.length > 0 && <Passages summary={r.furniture.length + r.more_furniture === 1 ? "1 passage is a page number or header, not listed" : `${count(r.furniture.length + r.more_furniture, "passage")} are page numbers or headers, not listed`} items={r.furniture} more={r.more_furniture} add={addPassage && ((id) => addPassage(rfpId, passageForm(id)))} />}
+            <Removed rfpId={rfpId} rows={removed.filter((x) => x.file === r.package_item_id)} putBack={putBack} />
           </li>
         );
       })}
+      {byHand.length > 0 && (
+        <li className="flex min-w-0 flex-col gap-1">
+          {/* A row whose file is not read now (a file taken off Files) goes here too, so the heading says so. */}
+          <span className="font-semibold">{byHand.every((x) => !x.file) ? "Rows added by hand" : "Other rows"}</span>
+          <Removed rfpId={rfpId} rows={byHand} putBack={putBack} />
+        </li>
+      )}
     </ul>
+  );
+}
+
+/**
+ * D-352 (Joana, State of Minnesota). The rows someone removed from a file's list, folded like the passages
+ * above them, each with who removed it and when, and a way back for a writer. A row joined into another is
+ * not here: that join is undone on the row it went into.
+ */
+function Removed({ rfpId, rows, putBack }: { rfpId: string; rows: RemovedRowView[]; putBack?: PutBack }) {
+  const zone = useZone();
+  if (!rows.length) return null;
+  return (
+    <details className="group text-meta text-muted-foreground">
+      <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring pointer-coarse:min-h-11 pointer-coarse:py-2.5">{rows.length === 1 ? "1 row was removed" : `${count(rows.length, "row")} were removed`}</summary>
+      <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-2">
+        {rows.map((x) => (
+          <li key={x.id} className="flex flex-col gap-x-4 gap-y-0.5 sm:flex-row sm:items-baseline sm:justify-between">
+            <span className="flex min-w-0 flex-col">
+              <span className="text-pretty text-foreground">{x.text}</span>
+              <span className="text-tertiary">
+                {x.was} · removed by {x.by}, {formatDeadlineTime(x.at, null, null, zone)}
+              </span>
+            </span>
+            {putBack && <PutBackRow rfpId={rfpId} row={x} putBack={putBack} />}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** D-352: a removed row named by its first words, in its Put back name and the Remove toast. */
+export const firstWords = (text: string) => (text.length > 40 ? `${text.slice(0, 40).replace(/\s+\S*$/, "")}…` : text);
+
+function PutBackRow({ rfpId, row, putBack }: { rfpId: string; row: RemovedRowView; putBack: PutBack }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  return (
+    <Button
+      type="button"
+      variant="link"
+      size="xs"
+      pending={pending}
+      aria-label={`Put back: ${firstWords(row.text)}`}
+      className="h-auto self-start px-0 align-baseline pointer-coarse:flex pointer-coarse:min-h-11"
+      onClick={() =>
+        start(async () => {
+          const r = await putBack(rfpId, row.id);
+          if (!r.ok) return void toast.error(r.message);
+          toast(r.message);
+          router.refresh();
+        })
+      }
+    >
+      Put back
+    </Button>
   );
 }
 
@@ -152,13 +226,13 @@ function ScanLine({ rfpId, scan, canReread }: { rfpId: string; scan: NonNullable
       )}
       {scan.doubtful_pages.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">Which pages are doubtful</summary>
+          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring pointer-coarse:min-h-11 pointer-coarse:py-2.5">Which pages are doubtful</summary>
           <p className="mt-1 ml-4 max-w-measure">{pages(scan.doubtful_pages).replace(/^p/, "P")}: check their rows against the page.</p>
         </details>
       )}
       {scan.not_read.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{count(scan.not_read.length, "page")} could not be read</summary>
+          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring pointer-coarse:min-h-11 pointer-coarse:py-2.5">{count(scan.not_read.length, "page")} could not be read</summary>
           <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5">
             {scan.not_read.map((n) => (
               <li key={n.page}>
@@ -213,7 +287,7 @@ const passageForm = (id: string) => {
 function Passages({ summary, items, more, add }: { summary: string; items: Array<{ passage_id?: string; where: string; text: string }>; more: number; add?: (passage_id: string) => Promise<GateActionResult> }) {
   return (
     <details className="group text-meta text-muted-foreground">
-      <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{summary}</summary>
+      <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring pointer-coarse:min-h-11 pointer-coarse:py-2.5">{summary}</summary>
       <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5">
         {items.map((p, i) => (
           <li key={p.passage_id ?? i}>

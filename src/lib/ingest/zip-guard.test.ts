@@ -4,9 +4,14 @@ import path from "node:path";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { extractDocxText } from "./text/docx";
-import { checkZip, XLSX_LIMITS, ZipTooLargeError } from "./zip-guard";
+import { checkZip, XLSX_LIMITS, ZipTooLargeError, type ZipLimits } from "./zip-guard";
 
 const MB = 1024 * 1024;
+/**
+ * The check is the same at any limit, so the bombs are measured against small ones. At the real
+ * limits each test packs and unpacks 60 to 120 MB, which takes seconds and timed out on a busy machine.
+ */
+const SMALL: ZipLimits = { entryBytes: 1 * MB, totalBytes: 2 * MB, entries: 2_000 };
 const zip = (files: Record<string, string | Buffer>) => {
   const z = new JSZip();
   for (const [name, body] of Object.entries(files)) z.file(name, body);
@@ -31,16 +36,16 @@ describe("checkZip (D-054)", () => {
   });
 
   it("refuses a part that unpacks past the limit, even when the archive lies about its size", async () => {
-    const bomb = await zip({ "xl/worksheets/sheet1.xml": Buffer.alloc(60 * MB) });
-    expect(bomb.length).toBeLessThan(1 * MB);
-    expect(() => checkZip(bomb, XLSX_LIMITS, "This spreadsheet")).toThrow(ZipTooLargeError);
-    expect(() => checkZip(lie(bomb), XLSX_LIMITS, "This spreadsheet")).toThrow(/unpacks to more than this app reads/);
+    const bomb = await zip({ "xl/worksheets/sheet1.xml": Buffer.alloc(3 * MB) });
+    expect(bomb.length).toBeLessThan(SMALL.entryBytes / 100);
+    expect(() => checkZip(bomb, SMALL, "This spreadsheet")).toThrow(ZipTooLargeError);
+    expect(() => checkZip(lie(bomb), SMALL, "This spreadsheet")).toThrow(/unpacks to more than this app reads/);
   });
 
   it("refuses an archive whose parts add up past the limit", async () => {
-    const parts = Object.fromEntries(Array.from({ length: 3 }, (_, i) => [`p${i}.xml`, Buffer.alloc(40 * MB)]));
+    const parts = Object.fromEntries(Array.from({ length: 3 }, (_, i) => [`p${i}.xml`, Buffer.alloc(0.8 * MB)]));
     const whole = lie(await zip(parts));
-    expect(() => checkZip(whole, XLSX_LIMITS)).toThrow(ZipTooLargeError);
+    expect(() => checkZip(whole, SMALL)).toThrow(ZipTooLargeError);
   });
 
   it("leaves a file that isn't a zip for its own parser to name", () => {

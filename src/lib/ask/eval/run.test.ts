@@ -5,7 +5,7 @@ import type { LanguageModelV4CallOptions, LanguageModelV4StreamPart } from "@ai-
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { definitions } from "@/lib/actions/registry";
 import { openDb } from "@/lib/domain/db";
@@ -25,6 +25,13 @@ import { scrub, type Part } from "../store";
 import { loadScenarios, Scenario } from "./scenario";
 
 // The scenario runner and its checks (docs/evals/ask.md).
+
+/**
+ * Every test here seeds the whole Ask fixture (about 0.4 s each time) and most run a turn on it, so one
+ * test does a few seconds of real work. Vitest's 5 s default is for unit tests: on a busy machine
+ * these ran past it, so they get room that fits what they do.
+ */
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 type Step = (params: LanguageModelV4CallOptions) => LanguageModelV4StreamPart[];
 
@@ -278,6 +285,25 @@ describe("the scenario runner", () => {
     expect(older).toEqual([]);
     expect((await served(after)).content).toEqual([{ type: "text", text: "On Plan & assign." }]);
     expect(older).toEqual([stepKey(sent(after), scope(after)).key]);
+  });
+
+  // D-369: a What is new line added to the app does not move a step that read the list.
+  it("keys a step without the What is new list in a tool's result, and keeps whether the result had one", () => {
+    const sent = (result: Record<string, unknown>) =>
+      ({
+        prompt: [
+          { role: "user", content: [{ type: "text", text: "What is new?" }] },
+          { role: "assistant", content: [{ type: "tool-call", toolCallId: "c1", toolName: "app_help", input: { words: "what is new" } }] },
+          { role: "tool", content: [{ type: "tool-result", toolCallId: "c1", toolName: "app_help", output: { type: "json", value: result } }] },
+        ],
+      }) as LanguageModelV4CallOptions;
+    const key = (result: Record<string, unknown>) => stepKey(sent(result), { scenario: "S1-90", model: "gpt-6-sol" }).key;
+    const line = (text: string) => ({ date: "2026-11-02", place: "Help", change: text });
+    const older = key({ ok: true, found: [], what_is_new: [line("Help is on the rail.")] });
+    expect(key({ ok: true, found: [], what_is_new: [line("A new line."), line("Help is on the rail.")] })).toBe(older);
+    // The rest of the result stays in the key, and so does whether it had the list.
+    expect(key({ ok: true, found: [{ how: "How do I find help?" }], what_is_new: [line("Help is on the rail.")] })).not.toBe(older);
+    expect(key({ ok: true, found: [] })).not.toBe(older);
   });
 
   it("fails a pick when the turn before asked nothing, and runs on", async () => {
