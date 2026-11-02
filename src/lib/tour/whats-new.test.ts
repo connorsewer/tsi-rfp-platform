@@ -57,7 +57,10 @@ describe("Help's groups (D-345)", () => {
     for (const g of HELP_GROUPS) expect(HELP_TOPICS.some((t) => t.id === g.first), g.first).toBe(true);
     const groups = helpGroups();
     expect(groups.map((g) => g.name)).toEqual(HELP_GROUPS.map((g) => g.name));
-    expect(groups.flatMap((g) => g.topics)).toEqual(HELP_TOPICS);
+    // Every topic shows once, and a moved topic keeps its place in the list's order within its group.
+    expect(groups.flatMap((g) => g.topics.map((t) => t.id)).sort()).toEqual(HELP_TOPICS.map((t) => t.id).sort());
+    for (const g of groups) expect(g.topics).toEqual(HELP_TOPICS.filter((t) => g.topics.includes(t)));
+    expect(groups.find((g) => g.name === "Experts and review")?.topics.map((t) => t.id)).toContain("expert-remind");
     expect(groups[0].topics.map((t) => t.id)).toContain("whats-new");
   });
 

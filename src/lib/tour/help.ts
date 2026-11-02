@@ -183,13 +183,25 @@ export const HELP_GROUPS: ReadonlyArray<{ name: string; first: string }> = [
   { name: "Submit and Debrief", first: "export" },
   { name: "CRM", first: "crm" },
   { name: "Library", first: "library-find" },
-  { name: "People and workspace", first: "add-person" },
+  { name: "People", first: "add-person" },
+  { name: "Insights", first: "insights" },
+  { name: "Settings", first: "settings" },
 ];
+
+/** Topics that sit in the list near a page but belong with another group's work, by the group they show under. */
+const HELP_GROUP_OF: Readonly<Record<string, string>> = {
+  "expert-remind": "Experts and review",
+  "expert-link": "Experts and review",
+  "expert-page": "Experts and review",
+  practice: "Every day",
+};
 
 /** The topics in their groups, in the file's order, leaving out groups with none of `topics`. */
 export function helpGroups(topics: readonly HelpTopic[] = HELP_TOPICS): Array<{ name: string; topics: HelpTopic[] }> {
   const starts = HELP_GROUPS.map((g) => HELP_TOPICS.findIndex((t) => t.id === g.first));
   const groupOf = (t: HelpTopic) => {
+    const moved = HELP_GROUP_OF[t.id];
+    if (moved) return HELP_GROUPS.findIndex((g) => g.name === moved);
     const at = HELP_TOPICS.indexOf(t);
     let g = 0;
     while (g + 1 < starts.length && at >= starts[g + 1]) g++;
