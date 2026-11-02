@@ -207,9 +207,15 @@ function GateBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]
   );
 }
 
+/** D-356: a gate that says only "Open": nobody decided or made it, no expert is out, and it carries the usual suggestion. */
+function plainOpen(gate: NonNullable<RequirementView["gate"]>, usualClass?: string): boolean {
+  return gate.disposition === "unresolved" && !gate.decided_by && !gate.made_by && !askedLine(gate) && gate.classification === usualClass;
+}
+
 /** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
-function GateCell({ gate, narrow = false, usualClass }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string }) {
+function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string; /** D-356: the norm line says "open", so a plain open gate draws blank (the word stays for a screen reader). */ quiet?: boolean }) {
   if (!gate) return null;
+  if (quiet && plainOpen(gate, usualClass)) return <span className="sr-only">Open gate</span>;
   // A suggestion a person took off is no longer a gate, so it carries no verdict chip: the words say what happened and who.
   if (gate.disposition === "not_a_gate")
     return (
@@ -531,7 +537,10 @@ export function RequirementsView({
   const kindColumn = varies.kind && !kindTagged;
   // D-356: the Gate column is as wide as what its cells say. Where every gate reads only "Open" (the usual suggestion, nobody
   // named, no expert asked) it is narrow, and the requirement takes the rest.
-  const gateWide = data.rows.some((r) => r.gate && (r.gate.disposition !== "unresolved" || !!r.gate.decided_by || !!r.gate.made_by || !!askedLine(r.gate) || r.gate.classification !== usualGate.classification));
+  const gateWide = data.rows.some((r) => r.gate && !plainOpen(r.gate, usualGate.classification ?? undefined));
+  // D-356: where every row shown is a gate (the Gates view) and most only say "Open", the norm line says it once and those
+  // cells draw blank, at every width. With other rows shown a blank would also mean "no gate", so the word stays.
+  const openQuiet = matches.length >= 3 && matches.every((r) => r.gate) && matches.filter((r) => plainOpen(r.gate!, usualGate.classification ?? undefined)).length * 2 > matches.length;
   // Plan PR 7: each column's usual value is said once, over the rows (and in its header's tooltip); its rows draw blank.
   const norm = {
     kind: usual.kind ? kindLabel({ kind: usual.kind, heading_level: null }) : undefined,
@@ -548,7 +557,7 @@ export function RequirementsView({
   const norms = [
     ...(kindColumn && norm.kind ? [{ column: "Type", usual: norm.kind, say: `Type is ${norm.kind} unless the row shows a different type` }] : []),
     ...(place !== "word" ? [{ column: "Goes in", usual: DESTINATION_WORDS[place], say: `Goes in ${placeInSentence(place)} unless the row shows a different place` }] : []),
-    ...(gateNorm && gateCount > 0 ? [{ column: "Gate", usual: gateNorm, say: "Each gate is a suggestion from Signet unless a person is named" }] : []),
+    ...(openQuiet ? [{ column: "Gate", usual: "Open", say: "Gate is open unless the row shows more" }] : []),
   ];
 
   return (
@@ -824,7 +833,7 @@ export function RequirementsView({
                         Between a phone and @2xl it sits under the requirement (D-297), where it has the width to say who. */}
                     {r.gate && (
                       <span className="hidden overflow-hidden font-sans max-sm:inline-flex max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
-                        <GateCell gate={r.gate} narrow />
+                        <GateCell gate={r.gate} narrow quiet={openQuiet} usualClass={usualGate.classification ?? undefined} />
                       </span>
                     )}
                     {kindColumn && r.kind !== usual.kind && r.kind !== "heading" && (
@@ -860,7 +869,7 @@ export function RequirementsView({
                         <span className="contents max-sm:hidden">
                           {/* Queried on the table's frame, not this column's: the gate drops under the words only when the Gate column itself is hidden. */}
                           <span className="order-last hidden min-w-0 basis-full overflow-hidden @max-2xl/table:flex">
-                            <GateCell gate={r.gate} narrow />
+                            <GateCell gate={r.gate} narrow quiet={openQuiet} usualClass={usualGate.classification ?? undefined} />
                           </span>
                         </span>
                       )}
@@ -906,7 +915,7 @@ export function RequirementsView({
                     </TableCell>
                   )}
                   <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
-                    <GateCell gate={r.gate} usualClass={usualGate.classification} />
+                    <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} />
                   </TableCell>
                   {edit && (
                     <TableCell hide="xl" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
