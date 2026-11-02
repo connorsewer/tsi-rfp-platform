@@ -47,6 +47,8 @@ export interface DocumentAnswer {
   /** With no headings set in Requirements, its labels' section ("Section 4"), as Answers groups it. The Word file has no such heading. */
   group?: string;
   question: string;
+  /** D-342: a writer left the question's words out of the response; As in Word shows only the answer. */
+  answer_only: boolean;
   owner_name: string | null;
   mine: boolean;
   status: string | null;
@@ -223,6 +225,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
       label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
       ...(headed ? {} : { group: sectionOf(fix(q.source_label) ?? null) }),
       question: questionWords(q),
+      answer_only: q.question_print === false,
       owner_name: q.proposed_domain_owner_id ? actorName(q.proposed_domain_owner_id, roster) : null,
       mine,
       status: d?.status ?? null,

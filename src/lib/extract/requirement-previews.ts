@@ -8,6 +8,7 @@ import { content_items, package_items, required_artifacts, requirement_gates, re
 import { isJobLive } from "@/lib/extract/jobs";
 import { HEADING_PRINT } from "@/lib/domain/enums";
 import { isHeadingPrint, PRINT_WORDS } from "./heading-print-words";
+import { alreadySaid, printsQuestion, questionRow } from "./question-print";
 import { count, plural } from "@/lib/format/count";
 import { docState, libraryDocuments } from "@/lib/library/artifact-match";
 import { latestCoverage } from "@/lib/library/coverage";
@@ -68,7 +69,7 @@ const formVersion = (a: Form) => ({ [`required_artifacts:${a.required_artifact_i
 /** The kind a row would be marked, as the page's menu says it: "Instruction", "Heading 2". */
 const kindWords = (kind: string, level: number | null) => (kind === "heading" ? `Heading ${level ?? 1}` : (KIND_WORDS[kind as RequirementKind] ?? kind));
 
-type Fields = { text: string; label?: string | null; mandatory_level: string; kind: string; heading_level?: number | null };
+type Fields = { text: string; label?: string | null; mandatory_level: string; kind: string; heading_level?: number | null; question_print?: boolean | null };
 
 export function addPreview(db: Db, i: Fields & { rfp_id: string; after?: string | null }): Preview {
   const bad = checkInput(i);
@@ -79,7 +80,7 @@ export function addPreview(db: Db, i: Fields & { rfp_id: string; after?: string 
   const what = itemWord(i.kind, levelFor(i.kind, i.heading_level) ?? null).toLowerCase();
   const where = above ? ` under ${named(above)}` : i.label?.trim() ? ` as ${i.label.trim()}` : "";
   return {
-    says: `Add a ${what}${where}: ${quoted(clipAtWord(i.text.trim(), 120))}`,
+    says: `Add a ${what}${where}: ${quoted(clipAtWord(i.text.trim(), 120))}${i.kind === "question" && i.question_print === false ? "; its words are left out of the response, only its answer is included" : ""}`,
     shows: { text: i.text.trim(), label: i.label?.trim() || null, mandatory: i.mandatory_level, kind: kindWords(i.kind, levelFor(i.kind, i.heading_level) ?? null) },
     // Where it goes rests on the list as it stands: a row added or moved since moves the card on.
     versions: above ? rowVersion(above) : { [`requirements:${i.rfp_id}`]: digest(ids.sort((a, b) => a.id.localeCompare(b.id))) },
@@ -527,6 +528,18 @@ export function headingPrintPreview(db: Db, i: { rfp_id: string; requirement_id:
     shows: { requirement: named(r), before: r.heading_print ? PRINT_WORDS[r.heading_print] : null, after: after ? PRINT_WORDS[after] : null },
     versions: { [`requirements:${r.requirement_id}`]: digest(r.heading_print, r.kind, r.status) },
     from: "buyer_file",
+  };
+}
+
+/** D-342: whether a question's words print above its answer in the Word response. */
+export function questionPrintPreview(db: Db, i: { rfp_id: string; requirement_id: string; print: boolean }): Preview {
+  const r = questionRow(db, i.rfp_id, i.requirement_id);
+  if (typeof r === "string") return nope(r);
+  if (printsQuestion(r) === i.print) return nope(alreadySaid(i.print));
+  return {
+    says: i.print ? `Include the words of ${named(r)} in the response, above its answer` : `Leave the words of ${named(r)} out of the response; only its answer is included, in its place`,
+    shows: { requirement: named(r), before: printsQuestion(r), after: i.print },
+    versions: { [`requirements:${r.requirement_id}`]: digest(r.question_print, r.kind, r.status) },
   };
 }
 

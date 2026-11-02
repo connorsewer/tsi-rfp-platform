@@ -1,0 +1,73 @@
+{
+ "key": "0e83b435628384ca14c910cb02af7bc5",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_074c6259d6650fda006ae51cc4170c87d2ba054b4b583e8ad3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_074c6259d6650fda006ae51cc4170c87d2ba054b4b583e8ad3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_074c6259d6650fda006ae51cc4170c87d2ba054b4b583e8ad3",
+   "delta": "Press the approval card to approve version 1 of answer #46 under your name. The answer is **not approved yet**. Its checks flag the 30% recovery guarantee as an expanded promise, so review that claim before you press it. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_074c6259d6650fda006ae51cc4170c87d2ba054b4b583e8ad3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_074c6259d6650fda006ae51cc4170c87d2ba054b4b583e8ad3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15467,
+     "noCache": 3,
+     "cacheRead": 15237,
+     "cacheWrite": 227
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15467,
+     "input_tokens_details": {
+      "cache_write_tokens": 227,
+      "cached_tokens": 15237
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15580
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_074c6259d6650fda006ae51cc34ea487d293ccd96d98d5b46c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

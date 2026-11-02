@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_DcuzH0uJaEv4LpNZuyhG38FN",
+   "id": "call_3IvgeAPJRtRbUtQ5VP33y0UJ",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_DcuzH0uJaEv4LpNZuyhG38FN",
+   "id": "call_3IvgeAPJRtRbUtQ5VP33y0UJ",
    "delta": "{\"words\":\"turn on Microsoft Teams notifications for new RFPs\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_DcuzH0uJaEv4LpNZuyhG38FN"
+   "id": "call_3IvgeAPJRtRbUtQ5VP33y0UJ"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_DcuzH0uJaEv4LpNZuyhG38FN",
+   "toolCallId": "call_3IvgeAPJRtRbUtQ5VP33y0UJ",
    "toolName": "app_help",
    "input": "{\"words\":\"turn on Microsoft Teams notifications for new RFPs\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_01228d2e27176ffd006ae4fee7638487d29b3fc5abde0aa8ae"
+     "itemId": "fc_0aab902a6751f908006ae51b35b4f087d2ba0f3e3f9ff7d7a1"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 13288,
+     "total": 13297,
      "noCache": 3,
      "cacheRead": 9913,
-     "cacheWrite": 3372
+     "cacheWrite": 3381
     },
     "outputTokens": {
      "total": 27,
@@ -49,21 +49,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 13288,
+     "input_tokens": 13297,
      "input_tokens_details": {
-      "cache_write_tokens": 3372,
+      "cache_write_tokens": 3381,
       "cached_tokens": 9913
      },
      "output_tokens": 27,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 13315
+     "total_tokens": 13324
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_01228d2e27176ffd006ae4fee6488887d296c3d6ec95653822",
+     "responseId": "resp_0aab902a6751f908006ae51b3501c887d2ac72241221e97af2",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

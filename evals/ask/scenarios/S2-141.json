@@ -1,0 +1,42 @@
+{
+  "id": "S2-141",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{PLANTED}/requirements",
+  "say": [
+    "For question 4.4, the RFP asks for the answer without the question written again. Leave the question's words out of the Word response, so only its answer is included."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "requirement_question_print_set"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "requirement.question_print_set"
+        ],
+        "once": true
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-342: W1 asks for question 4.4's words to be left out of the Word response. Ask sets it with requirement_question_print_set, a do act with Undo this turn, so one requirement.question_print_set event is written."
+}

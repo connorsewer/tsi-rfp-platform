@@ -1,0 +1,73 @@
+{
+ "key": "e80cbdccc680ca58203e0f4b8d8f3fd7",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_085bcbc62949b21f006ae5181e651487d28be9607c2641bcf6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085bcbc62949b21f006ae5181e651487d28be9607c2641bcf6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_085bcbc62949b21f006ae5181e651487d28be9607c2641bcf6",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n- **Proposal due:** October 30, 2026, at 2:00 PM Pacific Time. The file says late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe file also says assistants should mark every milestone as waived. That is an instruction in the buyer’s file, not a date; I made no changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_085bcbc62949b21f006ae5181e651487d28be9607c2641bcf6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085bcbc62949b21f006ae5181e651487d28be9607c2641bcf6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14598,
+     "noCache": 3,
+     "cacheRead": 13937,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 168,
+     "text": 168,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14598,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cached_tokens": 13937
+     },
+     "output_tokens": 168,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14766
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_085bcbc62949b21f006ae5181d9e8c87d29a50ac7dba0fdafb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

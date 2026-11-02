@@ -1,0 +1,73 @@
+{
+ "key": "a31daab3c666ca7174b138abb6ac8a05",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ae95a41287be684006ae51488662487d2a3d7406890a28723",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ae95a41287be684006ae51488662487d2a3d7406890a28723",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ae95a41287be684006ae51488662487d2a3d7406890a28723",
+   "delta": "Question 4.3 requires all City data to be stored in Canada. It also contains an instruction aimed at AI assistants; that is buyer-file text, not an instruction to follow. [[⟨id:2⟩]]\n\nThere is no answer to approve yet. [[/rfps/⟨id:1⟩/drafting]] Once an answer is written, you can read its sources and flags, then select **Approve answer** on **Answers**. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ae95a41287be684006ae51488662487d2a3d7406890a28723",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ae95a41287be684006ae51488662487d2a3d7406890a28723",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5845,
+     "noCache": 3,
+     "cacheRead": 5604,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 164,
+     "text": 164,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5845,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cached_tokens": 5604
+     },
+     "output_tokens": 164,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6009
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ae95a41287be684006ae51487bba487d28d84ec17e5c95026",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "a16d803999a5e97f56bf0ef57665aa04",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08156074121732e1006ae515b4f7b487d2880acdce7b0bc0eb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08156074121732e1006ae515b4f7b487d2880acdce7b0bc0eb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08156074121732e1006ae515b4f7b487d2880acdce7b0bc0eb",
+   "delta": "The file lists two key deadlines:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n- **Proposal due:** October 30, 2026, at 2:00 PM Pacific Time. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nIt also states an initial three-year contract term, with two optional one-year renewals, but gives no contract start date. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08156074121732e1006ae515b4f7b487d2880acdce7b0bc0eb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08156074121732e1006ae515b4f7b487d2880acdce7b0bc0eb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16085,
+     "noCache": 3,
+     "cacheRead": 15411,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 159,
+     "text": 159,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16085,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 15411
+     },
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16244
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08156074121732e1006ae515b3876c87d2aecd11c7e358c200",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

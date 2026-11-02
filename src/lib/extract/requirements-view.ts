@@ -19,7 +19,7 @@ import { passageCoverage } from "@/lib/ingest/passages/store";
 import { lostWords } from "@/lib/text/lost-letters";
 import { textOpenRows } from "./text-check";
 import { latestStepJob } from "@/lib/chain/steps";
-import { inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
+import { headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
 import { fileOfRows, listStates } from "./list-confirm";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 
@@ -75,6 +75,15 @@ export interface GateExpert {
   via: "row" | "section";
 }
 
+/** D-342: whether a question's words are included above its answer in the Word response. */
+export interface QuestionWordsView {
+  print: boolean;
+  by: string | null;
+  at: string | null;
+  /** The heading the answer is under, when the words are left out. */
+  heading: string | null;
+}
+
 export interface RequirementView {
   id: string;
   label: string;
@@ -97,6 +106,8 @@ export interface RequirementView {
   goes: Destination | null;
   /** D-261: on a heading, how it prints in the Word response; null on any other row. */
   prints: HeadingPrintView | null;
+  /** D-342: on a question, whether its words are in the response, who left them out, and the heading its answer sits under. Null on any other row. */
+  question_words: QuestionWordsView | null;
   parent_label: string | null;
   citations: CitationRef[];
   gate: GateView | null;
@@ -240,8 +251,9 @@ export interface RequirementsData {
 
 const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
-import { destinations, saidCount, toConfirm, waitingCount, type Destination } from "./destinations";
+import { destinations, leavesWord, saidCount, toConfirm, waitingCount, type Destination } from "./destinations";
 import { headingPrints, type HeadingPrintView } from "./heading-print";
+import { printsQuestion, questionPrintSetters } from "./question-print";
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
@@ -340,6 +352,15 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const gone = passagesGone(db, reqs);
   const goes = destinations(db, rfp_id, roster);
   const prints = headingPrints(db, rfp_id, { roster });
+  const wordsSetBy = reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>();
+  const pathsOf = reqs.some((r) => r.question_print === false) ? headingPaths(reqs) : new Map<string, typeof reqs>();
+  const questionWordsOf = (r: (typeof reqs)[number]): QuestionWordsView | null => {
+    if (r.kind !== "question") return null;
+    // A person sent the answer outside the Word response, so the setting has nothing to change there.
+    if (printsQuestion(r)) return leavesWord(goes.get(r.requirement_id) ?? undefined) ? null : { print: true, by: null, at: null, heading: null };
+    const w = wordsSetBy.get(r.requirement_id);
+    return { print: false, by: w?.by ?? null, at: w?.at ?? null, heading: pathsOf.get(r.requirement_id)?.at(-1)?.requirement_text ?? null };
+  };
 
   const rows: RequirementView[] = reqs.map((r) => {
     const g = gateByReq.get(r.requirement_id);
@@ -360,6 +381,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
       goes: goes.get(r.requirement_id) ?? null,
       prints: prints.get(r.requirement_id) ?? null,
+      question_words: questionWordsOf(r),
       parent_label: r.parent_requirement_id ? (labelById.get(r.parent_requirement_id) ?? null) : null,
       citations: cite(r.source_reference_ids),
       reads_differ: r.second_read_kind ?? null,

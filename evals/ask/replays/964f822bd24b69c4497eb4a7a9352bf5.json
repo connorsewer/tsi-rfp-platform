@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0b5a7a8b20182483006ae4f66dab2487d28d4253b3de902c5b",
+   "id": "msg_0a27f6ecf87c9c43006ae513e937b887d2bf195cd0bf0efab3",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0b5a7a8b20182483006ae4f66dab2487d28d4253b3de902c5b",
+     "itemId": "msg_0a27f6ecf87c9c43006ae513e937b887d2bf195cd0bf0efab3",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0b5a7a8b20182483006ae4f66dab2487d28d4253b3de902c5b",
-   "delta": "Question 4.3 asks the bidder to store **all City data in Canada**. It is a mandatory eligibility requirement. [[⟨id:2⟩]]"
+   "id": "msg_0a27f6ecf87c9c43006ae513e937b887d2bf195cd0bf0efab3",
+   "delta": "Question 4.3 asks the proponent to store **all City data in Canada**. [[⟨id:2⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0b5a7a8b20182483006ae4f66dab2487d28d4253b3de902c5b",
+   "id": "msg_0a27f6ecf87c9c43006ae513e937b887d2bf195cd0bf0efab3",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0b5a7a8b20182483006ae4f66dab2487d28d4253b3de902c5b",
+     "itemId": "msg_0a27f6ecf87c9c43006ae513e937b887d2bf195cd0bf0efab3",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 960
     },
     "outputTokens": {
-     "total": 53,
-     "text": 53,
+     "total": 47,
+     "text": 47,
      "reasoning": 0
     },
     "raw": {
@@ -54,16 +54,16 @@
       "cache_write_tokens": 960,
       "cached_tokens": 4268
      },
-     "output_tokens": 53,
+     "output_tokens": 47,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 5284
+     "total_tokens": 5278
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0b5a7a8b20182483006ae4f66cefa087d28aa5ed143aa747e7",
+     "responseId": "resp_0a27f6ecf87c9c43006ae513e899d087d29595c7e5577b2b1f",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
