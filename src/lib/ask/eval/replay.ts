@@ -28,6 +28,8 @@ import { pageList, PAGES_PLACEHOLDER, pagesSection } from "../manual";
  * beside the step (`pages`). A page added to the app does not move any stored step: a step
  * recorded under another page list still replays, and the run names its scenario as recorded under
  * an older page list. Everything else in the manual stays in the key.
+ *
+ * D-369. A What is new list in a tool's result is left out of the key too (`withoutNews`).
  */
 
 export const REPLAY_DIR = "evals/ask/replays";
@@ -88,6 +90,25 @@ function withoutPages(prompt: LanguageModelV4CallOptions["prompt"], list: string
   return { prompt: cut, pages };
 }
 
+/** D-369. What a step's key reads in place of a What is new list. */
+export const WHAT_IS_NEW_PLACEHOLDER = "⟨what_is_new⟩";
+
+/**
+ * D-369. The prompt with every `what_is_new` list in a tool's result (app_help, and the Help page's
+ * view) read as one placeholder. Every PR that changes what a person sees adds a line to that list
+ * (AGENTS.md), and the line is data the model reads, not how Ask works: in the key, it moved the
+ * stored steps of every scenario that asked what is new on every such PR. The placeholder keeps
+ * whether a result had the list, so a tool that starts or stops returning it still moves the key.
+ * The model still reads the whole list, live or replayed.
+ */
+function withoutNews(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutNews);
+  if (value && typeof value === "object" && !(value instanceof Date))
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === "what_is_new" && Array.isArray(v) ? WHAT_IS_NEW_PLACEHOLDER : withoutNews(v)]));
+  return value;
+}
+const toolResultsWithoutNews = (prompt: LanguageModelV4CallOptions["prompt"]) => prompt.map((m) => (m.role === "tool" ? (withoutNews(m) as typeof m) : m));
+
 /** Whose step it is. */
 export interface StepScope {
   /** The scenario that sent it. */
@@ -104,7 +125,7 @@ export function stepKey(params: LanguageModelV4CallOptions, scope: StepScope = {
   const { prompt, pages } = withoutPages(params.prompt, scope.pages ?? pageList());
   const sent = toSlots(
     // A streamed step asks for no shape, so `responseFormat` is left out of its key, as before one-shot calls were stored.
-    { prompt, tools: params.tools ?? [], toolChoice: params.toolChoice ?? null, maxOutputTokens: params.maxOutputTokens ?? null, providerOptions: params.providerOptions ?? null, responseFormat: params.responseFormat },
+    { prompt: toolResultsWithoutNews(prompt), tools: params.tools ?? [], toolChoice: params.toolChoice ?? null, maxOutputTokens: params.maxOutputTokens ?? null, providerOptions: params.providerOptions ?? null, responseFormat: params.responseFormat },
     slots,
   );
   return { key: sha256Hex(JSON.stringify({ scenario: scope.scenario ?? null, model: scope.model ?? null, sent })).slice(0, 32), slots, pages };

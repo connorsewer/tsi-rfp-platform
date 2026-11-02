@@ -31,7 +31,7 @@ Nikki and the writers. The job is to see what needs me and clear it without losi
 1. **[Today](charters.md#today--today)** owns the person's queue (Needs me, Waiting, Done today), its order and the late mark (D-332). Each row opens the act's home page or embeds that page's form for the intake, pursue and trust decisions. It never keeps a copy of the decision.
 2. **The act's home page** (Intake item, Decision, Library › To review, Plan, Review) owns the act and its evidence. Today only points in.
 3. **Rail "Your RFPs"** is links only.
-4. **Rail footer** owns "Hide guidance" and density. Settings does not repeat them.
+4. **Rail footer** owns density. Settings does not repeat them.
 5. **[Feedback](charters.md#feedback--feedback)** (`/feedback`) owns what a person sent and everyone's feedback. It is reached from the top bar's Feedback button; nothing else owns it, and it is not a rail place.
 
 ## Journey B: intake to triage
