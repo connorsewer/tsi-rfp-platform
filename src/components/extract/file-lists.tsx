@@ -136,7 +136,8 @@ export function FileLists({
       })}
       {byHand.length > 0 && (
         <li className="flex min-w-0 flex-col gap-1">
-          <span className="font-semibold">Rows added by hand</span>
+          {/* A row whose file is not read now (a file taken off Files) goes here too, so the heading says so. */}
+          <span className="font-semibold">{byHand.every((x) => !x.file) ? "Rows added by hand" : "Other rows"}</span>
           <Removed rfpId={rfpId} rows={byHand} putBack={putBack} />
         </li>
       )}
@@ -154,7 +155,7 @@ function Removed({ rfpId, rows, putBack }: { rfpId: string; rows: RemovedRowView
   if (!rows.length) return null;
   return (
     <details className="group text-meta text-muted-foreground">
-      <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{rows.length === 1 ? "1 row was removed" : `${count(rows.length, "row")} were removed`}</summary>
+      <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring pointer-coarse:min-h-11 pointer-coarse:py-2.5">{rows.length === 1 ? "1 row was removed" : `${count(rows.length, "row")} were removed`}</summary>
       <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-2">
         {rows.map((x) => (
           <li key={x.id} className="flex flex-col gap-x-4 gap-y-0.5 sm:flex-row sm:items-baseline sm:justify-between">
@@ -225,13 +226,13 @@ function ScanLine({ rfpId, scan, canReread }: { rfpId: string; scan: NonNullable
       )}
       {scan.doubtful_pages.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">Which pages are doubtful</summary>
+          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring pointer-coarse:min-h-11 pointer-coarse:py-2.5">Which pages are doubtful</summary>
           <p className="mt-1 ml-4 max-w-measure">{pages(scan.doubtful_pages).replace(/^p/, "P")}: check their rows against the page.</p>
         </details>
       )}
       {scan.not_read.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{count(scan.not_read.length, "page")} could not be read</summary>
+          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring pointer-coarse:min-h-11 pointer-coarse:py-2.5">{count(scan.not_read.length, "page")} could not be read</summary>
           <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5">
             {scan.not_read.map((n) => (
               <li key={n.page}>
@@ -286,7 +287,7 @@ const passageForm = (id: string) => {
 function Passages({ summary, items, more, add }: { summary: string; items: Array<{ passage_id?: string; where: string; text: string }>; more: number; add?: (passage_id: string) => Promise<GateActionResult> }) {
   return (
     <details className="group text-meta text-muted-foreground">
-      <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{summary}</summary>
+      <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring pointer-coarse:min-h-11 pointer-coarse:py-2.5">{summary}</summary>
       <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5">
         {items.map((p, i) => (
           <li key={p.passage_id ?? i}>

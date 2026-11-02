@@ -6,7 +6,9 @@ import type { Principal } from "@/lib/actions/principal";
 import { recordEvent } from "@/lib/export/paths";
 import { joinRows, removeRequirement } from "./edit";
 import { inDocumentOrder, REMOVED_STATUS } from "./outline";
+import { touchedRequirementIds } from "./reread";
 import { removedRows } from "./removed-rows";
+import { shownLabel } from "@/lib/activity/undid";
 import { putBackRow, REQUIREMENT_REVERSERS } from "./requirement-undo";
 
 /** D-352 (Joana, State of Minnesota): a lead-in removed by mistake, put back from the note under its file. Undo this turn is held in `ask/undo.test.ts`. */
@@ -67,7 +69,21 @@ describe("putBackRow", () => {
     putBackRow(db, { ...joana, actor_id: "neil.brooks", correlation_id: "c-put" }, { rfp_id, requirement_id: leadIn.requirement_id });
     const added = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement.added")).get()!;
     const reverse = REQUIREMENT_REVERSERS["requirement.added"]!;
+    expect(shownLabel(added)).toBe("Put back on the list");
     expect(reverse(db, added as never, { principal: joana, undoes_turn: "c-put" })).toEqual({ ok: true });
     expect(removedRows(db, rfp_id, roster)).toEqual(listed);
+    // The Undo cancels only the Put back: Joana's removal stands, so a read again leaves the row removed.
+    expect(touchedRequirementIds(db, rfp_id).has(leadIn.requirement_id)).toBe(true);
+  });
+
+  it("can be put back again after its Put back was undone", () => {
+    const { db, rfp_id, leadIn } = setup();
+    removeRequirement(db, { rfp_id, requirement_id: leadIn.requirement_id, actor_id: "joana.c" });
+    putBackRow(db, { ...joana, correlation_id: "c-put" }, { rfp_id, requirement_id: leadIn.requirement_id });
+    const added = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement.added")).get()!;
+    REQUIREMENT_REVERSERS["requirement.added"]!(db, added as never, { principal: joana, undoes_turn: "c-put" });
+    expect(putBackRow(db, joana, { rfp_id, requirement_id: leadIn.requirement_id }).ok).toBe(true);
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, leadIn.requirement_id)).get()).toMatchObject({ kind: "lead_in" });
+    expect(touchedRequirementIds(db, rfp_id).has(leadIn.requirement_id)).toBe(true);
   });
 });
