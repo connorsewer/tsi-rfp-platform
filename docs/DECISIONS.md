@@ -314,6 +314,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-351 | 2026-10-30 | List numbers a PDF draws as small pictures are read, so a heading keeps its number | here | Follows D-195, D-305 |
 | D-345 | 2026-11-02 | Help in Signet: a Help item on the rail, How do I… by page, and What is new since Oct 19, read by Ask too | here | Follows D-272 |
 | D-352 | 2026-10-30 | A removed requirement row can be put back, under its file and from the Remove message | here | Follows D-282 |
+| D-354 | 2026-11-02 | The RFP header on a phone: the name whole in up to three lines, the deadline and Your next step on one line | here | Amends D-332 pick 5 |
 | D-369 | 2026-11-02 | Ask's stored replays are keyed without the What is new list | here | Follows D-184, D-345 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -2100,6 +2101,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - `src/components/shell/update-notice.tsx`, `src/lib/shell/build-id.ts`, `src/app/api/build/route.ts`, `src/lib/log/stale-build.ts`, `tests/e2e/update-notice.spec.ts`.
 
 ## D-332 · 2026-10-29 · Design check-in batch. Pick 5: the RFP header in two rows
+- **Amended by D-354:** on a phone the name takes up to three lines, and the deadline and Your next step keep one line, so the header is two rows there too.
 - **Why.** The 10-29 design check-in (W-19, E-20, X-20): at 1280 the name shared its row with the chips and was cut at three words ("Saskatchewan Government Insu…"), while Your next step still took a row of its own. At 400 the header was 150 px over four rows. Connor approved the pick (29 Oct).
 - **The rule.** Row 1 is the RFP's name, up to 2 lines then "…" (the full name in `title` and the accessible name). Row 2 is the deadline chip, "not confirmed", tier, line of business and Your next step (D-289's chip is in the facts row, under the name), then The RFP, More and Export at the right. 90 px at 1280 and 1024.
 - **Folds.** Where the pane is narrower than @5xl (1024 px), The RFP and Export move into More; Export is a headed group there (no menu inside a menu), with the same item names, so it is one press deeper on purpose and has one home at every width. On a phone (narrower than @xl) More sits beside the name; its first line is the full name with tier and line of business, then "Deadline not confirmed. Confirm it on Fields" while it is, The RFP and the Export group. The menu reads what the header hides when it opens. Amends D-285: the name takes 2 lines on a phone, and the top bar still takes it over once the page scrolls (D-294).
@@ -2249,6 +2251,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** New act `requirement_restore` (writer, Undo this turn removes the row again, under the first removal's name). The Requirements view lists `removed` rows with their ids. S2-144, R-313.
 - No new table, enum or event type: a put back is `requirement.added` with `restored: true`, as a Remove's Undo always was.
 - `src/lib/extract/{removed-rows.ts,requirement-undo.ts,requirement-actions.ts,requirement-previews.ts,requirements-view.ts,put-back.test.ts}`, `src/components/extract/{file-lists.tsx,requirement-edit.tsx,requirements-view.tsx}`, `src/lib/ask/views/requirements.ts`, `src/lib/tour/help.ts`.
+## D-354 · 2026-11-02 · The RFP header on a phone: the name whole in up to three lines, the deadline and Your next step on one line
+- **Why.** The 11-02 design check-in (E-20, W-19, S-30): at 400 px D-332's header was still three rows. The name was cut at "Saskatchewan Government Insurance RFP 26-26…", and "Your next step: Did this go out?" took a row of its own under the Late chip. Connor approved the pick (2 Nov).
+- **The rule.** Narrower than @xl (a phone), the name takes up to three lines before "…", so a name of about 75 letters shows whole. Under it the deadline chip, "not confirmed" and Your next step keep one line. The blue chip shows the act alone with its arrow ("Did this go out? →"); "Your next step:" stays for screen readers, and the act's words give way with "…" rather than wrap. On the page that owns the act the grey words are not drawn on a phone, since that page's own button is the next thing under the header. Wider than a phone nothing changes.
+- **Ask.** Ask reads the RFP's facts, not the header's layout: not a key mover. No new act: no Ask way by design.
+- `src/components/rfp/{rfp-header,your-move-chip}.tsx`, `docs/ui/pages/charters.md`, `docs/ui/patterns/layout.md`, `tests/e2e/narrow.spec.ts`.
 
 ## D-369 · 2026-11-02 · Ask's stored replays are keyed without the What is new list
 - **Why.** AGENTS.md asks every PR that changes what a person sees to add a What is new line (D-345). Ask reads that list through `app_help` and the Help view, and a step's replay key is the hash of everything it sent, tool results included. So each new line moved the stored steps of every scenario that read the list (R-114 and S2-145 today). `eval:ci` then failed with "R-114 is not stored", almost every PR became a key mover that re-recorded in a key slot one at a time, and PRs conflicted on the same replay files.

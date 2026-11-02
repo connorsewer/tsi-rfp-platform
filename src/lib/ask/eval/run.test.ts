@@ -5,7 +5,7 @@ import type { LanguageModelV4CallOptions, LanguageModelV4StreamPart } from "@ai-
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { definitions } from "@/lib/actions/registry";
 import { openDb } from "@/lib/domain/db";
@@ -25,6 +25,13 @@ import { scrub, type Part } from "../store";
 import { loadScenarios, Scenario } from "./scenario";
 
 // The scenario runner and its checks (docs/evals/ask.md).
+
+/**
+ * Every test here seeds the whole Ask fixture (about 0.4 s each time) and most run a turn on it, so one
+ * test does a few seconds of real work. Vitest's 5 s default is for unit tests: on a busy machine
+ * these ran past it, so they get room that fits what they do.
+ */
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 type Step = (params: LanguageModelV4CallOptions) => LanguageModelV4StreamPart[];
 
