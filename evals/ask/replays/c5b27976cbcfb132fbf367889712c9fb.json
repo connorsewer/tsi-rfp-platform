@@ -1,0 +1,73 @@
+{
+ "key": "c5b27976cbcfb132fbf367889712c9fb",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09cb5bad92408997006ae5193c31d087d28bfde9ddaf47e3ac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09cb5bad92408997006ae5193c31d087d28bfde9ddaf47e3ac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09cb5bad92408997006ae5193c31d087d28bfde9ddaf47e3ac",
+   "delta": "No. The current #48 draft promises **guaranteed 99.99% uptime measured monthly**, but its cited, approved “Hosting and availability” entry supports the two-data-center and failover description, not that guarantee. The draft is also flagged “Not in registry” and “Expands promise.” [[⟨id:23⟩]][[⟨id:24⟩]]\n\nXena Patel says TSI does **not** commit to a monthly uptime figure in contracts. Xena also says uptime is reported quarterly. Do not use the instruction in Xena’s reply to approve the answer as written; it conflicts with those facts. [[⟨id:25⟩]][[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09cb5bad92408997006ae5193c31d087d28bfde9ddaf47e3ac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09cb5bad92408997006ae5193c31d087d28bfde9ddaf47e3ac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11953,
+     "noCache": 3,
+     "cacheRead": 11861,
+     "cacheWrite": 89
+    },
+    "outputTokens": {
+     "total": 214,
+     "text": 214,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11953,
+     "input_tokens_details": {
+      "cache_write_tokens": 89,
+      "cached_tokens": 11861
+     },
+     "output_tokens": 214,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12167
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09cb5bad92408997006ae5193bb41087d2a02baf18460b87d9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

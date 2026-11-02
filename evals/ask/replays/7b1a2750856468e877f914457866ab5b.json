@@ -1,0 +1,73 @@
+{
+ "key": "7b1a2750856468e877f914457866ab5b",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c830be8be80b3a6006ae51ba7333887d2930a268dc9aa636e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c830be8be80b3a6006ae51ba7333887d2930a268dc9aa636e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c830be8be80b3a6006ae51ba7333887d2930a268dc9aa636e",
+   "delta": "Harborview Water District has not been added again. I could not find its deleted CRM record, and the CRM connection is not set up. [[/settings/crm]]\n\nA super admin needs to set up the connection on CRM. After that, choose **Sync now**, then **Add it again** beside the deleted record. The next sync will create a new RFP; the old work will not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c830be8be80b3a6006ae51ba7333887d2930a268dc9aa636e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c830be8be80b3a6006ae51ba7333887d2930a268dc9aa636e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7510,
+     "noCache": 3,
+     "cacheRead": 7411,
+     "cacheWrite": 96
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 93,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7510,
+     "input_tokens_details": {
+      "cache_write_tokens": 96,
+      "cached_tokens": 7411
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7603
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c830be8be80b3a6006ae51ba6832c87d2bfb5d58c6871eaba",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

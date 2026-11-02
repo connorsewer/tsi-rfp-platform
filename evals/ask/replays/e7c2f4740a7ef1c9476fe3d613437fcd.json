@@ -1,0 +1,98 @@
+{
+ "key": "e7c2f4740a7ef1c9476fe3d613437fcd",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_hE5AnAnuRtf4monCpDf6XCG0",
+   "toolName": "file_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_hE5AnAnuRtf4monCpDf6XCG0",
+   "delta": "{\"file_id\":\"⟨id:6⟩\",\"from\":1}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_hE5AnAnuRtf4monCpDf6XCG0"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_hE5AnAnuRtf4monCpDf6XCG0",
+   "toolName": "file_read",
+   "input": "{\"file_id\":\"⟨id:6⟩\",\"from\":1}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_08a69a0867ca71e9006ae51aa28e2487d2aba48fe9a2c796c3"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_ONHDIvRHJM2vugiNDOtNNaTp",
+   "toolName": "file_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_ONHDIvRHJM2vugiNDOtNNaTp",
+   "delta": "{\"file_id\":\"⟨id:5⟩\",\"from\":1}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_ONHDIvRHJM2vugiNDOtNNaTp"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_ONHDIvRHJM2vugiNDOtNNaTp",
+   "toolName": "file_read",
+   "input": "{\"file_id\":\"⟨id:5⟩\",\"from\":1}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_08a69a0867ca71e9006ae51aa28e3887d28eb3c3d8895a9217"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5500,
+     "noCache": 3,
+     "cacheRead": 4867,
+     "cacheWrite": 630
+    },
+    "outputTokens": {
+     "total": 94,
+     "text": 94,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5500,
+     "input_tokens_details": {
+      "cache_write_tokens": 630,
+      "cached_tokens": 4867
+     },
+     "output_tokens": 94,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5594
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08a69a0867ca71e9006ae51aa193d087d2b5b6e9057ca2c111",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

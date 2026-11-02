@@ -178,6 +178,8 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       answer_slot: q.answer_slot ?? null,
       character_limit: q.character_limit,
       owner_id: q.proposed_domain_owner_id ?? null,
+      // D-342: false when a writer left the question's words out of the response.
+      question_print: q.question_print !== false,
     },
     versions: versions.map((v) => ({ version: v.version, created_at: v.created_at, status: v.status })),
     latestVersion: versions[0]?.version ?? null,

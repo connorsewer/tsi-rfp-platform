@@ -1,0 +1,73 @@
+{
+ "key": "186b10f7368e3428dff182e1df8e3a79",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f339a082698f830006ae51c5a78ec87d289c5ab356fc165ac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f339a082698f830006ae51c5a78ec87d289c5ab356fc165ac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f339a082698f830006ae51c5a78ec87d289c5ab356fc165ac",
+   "delta": "Your read of the whole response is noted, but **final QA sign-off is not available** while this RFP is in Draft. Sixteen of its 20 questions still need approved answers. [[/rfps/⟨id:1⟩/review/final-qa]]\n\nReview and approve the remaining answers on **To approve**. Once every answer is approved, start final QA; you can then sign it off yourself. [[/rfps/⟨id:1⟩/review/approve]][[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f339a082698f830006ae51c5a78ec87d289c5ab356fc165ac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f339a082698f830006ae51c5a78ec87d289c5ab356fc165ac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10491,
+     "noCache": 3,
+     "cacheRead": 10300,
+     "cacheWrite": 188
+    },
+    "outputTokens": {
+     "total": 184,
+     "text": 184,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10491,
+     "input_tokens_details": {
+      "cache_write_tokens": 188,
+      "cached_tokens": 10300
+     },
+     "output_tokens": 184,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10675
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f339a082698f830006ae51c59d47c87d282021f86ca1dd511",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

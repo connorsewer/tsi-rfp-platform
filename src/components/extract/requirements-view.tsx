@@ -47,6 +47,7 @@ import { Avatar } from "@/components/tsi/avatar";
 import { ConfirmPlaces, PlaceLine, PlaceMark } from "./answer-place";
 import { DESTINATION_WORDS, placeInSentence, placeShows, usualPlace } from "@/lib/extract/destination-words";
 import { PrintLine, PrintMark } from "./heading-print";
+import { AnswerOnlyMark, QuestionPrintLine } from "./question-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
@@ -110,6 +111,7 @@ export interface EditActs {
   unconfirmPlaces?: Act;
   /** D-261: how a heading prints in the Word response. */
   printHeading?: Act;
+  printQuestion?: Act;
 }
 const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] as const;
 
@@ -842,6 +844,7 @@ export function RequirementsView({
                         )}
                       </span>
                       {/* Below @2xl the marker drops under the text rather than squeezing it. */}
+                      <AnswerOnlyMark words={r.question_words} />
                       {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
                       {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm type</span>}
                       {r.gate && (
@@ -1012,6 +1015,7 @@ function Detail({
           )}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />
           <PrintLine rfpId={rfpId} row={row} set={edit?.printHeading} />
+          <QuestionPrintLine rfpId={rfpId} row={row} set={edit?.printQuestion} />
           {onSendSection && (
             <button type="button" onClick={onSendSection} className={cn(LINK_ALONE, "w-fit rounded-xs text-table")}>
               Send this section to an expert…
@@ -1315,7 +1319,7 @@ const ROW_MORE = "text-muted-foreground data-popup-open:bg-surface-hover opacity
 function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; below: RequirementView | null; edit: EditActs; onPick: (act: "split" | "join" | null) => void; onSend?: () => void }) {
   const canSplit = !!edit.split && /\S\s+\S/.test(row.text);
   const canJoin = row.kind !== "heading" && !!below && below.kind !== "heading";
-  const prints = row.kind === "heading" && !!row.prints;
+  const prints = (row.kind === "heading" && !!row.prints) || (row.kind === "question" && !!edit.printQuestion);
   if (!canSplit && !canJoin && !prints && !onSend) return null;
   return (
     <DropdownMenu>
@@ -1325,7 +1329,7 @@ function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; b
       <DropdownMenuContent align="end" className="w-auto min-w-44">
         {canSplit && <DropdownMenuItem onClick={() => onPick("split")}>Split…</DropdownMenuItem>}
         {canJoin && <DropdownMenuItem onClick={() => onPick("join")}>Join with next…</DropdownMenuItem>}
-        {prints && <DropdownMenuItem onClick={() => onPick(null)}>In the proposal…</DropdownMenuItem>}
+        {prints && <DropdownMenuItem onClick={() => onPick(null)}>In the response…</DropdownMenuItem>}
         {/* D-270: the heading's whole section, as its detail's link sends it. */}
         {onSend && <DropdownMenuItem onClick={onSend}>Send this section to an expert…</DropdownMenuItem>}
       </DropdownMenuContent>
