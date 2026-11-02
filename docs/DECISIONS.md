@@ -312,6 +312,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-350 | 2026-10-30 | Joined rows keep the file's lines, bullets and numbers, and every passage | here | Amends D-282 |
 | D-342 | 2026-10-30 | A writer can leave a question's words out of the response; only its answer is included | here | |
 | D-351 | 2026-10-30 | List numbers a PDF draws as small pictures are read, so a heading keeps its number | here | Follows D-195, D-305 |
+| D-356 | 2026-11-02 | Requirements text takes the free width: no Type column for one or two rows, and a Gate column as wide as its cells | here | Follows D-332 pick 3 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
@@ -2230,3 +2231,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - RFPs already read keep their rows. Reading a file again gives its headings the numbers, which rewrites its rows like any read again; for a live RFP that waits for a person's go.
 - **Ask.** No change: Ask reads rows and their labels.
 - `src/lib/ingest/passages/{marker-pictures.ts,marker-pictures.test.ts,pdf.ts,pdf-runs-worker.mjs,ocr.ts,ocr-child.mjs,ocr-job.ts,store.ts,scan-detect.ts,types.ts}`.
+
+## D-356 · 2026-11-02 · Requirements text takes the free width: no Type column for one or two rows, and a Gate column as wide as its cells
+- **Why.** The 11-02 design check-in (E-16, E-27, E-28). After D-332 pick 3 the requirement's words still stopped at about 510 px at 1280, with about 410 px empty beside them: a 124 px Type column held one chip ("Instruction") over 84 rows, and a 236 px Gate column said only "Open". Rows wrapped to two lines that one line would hold. Connor approved the pick (2 Nov).
+- **Now.** The Type column is drawn only when three or more rows (headings aside) have a type other than the usual one. With one or two, each of those rows carries its type as a tag after its words, at every width, and the norm line drops "Type is … unless". The Gate column is 96 px while every gate reads only "Open" (the usual suggestion, nobody named, no expert asked), and keeps its width once any gate says more. The Requirement column takes what is left, so most rows fit one line at 1280. The two-line clamp stays for narrow panes.
+- **Ask.** Ask reads the rows, not the columns: not a key mover. No new act: no Ask way by design.
+- Follow-ups left in the finding (E-28): fold the place norm into the count line, move "Include one" to Draft › Compliance matrix only, and drop the Gate select while Gates is a view.
+- `src/components/extract/requirements-view.tsx`, `docs/ui/pages/charters.md`.

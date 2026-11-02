@@ -520,10 +520,18 @@ export function RequirementsView({
   const tipWords = [suggests && `${suggests}.`, f.questions > 0 && coverageWords(data.coverage)].filter(Boolean).join(" ");
   // A column where every row says the same thing is left out.
   const varies = {
-    kind: data.rows.some((r) => r.kind !== usual.kind),
+    kind: data.rows.some((r) => r.kind !== usual.kind && r.kind !== "heading"),
     mandatory: data.rows.some((r) => r.mandatory !== usual.mandatory),
     response: data.rows.some((r) => r.response !== usual.response),
   };
+  // D-356 (E-27): a Type column for one or two rows is mostly blank width the words need, so those rows carry their type as a
+  // tag after their words instead, and the column (and its norm) is drawn only when three or more rows differ. Headings read as
+  // headings and are never counted.
+  const kindTagged = varies.kind && data.rows.filter((r) => r.kind !== usual.kind && r.kind !== "heading").length <= 2;
+  const kindColumn = varies.kind && !kindTagged;
+  // D-356: the Gate column is as wide as what its cells say. Where every gate reads only "Open" (the usual suggestion, nobody
+  // named, no expert asked) it is narrow, and the requirement takes the rest.
+  const gateWide = data.rows.some((r) => r.gate && (r.gate.disposition !== "unresolved" || !!r.gate.decided_by || !!r.gate.made_by || !!askedLine(r.gate) || r.gate.classification !== usualGate.classification));
   // Plan PR 7: each column's usual value is said once, over the rows (and in its header's tooltip); its rows draw blank.
   const norm = {
     kind: usual.kind ? kindLabel({ kind: usual.kind, heading_level: null }) : undefined,
@@ -538,7 +546,7 @@ export function RequirementsView({
   // the place a row goes when nothing says otherwise, so it needs no line.
   const place = useMemo(() => usualPlace(data.rows), [data.rows]);
   const norms = [
-    ...(varies.kind && norm.kind ? [{ column: "Type", usual: norm.kind, say: `Type is ${norm.kind} unless the row shows a different type` }] : []),
+    ...(kindColumn && norm.kind ? [{ column: "Type", usual: norm.kind, say: `Type is ${norm.kind} unless the row shows a different type` }] : []),
     ...(place !== "word" ? [{ column: "Goes in", usual: DESTINATION_WORDS[place], say: `Goes in ${placeInSentence(place)} unless the row shows a different place` }] : []),
     ...(gateNorm && gateCount > 0 ? [{ column: "Gate", usual: gateNorm, say: "Each gate is a suggestion from Signet unless a person is named" }] : []),
   ];
@@ -737,7 +745,7 @@ export function RequirementsView({
               )}
               <TableHead className="w-[88px] @2xl:w-[76px]">No.</TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
-              {varies.kind && (
+              {kindColumn && (
                 <TableHead hide="2xl" className="w-[124px]" norm={norm.kind}>
                   Type
                 </TableHead>
@@ -753,7 +761,7 @@ export function RequirementsView({
                 </TableHead>
               )}
               {/* D-297: the verdict drops last, so the Gate column stays beside the file too, narrower, and Answer type gives way first. */}
-              <TableHead hide="2xl" className={cn("w-[236px]", paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
+              <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[96px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
               {edit && (
                 // The detail holds the same acts, so a pane too narrow for the column drops it.
                 <TableHead hide="xl" className="w-10">
@@ -819,7 +827,7 @@ export function RequirementsView({
                         <GateCell gate={r.gate} narrow />
                       </span>
                     )}
-                    {varies.kind && r.kind !== usual.kind && r.kind !== "heading" && (
+                    {kindColumn && r.kind !== usual.kind && r.kind !== "heading" && (
                       <span className="hidden font-sans text-muted-foreground max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">{kindLabel(r)}</span>
                     )}
                   </TableCell>
@@ -856,6 +864,12 @@ export function RequirementsView({
                           </span>
                         </span>
                       )}
+                      {/* D-356: with no Type column, a row of another type says it after its words, at every width. */}
+                      {kindTagged && r.kind !== usual.kind && r.kind !== "heading" && (
+                        <IdentityTag hue={requirementKindHue(r.kind)} className="shrink-0 self-center">
+                          {kindLabel(r)}
+                        </IdentityTag>
+                      )}
                       {/* D-243, D-332 E-21: where the answer goes, only on a row going somewhere other than the usual place. */}
                       {r.kind !== "heading" && <PlaceMark goes={r.goes} usual={place} />}
                       {/* D-261: a heading that won't go in the table of contents says so, after its title above. */}
@@ -866,7 +880,7 @@ export function RequirementsView({
                     </span>
                   </TableCell>
                   {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}
-                  {varies.kind && (
+                  {kindColumn && (
                     <TableCell hide="2xl" className="max-w-0 whitespace-nowrap">
                       <TableNorm quiet usual={r.kind === usual.kind} word={kindLabel(r)}>
                         <IdentityTag hue={requirementKindHue(r.kind)}>{kindLabel(r)}</IdentityTag>
