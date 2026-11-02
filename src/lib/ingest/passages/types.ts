@@ -103,6 +103,10 @@ export interface ScanReport {
   /** Mean sureness over the pages read off a picture, 0 to 100; null when none. */
   confidence: number | null;
   engine: string | null;
+  /** D-351: text pages whose list numbers are drawn as small pictures, read and waiting to be read; and how many numbers were read. Absent on older reads. */
+  marks?: number[];
+  marks_pending?: number[];
+  marks_read?: number;
 }
 
 export const emptyScans = (): ScanReport => ({ picture: [], layer: [], pending: [], not_read: [], confidence: null, engine: null });

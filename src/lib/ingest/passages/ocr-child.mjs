@@ -10,10 +10,44 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { createCanvas } from "@napi-rs/canvas";
+import { regionCrop } from "./region-crop.mjs";
 import { createWorker } from "tesseract.js";
 
 const require = createRequire(import.meta.url);
-const { filePath, pages, dpi, maxSide, maxPixels } = JSON.parse(process.argv[2]);
+const { filePath, pages, dpi, maxSide, maxPixels, regions } = JSON.parse(process.argv[2]);
+
+// D-351: with `regions`, only those boxes of each page are read (a heading's number drawn as a small picture),
+// each cut out with a margin and enlarged, as one word.
+const REGION_SCALE = 400 / 72;
+async function readRegions(page, boxes) {
+  // Each box is drawn on its own, on a canvas the size of the box: a large sheet is never drawn whole (D-351).
+  const viewport = page.getViewport({ scale: REGION_SCALE });
+  const words = [];
+  let line = 0;
+  for (const box of boxes) {
+    line++;
+    const crop = regionCrop(viewport, box, maxPixels);
+    if (!crop) continue;
+    const view = page.getViewport({ scale: REGION_SCALE, offsetX: -crop.left, offsetY: -crop.top });
+    const canvas = createCanvas(crop.width, crop.height);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, crop.width, crop.height);
+    await page.render({ canvasContext: ctx, viewport: view, canvas }).promise;
+    const r = await worker.recognize(canvas.toBuffer("image/png"), {}, { blocks: true });
+    for (const block of r.data.blocks ?? [])
+      for (const paragraph of block.paragraphs ?? [])
+        for (const l of paragraph.lines ?? [])
+          for (const w of l.words ?? []) {
+            const text = String(w.text ?? "").trim();
+            if (!text) continue;
+            const [px, py] = view.convertToPdfPoint(w.bbox.x0, w.bbox.y1);
+            const [qx, qy] = view.convertToPdfPoint(w.bbox.x1, w.bbox.y0);
+            words.push({ text, conf: Math.round(Number(w.confidence) || 0), x0: Math.min(px, qx), x1: Math.max(px, qx), y0: Math.min(py, qy), y1: Math.max(py, qy), line, line_base: Math.min(py, qy), line_size: box[3] - box[1] });
+          }
+  }
+  return words;
+}
 
 const packageDir = (name) => path.dirname(require.resolve(`${name}/package.json`));
 const langPath = path.join(packageDir("@tesseract.js-data/eng"), "4.0.0_best_int");
@@ -32,9 +66,15 @@ try {
   const doc = await loadingTask.promise;
   // No download, no cache: the data is read from the package and nothing is written.
   worker = await createWorker("eng", 1, { workerPath, corePath, langPath, gzip: true, cacheMethod: "none", cachePath: "/nonexistent", logger: () => {} });
+  if (regions) await worker.setParameters({ tessedit_pageseg_mode: "7" });
   for (const pageNumber of pages) {
     const page = await doc.getPage(pageNumber);
     try {
+      if (regions) {
+        const words = await readRegions(page, regions[pageNumber] ?? []);
+        await send({ type: "page", page: pageNumber, words, confidence: words.length ? Math.round(words.reduce((n, w) => n + w.conf, 0) / words.length) : 0, px: [0, 0], mb: rssMb() });
+        continue;
+      }
       const base = page.getViewport({ scale: 1 });
       // 200 dpi, but never more than `maxSide` pixels on the long side or `maxPixels` in all.
       let scale = Math.min(dpi / 72, maxSide / Math.max(base.width, base.height), Math.sqrt(maxPixels / (base.width * base.height)));

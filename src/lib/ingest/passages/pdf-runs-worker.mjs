@@ -42,6 +42,9 @@ const multiply = (m, n) => [
   m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5],
 ];
 
+// The largest side, in points, of a picture that could be a list number or bullet drawn as a picture.
+const SMALL_PICTURE = 36;
+
 // What the page's operators say about scans: how many text-showing operators draw
 // invisibly (render mode 3, an OCR layer laid over a picture), and how much of the page its pictures cover.
 function signalsOf(ops, pageArea) {
@@ -52,9 +55,16 @@ function signalsOf(ops, pageArea) {
   let cover = 0;
   let ctm = [1, 0, 0, 1, 0, 0];
   const stack = [];
+  // D-351: small upright pictures, where a heading's number can be drawn as a picture instead of text.
+  const pictures = [];
   const paintedImage = (area) => {
     images++;
     cover += area / pageArea;
+    const [a, b, c, d, e, f] = ctm;
+    if (Math.abs(b) < 1e-3 && Math.abs(c) < 1e-3 && a > 2 && Math.abs(d) > 2 && a <= SMALL_PICTURE && Math.abs(d) <= SMALL_PICTURE && pictures.length < 400) {
+      const y0 = Math.min(f, f + d);
+      pictures.push([e, y0, e + a, y0 + Math.abs(d)].map((n) => Math.round(n * 10) / 10));
+    }
   };
   for (let k = 0; k < ops.fnArray.length; k++) {
     const op = ops.fnArray[k];
@@ -77,7 +87,7 @@ function signalsOf(ops, pageArea) {
       if (mode === 3) invisible_ops++;
     } else if (PAINT_IMAGE.has(op)) paintedImage(Math.abs(ctm[0] * ctm[3] - ctm[1] * ctm[2]));
   }
-  return { text_ops, invisible_ops, images, image_cover: Math.min(cover, 1) };
+  return { text_ops, invisible_ops, images, image_cover: Math.min(cover, 1), ...(pictures.length ? { pictures } : {}) };
 }
 
 // Font names arrive with the page operators; `maxImageSize: 1` keeps pdf.js from decoding the page images
