@@ -2,6 +2,7 @@
 
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Figure } from "@/components/tsi/figure";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { POP, useChanged } from "./settle";
 import { Check, PenLine, Search } from "lucide-react";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import type { PrefetchKind } from "next/dist/client/components/router-reducer/ro
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useTransition } from "react";
 import { Avatar } from "@/components/tsi/avatar";
-import { VerdictRollup } from "@/components/tsi/verdict-rollup";
+import { VerdictWord } from "@/components/tsi/verdict-rollup";
 import { countVerdicts } from "@/components/tsi/governance-map";
 import { filterOf, LIST_FILTERS, matchesFilter, type AnswerFilter, type AnswerRow, type ListFilter } from "@/lib/write/answer-filters";
 import { scanLabel } from "@/lib/write/scan-label";
@@ -19,7 +20,7 @@ import { Segmented } from "@/components/tsi/sub-nav";
 import { confirmLeave } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
 import { useHeldKeys } from "@/components/shell/undo";
-import { useSetMoving } from "./write-split";
+import { useSetMoving, useSetSteps } from "./write-split";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { ReqLabel } from "@/components/tsi/req-label";
@@ -89,10 +90,10 @@ export function AnswerList({
   const selectedId = moving && target ? target : shownId;
   const setMoving = useSetMoving();
   useEffect(() => setMoving(moving), [moving, setMoving]);
-  const go = async (id: string) => {
+  const go = async (id: string, to = href(id)) => {
     if (!(await confirmLeave())) return;
     setTarget(id);
-    startMove(() => router.push(href(id), { scroll: false }));
+    startMove(() => router.push(to, { scroll: false }));
   };
   // Review › To approve opens on the answers waiting for approval.
   const approveView = basePath.endsWith("/review/approve");
@@ -143,6 +144,13 @@ export function AnswerList({
     if (q) p.set("q", q);
     return `${basePath}?${p}`;
   };
+  // A question the filter hides opens with the filter cleared, so the list and the arrows still hold it.
+  const hrefShown = (id: string) => {
+    if (ids.includes(id)) return href(id);
+    const p = new URLSearchParams({ requirement: id });
+    if (defaultFilter !== "all") p.set("filter", "all");
+    return `${basePath}?${p}`;
+  };
 
   // The answers either side are loaded ahead, whole, so J and K land at once
   // instead of waiting on a server render. A record or a finished job refreshes the page, which
@@ -165,6 +173,23 @@ export function AnswerList({
     if (!next || next === selectedId) return false;
     go(next);
   };
+
+  // The answer's arrows and its "Next question with no draft" read these. The next without a draft is
+  // looked for in every row, after this one and then from the top, whatever the filter shows.
+  const setSteps = useSetSteps();
+  const publishSteps = useEffectEvent(() => {
+    const at = selectedId ? ids.indexOf(selectedId) : -1;
+    const from = rows.findIndex((r) => r.requirement_id === selectedId);
+    const undrafted = [...rows.slice(from + 1), ...rows.slice(0, Math.max(0, from))].find((r) => r.requirement_id !== selectedId && filterOf(r) === "todraft");
+    setSteps({
+      prev: at > 0 ? () => step(-1) : null,
+      next: at >= 0 && at < ids.length - 1 ? () => step(1) : null,
+      undrafted: undrafted
+        ? { label: undrafted.label, href: hrefShown(undrafted.requirement_id), go: () => go(undrafted.requirement_id, hrefShown(undrafted.requirement_id)) }
+        : null,
+    });
+  });
+  useEffect(() => publishSteps(), [selectedId, ids, rows, filter, q]);
   useKeys(
     [
       { keys: "/", label: "Filter the answers", run: () => inputRef.current?.focus() },
@@ -219,11 +244,11 @@ export function AnswerList({
 
   const renderEntry = (entry: Entry) =>
     entry.kind === "section" ? (
-      <div className="flex h-8 items-end bg-surface px-4 pb-1.5 text-meta font-semibold text-tertiary" role="presentation">
+      <div className="flex h-8 items-end bg-surface px-(--gutter) pb-1.5 text-meta font-semibold text-tertiary" role="presentation">
         {entry.title}
       </div>
     ) : entry.kind === "subsection" ? (
-      <div className="flex h-7 items-end px-4 pb-1 text-meta text-tertiary" role="presentation">
+      <div className="flex h-7 items-end px-(--gutter) pb-1 text-meta text-tertiary" role="presentation">
         <span className="truncate" title={entry.title}>
           {entry.title}
         </span>
@@ -236,25 +261,13 @@ export function AnswerList({
     <nav aria-label="Answers" className="relative flex h-full min-h-0 flex-col border-r border-border bg-surface">
       <a
         href="#answer"
-        className={cn(LINK_ALONE, "sr-only z-20 rounded-sm bg-surface px-3 py-1.5 text-table shadow-raised focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2")}
+        className={cn(LINK_ALONE, "sr-only absolute z-20 rounded-sm bg-surface px-3 py-1.5 text-table shadow-raised focus-visible:not-sr-only focus-visible:absolute focus-visible:top-2 focus-visible:left-2")}
       >
         Skip to the answer
       </a>
-      <div className="shrink-0 space-y-2 border-b border-border p-3">
+      <div className="shrink-0 space-y-2 border-b border-border px-(--gutter) py-3">
         {status && <p className="text-pretty text-meta text-tertiary tabular-nums">{status}</p>}
-        <label className="relative block">
-          <span className="sr-only">Find a question by its label or words</span>
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-tertiary" />
-          <input
-            ref={inputRef}
-            type="search"
-            value={q}
-            onChange={(e) => void setQ(e.target.value || null)}
-            onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setQ(null))}
-            placeholder="Find…"
-            className="h-control w-full rounded-sm border border-border-strong bg-surface pr-2 pl-8 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
-          />
-        </label>
+        <FindField ref={inputRef} fit="pane" value={q} onChange={(v) => void setQ(v)} label="Find a question by its label or words" />
         {/* A scope with one value is not drawn (rule 7). */}
         {shown.length > 1 && (
         <div className="@container">
@@ -294,7 +307,7 @@ export function AnswerList({
           q ? (
             <EmptyState
               icon={Search}
-              className="px-4 py-6"
+              className="px-(--gutter) py-6"
               title="Nothing matches."
               action={
                 <button type="button" onClick={() => void setQ("")} className={LINK_ALONE}>
@@ -305,10 +318,10 @@ export function AnswerList({
           ) : approveView && filter === "review" ? null : (
             <EmptyState
               icon={PenLine}
-              className="px-4 py-6"
+              className="px-(--gutter) py-6"
               title={EMPTY_FILTER[filter]}
               body={counts.todraft > 0 && filter !== "todraft" ? `${notDrafted(counts.todraft)}.` : undefined}
-              action={counts.todraft > 0 && filter !== "todraft" ? <TextLink href={`${basePath}?filter=todraft`}>Show them</TextLink> : undefined}
+              action={counts.todraft > 0 && filter !== "todraft" ? <TextLink href={`${basePath}?filter=todraft`}>Show the answers not drafted</TextLink> : undefined}
             />
           )
         ) : virtual ? (
@@ -353,7 +366,7 @@ function ListRow({ row, href, selected, tabStop, onGo }: { row: AnswerRow; href:
         onGo(row.requirement_id);
       }}
       className={cn(
-        "grid min-h-row grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-border px-4 py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
+        "grid min-h-row grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-border px-(--gutter) py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
         selected && "row-selected hover:bg-surface-selected",
         moved && !selected && "animate-land",
       )}
@@ -367,7 +380,7 @@ function ListRow({ row, href, selected, tabStop, onGo }: { row: AnswerRow; href:
         {row.owner_name && <Avatar name={row.owner_name} size="sm" />}
         <span key={mark ?? "none"} className={cn("flex empty:hidden", moved && POP)}>
           {flagged ? (
-          <VerdictRollup blocked={counts.blocked} contradicts={counts.contradicts} />
+          <VerdictWord blocked={counts.blocked} contradicts={counts.contradicts} />
         ) : row.status === "needs_source" ? (
           <span className="text-meta text-attention">Sent back</span>
         ) : state === "approved" ? (

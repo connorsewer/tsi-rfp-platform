@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
-import { Decision } from "@/components/rfp/overview/brief";
+import { Properties } from "@/components/rfp/overview/brief";
+import { onRecord } from "@/components/rfp/on-record";
 import { Measures } from "@/components/rfp/overview/measures";
-import { RecentActivity, YourMove, yourMove } from "@/components/rfp/overview/next-done";
+import { Lead, leadSub, RecentActivity, yourMove } from "@/components/rfp/overview/next-done";
 import { Noticed } from "@/components/rfp/overview/noticed";
 import { RunChartView, RunSentence, runHeld } from "@/components/rfp/overview/run-chart";
 import { PageFrame } from "@/components/tsi/page-header";
@@ -11,6 +12,7 @@ import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { rfpOverview } from "@/lib/rfp/overview";
 import { labelInSentence } from "@/lib/rfp/state-words";
 import { myActs } from "@/lib/shell/me";
+import { isMyMove } from "@/lib/today/acts";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { cn } from "@/lib/utils";
 
@@ -22,15 +24,15 @@ const SETTLE = "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-i
 const settle = (i: number) => ({ className: SETTLE, style: { animationDelay: `${i * 30}ms` } });
 
 /**
- * docs/ui/pages/overview.md (D-193). The RFP for someone walking in cold: what it is and where TSI
- * stands, the numbers people quote, how far along it is, one line of the system's analysis with the
- * way to Decision, and what it noticed. A read of stored records: no model call, and every link goes
- * to the page that owns the thing. The person's queue is Today's, so this page names only their move
- * and how many more of theirs wait there.
+ * docs/ui/pages/overview.md (D-193), canonical screen one (unified plan PR 4, DESIGN.md rules 3 and 4). The RFP for
+ * someone walking in cold, led by what needs them: their move at the `lead` role with its one primary act (else the
+ * RFP's next open act, quiet; closed, the outcome, signed). Then where it stands, the run and what the system noticed,
+ * each in a card; the lead alone has none (D-299). The side column holds "On the record", where the recorded decision is a signed row and the
+ * system's read is one line, then the recent activity. A read of stored records: no model call, and every link goes to
+ * the page that owns the thing. The person's queue is Today's, so the lead counts the rest of theirs and links there.
  *
- * D-206: two columns from @4xl. The main column holds the decision, where it stands, the
- * run and what the system noticed; the 330 px side column holds the person's move (with
- * its button, DESIGN.md rule 3) and the recent activity. Below @4xl they stack, side first.
+ * D-206: two columns from @4xl, the 330 px side column at the end. Below @4xl they stack: the lead, the main column,
+ * then the side column. The sections settle in a beat apart; nothing moves under reduced motion.
  */
 export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]/overview">) {
   await showViewerTimes();
@@ -42,32 +44,39 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   const ov = rfpOverview(db, rfp_id, { frame, yours: acts });
   if (!ov) notFound();
   const move = ov.closed ? null : yourMove(ov.next);
-  // The rest of the person's queue on this RFP is Today's: Your move counts it and links there.
-  const more = move ? acts.filter((a) => a.rfpId === rfp_id && a.group !== "waiting" && a.id !== move.id).length : 0;
-  // The system's word, only while nobody has decided; once someone has, the header's "over the suggestion" says it.
+  // The rest of the person's queue on this RFP is Today's: the lead counts it and links there.
+  const more = move ? acts.filter((a) => a.rfpId === rfp_id && isMyMove(a) && a.id !== move.id).length : 0;
+  // With no move of theirs, the RFP's next open act leads, quiet, as a link; waiting on others, that line does.
+  const next = !move && !ov.closed ? (ov.next.items[0] ?? null) : null;
+  // The system's word, only while nobody has decided; once someone has, the decision's row says it.
   const suggested = ov.verdict.system?.pending ? labelInSentence(latestPackage(db, rfp_id)?.recommended_decision) : null;
-  // While the chart is held its sentence is a footer under "Where it stands", not a card of its own.
-  const hasMeasures = ov.measures.some((m) => ov.closed || m.key !== "days");
+  // While the chart is held its sentence closes "Where it stands", not a section of its own.
+  const hasMeasures = ov.measures.some((m) => m.key !== "spend" && (ov.closed || m.key !== "days"));
   const runFooter = !!ov.run && runHeld(ov.run) && hasMeasures;
+  // Closed, a held run says only how it ended, which the lead already says.
+  const runSaid = !!ov.run && !(ov.closed && ov.run.sentence === ov.run.lead);
+  const progress = ov.run && ov.run.total > 0 ? { approved: ov.run.approved.at(-1)?.[1] ?? 0, drafted: ov.run.drafted.at(-1)?.[1] ?? 0, total: ov.run.total } : null;
   let i = 0;
   return (
-    <PageFrame width="full" className="@container/ov mx-auto gap-card-gap @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_theme(--spacing-side-column)] @4xl:items-start">
+    <PageFrame width="full" className="@container/ov gap-card-gap @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_theme(--spacing-side-column)] @4xl:items-start">
       <div className="@container flex min-w-0 flex-col gap-card-gap">
-        {/* Stacked, the person's move leads the page; side by side it heads the side column instead. */}
-        {move && (
-          <div {...settle(i++)} className={cn(SETTLE, "@4xl/ov:hidden")}>
-            <YourMove move={move} more={more} id="ov-move-stacked" />
-          </div>
-        )}
-        <div {...settle(i++)}>
-          <Decision verdict={ov.verdict} closed={ov.closed} name={ov.name} brief={ov.brief} analysis={ov.analysis} suggested={suggested || null} gatesTile={ov.measures.some((m) => m.key === "gates")} rfpId={rfp_id} />
+        <div {...settle(i++)} className={cn(SETTLE, "empty:hidden")}>
+          {move ? (
+            <Lead yours label="Your next step" title={move.title} sub={leadSub(move)} act={{ label: `Open ${move.where}`, href: move.href, primary: true }} more={more} />
+          ) : ov.closed ? (
+            <Lead yours={false} label="Outcome" title={ov.verdict.word} sub={ov.verdict.by} />
+          ) : next ? (
+            <Lead yours={false} label="Next on this RFP" title={next.title} sub={leadSub(next)} act={{ label: `Open ${next.where}`, href: next.href, primary: false }} />
+          ) : ov.next.waiting ? (
+            <Lead yours={false} label="Waiting on others" title={ov.next.waiting} />
+          ) : null}
         </div>
-        {ov.measures.length > 0 && (
+        {hasMeasures && (
           <div {...settle(i++)}>
-            <Measures measures={ov.measures} spend={ov.spend.parts} closed={ov.closed} footer={runFooter && ov.run ? <RunSentence run={ov.run} /> : undefined} />
+            <Measures measures={ov.measures} closed={ov.closed} progress={progress} footer={runFooter && runSaid && ov.run ? <RunSentence run={ov.run} /> : undefined} />
           </div>
         )}
-        {ov.run && !runFooter && (
+        {ov.run && !runFooter && runSaid && (
           <div {...settle(i++)}>
             <RunChartView run={ov.run} closed={ov.closed} planHref={`/rfps/${rfp_id}/plan`} />
           </div>
@@ -78,12 +87,10 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
           </div>
         )}
       </div>
-      <div className="@container flex min-w-0 flex-col gap-card-gap empty:hidden">
-        {move && (
-          <div {...settle(i++)} className={cn(SETTLE, "hidden @4xl/ov:block")}>
-            <YourMove move={move} more={more} />
-          </div>
-        )}
+      <div className="@container flex min-w-0 flex-col gap-card-gap">
+        <div {...settle(i++)}>
+          <Properties record={onRecord(frame, ov.decidedAt)} brief={ov.brief} name={ov.name} analysis={ov.analysis} suggested={suggested || null} gatesTile={ov.measures.some((m) => m.key === "gates")} spend={ov.spend} rfpId={rfp_id} />
+        </div>
         <RecentActivity done={ov.done} rfpId={rfp_id} />
       </div>
     </PageFrame>

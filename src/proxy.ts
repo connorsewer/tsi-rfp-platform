@@ -5,7 +5,7 @@ import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
 import { CSP_REPORT_PATH, checkSiteGate, isAgentPath, isReviewPath, openWithoutSession } from "@/lib/shell/site-gate";
 import { cspHeaderName, cspMode, cspPolicy, newNonce, NONCE_HEADER } from "@/lib/shell/csp";
 import { askedPath, missingRecord } from "@/lib/shell/missing";
-import { clientAddress, counters, crossSiteRefusal, formRefusal, rateRefusal, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
+import { clientAddress, counters, crossSiteRefusal, formRefusal, isReviewUpload, rateRefusal, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
 
 /**
  * The top bar is rendered by the root layout, which cannot see a nested route's params.
@@ -60,7 +60,7 @@ async function next(request: NextRequest, pathname: string, address: string, rev
   const refusal =
     crossSiteRefusal(request.method, request.headers, isAgentPath(pathname) || review || pathname === CSP_REPORT_PATH, signedIn(request)) ??
     rateRefusal(request.method, address, review, Date.now(), pathname === CSP_REPORT_PATH) ??
-    sizeRefusal(request.method, pathname, request.headers, review) ?? (await formCheck(request));
+    sizeRefusal(request.method, pathname, request.headers, review) ?? (isReviewUpload(pathname) ? null : await formCheck(request));
   if (refusal) return refuse(refusal);
 
   const headers = new Headers(request.headers);

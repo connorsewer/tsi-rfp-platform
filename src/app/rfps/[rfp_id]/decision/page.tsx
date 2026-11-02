@@ -41,6 +41,7 @@ import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { monthDay } from "@/lib/format/date";
+import { packageDaysLeft } from "@/lib/decide/package-words";
 import { actorName } from "@/lib/shell/people";
 import { triageAttested } from "@/lib/ingest/stage-checks";
 import { submitTier } from "../plan/actions";
@@ -61,7 +62,7 @@ const EVENT_WORDS: Record<string, string> = {
   "predecision_work.authorized": "Pre-decision work authorized",
   "bid_decision.recorded": "Bid decision recorded",
   "support_tier.assigned": "Support tier assigned",
-  "support_tier.overridden": "Support tier assigned over the suggestion",
+  "support_tier.overridden": "Support tier assigned, different from the suggestion",
 };
 const TASK_WORDS: Record<string, string> = { "AI-TASK-006": "Decision package", "AI-TASK-007": "Tier recommendation" };
 
@@ -166,7 +167,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <Card id="package-h" title="Decision package" bodyClassName="px-4">
             <EmptyState icon={Scale}
               variant="panel"
-              title="No decision package yet. Generate it once extraction has run; passing on the bid doesn't need one."
+              title="No decision package yet. Generate it after Signet has read the RFP. You do not need one to pass on the bid."
               action={canWrite ? generate : <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage" act="generate the package" />}
             />
             {firstNoteLink && <div className="pb-4">{firstNoteLink}</div>}
@@ -203,7 +204,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const runEv = pkgRun ? `run:${pkgRun.id}` : undefined;
   const firstCite = (...groups: ReturnType<typeof factorLines>[]) => groups.flat().find((l) => l.cites.length)?.cites[0]?.ev ?? runEv;
 
-  const gateLines = [...factorLines("Candidate blocker", gate.blockers), ...factorLines("Condition", gate.conditions)];
+  const gateLines = [...factorLines("Possible blocker", gate.blockers), ...factorLines("Condition", gate.conditions)];
   const attrLines = [...factorLines("Factor", attr.positive_factors), ...factorLines("Concern", attr.concerns)];
   const feasLines = factorLines("Factor", feas.factors);
   const riskLines = factorLines("", risk.risks);
@@ -262,7 +263,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             <p className="text-title-sm font-semibold">{label(final.decision)}</p>
             <p className="text-meta text-muted-foreground">
               Recorded by {who(final.decision_owner_id)} · {eventTime(decidedAt(0))}
-              {final.override_flag && <> · over the suggestion of {lower(final.system_recommendation)}</>}
+              {final.override_flag && <> · Signet suggested: {lower(final.system_recommendation)}</>}
             </p>
             <p className="text-table text-pretty">{final.rationale}</p>
             {final.override_reason && final.override_reason !== final.rationale && <Quiet>Override reason: {final.override_reason}</Quiet>}
@@ -294,7 +295,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             {pkg.decision_due_at && (
               <p className={cn("flex items-center gap-1.5 text-table", overdue ? "font-semibold text-foreground" : "text-muted-foreground")}>
                 {overdue && <ClockAlert aria-hidden className="size-3.5 shrink-0" />}
-                {overdue ? "Was due" : "Decide by"} {eventTime(pkg.decision_due_at)}
+                {overdue ? "Late, was due" : "Decide by"} {eventTime(pkg.decision_due_at)}
               </p>
             )}
           </>
@@ -313,7 +314,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </h2>
           {!triageAttested(db, rfp_id) && (
             <Quiet>
-              A pursue waits on the Triage checks. Confirm them on <TextLink inline href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>; a no-pursue doesn&rsquo;t.
+              A pursue waits on the Triage checks. Confirm them on <TextLink inline href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>; a no-pursue does not.
             </Quiet>
           )}
           {canWrite ? (
@@ -356,7 +357,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <p className="text-table text-pretty">
             Suggested: <span className="font-semibold">{label(tierSuggested)}</span>
             <span className="text-muted-foreground">
-              {planDrafted ? ". The plan is drafted for it." : planRunning ? ". The plan is being drafted for it." : ". The plan isn't drafted yet."}
+              {planDrafted ? ". The plan is drafted for it." : planRunning ? ". The plan is being drafted for it." : ". The plan is not drafted yet."}
             </span>
           </p>
           {canWrite ? (
@@ -442,7 +443,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               )}
             </Section>
 
-            <Section n={3} id="s-gates" title="Candidate blockers and conditions" ev={firstCite(gateLines)}>
+            <Section n={3} id="s-gates" title="Possible blockers and conditions" ev={firstCite(gateLines)}>
               {gate.classification && (
                 <p className="flex flex-wrap items-center gap-2 text-table">
                   Across the gates: <GovernanceChip {...encode("gate_classification", gate.classification)} suggested />
@@ -454,7 +455,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                   )}
                 </p>
               )}
-              <Lines lines={gateLines} empty="No candidate blocker and no condition came back. A gate never closes an RFP on its own; a person reads it." />
+              <Lines lines={gateLines} empty="The check found no possible blocker and no condition. A gate never closes an RFP by itself. A person decides." />
             </Section>
 
             <Section n={4} id="s-fit" title="Fit and risk" ev={firstCite(attrLines, feasLines, riskLines)} aside={risk.level && <span className="text-meta text-muted-foreground">{label(risk.level)} risk</span>}>
@@ -462,18 +463,18 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-table font-semibold">
                   Attractiveness {reading(attr.level, "attractiveness")}
                 </h3>
-                <Lines lines={attrLines} empty="No factors came back. That isn't the same as no factors." />
+                <Lines lines={attrLines} empty="The check found no factors. This does not mean there are none." />
               </div>
               <div className="flex flex-col gap-1.5 border-t border-divider pt-2.5">
                 <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-table font-semibold">
                   Delivery feasibility {reading(feas.level, "delivery_feasibility")}
-                  {typeof feas.days_remaining === "number" && <span className="text-meta font-normal text-muted-foreground tabular-nums">{feas.days_remaining} days to the deadline</span>}
+                  {typeof feas.days_remaining === "number" && <span className="text-meta font-normal text-muted-foreground tabular-nums">{packageDaysLeft(feas.days_remaining, pkg.generated_at)}</span>}
                 </h3>
-                <Lines lines={feasLines} empty="No factors came back. That isn't the same as feasible." />
+                <Lines lines={feasLines} empty="The check found no factors. This does not mean the work is feasible." />
               </div>
               <div className="flex flex-col gap-1.5 border-t border-divider pt-2.5">
                 <h3 className="text-table font-semibold">Risk</h3>
-                <Lines lines={riskLines} empty="No factors came back. That isn't the same as no risk." />
+                <Lines lines={riskLines} empty="The check found no factors. This does not mean there is no risk." />
               </div>
               <ContractTermsList rfpId={rfp_id} terms={terms} />
             </Section>
@@ -504,7 +505,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                     <span className="text-muted-foreground">
                       {" "}
                       · {who(t.assigned_by)} · {eventTime(tierAt(i))}
-                      {t.override_flag && " · over the suggestion"}
+                      {t.override_flag && " · different from the suggestion"}
                     </span>
                   </p>
                   {t.override_flag && <Quiet>The suggestion was {lower(t.recommended_tier)}. {t.override_reason}</Quiet>}
@@ -566,7 +567,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                   <Plain items={pkg.missing_information} empty="Nothing was flagged as missing." />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <h3 className="text-meta font-semibold text-muted-foreground">Assumptions this rests on</h3>
+                  <h3 className="text-meta font-semibold text-muted-foreground">Assumptions behind this suggestion</h3>
                   <Plain items={pkg.material_assumptions} empty="No assumptions were declared." />
                 </div>
               </div>

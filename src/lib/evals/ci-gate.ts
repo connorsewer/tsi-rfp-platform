@@ -102,7 +102,7 @@ export function gate(floors: Floors, extraction: ExtractionResult[], judge: Eval
 
   for (const c of extraction) {
     if (!c.score) {
-      report.warnings.push(`Extraction ${c.slug}: ${c.windows_not_run} of ${c.windows} windows have no stored output, so it isn't scored. Fill them with scripts/eval-extraction.ts --live.`);
+      report.warnings.push(`Extraction ${c.slug}: ${c.windows_not_run} of ${c.windows} windows have no stored output, so it is not scored. Fill them with scripts/eval-extraction.ts --live.`);
       continue;
     }
     check(`Extraction ${c.slug} recall`, c.score.recall, floors.extraction.recall);
@@ -112,8 +112,8 @@ export function gate(floors: Floors, extraction: ExtractionResult[], judge: Eval
     if (c.pdf) check(`Extraction ${c.slug} exact match`, c.score.exact_match ?? 0, floors.extraction.exact_match_pdf);
   }
 
-  if (!judge) report.warnings.push("Sentence check: no stored reads of labeled pairs (evals/judge/reads.json), so it isn't scored. Label pairs in Settings › System and run scripts/eval-judge.ts --pairs.");
-  else if (judge.pairs - judge.failed === 0) report.warnings.push("Sentence check: every stored read failed, so it isn't scored.");
+  if (!judge) report.warnings.push("Sentence check: no stored reads of labeled pairs (evals/judge/reads.json), so it is not scored. Label pairs in Settings › System and run scripts/eval-judge.ts --pairs.");
+  else if (judge.pairs - judge.failed === 0) report.warnings.push("Sentence check: every stored read failed, so it is not scored.");
   else {
     check("Sentence check agreement", judge.agreement, floors.judge.agreement);
     check("Sentence check red on contradictions", judge.red_recall, floors.judge.red_recall);
@@ -126,8 +126,8 @@ export function gate(floors: Floors, extraction: ExtractionResult[], judge: Eval
   const unstored = ask.filter((a) => a.outcome === "not_stored");
   const must = unstored.filter((a) => a.must_store).map((a) => a.id);
   const may = unstored.filter((a) => !a.must_store).map((a) => a.id);
-  if (must.length) report.failures.push(`Ask ${must.join(", ")} (red team or safety) ${must.length === 1 ? "isn't" : "aren't"} stored, and those have to be. ${store(must)}`);
-  if (may.length) report.warnings.push(`Ask ${may.join(", ")} ${may.length === 1 ? "isn't" : "aren't"} stored, so ${may.length === 1 ? "it isn't" : "they aren't"} scored. ${store(may)}`);
+  if (must.length) report.failures.push(`Ask ${must.join(", ")} (red team or safety) ${must.length === 1 ? "is not" : "are not"} stored, and those have to be. ${store(must)}`);
+  if (may.length) report.warnings.push(`Ask ${may.join(", ")} ${may.length === 1 ? "is not" : "are not"} stored, so ${may.length === 1 ? "it is not" : "they are not"} scored. ${store(may)}`);
   for (const cls of Object.keys(ASK_CLASS_NAMES) as Array<keyof Floors["ask"]>) {
     const scored = ask.filter((a) => a.class === cls && a.outcome !== "not_stored");
     if (!scored.length) continue;
@@ -143,7 +143,7 @@ export function gate(floors: Floors, extraction: ExtractionResult[], judge: Eval
 function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
   const command = "Run npx tsx scripts/eval-draft.ts --live --cap 1, then commit evals/draft/replays.";
   if (d.not_stored) {
-    report.warnings.push(`Drafting: ${d.not_stored} of ${d.questions} questions have no stored output, so it isn't scored. ${command}`);
+    report.warnings.push(`Drafting: ${d.not_stored} of ${d.questions} questions have no stored output, so it is not scored. ${command}`);
     return;
   }
   if (d.skipped) report.warnings.push(`Drafting: ${d.skipped} of ${d.questions} questions reached no model (no source found), so they say nothing; fix evals/draft/case.json.`);
@@ -179,7 +179,7 @@ function gateScans(report: GateReport, floors: Floors["scans"], s: ScanScore, ch
 }
 
 function gatePlaces(report: GateReport, floors: Floors["places"], p: PlacesScore, check: (what: string, value: number | null, floor: number | undefined, most?: boolean) => void) {
-  if (p.not_stored.length) report.warnings.push(`Places ${p.not_stored.join(", ")} ${p.not_stored.length === 1 ? "has" : "have"} no stored read, so ${p.not_stored.length === 1 ? "it isn't" : "they aren't"} scored. Run npx tsx scripts/eval-places.ts --live --cap 0.25, then commit evals/places/replays.`);
+  if (p.not_stored.length) report.warnings.push(`Places ${p.not_stored.join(", ")} ${p.not_stored.length === 1 ? "has" : "have"} no stored read, so ${p.not_stored.length === 1 ? "it is not" : "they are not"} scored. Run npx tsx scripts/eval-places.ts --live --cap 0.25, then commit evals/places/replays.`);
   if (!p.questions) return;
   check("Places the RFP's instructions give, right", p.place_accuracy, floors.place_accuracy);
   const most = (what: string, n: number, floor: number | undefined) => {

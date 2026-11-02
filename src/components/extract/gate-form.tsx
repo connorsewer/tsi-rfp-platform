@@ -61,7 +61,7 @@ export function GateForm({
   const notesId = useId();
   const differs = differsFromSuggestion(suggested, disposition);
 
-  const missing = !disposition ? "Choose a disposition." : !notes.trim() ? (differs ? "Say why this differs from the suggestion." : "Say what settled it.") : null;
+  const missing = !disposition ? "Choose a decision." : !notes.trim() ? (differs ? "Say why this differs from the suggestion." : "Say how it was decided.") : null;
 
   const submit = () => {
     if (missing || pending) return;
@@ -93,10 +93,10 @@ export function GateForm({
   const formRef = useRef<HTMLFormElement>(null);
   useKeys(
     [
-      { keys: "mod+enter", label: "Record the gate disposition", enabled: keys, run: () => formRef.current?.requestSubmit() },
+      { keys: "mod+enter", label: "Record the gate decision", enabled: keys, run: () => formRef.current?.requestSubmit() },
       ...GATE_FINAL_DISPOSITION.map((d, i) => ({
         keys: String(i + 1),
-        label: i === 0 ? `Pick a disposition (1 to ${GATE_FINAL_DISPOSITION.length})` : undefined,
+        label: i === 0 ? `Choose a decision (1 to ${GATE_FINAL_DISPOSITION.length})` : undefined,
         enabled: keys,
         run: () => setDisposition(d),
       })),
@@ -115,11 +115,11 @@ export function GateForm({
     >
       {current !== "unresolved" && (
         <p className="text-table text-muted-foreground">
-          Recorded now: <span className="font-semibold text-foreground">{encode("gate_disposition", current).label.toLowerCase()}</span>. A new disposition goes on the record beside it.
+          Recorded now: <span className="font-semibold text-foreground">{encode("gate_disposition", current).label.toLowerCase()}</span>. A new decision goes on the record beside it.
         </p>
       )}
       <fieldset>
-        <legend className="mb-1.5 text-table">Disposition</legend>
+        <legend className="mb-1.5 text-table">Decision</legend>
         <div className="grid grid-cols-2 gap-1.5 @xl:grid-cols-3">
           {GATE_FINAL_DISPOSITION.map((d) => {
             const e = encode("gate_disposition", d);
@@ -143,7 +143,7 @@ export function GateForm({
         <label htmlFor={notesId} className="text-table">
           {differs ? "Why this differs from the suggestion" : "Rationale"}
         </label>
-        <Textarea id={notesId} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-16" placeholder="What settled it: a document, a person, a policy" />
+        <Textarea id={notesId} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-16" placeholder="How it was decided: a document, a person, a policy" />
       </div>
       {error && (
         <FormError>
@@ -152,7 +152,7 @@ export function GateForm({
       )}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <SubmitButton missing={missing} pending={pending} keys={keys ? "⌘↵" : null}>
-          Record gate disposition
+          Record gate decision
         </SubmitButton>
         <RecordsAs actorName={actorName} className="text-meta" />
       </div>

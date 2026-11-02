@@ -59,7 +59,7 @@ function useEvidence(ev: string | null) {
         setState({ ev, gen, data, error: null });
       })
       .catch((e: unknown) => {
-        if ((e as Error).name !== "AbortError") setState({ ev, gen, data: null, error: "The evidence didn't load." });
+        if ((e as Error).name !== "AbortError") setState({ ev, gen, data: null, error: "The evidence did not load." });
       });
     return () => ctrl.abort();
   }, [ev, gen, attempt]);
@@ -210,7 +210,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           {data.fact.note && <p className="text-table text-muted-foreground">{data.fact.note}</p>}
           {data.supersedes && (
             <p className="text-table">
-              Replaces the registry row, which says <TextLink inline href={`?ev=fact:${data.supersedes.fact_id}`} scroll={false}>{data.supersedes.value_text}</TextLink>. The number check reads this value until sign-off settles it.
+              Replaces the registry row, which says <TextLink inline href={`?ev=fact:${data.supersedes.fact_id}`} scroll={false}>{data.supersedes.value_text}</TextLink>. The number check reads this value until sign-off decides it.
             </p>
           )}
           {data.superseded_by && (
@@ -227,16 +227,12 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
       const meta = Object.entries(data.event.metadata ?? {}).filter(([, v]) => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0));
       return (
         <div className="flex flex-col gap-3 p-4">
-          <Tag>Event {data.event.sequence}</Tag>
-          <Tip plain text={data.event.event_type}><p className="text-body font-semibold">
-            {data.label}
-          </p></Tip>
+          <p className="text-body font-semibold">{data.label}</p>
           <Facts
             rows={[
               ["Actor", data.event.actor_type === "user" ? data.actor : <span key="a" className="font-mono text-meta">{data.actor}</span>],
               ["When", new Date(data.event.event_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: zone })],
               ...(data.event.previous_state || data.event.new_state ? ([["State", `${data.event.previous_state ? label(data.event.previous_state) : "None"} → ${label(data.event.new_state)}`]] as Array<[string, React.ReactNode]>) : []),
-              ["Type", <span key="t" className="font-mono text-meta">{data.event.event_type}</span>],
             ]}
           />
           {data.event.reason && <p className="text-table text-pretty whitespace-pre-wrap">{data.event.reason}</p>}

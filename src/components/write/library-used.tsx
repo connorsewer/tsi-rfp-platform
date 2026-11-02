@@ -1,9 +1,10 @@
 "use client";
 
 import { Optional } from "@/components/tsi/form-field";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { groupedNumber } from "@/lib/format/count";
 import { monthDay } from "@/lib/format/date";
-import { Copy, RotateCcw, Search } from "lucide-react";
+import { Copy, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useRef, useState, useTransition } from "react";
@@ -46,7 +47,7 @@ function defaultNote(items: LibraryUsedRow[]): string {
   if (!labels.length) return "";
   const shown = labels.length > 6 ? [...labels.slice(0, 5), `${labels.length - 5} more`] : labels;
   const list = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`;
-  return `Cited in ${list} of this RFP. Confirm it's still accurate, or edit it.`;
+  return `Cited in ${list} of this RFP. Confirm it is still accurate, or edit it.`;
 }
 
 function CopyLink({ path }: { path: string }) {
@@ -59,7 +60,7 @@ function CopyLink({ path }: { path: string }) {
         void navigator.clipboard
           .writeText(`${window.location.origin}${path}`)
           .then(() => toast("Link copied."))
-          .catch(() => toast.error("The browser blocked the copy."));
+          .catch(() => toast.error("The browser did not let Signet copy the text."));
       }}
     >
       <Copy aria-hidden />
@@ -128,7 +129,7 @@ function SendSheet({
       }
       toast(r.message);
       setSentTitles(new Map(titles));
-      if (r.failed?.length) setError(`These didn't send: ${r.failed.map((f) => titles.get(f.content_item_id) ?? f.content_item_id).join("; ")}.`);
+      if (r.failed?.length) setError(`These did not send: ${r.failed.map((f) => titles.get(f.content_item_id) ?? f.content_item_id).join("; ")}.`);
       setLinks(r.links ?? []);
       setPackets(r.packets ?? null);
       onSent();
@@ -151,12 +152,12 @@ function SendSheet({
       <SheetContent side="right">
         <SheetHeader>
           <SheetTitle>Send for review</SheetTitle>
-          <SheetDescription>Each reviewer gets a link to the entry, and you send it. Trust doesn&rsquo;t change until a person approves it in the library.</SheetDescription>
+          <SheetDescription>Each reviewer gets a link to the entry, and you send it. Trust does not change until a person approves it in the library.</SheetDescription>
         </SheetHeader>
         {links ? (
           <>
             <div className="flex flex-col gap-2 px-4 text-table">
-              <p>Copy each link and send it yourself. They&rsquo;re shown once.</p>
+              <p>Copy each link and send it yourself. They are shown once.</p>
               <ul className="flex flex-col gap-1.5">
                 {packets?.map((l) => (
                   <li key={l.path} className="flex items-center gap-2">
@@ -179,7 +180,7 @@ function SendSheet({
                         void navigator.clipboard
                           .writeText(`${window.location.origin}${l.path}`)
                           .then(() => toast("Link copied."))
-                          .catch(() => toast.error("The browser blocked the copy."));
+                          .catch(() => toast.error("The browser did not let Signet copy the text."));
                       }}
                     >
                       <Copy aria-hidden />
@@ -254,7 +255,7 @@ function SendSheet({
               </label>
               <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
                 What should they check?
-                <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it's still accurate and who owns it." />
+                <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it is still accurate and who owns it." />
               </label>
               <RecordsAs actorName="Nikki Parker" className={HELP} note={<>. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</>} />
               {error && (
@@ -365,7 +366,7 @@ export function LibraryUsedView({
           openItem(cursor);
         },
       },
-      { keys: "x", label: "Pick the selected entry", run: () => void (cursor && toggle(cursor)) },
+      { keys: "x", label: "Choose the selected entry", run: () => void (cursor && toggle(cursor)) },
       { keys: "shift+x", label: "Pick every entry that needs review", run: () => selectAll() },
       { keys: "s", label: "Send the picked entries for review", enabled: chosen.length > 0, run: () => setSheet(true) },
       { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
@@ -406,17 +407,7 @@ export function LibraryUsedView({
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Trust" value={p.trust} options={trusts} onChange={(v) => void setP({ trust: v })} labelFor={trustWord} />
           {topics.length > 0 && <FacetMenu name="Topic" value={p.topic} options={topics} onChange={(v) => void setP({ topic: v })} />}
-          <label className="relative">
-            <span className="sr-only">Find an entry</span>
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <input
-              ref={findRef}
-              value={p.q ?? ""}
-              onChange={(e) => void setP({ q: e.target.value || null })}
-              placeholder="Find…"
-              className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
-            />
-          </label>
+          <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find an entry" />
           <div className="ml-auto flex items-center gap-2">
             {!allApproved && (
               <>
@@ -510,7 +501,7 @@ export function LibraryUsedView({
                       </span>
                     )}
                     {r.losses_only && (
-                      <Tip plain text={"Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework."}><span className="mt-0.5 block text-meta text-attention">
+                      <Tip plain text={"Used by approved answers on lost bids, and never on a win or marked for reuse. Consider rewriting it."}><span className="mt-0.5 block text-meta text-attention">
                         In {r.losses_only} lost bids, no wins
                       </span></Tip>
                     )}
@@ -532,7 +523,7 @@ export function LibraryUsedView({
                     </span>
                   )}
                   {r.losses_only && (
-                    <Tip plain text={"Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework."}><span className="mt-0.5 block text-meta text-attention">
+                    <Tip plain text={"Used by approved answers on lost bids, and never on a win or marked for reuse. Consider rewriting it."}><span className="mt-0.5 block text-meta text-attention">
                       In {r.losses_only} lost bids, no wins
                     </span></Tip>
                   )}
@@ -545,7 +536,7 @@ export function LibraryUsedView({
                 <TableCell top className="max-w-0">
                   <span className="flex flex-wrap gap-x-2 tabular-nums">
                     {r.cited_by.map((c) => (
-                      <TextLink inline key={c.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${c.requirement_id}`}>
+                      <TextLink key={c.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${c.requirement_id}`}>
                         {c.label}
                       </TextLink>
                     ))}

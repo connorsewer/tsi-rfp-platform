@@ -27,6 +27,9 @@ const MAX_FIELDS = 50;
 const MUST_READ = new Set(["id", FUTURE_FIELD]);
 /** D-138. What the sync reads from each RFP's linked deal, under the column names it keeps them as. */
 const DEAL_FIELDS = [
+  // D-301: the deal's owner is the deal owner. The RFP's own Deal Owner field is a multi-user
+  // lookup, which the CRM leaves out of a record list, so it never reached the sync.
+  ["Owner", "Deal Owner"],
   ["Stage", "Deal Stage"],
   ["Closed_Reason_Detail", "Deal Closed Reason"],
   ["Reason_for_Passing_on_Deal", "Deal Pass Reason"],
@@ -69,14 +72,14 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
 
   async function signIn(): Promise<Token> {
     const k = keys();
-    if (!k.id || !k.secret || !k.refresh) throw new CrmError("The CRM connection isn't set up: CRM_CLIENT_ID, CRM_CLIENT_SECRET and CRM_REFRESH_TOKEN are needed in Railway.");
+    if (!k.id || !k.secret || !k.refresh) throw new CrmError("The CRM connection is not set up: CRM_CLIENT_ID, CRM_CLIENT_SECRET and CRM_REFRESH_TOKEN are needed in Railway.");
     const accounts = (env.CRM_ACCOUNTS_URL?.trim() || "https://accounts.zoho.com").replace(/\/+$/, "");
     const body = new URLSearchParams({ grant_type: "refresh_token", client_id: k.id, client_secret: k.secret, refresh_token: k.refresh });
     let res: Response;
     try {
       res = await doFetch(`${accounts}/oauth/v2/token`, { method: "POST", body, headers: { "content-type": "application/x-www-form-urlencoded" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     } catch {
-      throw new CrmError("Couldn't reach the CRM's sign-in service.");
+      throw new CrmError("Could not reach the CRM's sign-in service.");
     }
     const json = (await res.json().catch(() => ({}))) as { access_token?: string; api_domain?: string; expires_in?: number; error?: string };
     if (!res.ok || !json.access_token) {
@@ -109,7 +112,7 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch {
-      throw new CrmError("Couldn't reach the CRM.");
+      throw new CrmError("Could not reach the CRM.");
     }
     if (res.status === 204) return null;
     const json = (await res.json().catch(() => null)) as (T & { code?: string }) | null;
@@ -123,7 +126,7 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
     if (!res.ok && !perRecord) {
       const code = json?.code ?? `HTTP ${res.status}`;
       if (code === "OAUTH_SCOPE_MISMATCH") throw new CrmError("The CRM token is missing a permission this needs (OAUTH_SCOPE_MISMATCH). Generate a new refresh token with the scopes in docs/DEPLOY.md (CRM_REFRESH_TOKEN) and replace it in Railway.");
-      if (code === "NO_PERMISSION") throw new CrmError("The CRM user this connection acts as isn't allowed to do this (NO_PERMISSION).");
+      if (code === "NO_PERMISSION") throw new CrmError("The CRM user this connection acts as is not allowed to do this (NO_PERMISSION).");
       throw new CrmError(`The CRM answered with an error (${code}).`);
     }
     return json;
@@ -187,7 +190,11 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
         batch.forEach((u, j) => {
           const a = json?.data?.[j];
           const ok = a?.code === "SUCCESS";
-          answers.push(ok ? { id: u.id, ok } : { id: u.id, ok, message: a ? `${a.code ?? "error"}${a.details?.api_name ? ` on ${a.details.api_name}` : ""}` : "no answer" });
+          answers.push(
+            ok
+              ? { id: u.id, ok }
+              : { id: u.id, ok, message: a ? `${a.code ?? "error"}${a.details?.api_name ? ` on ${a.details.api_name}` : ""}` : "no answer", code: a?.code, field: a?.details?.api_name },
+          );
         });
       }
       return answers;
@@ -234,9 +241,14 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
       if (a?.code === "SUCCESS" && a.details?.id) return { ok: true as const, id: String(a.details.id) };
       return { ok: false as const, message: a ? `${a.code ?? "error"}${a.details?.api_name ? ` on ${a.details.api_name}` : ""}` : "no answer" };
     },
+    async rfpRecordGone(record_id) {
+      // A record the CRM doesn't hold answers 204 with no body (`call` gives null); any error throws.
+      const json = await get<{ data?: Array<{ id?: unknown }> }>(`/${RFP_MODULE}/${encodeURIComponent(record_id)}`);
+      return json === null;
+    },
     async readRfps() {
       const f = await rfpFields();
-      if (!f.some((x) => x.api_name === "id")) throw new CrmError("The CRM's RFP module didn't list its Record Id field.");
+      if (!f.some((x) => x.api_name === "id")) throw new CrmError("The CRM's RFP module did not list its Record Id field.");
       const list = f.map((x) => x.api_name).join(",");
       const records: Array<Record<string, unknown>> = [];
       let page_token: string | undefined;

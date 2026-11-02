@@ -76,7 +76,7 @@ describe("plainDetail", () => {
     expect(plainDetail('"HITRUST certified" may not be asserted (D3, Budish (Compliance)). Leave it out.')).toBe('"HITRUST certified" may not be asserted (set by Budish, Compliance). Leave it out.');
     expect(
       plainDetail('"4,900 employees" is not what the registry says for Company headcount: registry says 10,000+ (D1 overlay, pending sign-off). It supersedes the registry row, which says 4,900.'),
-    ).toBe('"4,900 employees" is not what the facts registry says for Company headcount: the facts registry says 10,000+ (a newer figure, waiting for sign-off). It replaces the registry’s older figure, 4,900.');
+    ).toBe('"4,900 employees" is not what the facts registry says for Company headcount: the facts registry says 10,000+ (pending sign-off). It replaces the registry’s older figure, 4,900.');
     expect(plainDetail('"25 years" matches Years in business: registry says 25 (registry).')).toBe('"25 years" matches Years in business: the facts registry says 25.');
   });
 
@@ -124,16 +124,16 @@ describe("flagLine", () => {
       flagLine({ kind: "number_check", verdict: "red", detail: '"4,900 employees" is not what the registry says for Company headcount: registry says 10,000+ (D1 overlay, pending sign-off). It supersedes the registry row, which says 4,900.' }),
     ).toEqual({
       chip: encodeFlag({ kind: "number_check", verdict: "red" }),
-      text: 'The answer says "4,900 employees". Company headcount in the facts registry is 10,000+ (a newer figure, waiting for sign-off). It replaces the older 4,900.',
+      text: 'The answer says "4,900 employees". Company headcount in the facts registry is 10,000+ (pending sign-off). The old figure was 4,900.',
     });
     expect(flagLine({ kind: "number_check", verdict: "red", detail: '"20 years" is not what the registry says for Years in business: registry says 25 (registry).' }).text).toBe('The answer says "20 years". Years in business in the facts registry is 25.');
     expect(flagLine({ kind: "number_check", verdict: "amber", detail: '"99.99%" is not in the registry yet: someone has to verify this number.' }).text).toBe('"99.99%" needs someone at TSI to check it.');
   });
 
-  it("says a blocked claim can't go in an answer and who set that", () => {
+  it("says a blocked claim cannot go in an answer and who set that", () => {
     expect(flagLine({ kind: "d3_certification", verdict: "blocked", detail: '"HITRUST certified" may not be asserted (D3, Budish (Compliance)). TSI doesn\'t hold HITRUST. Leave it out.' })).toEqual({
       chip: encodeFlag({ kind: "d3_certification", verdict: "blocked" }),
-      text: '"HITRUST certified" can\u2019t go in an answer (set by Budish, Compliance). TSI doesn\'t hold HITRUST. Leave it out.',
+      text: '"HITRUST certified" cannot go in an answer (set by Budish, Compliance). TSI doesn\'t hold HITRUST. Leave it out.',
     });
   });
 });
@@ -154,6 +154,7 @@ const VERDICT_RENDERERS: Record<string, string> = {
   "components/extract/pdf-page.tsx": "passages whose kind the two reads differ on (D-196)",
   "components/write/answer-body.tsx": "claim marks in an answer",
   "components/review-link/marked-answer.tsx": "claim marks in the answer an expert checks",
+  "components/review-link/checked-statements.tsx": "an expert's Yes, No or Change on each statement (D-338)",
   "components/write/answer-acts.tsx": "the contradicted claims an approval overrides",
   "components/write/facts-registry.tsx": "number-check verdicts",
   "components/write/library-used.tsx": "a cited entry changed since it was cited",

@@ -39,14 +39,14 @@ No new table. A pure function `openActs(db, actorId)` in `src/lib/today/acts.ts`
 | `assign_owner` | `rfp_opportunities.opportunity_owner_id` is null on an active RFP | Assign a deal owner and lead | first `project_milestones.planned_at`, else none | `components/work/owner-form.tsx` (`assignOwner` in `src/app/work/actions.ts`; the file stays when `/work` becomes a redirect) |
 | `confirm_fields` | `extracted_fields.status` in (missing, ambiguous, conflicting) for the RFP | Confirm N missing fields | next milestone | Batch of `components/extract/confirm-form.tsx` rows plus "Mark not stated" |
 | `decide_gates` | `requirement_gates.final_disposition = 'unresolved'` | Decide N candidate gates | milestone whose title mentions gates, else none | Link to Package › Requirements (Gates filter); Wave 2 inline |
-| `record_decision` | latest `triage_decision_packages` exists, no `bid_decisions` row | Record the pursue decision | `decision_due_at` | Link to Decide; Wave 2 inline `HumanActForm` |
+| `record_decision` | latest `triage_decision_packages` exists, no `bid_decisions` row; a writer sees it only on an RFP they own, lead or write (Connor 10-21) | Record the pursue decision | `decision_due_at` | Link to Decide; Wave 2 inline `HumanActForm` |
 | `assign_tier` | bid decision pursue or conditional, no `support_tier_assignments` | Confirm tier and plan | none | Inline `ConfirmTierPlanForm` once the plan is drafted (AI plan 3.5) |
 | `approve_plan` | `lifecycle_state = 'tier_assigned'` and `project_milestones` exist (`approvePlan` in `src/lib/decide/plan.ts` runs only from tier_assigned) | Confirm tier and plan | first milestone | Inline `ConfirmTierPlanForm` |
 | `review_answers` | `response_items` latest version in (drafted, needs_domain_review, owner_review) | Review N answers (split: "N with no flags", "N flagged") | first drafting milestone | Link to Write with `?filter=review` |
 | `recheck_override` | latest approved version has overridden blocked or red flags (`response_item.approved` event with `overridden_flags`) | Recheck N.NN, approved over flags | "Before export" | Link to Write `?q=` |
 | `approve_dispatch` | `sme_questions.status = 'pending_dispatch_approval'` | Approve SME question to <name> | `due_at` | Link to Write › SME questions |
 | `attest_package` | `package_completeness_state` not `complete_attested` | Attest the package | none | `components/package/attest-form.tsx` |
-| `classify_intake` | `intake_events.state = 'received'` | Classify N intake items | oldest `received_datetime` + 2 days | Link to `/intake` |
+| `classify_intake` | `intake_events.state = 'received'`; not on a writer's Today, who gets an item once it is routed to them (Connor 10-21) | Classify N intake items | oldest `received_datetime` + 2 days | Link to `/intake` |
 | `routed_intake` | `review_outcome = 'routed'` (D-175, D-176). For the person it was routed to, until they answer: "Decide an intake item routed to you". For whoever routed it: "Send <first> the link" (no link yet), Waiting "<person>: <subject>" (link out), "No answer from <first>" (link past its due), "<first> says pass" (answer back) | link `due_at` (2 days) or `reviewed_at` + 2 days | The intake decision form, for that one item, with the route status and "New link and note" |
 | `crm_create` | an RFP converted from Intake with no CRM record, the CRM connected, no "same RFP?" open (D-180); for whoever converted it and its lead | Add this RFP to the CRM | converted + 1 day | Link to the RFP's "Not in the CRM yet" line (`#crm-add`) |
 | `authorize_submission` | lifecycle in (final_qa, submission_ready), no active `submission_authorizations` | Authorize submission | `submission_deadline` | Link to Submit › Checklist |
@@ -55,7 +55,7 @@ No new table. A pure function `openActs(db, actorId)` in `src/lib/today/acts.ts`
 | `library_review` (a view, X-2) | A `library_views` row assigned to the person by someone else, given or changed in the last 14 days (D-264) | Work your list “name” | Weekly | Link to `/content` with the view's filters |
 | `waiting_sme` | `sme_questions.status` in (awaiting_response, overdue) | <Name>: <subject> | `due_at` | Read-only; shows "nothing was sent" |
 
-**Order.** Groups: Due today, This week, Anytime (no due date), Waiting on others. Inside a group: due ascending, then the vault's priority order (deadline risk, overdue decision with active work, package blocker, critical gate, authorization or receipt, milestone delay, content, informational). No hidden score; the rule is printed in the `?` dialog.
+**Order.** Groups: Late, Due today, This week, Anytime (no due date), Waiting on others. Inside a group: due ascending, then the vault's priority order (deadline risk, late decision with active work, package blocker, critical gate, authorization or receipt, milestone delay, content, informational). No hidden score; the rule is printed in the `?` dialog.
 
 ## Elements
 

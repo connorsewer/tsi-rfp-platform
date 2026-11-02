@@ -8,7 +8,7 @@
 const OPERATOR = "the platform operator's control, which no Ask turn or agent key may run (G-08)";
 
 const ADMIN = "an account, key or setting a super admin changes by hand on its own page, never an AI act (G-07a, G-11b)";
-const DELETE = "deleting is a super admin typing its name, and nothing that can't be taken back is an AI act (D-145, D-181)";
+const DELETE = "deleting is a super admin typing its name, and nothing that cannot be taken back is an AI act (D-145, D-181)";
 const TOUR = "the tour is a person's own walk through the app";
 const OUTSIDE_REVIEWER = "the outside reviewer's page: its token is a credential, and Ask never reads the page";
 const LABEL = "each label must be the person's own read (D-116), and Ask never reads the page";
@@ -29,7 +29,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/content/actions.ts uploadLibraryCopy": FILE("library_upload_copy"),
   "app/content/bulk-actions.ts replacePreview": PREVIEW,
   "app/content/search/actions.ts composeLibraryAnswer": "composes an answer from the entries the person picked on the page; Ask answers from the library itself with library_search",
-  "app/feedback/actions.ts answerFeedbackAction": "an answer on a feedback note is the sender's own words or the team's, can't be taken back, and says where the note stands; Ask never answers or settles one on anyone's behalf (D-239)",
+  "app/feedback/actions.ts answerFeedbackAction": "an answer on a feedback note is the sender's own words or the team's, cannot be taken back, and says where the note stands; Ask never answers or settles one on anyone's behalf (D-239)",
   "app/intake/actions.ts addRoutePerson": "adds the someone new an intake item's routing names, the step before the routing it serves; Ask adds a person with person_add, on a card",
   "app/intake/actions.ts importEmailFiles": FILE("intake_import_emails"),
   "app/onboarding-actions.ts answerHowAction": TOUR,
@@ -45,6 +45,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/onboarding-actions.ts welcomeShownAction": TOUR,
   "app/onboarding-actions.ts welcomedAction": TOUR,
   "app/policy/actions.ts approvePolicyAction": "approving the policy is a super admin's word, and AI never approves",
+  "app/content/facts/actions.ts addFactAction": "adding a fact to the registry is a super admin's word on TSI's record, never an AI act (D-303)",
   "app/policy/actions.ts changePolicyAction": ADMIN,
   "app/policy/actions.ts resetPolicyAction": ADMIN,
   "app/policy/actions.ts retentionPreviewAction": PREVIEW,
@@ -54,6 +55,8 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/r/[token]/actions.ts replyOnLinkAction": OUTSIDE_REVIEWER,
   "app/r/[token]/actions.ts saveDocumentAnswerAction": OUTSIDE_REVIEWER,
   "app/r/[token]/actions.ts finishDocumentAction": OUTSIDE_REVIEWER,
+  "app/r/[token]/actions.ts sendFileAction": OUTSIDE_REVIEWER,
+  "app/r/[token]/actions.ts sendGateFilesAction": OUTSIDE_REVIEWER,
   "app/rfps/[rfp_id]/crm-actions.ts crmAccountContactsAction": READ,
   "app/rfps/[rfp_id]/crm-actions.ts previewCrmCreateAction": PREVIEW,
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts checkAsksAction": "no Ask way by design: a charged read whose answer is the panel beside the letter and summary boxes, where the person reads it and decides; Ask has no view of the saved words to show it on, and a person presses it there (D-269)",
@@ -64,6 +67,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/rfps/[rfp_id]/exhibits/actions.ts uploadExhibits": FILE("exhibit_add_from_ask_file"),
   "app/rfps/[rfp_id]/exhibits/actions.ts uploadExhibitVersion": FILE("exhibit_new_version_from_ask_file"),
   "app/rfps/[rfp_id]/package/actions.ts addFiles": FILE("package_add_files"),
+  "app/rfps/[rfp_id]/review/actions.ts removeExpertFileAction": "no Ask way by design: a file placed by mistake is taken out on the page, beside the list of files and Signet's reading of them, by the writer who sees it; an answer already recorded with it keeps it (D-337b2)",
   "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy": FILE("rfp_upload_edited_copy"),
   "app/settings/actions.ts loadDemoPackages": "loads the demo's sample packages, a setup step done by hand",
   "app/settings/agents/actions.ts createKeyAction": OPERATOR,

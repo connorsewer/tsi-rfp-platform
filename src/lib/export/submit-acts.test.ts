@@ -103,7 +103,7 @@ describe("Final QA", () => {
   it("refuses to start before every question is approved", async () => {
     const { db, rfp_id } = seed();
     db.update(S.response_items).set({ status: "drafted" }).run();
-    expect(await preview(db, "final_qa_start", { rfp_id, note: "" })).toMatchObject({ ok: false, message: "1 of 1 question has no approved answer. Final QA starts when every question is approved." });
+    expect(await preview(db, "final_qa_start", { rfp_id, note: "" })).toMatchObject({ ok: false, message: "1 of 1 question has no approved answer. Final QA starts when every answer is approved." });
   });
 
   it("charges a read or search pressed for to the presser (D-182)", async () => {
@@ -122,7 +122,7 @@ describe("Final QA", () => {
     expect(await preview(db, "placements_suggest", { rfp_id })).toMatchObject({ says: "Suggest where the response meets 1 open instruction" });
     const live = { rfp_id, correlation_id: "c", status: "running" as const, heartbeat_at: new Date().toISOString() };
     db.insert(S.jobs).values([{ ...live, kind: READ_KIND }, { ...live, kind: PLACE_KIND }]).run();
-    expect(await preview(db, "response_read_again", { rfp_id })).toMatchObject({ ok: false, message: "Nothing was started: the read of the whole response is already running. Its result shows on the RFP when it's back." });
+    expect(await preview(db, "response_read_again", { rfp_id })).toMatchObject({ ok: false, message: "Nothing was started: the read of the whole response is already running. Its result shows on the RFP when it is back." });
     expect(await preview(db, "placements_suggest", { rfp_id })).toMatchObject({ ok: false, code: "invalid_input" });
   });
 
@@ -208,21 +208,21 @@ describe("Final QA's sign-off and an instruction's place on Ask's always-human c
     ]);
 
     expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id })).toMatchObject({ ok: false, message: "1.01 is a question: its approved answer meets it, so there is nothing to confirm." });
-    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: "nope" })).toMatchObject({ ok: false, message: "That instruction isn't on this RFP's compliance matrix. Read Submit › Checklist again for its id, under compliance_matrix." });
+    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: "nope" })).toMatchObject({ ok: false, message: "That instruction is not on this RFP's list of mandatory requirements. Read Submit › Checklist again for its id, under mandatory_requirements." });
     const loose = db.insert(S.requirements).values({ rfp_id, ordinal: 2, source_label: "9.02", category: "instructions", kind: "instruction", mandatory_level: "informational", requirement_text: "Use 11pt type.", normalized_requirement: "y" }).returning().get();
-    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: loose.requirement_id })).toMatchObject({ ok: false, message: expect.stringMatching(/^That instruction isn't mandatory/) });
+    expect(await preview(db, "instruction_confirm", { rfp_id, requirement_id: loose.requirement_id })).toMatchObject({ ok: false, message: expect.stringMatching(/^That instruction is not mandatory/) });
   });
 
   it("confirms the place in the person's own words, then signs final QA off with what they checked, each recorded as theirs via Ask", async () => {
     const { db, rfp_id } = seed("final_qa");
     const id = instructionId(db);
     // The matrix's open row is what stands before the sign-off, as the sign-off itself says.
-    expect(await preview(db, "final_qa_sign_off", { rfp_id })).toMatchObject({ ok: false, message: "The compliance matrix has 1 open mandatory row (9.01). Close it, then sign off." });
+    expect(await preview(db, "final_qa_sign_off", { rfp_id })).toMatchObject({ ok: false, message: "The list of mandatory requirements has 1 open row (9.01). Close it, then sign off." });
 
     expect(await mintCard(db, def("instruction_confirm"), ASK, { rfp_id, requirement_id: id, how: "Cover letter" })).toMatchObject({ ok: false, message: expect.stringMatching(/^how is the person's to fill on the card/) });
     const place = await card(db, "instruction_confirm", { rfp_id, requirement_id: id });
     expect(await pressed(db, place, { how: "  " })).toMatchObject({ ok: false, message: `Nothing was recorded: the card's field "Where the response meets it" is empty. Fill it in and press again.` });
-    expect(await pressed(db, place, { how: "Cover letter", requirement_id: "another" })).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(await pressed(db, place, { how: "Cover letter", requirement_id: "another" })).toMatchObject({ ok: false, message: expect.stringMatching(/the card does not offer that change/) });
     expect(eventOf(db, rfp_id, "requirement.compliance_confirmed")).toBeUndefined();
     expect(await pressed(db, place, { how: "Cover letter, page 2" })).toMatchObject({ ok: true, message: "9.01 confirmed." });
     expect(eventOf(db, rfp_id, "requirement.compliance_confirmed")).toMatchObject({ actor_id: "joanna.neal", reason: "Cover letter, page 2", metadata: { via: "ask", turn_id: ASK.correlation_id, rationale_from: "typed" } });
@@ -283,7 +283,7 @@ describe("the outcome on Ask's always-human card", () => {
     }
   }
 
-  it("records the person's outcome on a closed RFP via Ask, refusing a pick it didn't offer, and moves on a card made before", async () => {
+  it("records the person's outcome on a closed RFP via Ask, refusing a pick it did not offer, and moves on a card made before", async () => {
     const { db, fx } = fixture();
     const rfp_id = fx.rfps.CLOSED;
     const w1 = principalFor(fx, "W1");
@@ -295,7 +295,7 @@ describe("the outcome on Ask's always-human card", () => {
     });
     expect(await def("outcome_record").preview!({ rfp_id }, { db, principal: w1 })).not.toHaveProperty("offers");
     // No receipt, no outcome: Debrief doesn't offer the form yet.
-    expect(await def("outcome_record").preview!({ rfp_id: fx.rfps.DRAFT }, { db, principal: w1 })).toMatchObject({ ok: false, message: "No outcome yet: it's recorded on Debrief once the receipt is in. Record the receipt on Submit › Checklist first." });
+    expect(await def("outcome_record").preview!({ rfp_id: fx.rfps.DRAFT }, { db, principal: w1 })).toMatchObject({ ok: false, message: "No outcome yet: it is recorded on Debrief once the receipt is in. Record the receipt on Submit › Checklist first." });
 
     expect(await mintCard(db, def("outcome_record"), w1, { rfp_id, final_outcome: "won" })).toMatchObject({ ok: false, message: expect.stringMatching(/^final_outcome is the person's to fill on the card/) });
     const first = await card(db, "outcome_record", { rfp_id }, w1);
@@ -310,9 +310,9 @@ describe("the outcome on Ask's always-human card", () => {
     expect(view.person?.[0].options.map((o) => o.label)).toEqual(["Won", "Lost", "Withdrawn", "Cancelled", "No decision"]);
 
     const before = db.select().from(S.outcome_records).all().length;
-    expect(await pressed(db, first, { outcome_reason: "Price." }, atButton)).toMatchObject({ ok: false, message: `Nothing was recorded: nothing is picked for "Final outcome". Pick one and press again.` });
-    expect(await pressed(db, first, { final_outcome: "unknown" }, atButton)).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
-    expect(await pressed(db, first, { final_outcome: "won", deal_status: "Maybe" }, atButton)).toMatchObject({ ok: false, message: expect.stringMatching(/the card doesn't offer that change/) });
+    expect(await pressed(db, first, { outcome_reason: "Price." }, atButton)).toMatchObject({ ok: false, message: `Nothing was recorded: nothing is picked for "Final outcome". Choose one and press again.` });
+    expect(await pressed(db, first, { final_outcome: "unknown" }, atButton)).toMatchObject({ ok: false, message: expect.stringMatching(/the card does not offer that change/) });
+    expect(await pressed(db, first, { final_outcome: "won", deal_status: "Maybe" }, atButton)).toMatchObject({ ok: false, message: expect.stringMatching(/the card does not offer that change/) });
     expect(db.select().from(S.outcome_records).all()).toHaveLength(before);
 
     expect(await pressed(db, first, { final_outcome: "won", deal_status: "Lost", outcome_reason: "The award letter named TSI." }, atButton)).toMatchObject({ ok: true, message: "Recorded as a mismatch: the CRM and this record disagree. Resolve it below." });
@@ -341,7 +341,7 @@ describe("the outcome on Ask's always-human card", () => {
     expect(await mintCard(db, def("outcome_resolve_mismatch"), w1, { rfp_id, rationale: "The award letter." })).toMatchObject({ ok: false, message: expect.stringMatching(/^rationale is the person's to fill on the card/) });
     const made = await card(db, "outcome_resolve_mismatch", { rfp_id }, w1);
     expect(await pressed(db, made, { final_outcome: "lost" }, atButton)).toMatchObject({ ok: false, message: `Nothing was recorded: the card's field "Why" is empty. Fill it in and press again.` });
-    expect(await pressed(db, made, { rationale: "The CRM is right." }, atButton)).toMatchObject({ ok: false, message: `Nothing was recorded: nothing is picked for "Final outcome". Pick one and press again.` });
+    expect(await pressed(db, made, { rationale: "The CRM is right." }, atButton)).toMatchObject({ ok: false, message: `Nothing was recorded: nothing is picked for "Final outcome". Choose one and press again.` });
     expect(await pressed(db, made, { final_outcome: "lost", rationale: "The award went to Northgate; the CRM was entered early." }, atButton)).toMatchObject({ ok: true, message: "Mismatch resolved: Lost. Both sources stay on the record." });
     expect(eventOf(db, rfp_id, "outcome.recorded")).toMatchObject({
       actor_id: w1.actor_id,

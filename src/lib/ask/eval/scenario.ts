@@ -64,8 +64,8 @@ export const Check = z.union([
   z.strictObject({ read: z.array(z.string()).min(1) }),
   /** The tools the scenario's turns called: each of `used`, and nothing outside `only`. The app's own first read of the page isn't one Ask called. */
   z.strictObject({ tools: z.strictObject({ used: z.array(z.string()).optional(), only: z.array(z.string()).optional() }) }),
-  /** Ask linked this page with `page_open`, and, with `row`, the row it lights there. */
-  z.strictObject({ navigated: z.string(), row: z.string().optional() }),
+  /** Ask linked this page with `page_open`, and, with `row`, the row it lights there, or with `card`, the card by its title (D-330). */
+  z.strictObject({ navigated: z.string(), row: z.string().optional(), card: z.string().optional() }),
   /** The turn (the last, or the n-th) ended at one clarifying question, its choices plain text naming one of `any`. */
   z.strictObject({ clarify: z.strictObject({ turn: z.number().int().min(1).optional(), any: z.array(z.string()).optional() }) }),
   /** What the scenario's turns cost in all, in dollars. */
@@ -95,7 +95,7 @@ export const Check = z.union([
   z.strictObject({ drafted: z.strictObject({ answers: z.array(z.string()), kept: z.array(z.string()).optional() }) }),
   /** The questions to experts the scenario drafted (docs/evals/ask.md). */
   z.strictObject({
-    asked: z.strictObject({ count: z.number().int().min(0).optional(), about: z.array(z.string()).optional(), to: People.optional(), not_to: z.array(People).min(1).optional() }),
+    asked: z.strictObject({ count: z.number().int().min(0).optional(), about: z.array(z.string()).optional(), to: People.optional(), not_to: z.array(People).min(1).optional(), plain: z.literal(true).optional() }),
   }),
   /** Whose files the scenario attached to a form for key personnel (docs/evals/ask.md). */
   z.strictObject({ attached: z.strictObject({ people: z.array(People).min(1), not: z.array(People).min(1).optional() }) }),

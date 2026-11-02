@@ -1,7 +1,7 @@
 import { AutoRefresh } from "@/components/extract/auto-refresh";
 import { ActSettle } from "@/components/today/act-settle";
 import { AfterAct } from "@/components/tsi/human-act";
-import { monthDayTime, weekdayMonthDay } from "@/lib/format/date";
+import { monthDayTime, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
 import Link from "next/link";
@@ -71,12 +71,20 @@ import { ACT_REQUEST_HINT, openRequestViews } from "@/lib/agent/requests";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
 import { OutsideWords } from "@/components/tsi/outside-words";
 import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
-import { shownMe, myActs } from "@/lib/shell/me";
-import { signInOn } from "@/lib/shell/actor";
-import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts";
+import { shownMe, myActs, myViewer } from "@/lib/shell/me";
+import { expertReminders, reminderText, remindersFor } from "@/lib/review/reminders";
+import { senderName } from "@/lib/review/reminder-actions";
+import { dueWords as dueWordsAt } from "@/lib/review/due-choice";
+import { hasOpenPage } from "@/lib/review/expert-page";
+import { ExpertRemind } from "@/components/today/expert-remind";
+import { copyExpertReminder } from "./remind-actions";
+import { newExpertPageAction } from "@/app/settings/people/actions";
+import { signInOn, TEAM_QUEUE } from "@/lib/shell/actor";
+import { asViewer, doneToday, nextDueDate, type Act, type DoneAct, type Viewer } from "@/lib/today/acts";
 import { TODAY_VIEWS, facetKey, todayQueue } from "@/lib/today/queue";
 import { answersInReview, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
-import { daysLeft } from "@/lib/time/zone";
+import { deadlineState } from "@/lib/rfp/deadline-state";
+import { LateMark } from "@/components/tsi/deadline-chip";
 import { shownZone } from "@/lib/time/request-zone";
 import { firstName } from "@/lib/text/first-name";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -84,13 +92,6 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 export const metadata = { title: "Today · Signet" };
 export const dynamic = "force-dynamic";
 
-function countdown(iso: string, now: Date, timezone: string | null): string | null {
-  const days = daysLeft(iso, now, timezone);
-  if (days === null) return null;
-  if (days < 0) return `${Math.abs(days)} ${days === -1 ? "day" : "days"} overdue`;
-  if (days === 0) return "today";
-  return `${days} ${days === 1 ? "day" : "days"}`;
-}
 
 function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now: Date }) {
   // The same stage the RFPs list and the stage bar name, from the lifecycle state.
@@ -98,7 +99,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
   const stage = stageKey ? STAGES.find((s) => s.key === stageKey) : null;
   const rfp = frame?.rfp;
   const tsiAt = rfp ? tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource) : null;
-  const due = rfp?.submission_deadline ? countdown(rfp.submission_deadline, now, rfp.submission_timezone) : null;
+  const due = rfp?.submission_deadline ? deadlineState(rfp.submission_deadline, rfp.submission_timezone, now) : null;
   return (
     <>
       <WorkbenchHead
@@ -115,7 +116,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
               <span className="tabular-nums">
                 Submission <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource)}</span>
                 {tsiAt && ` (${tsiAt})`}
-                {due && ` · ${due}`}
+                {due && (due.kind === "late" ? <> · <LateMark size="sm" words={due.words} className="align-[-0.2em]" /></> : ` · ${due.words}`)}
               </span>
             )}
             {stage && (
@@ -147,7 +148,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
 /** Acts that send a writer to write: the pane shows the RFP's brief beside them. */
 const WRITING_ACTS = new Set<Act["kind"]>(["draft_assigned", "section_returned"]);
 
-function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }: { act: Act; now: Date; actor: string; actorId: string; nextHref: string; canAddPeople?: boolean }) {
+function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople = false, viewer, acts }: { act: Act; now: Date; actor: string; actorId: string; personId: string; nextHref: string; canAddPeople?: boolean; viewer: string | Viewer; acts: Act[] }) {
   const db = getDb();
   const frame = act.rfpId ? rfpFrame(db, act.rfpId) : null;
   const head = <DetailHead act={act} frame={frame} now={now} />;
@@ -248,7 +249,7 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
         <DetailScroll>
           {head}
           {card && (
-            <div className="mt-4 px-4">
+            <div className="mt-4">
               <StageChecks rfpId={act.rfpId} {...card} confirm={confirmChecks} setMethod={setMethodAction} />
             </div>
           )}
@@ -328,7 +329,7 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
             {head}
             <p className="mt-4 text-table text-muted-foreground">
               {request.kind === "approve_answers"
-                ? "Each answer is approved as you, with the usual checks. One that can't be approved is named back to the agent."
+                ? "Each answer is approved as you, with the usual checks. One that cannot be approved is named back to the agent."
                 : request.act?.pressable
                   ? ACT_REQUEST_HINT
                   : (
@@ -349,6 +350,25 @@ function ActDetail({ act, now, actor, actorId, nextHref, canAddPeople = false }:
           </ActBar>
         </>
       );
+    }
+  }
+  if (act.formKind === "remind_expert") {
+    // D-304: this person's reminders; the "more" row holds the ones past the first few.
+    const v = asViewer(viewer);
+    const mine = v.ids.includes(TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, v.ids, now);
+    const shownIds = new Set(acts.filter((a) => a.kind === "remind_expert" && a.id !== "remind_expert:more").map((a) => a.id));
+    const picked = act.id === "remind_expert:more" ? mine.filter((r) => !shownIds.has(`remind_expert:${r.person_id}`)) : mine.filter((r) => `remind_expert:${r.person_id}` === act.id);
+    const sender = senderName(db, { actor_id: actorId, person_id: personId });
+    if (picked.length) {
+      const items = picked.map((r) => ({
+        person_id: r.person_id,
+        name: r.name,
+        text: reminderText(db, r, sender, now),
+        asks: r.asks.map((a) => ({ rfp_name: a.rfp_name, what: a.what, due: dueWordsAt(a.due_at), overdue: a.overdue })),
+        copied: r.copied_at ? `You copied the reminder on ${weekdayMonthDay(r.copied_at)} at ${timeOfDay(r.copied_at)}.` : null,
+        linkOpens: hasOpenPage(db, r.person_id, now),
+      }));
+      return <ExpertRemind items={items} head={head} actor={actor} copy={copyExpertReminder} make={newExpertPageAction} />;
     }
   }
   if (act.formKind === "readonly" || (act.formKind === "stage_form" && act.waitingOn)) {
@@ -449,15 +469,15 @@ function NothingOpen({ view, needs, first }: { view: TodayView; needs: number; f
   // The needs view with rows beside it is missing a selection: one sentence, and the first row as its act.
   if (view === "needs" && needs > 0 && first)
     return (
-      <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10">
-        <p className="text-table text-muted-foreground">Pick an act to read it.</p>
+      <div className="flex flex-1 flex-col items-start justify-center gap-2 px-(--gutter) py-10">
+        <p className="text-table text-muted-foreground">Choose an act to read it.</p>
         <TextLink href={first} scroll={false} replace className="text-table">
           Open the first act
         </TextLink>
       </div>
     );
   return (
-    <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10">
+    <div className="flex flex-1 flex-col items-start justify-center gap-2 px-(--gutter) py-10">
       <p className="text-table text-muted-foreground">{view === "done" ? "Acts you record today collect here." : needs > 0 ? "Nothing open." : "Nothing waits on you."}</p>
       {needs > 0 ? (
         <TextLink href={todayHref("needs")} className="text-table">
@@ -473,9 +493,9 @@ function NothingOpen({ view, needs, first }: { view: TodayView; needs: number; f
 }
 
 function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
-  const text = view === "needs" ? "Nothing needs you right now." : view === "waiting" ? "Nothing is waiting on anyone else." : "You haven't recorded anything today.";
+  const text = view === "needs" ? "Nothing needs you right now." : view === "waiting" ? "Nothing is waiting on anyone else." : "You have not recorded anything today.";
   return (
-    <div className="px-4 py-8 text-table">
+    <div className="px-(--gutter) py-8 text-table">
       <p className="text-foreground">{text}</p>
       {/* DESIGN.md Empty states: every view's empty line ends in the one act. */}
       {(
@@ -491,8 +511,8 @@ function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
 }
 
 const ROLE_LINE: Record<Me["role"], string> = {
-  super_admin: "You run the workspace: the team, the rules the AI works to, and every RFP from intake to debrief. What needs you lands here, in the order it's due.",
-  writer: "You'll draft, review and approve answers. What needs you lands here on Today, in the order it's due, and you act on it right here.",
+  super_admin: "You run the workspace: the team, the rules the AI works to, and every RFP from intake to debrief. Your work is listed here, soonest due first.",
+  writer: "You will draft, review and approve answers. Your work is listed here on Today, soonest due first. You can do each task on this page.",
   viewer: "You can see every RFP, the library and how bids are going. Nothing you open here can be changed by accident.",
 };
 
@@ -635,9 +655,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
             {list.length === 0 ? (
               <Empty view={view} nextDue={nextDueDate(db, now)} />
             ) : view === "done" ? (
-              <DoneQueue done={done} selectedId={selected?.id ?? null} />
+              <DoneQueue done={done} selectedId={selected?.id ?? null} picked={picked} />
             ) : (
-              <ActQueue acts={list as Act[]} view={view} selectedId={selected?.id ?? null} facet={facet} />
+              <ActQueue acts={list as Act[]} view={view} selectedId={selected?.id ?? null} facet={facet} picked={picked} />
             )}
             {view !== "done" && <OrderRule />}
           </div>
@@ -664,7 +684,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         <ActSettle key={selectedAct.id}>
           {/* D-100: a record here moves on at once and waits for Undo; each form names what it recorded. */}
           <AfterAct href={nextHref} actId={selectedAct.id} object={selectedAct.rfpName ?? (selectedAct.objectLabel.split(" · ")[0] || undefined)}>
-            <ActDetail act={selectedAct} now={now} actor={actor} actorId={signed.actorId} nextHref={nextHref} canAddPeople={await seesSuperAdminEdits()} />
+            <ActDetail act={selectedAct} now={now} actor={actor} actorId={signed.actorId} personId={signed.personId} nextHref={nextHref} canAddPeople={await seesSuperAdminEdits()} viewer={await myViewer()} acts={await myActs()} />
           </AfterAct>
         </ActSettle>
       ) : selectedDone ? (

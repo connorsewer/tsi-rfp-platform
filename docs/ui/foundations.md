@@ -13,6 +13,7 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 | Token | Light | Dark |
 |---|---|---|
 | page-gutter | `1rem` |  |
+| gutter | `1rem` |  |
 | gray-0 | `oklch(1 0 0)` | `oklch(0.175 0.014 257)` |
 | gray-25 | `oklch(0.988 0.002 257)` | `oklch(0.16 0.012 257)` |
 | gray-50 | `oklch(0.975 0.003 257)` | `oklch(0.235 0.014 257)` |
@@ -98,7 +99,7 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 | accent-foreground | `var(--text)` |  |
 | destructive | `var(--gov-contradicts)` |  |
 | border | `oklch(0.905 0.007 257)` | `var(--gray-200)` |
-| input | `var(--border-strong)` | `var(--gray-400)` |
+| input | `oklch(0.62 0.015 257)` | `oklch(0.54 0.016 257)` |
 | ring | `var(--focus)` |  |
 | radius | `12px` |  |
 | chart-1 | `var(--ink)` | `var(--data-1)` |
@@ -146,26 +147,26 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 |---|---|
 | text-label-xs | `12px` |
 | text-label-xs--line-height | `16px` |
-| text-meta | `13px` |
-| text-meta--line-height | `18px` |
-| text-control | `13px` |
-| text-control--line-height | `18px` |
-| text-table | `14px` |
-| text-table--line-height | `20px` |
-| text-body | `14px` |
-| text-body--line-height | `20px` |
+| text-meta | `var(--phone-meta, 13px)` |
+| text-meta--line-height | `var(--phone-meta-lh, 18px)` |
+| text-control | `var(--phone-control, 13px)` |
+| text-control--line-height | `var(--phone-control-lh, 18px)` |
+| text-table | `var(--phone-content, 14px)` |
+| text-table--line-height | `var(--phone-content-lh, 20px)` |
+| text-body | `var(--phone-content, 14px)` |
+| text-body--line-height | `var(--phone-content-lh, 20px)` |
 | text-reading | `15px` |
 | text-reading--line-height | `24px` |
-| text-title-sm | `16px` |
-| text-title-sm--line-height | `22px` |
+| text-title-sm | `var(--phone-section, 16px)` |
+| text-title-sm--line-height | `var(--phone-section-lh, 22px)` |
 | text-title | `18px` |
 | text-title--line-height | `24px` |
 | text-title--letter-spacing | `-0.005em` |
 | text-rfp-title | `22px` |
 | text-rfp-title--line-height | `28px` |
 | text-rfp-title--letter-spacing | `-0.01em` |
-| text-page-title | `28px` |
-| text-page-title--line-height | `34px` |
+| text-page-title | `var(--phone-page, 28px)` |
+| text-page-title--line-height | `var(--phone-page-lh, 34px)` |
 | text-page-title--letter-spacing | `-0.02em` |
 | text-figure | `28px` |
 | text-figure--line-height | `32px` |
@@ -173,6 +174,30 @@ A blank dark cell means dark keeps the light value (or the value its `var()` poi
 | text-figure-lg | `30px` |
 | text-figure-lg--line-height | `36px` |
 | text-figure-lg--letter-spacing | `-0.015em` |
+| text-lead | `24px` |
+| text-lead--line-height | `30px` |
+| text-lead--letter-spacing | `-0.015em` |
+| text-lead-sm | `21px` |
+| text-lead-sm--line-height | `27px` |
+| text-lead-sm--letter-spacing | `-0.012em` |
+| text-figure-sm | `22px` |
+| text-figure-sm--line-height | `28px` |
+| text-figure-sm--letter-spacing | `-0.01em` |
+
+### Type on a phone (under 40rem)
+
+| Token | Value |
+|---|---|
+| phone-content | `15px` |
+| phone-content-lh | `22px` |
+| phone-control | `14px` |
+| phone-control-lh | `20px` |
+| phone-meta | `14px` |
+| phone-meta-lh | `20px` |
+| phone-section | `17px` |
+| phone-section-lh | `24px` |
+| phone-page | `26px` |
+| phone-page-lh | `32px` |
 
 ### Radius
 

@@ -19,9 +19,9 @@ const MAX_BYTES = 10 * 1024 * 1024;
 
 async function read(formData: FormData) {
   const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) throw new Error("Pick the .xlsx export of the CRM's RFP module.");
+  if (!(file instanceof File) || file.size === 0) throw new Error("Choose the .xlsx export of the CRM's RFP module.");
   if (file.size > MAX_BYTES) throw new Error("That file is over 10 MB; a CRM RFP export is far smaller.");
-  if (!/\.xlsx$/i.test(file.name)) throw new Error("That isn't an .xlsx file. Export the RFP module from the CRM as Excel.");
+  if (!/\.xlsx$/i.test(file.name)) throw new Error("That is not an .xlsx file. Export the RFP module from the CRM as Excel.");
   return readZohoExport(Buffer.from(await file.arrayBuffer()));
 }
 
@@ -87,6 +87,9 @@ export async function previewCrmSync(): Promise<{ ok: true; preview: CrmImportPr
 
 /** D-136. Only from the preview's Sync button. Reads the CRM again and writes it in one go. Defined once in `lib/crm/crm-actions.ts`. */
 export const runCrmSync = serverAction("crm_sync", () => ({}));
+
+/** D-346. From a sync preview row skipped because its RFP was deleted here. Defined once in `lib/crm/crm-actions.ts`. */
+export const releaseCrmRecord = serverAction("crm_record_release", (crm_record_id: string) => ({ crm_record_id }));
 
 /** D-139. What writing back would do: reads the CRM now and compares. Writes nothing. */
 export async function previewCrmWrite(): Promise<{ ok: true; plan: CrmWritePlan } | { ok: false; message: string }> {

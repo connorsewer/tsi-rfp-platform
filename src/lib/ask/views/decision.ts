@@ -62,7 +62,7 @@ export const decisionPageView = defineView({
         run: pkg.ai_run_id,
         executive_summary: outside("buyer_file", pkg.executive_summary),
         scores: pkg.dimension_scores,
-        gates: { classification: gate.classification ?? null, blockers: lines(factorLines("Candidate blocker", gate.blockers)), conditions: lines(factorLines("Condition", gate.conditions)) },
+        gates: { classification: gate.classification ?? null, blockers: lines(factorLines("Possible blocker", gate.blockers)), conditions: lines(factorLines("Condition", gate.conditions)) },
         attractiveness: { level: attr.level ?? null, factors: lines(factorLines("Factor", attr.positive_factors)), concerns: lines(factorLines("Concern", attr.concerns)) },
         feasibility: { level: feas.level ?? null, factors: lines(factorLines("Factor", feas.factors)) },
         risk: { level: risk.level ?? null, risks: lines(factorLines("Risk", risk.risks)) },

@@ -11,7 +11,7 @@ This describes the app as it should be under rule 6 across pages. Where the cros
 | Fact or act | Owner | Everywhere else |
 |---|---|---|
 | RFP name, tier, line of business, deadline with countdown, owner, decision word, "The RFP" | RFP header (values only; the tier act and the SLA are Decision's) | Never restated as a card or tile. A section repeats one only to add who, when or what changed. The header holds no counts. |
-| Stage progress and the one "Waiting on you" line | Stage bar | Overview may show the move as a card (rule 3). No other page repeats it. |
+| Stage progress; the one Your move chip (D-289) | Stage bar; the header's name row | Overview may show the move as a card (rule 3). No other page repeats it. |
 | The recorded decision (Pursue or Pass) | Triage › Decision | Overview shows it once as its one figure. The header shows the word. |
 | The system's read on a decision, a trust state or a claim | The page that owns the act it informs | Always labelled as the system's and as a suggestion. |
 | Library review progress (to review, in review, unreviewed, stale, approved; the top-100's "x of y reviewed") | One shared count, `libraryReviewProgress()` (`src/lib/library/review-progress.ts`), drawn by Library › To review | Today's top-100 row, the To review tab and Entries' count line render the same count in the same words ("76 to review", [GLOSSARY](../../GLOSSARY.md)). "Waiting" is not a library count word. The rail's Library badge counts Library › From RFPs (D-171), not review progress. |
@@ -19,14 +19,16 @@ This describes the app as it should be under rule 6 across pages. Where the cros
 | Drafted count | Stage bar | Other Draft pages say what is left ("82 not drafted"), never "x of y" again. |
 | AI runs and spend | Activity | Overview's tile and System's spend line call the same count. |
 | Support tier | Decision (the act), RFP header (the value) | Plan's "Confirm tier and plan" step, only until the plan is confirmed. |
-| Overdue mark | Today's rule (DESIGN rule 3) | One component everywhere: the filled chip for the person's own work, the 600 word otherwise. |
+| Late mark (D-332) | `LateMark` and `lateWords` (`src/components/tsi/deadline-chip.tsx`, `src/lib/rfp/deadline-state.ts`) | One word, "Late", with the time ("Late 7 days", "Late 1 day", "Late today"), as the filled ink chip with a clock; blue when it is the person's own. Never "Overdue", "past due" or "deadline was". The rail says only "Late" (its tooltip and screen reader say the days). Where every row of a card is late, its count line says so once ("5 tasks, all late") and the rows carry no mark. "At risk" is health, said only in the Stage cell. |
+| Due soon / late window (D-332) | `dueWithin` (`src/lib/rfp/deadline-state.ts`) | RFPs' "Due in 3 days" and Insights' "Due in 30 days" read it. Late is never due soon. |
+| Whether an expert question still counts (D-332) | `asksLive` (`src/lib/rfp/deadline-state.ts`) | Today's rule (D-304) everywhere: once the RFP's deadline has gone by, or it is sent or closed, an open question is neither waiting nor late. RFPs' "Awaiting an expert", Overview, Review, Draft and Ask read it. Review still lists the question and says once, over the list, that the deadline has passed. |
 | The always-human form (rationale, "Records as", the primary button) | The owning page for each act, one layout | Today and the Library embed the owner's form. |
 
 ## Journey A: the day
 
 Nikki and the writers. The job is to see what needs me and clear it without losing the thread.
 
-1. **[Today](charters.md#today--today)** owns the person's queue (Needs me, Waiting, Done today), its order and the "Overdue" chip. Each row opens the act's home page or embeds that page's form for the intake, pursue and trust decisions. It never keeps a copy of the decision.
+1. **[Today](charters.md#today--today)** owns the person's queue (Needs me, Waiting, Done today), its order and the late mark (D-332). Each row opens the act's home page or embeds that page's form for the intake, pursue and trust decisions. It never keeps a copy of the decision.
 2. **The act's home page** (Intake item, Decision, Library › To review, Plan, Review) owns the act and its evidence. Today only points in.
 3. **Rail "Your RFPs"** is links only.
 4. **Rail footer** owns "Hide guidance" and density. Settings does not repeat them.
@@ -46,7 +48,7 @@ A notice arrives and someone decides whether it is an RFP.
 Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activity either side of the stages.
 
 1. **Header (every page)** shows name, tier, line of business, deadline, owner and decision word as values. No counts, no acts.
-2. **Stage bar (every page)** owns stage progress and the one "Waiting on you" line. The viewed stage and the current stage are shown differently.
+2. **Stage bar (every page)** owns stage progress and the working line; the one Your move chip sits in the header's name row (D-289). The viewed stage and the current stage are shown differently.
 3. **[Overview](charters.md#overview--rfpsrfp_idoverview)** owns the brief (buyer and submit-by), the recorded-decision figure, Where it stands (the KPIs), How far along (the one run chart) and a five-line activity digest. It carries one line for the analysis ("gates decided · risk · Open Decision") with a link to Decision. It takes no act of its own: its Your move card renders the stage bar's move with the owning page's button, and that is the only act on the page. It does not hold the tier (the header's), the system's read (Decision's) or the person's queue (Today's; Overview links to it).
 4. **Triage › Files and checks** owns the buyer's files, "Read the RFP again" (only here) and the triage attestation.
 5. **Triage › Requirements** owns the requirements, their kind, the gates, gate dispositions and "Add question".
@@ -57,13 +59,14 @@ Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activit
 10. **Draft › Document** owns the read-through of the whole response as the buyer will see it. It links to Overview for the brief.
 11. **Draft › Library used** owns per-RFP citation trust (the same trust words as the Library) and sending cited entries for review.
 12. **Draft › Facts registry** is Library › Facts' table with the "Used in this RFP" preset: it shows the facts this RFP's answers use and the conflicts among them. Library › Facts owns the facts.
-13. **Draft › Proposal** owns the cover, letter, contact and executive-summary fields. It says what is still missing as a count with a jump link, not as a second list.
+13. **Draft › Proposal** owns the cover, letter, contact and executive-summary fields. It says what is still missing as a count with a jump link, not as a second list. Its side card says whether the file carries a compliance matrix and links to it.
+    - **[Draft › Compliance matrix](charters.md#compliance-matrix--rfpsrfp_iddraftingmatrix) (D-298, D-332)** owns the compliance matrix carried in the response and the switch that includes it (`matrix_switch`). It has a tab only while the RFP has one, or while the page is open. Requirements and Proposal link to it; Submit › Checklist holds its one blocking row ("Every row of the compliance matrix says where it's answered and what Comply says").
 14. **Draft › Proposed changes** owns every change still waiting on this RFP's answers (from drafting notes, the consistency pass or a Word copy). It has no tab of its own: counts on Answers, Overview and Ask link to it, and when nothing waits it shows one line under the Answers tab (whether it redirects instead is open question 7).
 15. **Review › To approve** owns answer approval.
 16. **Review › Expert questions** owns expert questions, recording the expert's answer and, in its Reviewer packets view (`?view=packets`), the packets sent. The expert's own page is the packet at `/r/[token]`.
 17. **Plan & assign › Buyer Q&A** (D-251, moved from Review) owns the questions to ask the buyer and the questions deadline.
 18. **Review › Final QA** owns the last whole-response read and its sign-off.
-19. **Submit › Checklist** owns readiness, the authorization act, the receipt and the compliance matrix.
+19. **Submit › Checklist** owns readiness, the authorization act, the receipt and the mandatory-requirements list (x of y met, its Excel file). "Compliance matrix" names only Draft's D-298 table (D-332). While the deadline is behind an open RFP it also leads with "Did this go out?", the same form Today holds, since Overview, the stage bar and RFPs send that move here (cohesion pick D1, 10-26).
 20. **Submit › Export** (Submit's tabs run Export, Exhibits, Checklist) owns the buyer's Word and Excel files, the working copy and the CRM file. The branded proposal's file is here too (D-251); Draft › Proposal says "Continue to Export". The header Export menu is a shortcut that opens the same list. Changes read back from a returned Word copy are reviewed on `export/changes/[import_id]`.
 21. **Submit › Exhibits** (D-251) owns TSI's own attachments and forms, each tied to a requirement. The Requirements filter, Plan's card and the Submit checklist point to it.
 22. **Debrief** owns the outcome and the debrief marks. If no receipt is on the record it points to the Submit checklist.

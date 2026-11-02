@@ -44,7 +44,7 @@ export function KickoffQuestionsEditor({
   const formRef = useRef<HTMLFormElement>(null);
 
   const dirty = JSON.stringify(draft.map((d) => [d.id, d.text.trim()])) !== JSON.stringify(questions.map((q) => [q.id, q.text]));
-  useUnsavedGuard(dirty, "Your changes to the kick-off questions aren't saved.");
+  useUnsavedGuard(dirty, "Your changes to the kick-off questions are not saved.");
   useKeys([{ keys: "escape", label: "Cancel the change", run: close }], { within: formRef, group: "Kick-off questions" });
 
   const missing = draft.some((d) => d.text.trim()) ? null : "Keep at least one question.";

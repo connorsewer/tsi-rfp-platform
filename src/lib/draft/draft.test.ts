@@ -117,7 +117,7 @@ function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: Gene
         support_class: "direct_source" as const,
       }));
       const output = script.decline
-        ? { status: "cannot_complete_safely", failure: { reason_code: "insufficient_sources", summary: "The sources don't say how long records are kept." }, result: null }
+        ? { status: "cannot_complete_safely", failure: { reason_code: "insufficient_sources", summary: "The sources do not say how long records are kept." }, result: null }
         : {
         status: "ok",
         failure: null,
@@ -237,6 +237,10 @@ describe("yes/no answers carry their support", () => {
   it("tells the drafter", () => {
     expect(formatConstraints({ response_type: "yes_no", character_limit: null, page_limit: null, answer_slot: null } as never)).toContain("A bare Yes or No is not an answer.");
     expect(formatConstraints({ response_type: "narrative", character_limit: null, page_limit: 2, answer_slot: null } as never)).toContain("Hard limit 2 pages, about 900 words.");
+    // D-333: the drafter supports the box a person marked, and never marks one.
+    const boxes = { response_type: "checkbox", requirement_text: "Less than the MSA? All \u2610 None \u2610 Some \u2610", character_limit: null, page_limit: null, answer_slot: null };
+    expect(formatConstraints({ ...boxes, options_chosen: ["None"] } as never)).toContain("TSI marks the box for None;");
+    expect(formatConstraints({ ...boxes, options_chosen: null } as never)).toContain("The question's boxes are All, None, Some. A writer marks the box: never name the option TSI chooses.");
   });
 });
 
@@ -349,7 +353,7 @@ describe("expert replies as sources (gaps item 1)", () => {
     expect(ref.source_object_id).toBe(sme_question_id);
     const flag = trustFlags(db, row).find((f) => f.source_id === reply_id)!;
     expect(flag.verdict).toBe("amber");
-    expect(flag.detail).toMatch(/isn't in the library yet/);
+    expect(flag.detail).toMatch(/is not in the library yet/);
     const ev = loadEvidence(db, { kind: "item", id: reply_id, context: row.response_item_id });
     expect(ev).toMatchObject({ kind: "item", item: { origin: "sme_reply", title: "Expert reply, 2026-09-20" }, answer: { rank: 1 } });
 
@@ -443,7 +447,7 @@ describe("checkCitations", () => {
     const flaky = {
       ...ok,
       judge: async (...args: Parameters<typeof ok.judge>) => {
-        if ("claim" in args[0] && n++ === 0) throw new Error("Jev timed out");
+        if ("claim" in args[0] && n++ === 0) throw new Error("The fact checker timed out");
         return ok.judge(...args);
       },
     };
@@ -489,7 +493,7 @@ describe("checkCitations", () => {
     expect(row.required_domain_reviews).toContain("information_security");
   });
 
-  it("adds the subject area Jev picks to the reviews, once, and only at or above the line", async () => {
+  it("adds the subject area the fact checker picks to the reviews, once, and only at or above the line", async () => {
     const { db, rfp_id, requirement_id } = seed();
     const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
     const id = drafted.response_item!.response_item_id;
@@ -556,7 +560,7 @@ describe("checkCitations", () => {
     expect(result.source_support).toBe(0);
   });
 
-  it("names a source Jev reads as out of date and sends the draft to its content owner", async () => {
+  it("names a source the fact checker reads as out of date and sends the draft to its content owner", async () => {
     const { db, rfp_id, requirement_id } = seed();
     const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
     const result = await checkCitations(db, stubGateway({ stale: 0.99 }), drafted.response_item!.response_item_id, "c1");
@@ -633,7 +637,7 @@ describe("draftAll", () => {
     const { db, rfp_id } = seedQueue();
     const first = await draftAll(db, stubGateway({ decline: true }), rfp_id, "c1");
     expect(first.drafted).toBe(0);
-    expect(first.skipped[0].reason).toBe("The sources don't say how long records are kept.");
+    expect(first.skipped[0].reason).toBe("The sources do not say how long records are kept.");
     const declines = draftDeclines(db, rfp_id);
     expect(declines.size).toBe(4);
     expect(requirementsNeedingDraft(db, rfp_id)).toHaveLength(0);
@@ -769,7 +773,7 @@ describe("revise with a note (D-115)", () => {
     expect(draftDeclines(db, rfp_id).size).toBe(0);
   });
 
-  it("an expert reply and a buyer answer recorded after the version ask for a change; older ones don't", async () => {
+  it("an expert reply and a buyer answer recorded after the version ask for a change; older ones do not", async () => {
     const { db, rfp_id, requirement_id } = seed();
     const v1 = (await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" })).response_item!;
     const before = new Date(Date.parse(v1.created_at) - 60_000).toISOString();

@@ -1,3 +1,4 @@
+import { asksLive } from "./deadline-state";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import {
@@ -37,7 +38,7 @@ import { closedHow, labelInSentence } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { daysLeft, dayInZone, teamZone } from "@/lib/time/zone";
-import { compareActs, openActs, type Act, type ActGroup } from "@/lib/today/acts";
+import { compareActs, isMyMove, openActs, type Act, type ActGroup } from "@/lib/today/acts";
 import { peopleNames } from "@/lib/people/roster";
 import { keyDates } from "@/lib/rfp/key-dates";
 
@@ -259,13 +260,15 @@ export interface RfpOverview {
   noticed: Finding[];
   next: { items: NextItem[]; more: number; waiting: string | null };
   done: DoneItem[];
+  /** When the bid decision was recorded, by its event (the record's own time can be the import's). */
+  decidedAt: string | null;
 }
 
 export interface OverviewOptions {
   /** The frame the page already read (`rfpFrameForPage`), so it isn't read twice. */
   frame?: RfpFrame;
   /** The viewer's own open acts: the ones Next up marks as theirs. */
-  yours?: ReadonlyArray<Pick<Act, "id" | "rfpId" | "group">>;
+  yours?: ReadonlyArray<Pick<Act, "id" | "rfpId" | "group" | "mine">>;
   now?: Date;
 }
 
@@ -311,6 +314,7 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
     noticed: closed ? [] : noticed(db, frame, now),
     next: closed ? { items: [], more: 0, waiting: null } : nextUp(db, frame, opts.yours ?? [], now, roster),
     done: done(events, root, who),
+    decidedAt: [...events].reverse().find((e) => e.event_type === "bid_decision.recorded" || e.event_type === "bid_decision.revised")?.event_at ?? frame.decision?.decided_at ?? null,
   };
 }
 
@@ -478,9 +482,10 @@ function measures(db: Db, frame: RfpFrame, spend: RfpOverview["spend"], now: Dat
       key: "mandatory",
       figure: n(met),
       of: `/ ${n(mandatory.length)}`,
-      label: "Mandatory met",
+      label: "Mandatory requirements met",
       sub: met < mandatory.length ? `${n(mandatory.length - met)} open` : null,
-      href: `${root}/submission/matrix`,
+      // The list of mandatory rows, on Submit; `submission/matrix` is the spreadsheet download, not a page.
+      href: `${root}/submission#s-matrix`,
       aria: `${met} of ${count(mandatory.length, "mandatory requirement")} met`,
     });
   }
@@ -515,7 +520,8 @@ function measures(db: Db, frame: RfpFrame, spend: RfpOverview["spend"], now: Dat
         figure: n(counts.sme),
         of: null,
         label: counts.sme === 1 ? "Expert question open" : "Expert questions open",
-        sub: counts.sme && age !== null ? `oldest ${count(age, "day")}` : null,
+        // D-332: past the deadline an open question holds nothing up, so its age stops counting (as on Today).
+        sub: counts.sme && !asksLive(rfp, now) ? "the deadline has passed" : counts.sme && age !== null ? `oldest ${count(age, "day")}` : null,
         href: `${root}/review`,
         aria: `${count(counts.sme, "expert question")} open`,
       });
@@ -870,7 +876,7 @@ function teamActs(db: Db, frame: RfpFrame, now: Date): Act[] {
 
 function nextUp(db: Db, frame: RfpFrame, yours: OverviewOptions["yours"] & object, now: Date, roster: Map<string, string>): RfpOverview["next"] {
   const rfp_id = frame.rfp.rfp_id;
-  const mine = new Set(yours.filter((a) => a.rfpId === rfp_id && a.group !== "waiting").map((a) => a.id));
+  const mine = new Set(yours.filter((a) => a.rfpId === rfp_id && isMyMove(a)).map((a) => a.id));
   const acts = teamActs(db, frame, now).sort(compareActs);
   const open = acts.filter((a) => a.group !== "waiting");
   const waiting = acts.filter((a) => a.group === "waiting");

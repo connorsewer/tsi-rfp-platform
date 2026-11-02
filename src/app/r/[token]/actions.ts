@@ -10,13 +10,33 @@ import { replyOnLink } from "@/lib/comments/link";
 import { eq } from "drizzle-orm";
 import { expert_documents } from "@/lib/domain/schema";
 import { finishDocument, saveDocumentAnswer } from "@/lib/review/expert-document-view";
+import { linkLocked } from "@/lib/review/link-guard";
+import { sendFileOnLink, sendGateFiles } from "@/lib/review/expert-file-link";
+import { STATEMENT_LIMIT, type StatementChoice } from "@/lib/review/statement-words";
 
 /** D-271: the only verdicts a link may carry; anything else is no verdict. */
 const verdictOf = (v: unknown) => (v === "meets" || v === "cannot" ? v : null);
 
+/** D-338: only well-formed choices pass; the server checks each against the question's statements. */
+function choicesOf(v: unknown): StatementChoice[] {
+  if (!Array.isArray(v)) return [];
+  return v.slice(0, STATEMENT_LIMIT).flatMap((c) => {
+    if (!c || typeof c !== "object") return [];
+    const { statement_id, text, answer, correction } = c as Record<string, unknown>;
+    if (typeof statement_id !== "string" || typeof text !== "string" || (answer !== "yes" && answer !== "no" && answer !== "change")) return [];
+    return [{ statement_id, text: text.slice(0, 300), answer, correction: typeof correction === "string" ? correction.slice(0, 600) : null }];
+  });
+}
+
 export interface RecordReviewResult {
   ok: boolean;
   message: string;
+}
+
+/** D-341: a browser signed in as someone other than the person the link names records nothing through it. */
+async function refused(token: string): Promise<RecordReviewResult | null> {
+  const locked = await linkLocked(getDb(), token);
+  return locked ? { ok: false, message: locked.text } : null;
 }
 
 /** The actor is the reviewer named on the request, never whoever holds the link (D-018). */
@@ -24,6 +44,8 @@ export async function recordReviewAction(
   token: string,
   input: { action: string; reason?: string; conditions?: string; edited_text?: string; requested_domain?: string },
 ): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
   const db = getDb();
   const result = recordReview(db, { token, ...input });
   if (!result.ok) return { ok: false, message: result.message };
@@ -38,8 +60,10 @@ export async function recordReviewAction(
 }
 
 /** The expert's answer to a drafted question, recorded as the reviewer named on the link. */
-export async function recordExpertAnswerAction(token: string, answer: string, verdict?: unknown): Promise<RecordReviewResult> {
-  const result = recordExpertAnswer(getDb(), { token, answer_text: answer, verdict: verdictOf(verdict) });
+export async function recordExpertAnswerAction(token: string, answer: string, verdict?: unknown, statements?: unknown): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
+  const result = recordExpertAnswer(getDb(), { token, answer_text: answer, verdict: verdictOf(verdict), statements: choicesOf(statements) });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/r/${token}`);
   if (result.request.rfp_id) {
@@ -50,6 +74,8 @@ export async function recordExpertAnswerAction(token: string, answer: string, ve
 
 /** D-176. A routed person's answer: pursue, pass, or someone else, recorded under their name. */
 export async function recordRouteAnswerAction(token: string, answer: string, note: string): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
   const result = recordRouteAnswer(getDb(), { token, answer, note });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/r/${token}`);
@@ -59,6 +85,8 @@ export async function recordRouteAnswerAction(token: string, answer: string, not
 
 /** D-204. The reviewer's reply on a comment, recorded under the name on the link; the link scopes which threads. */
 export async function replyOnLinkAction(token: string, thread_id: unknown, body: unknown): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
   if (typeof thread_id !== "string" || typeof body !== "string") return { ok: false, message: "Write the reply first." };
   const db = getDb();
   const result = replyOnLink(db, { token, thread_id, body });
@@ -71,6 +99,8 @@ export async function replyOnLinkAction(token: string, thread_id: unknown, body:
 
 /** D-270. One answer on a document sent whole, saved as the person the link names; a later save replaces it until the review closes. */
 export async function saveDocumentAnswerAction(token: string, expert_document_id: unknown, sme_question_id: unknown, answer: unknown, verdict?: unknown): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
   if (typeof expert_document_id !== "string" || typeof sme_question_id !== "string" || typeof answer !== "string") return { ok: false, message: "Write your answer first." };
   const db = getDb();
   const result = saveDocumentAnswer(db, { token, expert_document_id, sme_question_id, answer, verdict: verdictOf(verdict) });
@@ -82,10 +112,46 @@ export async function saveDocumentAnswerAction(token: string, expert_document_id
 
 /** D-270. "I'm done, tell <sender>": recorded as the person the link names. */
 export async function finishDocumentAction(token: string, expert_document_id: unknown, note: unknown): Promise<RecordReviewResult> {
-  if (typeof expert_document_id !== "string") return { ok: false, message: "That document isn't on this link." };
+  const no = await refused(token);
+  if (no) return no;
+  if (typeof expert_document_id !== "string") return { ok: false, message: "That document is not on this link." };
   const result = finishDocument(getDb(), { token, expert_document_id, note: typeof note === "string" ? note : null });
   if (!result.ok) return result;
   revalidatePath(`/r/${token}`);
   revalidatePath("/today");
   return result;
+}
+
+/** The file ids a reply carries, as the page posts them: strings only, at most five kept. */
+const fileIds = (v: unknown): string[] => (Array.isArray(v) ? v : typeof v === "string" ? [v] : []).filter((x): x is string => typeof x === "string").slice(0, 6);
+
+/** D-337. Sends the reply with its files (up to five, D-337b1): the expert's own lines and the files' lines found for each question, as the person the link names. */
+export async function sendFileAction(token: string, rfp_id: unknown, expert_file_read_ids: unknown, lines: unknown): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
+  const ids = fileIds(expert_file_read_ids);
+  if (!ids.length) return { ok: false, message: "Send the file again." };
+  const typed: Record<string, string> = {};
+  if (lines && typeof lines === "object") for (const [k, v] of Object.entries(lines)) if (typeof v === "string") typed[k] = v.slice(0, 20_000);
+  const db = getDb();
+  const r = sendFileOnLink(db, { token, rfp_id: typeof rfp_id === "string" ? rfp_id : null, expert_file_read_ids: ids, lines: typed });
+  if (!r.ok) return r;
+  revalidatePath(`/r/${token}`);
+  revalidatePath(`/rfps/${r.rfp_id}`, "layout");
+  return { ok: true, message: r.message };
+}
+
+/** D-337b1. A gate verdict sent with supporting files: the verdict is the expert's own, and the files are kept, never read. */
+export async function sendGateFilesAction(token: string, expert_file_read_ids: unknown, note: unknown, verdict: unknown): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
+  const ids = fileIds(expert_file_read_ids);
+  if (!ids.length) return { ok: false, message: "Send the file again." };
+  const db = getDb();
+  const r = sendGateFiles(db, { token, verdict: verdictOf(verdict), note: typeof note === "string" ? note.slice(0, 20_000) : "", expert_file_read_ids: ids });
+  if (!r.ok) return r;
+  revalidatePath(`/r/${token}`);
+  revalidatePath(`/rfps/${r.rfp_id}`, "layout");
+  revalidatePath("/today");
+  return { ok: true, message: r.message };
 }

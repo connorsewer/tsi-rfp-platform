@@ -26,7 +26,7 @@ export default async function ProposedChangesPage({ params }: PageProps<"/rfps/[
       {/* Rule 15: no body heading that differs from the breadcrumb ("Answers"); the page hint says what this is. */}
       {/* Rule 14: empty is one sentence and one act at the content's start; Back to Draft is that act. */}
       {rows.length === 0 ? (
-        <EmptyState icon={FileDiff} title="Nothing is waiting." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Back to Draft</TextLink>} />
+        <EmptyState icon={FileDiff} title="No proposed changes are waiting on this RFP's answers." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Back to Draft</TextLink>} />
       ) : (
         <>
           <TextLink href={`/rfps/${rfp_id}/drafting`} className="w-fit text-table">

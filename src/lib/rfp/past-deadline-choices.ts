@@ -2,7 +2,7 @@
 export const PAST_DEADLINE_CHOICES = {
   sent: "It went out",
   withdrawn: "We withdrew",
-  no_bid: "We didn't bid",
+  no_bid: "We did not bid",
 } as const;
 export type PastDeadlineChoice = keyof typeof PAST_DEADLINE_CHOICES;
 

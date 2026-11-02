@@ -95,7 +95,7 @@ None of rule 12. Routing still uses the `HumanActForm` pattern because the page 
 
 ## Copy
 - Title "Intake". Buttons: "New intake", "Run classifier", "Record outcome", "Convert to RFP", "Create the RFP".
-- Outcomes: "Route to an owner", "Park", "Close, not tracked", "Close, passed before Zoho".
+- Outcomes: "Route to an owner", "Keep for later", "Close, not tracked", "Close, passed before Zoho".
 - Help under reason: "Required when you close an item." / "Kept on the record with your name."
 - Convert sheet title: "Convert to an RFP". Reason label: "Why this needs a record".
 

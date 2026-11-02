@@ -27,7 +27,7 @@ const SUB_COUNT: Record<string, keyof SubCounts> = {
 };
 
 const TAB =
-  "flex h-10 shrink-0 snap-start items-center gap-1 border-b-2 px-2 text-control font-medium whitespace-nowrap transition-colors duration-(--dur-1) outline-none focus-visible:focus-ring focus-visible:-outline-offset-2";
+  "flex h-10 pointer-coarse:h-11 pointer-coarse:min-w-11 shrink-0 snap-start items-center justify-center gap-1 border-b-2 px-2 text-control font-medium whitespace-nowrap transition-colors duration-(--dur-1) outline-none focus-visible:focus-ring focus-visible:-outline-offset-2";
 
 /**
  * Nikki's stages in order as a numbered stepper (D-206): an ink check on the stages that are done, a
@@ -45,7 +45,7 @@ const TAB =
  */
 /** Fold steps, least first: 1 readings to icons, 2 stage counts, 3 stage labels. */
 const MAX_FOLD = 3;
-export function StageBar({ rfpId, facts, counts, status, background = [] }: { rfpId: string; facts: StageFacts; counts: SubCounts; status?: React.ReactNode; background?: readonly string[] }) {
+export function StageBar({ rfpId, facts, counts, status, background = [], has = {} }: { rfpId: string; facts: StageFacts; counts: SubCounts; status?: React.ReactNode; background?: readonly string[]; /** Views most RFPs don't have (`SubView.only`), shown while the RFP has them. */ has?: { matrix?: boolean } }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const rest = pathname.split("/").slice(3).filter(Boolean);
@@ -105,7 +105,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
       const start = nav.scrollLeft > 1;
       const end = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1;
       setFade((f) => (f.start === start && f.end === end ? f : { start, end }));
-      // "Waiting on you" keeps its slot beside the stages while both fit (its 256 px minimum and the row's gap);
+      // The working line keeps its slot beside the stages while both fit (its 256 px minimum and the row's gap);
       // where they don't, it takes its own line under them, left-aligned as on a phone, never squeezed in at the edge.
       setOwnLine(nav.scrollWidth + parseFloat(rs.columnGap || "0") + 256 > room + 1);
     };
@@ -118,16 +118,15 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
       nav.removeEventListener("scroll", check);
     };
   }, [level, pathname]);
-  // Rule 3: the move is hidden on the page whose act it names (Overview draws it as its Your move card, Plan & assign's own
-  // button is the same act). Hidden, it keeps its room, so the frame stands still from one view of a stage to the next.
-  const moveHidden = onOverview || activeSub?.path === "plan";
+  // What the AI is working on, or a step that stopped (ChainLine). The act the RFP waits on you for is the name row's chip (D-289).
   const move = (className?: string) =>
     status ? (
-      <div data-move aria-hidden={moveHidden || undefined} className={cn("flex min-w-0 empty:hidden", moveHidden && "invisible", className)}>
+      <div data-chain className={cn("flex min-w-0 empty:hidden", className)}>
         {status}
       </div>
     ) : null;
-  const views = active && active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null;
+  const subs = active?.sub.filter((v) => !v.only || has[v.only] || v === activeSub) ?? [];
+  const views = active && subs.length > 1 ? { label: `${active.label} views`, items: subs } : null;
   return (
     <>
       {/* D-285: on a phone the stages scroll away with the header; where the stage has no views row they stay at the top instead. */}
@@ -213,12 +212,12 @@ export function StageBar({ rfpId, facts, counts, status, background = [] }: { rf
         </nav>
         {/* A page with no views row (Overview, Activity, Debrief): the move sits right of the stages where both fit, else on its own line, left-aligned.
             Where it is hidden here (Overview) it keeps no room: with no views row there is no tab row to hold still. */}
-        {!views && !moveHidden && move(ownLine ? "basis-full justify-start py-1.5" : "ml-auto min-w-64 flex-1 justify-end")}
+        {!views && move(ownLine ? "basis-full justify-start py-1.5" : "ml-auto min-w-64 flex-1 justify-end")}
       </div>
       {/* A stage's views always sit in one place, on their own row under the stages. From @4xl the move sits at that row's
           inline end; narrower, on its own line above the tabs. No act shares the row: a view's acts are in its own toolbar. */}
       {views && (
-        // D-285: on a phone this row steps aside (contents): "Waiting on you" scrolls away under the stages and only the views
+        // D-285: on a phone this row steps aside (contents): the working line scrolls away under the stages and only the views
         // stick, ordered after it in the frame (the work is order 2 in the RFP layout).
         <div className="grid min-w-0 border-b border-border px-4 @max-xl:contents @xl:px-rfp @4xl:grid-cols-[minmax(0,max-content)_minmax(12rem,1fr)] @4xl:gap-x-4">
           <div className="row-start-2 min-w-0 @max-xl:sticky @max-xl:top-0 @max-xl:z-20 @max-xl:order-1 @max-xl:border-b @max-xl:border-border @max-xl:bg-surface @max-xl:px-4 @4xl:col-start-1 @4xl:row-start-1">

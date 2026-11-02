@@ -1,15 +1,15 @@
 "use client";
 
-import { ChevronRight, Landmark, Search } from "lucide-react";
+import { ChevronRight, Landmark } from "lucide-react";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useKeys } from "@/components/shell/keymap";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { PolicyDecision, type PolicyActs } from "./policy-decision";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableFullRow, TableGroupRow, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { GROUP_LABEL, type PolicyViewRow } from "@/lib/policy/policy-view";
 import { cn } from "@/lib/utils";
@@ -134,14 +134,11 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
           {pending > 0 && pending < rows.length && (
             <FacetMenu name="Status" value={p.status} options={["pending", "approved"]} onChange={(v) => void setP({ status: v })} labelFor={(s) => (s === "pending" ? `Pending approval · ${pending}` : `Approved · ${rows.length - pending}`)} anyLabel="Every value" />
           )}
-          <label className="relative">
-            <span className="sr-only">Find a policy value</span>
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input ref={findRef} value={p.q ?? ""} onChange={(e) => void setP({ q: e.target.value || null })} placeholder="Find" className="h-7 w-52 pl-7" />
-          </label>
+          <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find a policy value" />
         </div>
       </div>
-      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label={allPending ? "Policy values, all pending approval" : "Policy values"}>
+      {/* On a phone each value is a phone row (D-286): the setting and what it moves, then the value, then who approves it. */}
+      <Table scroll="pane" fixed stack inset="page" frameClassName="border-t border-border" aria-label={allPending ? "Policy values, all pending approval" : "Policy values"}>
         <TableHeader sticky>
           <TableRow>
             <TableHead className="w-[280px] @max-2xl:w-[40%]">Setting</TableHead>
@@ -166,7 +163,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                     aria-expanded={groupOpen(g)}
                     disabled={searching}
                     onClick={() => toggleGroup(g)}
-                    className="inline-flex items-center gap-1 rounded-xs text-left outline-none focus-visible:focus-ring"
+                    className="inline-flex items-center gap-1 rounded-xs text-left outline-none focus-visible:focus-ring pointer-coarse:min-h-11"
                   >
                     <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", groupOpen(g) && "rotate-90")} />
                     {GROUP_LABEL[g] ?? g}
@@ -190,7 +187,7 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                           }}
                           className="scroll-mt-10"
                         >
-                          <TableRowHead top className="whitespace-normal">
+                          <TableRowHead top stack="lead" className="whitespace-normal">
                             {can ? (
                               <button
                                 type="button"
@@ -212,16 +209,20 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                             {/* D-255: what moves when the value moves, always in view. */}
                             {r.effect && <span className="mt-0.5 block pl-[1.125rem] text-meta font-normal text-pretty text-muted-foreground">{r.effect}</span>}
                           </TableRowHead>
-                          <TableCell top className="max-w-0 whitespace-normal tabular-nums">
+                          <TableCell top stack="meta" className="max-w-0 whitespace-normal tabular-nums max-sm:pl-[1.125rem]! max-sm:text-foreground">
                             <span className="block text-pretty break-words">{r.value}</span>
                             {r.proposed && <span className="block text-meta text-muted-foreground">Proposed {r.proposed}</span>}
                             {/* A value waiting on approval shows Approve and Change without opening the row. */}
                             {edit && !r.approved && <PolicyDecision row={r} acts={edit} />}
                           </TableCell>
-                          <TableCell top>
+                          <TableCell top stack="meta" className="max-sm:pl-[1.125rem]!">
                             {r.status === "pending_approval" ? (
                               normPending ? (
-                                r.approver
+                                <>
+                                  {/* The phone row has no header, so it names what the name is. */}
+                                  <span className="hidden max-sm:inline">Approver: </span>
+                                  {r.approver}
+                                </>
                               ) : (
                                 <PendingApproval approver={r.approver} href={`/policy#${r.path}`} className="@max-2xl:whitespace-normal" />
                               )
@@ -230,7 +231,10 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
                                 <span className="text-muted-foreground">Approved by {r.approved?.by ?? r.approver}</span>
                               </>
                             ) : (
-                              r.approved?.by ?? r.approver
+                              <>
+                                <span className="hidden max-sm:inline">Approved by </span>
+                                {r.approved?.by ?? r.approver}
+                              </>
                             )}
                           </TableCell>
                           <TableCell top hide="4xl" className="max-w-0 text-muted-foreground">

@@ -80,13 +80,13 @@ export type PacketResult = { ok: true; token: string; path: string; count: numbe
 export function createRecheckPacket(db: Db, input: { owner_id: string; requested_by: string; now?: Date }): PacketResult {
   const now = input.now ?? new Date();
   const packet = packetsToSend(db, now).find((p) => p.owner_id === input.owner_id);
-  if (!packet) return { ok: false, message: "Nothing of theirs is due for a recheck, or it's already out on a link." };
+  if (!packet) return { ok: false, message: "Nothing of theirs is due for a recheck, or it is already out on a link." };
   const items = packet.items.slice(0, RECHECK_MAX);
   return createReviewPacket(db, {
     content_item_ids: items.map((i) => i.content_item_id),
     reviewer_person_id: input.owner_id,
     requested_by: input.requested_by,
-    ask: (i, n) => `${RECHECK_ASK} is this still accurate and deliverable? Approve it if it still holds; edit it if something changed. It is ${i} of ${n} in your recheck packet.`,
+    ask: (i, n) => `${RECHECK_ASK} is this still accurate and deliverable? Approve it if it is still correct; edit it if something changed. It is ${i} of ${n} in your recheck packet.`,
     due_at: new Date(now.getTime() + 7 * 86_400_000).toISOString(),
     now,
   });
@@ -101,7 +101,7 @@ export function createReviewPacket(
   input: { content_item_ids: string[]; reviewer_person_id: string; requested_by: string; ask: (index: number, count: number) => string; due_at?: string | null; now?: Date },
 ): PacketResult {
   const ids = [...new Set(input.content_item_ids)];
-  if (!ids.length) return { ok: false, message: "Pick the entries to send." };
+  if (!ids.length) return { ok: false, message: "Choose the entries to send." };
   if (ids.length > PACKET_MAX) return { ok: false, message: `One link carries up to ${PACKET_MAX} entries. ${ids.length} are picked.` };
   const token = randomBytes(32).toString("base64url");
   try {

@@ -108,6 +108,8 @@ describe("the exhibits that go out (D-238)", () => {
 
     const before = packageChecksum(s.db, s.rfp_id);
     expect(before.names).toEqual([expect.stringMatching(/-responses\.docx$/), "Exhibit 1 - Security policy.pdf"]);
+    // The Authorize card lists each with its export time; an exhibit has none, since no export makes it.
+    expect(before.contents.map((c) => c.exported_at === null)).toEqual([false, true]);
     const item = submissionChecklist(s.db, s.rfp_id).find((i) => i.key === "package_files")!;
     expect(item.ok).toBe(true);
     expect(item.detail).toContain("Exhibit 1 - Security policy.pdf");

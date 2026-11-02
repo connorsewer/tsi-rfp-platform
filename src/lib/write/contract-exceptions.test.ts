@@ -45,7 +45,7 @@ describe("contract exceptions table, prepared (D-121)", () => {
     expect(rows[0]).toMatchObject({ position: "TSI requests to negotiate section 9 before signing.", basis: "This response, not approved yet" });
     expect(rows[1].position).toBe(LONG.trim());
     expect(rows[1].basis).toMatch(/^As on .*2023.* 1\.02, approved by Nikki Parker; an exception once in 1$/);
-    expect(rows[2].basis).toBe("TSI hasn't taken a position on this term before");
+    expect(rows[2].basis).toBe("TSI has not taken a position on this term before");
   });
 
   it("downloads with the decision columns empty for legal", async () => {

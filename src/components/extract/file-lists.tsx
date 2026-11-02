@@ -27,6 +27,7 @@ export function FileLists({
   rfpId,
   reads,
   confirm,
+  addPassage,
   actorName,
   canReread,
   checking,
@@ -39,6 +40,8 @@ export function FileLists({
   reads: FileReadView[];
   /** Left out for a viewer. */
   confirm?: Confirm;
+  /** D-349: a passage left off the list put on it as a boilerplate row; left out for a viewer. */
+  addPassage?: Confirm;
   /** Who a confirm records as, until the signed-in name is known. */
   actorName: string;
   canReread: boolean;
@@ -61,7 +64,7 @@ export function FileLists({
         const mine = checking && (checking.file ?? r.package_item_id) === r.package_item_id ? checking.mode : null;
         const coverage = r.complete ? "read whole" : r.message ? r.message : unread ? `${unread.toLocaleString()} of ${count(r.passages, "passage")} not read yet` : "not read whole";
         // What comes before a confirm. Rows read once keep a read from being whole, so they can't be confirmed away.
-        const first = !r.complete ? (canReread ? "Read the RFP again to finish reading it, then confirm." : "It can be confirmed once it is read whole.") : r.to_confirm > 0 ? `Confirm the ${count(r.to_confirm, "kind")} first.` : r.scan && r.scan.words_open > 0 ? `Check the words of ${count(r.scan.words_open, "row")} first.` : null;
+        const first = !r.complete ? (canReread ? "Read the RFP again to finish reading it, then confirm." : "It can be confirmed once it is read whole.") : r.to_confirm > 0 ? `Confirm the ${count(r.to_confirm, "type")} first.` : r.scan && r.scan.words_open > 0 ? `Check the words of ${count(r.scan.words_open, "row")} first.` : null;
         const quiet = [
           r.earlier ? `Read again since ${r.earlier.by} confirmed it on ${formatDeadlineTime(r.earlier.at, null, null, zone)}.` : "",
           confirm ? (first ?? "Check the rows against the RFP's pages, then confirm.") : "Not confirmed yet. Only writers confirm the list.",
@@ -83,7 +86,7 @@ export function FileLists({
                   onClick={() => onCheck("differ", r.package_item_id)}
                   className="rounded-xs font-semibold text-gov-unverified underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring"
                 >
-                  {mine === "differ" ? "Show every row" : `${r.to_confirm} to confirm kind`}
+                  {mine === "differ" ? "Show every row" : `${r.to_confirm} to confirm type`}
                 </button>
               )}
               {r.scan && (r.scan.words_open > 0 || mine === "words") && (
@@ -103,6 +106,7 @@ export function FileLists({
               )}
             </div>
             {r.scan && <ScanLine rfpId={rfpId} scan={r.scan} canReread={canReread} />}
+            {r.lost_letters && <LostLetters lost={r.lost_letters} />}
             {r.confirmed ? (
               // A person's mark reads neutral, never green.
               <p className="flex items-center gap-1 text-meta">
@@ -115,7 +119,7 @@ export function FileLists({
               <p className="text-meta text-muted-foreground">{quiet}</p>
             )}
             {r.unaccounted.length > 0 && <Passages summary={`${count(r.unaccounted.length + r.more_unread, "passage")} not read yet`} items={r.unaccounted} more={r.more_unread} />}
-            {r.furniture.length > 0 && <Passages summary={`${count(r.furniture.length + r.more_furniture, "passage")} read as page furniture, not listed`} items={r.furniture} more={r.more_furniture} />}
+            {r.furniture.length > 0 && <Passages summary={r.furniture.length + r.more_furniture === 1 ? "1 passage is a page number or header, not listed" : `${count(r.furniture.length + r.more_furniture, "passage")} are page numbers or headers, not listed`} items={r.furniture} more={r.more_furniture} add={addPassage && ((id) => addPassage(rfpId, passageForm(id)))} />}
           </li>
         );
       })}
@@ -154,11 +158,11 @@ function ScanLine({ rfpId, scan, canReread }: { rfpId: string; scan: NonNullable
       )}
       {scan.not_read.length > 0 && (
         <details className="group">
-          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{count(scan.not_read.length, "page")} couldn&rsquo;t be read</summary>
+          <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{count(scan.not_read.length, "page")} could not be read</summary>
           <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5">
             {scan.not_read.map((n) => (
               <li key={n.page}>
-                page {n.page} couldn&rsquo;t be read ({n.why});{" "}
+                page {n.page} could not be read ({n.why});{" "}
                 <Link href={`/rfps/${encodeURIComponent(rfpId)}/package`} className="rounded-xs underline underline-offset-4 outline-none focus-visible:focus-ring">
                   add a clearer copy
                 </Link>
@@ -171,20 +175,87 @@ function ScanLine({ rfpId, scan, canReread }: { rfpId: string; scan: NonNullable
   );
 }
 
-/** Passages left out of the list, folded, so none leaves it unseen. */
-function Passages({ summary, items, more }: { summary: string; items: FileReadView["furniture"]; more: number }) {
+/**
+ * D-311. Words the reader still has a lost letter in, folded under the file's line like its scanned pages: each word
+ * once with its page, and what a person does about them. No button and no hold on Confirm; Ask has no way to it by design.
+ */
+export function LostLetters({ lost }: { lost: NonNullable<FileReadView["lost_letters"]> }) {
+  const n = lost.words.length + lost.more;
+  return (
+    <details className="group text-meta text-muted-foreground">
+      <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring pointer-coarse:min-h-11 pointer-coarse:py-2.5">
+        {n === 1 ? "1 word has a letter Signet could not read" : `${n} words have letters Signet could not read`}
+      </summary>
+      <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5">
+        {lost.words.map((w) => (
+          <li key={w.word}>
+            {w.page != null && <>page {w.page}: </>}
+            <span className="text-foreground">{w.word}</span>
+          </li>
+        ))}
+        {lost.more > 0 && <li>and {count(lost.more, "more word")}</li>}
+      </ul>
+      <p className="mt-1 ml-4 max-w-measure">Check these words against the page. In the rows, the missing letters show as {"\uFFFD"}.</p>
+    </details>
+  );
+}
+
+const passageForm = (id: string) => {
+  const fd = new FormData();
+  fd.set("passage_id", id);
+  return fd;
+};
+
+/**
+ * Passages left out of the list, folded, so none leaves it unseen. D-349: a writer puts one the read
+ * took for a page number or header on the list, as a boilerplate row where it reads in the file.
+ */
+function Passages({ summary, items, more, add }: { summary: string; items: Array<{ passage_id?: string; where: string; text: string }>; more: number; add?: (passage_id: string) => Promise<GateActionResult> }) {
   return (
     <details className="group text-meta text-muted-foreground">
       <summary className="cursor-pointer rounded-xs outline-none marker:text-tertiary focus-visible:focus-ring">{summary}</summary>
       <ul className="mt-1 ml-4 flex max-w-measure flex-col gap-0.5">
         {items.map((p, i) => (
-          <li key={i}>
+          <li key={p.passage_id ?? i}>
             <span className="text-tertiary">{p.where}:</span> {p.text}
+            {add && p.passage_id && <AddAsRow id={p.passage_id} add={add} />}
           </li>
         ))}
         {more > 0 && <li className="text-tertiary">and {more.toLocaleString()} more</li>}
       </ul>
     </details>
+  );
+}
+
+/** D-349: one passage put on the list; the row it makes holds it, so the passage leaves this list on refresh. */
+function AddAsRow({ id, add }: { id: string; add: (passage_id: string) => Promise<GateActionResult> }) {
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  return (
+    <>
+      {" "}
+      <Button
+        type="button"
+        variant="link"
+        size="xs"
+        pending={pending}
+        // On touch it takes its own 44 px line under the passage (HIT_Y); with a mouse it sits in the line.
+        className="h-auto px-0 align-baseline pointer-coarse:flex pointer-coarse:min-h-11"
+        onClick={() =>
+          start(async () => {
+            setError(null);
+            const r = await add(id);
+            if (!r.ok) return setError(r.message);
+            toast(r.message);
+            router.refresh();
+          })
+        }
+      >
+        Add as a row
+      </Button>
+      {error && <FormError>{error}</FormError>}
+    </>
   );
 }
 

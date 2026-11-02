@@ -263,7 +263,7 @@ const HOW: Record<string, string> = { upload: "uploaded", library: "from the lib
 function loadExhibit(db: Db, exhibit_id: string): ExhibitEvidence | MissingEvidence {
   const row = db.select({ rfp_id: rfp_exhibits.rfp_id }).from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, exhibit_id)).get();
   const exhibit = row ? exhibitsOf(db, row.rfp_id).find((e) => e.exhibit_id === exhibit_id) : undefined;
-  if (!row || !exhibit) return missing("This exhibit isn't on the RFP any more.");
+  if (!row || !exhibit) return missing("This exhibit is not on the RFP any more.");
   const questions = questionsOf(db, row.rfp_id);
   const words = new Map(questions.map((q) => [q.requirement_id, q.text]));
   return {

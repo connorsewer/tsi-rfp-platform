@@ -1,3 +1,4 @@
+import { questionWords } from "@/lib/write/checkbox-options";
 import fs from "node:fs";
 import path from "node:path";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
@@ -262,6 +263,7 @@ export async function brandedDocx(
       paragraphStyles: [
         { id: headingStyle(1).word, name: headingStyle(1).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 26, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 240, after: 120 }, keepNext: true } },
         { id: headingStyle(2).word, name: headingStyle(2).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 22, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 200, after: 120 }, keepNext: true } },
+        { id: headingStyle(3).word, name: headingStyle(3).wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 21, bold: true, color: BRIGHT }, paragraph: { spacing: { before: 160, after: 80 }, keepNext: true } },
         // D-278: an answer's opening line, as the templates' TSI Lead.
         { id: leadStyle.word, name: leadStyle.wordName, next: "Normal", quickFormat: true, run: { font: FONT, size: 24, color: DARK }, paragraph: { spacing: { after: 160 } } },
       ],
@@ -302,7 +304,7 @@ const STATUS_WORDS: Record<string, string> = {
 };
 
 /** The cover's line when the team's comments travel (word-extras.ts knows it as the app's own words). */
-export const COMMENTS_LINE = "Comments from the team are on the words they're about; reply, add or resolve them in Word and they come back when the file is uploaded to the RFP.";
+export const COMMENTS_LINE = "Comments from the team are on the words they are about; reply, add or resolve them in Word and they come back when the file is uploaded to the RFP.";
 
 const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 const day = () => new Date().toISOString().slice(0, 10);
@@ -389,7 +391,7 @@ export async function answersWorkingCopy(
     ranges.forEach((r, i) => {
       if (!box.placed.has(i)) whole.push(r.ids);
     });
-    body.push(heading(`${label} · ${printable(q.requirement_text)}`, questionLevel(path, levels), [...onQuestion, ...whole.flat()]));
+    body.push(heading(`${label} · ${questionWords(q)}`, questionLevel(path, levels), [...onQuestion, ...whole.flat()]));
     const cell = q.answer_slot && fillsSheet(places.get(q.requirement_id)) ? `Goes in the buyer's spreadsheet, sheet ${q.answer_slot.sheet}, cell ${q.answer_slot.cell}` : null;
     const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null, cell].filter(Boolean);
     body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: answer && untouched.has(answer.response_item_id) ? 40 : 80 }));
@@ -468,7 +470,7 @@ export async function portalAnswers(db: Db, rfp_id: string, requirement_ids: rea
     const words = answer ? textForMode(plainText(answer.response_text), "s").trim() : "";
     const length = words.length;
     const limit = q.character_limit ? `${length.toLocaleString()} of ${q.character_limit.toLocaleString()} characters${length > q.character_limit ? ", over the limit" : ""}` : `${length.toLocaleString()} characters`;
-    body.push(heading([fix(q.source_label), printable(q.requirement_text)].filter(Boolean).join(" · "), 2));
+    body.push(heading([fix(q.source_label), questionWords(q)].filter(Boolean).join(" · "), 2));
     body.push(para([!answer ? "No answer yet" : ok ? "Approved" : "Not approved yet", words ? limit : null].filter(Boolean).join(" · "), { size: 17, color: GREY, italics: true, after: 80 }));
     const lines = words.split("\n").filter((l) => l.trim());
     for (const line of lines.length ? lines : [" "]) body.push(new Paragraph({ spacing: { after: 120 }, children: [new TextRun(xmlSafe(line))] }));
@@ -477,7 +479,7 @@ export async function portalAnswers(db: Db, rfp_id: string, requirement_ids: rea
     {
       title: rfp.rfp_name,
       subtitle: "Portal answers",
-      lines: [`${day()}.`, "Each answer that goes in the buyer's portal, as plain text to copy into its field. Edits made here don't come back to the RFP: change an answer in Signet and download this again."],
+      lines: [`${day()}.`, "Each answer that goes in the buyer's portal, as plain text to copy into its field. Edits made here do not come back to the RFP: change an answer in Signet and download this again."],
     },
     body,
   );

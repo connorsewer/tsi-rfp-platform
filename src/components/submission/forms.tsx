@@ -38,14 +38,14 @@ function Choices({ legend, name, options, value, onChange, suggested, cols = 3 }
   );
 }
 
-function Text({ id, name, title, help, value, onChange, placeholder, rows = 2 }: { id: string; name: string; title: React.ReactNode; help?: string; value: string; onChange: (v: string) => void; placeholder?: string; rows?: number }) {
+function Text({ id, name, title, help, value, onChange, onFocus, placeholder, rows = 2 }: { id: string; name: string; title: React.ReactNode; help?: string; value: string; onChange: (v: string) => void; onFocus?: (el: HTMLTextAreaElement) => void; placeholder?: string; rows?: number }) {
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className={FIELD_LABEL}>
         {title}
       </label>
       {help && <p className={HELP}>{help}</p>}
-      <Textarea id={id} name={name} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} className="min-h-14" placeholder={placeholder} />
+      <Textarea id={id} name={name} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} onFocus={onFocus ? (e) => onFocus(e.currentTarget) : undefined} className="min-h-14" placeholder={placeholder} />
     </div>
   );
 }
@@ -82,7 +82,8 @@ export function AuthorizationForm({
   methodWords?: string | null;
   unmet: Array<{ label: string; detail: string }>;
   checksum: string;
-  files: string[];
+  /** What the authorization covers, each with its export time already in words (null for an exhibit, which no export makes). */
+  files: Array<{ name: string; exportedAt: string | null }>;
   submit: Submit;
 }) {
   const ids = useId();
@@ -108,12 +109,18 @@ export function AuthorizationForm({
       },
     },
   );
+  const written = writtenConditions(conditions, new Set(unmet.map((u) => u.label)));
+  // While checks are unmet the press says why it is submitted without them, not that the package is ready (S-17).
+  const blocked = unmet.length > 0;
+  // One written condition is enough (authorizeSubmission's rule); a line that is only an item's name is not one.
   const missing = !method
-    ? "Choose how it's being submitted."
-    : unmet.length > 0 && !conditions.trim()
-      ? `Write a condition for the ${unmet.length === 1 ? "unmet item" : `${unmet.length} unmet items`}.`
+    ? "Choose how it is being submitted."
+    : blocked && !written
+      ? "In Conditions, write who agreed to submit without them, and how."
       : !rationale.trim()
-        ? "Say why it's ready."
+        ? blocked
+          ? "Say why it can be submitted."
+          : "Say why it is ready."
         : null;
 
   return (
@@ -127,7 +134,7 @@ export function AuthorizationForm({
         const fd = new FormData();
         fd.set("submission_method", method);
         fd.set("package_version", version.trim() || "v1");
-        fd.set("conditions", conditions);
+        fd.set("conditions", written);
         fd.set("rationale", rationale.trim());
         run(fd, setError);
       }}
@@ -148,16 +155,27 @@ export function AuthorizationForm({
             </ul>
           </>
         )}
-        <p className="text-muted-foreground">
-          {/* The fingerprint an auditor matches against the files sent; the first 16 characters, in the line's own type. Before an export there is nothing to take it over. */}
-          {files.length === 0 ? (
-            "No fingerprint yet: nothing exported."
-          ) : (
-            <>
-              Package fingerprint <span className="text-foreground tabular-nums">{checksum.slice(0, 16)}</span>, taken over {files.join(", ")}.
-            </>
-          )}
-        </p>
+        {/* What the press covers, at the point of decision: the files and when each was exported, under the version typed below.
+            With nothing exported, the Records as line says so once (S-17). */}
+        {files.length === 0 ? null : (
+          <>
+            <p>
+              Package {version.trim() || "v1"} covers {files.length === 1 ? "1 file" : `${files.length} files`}:
+            </p>
+            <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
+              {files.map((f) => (
+                <li key={f.name} className="min-w-0 text-pretty">
+                  <span className="break-all">{f.name}</span>
+                  <span className="text-muted-foreground">{f.exportedAt ? `, exported ${f.exportedAt}` : ", exhibit sent with the Word document"}</span>
+                </li>
+              ))}
+            </ul>
+            {/* The fingerprint an auditor matches against the files sent; the first 16 characters, in the line's own type. */}
+            <p className="text-muted-foreground">
+              Package fingerprint <span className="text-foreground tabular-nums">{checksum.slice(0, 16)}</span>
+            </p>
+          </>
+        )}
       </div>
       <div className="flex flex-wrap items-start gap-x-4 gap-y-4">
         <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1.5">
@@ -181,25 +199,51 @@ export function AuthorizationForm({
           <Input id={`${ids}-version`} value={version} onChange={(e) => setVersion(e.target.value)} className="w-32" autoComplete="off" />
         </div>
       </div>
+      {/* S-17: the blocker rule is said once, here, over the checks it names (read-only evidence) and one empty field. */}
+      {blocked && unmetListedAt && (
+        <div className="flex flex-col gap-1.5 text-table">
+          <p className="text-pretty">
+            {unmet.length === 1 ? "1 check is" : `${unmet.length} checks are`} not met. To authorize anyway, write who agreed to submit without {unmet.length === 1 ? "it" : "them"}, and how.
+          </p>
+          <ul className="flex list-disc flex-col gap-0.5 pl-4 text-muted-foreground marker:text-tertiary">
+            {unmet.map((u) => (
+              <li key={u.label} className="text-pretty">
+                {u.label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <Text
         id={`${ids}-conditions`}
         name="conditions"
-        title={unmet.length > 0 ? "Conditions" : <>Conditions <Optional /></>}
-        help={unmet.length > 0 ? "One per line. A condition is the only way past an unmet item, and it stays on the record." : "One per line. They stay on the record."}
+        title={blocked ? "Conditions" : <>Conditions <Optional /></>}
+        help={blocked ? "It stays on the record." : "One per line. They stay on the record."}
         value={conditions}
         onChange={setConditions}
-        placeholder="Who agreed to each unmet item, and how"
+        placeholder={blocked ? "Who agreed, and how" : undefined}
       />
-      <ReasonField id={`${ids}-rationale`} name="rationale" label="Why it's ready" value={rationale} onChange={setRationale} placeholder="What makes this package ready" />
       {/* Rule 10: while items block it, the act stays pressable (a condition is the way past them) but is not the page's ink act. */}
-      {unmet.length > 0 && unmetListedAt && (
-        <p className="text-table text-pretty text-muted-foreground">
-          Readiness still has blocking items. To authorize anyway, write a condition for each in Conditions.
-        </p>
-      )}
-      <ActFooter act="Authorize submission" primary={primary} variant={unmet.length > 0 ? "secondary" : undefined} actorName={actorName} note=", for this exact package. You submit it yourself." pending={pending} missing={missing} error={error} />
+      <ReasonField
+        id={`${ids}-rationale`}
+        name="rationale"
+        label={blocked ? "Why submit without them" : "Why it is ready"}
+        value={rationale}
+        onChange={setRationale}
+        placeholder={blocked ? "Why this can be submitted with these checks not met" : "What makes this package ready"}
+      />
+      <ActFooter act="Authorize submission" primary={primary} variant={unmet.length > 0 ? "secondary" : undefined} actorName={actorName} note={files.length === 0 ? ", for a package with no files yet. You submit it yourself." : ", for the files listed above. You submit it yourself."} pending={pending} missing={missing} error={error} />
     </form>
   );
+}
+
+/** The conditions as sent: blank lines out, and a line that is only a checklist item's name (one met since the form opened). */
+function writtenConditions(conditions: string, labels: ReadonlySet<string>): string {
+  return conditions
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !(l.endsWith(":") && labels.has(l.slice(0, -1).trim())))
+    .join("\n");
 }
 
 /** submit.md "Record the receipt": proof it landed, from wherever the person submitted. */
@@ -319,7 +363,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
       <Choices legend="Final outcome" name="final_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${ids}-deal`} className={FIELD_LABEL}>
-          CRM disposition <Optional />
+          CRM final status <Optional />
         </label>
         <ChoiceSelect
           id={`${ids}-deal`}
@@ -349,7 +393,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
       )}
       <Text id={`${ids}-reason`} name="outcome_reason" title={<>{outcome === "lost" ? "More detail" : "Why"} <Optional /></>} value={reason} onChange={setReason} placeholder="Awarded on price and Canadian footprint." />
       <Text id={`${ids}-feedback`} name="client_feedback" title={<>Client feedback <Optional /></>} value={feedback} onChange={setFeedback} placeholder="What the client said in the award letter or debrief call." />
-      <p className={HELP}>The RFP closes when the CRM&rsquo;s disposition matches the final outcome. If they disagree, it&rsquo;s filed as a mismatch for a person to resolve.</p>
+      <p className={HELP}>The RFP closes when the CRM&rsquo;s final status matches the final outcome. If they disagree, a person decides which one is correct.</p>
       <ActFooter act="Record outcome" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
@@ -399,10 +443,10 @@ export function ResolveMismatchForm({
       }}
     >
       <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table text-pretty">
-        The CRM says <b className="font-semibold">{dealStatus ?? "nothing"}</b>. This record says <b className="font-semibold">{disposition ?? "nothing"}</b>. Pick the final outcome and say why.
+        The CRM says <b className="font-semibold">{dealStatus ?? "nothing"}</b>. This record says <b className="font-semibold">{disposition ?? "nothing"}</b>. Choose the final outcome and say why.
       </p>
       <Choices legend="Final outcome" name="resolve_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
-      <Text id={`${ids}-rationale`} name="rationale" title="Why" help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor; the disposition was entered early." />
+      <Text id={`${ids}-rationale`} name="rationale" title="Why" help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor. The result was entered early." />
       <ActFooter act="Resolve outcome mismatch" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );

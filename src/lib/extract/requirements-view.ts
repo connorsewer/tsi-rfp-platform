@@ -2,21 +2,24 @@ import { openProposalsByGate, proposable } from "@/lib/facts/propose";
 import { madeByPerson } from "./gate-mark";
 import { carriedKind, lessonsFor, taughtLines } from "./learned";
 import { readableLocator } from "@/lib/decide/decision-view";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_passages, package_items, required_artifacts, requirement_gates, requirement_reads, sme_questions, source_references } from "@/lib/domain/schema";
+import { document_passages, package_items, required_artifacts, requirement_gates, requirement_reads, requirements, sme_questions, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
+import { coverLookup } from "@/lib/write/owners";
+import { label as areaLabel } from "@/lib/rfp/labels";
 import { latestCoverage, type CoverageLevel } from "@/lib/library/coverage";
 import { isJobLive } from "@/lib/extract/jobs";
 import { DOUBTFUL_UNDER } from "@/lib/ingest/passages/scan-bands";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { passageCoverage } from "@/lib/ingest/passages/store";
+import { lostWords } from "@/lib/text/lost-letters";
 import { textOpenRows } from "./text-check";
 import { latestStepJob } from "@/lib/chain/steps";
-import { inDocumentOrder, isHeading, levelOf } from "./outline";
+import { headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
 import { fileOfRows, listStates } from "./list-confirm";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 
@@ -72,6 +75,15 @@ export interface GateExpert {
   via: "row" | "section";
 }
 
+/** D-342: whether a question's words are included above its answer in the Word response. */
+export interface QuestionWordsView {
+  print: boolean;
+  by: string | null;
+  at: string | null;
+  /** The heading the answer is under, when the words are left out. */
+  heading: string | null;
+}
+
 export interface RequirementView {
   id: string;
   label: string;
@@ -94,6 +106,8 @@ export interface RequirementView {
   goes: Destination | null;
   /** D-261: on a heading, how it prints in the Word response; null on any other row. */
   prints: HeadingPrintView | null;
+  /** D-342: on a question, whether its words are in the response, who left them out, and the heading its answer sits under. Null on any other row. */
+  question_words: QuestionWordsView | null;
   parent_label: string | null;
   citations: CitationRef[];
   gate: GateView | null;
@@ -103,6 +117,11 @@ export interface RequirementView {
    * owner confirms TSI can comply.
    */
   owner: { id: string; name: string } | null;
+  /**
+   * D-302: who the app suggests asking, by the row's subject area (`questionCover`), on a row that takes an
+   * owner; null where nobody is on file. Only a suggestion: the ask dialogs pre-pick it and a person confirms.
+   */
+  expert: { id: string; name: string; area: string } | null;
   /**
    * Parsing step 2: what the second, independent read called this row when the two reads differ
    * on whether it is a question. Listed as a question until a person settles it; null otherwise.
@@ -180,8 +199,8 @@ export interface FileReadView {
   unaccounted: Array<{ where: string; text: string }>;
   /** Passages not read beyond the ones listed. */
   more_unread: number;
-  /** Passages the read called page furniture and listed no row for, where they are and how they start. */
-  furniture: Array<{ where: string; text: string }>;
+  /** Passages the read called page furniture and listed no row for, where they are and how they start. D-349: a row a person added from one takes it off. */
+  furniture: Array<{ passage_id: string; where: string; text: string }>;
   more_furniture: number;
   read_once: number;
   complete: boolean;
@@ -189,6 +208,8 @@ export interface FileReadView {
   message: string | null;
   /** Parsing step 4: how the file's scanned pages were read; null for a file with none. */
   scan: FileScanView | null;
+  /** D-311: words that still have a letter the reader could not read, each once, by page then place on it; null for a file with none. */
+  lost_letters: { words: Array<{ page: number | null; word: string }>; more: number } | null;
 }
 
 export interface FileScanView {
@@ -230,8 +251,9 @@ export interface RequirementsData {
 
 const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
-import { destinations, saidCount, toConfirm, waitingCount, type Destination } from "./destinations";
+import { destinations, leavesWord, saidCount, toConfirm, waitingCount, type Destination } from "./destinations";
 import { headingPrints, type HeadingPrintView } from "./heading-print";
+import { printsQuestion, questionPrintSetters } from "./question-print";
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
@@ -296,6 +318,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const cite = citer(db, [...reqs, ...gates, ...artifacts].flatMap((r) => r.source_reference_ids));
 
   const roster = peopleNames(db);
+  const coverOf = coverLookup(db, rfp_id);
   const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
   const read = latestCoverage(db, rfp_id);
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
@@ -329,6 +352,15 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const gone = passagesGone(db, reqs);
   const goes = destinations(db, rfp_id, roster);
   const prints = headingPrints(db, rfp_id, { roster });
+  const wordsSetBy = reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>();
+  const pathsOf = reqs.some((r) => r.question_print === false) ? headingPaths(reqs) : new Map<string, typeof reqs>();
+  const questionWordsOf = (r: (typeof reqs)[number]): QuestionWordsView | null => {
+    if (r.kind !== "question") return null;
+    // A person sent the answer outside the Word response, so the setting has nothing to change there.
+    if (printsQuestion(r)) return leavesWord(goes.get(r.requirement_id) ?? undefined) ? null : { print: true, by: null, at: null, heading: null };
+    const w = wordsSetBy.get(r.requirement_id);
+    return { print: false, by: w?.by ?? null, at: w?.at ?? null, heading: pathsOf.get(r.requirement_id)?.at(-1)?.requirement_text ?? null };
+  };
 
   const rows: RequirementView[] = reqs.map((r) => {
     const g = gateByReq.get(r.requirement_id);
@@ -349,12 +381,17 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
       goes: goes.get(r.requirement_id) ?? null,
       prints: prints.get(r.requirement_id) ?? null,
+      question_words: questionWordsOf(r),
       parent_label: r.parent_requirement_id ? (labelById.get(r.parent_requirement_id) ?? null) : null,
       citations: cite(r.source_reference_ids),
       reads_differ: r.second_read_kind ?? null,
       kind_from: carriedKind(lessons, { text: r.requirement_text, kind: r.kind }, (id) => actorName(id, roster), shortDay),
       taught: taughtLines(lessons, { text: r.requirement_text, kind: r.kind, reads_differ: r.second_read_kind ?? null, gate: g ? { system: !!g.ai_run_id } : null }, (id) => actorName(id, roster), shortDay),
       owner: r.proposed_domain_owner_id && OWNABLE_KINDS.includes(r.kind) ? { id: r.proposed_domain_owner_id, name: actorName(r.proposed_domain_owner_id, roster) } : null,
+      expert: (() => {
+        const c = OWNABLE_KINDS.includes(r.kind) ? coverOf(r) : null;
+        return c?.ask ? { id: c.ask.person_id, name: c.ask.name, area: c.subject ?? areaLabel(c.domain) } : null;
+      })(),
       file: fileOf.get(r.requirement_id) ?? null,
       passages: r.passage_ids ?? [],
       passage_gone: gone.has(r.requirement_id),
@@ -399,7 +436,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   return {
     rows,
-    reads: fileReads(db, rfp_id, roster),
+    reads: fileReads(db, rfp_id, roster, reqs),
     artifacts: artifacts.map((a) => {
       const lib = libraryStates.get(a.required_artifact_id);
       return {
@@ -469,9 +506,36 @@ function scansOfRows(db: Db, reqs: Array<{ requirement_id: string; passage_ids?:
 
 /** How many passages a "not read" list names before it says how many more. */
 const UNREAD_SHOWN = 20;
+/** D-311: words with a lost letter listed under a file; the rest are counted. */
+const LOST_SHOWN = 10;
+
+/** D-311: each file's words that still have a lost letter, each once, by page and then by place on the page. */
+export function lostLettersOf(db: Db, ids: string[]): Map<string, FileReadView["lost_letters"]> {
+  const out = new Map<string, FileReadView["lost_letters"]>();
+  if (!ids.length) return out;
+  const rows = db
+    .select({ file: document_passages.package_item_id, page: document_passages.page, text: document_passages.text })
+    .from(document_passages)
+    .where(and(inArray(document_passages.package_item_id, ids), sql`instr(${document_passages.text}, char(65533)) > 0`))
+    .orderBy(asc(document_passages.package_item_id), asc(document_passages.ordinal))
+    .all();
+  const byFile = new Map<string, Map<string, { page: number | null; word: string; at: number }>>();
+  rows.forEach((p, at) => {
+    const seen = byFile.get(p.file) ?? new Map<string, { page: number | null; word: string; at: number }>();
+    for (const word of lostWords(p.text)) if (!seen.has(word)) seen.set(word, { page: p.page, word, at });
+    byFile.set(p.file, seen);
+  });
+  for (const [file, seen] of byFile) {
+    if (!seen.size) continue;
+    const words = [...seen.values()].sort((a, b) => (a.page ?? Infinity) - (b.page ?? Infinity) || a.at - b.at).map(({ page, word }) => ({ page, word }));
+    out.set(file, { words: words.slice(0, LOST_SHOWN), more: Math.max(0, words.length - LOST_SHOWN) });
+  }
+  return out;
+}
 
 /** The latest requirements read of each file still in the package, with who confirmed its list, in name order. */
-export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): FileReadView[] {
+/** `rows`: the RFP's live rows when the caller has them, so their passages are not read again. */
+export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db), rows?: ReadonlyArray<{ passage_ids: string[] | null }>): FileReadView[] {
   const states = listStates(db, rfp_id);
   if (!states.length) return [];
   const reads = new Map(db.select().from(requirement_reads).where(inArray(requirement_reads.requirement_read_id, states.map((s) => s.requirement_read_id))).all().map((r) => [r.package_item_id, r] as const));
@@ -484,10 +548,16 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
       .filter((f) => f.mime === "application/pdf" || !!f.name?.toLowerCase().endsWith(".pdf"))
       .map((f) => f.id),
   );
-  const unreadIds = [...reads.values()].flatMap((r) => [...r.unaccounted_ids.slice(0, UNREAD_SHOWN), ...r.furniture_ids.slice(0, UNREAD_SHOWN)]);
+  // D-349: a passage a row holds is on the list, so it leaves "not listed".
+  const held = new Set(
+    (rows ?? db.select({ passage_ids: requirements.passage_ids, status: requirements.status }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.status !== REMOVED_STATUS)).flatMap((r) => r.passage_ids ?? []),
+  );
+  const notListed = (ids: string[]) => ids.filter((id) => !held.has(id));
+  const unreadIds = [...reads.values()].flatMap((r) => [...r.unaccounted_ids.slice(0, UNREAD_SHOWN), ...notListed(r.furniture_ids).slice(0, UNREAD_SHOWN)]);
   const passages = new Map(unreadIds.length ? db.select().from(document_passages).where(inArray(document_passages.passage_id, unreadIds)).all().map((p) => [p.passage_id, p] as const) : []);
   const said = (c: { by: string; at: string } | null) => (c ? { by: actorName(c.by, roster), at: c.at } : null);
   const covers = new Map(passageCoverage(db, rfp_id).map((c) => [c.package_item_id, c] as const));
+  const lost = lostLettersOf(db, states.map((s) => s.package_item_id));
   const scanned = states.filter((s) => (covers.get(s.package_item_id)?.scans.picture.length ?? 0) > 0).map((s) => s.package_item_id);
   // Picture-read pages whose words the engine doubts: a page is doubtful when its least sure passage is under the line.
   const doubtfulPages = new Map<string, number[]>();
@@ -509,10 +579,11 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
     const listed = (ids: string[]) =>
       ids.slice(0, UNREAD_SHOWN).flatMap((id) => {
         const p = passages.get(id);
-        return p ? [{ where: p.page ? `page ${p.page}` : readableLocator(p.locator), text: p.text.length > 140 ? `${p.text.slice(0, 139)}…` : p.text }] : [];
+        return p ? [{ passage_id: id, where: p.page ? `page ${p.page}` : readableLocator(p.locator), text: p.text.length > 140 ? `${p.text.slice(0, 139)}…` : p.text }] : [];
       });
-    const shown = listed(r.unaccounted_ids);
-    const furniture = listed(r.furniture_ids);
+    const shown = listed(r.unaccounted_ids).map(({ where, text }) => ({ where, text }));
+    const offList = notListed(r.furniture_ids);
+    const furniture = listed(offList);
     return {
       package_item_id: s.package_item_id,
       name: s.name,
@@ -527,10 +598,11 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
       unaccounted: shown,
       more_unread: r.unaccounted_ids.length - shown.length,
       furniture,
-      more_furniture: r.furniture_ids.length - furniture.length,
+      more_furniture: offList.length - furniture.length,
       read_once: s.read_once,
       complete: s.complete,
       message: r.message,
+      lost_letters: lost.get(s.package_item_id) ?? null,
       scan: (() => {
         const sc = covers.get(s.package_item_id)?.scans;
         if (!sc || !(sc.picture.length || sc.layer.length || sc.pending.length || sc.not_read.length)) return null;
@@ -542,7 +614,7 @@ export function fileReads(db: Db, rfp_id: string, roster = peopleNames(db)): Fil
           reading: !!scanReadWaiting(db, rfp_id, s.package_item_id),
           confidence: sc.confidence,
           doubtful_pages: doubtfulPages.get(s.package_item_id) ?? [],
-          not_read: sc.not_read.map((n) => ({ page: n.page, why: NOT_READ_WHY[n.why] ?? "it couldn't be read" })),
+          not_read: sc.not_read.map((n) => ({ page: n.page, why: NOT_READ_WHY[n.why] ?? "it could not be read" })),
           words_open: s.text_open,
         };
       })(),

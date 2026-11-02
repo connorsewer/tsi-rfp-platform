@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { questionWords } from "@/lib/write/checkbox-options";
 import { DOMParser } from "@xmldom/xmldom";
 import JSZip from "jszip";
 import type { Db } from "@/lib/domain/db";
@@ -223,11 +224,11 @@ const norm = (s: string) => s.replace(/\s+/g, " ").trim();
  * A person's own words are anything else.
  */
 export function appWords(db: Db, rfp: { rfp_id: string; rfp_name: string; issuer_name: string }): (text: string) => boolean {
-  const rows = db.select({ requirement_id: requirements.requirement_id, requirement_text: requirements.requirement_text, source_label: requirements.source_label, kind: requirements.kind }).from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all();
+  const rows = db.select({ requirement_id: requirements.requirement_id, requirement_text: requirements.requirement_text, source_label: requirements.source_label, kind: requirements.kind, response_type: requirements.response_type, options_chosen: requirements.options_chosen }).from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all();
   const printed = printedLabels(db, rfp.rfp_id);
   // A heading goes out with its number in front ("3.1 Scope of Work").
   const headings = rows.filter(isHeading).map((h) => norm(headingWords(h, printed)));
-  const exact = new Set([...rows.flatMap((r) => [norm(r.requirement_text), norm(printable(r.requirement_text))]), ...headings, norm(rfp.rfp_name), norm(rfp.issuer_name)]);
+  const exact = new Set([...rows.flatMap((r) => [norm(r.requirement_text), norm(printable(r.requirement_text)), norm(questionWords(r))]), ...headings, norm(rfp.rfp_name), norm(rfp.issuer_name)]);
   return (text) => {
     const t = norm(text);
     if (exact.has(t)) return true;

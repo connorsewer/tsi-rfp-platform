@@ -50,7 +50,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
     return (
       <PageFrame width="reading">
         <Card id="gng-h" title="Go/no-go summary" bodyClassName="flex flex-col gap-3 p-4">
-          <Quiet>The recommendation or decision first, then fit, value, risks, effort and what&rsquo;s open, each line with its source.</Quiet>
+          <Quiet>One page: the recommendation, then fit, value, risks, effort and open items, each with its source.</Quiet>
           {canMakeGoNoGo(db, rfp_id) ? (
             canMake ? (
               <div>
@@ -61,7 +61,7 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
             )
           ) : (
             <Quiet>
-              It opens once the decision package is made or a decision is recorded. <TextLink href={`/rfps/${rfp_id}/decision`}>Go to Decision</TextLink>
+              It opens once the decision package is made or a decision is recorded. <TextLink inline href={`/rfps/${rfp_id}/decision`}>Go to Decision</TextLink>
             </Quiet>
           )}
         </Card>

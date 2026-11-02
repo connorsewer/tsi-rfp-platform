@@ -41,10 +41,11 @@ export function WhoIsOnIt({
   return (
     <Card
         id="who-h"
-        title="Who's on it"
+        title="Who works on it"
         // The tour's "Take the lead" step points at the whole card, band and its Set owner link included.
         attrs={{ "data-tour": "who" }}
-        meta={load.questions ? `${load.questions - load.unowned} of ${load.questions} questions have a writer` : undefined}
+        // D-302: said once. With nobody set, one phrase; the count reads only once someone writes.
+        meta={!load.questions ? undefined : load.unowned === load.questions ? "No writers yet" : `${load.questions - load.unowned} of ${load.questions} questions have a writer`}
         actions={
           // Once someone is set, changing them is here as well as in the header's More menu.
           set && canChange ? (
@@ -79,7 +80,7 @@ export function WhoIsOnIt({
           </div>
           {load.unowned > 0 && (
             <div>
-              <dt className="text-meta text-muted-foreground">Questions with no writer</dt>
+              <dt className="text-meta text-muted-foreground">No writer yet</dt>
               <dd className="font-semibold tabular-nums">{load.unowned}</dd>
             </div>
           )}
@@ -87,7 +88,7 @@ export function WhoIsOnIt({
       ) : (
         // Nothing set: one line with the act, not three Unassigned fields.
         <p className="p-4 text-table text-muted-foreground">
-          No deal owner, lead or writer yet.{load.unowned > 0 && ` ${load.unowned} ${load.unowned === 1 ? "question has" : "questions have"} no writer.`}{canChange && !move && (
+          No deal owner or lead yet.{canChange && !move && (
             <>
               {" "}
               <TextLink inline href="?assign=1" scroll={false}>
@@ -112,7 +113,8 @@ export function WhoIsOnIt({
                   </Tip>
                 </TableHead>
               )}
-              <TableHead>Expert questions waiting</TableHead>
+              {/* At a phone's meta size (14) the name runs past its column, so it wraps there. */}
+              <TableHead className="max-sm:whitespace-normal">Expert questions waiting</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

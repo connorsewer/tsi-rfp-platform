@@ -1,7 +1,9 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
+import { withCurrentProof } from "@/lib/governance/registry";
 import type { Db } from "@/lib/domain/db";
 import { domain_owners, people, requirements, response_items, rfp_opportunities, source_references } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
+import { usualDueAt } from "./due-choice";
 import type { ResponseItemRow } from "./states";
 import { encode, flagLines, type GovEncoding } from "@/lib/tsi/governance-map";
 
@@ -72,7 +74,7 @@ export function reviewerPacket(db: Db, rfp_id: string, person_id: string): Revie
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
 
   // A review clock of its own, never later than the submission deadline.
-  const asked = new Date(Date.now() + policy.sme.default_question_due_days.value * 86_400_000).toISOString();
+  const asked = usualDueAt(policy.sme.default_question_due_days.value);
   const due_at = rfp?.submission_deadline && rfp.submission_deadline < asked ? rfp.submission_deadline : asked;
 
   const reqs = new Map(
@@ -84,6 +86,7 @@ export function reviewerPacket(db: Db, rfp_id: string, person_id: string): Revie
       .map((r) => [r.requirement_id, r] as const),
   );
   const items = db.select().from(response_items).where(eq(response_items.rfp_id, rfp_id)).all();
+  const proof = withCurrentProof(db);
   const latest = new Map<string, ResponseItemRow>();
   for (const item of items) if ((latest.get(item.requirement_id)?.version ?? 0) < item.version) latest.set(item.requirement_id, item);
 
@@ -104,7 +107,7 @@ export function reviewerPacket(db: Db, rfp_id: string, person_id: string): Revie
         requested_action,
         evidence: [
           ...refs.map((r) => ({ chip: null, text: `Source: ${r.locator_value}` })),
-          ...flagLines(response_item.governance_flags.filter((f) => f.verdict !== "green")),
+          ...flagLines(proof(response_item.governance_flags).filter((f) => f.verdict !== "green")),
           ...response_item.unsupported_inferences.map((i) => ({ chip: encode("citation", "red"), text: i })),
         ],
       },

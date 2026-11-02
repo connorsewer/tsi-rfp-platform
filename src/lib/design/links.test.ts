@@ -23,7 +23,6 @@ const COLOUR_ONLY: Record<string, number> = {
   "components/shell/top-bar.tsx": 1,
   "components/tsi/state-pill.tsx": 1,
   "components/write/expert-thread.tsx": 1,
-  "components/write/version-select.tsx": 1,
 };
 const HAND_WRITTEN = /(?<![./\w-])text-link(?![\w-])/;
 
@@ -47,6 +46,25 @@ describe("links", () => {
         .split("\n")
         .flatMap((line, i) => (HAND_WRITTEN.test(line) ? [`${file}:${i + 1}`] : []));
       if (hits.length !== (COLOUR_ONLY[file] ?? 0)) offenders.push(...hits);
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  // axe's link-in-text-block only sees the pages the e2e run opens; this reads the source. A TextLink with words of the
+  // sentence right before it ("are on <TextLink") or right after it ("</TextLink>, where") is in a sentence, so it says `inline`.
+  it("marks a TextLink inside a sentence inline", () => {
+    const offenders: string[] = [];
+    for (const path of sources(src)) {
+      if (!path.endsWith(".tsx")) continue;
+      const text = readFileSync(path, "utf8");
+      for (const m of text.matchAll(/<TextLink\b((?:=>|[^>])*)>[\s\S]*?<\/TextLink>/g)) {
+        if (/\binline\b/.test(m[1])) continue;
+        // Look back past spaces, line breaks and JSX's {" "} to the sentence's last character.
+        const before = text.slice(Math.max(0, m.index - 80), m.index).replace(/(?:\s|\{" "\})+$/, " ");
+        const after = text.slice(m.index + m[0].length, m.index + m[0].length + 3);
+        const inSentence = (/(?:[A-Za-z,.;]|&\w+;) $/.test(before) && !/\breturn $/.test(before)) || /^[,.;]? [a-z]/.test(after);
+        if (inSentence) offenders.push(`${path.slice(src.length + 1)}:${text.slice(0, m.index).split("\n").length}`);
+      }
     }
     expect(offenders).toEqual([]);
   });

@@ -127,7 +127,7 @@ export async function fillBlock(db: Db, principal: Principal, input: ShowInput, 
   const opens = appHref(input.from);
   if (!opens) return failed("A table shows a page in this app.", PAGE_FIX);
   // D-199. A table shows only rows the model read, in this turn, for this person. It never reads on its own.
-  if (!opts.read.has(pageKey(input.from))) return failed("A table shows a page you read in this turn, and you haven't read that one.", `Read ${input.from} with page_read first, say the answer in a sentence, then show it.`);
+  if (!opts.read.has(pageKey(input.from))) return failed("A table shows a page you read in this turn, and you have not read that one.", `Read ${input.from} with page_read first, say the answer in a sentence, then show it.`);
 
   const read = await readView(db, principal, input.from, opts.views, opts.memo);
   if (isActionRefusal(read)) return failed(read.message, PAGE_FIX);
@@ -167,7 +167,7 @@ export function fillRead(read: ViewRead, input: TableAsk, opts: { views: readonl
   for (const key of new Set(query.keys()))
     if (!list.filters.includes(key))
       return failed(
-        `${read.title} doesn't filter its ${list.label.toLowerCase()} by ${key}.`,
+        `${read.title} does not filter its ${list.label.toLowerCase()} by ${key}.`,
         list.filters.length ? `It filters by ${list.filters.join(", ")}. Read the page with those only, then show it.` : "Read the page with no query, then show it.",
       );
 
@@ -177,7 +177,7 @@ export function fillRead(read: ViewRead, input: TableAsk, opts: { views: readonl
   if (input.sort && !Object.hasOwn(list.columns, input.sort.by)) return failed(`${list.label} on ${read.title} has no column called ${input.sort.by} to sort by.`, `Its columns: ${keysOf(list)}.`);
 
   const raw = (read.data as Record<string, unknown>)[input.list];
-  if (!Array.isArray(raw)) return failed(`${read.title} shows no ${list.label.toLowerCase()} with that query.`, "Read the page as you'd show it, or answer in a sentence.");
+  if (!Array.isArray(raw)) return failed(`${read.title} shows no ${list.label.toLowerCase()} with that query.`, "Read the page as you would show it, or answer in a sentence.");
   const rows = raw.filter(isRecord).filter((r) => list.keep?.(r) ?? true);
   if (rows.length < MIN_ROWS) return failed(`${read.title} has ${rows.length === 0 ? "no" : `only ${rows.length}`} ${list.label.toLowerCase()} there, too few for a table.`, SENTENCES);
 
@@ -189,7 +189,7 @@ export function fillRead(read: ViewRead, input: TableAsk, opts: { views: readonl
     for (const key of want) {
       const col = list.columns[key];
       const cell = cellOf(valueAt(row, key, col.at), col.type);
-      if (cell === undefined) return failed(`${list.label} on ${read.title} can't be shown as a table right now.`, SENTENCES);
+      if (cell === undefined) return failed(`${list.label} on ${read.title} cannot be shown as a table right now.`, SENTENCES);
       cells[key] = cell;
     }
     filled.push({ row, cells });

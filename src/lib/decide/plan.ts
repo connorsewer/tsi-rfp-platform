@@ -78,7 +78,7 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
     cost += (await recommendTier(db, gateway, rfp_id, correlation_id)).cost_usd;
   }
   const planned = tierForPlan(db, rfp_id);
-  if (!planned) return skipped("There is no support tier to plan for yet. The tier suggestion didn't come back; run it again from Decision.", cost);
+  if (!planned) return skipped("There is no support tier to plan for yet. The tier suggestion did not come back; run it again from Decision.", cost);
   const tier = planned.tier;
 
   const deadline = inputs.rfp.submission_deadline;
@@ -303,7 +303,7 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
     to: "planning",
     correlation_id,
     ...actor,
-    reason: waiver ? `Kickoff waived: ${waiver}` : "Kick-off held; the answers are on the record.",
+    reason: waiver ? `Kick-off waived: ${waiver}` : "Kick-off held; the answers are on the record.",
     metadata: waiver ? { kickoff_waived: true, kickoff_waiver_reason: waiver, waived_by: approved_by } : { kickoff_waived: false },
   });
   transition(db, {
@@ -350,7 +350,7 @@ export function confirmTierAndPlan(db: Db, input: ConfirmTierAndPlanInput): Conf
   const rfp = loadRfp(db, input.rfp_id);
   requireState(rfp, ["pursue_approved", "tier_assigned"], "Confirming the tier and plan");
   if (!db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, input.rfp_id)).get()) {
-    throw new Error("The plan isn't drafted yet. Draft it from this page, then confirm.");
+    throw new Error("The plan is not drafted yet. Draft it from this page, then confirm.");
   }
   // A plan drafted before the tier was recorded on its event was drafted for the tier assigned then.
   const drafted = planTier(db, input.rfp_id) ?? rfp.support_tier;
@@ -396,7 +396,7 @@ export function setTier(db: Db, input: SetTierInput): SetTierResult {
   const set_by = input.set_by?.trim();
   if (!set_by) throw new Error("Setting the tier needs the person setting it.");
   const rfp = loadRfp(db, input.rfp_id);
-  requireState(rfp, TIER_CHANGE_STATES, "Setting the tier on its own");
+  requireState(rfp, TIER_CHANGE_STATES, "Setting the tier by itself");
   if (rfp.support_tier === input.tier) throw new Error(`The tier is already ${input.tier.replace(/_/g, " ")}.`);
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
   return db.transaction(() => {

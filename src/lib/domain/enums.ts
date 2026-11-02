@@ -207,6 +207,8 @@ export type AnswerDestination = (typeof ANSWER_DESTINATION)[number];
  * inside the response only (TSI Heading 1-3, which the templates' table of contents leaves out), or not at all.
  */
 export const HEADING_PRINT = ["contents", "inside", "hidden"] as const;
+/** D-298. The compliance matrix's Comply column: TSI complies, or complies with an exception its notes say. Never a bare No. */
+export const MATRIX_COMPLY = ["yes", "exception"] as const;
 export type HeadingPrint = (typeof HEADING_PRINT)[number];
 /** D-250: where an exhibit goes out: an appendix of our Word response, or a file we upload to the buyer separately. */
 export const EXHIBIT_PLACE = ["appendix", "upload"] as const;
@@ -395,6 +397,15 @@ export const SME_QUESTION_STATUS = [
 /** D-271: what an expert asked about a gate says: TSI meets it, or can't as written. */
 export const SME_VERDICT = ["meets", "cannot"] as const;
 
+/** D-337: who put a file in for Signet to read against expert questions: the expert on their link, or a writer with a file the expert emailed. */
+export const EXPERT_FILE_VIA = ["expert_link", "writer"] as const;
+/** D-337: a reading of an expert's file. A failed one names why in `failure`. D-337b1: `kept` is a file sent with a gate verdict, kept and never read. D-337b2: `removed` is a writer's file taken out of the reading; an answer recorded with it keeps it. */
+export const EXPERT_FILE_READ_STATUS = ["reading", "read", "failed", "kept", "removed"] as const;
+/** D-337: why a reading failed, each said to the person as a sentence with a next act. */
+export const EXPERT_FILE_FAILURE = ["no_text", "timed_out", "model_failed"] as const;
+/** D-338: what an expert says about one short statement. */
+export const EXPERT_STATEMENT_ANSWER = ["yes", "no", "change"] as const;
+
 /** D-102. A question to the buyer: written here, sent by a person outside the app, answered in an addendum or by email. */
 export const BUYER_QUESTION_STATUS = ["draft", "sent", "answered", "withdrawn"] as const;
 
@@ -437,8 +448,8 @@ export const WORKFLOW_EVENT_TYPES = [
   "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.addendum_requirements_read", "package_item.addendum_answers_read", "package_item.text_extracted", "package_item.scan_read", "package.inventory_recorded",
   "portal_checklist.attested", "package.completeness_changed", "package.missing_handled", "package.missing_reopened",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
-  "requirement_gate.disposition_recorded", "requirement_gate.added", "requirement_gate.removed", "requirement_gate.category_changed", "requirement.destination_set", "requirement.heading_print_set", "requirement.owner_assigned", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
-  "requirement.added", "requirement.edited", "requirement.removed", "requirement.text_confirmed", "requirements.reread", "requirements.ligatures_fixed", "requirements.confirmed", "requirements.places_read", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "required_artifact.sorted", "required_artifact.kind_changed", "required_artifact.edited", "required_artifact.unmerged", "exhibit.place_set", "package_item.corrected",
+  "requirement_gate.disposition_recorded", "requirement_gate.added", "requirement_gate.removed", "requirement_gate.category_changed", "requirement.destination_set", "requirement.heading_print_set", "requirement.question_print_set", "requirement.owner_assigned", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "requirement.matrix_link_confirmed", "requirement.matrix_link_removed", "requirement.matrix_print_set", "requirement.matrix_comply_set", "requirement.options_chosen_set", "rfp.matrix_switched", "matrix_note.drafted", "matrix_note.edited", "matrix_note.approved", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
+  "requirement.added", "requirement.edited", "requirement.removed", "requirement.moved", "requirement.text_confirmed", "requirements.reread", "requirements.ligatures_fixed", "requirements.lost_letters_filled", "requirements.confirmed", "requirements.places_read", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "required_artifact.sorted", "required_artifact.kind_changed", "required_artifact.edited", "required_artifact.unmerged", "exhibit.place_set", "package_item.corrected",
   "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden", "decision.team_note_added", "decision.team_note_withdrawn",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "kickoff.questions_changed", "task.owner_assigned", "task.status_changed",
   "task.added", "task.renamed", "task.due_changed", "task.removed", "milestone.renamed", "milestone.date_changed",
@@ -446,11 +457,11 @@ export const WORKFLOW_EVENT_TYPES = [
   "section.marked_ready", "section.reopened",
   "comment.added", "comment.replied", "comment.edited", "comment.resolved", "comment.reopened", "comment.withdrawn",
   "final_qa.started", "final_qa.signed_off", "final_qa.read",
-  "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.verdict_recorded", "sme_question.overdue", "sme_question.due_changed", "sme_question.expert_changed", "sme_question.words_changed", "sme_question.withdrawn",
+  "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.verdict_recorded", "sme_question.overdue", "sme_question.due_changed", "sme_question.expert_changed", "sme_question.words_changed", "sme_question.withdrawn", "sme_question.file_added", "sme_question.file_read", "sme_question.file_removed", "sme_question.statements_set", "sme_question.statements_answered",
   "buyer_question.drafted", "buyer_question.edited", "buyer_question.sent", "buyer_question.answered", "buyer_question.withdrawn", "buyer_question.suggested", "buyer_question.suggestion_dropped", "buyer_question.addendum_answer_dropped",
   "person.away_set", "domain_owner.named",
   "person.added", "person.updated", "person.left", "person.rejoined", "person.erased", "domain_owner.changed", "subject_area.renamed", "subject_area.removed",
-  "review_request.created", "review_request.revoked", "review_request.recorded", "expert_desk.created", "expert_desk.replaced", "expert_page.created", "expert_page.replaced", "expert_page.stopped", "expert_document.sent", "expert_document.finished", "expert_document.closed",
+  "review_request.created", "review_request.revoked", "review_request.recorded", "expert_desk.created", "expert_desk.replaced", "expert_page.created", "expert_page.replaced", "expert_page.stopped", "expert.reminder_copied", "expert_document.sent", "expert_document.finished", "expert_document.closed",
   "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.zoho_csv_created",
   "proposal.settings_saved", "proposal.downloaded", "proposal.asks_read", "proposal.asks_checked", "proposal.ask_marked",
   "go_no_go.summary_made", "go_no_go.summary_exported", "crm.note_added",
@@ -465,7 +476,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "agent_key.created", "agent_key.revoked", "agent_key.changed", "agent_request.created", "agent_request.decided",
   "agent_hook.set", "agent_hook.removed", "agent_routine.set", "agent_routine.removed",
   "zoho.rfps_imported", "crm.fields_written", "crm.record_linked", "crm.record_created", "crm.match_suggested", "crm.match_decided", "portal_watch.ran",
-  "crm.write_switched", "crm.owned_writes_switched", "crm.future_held",
+  "crm.write_switched", "crm.owned_writes_switched", "crm.future_held", "crm.write_refused", "crm.deleted_released",
   "account.invited", "account.activated", "account.role_changed", "account.turned_off", "account.signed_out_everywhere",
   "policy.approved", "policy.changed", "policy.reset",
   "email.sent", "email.failed", "email.setting_changed",

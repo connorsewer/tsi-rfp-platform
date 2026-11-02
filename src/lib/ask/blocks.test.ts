@@ -115,7 +115,7 @@ describe("a table (B-05: cell truth and row visibility)", () => {
     });
     expect(block).toMatchObject({ kind: "table", title: "The table", page: "Requirements", opens: requirements() });
     // DRAFT's AI drafts nobody has edited keep their questions the buyer's, so the column says whose words they are.
-    expect(block.columns.map((c) => c.label)).toEqual(["No.", "Requirement, buyer's words", "Response"]);
+    expect(block.columns.map((c) => c.label)).toEqual(["No.", "Requirement, buyer's words", "Answer type"]);
   });
 
   it("shows the page's own filters, and its count of everything the list holds", async () => {
@@ -243,10 +243,10 @@ describe("text from outside TSI", () => {
 });
 
 describe("what a table refuses, in the app's words with a fix", () => {
-  it("a page the model hasn't read in this turn: it never reads on its own (oversight on D1)", async () => {
+  it("a page the model has not read in this turn: it never reads on its own (oversight on D1)", async () => {
     expect(await fill("W1", { from: requirements(), list: "rows", columns: ["label"] }, [])).toEqual({
       ok: false,
-      error: "A table shows a page you read in this turn, and you haven't read that one.",
+      error: "A table shows a page you read in this turn, and you have not read that one.",
       fix: `Read ${requirements()} with page_read first, say the answer in a sentence, then show it.`,
     });
     // The same page with another query is another read.
@@ -262,7 +262,7 @@ describe("what a table refuses, in the app's words with a fix", () => {
     expect(await fill("W1", { from: "https://example.com/x", list: "rows", columns: ["label"] })).toEqual({ ok: false, error: "A table shows a page in this app.", fix: PAGE_FIX });
   });
 
-  it("a page with no lists, a list it doesn't declare, a column it doesn't declare (R-45's emails), a filter it doesn't read", async () => {
+  it("a page with no lists, a list it does not declare, a column it does not declare (R-45's emails), a filter it does not read", async () => {
     expect(await fill("SA", { from: "/people", list: "people", columns: ["name"] })).toEqual({ ok: false, error: "People has no list Ask can show as a table.", fix: "Answer in a sentence or two, citing the page." });
     expect(await fill("W1", { from: requirements(), list: "forms", columns: ["label"] })).toEqual({ ok: false, error: "Requirements has no list called forms.", fix: "Its lists: rows (requirements)." });
     expect(await fill("SA", { from: review(), list: "questions", columns: ["subject", "email"] })).toEqual({
@@ -273,13 +273,13 @@ describe("what a table refuses, in the app's words with a fix", () => {
     expect(await fill("SA", { from: review(), list: "questions", columns: ["subject"], sort: { by: "email", dir: "asc" } })).toMatchObject({ ok: false, error: "Expert questions on Expert questions has no column called email to sort by." });
     expect(await fill("SA", { from: `${review()}?person=${fx.people.X.person_id}`, list: "questions", columns: ["subject"] })).toEqual({
       ok: false,
-      error: "Expert questions doesn't filter its expert questions by person.",
+      error: "Expert questions does not filter its expert questions by person.",
       fix: "It filters by status. Read the page with those only, then show it.",
     });
     expect(await fill("W1", { from: `${requirements()}?filter=artifacts`, list: "rows", columns: ["label"] })).toEqual({
       ok: false,
       error: "Requirements shows no requirements with that query.",
-      fix: "Read the page as you'd show it, or answer in a sentence.",
+      fix: "Read the page as you would show it, or answer in a sentence.",
     });
   });
 
@@ -310,7 +310,7 @@ describe("ask_show, the tool", () => {
     vi.stubEnv("ASK_BLOCKS", "on");
     const tools = askTools({ db, principal: as("SA", "t-show"), turn_id: "t-show" });
     const input = { block: "table", from: triage(), list: "rows", columns: ["label", "text"], title: "Requirements to answer" };
-    expect(await run(tools.ask_show, input)).toMatchObject({ ok: false, error: "A table shows a page you read in this turn, and you haven't read that one." });
+    expect(await run(tools.ask_show, input)).toMatchObject({ ok: false, error: "A table shows a page you read in this turn, and you have not read that one." });
     expect(await run(tools.page_read, { path: triage() })).toMatchObject({ ok: true });
     const first = (await run(tools.ask_show, input)) as Shown;
     expect(first).toMatchObject({ ok: true, block: { kind: "table", title: "Requirements to answer" } });
@@ -319,7 +319,7 @@ describe("ask_show, the tool", () => {
     const toModel = (tools.ask_show as unknown as { toModelOutput: (o: unknown) => { type: string; value: unknown } }).toModelOutput({ toolCallId: "c", input, output: first });
     expect(toModel).toEqual({ type: "json", value: receipt });
     for (let i = 1; i < BLOCKS_PER_TURN; i++) expect(await run(tools.ask_show, input)).toMatchObject({ ok: true });
-    expect(await run(tools.ask_show, input)).toEqual({ ok: false, error: `You've shown ${BLOCKS_PER_TURN} tables in this turn.`, fix: "Answer the rest in sentences, citing the pages." });
+    expect(await run(tools.ask_show, input)).toEqual({ ok: false, error: `You have shown ${BLOCKS_PER_TURN} tables in this turn.`, fix: "Answer the rest in sentences, citing the pages." });
   });
 
   it("tells a person Ask acts for the table's keep, its call, which insights_keep_table names it by (D-217)", async () => {
@@ -395,7 +395,7 @@ describe("what the panel draws", () => {
 });
 
 describe("cells", () => {
-  it("keep each kind as it came, and refuse a value that isn't its column's kind", () => {
+  it("keep each kind as it came, and refuse a value that is not its column's kind", () => {
     const o = { untrusted: true, source: "buyer_file", text: "Describe MFA." };
     expect(cellOf(o, "outside")).toBe(o);
     expect(cellOf("TSI's words", "outside")).toBe("TSI's words");

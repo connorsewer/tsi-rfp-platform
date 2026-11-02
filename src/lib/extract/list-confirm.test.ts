@@ -68,10 +68,10 @@ describe("confirming a file's requirements list (D-196)", () => {
     expect(db.select().from(requirement_confirmations).all()).toHaveLength(1);
   });
 
-  it("refuses a file that isn't read whole, or has no read", () => {
+  it("refuses a file that is not read whole, or has no read", () => {
     const { db, rfp_id } = setup();
     const a = addFile(db, rfp_id, "A.pdf");
-    expect(confirmList(db, { rfp_id, package_item_id: a, actor_id: NIKKI }).message).toContain("hasn't been read for requirements");
+    expect(confirmList(db, { rfp_id, package_item_id: a, actor_id: NIKKI }).message).toContain("has not been read for requirements");
     readFile(db, rfp_id, a, ["Describe your approach."], { complete: false });
     expect(confirmList(db, { rfp_id, package_item_id: a, actor_id: NIKKI }).message).toContain("some of the file is still unread");
 

@@ -28,6 +28,8 @@ import {
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { StatePill } from "@/components/tsi/state-pill";
+import { LateMark } from "@/components/tsi/deadline-chip";
+import { deadlineState } from "@/lib/rfp/deadline-state";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -38,10 +40,16 @@ import {
   type SmeRow,
 } from "@/lib/review/sme-rows";
 import { actorName } from "@/lib/shell/people";
+import { ExpertStatements, StatementsAnswer, type StatementsAct } from "./expert-statements";
+import { CheckedStatements } from "@/components/review-link/checked-statements";
 import { usePolicy } from "@/components/policy/policy-provider";
-import { dayInZone, teamZone } from "@/lib/time/zone";
+import { dayInZone, teamZone, TSI_ZONE } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
+import { ROLE } from "@/lib/design/roles";
+import { ExpertDue, useUsualDueDay } from "./expert-due";
+import { dueWords, workdays } from "@/lib/review/due-choice";
 import { LinkBox } from "./link-box";
+import { ExpertFiles, filledWords, recordedWith } from "./expert-files";
 import { useEmailOn } from "@/components/shell/email-provider";
 import { firstName } from "@/lib/text/first-name";
 import { useZone } from "@/components/shell/zone";
@@ -57,8 +65,13 @@ import { ReqLabel } from "@/components/tsi/req-label";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
-function statusWord(r: SmeRow, now: Date): string {
-  if (isOverdue(r, now)) return "Overdue";
+/** D-332: a late question's words, "Late 7 days", from its due time. */
+function lateFor(r: SmeRow, now: Date): string {
+  const state = deadlineState(r.due_at, null, now);
+  return state?.kind === "late" ? state.words : "Late";
+}
+
+function statusWord(r: SmeRow): string {
   if (r.status === "pending_dispatch_approval") return "Needs approval";
   return label(r.status);
 }
@@ -69,25 +82,20 @@ async function copyQuestion(r: SmeRow) {
     toast("Copied. Send it from your own mail.");
   } catch {
     toast.error(
-      "The browser blocked the copy. Select the text and copy it by hand.",
+      "The browser did not let Signet copy the text. Select the text and copy it yourself.",
     );
   }
 }
 
-/** Chips only where a row differs: waiting on you is a pill, overdue reads in emphasis, the rest are words. */
-function RowState({ row, now }: { row: SmeRow; now: Date }) {
+/** Chips only where a row differs: waiting on you is a pill, late is the one late mark (D-332), the rest are words. */
+function RowState({ row, now, live }: { row: SmeRow; now: Date; live: boolean }) {
   if (row.status === "pending_dispatch_approval")
-    return <StatePill mine>{statusWord(row, now)}</StatePill>;
+    return <StatePill mine>{statusWord(row)}</StatePill>;
+  if (isOverdue(row, now, live)) return <LateMark size="sm" words={lateFor(row, now)} />;
   return (
-    <span
-      className={cn(
-        "shrink-0 text-meta",
-        isOverdue(row, now)
-          ? "font-semibold text-attention"
-          : "text-muted-foreground",
-      )}
-    >
-      {statusWord(row, now)}
+    <span className="shrink-0 text-meta text-muted-foreground">
+      {/* A question the sweep marked late, once the RFP's deadline has gone by: open, and no longer late. */}
+      {row.status === "overdue" ? "Open" : statusWord(row)}
     </span>
   );
 }
@@ -120,6 +128,9 @@ export function ApproveDispatch({
   const [error, setError] = useState<string | null>(null);
   const [who, setWho] = useState("");
   const due = usePolicy("question_due_days");
+  // D-300: when the answer is due, picked as it goes out. A day picked while it waited opens picked.
+  const usualDue = useUsualDueDay();
+  const [day, setDay] = useState(row.due_at ? dayInZone(new Date(row.due_at), TSI_ZONE) : "");
   const emailOn = useEmailOn();
   const pickId = useId();
   const { pending, run } = useActSubmit(
@@ -151,6 +162,7 @@ export function ApproveDispatch({
         const fd = new FormData();
         fd.set("sme_question_id", row.id);
         if (!row.person && who) fd.set("sme_person_id", who);
+        fd.set("due", day || usualDue);
         run(fd, setError);
       }}
     >
@@ -182,23 +194,22 @@ export function ApproveDispatch({
           />
         </div>
       )}
+      <ExpertDue value={day || usualDue} onChange={setDay} />
       <p className={HELP}>
-        Approving starts the {due.value}-day clock
+        {row.link.has
+          ? `When you approve, the question goes on ${row.person ? `${firstName(row.person.name)}\u2019s expert link` : "their link"}. They already have this link. Nothing is sent.`
+          : `When you approve, the app makes ${row.person ? `${firstName(row.person.name)}\u2019s expert link` : "their link"}. They can answer on any device. ${emailOn ? "The app emails them the question and the link." : "Nothing is sent. You copy the link and send it yourself."}`}
         {due.status === "pending_approval" && (
           <>
             {" "}
-            (
             <PendingApproval
+              subject={`The usual ${workdays(due.value)}`}
               approver={due.approver}
               href="/policy#sme.default_question_due_days"
               className="align-baseline"
             />
-            )
           </>
-        )}{" "}
-        {row.link.has
-          ? `and puts it on ${row.person ? `${firstName(row.person.name)}\u2019s` : "their"} expert link, which they already have. It doesn\u2019t send anything.`
-          : `and makes ${row.person ? `${firstName(row.person.name)}\u2019s` : "their"} expert link, which they can answer from on any device. ${emailOn ? "The app emails them the question and the link." : "It doesn\u2019t send anything: you paste the link."}`}
+        )}
       </p>
       {row.marked && (
         <p className={HELP}>
@@ -223,14 +234,18 @@ export function RecordAnswer({
   actorName: actor,
   record,
   focusRef,
+  names,
 }: {
   rfpId: string;
   row: SmeRow;
   actorName: string;
   record: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   focusRef?: React.RefObject<HTMLTextAreaElement | null>;
+  names?: Map<string, string>;
 }) {
   const [text, setText] = useState("");
+  // D-337b2: the box holds lines Signet found in a file, until the writer clears it.
+  const [filled, setFilled] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const id = useId();
   const { pending, run } = useActSubmit(rfpId, record, () => setText(""), {
@@ -238,6 +253,7 @@ export function RecordAnswer({
     restore: setText,
   });
   const missing = text.trim() ? null : "Paste what they said.";
+  const files = row.writerFiles;
   return (
     <form
       className="flex flex-col gap-2"
@@ -248,22 +264,30 @@ export function RecordAnswer({
         const fd = new FormData();
         fd.set("sme_question_id", row.id);
         fd.set("answer_text", text.trim());
+        // D-337b2: the files the expert emailed go with this answer; the server checks each again.
+        for (const f of recordedWith(files)) fd.append("expert_file_read_id", f);
         run(fd, setError);
       }}
     >
       <label htmlFor={id} className={FIELD_LABEL}>
         Paste what they said
       </label>
+      {filled && files && text.trim() && (
+        <p className="text-table text-pretty text-gov-unverified">{filledWords(files)}</p>
+      )}
       <Textarea
         ref={focusRef}
         id={id}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          if (!e.target.value.trim()) setFilled(false);
+        }}
         className="min-h-20"
         placeholder="Their answer, as they gave it"
       />
       <p className={HELP}>
-        Recording an answer doesn&rsquo;t approve the linked answer.{" "}
+        Recording this answer does not approve the linked answer.{" "}
         {row.requirement_id ? (
           <>
             Approve it in{" "}
@@ -279,6 +303,19 @@ export function RecordAnswer({
           "Approval stays in Answers."
         )}
       </p>
+      {files && (
+        <ExpertFiles
+          rfpId={rfpId}
+          questionId={row.id}
+          files={files}
+          names={names}
+          onUse={(lines) => {
+            // Under what the writer typed, after a blank line; pressed again, the same lines are not added twice.
+            setText((t) => (t.includes(lines) ? t : t.trim() ? `${t.trimEnd()}\n\n${lines}` : lines));
+            setFilled(true);
+          }}
+        />
+      )}
       <ActFooter
         act="Record answer"
         actorName={actor}
@@ -364,7 +401,7 @@ function DueEditor({
         className="h-7 w-40 px-1.5 text-meta"
       />
       <SubmitButton
-        missing={day ? null : "Pick a day."}
+        missing={day ? null : "Choose a day."}
         pending={pending}
         keys={null}
         primary={false}
@@ -592,7 +629,7 @@ function ExpertEditor({
         startAdd(async () => {
           const added = await add(name.trim(), email.trim());
           if (!added.ok || !added.person_id)
-            return setError(added.error ?? "They weren't added.");
+            return setError(added.error ?? "They were not added.");
           send(added.person_id);
         });
       }}
@@ -710,11 +747,15 @@ export function SmeQuestions({
   setDue,
   expert,
   reword,
+  statements,
   toolbar,
+  live = true,
 }: {
   rfpId: string;
   rows: SmeRow[];
   nowIso: string;
+  /** `asksLive` for the RFP (D-332): false once its deadline has gone by, so no question is late or waiting. */
+  live?: boolean;
   roster: Record<string, string>;
   actorName?: string;
   approve: (rfp_id: string, fd: FormData) => Promise<ActResult>;
@@ -725,6 +766,8 @@ export function SmeQuestions({
   expert?: ExpertChange;
   /** D-210: rewords the question before it is answered. Left out, the words read only. */
   reword?: (rfp_id: string, fd: FormData) => Promise<ActResult>;
+  /** D-338: makes or sets the statements the expert checks. Left out, they read only. */
+  statements?: StatementsAct;
   /** The list's act (Ask an expert), at the inline end of its toolbar. */
   toolbar: React.ReactNode;
 }) {
@@ -747,12 +790,12 @@ export function SmeQuestions({
   // A viewer reads the questions and answers; approving, linking and recording are a writer's.
   const canWrite = useCanWrite();
 
-  const shown = rows.filter((r) => inFilter(r, p.status as SmeFilter, now));
+  const shown = rows.filter((r) => inFilter(r, p.status as SmeFilter, now, live));
   const open = shown.find((r) => r.id === p.q) ?? shown[0] ?? null;
   const counts = Object.fromEntries(
     SME_FILTERS.map((f) => [
       f.key,
-      rows.filter((r) => inFilter(r, f.key, now)).length,
+      rows.filter((r) => inFilter(r, f.key, now, live)).length,
     ]),
   );
 
@@ -880,7 +923,7 @@ export function SmeQuestions({
                 counts the same rows as All, or no rows, is not drawn; with no track the count holds the row, so the act never stands alone. */}
             {(tracks.length > 1 || toolbar) && (
               <ListToolbar
-                className="shrink-0 px-3 py-2 [--bar-gutter:0.75rem]"
+                className="shrink-0 px-(--gutter) py-2 [--bar-gutter:var(--gutter)]"
                 filters={
                   tracks.length > 1 ? (
                     <Segmented
@@ -894,18 +937,24 @@ export function SmeQuestions({
                       }))}
                     />
                   ) : (
-                    <span className="text-table text-muted-foreground tabular-nums">{countGrouped(rows.length, "question")}</span>
+                    <span className={ROLE.count}>{countGrouped(rows.length, "question")}</span>
                   )
                 }
                 acts={toolbar}
               />
+            )}
+            {/* D-332: said once for the list, never per row, and only once the deadline has gone by. */}
+            {!live && rows.some((r) => r.status === "awaiting_response" || r.status === "overdue" || r.status === "approved_for_dispatch") && (
+              <p className="shrink-0 border-t border-border px-(--gutter) py-2 text-meta text-pretty text-muted-foreground">
+                The RFP&rsquo;s deadline has passed, so the open questions no longer stop any work.
+              </p>
             )}
             <ul
               aria-label="Expert questions"
               className="min-h-0 flex-1 overflow-y-auto border-t border-border"
             >
               {shown.length === 0 && (
-                <li className="px-4 py-6 text-table text-muted-foreground">
+                <li className="px-(--gutter) py-6 text-table text-muted-foreground">
                   {empty}{" "}
                   <button
                     type="button"
@@ -925,7 +974,7 @@ export function SmeQuestions({
                       aria-current={on || undefined}
                       onClick={() => void setP({ q: r.id })}
                       className={cn(
-                        "flex w-full flex-col gap-0.5 border-b border-border px-4 py-2 text-left text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
+                        "flex w-full flex-col gap-0.5 border-b border-border px-(--gutter) py-2 text-left text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
                         on && "row-selected hover:bg-surface-selected",
                       )}
                     >
@@ -933,7 +982,7 @@ export function SmeQuestions({
                         <span className="min-w-0 flex-1 truncate">
                           {r.subject}
                         </span>
-                        <RowState row={r} now={now} />
+                        <RowState row={r} now={now} live={live} />
                       </span>
                       <span className="truncate text-meta text-muted-foreground">
                         {r.requirement_label && <><ReqLabel>{r.requirement_label}</ReqLabel>{" · "}</>}
@@ -952,33 +1001,36 @@ export function SmeQuestions({
               id="sme-detail"
               tabIndex={-1}
               aria-labelledby="sme-subject"
-              className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-8 outline-none @3xl/bench:px-6 @max-3xl/bench:flex-none @max-3xl/bench:overflow-visible"
+              className="min-h-0 flex-1 overflow-y-auto px-(--gutter) pt-5 pb-8 outline-none @max-3xl/bench:flex-none @max-3xl/bench:overflow-visible"
             >
               <div className="flex max-w-3xl flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
                   <WorkbenchHead id="sme-subject" title={open.subject} />
                   <div className="flex flex-wrap items-center gap-2 text-table text-muted-foreground">
-                    <StatePill
-                      mine={open.status === "pending_dispatch_approval"}
-                    >
-                      {statusWord(open, now)}
-                    </StatePill>
-                    {isOverdue(open, now) && open.due_at ? (
-                      <span>
-                        Due {monthDay(open.due_at, zone)}, no answer. The
-                        question stays open.
-                      </span>
+                    {isOverdue(open, now, live) ? (
+                      <LateMark size="sm" words={lateFor(open, now)} />
+                    ) : (
+                      <StatePill
+                        mine={open.status === "pending_dispatch_approval"}
+                      >
+                        {open.status === "overdue" ? "Open" : statusWord(open)}
+                      </StatePill>
+                    )}
+                    {isOverdue(open, now, live) && open.due_at ? (
+                      <span>Due {monthDay(open.due_at, zone)}</span>
                     ) : open.answer?.at ? (
                       <span>
                         Answered {formatDateTime(open.answer.at, zone)}
                       </span>
                     ) : open.due_at ? (
-                      <span>Due {formatDateTime(open.due_at, zone)}</span>
+                      <span>Due by {dueWords(open.due_at, zone)}</span>
                     ) : (
                       <span>No due date yet.</span>
                     )}
+                    {/* D-300: a question waiting for approval picks its due on Approve. */}
                     {setDue &&
                       !open.answer &&
+                      open.status !== "pending_dispatch_approval" &&
                       open.status !== "answered" &&
                       open.status !== "withdrawn" && (
                         <DueEditor
@@ -1020,7 +1072,7 @@ export function SmeQuestions({
                       </>
                     ) : (
                       <span className="text-muted-foreground">
-                        To: no owner on file for {label(open.domain)}. Pick
+                        To: no owner saved for {label(open.domain)}. Pick
                         someone before approving.
                       </span>
                     )}
@@ -1037,7 +1089,7 @@ export function SmeQuestions({
                   </p>
                   {open.alternate &&
                     !open.answer &&
-                    (isOverdue(open, now) || awayNow(open, now)) && (
+                    (isOverdue(open, now, live) || awayNow(open, now)) && (
                       <p className="text-table text-muted-foreground">
                         {awayNow(open, now)
                           ? `${open.person!.name} is away until ${monthDay(`${open.person!.away_until!}T12:00:00Z`, zone)}. `
@@ -1093,6 +1145,16 @@ export function SmeQuestions({
                     </p>
                   )}
                 </WorkbenchSection>
+
+                {open.statements && !open.answer && open.statements.changeable && (statements || open.statements.items.length > 0) && (
+                  <WorkbenchSection id="sme-statements-h" title={`Statements for ${open.person ? firstName(open.person.name) : "the expert"} to check`}>
+                    {statements ? (
+                      <ExpertStatements key={`st-${open.id}`} rfpId={rfpId} row={open} first={open.person ? firstName(open.person.name) : "the expert"} set={statements} names={names} />
+                    ) : (
+                      <CheckedStatements rows={open.statements.items} />
+                    )}
+                  </WorkbenchSection>
+                )}
 
                 <WorkbenchSection id="sme-dispatch-h" title="Dispatch">
                   {open.dispatch ? (
@@ -1155,10 +1217,10 @@ export function SmeQuestions({
                             </Button>
                             {open.link.on && (
                               <p className="mt-1 text-meta text-muted-foreground">
-                                It&rsquo;s on {firstName(open.person.name)}
+                                It is on {firstName(open.person.name)}
                                 &rsquo;s expert link. A new link replaces
                                 the one they have, which stops working for every RFP, so
-                                you&rsquo;d send them the new one.
+                                you would send them the new one.
                               </p>
                             )}
                           </div>
@@ -1192,11 +1254,17 @@ export function SmeQuestions({
                 {open.status !== "pending_dispatch_approval" &&
                   open.status !== "withdrawn" && (
                     <WorkbenchSection id="sme-answer-h" title="Their answer">
-                      {open.answer ? (
+                      {open.answer && open.fromFile ? (
+                        <FileReply rfpId={rfpId} row={open} names={names} at={open.answer.at ? formatDateTime(open.answer.at, zone) : null} />
+                      ) : open.answer ? (
                         <>
-                          <p className="font-reading text-reading whitespace-pre-wrap text-pretty">
-                            {open.answer.text}
-                          </p>
+                          {open.statements?.items.length ? (
+                            <StatementsAnswer row={open} first={open.person ? firstName(open.person.name) : "The expert"} />
+                          ) : (
+                            <p className="font-reading text-reading whitespace-pre-wrap text-pretty">
+                              {open.answer.text}
+                            </p>
+                          )}
                           <p className="text-meta text-muted-foreground">
                             Recorded by {actorName(open.answer.by, names)}
                             {open.answer.at
@@ -1230,6 +1298,7 @@ export function SmeQuestions({
                           actorName={actor}
                           record={record}
                           focusRef={answerRef}
+                          names={names}
                         />
                       )}
                     </WorkbenchSection>
@@ -1239,6 +1308,75 @@ export function SmeQuestions({
           )}
         </Workbench>
       )}
+    </div>
+  );
+}
+
+/**
+ * D-337. A reply the expert sent with files: their own words, then "Files sent with this answer",
+ * each file once with Download and the lines Signet found in it under its name, so a writer never
+ * takes Signet's reading for the expert's words. D-337b1: a gate's supporting files sit in the same
+ * list, kept and never read.
+ */
+function FileReply({ rfpId, row, at, names }: { rfpId: string; row: SmeRow; at: string | null; names?: Map<string, string> }) {
+  const f = row.fromFile!;
+  const read = f.files.some((x) => !x.kept);
+  const byWriter = f.by === "writer";
+  return (
+    <div className="flex flex-col gap-3">
+      {byWriter ? (
+        // D-337b2: a writer recorded it from a file the expert emailed: the recorded words are the writer's record.
+        <section aria-labelledby="sme-their-words-h" className="flex flex-col gap-1">
+          <h3 id="sme-their-words-h" className="text-table font-semibold">Recorded answer</h3>
+          <p className="font-reading text-reading whitespace-pre-wrap text-pretty">{row.answer?.text}</p>
+        </section>
+      ) : (
+        <section aria-labelledby="sme-their-words-h" className="flex flex-col gap-1">
+          <h3 id="sme-their-words-h" className="text-table font-semibold">Their words</h3>
+          {f.typed ? (
+            <p className="font-reading text-reading whitespace-pre-wrap text-pretty">{f.typed}</p>
+          ) : (
+            <p className="text-body text-muted-foreground">They typed nothing.</p>
+          )}
+        </section>
+      )}
+      <section aria-labelledby="sme-file-lines-h" className="flex flex-col gap-2">
+        <h3 id="sme-file-lines-h" className="text-table font-semibold">Files sent with this answer</h3>
+        {read && <p className="text-table text-pretty text-muted-foreground">Lines under a file are Signet&rsquo;s reading of it. They are not the expert&rsquo;s words.</p>}
+        <ul className="flex flex-col gap-3">
+          {f.files.map((file) => (
+            <li key={file.id} className="flex flex-col gap-2">
+              <p className="text-table text-pretty">
+                <span className="break-words">{file.name}</span>
+                {" · "}
+                <a href={`/rfps/${rfpId}/expert-files/${file.id}`} download className={LINK_INLINE}>
+                  Download<span className="sr-only"> {file.name}</span>
+                </a>
+              </p>
+              <p className="text-meta text-muted-foreground">{file.added_by ? `Added by ${actorName(file.added_by, names)}` : "Sent on the expert link"}</p>
+              {file.kept ? (
+                <p className="text-table text-muted-foreground">Saved, not read by Signet.</p>
+              ) : file.lines.length ? (
+                <ul className="flex flex-col gap-2 pl-4">
+                  {file.lines.map((l, i) => (
+                    <li key={i} className="flex flex-col gap-0.5">
+                      <span className="text-table text-muted-foreground">{l.where}:</span>
+                      <q className="font-reading text-reading text-pretty">{l.text}</q>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-table text-muted-foreground">Signet found no lines for this question in this file. Open the file to read it.</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className="text-meta text-muted-foreground">
+        {byWriter
+          ? `Recorded by ${actorName(row.answer?.by ?? null, names)} from a file ${row.person?.name ?? "the expert"} sent${at ? `, ${at}` : ""}`
+          : `Sent by ${row.person?.name ?? "the expert"} on the expert link${at ? `, ${at}` : ""}`}
+      </p>
     </div>
   );
 }

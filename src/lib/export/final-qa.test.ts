@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { finalQaStatus, questionApproval, signOffFinalQa, startFinalQa } from "./final-qa";
+import { finalQaStatus, questionApproval, questionsNotDrafted, signOffFinalQa, startFinalQa } from "./final-qa";
 import { authorizeSubmission, confirmNoArtifacts, submissionChecklist } from "./submission";
 import { confirmStageChecks, stageStatus } from "@/lib/ingest/stage-checks";
 
@@ -48,6 +48,17 @@ const approve = (db: Db, response_item_id: string) => db.update(S.response_items
 const state = (db: Db, rfp_id: string) => db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).get()!.lifecycle_state;
 const qaEvents = (db: Db) => db.select().from(S.workflow_events).all().filter((e) => e.event_type.startsWith("final_qa."));
 
+describe("questionsNotDrafted", () => {
+  it("counts only questions with no draft, so a drafted but unapproved one goes to To approve, not Draft", () => {
+    const { db, rfp } = seed();
+    expect(questionsNotDrafted(db, rfp.rfp_id)).toBe(0);
+    db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: 3, source_label: "1.03", category: "security", requirement_text: "1.03", normalized_requirement: "1.03" }).run();
+    const started = db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: 4, source_label: "1.04", category: "security", requirement_text: "1.04", normalized_requirement: "1.04" }).returning().get();
+    db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: started.requirement_id, response_text: "", status: "not_started" }).run();
+    expect(questionsNotDrafted(db, rfp.rfp_id)).toBe(2);
+  });
+});
+
 describe("finalQaStatus", () => {
   it("is not ready while a question has no approved answer, and says how many", () => {
     const { db, rfp } = seed();
@@ -76,7 +87,7 @@ describe("startFinalQa", () => {
   it("refuses until every question is approved, and moves nothing", () => {
     const { db, rfp } = seed();
     const r = startFinalQa(db, { rfp_id: rfp.rfp_id, started_by: NIKKI });
-    expect(r.ok === false && r.error).toBe("1 of 2 questions has no approved answer. Final QA starts when every question is approved.");
+    expect(r.ok === false && r.error).toBe("1 of 2 questions has no approved answer. Final QA starts when every answer is approved.");
     expect(state(db, rfp.rfp_id)).toBe("drafting");
     expect(qaEvents(db)).toHaveLength(0);
   });
@@ -148,10 +159,10 @@ describe("the checklist's final QA item", () => {
     confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI, note: "The solicitation asks for the response only." });
 
     expect(item()).toMatchObject({ label: "Final QA is signed off", ok: false, blocking: true });
-    expect(item().detail).toBe("Final QA can't start yet. 1 of 2 questions has no approved answer.");
+    expect(item().detail).toBe("Final QA cannot start yet. 1 of 2 questions has no approved answer.");
 
     approve(db, db.select().from(S.response_items).all().find((r) => r.status === "drafted")!.response_item_id);
-    expect(item().detail).toBe("Every question is approved. Final QA hasn't started.");
+    expect(item().detail).toBe("Every question is approved. Final QA has not started.");
     startFinalQa(db, { rfp_id: rfp.rfp_id, started_by: NIKKI });
     expect(item().detail).toBe(`Final QA started by ${NIKKI}. It needs a sign-off.`);
     const refused = authorizeSubmission(db, input);

@@ -111,12 +111,12 @@ export function fileReadOf(db: Db, rfp_id: string, package_item_id: string, load
   const rows = loaded ?? db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
   const item = rows.find((r) => r.package_item_id === package_item_id);
   if (!item) return { refusal: "No such file on this RFP." };
-  if (rows.some((r) => r.supersedes_package_item_id === package_item_id)) return { refusal: "A later file with the same name replaces this one, so it isn't read." };
-  if (item.version_status === "reference") return { refusal: "A reference file isn't read for anything." };
+  if (rows.some((r) => r.supersedes_package_item_id === package_item_id)) return { refusal: "A later file with the same name replaces this one, so it is not read." };
+  if (item.version_status === "reference") return { refusal: "A reference file is not read for anything." };
   if (!item.text_extracted_at) return { refusal: "This file has no text yet. Read the files first." };
   if (item.document_type === "addendum") return { kind: "addendum" };
   if (requirementFilesOf(rows).chosen.includes(package_item_id)) return { kind: "requirements" };
-  return { refusal: "This file isn't read for requirements. Mark it Read first (the pencil on its row)." };
+  return { refusal: "This file is not read for requirements. Mark it Read first (the pencil on its row)." };
 }
 
 /**

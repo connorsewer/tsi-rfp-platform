@@ -61,6 +61,11 @@ import { DOC_TYPES, type DocType } from "@/lib/retrieve/import/document-classify
 import { isRetired } from "@/lib/domain/trust-sets";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
+
+/** Past this many characters the heading cuts the question, so the page offers the whole of it. */
+const LONG_QUESTION = 160;
 
 export const dynamic = "force-dynamic";
 
@@ -164,7 +169,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
     <PageFrame>
       <PageHeader
         title={
-          <span className="line-clamp-3 @2xl:line-clamp-2" title={item.title}>
+          <span className="line-clamp-3 @2xl:line-clamp-2">
             {/* The area prefix quiet, as in the list and the preview (D-258). */}
             {heading.prefix && <span className="font-normal text-tertiary">{heading.prefix} · </span>}
             {heading.question}
@@ -177,6 +182,16 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
           </span>
         }
       />
+      {/* A paragraph-long question is cut in the heading; the whole of it opens here, by keyboard too. */}
+      {item.title.length > LONG_QUESTION && (
+        <details className="group/q -mt-5 max-w-measure text-table">
+          <summary className={cn(LINK_ALONE, "w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
+            <span className="group-open/q:hidden">Show the whole question</span>
+            <span className="hidden group-open/q:inline">Hide the whole question</span>
+          </summary>
+          <p className="mt-2 text-pretty whitespace-pre-line">{heading.question}</p>
+        </details>
+      )}
       {place && <ListBar place={place} />}
       <EntryNotices item={item} conditions={detail.conditions} replacedBy={replacedBy} verdict={verdict} />
       <DetailPage
@@ -223,7 +238,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
         historyMeta={historyWords(sources.length, usage.length, ledger.length + verdicts.length)}
         history={[
           // D-256: what these cards hold, so neither reads as Used. Drafts write a source reference for each entry they cite.
-          sources.length ? { id: "evidence", title: "Cited in drafts", count: sources.length, body: <EvidenceList sources={sources} />, flush: true } : { id: "evidence", title: "Cited in drafts", body: none(page.use.sent ? "No draft has cited it yet. Bids sent from outside Signet don't show here." : "No draft has cited it yet.") },
+          sources.length ? { id: "evidence", title: "Cited in drafts", count: sources.length, body: <EvidenceList sources={sources} />, flush: true } : { id: "evidence", title: "Cited in drafts", body: none(page.use.sent ? "No draft has cited it yet. Bids sent from outside Signet do not show here." : "No draft has cited it yet.") },
           usage.length ? { id: "usage", title: "Drafts that looked at it", count: usage.length, body: <UsagePanel usage={usage} />, flush: true } : { id: "usage", title: "Drafts that looked at it", body: none("No draft has looked at it yet.") },
           ledger.length || verdicts.length ? { id: "reviews", title: "Reviews", count: ledger.length + verdicts.length, body: <ReviewsPanel ledger={ledger} roster={roster} verdicts={verdicts} />, flush: true } : { id: "reviews", title: "Reviews", body: none("No trust decisions recorded yet.") },
         ]}

@@ -30,7 +30,7 @@ const PROMISE_QUESTION = "Does the cited source text support this commitment as 
 const PROMISE_CRITERIA = {
   true: "The source states this commitment, or something at least as strong, for the same scope, number and time",
   false:
-    "The commitment promises more than the source states (a shorter time, a bigger number, a wider scope, 'every' or 'all' where the source is narrower, a past result stated as a future promise), or the source doesn't mention it",
+    "The commitment promises more than the source states (a shorter time, a bigger number, a wider scope, 'every' or 'all' where the source is narrower, a past result stated as a future promise), or the source does not mention it",
 };
 
 /** A sentence that binds TSI to a future act, a number, or an absolute. */
@@ -40,7 +40,7 @@ const COMMITMENT = /\b(will|shall|guarantees?|guaranteed|guarantee|ensures?|ensu
 const OUTCOME = /\b(recover\w*|collection rate|lift|improvement|increase|result\w*|outcome\w*|liquidation|yield)\b/i;
 const QUALIFIER = /\b(not a guarantee|no guarantee|depends?|vary|varies|historical|illustrative|estimate[sd]?|subject to|typical|may|could)\b/i;
 
-const PROMISE_NOT_CHECKED = "Not checked: the read of this commitment against its sources didn't come back. Check it by hand, or run the checks again.";
+const PROMISE_NOT_CHECKED = "Not checked: the read of this commitment against its sources did not come back. Check it by hand, or run the checks again.";
 const GUARANTEE_DETAIL =
   "A recovery or outcome guarantee. Compliance does not allow a guaranteed rate or result without a qualifier; this cannot go out as written.";
 

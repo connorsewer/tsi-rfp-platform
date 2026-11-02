@@ -1,5 +1,8 @@
 import { LeadInNote } from "@/components/write/lead-in-note";
+import { dueWords } from "@/lib/review/due-choice";
 import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
+import { ownStatementWords, sentLine } from "@/lib/review/statement-words";
+import { CheckedStatements } from "@/components/review-link/checked-statements";
 import { weekdayMonthDay } from "@/lib/format/date";
 import {
   formatDateTime,
@@ -14,14 +17,15 @@ import { sameStanding, trustLine, usualTrust } from "@/lib/review/source-trust";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { encode } from "@/components/tsi/governance-map";
-import { stripMarkers } from "@/components/write/citations";
+import { stripMarkers, stripMarkersKeepLines } from "@/components/write/citations";
 import { ReviewLinkForm } from "@/components/review-link/review-form";
-import { ExpertAnswerForm } from "@/components/review-link/expert-answer-form";
+import { ExpertAnswerForm, type AnswerFile } from "@/components/review-link/expert-answer-form";
+import { fileReading, fileScope, gateFileScope } from "@/lib/review/expert-file-link";
 import type { Db } from "@/lib/domain/db";
 import { plainText } from "@/lib/text/rich";
 import {
   REVIEWER_ACTION_LABEL,
-  type LinkState,
+  type FoundLink,
   type ReviewerAction,
   type ReviewRequestRow,
 } from "@/lib/review/review-links";
@@ -36,6 +40,8 @@ import { Card } from "@/components/tsi/card";
 import { Frame, Notice, firstName, isPast } from "./frame";
 import {
   recordExpertAnswerAction,
+  sendFileAction,
+  sendGateFilesAction,
   recordReviewAction,
   replyOnLinkAction,
 } from "./actions";
@@ -44,10 +50,14 @@ import { threadsOnLink, type LinkThread } from "@/lib/comments/link";
 import { IntakeRouteView } from "./intake-route-view";
 import { FormError } from "@/components/tsi/form-error";
 import { GoNoGoLinkView } from "./go-no-go-view";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
-export type FoundLink = Exclude<LinkState, { state: "unknown" }>;
+/** A longer excerpt is cut at six lines and opens whole; a shorter one is never cut, so no cut goes without the control. */
+const LONG_EXCERPT = 400;
+
+export type { FoundLink } from "@/lib/review/review-links";
 
 /** Where an entry sits in its packet, when it was opened from the packet's own link (D-125). */
 export interface PacketNav {
@@ -56,6 +66,8 @@ export interface PacketNav {
   index: number;
   /** D-212: opened from an expert's one link, which lists their questions for the RFP and grows as more arrive. */
   expert?: boolean;
+  /** D-341: the list's own address when it is not the packet's link, as on an expert's page read inside Signet. */
+  home?: string;
 }
 
 const entryPath = (nav: PacketNav, e: PacketEntry) =>
@@ -115,7 +127,7 @@ function PromiseLine({
   replyBy: string | null;
 }) {
   const facts = [
-    replyBy ? `Reply by ${weekdayMonthDay(replyBy)}` : null,
+    replyBy ? `Reply by ${dueWords(replyBy)}` : null,
     rfp?.rfp_name ?? null,
     rfp?.submission_deadline && !isPast(rfp.submission_deadline)
       ? `RFP due ${formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone)}`
@@ -136,7 +148,7 @@ function BackToList({ nav, recheck }: { nav: PacketNav; recheck: boolean }) {
   ).length;
   return (
     <a
-      href={`/r/${nav.packet}`}
+      href={nav.home ?? `/r/${nav.packet}`}
       className={cn(LINK_INLINE, "self-start text-body")}
     >
       Back to{" "}
@@ -165,11 +177,17 @@ export function ReviewEntry({
   token,
   link,
   nav,
+  locked = null,
+  file = null,
 }: {
   db: Db;
   token: string;
   link: FoundLink;
   nav?: PacketNav;
+  /** D-341: why this browser may not answer here; the page shows without its answer boxes. */
+  locked?: string | null;
+  /** D-337: the file the expert sent on this page, from `?file=`, to show Signet's reading of it. */
+  file?: string | null;
 }) {
   const { request } = link;
   if (request.target_type === "intake_event")
@@ -179,6 +197,7 @@ export function ReviewEntry({
         token={token}
         request={request}
         state={link.state}
+        locked={!!locked}
       />
     );
   if (request.target_type === "go_no_go_summary")
@@ -194,6 +213,8 @@ export function ReviewEntry({
         request={request}
         done={link.state === "completed"}
         nav={nav}
+        locked={!!locked}
+        file={file}
       />
     );
   const packet = reviewPacketFor(db, request);
@@ -234,7 +255,7 @@ export function ReviewEntry({
   const library = request.target_type === "content_item";
   // D-204: the team's open comments on this question, and the checks' notes, sit above the words to confirm.
   const threads: LinkThread[] = library ? [] : threadsOnLink(db, request);
-  const canReply = link.state === "open";
+  const canReply = link.state === "open" && !locked;
   const flaggedNow = !!answer?.flags.some(
     (f) => f.verdict === "blocked" || f.verdict === "red",
   );
@@ -368,7 +389,7 @@ export function ReviewEntry({
                       className="grid grid-cols-[1.5rem_1fr] gap-x-1 px-4 py-3 text-table"
                     >
                       <span className="text-tertiary tabular-nums">{s.rank}</span>
-                      <span className="flex min-w-0 flex-col items-start gap-1.5">
+                      <span className="group/src flex min-w-0 flex-col items-start gap-1.5">
                         <span className="font-semibold text-pretty">{s.title}</span>
                         {/* A chip only where a source differs from the rest. */}
                         {!sameStanding(s.trust_status, usual) && (
@@ -378,9 +399,18 @@ export function ReviewEntry({
                             icon={trust.icon}
                           />
                         )}
-                        <span className="line-clamp-4 text-pretty whitespace-pre-line text-muted-foreground">
+                        {/* A source the answer does not cite has no sheet to read the rest in, so a long one opens in place. */}
+                        <span className={cn("text-pretty whitespace-pre-line text-muted-foreground", s.excerpt.length > LONG_EXCERPT && "line-clamp-6 group-has-[details[open]]/src:line-clamp-none")}>
                           {s.excerpt}
                         </span>
+                        {s.excerpt.length > LONG_EXCERPT && (
+                          <details className="group/more">
+                            <summary className={cn(LINK_ALONE, "inline-flex min-h-11 cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden")}>
+                              <span className="group-open/more:hidden">Show all of source {s.rank}</span>
+                              <span className="hidden group-open/more:inline">Show less of source {s.rank}</span>
+                            </summary>
+                          </details>
+                        )}
                       </span>
                     </li>
                   );
@@ -408,16 +438,16 @@ export function ReviewEntry({
         >
           Ask {firstName(requester)} for a link to the new version.
         </Notice>
-      ) : answer ? (
+      ) : answer && !locked ? (
         // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
         <ReplyBar
           line={
             blocked
-              ? `${blocked} ${blocked === 1 ? "claim is" : "claims are"} blocked. ${firstName(requester)} clears ${blocked === 1 ? "it" : "them"} before anyone can approve.`
-              : "Does this answer hold up?"
+              ? `${blocked === 1 ? "One statement in this answer is" : `${blocked} statements in this answer are`} not supported by TSI's records. ${firstName(requester)} must fix ${blocked === 1 ? "it" : "them"} before anyone can approve the answer.`
+              : "Is this answer correct?"
           }
           act={blocked ? "Say what to change" : "Review this answer"}
-          title={blocked ? "Say what to change" : "Does this answer hold up?"}
+          title={blocked ? "Say what to change" : "Is this answer correct?"}
         >
           <ReviewLinkForm
             heading={false}
@@ -456,12 +486,16 @@ function ExpertQuestion({
   request,
   done,
   nav,
+  locked,
+  file,
 }: {
   db: Db;
   token: string;
   request: ReviewRequestRow;
   done: boolean;
   nav?: PacketNav;
+  locked: boolean;
+  file: string | null;
 }) {
   const p = expertQuestionFor(db, request);
   const requester = actorName(request.requested_by);
@@ -469,6 +503,9 @@ function ExpertQuestion({
   const overdue = !done && isPast(request.due_at);
   const threads = threadsOnLink(db, request);
   const back = nav ? <BackToList nav={nav} recheck={false} /> : null;
+  const attached = done ? undefined : answerFile(db, token, file);
+  const checked = p.question?.statements.filter((s) => s.answer) ?? [];
+  const words = p.question ? ownStatementWords(ownWords(p.question.answer_text, p.question.verdict), p.question.statements) : "";
   if (!p.question) {
     return (
       <Frame>
@@ -493,9 +530,16 @@ function ExpertQuestion({
           {p.question.verdict && (
             <p className="text-body font-semibold">{VERDICT_LABEL[p.question.verdict]}.</p>
           )}
-          {ownWords(p.question.answer_text, p.question.verdict) && (
+          {/* D-338: the choices on the statements, then their own words without the lines the choices added. */}
+          {checked.length > 0 && (
+            <>
+              <p className="text-body font-semibold">{sentLine(checked.map((s) => s.answer!))}</p>
+              <CheckedStatements rows={p.question.statements} />
+            </>
+          )}
+          {words && (
             <p className="text-body whitespace-pre-line text-pretty text-muted-foreground">
-              &ldquo;{ownWords(p.question.answer_text, p.question.verdict)}&rdquo;
+              &ldquo;{words}&rdquo;
             </p>
           )}
           <p className="text-body text-muted-foreground">
@@ -562,7 +606,7 @@ function ExpertQuestion({
           <LinkComments
             threads={threads}
             replyingAs={p.reviewer?.name ?? null}
-            reply={done ? undefined : replyOnLinkAction.bind(null, token)}
+            reply={done || locked ? undefined : replyOnLinkAction.bind(null, token)}
           />
         </section>
       )}
@@ -577,25 +621,42 @@ function ExpertQuestion({
             Our answer so far (version {p.draft.version})
           </summary>
           <div className="flex flex-col gap-4 border-t border-divider p-4 font-reading text-reading text-pretty">
-            <RichBlocks text={stripMarkers(p.draft.text)} blockClassName="" />
+            <RichBlocks text={stripMarkersKeepLines(p.draft.text)} blockClassName="" />
           </div>
         </details>
       )}
 
-      {!done && (
+      {!done && !locked && (
         // The brief: the reply is pinned to the bottom from the first view, the page's one primary.
         <ReplyBar
-          line={p.question.gate ? "Can TSI meet this? Pick one, then say why if it's a no." : "Answer in your own words; a sentence or two is plenty."}
-          act="Answer"
+          defaultOpen={!!attached?.reading && !attached.reading.sent}
+          line={p.question.gate ? "Can TSI meet this? Choose one, then say why if it is a no." : attached?.reading && !attached.reading.sent ? "Your file is ready to send." : p.question.statements.length ? "Choose Yes, No or Change on each statement." : attached ? "Answer in your own words, or send a file." : "Answer in your own words; a sentence or two is plenty."}
+          act={attached?.reading && !attached.reading.sent ? "Review and send" : "Answer"}
           title={`Your reply to ${firstName(requester)}`}
         >
           <ExpertAnswerForm
             firstName={who}
             gate={p.question.gate}
             record={recordExpertAnswerAction.bind(null, token)}
+            file={attached}
+            statements={p.question.statements}
           />
         </ReplyBar>
       )}
     </Frame>
   );
+}
+
+/**
+ * D-337: the file parts of a question's reply, when this link can take files (open, RFP not moot).
+ * D-337b1: on a gate they are supporting files, kept and never read, sent with the verdict.
+ */
+function answerFile(db: Db, token: string, file: string | null): AnswerFile | undefined {
+  const ids = file ? file.split(",") : [];
+  const upload = `/r/${encodeURIComponent(token)}/upload`;
+  const gate = gateFileScope(db, token);
+  if (!("ok" in gate)) return { gate: true, reading: ids.length ? fileReading(db, gate, ids) : null, upload: `${upload}?for=gate`, send: sendGateFilesAction.bind(null, token) };
+  const scope = fileScope(db, token);
+  if ("ok" in scope || !scope.questions.length) return undefined;
+  return { reading: ids.length ? fileReading(db, scope, ids) : null, upload, send: sendFileAction.bind(null, token, null) };
 }

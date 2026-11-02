@@ -2,7 +2,7 @@ import { z } from "zod";
 import { defineAction } from "@/lib/actions/define";
 import { gateway } from "@/lib/ai-gateway/index";
 import { plainError } from "@/lib/ai-gateway/plain-error";
-import { continueChain, startStep } from "@/lib/chain/steps";
+import { startStep } from "@/lib/chain/steps";
 import { EXHIBIT_PLACE, MILESTONE_STATUS, SUPPORT_TIER, TASK_STATUS } from "@/lib/domain/enums";
 import { setExhibitPlace } from "@/lib/exhibits/exhibit-place";
 import { startAutopilot } from "@/lib/draft/autopilot";
@@ -120,11 +120,11 @@ export const PLAN_ACTIONS = {
     run: (i, { db, principal }): Said => editForm(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** D-210: a row the sort folded into another as a repeat goes back on the list on its own. */
+  /** D-210: a row the sort folded into another as a repeat goes back on the list as its own row. */
   plan_unmerge_form: defineAction({
     name: "plan_unmerge_form",
     title: "Separate a form from a repeat",
-    describe: "Puts a required document the sort folded into another as a repeat back on the list on its own.",
+    describe: "Puts a required document the sort folded into another as a repeat back on the list as its own row.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -172,15 +172,13 @@ export const PLAN_ACTIONS = {
         const recorded = `${label(i.tier)} tier recorded${over}`;
         if (result.status === "replan") {
           const redraw = startStep(db, gateway, i.rfp_id, "plan", { after: "tier_assigned", actor_id: principal.actor_id });
-          return { ok: true, message: `${recorded}. ${redraw.ok ? "The plan is being redrawn for it; confirm it here when it's back." : redraw.message}` };
+          return { ok: true, message: `${recorded}. ${redraw.ok ? "The plan is being redrawn for it; confirm it here when it is back." : redraw.message}` };
         }
-        // The owner fill acts for the person who approved the plan.
-        const next = continueChain(db, gateway, i.rfp_id, "plan_approved", { actor_id: principal.actor_id }) ? " Question writers are being filled from the expert map." : "";
         // First drafts of what the library covers start now, checked as they land.
         const auto = await startAutopilot(db, gateway, i.rfp_id).catch(() => null);
         const drafts = auto?.started ? ` First drafts are underway for ${auto.plan.fits} ${auto.plan.fits === 1 ? "question" : "questions"} the library covers${auto.plan.gaps.length ? `; ${auto.plan.gaps.length} need an expert` : ""}.` : "";
         const kickoff = result.plan.kickoff_waived ? " The missing kick-off is on the record." : "";
-        return { ok: true, message: `${result.tier ? `${recorded} and the plan approved` : "Plan approved"}. The RFP moves to drafting.${kickoff}${next}${drafts}` };
+        return { ok: true, message: `${result.tier ? `${recorded} and the plan approved` : "Plan approved"}. The RFP moves to drafting.${kickoff}${drafts}` };
       } catch (err) {
         return { ok: false, message: plainError(err) };
       }

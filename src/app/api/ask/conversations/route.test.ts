@@ -67,7 +67,7 @@ describe("/api/ask/conversations", () => {
     const theirs = open(neil, "Theirs");
     const res = await send(PATCH, "PATCH", { id: theirs, title: "Mine now" });
     expect(res.status).toBe(404);
-    expect(await res.json()).toMatchObject({ ok: false, message: expect.stringContaining("isn't one of yours") });
+    expect(await res.json()).toMatchObject({ ok: false, message: expect.stringContaining("is not one of yours") });
     expect((await send(DELETE, "DELETE", { id: theirs })).status).toBe(404);
     expect((await send(PATCH, "PATCH", { id: theirs, title: "x", pinned: true })).status).toBe(400);
     expect((await send(PATCH, "PATCH", { id: theirs, title: "x" }, "text/plain")).status).toBe(415);

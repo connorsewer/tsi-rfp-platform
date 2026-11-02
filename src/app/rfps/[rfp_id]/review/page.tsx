@@ -8,7 +8,9 @@ import { TextLink } from "@/components/tsi/text-link";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { notFound } from "next/navigation";
-import { dueInLabel } from "@/components/rfp/dates";
+import { deadlineState } from "@/lib/rfp/deadline-state";
+import { monthDay } from "@/lib/format/date";
+import { rfpAsksLive } from "@/lib/rfp/asks-live";
 import { label } from "@/components/rfp/labels";
 import { DraftSmeSheet } from "@/components/write/draft-sme-sheet";
 import { ReviewLinksPanel } from "@/components/write/review-links-panel";
@@ -19,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { addRoutePerson } from "@/app/intake/actions";
 import { routeChoices } from "@/lib/intake/intake-view";
-import { approveQuestionDispatch, changeQuestionDue, changeQuestionExpert, changeQuestionWords, draftQuestion, recordQuestionAnswer } from "./actions";
+import { approveQuestionDispatch, changeQuestionDue, changeQuestionExpert, changeQuestionWords, draftQuestion, recordQuestionAnswer, setQuestionStatements } from "./actions";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { readableCitations } from "@/components/write/citations";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -37,6 +39,13 @@ const H3 = "text-meta font-semibold text-muted-foreground";
  * RFP in one list with dispatch and answer acts, and the reviewer packets view. Stays at
  * /review until the Wave 2 route move (WO-UI-21). Per-answer approval lives in Answers.
  */
+/** A packet's due words; past the RFP's deadline (D-332) its date only, never "late". */
+function packetDue(due: string | null, live: boolean): string {
+  const state = deadlineState(due, null);
+  if (!state) return "No due date";
+  return state.kind === "late" && !live ? `Was due ${monthDay(due!)}` : state.words;
+}
+
 export default async function SmeQuestionsPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/review">) {
   await showViewerTimes();
   const { rfp_id } = await params;
@@ -51,16 +60,19 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
   const ask = canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={page.reqs} domains={page.domains} askTo={page.askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />;
   if (!page.packets) {
     const { rows, roster } = page;
+    const now = new Date();
     return (
       <SmeQuestions
         rfpId={rfp_id}
         rows={rows}
-        nowIso={new Date().toISOString()}
+        nowIso={now.toISOString()}
+        live={rfpAsksLive(db, rfp_id, now)}
         roster={roster}
         approve={approveQuestionDispatch}
         record={recordQuestionAnswer}
         setDue={canEdit ? changeQuestionDue : undefined}
         reword={canEdit ? changeQuestionWords : undefined}
+        statements={canEdit ? setQuestionStatements : undefined}
         expert={canEdit ? { set: changeQuestionExpert, people: routeChoices(db), addPerson: (await seesSuperAdminEdits()) ? addRoutePerson : undefined } : undefined}
         // The list's one act, at the inline end of its own toolbar (rule 16).
         toolbar={ask}
@@ -75,7 +87,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
     {/* DESIGN.md "Workbench": reviewers on the left, the open packet on the right; stacked when narrow. No packets yet: no list. */}
     {(() => {
       const detail = (
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-8 @3xl/bench:px-6 @max-3xl/bench:flex-none @max-3xl/bench:overflow-visible">
+        <div className="min-h-0 flex-1 overflow-y-auto px-(--gutter) pt-5 pb-8 @max-3xl/bench:flex-none @max-3xl/bench:overflow-visible">
           <div className="flex max-w-3xl flex-col gap-6">
             {reviewers.length === 0 && ask && <ListToolbar acts={ask} />}
             {reviewers.length === 0 && (
@@ -93,7 +105,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                       {packet.department ? <span className="font-normal text-muted-foreground">, {packet.department}</span> : null}
                     </>
                   }
-                  meta={`${packet.items.length} ${packet.items.length === 1 ? "answer" : "answers"} in ${[...new Set(packet.items.flatMap((e) => e.matched_domains))].map((d) => label(d)).join(", ")}. ${dueInLabel(packet.due_at)}.`}
+                  meta={`${packet.items.length} ${packet.items.length === 1 ? "answer" : "answers"} in ${[...new Set(packet.items.flatMap((e) => e.matched_domains))].map((d) => label(d)).join(", ")}. ${packetDue(packet.due_at, rfpAsksLive(db, rfp_id, new Date()))}.`}
                 />
                 {packet.items.map((entry) => (
                   <Card
@@ -108,7 +120,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                     bodyClassName="flex flex-col gap-2 p-4 text-table"
                   >
                     <p className="text-pretty">{entry.requirement.requirement_text}</p>
-                    <h3 className={H3}>What they&rsquo;re asked to confirm</h3>
+                    <h3 className={H3}>What they are asked to confirm</h3>
                     <ul className="flex list-disc flex-col gap-1 pl-4 marker:text-tertiary">
                       {entry.requested_action.map((a, i) => (
                         <li key={i} className="text-pretty">
@@ -162,7 +174,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
           detailLabel={packet?.name}
           list={
             <>
-            {ask && <ListToolbar className="shrink-0 px-3 py-2 [--bar-gutter:0.75rem]" acts={ask} />}
+            {ask && <ListToolbar className="shrink-0 px-(--gutter) py-2 [--bar-gutter:var(--gutter)]" acts={ask} />}
             <ul className="min-h-0 flex-1 overflow-y-auto">
               {reviewers.map((r) => (
                 <li key={r.person_id}>
@@ -170,7 +182,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                     href={`/rfps/${rfp_id}/review?view=packets&person=${r.person_id}`}
                     selected={r.person_id === personId}
                     title={r.name}
-                    meta={r.department ?? "No department on file"}
+                    meta={r.department ?? "No department saved"}
                     trailing={<span className="tabular-nums">{r.item_count} {r.item_count === 1 ? "answer" : "answers"}</span>}
                   />
                 </li>

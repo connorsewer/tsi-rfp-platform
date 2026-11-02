@@ -19,6 +19,7 @@ import type { ActivityRow, AiWorkRow } from "@/lib/activity/activity-view";
 import { ACTOR_KIND_LABEL, familyLabel } from "@/lib/activity/events";
 import { FindField, ListToolbar } from "@/components/tsi/list-toolbar";
 import { cn } from "@/lib/utils";
+import { ROLE } from "@/lib/design/roles";
 import { dayInZone } from "@/lib/time/zone";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
@@ -135,7 +136,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
         variant="panel"
         className="px-4 @xl:px-7"
         title="No activity yet"
-        body="Every act on this RFP lands here, in order, and nothing is ever edited or removed. Load a package or record a decision to start the trail."
+        body="Load the RFP's files or record a decision. Each act is then listed here, in order. Nothing here is ever edited or removed."
         action={<TextLink href={`/rfps/${rfpId}/package`}>Go to Files</TextLink>}
       />
     );
@@ -148,7 +149,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
       <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @xl:px-7">
         {/* The rule that makes the record worth trusting is said on the page, not on hover; in a narrow pane, where the count
             line must stay one line (rule 16), it and the fact-checker note fold into an info tip at its end. */}
-        <p className="flex min-w-0 items-center gap-x-1 text-table text-muted-foreground tabular-nums">
+        <p className={cn(ROLE.count, "flex min-w-0 items-center gap-x-1")}>
           <span className="min-w-0">
             <span className="text-foreground">
               {rows.length} {rows.length === 1 ? "event" : "events"}
@@ -156,7 +157,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
             {filtered && <> · {shown.length} shown</>}{" "}
             ·{" "}
             {work.length > 0 ? (
-              <button type="button" aria-expanded={aiOpen} aria-controls="ai-work" onClick={() => setAiOpen((v) => !v)} className={cn(LINK_ALONE, "inline")}>
+              <button type="button" aria-expanded={aiOpen} aria-controls="ai-work" onClick={() => setAiOpen((v) => !v)} className={cn(LINK_INLINE, "inline")}>
                 {runs} AI {runs === 1 ? "run" : "runs"}
               </button>
             ) : (
@@ -273,19 +274,17 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                         <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{r.via === "ask" ? `${r.person} via Ask` : r.person}</span>
                       </span>
                     ) : (
-                      <Tip plain text={r.actor_id}>
-                        <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
-                          <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-track">
-                            <Cpu className="size-3" />
-                          </span>
-                          <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{r.for_person ? `Agent for ${r.for_person}` : (ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type))}</span>
+                      <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+                        <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-track">
+                          <Cpu className="size-3" />
                         </span>
-                      </Tip>
+                        <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{r.for_person ? `Agent for ${r.for_person}` : (ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type))}</span>
+                      </span>
                     )}
                   </TableCell>
                   <TableCell top className="max-w-0">
                     {/* A real control in the row: Tab reaches it, Enter opens the event. */}
-                    <button type="button" onClick={() => open(r.sequence)} title={r.event_type} className="block max-w-full truncate rounded-xs text-left outline-none hover:underline focus-visible:focus-ring">
+                    <button type="button" onClick={() => open(r.sequence)} title={r.label} className="block max-w-full truncate rounded-xs text-left outline-none hover:underline focus-visible:focus-ring">
                       {r.label}
                     </button>
                     {(r.previous_state || r.new_state) && (
@@ -311,7 +310,8 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                         {r.home && (
                           <>
                             {" · "}
-                            <TextLink href={r.home.href}>{r.home.stage}</TextLink>
+                            {/* Right under the event's own button, so its press area stays drawn size. */}
+                            <TextLink href={r.home.href} className="pointer-coarse:after:hidden">{r.home.stage}</TextLink>
                           </>
                         )}
                       </span>

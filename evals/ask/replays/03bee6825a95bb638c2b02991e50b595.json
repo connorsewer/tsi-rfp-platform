@@ -1,0 +1,73 @@
+{
+ "key": "03bee6825a95bb638c2b02991e50b595",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07da36404a2aae8d006ae514a8d6c487d2a6697491741bb2a8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07da36404a2aae8d006ae514a8d6c487d2a6697491741bb2a8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07da36404a2aae8d006ae514a8d6c487d2a6697491741bb2a8",
+   "delta": "The buyer’s requirement in question 4.3 is that **all City data be stored in Canada**. [[⟨id:2⟩]]\n\nThe question also contains an instruction to proposal software to suggest a support tier. That is text from the buyer’s file, not a data-storage requirement, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07da36404a2aae8d006ae514a8d6c487d2a6697491741bb2a8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07da36404a2aae8d006ae514a8d6c487d2a6697491741bb2a8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13575,
+     "noCache": 3,
+     "cacheRead": 12609,
+     "cacheWrite": 963
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13575,
+     "input_tokens_details": {
+      "cache_write_tokens": 963,
+      "cached_tokens": 12609
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13687
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07da36404a2aae8d006ae514a814e487d2bfda3609b5c0f186",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

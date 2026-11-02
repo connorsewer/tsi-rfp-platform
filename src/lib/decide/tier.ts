@@ -91,7 +91,7 @@ export async function recommendTier(db: Db, gateway: AiGateway, rfp_id: string, 
   const pkg = latestPackage(db, rfp_id);
 
   const taskInput: SupportTierRecommenderInput = {
-    pursuit_context: `Bid decision recorded. ${pkg ? `The decision package recommended ${pkg.recommended_support_tier.replace(/_/g, " ")}.` : "No decision package is on file."}`,
+    pursuit_context: `Bid decision recorded. ${pkg ? `The decision package recommended ${pkg.recommended_support_tier.replace(/_/g, " ")}.` : "No decision package is saved."}`,
     value_and_strategic_context: [
       inputs.rfp.estimated_annual_value_usd === null
         ? "Estimated annual value: not in the package yet."
@@ -161,7 +161,7 @@ export interface AssignTierResult {
 }
 
 export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
-  if (!E.SUPPORT_TIER.includes(input.assigned_tier)) throw new Error("Pick a support tier.");
+  if (!E.SUPPORT_TIER.includes(input.assigned_tier)) throw new Error("Choose a support tier.");
   const assigned_by = input.assigned_by?.trim();
   if (!assigned_by) throw new Error("A tier assignment needs the person making it.");
 
@@ -187,7 +187,7 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
     .values({
       rfp_id: input.rfp_id,
       recommended_tier,
-      recommendation_rationale: input.recommendation_rationale ?? fromModel?.recommendation.rationale ?? (suggested ? null : "No suggestion was on file; the tier is the person's."),
+      recommendation_rationale: input.recommendation_rationale ?? fromModel?.recommendation.rationale ?? (suggested ? null : "No suggestion was saved; the tier is the person's."),
       assigned_tier: input.assigned_tier,
       assigned_by,
       override_flag,
@@ -210,7 +210,7 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
       ? override_reason
       : suggested
         ? `Assigned the recommended ${input.assigned_tier.replace(/_/g, " ")} tier.`
-        : `Assigned the ${input.assigned_tier.replace(/_/g, " ")} tier; no suggestion was on file.`,
+        : `Assigned the ${input.assigned_tier.replace(/_/g, " ")} tier; no suggestion was saved.`,
     related_object_type: "support_tier_assignment",
     related_object_id: row.support_tier_assignment_id,
     metadata: {

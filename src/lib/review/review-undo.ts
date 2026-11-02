@@ -59,7 +59,7 @@ const reverseWords: Reverser = (db, e, by) => {
   const q = e.related_object_id ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, e.related_object_id)).get() : undefined;
   if (!q) return { ok: false, why: "The question is gone, so there are no words to put back." };
   if (q.status === "answered" || q.status === "withdrawn") return { ok: false, why: `The question is ${q.status} now, so its words stay.` };
-  if (typeof m.before?.subject !== "string" || typeof m.before?.body !== "string") return { ok: false, why: "The record doesn't say what the question said before, so it stays." };
+  if (typeof m.before?.subject !== "string" || typeof m.before?.body !== "string") return { ok: false, why: "The record does not say what the question said before, so it stays." };
   if (q.subject !== m.after?.subject || q.body !== m.after?.body) return { ok: false, why: "Its words changed since, so they stay." };
   db.update(sme_questions).set({ subject: m.before.subject, body: m.before.body }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
   appendEvent(db, by.principal, {

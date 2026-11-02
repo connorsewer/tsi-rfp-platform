@@ -1,6 +1,7 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction } from "@/lib/actions/define";
+import { policy } from "@/config/policy";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
@@ -17,9 +18,12 @@ import { label } from "@/lib/rfp/labels";
 import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
 import { expertMovedMessage, makeExpertRequest, moveQuestionToExpert } from "./expert-desk";
 import { hasOpenPage } from "./expert-page";
-import { approveDispatch, draftSmeQuestion, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, routeToOwner, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
+import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
+import { approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, routeToOwner, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
 import { readSmeReply } from "./sme-check";
 import { askOnGates, planGateAsk, type GateAskSkipped } from "./gate-ask";
+import { filesForRecord, markRecorded, WRITER_FILE_LIMIT } from "./writer-files";
+import { draftFor, makeStatements, NO_DRAFT, setStatements, statementListProblem, statementQuestion, statementsFor, STATEMENT_LIMIT } from "./statements";
 
 /**
  * Drafting a question to an expert, defined once. Ask runs it, as the person,
@@ -41,7 +45,7 @@ const rfp_id = z.string().min(1).describe("The RFP's id.");
 const Input = z.object({
   rfp_id,
   requirement_id: z.string().min(1).describe("The question's id, from the RFP's requirements, Document or Answers page."),
-  open_question: z.string().trim().min(5, { error: "Say what the expert needs to settle." }).max(600).describe("What the expert needs to settle, in the person's words."),
+  open_question: z.string().trim().min(5, { error: "Say what the expert needs to decide." }).max(600).describe("What the expert needs to decide, in the person's words."),
   // Nullable, not only optional: the model fills every field it is given, so null is how it leaves one out.
   domain: z
     .string()
@@ -111,7 +115,7 @@ function routed(db: Db, i: Input, turn_id: string | undefined): { domain: string
   if (!domain) {
     if (theirs.length > 1) return refuse("invalid_input", `domain: ${picked.name} answers for more than one area: ${theirs.join(", ")}. Name the one this question is about.`);
     domain = theirs[0];
-    if (!domain) return refuse("invalid_input", `domain: ${picked.name} answers for no subject area on file. Name the area. Review's areas: ${owned.join(", ")}.`);
+    if (!domain) return refuse("invalid_input", `domain: ${picked.name} answers for no saved subject area. Name the area. Review's areas: ${owned.join(", ")}.`);
   }
   const cover = (who: string) => {
     const c = coverFor(db, domain, { lob }).ask;
@@ -143,7 +147,7 @@ export const SME_ACTIONS = {
     // A marked conversation may put it on a card (ASK_ACTS_MARKED=cards): the card says who it goes to, read as the press will.
     preview: (i, { db, principal }) => {
       const requirement = requirementOn(db, i);
-      if (!requirement) return refuse("invalid_input", "requirement_id: that question isn't on this RFP.");
+      if (!requirement) return refuse("invalid_input", "requirement_id: that question is not on this RFP.");
       const r = routed(db, i, principal.turn_id);
       if ("ok" in r) return r;
       return {
@@ -153,7 +157,7 @@ export const SME_ACTIONS = {
     },
     run: async (i, { db, principal, gateway }) => {
       const requirement = requirementOn(db, i);
-      if (!requirement) return refuse("invalid_input", "requirement_id: that question isn't on this RFP.");
+      if (!requirement) return refuse("invalid_input", "requirement_id: that question is not on this RFP.");
       const r = routed(db, i, principal.turn_id);
       if ("ok" in r) return r;
       const answer = db
@@ -208,14 +212,14 @@ export const SME_ACTIONS = {
     input: z.object({
       rfp_id,
       sme_question_id: z.string().min(1).describe("The question's id, from the RFP's Expert questions page (questions[].id)."),
-      due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Pick a due date." }).describe("The new due day, as YYYY-MM-DD in TSI time: today or later."),
+      due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Choose a due date." }).describe("The new due day, as YYYY-MM-DD in TSI time: today or later."),
     }),
     preview: (i, { db }) => {
       const q = questionOn(db, i);
       if (!q) return refuse("invalid_input", NO_SME_QUESTION);
       if (q.status === "answered" || q.status === "withdrawn") return refuse("invalid_input", `This question is ${q.status}, so it has no due date to move.`);
       if (i.due < today()) return refuse("invalid_input", "Pick today or a later day.");
-      if (q.due_at === endOfDayOrNull(i.due)) return refuse("invalid_input", "That's already the due date.");
+      if (q.due_at === endOfDayOrNull(i.due)) return refuse("invalid_input", "That is already the due date.");
       return {
         says: `Make the expert question ${aboutOf(db, q)} due ${day(i.due)}`,
         shows: { question: aboutOf(db, q), from: q.due_at, due: i.due },
@@ -228,11 +232,11 @@ export const SME_ACTIONS = {
       if (!questionOn(db, i)) return { ok: false, message: NO_SME_QUESTION };
       const result = setQuestionDue(db, { sme_question_id: i.sme_question_id, due: i.due, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };
-      if (!result.changed) return { ok: true, message: "That's already the due date." };
+      if (!result.changed) return { ok: true, message: "That is already the due date." };
       const due = Date.parse(result.question.due_at ?? "");
       const short = result.links.find((l) => Date.parse(l.expires_at) < due);
       const link = result.links.length ? " The link shows the new date too." : "";
-      const warn = short ? ` The link stops working ${monthDay(short.expires_at)}, before it's due. Make a new link if they need the time.` : "";
+      const warn = short ? ` The link stops working ${monthDay(short.expires_at)}, before it is due. Make a new link if they need the time.` : "";
       return { ok: true, message: `Due date saved.${link}${warn}` };
     },
   }),
@@ -284,6 +288,73 @@ export const SME_ACTIONS = {
   }),
 
   /**
+   * D-338. Short statements the expert checks with Yes, No or Change. With no list, Signet makes them
+   * from the draft answer (only before the question is sent, so the expert never sees words no person
+   * read); with a list, the person sets them: kept ones by id, new ones without, left-out ones removed.
+   */
+  sme_statements_set: defineAction({
+    name: "sme_statements_set",
+    title: "Set statements for an expert to check",
+    describe: "Sets the short statements an expert checks on an expert question, or makes them from its draft answer when none are given.",
+    lasting: "The statements show on the expert's link until they answer; a writer can change them on Expert questions until then.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      sme_question_id: z.string().min(1).describe("The question's id, from the RFP's Expert questions page (questions[].id)."),
+      statements: z
+        .array(
+          z.object({
+            id: z.string().min(1).nullish().describe("A statement's id to keep it (questions[].statements[].id), or null for a new one."),
+            text: z.string().max(300).describe("The statement as the expert reads it: one short sentence."),
+          }),
+        )
+        .max(STATEMENT_LIMIT)
+        .nullish()
+        .describe("The whole list in order, or null for Signet to make statements from the question's draft answer."),
+    }),
+    preview: (i, { db }) => {
+      const q = statementQuestion(db, i.rfp_id, i.sme_question_id);
+      if ("ok" in q) return refuse("invalid_input", q.message);
+      if (i.statements == null) {
+        if (q.status !== "draft" && q.status !== "pending_dispatch_approval") return refuse("invalid_input", "The expert already has this question. Give the statements to set.");
+        if (!draftFor(db, q)) return refuse("invalid_input", NO_DRAFT);
+        return {
+          says: `Make short statements from the draft answer for the expert question ${aboutOf(db, q)}. They wait on Review, where a person can change them before approving the question`,
+          shows: { question: aboutOf(db, q) },
+          versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, statementsFor(db, q.sme_question_id).map((s) => s.text).join("\n")) },
+        };
+      }
+      const problem = statementListProblem(db, q.sme_question_id, i.statements);
+      if (problem) return refuse("invalid_input", problem);
+      const before = statementsFor(db, q.sme_question_id);
+      return {
+        says: `Set ${i.statements.length} statement${i.statements.length === 1 ? "" : "s"} for the expert to check on the question ${aboutOf(db, q)}`,
+        shows: { question: aboutOf(db, q), before: before.map((s) => s.text), after: i.statements.map((s) => s.text.trim()) },
+        versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, before.map((s) => s.text).join("\n")) },
+      };
+    },
+    rfp: (i) => i.rfp_id,
+    refresh: (i) => [`/rfps/${i.rfp_id}/review`],
+    run: async (i, { db, principal, gateway }) => {
+      if (i.statements != null) {
+        const r = setStatements(db, { rfp_id: i.rfp_id, sme_question_id: i.sme_question_id, statements: i.statements, actor_id: principal.actor_id });
+        return r.ok ? { ok: true, message: r.message } : { ok: false, message: r.message };
+      }
+      const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
+      try {
+        const r = await makeStatements(db, g, { rfp_id: i.rfp_id, sme_question_id: i.sme_question_id, actor_id: principal.actor_id, correlation_id: principal.correlation_id, via: principal.via === "ask" ? "ask" : "button" });
+        return r.ok ? { ok: true, message: r.message } : { ok: false, message: r.message };
+      } catch (err) {
+        if (err instanceof SpendCeilingError) return refusal("drafter_stopped", { scope: err.scope, period: err.period });
+        if (err instanceof Error && err.name === "GenerateError") return refusal("act_failed", { act: "Make statements from the draft" });
+        throw err;
+      }
+    },
+  }),
+
+  /**
    * A person passes an expert question to someone else, before or after it is out (D-212). A link made
    * for the earlier expert stops, so the card says so; when the new expert already has a link on this RFP
    * and the question was out, it goes on that link. Nothing is sent, and the earlier expert's link can't
@@ -305,10 +376,10 @@ export const SME_ACTIONS = {
     preview: (i, { db }) => {
       const q = questionOn(db, i);
       if (!q) return refuse("invalid_input", NO_SME_QUESTION);
-      if (q.status === "answered" || q.status === "withdrawn") return refuse("invalid_input", `This question is ${q.status}, so it can't be passed to someone else.`);
+      if (q.status === "answered" || q.status === "withdrawn") return refuse("invalid_input", `This question is ${q.status}, so it cannot be passed to someone else.`);
       const to = db.select({ name: people.name }).from(people).where(eq(people.person_id, i.sme_person_id)).get();
       if (!to) return refuse("invalid_input", "Choose someone on People.");
-      if (q.sme_person_id === i.sme_person_id) return refuse("invalid_input", "They're already the one asked.");
+      if (q.sme_person_id === i.sme_person_id) return refuse("invalid_input", "They are already the one asked.");
       const stops = !!db.select({ id: review_requests.review_id }).from(review_requests).where(and(eq(review_requests.sme_question_id, q.sme_question_id), eq(review_requests.status, "open"))).get();
       return {
         says: `Pass the expert question ${aboutOf(db, q, null)} to ${to.name}${stops ? ". Their earlier link for it stops working" : ""}`,
@@ -340,7 +411,13 @@ export const SME_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, sme_question_id: z.string().min(1), sme_person_id: z.string().nullish().describe("The person on the People list to ask when the question names no one yet, or null for the one it names.") }),
+    input: z.object({
+      rfp_id,
+      sme_question_id: z.string().min(1),
+      sme_person_id: z.string().nullish().describe("The person on the People list to ask when the question names no one yet, or null for the one it names."),
+      // D-300: the day it's due, picked as it goes out. Only a question waiting for approval takes one; a sent one moves with sme_question_due_set.
+      due: dueInput,
+    }),
     // The press alone is the person's word; the card names the question, who it goes to and how.
     person: [],
     preview: (i, { db }) => {
@@ -355,10 +432,14 @@ export const SME_ACTIONS = {
       const has = hasOpenPage(db, person);
       const out = !!db.select({ id: review_requests.review_id }).from(review_requests).where(and(eq(review_requests.target_type, "sme_question"), eq(review_requests.target_id, q.sme_question_id), eq(review_requests.reviewer_person_id, person), eq(review_requests.status, "open"))).get();
       const onLink = has ? ", which they already have" : `, ${how}`;
+      const waiting = q.status === "pending_dispatch_approval";
+      if (i.due && !waiting) return refuse("invalid_input", "This question is already approved. To change its due date, use Change due date.");
+      const refused = i.due ? dueRefusal(i.due) : null;
+      if (refused) return refuse("invalid_input", refused);
       return {
         says:
-          q.status === "pending_dispatch_approval"
-            ? `Approve sending the expert question ${about}, under your name, and put it on their expert link${onLink}`
+          waiting
+            ? `Approve sending the expert question ${about}, under your name, and put it on their expert link${onLink}. ${dueSentence(sendDueAt(i.due, policy.sme.default_question_due_days.value, pickedDue(db, q)))}`
             : out
               ? `Make a new link for the expert question ${about}, ${how}. Their earlier link stops working, for everything on it, on every RFP`
               : `Put the expert question ${about} on their expert link${onLink}`,
@@ -372,10 +453,12 @@ export const SME_ACTIONS = {
       const existing = questionOn(db, i);
       if (!existing) return { ok: false, message: "No such question." };
       if (existing.status === "pending_dispatch_approval") {
-        const approved = approveDispatch(db, { sme_question_id: existing.sme_question_id, approved_by: principal.actor_id, sme_person_id: i.sme_person_id || null });
+        const approved = approveDispatch(db, { sme_question_id: existing.sme_question_id, approved_by: principal.actor_id, sme_person_id: i.sme_person_id || null, due: i.due });
         if (!approved.ok) return { ok: false, message: approved.error };
       } else if (existing.status === "answered" || existing.status === "withdrawn") {
         return { ok: false, message: `This question is ${existing.status}. It needs no link.` };
+      } else if (i.due) {
+        return { ok: false, message: "This question is already approved. To change its due date, use Change due date." };
       }
       const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, existing.sme_question_id)).get()!;
       if (!q.sme_person_id) return { ok: false, message: "Choose who to ask first." };
@@ -384,7 +467,7 @@ export const SME_ACTIONS = {
       const who = db.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name ?? "them";
       // D-273: they already have a link, so the question is on it. Nothing new to hand over.
       if (!link.path) {
-        return { ok: true, message: `On ${who}'s expert link now, which works until ${monthDay(link.expires_at)}. Tell them it's there. If they've lost the link, make a new one.`, expires_at: link.expires_at, emailed_to: null };
+        return { ok: true, message: `On ${who}'s expert link now, which works until ${monthDay(link.expires_at)}. Tell them it is there. If they have lost the link, make a new one.`, expires_at: link.expires_at, emailed_to: null };
       }
       // D-142: with email on, the expert gets the approved question and the link by email.
       const mailed = await emailLink(db, {
@@ -410,8 +493,8 @@ export const SME_ACTIONS = {
   }),
 
   /**
-   * D-235. Open gates picked on Triage > Requirements go to the experts who own their rows (or one person the
-   * card names), one expert question per gate, all on each person's one link (D-212, D-273). The question's
+   * D-235, D-302. Open gates picked on Triage > Requirements go to the one person the press names (the dialog
+   * pre-picks each row's suggested expert; nothing falls back to the Writer), one expert question per gate, all on each person's one link (D-212, D-273). The question's
    * words are the app's (`gateQuestion`), the press approves sending them, and a new link is shown once per person
    * under `packets`, which only the button and the card's maker read (`TOKEN_KEYS`). Deciding the gate stays a
    * person's act on its own form.
@@ -419,18 +502,20 @@ export const SME_ACTIONS = {
   gate_ask_experts: defineAction({
     name: "gate_ask_experts",
     title: "Send gates to their experts",
-    describe: "Sends open gates to the experts who own their rows, as expert questions on each person's one expert link.",
+    describe: "Sends open gates to the one person chosen, as expert questions on their link, each only to the gate's suggested expert unless a person chooses on the page.",
     class: "confirm",
     who: "writer",
     undo: "none",
     input: z.object({
       rfp_id,
-      requirement_ids: z.array(z.string().min(1)).min(1, { error: "Pick at least one gate." }).max(200).describe("The gates' requirement ids, from the RFP's requirements page."),
-      sme_person_id: z.string().min(1).nullish().describe("One person on the People list to send every gate to, or null to send each gate to its row's owner."),
+      requirement_ids: z.array(z.string().min(1)).min(1, { error: "Choose at least one gate." }).max(200).describe("The gates' requirement ids, from the RFP's requirements page."),
+      sme_person_id: z.string({ error: "Choose who to ask." }).min(1, { error: "Choose who to ask." }).describe("The person on the People list to send these gates to. Required: nothing falls back to a row's Writer."),
+      due: dueInput,
     }),
     person: [],
-    preview: (i, { db }) => {
-      const plan = planGateAsk(db, i);
+    preview: (i, { db, principal }) => {
+      // D-302: Ask and agents send a gate only to the expert its subject area suggests.
+      const plan = planGateAsk(db, { ...i, suggested_only: principal.via !== "button" });
       if (!plan.ok) return refuse("invalid_input", plan.message);
       if (!plan.items.length) return refuse("invalid_input", `Nothing to send. ${leftOut(plan.skipped)}`);
       const per = new Map<string, { name: string; n: number }>();
@@ -441,8 +526,10 @@ export const SME_ACTIONS = {
       }
       const how = emailOn(db) ? "emailed" : "shown once to paste";
       const to = [...per.values()].map((p) => `${p.n === 1 ? "1 gate" : `${p.n} gates`} to ${p.name}`).join(", ");
+      const refused = i.due ? dueRefusal(i.due) : null;
+      if (refused) return refuse("invalid_input", refused);
       return {
-        says: `Send ${to} as expert questions, under your name, on their expert links. A new link is ${how}.${plan.skipped.length ? ` ${leftOut(plan.skipped)}` : ""}`,
+        says: `Send ${to} as expert questions, under your name, on their expert links. ${dueSentence(sendDueAt(i.due, policy.sme.default_question_due_days.value))} A new link is ${how}.${plan.skipped.length ? ` ${leftOut(plan.skipped)}` : ""}`,
         shows: { gates: plan.items.map((it) => `${it.label} to ${it.person.name}`) },
         versions: Object.fromEntries(plan.items.map((it) => [`requirement_gates:${it.gate.gate_id}`, digest(it.gate.final_disposition, it.person.person_id)])),
       };
@@ -450,7 +537,7 @@ export const SME_ACTIONS = {
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: async (i, { db, principal }) => {
-      const sent = askOnGates(db, { rfp_id: i.rfp_id, requirement_ids: i.requirement_ids, sme_person_id: i.sme_person_id ?? null, actor_id: principal.actor_id });
+      const sent = askOnGates(db, { rfp_id: i.rfp_id, requirement_ids: i.requirement_ids, sme_person_id: i.sme_person_id, suggested_only: principal.via !== "button", due: i.due, actor_id: principal.actor_id });
       if (!sent.ok) return { ok: false, message: sent.message };
       if (!sent.sent.length) return { ok: false, message: `Nothing was sent. ${leftOut(sent.skipped)}` };
       const packets: { path: string; expires_at: string; reviewer: string; gates: number; emailed_to: string | null }[] = [];
@@ -458,7 +545,7 @@ export const SME_ACTIONS = {
       for (const s of sent.sent) {
         const gates = s.labels.length === 1 ? `Gate ${s.labels[0]}` : `${s.labels.length} gates`;
         if (!s.path) {
-          lines.push(`${gates} on ${s.name}'s expert link, which works until ${monthDay(s.expires_at)}. Tell them it's there.`);
+          lines.push(`${gates} on ${s.name}'s expert link, which works until ${monthDay(s.expires_at)}. Tell them it is there.`);
           continue;
         }
         const mailed = await emailLink(db, {
@@ -493,6 +580,11 @@ export const SME_ACTIONS = {
       rfp_id,
       sme_question_id: z.string().min(1).describe("The question's id, from the RFP's Expert questions page (questions[].id)."),
       answer_text: z.string().describe("What the expert said, in their words."),
+      expert_file_read_ids: z
+        .array(z.string().min(1))
+        .max(WRITER_FILE_LIMIT)
+        .nullish()
+        .describe("D-337b2: files the expert emailed that a writer added on this question (Expert questions' open question, files.files[].expert_file_read_id), recorded with this answer, or null for none."),
     }),
     // The expert's words are the record. The card shows Ask's wording of them beside the words they came
     // from (the person's message, or a record Ask read), the person may change it, and the press is their word that it's so.
@@ -503,9 +595,11 @@ export const SME_ACTIONS = {
       if (!q) return refuse("invalid_input", NO_SME_QUESTION);
       if (q.status === "withdrawn") return refuse("invalid_input", "This question is withdrawn, so it takes no answer.");
       if (!i.answer_text.trim()) return refuse("invalid_input", "Paste what the expert said.");
+      const files = filesForRecord(db, { rfp_id: i.rfp_id, sme_question_id: q.sme_question_id, expert_file_read_ids: i.expert_file_read_ids ?? [] });
+      if ("ok" in files) return refuse("invalid_input", files.message);
       return {
-        says: `Record the expert's answer to the question ${aboutOf(db, q)}, read first against the question and its draft`,
-        shows: { question: aboutOf(db, q), status: q.status },
+        says: `Record the expert's answer to the question ${aboutOf(db, q)}, read first against the question and its draft${files.length ? `, with ${files.length === 1 ? "the file" : "the files"} ${files.map((f) => f.file_name).join(", ")}` : ""}`,
+        shows: { question: aboutOf(db, q), status: q.status, ...(files.length ? { files: files.map((f) => f.file_name) } : {}) },
         versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.answer_text) },
       };
     },
@@ -515,14 +609,28 @@ export const SME_ACTIONS = {
       const question = questionOn(db, i);
       if (!question) return { ok: false, message: "No such question." };
       const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
+      // D-337b2: every file is checked before anything is read or recorded; one that fails refuses them all.
+      const files = filesForRecord(db, { rfp_id: i.rfp_id, sme_question_id: question.sme_question_id, expert_file_read_ids: i.expert_file_read_ids ?? [] });
+      if ("ok" in files) return { ok: false, message: files.message };
       const reply_read = i.answer_text.trim() ? await readSmeReply(db, g, question, i.answer_text, `sme-reply-${question.sme_question_id}-${Date.now()}`) : null;
-      const result = recordAnswer(db, { sme_question_id: question.sme_question_id, answer_text: i.answer_text, actor_id: principal.actor_id, reply_read });
-      return result.ok ? { ok: true, message: "Answer recorded." } : { ok: false, message: result.error };
+      // Checked again after the model call: a Remove pressed while it ran must not be recorded.
+      const still = filesForRecord(db, { rfp_id: i.rfp_id, sme_question_id: question.sme_question_id, expert_file_read_ids: i.expert_file_read_ids ?? [] });
+      if ("ok" in still) return { ok: false, message: still.message };
+      const result = recordAnswer(db, {
+        sme_question_id: question.sme_question_id,
+        answer_text: i.answer_text,
+        actor_id: principal.actor_id,
+        reply_read,
+        files: still.map((f) => ({ expert_file_read_id: f.expert_file_read_id, file_name: f.file_name })),
+      });
+      if (!result.ok) return { ok: false, message: result.error };
+      markRecorded(db, still, question.sme_question_id);
+      return { ok: true, message: "Answer recorded." };
     },
   }),
 };
 
-const NO_SME_QUESTION = "That expert question isn't on this RFP. Read Expert questions again for its id.";
+const NO_SME_QUESTION = "That expert question is not on this RFP. Read Expert questions again for its id.";
 
 const questionOn = (db: Db, i: { rfp_id: string; sme_question_id: string }) =>
   db
@@ -541,7 +649,7 @@ function aboutOf(db: Db, q: typeof sme_questions.$inferSelect, person_id: string
   return [who ? `to ${who}` : `on ${area(q.domain)}`, r ? `about ${nameOf(r)}` : null].filter(Boolean).join(" ");
 }
 
-const WHY: Record<GateAskSkipped["why"], string> = { decided: "already decided", no_owner: "no owner", already_asked: "already out to them", not_a_gate: "not a gate" };
+const WHY: Record<GateAskSkipped["why"], string> = { decided: "already decided", already_asked: "already out to them", not_a_gate: "not a gate", not_suggested: "not the gate's suggested expert, so a person picks on Requirements" };
 
 /** "Left out: 4.2 (no owner), 4.5 (already decided)." */
 function leftOut(skipped: GateAskSkipped[]): string {

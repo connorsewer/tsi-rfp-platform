@@ -22,7 +22,7 @@ const ACTIONS = [
   ["approve_with_conditions", "Approve with conditions"],
   ["edit_and_approve", "Edit and approve"],
   ["return_for_clarification", "Send back with a question"],
-  ["mark_unsupported", "We can't support or deliver this"],
+  ["mark_unsupported", "We cannot support or deliver this"],
   ["ask_other_domain", "Another subject area should review it"],
 ] as const;
 type Action = (typeof ACTIONS)[number][0];
@@ -61,7 +61,7 @@ export function ReviewLinkForm({
   isLibraryItem: boolean;
   /** The version being reviewed is the drafter's words, unchanged. Said the same to everyone who opens the link. */
   drafterWords?: boolean;
-  /** False where the sheet around the form already asks "Does this answer hold up?". */
+  /** False where the sheet around the form already asks "Is this answer correct?". */
   heading?: boolean;
   /** Code on #778: the sheet a blocked answer's "Say what to change" opens starts at the choices, not at a button saying the same. */
   startWrong?: boolean;
@@ -131,7 +131,7 @@ export function ReviewLinkForm({
   useKeys(
     [
       { keys: "mod+enter", label: "Record your review", run: () => formRef.current?.requestSubmit() },
-      ...order.slice(0, 5).map(([value], i) => ({ keys: String(i + 1), label: i === 0 ? `Pick what's wrong (1 to ${Math.min(order.length, 5)})` : undefined, run: () => pick(value) })),
+      ...order.slice(0, 5).map(([value], i) => ({ keys: String(i + 1), label: i === 0 ? `Choose what is wrong (1 to ${Math.min(order.length, 5)})` : undefined, run: () => pick(value) })),
       // D-253: no editor past a blocked claim, so no E.
       ...(blocked
         ? []
@@ -161,10 +161,10 @@ export function ReviewLinkForm({
       {!wrong && blocked ? (
         // D-253: no approving past a blocked claim from the packet; the requester clears it in Signet.
         <div className="flex flex-col gap-3">
-          {heading && <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>}
+          {heading && <h2 className="text-title-sm font-semibold">Is this answer correct?</h2>}
           {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
           <p className="text-body text-pretty text-muted-foreground">
-            Our checks blocked a claim in the answer, so it can&rsquo;t be approved as written here. {clearedBy ? `${clearedBy} clears it in Signet` : "The person who sent you this link clears it in Signet"}; tell us what to change.
+            Our checks found a statement in this answer that TSI&rsquo;s records do not support, so you cannot approve it here. {clearedBy ? `${clearedBy} fixes it in Signet` : "The person who sent you this link fixes it in Signet"}. Tell us what to change.
           </p>
           <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" onClick={() => setWrong(true)}>
             Tell us what to change
@@ -173,21 +173,21 @@ export function ReviewLinkForm({
       ) : !wrong && flagged ? (
         // With a flagged claim above, Something's wrong leads and Approve says the claim is right.
         <div className="flex flex-col gap-3">
-          {heading && <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>}
+          {heading && <h2 className="text-title-sm font-semibold">Is this answer correct?</h2>}
           {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
-          <p className="text-body text-muted-foreground">Our checks flagged a claim in the answer. Tell us what to change, or approve it if the claim is right.</p>
+          <p className="text-body text-muted-foreground">Our checks found a statement that may not be correct. Tell us what to change, or approve the answer if the statement is correct.</p>
           {/* Change 15: two equal acts, full width at 44 px and one type size; approving over a flag still says why. */}
           <Button type="button" className="h-11 w-full text-body" onClick={() => setWrong(true)}>
             Something&rsquo;s wrong
           </Button>
           <Button type="button" variant="outline" className="h-11 w-full flex-col gap-0 text-body leading-5" pending={pending} onClick={() => submit("approve_accurate")}>
             Approve as written
-            <span className="text-meta leading-4 font-normal text-muted-foreground">The claim is right</span>
+            <span className="text-meta leading-4 font-normal text-muted-foreground">The statement is correct</span>
           </Button>
         </div>
       ) : !wrong ? (
         <div className="flex flex-col gap-3">
-          {heading && <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>}
+          {heading && <h2 className="text-title-sm font-semibold">Is this answer correct?</h2>}
           {drafterWords && <p className="text-table text-muted-foreground">{DRAFTER_WORDS_LINE}</p>}
           <Button type="button" className="h-12 w-full text-title-sm sm:w-auto sm:self-start sm:px-6" pending={pending} onClick={() => submit("approve_accurate")}>
             Approve as written
@@ -199,7 +199,7 @@ export function ReviewLinkForm({
       ) : (
         // Rule 5: 1 to 5 still pick an outcome; the ? sheet names them, so the rows carry no key chips.
         <fieldset className="flex flex-col gap-1">
-          <legend className="mb-2 text-title-sm font-semibold">What&rsquo;s wrong?</legend>
+          <legend className="mb-2 text-title-sm font-semibold">What is wrong?</legend>
           {order.map(([value, text]) => (
             <label
               key={value}
@@ -222,7 +222,7 @@ export function ReviewLinkForm({
               }}
               className={cn(LINK_ALONE, "mt-1 inline-flex min-h-11 items-center self-start text-body")}
             >
-              {blocked ? "Back" : "Back: it looks right"}
+              {blocked ? "Back" : "Back: nothing is wrong"}
             </button>
           )}
         </fieldset>

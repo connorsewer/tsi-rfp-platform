@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { Tip } from "@/components/tsi/tip"
 
 /*
  * The one table (DESIGN.md Tables). Every data table in the app renders through
@@ -29,6 +30,13 @@ import { cn } from "@/lib/utils"
  *   list does on a phone: the `stack="lead"` cell on top (the label and the row's state), `stack="body"` under it at
  *   the phone's content size, `stack="meta"` under that. `stack="pick"` holds the row's box at its start and
  *   shows only while rows are being picked (`picking`); every other cell drops there.
+ * - A column's norm (plan PR 7, ruling C16): the value most rows share is said once, in one plain line over the rows at
+ *   every width (`Table norms`, D-332 X-22), and again in the header's tooltip (`TableHead norm`, Connor 10-26), so a sighted
+ *   reader on a computer is not left with an empty column and a word only a hover shows.
+ *   A row with a value that needs nothing done draws a blank cell (`TableNorm quiet`), keeping the word for a screen
+ *   reader. A value that asks for attention ("Unreviewed", "Not confirmed") is never a silent blank: the count line
+ *   names it with its count ("72 not reviewed yet", D-332 L-18), or it keeps its word on every row. A column whose rows all
+ *   match drops, and the page's count line says so (`columnNorm`). tests/e2e/norm.ts is the backstop.
  */
 
 /** Container widths a column can drop below. Tailwind v4 named container sizes. */
@@ -53,9 +61,12 @@ const INSET = {
   card: "[&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4",
 } as const
 
+/** The norm line starts where the first column's words do. */
+const CAPTION_INSET = { none: "", page: "px-4 @xl:px-7", card: "px-4" } as const
+
 /**
- * D-286 phone rows: what each part of a `stack` table is on a phone (`max-sm`, the screen). The phone sizes are the type
- * review's (content 15/22, meta 14/20, ruling C17); they stay here until the type scale gives them names.
+ * D-286 phone rows: what each part of a `stack` table is on a phone (`max-sm`, the screen). Content and meta take the
+ * phone ramp's sizes from the scale itself (content 15/22, meta 14/20, PR 6); the body keeps the reading size.
  */
 const STACKED = {
   table: "max-sm:block",
@@ -67,9 +78,11 @@ const STACKED = {
   cell: "max-sm:h-auto max-sm:max-w-none max-sm:border-0 max-sm:p-0! max-sm:shadow-none!",
   lead: "max-sm:col-start-2 max-sm:block max-sm:text-body",
   body: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-(length:--text-reading) max-sm:leading-[22px]",
-  meta: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-body max-sm:text-muted-foreground",
+  meta: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-meta max-sm:text-muted-foreground",
   pick: "max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:block max-sm:pr-3! max-sm:pt-0.5!",
   drop: "max-sm:hidden",
+  // A full-width row (a group heading, an opened note, the empty line) keeps the phone's whole width, not a shrunk table's.
+  full: "max-sm:block max-sm:w-full",
 } as const
 
 export type TableStack = "lead" | "body" | "meta" | "pick"
@@ -97,6 +110,8 @@ function Table({
   inset = "none",
   stack = false,
   picking = false,
+  norms,
+  children,
   ref,
   ...props
 }: React.ComponentProps<"table"> & {
@@ -109,6 +124,8 @@ function Table({
   stack?: boolean
   /** Rows are being picked: a stacked row shows its box. */
   picking?: boolean
+  /** The norms the header says (`TableHead norm`), said once in a line over the rows at every width. */
+  norms?: ReadonlyArray<{ column: string; usual: string; /** The line in a page's own words, in place of "<column> is <usual> unless the row shows a different value". */ say?: string }>
 }) {
   const stacked = React.useMemo(() => (stack ? { picking } : null), [stack, picking])
   const tableRef = React.useRef<HTMLTableElement | null>(null)
@@ -147,7 +164,8 @@ function Table({
       // Once full-width rows span only the columns on screen; the browser checks read widths after it.
       data-measured={measured || undefined}
       className={cn(
-        "@container relative w-full",
+        // Named, so a cell inside its own container can still ask how wide the table is (`@max-2xl/table:`).
+        "@container/table relative w-full",
         scroll === "pane" ? "min-h-0 flex-1 overflow-auto" : scroll === "x" && "overflow-x-auto",
         frameClassName
       )}
@@ -165,7 +183,14 @@ function Table({
           className
         )}
         {...props}
-      />
+      >
+        {norms && norms.length > 0 && (
+          <caption data-slot="table-norms" className={cn("pt-2 pb-1 text-left text-meta text-muted-foreground [caption-side:top]", CAPTION_INSET[inset], stack && "max-sm:block")}>
+            {norms.map((n) => n.say ?? `${n.column} is ${n.usual} unless the row shows a different value`).join(" · ")}
+          </caption>
+        )}
+        {children}
+      </table>
       </Stacked.Provider>
       </ColumnsShown.Provider>
     </div>
@@ -261,21 +286,35 @@ function TableHead({
   hide,
   numeric,
   scope = "col",
+  norm,
+  children,
   ...props
-}: React.ComponentProps<"th"> & CellProps) {
+}: React.ComponentProps<"th"> & CellProps & {
+  /** The column's usual value, said once here; its rows draw only what differs (see the note at the top). */
+  norm?: string
+}) {
+  // Connor 10-26: the usual value shows in the shared tooltip, so the header stays one line; a screen reader hears it as
+  // the header's description, not on every cell. The header takes a Tab stop so the keyboard opens that tooltip too.
   return (
-    <th
-      data-slot="table-head"
-      scope={scope}
-      className={cn(
-        CELL,
-        "h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left align-middle text-meta font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
-        numeric && "text-right",
-        hide && HIDE[hide],
-        className
-      )}
-      {...props}
-    />
+    <Tip describes text={norm ? `Usually ${norm}` : undefined}>
+      <th
+        data-slot="table-head"
+        data-norm={norm ? "" : undefined}
+        tabIndex={norm ? 0 : undefined}
+        scope={scope}
+        className={cn(
+          CELL,
+          "h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left align-middle text-meta font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
+          norm && "outline-none focus-visible:focus-ring focus-visible:-outline-offset-2",
+          numeric && "text-right",
+          hide && HIDE[hide],
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </th>
+    </Tip>
   )
 }
 
@@ -315,8 +354,11 @@ function TableRowHead({
   className,
   hide,
   top = false,
+  stack,
   ...props
-}: React.ComponentProps<"th"> & CellProps & { top?: boolean }) {
+}: React.ComponentProps<"th"> & CellProps & { top?: boolean; /** As `TableCell stack`; in a stacked table a row head with none is the row's lead, so it never drops. */ stack?: TableStack }) {
+  const stacked = React.useContext(Stacked)
+  const place = stack ?? (stacked ? "lead" : undefined)
   return (
     <th
       data-slot="table-row-head"
@@ -326,8 +368,10 @@ function TableRowHead({
         "h-(--row-h) border-b border-border px-(--cell-px) py-1.5 text-left font-normal",
         top ? "align-top" : "align-middle",
         hide && HIDE[hide],
+        stacked && [STACKED.cell, !place || (place === "pick" && !stacked.picking) ? STACKED.drop : STACKED[place]],
         className
       )}
+      data-stack={stacked && place ? place : undefined}
       {...props}
     />
   )
@@ -345,9 +389,10 @@ function TableFullRow({
   children: React.ReactNode
 }) {
   const shown = React.useContext(ColumnsShown)
+  const stacked = React.useContext(Stacked)
   return (
-    <tr data-slot="table-full-row">
-      <td colSpan={shown ?? colSpan} className={cn(CELL, "h-(--row-h) border-b border-border px-(--cell-px) py-1.5", className)}>
+    <tr data-slot="table-full-row" className={cn(stacked && STACKED.full)}>
+      <td colSpan={shown ?? colSpan} className={cn(CELL, "h-(--row-h) border-b border-border px-(--cell-px) py-1.5", stacked && STACKED.full, className)}>
         {children}
       </td>
     </tr>
@@ -369,9 +414,10 @@ function TableGroupRow({
   children: React.ReactNode
 }) {
   const shown = React.useContext(ColumnsShown)
+  const stacked = React.useContext(Stacked)
   return (
-    <tr data-slot="table-group-row">
-      <th scope="colgroup" colSpan={shown ?? colSpan} className={cn("border-b border-border bg-surface px-(--cell-px) pt-4 pb-1.5 text-left text-meta font-semibold text-foreground", className)}>
+    <tr data-slot="table-group-row" className={cn(stacked && STACKED.full)}>
+      <th scope="colgroup" colSpan={shown ?? colSpan} className={cn("border-b border-border bg-surface px-(--cell-px) pt-4 pb-1.5 text-left text-meta font-semibold text-foreground", stacked && STACKED.full, className)}>
         {children}
       </th>
     </tr>
@@ -405,11 +451,24 @@ function usualOf<T>(values: readonly T[]): T | undefined {
 }
 
 /**
- * A column's norm (rule 7): the value most rows share reads as one quiet word, so the eye goes to
- * the rows that differ, which keep their chip. The word stays, so a screen reader still hears it.
+ * A column's norm, for one column of rows: the usual value, whether a usual row draws blank (`quietWhenUsual`: the value
+ * needs nothing done), and whether the column drops because every row matches. Say a dropped column's value in the
+ * page's count line.
  */
-function TableNorm({ usual, word, children }: { usual: boolean; word: string; children: React.ReactNode }) {
-  return usual ? <span data-slot="table-norm" className="text-table text-tertiary">{word}</span> : <>{children}</>;
+function columnNorm<T>(values: readonly T[], { quietWhenUsual }: { quietWhenUsual: boolean }) {
+  const usual = usualOf(values);
+  const every = values.length > 0 && values.every((v) => v === values[0]);
+  return { usual, quiet: quietWhenUsual && usual !== undefined, drop: every };
+}
+
+/**
+ * A column's norm (rule 7): a row with the usual value draws nothing when it needs nothing done (`quiet`, said once in the
+ * header), or one quiet word when it asks for attention, so the eye goes to the rows that differ, which keep their chip.
+ * Either way the word is there for a screen reader.
+ */
+function TableNorm({ usual, word, quiet = false, children }: { usual: boolean; word: string; quiet?: boolean; children: React.ReactNode }) {
+  if (!usual) return <>{children}</>;
+  return <span data-slot="table-norm" className={quiet ? "sr-only" : "text-table text-tertiary"}>{word}</span>;
 }
 
 export {
@@ -426,5 +485,6 @@ export {
   TableGroupRow,
   TableCaption,
   TableNorm,
+  columnNorm,
   usualOf,
 }

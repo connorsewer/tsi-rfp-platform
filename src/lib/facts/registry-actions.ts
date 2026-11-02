@@ -58,8 +58,8 @@ function ownerPreview(db: Db, i: { fact_id: string; owner_id?: string | null; ba
   const next = keeperOf(db, i);
   const owner = nameOf(db, next.owner_id);
   const backup = nameOf(db, next.backup_id);
-  if (next.owner_id && !owner) return nope("Pick an owner from the directory.");
-  if (next.backup_id && !backup) return nope("Pick a backup from the directory.");
+  if (next.owner_id && !owner) return nope("Choose an owner from the directory.");
+  if (next.backup_id && !backup) return nope("Choose a backup from the directory.");
   if (next.owner_id && next.owner_id === next.backup_id) return nope("The backup has to be someone other than the owner.");
   if (next.review_every_days < 7 || next.review_every_days > 730) return nope("Check it every 7 to 730 days.");
   const now = { owner_id: row?.owner_id ?? null, backup_id: row?.backup_id ?? null, review_every_days: row?.review_every_days ?? DEFAULT_REVIEW_DAYS };
@@ -73,7 +73,7 @@ function ownerPreview(db: Db, i: { fact_id: string; owner_id?: string | null; ba
 
 function dismissPreview(db: Db, i: { key: string }): Preview {
   const p = proposalOf(db, i.key);
-  if (!p) return nope("That figure isn't proposed as a fact any more.");
+  if (!p) return nope("That figure is not proposed as a fact any more.");
   return {
     says: `Dismiss ${p.label}, so it is never proposed as a fact again`,
     shows: { figure: p.label, answers: p.answers, values: p.values.map((v) => v.text) },
@@ -118,7 +118,7 @@ const proposalQuotes = (p: NonNullable<ReturnType<typeof proposalOf>>) =>
  */
 function adoptPreview(db: Db, i: { key: string; label: string; value_text: string; where?: string; owner_id: string | null }): Preview {
   const p = proposalOf(db, i.key);
-  if (!p) return nope("That figure isn't proposed as a fact any more.");
+  if (!p) return nope("That figure is not proposed as a fact any more.");
   const label = i.label.trim();
   const value = i.value_text.trim();
   if (!label || !value) return nope("A fact needs a name and a value.");
@@ -170,7 +170,7 @@ export const REGISTRY_ACTIONS = {
   fact_confirm: defineAction({
     name: "fact_confirm",
     title: "Confirm a fact is still true",
-    describe: "Records, under the person's name, that a registry fact's value was checked today and still holds.",
+    describe: "Records, under the person's name, that a registry fact's value was checked today and is still correct.",
     class: "confirm",
     who: "super_admin",
     undo: "none",
@@ -215,7 +215,7 @@ export const REGISTRY_ACTIONS = {
     wording: [{ name: "value_text", label: "New value", kind: "line" }],
     refresh: everywhere,
     preview: (i, { db }) => changePreview(db, i),
-    lasting: "Every library answer that states the fact is read again against the new value, and those verdicts aren't put back.",
+    lasting: "Every library answer that states the fact is read again against the new value, and those verdicts are not put back.",
     run: (i, { db, principal }): Said => changeFactValue(db, { ...i, actor_id: principal.actor_id }),
   }),
 
@@ -243,7 +243,7 @@ export const REGISTRY_ACTIONS = {
     ownSource: true,
     refresh: everywhere,
     preview: (i, { db }) => adoptPreview(db, i),
-    lasting: "The figure is a verified fact, and the library answers that state it are linked to it; those links aren't put back.",
+    lasting: "The figure is a verified fact, and the library answers that state it are linked to it; those links are not put back.",
     run: (i, { db, principal }): Said => adoptProposal(db, { ...i, actor_id: principal.actor_id }),
   }),
 

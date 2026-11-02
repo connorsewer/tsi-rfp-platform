@@ -26,6 +26,11 @@
  * A fresh workspace shows "Set up sign-in" first; with DESIGN_SHOTS_SITE_PASSWORD set, a throwaway
  * context claims it as a first super admin, so the shots are of the "Sign in" form people see.
  * `--packet /r/<token>` adds the expert packet (the whole page, reply form included) as `expert-packet`.
+ *
+ * The numbers (PR 6, the type review's guard): for each shot the run writes `metrics.json` and prints, per page and
+ * width in light, the distinct text styles (size, weight and colour together), the share of characters at 13 px or
+ * less and at 12 px or less, the share in grey, and how far down the first row and the page's primary act sit. A PR
+ * that makes one of them worse says why.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -106,6 +111,52 @@ const pages = [...(arg("pages")?.split(",") ?? pagesFromCoverage()), ...(packet 
 const SIGNED_OUT = /^\/(sign-in|welcome|r)(\/|$|\?)/;
 const name = (url: string) => (packet && url === packet ? "expert-packet" : url).replace(/^\//, "").replace(`rfps/${SGI}/`, "rfp-").replace(/[/?=&]+/g, "_") || "root";
 
+type Measured = { styles: number; small: number; tiny: number; grey: number; rowY: number | null; actY: number | null };
+
+/**
+ * One shot's numbers, read in the page. Every visible text node counts by its characters; a style is size, weight and
+ * colour together. Grey is the two grey text tokens. The first row is a table's first body row or a list row
+ * (`data-row`); the act is the first ink primary button. Both are measured from the top of the document.
+ */
+const MEASURE = (): Measured => {
+  const probe = document.createElement("span");
+  document.body.append(probe);
+  probe.className = "text-muted-foreground";
+  const muted = getComputedStyle(probe).color;
+  probe.className = "text-tertiary";
+  const tertiary = getComputedStyle(probe).color;
+  probe.remove();
+  const styles = new Set<string>();
+  let all = 0;
+  let small = 0;
+  let tiny = 0;
+  let grey = 0;
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    const chars = (node.textContent ?? "").replace(/\s+/g, "").length;
+    const el = node.parentElement;
+    if (!chars || !el || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest("[aria-hidden=true], .sr-only")) continue;
+    const cs = getComputedStyle(el);
+    const size = parseFloat(cs.fontSize);
+    styles.add(`${size}/${cs.fontWeight}/${cs.color}`);
+    all += chars;
+    if (size <= 13) small += chars;
+    if (size <= 12) tiny += chars;
+    if (cs.color === muted || cs.color === tertiary) grey += chars;
+  }
+  // No helper function in here: tsx names functions with a helper the page doesn't have.
+  const row = document.querySelector("main tbody tr, main [data-row]");
+  const act = document.querySelector('main [data-slot="button"].bg-primary');
+  return {
+    styles: styles.size,
+    small: all ? small / all : 0,
+    tiny: all ? tiny / all : 0,
+    grey: all ? grey / all : 0,
+    rowY: row ? row.getBoundingClientRect().top + window.scrollY : null,
+    actY: act ? act.getBoundingClientRect().top + window.scrollY : null,
+  };
+};
+
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
@@ -135,6 +186,7 @@ const name = (url: string) => (packet && url === packet ? "expert-packet" : url)
     for (const m of [...step.unexpected, ...step.known]) if (!firstSeen.has(m.table)) firstSeen.set(m.table, label);
     last = now;
   };
+  const metrics: ({ page: string; width: number; theme: string } & Measured)[] = [];
   for (const theme of ["light", "dark"] as const) {
     for (const width of [1280, 400]) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: "reduce", deviceScaleFactor: 2 });
@@ -170,6 +222,7 @@ const name = (url: string) => (packet && url === packet ? "expert-packet" : url)
           return most;
         });
         if (extra > 0) await page.setViewportSize({ width, height: Math.min(900 + extra, 8000) });
+        metrics.push({ page: url, width, theme, ...(await page.evaluate(MEASURE)) });
         // fullPage: a page that scrolls the window (the expert packet, sign-in) is shot whole, not cut at the viewport (P-14).
         await page.screenshot({ path: path.join(out, `${name(url)}-${width}-${theme}.png`), fullPage: true });
         await page.setViewportSize({ width, height: 900 });
@@ -183,6 +236,12 @@ const name = (url: string) => (packet && url === packet ? "expert-packet" : url)
   await new Promise((r) => setTimeout(r, 2_000));
   const { unexpected, known } = moved(start, countRows());
   fixture.close();
+  fs.writeFileSync(path.join(out, "metrics.json"), JSON.stringify(metrics, null, 1));
+  const pct = (n: number) => `${Math.round(n * 100)}%`.padStart(5);
+  const y = (n: number | null) => (n === null ? "    -" : String(Math.round(n)).padStart(5));
+  console.log(`\n${"page".padEnd(44)} width styles  <=13  <=12  grey  row y  act y`);
+  for (const m of metrics.filter((m) => m.theme === "light"))
+    console.log(`${m.page.replace(/^\/rfps\/[^/]+\//, "rfp › ").slice(0, 43).padEnd(44)} ${String(m.width).padStart(5)} ${String(m.styles).padStart(6)} ${pct(m.small)} ${pct(m.tiny)} ${pct(m.grey)} ${y(m.rowY)}  ${y(m.actY)}`);
   for (const k of known) console.log(`note: ${k.table} ${k.to - k.from >= 0 ? "+" : ""}${k.to - k.from} (${k.from} → ${k.to}): ${KNOWN_WRITES[k.table].why}; first after ${firstSeen.get(k.table) ?? "the last page"}`);
   console.log(`${pages.length} pages, 4 shots each, in ${out}`);
   if (unexpected.length) {

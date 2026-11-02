@@ -2,6 +2,7 @@ import { reviewPage } from "@/lib/review/review-page";
 import { evidenceWords } from "@/lib/review/packets";
 import { SME_FILTERS, inFilter, isOverdue, type SmeFilter, type SmeRow } from "@/lib/review/sme-rows";
 import { actorName } from "@/lib/shell/people";
+import { rfpAsksLive } from "@/lib/rfp/asks-live";
 import { dayInZone, teamZone } from "@/lib/time/zone";
 import { figureNamer } from "@/lib/exhibits/read";
 import { figuresAsWords } from "@/lib/exhibits/figures";
@@ -13,8 +14,8 @@ import { linesOf } from "./lines";
 const FILTERS: readonly string[] = SME_FILTERS.map((f) => f.key);
 
 /** The open question as the detail shows it: who it goes to, the body, the dispatch and the answer. */
-function openQuestion(r: SmeRow, now: Date, name: (id: string | null) => string | null) {
-  const overdue = isOverdue(r, now);
+function openQuestion(r: SmeRow, now: Date, live: boolean, name: (id: string | null) => string | null) {
+  const overdue = isOverdue(r, now, live);
   const away = !!r.person?.away_until && r.person.away_until >= dayInZone(now, teamZone());
   return {
     id: r.id,
@@ -37,6 +38,37 @@ function openQuestion(r: SmeRow, now: Date, name: (id: string | null) => string 
       r.answer && r.status !== "pending_dispatch_approval" && r.status !== "withdrawn"
         ? { text: outside("expert_reply", r.answer.text), at: r.answer.at, by: name(r.answer.by), jev: r.answer.note?.text ?? null }
         : null,
+    // D-337b2: files the expert emailed that a writer added, not yet recorded with this question. Their lines are
+    // Signet's reading, never the expert's words; sme_answer_record takes the ids, on a card a person presses.
+    files: r.writerFiles?.files.length ? expertFiles(r.writerFiles, name) : null,
+    // D-338: the short statements the expert checks, with the draft words each came from; a correction is the expert's words.
+    statements: r.statements
+      ? {
+          signet_can_make: r.statements.can_make && r.statements.draft,
+          can_change: r.statements.changeable,
+          items: r.statements.items.map((s) => ({
+            id: s.id,
+            text: s.text,
+            from_draft: s.source,
+            checked: s.answer ? { answer: s.answer.answer, correction: s.answer.correction ? outside("expert_reply", s.answer.correction) : null } : null,
+          })),
+        }
+      : null,
+  };
+}
+
+function expertFiles(w: NonNullable<SmeRow["writerFiles"]>, name: (id: string | null) => string | null) {
+  return {
+    kept_not_read: w.gate,
+    reading: w.status === "reading",
+    files: w.files.map((f) => ({ expert_file_read_id: f.id, name: outside("ask_file", f.name), state: f.status, added_by: name(f.added_by), why_not_read: f.failure })),
+    signets_reading: w.gate
+      ? null
+      : {
+          note: `Signet's reading of the files. These lines are not ${w.expert.name}'s words, and nothing is recorded until a person records an answer.`,
+          found: w.lines.length > 0,
+          lines: w.lines.map((l) => ({ text: outside("expert_reply", l.text), page: l.page, file: outside("ask_file", l.file_name) })),
+        },
   };
 }
 
@@ -73,18 +105,20 @@ export const expertQuestionsView = defineView({
 
     if (!p.packets) {
       const now = new Date();
+      // D-332: past the RFP's deadline an open question is neither late nor waiting, as the page says.
+      const live = rfpAsksLive(db, params.rfp_id, now);
       const roster = new Map(Object.entries(p.roster));
       const name = (id: string | null) => (id ? actorName(id, roster) : null);
       const status = search.get("status") ?? "";
       const filter = (FILTERS.includes(status) ? status : "all") as SmeFilter;
-      const shown = p.rows.filter((r) => inFilter(r, filter, now));
+      const shown = p.rows.filter((r) => inFilter(r, filter, now, live));
       const open = shown.find((r) => r.id === search.get("q")) ?? shown[0] ?? null;
       return {
         showing: "expert_questions",
         filter,
-        counts: Object.fromEntries(SME_FILTERS.map((f) => [f.key, p.rows.filter((r) => inFilter(r, f.key, now)).length])),
-        questions: shown.map((r) => ({ id: r.id, subject: outside("buyer_file", r.subject), status: r.status, overdue: isOverdue(r, now), on: r.requirement_label, to: r.person?.name ?? null, due: r.due_at })),
-        open: open ? openQuestion(open, now, name) : null,
+        counts: Object.fromEntries(SME_FILTERS.map((f) => [f.key, p.rows.filter((r) => inFilter(r, f.key, now, live)).length])),
+        questions: shown.map((r) => ({ id: r.id, subject: outside("buyer_file", r.subject), status: r.status, overdue: isOverdue(r, now, live), on: r.requirement_label, to: r.person?.name ?? null, due: r.due_at })),
+        open: open ? openQuestion(open, now, live, name) : null,
       };
     }
 

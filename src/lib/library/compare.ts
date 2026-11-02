@@ -166,7 +166,7 @@ function pairKind(db: Db, c: Comparison): "conflict" | "folded" | "variant" | nu
 export async function resolvePair(db: Db, input: { a: string; b: string; act: PairAct; actor_id: string; merged_text?: string; base_version?: number }): Promise<ActResult> {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const c = comparePair(db, input.a, input.b);
-  if (!c) return { ok: false, message: "Those two entries can't be compared." };
+  if (!c) return { ok: false, message: "Those two entries cannot be compared." };
   if (c.retired) return { ok: false, message: "One of these entries is already retired. Open it to change its trust status." };
   const title = (s: CompareSide) => `“${s.title.trim().replace(/[.?!:;]+$/, "")}”`;
   let result: ActResult;
@@ -192,7 +192,7 @@ export async function resolvePair(db: Db, input: { a: string; b: string; act: Pa
         // Which cleanup flag the pair settled, for the entry's cleanup record.
         metadata: { kept_separate_from: [c.b.id], ...(relation ? { relation } : {}) },
       });
-      result = { ok: true, message: "Kept both. The cleanup pass won't pair them again." };
+      result = { ok: true, message: "Kept both. The library check will not pair them again." };
       break;
     }
     case "merge": {

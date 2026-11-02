@@ -6,7 +6,9 @@ Pattern file under [DESIGN.md](../../DESIGN.md) v3 (D-295). DESIGN.md rule 4. Th
 
 Two planes (D-206). The work panel sits on the canvas; inside it, a card is one unit of work (a queue group, a decision, a properties block, a table, a chart) with a `surface-subtle` header band (title, count at the inline end), `rounded.md`, a 1 px `border` and the `raised` shadow. Rows live inside a card and are separated by `divider`; a card never sits inside a card, and a single line is never wrapped in one. The buyer's file and the Document are paper: a white sheet with a soft shadow on the `paper` canvas, under a slim toolbar (file, page, Fit, Key). Shadow exists at two levels: `raised` (1 px: cards, the selected segment, the current rail place) and `overlay` (popovers, menus, dialogs, drawers, the command palette). The evidence panel is a bordered region of the work panel, not a floating card. A workbench (a list with its detail pane, such as Requirements, Draft answers or Activity, or a plain full-width table such as Fields) is the exception to cards: its table runs full bleed across the work panel under a slim toolbar, because the table is the page and a card around it would only add an edge. Every other page puts each section in a card, `gap-card-gap` apart, with acts in the band's inline end.
 
-**Changing (DESIGN.md rule 4, from PR 4):** a section is bare by default (a heading, then content, sections separated by space); a well holds the system's read and properties; a card is one object a person acts on as a unit; a sheet is paper. Pages move over one at a time, starting with Overview, and `src/lib/design/v2-coverage.test.ts` learns the bare section in the PR that first draws one.
+**Not changing (D-299, Connor 10-26):** the plan's bare sections are dropped. Connor kept the cards: they give each page its structure. Sections stay in cards as above.
+
+**Since PR 4 (D-299).** A screen's lead (DESIGN.md rule 3: what needs the person, at the `lead` role) is the one thing that sits unboxed, at the top of the main column, above the cards. Overview draws it first; the other pages follow in their own PRs.
 
 ## Workbench
 

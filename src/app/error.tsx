@@ -17,7 +17,8 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
     reportClientError(error);
   }, [error]);
 
-  // A page open across a deploy calls code the new build doesn't have; only a reload picks it up.
+  // A page open across a deploy calls code the new build doesn't have; only a reload picks it up. A missing
+  // server action never gets here (UpdateNotice holds it, D-335): this is a missing script file or a mid-swap answer.
   if (isStaleBuild(error)) {
     return (
       <PageFrame width="reading">
@@ -27,7 +28,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
           as="h1"
           title={<>Signet was updated</>}
           body={
-            <span role="alert">A new version was released while this page was open. Copy anything you typed first, then reload the page. If you were saving a change, make it again.</span>
+            <span role="alert">Reload the page. If you were saving a change, make it again.</span>
           }
           action={
             <Button type="button" onClick={() => window.location.reload()}>
@@ -48,8 +49,8 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
           variant="panel"
           icon={TriangleAlert}
           as="h1"
-          title={<>That didn&rsquo;t go through</>}
-          body={<span role="alert">Your role can see everything but not change it, so a change stops here. If you weren&rsquo;t changing anything, go back and try again.</span>}
+          title={<>That did not go through</>}
+          body={<span role="alert">Your role can see everything but not change it, so a change stops here. If you were not changing anything, go back and try again.</span>}
           action={
             <Button type="button" onClick={() => retry()}>
               Back to the page
@@ -66,7 +67,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
         variant="panel"
         icon={TriangleAlert}
         as="h1"
-        title={<>This page didn&rsquo;t load</>}
+        title={<>This page did not load</>}
         body={
           <span role="alert">Something went wrong on our side. Nothing you entered was lost. Try again; if it fails the same way, start from Today.</span>
         }

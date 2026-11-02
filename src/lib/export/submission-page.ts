@@ -4,7 +4,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
 import { placementState } from "@/lib/export/compliance-suggest";
 import { finalQaStatus } from "@/lib/export/final-qa";
-import { latestAuthorization, latestOutcome, latestReceipt, packageChecksum, submissionChecklist } from "@/lib/export/submission";
+import { blocksSubmission, latestAuthorization, latestOutcome, latestReceipt, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { stageCard } from "@/lib/ingest/stage-checks";
 import { peopleNames } from "@/lib/people/roster";
 import { addedProposalsFor } from "@/lib/library/proposal-upload";
@@ -26,11 +26,11 @@ export function submissionPage(db: Db, rfp_id: string) {
   const qa = finalQaStatus(db, rfp_id);
   // D-151: each stage's portal checks sit where its act is; the Submit ones under Readiness.
   const submitCard = stageCard(db, rfp_id, "submit");
-  const unmet = checklist.filter((i) => i.blocking && !i.ok);
+  const unmet = checklist.filter(blocksSubmission);
   const authorization = latestAuthorization(db, rfp_id);
   const receipt = latestReceipt(db, rfp_id);
   const outcome = latestOutcome(db, rfp_id);
-  const { checksum, files, names } = packageChecksum(db, rfp_id);
+  const { checksum, files, names, contents } = packageChecksum(db, rfp_id);
   const added = addedProposalsFor(db, rfp_id);
   // A check with nothing to check yet reads "Not yet" and stays out of the count.
   const counted = checklist.filter((i) => !i.vacuous && !i.advisory);
@@ -49,7 +49,7 @@ export function submissionPage(db: Db, rfp_id: string) {
               : !outcome
                 ? "record_outcome"
                 : null;
-  return { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, names, counted, met, next, added };
+  return { rfp, roster, checklist, matrix, placements, qa, submitCard, unmet, authorization, receipt, outcome, checksum, files, names, contents, counted, met, next, added };
 }
 
 export type SubmissionPage = NonNullable<ReturnType<typeof submissionPage>>;

@@ -68,7 +68,7 @@ export const dynamic = "force-dynamic";
  * concern with its rule on the left and its controls on the right, spend as meters, and
  * only the exceptions called out (a ceiling from .env, a ceiling reached, no ceiling).
  */
-const CSP_MODE = { enforce: "Blocking scripts it doesn’t expect", report: "Watching page scripts, not blocking them", off: "Off" } as const;
+const CSP_MODE = { enforce: "Blocking scripts it does not expect", report: "Watching page scripts, not blocking them", off: "Off" } as const;
 
 /** A platform group's one line for someone who isn't its operator. */
 const keptBy = (who: string) => `Kept by ${who}`;
@@ -114,7 +114,7 @@ export default async function SystemSettingsPage() {
       .join(" · "),
     accuracy: measuring
       ? "Measuring now"
-      : [labels.total ? `${labels.labeled} of ${labels.total} labeled` : "No pairs sampled yet", measured ? `${pct(measured.score.agreement)} agree on ${monthDay(measured.at)}` : null, cases.left ? `${cases.left} Jev reads to label` : null].filter(Boolean).join(" · "),
+      : [labels.total ? `${labels.labeled} of ${labels.total} labeled` : "No pairs sampled yet", measured ? `${pct(measured.score.agreement)} agree on ${monthDay(measured.at)}` : null, cases.left ? `${cases.left} fact checks to label` : null].filter(Boolean).join(" · "),
     portals: !watching ? "Not started" : watched ? `Last read ${monthDay(watched.at)}, ${watched.added === 0 ? "nothing new" : `${watched.added} added`}` : "Not read yet",
     email: `${mailState === "on" ? "On" : mailState === "off" ? "Off" : "On, no relay yet"} · ${email.owner ? `${email.owner.name} owns it` : "no owner yet"}`,
     backups: (volumeFull ? `Volume ${Math.round(disk!.used_pct)}% full · ` : "") + (!bucketSet ? "Off · no backup bucket in Railway yet" : !backingUp ? "Off on this copy" : backup.last ? `Last ${monthDay(backup.last.at)}${backup.check ? (backup.check.ok ? ` · tested ${monthDay(backup.check.at)}` : " · last test failed") : " · not tested yet"}` : "Not run yet"),
@@ -188,7 +188,7 @@ export default async function SystemSettingsPage() {
           open={needs.spend}
           description={
             <>
-              The gateway refuses a call that would cross a ceiling. Each ceiling is a weekly allowance{view.window_start ? `, counted since ${monthDay(view.window_start)}` : ""}; it starts again on Monday. Work people start stops at {pct(1 - systemReserve())} of a ceiling and at each person&rsquo;s own allowance, so the app&rsquo;s own work keeps the rest. Ceilings, allowances and the Jev limit are set on{" "}
+              The gateway refuses a call that would cross a ceiling. Each ceiling is a weekly allowance{view.window_start ? `, counted since ${monthDay(view.window_start)}` : ""}; it starts again on Monday. Work people start stops at {pct(1 - systemReserve())} of a ceiling and at each person&rsquo;s own allowance, so the app&rsquo;s own work keeps the rest. Ceilings, allowances and the daily fact check limit are set on{" "}
               <TextLink inline href="/policy#spend.ceilings_usd">
                 Policy
               </TextLink>
@@ -254,19 +254,19 @@ export default async function SystemSettingsPage() {
               <TableRow>
                 <TableRowHead>
                   <Link href="/policy#spend.jev_daily_calls" className="rounded-xs underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
-                    Jev checks
+                    Fact checks
                   </Link>
                   <span className="ml-1.5 text-meta text-muted-foreground">last 24 hours</span>
                 </TableRowHead>
                 <TableCell>
-                  <Meter value={view.jev.calls} max={view.jev.limit} label="Jev checks against the daily limit" valueText={`${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} reads`} className="flex-wrap gap-y-1" />
+                  <Meter value={view.jev.calls} max={view.jev.limit} label="fact checks against the daily limit" valueText={`${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} reads`} className="flex-wrap gap-y-1" />
                   <p className="mt-1.5 text-meta text-muted-foreground">
                     {view.jev.by_feature.length > 0 ? `Most: ${view.jev.by_feature.slice(0, 3).map((f) => `${JEV_FEATURE_LABEL[f.feature] ?? f.feature} ${f.calls.toLocaleString()}`).join(", ")}. ` : ""}
                     Library work stops at {view.jev.batch_limit.toLocaleString()}, so live RFPs keep the rest.
                   </p>
                   {judgeAdapter() !== "typesafe" && (
                     <p className="mt-1 text-meta font-semibold text-attention">
-                      {judgeAdapter() === null ? "Jev has no key on this site, so checks read “not checked” until one is added." : "Jev has no key here, so checks come from a stand-in model and aren’t calibrated."}
+                      {judgeAdapter() === null ? "The fact checker has no key on this site, so checks read “not checked” until one is added." : "The fact checker has no key here, so checks come from a stand-in model and are not calibrated."}
                     </p>
                   )}
                 </TableCell>
@@ -407,7 +407,7 @@ export default async function SystemSettingsPage() {
           title="Email"
           summary={summary.email}
           open={needs.email}
-          description={`Whether the app emails people the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is overdue. ${email.owner ? `${email.owner.name} owns this` : "It has no owner yet"}; a super admin can change it too.`}
+          description={`Whether the app emails people the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is late. ${email.owner ? `${email.owner.name} owns this` : "It has no owner yet"}; a super admin can change it too.`}
         >
           <ul>
             <SettingRow label="Email to people">
@@ -430,7 +430,7 @@ export default async function SystemSettingsPage() {
           id="portals"
           title="Portal watch"
           summary={summary.portals}
-          description={`Each morning, reads public buyer portals and adds notices that match a line of business to Intake, each with why it came in. A person decides every one. ${watching ? (process.env.PORTAL_WATCH === "off" ? "The morning run is off (PORTAL_WATCH)." : "Runs on its own each morning.") : "Starts once you read the portals and add what they found."}`}
+          description={`Each morning, reads public buyer portals and adds notices that match a line of business to Intake, each with why it came in. A person decides every one. ${watching ? (process.env.PORTAL_WATCH === "off" ? "The morning run is off (PORTAL_WATCH)." : "Runs automatically each morning.") : "Starts once you read the portals and add what they found."}`}
         >
           <div className="flex flex-col gap-4">
             <ul>
@@ -447,7 +447,7 @@ export default async function SystemSettingsPage() {
                     }
                   >
                     <Tip plain text={last?.error ?? undefined}><span className="tabular-nums">
-                      {missing ?? (last?.error ? "Couldn\u2019t read last time" : last ? `${last.matched} matched of ${last.read.toLocaleString()}` : "Not read yet")}
+                      {missing ?? (last?.error ? "Could not read last time" : last ? `${last.matched} matched of ${last.read.toLocaleString()}` : "Not read yet")}
                     </span></Tip>
                   </SettingRow>
                 );
@@ -467,7 +467,7 @@ export default async function SystemSettingsPage() {
           title="Backups"
           summary={summary.backups}
           open={needs.backups}
-          description={`Each night after 3 a.m., a copy of the database and every file people added goes to a storage bucket off the volume. Two weeks of nights are kept, then one a week for two months. ${!bucketSet ? "Nothing is backed up until the bucket's variables are on the web service." : !backingUp ? "Backups are off on this copy (BACKUP=off, or a staging copy)." : "Runs on its own each night."}`}
+          description={`Each night after 3 a.m., a copy of the database and every file people added goes to a storage bucket off the volume. Two weeks of nights are kept, then one a week for two months. ${!bucketSet ? "Nothing is backed up until the bucket's variables are on the web service." : !backingUp ? "Backups are off on this copy (BACKUP=off, or a staging copy)." : "Runs automatically each night."}`}
         >
           <ul>
             <SettingRow label="Last backup">
@@ -500,13 +500,13 @@ export default async function SystemSettingsPage() {
           )}
           {kept ? backingUp && <KeptLine who={kept} can="back up now or test a restore" /> : isSuperAdmin && backingUp && <BackupForm hasBackup={Boolean(backup.last)} />}
           <Advanced>
-            The bucket comes from Railway: add a bucket to the project, then on the web service add its credentials with either preset (BUCKET, ENDPOINT, ACCESS_KEY_ID, SECRET_ACCESS_KEY, REGION, or the AWS_ names) and BUCKET_URL_STYLE=path when its URLs are path style. The test downloads the newest backup, opens the database to the side and counts what it holds; the site is never touched. A real restore is scripts/restore-backup.ts, run from a Mac with railway ssh; docs/DEPLOY.md has the steps. BACKUP=off stops it; a staging copy never backs up unless BACKUP=on, so it can&rsquo;t write over the live backups.
+            The bucket comes from Railway: add a bucket to the project, then on the web service add its credentials with either preset (BUCKET, ENDPOINT, ACCESS_KEY_ID, SECRET_ACCESS_KEY, REGION, or the AWS_ names) and BUCKET_URL_STYLE=path when its URLs are path style. The test downloads the newest backup, opens the database to the side and counts what it holds; the site is never touched. A real restore is scripts/restore-backup.ts, run from a Mac with railway ssh; docs/DEPLOY.md has the steps. BACKUP=off stops it; a staging copy never backs up unless BACKUP=on, so it cannot write over the live backups.
           </Advanced>
         </SettingsGroup>
       </Card>
 
       <Card as="div" title="Health">
-        <SettingsGroup id="library-search" title="Library search" summary={summary.search} description="How drafting and Search and ask find library entries. Jev, the fact checker, then reads what they find.">
+        <SettingsGroup id="library-search" title="Library search" summary={summary.search} description="How drafting and Search and ask find library entries. The fact checker then reads what they find.">
           <ul>
             <SettingRow label="Related words">
               <span className="text-muted-foreground">Fast model, once per question</span>
@@ -529,7 +529,7 @@ export default async function SystemSettingsPage() {
               {problems.length === 0 ? (
                 <span className="inline-flex items-center gap-1.5 text-foreground">
                   <CircleCheck aria-hidden className="size-3.5" />
-                  In step
+                  No problems
                 </span>
               ) : (
                 <span className="tabular-nums">
@@ -538,7 +538,7 @@ export default async function SystemSettingsPage() {
               )}
             </SettingRow>
             <SettingRow label="Weekly sweep">
-              <Tip plain text="Puts the word index, vectors and fact links back in step, and counts the facts that need a person. Runs on its own once a week."><span className="tabular-nums">
+              <Tip plain text="Updates the word index, search index and fact links so they match the library, and counts the facts that need a person. Runs automatically once a week."><span className="tabular-nums">
                 {swept ? `Last ran ${monthDayYear(swept.at)}` : "Not run yet"}
               </span></Tip>
             </SettingRow>
@@ -552,7 +552,7 @@ export default async function SystemSettingsPage() {
           <Advanced>Meaning uses {EMBEDDING.model_id}.</Advanced>
         </SettingsGroup>
 
-        <SettingsGroup id="check-accuracy" title="Check accuracy" summary={summary.accuracy} open={needs.accuracy} description="How often Jev agrees with a person, line by line. Label real pairs and sampled reads; a policy line moves only on these numbers.">
+        <SettingsGroup id="check-accuracy" title="Check accuracy" summary={summary.accuracy} open={needs.accuracy} description="How often the fact checker agrees with a person, line by line. Label real pairs and sampled reads; a policy line moves only on these numbers.">
           <ul>
             <SettingRow label="Labeled">
               <span className="text-muted-foreground tabular-nums">
@@ -606,7 +606,7 @@ export default async function SystemSettingsPage() {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {cases.left > 0 && (
               <Link href="/settings/system/labels#reads" className={buttonVariants({ size: "sm", variant: labels.left > 0 ? "secondary" : "default" })}>
-                Label {cases.left} Jev {cases.left === 1 ? "read" : "reads"}
+                Label {cases.left} {cases.left === 1 ? "fact check" : "fact checks"}
               </Link>
             )}
             {labels.left > 0 ? (
@@ -630,7 +630,7 @@ export default async function SystemSettingsPage() {
               </a>
             )}
           </div>
-          <Advanced>Reads are sampled as the app uses Jev, mostly ones near a line, up to 20 a line a day. Measure reads each labeled pair once with Jev, the check&rsquo;s own question; a pair read before reuses its read. The labels download is the sheet scripts/eval-judge.ts reads. Commit the reads download as evals/judge/reads.json and CI checks every change against the floors in evals/floors.json.</Advanced>
+          <Advanced>Reads are sampled as the app uses the fact checker, mostly ones near a line, up to 20 a line a day. Measure reads each labeled pair once with the fact checker, the check&rsquo;s own question; a pair read before reuses its read. The labels download is the sheet scripts/eval-judge.ts reads. Commit the reads download as evals/judge/reads.json and CI checks every change against the floors in evals/floors.json.</Advanced>
         </SettingsGroup>
 
         <SettingsGroup

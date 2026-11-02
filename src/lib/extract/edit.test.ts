@@ -2,8 +2,9 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, editRequirement, removeRequiredArtifact, removeRequirement } from "./edit";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, removeRequiredArtifact, removeRequirement } from "./edit";
 import { decomposeRequirements } from "./requirements";
+import { reverserOf } from "@/lib/ask/undo";
 import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
@@ -149,6 +150,45 @@ describe("a row the two reads disagree on (parsing step 2)", () => {
   });
 });
 
+describe("changeRequirementLevels (D-306)", () => {
+  const row = (db: Db, id: string) => db.select().from(requirements).where(eq(requirements.requirement_id, id)).get()!;
+  it("sets How required on several rows, one event each, skipping headings and rows already there", () => {
+    const { db, rfp_id } = setup();
+    const add = (text: string, kind: "question" | "instruction" | "heading", mandatory_level: "mandatory" | "scored" | "informational") => addRequirement(db, { rfp_id, actor_id: "a.b", text, mandatory_level, kind, heading_level: kind === "heading" ? "1" : undefined }).requirement_id!;
+    const a = add("Describe your approach.", "question", "scored");
+    const b = add("Submit three copies.", "instruction", "informational");
+    const c = add("Name your references.", "question", "mandatory");
+    const h = add("Scope of work", "heading", "informational");
+    const before = events(db, "requirement.edited").length;
+    const r = changeRequirementLevels(db, { rfp_id, requirement_ids: [a, b, c, h], mandatory_level: "mandatory", actor_id: "nikki.parker" });
+    expect(r).toEqual({ ok: true, message: "Set 2 rows to Mandatory. 1 was already Mandatory. 1 heading was not changed." });
+    expect([row(db, a).mandatory_level, row(db, b).mandatory_level, row(db, h).mandatory_level]).toEqual(["mandatory", "mandatory", "informational"]);
+    const edited = events(db, "requirement.edited").slice(before);
+    expect(edited).toHaveLength(2);
+    expect(edited[0].metadata).toMatchObject({ changed: ["mandatory_level"], before: { mandatory_level: "scored" }, after: { mandatory_level: "mandatory" } });
+    expect(new Set(edited.map((e) => e.correlation_id)).size).toBe(1);
+  });
+
+  it("comes back row by row when each event is reversed, each to its own value", () => {
+    const { db, rfp_id } = setup();
+    const was = { scored: "", informational: "", requested: "" } as Record<"scored" | "informational" | "requested", string>;
+    for (const level of ["scored", "informational", "requested"] as const) was[level] = addRequirement(db, { rfp_id, actor_id: "a.b", text: `A ${level} row.`, mandatory_level: level, kind: "question" }).requirement_id!;
+    const from = events(db, "requirement.edited").length;
+    expect(changeRequirementLevels(db, { rfp_id, requirement_ids: Object.values(was), mandatory_level: "mandatory", actor_id: "nikki.parker" }).ok).toBe(true);
+    const by = { principal: { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "ask", correlation_id: "u-1" } as const, undoes_turn: "turn-1" };
+    for (const e of events(db, "requirement.edited").slice(from)) expect(reverserOf(e)!(db, e, by)).toEqual({ ok: true });
+    for (const [level, id] of Object.entries(was)) expect(row(db, id).mandatory_level, level).toBe(level);
+  });
+
+  it("refuses an unknown level, no rows, and a press that changes nothing", () => {
+    const { db, rfp_id } = setup();
+    const a = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Describe your approach.", mandatory_level: "requested", kind: "question" }).requirement_id!;
+    expect(changeRequirementLevels(db, { rfp_id, requirement_ids: [a], mandatory_level: "required", actor_id: "a.b" }).ok).toBe(false);
+    expect(changeRequirementLevels(db, { rfp_id, requirement_ids: [], mandatory_level: "scored", actor_id: "a.b" }).ok).toBe(false);
+    expect(changeRequirementLevels(db, { rfp_id, requirement_ids: [a], mandatory_level: "requested", actor_id: "a.b" })).toEqual({ ok: false, message: "Nothing changed. 1 was already Requested." });
+  });
+});
+
 describe("removeRequirement", () => {
   it("soft-removes: the row leaves every question list and the view, and a re-run doesn't add it back", async () => {
     const { db, rfp_id } = setup();
@@ -172,7 +212,7 @@ describe("removeRequirement", () => {
     db.insert(sme_questions).values({ rfp_id, requirement_id: requirement_id!, domain: "security", subject: "S", body: "B" }).run();
     expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" })).toEqual({
       ok: false,
-      message: "It has a draft answer and an expert question that depend on it, so it can't be removed.",
+      message: "It has a draft answer and an expert question that depend on it, so it cannot be removed.",
     });
     expect(db.select().from(requirements).get()!.kind).toBe("question");
   });

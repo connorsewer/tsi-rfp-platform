@@ -53,7 +53,7 @@ function load(db: Db, ids: string[]) {
 
 function check(ids: string[], actor_id: string): string | null {
   if (!actor_id.trim()) return "A person has to make this change.";
-  if (!ids.length) return "Pick the entries to change.";
+  if (!ids.length) return "Choose the entries to change.";
   return null;
 }
 
@@ -62,7 +62,7 @@ export function bulkAssignOwner(db: Db, input: { ids: string[]; owner_id: string
   if (refused) return { ok: false, message: refused };
   const owner = input.owner_id?.trim() || null;
   const person = owner ? db.select({ name: people.name }).from(people).where(eq(people.person_id, owner)).get() : null;
-  if (owner && !person) return { ok: false, message: "That person isn't in the roster." };
+  if (owner && !person) return { ok: false, message: "That person is not in the roster." };
   const batch_id = newBatchId();
   let changed = 0;
   db.transaction(() => {
@@ -78,10 +78,10 @@ export function bulkRetag(db: Db, input: { ids: string[]; field: TagField; add?:
   if (refused) return { ok: false, message: refused };
   const add = [...new Set(input.add ?? [])];
   const remove = new Set(input.remove ?? []);
-  if (!add.length && !remove.size) return { ok: false, message: "Pick what to add or remove." };
+  if (!add.length && !remove.size) return { ok: false, message: "Choose what to add or remove." };
   const unknown = [...add, ...remove].find((v) => !TAG_VALUES[input.field].includes(v));
-  if (unknown) return { ok: false, message: `"${unknown}" isn't one of the ${input.field === "topic" ? "topics" : "lines of business"}.` };
-  if (add.some((v) => remove.has(v))) return { ok: false, message: "The same value can't be added and removed." };
+  if (unknown) return { ok: false, message: `"${unknown}" is not one of the ${input.field === "topic" ? "topics" : "lines of business"}.` };
+  if (add.some((v) => remove.has(v))) return { ok: false, message: "The same value cannot be added and removed." };
 
   const column = TAG_FIELDS[input.field];
   const batch_id = newBatchId();
@@ -130,7 +130,7 @@ export const reviewDateIso = (day: string) => `${day}T12:00:00.000Z`;
 export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string | null; actor_id: string; reason?: string }): BulkResult {
   const refused = check(input.ids, input.actor_id);
   if (refused) return { ok: false, message: refused };
-  if (input.date !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(new Date(reviewDateIso(input.date)).getTime()))) return { ok: false, message: "Pick a date." };
+  if (input.date !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(new Date(reviewDateIso(input.date)).getTime()))) return { ok: false, message: "Choose a date." };
   const next = input.date ? reviewDateIso(input.date) : null;
   const batch_id = newBatchId();
   const at = new Date().toISOString();
@@ -179,7 +179,7 @@ export function bulkTrustDecision(
 ): BulkTrustResult {
   const refused = check(input.ids, input.actor_id);
   if (refused) return { ok: false, message: refused };
-  if (!(BULK_TRUST_CHOICES as readonly string[]).includes(input.choice)) return { ok: false, message: "Pick a decision." };
+  if (!(BULK_TRUST_CHOICES as readonly string[]).includes(input.choice)) return { ok: false, message: "Choose a decision." };
   const choice = input.choice as BulkTrustChoice;
   const spec = BULK_TRUST_SPEC[choice];
   const note = input.note?.trim() ?? "";
@@ -212,14 +212,14 @@ export function bulkTrustDecision(
     for (const item of todo) promoteContentItem(db, { content_item_id: item.content_item_id, to: spec.to, actor_id: input.actor_id, note: parts.length ? parts.join("\n") : undefined, correlation_id: batch_id });
   });
   const already = rows.length - todo.length - held.length;
-  if (!todo.length) return { ok: false, message: held.length ? `All ${entries(held.length)} need a look on their own page first.` : "Nothing changed: every entry already has that status." };
+  if (!todo.length) return { ok: false, message: held.length ? `All ${entries(held.length)} need a look on each entry's page first.` : "Nothing changed: every entry already has that status." };
   return {
     ok: true,
     batch_id,
     changed: todo.length,
     skipped: already + held.length,
     held,
-    message: `${spec.past} ${entries(todo.length)}.${skippedText(already, "already had that status")}${held.length ? ` ${entries(held.length)} left for a look on their own page.` : ""}`,
+    message: `${spec.past} ${entries(todo.length)}.${skippedText(already, "already had that status")}${held.length ? ` ${entries(held.length)} left for a look on each entry's page.` : ""}`,
   };
 }
 
@@ -232,7 +232,7 @@ export const undoId = (batch_id: string) => `${batch_id}:undo`;
  */
 export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: string }): BulkResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
-  if (!input.batch_id.startsWith("bulk-")) return { ok: false, message: "That isn't a bulk change." };
+  if (!input.batch_id.startsWith("bulk-")) return { ok: false, message: "That is not a bulk change." };
   if (db.select({ s: workflow_events.sequence }).from(workflow_events).where(eq(workflow_events.correlation_id, undoId(input.batch_id))).get()) return { ok: false, message: "That change was already undone." };
   const events = db
     .select()

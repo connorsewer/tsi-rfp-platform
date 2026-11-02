@@ -190,12 +190,12 @@ export function applyTriage(model: ModelLabels, read: TriageRead | null, accept:
   } else if (model.classification === "obvious_non_fit" && !jevNonFit) {
     // Prefer a false-positive review over closing something relevant (P001): a close needs both reads.
     const p = read.fit ? `${read.fit.label.replace(/_/g, " ")} ${read.fit.probability.toFixed(2)}` : "no read";
-    Object.assign(out, { classification: "needs_owner_review", recommended_action: "route", note: `Jev does not read this as a clear non-fit (${p}${est}), so an owner looks before it closes.` });
+    Object.assign(out, { classification: "needs_owner_review", recommended_action: "route", note: `The fact checker does not read this as a clear non-fit (${p}${est}), so an owner looks before it closes.` });
   } else if (FITTING.has(model.classification) && jevNonFit) {
     Object.assign(out, {
       classification: "needs_owner_review",
       recommended_action: "route",
-      note: `Jev reads this as work TSI does not do (${read.fit!.probability.toFixed(2)}${est}), so an owner confirms before it goes further.`,
+      note: `The fact checker reads this as work TSI does not do (${read.fit!.probability.toFixed(2)}${est}), so an owner confirms before it goes further.`,
     });
   }
   // The meter shows how likely the label that was stored is, not whichever label Jev

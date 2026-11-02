@@ -36,7 +36,7 @@ type Answer = typeof response_items.$inferSelect;
 
 const nope = (message: string) => refuse("invalid_input", message);
 
-export const NO_QUESTION = "That question isn't on this RFP. Read the Draft page again for its id.";
+export const NO_QUESTION = "That question is not on this RFP. Read the Draft page again for its id.";
 
 /** A question as the page names it: its label, or its place in the list ("#40"). */
 export const named = (q: Pick<Question, "source_label" | "ordinal">) => q.source_label ?? `#${q.ordinal + 1}`;
@@ -94,7 +94,7 @@ export function reusePreview(db: Db, i: { rfp_id: string }): Preview {
   const refusal = draftingRefusal(db, i.rfp_id);
   if (refusal) return nope(refusal);
   const lt = lastTime(db, i.rfp_id);
-  if (!lt) return nope("TSI hasn't submitted to this client before.");
+  if (!lt) return nope("TSI has not submitted to this client before.");
   const held = heldByList(db, i.rfp_id);
   const ready = lt.matches.filter((m) => m.sent && !m.rework && !m.drafted && !held.has(m.requirement_id));
   const todo = ready.map((m) => m.requirement_id);
@@ -127,7 +127,7 @@ export function restorePreview(db: Db, i: { rfp_id: string; requirement_id: stri
   if (typeof found === "string") return nope(found);
   const { q, a } = found;
   const from = revisedFrom(db, a.response_item_id);
-  if (!from) return nope(`Version ${a.version} of ${named(q)} isn't a revision, so there is nothing to put back.`);
+  if (!from) return nope(`Version ${a.version} of ${named(q)} is not a revision, so there is nothing to put back.`);
   const newest = currentResponse(db, q.requirement_id)!;
   const older = db.select().from(response_items).where(and(eq(response_items.requirement_id, q.requirement_id), eq(response_items.version, from.from_version))).get();
   if (!older) return nope(`Version ${from.from_version} of ${named(q)} is gone.`);
@@ -161,7 +161,7 @@ export function unlinkPreview(db: Db, i: { rfp_id: string; requirement_id: strin
   const q = questionOf(db, i.rfp_id, i.requirement_id);
   if (!q) return nope(NO_QUESTION);
   const g = sameQuestions(db, i.rfp_id).get(q.requirement_id);
-  if (!g) return nope("This question isn't linked to another.");
+  if (!g) return nope("This question is not linked to another.");
   const others = [g.primary_id, ...g.others].filter((id) => id !== q.requirement_id).flatMap((id) => {
     const o = questionOf(db, i.rfp_id, id);
     return o ? [named(o)] : [];
@@ -175,7 +175,7 @@ export function unlinkPreview(db: Db, i: { rfp_id: string; requirement_id: strin
 
 export function notesPreview(db: Db, i: { rfp_id: string; notes: string }): Preview {
   const rfp = db.select({ notes: rfp_opportunities.drafting_notes }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
-  if (!rfp) return nope("That RFP doesn't exist.");
+  if (!rfp) return nope("That RFP does not exist.");
   const notes = i.notes.replace(/\r\n/g, "\n").trim();
   if (notes.length > NOTES_CHARS) return nope(`Keep the notes under ${NOTES_CHARS.toLocaleString("en-US")} characters.`);
   if (notes === (rfp.notes ?? "")) return nope(NOTES_SAME);
@@ -225,7 +225,7 @@ export function approveCleanPreview(db: Db, i: { rfp_id: string }): Preview {
     .all()
     .sort((a, b) => a.ordinal - b.ordinal);
   return {
-    says: `Approve ${count(ids.length, "clean answer")} under your name, each on its own record`,
+    says: `Approve ${count(ids.length, "clean answer")} under your name, each as a separate record`,
     shows: { answers: ids.length, items: rows.map((r) => ({ id: r.id, label: `${named(r)}, version ${r.version}` })) },
     versions: { [`clean:${i.rfp_id}`]: digest([...ids].sort()), ...Object.fromEntries(rows.map((r) => [`response_items:${r.id}`, r.version])) },
   };
@@ -249,12 +249,12 @@ export function checksPreview(db: Db, i: { rfp_id: string; requirement_id: strin
  */
 export function acceptApprovePreview(db: Db, i: { rfp_id: string; change_id: string }): ActionPreview | ActionRefusal {
   const c = db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, i.change_id)).get();
-  if (!c || c.rfp_id !== i.rfp_id || c.target_type !== "response_item") return refuse("invalid_input", "That change isn't on this RFP's answers.");
+  if (!c || c.rfp_id !== i.rfp_id || c.target_type !== "response_item") return refuse("invalid_input", "That change is not on this RFP's answers.");
   if (c.decision !== "pending") return refuse("invalid_input", `That change was already ${c.decision}.`);
   const q = db.select().from(requirements).where(eq(requirements.requirement_id, c.target_id)).get();
   const a = currentResponse(db, c.target_id);
   if (!q || !a) return refuse("invalid_input", "That answer is no longer on the RFP.");
-  if (a.status !== "approved") return refuse("invalid_input", "That answer isn't approved, so accept the change on its own and approve it on Review.");
+  if (a.status !== "approved") return refuse("invalid_input", "That answer is not approved, so accept the change alone and approve it on Review.");
   const name = q.source_label ?? `question ${q.ordinal + 1}`;
   return {
     says: `Accept the change to ${name} and approve the new version under your name once the checks pass`,

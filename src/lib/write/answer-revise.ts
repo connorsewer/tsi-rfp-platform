@@ -42,19 +42,19 @@ export interface ReviseInput {
 }
 
 const LEFT = {
-  approved: "It's approved, so it stays as it is.",
-  final: "It's final, so it stays as it is.",
+  approved: "It is approved, so it stays as it is.",
+  final: "It is final, so it stays as it is.",
   waiting: "A proposed change to it is already waiting. Decide that one first.",
   empty: "It has no answer yet. Draft it first.",
   unchanged: "The rewrite read the same as the answer, so nothing was proposed.",
-  declined: "The drafter couldn't rewrite it from the answer's sources, so nothing was proposed.",
-  no_source: "Its sources don't hold what the note asks for, so nothing was proposed. It needs an expert.",
-  failed: "The drafter didn't answer. Try again in a minute.",
+  declined: "The drafter could not rewrite it from the answer's sources, so nothing was proposed.",
+  no_source: "Its sources do not hold what the note asks for, so nothing was proposed. It needs an expert.",
+  failed: "The drafter did not answer. Try again in a minute.",
 } as const;
 
 /** Why the rewrite was set aside: it adds a claim TSI can't make. App words, naming the claim. */
 export const blockedLeft = (claims: readonly string[]) =>
-  `The rewrite added ${claims.length === 1 ? "a claim" : "claims"} TSI can't make (${claims.map((c) => `“${c}”`).join(", ")}), so nothing was proposed.`;
+  `The rewrite added ${claims.length === 1 ? "a claim" : "claims"} TSI cannot make (${claims.map((c) => `“${c}”`).join(", ")}), so nothing was proposed.`;
 
 /** The note as the drafter reads it. From a marked conversation it is stripped and says what the conversation read. */
 function noteFor(db: Db, principal: Principal, note: string): RevisionNote | null {
@@ -79,7 +79,7 @@ function noteFor(db: Db, principal: Principal, note: string): RevisionNote | nul
  */
 export async function reviseAnswer(db: Db, principal: Principal, input: ReviseInput, draft: Drafter): Promise<ProposeResult | ActionRefusal> {
   const requirement = db.select().from(requirements).where(eq(requirements.requirement_id, input.requirement_id)).get();
-  if (!requirement || requirement.rfp_id !== input.rfp_id) return refuse("invalid_input", "That question isn't on this RFP. Read the RFP's requirements again for its id.");
+  if (!requirement || requirement.rfp_id !== input.rfp_id) return refuse("invalid_input", "That question is not on this RFP. Read the RFP's requirements again for its id.");
   const label = requirement.source_label ?? "The answer";
   const left = (why: string): ProposeResult => ({ left: { label, why } });
 

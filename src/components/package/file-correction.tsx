@@ -40,7 +40,7 @@ const kindOptions = (now: string | null) => KIND_OPTIONS.filter((o) => o.value !
 const VERSION_OPTIONS = VERSION_STATUS.filter((v) => v !== "reference").map((v) => ({ value: v, label: label(v) }));
 const READ_OPTIONS = [
   { value: "read", label: "List requirements" },
-  { value: "not_read", label: "Don't list requirements" },
+  { value: "not_read", label: "Do not list requirements" },
 ];
 const REQUIRED_OPTIONS = [
   { value: "yes", label: "Required for the response" },
@@ -155,7 +155,7 @@ export function FileCorrection({
                     <Input type="number" inputMode="numeric" min={ROUND_MIN} max={ROUND_MAX} value={round} onChange={(e) => setRound(e.target.value)} className="w-28" aria-invalid={yearBad || undefined} />
                   </FormField>
                 )}
-                <p className="text-meta text-muted-foreground">No requirements or fields are listed from a background file. Ask can read and cite it, unless it&rsquo;s kept without reading.</p>
+                <p className="text-meta text-muted-foreground">No requirements or fields are listed from a background file. Ask can read and cite it, unless it is kept without reading.</p>
               </>
             ) : (
               <>
@@ -174,7 +174,7 @@ export function FileCorrection({
               </>
             )}
             {kindNow === KEEP_UNREAD && (!background || type !== KEEP_UNREAD) && (
-              <p className="text-meta text-muted-foreground">Signet reads it when you save, and it can&rsquo;t be kept without reading again.</p>
+              <p className="text-meta text-muted-foreground">Signet reads it when you save, and it cannot be kept without reading again.</p>
             )}
             {error && (
               <FormError>

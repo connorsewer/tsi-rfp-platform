@@ -86,6 +86,9 @@ function seed() {
     { rfp_id: sgi.rfp_id, requirement_id: reqs[0].requirement_id, domain: "infosec", sme_person_id: dani.person_id, subject: "Confirmation needed: MFA coverage", body: "b", status: "awaiting_response", dispatch_approved_by: NIKKI, due_at: at(1) },
     { rfp_id: sgi.rfp_id, requirement_id: reqs[1].requirement_id, domain: "infosec", sme_person_id: dani.person_id, subject: "Service accounts", body: "b", status: "pending_dispatch_approval", due_at: at(3) },
   ]).run();
+  // D-304: an ask Nikki sent that is due within a day, so Lee's Remind row is hers.
+  const lee = db.insert(S.people).values({ name: "Lee Park" }).returning().get();
+  db.insert(S.sme_questions).values({ rfp_id: sgi.rfp_id, domain: "infosec", sme_person_id: lee.person_id, subject: "Backups", body: "b", status: "awaiting_response", dispatch_approved_by: NIKKI, due_at: at(0, 18) }).run();
 
   // Decide stage, one RFP per step.
   const deciding = rfp({ rfp_name: "Deciding", lifecycle_state: "decision_pending", work_started_before_decision: true });
@@ -334,6 +337,17 @@ describe("openActs", () => {
     expect(acts[0].objectLabel).toBe("Library · Nikki Parker assigned it to you");
   });
 
+  it("keeps the unrouted intake queue and pursue decisions nobody on the RFP owns off a writer's Today (Connor 10-21)", () => {
+    const { db, deciding } = seed();
+    const kinds = (v: Parameters<typeof openActs>[1]) => openActs(db, v, NOW).map((a) => a.kind);
+    const writer = { ids: ["writer.one"], keeper: false, role: "writer" as const };
+    expect(kinds(writer)).not.toContain("classify_intake");
+    expect(kinds(writer)).not.toContain("record_decision");
+    expect(kinds({ ids: [NIKKI], keeper: true, role: "super_admin" as const })).toEqual(expect.arrayContaining(["classify_intake", "record_decision"]));
+    db.update(S.rfp_opportunities).set({ proposal_writer_ids: ["writer.one"] }).where(eq(S.rfp_opportunities.rfp_id, deciding.rfp_id)).run();
+    expect(kinds(writer)).toContain("record_decision");
+  });
+
   it("leaves out closed RFPs, settled gates and the owner act before the package is in", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);
@@ -342,7 +356,7 @@ describe("openActs", () => {
     expect(acts.some((a) => a.rfpName === "Closed")).toBe(false);
   });
 
-  it("groups by due date: overdue and today, the next seven days, later, no date, waiting", () => {
+  it("groups by due date: late and today, the next seven days, later, no date, waiting", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);
     const group = (kind: string) => acts.find((a) => a.kind === kind)!.group;
@@ -352,7 +366,7 @@ describe("openActs", () => {
     expect(group("review_answers")).toBe("later");
     expect(group("attest_package")).toBe("anytime");
     expect(group("waiting_sme")).toBe("waiting");
-    expect(acts.find((a) => a.kind === "record_decision")!.dueText).toBe("Overdue");
+    expect(acts.find((a) => a.kind === "record_decision")!.dueText).toBe("Late 2 days");
     expect(acts.find((a) => a.kind === "assign_owner")!.dueText).toBe("Today");
   });
 
@@ -384,7 +398,7 @@ describe("openActs", () => {
   });
 
   it("breaks a due-date tie by the printed priority, not by kind", () => {
-    const base = { objectLabel: "", rfpId: null, rfpName: null, dueLabel: null, evidenceSummary: "", href: "", formKind: "link", stage: "", dueText: "", dueNow: false, group: "this_week", dueAt: at(2) } as const;
+    const base = { objectLabel: "", rfpId: null, rfpName: null, dueLabel: null, evidenceSummary: "", href: "", formKind: "link", stage: "", dueText: "", dueNow: false, late: false, group: "this_week", dueAt: at(2) } as const;
     const content: Act = { ...base, id: "a", kind: "library_review", title: "a", priority: "content" };
     const gate: Act = { ...base, id: "b", kind: "decide_gates", title: "b", priority: "critical_gate" };
     const deadline: Act = { ...base, id: "c", kind: "record_receipt", title: "c", priority: "deadline_risk" };
@@ -424,6 +438,23 @@ describe("owners and final QA", () => {
     expect(act.objectLabel).toBe("SGI RFP 26-26 · 4.03");
     expect(act.href).toMatch(/\/drafting\/document#q-[0-9a-f-]+$/);
     expect(openActs(db, "writer.two", NOW).some((a) => a.kind === "draft_assigned")).toBe(false);
+  });
+
+  it("asks for a writer while drafting questions have none, and nothing fills them by itself (D-302)", () => {
+    const { db, sgi } = seed();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    db.update(S.requirements).set({ proposed_domain_owner_id: null }).where(eq(S.requirements.rfp_id, sgi.rfp_id)).run();
+    const n = db.select().from(S.requirements).all().filter((r) => r.rfp_id === sgi.rfp_id && r.kind === "question").length;
+    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)!;
+    expect(act.title).toBe(`Assign a writer to ${n === 1 ? "1 question" : `${n} questions`}`);
+    expect(act.href).toBe(`/rfps/${sgi.rfp_id}/plan#who-h`);
+    // A writer not on the RFP doesn't see it; one named on it does.
+    const two = { ids: ["writer.two"], keeper: false, role: "writer" as const };
+    expect(openActs(db, two, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(false);
+    db.update(S.rfp_opportunities).set({ rfp_lead_id: "writer.two" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    expect(openActs(db, two, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(true);
+    db.update(S.requirements).set({ proposed_domain_owner_id: NIKKI }).where(eq(S.requirements.rfp_id, sgi.rfp_id)).run();
+    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "assign_writers" && a.rfpId === sgi.rfp_id)).toBe(false);
   });
 
   it("offers Start when every question is approved and Sign off while in QA", () => {

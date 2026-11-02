@@ -41,7 +41,7 @@ const FORMATS: Array<{ value: Format; label: string; hint: string }> = [
 function copy(text: string) {
   navigator.clipboard.writeText(text).then(
     () => toast.success("Copied."),
-    () => toast.error("Couldn't copy. Select the text and copy it."),
+    () => toast.error("Could not copy. Select the text and copy it."),
   );
 }
 
@@ -85,7 +85,7 @@ export function WakeAddressForm({ keyId, current }: { keyId: string; current: Wa
       <div className="flex flex-col gap-3 rounded-md border border-border bg-surface-subtle p-4">
         <p className="text-table font-semibold">Signing secret</p>
         <p className="text-meta text-muted-foreground">
-          Copy it to your endpoint now. It won&apos;t be shown again. Check each post&apos;s X-RFX-Signature: v1= then the HMAC-SHA256 of the timestamp, a dot and the body.
+          Copy it to your endpoint now. It will not be shown again. Check each post&apos;s X-RFX-Signature: v1= then the HMAC-SHA256 of the timestamp, a dot and the body.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <code className="min-w-0 flex-1 rounded-sm border border-border bg-surface px-2 py-1.5 font-mono text-meta break-all select-all">{secret}</code>

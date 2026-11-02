@@ -13,6 +13,7 @@ import { coverFor, rfpLob } from "@/lib/people/directory";
 import type { SmeReplyRead } from "./sme-check";
 import { plainText } from "@/lib/text/rich";
 import { teamZone, dayInZone, endOfDayOrNull } from "@/lib/time/zone";
+import { dueAtFor, dueRefusal, usualDueAt } from "./due-choice";
 import { recordEvent } from "@/lib/domain/events";
 import { label } from "@/lib/rfp/labels";
 import { expertQuestionText } from "@/lib/governance/expert-text";
@@ -70,8 +71,6 @@ export function routeToOwner(db: Db, domain: string, opts: { lob?: string | null
   return { person_id: person.person_id, name: person.name, department: person.department, responsibility: person.rfp_responsibility, routing };
 }
 
-const addDays = (days: number, from = new Date()) => new Date(from.getTime() + days * 86_400_000).toISOString();
-
 function writeEvent(
   db: Db,
   question: SmeQuestionRow,
@@ -122,7 +121,7 @@ export async function draftSmeQuestion(
   let recipient: SmeRecipient;
   if (input.to) {
     const named = db.select().from(people).where(eq(people.person_id, input.to)).get();
-    if (!named) return { ok: false, error: "That person isn't on People." };
+    if (!named) return { ok: false, error: "That person is not on People." };
     recipient = { person_id: named.person_id, name: named.name, department: named.department, responsibility: named.rfp_responsibility, routing: "mentioned" };
   } else recipient = routeToOwner(db, input.domain, { lob: rfpLob(db, requirement.rfp_id) });
   const run = await gateway.generate(
@@ -162,7 +161,7 @@ export async function draftSmeQuestion(
       subject: expertQuestionText(draft.subject),
       body: expertQuestionText(draft.body),
       status: "pending_dispatch_approval",
-      due_at: addDays(policy.sme.default_question_due_days.value),
+      due_at: usualDueAt(policy.sme.default_question_due_days.value),
       ai_run_id: run.ai_run_id,
     })
     .returning()
@@ -201,7 +200,7 @@ export async function draftSmeQuestion(
  */
 export const withdrawDraftedQuestion: Reverser = (db, e, by) => {
   const row = e.related_object_id ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, e.related_object_id)).get() : undefined;
-  if (!row) return { ok: false, why: "The question is gone, so it can't be taken back.", alone: true };
+  if (!row) return { ok: false, why: "The question is gone, so it cannot be taken back.", alone: true };
   if (row.status === "withdrawn") return { ok: false, why: "It was withdrawn already.", alone: true };
   if (row.status !== "pending_dispatch_approval") return { ok: false, why: "It was approved to send, so it stays.", alone: true };
   const since = db
@@ -223,13 +222,26 @@ export const withdrawDraftedQuestion: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
+/** A due day a person picked while the question waited for approval, which approving keeps; null when none was. */
+export function pickedDue(db: Db, question: Pick<SmeQuestionRow, "sme_question_id" | "due_at">): string | null {
+  const moved = db
+    .select({ id: workflow_events.event_id })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.related_object_id, question.sme_question_id), eq(workflow_events.event_type, "sme_question.due_changed")))
+    .get();
+  return moved ? question.due_at : null;
+}
+
 /**
  * Approval and the start of the clock in one step: there is no moment between
  * them in this demo, because approving does not send anything. The status says
  * we are waiting; the due date says how long.
  */
-export function approveDispatch(db: Db, input: { sme_question_id: string; approved_by: string; sme_person_id?: string | null }): SmeUpdate {
+export function approveDispatch(db: Db, input: { sme_question_id: string; approved_by: string; sme_person_id?: string | null; due?: string | null; now?: Date }): SmeUpdate {
   if (!input.approved_by?.trim()) return { ok: false, error: "Dispatch approval needs the person approving it." };
+  // D-300: a day picked as it goes out, else the usual days from today.
+  const refused = input.due ? dueRefusal(input.due, input.now) : null;
+  if (refused) return { ok: false, error: refused };
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
   if (existing.status !== "pending_dispatch_approval") return { ok: false, error: `This question is ${label(existing.status).toLowerCase()}, not waiting for approval.` };
@@ -237,20 +249,16 @@ export function approveDispatch(db: Db, input: { sme_question_id: string; approv
   const picked = !existing.sme_person_id && input.sme_person_id ? db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get() : null;
   if (!existing.sme_person_id && !picked) return { ok: false, error: "Choose who to ask first." };
 
-  const at = new Date().toISOString();
-  // The clock starts here, not when the question was drafted. A day a person picked while it waited stays.
-  const moved = db
-    .select({ id: workflow_events.event_id })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.related_object_id, existing.sme_question_id), eq(workflow_events.event_type, "sme_question.due_changed")))
-    .get();
+  const at = (input.now ?? new Date()).toISOString();
+  // The clock starts here, not when the question was drafted. A day picked on the send wins; else a day a person picked while it waited stays.
+  const moved = !input.due && !!pickedDue(db, existing);
   const question = db
     .update(sme_questions)
     .set({
       status: "awaiting_response",
       dispatch_approved_by: input.approved_by,
       dispatch_approved_at: at,
-      ...(moved ? {} : { due_at: addDays(policy.sme.default_question_due_days.value) }),
+      ...(input.due ? { due_at: dueAtFor(input.due) } : moved ? {} : { due_at: usualDueAt(policy.sme.default_question_due_days.value, input.now) }),
       ...(picked ? { sme_person_id: picked.person_id } : {}),
     })
     .where(eq(sme_questions.sme_question_id, input.sme_question_id))
@@ -267,7 +275,10 @@ export function approveDispatch(db: Db, input: { sme_question_id: string; approv
 }
 
 /** The answer comes back by whatever means; a person types it here. */
-export function recordAnswer(db: Db, input: { sme_question_id: string; answer_text: string; actor_id: string; reply_read?: SmeReplyRead | null } & EventActor): SmeUpdate {
+export function recordAnswer(
+  db: Db,
+  input: { sme_question_id: string; answer_text: string; actor_id: string; reply_read?: SmeReplyRead | null; files?: ReadonlyArray<{ expert_file_read_id: string; file_name: string }> } & EventActor,
+): SmeUpdate {
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
   if (!input.answer_text.trim()) return { ok: false, error: "Paste what the expert said." };
@@ -286,6 +297,8 @@ export function recordAnswer(db: Db, input: { sme_question_id: string; answer_te
     characters: input.answer_text.length,
     // D-037: Jev's read of the reply, when one was taken before recording.
     ...(input.reply_read ? { reply_read: input.reply_read } : {}),
+    // D-337b2: the files the expert emailed that a writer recorded with this answer.
+    ...(input.files?.length ? { expert_file_read_ids: input.files.map((f) => f.expert_file_read_id), file_names: input.files.map((f) => f.file_name) } : {}),
   }, input.correlation_id);
   return { ok: true, question };
 }
@@ -309,7 +322,7 @@ export function setQuestionDue(db: Db, input: { sme_question_id: string; due: st
   if (!existing) return { ok: false, error: "No such question." };
   if (existing.status === "answered" || existing.status === "withdrawn") return { ok: false, error: `This question is ${existing.status}, so it has no due date to move.` };
   const due_at = endOfDayOrNull(input.due);
-  if (!due_at) return { ok: false, error: "Pick a due date." };
+  if (!due_at) return { ok: false, error: "Choose a due date." };
   const now = input.now ?? new Date();
   if (input.due.trim() < dayInZone(now, teamZone())) return { ok: false, error: "Pick today or a later day." };
   if (existing.due_at === due_at) return { ok: true, question: existing, changed: false, links: [] };
@@ -389,7 +402,7 @@ export function setQuestionExpert(db: Db, input: { sme_question_id: string; sme_
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
-  if (existing.status === "answered" || existing.status === "withdrawn") return { ok: false, error: `This question is ${existing.status}, so it can't be passed to someone else.` };
+  if (existing.status === "answered" || existing.status === "withdrawn") return { ok: false, error: `This question is ${existing.status}, so it cannot be passed to someone else.` };
   const person = db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get();
   if (!person) return { ok: false, error: "Choose someone on People." };
   if (existing.sme_person_id === person.person_id) return { ok: true, question: existing, changed: false, links_stopped: 0 };

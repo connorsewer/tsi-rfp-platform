@@ -165,7 +165,7 @@ export function RfpDetailsDialog({
           >
             <DialogHeader>
               <DialogTitle>RFP details</DialogTitle>
-              <DialogDescription>Recorded under your name. A later CRM import won&rsquo;t overwrite what you set here.</DialogDescription>
+              <DialogDescription>Recorded under your name. A later CRM import will not overwrite what you set here.</DialogDescription>
             </DialogHeader>
             <FormField label="Name">
               <Input {...text("rfp_name")} autoComplete="off" />

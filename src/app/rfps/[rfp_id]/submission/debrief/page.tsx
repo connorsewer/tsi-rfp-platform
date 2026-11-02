@@ -6,6 +6,7 @@ import { DebriefForm, MarkAnswerForm } from "@/components/submission/debrief-for
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { lastEvent } from "@/lib/export/paths";
+import { latestAuthorization } from "@/lib/export/submission";
 import { OutcomeForm, ResolveMismatchForm } from "@/components/submission/forms";
 import * as E from "@/lib/domain/enums";
 import { submitMismatchResolution, submitOutcome } from "../actions";
@@ -24,6 +25,8 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { ThumbsUp, Trophy } from "lucide-react";
 import { WhoCan } from "@/components/shell/who-can";
 import { RecordFrame } from "@/components/rfp/record-frame";
+import { pastDeadline } from "@/lib/rfp/past-deadline";
+import { isClosed } from "@/lib/rfp/lifecycle";
 
 export const metadata = { title: "Debrief · Signet" };
 export const dynamic = "force-dynamic";
@@ -58,7 +61,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
   const canEdit = signed.role !== "viewer";
   const page = debriefPage(db, rfp_id, canEdit);
   if (!page) notFound();
-  const { roster, outcome, resolution, all, awardReads, debrief, answers, marked, receipt, notes, leftToFill, outcomeOnly } = page;
+  const { rfp, roster, outcome, resolution, all, awardReads, debrief, answers, marked, receipt, notes, leftToFill, outcomeOnly } = page;
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
   const p = notes?.proposal;
@@ -86,7 +89,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           rfpId={rfp_id}
           read={readNotesAction}
           initial={noticeWords ?? ""}
-          hint={noticeWords ? "The notice from Intake is below. Fill in from it, then check each form and record it." : !outcome ? "Got the award or regret notice? Paste it here and the outcome fills in." : "Paste your notes from the debrief call or the score sheet, and the debrief and the answers' marks fill in."}
+          hint={noticeWords ? "The notice from Intake is below. Fill in from it, then check each form and record it." : !outcome ? "Do you have the award or regret notice? Paste it here, and Signet fills in the outcome." : "Paste your notes from the debrief call or the score sheet, and Signet fills in the debrief and each answer's result."}
         />
       )}
 
@@ -114,7 +117,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                       ? `${outcome.deal_status ?? "Recorded"}. The CRM and this record agree.`
                       : outcome.reconciliation_status === "mismatch"
                         ? `${outcome.deal_status ?? "Not yet recorded"}. The CRM and this record disagree.`
-                        : "Waiting on the CRM’s disposition",
+                        : "Waiting for the CRM’s final status",
                   ],
                 ]}
               />
@@ -158,9 +161,17 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
               <EmptyState
                 icon={Trophy}
                 className="py-0"
-                title="No outcome yet. It's recorded here once the receipt is in."
+                title="No outcome yet. It is recorded here once the receipt is in."
                 action={
-                  <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Record the receipt on Submit</TextLink>
+                  // S-18: one next step, the header's. Past the deadline it is "Did this go out?" on Submit; before it, a receipt
+                  // needs an authorization first, so the link names the step that is open now.
+                  !isClosed(rfp.lifecycle_state) && pastDeadline(rfp, new Date()) ? (
+                    <TextLink href={`/rfps/${rfp_id}/submission#s-sent`}>Did this go out? Answer it on Submit</TextLink>
+                  ) : latestAuthorization(db, rfp_id) ? (
+                    <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Record the receipt on Submit</TextLink>
+                  ) : (
+                    <TextLink href={`/rfps/${rfp_id}/submission#s-authorize`}>Authorize the submission on Submit</TextLink>
+                  )
                 }
               />
             )

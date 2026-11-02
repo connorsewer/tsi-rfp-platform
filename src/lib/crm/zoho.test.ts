@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { applyZohoImport } from "@/lib/rfp/zoho-import";
 import { crmFacts } from "@/lib/rfp/crm-tracked";
 import { autoCrmSync, crmSyncStarted, lastCrmSync, previewCrmSync, resetCrmSyncState, runCrmSync } from "./sync";
@@ -84,17 +84,24 @@ function fakeZoho(opts: { records?: typeof RECORDS; fields?: typeof FIELDS; page
     if (url.pathname === "/crm/v8/Deals") {
       if (opts.noDeals) return json({ code: "OAUTH_SCOPE_MISMATCH" }, 401);
       expect(url.searchParams.get("ids")).toBe("d1");
-      return json({ data: [{ id: "d1", Stage: "Closed Won", Closed_Reason_Detail: "Best price and references", Reason_for_Passing_on_Deal: null }] });
+      return json({ data: [{ id: "d1", Owner: { name: "Sam Seller", id: "2" }, Stage: "Closed Won", Closed_Reason_Detail: "Best price and references", Reason_for_Passing_on_Deal: null }] });
     }
     if (url.pathname === "/crm/v8/RFPS_Details") {
       const fields = url.searchParams.get("fields")!.split(",");
       expect(fields).not.toContain("Tag");
       expect(fields[0]).toBe("id");
       const start = Number(url.searchParams.get("page_token") ?? 0);
-      const page = records.slice(start, start + size);
+      // As the CRM does: a record list leaves out multi-user lookups such as Deal_Owner.
+      const page = records.slice(start, start + size).map(({ Deal_Owner: _, ...r }) => r);
       if (!page.length) return new Response(null, { status: 204 });
       const more = start + size < records.length;
       return json({ data: page, info: { more_records: more, next_page_token: more ? String(start + size) : null } });
+    }
+    const one = url.pathname.match(/^\/crm\/v8\/RFPS_Details\/(\w+)$/);
+    if (one) {
+      // As the CRM does: a record it doesn't hold answers 204 with no body.
+      const r = records.find((x) => String(x.id) === one[1]);
+      return r ? json({ data: [r] }) : one[1] === "broken" ? json({ code: "INTERNAL_ERROR" }, 500) : new Response(null, { status: 204 });
     }
     return json({ code: "INVALID_URL_PATTERN" }, 404);
   }) as typeof fetch;
@@ -102,6 +109,13 @@ function fakeZoho(opts: { records?: typeof RECORDS; fields?: typeof FIELDS; page
 }
 
 describe("Zoho CRM adapter (D-136)", () => {
+  it("says an RFP record is gone only when the CRM answers it has none (D-348)", async () => {
+    const a = zohoAdapter({ env: ENV, fetch: fakeZoho().fetch });
+    await expect(a.rfpRecordGone!("900002")).resolves.toBe(false);
+    await expect(a.rfpRecordGone!("999999")).resolves.toBe(true);
+    await expect(a.rfpRecordGone!("broken")).rejects.toThrow(/INTERNAL_ERROR/);
+  });
+
   it("reads values as the export shows them", () => {
     expect(zohoText({ name: "Harbor County", id: "5" })).toBe("Harbor County");
     expect(zohoText([{ Deal_Owner: { name: "Sam Seller", id: "2" }, id: "9" }])).toBe("Sam Seller");
@@ -186,6 +200,8 @@ describe("CRM fields and the linked deal (D-138)", () => {
     expect(headers).toContain("Deal Stage");
     await runCrmSync(db, a, "connor");
     const harbor = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900001")).get()!;
+    // D-301: the deal's owner, never the record's owner (Pat Lead).
+    expect(db.select().from(people).where(eq(people.person_id, harbor.opportunity_owner_id ?? "")).get()?.name).toBe("Sam Seller");
     expect(crmFacts(db, harbor.rfp_id)).toEqual([
       { label: "Pricing model", value: "Contingency fee" },
       { label: "Deal", value: "Harbor County - Collections" },

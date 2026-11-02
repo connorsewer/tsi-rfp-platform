@@ -192,7 +192,7 @@ export type CaseResult = { ok: true } | { ok: false; error: string };
 export function recordCaseLabel(db: Db, input: { case_id: string; label: string; actor_id: string }): CaseResult {
   if (!(CASE_LABELS as readonly string[]).includes(input.label)) return { ok: false, error: "Pick yes, no or skip." };
   const row = db.select({ id: jev_cases.case_id }).from(jev_cases).where(eq(jev_cases.case_id, input.case_id)).get();
-  if (!row) return { ok: false, error: "That case isn't in the sample any more." };
+  if (!row) return { ok: false, error: "That case is not in the sample any more." };
   db.update(jev_cases).set({ label: input.label, labeled_by: input.actor_id, labeled_at: new Date().toISOString() }).where(eq(jev_cases.case_id, input.case_id)).run();
   return { ok: true };
 }

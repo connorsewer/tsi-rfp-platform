@@ -10,8 +10,12 @@ import { emailLink, linkNote } from "@/lib/email/send";
 import { createRecheckPacket, packetsToSend } from "@/lib/library/recheck-packets";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { hiddenRfp } from "@/lib/shell/missing";
-import { assignQuestionOwners } from "@/lib/write/owners";
+import { assignQuestionOwners, writerRefusal } from "@/lib/write/owners";
+
 import { leaversWithWork, nameSubjectPerson, setAway } from "./directory";
+
+const onTeam = (db: Db, person_id: string, actor_id: string) => !writerRefusal(db, person_id, actor_id, [{ kind: "question" }]);
+const notWriter = (leaver: string, successor: string) => `${successor} covers ${leaver}'s area as an expert, not as a writer, so ${leaver}'s questions need a writer from the writing team. Give them one on each RFP's Plan.`;
 
 /**
  * The expert directory's acts on Today (D-022, D-029), defined once.
@@ -55,7 +59,7 @@ export const DIRECTORY_ACTIONS = {
       const p = personRow(db, i.person_id);
       if (!p) return refusal("person_missing");
       const until = i.until?.trim() || null;
-      if ((p.away_until ?? null) === until) return nope(until ? `${p.name} is already away through then.` : `${p.name} isn't marked away.`);
+      if ((p.away_until ?? null) === until) return nope(until ? `${p.name} is already away through then.` : `${p.name} is not marked away.`);
       return { says: until ? `Mark ${p.name} away through ${until}` : `Mark ${p.name} back`, versions: { [`people:${p.person_id}`]: digest(p.away_until) } };
     },
     run: (i, { db, principal }): Said => setAway(db, { person_id: i.person_id, until: i.until?.trim() || null, actor_id: principal.actor_id }),
@@ -91,7 +95,10 @@ export const DIRECTORY_ACTIONS = {
     run: (i, { db, principal }): Said => nameSubjectPerson(db, { domain: i.domain, subject: i.subject ?? null, line_of_business: i.line_of_business ?? null, role: i.role, person_id: i.person_id, actor_id: principal.actor_id }),
   }),
 
-  /** A leaver's open questions go to whoever covers their area now, one owner change per RFP. */
+  /**
+   * A leaver's open questions go to whoever covers their area now, one owner change per RFP. D-302:
+   * only when that person is on the writing team; an expert is never a question's Writer.
+   */
   people_move_leaver_work: defineAction({
     name: "people_move_leaver_work",
     title: "Move a leaver's questions",
@@ -106,6 +113,7 @@ export const DIRECTORY_ACTIONS = {
       if (!plan) return nope("Nothing of theirs is open any more.");
       const { leaver, moving, skipped, byRfp } = plan;
       if (!leaver.successor) return nope(`Nobody covers ${leaver.name}'s area yet. Name an owner or backup first.`);
+      if (!onTeam(db, leaver.successor.person_id, principal.actor_id)) return nope(notWriter(leaver.name, leaver.successor.name));
       const count = moving.reduce((n, r) => n + (byRfp.get(r.id)?.length ?? 0), 0);
       if (!count) return nope(`None of ${leaver.name}'s questions is on an RFP that can take a new owner.`);
       const skip = skipped.length ? `, leaving ${skipped.length === 1 ? "1 closed RFP" : `${skipped.length} closed RFPs`} as they are` : "";
@@ -121,6 +129,7 @@ export const DIRECTORY_ACTIONS = {
       if (!plan) return { ok: false, message: "Nothing of theirs is open any more. Reload to see." };
       const { leaver, moving, byRfp } = plan;
       if (!leaver.successor) return { ok: false, message: `Nobody covers ${leaver.name}'s area yet. Name an owner or backup first.` };
+      if (!onTeam(db, leaver.successor.person_id, principal.actor_id)) return { ok: false, message: notWriter(leaver.name, leaver.successor.name) };
       let moved = 0;
       for (const rfp of moving) {
         const r = assignQuestionOwners(db, {
@@ -149,7 +158,7 @@ export const DIRECTORY_ACTIONS = {
     person: [],
     preview: (i, { db }): Preview => {
       const packet = packetsToSend(db).find((p) => p.owner_id === i.owner_id);
-      if (!packet) return nope("Nothing of theirs is due for a recheck, or it's already out on a link.");
+      if (!packet) return nope("Nothing of theirs is due for a recheck, or it is already out on a link.");
       return { says: `Make a recheck link for ${packet.owner_name} over ${packet.items.length} ${packet.items.length === 1 ? "entry" : "entries"}`, versions: { [`recheck:${packet.owner_id}`]: digest(packet.items.map((x) => x.content_item_id)) } };
     },
     run: async (i, { db, principal }): Promise<Said & { path?: string; emailed_to?: string | null }> => {

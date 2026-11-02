@@ -168,7 +168,7 @@ export type KeyChangeResult = { ok: true; row: AgentKeyRow; changes: KeyChanges 
  */
 export function updateAgentKey(db: Db, input: KeyChangeInput, now = new Date()): KeyChangeResult {
   const row = db.select().from(agent_keys).where(eq(agent_keys.key_id, input.key_id)).get();
-  if (!row) return { ok: false, error: "That key isn't on file. Reload to see the keys." };
+  if (!row) return { ok: false, error: "That key does not exist. Reload to see the keys." };
   const state = keyState(row, now);
   if (state !== "active") return { ok: false, error: state === "revoked" ? "That key is revoked. Make a new one instead." : "That key has expired. Make a new one instead." };
 

@@ -2,6 +2,7 @@
 
 import { Inbox, Search } from "lucide-react";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { PLACE_HUE } from "@/lib/design/identity";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,7 +14,6 @@ import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { label } from "@/components/rfp/labels";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { Segmented } from "@/components/tsi/sub-nav";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { IntakeListRow } from "@/lib/intake/intake-view";
 import { outcomeLabel } from "@/lib/intake/outcomes";
@@ -40,9 +40,6 @@ function State({ r }: { r: IntakeListRow }) {
   if (r.mine) return null;
   return <span className="text-muted-foreground">{label(r.state)}</span>;
 }
-
-/** The rows the count line's "not read" counts: open, and the classifier hasn't read them. The dot and weight mark exactly these. */
-const notRead = (r: IntakeListRow) => r.open && r.classification === "unclassified" && !r.failed;
 
 const SHOW = ["open", "all"] as const;
 
@@ -131,11 +128,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
   );
 
   const find = (
-    <label className="relative min-w-0 flex-1">
-      <span className="sr-only">Find a notice by subject or sender</span>
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-      <Input ref={findRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find…" className={cn("pl-7", compact ? "h-7" : "h-(--control-h)")} />
-    </label>
+    <FindField ref={findRef} fit="pane" value={q} onChange={(v) => setQ(v ?? "")} label="Find a notice by subject or sender" className="min-w-0 flex-1" />
   );
 
   // One list of two-line rows: the queue beside the detail, and the whole queue on a phone.
@@ -149,18 +142,22 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                   href={href(r.id)}
                   selected={on}
                   className={cn(!on && r.id === cursor && "bg-surface-hover")}
-                  unread={notRead(r)}
                   title={r.subject}
                   titleAttr={r.subject}
                   trailing={<span className="tabular-nums">{day(r.received, zone)}</span>}
                   meta={
-                    <span className="block truncate" title={r.sender ?? undefined}>
-                      {r.sender ?? label(r.channel)}
-                      {/* Unread is the norm, said in the count line; only a read or decided item adds its word. */}
-                      {(() => {
-                        const word = r.converted ? "Converted" : r.review_outcome ? (r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)) : r.failed || r.classification === "unclassified" ? null : label(r.classification);
-                        return word ? ` · ${word}` : "";
-                      })()}
+                    <span className="flex min-w-0 items-center gap-1">
+                      <span className="truncate" title={r.sender ?? undefined}>
+                        {r.sender ?? label(r.channel)}
+                      </span>
+                      {/* The same words as the desktop table's System read cell: a decided item's outcome, "Not read", or Signet's read marked suggested. */}
+                      {r.converted || r.review_outcome ? (
+                        <span className="shrink-0">· {r.converted ? "Converted" : r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome!)}</span>
+                      ) : (
+                        <span className="flex min-w-0 shrink-0 items-center gap-1">
+                          · <ClassificationChip classification={r.classification} unavailable={r.failed} />
+                        </span>
+                      )}
                     </span>
                   }
                 />
@@ -169,7 +166,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
           })}
           {shown.length === 0 && (
             <li>
-              <EmptyState icon={needle ? Search : Inbox} hue={PLACE_HUE.intake} className="px-4 py-6" title={noMatch ?? "Nothing is waiting on a person."} />
+              <EmptyState icon={needle ? Search : Inbox} hue={PLACE_HUE.intake} className="px-(--gutter) py-6" title={noMatch ?? "Nothing is waiting on a person."} />
             </li>
           )}
         </ul>
@@ -178,7 +175,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
   if (compact) {
     return (
       <div className="flex min-h-0 flex-col">
-        <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2">
+        <div className="flex shrink-0 items-center gap-2 border-b border-border px-(--gutter) py-2">
           {tabs}
           {find}
         </div>
@@ -189,7 +186,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
 
   return (
     <div className="@container flex min-h-0 flex-1 flex-col">
-      <div className="flex max-w-lg shrink-0 flex-wrap items-center gap-3 px-4 pb-3 @xl:px-7">
+      <div className="flex max-w-lg shrink-0 flex-wrap items-center gap-3 px-(--gutter) pb-3">
         {tabs}
         {find}
       </div>
@@ -204,7 +201,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                 Source
               </TableHead>
             )}
-            {/* One word and "suggested", only for a row the classifier has read; the unread norm is said in the count line. */}
+            {/* One word and "suggested" for a row the classifier has read, "Not read" for one it has not. */}
             <TableHead className="w-[220px]">System read</TableHead>
             {show === "all" && (
               <TableHead hide="5xl" className="w-[180px]">
@@ -220,8 +217,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                 {day(r.received, zone)}
               </TableCell>
               <TableRowHead top className="max-w-0">
-                <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", notRead(r) && "font-semibold")}>
-                  {notRead(r) && <span aria-label="Not read by Signet yet" className="size-1.5 shrink-0 rounded-full bg-activity" />}
+                <Link href={href(r.id)} className="flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring">
                   <span className="truncate" title={r.subject}>{r.subject}</span>
                 </Link>
                 {sharedSource && r.sender && <span className="block truncate text-meta font-normal text-muted-foreground" title={r.sender}>{r.sender}</span>}
@@ -239,7 +235,8 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                 </TableCell>
               )}
               <TableCell top className="max-w-0">
-                {(r.failed || r.classification !== "unclassified") && <ClassificationChip classification={r.classification} unavailable={r.failed} />}
+                {/* "Not read" is the count line's word for a row the classifier has not read; blue stays for what waits on you. */}
+                <ClassificationChip classification={r.classification} unavailable={r.failed} />
                 {/* A small muted cue under the word: how sure, and how past bids like this went. */}
                 {!r.failed && r.classification !== "unclassified" && <ConfidenceMeter value={r.confidence} score={false} className="mt-0.5 flex" />}
                 <FitCell fit={r.fit} className="mt-0.5" />

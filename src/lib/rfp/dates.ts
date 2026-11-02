@@ -1,4 +1,4 @@
-import { daysLeft, readInstant, validZone, zoneOr } from "@/lib/time/zone";
+import { readInstant, validZone, zoneOr } from "@/lib/time/zone";
 import { shownZone } from "@/lib/time/request-zone";
 
 /** Deadline display. The timezone is part of the answer, never dropped (BR-021). The day is the deadline's own (D-052). */
@@ -21,21 +21,12 @@ export function isPast(iso: string | null, now = new Date(), timezone?: string |
   return !!d && d.getTime() <= now.getTime();
 }
 
-export function dueInLabel(iso: string | null, now = new Date(), timezone?: string | null): string {
-  // Calendar days on the deadline's own clock (D-053), TSI's when it names none.
-  const days = daysLeft(iso, now, timezone);
-  if (days === null) return "No deadline recorded";
-  if (days < 0) return `Overdue by ${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"}`;
-  if (days === 0) return isPast(iso, now, timezone) ? "Past due today" : "Due today";
-  return `Due in ${days} ${days === 1 ? "day" : "days"}`;
-}
-
-/** A moment on the viewer's clock (the team's unless given), the same on the server and in any browser (D-052, D-164). */
+/** A moment on the viewer's clock (the team's unless given), the same on the server and in any browser (D-052, D-164). It names the zone ("CDT"), so a time never reads without one (D-305). */
 export function formatDateTime(iso: string | null, zone: string = shownZone()): string {
   if (!iso) return "Not set";
   const d = readInstant(iso);
   if (!d) return iso;
-  return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: zone });
+  return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: zone, timeZoneName: "short" });
 }
 
 /**

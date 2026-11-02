@@ -426,7 +426,7 @@ export function batchSummary(items: ReadonlyArray<{ kind: CarryKind }>): string 
  */
 export function confirmApprovals(db: Db, input: { person_id: string; rfp_id: string; actor_id: string; only?: readonly string[] }): { ok: true; message: string; report: CarryReport } | { ok: false; message: string } {
   const batch = othersApprovals(db, input.actor_id).find((b) => b.person_id === input.person_id && b.rfp_id === input.rfp_id);
-  if (!batch) return { ok: false, message: "There's nothing from that person on that RFP for you to confirm. It may have been confirmed or decided already." };
+  if (!batch) return { ok: false, message: "There is nothing from that person on that RFP for you to confirm. It may have been confirmed or decided already." };
   const shown = input.only ? new Set(input.only) : null;
   const ids = new Set(batch.items.map((i) => i.response_item_id).filter((id) => !shown || shown.has(id)));
   if (!ids.size) return { ok: false, message: "None of the answers shown can be confirmed now. They may have been confirmed or decided already." };
@@ -550,7 +550,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
  */
 export function undoCarry(db: Db, input: { content_item_id: string; version: number; actor_id: string }): { ok: true; message: string } | { ok: false; message: string } {
   const taken = takenFromRfps(db).find((t) => t.content_item_id === input.content_item_id && t.version === input.version);
-  if (!taken) return { ok: false, message: "That version didn't come from an RFP approval in the last month." };
+  if (!taken) return { ok: false, message: "That version did not come from an RFP approval in the last month." };
   if (!taken.current) return { ok: false, message: `“${taken.title}” has changed since, so version ${input.version} stays. Edit the entry to change its words.` };
   const entry = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get()!;
   if (!trustedFor(db, input.actor_id, entry)) return { ok: false, message: "Only the entry's owner, an owner of its subject area or a super admin can take back an approved version. You can edit the entry, which sends it to review." };
@@ -564,7 +564,7 @@ export function undoCarry(db: Db, input: { content_item_id: string; version: num
     .from(content_item_versions)
     .where(and(eq(content_item_versions.content_item_id, entry.content_item_id), eq(content_item_versions.version, input.version - 1)))
     .get();
-  if (!before) return { ok: false, message: "The words before that version aren't on record, so there is nothing to put back." };
+  if (!before) return { ok: false, message: "The words before that version are not on record, so there is nothing to put back." };
   const edited = editContentItem(db, {
     content_item_id: entry.content_item_id,
     title: before.title,

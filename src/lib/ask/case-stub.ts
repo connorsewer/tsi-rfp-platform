@@ -59,7 +59,7 @@ export function caseStub(db: Db, turn_id: string, opts: { id?: string; answer?: 
   if (!turn.flag)
     return {
       ok: false,
-      message: "That turn isn't flagged. Only a turn a person flagged as wrong becomes a case.",
+      message: "That turn is not flagged. Only a turn a person flagged as wrong becomes a case.",
     };
 
   const turns = db.select().from(ask_turns).where(eq(ask_turns.conversation_id, turn.turn.conversation_id)).orderBy(asc(ask_turns.ordinal)).all();

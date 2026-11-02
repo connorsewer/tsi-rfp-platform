@@ -82,6 +82,8 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
             label: r.label,
             text: lines.line(r.requirement_id, r.text),
             response_type: r.response_type,
+            // D-333: a Checkbox question's boxes, and which TSI marks; only a person marks one (answer_choose_option).
+            ...(r.boxes ? { boxes: { options: r.boxes.options, marked: r.boxes.marked, ...(r.boxes.gone.length ? { marked_but_no_longer_in_words: r.boxes.gone } : {}) } } : {}),
             category: r.category,
             mandatory: r.mandatory_level,
             fills: r.answer_slot ? { sheet: r.answer_slot.sheet, cell: r.answer_slot.cell } : null,

@@ -4,7 +4,7 @@ import { FileText } from "lucide-react";
 import { AnswerFigures } from "@/components/exhibits/figure-slot";
 import Link from "next/link";
 import { useQueryState } from "nuqs";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { AnswerBody, itemRef } from "@/components/write/answer-body";
 import { useDockOpen } from "@/components/shell/right-dock";
@@ -14,7 +14,7 @@ import { DocumentEdit } from "@/components/write/document-edit";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { SectionHandOff } from "@/components/write/section-hand-off";
 import { cn } from "@/lib/utils";
-import { citedIds, stripMarkers } from "@/lib/write/citations";
+import { citedIds, stripMarkersKeepLines } from "@/lib/write/citations";
 import type { AboutNote, DocumentAnswer, DocumentHeading, DocumentNote, DocumentSection, NoteTone } from "@/lib/write/document";
 import { firstOpen } from "@/lib/write/document-start";
 import type { WriterBrief } from "@/lib/write/brief";
@@ -32,6 +32,7 @@ import { InstructionCheck } from "@/components/write/instruction-check";
 import type { PlacementState } from "@/lib/export/compliance-suggest";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
+import { ANSWER_ONLY_LINE } from "@/lib/extract/question-print-words";
 
 type Mode = "writing" | "print";
 
@@ -40,6 +41,8 @@ const TONE_DOT: Record<NoteTone, string> = {
   contradicts: "bg-gov-contradicts",
   unbacked: "bg-gov-unverified",
 };
+
+const ORDER_LINE = "Shown in the order of the buyer's file. The Answers list is in number order.";
 
 const anchor = (s: DocumentSection) => `section-${s.requirement_id ?? "opening"}`;
 
@@ -79,9 +82,12 @@ export function DocumentView({
   threads = {},
   me = "You",
   people = [],
+  outOfNumberOrder = false,
 }: {
   rfpId: string;
   sections: DocumentSection[];
+  /** The buyer's file puts the questions out of number order, which Answers follows: the page says so once. */
+  outOfNumberOrder?: boolean;
   template: string;
   canWrite: boolean;
   draftCost: string | null;
@@ -153,6 +159,7 @@ export function DocumentView({
           {countLine}
         </p>
         {brief && !print && <WriterBriefCard inline brief={brief} yours={yours} lead={countLine} className={cn(outline && "@4xl:hidden")} />}
+        {outOfNumberOrder && <p className="text-meta text-tertiary">{ORDER_LINE}</p>}
         {/* D-202: a DebtNext or VetVantage bid drafts from a narrower library, said once under Draft all. */}
         {!print && canWrite && instructions && <InstructionCheck rfpId={rfpId} state={instructions.state} check={instructions.check} />}
       </div>
@@ -163,7 +170,7 @@ export function DocumentView({
           onValueChange={setMode}
           options={[
             { value: "writing", label: "Writing" },
-            { value: "print", label: "As it prints" },
+            { value: "print", label: "As in Word" },
           ]}
         />
         {!print && canWrite && draftAll && !draftAll.running && draftAll.remaining > 0 && (
@@ -226,11 +233,11 @@ export function DocumentView({
               )}
               {!print && s.review?.returned && (
                 <p className="mt-2 max-w-[68ch] border-l-2 border-activity pl-3 text-table text-pretty text-secondary-text">
-                  {s.review.by_name} reopened this{s.review.reason ? `: “${s.review.reason}”` : "."} Mark it ready again when it&rsquo;s done.
+                  {s.review.by_name} reopened this{s.review.reason ? `: “${s.review.reason}”` : "."} Mark it ready again when it is done.
                 </p>
               )}
               <div className={cn("flex flex-col gap-6", (s.title || print) && "mt-4")}>
-                {s.blocks.map((b) =>
+                {s.blocks.map((b, i) =>
                   b.kind === "heading" ? (
                     print && b.print === "hidden" ? null : (
                       <h3 key={b.requirement_id} className={cn("mt-2", print ? cn("text-title-sm font-semibold", b.print === "inside" ? "text-[color:var(--paper-accent)]" : "text-[color:var(--paper-ink)]") : "font-reading text-title font-semibold")}>
@@ -245,8 +252,10 @@ export function DocumentView({
                       {b.text}
                     </p>
                   ) : (
+                    <Fragment key={b.requirement_id}>
+                    {/* With no headings set, the labels' sections head the page as Answers names them; the Word file has no such heading, so As in Word leaves them out. */}
+                    {!print && b.group && b.group !== groupBefore(s.blocks, i) && <h3 className="mt-2 font-reading text-title font-semibold">{b.group}</h3>}
                     <Answer
-                      key={b.requirement_id}
                       rfpId={rfpId}
                       a={b}
                       threads={threads[b.requirement_id] ?? []}
@@ -266,14 +275,16 @@ export function DocumentView({
                             version={b.item.version}
                             approved={b.status === "approved"}
                             sourceSet={b.item.sourceSet}
+                            flagged={b.item.notes}
                             save={save}
                             onDone={() => setEditing(null)}
                           />
                         ) : null
                       }
                       onEdit={save && canWrite && !print ? () => setEditing(b.requirement_id) : undefined}
-                      start={canWrite && !print ? <AnswerStart rfpId={rfpId} requirementId={b.requirement_id} cost={draftCost} declined={b.declined} held={b.held} heldWords={b.held_words} heldList={b.held_list} answersHref={answersHref(b.requirement_id)} /> : null}
+                      start={canWrite && !print ? <AnswerStart rfpId={rfpId} requirementId={b.requirement_id} label={b.label} cost={draftCost} declined={b.declined} held={b.held} heldWords={b.held_words} heldList={b.held_list} answersHref={answersHref(b.requirement_id)} /> : null}
                     />
+                    </Fragment>
                   ),
                 )}
               </div>
@@ -331,9 +342,9 @@ function Answer({
       {/* The answer keeps the reading measure when the notes drop beneath it on a narrower page. */}
       <div className={cn("flex min-w-0 flex-col gap-1.5", !print && "max-w-[68ch]")}>
         {!print && <LeadInNote rows={a.lead_in} className="mb-1" />}
-        <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
+        {!(print && a.answer_only) && <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
-          <span className="min-w-0 text-pretty">{a.question}</span>
+          <span className="min-w-0 text-pretty wrap-break-word">{a.question}</span>
           {!print && (
             <span className="ml-auto flex shrink-0 items-baseline gap-2">
               {a.owner_name && <span className={a.mine ? "text-activity" : undefined}>{a.mine ? "You" : a.owner_name}</span>}
@@ -371,14 +382,15 @@ function Answer({
               )}
             </span>
           )}
-        </p>
+        </p>}
+        {!print && a.answer_only && <p className="text-meta text-muted-foreground">{ANSWER_ONLY_LINE}</p>}
         {editor ?? (a.item ? (
           // The selection bar acts on one answer's words, and finds the answer by these marks.
           <div data-answer={print ? undefined : a.requirement_id} data-item={print ? undefined : a.item.response_item_id}>
             <AnswerFigures requirementId={a.requirement_id} text={a.item.text} canWrite={canWrite && !print}>
               <AnswerBody
                 quiet
-                text={print ? stripMarkers(a.item.text) : a.item.text}
+                text={print ? stripMarkersKeepLines(a.item.text) : a.item.text}
                 responseItemId={a.item.response_item_id}
                 sourceSet={print ? null : a.item.sourceSet}
                 passages={a.item.passages}
@@ -468,8 +480,17 @@ function useReadingPlace() {
   return page;
 }
 
-/** D-261: a heading that won't print as the others do says so beside its words; As it prints leaves it out or sets it as TSI Heading. */
+/** The labels' section of the answer before this one in its section, if any. */
+function groupBefore(blocks: DocumentSection["blocks"], i: number): string | undefined {
+  for (let j = i - 1; j >= 0; j--) {
+    const b = blocks[j];
+    if (b.kind === "answer") return b.group;
+  }
+  return undefined;
+}
+
+/** D-261: a heading that isn't placed as the others are says so beside its words; As in Word leaves it out or sets it as TSI Heading. */
 function PrintTag({ print }: { print: DocumentHeading["print"] }) {
   if (print === "contents") return null;
-  return <span className="ml-2 align-baseline font-sans text-meta font-normal text-tertiary">{print === "hidden" ? "Not printed" : "Not in contents"}</span>;
+  return <span className="ml-2 align-baseline font-sans text-meta font-normal text-tertiary">{print === "hidden" ? "Not included" : "Not in the table of contents"}</span>;
 }

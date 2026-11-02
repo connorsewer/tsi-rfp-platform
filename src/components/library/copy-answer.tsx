@@ -9,6 +9,15 @@ import { copyAnswer } from "@/lib/library/copy-answer";
 export const PREVIEW_COPY_ID = "preview-copy";
 
 /** Copies an entry's words, and says whether they can be used and what to fill in. */
+export function copyAnswerNow({ body, trustStatus, conditions }: { body: string; trustStatus: string; conditions: string | null }) {
+  const c = copyAnswer({ body, trust_status: trustStatus, conditions });
+  void navigator.clipboard
+    .writeText(c.text)
+    .then(() => toast(c.notice, c.detail ? { description: c.detail } : undefined))
+    .catch(() => toast.error("The browser did not let Signet copy the text."));
+}
+
+/** A button that copies an entry's words (`copyAnswerNow`). */
 export function CopyAnswerButton({
   body,
   trustStatus,
@@ -25,13 +34,7 @@ export function CopyAnswerButton({
       type="button"
       variant={variant}
       size="sm"
-      onClick={() => {
-        const c = copyAnswer({ body, trust_status: trustStatus, conditions });
-        void navigator.clipboard
-          .writeText(c.text)
-          .then(() => toast(c.notice, c.detail ? { description: c.detail } : undefined))
-          .catch(() => toast.error("The browser blocked the copy."));
-      }}
+      onClick={() => copyAnswerNow({ body, trustStatus, conditions })}
     >
       <Copy aria-hidden />
       {label}

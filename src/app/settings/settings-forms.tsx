@@ -171,7 +171,7 @@ export function ModelForm({
                   <span className="font-mono">{picked.model_id}</span> · {perMillion(picked)}
                 </>
               ) : (
-                "Not in the price list. The gateway refuses a model it can't price."
+                "Not in the price list. The gateway refuses a model it cannot price."
               )}
               {isDefault && " · Default"}
             </p>
@@ -276,7 +276,7 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
           </SelectContent>
         </Select>
       </SettingRow>
-      <SettingRow label={<>The team&rsquo;s time zone</>} htmlFor={canSetTeam ? "team_zone" : undefined} help="For anyone who hasn&rsquo;t picked their own, and when &ldquo;today&rdquo; turns over.">
+      <SettingRow label={<>The team&rsquo;s time zone</>} htmlFor={canSetTeam ? "team_zone" : undefined} help="For anyone who has not chosen their own. It also sets when a new day starts at midnight.">
         {canSetTeam ? (
           <Select
             name="team_zone"
@@ -291,7 +291,7 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
                 confirm.ask({
                   title: `Change the team's time zone to ${zoneLabel(v)}?`,
                   change: { from: teamLabel, to: zoneLabel(v) },
-                  body: "Dates and times move for everyone who hasn't picked their own zone, and “today” turns over at midnight there.",
+                  body: "Dates and times move for everyone who has not chosen their own zone, and a new day starts at midnight in that zone.",
                   confirm: "Change time zone",
                   keep: `Keep ${teamLabel}`,
                 }),

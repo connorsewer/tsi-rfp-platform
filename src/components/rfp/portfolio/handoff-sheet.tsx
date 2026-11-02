@@ -16,8 +16,8 @@ import { cn } from "@/lib/utils";
 const QUESTIONS: Array<[keyof Omit<HandoffCard, "text">, string]> = [
   ["where", "Where is it"],
   ["who", "Who owns it"],
-  ["next", "What's next"],
-  ["blocked", "What's blocked"],
+  ["next", "What is next"],
+  ["blocked", "What is blocked"],
 ];
 
 type Result = { ok: boolean; message: string };
@@ -50,7 +50,7 @@ export function HandoffSheet({ rfpName, card, open, onOpenChange, next }: { rfpN
       await navigator.clipboard.writeText(`${rfpName}\n${card.text}`);
       toast("Handoff card copied.");
     } catch {
-      toast.error("The browser blocked the copy. Select the four sentences and copy them by hand.");
+      toast.error("The browser did not let Signet copy the text. Select the four sentences and copy them yourself.");
     }
   }
 

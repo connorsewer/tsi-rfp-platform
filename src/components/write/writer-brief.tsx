@@ -37,8 +37,8 @@ export function WriterBriefCard({
   const facts = [brief.bid_as ? `${brief.buyer} · bid as ${brief.bid_as}` : brief.buyer, due && `Due ${brief.due}`, brief.owner && `Deal owner ${brief.owner}`].filter((f): f is string => !!f);
   const assigned = yours && (
     <>
-      Assigned to you: {yours.count}
-      {yours.undrafted ? `, ${yours.undrafted} not drafted` : yours.count === 1 ? ", drafted" : ", all drafted"}
+      {yours.count} assigned to you
+      {yours.undrafted ? `, ${yours.undrafted} not drafted` : yours.count === 1 ? ", already drafted" : ", all drafted"}
     </>
   );
   // In the card, the due date is already on the page (the RFP header, Today's head); the client isn't, so it stays.
@@ -55,7 +55,7 @@ export function WriterBriefCard({
         <EmptyState
           icon={NotebookPen}
           className="py-0"
-          title="No notes for every answer and no win themes yet."
+          title="No drafting notes and no win themes yet."
           action={
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table">
               <TextLink href={brief.notes_href}>Add notes</TextLink>
@@ -104,7 +104,7 @@ export function WriterBriefCard({
         <p className="min-w-0 text-pretty text-tertiary tabular-nums">
           {lead && <>{lead} · </>}
           {assigned && <>{assigned} · </>}
-          <span>{brief.notes ? `Notes: ${brief.notes.split("\n")[0]}` : "No notes for every answer"}</span>
+          <span>{brief.notes ? `Notes: ${brief.notes.split("\n")[0]}` : "No drafting notes"}</span>
           {" · "}
           {themes ? `${themes} win ${themes === 1 ? "theme" : "themes"}` : "No win themes"}
         </p>

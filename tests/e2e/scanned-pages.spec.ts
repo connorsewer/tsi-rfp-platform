@@ -23,12 +23,25 @@ test("the file says how its scanned pages were read, in bands with the number af
   await requirements(page);
   const line = page.getByRole("list", { name: "Requirements by file" });
   await expect(line.getByText("5 of 40 pages are scans, read from the picture, some doubt (78%), 1 page doubtful; 1 page kept the scan’s own text")).toBeVisible();
-  await line.getByText("1 page couldn’t be read").click();
-  await expect(line.getByText("page 7 couldn’t be read (too faint to read)")).toBeVisible();
+  await line.getByText("1 page could not be read").click();
+  await expect(line.getByText("page 7 could not be read (too faint to read)")).toBeVisible();
   await expect(line.getByRole("link", { name: "add a clearer copy" })).toBeVisible();
   await expect(line.getByRole("button", { name: "4 to confirm words" })).toBeVisible();
   await expect(page.getByText("Confirm words", { exact: true })).toHaveCount(4);
   await expect(line.getByText(/% sure/)).toHaveCount(0);
+});
+
+test("a word with a letter Signet could not read is named under the file, with what to do (D-311)", async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 900 });
+  await requirements(page);
+  const line = page.getByRole("list", { name: "Requirements by file" });
+  const summary = line.getByText("1 word has a letter Signet could not read", { exact: true });
+  await summary.click();
+  await expect(line.getByText("page 8:")).toBeVisible();
+  await expect(line.getByText("Ha\uFFFDield", { exact: true })).toBeVisible();
+  await expect(line.getByText("Check these words against the page. In the rows, the missing letters show as \uFFFD.")).toBeVisible();
+  if (process.env.E2E_SHOTS) await line.locator("li").first().screenshot({ path: `${process.env.E2E_SHOTS}/d311-lost-letters-400.png` });
+  expect(await findBreaks(page)).toEqual([]);
 });
 
 test("the Files row carries the same line under the file's name", async ({ page }) => {
@@ -68,7 +81,7 @@ test("the list can't be confirmed while words are unchecked, and says so", async
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
   await page.getByRole("button", { name: /^Confirm \d+ rows$/ }).click();
-  await expect(page.getByText(/the words of \d+ rows? haven't been checked against the scan/)).toBeVisible();
+  await expect(page.getByText(/the words of \d+ rows? have not been checked against the scan/)).toBeVisible();
 });
 
 for (const width of [1280, 390]) {

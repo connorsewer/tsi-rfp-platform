@@ -49,7 +49,7 @@ export interface ProposalRead {
 
 /** Why a file can't be added as a proposal, before it is read, or null. */
 export function proposalFileProblem(name: string, size: number): string | null {
-  if (!/\.docx$/i.test(name)) return "Add the Word response TSI sent (.docx). A PDF copy can't be split into answers.";
+  if (!/\.docx$/i.test(name)) return "Add the Word response TSI sent (.docx). A PDF copy cannot be split into answers.";
   if (size > UPLOAD_MAX_BYTES) return `That file is over ${UPLOAD_MAX_MB} MB. The library takes files up to ${UPLOAD_MAX_MB} MB.`;
   return null;
 }
@@ -67,7 +67,7 @@ export async function readSubmittedProposal(buffer: Buffer): Promise<ProposalRea
     return { pieces, pricing: all.length - pieces.length, saved_on: docxSavedOn(file) };
   } catch (err) {
     if (err instanceof ZipTooLargeError) return { error: err.message };
-    return { error: "That file couldn't be read as a Word document." };
+    return { error: "That file could not be read as a Word document." };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -87,9 +87,9 @@ export function proposalFacts(db: Db, input: { buyer: string; sent_on?: string |
   if (!buyer) return { error: "Say which buyer it went to." };
   if (buyer.length > BUYER_MAX) return { error: `Keep the buyer's name under ${BUYER_MAX} characters.` };
   const sent_on = input.sent_on?.trim() || read.saved_on;
-  if (!sent_on) return { error: "Say when it was sent. The file doesn't record when it was saved." };
+  if (!sent_on) return { error: "Say when it was sent. The file does not record when it was saved." };
   if (!DAY.test(sent_on) || Number.isNaN(Date.parse(sent_on))) return { error: "Give the date it was sent as a day, like 2026-10-14." };
-  if (sent_on > dayInZone(now, teamZone())) return { error: "The date it was sent can't be in the future." };
+  if (sent_on > dayInZone(now, teamZone())) return { error: "The date it was sent cannot be in the future." };
   const rfp_id = matchBid(db, buyer, sent_on);
   const rfp = rfp_id ? (db.select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get() ?? null) : null;
   return { buyer, sent_on, bid_key: addedBidKey(buyer, sent_on), rfp };

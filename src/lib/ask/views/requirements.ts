@@ -11,6 +11,7 @@ import { rfpLines, type Lines } from "./lines";
 import { DESTINATION_WORDS, type Destination } from "@/lib/extract/destinations";
 import { PRINT_WORDS, type HeadingPrintView } from "@/lib/extract/heading-print-words";
 import { documentStatuses } from "@/lib/review/expert-document-view";
+import { label } from "@/lib/rfp/labels";
 
 /**
  * D-261: how a heading prints in the Word response, said only when it isn't the table of contents or a person
@@ -89,6 +90,8 @@ function opened(r: RequirementView, lines: Lines) {
     answer_slot: r.slot,
     goes: goes(r.goes),
     ...prints(r.prints),
+    // D-342: said only when a writer left the question's words out; requirement_question_print_set takes print true to put them back.
+    ...(r.question_words && !r.question_words.print && { question_words: { in_response: false, words: "Answer only: only the answer is included in the Word response, under its heading", ...(r.question_words.by && { set_by: r.question_words.by }) } }),
     part_of: r.parent_label,
     owner: r.owner ? { id: r.owner.id, name: r.owner.name } : null,
     // What people settled for the same words on other RFPs, as the row says it.
@@ -122,7 +125,7 @@ function opened(r: RequirementView, lines: Lines) {
           experts_asked: g.experts.map((e) => ({
             name: e.name,
             asked_on: e.via === "section" ? "the whole section" : "this row",
-            verdict: e.verdict === "meets" ? "We meet this" : e.verdict === "cannot" ? "We can't as written" : e.status === "answered" ? "answered, no verdict" : "not yet",
+            verdict: e.verdict === "meets" ? "We meet this" : e.verdict === "cannot" ? "We cannot meet this as written" : e.status === "answered" ? "answered, no verdict" : "not yet",
             words: e.answer ? outside("expert_reply", e.answer) : null,
           })),
         }
@@ -174,9 +177,9 @@ export const requirementsPageView = defineView({
       columns: {
         label: { label: "No.", type: "id" },
         text: { label: "Requirement", type: "outside" },
-        kind: { label: "Kind", type: "state" },
-        mandatory: { label: "Mandatory", type: "state" },
-        response: { label: "Response", type: "state" },
+        kind: { label: "Type", type: "state" },
+        mandatory: { label: "Requirement level", type: "state" },
+        response: { label: "Answer type", type: "state" },
         gate: { label: "Gate", type: "state", at: ["gate", "decided"] },
         library: { label: "Library", type: "state" },
         owner: { label: "Owner", type: "text" },
@@ -203,7 +206,7 @@ export const requirementsPageView = defineView({
         (!kind || r.kind === kind) &&
         (!mandatory || r.mandatory === mandatory) &&
         (!library || r.library?.level === library) &&
-        words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
+        words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
     );
     const open = filter === "artifacts" ? undefined : data.rows.find((r) => r.id === search.get("req"));
     const f = data.facts;
@@ -212,6 +215,12 @@ export const requirementsPageView = defineView({
       filter,
       counts: { rows: data.rows.length, requirements: f.requirements, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length },
       library_read: data.coverage,
+      // D-349: passages each file's read left off the list as page numbers or headers. requirement_add_passage puts one on the list by its id, as a boilerplate row.
+      ...(data.reads.some((r) => r.furniture.length > 0) && {
+        not_listed: data.reads
+          .filter((r) => r.furniture.length > 0)
+          .map((r) => ({ file: outside("buyer_file", r.name), passages: r.furniture.map((p) => ({ id: p.passage_id, where: p.where, words: outside("buyer_file", p.text) })), more: r.more_furniture })),
+      }),
       // D-270: files and sections sent whole to an expert, when there are any. The title is the file's name or the buyer's heading.
       ...(sent.length > 0 && {
         sent_to_experts: sent.map((d) => ({

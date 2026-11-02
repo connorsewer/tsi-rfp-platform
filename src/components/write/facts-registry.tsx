@@ -1,9 +1,9 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useRef, useState } from "react";
 import { useKeys } from "@/components/shell/keymap";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { PendingApproval } from "@/components/tsi/pending-approval";
@@ -14,6 +14,7 @@ import type { FactProposal } from "@/lib/facts/proposals";
 import type { StewardState, Stewardship } from "@/lib/facts/stewardship";
 import { monthDay } from "@/lib/format/date";
 import type { FactLinkCount } from "@/lib/library/fact-links";
+import { ROLE } from "@/lib/design/roles";
 import { registryFacts } from "@/lib/facts/registry-facts";
 import { FactProposals } from "./fact-proposals";
 import { cn } from "@/lib/utils";
@@ -59,22 +60,16 @@ const sourceWord = (s: string) => {
 const USE_WORD: Record<FactUse["verdict"], string> = { green: "", amber: "unconfirmed", red: "differs", blocked: "blocked" };
 const USE_TITLE: Record<FactUse["verdict"], (label: string) => string> = {
   green: (l) => `Answer ${l} states this fact and matches it`,
-  amber: (l) => `Answer ${l} states this fact, but the number check couldn't confirm it`,
+  amber: (l) => `Answer ${l} states this fact, but the number check could not confirm it`,
   red: (l) => `Answer ${l} states a figure that differs from this fact. Open it to fix the answer`,
   blocked: (l) => `Answer ${l} states a figure the registry blocks. Open it to fix the answer`,
 };
 
-/** Rule 7: the column's norm (the most common proof, when it is one that supports) reads as a quiet word; only the rows that differ wear a chip. */
+/** Rule 7, plan PR 7: the column's norm (the most common proof, when it is one that supports) is said once, in the header; its rows draw blank and only the rows that differ wear a chip. */
 function ProofCell({ row, norm }: { row: RegistryRow; norm: ProofKind | null }) {
   const { proof } = row;
-  // The quiet norm reads to a screen reader as the chip it replaces does (rule 7).
-  if (proof.kind === norm)
-    return (
-      <span className="text-tertiary">
-        <span className="sr-only">supports, </span>
-        {proof.label}
-      </span>
-    );
+  // The blank norm reads to a screen reader as the chip it replaces does (rule 7).
+  if (proof.kind === norm) return <span data-slot="table-norm" className="sr-only">supports, {proof.label}</span>;
   if (proof.kind === "pending")
     return <PendingApproval approver={proof.approver} href={`?ev=fact:${row.fact_id}`} title="The overlay stands in for the registry row until this person signs off. Sign-off happens outside the app." />;
   const family = proof.kind === "verified" || proof.kind === "external_safe" ? "supports" : proof.kind === "needs_verification" ? "unverified" : "neutral";
@@ -95,7 +90,7 @@ function unitSuffix(r: RegistryRow): string | null {
  * source and proof, so a writer can see why a number check came back amber or red.
  * Read-only: the registry is rebuilt from the KB, and sign-off happens outside the app.
  */
-export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summary = "line" }: { rfpId: string | null; rows: RegistryRow[]; proposals: FactProposal[]; people: Array<{ person_id: string; name: string }>; asks?: React.ReactNode; /** "none" when the page's title row already says the count line. */ summary?: "line" | "none" }) {
+export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, summary = "line" }: { rfpId: string | null; rows: RegistryRow[]; proposals: FactProposal[]; people: Array<{ person_id: string; name: string }>; asks?: React.ReactNode; /** D-303: Library › Facts's "Add a fact", a super admin's, at the toolbar's end. */ add?: React.ReactNode; /** "none" when the page's title row already says the count line. */ summary?: "line" | "none" }) {
   const [p, setP] = useQueryStates({ proof: parseAsString, check: parseAsString, q: parseAsString, used: parseAsString, view: parseAsString, ev: parseAsString }, { history: "replace" });
   const proposed = p.view === "proposed";
   const [cursor, setCursor] = useState<string | null>(null);
@@ -115,6 +110,8 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
   const proofs = (Object.keys(PROOF_WORD) as ProofKind[]).filter((k) => count(k) > 0);
   const most = [...proofs].sort((a, b) => count(b) - count(a))[0];
   const norm = most === "verified" || most === "external_safe" ? most : null;
+  // The norm line names the marks a row can show instead ("unless the row says Needs verification").
+  const otherProofs = new Intl.ListFormat("en", { type: "disjunction" }).format(proofs.filter((k) => k !== norm).map((k) => PROOF_WORD[k]));
   // Connor 14 Oct: an Owner column with nobody in it is not drawn; the count line already says how many have no owner.
   const owners = rows.some((r) => !r.superseded_by && r.steward.owner);
 
@@ -157,7 +154,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-2 px-4 pt-4 pb-3 @xl:px-7">
-        {summary === "line" && <p className="text-table text-muted-foreground">{registryFacts(rows)}</p>}
+        {summary === "line" && <p className={ROLE.count}>{usedHere ? registryFacts(rows.filter((r) => r.used.length > 0), "used in this RFP") : registryFacts(rows)}</p>}
         <div className="flex flex-wrap items-center gap-2">
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
           {(proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
@@ -174,38 +171,33 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
               labelFor={(k) => (k === "used" ? `Used in this RFP · ${usedCount}` : `Proposed from the library · ${proposals.length}`)}
             />
           )}
-          <label className="relative">
-            <span className="sr-only">Find a fact</span>
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <input
-              ref={findRef}
-              value={p.q ?? ""}
-              onChange={(e) => void setP({ q: e.target.value || null })}
-              placeholder="Find…"
-              className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
-            />
-          </label>
+          <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find a fact" />
+          {add && <div className="ml-auto">{add}</div>}
         </div>
         {asks}
       </div>
       {proposed ? (
         <FactProposals proposals={proposals} people={people} />
       ) : (
-      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Facts registry">
+      // On a phone each fact is a phone row (D-286): the fact, its value and source under it, and a Proof mark only on a row
+      // that differs from the norm, which the caption over the rows says once.
+      <Table scroll="pane" fixed stack inset="page" frameClassName="border-t border-border" aria-label="Facts registry" norms={norm ? [{ column: "Proof", usual: PROOF_WORD[norm], say: otherProofs ? `Proof is ${PROOF_WORD[norm]} unless the row says ${otherProofs}` : undefined }] : undefined}>
         <TableHeader sticky>
           <TableRow>
-              <TableHead className="w-[240px] @max-2xl:w-auto">
+              {/* Wide enough for the longest name on one line; the cap keeps a long one to two lines. */}
+              <TableHead className="w-[18rem] @max-2xl:w-auto">
                 Fact
               </TableHead>
-              {/* The column a person scans by gets the width; Proof is a narrow fixed one. */}
+              {/* The column a person scans by gets the rest of the width; Proof is a narrow fixed one. */}
               <TableHead hide="2xl" className="w-auto">
                 Value
               </TableHead>
               <TableHead hide="4xl" className="w-[28%]">
                 Source
               </TableHead>
-              {/* The verdict is the last thing a narrow pane drops. */}
-              <TableHead className="w-[176px]">
+              {/* The verdict is the last thing a narrow pane drops. As wide as its longest chip, "Needs verification", and no wider:
+                  most rows leave it blank (the norm line over the rows says why). */}
+              <TableHead className="w-[12rem]" norm={norm ? PROOF_WORD[norm] : undefined}>
                 Proof
               </TableHead>
               {owners && (
@@ -239,13 +231,15 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
               const on = r.fact_id === cursor || p.ev === `fact:${r.fact_id}`;
               return (
                 <TableRow key={r.fact_id} data-row={r.fact_id} selected={on} onOpen={() => openFact(r.fact_id)}>
-                  <TableRowHead top className="max-w-0">
-                    <span className="block truncate" title={r.label}>
+                  <TableRowHead top stack="lead" className="max-w-0">
+                    {/* A long name takes two lines rather than lose its end (on a phone, as many as it needs). */}
+                    <span className="line-clamp-2 block max-sm:line-clamp-none" title={r.label}>
                       {r.label}
                     </span>
-                    {/* Below 2xl the Value column steps aside, so the number moves under the name. */}
-                    <span className={cn("hidden truncate tabular-nums @max-2xl:block", r.superseded_by && "text-muted-foreground")} title={r.value_text}>
+                    {/* Below 2xl the Value column steps aside, so the number moves under the name; on a phone it wraps whole. */}
+                    <span className={cn("hidden truncate tabular-nums @max-2xl:block max-sm:whitespace-normal", r.superseded_by && "text-muted-foreground")} title={r.value_text}>
                       {r.value_text}
+                      {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
                     </span>
                     {/* Below 4xl the Source column steps aside too: its word and note stay as a quiet line. */}
                     <span className="hidden items-baseline gap-2 text-meta text-muted-foreground @max-4xl:flex">
@@ -295,7 +289,8 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, summar
                       )
                     )}
                   </TableCell>
-                  <TableCell top>
+                  {/* A norm row's blank keeps its word for a screen reader and takes no line on a phone. */}
+                  <TableCell top stack="meta" className="max-sm:has-[[data-slot=table-norm]]:mt-0">
                     <ProofCell row={r} norm={norm} />
                   </TableCell>
                   {owners && <TableCell top hide="3xl" className="max-w-0">{!r.superseded_by && <OwnerCell steward={r.steward} />}</TableCell>}

@@ -36,3 +36,9 @@ export function labelInSentence(value: string | null | undefined, labeller: (v: 
   // Keep a leading acronym or camel-cased name as it is ("TSI Canada", "OpenAI", "DebtNext").
   return /^[A-Z]{2}|^[A-Z][a-z]*[A-Z]/.test(l) ? l : l.charAt(0).toLowerCase() + l.slice(1);
 }
+
+/** How a closed RFP ended, in one word ("Lost", not "Lost closed"). */
+export const endedWord = (state: string): string => closedHow(state) ?? label(state);
+
+/** The state pill's word as plain text: the stage, or how a closed RFP ended. */
+export const lifecycleWord = (state: string): string => (state.endsWith("_closed") ? endedWord(state) : stageLabel(stageOfState(state)));

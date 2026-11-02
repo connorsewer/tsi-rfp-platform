@@ -12,7 +12,10 @@ export function Figure({ value, format, suffix, prefix, className }: { value: nu
   return (
     <span className={className}>
       <span className="sr-only">{text}</span>
-      <NumberFlow aria-hidden value={value} format={format} prefix={prefix} suffix={suffix} />
+      {/* The custom element doesn't pass aria-hidden to what it draws, so a plain span hides it. */}
+      <span aria-hidden>
+        <NumberFlow value={value} format={format} prefix={prefix} suffix={suffix} />
+      </span>
     </span>
   );
 }

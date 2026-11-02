@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, gte, ne, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
-import { required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
+import { document_passages, required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
@@ -58,11 +58,11 @@ export function levelFor(kind: string, level: RequirementInput["heading_level"])
 export function checkInput(input: RequirementInput): string | null {
   const heading = input.kind === "heading";
   if (!input.text.trim()) return heading ? "Write the heading first." : "Write the question first.";
-  if (input.text.trim().length > 8000) return "That's too long for one question. Split it into parts.";
-  if (heading && input.text.trim().length > 300) return "That's long for a heading. Keep it to the heading's own words.";
-  if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return "Pick how required it is.";
-  if (!(KINDS as readonly string[]).includes(input.kind)) return "Pick what kind of item it is.";
-  if (levelFor(input.kind, input.heading_level) === undefined) return "Pick the heading's level: 1 to 4.";
+  if (input.text.trim().length > 8000) return "That is too long for one question. Split it into parts.";
+  if (heading && input.text.trim().length > 300) return "That is long for a heading. Keep it to the heading's own words.";
+  if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return "Choose its requirement level.";
+  if (!(KINDS as readonly string[]).includes(input.kind)) return "Choose what type of item it is.";
+  if (levelFor(input.kind, input.heading_level) === undefined) return "Choose the heading's level: 1 to 4.";
   return null;
 }
 
@@ -81,7 +81,8 @@ function requirementFor(db: Db, rfp_id: string, requirement_id: string) {
  * between #69 and #70); with a number, where that number falls; otherwise at the end. An inserted row shares the ordinal of the row above
  * it and reads after it, so no other row's number changes.
  */
-export function addRequirement(db: Db, input: RequirementInput & { rfp_id: string; actor_id: string; after?: string | null }): EditResult {
+/** D-342: `question_print` false adds a question whose words are left out of the response (a place for text under a heading). */
+export function addRequirement(db: Db, input: RequirementInput & { rfp_id: string; actor_id: string; after?: string | null; question_print?: boolean | null }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Adding a question needs a named person." };
   const bad = checkInput(input);
   if (bad) return { ok: false, message: bad };
@@ -131,6 +132,7 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
       heading_level,
       mandatory_level: input.mandatory_level as MandatoryLevel,
       source_label: label,
+      question_print: input.kind === "question" && input.question_print === false ? false : null,
       // A person wrote it, so it starts confirmed rather than waiting on review.
       status: "confirmed",
     })
@@ -145,7 +147,7 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
     new_state: row.kind,
     related_object_type: "requirement",
     related_object_id: row.requirement_id,
-    metadata: { text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind, heading_level, after: input.after ?? null, shifted_from, row },
+    metadata: { text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind, heading_level, after: input.after ?? null, shifted_from, row, ...(row.question_print === false ? { question_print: false } : {}) },
   });
   return { ok: true, message: row.source_label ? `${row.source_label} added.` : `${itemWord(row.kind, heading_level)} added.`, requirement_id: row.requirement_id };
 }
@@ -223,12 +225,12 @@ export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question
  */
 export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: string | number | null; actor_id: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };
-  if (!(KINDS as readonly string[]).includes(input.kind)) return { ok: false, message: "Pick what kind of item they are." };
+  if (!(KINDS as readonly string[]).includes(input.kind)) return { ok: false, message: "Choose what kind of item they are." };
   const kind = input.kind as RequirementKind;
   const heading_level = levelFor(kind, input.heading_level);
-  if (heading_level === undefined) return { ok: false, message: "Pick the heading's level: 1 to 4." };
+  if (heading_level === undefined) return { ok: false, message: "Choose the heading's level: 1 to 4." };
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
-  if (ids.length === 0) return { ok: false, message: "Pick at least one requirement." };
+  if (ids.length === 0) return { ok: false, message: "Choose at least one requirement." };
   const correlation_id = randomUUID();
   let changed = 0;
   let held = 0;
@@ -276,13 +278,66 @@ export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirem
   return { ok: true, message: parts.join(" ") };
 }
 
+/** D-306: the "How required" words, for messages. */
+export const LEVEL_WORDS: Record<MandatoryLevel, string> = { mandatory: "Mandatory", scored: "Scored", requested: "Requested", informational: "Informational", unknown: "Unknown" };
+
+/**
+ * D-306. Several requirements' "How required" at once, as Mark as does for the kind. Each change is
+ * its own `requirement.edited` event, so a re-read keeps it and Undo this turn reverses it. A heading
+ * is not a requirement, so it keeps its own and the message says how many.
+ */
+export function changeRequirementLevels(db: Db, input: { rfp_id: string; requirement_ids: string[]; mandatory_level: string; actor_id: string }): EditResult {
+  if (!input.actor_id) return { ok: false, message: "Changing the requirement level needs a named person." };
+  if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return { ok: false, message: "Choose their requirement level." };
+  const level = input.mandatory_level as MandatoryLevel;
+  const ids = [...new Set(input.requirement_ids.filter(Boolean))];
+  if (ids.length === 0) return { ok: false, message: "Choose at least one requirement." };
+  const correlation_id = randomUUID();
+  let changed = 0;
+  let headings = 0;
+  let gone = 0;
+  for (const id of ids) {
+    const r = requirementFor(db, input.rfp_id, id);
+    if (!r) {
+      gone++;
+      continue;
+    }
+    if (r.kind === "heading") {
+      headings++;
+      continue;
+    }
+    if (r.mandatory_level === level) continue;
+    db.update(requirements).set({ mandatory_level: level }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
+    recordEvent(db, {
+      rfp_id: input.rfp_id,
+      event_type: "requirement.edited",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      correlation_id,
+      related_object_type: "requirement",
+      related_object_id: r.requirement_id,
+      metadata: { changed: ["mandatory_level"], before, after: { ...before, mandatory_level: level } },
+    });
+    changed++;
+  }
+  const named = LEVEL_WORDS[level];
+  const rows = (n: number) => (n === 1 ? "1 row" : `${n} rows`);
+  const same = ids.length - changed - headings - gone;
+  const already = same ? `${same === 1 ? "1 was" : `${same} were`} already ${named}.` : "";
+  const skipped = headings ? `${headings === 1 ? "1 heading was" : `${headings} headings were`} not changed.` : "";
+  const removed = gone ? `${gone} ${gone === 1 ? "was" : "were"} removed by someone else.` : "";
+  if (!changed) return { ok: false, message: ["Nothing changed.", already, skipped, removed].filter(Boolean).join(" ") };
+  return { ok: true, message: [`Set ${rows(changed)} to ${named}.`, already, skipped, removed].filter(Boolean).join(" ") };
+}
+
 export function removeRequirement(db: Db, input: { rfp_id: string; requirement_id: string; actor_id: string; reason?: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Removing a question needs a named person." };
   const r = requirementFor(db, input.rfp_id, input.requirement_id);
   if (!r) return { ok: false, message: "That question is already gone. Reload to see the list." };
   const d = requirementDependents(db, r.requirement_id);
   const why = hangsOff(d);
-  if (why) return { ok: false, message: `${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it can't be removed.` };
+  if (why) return { ok: false, message: `${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it cannot be removed.` };
   if (d.gate) return { ok: false, message: "It has a gate. Record the gate as not a gate first, then remove the question." };
   db.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, r.requirement_id)).run();
   recordEvent(db, {
@@ -314,19 +369,20 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
   const next = input.next_id && input.next_id !== input.requirement_id ? requirementFor(db, input.rfp_id, input.next_id) : null;
   if (!r || !next) return { ok: false, message: "One of those rows is gone. Reload and try again." };
   const name = (x: typeof r) => x.source_label ?? `#${x.ordinal + 1}`;
-  if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: "Headings aren't joined. Edit the heading's words instead." };
+  if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: "Headings are not joined. Edit the heading's words instead." };
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);
-  if (why) return { ok: false, message: `${name(next)} can't be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.` };
+  if (why) return { ok: false, message: `${name(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.` };
   if (d.gate) return { ok: false, message: `${name(next)} has a gate. Record it as not a gate first, then join.` };
-  const text = `${r.requirement_text.trimEnd()} ${next.requirement_text.trim()}`;
-  if (text.length > 8000) return { ok: false, message: "Together they're too long for one question." };
+  const text = joinedText(db, [r, next]);
+  if (text.length > 8000) return { ok: false, message: "Together they are too long for one question." };
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const source_reference_ids = [...new Set([...r.source_reference_ids, ...next.source_reference_ids])];
+  const passage_ids = [...new Set([...r.passage_ids, ...next.passage_ids])];
   db.transaction((tx) => {
     tx.update(requirements)
-      .set({ requirement_text: text, normalized_requirement: text, source_reference_ids })
+      .set({ requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids })
       .where(eq(requirements.requirement_id, r.requirement_id))
       .run();
     tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, next.requirement_id)).run();
@@ -342,8 +398,8 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
     metadata: {
       changed: ["requirement_text"],
       joined: next.requirement_id,
-      before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids },
-      after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids },
+      before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids, passage_ids: r.passage_ids },
+      after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids },
     },
   });
   recordEvent(db, {
@@ -360,6 +416,36 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
     metadata: { text: next.requirement_text, label: next.source_label, kind: next.kind, heading_level: next.heading_level, status: next.status, joined_into: r.requirement_id },
   });
   return { ok: true, message: `${name(next)} joined into ${name(r)}.`, requirement_id: r.requirement_id };
+}
+
+/**
+ * D-350. Joined rows' words as the file lays them out (Joana, State of Minnesota): a row that starts its own
+ * passage in the file starts a new line, and a row the file prints with a bullet or a number keeps it in
+ * front, since the joined row loses its own number. Rows cut from inside one passage, or typed by a person,
+ * join with a space, as a sentence the read cut in two does.
+ */
+function joinedText(db: Db, rows: readonly Row[]): string {
+  const firsts = rows.map((r) => r.passage_ids[0]).filter((id): id is string => !!id);
+  const printed = new Map(
+    (firsts.length ? db.select({ id: document_passages.passage_id, text: document_passages.text, body_start: document_passages.body_start }).from(document_passages).where(inArray(document_passages.passage_id, firsts)).all() : []).map((p) => [
+      p.id,
+      p.text.slice(0, p.body_start).trim(),
+    ]),
+  );
+  // The top row's own number shows beside it in the list, so only its bullet goes in its words.
+  const marker = (r: Row, top: boolean) => {
+    const m = printed.get(r.passage_ids[0] ?? "") || (top ? "" : (r.source_label ?? ""));
+    return !m || (top && r.source_label) || r.requirement_text.trimStart().startsWith(m) ? "" : `${m} `;
+  };
+  return rows.reduce((text, r, i) => {
+    if (i === 0) return marker(r, true) + r.requirement_text.trimEnd();
+    const last = rows[i - 1].passage_ids.at(-1);
+    // A row cut from inside the passage the row above ends in goes on with a space: the passage's marker is already above.
+    if (last && r.passage_ids[0] === last) return `${text} ${r.requirement_text.trim()}`;
+    const m = marker(r, false);
+    const own = !!m || (!!last && !!r.passage_ids[0]);
+    return `${text}${own ? "\n" : " "}${m}${r.requirement_text.trim()}`;
+  }, "");
 }
 
 /** The most rows one Join takes: a run picked on the page, not a whole file. */
@@ -380,21 +466,21 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
   const at = ids.map((id) => order.findIndex((r) => r.requirement_id === id));
   if (at.some((i) => i < 0)) return "One of those rows is gone. Reload and try again.";
   at.sort((a, b) => a - b);
-  if (at[at.length - 1] - at[0] !== at.length - 1) return "Only rows next to each other in the list join. Pick a run with no gaps.";
+  if (at[at.length - 1] - at[0] !== at.length - 1) return "Only rows next to each other in the list join. Choose a run with no gaps.";
   const rows = at.map((i) => order[i]);
   const fileOf = fileOfRows(db, input.rfp_id, rows);
   if (new Set(rows.map((r) => fileOf.get(r.requirement_id) ?? null)).size > 1) return "Only rows from one file join.";
   const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
-  if (rows.some((r) => r.kind === "heading")) return "Headings aren't joined. Unpick the heading, or edit its words instead.";
+  if (rows.some((r) => r.kind === "heading")) return "Headings are not joined. Unpick the heading, or edit its words instead.";
   const [into, ...joined] = rows;
   for (const r of joined) {
     const d = requirementDependents(db, r.requirement_id);
     const why = hangsOff(d);
-    if (why) return `${name(r)} can't be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`;
+    if (why) return `${name(r)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`;
     if (d.gate) return `${name(r)} has a gate. Record it as not a gate first, then join.`;
   }
-  const text = [into.requirement_text.trimEnd(), ...joined.map((r) => r.requirement_text.trim())].join(" ");
-  if (text.length > 8000) return "Together they're too long for one question.";
+  const text = joinedText(db, rows);
+  if (text.length > 8000) return "Together they are too long for one question.";
   return { into, joined, text };
 }
 
@@ -412,8 +498,9 @@ export function joinRows(db: Db, input: { rfp_id: string; requirement_ids: reado
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const source_reference_ids = [...new Set([r, ...joined].flatMap((x) => x.source_reference_ids))];
+  const passage_ids = [...new Set([r, ...joined].flatMap((x) => x.passage_ids))];
   db.transaction((tx) => {
-    tx.update(requirements).set({ requirement_text: text, normalized_requirement: text, source_reference_ids }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    tx.update(requirements).set({ requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids }).where(eq(requirements.requirement_id, r.requirement_id)).run();
     for (const j of joined) tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, j.requirement_id)).run();
     recordEvent(tx, {
       rfp_id: input.rfp_id,
@@ -426,8 +513,8 @@ export function joinRows(db: Db, input: { rfp_id: string; requirement_ids: reado
       metadata: {
         changed: ["requirement_text"],
         joined: joined.map((j) => j.requirement_id),
-        before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids },
-        after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids },
+        before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids, passage_ids: r.passage_ids },
+        after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids },
       },
     });
     for (const j of joined) {
@@ -532,20 +619,20 @@ export interface SplitPlan {
 /** Where the second part starts in `text`, at the start of a word past the first, or a refusal. */
 function splitPoint(text: string, input: Pick<SplitInput, "at" | "second_starts">): number | string {
   const wordStart = (i: number) => i > 0 && i < text.length && /\s/.test(text[i - 1]) && !/\s/.test(text[i]);
-  if (typeof input.at === "number") return wordStart(input.at) ? input.at : "Pick the word the second row starts with.";
+  if (typeof input.at === "number") return wordStart(input.at) ? input.at : "Choose the word the second row starts with.";
   const words = input.second_starts?.trim();
   if (!words) return "Say where the second row starts.";
   const hits: number[] = [];
   for (let i = text.indexOf(words); i >= 0; i = text.indexOf(words, i + 1)) if (wordStart(i)) hits.push(i);
-  if (!hits.length) return `${JSON.stringify(words)} doesn't start a word in this row, past its first.`;
+  if (!hits.length) return `${JSON.stringify(words)} does not start a word in this row, past its first.`;
   if (hits.length > 1) return `${JSON.stringify(words)} appears ${hits.length} times in this row. Quote more of the words the second row starts with.`;
   return hits[0];
 }
 
 function part(text: string, kind: string, level: string | number | null | undefined): SplitPart | string {
-  if (!KINDS.includes(kind as RequirementKind)) return "Pick a kind for each part.";
+  if (!KINDS.includes(kind as RequirementKind)) return "Choose a kind for each part.";
   const heading_level = levelFor(kind, level as RequirementInput["heading_level"]);
-  if (heading_level === undefined) return "Pick a level for the heading.";
+  if (heading_level === undefined) return "Choose a level for the heading.";
   if (text.length > 8000) return "One part is too long for a row.";
   return { text, kind: kind as RequirementKind, heading_level: heading_level ?? null };
 }

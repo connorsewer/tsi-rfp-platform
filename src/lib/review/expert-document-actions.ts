@@ -8,6 +8,8 @@ import { expert_documents, people, sme_questions } from "@/lib/domain/schema";
 import { emailLink, linkNote } from "@/lib/email/send";
 import { emailOn } from "@/lib/email/setting";
 import { monthDay } from "@/lib/format/date";
+import { policy } from "@/config/policy";
+import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
 import { makeExpertRequest } from "./expert-desk";
 import { planDocumentSend, sendDocument, type AskKind, type DocumentPlan, type DocumentTarget, type OthersRows } from "./expert-document";
 import { closeDocument } from "./expert-document-view";
@@ -27,6 +29,7 @@ const SendInput = z.object({
   sme_person_id: z.string().min(1).describe("The person on People who reviews it."),
   others: z.enum(["add", "move"]).nullish().describe("Rows someone else owns: add puts them on this person's link too and keeps their owner; move makes this person their owner; or null for add."),
   ask_kind: z.enum(["answer_and_confirm", "confirm_only"]).nullish().describe("answer_and_confirm (the default): questions to answer and gates to confirm, row by row; confirm_only: one confirm for the whole range, nothing to answer; or null for answer_and_confirm."),
+  due: dueInput,
 });
 type SendInput = z.output<typeof SendInput>;
 
@@ -41,6 +44,14 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 /** What the send would put on the person's link, in the words the dialog and the card share. */
 export function sendSummary(plan: DocumentPlan, others: OthersRows, ask_kind: AskKind = "answer_and_confirm"): { total: number; gates: number; questions: number; says: string } {
   const first = plan.person.name.split(" ")[0];
+  // D-312: nothing in the section to answer or decide, so it goes as one gate row under its heading.
+  if (plan.adds_gate) return { total: 1, gates: 1, questions: 0, says: `Nothing in ${plan.title} is a gate or a question, so add one gate row under its heading, "Accept ${plan.adds_gate.title} as written", owned by ${plan.person.name}, and put it on their expert link with the section's rows to read.` };
+  if (plan.one_ask) {
+    const names = [...new Set(plan.owned_elsewhere.map((o) => o.owner))];
+    const owners = names.length === 1 ? ` ${names[0]} owns the gate and is asked too. ${first} is asked as well.` : names.length ? ` ${names.join(" and ")} own the gate and are asked too. ${first} is asked as well.` : "";
+    const open = plan.items.length + plan.owned_elsewhere.length + plan.already.length;
+    return { total: open ? 1 : 0, gates: open ? 1 : 0, questions: 0, says: `Ask ${plan.person.name} one thing on their expert link: can TSI accept ${plan.title} as written? ${first} sees the section's rows to read.${others !== "move" ? owners : ""}` };
+  }
   if (ask_kind === "confirm_only" && plan.mode === "items") {
     const open = plan.items.length + plan.owned_elsewhere.length + plan.already.length;
     return { total: open ? 1 : 0, gates: open ? 1 : 0, questions: 0, says: `Ask ${plan.person.name} one thing on their expert link: can TSI meet everything in ${plan.title}? ${first} sees its rows for context and answers nothing else; no row changes owner.` };
@@ -73,14 +84,16 @@ export const EXPERT_DOCUMENT_ACTIONS = {
     person: [],
     preview: (i, { db }) => {
       const target = targetOf(i);
-      if (!target) return refuse("invalid_input", "Pick a file or a heading, not both.");
+      if (!target) return refuse("invalid_input", "Choose a file or a heading, not both.");
       const planned = planDocumentSend(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id });
       if (!planned.ok) return refuse("invalid_input", planned.message);
       const s = sendSummary(planned.plan, i.others ?? "add", i.ask_kind ?? "answer_and_confirm");
       if (!s.total) return refuse("invalid_input", "Nothing there is open to send.");
       const how = emailOn(db) ? "emailed" : "shown once to send yourself";
+      const refused = i.due ? dueRefusal(i.due) : null;
+      if (refused) return refuse("invalid_input", refused);
       return {
-        says: `${s.says} A new link is ${how}.`,
+        says: `${s.says} ${dueSentence(sendDueAt(i.due, policy.sme.default_question_due_days.value))} A new link is ${how}.`,
         shows: { document: planned.plan.title, to: planned.plan.person.name, items: s.total },
         versions: { [`expert_documents:${i.rfp_id}:${i.sme_person_id}`]: digest(planned.plan.items.length, planned.plan.owned_elsewhere.length, planned.plan.already.length) },
       };
@@ -89,13 +102,13 @@ export const EXPERT_DOCUMENT_ACTIONS = {
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: async (i, { db, principal }) => {
       const target = targetOf(i);
-      if (!target) return { ok: false, message: "Pick a file or a heading, not both." };
-      const sent = sendDocument(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id, actor_id: principal.actor_id, others: i.others ?? "add", ask_kind: i.ask_kind ?? "answer_and_confirm" });
+      if (!target) return { ok: false, message: "Choose a file or a heading, not both." };
+      const sent = sendDocument(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id, actor_id: principal.actor_id, others: i.others ?? "add", ask_kind: i.ask_kind ?? "answer_and_confirm", due: i.due });
       if (!sent.ok) return { ok: false, message: sent.message };
       const r = sent.result;
       const first = r.person.name.split(" ")[0];
       const left = r.left.length ? ` ${plural(r.left.length, "row")} stayed with their owners.` : "";
-      if (!r.path) return { ok: true, message: `Sent. It's on the expert link ${first} already has, which works until ${monthDay(r.expires_at)}. Tell ${first} it's there.${left}` };
+      if (!r.path) return { ok: true, message: `Sent. It is on the expert link ${first} already has, which works until ${monthDay(r.expires_at)}. Tell ${first} it is there.${left}` };
       const mailed = await emailLink(db, {
         kind: "expert_question",
         person_id: r.person.person_id,
@@ -111,7 +124,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
       const packets = [{ path: r.path, expires_at: r.expires_at, reviewer: r.person.name, gates: r.sent, emailed_to: mailed.sent ? mailed.to : null }];
       return {
         ok: true,
-        message: `Sent to ${r.person.name}.${r.replaced ? ` ${first}'s earlier link stopped working.` : ""} ${linkNote(mailed, `Send ${first} the link yourself. It's shown only this once; if it's lost, make a new link from the document's row on Requirements.`)}${left}`.trim(),
+        message: `Sent to ${r.person.name}.${r.replaced ? ` ${first}'s earlier link stopped working.` : ""} ${linkNote(mailed, `Send ${first} the link yourself. It is shown only this once; if it is lost, make a new link from the document's row on Requirements.`)}${left}`.trim(),
         packets,
       };
     },
@@ -120,7 +133,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
   expert_document_close: defineAction({
     name: "expert_document_close",
     title: "Close an expert's document review",
-    describe: "Closes the review of a document sent to an expert: their page turns read only, and items they haven't answered come off their link.",
+    describe: "Closes the review of a document sent to an expert: their page turns read only, and items they have not answered come off their link.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -173,14 +186,14 @@ export const EXPERT_DOCUMENT_ACTIONS = {
       const mailed = await emailLink(db, { kind: "expert_question", person_id: doc.person_id, path: link.path, requested_by: principal.actor_id, review_ids: [link.request.review_id], rfp_id: i.rfp_id, due_at: q.due_at, expires_at: link.expires_at, topic: `${doc.title}: your new link`, body: `Your earlier link stopped working. ${doc.title} is on this one.` });
       return {
         ok: true,
-        message: `New link made; the earlier one stopped working. ${linkNote(mailed, "It's shown only this once: send it yourself.")}`,
+        message: `New link made; the earlier one stopped working. ${linkNote(mailed, "It is shown only this once: send it yourself.")}`,
         packets: [{ path: link.path, expires_at: link.expires_at, reviewer: personName(db, doc.person_id), gates: 0, emailed_to: mailed.sent ? mailed.to : null }],
       };
     },
   }),
 };
 
-const NO_DOCUMENT = "That document isn't on this RFP. Reload and try again.";
+const NO_DOCUMENT = "That document is not on this RFP. Reload and try again.";
 
 function docOn(db: Db, i: { rfp_id: string; expert_document_id: string }) {
   const d = db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, i.expert_document_id)).get();

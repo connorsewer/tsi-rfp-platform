@@ -117,7 +117,7 @@ const keep = (lines: GoNoGoLine[]) => lines.filter((l) => said(l.text));
 export function summaryWords(s: GoNoGoSummary, made: { at: string; by: string }, name: Name, zone: string): SummaryWords {
   const rfx = s.rfp.rfx_type ? (RFX_TYPE_CRM[s.rfp.rfx_type as RfxType] ?? label(s.rfp.rfx_type)) : null;
   const deadline = s.effort.deadline
-    ? { label: "Responses due", value: formatDateTime(s.effort.deadline, zone), note: s.effort.days_left == null ? null : s.effort.days_left > 0 ? `${plural(s.effort.days_left, "day")} left` : "Past due", cites: [] }
+    ? { label: "Responses due", value: formatDateTime(s.effort.deadline, zone), note: s.effort.days_left == null ? null : s.effort.days_left > 0 ? `${plural(s.effort.days_left, "day")} left` : "Late", cites: [] }
     : null;
   const analysed = !!s.package;
   const notAnalysed = "Not analysed: decided without a decision package.";
@@ -128,7 +128,7 @@ export function summaryWords(s: GoNoGoSummary, made: { at: string; by: string },
   const past = s.fit.past;
   const fitRows: Row[] = past
     ? [
-        { label: "Past bids with this buyer", value: `${past.issuer.won} won, ${past.issuer.lost} lost`, note: past.since ? `Settled since ${past.since}` : null, cites: [] },
+        { label: "Past bids with this buyer", value: `${past.issuer.won} won, ${past.issuer.lost} lost`, note: past.since ? `Decided since ${past.since}` : null, cites: [] },
         { label: "Past bids in this line of business", value: `${past.line.won} won, ${past.line.lost} lost`, note: null, cites: [] },
       ]
     : [];

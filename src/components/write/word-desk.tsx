@@ -31,7 +31,7 @@ const DOCX = ".docx,application/vnd.openxmlformats-officedocument.wordprocessing
  * Writer view W3: take some of the proposal out to Word and bring it back, from the Document.
  * The file is the working copy Export has always made (each answer in a grey box), narrowed to
  * the writer's sections, one section or the whole draft, with the margin notes as Word comments.
- * "Show these as out with me" marks those sections for everyone until the file comes back; it's
+ * "Mark these as being edited by me in Word" marks those sections for everyone until the file comes back; it's
  * a marker, not a lock. Bringing it back is the same upload as Export's, and dropping the file
  * anywhere on the page does it too: each changed answer opens as a proposed change to accept.
  */
@@ -97,7 +97,7 @@ export function WordDesk({ rfpId, mine, sections, all, notes, upload }: { rfpId:
       setDragging(false);
       const file = e.dataTransfer?.files[0];
       if (!file) return;
-      if (!/\.docx$/i.test(file.name)) return setError("That isn't a Word file. Drop the .docx you took out from here.");
+      if (!/\.docx$/i.test(file.name)) return setError("That is not a Word file. Drop the .docx you took out from here.");
       sendRef.current(file);
     };
     window.addEventListener("dragenter", enter);
@@ -156,15 +156,15 @@ export function WordDesk({ rfpId, mine, sections, all, notes, upload }: { rfpId:
                   <Checkbox className="mt-0.5" checked={withNotes} onCheckedChange={(v) => setWithNotes(v === true)} />
                   <span className="flex flex-col">
                     Put the margin notes in as Word comments
-                    <span className="text-meta text-tertiary">Sentences no source backs and claims that can&rsquo;t be made travel with the text.</span>
+                    <span className="text-meta text-tertiary">Sentences without a source, and statements TSI&rsquo;s records do not support, stay marked in the Word file.</span>
                   </span>
                 </label>
               )}
               <label className="flex cursor-pointer items-start gap-2.5 text-table">
                 <Checkbox className="mt-0.5" checked={out} onCheckedChange={(v) => setOut(v === true)} />
                 <span className="flex flex-col">
-                  Show these as out with me
-                  <span className="text-meta text-tertiary">The Document says they&rsquo;re in Word with you until you bring the file back. Nobody is locked out.</span>
+                  Mark these as being edited by me in Word
+                  <span className="text-meta text-tertiary">The Document says they are in Word with you until you bring the file back. Nobody is locked out.</span>
                 </span>
               </label>
             </div>

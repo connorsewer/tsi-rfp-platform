@@ -5,6 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FormError } from "@/components/tsi/form-error";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { ExpertDue, useUsualDueDay } from "@/components/write/expert-due";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -79,6 +80,9 @@ export function SendToExpert({
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<{ message: string; packets: GateAskPacket[] } | null>(null);
   const [listed, setListed] = useState(false);
+  // D-300: when the expert's answers are due, picked as the link goes.
+  const usualDue = useUsualDueDay();
+  const [due, setDue] = useState("");
   const [pending, start] = useTransition();
   const router = useRouter();
 
@@ -88,23 +92,27 @@ export function SendToExpert({
   const head = target ? targetHead(targets, target) : null;
   const fileRows = target?.package_item_id ? (targets.files.find((f) => f.id === target.package_item_id)?.rows ?? 0) : null;
   const whole = fileRows === 0;
+  // D-312: a section with nothing to answer or decide goes as one gate row under its heading.
+  const section = target?.heading_requirement_id ? (targets.headings.find((h) => h.id === target.heading_requirement_id)?.section ?? null) : null;
 
   const count = useMemo(() => {
     if (!target || !person) return null;
     const rows = inRange(targets, target);
     const already = rows.filter((r) => r.out_to.includes(person.id));
     const rest = rows.filter((r) => !r.out_to.includes(person.id));
-    const elsewhere = rest.filter((r) => r.owner && r.owner.id !== person.id);
-    const mine = rest.filter((r) => !r.owner || r.owner.id === person.id);
+    // D-302: only a gate has someone else to take it from; a question is asked and keeps its Writer.
+    const elsewhere = rest.filter((r) => r.kind === "gate" && r.owner && r.owner.id !== person.id);
+    const mine = rest.filter((r) => !elsewhere.includes(r));
     const going = [...mine, ...elsewhere];
     return { rows, already, elsewhere, gates: going.filter((r) => r.kind === "gate").length, questions: going.filter((r) => r.kind === "question").length };
   }, [targets, target, person]);
 
   const held = !!person && !!target && targets.held.some((h) => h.person_id === person.id && (target.heading_requirement_id ? h.heading_requirement_id === target.heading_requirement_id : !h.heading_requirement_id && h.package_item_id === target.package_item_id));
   const owners = count ? [...new Set(count.elsewhere.map((r) => r.owner!.name))] : [];
-  const nothing = !!count && !whole && count.rows.length === 0;
+  const nothing = !!count && !whole && section !== "adds" && count.rows.length === 0;
 
   const reset = () => {
+    setDue("");
     setWhat("");
     setPick("");
     setAsk("answer_and_confirm");
@@ -127,6 +135,7 @@ export function SendToExpert({
     fd.set("sme_person_id", person.id);
     fd.set("others", others);
     fd.set("ask_kind", ask);
+    fd.set("due", due || usualDue);
     start(async () => {
       const r = await send(rfpId, fd);
       router.refresh();
@@ -152,7 +161,9 @@ export function SendToExpert({
   const who = person ? firstName(person.name) : "";
   const summary = (() => {
     if (!count || !person) return null;
-    if (whole) return { head: `${who} gets the whole document to read, with one question`, body: `"Can TSI accept it as written?" It goes on the compliance matrix as a mandatory row, open until someone decides it.` };
+    if (whole) return { head: `${who} gets the whole document to read, with one question`, body: `“Can TSI accept it as written?” It goes on the list of mandatory requirements, open until someone decides it.` };
+    if (section === "adds") return { head: `${who} gets the whole section to read, with one question`, body: `“Can TSI accept it as written?” Nothing in this section is a gate or a question, so one gate row is added under its heading. It goes on the list of mandatory requirements, open until someone decides it.` };
+    if (section === "has") return { head: `${who} gets the whole section to read, with one question`, body: `“Can TSI accept it as written?” ${!owners.length ? "The gate row is already under its heading." : owners.length === 1 ? `${owners[0]} owns the gate and is asked too. ${who} is asked as well.` : `${labels(owners)} own the gate and are asked too. ${who} is asked as well.`}` };
     if (ask === "confirm_only") return { head: `${who} gets one question for all of it`, body: `"Can TSI meet everything in this section?" ${who} sees its rows to read, answers nothing else, and owns none of them.` };
     const total = count.gates + count.questions + count.already.length;
     const parts = [count.gates ? `${plural(count.gates, "gate")} (${who} will see "Can TSI meet this?")` : null, count.questions ? plural(count.questions, "question") : null, count.already.length ? `${plural(count.already.length, "item")} already on their link` : null].filter(Boolean);
@@ -173,7 +184,7 @@ export function SendToExpert({
             ))}
             {addForm && target?.package_item_id && (
               <div className="grid gap-1.5 rounded-md border border-border p-3">
-                <p className="text-table text-pretty">Does the response have to include {title}, signed or filled in? List it on Forms so it isn&rsquo;t missed at submission.</p>
+                <p className="text-table text-pretty">Does the response have to include {title}, signed or filled in? List it on Forms so it is not missed at submission.</p>
                 {listed ? (
                   <p className="text-meta text-muted-foreground">Listed on Forms.</p>
                 ) : (
@@ -210,7 +221,7 @@ export function SendToExpert({
                 <Label htmlFor="send-expert-what">What to send</Label>
                 <Select value={what || null} onValueChange={(v) => setWhat(typeof v === "string" ? v : "")}>
                   <SelectTrigger id="send-expert-what" className="w-full">
-                    <SelectValue placeholder="Pick a file or a section">{target ? title : null}</SelectValue>
+                    <SelectValue placeholder="Choose a file or a section">{target ? title : null}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
@@ -243,7 +254,7 @@ export function SendToExpert({
               <Label htmlFor="send-expert-who">Who reviews it</Label>
               <Select value={pick || null} onValueChange={(v) => setPick(typeof v === "string" ? v : "")}>
                 <SelectTrigger id="send-expert-who" className="w-full">
-                  <SelectValue placeholder="Pick an area or a person">{person ? person.name : null}</SelectValue>
+                  <SelectValue placeholder="Choose an area or a person">{person ? person.name : null}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {targets.areas.length > 0 && (
@@ -273,7 +284,7 @@ export function SendToExpert({
                 </SelectContent>
               </Select>
             </div>
-            {person && !whole && (
+            {person && !whole && !section && (
               <div className="grid gap-1.5">
                 <span className="text-table font-semibold">What {who} does</span>
                 <RadioGroup value={ask} onValueChange={(v) => setAsk(v === "confirm_only" ? "confirm_only" : "answer_and_confirm")} className="gap-2">
@@ -296,11 +307,11 @@ export function SendToExpert({
             )}
             {held && <FormError>{title} is already on {person!.name}&rsquo;s link. Close that review first to send it again.</FormError>}
             {nothing && <FormError>Nothing there is open to send: every gate is decided.</FormError>}
-            {count && !held && !whole && ask === "answer_and_confirm" && count.elsewhere.length > 0 && (
+            {count && !held && !whole && !section && ask === "answer_and_confirm" && count.elsewhere.length > 0 && (
               <div className="grid gap-2 rounded-md border border-border p-3">
                 <p className="text-table text-pretty">
                   <b className="font-semibold">
-                    {plural(count.elsewhere.length, "row")} here {count.elsewhere.length === 1 ? "belongs" : "belong"} to {labels(owners)}
+                    {plural(count.elsewhere.length, "gate")} here {count.elsewhere.length === 1 ? "is" : "are"} {labels(owners)}&rsquo;s to confirm
                   </b>
                   <span className="text-muted-foreground"> · {labels(count.elsewhere.map((r) => r.label))}</span>
                 </p>
@@ -315,16 +326,17 @@ export function SendToExpert({
                   </Label>
                 </RadioGroup>
                 <p className="text-meta text-pretty text-muted-foreground">
-                  {others === "add" ? `${labels(owners)} keep${owners.length === 1 ? "s" : ""} them and still get${owners.length === 1 ? "s" : ""} asked; ${who} is asked as well.` : `${who} becomes their owner. What ${labels(owners)} already has stays on their link.`}
+                  {others === "add" ? `${labels(owners)} keep${owners.length === 1 ? "s" : ""} them and still get${owners.length === 1 ? "s" : ""} asked; ${who} is asked as well.` : `${who} confirms them instead. What ${labels(owners)} already has stays on their link.`}
                 </p>
               </div>
             )}
+            {target && person && !held && !nothing && <ExpertDue value={due || usualDue} onChange={setDue} />}
             {error && <FormError>{error}</FormError>}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 Cancel
               </Button>
-              <SubmitButton missing={!target ? "Pick what to send." : !person ? "Pick who reviews it." : held || nothing ? "Nothing to send." : null} pending={pending} keys={null}>
+              <SubmitButton missing={!target ? "Choose what to send." : !person ? "Choose who reviews it." : held || nothing ? "Nothing to send." : null} pending={pending} keys={null}>
                 {person ? `Make ${who}'s link` : "Make the link"}
               </SubmitButton>
             </DialogFooter>

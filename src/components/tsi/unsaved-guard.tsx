@@ -98,7 +98,7 @@ export function LeaveConfirmHost() {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{message}</AlertDialogTitle>
-          <AlertDialogDescription>What you changed isn&rsquo;t saved yet.</AlertDialogDescription>
+          <AlertDialogDescription>What you changed is not saved yet.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Keep editing</AlertDialogCancel>

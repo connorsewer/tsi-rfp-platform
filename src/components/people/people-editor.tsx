@@ -23,7 +23,7 @@ import { AddDocument } from "@/components/library/add-document";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { ErasePerson, type EraseAct } from "@/components/people/erase-person";
 import { Tip } from "@/components/tsi/tip";
-import { ExpertLinkControl, type ExpertLinkState } from "@/components/people/expert-link-control";
+import { ExpertLinkLine, type ExpertLinkState } from "@/components/people/expert-link-control";
 
 /**
  * Settings › People, editable in place: who owns and backs up each subject area, the areas
@@ -269,7 +269,8 @@ export function AddAreaButton({ domains, lines, people, act, domain: fixed, unco
   };
   return (
     <>
-      <Button type="button" size={fixed ? "xs" : "sm"} variant="ghost" className={cn(fixed && "text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100")} onClick={show}>
+      {/* P-23: a quiet act with an icon is the bordered button (Insights' Download); the per-group "Add area" stays a hover helper. */}
+      <Button type="button" size={fixed ? "xs" : "sm"} variant={fixed ? "ghost" : "outline"} className={cn(fixed && "text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100")} onClick={show}>
         <Plus aria-hidden />
         {text ?? (fixed ? "Add area" : "Add subject area")}
         {fixed && <span className="sr-only"> under {label(fixed)}</span>}
@@ -342,8 +343,8 @@ export function PersonDialog({
   addFile?: (fd: FormData) => Promise<{ ok: boolean; message: string; id?: string; admin?: true }>;
   /** Erase someone who asked to be forgotten. Super admins only. */
   erase?: EraseAct;
-  /** D-273: their one expert link across RFPs, and the acts on it. */
-  expertLink?: { link: ExpertLinkState; make: Parameters<typeof ExpertLinkControl>[0]["make"]; stop: Parameters<typeof ExpertLinkControl>[0]["stop"] };
+  /** D-273: their one expert link across RFPs; its acts are on the Expert links card (D-341). */
+  expertLink?: ExpertLinkState;
   trigger: "add" | "name";
 }) {
   const router = useRouter();
@@ -362,7 +363,7 @@ export function PersonDialog({
   return (
     <>
       {trigger === "add" ? (
-        <Button type="button" size="sm" variant="ghost" onClick={show}>
+        <Button type="button" size="sm" variant="outline" onClick={show}>
           <Plus aria-hidden />
           Add person
         </Button>
@@ -422,11 +423,11 @@ export function PersonDialog({
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-meta text-muted-foreground">None on file. Key personnel packs can only propose people with one.</p>
+                  <p className="text-meta text-muted-foreground">None saved. Key personnel packs can only propose people with one.</p>
                 )}
               </div>
             )}
-            {p.person_id && expertLink && !p.left && <ExpertLinkControl personId={p.person_id} name={p.name} {...expertLink} />}
+            {p.person_id && expertLink && !p.left && <ExpertLinkLine link={expertLink} />}
             {p.person_id && erase && !erased && (
               <p className="text-table">
                 <button type="button" onClick={() => setConfirmErase(true)} className="rounded-xs text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:focus-ring">

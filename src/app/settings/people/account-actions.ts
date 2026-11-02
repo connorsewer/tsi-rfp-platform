@@ -59,7 +59,7 @@ function done<T extends { ok: boolean; message: string }>(r: T): AccountActionRe
 export async function inviteAction(fd: FormData): Promise<AccountActionResult> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;
-  if (!ACCOUNT_ROLE.includes(role(fd))) return { ok: false, message: "Pick a role." };
+  if (!ACCOUNT_ROLE.includes(role(fd))) return { ok: false, message: "Choose a role." };
   const refused = await guardOperator({ person_id: field(fd, "person_id") || null, email: field(fd, "email") || null });
   if (refused) return refused;
   const db = getDb();
@@ -67,7 +67,7 @@ export async function inviteAction(fd: FormData): Promise<AccountActionResult> {
   if (!person_id) {
     // Someone new: they go on the roster with the email they'll sign in with.
     const email = field(fd, "email");
-    if (!email) return { ok: false, message: "Add the email they'll sign in with." };
+    if (!email) return { ok: false, message: "Add the email they will sign in with." };
     const known = db.select({ id: people.person_id }).from(people).where(sql`lower(${people.email}) = ${email.toLowerCase()}`).get();
     if (known) person_id = known.id;
     else {

@@ -212,6 +212,15 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
    */
   next_action_set: json<{ text: string; by: string; at: string; was: { next_action: string | null; next_action_due_at: string | null } }>(),
   blocker: text(),
+  /**
+   * D-298. Whether the response carries a compliance matrix, a person's choice at Triage. Off on
+   * every RFP until someone turns it on: most buyers don't ask for one.
+   */
+  matrix_on: integer({ mode: "boolean" }).notNull().default(false),
+  /** D-298. The heading the matrix prints after. Null: at the end of the response. */
+  matrix_after_requirement_id: text(),
+  matrix_by: text(),
+  matrix_at: text(),
   created_at: now().notNull(),
   updated_at: now().notNull(),
 });
@@ -536,9 +545,72 @@ export const requirements = sqliteTable(
      * question and waits for a person to confirm its kind. Null when the reads agree.
      */
     second_read_kind: text({ enum: ["question", "instruction", "boilerplate", "heading", "furniture"] }),
+    /**
+     * D-298. Whether the row prints in the compliance matrix, as a person ticked it. Null: the default
+     * (`lib/export/matrix.ts`), which prints mandatory and required questions and instructions.
+     */
+    matrix_print: integer({ mode: "boolean" }),
+    /**
+     * D-342. Whether a question's words and label print in the Word response above its answer, as a
+     * writer set it. Null: included (the usual). False: only the answer prints, in its place.
+     */
+    question_print: integer({ mode: "boolean" }),
+    /** D-298. What the matrix's Comply column says, as a person set it. Null: not set. */
+    matrix_comply: text({ enum: E.MATRIX_COMPLY }),
+    /**
+     * D-333. On a Checkbox question, the options whose boxes TSI marks, by the option's words as read
+     * from the question (`lib/write/checkbox-options.ts`). Null: no box marked.
+     */
+    options_chosen: json<string[]>(),
     created_at: now().notNull(),
   },
   (t) => [index("requirements_rfp_idx").on(t.rfp_id, t.ordinal)],
+);
+
+/**
+ * D-298. A person's word that a question (or a heading such as "Exhibit D") answers a row of the
+ * compliance matrix. Never deleted: unlinking stamps `removed_*`, so the matrix's history stays.
+ */
+export const requirement_links = sqliteTable(
+  "requirement_links",
+  {
+    link_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    requirement_id: text().notNull().references(() => requirements.requirement_id),
+    answered_by_requirement_id: text().notNull().references(() => requirements.requirement_id),
+    confirmed_by: text().notNull(),
+    confirmed_at: now().notNull(),
+    removed_by: text(),
+    removed_at: text(),
+  },
+  (t) => [index("requirement_links_rfp_idx").on(t.rfp_id, t.requirement_id)],
+);
+
+/**
+ * D-298. What a compliance matrix row says where no question answers it: content the buyer reads,
+ * drafted from the library with citations and approved by a person like an answer. Its own table so
+ * nothing that reads answers (Word, the buyer's spreadsheet, Submit's checks, the library) takes a
+ * note for one. One row per version; a new version is a new row.
+ */
+export const matrix_notes = sqliteTable(
+  "matrix_notes",
+  {
+    note_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    requirement_id: text().notNull().references(() => requirements.requirement_id),
+    version: integer().notNull().default(1),
+    note_text: text().notNull(),
+    status: text({ enum: ["drafted", "approved"] }).notNull().default("drafted"),
+    source_content_item_ids: json<string[]>().notNull().default([]),
+    claims: json<Array<{ claim_text: string; source_ids: string[]; support_class: string }>>().notNull().default([]),
+    ai_run_id: text(),
+    edited_by: text(),
+    edited_at: text(),
+    approved_by: text(),
+    approved_at: text(),
+    created_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("matrix_notes_req_version_idx").on(t.requirement_id, t.version), index("matrix_notes_rfp_idx").on(t.rfp_id)],
 );
 
 /**
@@ -1115,6 +1187,86 @@ export const sme_questions = sqliteTable(
     verdict_at: text(),
   },
   (t) => [index("sme_questions_rfp_idx").on(t.rfp_id)],
+);
+
+/**
+ * D-337. A file an expert sent, on their link or by email to a writer, and Signet's reading of it
+ * against that expert's open questions on one RFP. The reading is Signet's, never the expert's words:
+ * nothing here records an answer (only sending does, through `recordAnswer`). The file is kept under
+ * a generated name in the RFP's uploads folder, so backups and an RFP's delete take it with the rest.
+ */
+export const expert_file_reads = sqliteTable(
+  "expert_file_reads",
+  {
+    expert_file_read_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    sme_person_id: text().references(() => people.person_id),
+    /** As the sender named it, shown back to people only. Never a path. */
+    file_name: text().notNull(),
+    /** Relative to the app root, under a generated name. */
+    file_path: text().notNull(),
+    checksum: text().notNull(),
+    mime_type: text(),
+    uploaded_via: text({ enum: E.EXPERT_FILE_VIA }).notNull(),
+    /** The expert's person_id on a link; the writer's first.last. */
+    uploaded_by: text().notNull(),
+    uploaded_at: now().notNull(),
+    status: text({ enum: E.EXPERT_FILE_READ_STATUS }).notNull().default("reading"),
+    failure: text({ enum: E.EXPERT_FILE_FAILURE }),
+    /** One per question read against, in the order asked. Quotes are the file's own words, checked against its text. */
+    // D-337b1: `typed` is what the person typed with the send, kept as typed so a page never re-parses the recorded reply.
+    results: json<Array<{ sme_question_id: string; answered: boolean; answer: string | null; quotes: Array<{ text: string; page: number | null; file_name?: string }>; typed?: string }>>(),
+    ai_run_id: text(),
+    /** When the expert sent it as their reply, or a writer recorded it. */
+    sent_at: text(),
+  },
+  (t) => [index("expert_file_reads_rfp_idx").on(t.rfp_id, t.uploaded_at)],
+);
+
+/**
+ * D-338. Short statements an expert checks with Yes, No or Change, made from the draft answer of an
+ * expert question (AI-TASK-043) or written by a writer. `source` is the draft's own words the
+ * statement came from; never shown to the expert. Removed statements stay, with `removed_at`.
+ */
+export const expert_statements = sqliteTable(
+  "expert_statements",
+  {
+    statement_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    sme_question_id: text().notNull().references(() => sme_questions.sme_question_id),
+    position: integer().notNull(),
+    text: text().notNull(),
+    source: text(),
+    /** first.last of the writer who set it; `ai_run_id` when Signet made it. */
+    set_by: text().notNull(),
+    ai_run_id: text(),
+    /** True once a writer changed Signet's words. */
+    edited: integer({ mode: "boolean" }).notNull().default(false),
+    created_at: now().notNull(),
+    removed_at: text(),
+  },
+  (t) => [index("expert_statements_question_idx").on(t.sme_question_id, t.position)],
+);
+
+/**
+ * D-338. Append-only: one row per answer to a statement, by the person who gave it. Today that is the
+ * expert the question is to; the shape allows answers from more people later (who prepared, who signed).
+ */
+export const expert_statement_answers = sqliteTable(
+  "expert_statement_answers",
+  {
+    answer_id: uuid().primaryKey(),
+    statement_id: text()
+      .notNull()
+      .references(() => expert_statements.statement_id, { onDelete: "cascade" }),
+    answer: text({ enum: E.EXPERT_STATEMENT_ANSWER }).notNull(),
+    /** What is right, on a Change. */
+    correction: text(),
+    person_id: text().notNull().references(() => people.person_id),
+    review_id: text(),
+    answered_at: now().notNull(),
+  },
+  (t) => [index("expert_statement_answers_statement_idx").on(t.statement_id)],
 );
 
 /**

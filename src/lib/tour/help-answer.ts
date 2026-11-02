@@ -22,7 +22,7 @@ export async function answerHow(gateway: Pick<AiGateway, "generate">, question: 
     },
     { rfp_id: null, correlation_id },
   );
-  if (run.output.status !== "ok" || !run.output.result) return { answer: "The app's help doesn't cover that yet. Press ? for the keys on this page, or ask your team lead.", topic: null };
+  if (run.output.status !== "ok" || !run.output.result) return { answer: "The app's help does not cover that yet. Press ? for the keys on this page, or ask your team lead.", topic: null };
   const topic = HELP_TOPICS.find((t) => t.id === run.output.result!.topic_id) ?? null;
   return { answer: run.output.result.answer.trim(), topic: topic && { id: topic.id, q: topic.q, href: topic.href } };
 }

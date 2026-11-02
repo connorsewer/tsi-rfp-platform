@@ -21,11 +21,11 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/e
   try {
     const result = await fillQuestionnaire(getDb(), rfp_id, package_item_id, gate.me.actorId, { reuse: true });
     const file = path.resolve(result.path);
-    if (!file.startsWith(exportDir(rfp_id) + path.sep)) return new Response("That file isn't one of this RFP's exports.", { status: 404 });
+    if (!file.startsWith(exportDir(rfp_id) + path.sep)) return new Response("That file is not one of this RFP's exports.", { status: 404 });
     return fileResponse(fs.readFileSync(file), path.basename(file), XLSX_TYPE);
   } catch (err) {
     const missing = (err as NodeJS.ErrnoException).code === "ENOENT";
-    return new Response(missing ? "The buyer's workbook isn't stored on this site any more, so it can't be filled. Add it again on Triage › Files and checks." : (err as Error).message, {
+    return new Response(missing ? "The buyer's workbook is not stored on this site any more, so it cannot be filled. Add it again on Triage › Files and checks." : (err as Error).message, {
       status: 404,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });

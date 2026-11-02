@@ -76,7 +76,8 @@ function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; w
         <span className="text-meta text-pretty text-muted-foreground">{what}</span>
         {line}
       </span>
-      <span className="flex shrink-0 flex-wrap items-center gap-2">{children}</span>
+      {/* On a narrow pane the acts take their own line and wrap there, so a long label never pushes the last one off the page. */}
+      <span className="flex max-w-full min-w-0 flex-wrap items-center gap-2">{children}</span>
     </li>
   );
 }
@@ -119,10 +120,11 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
     <>
       <RailBlock id="preflight-h" label={closed ? "When it closed" : "Before you export"}>
         {questions === 0 ? (
-          <p className="text-title-sm font-semibold text-muted-foreground">No questions extracted yet</p>
+          <p className="text-table font-semibold text-muted-foreground">No questions extracted yet</p>
         ) : (
           <>
-            <p className="text-title-sm font-semibold tabular-nums">
+            {/* X-12 (PR 6): a side card's first line is a value at 600, not the page's lead. */}
+            <p className="text-table font-semibold tabular-nums">
               {approvedCount.toLocaleString()} of {countLocale(questions, "question")} approved
               {!closed && emptySlots > 0 ? ` · ${countLocale(emptySlots, "empty cell")}` : ""}
             </p>
@@ -131,7 +133,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             {!closed && places.toConfirm > 0 && (
               <p className="text-table text-pretty text-muted-foreground">
                 {countLocale(places.toConfirm, "answer")} {places.toConfirm === 1 ? "goes" : "go"} somewhere other than Word on a suggestion nobody has confirmed.{" "}
-                <TextLink href={`/rfps/${rfp_id}/requirements`}>Confirm on Requirements</TextLink>
+                <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Confirm on Requirements</TextLink>
               </p>
             )}
             {/* X-14: the primary is the buyer's file, in its row. While answers are open the route to approve is a link. */}
@@ -139,7 +141,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           </>
         )}
       </RailBlock>
-      <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Every export is a new file on Activity. The app never sends these files; a person does.</p>
+      <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Every export is a new file on Activity. Signet never sends these files. A person does.</p>
     </>
   );
 
@@ -155,7 +157,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             : []
         }
       />
-      <StageColumns rail={rail} railLabel="Pre-flight and the export">
+      <StageColumns rail={rail} railLabel="Checks before export, and the export">
         <div className="flex flex-col gap-card-gap">
           <Section n={1} id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
             <ul className="flex flex-col">
@@ -172,7 +174,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
               >
                 {word && (
                   <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "default", size: "sm" })}>
-                    Download .docx
+                    Download the Word document
                   </a>
                 )}
               </FileRow>
@@ -186,7 +188,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                       proposalLeft.length > 0 ? (
                         <p className="text-meta text-pretty">
                           {countLocale(proposalLeft.length, "field")} {proposalLeft.length === 1 ? "is still a [bracket]" : "are still [brackets]"} in the file.{" "}
-                          <TextLink href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
+                          <TextLink inline href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
                         </p>
                       ) : (
                         <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
@@ -228,13 +230,13 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
               )}
               {/* D-250: exhibits the buyer collects as uploads go to them apart, so they aren't Word appendices. */}
               {places.uploads.length > 0 && (
-                <FileRow name="Files we upload" what={`${places.uploads.map((u) => u.name).join(", ")}.`} tip={`Upload ${places.uploads.length === 1 ? "this" : "these"} to the buyer separately; ${places.uploads.length === 1 ? "it isn't" : "they aren't"} in the Word appendices.`} />
+                <FileRow name="Files we upload" what={`${places.uploads.map((u) => u.name).join(", ")}.`} tip={`Upload ${places.uploads.length === 1 ? "this" : "these"} to the buyer separately; ${places.uploads.length === 1 ? "it is not" : "they are not"} in the Word appendices.`} />
               )}
               {places.portal.length > 0 && (
                 <FileRow name="Portal answers" what={`${countLocale(places.portal.length, "answer")} as plain text to copy into the buyer’s portal.`} tip="Each answer with its length against any limit.">
                   {word && (
                     <a id="export-portal" href={`/rfps/${rfp_id}/export/portal`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      Download .docx
+                      Download the portal answers
                     </a>
                   )}
                 </FileRow>
@@ -291,7 +293,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             </ul>
             {questionnaires.length === 0 && !closed && (
               <Quiet>
-                No questionnaire in the package. If the buyer sent a response workbook, add it on <TextLink href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>.
+                No questionnaire in the package. If the buyer sent a response workbook, add it on <TextLink inline href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>.
               </Quiet>
             )}
           </Section>
@@ -303,7 +305,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                 {word && (
                   <>
                     <a id="export-working" href={`/rfps/${rfp_id}/export/word`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      Download .docx
+                      Download the working copy
                     </a>
                     {!closed && <UploadCopy size="sm" label="Upload edited copy" upload={uploadEditedCopy.bind(null, rfp_id)} />}
                   </>

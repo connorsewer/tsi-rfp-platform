@@ -15,9 +15,9 @@ export async function GET(_request: Request, ctx: RouteContext<"/r/[token]/docum
   const { token, expert_document_id } = await ctx.params;
   const db = getDb();
   const link = expertLinkByToken(db, token);
-  if (!link || link.status === "revoked" || pageLapsed(link)) return text("This link doesn't open files any more.", 404);
+  if (!link || link.status === "revoked" || pageLapsed(link)) return text("This link does not open files any more.", 404);
   const doc = db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, expert_document_id)).get();
-  if (!doc || !linkCovers(link, doc) || !doc.package_item_id) return text("That file isn't on this link.", 404);
+  if (!doc || !linkCovers(link, doc) || !doc.package_item_id) return text("That file is not on this link.", 404);
   const pdf = storedPdf(db, doc.rfp_id, doc.package_item_id);
   if (!pdf) return text("This file opens only as a PDF here. Ask the person who sent it for a copy.", 404);
   const ascii = pdf.name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");

@@ -16,7 +16,7 @@ import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
  * D-176. A routed intake item, for the person it went to: everything the team knows about it,
  * the files, and one question. No account; the link is the credential and closes once answered.
  */
-export function IntakeRouteView({ db, token, request, state }: { db: Db; token: string; request: ReviewRequestRow; state: "open" | "completed" | "revoked" | "expired" }) {
+export function IntakeRouteView({ db, token, request, state, locked = false }: { db: Db; token: string; request: ReviewRequestRow; state: "open" | "completed" | "revoked" | "expired"; locked?: boolean }) {
   const requester = actorName(request.requested_by);
   const from = firstName(requester);
   if (state === "revoked") {
@@ -73,7 +73,7 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
         {!done && isPast(request.due_at) && <p className="text-body text-attention">This was due {weekdayMonthDay(request.due_at!)}. You can still answer.</p>}
         {!done && (
           <p className="text-meta text-pretty text-tertiary">
-            Read what we know, then say whether TSI should pursue it. No account is needed. Only the TSI team sees your answer, nothing here reaches the buyer, and the link closes once you&rsquo;ve answered.
+            Read what we know, then say whether TSI should pursue it. No account is needed. Only the TSI team sees your answer, nothing here reaches the buyer, and the link closes once you have answered.
           </p>
         )}
       </header>
@@ -134,7 +134,7 @@ export function IntakeRouteView({ db, token, request, state }: { db: Db; token: 
         </Card>
       )}
 
-      {!done && <RouteAnswerForm firstName={firstName(person)} record={recordRouteAnswerAction.bind(null, token)} />}
+      {!done && !locked && <RouteAnswerForm firstName={firstName(person)} record={recordRouteAnswerAction.bind(null, token)} />}
     </Frame>
   );
 }

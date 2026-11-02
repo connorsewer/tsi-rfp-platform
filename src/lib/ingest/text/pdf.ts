@@ -20,7 +20,8 @@ const PDF_MEMORY_LIMIT_MB = 512;
 const PDF_TIME_LIMIT_MS = 3 * 60 * 1000;
 
 export interface PdfExtractionResult {
-  chunks: ExtractedChunk[];
+  /** `glyphs`: D-311, the key of each U+FFFD in the page's text, in order, when its glyphs could be matched (`pdf-lost-glyphs.mjs`). */
+  chunks: Array<ExtractedChunk & { glyphs?: string[] }>;
   page_count: number;
   capped: boolean;
 }
@@ -36,7 +37,7 @@ const mb = (bytes: number) => Math.round(bytes / (1024 * 1024));
  * decompression bomb is refused in words instead of exhausting the server.
  */
 export async function extractPdfText(filePath: string, opts: PdfWorkerLimits = {}): Promise<PdfExtractionResult> {
-  const m = await runPdfWorker<{ chunks: ExtractedChunk[]; page_count: number; capped: boolean }>(WORKER, filePath, opts);
+  const m = await runPdfWorker<PdfExtractionResult>(WORKER, filePath, opts);
   return { chunks: m.chunks, page_count: m.page_count, capped: m.capped };
 }
 
@@ -75,12 +76,12 @@ export async function runPdfWorker<T>(worker: string, filePath: string, opts: Pd
       fn();
     };
     const refuse = (message: string) => finish(() => void thread.terminate().finally(() => reject(new Error(message))));
-    const tooBig = "This PDF unpacks to more than the app can read safely, so it wasn't read. It may be damaged. Save it again as a new PDF (Print to PDF works) and add that copy.";
+    const tooBig = "This PDF unpacks to more than the app can read safely, so it was not read. It may be damaged. Save it again as a new PDF (Print to PDF works) and add that copy.";
 
     const watch = setInterval(() => {
       if (process.memoryUsage.rss() - baseline > limitMb * 1024 * 1024) refuse(tooBig);
     }, 20);
-    const timer = setTimeout(() => refuse(`This PDF took more than ${Math.round(timeoutMs / 60_000) || 1} minutes to read, so it wasn't read. Split it and add the parts.`), timeoutMs);
+    const timer = setTimeout(() => refuse(`This PDF took more than ${Math.round(timeoutMs / 60_000) || 1} minutes to read, so it was not read. Split it and add the parts.`), timeoutMs);
 
     thread.on("message", (m: ({ ok: true } & T) | { ok: false; message: string }) =>
       finish(() => {

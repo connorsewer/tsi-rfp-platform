@@ -211,7 +211,7 @@ export function applyPortalWatch(db: Db, plan: WatchPlan, actor: { id: string; t
 export function watchSummary(sources: SourceRead[], added: number): string {
   const read = sources.reduce((n, s) => n + s.read, 0);
   const failed = sources.filter((s) => s.error).map((s) => s.name);
-  return `${added === 0 ? "Nothing new" : `${added} added`} to Intake from ${read.toLocaleString()} notices read${failed.length ? `. ${failed.join(" and ")} couldn't be read` : ""}.`;
+  return `${added === 0 ? "Nothing new" : `${added} added`} to Intake from ${read.toLocaleString()} notices read${failed.length ? `. ${failed.join(" and ")} could not be read` : ""}.`;
 }
 
 let ticking = false;

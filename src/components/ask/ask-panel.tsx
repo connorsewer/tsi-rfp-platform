@@ -613,7 +613,7 @@ export function AskPanel({
             </div>
           </div>
           <Landing turns={ask.turns} running={running} />
-          {ask.conversation?.marked_at && <p className="shrink-0 border-b border-border px-4 py-1.5 text-meta text-tertiary">Read the buyer&rsquo;s files · won&rsquo;t offer notes for everyone</p>}
+          {ask.conversation?.marked_at && <p className="shrink-0 border-b border-border px-4 py-1.5 text-meta text-tertiary">Read the buyer&rsquo;s files · will not offer notes for everyone</p>}
 
           <MessageScrollerProvider autoScroll defaultScrollPosition="last-anchor">
             <MessageScroller className="flex-1">
@@ -763,7 +763,7 @@ function DropHere() {
   );
 }
 
-const ICON_BUTTON = "inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring";
+const ICON_BUTTON = "inline-grid size-7 pointer-coarse:size-11 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring";
 
 /**
  * A turn's place in the conversation, and the anchor MessageScroller pins its question to. A turn
@@ -886,8 +886,8 @@ function Empty({
   const asks = pageMoves?.length
     ? pageMoves
     : rfpName
-    ? ["Where does this RFP stand?", "Which questions still need an answer?", "What's due this week?"]
-    : ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
+    ? ["Where does this RFP stand?", "Which questions still need an answer?", "What is due this week?"]
+    : ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What is waiting on my review?"];
   // D3: where the page has a next act Ask can take for the person, it comes first and the questions keep two places.
   const moves = act ? [act, ...asks.filter((m) => m !== act).slice(0, 2)] : asks;
   return (
@@ -916,7 +916,7 @@ function Empty({
       {firstTime && (
         <p className="text-meta text-tertiary">
           {acts
-            ? "Signet reads the app as you and answers with its sources. It changes something only when you ask, and a change it can't undo waits on a card for you to press."
+            ? "Signet reads the app as you and answers with its sources. It changes something only when you ask, and a change it cannot undo waits on a card for you to press."
             : "Signet reads the app as you, answers with its sources, and changes nothing."}
         </p>
       )}

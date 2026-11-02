@@ -15,8 +15,8 @@ export default function NotFound() {
         variant="panel"
         icon={SearchX}
         as="h1"
-        title={<>There&rsquo;s nothing at this address</>}
-        body="It may have been removed, or the link was copied short."
+        title={<>There is nothing at this address</>}
+        body="It may have been removed, or part of the link may be missing."
         action={<BackToSection />}
       />
     </PageFrame>

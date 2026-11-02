@@ -33,7 +33,7 @@ export function ProposeFact({ rfpId, gateId, actorName, propose }: { rfpId: stri
     setSaid("");
     setOpen(false);
   });
-  const missing = !statement.trim() ? "Say what's true first." : !holder ? "Pick what holds it." : null;
+  const missing = !statement.trim() ? "Say what is true first." : !holder ? "Choose what holds it." : null;
 
   if (!open)
     return (
@@ -55,7 +55,7 @@ export function ProposeFact({ rfpId, gateId, actorName, propose }: { rfpId: stri
       <h3 className="text-table font-semibold">Propose a fact</h3>
       <input type="hidden" name="gate_id" value={gateId} />
       <input type="hidden" name="holder" value={holder} />
-      <FormField label="What's true">
+      <FormField label="What is true">
         <Input name="statement" value={statement} onChange={(e) => setStatement(e.target.value)} autoComplete="off" placeholder="The Genesis platform is FedRAMP Moderate authorized." autoFocus />
       </FormField>
       <div className="flex flex-col gap-1.5" role="group" aria-labelledby={`${id}-holds`}>

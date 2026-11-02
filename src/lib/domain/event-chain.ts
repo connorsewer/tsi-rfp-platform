@@ -131,7 +131,7 @@ export function verifyChain(db: Db): ChainCheck {
   // No declared change outlives its own synchronous write, so a flag still set here was left behind
   // (a process killed mid-change), and while it stands the triggers refuse nothing.
   const flag = client.prepare(`select reason from declared_change limit 1`).get() as { reason: string } | undefined;
-  if (flag) return { ok: false, checked: 0, head: null, broken: { sequence: 0, problem: `The declared-change flag (${flag.reason}) was left set, so the record isn't guarded against edits.` } };
+  if (flag) return { ok: false, checked: 0, head: null, broken: { sequence: 0, problem: `The declared-change flag (${flag.reason}) was left set, so the record is not guarded against edits.` } };
   // What D-145 deletes took out, by sequence: their hashes stand in for the rows.
   const removed = new Map<number, string>();
   const lists = (client.prepare(`select metadata from workflow_events where event_type = 'rfp.deleted'`).all() as Array<{ metadata: string }>).map(
@@ -170,9 +170,9 @@ export function verifyChain(db: Db): ChainCheck {
       }
       if (!r.hash) return fail(r.sequence, "This event has no hash.");
       if (listed && r.prev_hash === beforeGap) prev = beforeGap;
-      if (r.prev_hash !== prev) return fail(r.sequence, "This event doesn't follow the one before it: an event was inserted or removed here.");
+      if (r.prev_hash !== prev) return fail(r.sequence, "This event does not follow the one before it: an event was inserted or removed here.");
       if (eventHash(prev, r) !== r.hash && !((rewritten.get(`${r.sequence}:${r.hash}`) ?? 0) > r.sequence))
-        return fail(r.sequence, "This event's fields don't match its hash: it was changed after it was written.");
+        return fail(r.sequence, "This event's fields do not match its hash: it was changed after it was written.");
       prev = r.hash;
       prevSeq = r.sequence;
       checked++;

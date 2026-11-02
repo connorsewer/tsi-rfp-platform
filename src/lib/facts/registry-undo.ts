@@ -61,7 +61,7 @@ const reverseFactDetails: Reverser = (db, e, by) => {
   const m = meta(e) as { before?: FactSide; after?: FactSide; changed?: unknown };
   const row = e.related_object_id ? db.select().from(facts_registry).where(eq(facts_registry.fact_id, e.related_object_id)).get() : undefined;
   if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
-  if (!m.before || !m.after) return { ok: false, why: `${label(e)} can't be checked against what was changed, so it stays.` };
+  if (!m.before || !m.after) return { ok: false, why: `${label(e)} cannot be checked against what was changed, so it stays.` };
   const now: FactSide = { label: row.label, unit: row.unit ?? null, set_in_app: row.set_in_app ?? null };
   if (canonical(now) !== canonical(m.after)) return { ok: false, why: `${label(e)} has changed since, so it stays as it is now.` };
   db.update(facts_registry).set({ label: m.before.label, unit: m.before.unit, set_in_app: m.before.set_in_app }).where(eq(facts_registry.fact_id, row.fact_id)).run();

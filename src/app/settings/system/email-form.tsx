@@ -56,7 +56,7 @@ export function EmailForm({
                     confirm.ask({
                       title: "Turn on email to people?",
                       change: { from: "Off: links are shown to copy", to: "On: the app emails them" },
-                      body: "From now, the app emails the people on People the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is overdue. Links made before now aren't sent.",
+                      body: "From now, the app emails the people on People the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is late. Links made before now are not sent.",
                       confirm: "Turn on email",
                     }),
             )
@@ -87,7 +87,7 @@ export function EmailForm({
                   confirm.ask({
                     title: `Make ${nameOf(id)} the owner of email?`,
                     change: { from: nameOf(ownerId), to: nameOf(id) },
-                    body: `${nameOf(id)} can then turn email on or off and send a test. ${ownerId ? `${nameOf(ownerId)} no longer can, unless they're a super admin.` : ""}`.trim(),
+                    body: `${nameOf(id)} can then turn email on or off and send a test. ${ownerId ? `${nameOf(ownerId)} no longer can, unless they are a super admin.` : ""}`.trim(),
                     confirm: "Change owner",
                   }),
               )

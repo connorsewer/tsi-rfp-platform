@@ -78,7 +78,7 @@ export function uploadFacts(input: Pick<DocumentUploadInput, "file_name" | "titl
  */
 export function libraryFileProblem(file_name: string, size_bytes: number): string | null {
   const ext = extensionOf(safeFileName(file_name));
-  if (!(UPLOAD_TYPES as readonly string[]).includes(ext)) return `${ext || "Files without an extension"} can't go in the library. Add a PDF, Word, Excel, PowerPoint, image or text file.`;
+  if (!(UPLOAD_TYPES as readonly string[]).includes(ext)) return `${ext || "Files without an extension"} cannot go in the library. Add a PDF, Word, Excel, PowerPoint, image or text file.`;
   if (!size_bytes) return "That file is empty.";
   if (size_bytes > UPLOAD_MAX_BYTES) return `That file is ${Math.round(size_bytes / 1024 / 1024)} MB. The library takes files up to ${UPLOAD_MAX_MB} MB.`;
   return null;
@@ -102,7 +102,7 @@ export async function addLibraryDocument(db: Db, input: DocumentUploadInput, now
   let replaced: typeof content_items.$inferSelect | undefined;
   if (input.replaces) {
     replaced = db.select().from(content_items).where(eq(content_items.content_item_id, input.replaces)).get();
-    if (!replaced || replaced.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "The document it replaces isn't in the library any more." };
+    if (!replaced || replaced.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "The document it replaces is not in the library any more." };
   }
 
   const sha = createHash("sha256").update(input.buffer).digest("hex");

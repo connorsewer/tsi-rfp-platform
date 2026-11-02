@@ -4,6 +4,8 @@ import { Card } from "@/components/tsi/card";
 import Link from "next/link";
 import { ChevronDown, History, Hourglass, MessageCircleQuestion, Pencil, PenLine, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { setQuestionWords } from "@/components/extract/question-print";
+import { QUESTION_PRINT_ACTS } from "@/lib/extract/question-print-words";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
@@ -15,7 +17,7 @@ import { RichTextEditor, type EditorFigures } from "@/components/tsi/rich-text-e
 import { hasFigures } from "@/lib/exhibits/figures";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
@@ -27,7 +29,9 @@ import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
 import { useHeld, useUndo } from "@/components/shell/undo";
 import { focusWhenReady } from "@/components/shell/focus";
-import { citationAtoms, stripMarkers } from "./citations";
+import { citationAtoms, stripMarkers, type MarkTone } from "./citations";
+import { editorMarks } from "./answer-body";
+import { ExpertDue, useUsualDueDay } from "./expert-due";
 import { LinkBox } from "./link-box";
 import { useEmailOn } from "@/components/shell/email-provider";
 import { ReviewLinkForm } from "./review-link-form";
@@ -40,6 +44,12 @@ import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 import { AddToAskItem } from "@/components/ask/add-to-ask";
+import { TieAnExhibit } from "@/components/exhibits/answer-exhibits";
+import { PutAGraphic } from "@/components/exhibits/put-graphic";
+import type { QuestionOption } from "@/components/exhibits/requirement-find";
+import type { ExhibitView } from "@/lib/exhibits/read";
+import { RedraftConfirm } from "./redraft-confirm";
+import { NextUndrafted } from "./write-split";
 
 /** "1,240 characters of 1,000": over the limit it is an error, so it carries the icon (DESIGN.md Color). */
 function Count({ count, limit }: { count: number; limit: number | null }) {
@@ -156,20 +166,24 @@ export function EditableBody({
   characterLimit,
   sourceSet,
   figures,
+  flagged,
 }: {
   children: React.ReactNode;
   characterLimit: number | null;
   sourceSet?: ReadonlyArray<{ content_item_id: string; rank: number }> | null;
   /** D-233: the answer's graphics, blocks the editor moves but can't type into. */
   figures?: EditorFigures;
+  /** The checks' marks the body shows, kept on the words while they are edited. */
+  flagged?: ReadonlyArray<{ phrase: string; tone: MarkTone; detail?: string }>;
 }) {
   const { mode, text, setText, editorEscapeRef } = useActs();
   const atoms = useMemo(() => citationAtoms(sourceSet), [sourceSet]);
+  const marks = useMemo(() => editorMarks(flagged), [flagged]);
   if (mode !== "edit") return <>{children}</>;
   const count = stripMarkers(plainText(text)).length;
   return (
     <div data-answer-editor className="flex flex-col gap-1.5" onKeyDown={(e) => onEditorEscape(e, editorEscapeRef.current)}>
-      <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} figures={figures} contentClassName="min-h-80 font-reading text-reading" />
+      <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} figures={figures} marks={marks} contentClassName="min-h-80 font-reading text-reading" />
       <p className="text-meta tabular-nums text-tertiary">
         <Count count={count} limit={characterLimit} />. Citations move and delete as one piece{hasFigures(text) ? "; drag a graphic to move it" : ""}.
       </p>
@@ -270,6 +284,15 @@ export interface ActionBarProps {
   /** D-018: reviewers who can get a review link, and the bound action that makes one. */
   people?: Array<{ id: string; name: string; department: string | null }>;
   createLink?: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<{ ok: boolean; message: string; path?: string; expires_at?: string }>;
+  /** The answer's other acts, in More above the bar's own: each opens its own dialog, or downloads. */
+  extras?: {
+    redraft?: { cost: string | null; run: (rfp_id: string, requirement_id?: string) => Promise<{ ok: boolean; message: string }> };
+    tie?: { req: QuestionOption; others: ExhibitView[]; questions: QuestionOption[] };
+    graphic?: { text: string };
+    wordHref?: string;
+    /** D-342: whether the question's words are included above its answer in the Word response, and the act that changes it. */
+    questionWords?: { print: boolean; set: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }> };
+  };
 }
 
 /**
@@ -283,8 +306,10 @@ const WIDE = "@max-xl/acts:hidden";
 const NARROW = "hidden @max-xl/acts:inline-flex";
 
 export function ActionBar(props: ActionBarProps) {
-  const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref } = props;
+  const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref, extras } = props;
   const { mode, setMode, text, original, asking, ask, closeAsk, editorEscapeRef } = useActs();
+  // The dialog of the act picked from More, opened outside the menu so it stays when the menu closes.
+  const [extra, setExtra] = useState<"redraft" | "tie" | "graphic" | null>(null);
   const [reason, setReason] = useState("");
   // Save stays live; pressed with nothing changed, it says so until there's something to save.
   const [early, setEarly] = useState(false);
@@ -318,7 +343,7 @@ export function ActionBar(props: ActionBarProps) {
   const blocked = overrides.filter((f) => f.verdict === "blocked");
   const contradicted = overrides.filter((f) => f.verdict === "red");
   const mustEdit = canApprove && blocked.length > 0;
-  const blockedLine = `${blocked.map((f) => `“${f.claim_text.replace(/[.\s]+$/, "")}”`).join(", ")} can’t ship. Edit ${blocked.length === 1 ? "it" : "them"} out, then approve the new version.`;
+  const blockedLine = `${blocked.map((f) => `“${f.claim_text.replace(/[.\s]+$/, "")}”`).join(", ")} cannot go to the buyer. Edit ${blocked.length === 1 ? "it" : "them"} out, then approve the new version.`;
 
   const twice = usePressTwice();
   const runChecks = useCallback(() => {
@@ -343,7 +368,7 @@ export function ActionBar(props: ActionBarProps) {
       return;
     }
     if (mode === "approve" && !reason.trim()) {
-      act.setError("Say why this can ship as written. The reason is kept with the approval.");
+      act.setError("Say why this can go to the buyer as written. The reason is kept with the approval.");
       return;
     }
     // D-100: with a next answer to read, the approval is held for Undo and
@@ -395,7 +420,7 @@ export function ActionBar(props: ActionBarProps) {
 
   // Send back stays live; pressed with no reason, the field says what it needs (as Approve's reason does).
   const sendBack = useCallback(() => {
-    if (!reason.trim()) return act.setError("Say what's missing first; the drafter reads it.");
+    if (!reason.trim()) return act.setError("Say what is missing first; the drafter reads it.");
     act.run(props.sendBack, { response_item_id: responseItemId, reason });
   }, [reason, act, props.sendBack, responseItemId]);
 
@@ -474,7 +499,7 @@ export function ActionBar(props: ActionBarProps) {
       {discard.dialog}
       {mode === "sendback" && (
         <InlineForm
-          label="What's missing"
+          label="What is missing"
           hint="The drafter reads this reason. The answer goes back to drafting; nothing is deleted."
           value={reason}
           onChange={setReason}
@@ -498,7 +523,7 @@ export function ActionBar(props: ActionBarProps) {
               </li>
             ))}
           </ul>
-          <InlineForm bare label="Why this can ship as written" value={reason} onChange={setReason} error={act.error} />
+          <InlineForm bare label="Why this can go to the buyer as written" value={reason} onChange={setReason} error={act.error} />
         </div>
       )}
       {mode === "edit" && (act.error || (early && !dirty)) && (
@@ -525,7 +550,20 @@ export function ActionBar(props: ActionBarProps) {
                   More
                   <ChevronDown aria-hidden />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" side="top" className="min-w-48">
+                {/* The menu scrolls when it is taller than the room above the bar; each row is 44 px to a touch. */}
+                <DropdownMenuContent align="start" side="top" className="min-w-48 [&_[role=menuitem]]:pointer-coarse:min-h-11">
+                  {extras?.redraft && isLatest && <DropdownMenuItem onClick={() => setExtra("redraft")}>Redraft{extras.redraft.cost ? ` (${extras.redraft.cost})` : ""}</DropdownMenuItem>}
+                  {extras?.tie && <DropdownMenuItem onClick={() => setExtra("tie")}>Tie an exhibit</DropdownMenuItem>}
+                  {extras?.graphic && isLatest && <DropdownMenuItem onClick={() => setExtra("graphic")}>Put a graphic in</DropdownMenuItem>}
+                  {extras?.wordHref && (
+                    <DropdownMenuItem render={<a href={extras.wordHref} download />}>Word copy</DropdownMenuItem>
+                  )}
+                  {extras?.questionWords && (
+                    <DropdownMenuItem onClick={() => setQuestionWords(rfpId, props.requirementId, !extras.questionWords!.print, extras.questionWords!.set, router)}>
+                      {extras.questionWords.print ? QUESTION_PRINT_ACTS.off : QUESTION_PRINT_ACTS.on}
+                    </DropdownMenuItem>
+                  )}
+                  {extras && Object.keys(extras).length > 0 && <DropdownMenuSeparator />}
                   <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>
                   {narrow && !approved && isLatest && (
                     <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>
@@ -539,6 +577,8 @@ export function ActionBar(props: ActionBarProps) {
                 </DropdownMenuContent>
               </DropdownMenu>
             ))}
+            {/* On a narrow bar the link moves to the end of the answer, so the bar keeps one row. */}
+            <NextUndrafted className={WIDE} />
             <span className="flex-1" />
             {act.error && (
               <FormError className="max-w-sm">
@@ -554,7 +594,7 @@ export function ActionBar(props: ActionBarProps) {
               <p className="max-w-md text-table text-pretty text-muted-foreground @max-xl/acts:order-first @max-xl/acts:w-full @max-xl/acts:max-w-none">{DRAFTER_WORDS_LINE}</p>
             )}
             {isLatest && (
-              <Tip text={approved ? `Edit · E. Saving writes version ${nextVersion} and clears this approval.` : `Edit · E. Saving writes version ${nextVersion}.`}><Button
+              <Tip text={approved ? `Edit · E. Change the words yourself. Saving writes version ${nextVersion} and clears this approval.` : `Edit · E. Change the words yourself. Saving writes version ${nextVersion}.`}><Button
                 ref={editRef}
                 variant={canApprove && !mustEdit ? "outline" : "default"}
                 onClick={() => setMode("edit")}
@@ -626,6 +666,13 @@ export function ActionBar(props: ActionBarProps) {
           </>
         )}
       </div>
+      {extras?.redraft && (
+        <RedraftConfirm rfpId={rfpId} requirementId={props.requirementId} label={props.label ?? "this answer"} version={latestVersion} cost={extras.redraft.cost} run={extras.redraft.run} open={extra === "redraft"} onOpenChange={(open) => setExtra(open ? "redraft" : null)} />
+      )}
+      {extras?.tie && <TieAnExhibit rfpId={rfpId} req={extras.tie.req} others={extras.tie.others} questions={extras.tie.questions} open={extra === "tie"} onOpenChange={(open) => setExtra(open ? "tie" : null)} />}
+      {extras?.graphic && (
+        <PutAGraphic rfpId={rfpId} requirementId={props.requirementId} label={props.label ?? "this question"} text={extras.graphic.text} open={extra === "graphic"} onOpenChange={(open) => setExtra(open ? "graphic" : null)} />
+      )}
       <AskExpertSheet
         rfpId={rfpId}
         link={props.linkQuestion}
@@ -711,6 +758,9 @@ export function AskExpertSheet({
   const [drafted, setDrafted] = useState<NonNullable<ReviewActionResult["question"]> | null>(null);
   const [made, setMade] = useState<{ path: string; expires_at?: string; emailed_to?: string | null } | null>(null);
   const [shown, setShown] = useState<AskPrefill | null>(null);
+  // D-300: when the expert's answer is due, picked as the link is made.
+  const usualDue = useUsualDueDay();
+  const [due, setDue] = useState("");
   // One form at a time. A question for a subject area's owner, or a review of the whole answer by a person you pick.
   const [kind, setKind] = useState<"question" | "review">("question");
   if (prefill !== shown) {
@@ -729,6 +779,7 @@ export function AskExpertSheet({
       setRequirement("");
       setDrafted(null);
       setMade(null);
+      setDue("");
     }
   };
   const act = useAct();
@@ -737,7 +788,7 @@ export function AskExpertSheet({
   const qid = useId();
   const did = useId();
   const rid = useId();
-  const missing = requirements && !requirement ? "Choose the question first." : !question.trim() ? "Write the question first." : !domain ? "Pick a subject area first." : null;
+  const missing = requirements && !requirement ? "Choose the question first." : !question.trim() ? "Write the question first." : !domain ? "Choose a subject area first." : null;
   const who = drafted?.to ? (/\(([^)]+)\)/.exec(drafted.to)?.[1].trim().split(/\s+/)[0] ?? drafted.to.split(/\s+/)[0]) : null;
   return (
     <Sheet open={open} onOpenChange={(o) => !o && close()}>
@@ -773,18 +824,20 @@ export function AskExpertSheet({
         ) : drafted ? (
           <section aria-label="The drafted question" className="flex flex-col gap-4 px-5 py-4">
             <div className="flex flex-col gap-1.5">
-              <p className="text-meta text-muted-foreground">{drafted.to ? `For ${drafted.to}` : "Nobody is on file for this subject area yet"}</p>
+              <p className="text-meta text-muted-foreground">{drafted.to ? `For ${drafted.to}` : "Nobody is saved for this subject area yet"}</p>
               <p className="text-table font-semibold text-pretty">{drafted.subject}</p>
               <p className="text-table leading-5 whitespace-pre-wrap text-pretty">{drafted.body}</p>
             </div>
             {made && who ? (
               <LinkBox path={made.path} expiresAt={made.expires_at} who={who} emailedTo={made.emailed_to} desk />
             ) : drafted.to ? (
+              <>
+              <ExpertDue value={due || usualDue} onChange={setDue} />
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   pending={linking.pending}
                   onClick={() =>
-                    linking.run(link, { sme_question_id: drafted.id }, undefined, (r) => {
+                    linking.run(link, { sme_question_id: drafted.id, due: due || usualDue }, undefined, (r) => {
                       if (r.path) setMade({ path: r.path, expires_at: r.expires_at, emailed_to: r.emailed_to });
                       router.refresh();
                     })
@@ -796,6 +849,7 @@ export function AskExpertSheet({
                   Later
                 </Button>
               </div>
+              </>
             ) : (
               <p className="text-table text-muted-foreground">
                 Choose who to ask in{" "}
@@ -859,7 +913,7 @@ export function AskExpertSheet({
               ) : (
                 // A question goes to a subject area's owner; with none on file there is nobody to ask yet.
                 <p id={did} className="text-table text-pretty text-muted-foreground">
-                  No subject area has an owner yet, so there&rsquo;s nobody to route this to.{" "}
+                  No subject area has an owner yet, so there is nobody to route this to.{" "}
                   <TextLink inline href="/settings/people">
                     Add owners in People
                   </TextLink>
@@ -990,6 +1044,8 @@ export function DraftThisAnswer({
         onCancel={() => {
           setWriting(false);
           clearSeed();
+          // The editor leaves; focus goes back to the button that opened it, never to <body>.
+          focusWhenReady(() => document.querySelector<HTMLElement>(`[data-write-own="${CSS.escape(requirementId)}"]`));
         }}
       />
       {sheet}
@@ -1020,7 +1076,7 @@ export function DraftThisAnswer({
           }
           secondary={
             <Tip text="Write it yourself · W">
-              <Button variant="outline" onClick={() => setWriting(true)}>
+              <Button variant="outline" data-write-own={requirementId} onClick={() => setWriting(true)}>
                 <Pencil aria-hidden />
                 Write it yourself
               </Button>
@@ -1045,7 +1101,7 @@ export function DraftThisAnswer({
               Ask an expert
             </Button>
             <Tip text="Write it yourself · W">
-              <Button variant="outline" onClick={() => setWriting(true)}>
+              <Button variant="outline" data-write-own={requirementId} onClick={() => setWriting(true)}>
                 <Pencil aria-hidden />
                 Write it yourself
               </Button>
@@ -1082,7 +1138,7 @@ export function DraftThisAnswer({
         secondary={
           !pending && (
             <Tip text="Write it yourself · W">
-              <Button variant="outline" onClick={() => setWriting(true)}>
+              <Button variant="outline" data-write-own={requirementId} onClick={() => setWriting(true)}>
                 <Pencil aria-hidden />
                 Write it yourself
               </Button>

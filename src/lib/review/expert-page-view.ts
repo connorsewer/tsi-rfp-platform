@@ -1,7 +1,7 @@
 import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { sme_questions } from "@/lib/domain/schema";
-import { deskEntries, type DeskEntry, type DeskScope } from "./expert-desk";
+import { deskEntries, type DeskEntry, type DeskScope, type Preview } from "./expert-desk";
 import type { ExpertDocumentRow } from "./expert-document";
 import { deskDocuments } from "./expert-document-view";
 import { DONE_SHOWN_DAYS, pageRfps, type PageRow } from "./expert-page";
@@ -39,7 +39,7 @@ export interface RfpSection {
 export const waiting = (e: DeskEntry) => e.link.state === "open" && !e.link.superseded;
 
 /** One RFP's part of a person's link. `since` drops what was done before it (the link across RFPs keeps 30 days). */
-export function rfpSection(db: Db, scope: DeskScope, token: string, rfp: { name: string; due: string | null; zone: string | null }, opts: { now?: Date; since?: Date } = {}): RfpSection {
+export function rfpSection(db: Db, scope: DeskScope, token: string, rfp: { name: string; due: string | null; zone: string | null }, opts: { now?: Date; since?: Date; preview?: Preview } = {}): RfpSection {
   const docs = deskDocuments(db, scope);
   const inDocs = docs.length
     ? db
@@ -52,7 +52,7 @@ export function rfpSection(db: Db, scope: DeskScope, token: string, rfp: { name:
   const docOf = new Set(inDocs.map((q) => q.id));
   const since = opts.since?.toISOString();
   const recent = (at: string | null) => !since || !at || at >= since;
-  const entries = deskEntries(db, scope, token, opts.now)
+  const entries = deskEntries(db, scope, token, opts.now, opts.preview)
     .filter((e) => !(e.link.state !== "unknown" && e.link.request.target_type === "sme_question" && docOf.has(e.link.request.target_id)) && (waiting(e) || (e.link.state !== "unknown" && recent(e.link.request.completed_at))))
     .map((e, i) => ({ ...e, index: i + 1 }));
   const docRows = docs
@@ -70,10 +70,10 @@ export function rfpSection(db: Db, scope: DeskScope, token: string, rfp: { name:
 }
 
 /** Every RFP on a person's link across RFPs: the ones with something waiting first, soonest due first, then the rest. */
-export function pageSections(db: Db, page: Pick<PageRow, "person_id">, token: string, now: Date = new Date()): RfpSection[] {
+export function pageSections(db: Db, page: Pick<PageRow, "person_id">, token: string, now: Date = new Date(), preview?: Preview): RfpSection[] {
   const since = new Date(now.getTime() - DONE_SHOWN_DAYS * 24 * 60 * 60 * 1000);
   return pageRfps(db, page.person_id)
-    .map((r) => rfpSection(db, { rfp_id: r.rfp_id, person_id: page.person_id }, token, r, { now, since }))
+    .map((r) => rfpSection(db, { rfp_id: r.rfp_id, person_id: page.person_id }, token, r, { now, since, preview }))
     .filter((s) => s.things || s.done.length || s.docs.length)
     .sort((a, b) => (b.things ? 1 : 0) - (a.things ? 1 : 0) || (a.soonest ?? "9").localeCompare(b.soonest ?? "9") || a.name.localeCompare(b.name));
 }

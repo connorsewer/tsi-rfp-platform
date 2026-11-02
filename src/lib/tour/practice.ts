@@ -110,7 +110,7 @@ export function startPractice(db: Db, actorId: string, now: Date = new Date()): 
         .run();
       if (s.gate)
         tx.insert(requirement_gates)
-          .values({ rfp_id, requirement_id, gate_category: s.category, system_classification: s.gate, system_rationale: s.gate === "pass_candidate" ? "TSI submits through supplier portals routinely." : "The licence depends on the state; check it's current before pursuing.", confidence: 0.7 })
+          .values({ rfp_id, requirement_id, gate_category: s.category, system_classification: s.gate, system_rationale: s.gate === "pass_candidate" ? "TSI submits through supplier portals routinely." : "The licence depends on the state; check it is current before pursuing.", confidence: 0.7 })
           .run();
       return requirement_id;
     });

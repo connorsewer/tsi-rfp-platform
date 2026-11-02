@@ -4,7 +4,8 @@ import { Check, Copy, Download, Pencil, RotateCcw, ThumbsDown } from "lucide-rea
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { memo, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useZone } from "@/components/shell/zone";
 import type { CardView } from "@/lib/actions/cards";
@@ -26,7 +27,7 @@ import { cardSays, endingWords, needsYou } from "./announce";
 import { FlagForm } from "./flag-turn";
 import { answerText } from "./copy";
 import { citedSources, Sources } from "./sources";
-import { land, landAfter } from "./land";
+import { cardShown, land, landAfter, landMain, MOUNT_MS, titledSpot } from "./land";
 import { leftIn, TurnChanges } from "./turn-changes";
 import { KIND_WORD } from "./tray";
 import { UndoTurn } from "./undo-turn";
@@ -63,7 +64,7 @@ export type Piece =
   | { kind: "block-says"; says: string }
   | { kind: "block-waiting" }
   | { kind: "refused"; says: string }
-  | { kind: "open"; href: string; page: string; row: string | null };
+  | { kind: "open"; href: string; page: string; row: string | null; card: string | null; rfp: string | null };
 
 /**
  * An act the app refused, as the app said it. The model reads the same sentence and says
@@ -76,10 +77,11 @@ function refusedOf(p: ToolPart): string | null {
 }
 
 /** A page Ask points at is a link for the person to press, named by its title, with the row it lights there. Ask never moves the page itself. */
-function openOf(p: ToolPart): { href: string; page: string; row: string | null } | null {
-  const o = p.output as { ok?: unknown; path?: unknown; page?: unknown; row?: unknown } | undefined;
+function openOf(p: ToolPart): { href: string; page: string; row: string | null; card: string | null; rfp: string | null } | null {
+  const o = p.output as { ok?: unknown; path?: unknown; page?: unknown; row?: unknown; card?: unknown; rfp?: unknown } | undefined;
   const href = p.state === "output-available" && o?.ok && typeof o.path === "string" ? appHref(o.path) : null;
-  return href && typeof o?.page === "string" && o.page ? { href, page: o.page, row: typeof o.row === "string" && o.row ? o.row : null } : null;
+  const text = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  return href && typeof o?.page === "string" && o.page ? { href, page: o.page, row: text(o.row), card: text(o.card), rfp: text(o.rfp) } : null;
 }
 
 /** Each source's number, by where the turn first cites it, so a source cited again keeps its number. */
@@ -143,7 +145,7 @@ export function pieces(parts: Part[], live: boolean): Piece[] {
       if (link) push({ kind: "download", ...link });
     } else if (isTool(p) && toolName(p as ToolPart) === "page_open") {
       const open = openOf(p as ToolPart);
-      if (open && !out.some((o) => o.kind === "open" && o.href === open.href && o.row === open.row)) push({ kind: "open", ...open });
+      if (open && !out.some((o) => o.kind === "open" && o.href === open.href && o.row === open.row && o.card === open.card)) push({ kind: "open", ...open });
     } else if (isTool(p) && toolName(p as ToolPart) === "page_read") {
       const page = readOf(p as ToolPart);
       if (page && !read.some((r) => r.href === page.href)) read.push(page);
@@ -165,7 +167,7 @@ export function pieces(parts: Part[], live: boolean): Piece[] {
 export function shownPieces(turn: ShownTurn): Piece[] {
   const all = pieces(turn.parts, turn.live);
   const go = turn.status === "needs_you" ? needsYou(turn).href : null;
-  return go ? all.filter((p) => !(p.kind === "open" && !p.row && p.href === go)) : all;
+  return go ? all.filter((p) => !(p.kind === "open" && !p.row && !p.card && p.href === go)) : all;
 }
 
 /** The card to draw where a turn made this one: the fresh card made in its place, if any, followed to the newest. */
@@ -297,7 +299,7 @@ export const TurnView = memo(function TurnView({
             {piece.says}
           </p>
         ) : piece.kind === "open" ? (
-          <OpenLink key={i} href={piece.href} page={piece.page} row={piece.row} />
+          <OpenLink key={i} href={piece.href} page={piece.page} row={piece.row} card={piece.card} rfp={piece.rfp} />
         ) : (
           <ClarifyView key={i} q={piece.q} latest={mine && latest} idle={idle} answered={answered} send={actions.send} />
         ),
@@ -591,35 +593,85 @@ function placeOf(pathname: string, search: string): string {
   return `${pathname}${q ? `?${q}` : ""}`;
 }
 
+/** A row or card Ask named that this page doesn't show now: a row most often because a filter hides it. */
+const notShown = (row: boolean, card: string | null) =>
+  row ? "That row is not shown on this page. If the list has a filter, clear the filter and press the button again." : card ? `“${card}” is not on this page now.` : "That part of the page is not shown now.";
+
+/** The card a link names after `#`, as the page spells the id. */
+function hashOf(url: URL): string {
+  try {
+    return decodeURIComponent(url.hash.slice(1));
+  } catch {
+    return url.hash.slice(1);
+  }
+}
+
 /**
  * The page Ask pointed at, for the person to press. The conversation stays open beside it.
- * The press lights the row Ask named once the page is there. On that page already, it
- * reads "Show on" and only brings the row into view and lights it.
+ * The press lights the row Ask named, or the card it named by title or by `#`, once the page is there.
+ * On that page already, it only brings that row or card into view and lights it, or says it isn't shown
+ * now; naming neither, it lights the page's main act, so the press is never a link to where the person
+ * already is. D-330: its words name what it shows ("Show “Milestones”"), so two buttons to one
+ * page read apart.
  */
-function OpenLink({ href, page, row }: { href: string; page: string; row: string | null }) {
+function OpenLink({ href, page, row, card, rfp }: { href: string; page: string; row: string | null; card: string | null; rfp: string | null }) {
   const [ask] = useQueryState("ask");
   const pathname = usePathname();
   const search = useSearchParams();
   const url = new URL(href, "http://app.local");
   const here = placeOf(pathname, search.toString()) === placeOf(url.pathname, url.search);
-  if (here && row)
+  const spot = row ?? (card ? titledSpot(card) : hashOf(url) || null);
+  // The card's heading as this page shows it, read again as the page draws or changes (data streaming in, a filter).
+  // A row wins over a card: the press lights the row.
+  const [heading, setHeading] = useState<string | null>(null);
+  const query = search.toString();
+  useEffect(() => {
+    if (!here || row) return;
+    // Each frame while the page draws (as a press waits for its row), then on each change under #main.
+    let frame = 0;
+    const until = performance.now() + MOUNT_MS;
+    const read = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const shown = cardShown(spot);
+        setHeading(shown);
+        if (!shown && performance.now() < until) read();
+      });
+    };
+    read();
+    const main = document.getElementById("main");
+    const seen = main ? new MutationObserver(read) : null;
+    if (main) seen!.observe(main, { childList: true, subtree: true });
+    return () => {
+      seen?.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [here, row, spot, pathname, query]);
+  if (here) {
+    const named = row ? null : (heading ?? card);
+    // A `#` card not drawn yet never reads as the page alone, so two buttons never say the same.
+    const hashed = !!spot && !row && !card;
     return (
-      <Button size="sm" variant="outline" onClick={() => land(row)} className="self-start">
-        Show on {page}
+      <Button size="sm" variant="outline" onClick={() => (spot ? land(spot, () => toast(notShown(!!row, card))) : landMain())} className="h-auto min-h-7 max-w-full self-start py-1 text-left whitespace-normal">
+        {named ? `Show “${named}”` : row ? "Show the row" : hashed ? "Show the part of the page" : `Show on ${page}`}
       </Button>
     );
+  }
   return (
     <Button
       size="sm"
       variant="outline"
-      render={<Link href={keepAsk(href, ask)} onClick={() => row && landAfter(href, row)} />}
+      render={<Link href={keepAsk(href, ask)} onClick={() => spot && landAfter(href, spot, () => toast(notShown(!!row, card)))} />}
       nativeButton={false}
-      className="self-start"
+      className="h-auto min-h-7 max-w-full self-start py-1 text-left whitespace-normal"
     >
-      Open {page}
+      {`${card && !row ? `Open “${card}” on ${page}` : `Open ${page}`}${rfp && rfpIn(url.pathname) !== rfpIn(pathname) ? ` for ${rfp}` : ""}`}
     </Button>
   );
 }
+
+/** The RFP a path is under (`/rfps/<id>/…`), so a button to another RFP's page names that RFP (D-330). */
+const rfpIn = (pathname: string) => /^\/rfps\/([^/?#]+)/.exec(pathname)?.[1] ?? null;
 
 /** A Word copy Ask handed the person: their own click downloads it, through the route, under their session. */
 function WordLink({ copy }: { copy: WordCopy }) {

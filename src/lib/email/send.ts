@@ -1,4 +1,5 @@
 import { and, eq, gt, inArray, lt } from "drizzle-orm";
+import { dueWords } from "@/lib/review/due-choice";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { accounts, people, review_requests, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
@@ -64,7 +65,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export function composeLinkEmail(input: LinkEmail & { url: string; to_name: string; from_name: string; rfp: string | null }): { subject: string; text: string } {
   const n = input.count ?? 1;
   const hi = `Hi ${firstName(input.to_name)},`;
-  const due = input.due_at ? `It's due ${weekdayMonthDay(input.due_at)}. ` : "";
+  const due = input.due_at ? `It is due by ${dueWords(input.due_at)}. ` : "";
   const expiry = input.expires_at ? `The link is for you alone and works until ${monthDay(input.expires_at)}.` : "The link is for you alone.";
   const close = `${due}${expiry} Reply to this email to reach ${input.from_name}.\n\nSignet`;
   const topic = input.topic?.trim();
@@ -97,7 +98,7 @@ export function composeLinkEmail(input: LinkEmail & { url: string; to_name: stri
     case "recheck":
       return {
         subject: `${plural(n, "library answer")} ${n === 1 ? "is" : "are"} due for a recheck`,
-        text: `${hi}\n\n${plural(n, "library answer")} you own ${n === 1 ? "is" : "are"} due for a recheck. For each one, approve it if it still holds or edit it if something changed.\n\nOpen ${n > 1 ? "them" : "it"} here: ${input.url}\n\n${close}`,
+        text: `${hi}\n\n${plural(n, "library answer")} you own ${n === 1 ? "is" : "are"} due for a recheck. For each one, approve it if it is still correct or edit it if something changed.\n\nOpen ${n > 1 ? "them" : "it"} here: ${input.url}\n\n${close}`,
       };
   }
 }
@@ -140,7 +141,7 @@ export function linkNote(outcome: EmailOutcome, pasteNote: string): string {
   if (outcome.sent) return `Emailed to ${outcome.to}.`;
   if (outcome.why === "off") return pasteNote;
   if (outcome.why === "no_address") return `${outcome.message} Nothing was emailed: paste the link to them.`;
-  return `The email to ${outcome.to ?? "them"} didn't go (${outcome.message}). Paste the link to them.`;
+  return `The email to ${outcome.to ?? "them"} did not go (${outcome.message}). Paste the link to them.`;
 }
 
 /**
@@ -173,7 +174,7 @@ export async function sendReminders(db: Db, deps: EmailDeps = {}): Promise<numbe
     const r = await m.send({
       to: person.email,
       subject: `Reminder: the ${what} from ${from.name} was due ${monthDay(open[0].due_at!)}`,
-      text: `Hi ${firstName(person.name)},\n\nThe ${what} ${from.name} sent you on ${monthDay(e.event_at)} was due ${weekdayMonthDay(open[0].due_at!)} and is still open. The link is in that email and works until ${monthDay(open[0].expires_at)}. Reply to this email if you can't get to it.\n\nSignet`,
+      text: `Hi ${firstName(person.name)},\n\nThe ${what} ${from.name} sent you on ${monthDay(e.event_at)} was due ${weekdayMonthDay(open[0].due_at!)} and is still open. The link is in that email and works until ${monthDay(open[0].expires_at)}. Reply to this email if you cannot get to it.\n\nSignet`,
       replyTo: from.email,
     });
     record(db, { type: "system", id: "email.sendReminders" }, r.ok, { kind: "reminder", person_id: person.person_id, review_ids: open.map((o) => o.review_id), rfp_id: e.rfp_id, reminder_of: e.event_id, message: r.ok ? undefined : r.message });
@@ -189,7 +190,7 @@ export async function sendTestEmail(db: Db, input: { to_name: string; to: string
   const m = deps.mailer ?? mailer();
   const env = deps.env ?? process.env;
   if (!m.configured()) return { ok: false, message: "The server has no relay yet. Add SMTP_URL and EMAIL_FROM in Railway." };
-  if (!siteUrl(env)) return { ok: false, message: "The server doesn't know its own address. Add APP_URL in Railway." };
+  if (!siteUrl(env)) return { ok: false, message: "The server does not know its own address. Add APP_URL in Railway." };
   if (!input.to?.includes("@")) return { ok: false, message: "Your People row has no email address." };
   const r = await m.send({
     to: input.to,

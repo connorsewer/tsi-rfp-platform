@@ -1,5 +1,6 @@
 "use client";
 
+import { LateMark } from "@/components/tsi/deadline-chip";
 import { PanelLeft, Rows3, Rows4 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -65,7 +66,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
         <Link
           href="/today"
           onClick={onNavigate}
-          className={cn("mb-1 flex h-7 shrink-0 items-center gap-2 rounded-sm px-2 focus-visible:focus-ring", narrow && "justify-center px-0")}
+          className={cn("mb-1 flex h-7 pointer-coarse:h-11 shrink-0 items-center gap-2 rounded-sm px-2 focus-visible:focus-ring", narrow && "justify-center px-0")}
         >
           {narrow ? (
             <SignetMark label="Signet, Today" className="size-[18px]" />
@@ -120,8 +121,8 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
                       aria-current={active ? "page" : undefined}
                       aria-label={narrow ? `${item.label}${showCount ? `, ${count}` : ""}` : undefined}
                       className={cn(
-                        "flex h-8 items-center gap-2 rounded-sm px-1.5 text-control text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
-                        active && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface",
+                        "flex h-8 pointer-coarse:h-11 items-center gap-2 rounded-sm px-1.5 text-control text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
+                        active && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface forced-colors:outline forced-colors:outline-1",
                         narrow && "justify-center px-0",
                       )}
                     >
@@ -154,7 +155,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
           {!narrow && rfps.length > 0 && (
             <RailGroup label={rfpsAll ? RAIL_GROUPS.allRfps : RAIL_GROUPS.rfps}>
               {rfps.map((r) => (
-                <RailRow key={r.id} href={`/rfps/${r.id}`} name={r.name} meta={r.due} waiting={r.waiting} current={r.id === rowRfp} onNavigate={onNavigate} />
+                <RailRow key={r.id} href={`/rfps/${r.id}`} name={r.name} meta={r.due} late={r.late} waiting={r.waiting} current={r.id === rowRfp} onNavigate={onNavigate} />
               ))}
             </RailGroup>
           )}
@@ -189,7 +190,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
                     type="button"
                     onClick={onToggleDensity}
                     aria-label={density === "compact" ? "Row density: Compact. Switch to comfortable" : "Row density: Comfortable. Switch to compact"}
-                    className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
+                    className="inline-grid size-7 pointer-coarse:size-11 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
                   />
                 }
               >
@@ -209,7 +210,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
                     onClick={onToggleCollapsed}
                     aria-label={collapsed ? "Expand the rail" : "Collapse the rail"}
                     aria-expanded={!collapsed}
-                    className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
+                    className="inline-grid size-7 pointer-coarse:size-11 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
                   />
                 }
               >
@@ -265,6 +266,7 @@ function RailRow({
   href,
   name,
   meta,
+  late = false,
   waiting,
   current,
   scroll,
@@ -273,6 +275,8 @@ function RailRow({
   href: string;
   name: string;
   meta?: string | null;
+  /** D-332: the rail's late mark is the bare word "Late", so a long name keeps its one line; `meta` says the days to a screen reader. */
+  late?: boolean;
   waiting: boolean;
   current?: boolean;
   scroll?: boolean;
@@ -289,8 +293,8 @@ function RailRow({
         aria-current={current ? "page" : undefined}
         aria-label={[name, meta, waiting && WAITING_WORDS].filter(Boolean).join(", ")}
         className={cn(
-          "flex h-8 items-center gap-2 rounded-sm px-1.5 text-control text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
-          current && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface",
+          "flex h-8 pointer-coarse:h-11 items-center gap-2 rounded-sm px-1.5 text-control text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
+          current && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface forced-colors:outline forced-colors:outline-1",
         )}
       >
         <span aria-hidden className="grid size-4 shrink-0 place-items-center">
@@ -299,7 +303,7 @@ function RailRow({
         <span data-rail-name className="min-w-0 flex-1 truncate">
           {name}
         </span>
-        {meta && <span className="shrink-0 text-meta text-tertiary tabular-nums">{meta}</span>}
+        {late && meta ? <LateMark bare size="sm" words={meta} /> : meta && <span className="shrink-0 text-meta text-tertiary tabular-nums">{meta}</span>}
       </Link>
     </li>
   );

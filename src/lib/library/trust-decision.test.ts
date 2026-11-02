@@ -67,7 +67,7 @@ describe("recordTrustDecisionCore", () => {
 
   it.each([
     ["an empty actor", { choice: "approve_trusted", actor_id: "  " }, /named person/],
-    ["no choice", { choice: "", actor_id: "nikki.parker" }, /Pick a decision/],
+    ["no choice", { choice: "", actor_id: "nikki.parker" }, /Choose a decision/],
     ["return to review without a note", { choice: "return_review", actor_id: "nikki.parker", note: " " }, /needs a note/],
     ["reject without a reason", { choice: "reject", actor_id: "nikki.parker" }, /needs a note/],
     // Promoting to trusted always takes a reason.

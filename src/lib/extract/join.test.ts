@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_passages, package_items, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { Principal } from "@/lib/actions/principal";
 import { joinRows } from "./edit";
 import { inDocumentOrder } from "./outline";
@@ -40,9 +40,9 @@ describe("joinRows", () => {
     const { db, rfp_id, heading, a, b, c, d } = setup();
     db.insert(response_items).values({ rfp_id, requirement_id: d.requirement_id, response_text: "None in five years." }).run();
     const join = (ids: string[]) => joinRows(db, { rfp_id, requirement_ids: ids, actor_id: "nikki.parker" }).message;
-    expect(join([a.requirement_id, c.requirement_id])).toBe("Only rows next to each other in the list join. Pick a run with no gaps.");
-    expect(join([heading.requirement_id, a.requirement_id])).toBe("Headings aren't joined. Unpick the heading, or edit its words instead.");
-    expect(join([c.requirement_id, d.requirement_id])).toBe("7.2 can't be joined in. It has a draft answer that depends on it.");
+    expect(join([a.requirement_id, c.requirement_id])).toBe("Only rows next to each other in the list join. Choose a run with no gaps.");
+    expect(join([heading.requirement_id, a.requirement_id])).toBe("Headings are not joined. Unpick the heading, or edit its words instead.");
+    expect(join([c.requirement_id, d.requirement_id])).toBe("7.2 cannot be joined in. It has a draft answer that depends on it.");
     expect(join([b.requirement_id])).toBe("Pick two or more rows to join.");
     expect(db.select().from(workflow_events).all()).toHaveLength(0);
   });
@@ -59,5 +59,47 @@ describe("joinRows", () => {
     db.update(requirements).set({ requirement_text: "Supplier shall maintain general liability insurance." }).where(eq(requirements.requirement_id, a.requirement_id)).run();
     expect(unjoinRows(db, nikki, { rfp_id, batch: again.batch! })).toEqual({ ok: false, message: "7.1 has changed since, so it stays as it is now." });
     expect(inDocumentOrder(db, rfp_id)).toHaveLength(4);
+  });
+
+  it("keeps the file's layout: each passage on its own line, with its bullet or number, and the joined row holds every passage (D-350)", () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "State of Minnesota", issuer_name: "Direct Care and Treatment", lifecycle_state: "planning" }).returning().get().rfp_id;
+    const file = db.insert(package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "RFP.pdf", normalized_display_name: "RFP.pdf", captured_by: "joana", storage_reference: "unused/RFP.pdf" }).returning().get().package_item_id;
+    const passage = (id: string, ordinal: number, text: string, body_start = 0) =>
+      db.insert(document_passages).values({ passage_id: id, package_item_id: file, rfp_id, ordinal, shape: "paragraph", text, label: null, body_start, page: 10, locator: "page 10", anchor: [], style: {}, char_count: text.length }).run();
+    passage("p0", 0, "The State will evaluate these requirements on a pass/fail basis.");
+    passage("p1", 1, "Mandatory Requirements. The following will be considered on a pass/fail basis:");
+    passage("p2", 2, "• Minimum 5 years Revenue Cycle Management experience", 2);
+    passage("p3", 3, "• Submission of 2-3 references as indicated in Section 4.2.3 of this RFP.", 2);
+    passage("p4", 4, "1. Work Plan for Deliverables\t200 points", 3);
+    const row = (ordinal: number, text: string, passage_ids: string[], label: string | null = null) =>
+      db.insert(requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "general", kind: "instruction", source_label: label, source_reference_ids: [], passage_ids }).returning().get();
+    const rows = [
+      row(0, "The State will evaluate these requirements on a pass/fail basis.", ["p0"]),
+      row(1, "Mandatory Requirements. The following will be considered", ["p1"]),
+      row(2, "on a pass/fail basis:", ["p1"]),
+      // One bulleted passage read as two rows: the second goes on after a space, with no second bullet.
+      row(3, "Minimum 5 years Revenue", ["p2"]),
+      row(4, "Cycle Management experience", ["p2"]),
+      row(5, "Submission of 2-3 references as indicated in Section 4.2.3 of this RFP.", ["p3"]),
+      row(6, "Work Plan for Deliverables\t200 points", ["p4"], "1"),
+    ];
+    const r = joinRows(db, { rfp_id, requirement_ids: rows.map((x) => x.requirement_id), actor_id: "joana" });
+    expect(r.ok).toBe(true);
+    const joined = db.select().from(requirements).where(eq(requirements.requirement_id, rows[0].requirement_id)).get()!;
+    expect(joined.requirement_text).toBe(
+      [
+        "The State will evaluate these requirements on a pass/fail basis.",
+        "Mandatory Requirements. The following will be considered on a pass/fail basis:",
+        "• Minimum 5 years Revenue Cycle Management experience",
+        "• Submission of 2-3 references as indicated in Section 4.2.3 of this RFP.",
+        "1. Work Plan for Deliverables\t200 points",
+      ].join("\n"),
+    );
+    expect(joined.passage_ids).toEqual(["p0", "p1", "p2", "p3", "p4"]);
+    const nikkiHere: Principal = { ...nikki, correlation_id: r.batch! };
+    expect(unjoinRows(db, nikkiHere, { rfp_id, batch: r.batch! }).ok).toBe(true);
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, rows[0].requirement_id)).get()!.passage_ids).toEqual(["p0"]);
+    expect(texts(db, rfp_id)).toEqual(rows.map((x) => x.requirement_text));
   });
 });

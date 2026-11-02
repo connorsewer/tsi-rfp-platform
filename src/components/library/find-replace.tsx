@@ -105,7 +105,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
     >
       <SheetHeader className="pr-12">
         <SheetTitle>Find and replace</SheetTitle>
-        <SheetDescription>In {scope}. You see every change before it&rsquo;s made, and each entry keeps its old words in its history.</SheetDescription>
+        <SheetDescription>In {scope}. You see every change before it is made, and each entry keeps its old words in its history.</SheetDescription>
       </SheetHeader>
 
       <div className="flex flex-col gap-3 px-4 pb-3">

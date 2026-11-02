@@ -11,9 +11,11 @@ import { routingFor } from "@/lib/draft/confidence";
 import { policy } from "@/config/policy";
 import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/lib/tsi/governance-map";
+import { withCurrentProof } from "@/lib/governance/registry";
 import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
+import { boxesOf } from "./checkbox-options";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
@@ -169,11 +171,15 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       label: labelFixer(db, rfpId)(q.source_label) ?? `#${q.ordinal + 1}`,
       text: q.requirement_text,
       response_type: q.response_type,
+      // D-333: on a Checkbox question, its boxes and which TSI marks.
+      boxes: boxesOf(q),
       category: q.category,
       mandatory_level: q.mandatory_level,
       answer_slot: q.answer_slot ?? null,
       character_limit: q.character_limit,
       owner_id: q.proposed_domain_owner_id ?? null,
+      // D-342: false when a writer left the question's words out of the response.
+      question_print: q.question_print !== false,
     },
     versions: versions.map((v) => ({ version: v.version, created_at: v.created_at, status: v.status })),
     latestVersion: versions[0]?.version ?? null,
@@ -183,7 +189,8 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       status: item.status,
       response_text: item.response_text,
       claims: item.claims,
-      flags: item.governance_flags as GovernanceFlag[],
+      // The registry's proof word now, not the one stored when the answer was checked, so Checks and Facts agree.
+      flags: withCurrentProof(db)(item.governance_flags as GovernanceFlag[]),
       confidence: item.confidence_profile ?? null,
       unsupported_inferences: item.unsupported_inferences,
       edited_by: item.edited_by,

@@ -13,7 +13,7 @@ import { StatePill } from "@/components/tsi/state-pill";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { beforeDrafting, finalQaStatus } from "@/lib/export/final-qa";
+import { beforeDrafting, finalQaStatus, qaStartable, questionsNotDrafted } from "@/lib/export/final-qa";
 import { lastEvent } from "@/lib/export/paths";
 import { responseRead } from "@/lib/export/response-read";
 import { stageCard } from "@/lib/ingest/stage-checks";
@@ -50,6 +50,40 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
   const whole = responseRead(db, rfp_id);
   const last = lastEvent(db, rfp_id, qa.state === "signed_off" ? "final_qa.signed_off" : "final_qa.started");
 
+  // Gated: one line bare on the page edge, as To approve draws its gate (no card around one line), naming the step that comes first.
+  if (qa.state === "not_ready") {
+    const draftHref = `/rfps/${rfp_id}/drafting`;
+    // Only while Final QA could start: past it, the reason says where the RFP stands instead.
+    const undrafted = qa.unapproved > 0 && qaStartable(rfp.lifecycle_state) ? questionsNotDrafted(db, rfp_id) : 0;
+    return (
+      <PageFrame width="reading">
+        {/* The tour's Final QA step points at this id in every state. */}
+        <div id="s-final-qa">
+        {/* W-24: the same count line To approve leads with. */}
+        {qa.questions > 0 && !beforeDrafting(rfp.lifecycle_state) && (
+          <p className="text-meta text-tertiary tabular-nums">
+            {(qa.questions - qa.unapproved).toLocaleString()} of {qa.questions.toLocaleString()} approved
+          </p>
+        )}
+        {qa.questions === 0 || beforeDrafting(rfp.lifecycle_state) ? (
+          <EmptyState icon={BadgeCheck} className="px-0" title="Nothing to check until answers are drafted." action={<TextLink href={draftHref}>Go to Draft</TextLink>} />
+        ) : undrafted > 0 ? (
+          // What keeps approval from finishing is the drafting, so the link goes to Draft, not to an empty To approve.
+          <EmptyState icon={BadgeCheck} className="px-0" title="Final QA starts when every answer is approved." body={undrafted === 1 ? "1 is not drafted." : `${undrafted.toLocaleString()} are not drafted.`} action={<TextLink href={`${draftHref}?filter=todraft`}>Go to Draft</TextLink>} />
+        ) : (
+          <EmptyState
+            icon={BadgeCheck}
+            className="px-0"
+            title={qa.reason}
+            body={qa.unapproved > 0 ? "Final QA starts when every question is approved." : undefined}
+            action={qa.unapproved > 0 ? <TextLink href={`/rfps/${rfp_id}/review/approve`}>Open To approve</TextLink> : undefined}
+          />
+        )}
+        </div>
+      </PageFrame>
+    );
+  }
+
   return (
     <PageFrame width="reading">
       <SectionKeys acts={(qa.state === "ready" && !draftCard) || (qa.state === "in_qa" && !reviewCard) ? [{ key: "q", label: qa.state === "ready" ? "Start final QA" : "Sign off final QA", target: "#final-qa-form" }] : []} />
@@ -60,19 +94,6 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
         ev={last ? `event:${last.sequence}` : undefined}
         aside={qa.state === "signed_off" ? <span className="text-meta text-muted-foreground">Signed off</span> : qa.state === "in_qa" ? <StatePill mine>In final QA</StatePill> : null}
       >
-        {qa.state === "not_ready" &&
-          (qa.questions === 0 || beforeDrafting(rfp.lifecycle_state) ? (
-            // Gated: nothing is drafted yet, so the one line names the step that comes first and links back to it.
-            <EmptyState icon={BadgeCheck} className="py-0" title="Nothing to check until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />
-          ) : (
-            <EmptyState
-              icon={BadgeCheck}
-              className="py-0"
-              title={qa.reason}
-              body={qa.unapproved > 0 ? "Final QA starts when every question is approved." : undefined}
-              action={qa.unapproved > 0 ? <TextLink href={`/rfps/${rfp_id}/review/approve`}>Open To approve</TextLink> : undefined}
-            />
-          ))}
         {draftCard && <StageChecks rfpId={rfp_id} {...draftCard} confirm={confirmChecks} setMethod={setMethodAction} />}
         {qa.state === "ready" && !draftCard && <StartFinalQaForm rfpId={rfp_id} actorName={me} questions={qa.questions} submit={submitStartFinalQa} />}
         {(qa.state === "in_qa" || qa.state === "signed_off") && (
@@ -98,7 +119,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
         {qa.state === "in_qa" && !reviewCard && <SignOffFinalQaForm rfpId={rfp_id} actorName={me} submit={submitSignOffFinalQa} />}
         {qa.state === "signed_off" && (
           <Quiet>
-            Next: authorize the submission on <TextLink href={`/rfps/${rfp_id}/submission#s-authorize`}>Submit › Checklist</TextLink>.
+            Next: authorize the submission on <TextLink inline href={`/rfps/${rfp_id}/submission#s-authorize`}>Submit › Checklist</TextLink>.
           </Quiet>
         )}
       </Section>

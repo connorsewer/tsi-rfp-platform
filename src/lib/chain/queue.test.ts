@@ -100,7 +100,7 @@ describe("the job queue", () => {
     await drain(db);
     let r = row(db, job.job_id);
     expect(r).toMatchObject({ status: "queued", attempts: 1, error: null });
-    expect(r.progress_message).toBe("The AI service couldn't be reached, so nothing was run. Trying again in 30 seconds.");
+    expect(r.progress_message).toBe("The AI service could not be reached, so nothing was run. Trying again in 30 seconds.");
     expect(Date.parse(r.run_after!) - Date.now()).toBeGreaterThan(25_000);
 
     for (let attempt = 2; attempt <= MAX_ATTEMPTS; attempt++) {
@@ -111,7 +111,7 @@ describe("the job queue", () => {
       expect(r.attempts).toBe(attempt);
     }
     expect(r.status).toBe("failed");
-    expect(r.error).toBe("The AI service couldn't be reached, so nothing was run. Try again in a minute.");
+    expect(r.error).toBe("The AI service could not be reached, so nothing was run. Try again in a minute.");
   });
 
   it("doesn't repeat a failure a wait won't fix", async () => {
@@ -120,6 +120,10 @@ describe("the job queue", () => {
     await drain(db);
     expect(row(db, job.job_id)).toMatchObject({ status: "failed", attempts: 1, error: "The package has no text." });
     expect(isPassingFailure("The AI took too long to answer, so nothing was saved. Try again.")).toBe(true);
+    expect(isPassingFailure("The AI service did not answer, so nothing was saved. Try again in a minute.")).toBe(true);
+    // Rows failed before 10-29 hold the contracted sentence.
+    expect(isPassingFailure("The AI service didn't answer, so nothing was saved. Try again in a minute.")).toBe(true);
+    expect(isPassingFailure("The AI service couldn't be reached, so nothing was run. Try again in a minute.")).toBe(true);
     expect(isPassingFailure("The AI spend limit for this site has been reached, so nothing was run.")).toBe(false);
   });
 
@@ -142,7 +146,7 @@ describe("the job queue", () => {
     const r = interruptStale(db, ago(STALE_MS), { exclude: new Set([mine.job_id]) });
     expect(r.resumed.map((x) => x.job_id)).toEqual([resumable.job_id]);
     expect(r.closed).toBe(2);
-    expect(row(db, resumable.job_id)).toMatchObject({ status: "queued", payload: { n: 1 }, progress_message: `${RESTARTED} It started again on its own.` });
+    expect(row(db, resumable.job_id)).toMatchObject({ status: "queued", payload: { n: 1 }, progress_message: `${RESTARTED} It started again without a person.` });
     expect(row(db, once.job_id)).toMatchObject({ status: "failed", error: `${RESTARTED} Run it again.` });
     // A run that already used its attempts isn't tried a fourth time.
     expect(row(db, spent.job_id).status).toBe("failed");

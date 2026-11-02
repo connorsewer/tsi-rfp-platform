@@ -66,7 +66,7 @@ export class AddFilesError extends Error {}
 export function addedLine(added: ReadonlyArray<Pick<AddedFile, "supersedes">>, typing: boolean): string {
   const replaced = added.filter((a) => a.supersedes).length;
   const n = added.length;
-  const them = n === 1 ? "it's" : "they're";
+  const them = n === 1 ? "it is" : "they are";
   return `Added ${n} ${n === 1 ? "file" : "files"}${replaced ? `, ${replaced} replacing an earlier copy` : ""}.${typing ? ` The inventory is running again so ${them} typed.` : ` Read the files so ${them} typed.`}`;
 }
 
@@ -81,13 +81,13 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
     .from(rfp_opportunities)
     .where(eq(rfp_opportunities.rfp_id, rfp_id))
     .get();
-  if (!rfp) throw new AddFilesError("That RFP doesn't exist.");
+  if (!rfp) throw new AddFilesError("That RFP does not exist.");
 
   const added_by = input.added_by.trim();
   if (!added_by) throw new AddFilesError("Name the person adding these files.");
 
   const files = input.files.filter((f) => f.buffer.length > 0);
-  if (files.length === 0) throw new AddFilesError("Pick at least one file. Empty files are skipped.");
+  if (files.length === 0) throw new AddFilesError("Choose at least one file. Empty files are skipped.");
   const total = files.reduce((n, f) => n + f.buffer.length, 0);
   if (total > UPLOAD_LIMIT_BYTES) throw new AddFilesError(`These files come to more than ${UPLOAD_LIMIT_MB} MB. Add them in smaller batches.`);
 

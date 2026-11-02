@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { PageHeader } from "@/components/tsi/page-header";
 import { useAddActs, type AddActsProps } from "./add-menu";
 import { DraftAnswerLink } from "./draft-answer-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
-import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cleanupListWords } from "@/lib/library/cleanup-lists";
 import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, hasFilters, parseLibraryParams, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type LibrarySort, type Queue } from "@/lib/library/facets";
@@ -332,7 +332,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
       },
       {
         keys: "x",
-        label: "Pick the selected entry",
+        label: "Choose the selected entry",
         enabled: canWrite,
         run: () => {
           if (!selectedId) return false;
@@ -421,34 +421,34 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
     ) : null;
 
   const searchBox = (hideNarrow: boolean) => (
-    <div role="search" className={cn("relative w-72 min-w-28 shrink @max-xl:order-first @max-xl:w-auto @max-xl:basis-full", hideNarrow && "@max-xl:hidden")}>
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tertiary" />
-      <Input
+    <div role="search" className={cn("w-72 min-w-28 shrink @max-xl:order-first @max-xl:w-auto @max-xl:basis-full", hideNarrow && "@max-xl:hidden")}>
+      <FindField
         ref={searchRef}
-        type="search"
-        aria-label="Search the library"
-        placeholder="Search"
+        fit="pane"
+        label="Search the library"
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(v) => setText(v ?? "")}
+        // Escape clears what's typed first, then a second Escape leaves the field.
         onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            if (text) setText("");
-            else e.currentTarget.blur();
+          if (e.key === "Escape" && text) {
+            setText("");
+            e.preventDefault();
           }
         }}
-        className="h-8 pr-2 pl-8 text-table [&::-webkit-search-cancel-button]:hidden"
       />
     </div>
   );
 
   return (
     <div data-bleed className="@container/library flex min-h-full flex-col">
-      <div className="@container flex flex-col gap-5 px-6 pt-5 pb-4 @max-xl:gap-4 @max-xl:px-4">
+      <div className="@container flex flex-col gap-5 px-(--gutter) pt-5 pb-4 @max-xl:gap-4">
         <PageHeader
           title="Entries"
           meta={
             <>
               {countGrouped(total, "entry", "entries")}
+              {/* X-9 (PR 6b): one count line, the review counts in it, not a second line under it. */}
+              {total > 0 && <HealthStrip inline health={health} progress={progress} />}
               {lastImport ? ` · last import ${lastImport}` : " · no import recorded"}
               {/* Something waiting stays in sight: the facts line carries it, not the More menu. */}
               {pendingChanges && (
@@ -487,25 +487,19 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
           }
         />
 
-        {total > 0 && (
-          <>
-            {/* The cleanup item ends the counts line; the search sits in the table's toolbar. */}
-            <div className="-mt-1">
-              <HealthStrip health={health} progress={progress} tail={cleanup} />
-            </div>
-          </>
-        )}
+        {/* The AI cleanup's running line and its confirm, under the count line; nothing while it is idle. */}
+        {total > 0 && cleanup && <div className="-mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-meta empty:hidden">{cleanup}</div>}
       </div>
 
       {total === 0 ? (
-        <div className="px-6">
+        <div className="px-(--gutter)">
           <EmptyState icon={BookOpen} hue="orchid" variant="panel" title="The library is empty" body="In More above, Upload from Word brings in the answer library and New entry adds one answer at a time." />
         </div>
       ) : (
         <div className="flex-1 border-t border-border">
           <div className="@container min-w-0">
             {picked.size > 0 ? (
-              <div role="toolbar" aria-label="Change the picked entries" className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface bg-linear-to-r from-selection/40 to-selection/40 px-3 text-table @xl:sticky @xl:top-0">
+              <div role="toolbar" aria-label="Change the picked entries" className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface bg-linear-to-r from-selection/40 to-selection/40 px-(--gutter) text-table @xl:sticky @xl:top-0">
                 {pickAllBox}
                 {searchBox(true)}
                 <span aria-live="polite" className="truncate font-semibold">
@@ -561,7 +555,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
             ) : (
             // On a narrow table the search takes the toolbar's first row and the rest wraps under it.
             // From a tablet's width up the toolbar stays put while the list scrolls, so Search is always one move away.
-            <div className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface px-3 text-table text-muted-foreground @xl:sticky @xl:top-0 @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-x-1 @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
+            <div className="z-[3] flex h-11 items-center gap-2 border-b border-border bg-surface px-(--gutter) text-table text-muted-foreground @xl:sticky @xl:top-0 @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-x-1 @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
               {pickAllBox}
               <ViewMenu
                 list={p.list}
@@ -594,7 +588,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               <span aria-live="polite" className="shrink-0 truncate" title={failed ? undefined : `${shownCount}${hitMap ? ` for “${p.q}”` : ""}${p.queue ? ` · ${QUEUE_WORDS[p.queue]}` : ""}`}>
                 {failed ? (
                   <>
-                    Search didn&rsquo;t load.{" "}
+                    Search did not load.{" "}
                     <button type="button" onClick={retrySearch} className={cn(LINK_INLINE, "rounded-sm px-1")}>
                       Retry
                     </button>
@@ -650,7 +644,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
             <FilterChips counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={() => void setP({ shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null })} />
             {view.length === 0 ? (
               <EmptyState icon={Search} hue="orchid"
-                className="px-4 py-6"
+                className="px-(--gutter) py-6"
                 title={
                   hitMap
                     ? `No entries match “${p.q}”${anyFilter ? " with these filters" : ""}.`

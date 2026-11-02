@@ -14,40 +14,61 @@ export function yourMove(next: RfpOverview["next"]): NextItem | null {
 }
 
 /**
- * DESIGN.md rule 3 (D-206): on Overview the person's move may also stand as a card at the top of the
- * side column, with the act's button. Blue marks it as theirs; the button is ink, never blue. The rest
- * of their queue is Today's (app-map): the card says how many more wait on this RFP and links there.
+ * The lead's sub-line: when the act is due, then its detail. The RFP header owns the deadline (DESIGN rule 6), so an
+ * act with no due date of its own leaves the date out rather than print "No deadline" under a header that has one.
+ * D-332: late reads in the app's one way ("Late 7 days"), as words: the header's chip is this page's late mark.
  */
-export function YourMove({ move, more = 0, id = "ov-move" }: { move: NextItem; more?: number; id?: string }) {
+export function leadSub(item: Pick<NextItem, "when" | "detail">): string | null {
+  const when = item.when === "No deadline" ? null : item.when;
+  const line = [when, item.detail].filter(Boolean).join(" · ");
+  return line ? line[0].toUpperCase() + line.slice(1) : null;
+}
+
+/**
+ * DESIGN.md rule 3 (D-292, PR 4): the page's lead, the answer to "what needs me here?". The person's move leads at the
+ * `lead` role, the largest type on the page (above the RFP's 22 px name), with its one primary act; blue marks it as theirs and the button
+ * stays ink. With no move of theirs the RFP's next open act leads, quiet, with a link; closed, the outcome does, signed.
+ * The rest of their queue is Today's (app-map): the lead says how many more wait on this RFP and links there.
+ */
+export function Lead({ label, title, sub, act, more = 0, yours }: { label: string; title: React.ReactNode; sub?: React.ReactNode; act?: { label: string; href: string; primary: boolean }; more?: number; yours: boolean }) {
   return (
-    // A card with no band: its heading is the blue "Your move" label.
-    <Card attrs={{ "aria-labelledby": id }} bodyClassName="flex flex-col gap-2 p-4">
-      <h2 id={id} className="flex items-center gap-2 text-meta font-semibold text-blue-text">
-        <span aria-hidden className="size-1.5 rounded-full bg-activity" />
-        Your move
+    <section aria-labelledby="ov-lead" data-lead className="flex min-w-0 flex-col gap-2 pb-2">
+      <p className={cn("flex items-center gap-2 text-meta font-semibold", yours ? "text-blue-text" : "text-muted-foreground")}>
+        {yours && <span aria-hidden className="size-1.5 rounded-full bg-activity" />}
+        {label}
+      </p>
+      <h2 id="ov-lead" className="max-w-[40ch] text-lead-sm font-semibold text-balance @xl:text-lead">
+        {title}
       </h2>
-      <p className="text-meta text-pretty text-muted-foreground">{[move.when, move.detail].filter(Boolean).join(" · ")}</p>
-      {/* The act's own button: its words are the act's. */}
-      <Link href={move.href} className={cn(buttonVariants({ size: "sm" }), "mt-1 h-auto min-h-7 w-fit py-1 whitespace-normal")}>
-        {move.title}
-      </Link>
+      {sub && <p className="max-w-measure text-body text-pretty text-muted-foreground">{sub}</p>}
+      {act &&
+        (act.primary ? (
+          // The act's own button, named by the act's page; on a phone it takes the width and 44 px (rule 11).
+          <Link href={act.href} className={cn(buttonVariants(), "mt-2 h-auto min-h-9 w-fit py-1.5 whitespace-normal @max-xl:min-h-11 @max-xl:w-full")}>
+            {act.label}
+          </Link>
+        ) : (
+          <TextLink href={act.href} className="mt-1 w-fit text-table">
+            {act.label}
+          </TextLink>
+        ))}
       {more > 0 && (
         <p className="text-meta text-muted-foreground">
           {more} more of yours on this RFP · <TextLink href="/today">Today</TextLink>
         </p>
       )}
-    </Card>
+    </section>
   );
 }
 
-/** D-193 section 6. Recent activity: the milestones on the record, newest first, each signed by who did it. */
+/** D-193 section 6. Recent activity: the milestones on the record, newest first, each signed by who did it, in a card (rule 4, D-299). */
 export function RecentActivity({ done, rfpId }: { done: DoneItem[]; rfpId: string }) {
   if (!done.length) return null;
   return (
-    <Card id="ov-done" title="Recent activity" meta={<TextLink href={`/rfps/${rfpId}/timeline`}>All activity</TextLink>}>
-      <ol className="flex flex-col divide-y divide-divider">
+    <Card id="ov-done" title="Recent activity" meta={<TextLink href={`/rfps/${rfpId}/timeline`}>All activity</TextLink>} bodyClassName="p-4">
+      <ol className="flex flex-col gap-3">
         {done.map((d) => (
-          <li key={d.sequence} className="flex items-start gap-2.5 px-4 py-2.5">
+          <li key={d.sequence} className="flex items-start gap-2.5">
             {d.actorId ? (
               <Avatar name={d.who} id={d.actorId} size="md" decorative />
             ) : (

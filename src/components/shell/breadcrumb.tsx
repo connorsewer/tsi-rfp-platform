@@ -111,39 +111,62 @@ export function Breadcrumb() {
   const parent = !up && crumbs.length > 1 ? crumbs[crumbs.length - 2] : null;
   // D-206: the crumb is led by its place's icon tile, as the rail and the page title are.
   const place = placeFor(`/${segments[0] ?? ""}`);
+  // The RFP's full name, for the crumbs that take it over once its header has gone (D-285, D-294).
+  const rfpFull = inRfp && shell.rfpId === segments[1] ? (shell.rfpFullName ?? shell.rfpName) : null;
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1">
       {place && <IconTile icon={PLACE_ICONS[place]} neutral hue={PLACE_HUE[place]} size="xs" className="mr-1" />}
       {parent && (
-        <Link href={parent.href} aria-label={`Back to ${parent.label}`} className="-ml-1 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring sm:hidden">
+        <Link href={parent.href} aria-label={`Back to ${parent.label}`} className="relative -ml-1 inline-grid size-7 shrink-0 place-items-center pointer-coarse:after:absolute pointer-coarse:after:-inset-2 rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring sm:hidden">
           <ChevronLeft aria-hidden className="size-4" />
         </Link>
       )}
       <ol className="flex min-w-0 items-center gap-1.5 text-table">
-        {crumbs.map((crumb, i) => (
-          <li key={`${i}:${crumb.href}`} className={cn("flex min-w-0 items-center gap-1.5", !crumb.last && !(up && i === crumbs.length - 1) && "max-sm:hidden")}>
+        {crumbs.map((crumb, i) => {
+          // D-294: wider than a phone, the RFP's own crumb takes its full name once the header has gone, and the last crumb keeps
+          // the page's whole: in a tight bar the name gives way, down to 2.5rem.
+          const rfpCrumb = !crumb.last && !!rfpFull && crumb.href === `/rfps/${segments[1]}`;
+          // Between the two, the stage's crumb steps aside: the stage bar right under the top bar names it.
+          const stageCrumb = !crumb.last && !!rfpFull && i === crumbs.length - 2 && crumbs[i - 1]?.href === `/rfps/${segments[1]}`;
+          return (
+          <li key={`${i}:${crumb.href}`} className={cn("flex min-w-0 items-center gap-1.5", !crumb.last && !rfpCrumb && "shrink-0", rfpCrumb && "sm:[[data-rfp-title-out]_&]:min-w-10 sm:[[data-rfp-tucked]_&]:min-w-10", crumb.last && rfpFull && "sm:min-w-max", stageCrumb && "sm:[[data-rfp-title-out]_&]:hidden sm:[[data-rfp-tucked]_&]:hidden", !crumb.last && !(up && i === crumbs.length - 1) && "max-sm:hidden")}>
             {i > 0 && <ChevronRight aria-hidden className="size-3.5 shrink-0 text-tertiary max-sm:hidden" />}
             {crumb.last ? (
               <span aria-current="page" className="truncate font-semibold text-foreground">
-                {/* D-285: on a phone, once the RFP's name has scrolled away with its header (title-handoff.tsx), the crumb names
-                    the RFP as the header did, its full name; the views row under it still says which view this is. */}
-                {inRfp && shell.rfpId === segments[1] && (shell.rfpFullName ?? shell.rfpName) ? (
+                {/* D-285: on a phone, once the RFP's name has scrolled away with its header (title-handoff.tsx) or the header has
+                    tucked away (a 576-639px window), the crumb names the RFP as the header did, its full name; the views row under
+                    it still says which view this is. */}
+                {rfpFull ? (
                   <>
-                    <span className="max-sm:[[data-rfp-title-out]_&]:hidden">{crumb.label}</span>
-                    <span className="hidden max-sm:[[data-rfp-title-out]_&]:inline">{shell.rfpFullName ?? shell.rfpName}</span>
+                    <span className="max-sm:[[data-rfp-title-out]_&]:hidden max-sm:[[data-rfp-tucked]_&]:hidden">{crumb.label}</span>
+                    <span className="hidden max-sm:[[data-rfp-title-out]_&]:inline max-sm:[[data-rfp-tucked]_&]:inline">{rfpFull}</span>
                   </>
                 ) : (
                   crumb.label
                 )}
               </span>
             ) : (
-              <Link href={crumb.href} className="flex max-w-[16rem] min-w-0 items-center gap-1 rounded-xs text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">
+              <Link
+                href={crumb.href}
+                className={cn(
+                  "flex max-w-[16rem] min-w-0 items-center gap-1 rounded-xs text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring",
+                  rfpCrumb && "sm:[[data-rfp-title-out]_&]:max-w-none sm:[[data-rfp-tucked]_&]:max-w-none",
+                )}
+              >
                 {up && i === crumbs.length - 1 && <ChevronLeft aria-hidden className="-ml-1 size-4 shrink-0 sm:hidden" />}
-                <span className="truncate">{crumb.label}</span>
+                {rfpCrumb ? (
+                  <>
+                    <span className="truncate sm:[[data-rfp-title-out]_&]:hidden sm:[[data-rfp-tucked]_&]:hidden">{crumb.label}</span>
+                    <span title={rfpFull ?? undefined} className="hidden truncate sm:[[data-rfp-title-out]_&]:inline sm:[[data-rfp-tucked]_&]:inline">{rfpFull}</span>
+                  </>
+                ) : (
+                  <span className="truncate">{crumb.label}</span>
+                )}
               </Link>
             )}
           </li>
-        ))}
+          );
+        })}
       </ol>
     </nav>
   );

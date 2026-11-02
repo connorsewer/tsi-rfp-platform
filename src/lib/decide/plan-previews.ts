@@ -44,8 +44,8 @@ const taskOf = (db: Db, rfp_id: string, task_id: string) => db.select().from(tas
 const milestoneOf = (db: Db, rfp_id: string, milestone_id: string) =>
   db.select().from(project_milestones).where(and(eq(project_milestones.milestone_id, milestone_id), eq(project_milestones.rfp_id, rfp_id))).get();
 
-const NO_TASK = "That task isn't on this RFP's plan. Read the plan again for its id.";
-const NO_MILESTONE = "That milestone isn't on this RFP's plan. Read the plan again for its id.";
+const NO_TASK = "That task is not on this RFP's plan. Read the plan again for its id.";
+const NO_MILESTONE = "That milestone is not on this RFP's plan. Read the plan again for its id.";
 
 /** The deadline a moved date is checked against, as a version: a card that re-dates something moves on when the deadline does. */
 const deadlineVersion = (db: Db, rfp_id: string) => {
@@ -64,10 +64,10 @@ function holder(db: Db, row: { owner_id: string | null; owner_role: string | nul
 
 export function drawPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = rfpRow(db, i.rfp_id);
-  if (!rfp) return nope("That RFP isn't on file.");
+  if (!rfp) return nope("That RFP cannot be found.");
   if (!(PLANNABLE_STATES as readonly string[]).includes(rfp.state)) return nope(`Only an RFP being pursued gets a plan. This one is at ${quoted(label(rfp.state))}.`);
   const job = latestStepJob(db, i.rfp_id, "plan");
-  if (isJobLive(job)) return nope("The plan is already being drafted. It shows on Plan & assign when it's back.");
+  if (isJobLive(job)) return nope("The plan is already being drafted. It shows on Plan & assign when it is back.");
   const taskIds = db.select({ id: tasks.task_id }).from(tasks).where(eq(tasks.rfp_id, i.rfp_id)).all().map((t) => t.id).sort();
   const milestoneIds = db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, i.rfp_id)).all().map((m) => m.id).sort();
   const has = taskIds.length + milestoneIds.length > 0;
@@ -81,7 +81,7 @@ export function drawPreview(db: Db, i: { rfp_id: string }): Preview {
 
 export function sortPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = rfpRow(db, i.rfp_id);
-  if (!rfp) return nope("That RFP isn't on file.");
+  if (!rfp) return nope("That RFP cannot be found.");
   const unsorted = unsortedForms(db, i.rfp_id).map((a) => a.required_artifact_id);
   const stale = staleForms(db, i.rfp_id).map((a) => a.required_artifact_id);
   const n = new Set([...unsorted, ...stale]).size;
@@ -95,7 +95,7 @@ export function sortPreview(db: Db, i: { rfp_id: string }): Preview {
 
 export function movePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; kind: "form" | "document" }): Preview {
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, i.required_artifact_id)).get();
-  if (!a || a.rfp_id !== i.rfp_id || a.merged_into) return nope("That document isn't on this RFP's list. Read Plan & assign again for its id.");
+  if (!a || a.rfp_id !== i.rfp_id || a.merged_into) return nope("That document is not on this RFP's list. Read Plan & assign again for its id.");
   const where = i.kind === "form" ? "Forms" : "Exhibits";
   if (a.kind === i.kind) return nope(`${quoted(a.name)} is already under ${where}.`);
   return {
@@ -109,8 +109,8 @@ export function movePreview(db: Db, i: { rfp_id: string; required_artifact_id: s
 /** D-250: where an exhibit goes out, a Word appendix or a file we upload; null hands it back to the suggestion. */
 export function exhibitPlacePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; goes_in: string | null }): Preview {
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, i.required_artifact_id)).get();
-  if (!a || a.rfp_id !== i.rfp_id || a.merged_into) return nope("That document isn't on this RFP's list. Read Plan & assign again for its id.");
-  if (a.kind !== "document") return nope(`${quoted(a.name)} isn't under Exhibits. Move it there first.`);
+  if (!a || a.rfp_id !== i.rfp_id || a.merged_into) return nope("That document is not on this RFP's list. Read Plan & assign again for its id.");
+  if (a.kind !== "document") return nope(`${quoted(a.name)} is not under Exhibits. Move it there first.`);
   const after = i.goes_in || null;
   if (after !== null && after !== "appendix" && after !== "upload") return nope("Pick appendix (a Word appendix) or upload (a file we upload), or null for the suggestion.");
   if (after === a.goes_in) return nope(after ? `Nothing changed: ${quoted(a.name)} already goes in that way.` : "Nothing changed: nobody had set where it goes.");
@@ -148,7 +148,7 @@ export function formUnmergePreview(db: Db, i: { rfp_id: string; required_artifac
   const r = unmergeOf(db, i);
   if (!r.ok) return nope(r.message);
   return {
-    says: `List ${quoted(r.row.name)} on its own, apart from ${quoted(r.keep.name)}`,
+    says: `List ${quoted(r.row.name)} separately from ${quoted(r.keep.name)}`,
     shows: { document: r.row.name, folded_into: r.keep.name },
     versions: { [`required_artifacts:${r.row.required_artifact_id}`]: digest(r.row.name, r.row.merged_into) },
     from: "buyer_file",
@@ -157,7 +157,7 @@ export function formUnmergePreview(db: Db, i: { rfp_id: string; required_artifac
 
 export function kickoffAnswersPreview(db: Db, i: { rfp_id: string; answers: Record<string, string> }): Preview {
   const rfp = rfpRow(db, i.rfp_id);
-  if (!rfp) return nope("That RFP isn't on file.");
+  if (!rfp) return nope("That RFP cannot be found.");
   const questions = kickoffQuestions(db);
   const items = questions.map((q) => ({ question: q.text, answer: (i.answers[q.id] ?? "").trim() }));
   const answered = items.filter((it) => it.answer).length;
@@ -188,7 +188,7 @@ export function assignPreview(db: Db, i: { rfp_id: string; task_id: string; owne
   let to: string;
   if (owner_id) {
     const person = db.select({ name: people.name }).from(people).where(eq(people.person_id, owner_id)).get();
-    if (!person && owner_id !== principal.actor_id) return nope("That person isn't in the roster. Read who.team on Plan & assign for their id.");
+    if (!person && owner_id !== principal.actor_id) return nope("That person is not in the roster. Read who.team on Plan & assign for their id.");
     to = person?.name ?? actorName(owner_id);
   } else {
     to = roleLabel(task.owner_role);
@@ -202,7 +202,7 @@ export function assignPreview(db: Db, i: { rfp_id: string; task_id: string; owne
 }
 
 export function taskStatusPreview(db: Db, i: { rfp_id: string; task_id: string; status: string }): Preview {
-  if (!(TASK_STATUS_CHOICES as readonly string[]).includes(i.status)) return nope(`That isn't a task status. Use one of ${TASK_STATUS_CHOICES.join(", ")}.`);
+  if (!(TASK_STATUS_CHOICES as readonly string[]).includes(i.status)) return nope(`That is not a task status. Use one of ${TASK_STATUS_CHOICES.join(", ")}.`);
   const task = taskOf(db, i.rfp_id, i.task_id);
   if (!task) return nope(NO_TASK);
   if (task.status === i.status) return nope(`${quoted(task.title)} is ${statusWords(i.status)} already.`);
@@ -214,11 +214,11 @@ export function taskStatusPreview(db: Db, i: { rfp_id: string; task_id: string; 
 }
 
 export function addTaskPreview(db: Db, i: { rfp_id: string; title: string; due: string }): Preview {
-  if (!rfpRow(db, i.rfp_id)) return nope("That RFP isn't on file.");
+  if (!rfpRow(db, i.rfp_id)) return nope("That RFP cannot be found.");
   const title = cleanTitle(i.title);
   if (typeof title !== "string") return nope(title.error);
   const due_at = planDay(i.due);
-  if (!due_at) return nope("Pick a due date, as YYYY-MM-DD.");
+  if (!due_at) return nope("Choose a due date, as YYYY-MM-DD.");
   const late = pastDeadline(db, i.rfp_id, due_at);
   if (late) return nope(late);
   return {
@@ -233,7 +233,7 @@ function edits(db: Db, rfp_id: string, row: { title: string; at: string }, i: { 
   const title = cleanTitle(i.title);
   if (typeof title !== "string") return { error: title.error };
   const day = planDay(i.day);
-  if (!day) return { error: `Pick a ${what}, as YYYY-MM-DD.` };
+  if (!day) return { error: `Choose a ${what}, as YYYY-MM-DD.` };
   // Only a moved day is checked: a date the model already wrote stays as it was.
   if (day.slice(0, 10) === plannedDate(row.at)) return { title, at: row.at };
   const late = pastDeadline(db, rfp_id, day);
@@ -290,7 +290,7 @@ export function editMilestonePreview(db: Db, i: { rfp_id: string; milestone_id: 
 }
 
 export function milestoneStatusPreview(db: Db, i: { rfp_id: string; milestone_id: string; status: string }): Preview {
-  if (!(MILESTONE_STATUS_CHOICES as readonly string[]).includes(i.status)) return nope(`That isn't a milestone status. Use one of ${MILESTONE_STATUS_CHOICES.join(", ")}.`);
+  if (!(MILESTONE_STATUS_CHOICES as readonly string[]).includes(i.status)) return nope(`That is not a milestone status. Use one of ${MILESTONE_STATUS_CHOICES.join(", ")}.`);
   const m = milestoneOf(db, i.rfp_id, i.milestone_id);
   if (!m) return nope(NO_MILESTONE);
   if (m.status === i.status) return nope(`${quoted(m.title)} is ${statusWords(i.status)} already.`);
@@ -309,15 +309,15 @@ export function milestoneStatusPreview(db: Db, i: { rfp_id: string; milestone_id
  */
 export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
-  if (!rfp) return nope("That RFP isn't on file.");
+  if (!rfp) return nope("That RFP cannot be found.");
   const t = tierAndPlan(db, rfp);
   const last = t.history[0];
   if (t.approved) return nope(last ? `Confirmed: ${label(last.assigned_tier).toLowerCase()} tier, recorded by ${actorName(last.assigned_by)}. The plan is the plan of record.` : "Confirmed. The plan is the plan of record.");
   if (!t.pursued) return nope("The tier and plan are confirmed once the RFP is pursued.");
   if (!t.milestones.length)
-    return nope(t.planRunning ? "The plan is being drafted. You confirm the tier and the plan together when it's back." : "The plan isn't drafted yet. Draft it on Plan & assign, then confirm.");
+    return nope(t.planRunning ? "The plan is being drafted. You confirm the tier and the plan together when it is back." : "The plan is not drafted yet. Draft it on Plan & assign, then confirm.");
   if (!t.suggested) return nope("Run the tier recommendation before assigning a tier.");
-  if (t.planRunning) return nope(`The plan is being redrawn for the ${label(t.tier ?? t.suggested).toLowerCase()} tier. Confirm it on Plan & assign when it's back.`);
+  if (t.planRunning) return nope(`The plan is being redrawn for the ${label(t.tier ?? t.suggested).toLowerCase()} tier. Confirm it on Plan & assign when it is back.`);
   return {
     says: `Confirm the tier and plan for ${rfp.rfp_name}, under your name`,
     shows: { rfp: rfp.rfp_name, suggested: t.suggested, planned_for: t.planned, milestones: t.milestones.length, tasks: t.tasks.length, kickoff_recorded: !!t.kickoff },
@@ -339,7 +339,7 @@ export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
 /** D-220. The tier on its own, after the plan: the card names what it is now and what it was suggested. */
 export function setTierPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
-  if (!rfp) return nope("That RFP isn't on file.");
+  if (!rfp) return nope("That RFP cannot be found.");
   const t = tierAndPlan(db, rfp);
   if (t.pursued) return nope("The tier is confirmed with the plan on Plan & assign. Confirm them together there.");
   if (!(TIER_CHANGE_STATES as readonly string[]).includes(rfp.lifecycle_state)) {

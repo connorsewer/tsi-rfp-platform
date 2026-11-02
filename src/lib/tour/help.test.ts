@@ -28,6 +28,6 @@ describe("how do I", () => {
       topic: { id: "expert", q: "ask an expert a question", href: "/today?tour=start&chapter=practice" },
     });
     expect((await answerHow(fake({ topic_id: "made-up", answer: "Use the magic button." }), "q", "c")).topic).toBeNull();
-    expect((await answerHow(fake(null, "cannot_complete_safely"), "q", "c")).answer).toMatch(/doesn't cover/);
+    expect((await answerHow(fake(null, "cannot_complete_safely"), "q", "c")).answer).toMatch(/does not cover/);
   });
 });

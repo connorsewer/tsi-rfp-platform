@@ -47,7 +47,7 @@ export async function extractMetadata(
 ): Promise<ExtractMetadataResult> {
   const empty = { fields_written: 0, conflicting: 0, copied_to_rfp: [], context: null, cost_usd: null };
   if (!canStartExtraction(db, rfp_id)) {
-    return { status: "skipped", reason: "This RFP is closed, so its package isn't read again.", ...empty };
+    return { status: "skipped", reason: "This RFP is closed, so its package is not read again.", ...empty };
   }
 
   const context = buildDocumentContext(db, rfp_id, { maxChars: opts.maxChars });

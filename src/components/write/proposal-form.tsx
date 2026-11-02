@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useCanWrite } from "@/components/shell/who-can";
+import { MatrixSwitchLine } from "@/components/matrix/matrix-switch-line";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Section } from "@/components/decide/section";
 import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
@@ -50,6 +52,8 @@ export interface ProposalFormProps {
   lockups: Array<{ id: string; label: string }>;
   unfilled: Array<{ field: string | null; label: string }>;
   counts: { questions: number; answered: number; appendices: number };
+  /** D-332: whether this file carries the compliance matrix, and after which heading; its switch is on Draft › Compliance matrix. */
+  matrix: { on: boolean; after: string | null; empty: boolean };
   fileName: string;
   /** Takes only what the page changed; the save keeps the rest. */
   save: (choices: ChangedChoices) => Promise<{ ok: boolean; message: string }>;
@@ -206,7 +210,7 @@ function SummaryLimit({
       <p id={hintId} className="text-meta text-pretty text-muted-foreground">
         {read ? (
           <>
-            Signet read a {read.pages.toLocaleString()}-page limit from <TextLink href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(read.requirement_id)}`}>{read.label ? `§${read.label}` : "the RFP"}</TextLink>.{" "}
+            Signet read a {read.pages.toLocaleString()}-page limit from <TextLink inline href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(read.requirement_id)}`}>{read.label ? `§${read.label}` : "the RFP"}</TextLink>.{" "}
           </>
         ) : (
           "Signet found no page limit for the summary in the RFP. "
@@ -224,8 +228,9 @@ function SummaryLimit({
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, fileName, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, fileName, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
   const router = useRouter();
+  const canWrite = useCanWrite();
   const [s, setS] = useState(settings);
   // D-265: until a person says it, the proposal has a summary with the limit Signet read; saving the page doesn't say it for them.
   const summary = s.summary ?? { on: true, pages: summaryRead?.pages ?? null };
@@ -246,6 +251,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const [drafting, startDrafting] = useTransition();
   const [confirming, startConfirming] = useTransition();
   const [draftError, setDraftError] = useState<string | null>(null);
+  // Draft from the answers was pressed while it could not run; its reason then shows as the error, and only while it holds.
+  const [whyPressed, setWhyPressed] = useState(false);
   // D-265: Signet's draft reads as a suggestion until someone changes its words or confirms them.
   const untouched = s.fields.lead === base.fields.lead && s.fields.summary === base.fields.summary;
   const signets = summaryDraft?.writer === "signet" && untouched;
@@ -353,13 +360,15 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const rail = (
     <>
       <RailBlock id="proposal-what" label="This file">
-        <p className="text-title-sm font-semibold tabular-nums">
-          {/* Rule 6: the drafted count is the stage bar's; this card says only what is left. */}
+        <p className="text-table font-semibold tabular-nums">
+          {/* X-12 (PR 6): a side card's first line is a value at 600, not the page's lead. Rule 6: the drafted count is the stage bar's; this card says only what is left. */}
           {counts.answered < counts.questions ? notDrafted(counts.questions - counts.answered) : counts.questions > 0 ? EVERY_DRAFTED : "No questions to answer"}
         </p>
         <p className="text-table text-pretty text-muted-foreground">
-          {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "Each answer as it stands now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "No exhibits, so no appendices."}
+          {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "The file shows each answer as it is now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "This file has no exhibits."}
         </p>
+        {/* D-332: the way in from Draft to the compliance matrix while its tab is hidden; the matrix goes in this file. */}
+        <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} empty={matrix.empty} canWrite={canWrite} />
       </RailBlock>
       {/* With nothing blank the heading goes, so it never sits over a line that isn't something to fill. */}
       {(dirty || unfilled.length > 0) && (
@@ -376,7 +385,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               {unfilled.map((u) => (
                 <li key={u.label} className="text-table text-pretty">
                   {u.field ? (
-                    <a href={`#${FIELD_ID(u.field)}`} className="underline-offset-2 hover:underline focus-visible:focus-ring">
+                    <a href={`#${FIELD_ID(u.field)}`} className={LINK_ALONE}>
                       {u.label}
                     </a>
                   ) : (
@@ -386,7 +395,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               ))}
             </ul>
           )}
-          <p className="text-meta text-pretty text-muted-foreground">Anything left shows in the file as its [bracket], exactly as the template wrote it, so nothing is guessed.</p>
+          <p className="text-meta text-pretty text-muted-foreground">A field you leave blank shows in the file as its [bracket], as the template wrote it. Signet does not guess it.</p>
         </RailBlock>
       )}
       {/* D-265: the act is Confirm words, so Signet's draft has its own heading. Advisory; the download never waits on it. */}
@@ -412,7 +421,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             ))}
           </ul>
           <p className="text-meta text-pretty text-muted-foreground">
-            {asks?.letter?.stale || asks?.summary?.stale ? "From Signet's last read; the words changed since. " : "Signet's read of the saved words. "}It never holds up the file.
+            {asks?.letter?.stale || asks?.summary?.stale ? "From Signet's last read; the words changed since. " : "Signet's read of the saved words. "}It never stops you from making the file.
           </p>
         </RailBlock>
       )}
@@ -526,7 +535,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               {...field}
             />
             <div className="grid gap-3 @lg:grid-cols-2">
-              <Text k="rfp_number" label="RFP number" optional hint={`Without “${rfxWord} No.”: the template writes that. Left blank, the number line goes.`} {...field} />
+              <Text k="rfp_number" label="RFP number" optional hint={`Without “${rfxWord} No.”: the template writes that. Left blank, the file leaves out the number line.`} {...field} />
               <Text k="submitted_on" label="Date" hint="As it should read, like January 5, 2027." {...field} />
             </div>
             <Text k="rfp_title" label="RFP title" {...field} />
@@ -541,7 +550,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <Text k="buyer_org" label="Organization" {...field} />
             <div className="grid gap-3 @lg:grid-cols-2">
               <Text k="buyer_address" label="Street address" optional {...field} />
-              <Text k="buyer_city" label="City, state and ZIP" optional {...field} />
+              <Text k="buyer_city" label="City, province or state, and postal code" optional {...field} />
             </div>
             <Text k="salutation" label="Dear" hint="“Ms. Rivera” or “Dr. Rivera”. With no named person, “Evaluation Committee”." {...field} />
             <Text
@@ -553,7 +562,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               rows={2}
               {...field}
             />
-            <Text k="goal" label="The client's goal or pressure point" hint="Finishes “[Client] is working to …”." preview={reads("goal", `${s.fields.client?.trim() || "[Client]"} is working to`)} area rows={2} {...field} />
+            <Text k="goal" label="The client's goal" hint="Finishes “[Client] is working to …”." preview={reads("goal", `${s.fields.client?.trim() || "[Client]"} is working to`)} area rows={2} {...field} />
             <div className="grid gap-3 @lg:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={ids.signer} className="text-table">
@@ -574,7 +583,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           </Section>
 
           <Section n={4} id="proposal-contact" title="TSI contact">
-            <p className="text-table text-pretty text-muted-foreground">On the letter and the closing page. The CRM&rsquo;s deal owner, or the RFP lead when the CRM names none. Pick a name from People and their title, email and phone are filled in.</p>
+            <p className="text-table text-pretty text-muted-foreground">On the letter and the closing page. The CRM&rsquo;s deal owner, or the RFP lead when the CRM names none. Choose a name from People and their title, email and phone are filled in.</p>
             <div className="grid gap-3 @lg:grid-cols-2">
               <Text k="contact_name" label="Name" {...field} set={setContact} list={people.length > 0 ? peopleList : undefined} />
               {people.length > 0 && (
@@ -635,18 +644,18 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                 <>
                   {summaryFrom ? (
                     <>
-                      From the answer to <TextLink href={`/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(summaryFrom.requirement_id)}`}>{summaryFrom.label ? `question ${summaryFrom.label}` : "the RFP's executive summary question"}</TextLink>
+                      From the answer to <TextLink inline href={`/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(summaryFrom.requirement_id)}`}>{summaryFrom.label ? `question ${summaryFrom.label}` : "the RFP's executive summary question"}</TextLink>
                       {summaryFrom.page_limit ? `, drafted to its ${summaryFrom.page_limit.toLocaleString()}-page limit` : ""}.{" "}
                     </>
                   ) : signets ? (
-                    <>Signet&apos;s draft, from {summaryDraft!.answers.toLocaleString()} of this RFP&apos;s answers. Read it before it goes out; once you change it or confirm it, it&apos;s yours and Signet leaves it.{" "}</>
+                    <>Signet&apos;s draft, from {summaryDraft!.answers.toLocaleString()} of this RFP&apos;s answers. Read it before it goes out; once you change it or confirm it, it is yours and Signet leaves it.{" "}</>
                   ) : summaryDraft?.writer === "person" || summaryDraft?.writer === "signet" ? (
                     <>This RFP asks for no executive summary of its own. A person wrote this one, so Signet leaves it.{" "}</>
                   ) : (
                     <>This RFP asks for no executive summary of its own, so Signet drafts one from the answers when a drafting run ends.{" "}</>
                   )}
                   Left blank, the template&apos;s guidance stays for you to replace in Word.
-                  <span className="mt-1 block">**Bold**, *italic*, and lines starting “• ” or “1. ” keep their look.</span>
+                  <span className="mt-1 block">Type two stars around words for bold and one star for italic. Lines that start with “• ” or “1. ” stay a list.</span>
                 </>
               }
               area
@@ -662,14 +671,18 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                   variant="secondary"
                   size="sm"
                   pending={drafting || summaryDraft.running}
-                  disabled={dirty || (!!summaryDraft.why && !summaryDraft.running)}
-                  onClick={() =>
+                  onClick={() => {
+                    // Acts are never disabled: while drafting cannot run yet, the press says why beside the button.
+                    if (summaryDraft.running) return;
+                    if (summaryDraft.why) return setWhyPressed(true);
                     startDrafting(async () => {
+                      // Other fields changed on the page are saved first, as Continue to Export does.
+                      if (dirty && !(await persist())) return;
                       const r = await redraft(rfpId);
                       setDraftError(r.ok ? null : r.message);
                       if (r.ok) router.refresh();
-                    })
-                  }
+                    });
+                  }}
                 >
                   {summaryDraft.running ? "Drafting…" : summaryDraft.writer === "signet" ? "Redraft from the answers" : "Draft from the answers"}
                 </Button>
@@ -691,12 +704,17 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                   </button>
                 )}
                 </div>
-                <p className="text-meta text-pretty text-muted-foreground">
+                {/* W-22: why it cannot run shows only after a press, as the error beside the button. */}
+                {!(whyPressed && summaryDraft.why) && <p className="text-meta text-pretty text-muted-foreground">
                   {summaryDraft.running
-                    ? "Signet is drafting the summary from the answers. It shows above when it's done."
-                    : (summaryDraft.why ?? `Charged to you. ${summaryDraft.writer === "signet" ? "It replaces Signet's draft above." : "It fills the lead and summary above."}`)}
-                </p>
-                {(draftError ?? (summaryDraft.last && !summaryDraft.last.ok ? summaryDraft.last.message : null)) && <FormError>{draftError ?? summaryDraft.last!.message}</FormError>}
+                    ? "Signet is drafting the summary from the answers. It shows above when it is done."
+                    : `Charged to you. ${summaryDraft.writer === "signet" ? "It replaces Signet's draft above." : "It fills the lead and summary above."}`}
+                </p>}
+                {whyPressed && summaryDraft.why && !summaryDraft.running ? (
+                  <FormError>{summaryDraft.why}</FormError>
+                ) : (
+                  (draftError ?? (summaryDraft.last && !summaryDraft.last.ok ? summaryDraft.last.message : null)) && <FormError>{draftError ?? summaryDraft.last!.message}</FormError>
+                )}
               </div>
             )}
               </>
@@ -706,7 +724,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           {/* D-263, Nikki: the closing page is its own card, so its line is easy to find and write for each RFP. */}
           <Section n={6} id="proposal-closing" title="Closing page">
             {tpl.closingHeadline && <Text k="closing_headline" label="Closing headline" {...field} />}
-            <Text k="closing_line" label="Closing line" hint="The last page's one line, written for this RFP, pointing to the next step: “We'd welcome a conversation about the transition plan.”" area rows={2} {...field} />
+            <Text k="closing_line" label="Closing line" hint="The last page's one line, written for this RFP, pointing to the next step: “We would welcome a conversation about the transition plan.”" area rows={2} {...field} />
           </Section>
         </div>
         {/* The rail holds Save at 56rem and up; below that it sits above the form, so Save rides at the foot of the screen while the form scrolls. */}

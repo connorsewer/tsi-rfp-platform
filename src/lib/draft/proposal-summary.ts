@@ -49,7 +49,7 @@ export function summaryDraftPlan(db: Db, rfp_id: string): SummaryDraftPlan {
   const bid = rfp ? bidSoFar(db, rfp_id, null) : null;
   const answers = bid?.answers.length ?? 0;
   const blocked = (() => {
-    if (!rfp) return "That RFP doesn't exist.";
+    if (!rfp) return "That RFP does not exist.";
     if (isClosed(rfp.state)) return "This RFP is closed.";
     if (!proposalOpen(rfp.state)) return "The proposal opens once the support tier is set on Plan & assign.";
     if (proposalSettings(db, rfp_id).settings.summary?.on === false) return "A person said the proposal has no executive summary.";
@@ -112,12 +112,12 @@ export async function draftProposalSummary(db: Db, gateway: AiGateway, input: { 
     },
     { rfp_id: input.rfp_id, correlation_id: input.correlation_id },
   );
-  if (run.output.status !== "ok" || !run.output.result) return { ok: false, message: run.output.failure?.summary ?? "The summary couldn't be written safely from the answers." };
+  if (run.output.status !== "ok" || !run.output.result) return { ok: false, message: run.output.failure?.summary ?? "The summary could not be written safely from the answers." };
   // What the bid already says: its answers, and the RFP's own record of the buyer and the bid.
   const known = [...bid.answers.map((a) => a.text), rfp.issuer_name, rfp.client_short_name ?? "", rfp.rfp_name, settings.fields.rfp_title, settings.fields.client, rfp.entity ? COMPANY[rfp.entity] : COMPANY.TSI, rfp.drafting_notes ?? ""].join("\n");
   const lead = keepAnswersWords(run.output.result.lead, known);
   const summary = keepAnswersWords(run.output.result.summary, known);
-  if (!summary) return { ok: false, message: "The summary couldn't be written from the answers alone." };
+  if (!summary) return { ok: false, message: "The summary could not be written from the answers alone." };
   // Read again after the call: a person who wrote the summary meanwhile, a No, a new summary question or a closed RFP each stop it.
   const after = summaryDraftPlan(db, input.rfp_id).blocked;
   if (after) return { ok: false, message: after };
@@ -131,7 +131,7 @@ export function startSummaryDraft(db: Db, gateway: AiGateway, input: { rfp_id: s
   if (plan.why) return { ok: false, message: plan.why };
   const correlation_id = `proposal-summary-${input.rfp_id}-${Date.now()}`;
   enqueue(db, { kind: PROPOSAL_SUMMARY_KIND, rfp_id: input.rfp_id, correlation_id, progress_message: "Drafting the executive summary", payload: { actor_id: input.actor_id, ...chargedToStarter(input.actor_id) } }, { gateway });
-  return { ok: true, message: "Drafting the executive summary from the answers. It shows here when it's done." };
+  return { ok: true, message: "Drafting the executive summary from the answers. It shows here when it is done." };
 }
 
 /**
@@ -164,5 +164,5 @@ defineJobKind(PROPOSAL_SUMMARY_KIND, {
 export function lastSummaryDraft(db: Db, rfp_id: string): { ok: boolean; message: string } | null {
   const job = latestJob(db, rfp_id);
   if (!job || isJobLive(job)) return null;
-  return { ok: job.status === "succeeded", message: job.status === "failed" ? (job.error ?? "The summary wasn't drafted.") : (job.progress_message ?? "") };
+  return { ok: job.status === "succeeded", message: job.status === "failed" ? (job.error ?? "The summary was not drafted.") : (job.progress_message ?? "") };
 }

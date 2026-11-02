@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { answer_comments, answer_outcome_marks, buyer_questions, package_items, requirement_gates, requirement_reads, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, answer_outcome_marks, buyer_questions, matrix_notes, package_items, requirement_gates, requirement_links, requirement_reads, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { extractText } from "@/lib/ingest/extract-text";
 import { recordEvent } from "@/lib/export/paths";
 import { withoutReversed } from "@/lib/actions/reverse";
@@ -41,7 +41,7 @@ export interface RereadResult {
 export function rereadRefusal(db: Db, rfp_id: string, file?: string): string | null {
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
-  if (isClosed(rfp.s)) return "This RFP is closed, so its package isn't read again.";
+  if (isClosed(rfp.s)) return "This RFP is closed, so its package is not read again.";
   // Scanned pages not read yet (parsing step 4): a read now would write rows from the passages as they stand. One file's read waits for that file's pages only.
   const scanning = scanReadWaiting(db, rfp_id, file);
   if (scanning) return scanning;
@@ -69,6 +69,10 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   // A comment on the question, withdrawn ones too (D-204): one can sit on a question nothing is drafted for yet.
   add(db.select({ id: answer_comments.requirement_id }).from(answer_comments).where(eq(answer_comments.rfp_id, rfp_id)).all());
   add(db.select({ id: answer_outcome_marks.requirement_id }).from(answer_outcome_marks).where(eq(answer_outcome_marks.rfp_id, rfp_id)).all());
+  // D-298: both ends of a compliance matrix link, removed ones too (the rows keep their history).
+  const links = db.select({ a: requirement_links.requirement_id, b: requirement_links.answered_by_requirement_id }).from(requirement_links).where(eq(requirement_links.rfp_id, rfp_id)).all();
+  add(links.flatMap((l) => [{ id: l.a }, { id: l.b }]));
+  add(db.select({ id: matrix_notes.requirement_id }).from(matrix_notes).where(eq(matrix_notes.rfp_id, rfp_id)).all());
   add(
     db
       .select({ id: requirement_gates.requirement_id, d: requirement_gates.final_disposition, by: requirement_gates.decided_by })
@@ -91,6 +95,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   add(placedRows(db, rfp_id).map((id) => ({ id })));
   // D-261: a heading someone said how to print.
   add(db.select({ id: requirements.requirement_id, p: requirements.heading_print }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.p));
+  // D-342: a question whose words someone left out of the response.
+  add(db.select({ id: requirements.requirement_id, q: requirements.question_print }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => r.q === false));
   return ids;
 }
 

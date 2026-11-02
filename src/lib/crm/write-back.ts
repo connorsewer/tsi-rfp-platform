@@ -7,6 +7,7 @@ import { CRM_SYNC_ACTOR, type CrmAdapter, type CrmUpdate, type CrmUser } from ".
 import { crmOwnedWrites } from "./write-switch";
 import { recordEvent } from "@/lib/domain/events";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
+import { PASS_REASONS } from "@/lib/crm/pass-reasons";
 
 /**
  * D-139 phase 2: the app writes its own fields back to the CRM, so nobody copies a stage, a date
@@ -38,6 +39,10 @@ import { REMOVED_STATUS } from "@/lib/extract/outline";
  */
 
 export const CRM_WRITE_EVENT = "crm.fields_written" as const;
+/** D-308. A write the CRM's Blueprint turned down; the field is held until the CRM's value moves. */
+export const CRM_REFUSED_EVENT = "crm.write_refused" as const;
+const BLUEPRINT = "RECORD_IN_BLUEPRINT";
+const BLUEPRINT_HELD = "The CRM's Blueprint step does not allow this change. Signet will try again when the CRM's value for this field changes";
 const DEFAULT_ZONE = "America/New_York";
 
 type Kind = "status" | "disposition" | "date" | "datetime" | "text" | "user";
@@ -71,8 +76,29 @@ const OWNED = {
 /** D-249. The CRM's Complexity for a support tier: the more hands-on the tier, the higher. */
 const TIER_COMPLEXITY: Record<string, string> = { white_glove: "High", standard: "Medium", automated: "Low" };
 /** D-249. The CRM's Reason for Pass picklist; a pass recorded here starts its rationale with one. */
-const PASS_REASONS = new Set(["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Can't Meet"]);
+const PASS_REASON_SET = new Set<string>(PASS_REASONS);
 const PASS_REASON = /^Reason for pass: (.+?)\. /;
+
+/**
+ * D-308. Per record, the fields a Blueprint refusal named, with the CRM's value then. Refusals add
+ * up across syncs; a later successful write of a field ends its hold.
+ */
+function blueprintRefused(db: Db): Map<string, Record<string, string>> {
+  const out = new Map<string, Record<string, string>>();
+  for (const e of db
+    .select({ event_type: workflow_events.event_type, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(inArray(workflow_events.event_type, [CRM_REFUSED_EVENT, CRM_WRITE_EVENT]))
+    .orderBy(workflow_events.sequence)
+    .all()) {
+    const m = (e.metadata ?? {}) as { zoho_record_id?: string; crm?: Record<string, string>; fields?: Record<string, unknown> };
+    if (!m.zoho_record_id) continue;
+    const held = out.get(m.zoho_record_id);
+    if (e.event_type === CRM_REFUSED_EVENT && m.crm) out.set(m.zoho_record_id, { ...held, ...m.crm });
+    else if (held && m.fields) for (const api of Object.keys(m.fields)) delete held[api];
+  }
+  return out;
+}
 
 /** The CRM's Status picklist, in the order a bid moves through it. Pass ends it like Submitted. */
 const STATUS_RANK: Record<string, number> = {
@@ -133,6 +159,8 @@ export interface CrmWriteChange {
   user?: true;
   /** D-249. Why a waiting field won't be written even once its switch is on. */
   note?: string;
+  /** D-308. The CRM's raw value now, kept with a Blueprint refusal. */
+  crm?: string | null;
 }
 
 export interface CrmWriteRow {
@@ -303,7 +331,7 @@ function passReasons(db: Db, ids: string[]): Map<string, string> {
     .orderBy(bid_decisions.decided_at)
     .all()) {
     const reason = PASS_REASON.exec(d.rationale)?.[1];
-    if (reason && PASS_REASONS.has(reason)) out.set(d.rfp_id, reason);
+    if (reason && PASS_REASON_SET.has(reason)) out.set(d.rfp_id, reason);
     else out.delete(d.rfp_id);
   }
   return out;
@@ -370,6 +398,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
     if (!submittedAt.has(r.rfp_id)) submittedAt.set(r.rfp_id, r.submitted_at);
   }
   const written = lastWritten(db);
+  const refused = blueprintRefused(db);
   const atLink = disagreedAtLink(db);
   const worked = workedRfpIds(db);
   const firstDrafts = firstDraftDays(db, ids, new Map(linked.map((l) => [l.rfp_id, l.submission_timezone || DEFAULT_ZONE])));
@@ -389,6 +418,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
     const zone = l.submission_timezone || DEFAULT_ZONE;
     const wrote = written.get(l.record_id) ?? {};
     const disagreed = atLink.get(l.record_id) ?? {};
+    const blocked = refused.get(l.record_id) ?? {};
     const row: CrmWriteRow = { record_id: l.record_id, rfp_id: l.rfp_id, name: l.rfp_name, changes: [], held: [], waiting: [] };
     // D-161. The link is stored twice; when the two copies disagree, nothing goes to this record until a person relinks it.
     if (l.rfp_record_id !== l.record_id) {
@@ -415,10 +445,12 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
         from: shown(f.kind, crm, zone),
         to: shown(f.kind, value, zone) ?? value,
         value: f.kind === "datetime" ? zohoDatetime(value) : value,
+        crm,
       };
       const last = wrote[f.api];
       const atLinkValue = disagreed[f.api];
       if (heldReason) row.held.push({ ...change, reason: heldReason });
+      else if (Object.hasOwn(blocked, f.api) && blocked[f.api] === (crm ?? "")) row.held.push({ ...change, reason: BLUEPRINT_HELD });
       else if (last !== undefined && !same(f.kind, crm, last)) row.held.push({ ...change, reason: "Changed in the CRM since the app wrote it" });
       else if (last === undefined && atLinkValue !== undefined && atLinkValue === value)
         row.held.push({ ...change, reason: "The CRM had its own date when this RFP was tied to it; a person decides which is right" });
@@ -434,10 +466,11 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
       const reads = (v: string | null) => (f.kind === "user" ? (v ? (userById.get(v)?.name ?? null) : null) : shown(f.kind, v, zone));
       const crmShown = shown(f.kind, crm, zone);
       if (crmShown === shownTo) return;
-      const change: CrmWriteChange = { api: f.api, label: f.label, from: crmShown, to: shownTo, value, ...extra };
+      const change: CrmWriteChange = { api: f.api, label: f.label, from: crmShown, to: shownTo, value, crm, ...extra };
       if (!ownedOn || change.note) return void row.waiting.push(change);
       const last = wrote[f.api];
-      if (last !== undefined && crmShown !== reads(last)) row.held.push({ ...change, reason: "Changed in the CRM since the app wrote it" });
+      if (Object.hasOwn(blocked, f.api) && blocked[f.api] === (crm ?? "")) row.held.push({ ...change, reason: BLUEPRINT_HELD });
+      else if (last !== undefined && crmShown !== reads(last)) row.held.push({ ...change, reason: "Changed in the CRM since the app wrote it" });
       else if (last === undefined && crm) row.held.push({ ...change, reason: "The CRM has its own value; a person decides which is right" });
       else row.changes.push(change);
     };
@@ -446,7 +479,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[], opts: { users
       if (!p) return;
       const u = p.email ? userByEmail.get(p.email.toLowerCase()) : undefined;
       if (u) wantOwned(f, u.id, u.name, { user: true });
-      else wantOwned(f, "", p.name, { note: users.length ? `No CRM user has ${p.name}'s email, so it isn't written` : "The CRM's users weren't read, so it isn't written" });
+      else wantOwned(f, "", p.name, { note: users.length ? `No CRM user has ${p.name}'s email, so it is not written` : "The CRM's users were not read, so it is not written" });
     };
     if (own) {
       person(OWNED.lead, l.rfp_lead_id);
@@ -514,6 +547,8 @@ export interface CrmWriteResult {
   fields: number;
   held: number;
   failed: Array<{ name: string; message: string }>;
+  /** D-308. Records whose write the CRM's Blueprint turned down; held from the next sync on. */
+  blueprint: Array<{ name: string; fields: string[] }>;
 }
 
 /** Whether a person has written to the CRM from Settings. Until then the timer writes nothing. */
@@ -540,7 +575,7 @@ export async function applyCrmWriteBack(
   actor_type: "user" | "integration" = "user",
 ): Promise<CrmWriteResult> {
   const todo = plan.rows.filter((r) => r.changes.length);
-  const result: CrmWriteResult = { records: 0, fields: 0, held: plan.counts.held, failed: [] };
+  const result: CrmWriteResult = { records: 0, fields: 0, held: plan.counts.held, failed: [], blueprint: [] };
   if (!todo.length) return result;
   // D-249: a user lookup goes as {id}; the event keeps the id, as it does every value sent.
   const updates: CrmUpdate[] = todo.map((r) => ({ id: r.record_id, fields: Object.fromEntries(r.changes.map((c) => [c.api, c.user ? { id: c.value } : c.value])) }));
@@ -548,8 +583,25 @@ export async function applyCrmWriteBack(
   const byId = new Map(answers.map((a) => [a.id, a]));
   for (const r of todo) {
     const a = byId.get(r.record_id);
+    if (!a?.ok && a?.code === BLUEPRINT) {
+      // D-308. Held, not retried every sync: the field waits until the CRM's own value moves.
+      // A refusal that names no field holds Status, the field a Blueprint step governs, if it was sent.
+      const named = r.changes.filter((c) => c.api === (a.field ?? FIELDS.status.api));
+      const held = named.length ? named : r.changes;
+      result.blueprint.push({ name: r.name, fields: held.map((c) => c.label) });
+      recordEvent(db, {
+        correlation_id: `crm-write-${r.record_id}`,
+        rfp_id: r.rfp_id,
+        event_type: CRM_REFUSED_EVENT,
+        actor_type,
+        actor_id,
+        reason: `The CRM refused the change to ${held.map((c) => c.label).join(", ")} because the record is in a Blueprint step. Signet waits until the CRM's value changes.`,
+        metadata: { zoho_record_id: r.record_id, code: a.code, fields: Object.fromEntries(held.map((c) => [c.api, c.value])), crm: Object.fromEntries(held.map((c) => [c.api, c.crm ?? ""])) },
+      });
+      continue;
+    }
     if (!a?.ok) {
-      result.failed.push({ name: r.name, message: a?.message ?? "The CRM didn't answer for this record." });
+      result.failed.push({ name: r.name, message: a?.message ?? "The CRM did not answer for this record." });
       continue;
     }
     result.records++;
@@ -570,7 +622,8 @@ export async function applyCrmWriteBack(
 export function writeSummary(r: CrmWriteResult): string {
   const parts = [
     r.records ? `${r.fields} ${r.fields === 1 ? "field" : "fields"} on ${r.records} ${r.records === 1 ? "record" : "records"} written` : "nothing to write",
-    r.held && `${r.held} held for a person`,
+    r.held && `${r.held} not yet written to the CRM (each one shows its reason on Settings › CRM)`,
+    r.blueprint.length && `${r.blueprint.length} ${r.blueprint.length === 1 ? "change" : "changes"} refused by the CRM's Blueprint (${r.blueprint[0].name}: ${r.blueprint[0].fields.join(", ")})`,
     r.failed.length && `${r.failed.length} the CRM turned down (${r.failed[0].name}: ${r.failed[0].message})`,
   ].filter(Boolean);
   return `Wrote to the CRM: ${parts.join(", ")}.`;

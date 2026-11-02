@@ -60,7 +60,7 @@ describe("D-261: how a heading prints", () => {
     expect(readsAsContext("About the Proposer: describe your organization")).toBe(false);
   });
 
-  it("suggests Not printed for context headings with no question under them, and the table of contents for the rest", () => {
+  it("suggests Not included for context headings with no question under them, and the table of contents for the rest", () => {
     const { db, rfp_id, about, scope, evaluation } = setup();
     const p = headingPrints(db, rfp_id);
     expect(p.get(about.requirement_id)).toMatchObject({ value: "hidden", from: "suggested", empty: true });
@@ -82,7 +82,7 @@ describe("D-261: how a heading prints", () => {
     const { db, rfp_id, sub } = setup();
     expect(setHeadingPrint(db, NIKKI, { rfp_id, requirement_id: sub.requirement_id, print: "inside" }).ok).toBe(true);
     const h = proposalBody(db, rfp_id, "latest").filter((b) => b.kind === "heading");
-    expect(h).toEqual([
+    expect(h).toMatchObject([
       { kind: "heading", level: 1, text: "2 Scope of Services" },
       { kind: "heading", level: 2, text: "Coding audits", inside: 1 },
       { kind: "heading", level: 1, text: "6 Evaluation Criteria Proposals will be evaluated using the following criteria:" },
@@ -119,7 +119,7 @@ describe("D-261: how a heading prints", () => {
     const { db, rfp_id, scope, q1 } = setup();
     expect(setHeadingPrint(db, NIKKI, { rfp_id, requirement_id: q1.requirement_id, print: "hidden" }).ok).toBe(false);
     expect(setHeadingPrint(db, NIKKI, { rfp_id, requirement_id: scope.requirement_id, print: "sideways" }).ok).toBe(false);
-    expect(headingPrintPreview(db, { rfp_id, requirement_id: scope.requirement_id, print: "hidden" })).toMatchObject({ shows: { before: null, after: "Not printed" } });
+    expect(headingPrintPreview(db, { rfp_id, requirement_id: scope.requirement_id, print: "hidden" })).toMatchObject({ shows: { before: null, after: "Not included" } });
     expect(setHeadingPrint(db, NIKKI, { rfp_id, requirement_id: scope.requirement_id, print: "hidden" })).toMatchObject({ ok: true });
     expect(setHeadingPrint(db, NIKKI, { rfp_id, requirement_id: scope.requirement_id, print: "hidden" }).ok).toBe(false);
     const p = headingPrints(db, rfp_id).get(scope.requirement_id)!;

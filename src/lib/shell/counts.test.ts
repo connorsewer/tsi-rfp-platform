@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { railCounts } from "./counts";
+import { fixCount, railCounts } from "./counts";
 
 describe("railCounts", () => {
   it("counts active RFPs, intake waiting on a person and items in review", () => {
@@ -18,5 +18,15 @@ describe("railCounts", () => {
     const c = railCounts(db, "nikki.parker");
     expect(c).toMatchObject({ rfps: 1, intake: 1, review: 1, inbox: 0 });
     expect(c.today).toBeGreaterThanOrEqual(0);
+  });
+
+  it("counts Data to fix rows for the Insights tab, and counts again when an RFP is written", () => {
+    const db = openDb(":memory:");
+    const now = new Date("2026-10-28T18:00:00Z");
+    db.insert(S.rfp_opportunities).values({ rfp_name: "No value", issuer_name: "A", lifecycle_state: "drafting", proposal_writer_ids: ["neil.reforsado"] }).run();
+    expect(fixCount(db, now)).toBe(1);
+    db.insert(S.rfp_opportunities).values({ rfp_name: "No writer", issuer_name: "B", lifecycle_state: "drafting", estimated_total_value_usd: 1 }).run();
+    expect(fixCount(db, now)).toBe(2);
+    expect(railCounts(db, "nikki.parker", now).fix).toBe(2);
   });
 });

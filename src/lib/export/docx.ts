@@ -1,3 +1,4 @@
+import { questionWords } from "@/lib/write/checkbox-options";
 import fs from "node:fs";
 import path from "node:path";
 import { and, asc, eq, inArray } from "drizzle-orm";
@@ -75,7 +76,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const seeOf = exhibitNumbersByRequirement(exhibits);
   const exhibitPictures = figureFiles(db, rfp_id, exhibits.filter((e) => e.kind === "image").map((e) => e.exhibit_id));
   const headingKey = ordered.filter((r) => r.kind === "heading" || r.kind === LEAD_IN).map((h) => `${h.requirement_id}:${h.kind}:${h.heading_level}:${h.source_label ?? ""}:${h.requirement_text}:${prints.get(h.requirement_id)?.value ?? ""}`);
-  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`)]);
+  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "boxes", ...[...rows.map((r) => r.requirement), ...open].filter((r) => r.response_type === "checkbox").map((r) => `${r.requirement_id}:${questionWords(r)}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);
     if (last) return last.file;
@@ -95,7 +96,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     for (const h of headingsToWrite(path, written)) children.push(sectionHeading(headingWords(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, requirement.requirement_id, leadsWritten);
     if (lead) children.push(para([lead.label, printable(lead.text)].filter(Boolean).join(" ")));
-    children.push(heading([fix(requirement.source_label), printable(requirement.requirement_text)].filter(Boolean).join(" · "), questionLevel(path, levels)));
+    children.push(heading([fix(requirement.source_label), questionWords(requirement)].filter(Boolean).join(" · "), questionLevel(path, levels)));
     children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text, [], figures).paragraphs);
 
     // D-238: the export alone says it; the answer's own words don't change.
@@ -149,7 +150,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
         : `${open.length} ${open.length === 1 ? "question is" : "questions are"} still open. They are listed so a reader can see what this draft does not yet cover.`,
       { size: 19, color: GREY, after: 180 },
     ),
-    ...open.map((r) => para(`${[fix(r.source_label), printable(r.requirement_text)].filter(Boolean).join(" · ")}`, { size: 19, after: 60 })),
+    ...open.map((r) => para(`${[fix(r.source_label), questionWords(r)].filter(Boolean).join(" · ")}`, { size: 19, after: 60 })),
   );
 
   const buffer = await brandedDocx(

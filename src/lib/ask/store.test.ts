@@ -162,7 +162,7 @@ describe("one turn at a time", () => {
 
 // Retry resumes the failed turn itself, claimed in one update.
 describe("Retry resumes the failed turn", () => {
-  const failed = (db: Db, turn_id: string) => endTurn(db, turn_id, "failed", "The model didn't answer.");
+  const failed = (db: Db, turn_id: string) => endTurn(db, turn_id, "failed", "The model did not answer.");
 
   it("only for its maker, only once it failed, and only while it is the latest", () => {
     const { db, conversation_id } = setup();
@@ -170,7 +170,7 @@ describe("Retry resumes the failed turn", () => {
     // Still running: which press started it can't be told, so the sentence names neither.
     expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Signet is still working on this answer. Wait for it, or stop it." });
     failed(db, first);
-    expect(resumeTurn(db, neil, first)).toMatchObject({ ok: false, code: "not_allowed", message: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations." });
+    expect(resumeTurn(db, neil, first)).toMatchObject({ ok: false, code: "not_allowed", message: "Nothing was done: that turn is not one of yours, or it no longer exists. Open the conversation again from Your conversations." });
     expect(resumeTurn(db, joanna, "ask.joanna.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
 
     const claimed = resumeTurn(db, joanna, first, at(MIN));
@@ -310,13 +310,13 @@ describe("Keep going carries a paused turn on", () => {
     });
   };
 
-  it("says another press is already carrying it on, or that it isn't paused, when its row changed under the press", () => {
+  it("says another press is already carrying it on, or that it is not paused, when its row changed under the press", () => {
     const { db, conversation_id } = setup();
     const t = turn(db, conversation_id);
     paused(db, t);
     expect(resumeTurn(racedTo(db, t, "running"), joanna, t)).toMatchObject({ ok: false, code: "busy", message: "Nothing was continued: Signet is already carrying this on. Wait for its answer." });
     endTurn(db, t, "paused", "Paused at $0.50.");
-    expect(resumeTurn(racedTo(db, t, "stopped"), joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was continued: that answer isn't paused. Ask again from the box." });
+    expect(resumeTurn(racedTo(db, t, "stopped"), joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was continued: that answer is not paused. Ask again from the box." });
   });
 
   it("leaves a pause alone however long it waits: the sweep takes only running turns", () => {

@@ -20,7 +20,7 @@ import { storeVersion, type ExhibitVersionRow } from "./store";
 
 export type ExhibitResult = { ok: true; message: string; exhibit_id?: string } | { ok: false; message: string };
 
-const GONE = "That exhibit isn't on this RFP any more. Reload and try again.";
+const GONE = "That exhibit is not on this RFP any more. Reload and try again.";
 
 /** What the record calls an exhibit: the name of its version in use. */
 export function exhibitName(db: Db, exhibit: { version_id: string }): string {
@@ -52,7 +52,7 @@ export function addExhibit(
 ): ExhibitResult {
   if (!input.actor_id) return { ok: false, message: "Adding an exhibit needs a named person." };
   const req = input.requirement_id ? requirementOf(db, input.rfp_id, input.requirement_id) : undefined;
-  if (input.requirement_id && !req) return { ok: false, message: "That requirement isn't on this RFP. Reload and try again." };
+  if (input.requirement_id && !req) return { ok: false, message: "That requirement is not on this RFP. Reload and try again." };
   const exhibit_id = randomUUID();
   const now = opts.now ?? new Date();
   const stored = storeVersion(db, { rfp_id: input.rfp_id, exhibit_id, n: 1, name: input.name, bytes: input.bytes, how: input.how, actor_id: input.actor_id }, { now, dir: opts.dir });
@@ -84,8 +84,8 @@ export function addExhibit(
 export function libraryFile(db: Db, content_item_id: string, dir: string = LIBRARY_FILE_DIR): { ok: true; title: string; file: StoredFile; bytes: Buffer } | { ok: false; message: string } {
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
   const file = (item?.metadata as { file?: StoredFile } | null)?.file;
-  if (!item || item.origin !== DOCUMENT_ORIGIN || !file) return { ok: false, message: "That file isn't in the library any more." };
-  if (!/^[a-f0-9]{64}(\.[a-z0-9]{1,8})?$/.test(file.stored)) return { ok: false, message: `${item.title}'s file can't be read.` };
+  if (!item || item.origin !== DOCUMENT_ORIGIN || !file) return { ok: false, message: "That file is not in the library any more." };
+  if (!/^[a-f0-9]{64}(\.[a-z0-9]{1,8})?$/.test(file.stored)) return { ok: false, message: `${item.title}'s file cannot be read.` };
   try {
     return { ok: true, title: item.title, file, bytes: fs.readFileSync(path.join(dir, file.stored)) };
   } catch {
@@ -105,7 +105,7 @@ export function fromLibraryOnRfp(db: Db, rfp_id: string, content_item_id: string
 /** Copies library documents onto the RFP, each its own exhibit; the library's file stays where it is. One already on the RFP is left. */
 export function addFromLibrary(db: Db, input: { rfp_id: string; actor_id: string; content_item_ids: string[]; requirement_id?: string | null }, opts: { now?: Date; dir?: string; libraryDir?: string } = {}): ExhibitResult {
   const ids = [...new Set(input.content_item_ids)];
-  if (!ids.length) return { ok: false, message: "Pick a library document first." };
+  if (!ids.length) return { ok: false, message: "Choose a library document first." };
   const added: string[] = [];
   let first: string | undefined;
   for (const id of ids) {
@@ -125,7 +125,7 @@ export function tieExhibit(db: Db, input: { rfp_id: string; exhibit_id: string; 
   const e = exhibitRow(db, input.rfp_id, input.exhibit_id);
   if (!e || e.taken_off_at) return { ok: false, message: GONE };
   const req = requirementOf(db, input.rfp_id, input.requirement_id);
-  if (!req) return { ok: false, message: "That requirement isn't on this RFP. Reload and try again." };
+  if (!req) return { ok: false, message: "That requirement is not on this RFP. Reload and try again." };
   const name = exhibitName(db, e);
   if (liveTie(db, e.exhibit_id, req.requirement_id)) return { ok: false, message: `Nothing changed: ${name} is already tied to ${req.label}.` };
   const tie_id = randomUUID();
@@ -150,7 +150,7 @@ export function untieExhibit(db: Db, input: { rfp_id: string; exhibit_id: string
   const req = requirementOf(db, input.rfp_id, input.requirement_id);
   const tie = liveTie(db, input.exhibit_id, input.requirement_id);
   const name = exhibitName(db, e);
-  if (!req || !tie) return { ok: false, message: `Nothing changed: ${name} isn't tied to ${req?.label ?? "that requirement"}.` };
+  if (!req || !tie) return { ok: false, message: `Nothing changed: ${name} is not tied to ${req?.label ?? "that requirement"}.` };
   db.update(exhibit_ties).set({ untied_by: input.actor_id, untied_at: now.toISOString() }).where(eq(exhibit_ties.tie_id, tie.tie_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
@@ -252,7 +252,7 @@ export function restoreVersion(db: Db, input: { rfp_id: string; exhibit_id: stri
   const e = exhibitRow(db, input.rfp_id, input.exhibit_id);
   if (!e || e.taken_off_at) return { ok: false, message: GONE };
   const v = db.select().from(exhibit_versions).where(eq(exhibit_versions.version_id, input.version_id)).get();
-  if (!v || v.exhibit_id !== e.exhibit_id) return { ok: false, message: "That version isn't this exhibit's. Reload and try again." };
+  if (!v || v.exhibit_id !== e.exhibit_id) return { ok: false, message: "That version is not this exhibit's. Reload and try again." };
   if (e.version_id === v.version_id) return { ok: false, message: `Nothing changed: version ${v.n} is in use.` };
   db.update(rfp_exhibits).set({ version_id: v.version_id }).where(eq(rfp_exhibits.exhibit_id, e.exhibit_id)).run();
   recordEvent(db, {

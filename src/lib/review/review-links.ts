@@ -11,6 +11,7 @@ import { goNoGoVersion, newerGoNoGoSequence } from "@/lib/go-no-go/store";
 import { recordAnswer } from "./sme";
 import { asksAboutGate, MEETS_WORDS, recordVerdict, type Verdict } from "./gate-verdicts";
 import { editResponse } from "./states";
+import { answerStatements, choicesProblem, sentLine, statementLines, type StatementChoice } from "./statements";
 import { firstName } from "@/lib/text/first-name";
 import { recordEvent } from "@/lib/domain/events";
 
@@ -30,7 +31,7 @@ export const REVIEWER_ACTION_LABEL: Record<ReviewerAction, string> = {
   approve_with_conditions: "Approve with conditions",
   edit_and_approve: "Edit and approve",
   return_for_clarification: "Send back with a question",
-  mark_unsupported: "We can't support or deliver this",
+  mark_unsupported: "We cannot support or deliver this",
   ask_other_domain: "Another subject area should review it",
 };
 
@@ -192,6 +193,16 @@ export function resolveReviewLink(db: Db, token: string, now = new Date()): Link
   return linkStateOf(db, request, now);
 }
 
+/**
+ * D-341. An item as its expert's page shows it, read inside Signet by a writer with no link at all: the
+ * item's own state, with the link's expiry set aside, since the view is about the item, not the link.
+ */
+export function previewLinkState(db: Db, request: ReviewRequestRow, now = new Date()): FoundLink {
+  return linkStateOf(db, request, now, "9999-12-31T00:00:00.000Z");
+}
+
+export type FoundLink = Exclude<LinkState, { state: "unknown" }>;
+
 /** What an expert's one link carries: expert questions, and answers sent for review. */
 export const DESK_TARGETS: string[] = ["sme_question", "response_item"];
 
@@ -241,14 +252,14 @@ export function recordReview(
 ): RecordResult {
   const now = input.now ?? new Date();
   const link = resolveReviewLink(db, input.token, now);
-  if (link.state === "unknown") return { ok: false, message: "This review link doesn't match an open request. Ask the person who sent it." };
+  if (link.state === "unknown") return { ok: false, message: "This review link does not match an open request. Ask the person who sent it." };
   if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "This review is already recorded. A new review needs a new link." };
   if (link.superseded) return { ok: false, message: `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
 
   if (link.request.target_type === "intake_event") return { ok: false, message: "This link asks whether to pursue an opportunity. Answer it on its page." };
-  if (link.request.target_type === "go_no_go_summary") return { ok: false, message: "This link shares a summary to read. There's nothing to record on it." };
+  if (link.request.target_type === "go_no_go_summary") return { ok: false, message: "This link shares a summary to read. There is nothing to record on it." };
   const action = input.action as ReviewerAction;
   if (!REVIEWER_ACTION.includes(action)) return { ok: false, message: "Choose one of the six actions." };
   const reason = input.reason?.trim() ?? "";
@@ -256,11 +267,11 @@ export function recordReview(
   const domain = input.requested_domain?.trim() ?? "";
   const edited = input.edited_text ?? "";
   if (action !== "approve_accurate" && !reason) return { ok: false, message: "Say why. The reason stays on the record with your name." };
-  if (action === "approve_with_conditions" && !conditions) return { ok: false, message: "Write the conditions this answer ships under." };
+  if (action === "approve_with_conditions" && !conditions) return { ok: false, message: "Write the conditions for sending this answer." };
   if (action === "ask_other_domain" && !domain) return { ok: false, message: "Choose the domain that should review this too." };
   // D-253: no approval of any kind from the packet while our checks block a claim in the words; the requester clears it in Signet.
   if ((action === "approve_accurate" || action === "approve_with_conditions" || action === "edit_and_approve") && link.request.target_type === "response_item" && blocksAClaim(db, link.request.target_id))
-    return { ok: false, message: "Our checks blocked a claim in this answer, so it can't be approved here. Tell us what to change; the person who sent the link clears it in Signet." };
+    return { ok: false, message: "Our checks blocked a claim in this answer, so it cannot be approved here. Tell us what to change; the person who sent the link clears it in Signet." };
 
   const request = link.request;
   const reviewer = request.reviewer_person_id;
@@ -327,12 +338,14 @@ export function recordReview(
 /**
  * The expert answers the drafted question through the link, in their own words. The
  * answer lands on the expert question under their name, exactly as a pasted reply would, and the
- * link is spent. Nothing is approved and no model runs on a public link.
+ * link is spent. Nothing is approved, and the reply records no model's words. D-337: one model call
+ * may run for a link, to read a file the expert sent (charged to who asked, ten a day); its reading
+ * is shown as Signet's, and `expert_file_read_ids` name the files on the event (D-337b1: up to five).
  */
-export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; verdict?: Verdict | null; now?: Date }): RecordResult {
+export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; verdict?: Verdict | null; expert_file_read_ids?: readonly string[]; statements?: readonly StatementChoice[]; now?: Date }): RecordResult {
   const now = input.now ?? new Date();
   const link = resolveReviewLink(db, input.token, now);
-  if (link.state === "unknown" || link.request?.target_type !== "sme_question") return { ok: false, message: "This link doesn't match an open question. Ask the person who sent it." };
+  if (link.state === "unknown" || link.request?.target_type !== "sme_question") return { ok: false, message: "This link does not match an open question. Ask the person who sent it." };
   if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "Your answer is already recorded. A new answer needs a new link." };
@@ -341,14 +354,41 @@ export function recordExpertAnswer(db: Db, input: { token: string; answer_text: 
   const verdict = input.verdict ?? null;
   const question = verdict ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, request.target_id)).get() : undefined;
   if (verdict && (!question || !asksAboutGate(db, question))) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
-  if (verdict === "cannot" && !input.answer_text.trim()) return { ok: false, message: "Say in a line why TSI can't meet it as written." };
+  if (verdict === "cannot" && !input.answer_text.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
+  // D-338: choices on the question's statements, each checked here; the words may go without them.
+  const choices = verdict ? [] : (input.statements ?? []);
+  if (choices.length) {
+    const problem = choicesProblem(db, request.target_id, choices);
+    if (problem) return { ok: false, message: problem };
+  }
   const text = input.answer_text.trim() || (verdict === "meets" ? MEETS_WORDS : "");
-  if (!text) return { ok: false, message: "Write your answer first." };
+  if (!text && !choices.length) return { ok: false, message: "Write your answer first." };
+  if (!choices.length) return db.transaction(() => recordOnce(db, request, text, question && verdict ? { question, verdict } : null, now, input.expert_file_read_ids));
 
-  return db.transaction(() => recordOnce(db, request, text, question && verdict ? { question, verdict } : null, now));
+  // A refused record undoes the choices with it: the transaction throws, and the refusal is returned.
+  let refused: RecordResult | null = null;
+  try {
+    return db.transaction((tx) => {
+      const q = tx.select().from(sme_questions).where(eq(sme_questions.sme_question_id, request.target_id)).get();
+      if (!q) {
+        refused = { ok: false, message: "This link does not match an open question. Ask the person who sent it." };
+        throw new Error("refused");
+      }
+      const rows = answerStatements(tx, { question: q, person_id: request.reviewer_person_id, review_id: request.review_id, choices, now });
+      const r = recordOnce(db, request, [text, statementLines(rows)].filter(Boolean).join("\n\n"), null, now, input.expert_file_read_ids);
+      if (!r.ok) {
+        refused = r;
+        throw new Error("refused");
+      }
+      return { ...r, message: sentLine(choices) };
+    });
+  } catch (err) {
+    if (refused) return refused;
+    throw err;
+  }
 }
 
-function recordOnce(db: Db, request: typeof review_requests.$inferSelect, text: string, verdict: { question: typeof sme_questions.$inferSelect; verdict: Verdict } | null, now: Date): RecordResult {
+function recordOnce(db: Db, request: typeof review_requests.$inferSelect, text: string, verdict: { question: typeof sme_questions.$inferSelect; verdict: Verdict } | null, now: Date, files?: readonly string[]): RecordResult {
   const answered = recordAnswer(db, { sme_question_id: request.target_id, answer_text: text, actor_id: request.reviewer_person_id });
   if (!answered.ok) return { ok: false, message: answered.error };
   const done = db
@@ -359,7 +399,7 @@ function recordOnce(db: Db, request: typeof review_requests.$inferSelect, text: 
     .get();
   if (!done) return { ok: false, message: "Your answer is already recorded." };
   if (verdict) recordVerdict(db, { question: verdict.question, verdict: verdict.verdict, person_id: request.reviewer_person_id, now });
-  event(db, done, "review_request.recorded", request.reviewer_person_id, "open", null, { via: "review_link", answered_question: true, characters: text.length });
+  event(db, done, "review_request.recorded", request.reviewer_person_id, "open", null, { via: "review_link", answered_question: true, characters: text.length, ...(files?.length ? { expert_file_read_ids: [...files] } : {}) });
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, request.reviewer_person_id)).get()?.name ?? "you";
   const first = firstName(name);
   return { ok: true, request: done, message: `Thanks, ${first}. Your answer is recorded.` };

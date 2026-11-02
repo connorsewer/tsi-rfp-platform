@@ -11,8 +11,8 @@ import { FormError } from "@/components/tsi/form-error";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
 
 /**
- * D-067. One quiet line in the stage bar: what the AI is working on, a
- * step that stopped, or the act the RFP waits on you for. While a step runs the page
+ * D-067. One quiet line in the stage bar: what the AI is working on or a
+ * step that stopped. The act the RFP waits on you for is the name row's chip (D-289, YourMoveChip). While a step runs the page
  * re-reads itself; when a step it watched lands, a toast says what came back.
  */
 export function ChainLine({
@@ -78,7 +78,6 @@ export function ChainLine({
     </span>
   );
   let body: React.ReactNode = null;
-  let here = false;
   if (working) {
     body = (
       <>
@@ -105,29 +104,18 @@ export function ChainLine({
         {fix}
       </>
     );
-  } else if (status.waiting) {
-    // Rule 3: on the page it names the line is hidden but keeps its room, so the frame doesn't move between a stage's views.
-    here = names(status.waiting.href, pathname);
-    body = (
-      <span className="truncate" title={`Waiting on you: ${status.waiting.title}`}>
-        <span className="text-muted-foreground">Waiting on you: </span>
-        <TextLink inline href={waitingHref(status.waiting.href, pathname)}>
-          {status.waiting.title}
-        </TextLink>
-      </span>
-    );
   }
   if (!body) return null;
   return (
-    <p role="status" aria-live="polite" aria-hidden={here || undefined} className={cn("mb-2.5 flex max-w-[80ch] min-w-0 items-center gap-1.5 text-meta", here && "invisible")}>
+    <p role="status" aria-live="polite" className="mb-2.5 flex max-w-[80ch] min-w-0 items-center gap-1.5 text-meta">
       {body}
     </p>
   );
 }
 
-/** D-198 (DESIGN.md rule 3): the line is hidden on the page whose act it names, where that act is already in view. */
-function names(href: string, pathname: string) {
-  // `?assign=1` on the RFP itself is who's on it, which Plan & assign shows as Who's on it.
+/** D-198 (DESIGN.md rule 3): the move is hidden on the page whose act it names, where that act is already in view. */
+export function names(href: string, pathname: string) {
+  // `?assign=1` on the RFP itself is who's on it, which Plan & assign shows as Who works on it.
   if (/^\/rfps\/[^/?#]+\?(?:.*&)?assign=1/.test(href)) return /^\/rfps\/[^/]+\/plan$/.test(pathname);
   return href.split(/[?#]/)[0] === pathname;
 }
@@ -136,7 +124,7 @@ function names(href: string, pathname: string) {
  * An act on the RFP itself stays on this page instead of leaving it: owner and lead (`?assign=1`) open the
  * header's Assign dialog, and Same RFP? (`#crm-match`) is the line under the header.
  */
-function waitingHref(href: string, pathname: string) {
+export function waitingHref(href: string, pathname: string) {
   const m = /^\/rfps\/[^/?#]+([?#].*)?$/.exec(href);
   return m ? `${pathname}${m[1] ?? "?assign=1"}` : href;
 }

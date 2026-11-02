@@ -50,8 +50,10 @@ const fileName = (db: Db, id: string): string => {
 /** Queues the read of a file's pending scanned pages. Nothing when there are none, the feature is off, or one is already queued. */
 export function queueScanRead(db: Db, coverage: FileCoverage, ctx: { rfp_id: string; package_item_id: string; correlation_id: string }) {
   const n = coverage.scans.pending.length;
-  if (!scanReadOn() || !n || live(db, ctx.package_item_id)) return null;
-  return enqueue(db, { kind: OCR_KIND, rfp_id: ctx.rfp_id, correlation_id: ctx.correlation_id, progress_message: `Reading ${count(n, "scanned page")}`, payload: { package_item_id: ctx.package_item_id } });
+  const marks = coverage.scans.marks_pending?.length ?? 0;
+  if (!scanReadOn() || !(n || marks) || live(db, ctx.package_item_id)) return null;
+  const progress_message = n ? `Reading ${count(n, "scanned page")}` : `Reading the numbers drawn as pictures on ${count(marks, "page")}`;
+  return enqueue(db, { kind: OCR_KIND, rfp_id: ctx.rfp_id, correlation_id: ctx.correlation_id, progress_message, payload: { package_item_id: ctx.package_item_id } });
 }
 
 /** A page's words as the page text Ask and search read: one line to a printed line. */
@@ -80,8 +82,14 @@ export function writeScanChunks(db: Db, package_item_id: string, pages: number[]
 /** The job's closing line: how many pages were read, how sure, and what wasn't read. */
 export function readLine(cov: FileCoverage): string {
   const s = cov.scans;
-  const parts = [`Read ${count(s.picture.length, "scanned page")}${s.confidence != null ? ` (${bandLine(s.confidence)})` : ""}`];
-  if (s.not_read.length) parts.push(`${count(s.not_read.length, "page")} couldn't be read`);
+  const parts = s.picture.length || !s.marks?.length ? [`Read ${count(s.picture.length, "scanned page")}${s.confidence != null ? ` (${bandLine(s.confidence)})` : ""}`] : [];
+  // D-351: list numbers drawn as pictures on text pages.
+  if (s.marks?.length) {
+    const n = s.marks_read ?? 0;
+    const line = n ? `read ${count(n, "list number")} that the file shows as ${n === 1 ? "a picture" : "pictures"}` : "could not read the list numbers that the file shows as pictures";
+    parts.push(parts.length ? line : line[0].toUpperCase() + line.slice(1));
+  }
+  if (s.not_read.length) parts.push(`${count(s.not_read.length, "page")} could not be read`);
   return `${parts.join("; ")}.`;
 }
 
@@ -133,13 +141,13 @@ export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, 
     // This file, and any that waited for it.
     for (const file of [package_item_id, ...waitingFiles]) {
       const plan = readFilePlan(db, rfp_id, file);
-      if (plan.refusal) lines.push(`Its requirements weren't read from the scanned pages: ${plan.refusal}`);
+      if (plan.refusal) lines.push(`Its requirements were not read from the scanned pages: ${plan.refusal}`);
       else lines.push(await readOneFile(db, gateway, rfp_id, file, correlation_id, "chain.ocr"));
     }
     settle();
     return { line: ` ${lines.join(" ")}`, deferred: false };
   } catch (err) {
-    return { line: ` Its requirements weren't read from the scanned pages (${err instanceof Error ? err.message : String(err)}). Read this file again to do it.`, deferred: false };
+    return { line: ` Its requirements were not read from the scanned pages (${err instanceof Error ? err.message : String(err)}). Read this file again to do it.`, deferred: false };
   }
 }
 
@@ -149,7 +157,7 @@ defineJobKind(OCR_KIND, {
     const package_item_id = (job.payload as { package_item_id?: string }).package_item_id;
     if (!package_item_id) throw new Error("The scanned-page job has no file.");
     const cov = await readPassages(db, package_item_id, { ocr: "run" });
-    if (cov.status !== "read") throw new Error(cov.message ?? "The file couldn't be read.");
+    if (cov.status !== "read") throw new Error(cov.message ?? "The file could not be read.");
     writeScanChunks(db, package_item_id, cov.scans.picture);
     const message = readLine(cov);
     // Settled first: the reads below wait while any scanned-page job of the RFP is live, this one included.

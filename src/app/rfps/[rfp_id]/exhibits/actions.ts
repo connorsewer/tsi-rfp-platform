@@ -30,7 +30,7 @@ async function open(rfp_id: string): Promise<{ ok: true; actor_id: string } | { 
   if (!gate.ok) return gate;
   const db = getDb();
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp || hiddenRfp(db, rfp_id, gate.me.actorId)) return { ok: false, message: "That RFP can't be found." };
+  if (!rfp || hiddenRfp(db, rfp_id, gate.me.actorId)) return { ok: false, message: "That RFP cannot be found." };
   if (isClosed(rfp.s)) return { ok: false, message: "This RFP is closed, so its exhibits stay as they are." };
   return { ok: true, actor_id: gate.me.actorId };
 }
@@ -40,7 +40,7 @@ export async function uploadExhibits(rfp_id: string, formData: FormData): Promis
   const who = await open(rfp_id);
   if (!who.ok) return who;
   const files = formData.getAll("files").filter((f): f is File => typeof f !== "string" && f.size > 0);
-  if (!files.length) return { ok: false, message: "Pick a file first." };
+  if (!files.length) return { ok: false, message: "Choose a file first." };
   const requirement_id = field(formData, "requirement_id") || null;
   const db = getDb();
   const ids: string[] = [];
@@ -61,7 +61,7 @@ export async function uploadExhibitVersion(rfp_id: string, formData: FormData): 
   const who = await open(rfp_id);
   if (!who.ok) return who;
   const file = formData.get("file");
-  if (!file || typeof file === "string" || file.size === 0) return { ok: false, message: "Pick a file first." };
+  if (!file || typeof file === "string" || file.size === 0) return { ok: false, message: "Choose a file first." };
   const r = addVersion(getDb(), { rfp_id, exhibit_id: field(formData, "exhibit_id"), actor_id: who.actor_id, name: file.name, bytes: Buffer.from(await file.arrayBuffer()), how: "upload" });
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return r.ok ? { ok: true, message: r.message, exhibit_ids: [r.exhibit_id!] } : r;

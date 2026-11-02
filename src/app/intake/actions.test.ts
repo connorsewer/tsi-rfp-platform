@@ -31,7 +31,7 @@ describe("routing an intake item to someone new", () => {
     state.me = { personId: nikki.person_id, actorId: "a-nikki", name: "Nikki Parker", email: nikki.email, role: "super_admin" };
   });
 
-  it("refuses a super admin who isn't the operator a new row with the operator's address, and adds nobody", async () => {
+  it("refuses a super admin who is not the operator a new row with the operator's address, and adds nobody", async () => {
     const before = state.db.select().from(S.people).all().length;
     const r = await addRoutePerson("Imposter", " Connor@Example.com");
     expect(r).toMatchObject({ ok: false, error: expect.stringContaining("Only Connor Laughlin can change this") });
@@ -44,7 +44,7 @@ describe("routing an intake item to someone new", () => {
     const before = state.db.select().from(S.people).all().length;
     expect(await addRoutePerson("Pat Lee", "pat@example.com")).toMatchObject({ ok: false, error: expect.stringContaining("Only a super admin can add someone new") });
     const item = state.db.insert(S.intake_events).values({ source_channel: "shared_mailbox", subject_line: "RFP for claims" }).returning().get();
-    expect(await review(form({ intake_event_id: item.intake_event_id, review_outcome: "routed", routed_to: NEW_PERSON, new_name: "Pat Lee", new_email: "pat@example.com" }))).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining("isn't on People") });
+    expect(await review(form({ intake_event_id: item.intake_event_id, review_outcome: "routed", routed_to: NEW_PERSON, new_name: "Pat Lee", new_email: "pat@example.com" }))).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining("is not on People") });
     expect(state.db.select().from(S.people).all().length).toBe(before);
     state.me = { ...state.me!, role: "super_admin" };
     const added = await addRoutePerson("Pat Lee", "pat@example.com");

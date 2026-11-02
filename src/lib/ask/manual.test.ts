@@ -17,7 +17,7 @@ describe("Ask's manual", () => {
     expect(words).toContain("You don't make changes here: no drafting, editing, approving, assigning, sending, exporting or recording.");
     expect(words).toContain("Changes on an RFP's pages are a writer's or a super admin's.");
     // The voice rule itself is the one "yet" left.
-    expect(words.replace(`never say a role can't do something "yet"`, "")).not.toMatch(/\byet\b/);
+    expect(words.replace(`never say a role cannot do something "yet"`, "")).not.toMatch(/\byet\b/);
     expect(words).not.toContain("make the changes your other tools offer");
     expect(manual(openDb(":memory:"), neil, { now: NOW, acts: false })).toBe(words);
   });
@@ -42,9 +42,9 @@ describe("Ask's manual", () => {
   });
 
   // A refusal is the app's sentence, shown to the person; the model says what's next, in the app's voice.
-  it("says the person reads a refusal as it is, and Ask says only what comes next, never 'I can't'", () => {
+  it("says the person reads a refusal as it is, and Ask says only what comes next, never 'I cannot'", () => {
     const words = manual(openDb(":memory:"), neil, { now: NOW, acts: true });
-    expect(words).toContain("When a tool refuses, the person reads the app's sentence under your answer, word for word. Don't repeat it, reword it or say you can't");
+    expect(words).toContain("When a tool refuses, the person reads the app's sentence under your answer, word for word. Don't repeat it, reword it or say you cannot");
     expect(words).toContain('Never write "I can\'t", "I\'m unable" or "I\'m not able to" about a change');
     expect(words).toContain("No em dashes.");
     expect(words).not.toMatch(/—/);
@@ -53,7 +53,7 @@ describe("Ask's manual", () => {
   // Ask never moves the page; page_open is a button the person presses.
   it("says a page Ask points at opens, and its row lights, only when the person presses it", () => {
     const words = manual(openDb(":memory:"), neil, { now: NOW });
-    expect(words).toContain("call page_open with the row to light: the page opens and the row lights when they press its button under your answer, so never write that you opened, showed or lit anything");
+    expect(words).toContain("call page_open with the row to light, or the card when no row fits: the page opens and the row or card lights when they press its button under your answer, so never write that you opened, showed or lit anything");
     expect(words).not.toContain("take the person to a page");
   });
 
@@ -65,7 +65,7 @@ describe("Ask's manual", () => {
     // recording a gate's disposition have.
     // D-196: confirming a requirements list has no card, so it shares Requirements' line.
     expect(writer).toContain("- Undo a Confirm all, undo a read of the instructions, record the suggested passes, confirm the requirements list or confirm a scanned row's words: a writer or a super admin, on Requirements.");
-    expect(writer).not.toContain("Record a gate's disposition");
+    expect(writer).not.toContain("Record a gate's decision");
     expect(writer).toContain("- Change the kick-off questions: a super admin, on Plan & assign.");
     // Approving an answer is on the card, so it is not on Answers' line.
     expect(writer).toContain("edit an answer's words or write an answer in your own words: a writer or a super admin, on Answers.");

@@ -43,7 +43,7 @@ describe("markGate (D-209)", () => {
 
   it("takes a category picked from the list, and refuses one off it", () => {
     const { db, rfp_id, question } = setup();
-    expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, gate_category: "made_up", actor_id: NIKKI })).toMatchObject({ ok: false, message: "Pick a category from the list." });
+    expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, gate_category: "made_up", actor_id: NIKKI })).toMatchObject({ ok: false, message: "Choose a category from the list." });
     expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, gate_category: "insurance", actor_id: NIKKI }).ok).toBe(true);
     expect(gateOf(db, question.requirement_id)?.gate_category).toBe("insurance");
   });
@@ -121,6 +121,13 @@ describe("setGateCategory (D-209)", () => {
     expect(gateOf(db, question.requirement_id)?.gate_category).toBe("security");
     expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "security", actor_id: NIKKI }).ok).toBe(false);
     expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "nonsense", actor_id: NIKKI }).ok).toBe(false);
+  });
+
+  it("names Staffing as HR and staffing, with HR in capitals (D-314)", () => {
+    const { db, rfp_id, question } = setup();
+    const { gate_id } = markGate(db, { rfp_id, requirement_id: question.requirement_id, gate_category: "security", actor_id: NIKKI });
+    expect(setGateCategory(db, { rfp_id, gate_id: gate_id!, gate_category: "staffing", actor_id: NIKKI }).message).toBe("The gate's category is now HR and staffing.");
+    expect(gateOf(db, question.requirement_id)?.gate_category).toBe("staffing");
   });
 
   it("keeps the category of a gate someone decided", () => {

@@ -13,6 +13,8 @@ export interface SubView {
   /** Path under /rfps/[id]/, optionally with a query that tells it apart ("review?view=packets"). */
   path: string;
   label: string;
+  /** Shown only while the RFP has it, or while it is on screen: D-298's compliance matrix, which most RFPs don't carry. */
+  only?: "matrix";
 }
 
 export interface Stage {
@@ -55,6 +57,8 @@ export const STAGES: Stage[] = [
       { path: "drafting/registry", label: "Facts registry" },
       // D-177: the whole package in Nikki's branded template, from the day drafting starts.
       { path: "drafting/proposal", label: "Proposal" },
+      // D-298: the compliance matrix, once it is switched on (Draft › Compliance matrix, D-332).
+      { path: "drafting/matrix", label: "Compliance matrix", only: "matrix" },
     ],
   },
   {

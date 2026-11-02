@@ -64,7 +64,7 @@ function suggestOne(r: Row, file: { name: string | null; type: string } | undefi
   if (r.answer_slot) return { value: "spreadsheet", reason: "It has an answer cell in the buyer's spreadsheet." };
   if (file && FORM_FILES.includes(file.type)) return { value: "buyer_form", reason: `It was read from ${file.name ?? "one of the buyer's forms"}, one of the buyer's forms.` };
   if (r.response_type === "form" || r.response_type === "pricing") return { value: "buyer_form", reason: `Its answer type is ${r.response_type === "form" ? "Form" : "Pricing"}.` };
-  return { value: "word", reason: "It's answered in our response." };
+  return { value: "word", reason: "It is answered in our response." };
 }
 
 type PlaceRead = NonNullable<Row["place_read"]>;
@@ -209,7 +209,7 @@ export function setDestination(db: Db, principal: Principal, input: { rfp_id: st
   if (!carries(r)) return { ok: false, message: "Only a heading or a question has a place its answer goes." };
   if (takesFile(r)) return { ok: false, message: "It takes a file we upload. Change its answer type to send it somewhere else." };
   const after = input.destination || null;
-  if (after !== null && !isDestination(after)) return { ok: false, message: `Pick where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.` };
+  if (after !== null && !isDestination(after)) return { ok: false, message: `Choose where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.` };
   if (after === r.destination) return { ok: false, message: after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes." };
   write(db, principal, r, after, after ? "changed" : "cleared");
   const under = isHeading(r) ? " for the questions under it that have no place of their own" : "";
@@ -426,14 +426,14 @@ export async function readPlaces(db: Db, gateway: Pick<AiGateway, "generate">, r
       for (const [id, place] of kept) tx.update(requirements).set({ place_read: place }).where(eq(requirements.requirement_id, id)).run();
     });
     record(db, rfp_id, correlation_id, by, { placed: kept.length, dropped, ai_run_id, before });
-    const message = kept.length ? `The RFP's instructions say where ${count(kept.length, "heading or question goes", "headings and questions go")}.` : "The RFP's instructions don't say where any answers go.";
+    const message = kept.length ? `The RFP's instructions say where ${count(kept.length, "heading or question goes", "headings and questions go")}.` : "The RFP's instructions do not say where any answers go.";
     const sig = (rows: Array<[string, PlaceRead | null]>) => JSON.stringify(rows.map(([id, p]) => `${id}:${p?.value}:${p?.quote}`).sort());
     const changed = sig(before.map((r) => [r.id, r.place_read])) !== sig(kept);
     return { status: "ok", placed: kept.length, changed, message, ai_run_id };
   } catch (err) {
     const reason = plainError(err);
     record(db, rfp_id, correlation_id, by, { placed: 0, dropped: 0, ai_run_id, failed: reason });
-    return { status: "failed", placed: 0, message: `The instructions weren't read. ${reason}`, ai_run_id };
+    return { status: "failed", placed: 0, message: `The instructions were not read. ${reason}`, ai_run_id };
   }
 }
 

@@ -15,6 +15,7 @@ The kickoff said to read Connor's Anthropic key "from his environment". No `ANTH
 Every task output is `{ status: ok | cannot_complete_safely, result, failure }` so a model can decline per the vault's failure contract (P001–P009) without breaking `generateObject`. Zod strips unknown keys, so persistence ids in a model output never survive parsing.
 
 ## D-005 · 2026-09-21 · AI-TASK-011 sme_question_drafter
+- **Amended by D-336:** the drafter writes short, plain questions that open with a yes, a number or a name.
 Not in the vault task catalog. Added because plan §2a stage 9 and §4 step 8 need a drafted, targeted SME question that Nikki approves before anything is (later, outside the demo) sent. Reasoning tier. Output is a body and a status record only.
 
 ## D-006 · 2026-09-21 · Judge primitives named after TypeSafe's

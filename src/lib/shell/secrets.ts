@@ -63,7 +63,7 @@ export class SecretUnavailable extends Error {}
 export function openSecret(stored: string, context: string, env: Env = process.env): string {
   if (!isSealed(stored)) return stored;
   const k = key(env);
-  if (!k) throw new SecretUnavailable("This secret was stored encrypted, and SECRETS_KEY isn't set. Set it back, or save the wake address again.");
+  if (!k) throw new SecretUnavailable("This secret was stored encrypted, and SECRETS_KEY is not set. Set it back, or save the wake address again.");
   const v1 = stored.startsWith(PREFIX_V1);
   const [iv, tag, body] = stored.slice(PREFIX.length).split(":").map((p) => Buffer.from(p, "base64url"));
   try {

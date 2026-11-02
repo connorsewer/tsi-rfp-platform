@@ -90,7 +90,7 @@ export type HomeResult = { ok: true; message: string; content_item_id?: string }
 /** The person's choice for one touched entry. "This RFP only" is the default and records nothing. */
 export function placeChange(db: Db, input: { change_id: string; content_item_id: string; home: ChangeHome; actor_id: string; ids: readonly string[]; role: Role }): HomeResult {
   const found = acceptedChange(db, input.change_id);
-  if (!found) return { ok: false, message: "That change isn't accepted on an answer, so it has no entry to place." };
+  if (!found) return { ok: false, message: "That change is not accepted on an answer, so it has no entry to place." };
   const entry = found.rows.find((e) => e.content_item_id === input.content_item_id);
   if (!entry) return { ok: false, message: "The entry no longer reads the words this change replaced." };
   const { change } = found;
@@ -132,7 +132,7 @@ export function placeChange(db: Db, input: { change_id: string; content_item_id:
   if (input.role === "super_admin" || isOwner(entry.owner_id, input.ids)) {
     const r = editContentItem(db, { content_item_id: entry.content_item_id, body: entry.next, actor_id: input.actor_id, via: "app", base_version: entry.version, note: why, related_object_id: change.proposed_change_id });
     if (!r.ok) return r;
-    return { ok: true, message: `Saved "${entry.title}" as version ${r.version}.${r.demoted ? " It's back in To review until someone approves these words." : ""}`, content_item_id: entry.content_item_id };
+    return { ok: true, message: `Saved "${entry.title}" as version ${r.version}.${r.demoted ? " It is back in To review until someone approves these words." : ""}`, content_item_id: entry.content_item_id };
   }
 
   propose(db, {
@@ -168,9 +168,9 @@ export function mayDecide(db: Db, change_id: string, who: Decider): boolean {
  */
 export function placeChangePreview(db: Db, input: { rfp_id: string; change_id: string; content_item_id: string; home: ChangeHome }, who: { ids: readonly string[]; role: Role }): ActionPreview | ActionRefusal {
   const found = acceptedChange(db, input.change_id);
-  if (!found || found.change.rfp_id !== input.rfp_id) return refuse("invalid_input", "That change isn't accepted on an answer on this RFP, so it has no entry to place.");
+  if (!found || found.change.rfp_id !== input.rfp_id) return refuse("invalid_input", "That change is not accepted on an answer on this RFP, so it has no entry to place.");
   const entry = found.rows.find((e) => e.content_item_id === input.content_item_id);
-  if (!entry) return refuse("invalid_input", "The entry doesn't read the words this change replaced.");
+  if (!entry) return refuse("invalid_input", "The entry does not read the words this change replaced.");
   const trust = db.select({ trust: content_items.trust_status }).from(content_items).where(eq(content_items.content_item_id, entry.content_item_id)).get()?.trust ?? null;
   const owner = entry.owner_id ? actorName(entry.owner_id, peopleNames(db)) : null;
   const says =
@@ -205,7 +205,7 @@ export const CHANGE_HOME_ACTIONS = {
     lasting: "The library keeps the new words: a variant joins the entry's family, an update is its next version, and a request waits on its owner.",
     run: (i, { db, principal }): HomeResult => {
       const c = db.select({ rfp_id: proposed_changes.rfp_id }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, i.change_id)).get();
-      if (c?.rfp_id !== i.rfp_id) return { ok: false, message: "That change isn't on this RFP." };
+      if (c?.rfp_id !== i.rfp_id) return { ok: false, message: "That change is not on this RFP." };
       return placeChange(db, { ...i, actor_id: principal.actor_id, ids: ids(principal), role: principal.role });
     },
   }),

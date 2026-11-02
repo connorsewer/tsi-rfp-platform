@@ -44,7 +44,7 @@ describe("Draft waits on a confirmed list (D-196)", () => {
 
     const drafted = await draftResponse(db, noModel, { rfp_id, requirement_id: a.rows[0], correlation_id: "c" });
     expect(drafted).toMatchObject({ status: "skipped" });
-    expect(drafted.reason).toContain("the requirements list read from A.pdf isn't confirmed");
+    expect(drafted.reason).toContain("the requirements list read from A.pdf is not confirmed");
 
     // Confirming one file frees its questions; the other's still wait.
     expect(confirmList(db, { rfp_id, package_item_id: a.file, actor_id: NIKKI }).ok).toBe(true);
@@ -62,7 +62,7 @@ describe("Draft waits on a confirmed list (D-196)", () => {
       (r) => r.reason ?? r.status,
       (e: Error) => e.message,
     );
-    expect(redraft).not.toContain("isn't confirmed");
+    expect(redraft).not.toContain("is not confirmed");
   });
 
   it("leaves an RFP that was drafting when the hold arrived as it was", () => {

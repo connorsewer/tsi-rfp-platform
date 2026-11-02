@@ -13,6 +13,7 @@ import { carryQuietly } from "@/lib/library/carry";
 import { personnelStates } from "@/lib/library/key-personnel";
 import { onlyWhen } from "@/lib/extract/listed-forms";
 import { complianceMatrix } from "./compliance-matrix";
+import { buyerMatrix } from "./matrix";
 import { asksChecklistRow } from "./proposal/asks";
 import { finalQaStatus, questionApproval } from "./final-qa";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -55,6 +56,12 @@ export interface ChecklistItem {
   /** One line per part, each linking where it is fixed. */
   lines?: { text: string; href: string }[];
 }
+
+/**
+ * The one test for "this item blocks": the count, the rail and each row's mark all read it, so a
+ * blocking item nobody has checked yet is drawn and counted as blocking, with "Not checked" beside it.
+ */
+export const blocksSubmission = (item: Pick<ChecklistItem, "blocking" | "ok">) => item.blocking && !item.ok;
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
   const { questions, unapproved } = questionApproval(db, rfp_id);
@@ -168,8 +175,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           : qa.state === "in_qa"
             ? `Final QA started${qa.started_by ? ` by ${qa.started_by}` : ""}. It needs a sign-off.`
             : qa.state === "ready"
-              ? "Every question is approved. Final QA hasn't started."
-              : `Final QA can't start yet. ${qa.reason}`,
+              ? "Every question is approved. Final QA has not started."
+              : `Final QA cannot start yet. ${qa.reason}`,
     },
     {
       // D-151: the portal's submission instructions read and the whole package on hand, each confirmed by a person.
@@ -192,7 +199,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
         artifacts.length === 0
           ? noneConfirmed
             ? `${actorName(noneConfirmed.actor_id)} checked the solicitation: none are required.${noneConfirmed.reason ? ` ${noneConfirmed.reason}` : ""}`
-            : "Extraction found no forms or exhibits, which may mean it missed them. Check the solicitation and confirm none are required."
+            : "When Signet read the RFP, it found no forms or exhibits. It may have missed them. Check the solicitation and confirm none are required."
           : [
               missingArtifacts.length ? `Still missing: ${missingArtifacts.map((a) => a.name).join(", ")}.` : "",
               outdatedArtifacts.length
@@ -218,7 +225,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
         ? "No submission deadline is on this RFP. Add it in the RFP's details."
         : dueBy
           ? `Due ${dueWords}, confirmed by ${actorName(dueBy.by)}.`
-          : `Due ${dueWords}, from the package read or the CRM, and nobody has confirmed it. Check it against the RFP and any addenda, then confirm it.`,
+          : `Due ${dueWords}, from the RFP files or the CRM, and nobody has confirmed it. Check it against the RFP and any addenda, then confirm it.`,
     },
     {
       key: "compliance_matrix",
@@ -228,7 +235,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       detail:
         matrix.blocking.length === 0
           ? `All ${matrix.rows.filter((r) => r.type !== "Document").length} mandatory requirements show where the response meets them.`
-          : `${matrix.blocking.length} open in the compliance matrix: ${refList(matrix.blocking.map((r) => r.ref))}.`,
+          : `${matrix.blocking.length} mandatory ${matrix.blocking.length === 1 ? "requirement" : "requirements"} still open: ${refList(matrix.blocking.map((r) => r.ref))}.`,
     },
     {
       // A pursue settles the gates as Triage work; any left undecided are conditions to confirm here.
@@ -238,8 +245,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       blocking: true,
       detail:
         openGates.length === 0
-          ? "No requirement that could rule TSI out is left undecided."
-          : `${openGates.length === 1 ? "1 requirement" : `${openGates.length} requirements`} that could rule TSI out ${openGates.length === 1 ? "is" : "are"} still undecided: ${refList(openGates)}. Confirm TSI meets each one, or say why not.`,
+          ? "No requirement that can make TSI not eligible is left undecided."
+          : `${openGates.length === 1 ? "1 requirement" : `${openGates.length} requirements`} that can make TSI not eligible ${openGates.length === 1 ? "is" : "are"} still undecided: ${refList(openGates)}. Confirm TSI meets each one, or say why not.`,
     },
     {
       key: "pricing_form",
@@ -269,6 +276,28 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           },
         ]
       : []),
+    // D-298: a matrix the response carries prints every row's place or approved notes, and a Comply on each.
+    ...(() => {
+      const m = buyerMatrix(db, rfp_id);
+      if (!m.settings.on) return [];
+      const printing = m.rows.filter((r) => r.print);
+      const unset = printing.filter((r) => !r.comply).length;
+      const parts = [
+        m.notes_open ? `${m.notes_open === 1 ? "1 row needs" : `${m.notes_open} rows need`} approved notes` : null,
+        unset ? `${unset === 1 ? "1 row has" : `${unset} rows have`} no Comply` : null,
+        m.stale_yes ? `${m.stale_yes === 1 ? "1 row says" : `${m.stale_yes} rows say`} Yes although ${m.stale_yes === 1 ? "its gate is not" : "their gates are not"} met` : null,
+      ].filter(Boolean);
+      return [
+        {
+          key: "printed_matrix",
+          label: "Every row of the compliance matrix says where it is answered and what Comply says",
+          ok: parts.length === 0,
+          blocking: true,
+          detail: parts.length ? `${parts.join("; ")}. Notes go in the matrix only once approved.` : `All ${printing.length} included rows are answered, with Comply set.`,
+          lines: [{ text: "Open the compliance matrix", href: `/rfps/${rfp_id}/drafting/matrix` }],
+        },
+      ];
+    })(),
     // D-269 (Nikki, 10-21): "check against the text" on the final checklist. Signet's read, so advisory and never blocking.
     ...(() => {
       const row = asksChecklistRow(db, rfp_id);
@@ -358,18 +387,25 @@ export function latestOutcome(db: Db, rfp_id: string) {
  * part of the package. A latest file that is gone from disk is left out, not replaced by an older one.
  */
 export function packageFiles(db: Db, rfp_id: string): string[] {
+  return packageExports(db, rfp_id).map((f) => f.path);
+}
+
+/** The package files above, each with the time its export event was recorded. */
+function packageExports(db: Db, rfp_id: string): Array<{ path: string; at: string }> {
   const events = db
     .select()
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["export.docx_created", "export.xlsx_filled"])))
     .orderBy(desc(workflow_events.sequence))
     .all();
-  const latest = new Map<string, unknown>();
+  const latest = new Map<string, { path: unknown; at: string }>();
   for (const e of events) {
     const key = e.event_type === "export.docx_created" ? "docx" : `xlsx:${e.related_object_id}`;
-    if (!latest.has(key)) latest.set(key, e.metadata.path);
+    if (!latest.has(key)) latest.set(key, { path: e.metadata.path, at: e.event_at });
   }
-  return [...latest.values()].filter((f): f is string => typeof f === "string" && fs.existsSync(f)).sort();
+  return [...latest.values()]
+    .filter((f): f is { path: string; at: string } => typeof f.path === "string" && fs.existsSync(f.path))
+    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
 /**
@@ -377,20 +413,21 @@ export function packageFiles(db: Db, rfp_id: string): string[] {
  * above, then the exhibits tied to a requirement that go beside the Word document, as "Exhibit 2 - name.pdf".
  * A picture goes out inside the Word document, which the export makes again when the picture changes.
  */
-export function packageContents(db: Db, rfp_id: string): Array<{ path: string; name: string }> {
-  const files = packageFiles(db, rfp_id).map((f) => ({ path: f, name: path.basename(f) }));
+export function packageContents(db: Db, rfp_id: string): Array<{ path: string; name: string; exported_at: string | null }> {
+  const files = packageExports(db, rfp_id).map((f) => ({ path: f.path, name: path.basename(f.path), exported_at: f.at }));
+  // An exhibit goes out as it was attached; no export makes it, so it has no export time.
   const exhibits = packageExhibits(db, rfp_id)
     .filter((e) => e.kind !== "image")
-    .map((e) => ({ path: e.stored_path, name: e.file_name }));
+    .map((e) => ({ path: e.stored_path, name: e.file_name, exported_at: null }));
   return [...files, ...exhibits];
 }
 
 /** sha256 over the package files' own checksums: the package version this authorization covers. */
-export function packageChecksum(db: Db, rfp_id: string): { checksum: string; files: string[]; names: string[] } {
+export function packageChecksum(db: Db, rfp_id: string): { checksum: string; files: string[]; names: string[]; contents: Array<{ name: string; exported_at: string | null }> } {
   const contents = packageContents(db, rfp_id);
   const digest = crypto.createHash("sha256");
   for (const { path: file } of contents) digest.update(`${file}:${crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")}\n`);
-  return { checksum: digest.digest("hex"), files: contents.map((c) => c.path), names: contents.map((c) => c.name) };
+  return { checksum: digest.digest("hex"), files: contents.map((c) => c.path), names: contents.map((c) => c.name), contents: contents.map(({ name, exported_at }) => ({ name, exported_at })) };
 }
 
 /**
@@ -642,7 +679,7 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
   if (!input.resolved_by.trim()) return { ok: false, error: "Name the person resolving the mismatch." };
   const reason = input.reason.trim();
   if (!reason) return { ok: false, error: "Say why this is the final outcome. Both sources stay on the record." };
-  if (input.final_outcome === "unknown") return { ok: false, error: "Pick an outcome. Unknown doesn't resolve anything." };
+  if (input.final_outcome === "unknown") return { ok: false, error: "Choose an outcome. Unknown does not resolve anything." };
 
   const row = db
     .update(outcome_records)

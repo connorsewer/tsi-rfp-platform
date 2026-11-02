@@ -15,6 +15,8 @@ import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
 import { DESTINATION_REVERSERS } from "@/lib/extract/destinations";
 import { HEADING_PRINT_REVERSERS } from "@/lib/extract/heading-print";
+import { QUESTION_PRINT_REVERSERS } from "@/lib/extract/question-print";
+import { MATRIX_REVERSERS } from "@/lib/export/matrix";
 import { EXHIBIT_PLACE_REVERSERS } from "@/lib/exhibits/exhibit-place";
 import { FORM_REVERSERS } from "@/lib/extract/form-edit";
 import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
@@ -76,6 +78,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...GATE_REVERSERS,
   ...DESTINATION_REVERSERS,
   ...HEADING_PRINT_REVERSERS,
+  ...QUESTION_PRINT_REVERSERS,
+  ...MATRIX_REVERSERS,
   ...EXHIBIT_PLACE_REVERSERS,
   ...FORM_REVERSERS,
   ...DRAFTING_REVERSERS,
@@ -224,17 +228,20 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Added ${row}`;
     case "requirement.edited":
       if (typeof m.joined === "string") return `Joined ${answer(m.joined)} into ${row}`;
-      return Array.isArray(m.changed) && m.changed.length === 1 && m.changed[0] === "kind" ? `Changed the kind of ${row}` : `Corrected ${row}`;
+      if (Array.isArray(m.changed) && m.changed.length === 1 && m.changed[0] === "mandatory_level") return `Changed the requirement level of ${row}`;
+      return Array.isArray(m.changed) && m.changed.length === 1 && m.changed[0] === "kind" ? `Changed the type of ${row}` : `Corrected ${row}`;
     case "requirement.removed":
       return typeof m.joined_into === "string" ? `Took ${row} off the list, joined into ${answer(m.joined_into)}` : `Removed ${row}`;
     case "requirement_gate.added":
       return `Made ${q} a gate`;
     case "requirement_gate.removed":
-      return `Took ${q} off the gates`;
+      return `Removed ${q} as a gate`;
     case "requirement_gate.category_changed":
       return `Changed the category of ${q}'s gate`;
     case "requirement.heading_print_set":
-      return m.after ? `Changed how ${row} prints` : `Gave ${row} back its suggested way to print`;
+      return m.after ? `Changed where ${row} goes in the proposal` : `Gave ${row} back its suggested place in the proposal`;
+    case "requirement.question_print_set":
+      return m.after === false ? `Left the words of ${row} out of the response` : `Put the words of ${row} back in the response`;
     case "requirement.destination_set":
       return m.how === "confirmed" ? `Confirmed where ${row} goes` : m.after ? `Changed where ${row} goes` : `Gave ${row} back its heading's place`;
     case "required_artifact.added":
@@ -251,7 +258,7 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     case "required_artifact.edited":
       return typeof m.renamed_to === "string" ? `Renamed the form ${quoted(m.artifact)} to ${quoted(m.renamed_to)}` : `Corrected the form ${quoted(m.artifact)}`;
     case "required_artifact.unmerged":
-      return `Listed ${quoted(m.artifact)} on its own, apart from ${quoted(m.kept)}`;
+      return `Listed ${quoted(m.artifact)} separately from ${quoted(m.kept)}`;
     case "sme_question.words_changed":
       return "Changed an expert question's words";
     case "sme_question.due_changed":
@@ -586,7 +593,7 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
         .all();
       for (const card of pressed) {
         if (card.action && defOf(card.action)?.undo === "reversed") continue;
-        kept.push({ what: card.preview?.says ?? card.proposed_text, why: "You pressed its card, and it can't be undone." });
+        kept.push({ what: card.preview?.says ?? card.proposed_text, why: "You pressed its card, and it cannot be undone." });
       }
 
       const dismissed = leaveTurnCards(t, by, turn_id);
@@ -599,7 +606,7 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
         dismissed ? `Dismissed ${count(dismissed, "card")} it left for you.` : null,
       ];
       if (stop) {
-        const message = [...did, stop.why, older > 0 ? `Undo stopped there, so ${count(older, "older change")} ${older === 1 ? "stays" : "stay"} too.` : "Undo stopped there.", "Look at it on the page; pressing Undo again won't change it."];
+        const message = [...did, stop.why, older > 0 ? `Undo stopped there, so ${count(older, "older change")} ${older === 1 ? "stays" : "stay"} too.` : "Undo stopped there.", "Look at it on the page; pressing Undo again will not change it."];
         return { ...refuse("moved_on", message.filter(Boolean).join(" ")), ...report };
       }
       if (!reversed.length && !dismissed && !withdrawn) return { ...refusal(kept.length ? "undo_all_kept" : "undo_nothing_left"), ...report };

@@ -3,7 +3,7 @@
 import { serverAction } from "@/lib/actions/server";
 
 /**
- * Question owners: the Draft page's picker and Plan's bulk assign, Undo and fill. Each act is
+ * Question owners: the Draft page's picker and Plan's bulk assign and its Undo. Each act is
  * defined once in `lib/write/owner-actions.ts`; these keep the arguments the
  * pages hand over and turn them into the definition's input.
  */
@@ -20,6 +20,3 @@ export const assignOwnerGroup = serverAction("owner_assign_scope", (rfp_id: stri
 
 /** Undo for a bulk assign: the questions go back to who had them. */
 export const undoOwnerGroup = serverAction("owner_undo_batch", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
-
-/** "Fill from domain owners". Never overwrites an owner a person chose. A background job (D-067). */
-export const fillOwnersFromDomains = serverAction("owner_fill_from_areas", (rfp_id: string) => ({ rfp_id }));

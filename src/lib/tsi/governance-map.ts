@@ -220,13 +220,13 @@ export function flagLine(flag: { kind: string; verdict: string; detail: string }
   if (flag.kind === "number_check" && flag.verdict === "red") {
     const m = /^("[^"]*") is not what the registry says for ([^:]+): registry says (.+?)( \([^()]*\))?\.(?: It supersedes the registry row, which says ([^.]+)\.)?$/.exec(flag.detail);
     // The answer's own figure stays: with several figures in one answer, it says which one is wrong.
-    if (m) return { chip, text: `The answer says ${m[1]}. ${m[2]} in the facts registry is ${m[3]}${plainDetail(m[4] ?? "")}.${m[5] ? ` It replaces the older ${m[5]}.` : ""}` };
+    if (m) return { chip, text: `The answer says ${m[1]}. ${m[2]} in the facts registry is ${m[3]}${plainDetail(m[4] ?? "")}.${m[5] ? ` The old figure was ${m[5]}.` : ""}` };
   }
   if (flag.kind === "number_check" && flag.verdict === "amber") {
     const m = /^("[^"]*") is not in the registry yet: someone has to verify this number\.\s*([\s\S]*)$/.exec(flag.detail);
     if (m) return { chip, text: `${m[1]} needs someone at TSI to check it.${m[2] ? ` ${m[2]}` : ""}` };
   }
-  if (flag.verdict === "blocked") return { chip, text: plainDetail(flag.detail.replace(/ may not be asserted\b/, " can\u2019t go in an answer")) };
+  if (flag.verdict === "blocked") return { chip, text: plainDetail(flag.detail.replace(/ may not be asserted\b/, " cannot go in an answer")) };
   return { chip, text: plainDetail(flag.detail) };
 }
 
@@ -264,12 +264,14 @@ export function flagLines(flags: Array<{ kind: string; verdict: string; detail: 
 /**
  * A check's detail in the reviewer's words. Stored details name
  * decision records ("D3") and registry sources ("D1 overlay, pending sign-off"); the
- * reader needs who decides and whether the figure is signed off, not our ids.
+ * reader needs who decides and whether the figure is signed off, not our ids. A stored sign-off is as
+ * old as the check: a page that reads the registry puts the proof now in its place first (withCurrentProof,
+ * cohesion D2), in the same words as this one.
  */
 export function plainDetail(detail: string): string {
   return insiderWords(trustDetail(detail))
     .replace(/ \(registry\)/g, "")
-    .replace(/ \((?:D\d+|demo) overlay, pending sign-off\)/gi, " (a newer figure, waiting for sign-off)")
+    .replace(/ \((?:D\d+|demo) overlay, pending sign-off\)/gi, " (pending sign-off)")
     .replace(/ \((?:D\d+|demo) overlay\)/gi, " (a newer figure)")
     .replace(/\(D\d+, ([^()]+) \(([^)]+)\)\)/g, "(set by $1, $2)")
     .replace(/\(D\d+, ([^)]+)\)/g, "(set by $1)")

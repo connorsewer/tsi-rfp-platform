@@ -17,6 +17,7 @@ import { debriefView } from "./debrief";
 import { decisionPageView } from "./decision";
 import { documentView } from "./document";
 import { expertQuestionsView } from "./expert-questions";
+import { expertPageView } from "./expert-page";
 import { exhibitsPageView } from "./exhibits";
 import { exportView } from "./export";
 import { fieldsPageView } from "./fields";
@@ -26,6 +27,7 @@ import { insightsView } from "./insights";
 import { intakeView } from "./intake";
 import { intakeItemView } from "./intake-item";
 import { libraryView } from "./library";
+import { matrixView } from "./matrix";
 import { libraryChangesView } from "./library-changes";
 import { libraryCompareView } from "./library-compare";
 import { libraryEntryView } from "./library-entry";
@@ -69,6 +71,7 @@ export const VIEWS: readonly View[] = [
   documentView,
   exhibitsPageView,
   expertQuestionsView,
+  expertPageView,
   exportView,
   fieldsPageView,
   finalQaView,
@@ -86,6 +89,7 @@ export const VIEWS: readonly View[] = [
   librarySearchView,
   libraryUsedView,
   libraryView,
+  matrixView,
   orgActivityView,
   overviewView,
   packageView,

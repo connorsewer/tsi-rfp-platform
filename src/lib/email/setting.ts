@@ -83,7 +83,7 @@ export function setEmailOn(db: Db, input: { on: boolean; actor_id: string }, now
   const previous = stored(db);
   if (previous.on === input.on) return { ok: true, message: input.on ? "Email is already on." : "Email is already off." };
   save(db, { ...previous, on: input.on, changed_by: input.actor_id, changed_at: now.toISOString() }, input.actor_id, previous, input.on ? "turned on" : "turned off", now);
-  return { ok: true, message: input.on ? "Email is on. Links go out by email as they're made." : "Email is off. Links are shown to copy, and nothing is emailed." };
+  return { ok: true, message: input.on ? "Email is on. Links go out by email as they are made." : "Email is off. Links are shown to copy, and nothing is emailed." };
 }
 
 export function setEmailOwner(db: Db, input: { person_id: string; actor_id: string }, now: Date = new Date()): { ok: boolean; message: string } {

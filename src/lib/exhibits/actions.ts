@@ -39,8 +39,8 @@ function onIt(db: Db, rfp: string, id: string) {
   if (!e || e.taken_off_at) return null;
   return { e, name: exhibitName(db, e), versions: { [`rfp_exhibits:${e.exhibit_id}`]: digest(e.version_id, e.taken_off_at) } };
 }
-const GONE = () => nope("That exhibit isn't on this RFP. Read the RFP's Exhibits view for the ones that are.");
-const NO_REQ = () => nope("That requirement isn't on this RFP. Read its Requirements page for the ids.");
+const GONE = () => nope("That exhibit is not on this RFP. Read the RFP's Exhibits view for the ones that are.");
+const NO_REQ = () => nope("That requirement is not on this RFP. Read its Requirements page for the ids.");
 
 const tiesOf = (db: Db, id: string) =>
   digest(
@@ -63,7 +63,7 @@ function tiePreview(db: Db, i: { rfp_id: string; exhibit_id: string; requirement
     .from(exhibit_ties)
     .where(and(eq(exhibit_ties.exhibit_id, i.exhibit_id), eq(exhibit_ties.requirement_id, i.requirement_id), isNull(exhibit_ties.untied_at)))
     .get();
-  if (untie && !tied) return nope(`Nothing changed: ${quoted(x.name)} isn't tied to ${req.label}.`);
+  if (untie && !tied) return nope(`Nothing changed: ${quoted(x.name)} is not tied to ${req.label}.`);
   if (!untie && tied) return nope(`Nothing changed: ${quoted(x.name)} is already tied to ${req.label}.`);
   return {
     says: untie ? `Untie ${quoted(x.name)} from ${req.label}` : `Tie ${quoted(x.name)} to ${req.label}`,
@@ -75,7 +75,7 @@ function tiePreview(db: Db, i: { rfp_id: string; exhibit_id: string; requirement
 function libraryPreview(db: Db, i: { rfp_id: string; content_item_ids: string[]; requirement_id?: string | null }): Preview {
   const ids = [...new Set(i.content_item_ids)];
   const items = db.select({ id: content_items.content_item_id, title: content_items.title, origin: content_items.origin, version: content_items.version }).from(content_items).where(inArray(content_items.content_item_id, ids)).all();
-  if (items.length !== ids.length || items.some((x) => x.origin !== DOCUMENT_ORIGIN)) return nope("One of those isn't a library document. Read the library for documents' ids.");
+  if (items.length !== ids.length || items.some((x) => x.origin !== DOCUMENT_ORIGIN)) return nope("One of those is not a library document. Read the library for documents' ids.");
   const fresh = items.filter((x) => !fromLibraryOnRfp(db, i.rfp_id, x.id));
   if (!fresh.length) return nope(`Nothing changed: ${items.length === 1 ? "that document is" : "those documents are"} already on this RFP.`);
   const req = i.requirement_id ? requirementOf(db, i.rfp_id, i.requirement_id) : undefined;
@@ -128,7 +128,7 @@ function figurePreview(db: Db, i: { rfp_id: string; requirement_id: string; exhi
   const where_ = `${req.label}'s answer`;
   if (act === "insert") {
     const mime = db.select({ mime: exhibit_versions.mime }).from(exhibit_versions).where(eq(exhibit_versions.version_id, e.version_id)).get()?.mime ?? "";
-    if (kindOf(mime) !== "image") return nope(`${quoted(name)} isn't a picture. Only a PNG or JPEG goes inside an answer; tie it as an exhibit instead (exhibit_tie).`);
+    if (kindOf(mime) !== "image") return nope(`${quoted(name)} is not a picture. Only a PNG or JPEG goes inside an answer; tie it as an exhibit instead (exhibit_tie).`);
     const type = db.select({ t: requirements.response_type }).from(requirements).where(eq(requirements.requirement_id, req.requirement_id)).get()?.t;
     if (type === "file_upload") return nope(`${req.label} takes a file, not words. Tie ${quoted(name)} to it instead (exhibit_tie).`);
     if (inIt) return nope(`Nothing changed: ${quoted(name)} is already in ${where_}. Move it instead (answer_figure_move).`);
@@ -137,7 +137,7 @@ function figurePreview(db: Db, i: { rfp_id: string; requirement_id: string; exhi
     const spot = after === 0 ? "before its first paragraph" : after >= words ? "at its end" : `after paragraph ${after} of ${words}`;
     return { says: `Put ${quoted(name)} in ${where_}, ${spot}, as version ${a.version + 1}`, shows: { graphic: name, answer: req.label, after }, versions };
   }
-  if (!inIt) return nope(`Nothing changed: ${quoted(name)} isn't in ${where_}.`);
+  if (!inIt) return nope(`Nothing changed: ${quoted(name)} is not in ${where_}.`);
   if (act === "remove") return { says: `Take ${quoted(name)} out of ${where_}, as version ${a.version + 1}; it stays on the RFP`, shows: { graphic: name, answer: req.label }, versions };
   const way = where === "down" ? "down" : "up";
   if (!canMove(a.response_text, i.exhibit_id, way)) return nope(`Nothing changed: ${quoted(name)} is already at the ${way === "up" ? "top" : "end"} of ${where_}.`);
@@ -290,7 +290,7 @@ export const EXHIBIT_ACTIONS = {
       const x = onIt(db, i.rfp_id, i.exhibit_id);
       if (!x) return GONE();
       const v = db.select().from(exhibit_versions).where(eq(exhibit_versions.version_id, i.version_id)).get();
-      if (!v || v.exhibit_id !== i.exhibit_id) return nope("That version isn't this exhibit's.");
+      if (!v || v.exhibit_id !== i.exhibit_id) return nope("That version is not this exhibit's.");
       if (x.e.version_id === v.version_id) return nope(`Nothing changed: version ${v.n} is in use.`);
       return { says: `Use version ${v.n} of ${quoted(x.name)} again, everywhere it is tied`, shows: { exhibit: x.name, version: v.n }, versions: x.versions };
     },

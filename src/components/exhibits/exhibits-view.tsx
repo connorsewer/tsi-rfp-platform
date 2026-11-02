@@ -1,9 +1,10 @@
 "use client";
 
-import { Check, FileText, Image as ImageIcon, Paperclip, Search, Upload, X } from "lucide-react";
+import { Check, FileText, Image as ImageIcon, Paperclip, Upload, X } from "lucide-react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useRef, useState } from "react";
 import { useCanWrite } from "@/components/shell/who-can";
+import { FindField } from "@/components/tsi/list-toolbar";
 import { Avatar } from "@/components/tsi/avatar";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -13,10 +14,10 @@ import { Optional } from "@/components/tsi/form-field";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { ExhibitView } from "@/lib/exhibits/read";
 import { cn } from "@/lib/utils";
+import { ROLE } from "@/lib/design/roles";
 import { RequirementFind, type QuestionOption } from "./requirement-find";
 import { useExhibitActs } from "./use-exhibit-acts";
 
@@ -78,7 +79,7 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
         <div className="px-4 @xl:px-7">
           <EmptyState
             icon={Paperclip}
-            title="No exhibits yet. TSI's own files for this response land here, each tied to the requirement it answers."
+            title="No exhibits yet. TSI's own files for this response show here, each tied to the requirement it answers."
             // While the RFP has no exhibits, Upload files is the page's primary (rule 10); once there are some it is the toolbar's secondary.
             action={
               canWrite && (
@@ -100,7 +101,7 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
       ) : (
         <>
           <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @xl:px-7">
-            <p className="text-table text-muted-foreground tabular-nums">
+            <p className={ROLE.count}>
               <span className="text-foreground">{rows.length - answerOnly === 1 ? "1 exhibit" : `${rows.length - answerOnly} exhibits`}</span>
               {answerOnly > 0 && <> · {answerOnly === 1 ? "1 graphic only in an answer" : `${answerOnly} graphics only in answers`}</>}
               {loose > 0 && (
@@ -123,11 +124,7 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
                 ]}
                 className="h-7 w-auto"
               />
-              <label className="relative">
-                <span className="sr-only">Find an exhibit</span>
-                <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                <Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find…" className="h-7 w-52 pl-7 @max-xl:w-36" />
-              </label>
+              <FindField value={find} onChange={(v) => setFind(v ?? "")} label="Find an exhibit" />
               {acts}
             </div>
           </div>
@@ -237,7 +234,7 @@ export function UploadDialog({ rfpId, open, onOpenChange, questions, tieTo }: { 
           onSubmit={(e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
-            if (!fd.getAll("files").some((f) => typeof f !== "string" && f.size > 0)) return setError("Pick a file first.");
+            if (!fd.getAll("files").some((f) => typeof f !== "string" && f.size > 0)) return setError("Choose a file first.");
             if (req) fd.set("requirement_id", req.requirement_id);
             acts.upload(fd, (r) => (r.ok ? close(false) : setError(r.message)));
           }}
@@ -252,7 +249,7 @@ export function UploadDialog({ rfpId, open, onOpenChange, questions, tieTo }: { 
                 <span className="font-medium tabular-nums">{req.label}</span>
                 <span className="min-w-0 flex-1 truncate text-muted-foreground">{req.text}</span>
                 {!tieTo && (
-                  <button type="button" aria-label={`Don't tie to ${req.label}`} onClick={() => setReq(null)} className="grid size-6 place-items-center rounded-xs text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
+                  <button type="button" aria-label={`Do not tie to ${req.label}`} onClick={() => setReq(null)} className="grid size-6 place-items-center rounded-xs text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
                     <X aria-hidden className="size-3.5" />
                   </button>
                 )}
@@ -297,11 +294,7 @@ export function LibraryDialog({ rfpId, open, onOpenChange, library, tieTo }: { r
           <DialogDescription>The library&rsquo;s documents and images. The file stays in the library; this RFP gets its own copy.</DialogDescription>
         </DialogHeader>
         <div className="grid min-w-0 gap-2">
-          <label className="relative">
-            <span className="sr-only">Find a library document by name</span>
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find…" className="pl-7" />
-          </label>
+          <FindField fit="pane" value={find} onChange={(v) => setFind(v ?? "")} label="Find a library document by name" />
           {shown.length === 0 ? (
             <p className="text-table text-muted-foreground">{library.length ? "No library document matches." : "The library has no documents yet."}</p>
           ) : (
@@ -339,7 +332,7 @@ export function LibraryDialog({ rfpId, open, onOpenChange, library, tieTo }: { r
           {error && <FormError inline>{error}</FormError>}
           <Button
             pending={acts.pending}
-            onClick={() => (picked.length ? acts.fromLibrary(picked, tieTo ?? null, (ok) => ok && close(false)) : setError("Pick a document first."))}
+            onClick={() => (picked.length ? acts.fromLibrary(picked, tieTo ?? null, (ok) => ok && close(false)) : setError("Choose a document first."))}
           >
             {picked.length > 1 ? `Add ${picked.length} exhibits` : picked.length ? "Add 1 exhibit" : "Add exhibits"}
           </Button>

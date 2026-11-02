@@ -16,7 +16,7 @@ describe("saying how an RFP is submitted (Nikki, 8 Oct)", () => {
     expect(before.ask_method).toBe(true);
     expect(before.checks.some((c) => c.not_applicable)).toBe(false);
 
-    expect(setSubmissionMethod(db, { rfp_id, method: "email", actor_id: "nikki.parker" })).toEqual({ ok: true, message: "Recorded. The portal checks don't apply." });
+    expect(setSubmissionMethod(db, { rfp_id, method: "email", actor_id: "nikki.parker" })).toEqual({ ok: true, message: "Recorded. The portal checks do not apply." });
     // Draft's two checks are both portal ones, so the card goes away.
     expect(stageCard(db, rfp_id, "draft")).toBeNull();
     const review = stageCard(db, rfp_id, "review")!;
@@ -25,7 +25,7 @@ describe("saying how an RFP is submitted (Nikki, 8 Oct)", () => {
     expect(db.select().from(workflow_events).all().find((e) => e.event_type === "rfp.details_edited")).toMatchObject({ actor_id: "nikki.parker", metadata: { after: { submission_method: ["email"] } } });
   });
 
-  it("refuses a method that isn't one", () => {
+  it("refuses a method that is not one", () => {
     const { db, rfp_id } = setup();
     expect(setSubmissionMethod(db, { rfp_id, method: "pigeon", actor_id: "nikki.parker" }).ok).toBe(false);
   });

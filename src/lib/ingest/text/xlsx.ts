@@ -56,11 +56,12 @@ export interface QuestionnaireLayout {
 }
 
 const QUESTION_HEADER = /requirement|crit[ie]+r|question|capabilit|outcome|description|item/i;
-const ANSWER_HEADER = /substantiation|answer|response|vendor comment|proponent comment|explanation|^comments?$/i;
+// NJNG Appendix 1 heads its answer column "COMMENTS / EVIDENCE".
+const ANSWER_HEADER = /substantiation|answer|response|vendor comment|proponent comment|explanation|^comments?\b|evidence/i;
 const YES_NO_HEADER = /yes\s*\/\s*no|\(y\/n\)|fully meets|compliance|comply/i;
 const ID_HEADER = /^(id|#|no\.?|ref|item(\s*(#|no\.?|number))?|number)$/i;
-/** A mark the buyer asks for beside the answer (UCLA: "Does Not Meet Qualification" / "Meets Qualification"): never the answer's cell. */
-const MARK_HEADER = /\bmeets?\b|does not meet|qualif/i;
+/** A mark the buyer asks for beside the answer (UCLA: "Does Not Meet Qualification" / "Meets Qualification"; NJNG: "YES (PARTIAL)", "YES (FULLY)", "NO", "ADDITIONAL COST"): never the answer's cell. */
+const MARK_HEADER = /\bmeets?\b|does not meet|qualif|^yes\b|^no$|partial|fully|additional cost/i;
 
 /**
  * Per sheet: the header row, then the question, answer, yes/no and id columns.
@@ -118,7 +119,14 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
   };
   const id_column = usingHeader ? findHeader(ID_HEADER) : null;
   // "Item No." is the item's number, not its words: the question column is another one.
-  let question_column = usingHeader ? findHeader(QUESTION_HEADER, id_column ? [id_column] : []) : null;
+  // NJNG: "Requirement" is a two-word label and "Detailed Requirement" holds the words. Of the question headers, the one with the most text is the question.
+  let question_column: number | null = null;
+  if (usingHeader) {
+    const candidates = header.flatMap((h, idx) => (h && QUESTION_HEADER.test(h) && idx + 1 !== id_column ? [idx + 1] : []));
+    const notAnswers = candidates.filter((c) => !ANSWER_HEADER.test(header[c - 1]) && !MARK_HEADER.test(header[c - 1]));
+    const pool = notAnswers.length ? notAnswers : candidates;
+    for (const c of pool) if (question_column === null || totalLen[c] > totalLen[question_column]) question_column = c;
+  }
   if (!question_column) {
     let best = -1;
     question_column = 1;
@@ -150,18 +158,26 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
     if (!idLike || !answer_column) return null;
   }
 
-  const question_rows: number[] = [];
+  const qColumn = question_column;
+  const rowsWithWords: { rowNumber: number; q: string; id: string; a: string }[] = [];
   sheet.eachRow((row, rowNumber) => {
     if (rowNumber <= header_row) return;
-    const q = cellText(row.getCell(question_column)).trim();
-    const id = id_column ? cellText(row.getCell(id_column)).trim() : "";
-    if (!q && !id) return;
-    // Merged section headings repeat the same text across the question and answer columns.
-    const a = answer_column ? cellText(row.getCell(answer_column)).trim() : "";
-    if (q && a && a === q) return;
+    const q = cellText(row.getCell(qColumn)).trim();
     if (!q) return;
-    question_rows.push(rowNumber);
+    const id = id_column ? cellText(row.getCell(id_column)).trim() : "";
+    const a = answer_column ? cellText(row.getCell(answer_column)).trim() : "";
+    rowsWithWords.push({ rowNumber, q, id, a });
   });
+  // NJNG: when most rows carry an item number, a row without one continues the item above it (a list of statuses, a second sentence) and has no answer cell of its own.
+  const numbered = rowsWithWords.filter((r) => r.id && r.id !== r.q).length;
+  const itemsAreNumbered = id_column !== null && numbered >= rowsWithWords.length * 0.5;
+  const question_rows: number[] = [];
+  for (const { rowNumber, q, id, a } of rowsWithWords) {
+    // Merged section headings repeat the same text across the question and answer (or id) columns.
+    if ((a && a === q) || (id && id === q)) continue;
+    if (itemsAreNumbered && !id) continue;
+    question_rows.push(rowNumber);
+  }
 
   return {
     sheet: sheet.name,

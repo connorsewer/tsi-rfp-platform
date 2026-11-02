@@ -66,6 +66,11 @@ function read(db: Db): Partial<Record<BackgroundTask, TaskHealth>> {
   return (row?.value as Partial<Record<BackgroundTask, TaskHealth>> | undefined) ?? {};
 }
 
+/** One timer's last record, or undefined before its first run. */
+export function taskHealth(db: Db, task: BackgroundTask): TaskHealth | undefined {
+  return read(db)[task];
+}
+
 /** Record one run of a timer. Never throws: a broken record must not stop the timer it watches. */
 export function recordBackgroundRun(db: Db, task: BackgroundTask, ok: boolean, error: unknown = null, now = new Date()): void {
   try {
@@ -139,7 +144,7 @@ function modelErrors(db: Db, now: Date): StalledTask | null {
     label: "AI model calls",
     noun: "AI model calls",
     href: "/settings/system#models",
-    reason: `${count} AI calls failed in the last hour. Check the provider keys and models in Settings; each failed step says what it couldn't do.`,
+    reason: `${count} AI calls failed in the last hour. Check the provider keys and models in Settings; each failed step says what it could not do.`,
     last_run_at: now.toISOString(),
     last_ok_at: null,
     failing_since: first,
@@ -150,7 +155,7 @@ function modelErrors(db: Db, now: Date): StalledTask | null {
 
 /** Like plainError: a key, a host or a status code never reaches the page. */
 function plainReason(error: string | null, service: string): string {
-  if (!error) return "It didn't say why.";
-  if (/\b(api key|token|OPENAI_|TYPESAFE_|CRM_|SAM_|SMTP|\.env\b|ECONN|ENOTFOUND|ETIMEDOUT|fetch failed|status code \d{3}|\b[45]\d\d\b)/i.test(error)) return `${service} couldn't be reached or refused the app's sign-in.`;
+  if (!error) return "It did not say why.";
+  if (/\b(api key|token|OPENAI_|TYPESAFE_|CRM_|SAM_|SMTP|\.env\b|ECONN|ENOTFOUND|ETIMEDOUT|fetch failed|status code \d{3}|\b[45]\d\d\b)/i.test(error)) return `${service} could not be reached or refused the app's sign-in.`;
   return clipAtWord(error, 200);
 }

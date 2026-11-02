@@ -1,8 +1,9 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
-import { daysLeft, startOfDayIn, teamZone } from "@/lib/time/zone";
+import { dayInZone, daysLeft, startOfDayIn, teamZone } from "@/lib/time/zone";
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { questionsInScope } from "@/lib/write/owners";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
 import type { Db } from "@/lib/domain/db";
@@ -29,6 +30,7 @@ import {
 } from "@/lib/domain/schema";
 import type { Role } from "@/lib/auth/accounts";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
+import { expertReminders, remindersFor, type ExpertReminder } from "@/lib/review/reminders";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { actorName } from "@/lib/shell/people";
 import { rfpShortName } from "@/lib/rfp/short-name";
@@ -49,6 +51,7 @@ import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, dateToConfirm, fieldLabel } from "./fields";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
+import { lateWords } from "@/lib/rfp/deadline-state";
 import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/crm-tracked";
 import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle";
@@ -87,17 +90,25 @@ export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_section", "review_answers",
   "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
-  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered",
+  "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "assign_writers", "remind_expert",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
 /** D-259: a reminder of the buyer's date lives on Today only: never "Waiting on you" nor where an RFP lands. */
 export const isReminder = (a: Pick<Act, "reminder">): boolean => !!a.reminder;
 
+/**
+ * "Your move" (D-289, D-299 follow-up): an act that is the person's and not waiting on someone else. One test for Overview's
+ * lead, the RFP header's chip and the rail's Your RFPs, so they never disagree. `mine` is Today's (the RFP's owner, lead or a
+ * writer on it, or an act that is the person's own), so a writer who isn't on an RFP sees its team acts in Today's Needs me
+ * but never as their move.
+ */
+export const isMyMove = (a: Pick<Act, "mine" | "group">): boolean => !!a.mine && a.group !== "waiting";
+
 export type ActGroup = "overdue" | "due_today" | "this_week" | "later" | "anytime" | "waiting";
 
 export const ACT_GROUPS: ReadonlyArray<{ key: ActGroup; label: string }> = [
-  { key: "overdue", label: "Overdue" },
+  { key: "overdue", label: "Late" },
   { key: "due_today", label: "Due today" },
   { key: "this_week", label: "This week" },
   { key: "later", label: "Later" },
@@ -120,7 +131,7 @@ export type Priority = (typeof PRIORITIES)[number];
 
 export const PRIORITY_LABEL: Record<Priority, string> = {
   deadline_risk: "deadline risk",
-  overdue_decision: "overdue decision with active work",
+  overdue_decision: "late decision with active work",
   package_blocker: "package blocker",
   critical_gate: "critical gate",
   authorization: "authorization or receipt",
@@ -133,7 +144,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
+export type ActFormKind = "remind_expert" | "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -155,10 +166,12 @@ export interface Act {
   /** Where the act lives, for "Open <stage>" ("Triage › Fields"). */
   stage: string;
   priority: Priority;
-  /** The due column as printed: "Today", "Overdue", "Fri, Sep 25", "Before export", "No deadline". */
+  /** The due column as printed: "Today", "Late 7 days", "Fri, Sep 25", "Before export", "No deadline". */
   dueText: string;
-  /** Bold in the queue: due today or overdue. */
+  /** Bold in the queue: due today or late. */
   dueNow: boolean;
+  /** D-332: its due moment has gone by, so the row carries the one late mark (`LateMark`) with `dueText`. */
+  late: boolean;
   /** Waiting items: who the act waits on, and their status in words. */
   waitingOn?: { name: string; status: string };
   /** Set when a running job owns the data behind this act ("Extraction running, 40%"). */
@@ -214,8 +227,8 @@ function groupFor(dueAt: string | null, now: Date): ActGroup {
   if (!dueAt) return "anytime";
   const days = daysLeft(new Date(dueAt), now, teamZone());
   if (days === null) return "anytime";
-  // Overdue work is its own group, above today's.
-  if (days < 0) return "overdue";
+  // Late work is its own group, above today's; on the day itself once its moment has gone by (D-332), as its words say.
+  if (days < 0 || (days === 0 && Date.parse(dueAt) <= now.getTime())) return "overdue";
   if (days === 0) return "due_today";
   if (days <= 7) return "this_week";
   return "later";
@@ -227,19 +240,26 @@ function matchDue(asked: string, ...deadlines: Array<string | null>): string {
   return new Date(Math.min(...times)).toISOString();
 }
 
-function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): { dueText: string; dueNow: boolean } {
-  if (dueLabel) return { dueText: dueLabel, dueNow: false };
-  if (!dueAt) return { dueText: "No deadline", dueNow: false };
+function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): { dueText: string; dueNow: boolean; late: boolean } {
+  if (dueLabel) return { dueText: dueLabel, dueNow: false, late: false };
+  if (!dueAt) return { dueText: "No deadline", dueNow: false, late: false };
   const days = daysLeft(new Date(dueAt), now, teamZone());
-  if (days === null) return { dueText: weekdayDate(dueAt), dueNow: false };
-  if (days < 0) return { dueText: "Overdue", dueNow: true };
-  if (days === 0) return { dueText: "Today", dueNow: true };
-  if (days === 1) return { dueText: "Tomorrow", dueNow: false };
-  return { dueText: weekdayDate(dueAt), dueNow: false };
+  if (days === null) return { dueText: weekdayDate(dueAt), dueNow: false, late: false };
+  // D-332: late in the app's one way ("Late 7 days"); on the day itself only once the moment has gone by.
+  if (days < 0 || (days === 0 && Date.parse(dueAt) <= now.getTime())) return { dueText: lateWords(days), dueNow: true, late: true };
+  if (days === 0) return { dueText: "Today", dueNow: true, late: false };
+  if (days === 1) return { dueText: "Tomorrow", dueNow: false, late: false };
+  return { dueText: weekdayDate(dueAt), dueNow: false, late: false };
 }
 
-/** An RFP's deadline in Today's own due words ("Today", "Overdue", "Fri, Oct 16"), so the rail and Today never disagree. Null with no deadline. */
+/** An RFP's deadline in Today's own due words ("Today", "Late 7 days", "Fri, Oct 16"), so the rail and Today never disagree. Null with no deadline. */
 export const dueWords = (dueAt: string | null, now: Date): string | null => (dueAt ? dueTextFor(dueAt, null, now).dueText : null);
+/** Both at once, for the rail: the words and whether the deadline has gone by. */
+export const dueOf = (dueAt: string | null, now: Date): { due: string | null; late: boolean } => {
+  if (!dueAt) return { due: null, late: false };
+  const t = dueTextFor(dueAt, null, now);
+  return { due: t.dueText, late: t.late };
+};
 
 /** The nearest submission deadline among some RFPs, or null. */
 function earliestDeadline(db: Db, rfpIds: string[]): string | null {
@@ -293,10 +313,13 @@ export function compareActs(a: Act, b: Act): number {
   if (p) return p;
   const k = (KIND_ORDER.get(a.kind) ?? 0) - (KIND_ORDER.get(b.kind) ?? 0);
   if (k) return k;
+  // D-304: the folded "N more experts" row follows the reminders it sits with.
+  const more = Number(a.id === "remind_expert:more") - Number(b.id === "remind_expert:more");
+  if (more) return more;
   return a.title.localeCompare(b.title);
 }
 
-type Draft = Omit<Act, "group" | "dueText" | "dueNow"> & { group?: ActGroup };
+type Draft = Omit<Act, "group" | "dueText" | "dueNow" | "late"> & { group?: ActGroup };
 
 /**
  * D-089. Whose queue this is: the ids a person goes by (their `first.last` actor id and their
@@ -368,10 +391,10 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         id: `confirm_sent:${rfp.rfp_id}`,
         kind: "confirm_sent",
         title: "Did this go out?",
-        objectLabel: `${short} · deadline was ${shortDate(rfp.submission_deadline!)}`,
+        objectLabel: `${short} · due ${shortDate(rfp.submission_deadline!)}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `The deadline was ${shortDate(rfp.submission_deadline!)}, and the app still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Say what happened, and its fields, gates and answers stop asking for work.`,
+        evidenceSummary: `It was due ${shortDate(rfp.submission_deadline!)}, and Signet still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Record what happened, and its fields, gates and answers stop asking for work.`,
         href: `${root}/submission`,
         stage: "Submit",
         formKind: "past_deadline",
@@ -423,7 +446,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         dueAt: next?.planned_at ?? null,
         dueLabel: null,
         evidenceSummary:
-          `${read} ${missing === open.length ? `These ${count(open.length, "field")} weren't stated there.` : `${parts.join(", ")} after reading it.`}` +
+          `${read} ${missing === open.length ? `These ${count(open.length, "field")} were not stated there.` : `${parts.join(", ")} after reading it.`}` +
           (critical.length ? ` ${critical.map((f, i) => (i ? lowerFirst(fieldLabel(f.field_name)) : fieldLabel(f.field_name))).join(" and ")} ${critical.length === 1 ? "is a date" : "are dates"} the plan depends on.` : "") +
           (found ? " Dates found in the package are filled in for you to check; Today reminds you of a date once someone confirms it." : "") +
           " Leave a field empty to keep it open.",
@@ -455,7 +478,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · suggested ${suggestion}`,
         dueAt: gateMilestone?.planned_at ?? null,
         dueLabel: null,
-        evidenceSummary: `${count(gates.length, "requirement")} could rule TSI out if they aren't met. The system suggests ${suggestion}. None counts as decided until a person records a disposition with a reason.`,
+        evidenceSummary: `${count(gates.length, "requirement")} can make TSI not eligible if they are not met. The system suggests ${suggestion}. None counts as decided until a person records a decision with a reason.`,
         href: `${root}/requirements`,
         stage: "Triage › Requirements",
         formKind: "decide_gates",
@@ -487,11 +510,11 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           ...base,
           id: `gate_cannot:${rfp.rfp_id}`,
           kind: "decide_gates",
-          title: said.length === 1 ? `${first.who[0].name}${first.who.length > 1 ? ` and ${count(first.who.length - 1, "other")}` : ""} can't meet ${label(first)} as written` : `Experts can't meet ${count(said.length, "gate")} as written`,
+          title: said.length === 1 ? `${first.who[0].name}${first.who.length > 1 ? ` and ${count(first.who.length - 1, "other")}` : ""} cannot meet ${label(first)} as written` : `Experts cannot meet ${count(said.length, "gate")} as written`,
           objectLabel: `${short} · ${said.map(label).join(", ")}`,
           dueAt: blockerDue,
           dueLabel: null,
-          evidenceSummary: `${names.join(", ")} said TSI can't meet ${said.length === 1 ? "it" : "them"} as written. ${said.length === 1 ? "The gate stays open" : "The gates stay open"} until a person records a disposition; read what they said on Requirements.`,
+          evidenceSummary: `${names.join(", ")} said TSI cannot meet ${said.length === 1 ? "it" : "them"} as written. ${said.length === 1 ? "The gate stays open" : "The gates stay open"} until a person records a decision; read what they said on Requirements.`,
           href: `${root}/requirements?req=${encodeURIComponent(first.gate.requirement_id)}`,
           stage: "Triage › Requirements",
           formKind: "link",
@@ -503,7 +526,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 
     const pkg = db.select().from(triage_decision_packages).where(eq(triage_decision_packages.rfp_id, rfp.rfp_id)).orderBy(desc(triage_decision_packages.version)).get();
     const decision = db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfp.rfp_id)).orderBy(desc(bid_decisions.decided_at), sql`rowid desc`).get();
-    if (pkg && !decision) {
+    // Connor 10-21: a pursue decision nobody on the RFP owns is a super admin's; a writer sees it once the RFP is theirs.
+    const onIt = isMe(rfp.opportunity_owner_id) || isMe(rfp.rfp_lead_id) || rfp.proposal_writer_ids.some(isMe);
+    if (pkg && !decision && (viewer.role !== "writer" || onIt)) {
       drafts.push({
         ...base,
         id: `record_decision:${rfp.rfp_id}`,
@@ -528,7 +553,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     const rfpMilestones = milestones.filter((m) => m.rfp_id === rfp.rfp_id);
     const drafting = jobFor(rfp.rfp_id, "plan");
     const planLine = (first: (typeof rfpMilestones)[number] | undefined) =>
-      drafting ? "The plan is being drafted for it." : first ? `The plan has ${count(rfpMilestones.length, "milestone")}, starting with ${lowerFirst(first.title)} on ${shortDate(first.planned_at)}.` : "The plan isn't drafted yet.";
+      drafting ? "The plan is being drafted for it." : first ? `The plan has ${count(rfpMilestones.length, "milestone")}, starting with ${lowerFirst(first.title)} on ${shortDate(first.planned_at)}.` : "The plan is not drafted yet.";
     if (decision && (decision.decision === "pursue" || decision.decision === "conditional_pursue") && !tier && rfp.lifecycle_state === "pursue_approved") {
       drafts.push({
         ...base,
@@ -558,7 +583,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · ${rfp.support_tier ? `${label(rfp.support_tier).toLowerCase()} tier` : count(rfpMilestones.length, "milestone")}`,
         dueAt: first?.planned_at ?? blockerDue,
         dueLabel: null,
-        evidenceSummary: `${planLine(first)} It isn't the plan of record until a person confirms it.`,
+        evidenceSummary: `${planLine(first)} It is not the plan of record until a person confirms it.`,
         href: `${root}/plan#confirm-h`,
         stage: "Plan & assign",
         formKind: "stage_form",
@@ -614,7 +639,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           objectLabel: `${short} · ${state.reason ?? "no reason given"}`,
           dueAt: blockerDue,
           dueLabel: null,
-          evidenceSummary: `${by} sent ${name} back${state.reason ? `: “${state.reason}”` : ""}. Mark it ready again when it's done.`,
+          evidenceSummary: `${by} sent ${name} back${state.reason ? `: “${state.reason}”` : ""}. Mark it ready again when it is done.`,
           href: `${root}/drafting/document#section-${section.section_id}`,
           stage: "Draft › Document",
           formKind: "link",
@@ -649,6 +674,28 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         counts: { blocked: totals.blocked, contradicts: totals.contradicts, unverified: totals.unverified },
         priority: "milestone_delay",
       });
+    }
+
+    // assign_writers (D-302): nothing fills Writers by itself, so questions with none wait for a person on Plan.
+    // Scoped as the pursue decision is: a writer sees it once the RFP is theirs.
+    if (rfp.lifecycle_state === "drafting" && (viewer.role !== "writer" || onIt)) {
+      const unwritten = questionsInScope(db, rfp.rfp_id, { kind: "unassigned" }).length;
+      if (unwritten > 0) {
+        drafts.push({
+          ...base,
+          id: `assign_writers:${rfp.rfp_id}`,
+          kind: "assign_writers",
+          title: `Assign a writer to ${count(unwritten, "question")}`,
+          objectLabel: `${short} · no writer yet`,
+          dueAt: next?.planned_at ?? null,
+          dueLabel: null,
+          evidenceSummary: `${count(unwritten, "question")} on ${short} ${unwritten === 1 ? "has" : "have"} no writer yet. Choose who writes them on Plan, a section or all at once.`,
+          href: `${root}/plan#who-h`,
+          stage: "Plan & assign",
+          formKind: "link",
+          priority: "milestone_delay",
+        });
+      }
     }
 
     // draft_assigned: questions this actor owns that have no draft yet, until final QA starts.
@@ -719,7 +766,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         evidenceSummary:
           `${actorName(item.owner_approved_by ?? ev.actor_id, roster)} approved ${ref} over ${over}: ${what}.` +
           (reason ? ` Reason given: "${reason}"` : "") +
-          (hard.length ? "" : " The checks haven't run on this version yet.") +
+          (hard.length ? "" : " The checks have not run on this version yet.") +
           " Recheck the answer before it goes into an export.",
         href: `${root}/drafting?requirement=${item.requirement_id}`,
         stage: "Draft › Answers",
@@ -926,7 +973,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · ${count(checks.open.length, "check")} before ${STAGE_GATE[checks.stage]}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `Before ${STAGE_GATE[checks.stage]}, confirm each of these with what you found: ${checks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.${checks.checks.some((c) => c.not_applicable) ? " The portal checks don't apply: this isn't submitted through a portal." : ""}`,
+        evidenceSummary: `Before ${STAGE_GATE[checks.stage]}, confirm each of these with what you found: ${checks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.${checks.checks.some((c) => c.not_applicable) ? " The portal checks do not apply: this is not submitted through a portal." : ""}`,
         href: checks.stage === "submit" ? `${root}/submission#s-ready` : `${root}/review/final-qa`,
         stage: checks.stage === "submit" ? "Submit › Checklist" : "Review › Final QA",
         formKind: "stage_checks",
@@ -958,7 +1005,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · ${qa.started_by ? `started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}` : "in final QA"}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The submission can't be authorized without a written condition until someone signs final QA off with a note on what they checked.`,
+        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The submission cannot be authorized without a written condition until someone signs final QA off with a note on what they checked.`,
         href: `${root}/review/final-qa`,
         stage: "Review › Final QA",
         formKind: "stage_form",
@@ -1044,7 +1091,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           formKind: "stage_form",
           priority: "informational",
           group: "waiting",
-          waitingOn: { name: who, status: q.status === "overdue" ? "Overdue" : "Awaiting response" },
+          waitingOn: { name: who, status: q.status === "overdue" ? "Late" : "Awaiting response" },
         });
       }
     }
@@ -1079,7 +1126,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `${short} · ${ref}`,
         dueAt: draftMilestone?.planned_at ?? rfp.submission_deadline ?? null,
         dueLabel: null,
-        evidenceSummary: `${t.asked_by} commented on ${ref} for you: "${words}" Reply on the Document, or resolve it once it's settled.`,
+        evidenceSummary: `${t.asked_by} commented on ${ref} for you: "${words}" Reply on the Document, or resolve it once it is decided.`,
         href: `/rfps/${rfp.rfp_id}/drafting/document#q-${t.requirement_id}`,
         stage: "Draft › Document",
         formKind: "link",
@@ -1091,7 +1138,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 
   // classify_intake: one act for the whole intake queue, read or not (I-01), until a person decides.
   const received = db.select().from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all();
-  if (received.length > 0) {
+  // Connor 10-21: the unrouted queue is Nikki's and the super admins'; a writer sees an item once it is routed to them (routed_intake).
+  if (received.length > 0 && viewer.role !== "writer") {
     const oldest = received[0];
     drafts.push({
       id: "classify_intake:queue",
@@ -1129,7 +1177,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         title: "Decide an intake item routed to you",
         objectLabel: `Intake · ${subject}`,
         dueAt: route.link?.due_at ?? (r.reviewed_at ? new Date(new Date(r.reviewed_at).getTime() + 2 * DAY).toISOString() : null),
-        evidenceSummary: `${from ?? "Someone"} routed this to you${r.reviewed_at ? ` on ${shortDate(r.reviewed_at)}` : ""}. Decide what happens next: convert it, add it to an RFP on file, park it, or close it.`,
+        evidenceSummary: `${from ?? "Someone"} routed this to you${r.reviewed_at ? ` on ${shortDate(r.reviewed_at)}` : ""}. Decide what happens next: convert it, add it to an existing RFP, keep it for later, or close it.`,
         priority: "milestone_delay",
         mine: true,
       });
@@ -1168,7 +1216,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         objectLabel: `Intake · routed ${r.reviewed_at ? shortDate(r.reviewed_at) : ""}`.trim(),
         dueAt: link?.due_at ?? r.reviewed_at,
         evidenceSummary: link
-          ? `${route.person} hasn't answered${link.state === "expired" ? " and the link has expired" : " by the date asked"}. Send a new link, ask them directly, or decide it yourself.`
+          ? `${route.person} has not answered${link.state === "expired" ? " and the link has expired" : " by the date asked"}. Send a new link, ask them directly, or decide it yourself.`
           : `Routed to ${route.person}, but no link went to them. Make a link and note to send, or decide it yourself.`,
         priority: "milestone_delay",
         mine: true,
@@ -1196,7 +1244,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       dueAt: null,
       dueLabel: null,
       group: "anytime",
-      evidenceSummary: "Approved answers, expert replies and repeated edits from RFPs, offered to the library. Approve or reject each one; nothing enters the library on its own.",
+      evidenceSummary: "Approved answers, expert replies and repeated edits from RFPs, offered to the library. Approve or reject each one; nothing enters the library without a person's approval.",
       href: "/content/inbox",
       stage: "Library › From RFPs",
       formKind: "link",
@@ -1347,7 +1395,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       // after the sync asked, or the bid's own deadline if that comes first.
       dueAt: matchDue(m.suggested_at, rfp.submission_deadline, m.crm_due),
       dueLabel: null,
-      evidenceSummary: "Someone added this bid to the CRM under another name. Until a person says whether it's the same RFP, the CRM sync holds it back rather than adding a second copy.",
+      evidenceSummary: "Someone added this bid to the CRM under another name. Until a person says whether it is the same RFP, the CRM sync holds it back rather than adding a second copy.",
       // The RFP page asks the same question, in a line under its header.
       href: `/rfps/${rfp.rfp_id}#crm-match`,
       stage: "RFP",
@@ -1420,8 +1468,17 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     });
   }
 
+  // remind_expert (D-304): the asks this person sent that are late or due within a day, one row per expert across
+  // RFPs. An ask in a Remind row leaves this person's "Waiting on others" (one place per ask); everyone else still
+  // sees it there. A copied reminder rests the row in Waiting on others for a day, where Remind again still works.
+  const remind = reminderActs(db, viewer, now);
+  if (remind.covered.size) drafts.splice(0, drafts.length, ...drafts.filter((d) => !remind.covered.has(d.id)));
+  drafts.push(...remind.acts);
+
   // "Mine": the RFP's lead, owner or a writer on it, the person's own acts (marked where they're made), or the keeper's upkeep.
-  const leads = new Map(rfps.map((r) => [r.rfp_id, isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe)] as const));
+  // With sign-in off the viewer is the team queue, which is on every RFP, so its acts there are its own (local and demo runs).
+  const team = viewer.ids.includes(TEAM_QUEUE);
+  const leads = new Map(rfps.map((r) => [r.rfp_id, team || isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe)] as const));
   const personal = new Set<ActKind>(["draft_assigned", "agent_request", "routed_intake"]);
   return drafts
     .filter((d) => (!d.rfpId || !hidden.has(d.rfpId)) && roleCanDo(d.kind, viewer.role))
@@ -1432,6 +1489,72 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       ...dueTextFor(d.dueAt, d.dueLabel, now),
     }))
     .sort(compareActs);
+}
+
+/** At most this many Remind rows; the rest are one row, "N more experts to remind". */
+export const REMIND_ROWS = 5;
+
+/** D-304. The Remind rows for this person, and the "Waiting on others" rows they take the place of. */
+function reminderActs(db: Db, viewer: Viewer, now: Date): { acts: Draft[]; covered: Set<string> } {
+  const all = viewer.ids.includes(TEAM_QUEUE) ? expertReminders(db, now) : remindersFor(db, viewer.ids, now);
+  const covered = new Set(all.flatMap((r) => r.asks.map((a) => (a.expert_document_id ? `waiting_sme:doc:${a.expert_document_id}` : `waiting_sme:${a.sme_question_id}`))));
+  const row = (r: ExpertReminder): Draft => {
+    const rfps = new Set(r.asks.map((a) => a.rfp_id));
+    const late = r.asks.filter((a) => a.overdue);
+    const one = rfps.size === 1 ? r.asks[0] : null;
+    const what = `${r.asks.length} open ${r.asks.length === 1 ? "request" : "requests"}${rfps.size > 1 ? ` on ${rfps.size} RFPs` : ""}`;
+    const when = late.length ? `${late.length} late since ${shortDate(late[0].due_at)}` : `due ${dueTextFor(r.asks[0].due_at, null, now).dueText.toLowerCase()}`;
+    return {
+      id: `remind_expert:${r.person_id}`,
+      kind: "remind_expert",
+      title: `Remind ${r.name}`,
+      objectLabel: `${what} · ${when}`,
+      rfpId: one?.rfp_id ?? null,
+      rfpName: one?.rfp_name ?? null,
+      dueAt: r.asks[0].due_at,
+      dueLabel: null,
+      evidenceSummary: `${r.asks.length === 1 ? `A request you sent ${r.name} is ${late.length ? "late" : "due within a day"}` : `Of the ${r.asks.length} requests you sent ${r.name}, ${late.length === r.asks.length ? "all are late" : late.length ? `${late.length} ${late.length === 1 ? "is" : "are"} late and ${r.asks.length - late.length === 1 ? "the other is" : "the others are"} due within a day` : "all are due within a day"}`}.`,
+      href: `/today?act=remind_expert:${r.person_id}`,
+      stage: "Today",
+      formKind: "remind_expert",
+      priority: "informational",
+      mine: true,
+      // A row rests at most a day, so its copy was today or yesterday. The words lead the subline rather than
+      // sit in a pill, which on a phone squeezed the subline to a word a line.
+      ...(r.copied_at
+        ? {
+            group: "waiting" as const,
+            href: `/today?view=waiting&act=remind_expert:${r.person_id}`,
+            objectLabel: `${dayInZone(new Date(r.copied_at), teamZone()) === dayInZone(now, teamZone()) ? `You copied the reminder at ${timeOfDay(r.copied_at)}` : "You copied the reminder yesterday"} · ${what}`,
+            waitingOn: { name: r.name, status: "" },
+          }
+        : {}),
+    };
+  };
+  const rested = all.filter((r) => r.copied_at);
+  const due = all.filter((r) => !r.copied_at);
+  const acts = [...due.slice(0, due.length > REMIND_ROWS ? REMIND_ROWS - 1 : REMIND_ROWS).map(row), ...rested.map(row)];
+  if (due.length > REMIND_ROWS) {
+    const rest = due.slice(REMIND_ROWS - 1);
+    acts.push({
+      id: "remind_expert:more",
+      kind: "remind_expert",
+      title: `${rest.length} more experts to remind`,
+      objectLabel: rest.map((r) => r.name).join(", "),
+      rfpId: null,
+      rfpName: null,
+      // The latest of them, so the row sits after the named ones.
+      dueAt: rest.flatMap((r) => r.asks.map((a) => a.due_at)).sort().at(-1)!,
+      dueLabel: null,
+      evidenceSummary: `You sent requests to ${rest.length} more experts that are late or due within a day. Copy a reminder for each expert.`,
+      href: "/today?act=remind_expert:more",
+      stage: "Today",
+      formKind: "remind_expert",
+      priority: "informational",
+      mine: true,
+    });
+  }
+  return { acts, covered };
 }
 
 /** record_receipt: marked submitted, and no receipt on the record yet. */
@@ -1565,7 +1688,7 @@ function libraryReview(db: Db, viewer: Viewer): Draft | null {
       dueAt: target,
       dueLabel: "Weekly",
       group: "anytime",
-      evidenceSummary: `${count(sent, "library item")} you own went out in shipped proposals but ${sent === 1 ? "hasn't" : "haven't"} been confirmed. Each shows the bids it went out in, so confirming takes one decision.`,
+      evidenceSummary: `${count(sent, "library item")} you own went out in sent proposals but ${sent === 1 ? "has not" : "have not"} been confirmed. Each shows the bids it went out in, so confirming takes one decision.`,
       href: `/content/review?v=sent&owner=${encodeURIComponent(viewer.ids[0])}`,
       stage: "Library › To review",
       formKind: "library_review",
@@ -1602,7 +1725,7 @@ function recheckLibrary(db: Db, viewer: Viewer, now: Date): Draft | null {
   const flagged = items.filter((i) => i.why).length;
   const overdue = items.filter((i) => i.overdue && !i.why).length;
   const soon = items.length - flagged - overdue;
-  const parts = [flagged && `${flagged} flagged`, overdue && `${overdue} past due`, soon && `${soon} due within ${policy.library.review_due_window_days.value} days`].filter(Boolean);
+  const parts = [flagged && `${flagged} flagged`, overdue && `${overdue} late`, soon && `${soon} due within ${policy.library.review_due_window_days.value} days`].filter(Boolean);
   return {
     id: viewer.keeper ? "recheck_library:library" : `recheck_library:${viewer.ids[0]}`,
     kind: "recheck_library",
@@ -1614,7 +1737,7 @@ function recheckLibrary(db: Db, viewer: Viewer, now: Date): Draft | null {
     dueAt: null,
     dueLabel: "Weekly",
     group: "anytime",
-    evidenceSummary: `Approved answers come round for a recheck on their subject area's cadence, so a price, control or count that changed doesn't keep going out.${flagged ? ` ${flagged === 1 ? "One comes" : `${flagged} come`} round early: marked for rework after a bid, or read as out of date.` : ""} Approve again if it still holds, which sets the next date; return it to review if something changed.`,
+    evidenceSummary: `Approved answers are checked again on a schedule for their subject area, so a price, control or count that changed is not used by mistake.${flagged ? ` ${flagged === 1 ? "One is" : `${flagged} are`} checked early: marked for rework after a bid, or read as out of date.` : ""} Approve again if it is still correct, which sets the next date; return it to review if something changed.`,
     href: "/content?queue=expiring",
     stage: "Library › Entries",
     formKind: "library_review",
@@ -1681,7 +1804,7 @@ function expertVerdictsAct(db: Db, viewer: Viewer): Draft | null {
     dueAt: null,
     dueLabel: null,
     group: "anytime",
-    evidenceSummary: `${items.length === 1 ? `${first.reviewer} ${VERDICT_WORDS[first.action]}` : `Experts reviewed ${items.length} library entries`} through a review link. A review link doesn't change trust by itself: the entry's owner records the decision, with the expert's verdict filled in.`,
+    evidenceSummary: `${items.length === 1 ? `${first.reviewer} ${VERDICT_WORDS[first.action]}` : `Experts reviewed ${items.length} library entries`} through a review link. A review link does not change trust by itself: the entry's owner records the decision, with the expert's verdict filled in.`,
     href: `/content/${first.content_item_id}?decide=1`,
     stage: "Library",
     formKind: "link",
@@ -1711,7 +1834,7 @@ function renewDocuments(db: Db, viewer: Viewer, now: Date): Draft | null {
     rfpName: null,
     dueAt: `${first.valid_through}T17:00:00.000Z`,
     dueLabel: null,
-    evidenceSummary: `${counts[0].toUpperCase()}${counts.slice(1)}. An expired file can't be attached to an RFP. Ask the issuer for the renewal and load it into the library; the older file is then marked replaced.`,
+    evidenceSummary: `${counts[0].toUpperCase()}${counts.slice(1)}. An expired file cannot be attached to an RFP. Ask the issuer for the renewal and load it into the library; the older file is then marked replaced.`,
     href: "/content?queue=expiring",
     stage: "Library › Entries",
     formKind: "link",
@@ -1748,7 +1871,7 @@ function directoryGapsAct(db: Db): Draft | null {
     rfpName: null,
     dueAt: null,
     dueLabel: null,
-    evidenceSummary: `Questions route to a subject area's owner, and to the backup while the owner is away. An area with nobody on file stays unassigned.${leaverLine}`,
+    evidenceSummary: `Questions route to a subject area's owner, and to the backup while the owner is away. An area with nobody saved stays unassigned.${leaverLine}`,
     href: "/people",
     stage: "People",
     formKind: "directory_gaps",
@@ -1764,7 +1887,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "bid_decision.recorded": "Recorded the pursue decision",
   "predecision_work.authorized": "Authorized work before the decision",
   "support_tier.assigned": "Assigned a support tier",
-  "support_tier.overridden": "Assigned a support tier over the suggestion",
+  "support_tier.overridden": "Assigned a support tier different from the suggestion",
   "kickoff.waived": "Waived the kickoff",
   "kickoff.answers_recorded": "Recorded kick-off answers",
   "task.owner_assigned": "Assigned a plan task",
@@ -1782,7 +1905,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "content.rechecked": "Rechecked a library answer",
   "requirement.owner_assigned": "Assigned a question's writer",
   "requirement_gate.added": "Made a requirement a gate",
-  "requirement_gate.removed": "Took a requirement off the gates",
+  "requirement_gate.removed": "Removed a requirement as a gate",
   "person.away_set": "Marked someone away or back",
   "domain_owner.named": "Named an owner or backup in the expert directory",
   "package_item.addendum_checked": "Checked what an addendum changes",
@@ -1873,14 +1996,14 @@ function documentActs(db: Db, rfp_id: string, at: { base: { rfpId: string; rfpNa
         dueAt: done ? null : d.due_at,
         dueLabel: null,
         evidenceSummary: done
-          ? `${who} said they're done with ${d.document.title}${d.open ? `, with ${d.open} left unanswered` : ""}. Read the answers, then close the review on Requirements.`
+          ? `${who} said they are done with ${d.document.title}${d.open ? `, with ${d.open} left unanswered` : ""}. Read the answers, then close the review on Requirements.`
           : `${d.document.title} is on ${who}'s link: ${d.answered} of ${d.total} answered${d.due_at ? `, due ${shortDate(d.due_at)}` : ""}.`,
         href: `${at.root}/requirements`,
         stage: "Requirements › Sent to experts",
         formKind: "stage_form" as const,
         priority: "informational" as const,
         group: "waiting" as const,
-        waitingOn: { name: who, status: done ? "Finished" : overdue ? "Overdue" : "Awaiting response" },
+        waitingOn: { name: who, status: done ? "Finished" : overdue ? "Late" : "Awaiting response" },
       };
     });
 }

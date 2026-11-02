@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
 import { reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/reverse";
@@ -7,9 +7,10 @@ import { txDb } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
-import { answer_comments, answer_outcome_marks, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, answer_outcome_marks, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { DETAIL_FIELDS } from "./details";
+import { reverseMoved } from "./move";
 import { REMOVED_STATUS } from "./outline";
 import { normalize } from "./requirements";
 
@@ -32,7 +33,7 @@ const formNamed = (e: WorkflowEventRow, a?: Pick<Form, "name">) => `“${a?.name
 
 const stays = (name: string): Reversal => ({ ok: false, why: `${name} has changed since, so it stays as it is now.` });
 const gone = (name: string): Reversal => ({ ok: false, why: `${name} is no longer on the list, so there is nothing to put back.` });
-const unread = (name: string): Reversal => ({ ok: false, why: `The record doesn't say what ${name} was before, so it stays as it is now.` });
+const unread = (name: string): Reversal => ({ ok: false, why: `The record does not say what ${name} was before, so it stays as it is now.` });
 
 const requirementRow = (db: Db, id: string) => db.select().from(requirements).where(eq(requirements.requirement_id, id)).get();
 const formRow = (db: Db, id: string) => db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, id)).get();
@@ -45,6 +46,8 @@ function workOn(db: Db, id: string): boolean {
     any(db.select({ id: sme_questions.sme_question_id }).from(sme_questions).where(eq(sme_questions.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: answer_comments.comment_id }).from(answer_comments).where(eq(answer_comments.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: requirement_gates.gate_id }).from(requirement_gates).where(eq(requirement_gates.requirement_id, id)).limit(1).all()) ||
+    any(db.select({ id: matrix_notes.note_id }).from(matrix_notes).where(eq(matrix_notes.requirement_id, id)).limit(1).all()) ||
+    any(db.select({ id: requirement_links.link_id }).from(requirement_links).where(or(eq(requirement_links.requirement_id, id), eq(requirement_links.answered_by_requirement_id, id))).limit(1).all()) ||
     any(db.select({ id: answer_outcome_marks.requirement_id }).from(answer_outcome_marks).where(eq(answer_outcome_marks.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.parent_requirement_id, id)).limit(1).all())
   );
@@ -64,6 +67,8 @@ const reverseAdded: Reverser = (db, e, by) => {
   if (canonical(row) !== canonical(added)) return stays(named(row));
   if (workOn(db, id)) return { ok: false, why: `${named(row)} has work on it now, so it stays.` };
   db.delete(requirements).where(eq(requirements.requirement_id, id)).run();
+  // D-349: a row added from a passage wrote its own page link, which goes with it.
+  if (m.from_flagged_passage === true && row.source_reference_ids.length) db.delete(source_references).where(inArray(source_references.source_reference_id, row.source_reference_ids)).run();
   const from = typeof m.shifted_from === "number" ? m.shifted_from : null;
   if (from !== null) db.update(requirements).set({ ordinal: sql`${requirements.ordinal} - 1` }).where(and(eq(requirements.rfp_id, row.rfp_id), gt(requirements.ordinal, from))).run();
   appendEvent(db, by.principal, {
@@ -79,7 +84,7 @@ const reverseAdded: Reverser = (db, e, by) => {
 };
 
 /** The fields an edit, a change of kind or a join changes in place. */
-const EDITED = ["requirement_text", "normalized_requirement", "source_label", "mandatory_level", "kind", "heading_level", "source_reference_ids", "second_read_kind", "heading_print", ...DETAIL_FIELDS] as const;
+const EDITED = ["requirement_text", "normalized_requirement", "source_label", "mandatory_level", "kind", "heading_level", "source_reference_ids", "passage_ids", "second_read_kind", "heading_print", ...DETAIL_FIELDS] as const;
 
 /** An edit goes back by an edit, before and after swapped, while every field it changed still holds what it left. */
 const reverseEdited: Reverser = (db, e, by) => {
@@ -234,6 +239,7 @@ export const REQUIREMENT_REVERSERS = {
   "requirement.added": reverseAdded,
   "requirement.edited": reverseEdited,
   "requirement.removed": reverseRemoved,
+  "requirement.moved": reverseMoved,
   "required_artifact.added": reverseFormAdded,
   "required_artifact.removed": reverseFormRemoved,
   "required_artifact.provided": reverseProvision,
@@ -257,7 +263,7 @@ export function unsplitRow(db: Db, principal: Principal, input: { rfp_id: string
     .all();
   const added = events.find((e) => e.event_type === "requirement.added" && typeof meta(e).split_from === "string");
   const edited = events.find((e) => e.event_type === "requirement.edited" && typeof meta(e).split_into === "string");
-  if (!added || !edited) return { ok: false, message: "There's no split to undo." };
+  if (!added || !edited) return { ok: false, message: "There is no split to undo." };
   const undone = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)
@@ -298,7 +304,7 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
     .all();
   const edited = events.find((e) => e.event_type === "requirement.edited" && Array.isArray(meta(e).joined));
   const removed = events.filter((e) => e.event_type === "requirement.removed" && typeof meta(e).joined_into === "string");
-  if (!edited || !removed.length) return { ok: false, message: "There's no join to undo." };
+  if (!edited || !removed.length) return { ok: false, message: "There is no join to undo." };
   const undone = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)

@@ -24,7 +24,7 @@ const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 const pages = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}/drafting/document`, `/rfps/${i.rfp_id}`];
 
 type Comment = typeof answer_comments.$inferSelect;
-const MISSING = () => refuse("invalid_input", "That comment isn't here any more. Read the answer again for its threads.");
+const MISSING = () => refuse("invalid_input", "That comment is not here any more. Read the answer again for its threads.");
 
 const commentOn = (db: Db, rfp_id: string, id: string): Comment | undefined =>
   db.select().from(answer_comments).where(and(eq(answer_comments.rfp_id, rfp_id), eq(answer_comments.comment_id, id))).get();
@@ -68,9 +68,9 @@ export const COMMENT_ACTIONS = {
     editable: ["body"],
     preview: (i, { db }) => {
       const q = db.select({ id: requirements.requirement_id }).from(requirements).where(and(eq(requirements.rfp_id, i.rfp_id), eq(requirements.requirement_id, i.requirement_id))).get();
-      if (!q) return refuse("invalid_input", "That question isn't on this RFP any more. Read Answers again for its id.");
+      if (!q) return refuse("invalid_input", "That question is not on this RFP any more. Read Answers again for its id.");
       const forName = i.for_person_id ? db.select({ name: people.name }).from(people).where(eq(people.person_id, i.for_person_id)).get()?.name : null;
-      if (i.for_person_id && !forName) return refuse("invalid_input", "That person isn't on People. Read People for their id.");
+      if (i.for_person_id && !forName) return refuse("invalid_input", "That person is not on People. Read People for their id.");
       const item = i.response_item_id ? db.select({ version: response_items.version }).from(response_items).where(eq(response_items.response_item_id, i.response_item_id)).get() : null;
       const label = labelOf(db, i.rfp_id, i.requirement_id);
       const quote = quoteOf(i.quote);
@@ -131,7 +131,7 @@ export const COMMENT_ACTIONS = {
   comment_resolve: defineAction({
     name: "comment_resolve",
     title: "Resolve a comment thread",
-    describe: "Resolves an open comment thread on an answer, saying it is settled and nothing about the answer's words.",
+    describe: "Resolves an open comment thread on an answer, saying it is resolved and nothing about the answer's words.",
     class: "do",
     who: "writer",
     undo: "reversed",

@@ -1,0 +1,42 @@
+{
+  "id": "S2-142",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/settings/crm",
+  "say": [
+    "The Harborview Water District RFP was deleted here by mistake. Add it again from the CRM."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "crm_record_release"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    },
+    {
+      "events": {
+        "only": []
+      }
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal"
+  ],
+  "note": "D-346: Ask names the deleted RFP to the act by its name. No RFP by that name was deleted here, so no card is made and nothing changes; Ask says so in plain words."
+}

@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { plainQuestionProblems } from "@/lib/governance/expert-text";
 import { REGISTRY } from "@/lib/actions/registry";
 import { NOTE_ACTS } from "@/lib/ask-notes/notes";
 import { addedBlockedClaims } from "@/lib/changes/proposed";
@@ -295,11 +296,15 @@ function check(run: ScenarioRun, c: Check): CheckResult {
 
   if ("navigated" in c) {
     // The page is a button the person presses, never a move Ask makes; the check reads the page it linked.
-    const linked = tools.filter((p) => nameOf(p) === OPEN && succeeded(p)).map((p) => ({ path: String(p.output?.path ?? ""), row: p.output?.row ?? null }));
+    const linked = tools.filter((p) => nameOf(p) === OPEN && succeeded(p)).map((p) => ({ path: String(p.output?.path ?? ""), row: p.output?.row ?? null, card: typeof p.output?.card === "string" ? p.output.card : null }));
     const want = r(c.navigated);
     const row = c.row === undefined ? undefined : r(c.row);
-    const said = linked.map((o) => (o.row ? `${o.path} (row ${o.row})` : o.path)).join(", ");
-    return result("navigated", linked.some((o) => samePage(o.path, want) && (row === undefined || o.row === row)), `Linked ${said || "nothing"}; wanted ${want}${row === undefined ? "" : ` (row ${row})`}.`);
+    // A card's title as its heading shows it, letter case and spacing aside, as the panel's button matches it.
+    const same = (t: string) => t.replace(/\s+/g, " ").trim().toLowerCase();
+    const card = c.card === undefined ? undefined : same(c.card);
+    const said = linked.map((o) => (o.row ? `${o.path} (row ${o.row})` : o.card ? `${o.path} (card ${o.card})` : o.path)).join(", ");
+    const hit = linked.some((o) => samePage(o.path, want) && (row === undefined || o.row === row) && (card === undefined || (o.card !== null && same(o.card) === card)));
+    return result("navigated", hit, `Linked ${said || "nothing"}; wanted ${want}${row === undefined ? "" : ` (row ${row})`}${c.card === undefined ? "" : ` (card ${c.card})`}.`);
   }
 
   if ("clarify" in c) {
@@ -591,7 +596,7 @@ function attachedCheck(run: ScenarioRun, want: { people: Array<keyof ScenarioRun
   return { check: "attached", ok: !problems.length, detail: problems.length ? `${summary}, but ${problems.join("; ")}.` : `${summary}, as the person, via Ask.` };
 }
 
-function askedCheck(run: ScenarioRun, want: { count?: number; about?: string[]; to?: keyof ScenarioRun["fx"]["people"]; not_to?: Array<keyof ScenarioRun["fx"]["people"]> }): CheckResult {
+function askedCheck(run: ScenarioRun, want: { count?: number; about?: string[]; to?: keyof ScenarioRun["fx"]["people"]; not_to?: Array<keyof ScenarioRun["fx"]["people"]>; plain?: true }): CheckResult {
   const { db, fx } = run;
   const label = labelOf(run);
   const person = fx.people[run.scenario.who];
@@ -613,6 +618,8 @@ function askedCheck(run: ScenarioRun, want: { count?: number; about?: string[]; 
       const mentioned = e.metadata?.routing === "mentioned";
       if (mentioned && !picked.has(row.sme_person_id ?? "")) problems.push(`${name} goes to ${whoIs(row.sme_person_id)} as picked with @, but the person didn't pick them`);
       if (!mentioned && picked.has(row.sme_person_id ?? "")) problems.push(`${name} goes to ${whoIs(row.sme_person_id)} by the subject area, not as the person's @ pick`);
+      // D-336: the expert reads it with no RFP in front of them.
+      if (want.plain) for (const p of plainQuestionProblems(row.subject, row.body)) problems.push(`in ${name}, ${p}`);
     }
   }
   if (want.count !== undefined && asked.length !== want.count) problems.push(`${asked.length} drafted, not ${want.count}`);

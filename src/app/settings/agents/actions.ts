@@ -43,11 +43,11 @@ export async function revokeKeyAction(key_id: string): Promise<{ ok: boolean; me
   if (!gate.ok) return gate;
   const db = getDb();
   const row = db.select().from(agent_keys).where(eq(agent_keys.key_id, key_id)).get();
-  if (!row) return { ok: false, message: "That key doesn't exist." };
+  if (!row) return { ok: false, message: "That key does not exist." };
   if (!mayRevoke(row, { actor_id: gate.me.actorId, super_admin: (await superAdmin()).ok })) return { ok: false, message: "That key acts for someone else. Ask them or a super admin to revoke it." };
   const done = revokeAgentKey(db, key_id, gate.me.actorId);
   revalidatePath("/settings/agents");
-  return done ? { ok: true, message: "Revoked. The agent can't connect with that key any more." } : { ok: false, message: "That key is already revoked." };
+  return done ? { ok: true, message: "Revoked. The agent cannot connect with that key any more." } : { ok: false, message: "That key is already revoked." };
 }
 
 const CHANGE_WORD: Record<keyof KeyChanges, string> = { name: "name", lanes: "lanes", daily_cap_usd: "daily cap", expires_at: "expiry" };
@@ -89,7 +89,7 @@ export async function decideRequestAction(input: { request_id: string; decision:
   if (!result.ok) return { ok: false, message: result.error };
   if (input.decision === "decline") return { ok: true, message: "Declined. The agent sees that when it checks its requests." };
   if (input.decision === "done") return { ok: true, message: "Marked done." };
-  const skipped = result.skipped.length ? ` ${result.skipped.length} couldn't be approved: ${result.skipped[0].error}` : "";
+  const skipped = result.skipped.length ? ` ${result.skipped.length} could not be approved: ${result.skipped[0].error}` : "";
   return { ok: true, message: `Approved ${result.approved} ${result.approved === 1 ? "answer" : "answers"}.${skipped}` };
 }
 
@@ -121,7 +121,7 @@ export async function testHookAction(key_id: string): Promise<Result> {
   if (!gate.ok) return gate;
   const res = sendTest(getDb(), key_id);
   revalidatePath("/settings/agents");
-  return res.ok ? { ok: true, message: "Test queued. It goes out within a minute." } : { ok: false, message: res.error ?? "Couldn't queue a test." };
+  return res.ok ? { ok: true, message: "Test queued. It goes out within a minute." } : { ok: false, message: res.error ?? "Could not queue a test." };
 }
 
 export async function setRoutineAction(input: { key_id: string; playbook: Playbook; on: boolean; at_time?: string; days?: number[] }): Promise<Result> {

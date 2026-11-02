@@ -13,13 +13,14 @@ import { hiddenPractice } from "@/lib/tour/practice-scope";
  */
 export const NEXT_MOVE = {
   assign_owner: "Who could own this RFP?",
+  assign_writers: "Which questions on this RFP have no writer yet?",
   confirm_fields: "Which fields on this RFP still need confirming?",
   draft_assigned: "Which sections of this RFP are mine to draft?",
   section_returned: "What came back on my sections of this RFP?",
   addendum_review: "What did the latest addendum change on this RFP?",
   stage_checks: "Which checks on this RFP are still open?",
   send_buyer_questions: "Which buyer questions on this RFP are ready to send?",
-  start_final_qa: "What's left before final QA on this RFP?",
+  start_final_qa: "What is left before final QA on this RFP?",
   waiting_sme: "Which expert questions on this RFP are still waiting?",
   waiting_buyer: "What are we waiting on the buyer for on this RFP?",
 } as const satisfies Partial<Record<ActKind, string>>;
@@ -30,6 +31,7 @@ export const NEXT_MOVE = {
  */
 export const NO_NEXT_MOVE: Readonly<Record<Exclude<ActKind, keyof typeof NEXT_MOVE>, string>> = {
   decide_gates: "always-human: a gate is a person's call",
+  remind_expert: "across RFPs, not this RFP: Ask gives the reminder through expert_reminder_copy",
   comment_for_you: "a person's own words: the reply to a comment is theirs to write",
   record_decision: "always-human: whether to pursue",
   assign_tier: "always-human: tier assignment",
@@ -43,7 +45,7 @@ export const NO_NEXT_MOVE: Readonly<Record<Exclude<ActKind, keyof typeof NEXT_MO
   authorize_submission: "always-human: authorizing submission",
   record_receipt: "always-human: recording the outcome",
   confirm_sent: "always-human: recording the outcome",
-  crm_create: "a CRM write waits on its own preview and press",
+  crm_create: "a CRM write waits for its own preview and press",
   crm_match: "a CRM link is a person's call",
   agent_request: "an agent's ask for an always-human act",
   classify_intake: "not on an RFP",
@@ -110,7 +112,7 @@ export function nextMove(acts: readonly ActAt[], rfp_id: string | null, names?: 
  * Ask's empty state off an RFP: the app's own three. ask-panel.tsx says the same in its `Empty`
  * (next-move.test.ts keeps the two equal); Today's suggestions fill from them.
  */
-export const appMoves = (viewer: boolean): string[] => ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What's waiting on my review?"];
+export const appMoves = (viewer: boolean): string[] => ["What needs me today?", "Which RFPs are due next?", viewer ? "How have we answered SOC 2 questions before?" : "What is waiting on my review?"];
 
 export const TODAY_MOVES = 3;
 

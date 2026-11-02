@@ -94,12 +94,12 @@ function gateOn(db: Db, rfp_id: string, gate_id: string) {
 /** Why the act refuses, in the person's words, or null when it can go ahead. Read by the run and its preview alike. */
 export function proposeRefusal(db: Db, i: ProposeInput): string | null {
   const found = gateOn(db, i.rfp_id, i.gate_id);
-  if (!found) return "That gate isn't on this RFP.";
-  if (!proposable(found.gate)) return "Facts are proposed on a gate about something TSI holds (a certification, insurance, a licence, a security or compliance control) that the system can't read as met and nobody has decided.";
+  if (!found) return "That gate is not on this RFP.";
+  if (!proposable(found.gate)) return "Facts are proposed on a gate about something TSI holds (a certification, insurance, a licence, a security or compliance control) that the system cannot read as met and nobody has decided.";
   if (openProposalsByGate(db, i.rfp_id).has(i.gate_id)) return "A fact proposed on this gate is already waiting for a super admin on Facts.";
   const statement = i.statement.trim();
-  if (!statement) return "Say what's true first.";
-  if (statement.length > STATEMENT_MAX) return `Keep what's true under ${STATEMENT_MAX} characters.`;
+  if (!statement) return "Say what is true first.";
+  if (statement.length > STATEMENT_MAX) return `Keep what is true under ${STATEMENT_MAX} characters.`;
   if ((i.said_by ?? "").trim().length > SAID_BY_MAX) return `Keep who said so under ${SAID_BY_MAX} characters.`;
   const open = db
     .select({ id: fact_requests.request_id })

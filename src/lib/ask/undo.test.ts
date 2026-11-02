@@ -8,6 +8,7 @@ import { activityView } from "@/lib/activity/activity-view";
 import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
+import { linkMatrixRow } from "@/lib/export/matrix";
 import { assignTaskOwner } from "@/lib/decide/kickoff";
 import { editTask } from "@/lib/decide/plan-edits";
 import { HAND_TASK_TYPE } from "@/lib/decide/plan-edits";
@@ -52,6 +53,8 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
   // A fact added in the app, which Joanna keeps, checked yearly.
   db.insert(S.facts_registry).values({ fact_id: "app-uptime", label: "Uptime", value_text: "99.9%", source: "app", governance: "verified", as_of: "2026-06-30" }).run();
   db.insert(S.fact_stewardship).values({ fact_id: "app-uptime", owner_id: "p-joanna", review_every_days: 365, updated_at: "2026-07-01T00:00:00.000Z" }).run();
+  // Neil and Joanna write, so Ask's assign acts can give him questions (D-302).
+  db.insert(S.accounts).values([{ person_id: "p-neil", actor_id: "neil.brooks", role: "writer" }, { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" }]).run();
   // A subject area Neil owns, with no backup yet.
   db.insert(S.domain_owners).values({ person_id: "p-neil", domain: "claims", subdomain: "Medical billing", role_type: "primary" }).run();
   const rfp = db
@@ -215,11 +218,22 @@ const CASES: Record<
   },
   // Requirements. A new row in the middle moves the rows below it down a place, and back.
   requirement_add: { input: (s) => ({ rfp_id: s.rfp_id, after: s.references.requirement_id, text: "Describe your disaster recovery.", label: "4.2.1", mandatory_level: "mandatory", kind: "question", heading_level: null }) },
+  // D-349: a cover line the read left off as a header, put on the list, and off it again.
+  requirement_add_passage: {
+    before: async (s) => {
+      const file = s.db.insert(S.package_items).values({ rfp_id: s.rfp_id, source_type: "manual_upload", original_filename: "RFP.pdf", normalized_display_name: "RFP.pdf", captured_by: "joanna.neal", storage_reference: "unused/RFP.pdf" }).returning().get().package_item_id;
+      s.db.insert(S.document_passages).values({ passage_id: "p-cover", package_item_id: file, rfp_id: s.rfp_id, ordinal: 0, shape: "paragraph", text: "WR Berkley Request for Proposal", page: 1, locator: "page 1", anchor: [], style: {}, char_count: 31 }).run();
+      s.db.insert(S.requirement_reads).values({ rfp_id: s.rfp_id, package_item_id: file, correlation_id: "read-1", passage_count: 1, accounted: 1, furniture_ids: ["p-cover"], complete: true }).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, passage_id: "p-cover" }),
+  },
   requirement_edit: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, text: "Name three client references.", label: "4.2", mandatory_level: "scored", kind: "question", heading_level: null }) },
   requirement_set_kinds: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.pricing.requirement_id], kind: "heading", heading_level: 2 }) },
+  requirement_set_levels: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], mandatory_level: "requested" }), changes: 2 },
   requirement_remove: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.phones.requirement_id }) },
   requirement_join_next: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, next_id: s.phones.requirement_id }), changes: 2 },
   requirement_join: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id] }), changes: 2 },
+  requirement_move: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], under: s.scope.requirement_id }) },
   requirement_split: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, second_starts: "three references.", first_kind: "heading", first_level: 2, second_kind: "question", second_level: null }), changes: 2 },
   artifact_add: { input: (s) => ({ rfp_id: s.rfp_id, name: "Signed addenda" }) },
   // The row comes back as it was, id and all.
@@ -321,6 +335,18 @@ const CASES: Record<
   destinations_confirm: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: null }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   // D-261: how a heading prints goes back to what it was.
   heading_print_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.scope.requirement_id, print: "hidden" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  // D-342: a question's words left out come back.
+  requirement_question_print_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, print: false }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  // D-298: the compliance matrix's switch, a row's print tick, and a link taken off.
+  matrix_switch: { input: (s) => ({ rfp_id: s.rfp_id, on: true, after_requirement_id: s.pricing.requirement_id }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`] },
+  matrix_print: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, print: false }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`] },
+  matrix_unlink: {
+    before: async (s) => {
+      expect(linkMatrixRow(s.db, atButton(), { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, answered_by: s.collections.requirement_id }).ok).toBe(true);
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, link_id: s.db.select().from(S.requirement_links).get()!.link_id }),
+    pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`],
+  },
   // D-248: a read of the instructions takes its suggestions back with it.
   destinations_read: {
     before: async (s) => {
@@ -461,7 +487,7 @@ function suggested(s: Setup) {
     actor_id: "rfp.suggestBuyerQuestions",
     related_object_type: "rfp_opportunity",
     related_object_id: s.rfp_id,
-    metadata: { suggestions: [{ key: "s1", question: "Must the references be carriers?", requirement_id: s.references.requirement_id, label: "4.2", why: "4.2 doesn't say what kind of client counts." }] },
+    metadata: { suggestions: [{ key: "s1", question: "Must the references be carriers?", requirement_id: s.references.requirement_id, label: "4.2", why: "4.2 does not say what kind of client counts." }] },
   });
 }
 
@@ -817,7 +843,7 @@ describe("undoTurn", () => {
       undo: { open: 2, undone: 0 },
     });
     expect((undone as { message: string }).message).toBe(
-      "“Gold team review” has changed since, so it stays as it is now. Undo stopped there, so 1 older change stays too. Look at it on the page; pressing Undo again won't change it.",
+      "“Gold team review” has changed since, so it stays as it is now. Undo stopped there, so 1 older change stays too. Look at it on the page; pressing Undo again will not change it.",
     );
     expect(s.db.select().from(S.tasks).where(eq(S.tasks.task_id, s.planned.task_id)).get()!.owner_id).toBe("p-neil");
   });
@@ -869,7 +895,7 @@ describe("undoTurn", () => {
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Assigned “Draft security answers”", why: "The RFP is closed now, so nothing on it changes." }] });
   });
 
-  it("covers what the maker pressed on the turn's cards, and lists a pressed act it can't reverse without stopping", async () => {
+  it("covers what the maker pressed on the turn's cards, and lists a pressed act it cannot reverse without stopping", async () => {
     const s = setup();
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
     await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
@@ -887,7 +913,7 @@ describe("undoTurn", () => {
     expect(undone).toMatchObject({
       ok: true,
       reversed: ["Renamed the milestone “Red team review” to “Pink team review”", "Assigned “Draft security answers”"],
-      kept: [{ what: "Draw the plan again", why: "You pressed its card, and it can't be undone." }],
+      kept: [{ what: "Draw the plan again", why: "You pressed its card, and it cannot be undone." }],
       message: "Undid 2 changes. 1 change stays.",
     });
     expect(fixed.decision).toBe("accepted");
@@ -997,7 +1023,7 @@ describe("undoTurn", () => {
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
     await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
     const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "super_admin", via: "button", correlation_id: "undo-2" };
-    expect(undoTurn(s.db, neil, turn_id)).toEqual({ ok: false, code: "not_allowed", error: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations.", message: "Nothing was done: that turn isn't one of yours, or it no longer exists. Open the conversation again from Your conversations." });
+    expect(undoTurn(s.db, neil, turn_id)).toEqual({ ok: false, code: "not_allowed", error: "Nothing was done: that turn is not one of yours, or it no longer exists. Open the conversation again from Your conversations.", message: "Nothing was done: that turn is not one of yours, or it no longer exists. Open the conversation again from Your conversations." });
     expect(undoTurn(s.db, atButton("viewer"), turn_id)).toMatchObject({ ok: false, code: "not_allowed" });
     expect(undoTurn(s.db, atButton(), "ask.joanna.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
     s.db.update(S.ask_turns).set({ status: "running" }).where(eq(S.ask_turns.turn_id, turn_id)).run();
@@ -1224,12 +1250,12 @@ describe("Undo this turn on an RFP's header and the expert directory", () => {
     const { asAsk } = turnOf(s.db, s.rfp_id);
     const admin = { ...asAsk, role: "super_admin" as const };
     const rename = REGISTRY.area_rename as unknown as ActionDef;
-    expect(await runAction(rename, admin, { domain: "claims", subject: "Dental", line_of_business: null, to: "Teeth" }, { db: s.db })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining("isn't on People any more") });
+    expect(await runAction(rename, admin, { domain: "claims", subject: "Dental", line_of_business: null, to: "Teeth" }, { db: s.db })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining("is not on People any more") });
     expect(await runAction(rename, admin, { domain: "claims", subject: "Medical billing", line_of_business: null, to: "Medical billing" }, { db: s.db })).toMatchObject({ ok: false, code: "invalid_input" });
     expect(await runAction(rename, asAsk, { domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing" }, { db: s.db })).toMatchObject({ ok: false, code: "not_allowed" });
   });
 
-  it("refuses a person who isn't on People, before anything is written", async () => {
+  it("refuses a person who is not on People, before anything is written", async () => {
     const s = setup();
     const { asAsk } = turnOf(s.db, s.rfp_id);
     const before = rfpRow(s);

@@ -338,6 +338,8 @@ describe("nothing left behind (D-160)", () => {
     "domain_owners.domain_owner_id": "its own key",
     "ask_turns.conversation_id": "deleted with its conversation (on delete cascade), and its parts with it",
     "feedback_replies.note_id": "deleted with its feedback note (on delete cascade), which goes with the RFP it names (D-239)",
+    "expert_statement_answers.statement_id": "deleted with its statement (on delete cascade), which goes with the RFP (D-338)",
+    "expert_statement_answers.review_id": "deleted with its statement (on delete cascade); the link it came through goes with the RFP (D-338)",
     "prompts.task_id": "an AI task's name (AI-TASK-…), not a task row; a prompt only the RFP's runs used goes with it (G-11c), a shared one stays until retention clears it",
   };
   const KEPT = new Set(["ai_runs", "shipped_answers"]);

@@ -110,8 +110,8 @@ export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string 
   if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's owner." };
   const fact = factRow(db, input.fact_id);
   if (!fact) return { ok: false, message: "No registry fact with this id." };
-  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Pick an owner from the directory." };
-  if (input.backup_id && !personExists(db, input.backup_id)) return { ok: false, message: "Pick a backup from the directory." };
+  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an owner from the directory." };
+  if (input.backup_id && !personExists(db, input.backup_id)) return { ok: false, message: "Choose a backup from the directory." };
   if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the owner." };
   const days = input.review_every_days ?? DEFAULT_REVIEW_DAYS;
   if (!Number.isInteger(days) || days < 7 || days > 730) return { ok: false, message: "Check it every 7 to 730 days." };
@@ -165,7 +165,7 @@ export function addFact(db: Db, input: { label: string; value_text: string; unit
   if (!input.actor_id.trim()) return { ok: false, message: "A named person adds a fact." };
   if (!label || !value_text) return { ok: false, message: "A fact needs a name and a value." };
   if (!where) return { ok: false, message: "Say where the value comes from, so the next person can check it." };
-  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Pick an owner from the directory." };
+  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an owner from the directory." };
   const clash = db.select({ label: facts_registry.label }).from(facts_registry).all().find((f) => f.label.toLowerCase() === label.toLowerCase());
   if (clash) return { ok: false, message: `The registry already has "${clash.label}". Change that one instead.` };
 

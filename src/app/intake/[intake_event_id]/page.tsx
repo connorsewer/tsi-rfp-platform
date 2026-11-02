@@ -84,7 +84,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
       detailLabel={row.subject_line ?? "No subject"}
       list={
         <>
-          <PageHeader className="shrink-0 px-4 pt-5 pb-3" title="Intake" />
+          <PageHeader className="shrink-0 px-(--gutter) pt-5 pb-3" title="Intake" />
           <IntakeList rows={list} selectedId={intake_event_id} compact />
         </>
       }
@@ -197,7 +197,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                   <p className="text-table text-pretty text-muted-foreground">
                     {detail.portal || row.portal_url ? (
                       <>
-                        {portalName} didn&rsquo;t list any files with this notice.
+                        {portalName} did not list any files with this notice.
                         {noticeUrl && (
                           <>
                             {" "}
@@ -240,7 +240,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             ) : row.recommendation_rationale ? (
               <p className="text-body text-pretty">{row.recommendation_rationale}</p>
             ) : reading ? (
-              <p className="text-table text-muted-foreground">Reading it now. The suggestion shows here when it&rsquo;s done; you can route it by hand meanwhile.</p>
+              <p className="text-table text-muted-foreground">Reading it now. The suggestion shows here when it is done; you can route it by hand meanwhile.</p>
             ) : (
               <p className="text-table text-muted-foreground">
                 Not read by Signet yet.
@@ -306,7 +306,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               <p className="text-table">
                 {row.review_outcome === "added_to_rfp" ? "Added to the RFP" : "Converted"} by {who(row.reviewed_by)}
                 {row.reviewed_at ? ` on ${formatDateTime(row.reviewed_at)}` : ""}.{" "}
-                <TextLink href={`/rfps/${row.converted_rfp_id}`}>Open {convertedName ?? "the RFP"}</TextLink>
+                <TextLink inline href={`/rfps/${row.converted_rfp_id}`}>Open {convertedName ?? "the RFP"}</TextLink>
               </p>
             ) : row.review_outcome ? (
               <>

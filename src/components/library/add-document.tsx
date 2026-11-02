@@ -74,7 +74,7 @@ export function AddDocument({
     setError(null);
     if (!file) return;
     const ext = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".")).toLowerCase() : "";
-    if (!(UPLOAD_TYPES as readonly string[]).includes(ext)) return setError(`${ext || "That file"} can't go in the library. Add a PDF, Word, Excel, PowerPoint, image or text file.`);
+    if (!(UPLOAD_TYPES as readonly string[]).includes(ext)) return setError(`${ext || "That file"} cannot go in the library. Add a PDF, Word, Excel, PowerPoint, image or text file.`);
     if (file.size > UPLOAD_MAX_BYTES) return setError(`That file is ${mb(file.size)}. The library takes files up to ${UPLOAD_MAX_MB} MB.`);
     const read = classifyDocument(file.name);
     const doc_type: DocType = person ? (read.doc_type === "bio" ? "bio" : "resume") : replaces ? replaces.doc_type : read.doc_type === "sme_list" ? "document" : read.doc_type;
@@ -159,7 +159,7 @@ export function AddDocument({
               <DialogDescription className="text-table text-pretty">
                 {replaces
                   ? `“${replaces.title}” will be marked replaced by the new copy, so drafts and submission checks use the new one.`
-                  : "It lands on its shelf unreviewed, with its text searchable. What it is comes from the file name; correct anything that's off."}
+                  : "It is added to the library as not reviewed, and its text can be searched. Signet fills in the details from the file name. Correct anything that is wrong."}
               </DialogDescription>
             </DialogHeader>
 

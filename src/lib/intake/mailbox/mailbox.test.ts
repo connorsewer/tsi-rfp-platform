@@ -80,9 +80,9 @@ describe("parseEmail", () => {
     expect(email.attachments.map((a) => a.filename)).toEqual(["RFP 88-2026.pdf"]);
   });
 
-  it("refuses a file that isn't an email", async () => {
+  it("refuses a file that is not an email", async () => {
     await expect(parseEmail(Buffer.from(""))).rejects.toThrow(/empty/);
-    await expect(parseEmail(Buffer.from("just some words\nno headers here\n"))).rejects.toThrow(/doesn't read as an email/);
+    await expect(parseEmail(Buffer.from("just some words\nno headers here\n"))).rejects.toThrow(/does not read as an email/);
   });
 
   it("turns list and entity markup into text", () => {

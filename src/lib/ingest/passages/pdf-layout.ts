@@ -29,6 +29,8 @@ export interface PdfRun {
   w: number;
   /** Not rotated or skewed: rotated text is kept, one run to a line. */
   upright: boolean;
+  /** D-311: the key of each U+FFFD in `str`, in order ("Calibri#415"), when the page's glyphs could be matched. Gone once the letters are filled. */
+  glyphs?: string[];
 }
 
 export interface PdfPageRuns {

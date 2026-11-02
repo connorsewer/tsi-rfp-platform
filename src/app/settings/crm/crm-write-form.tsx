@@ -74,9 +74,9 @@ export function CrmWriteForm({ started, canWrite, off, whoCan }: { started: bool
             {plan.counts.fields > 0
               ? `${countLocale(plan.counts.fields, "field")} to write on ${countLocale(plan.counts.records, "record")}`
               : "Nothing to write; the CRM already matches the app"}
-            {plan.counts.held > 0 && `, ${plan.counts.held} held for a person`}
+            {plan.counts.held > 0 && `, ${plan.counts.held} not yet written to the CRM (each one shows its reason below)`}
             {waits > 0 && `, ${waits} of Signet's own waiting`}
-            {cannot > 0 && `, ${cannot} can't be written`}. Nothing is written until you write.
+            {cannot > 0 && `, ${cannot} cannot be written`}. Nothing is written until you write.
           </p>
           {((lines && lines.length > 0) || (waiting && waiting.length > 0)) && (
             <div className="overflow-x-auto">

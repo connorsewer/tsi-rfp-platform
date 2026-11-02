@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Pencil, Plus } from "lucide-react";
+import { ChevronDown, Pencil, Plus, X } from "lucide-react";
 import { Avatar } from "@/components/tsi/avatar";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -11,14 +11,22 @@ import { FormField } from "@/components/tsi/form-field";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { TOP_OF_LIST } from "@/lib/extract/top-of-list";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "@/lib/extract/details";
+import { headingWords } from "@/lib/extract/heading-words";
 import { FormError } from "@/components/tsi/form-error";
+import { useDragSheet } from "@/components/tsi/drag-sheet";
+import { usePhone } from "@/components/tsi/use-phone";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useUndo } from "@/components/shell/undo";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; gate_id?: string; reopened?: boolean }>;
 
@@ -51,6 +59,7 @@ const KIND_OPTIONS = [
   { value: "boilerplate", label: "Boilerplate" },
   { value: "heading", label: "Heading" },
 ];
+const KIND_NOUN: Record<string, string> = { question: "question", instruction: "instruction", lead_in: "lead-in", heading: "heading" };
 const LEVEL_OPTIONS = MANDATORY_LEVEL.map((v) => ({ value: v, label: label(v) }));
 /** D-174: the outline levels, as Word names them. */
 const HEADING_OPTIONS = ["1", "2", "3", "4"].map((v) => ({ value: v, label: `Heading ${v}` }));
@@ -123,11 +132,14 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
   const start = values ?? (below ? BLANK_HEADING : BLANK);
   const [open, setOpen] = useState(false);
   const [v, setV] = useState<RequirementDraft>(start);
+  // D-342: a question added by hand can leave its words out of the response, to hold text under a heading.
+  const [withWords, setWithWords] = useState(true);
   const { pending, error, setError, run } = useAct(rfpId);
   const set = (k: Exclude<keyof RequirementDraft, "details">) => (x: string) => setV((s) => ({ ...s, [k]: x }));
   const setDetail = (k: keyof RequirementDetailsDraft) => (x: string) => setV((s) => ({ ...s, details: { ...s.details!, [k]: x } }));
   const heading = v.kind === "heading";
-  const noun = heading ? "heading" : "question";
+  /** The dialog names the row by its Kind, so an instruction never reads as a question. */
+  const noun = KIND_NOUN[v.kind] ?? "row";
   const details = editing && !heading ? v.details : undefined;
   const pickedRows = picked === 1 ? "the picked row" : `the ${picked} picked rows`;
   const others = editing && picked > 0;
@@ -140,6 +152,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
         variant={editing || below ? "ghost" : "outline"}
         onClick={() => {
           setV(start);
+          setWithWords(true);
           setError(null);
           setOpen(true);
         }}
@@ -155,19 +168,19 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
               e.preventDefault();
               if (pending) return;
               const { details: d, ...words } = v;
-              run(save, { ...words, ...(details && d ? d : {}), ...(requirementId ? { requirement_id: requirementId } : {}), ...(below ? { after: below.id } : {}) }, () => setOpen(false), (m) => (others ? `${m} ${picked === 1 ? "The picked row is" : `The ${picked} picked rows are`} unchanged.` : m));
+              run(save, { ...words, ...(details && d ? d : {}), ...(requirementId ? { requirement_id: requirementId } : {}), ...(below ? { after: below.id } : {}), ...(!editing && v.kind === "question" && !withWords ? { question_print: "false" } : {}) }, () => setOpen(false), (m) => (others ? `${m} ${picked === 1 ? "The picked row is" : `The ${picked} picked rows are`} unchanged.` : m));
             }}
           >
             <DialogHeader>
               <DialogTitle>{editing ? `Correct this ${noun}` : below ? `Add below ${below.name}` : `Add a ${noun}`}</DialogTitle>
               <DialogDescription>
                 {others
-                  ? `Saving changes this ${noun} only. For the ${picked === 1 ? "row" : `${picked} rows`} picked in the list, close this and use Mark as on the bar above the list.`
+                  ? `Save updates only this ${noun}. To change the ${picked === 1 ? "row" : `${picked} rows`} you picked in the list, close this and use Mark as or Set requirement level on the bar above the list.`
                   : editing
-                  ? "Recorded under your name. Running extraction again won't undo it."
+                  ? "Saved under your name. If Signet reads the RFP again, your change stays."
                   : below
                     ? "It goes just under that row, and no other row's number changes. Recorded under your name."
-                    : "For one the extraction missed. Give it a number and it goes where that number falls. Recorded under your name."}
+                    : "For one Signet missed when it read the RFP. Give it a number and it goes in that place in the list. Saved under your name."}
               </DialogDescription>
             </DialogHeader>
             <FormField label={heading ? "The heading, as the RFP words it" : "What the RFP asks"}>
@@ -182,18 +195,25 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
                   <ChoiceSelect value={v.heading_level} onValueChange={set("heading_level")} options={HEADING_OPTIONS} />
                 </FormField>
               ) : (
-                <FormField label="How required">
+                <FormField label="Requirement level">
                   <ChoiceSelect value={v.mandatory_level} onValueChange={set("mandatory_level")} options={LEVEL_OPTIONS} />
                 </FormField>
               )}
-              <FormField label="Kind" hint={others ? `This row only. To change Kind on ${pickedRows}, use Mark as.` : undefined}>
+              <FormField label="Type" hint={others ? `This row only. To change Type on ${pickedRows}, use Mark as.` : undefined}>
                 <ChoiceSelect value={v.kind} onValueChange={set("kind")} options={KIND_OPTIONS} />
               </FormField>
             </div>
+            {!editing && v.kind === "question" && (
+              // 44 px to a touch, the whole line pressable (Design, D-342).
+              <label className="-my-1 flex w-fit items-center gap-2 text-table pointer-coarse:min-h-11">
+                <Checkbox checked={withWords} onCheckedChange={(c) => setWithWords(c === true)} />
+                Include the question&apos;s words in the response
+              </label>
+            )}
             {details && (
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField label="Category" hint="Routes its owner and its gate.">
+                  <FormField label="Category" hint="Decides which expert gets it and who decides its gate.">
                     <ChoiceSelect value={details.category} onValueChange={setDetail("category")} options={categoryOptions(values?.details?.category)} />
                   </FormField>
                   <FormField label="Answer type">
@@ -266,7 +286,7 @@ export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemove
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove {name}?</AlertDialogTitle>
-            <AlertDialogDescription>It leaves the question list, drafting and the exports. The record keeps it, and running extraction again won&rsquo;t add it back.</AlertDialogDescription>
+            <AlertDialogDescription>It leaves the question list, drafting and the exports. The record keeps it. If Signet reads the RFP again, it will not add it back.</AlertDialogDescription>
           </AlertDialogHeader>
           {error && (
             <FormError>
@@ -381,7 +401,7 @@ export function SplitRow({ rfpId, row, split, unsplit, startOpen = false }: { rf
     setSecond(row.kind === "heading" ? "boilerplate" : own);
   };
   const go = () => {
-    if (at === null) return setError("Pick the word the second row starts with.");
+    if (at === null) return setError("Choose the word the second row starts with.");
     const a = partKind(first);
     const b = partKind(second);
     const fd = new FormData();
@@ -521,45 +541,133 @@ export function JoinPicked({ rfpId, ids, join, unjoin, onDone }: { rfpId: string
 /** "Mark as" choices: the kinds, with a heading at each of its levels (D-174). */
 const MARK_OPTIONS = [...KIND_OPTIONS.filter((o) => o.value !== "heading").map((o) => ({ ...o, level: "" })), ...HEADING_OPTIONS.map((o) => ({ value: "heading", label: o.label, level: o.value }))];
 
+/** D-306: the picked rows' "How required" set back: one act per value they had before, since each act sets one. */
+async function levelsBack(rfpId: string, rows: ReadonlyArray<{ id: string; mandatory: string }>, set: Act): Promise<{ ok: boolean; message: string }> {
+  const groups = new Map<string, string[]>();
+  for (const r of rows) groups.set(r.mandatory, [...(groups.get(r.mandatory) ?? []), r.id]);
+  const failed: string[] = [];
+  for (const [level, ids] of groups) {
+    const fd = new FormData();
+    fd.set("requirement_ids", ids.join(","));
+    fd.set("mandatory_level", level);
+    const r = await set(rfpId, fd);
+    if (!r.ok) failed.push(r.message);
+  }
+  if (failed.length) return { ok: false, message: failed.join(" ") };
+  return { ok: true, message: rows.length === 1 ? "Put back as it was." : `Put ${rows.length} back as they were.` };
+}
+
+type PickedRow = { id: string; kind: string; heading_level: number | null; mandatory: string };
+
 /**
- * The picked rows' kind, in one go: "Mark as" Question to answer, Instruction, Boilerplate or
- * Heading 1 to 4. A refusal or a partial change comes back as a toast in a sentence.
+ * The picked rows' kind and "How required", in one go: "Mark as" Question to answer, Instruction, Boilerplate or
+ * Heading 1 to 4, and (D-306) "How required" Mandatory to Unknown. Each change offers Undo on its toast. A refusal or a
+ * partial change comes back as a toast in a sentence. On a phone both lists share one bottom sheet (D-287).
  */
-export function MarkPickedAs({ rfpId, rows, change, onDone }: { rfpId: string; rows: Array<{ id: string; kind: string; heading_level: number | null }>; change: Act; onDone: () => void }) {
+export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: string; rows: PickedRow[]; change: Act; setLevels?: Act; onDone: () => void }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
-  // Rule 9: the trigger never greys out; a press while one runs does nothing.
+  const phone = usePhone();
+  const [open, setOpen] = useState(false);
+  const drag = useDragSheet({ onDown: () => setOpen(false) });
+  const finish = (r: { ok: boolean; message: string }, undo: (() => Promise<{ ok: boolean; message: string }>) | null) => {
+    if (r.ok && undo) offer({ message: r.message, undo });
+    else toast(r.message);
+    if (r.ok) onDone();
+    router.refresh();
+  };
+  // Rule 9: the triggers never grey out; a press while one runs does nothing.
   const mark = (kind: string, level: string) => {
     if (pending) return;
+    setOpen(false);
     const fd = new FormData();
     fd.set("requirement_ids", rows.map((r) => r.id).join(","));
     fd.set("kind", kind);
     fd.set("heading_level", level);
     // Undo puts back the rows this press could change: the ones not already the kind picked.
     const before = rows.filter((r) => r.kind !== kind || (kind === "heading" && String(r.heading_level ?? 1) !== level));
-    start(async () => {
-      const r = await change(rfpId, fd);
-      if (r.ok && before.length) offer({ message: r.message, undo: () => kindsBack(rfpId, before, change) });
-      else toast(r.message);
-      if (r.ok) onDone();
-      router.refresh();
-    });
+    start(async () => finish(await change(rfpId, fd), before.length ? () => kindsBack(rfpId, before, change) : null));
   };
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm" })}>
-        Mark as
-        <ChevronDown aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto min-w-48">
-        {MARK_OPTIONS.map((o) => (
-          <DropdownMenuItem key={o.label} onClick={() => mark(o.value, o.level)}>
+  const setLevel = (level: string) => {
+    if (pending || !setLevels) return;
+    setOpen(false);
+    const fd = new FormData();
+    fd.set("requirement_ids", rows.map((r) => r.id).join(","));
+    fd.set("mandatory_level", level);
+    // Undo puts each row this press could change back to its own value. A heading keeps its own, so it never changes.
+    const before = rows.filter((r) => r.kind !== "heading" && r.mandatory !== level);
+    start(async () => finish(await setLevels(rfpId, fd), before.length ? () => levelsBack(rfpId, before, setLevels) : null));
+  };
+
+  if (phone) {
+    const row = "flex h-11 w-full items-center rounded-sm px-2 text-left text-body outline-none hover:bg-surface-hover focus-visible:focus-ring";
+    const group = (title: string, items: Array<{ key: string; label: string; run: () => void }>) => (
+      <div role="group" aria-label={title} className="border-t border-border px-2 py-2">
+        <p className="px-2 pb-1 text-meta font-semibold text-muted-foreground">{title}</p>
+        {items.map((o) => (
+          <button key={o.key} type="button" className={row} onClick={o.run}>
             {o.label}
-          </DropdownMenuItem>
+          </button>
         ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </div>
+    );
+    return (
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm" })}>
+          Mark as
+          <ChevronDown aria-hidden />
+        </SheetTrigger>
+        <SheetContent side="bottom" showCloseButton={false} style={drag.style} className="max-h-[80dvh] gap-0">
+          <div {...drag.handle} className="shrink-0 touch-none">
+            <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-border-strong" />
+            <div className="flex items-center gap-2 py-1 pr-1 pl-4">
+              <SheetTitle className="min-w-0 flex-1 truncate">{rows.length === 1 ? "Mark the picked row" : `Mark ${rows.length} picked rows`}</SheetTitle>
+              <SheetClose aria-label="Close" className="inline-grid size-11 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring">
+                <X aria-hidden className="size-4" />
+              </SheetClose>
+            </div>
+          </div>
+          <div className="min-h-0 overflow-y-auto">
+            {group("Type", MARK_OPTIONS.map((o) => ({ key: o.label, label: o.label, run: () => mark(o.value, o.level) })))}
+            {setLevels && group("Requirement level", LEVEL_OPTIONS.map((o) => ({ key: o.value, label: o.label, run: () => setLevel(o.value) })))}
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
+  return (
+    <span className="flex items-center gap-1">
+      {setLevels && (
+        <DropdownMenu>
+          <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm", variant: "outline" })}>
+            Set requirement level
+            <ChevronDown aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-auto min-w-40">
+            {LEVEL_OPTIONS.map((o) => (
+              <DropdownMenuItem key={o.value} onClick={() => setLevel(o.value)}>
+                {o.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm" })}>
+          Mark as
+          <ChevronDown aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-auto min-w-48">
+          {MARK_OPTIONS.map((o) => (
+            <DropdownMenuItem key={o.label} onClick={() => mark(o.value, o.level)}>
+              {o.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </span>
   );
 }
 
@@ -608,9 +716,10 @@ const andList = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(
  * D-209: "Make this a gate", on a question, an instruction or (D-284) boilerplate, which keeps its kind: the open row from its pane, or the picked rows from
  * the bar. The dialog names every row it will make a gate. Each gate starts open, with no suggestion, and is
  * decided on its own form like any other. D-240: a row recorded Not a gate (`again`) opens that gate again,
- * with the decision kept on the record; Undo is offered only for the gates the press made new.
+ * with the decision kept on the record; Undo is offered only for the gates the press made new. D-309: `link` opens the
+ * same dialog from a link with those words, under a taken-off gate's line.
  */
-export function MakeGate({ rfpId, rows, mark, unmark, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void }) {
+export function MakeGate({ rfpId, rows, mark, unmark, onDone, link }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void; link?: string }) {
   const first = rows[0]?.category ?? "other";
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(first);
@@ -638,7 +747,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone }: { rfpId: string;
       else failed.push(res.message);
     }
     if (failed.length) return { ok: false, message: failed.join(" ") };
-    return { ok: true, message: off.length === 1 ? `${rows.find((r) => r.id === off[0])?.name ?? "It"} is no longer a gate.` : `${off.length} gates taken off.` };
+    return { ok: true, message: off.length === 1 ? `${rows.find((r) => r.id === off[0])?.name ?? "It"} is no longer a gate.` : `${off.length} rows removed as gates.` };
   };
   const submit = () => {
     setError(null);
@@ -667,20 +776,22 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone }: { rfpId: string;
       onDone?.();
     });
   };
+  const opener = () => {
+    setPicked(first);
+    setError(null);
+    setOpen(true);
+  };
   return (
     <>
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        onClick={() => {
-          setPicked(first);
-          setError(null);
-          setOpen(true);
-        }}
-      >
-        {rows.length === 1 ? "Make a gate" : `Make ${rows.length} gates`}
-      </Button>
+      {link ? (
+        <button type="button" onClick={opener} className={cn(LINK_ALONE, "inline-flex min-h-6 w-fit items-center text-table max-sm:min-h-11")}>
+          {link}
+        </button>
+      ) : (
+        <Button type="button" size="sm" variant="ghost" onClick={opener}>
+          {rows.length === 1 ? "Make a gate" : `Make ${rows.length} gates`}
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <form
@@ -694,7 +805,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone }: { rfpId: string;
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
               <DialogDescription>
-                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A must-have that can rule TSI out on its own."} It stays open until someone records a disposition before the pursue decision. Recorded under your name.
+                {!few && <>{named}. </>}{plain.length === rows.length ? "A term an expert should review." : "A requirement that can make TSI not eligible."} It stays open until someone records a decision before the pursue decision. Recorded under your name.
               </DialogDescription>
               {plain.length > 0 && (
                 <p className="text-table text-pretty">
@@ -775,23 +886,84 @@ export function TakeOffGate({ rfpId, gateId, name, unmark }: { rfpId: string; ga
           setOpen(true);
         }}
       >
-        Take off this gate
+        Remove as a gate
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Take {name} off the gates?</AlertDialogTitle>
+            <AlertDialogTitle>Remove {name} as a gate?</AlertDialogTitle>
             <AlertDialogDescription>It stays on the list as a requirement. The record keeps that it was a gate.</AlertDialogDescription>
           </AlertDialogHeader>
           {error && <FormError>{error}</FormError>}
           <AlertDialogFooter>
             <AlertDialogCancel>Keep the gate</AlertDialogCancel>
             <Button pending={pending} onClick={() => run(unmark, { gate_id: gateId }, () => setOpen(false))}>
-              Take it off
+              Remove as a gate
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </>
+  );
+}
+
+/** A heading as the move menu names it: as the response writes it, and as the toast names it. */
+const headingLine = (h: { source_label: string | null; text: string }) => headingWords({ requirement_text: h.text, source_label: h.source_label });
+
+/**
+ * D-313. "Move under…" on the picked rows' bar: every heading in the list, indented by its level, and
+ * the rows go to the end of the one picked, earlier or later in the list. They keep their words, page
+ * link and gates. A refusal says why in a toast; a move comes with Undo. D-349: or to the top of the
+ * list, before every row.
+ */
+
+export function MovePicked({ rfpId, ids, headings, move, unmove, onDone }: { rfpId: string; ids: string[]; headings: Array<{ id: string; source_label: string | null; text: string; heading_level: number | null }>; move: Act; unmove?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; onDone: () => void }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const { offer } = useUndo();
+  const picked = new Set(ids);
+  const choices = headings.filter((h) => !picked.has(h.id));
+  // Rule 9: never greyed out; a press while one runs does nothing.
+  const go = (under: string) => {
+    if (pending) return;
+    const fd = new FormData();
+    fd.set("requirement_ids", ids.join(","));
+    fd.set("under", under);
+    start(async () => {
+      const r: { ok: boolean; message: string; batch?: string } = await move(rfpId, fd);
+      const batch = r.batch;
+      if (r.ok && unmove && batch) offer({ message: r.message, undo: async () => { const u = await unmove(rfpId, batch); router.refresh(); return u; } });
+      else toast(r.message, r.ok ? undefined : { duration: 10_000 });
+      if (r.ok) onDone();
+      router.refresh();
+    });
+  };
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-busy={pending || undefined} className={cn(buttonVariants({ size: "sm", variant: "ghost" }), "max-sm:border-border-strong max-sm:bg-surface max-sm:text-foreground max-sm:shadow-raised")}>
+        Move under…
+        <ChevronDown aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="max-h-96 w-auto max-w-[min(28rem,calc(100vw-2rem))] min-w-56 overflow-y-auto">
+        <DropdownMenuGroup>
+          <DropdownMenuItem onClick={() => go(TOP_OF_LIST)} className="pointer-coarse:min-h-11">
+            Top of the list
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        {choices.length === 0 ? (
+          <p className="px-2 py-1.5 text-meta text-muted-foreground">To move rows under a heading, first mark a row as a heading.</p>
+        ) : (
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{`Move ${ids.length === 1 ? "the row" : `${ids.length} rows`} to the end of:`}</DropdownMenuLabel>
+            {choices.map((h) => (
+              <DropdownMenuItem key={h.id} onClick={() => go(h.id)} className="pointer-coarse:min-h-11" style={{ paddingLeft: `${0.5 + ((h.heading_level ?? 1) - 1) * 1}rem` }}>
+                <span className="truncate">{headingLine(h)}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

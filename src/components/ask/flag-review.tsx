@@ -39,7 +39,7 @@ export function FlagReview({ turn_id, label, decide }: { turn_id: string; label:
     try {
       await navigator.clipboard.writeText(`npx tsx scripts/ask-case-from-turn.ts ${turn_id}`);
     } catch {
-      toast.error("Couldn't copy. Run the script with this turn's id instead.");
+      toast.error("Could not copy. Run the script with this turn's id instead.");
       return;
     }
     setCopied(true);

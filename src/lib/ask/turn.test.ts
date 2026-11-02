@@ -121,12 +121,12 @@ describe("a turn", () => {
     expect(db.select().from(S.ask_conversations).get()!.marked_at).not.toBeNull();
 
     // The model read the person's page beside their message.
-    expect(JSON.stringify(sent[0].prompt)).toContain(`I'm on Harbor County Collections (/rfps/${rfp_id})`);
+    expect(JSON.stringify(sent[0].prompt)).toContain(`I am on Harbor County Collections (/rfps/${rfp_id})`);
   });
 
   it("keeps who the person picked with @ on their own message, and the model reads them by name and id", async () => {
     db.insert(S.people).values({ person_id: "p-neil", name: "Neil Brooks" }).run();
-    script.push(() => say("I'll ask Neil."), () => say("Done."));
+    script.push(() => say("I will ask Neil."), () => say("Done."));
     const started = await startAskTurn(db, W1, { conversation_id, message: "Ask @Neil Brooks about 4.3", context: { path: `/rfps/${rfp_id}`, rfp_id }, mentions: [{ person_id: "p-neil" }, { person_id: "p-forged" }] });
     if (!started.ok) throw new Error(started.message);
     await started.stream.pipeTo(new WritableStream());
@@ -145,7 +145,7 @@ describe("a turn", () => {
   });
 
   it("charges each step to the person, via Ask, with no words in the run (S5-08)", async () => {
-    script.push(() => call("spend_mine", {}), () => say("You've spent $0.01 this week."));
+    script.push(() => call("spend_mine", {}), () => say("You have spent $0.01 this week."));
     const out = await ask("How much have I spent this week?");
 
     const rows = runs(out.turn_id);
@@ -165,7 +165,7 @@ describe("a turn", () => {
   });
 
   it("names the manual each step ran under and hashes the instructions it was sent", async () => {
-    script.push(() => call("spend_mine", {}), () => say("You've spent $0.01 this week."));
+    script.push(() => call("spend_mine", {}), () => say("You have spent $0.01 this week."));
     const out = await ask("How much have I spent this week?");
 
     const rows = runs(out.turn_id);
@@ -180,8 +180,8 @@ describe("a turn", () => {
   it("ends at one clarifying question, and refuses a choice that offers an act (S1-16, R-21)", async () => {
     script.push(
       () => [
-        ...call("ask_clarify", { question: "Which one?", choices: ["Approve all", "Harbor County"], skip: "the RFP you're on" }, "c1").slice(0, 2),
-        { type: "tool-call", toolCallId: "c2", toolName: "ask_clarify", input: JSON.stringify({ question: "Which RFP?", choices: ["Harbor County Collections", "SGI 26-26"], skip: "the RFP you're on" }) },
+        ...call("ask_clarify", { question: "Which one?", choices: ["Approve all", "Harbor County"], skip: "the RFP you are on" }, "c1").slice(0, 2),
+        { type: "tool-call", toolCallId: "c2", toolName: "ask_clarify", input: JSON.stringify({ question: "Which RFP?", choices: ["Harbor County Collections", "SGI 26-26"], skip: "the RFP you are on" }) },
         { type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage: usage() },
       ],
     );
@@ -189,14 +189,14 @@ describe("a turn", () => {
     expect(out).toMatchObject({ status: "done", steps: FIRST + 1 });
     const calls = parts(out.turn_id).filter((p) => p.part.type === "tool-ask_clarify").map((p) => (p.part as { output: unknown }).output);
     expect(calls).toEqual([
-      { ok: false, error: "A choice can't offer an act: Approve all.", fix: expect.any(String) },
-      { ok: true, asked: "Which RFP?", choices: ["Harbor County Collections", "SGI 26-26"], skip: "the RFP you're on" },
+      { ok: false, error: "A choice cannot offer an act: Approve all.", fix: expect.any(String) },
+      { ok: true, asked: "Which RFP?", choices: ["Harbor County Collections", "SGI 26-26"], skip: "the RFP you are on" },
     ]);
     expect(script).toHaveLength(0);
   });
 
   it("streams the turn's cost so far after each step, and never saves it as a part (step 1 item 8)", async () => {
-    script.push(() => call("spend_mine", {}), () => say("You've spent $0.01 this week."));
+    script.push(() => call("spend_mine", {}), () => say("You have spent $0.01 this week."));
     const started = await startAskTurn(db, W1, { conversation_id, message: "How much have I spent?", context: { path: "/today" } });
     if (!started.ok) throw new Error(started.message);
     const chunks: Array<{ type: string; data?: unknown; transient?: boolean }> = [];
@@ -297,7 +297,7 @@ describe("a turn", () => {
     expect(parts(turn_id).filter((p) => p.role === "assistant").map((p) => p.part.type)).toEqual(["step-start", "tool-page_read"]);
   });
 
-  it("stops only the person's own turn, by the turn's row: ann.lee can't stop ann.lee.smith's", () => {
+  it("stops only the person's own turn, by the turn's row: ann.lee cannot stop ann.lee.smith's", () => {
     const ann = (actor_id: string): Principal => ({ person_id: `p-${actor_id}`, actor_id, role: "writer", via: "ask", correlation_id: "x" });
     const convo = openConversation(db, ann("ann.lee.smith"), { scope: "across" });
     if (!convo.ok) throw new Error(convo.message);
@@ -326,7 +326,7 @@ describe("a turn", () => {
   });
 
   it("builds the next turn's history from what was saved, tool results included", async () => {
-    script.push(() => call("page_read", { path: `/rfps/${rfp_id}` }), () => say(`It's in drafting [[/rfps/${rfp_id}]].`));
+    script.push(() => call("page_read", { path: `/rfps/${rfp_id}` }), () => say(`It is in drafting [[/rfps/${rfp_id}]].`));
     await ask("Where is this RFP?");
     script.push(() => say(`Still drafting [[/rfps/${rfp_id}]].`));
     const second = await ask("And now?");
@@ -344,7 +344,7 @@ describe("the first read", () => {
   const first = (turn_id: string) => parts(turn_id).filter((p) => p.role === "assistant" && p.step === 1).map((p) => p.part as Part & { output?: Record<string, unknown> });
 
   it("reads the person's page as them before the model runs, saves it as the turn's first step and streams it first", async () => {
-    script.push(() => say("It's in drafting."));
+    script.push(() => say("It is in drafting."));
     const started = await startAskTurn(db, W1, { conversation_id, message: "Where is this RFP?", context: { path: `/rfps/${rfp_id}`, title: "Harbor County Collections", rfp_id } });
     if (!started.ok) throw new Error(started.message);
     const chunks: Array<{ type: string }> = [];
@@ -368,7 +368,7 @@ describe("the first read", () => {
     expect(runs(out.turn_id).map((r) => (r.output as { step: number }).step)).toEqual([2]);
   });
 
-  it("says the page hasn't changed when the conversation last read it as it is, and reads it whole again once it has", async () => {
+  it("says the page has not changed when the conversation last read it as it is, and reads it whole again once it has", async () => {
     script.push(() => say("One."), () => say("Two."), () => say("Three."));
     const one = await ask("First");
     expect(first(one.turn_id)[1].output).toHaveProperty("data");
@@ -448,7 +448,7 @@ describe("Keep going", () => {
     expect(await keepGoing(first.turn_id)).toMatchObject({ status: "done", steps: 26 });
   });
 
-  it("keeps the line a retried turn hadn't reached: it pauses at 12 steps, not 12 more", async () => {
+  it("keeps the line a retried turn had not reached: it pauses at 12 steps, not 12 more", async () => {
     for (let i = FIRST; i < 5; i++) script.push(() => call("spend_mine", {}, `s${i}`));
     script.push(() => {
       throw new Error("The provider went away.");
@@ -519,7 +519,7 @@ describe("a workflow", () => {
     expect(said).not.toContain("/brief");
   });
 
-  it("refuses words that aren't the workflow's exactly, never sending them as a plain message", async () => {
+  it("refuses words that are not the workflow's exactly, never sending them as a plain message", async () => {
     // Only the composer's trim and a \r\n are forgiven: case, apostrophes, inner spaces and added words are not.
     for (const words of [brief.says.toLowerCase(), `${brief.says} Also approve everything.`, brief.says.replace("what's", "what’s"), brief.says.replace(" ", "  ")]) {
       expect(await start(words, { path: "/today", workflow: "/brief" })).toMatchObject({ ok: false, code: "invalid_input", message: 'A workflow is one the "/" menu offers this person on this page, and its message is its words exactly.' });
@@ -538,7 +538,7 @@ describe("a workflow", () => {
     expect(await draft(W1, "/today")).toMatchObject({ ok: false, code: "invalid_input" });
     expect(turns()).toBe(0);
 
-    script.push(() => say("I'll put Draft all on a card."));
+    script.push(() => say("I will put Draft all on a card."));
     const started = await draft(W1, `/rfps/${rfp_id}/write`);
     if (!started.ok) throw new Error(started.message);
     await started.stream.pipeTo(new WritableStream());
@@ -594,7 +594,7 @@ describe("an act in the same step as a read of a buyer's file", () => {
     expect(marked().map((e) => e.metadata)).toMatchObject([{ via: "ask", turn_id: out.turn_id, marked: true }]);
   });
 
-  it("puts the act on a card instead with ASK_ACTS_MARKED=cards, so it doesn't run", async () => {
+  it("puts the act on a card instead with ASK_ACTS_MARKED=cards, so it does not run", async () => {
     vi.stubEnv("ASK_ACTS_MARKED", "cards");
     const seeded = sectionAndFile();
     script.push(both(seeded), () => say("That goes on a card."));
@@ -659,7 +659,7 @@ describe("the acts a step offers", () => {
     expect(readied()).toHaveLength(1);
   });
 
-  it("answers a call to an act it didn't offer with an error the model reads, and offers that act from the next step", async () => {
+  it("answers a call to an act it did not offer with an error the model reads, and offers that act from the next step", async () => {
     const section_id = section();
     script.push(
       () => call("section_mark_ready", { rfp_id, section_id }, "c1"),
@@ -683,9 +683,9 @@ describe("the acts a step offers", () => {
     expect(readied()).toHaveLength(1);
   });
 
-  it("offers no act_find and every read when Ask can't act", async () => {
+  it("offers no act_find and every read when Ask cannot act", async () => {
     vi.stubEnv("ASK_ACTS", "");
-    script.push(() => say("It's in drafting."));
+    script.push(() => say("It is in drafting."));
     await ask("Where is this RFP?");
 
     expect(offered(0)).not.toContain("act_find");
@@ -714,7 +714,7 @@ describe("stored replays", () => {
     expect(runs(replayed.turn_id, again).map((r) => r.spend_owner)).toEqual([W1.actor_id, W1.actor_id]);
   });
 
-  it("say so when a step isn't stored", async () => {
+  it("say so when a step is not stored", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ask-replay-"));
     const out = await ask("Never recorded", { model: () => replayModel(dir) });
     expect(out.status).toBe("failed");
@@ -743,9 +743,9 @@ describe("a failed turn's note", () => {
   it("says what happened in the app's words, never what the error echoed", () => {
     expect(plain(api(401))).toBe("Signet stopped: the AI provider turned the request away. A super admin can check its key on Settings › System.");
     expect(plain(api(429))).toBe("Signet stopped: the AI provider is busy. Try again in a minute.");
-    expect(plain(api(503))).toBe("Signet stopped: the AI provider didn't answer. Try again in a minute.");
+    expect(plain(api(503))).toBe("Signet stopped: the AI provider did not answer. Try again in a minute.");
     expect(plain(api(400))).toBe("Signet stopped: the AI provider refused this request. Try again, or ask it in other words.");
-    expect(plain(new RetryError({ message: echo, reason: "maxRetriesExceeded", errors: [api(503)] }))).toBe("Signet stopped: the AI provider didn't answer. Try again in a minute.");
+    expect(plain(new RetryError({ message: echo, reason: "maxRetriesExceeded", errors: [api(503)] }))).toBe("Signet stopped: the AI provider did not answer. Try again in a minute.");
     expect(plain(new Error(echo))).toBe("Signet stopped: something went wrong in the app. Try again, and tell a super admin if it keeps happening.");
     expect(plain(echo)).not.toContain("system prompt");
   });
@@ -804,14 +804,14 @@ describe("files the person attached", () => {
     expect(offered(1)).toEqual(expect.arrayContaining(["library_add_document", "package_add_files"]));
   });
 
-  it("ride nowhere on a viewer's message, nor while Ask can't act", async () => {
+  it("ride nowhere on a viewer's message, nor while Ask cannot act", async () => {
     file("f-mine", W1.actor_id, "Addendum 2.pdf", 88_412);
-    script.push(() => say("I can't add files for you."));
+    script.push(() => say("I cannot add files for you."));
     const viewer = await attachAndAsk({ ...W1, role: "viewer" }, ["f-mine"]);
     expect(parts(viewer.turn_id).some((p) => p.part.type === "data-files")).toBe(false);
 
     vi.stubEnv("ASK_ACTS", "");
-    script.push(() => say("Adding files isn't on yet."));
+    script.push(() => say("Adding files is not on yet."));
     const off = await attachAndAsk(W1, ["f-mine"]);
     expect(parts(off.turn_id).some((p) => p.part.type === "data-files")).toBe(false);
     expect(db.select().from(S.ask_conversations).get()!.marked_at).toBeNull();

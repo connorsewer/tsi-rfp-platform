@@ -1,9 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { serverAction } from "@/lib/actions/server";
 import { getDb } from "@/lib/domain/db";
 import { response_items } from "@/lib/domain/schema";
+import { removeWriterFile } from "@/lib/review/writer-files";
+import { hiddenRfp } from "@/lib/shell/missing";
+import { writer } from "@/lib/shell/me";
 
 /**
  * Review's buttons, on Answers, Expert questions and Today. Each act is defined once, in
@@ -78,6 +82,7 @@ export const approveQuestionDispatch = serverAction("sme_question_send", (rfp_id
   rfp_id,
   sme_question_id: field(formData, "sme_question_id"),
   sme_person_id: String(formData.get("sme_person_id") ?? "") || null,
+  due: String(formData.get("due") ?? "") || null,
 }));
 
 /** A person moves when a question is due, before or after the link is made. */
@@ -107,4 +112,24 @@ export const recordQuestionAnswer = serverAction("sme_answer_record", (rfp_id: s
   rfp_id,
   sme_question_id: field(formData, "sme_question_id"),
   answer_text: String(formData.get("answer_text") ?? ""),
+  // D-337b2: the files a writer added that go with this answer, checked again on the server.
+  ...(formData.getAll("expert_file_read_id").length ? { expert_file_read_ids: formData.getAll("expert_file_read_id").map(String) } : {}),
+}));
+
+/** D-337b2: Remove takes a writer's file out of the reading for the expert's open questions. The page's own control; no Ask way by design. */
+export async function removeExpertFileAction(rfp_id: string, expert_file_read_id: string): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, message: gate.message };
+  const db = getDb();
+  if (hiddenRfp(db, rfp_id, gate.me.actorId)) return { ok: false, message: "That file is not one a writer added on this RFP." };
+  const r = removeWriterFile(db, { rfp_id, expert_file_read_id, actor_id: gate.me.actorId });
+  if (r.ok) revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return r;
+}
+
+/** D-338. With no list, Signet makes statements from the draft answer; with one, the writer's list is saved as it stands. */
+export const setQuestionStatements = serverAction("sme_statements_set", (rfp_id: string, sme_question_id: string, statements: Array<{ id: string | null; text: string }> | null) => ({
+  rfp_id,
+  sme_question_id,
+  statements,
 }));

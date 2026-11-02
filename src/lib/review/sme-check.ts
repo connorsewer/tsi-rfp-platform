@@ -41,8 +41,8 @@ export async function readSmeReply(
     ? db.select({ text: response_items.response_text }).from(response_items).where(eq(response_items.response_item_id, question.response_item_id)).get()?.text
     : undefined;
   const questions: JudgeQuestion[] = [
-    { kind: "noul", id: "answers", question: "Does the SME's reply answer everything the question asks?" },
-    ...(draft ? [{ kind: "noul" as const, id: "contradicts", question: "Does the SME's reply contradict anything the draft answer states?" }] : []),
+    { kind: "noul", id: "answers", question: "Does the expert's reply answer everything the question asks?" },
+    ...(draft ? [{ kind: "noul" as const, id: "contradicts", question: "Does the expert's reply contradict anything the draft answer states?" }] : []),
   ];
   const state = {
     question: `${question.subject}\n\n${question.body}`.slice(0, QUESTION_CHARS),
@@ -69,10 +69,10 @@ export function smeReplyNote(read: SmeReplyRead | null): SmeReplyNote | null {
   if (!read) return null;
   const est = read.calibrated ? "" : ", estimated";
   if (read.contradicts !== null && read.contradicts >= policy.sme.reply_contradicts_accept.value) {
-    return { tone: "contradicts", text: `Jev reads this reply as contradicting the current draft (${read.contradicts.toFixed(2)}${est}). Revise the answer before it goes further.` };
+    return { tone: "contradicts", text: `The fact checker reads this reply as contradicting the current draft (${read.contradicts.toFixed(2)}${est}). Revise the answer before it goes further.` };
   }
   if (read.answers !== null && read.answers < policy.sme.reply_answers_min.value) {
-    return { tone: "unverified", text: `Jev reads this reply as not answering everything asked (${read.answers.toFixed(2)}${est}). A follow-up may be needed.` };
+    return { tone: "unverified", text: `The fact checker reads this reply as not answering everything asked (${read.answers.toFixed(2)}${est}). A follow-up may be needed.` };
   }
   return null;
 }

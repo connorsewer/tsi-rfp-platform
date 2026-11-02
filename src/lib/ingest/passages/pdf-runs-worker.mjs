@@ -3,6 +3,7 @@
 // Plain JS on purpose: the thread loads this file as is, outside the Next build.
 import { OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { readPdfInThread } from "../text/pdf-worker-guard.mjs";
+import { keysByItem, lostGlyphs, textOperators } from "../text/pdf-lost-glyphs.mjs";
 
 const BOLD = /bold|black|heavy|semibold|demibold|extrabold|ultrabold/i;
 
@@ -41,6 +42,9 @@ const multiply = (m, n) => [
   m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5],
 ];
 
+// The largest side, in points, of a picture that could be a list number or bullet drawn as a picture.
+const SMALL_PICTURE = 36;
+
 // What the page's operators say about scans: how many text-showing operators draw
 // invisibly (render mode 3, an OCR layer laid over a picture), and how much of the page its pictures cover.
 function signalsOf(ops, pageArea) {
@@ -51,9 +55,16 @@ function signalsOf(ops, pageArea) {
   let cover = 0;
   let ctm = [1, 0, 0, 1, 0, 0];
   const stack = [];
+  // D-351: small upright pictures, where a heading's number can be drawn as a picture instead of text.
+  const pictures = [];
   const paintedImage = (area) => {
     images++;
     cover += area / pageArea;
+    const [a, b, c, d, e, f] = ctm;
+    if (Math.abs(b) < 1e-3 && Math.abs(c) < 1e-3 && a > 2 && Math.abs(d) > 2 && a <= SMALL_PICTURE && Math.abs(d) <= SMALL_PICTURE && pictures.length < 400) {
+      const y0 = Math.min(f, f + d);
+      pictures.push([e, y0, e + a, y0 + Math.abs(d)].map((n) => Math.round(n * 10) / 10));
+    }
   };
   for (let k = 0; k < ops.fnArray.length; k++) {
     const op = ops.fnArray[k];
@@ -76,7 +87,7 @@ function signalsOf(ops, pageArea) {
       if (mode === 3) invisible_ops++;
     } else if (PAINT_IMAGE.has(op)) paintedImage(Math.abs(ctm[0] * ctm[3] - ctm[1] * ctm[2]));
   }
-  return { text_ops, invisible_ops, images, image_cover: Math.min(cover, 1) };
+  return { text_ops, invisible_ops, images, image_cover: Math.min(cover, 1), ...(pictures.length ? { pictures } : {}) };
 }
 
 // Font names arrive with the page operators; `maxImageSize: 1` keeps pdf.js from decoding the page images
@@ -92,7 +103,7 @@ await readPdfInThread({ maxImageSize: 1, verbosity: 0, fontExtraProperties: true
     try {
       const [x0, y0, x1, y1] = page.view;
       const content = await page.getTextContent();
-            // Font names reach this side only once the page's operators are read. `maxImageSize: 1` keeps
+      // Font names reach this side only once the page's operators are read. `maxImageSize: 1` keeps
       // the images in them from being decoded, so a scan's operators are cheap to read too.
       const ops = await page.getOperatorList();
       const signals = signalsOf(ops, Math.max((x1 - x0) * (y1 - y0), 1));
@@ -112,6 +123,11 @@ await readPdfInThread({ maxImageSize: 1, verbosity: 0, fontExtraProperties: true
         }
         return fonts.get(name);
       };
+      // D-311: which glyph drew each lost letter, so its letters can be read from the file's other words.
+      // A form field drawn with a gap is in the operators but not the text: then the page's own operators are read again without them.
+      let keys = lostGlyphs(page, content.items, ops);
+      if (!keys && content.items.some((item) => "str" in item && item.str.includes("\uFFFD"))) keys = lostGlyphs(page, content.items, await textOperators(page));
+      const lost = keysByItem(content.items, keys);
       const runs = [];
       let chars = 0;
       content.items.forEach((item, i) => {
@@ -129,6 +145,7 @@ await readPdfInThread({ maxImageSize: 1, verbosity: 0, fontExtraProperties: true
           y: f,
           w: item.width,
           upright: Math.abs(b) < 1e-3 && Math.abs(c) < 1e-3 && a > 0 && d > 0,
+          ...(lost.has(i) ? { glyphs: lost.get(i) } : {}),
         });
         chars += item.str.length;
       });

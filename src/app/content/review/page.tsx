@@ -1,3 +1,4 @@
+import { Tip } from "@/components/tsi/tip";
 import { ClipboardCheck } from "lucide-react";
 import { ContentEditor } from "@/components/library/detail/content-editor";
 import { ContentPanel, TrustChip } from "@/components/library/detail/panels";
@@ -20,6 +21,7 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { Card } from "@/components/tsi/card";
 import { PageHeader } from "@/components/tsi/page-header";
 import { QueueRow, Workbench, WorkbenchHead, WorkbenchPane, WorkbenchStep } from "@/components/tsi/workbench";
+import { WorkbenchFold } from "@/components/tsi/workbench-fold";
 import { BenchFootSlot } from "@/components/tsi/bench-foot";
 import { TextLink } from "@/components/tsi/text-link";
 import { createItemReviewLink, saveContentEdit } from "../[id]/actions";
@@ -53,6 +55,14 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
   const href = (id: string) => `/content/review?${scope(view, id)}`;
   // The one library review count, the same number as the tab; an owner's batch counts only theirs.
   const total = owner ? queue.counts.all : libraryReviewProgress(db).toReview;
+  // The rows leave Unreviewed unsaid (rule 7), so each view's count line says it once, counting that view's own rows.
+  // "Unreviewed" (first) and "Sent back or stale" (returned) need no line: the view's name says it.
+  const notYet = view === "first" || view === "returned" ? 0 : queue.rows.filter((r) => r.trust !== "review_needed" && r.trust !== "stale").length;
+  const notYetLine = notYet > 0 && (
+    <Tip plain text="A row with no mark has not been reviewed yet.">
+      <span>{` · ${fmt(notYet)} not reviewed yet`}</span>
+    </Tip>
+  );
 
   // One line of facts, and only the ones that aren't at their default. The entry's
   // own page keeps the full grid; here "Approved by: Nobody yet" on every entry is only noise.
@@ -81,7 +91,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
       list={
         <>
         <PageHeader
-          className="px-4 pt-5 pb-3"
+          className="px-(--gutter) pt-5 pb-3"
           title="To review"
           meta={
             <>
@@ -89,15 +99,18 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                 <>
                   {`${fmt(queue.counts.sent)} sent in bids, most bids first · `}
                   <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {reviewCount(total, "toReview")}</TextLink>
+                  {notYetLine}
                 </>
               ) : view === "used" ? (
                 <>
                   {`${fmt(queue.counts.used)} of the ${fmt(queue.top)} most used ${REVIEW_COUNT_WORDS.toReview} · `}
                   <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {reviewCount(total, "toReview")}</TextLink>
+                  {notYetLine}
                 </>
               ) : (
                 <>
                   {total ? reviewCount(total, "toReview") : "Nothing to review"}
+                  {notYetLine}
                 </>
               )}
               {owner && (
@@ -115,8 +128,10 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
             />
           }
         />
+        {/* On a phone the open entry comes first: the queue folds to one line, and folds again on each entry. */}
+        <WorkbenchFold key={currentId ?? "none"} fold={!!item && !!detail} count={fmt(ids.length)}>
         <ol className="min-h-0 flex-1 overflow-y-auto border-t border-border @max-3xl/bench:max-h-64">
-          {start > 0 && <li className="px-4 py-2 text-meta text-tertiary">{fmt(start)} before this</li>}
+          {start > 0 && <li className="px-(--gutter) py-2 text-meta text-tertiary">{fmt(start)} before this</li>}
           {shown.map((r) => (
             <li key={r.id}>
               <QueueRow
@@ -125,19 +140,19 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                 title={<EntryTitle title={r.title} />}
                 titleAttr={r.title}
                 titleClassName="line-clamp-2"
-                meta={
-                  <>
-                    {r.trust === "review_needed" ? "In review" : r.trust === "stale" ? "Stale" : "Unreviewed"}
-                    {r.used ? ` · ${fmt(r.used)} used` : ""}
-                    {r.heavy ? " · on the used-3x list" : ""}
-                    {queue.evidence.has(r.id) ? ` · sent in ${countGrouped(queue.evidence.get(r.id)!.bids, "bid")}` : ""}
-                  </>
-                }
+                // Rule 7: most of the queue is unreviewed, which the count line says once; a row marks only In review and Stale.
+                meta={[
+                  r.trust === "review_needed" ? "In review" : r.trust === "stale" ? "Stale" : null,
+                  r.used ? `${fmt(r.used)} used` : null,
+                  r.heavy ? "on the used-3x list" : null,
+                  queue.evidence.has(r.id) ? `sent in ${countGrouped(queue.evidence.get(r.id)!.bids, "bid")}` : null,
+                ].filter(Boolean).join(" · ") || undefined}
               />
             </li>
           ))}
-          {start + WINDOW < ids.length && <li className="px-4 py-2 text-meta text-tertiary">{fmt(ids.length - start - WINDOW)} more after these</li>}
+          {start + WINDOW < ids.length && <li className="px-(--gutter) py-2 text-meta text-tertiary">{fmt(ids.length - start - WINDOW)} more after these</li>}
         </ol>
+        </WorkbenchFold>
         </>
       }
     >
@@ -145,7 +160,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         {!detail || !item ? (
           <EmptyState icon={ClipboardCheck} hue="orchid"
             variant="panel"
-            title={queue.counts.all ? "That entry isn't in this queue any more." : "The review queue is clear. Imported, sent back and stale entries land here."}
+            title={queue.counts.all ? "That entry is not in this queue any more." : "The review queue is clear. Imported, sent back and stale entries show here."}
             action={ids.length ? <TextLink href={href(ids[0])}>Open the first in the queue</TextLink> : <TextLink href="/content">Open the Library</TextLink>}
           />
         ) : (
@@ -154,7 +169,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               <WorkbenchStep label="To review" at={Math.max(at, 0)} count={at >= 0 ? ids.length : 1} prev={prev ? { href: href(prev) } : null} next={next ? { href: href(next) } : null} />
               <WorkbenchHead
                 title={<EntryTitle title={item.title} />}
-                aside={<TextLink href={`/content/${item.content_item_id}`}>Full record</TextLink>}
+                aside={<TextLink href={`/content/${item.content_item_id}`} className="pointer-coarse:after:hidden">Full record</TextLink>}
                 meta={
                   <>
                     <TrustChip status={item.trust_status} />
@@ -165,7 +180,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               {flags.length > 0 && (
                 <p className="text-table">
                   {flags.map((f) => CLEANUP_LABELS[f as CleanupFlag]).join(" · ")}.{" "}
-                  <TextLink href={`/content/${item.content_item_id}`}>See what the checks found</TextLink>
+                  <TextLink inline href={`/content/${item.content_item_id}`}>See what the checks found</TextLink>
                 </p>
               )}
             </header>

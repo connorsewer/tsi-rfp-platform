@@ -23,7 +23,7 @@ describe("Intake decision form", () => {
 
   it("offers the same six outcomes as Today, none checked", () => {
     expect(html).not.toMatch(/<input[^>]*type="radio"[^>]*\schecked/);
-    for (const o of ["Convert to an RFP", "Add to an RFP on file", "Route to an owner", "Park", "Close, not tracked", "Close, passed before the CRM"]) expect(html).toContain(o);
+    for (const o of ["Convert to an RFP", "Add to an existing RFP", "Route to an owner", "Keep for later", "Close, not tracked", "Close, declined before it reached the CRM"]) expect(html).toContain(o);
   });
 
   it("marks the RFP an addendum names, with no resting missing line", () => {

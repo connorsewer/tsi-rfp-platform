@@ -91,7 +91,7 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
   const [how, setHow] = useState<{ q: string; result: HowAnswer | { error: string } | null } | null>(null);
   const askHow = async (q: string) => {
     setHow({ q, result: null });
-    const result = await answerHowAction(q).catch(() => ({ error: "That didn't go through. Try again in a moment." }));
+    const result = await answerHowAction(q).catch(() => ({ error: "That did not go through. Try again in a moment." }));
     setHow((h) => (h?.q === q ? { q, result } : h));
     setSelected("how:answer");
   };
@@ -223,7 +223,7 @@ export function CommandPalette({ ask = false }: { ask?: boolean }) {
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} onOpenChangeComplete={closed}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-scrim" />
-        <DialogPrimitive.Popup className="fixed top-[12dvh] left-1/2 z-50 w-[min(640px,calc(100%-2rem))] -translate-x-1/2 overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-overlay ring-1 ring-border outline-none">
+        <DialogPrimitive.Popup className="fixed top-[12dvh] left-1/2 z-50 w-[min(640px,calc(100%-2rem))] -translate-x-1/2 overflow-hidden rounded-lg border border-transparent bg-popover text-popover-foreground shadow-overlay ring-1 ring-border outline-none">
           <DialogPrimitive.Title className="sr-only">Search RFPs, answers and actions</DialogPrimitive.Title>
           <Command shouldFilter={false} loop value={highlighted} onValueChange={setSelected} onKeyDown={askKey} label="Search RFPs, answers and actions" className="flex max-h-[min(560px,76dvh)] flex-col">
             <div className="flex items-center gap-2 border-b border-border px-3">

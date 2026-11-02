@@ -15,10 +15,11 @@ import { TextLink } from "@/components/tsi/text-link";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableFullRow, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableFullRow, TableHead, TableHeader, TableRow, columnNorm } from "@/components/ui/table";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { FieldView } from "@/lib/extract/fields-view";
 import { cn } from "@/lib/utils";
+import { ROLE } from "@/lib/design/roles";
 import { ConfirmForm } from "./confirm-form";
 import { useZone } from "@/components/shell/zone";
 import { fieldKind, pickClock } from "./field-value-input";
@@ -137,15 +138,18 @@ export function FieldsView({
   const showSource = fields.some((f) => f.citations.length > 0);
   const missingOpen = showMissing || open?.status === "missing";
   const listed = fields.filter((f) => f.status !== "missing" || missingOpen);
-  const columns = 3 + (showSource ? 1 : 0);
+  // Plan PR 7: "Not confirmed" asks for attention, so it keeps its word on every row; the column drops only when every
+  // row says the same, and the count line says it instead ("none confirmed yet").
+  const showStatus = !columnNorm(listed.filter((f) => f.status !== "missing").map((f) => f.status), { quietWhenUsual: false }).drop;
+  const columns = 2 + (showStatus ? 1 : 0) + (showSource ? 1 : 0);
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4 pb-3 @xl:px-7">
-        <p className="text-table text-muted-foreground tabular-nums">
+        <p className={ROLE.count}>
           {read.length
-            ? `${read.length - missing} of ${read.length} found · ${confirmed} confirmed${needs > missing ? ` · ${needs - missing} to settle` : ""}`
-            : "Only a found field above the confidence bar reaches the RFP on its own."}
+            ? `${read.length - missing} of ${read.length} found · ${confirmed ? `${confirmed} confirmed` : "none confirmed yet"}${needs > missing ? ` · ${needs - missing} to decide` : ""}`
+            : "Only a found field above the confidence bar is added to the RFP without a person's check."}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 @2xl:ml-auto">
           {toolbar}
@@ -154,7 +158,7 @@ export function FieldsView({
               confirmed in its own row. */}
           {missing > 0 && !missingOpen && (
             <Button onClick={() => setShowMissing(true)}>
-              Fill the missing ones
+              Show the {missing} missing fields
             </Button>
           )}
         </div>
@@ -172,9 +176,11 @@ export function FieldsView({
               <TableHead hide="3xl" className="w-[148px]">
                 Confidence
               </TableHead>
-              <TableHead hide="2xl" className="w-[200px]">
-                Status
-              </TableHead>
+              {showStatus && (
+                <TableHead hide="2xl" className="w-[200px]">
+                  Status
+                </TableHead>
+              )}
               {showSource && (
                 <TableHead hide="2xl" className="w-[132px]">
                   Source
@@ -224,7 +230,7 @@ export function FieldsView({
                       {/* Below @2xl the Status column is gone: its word goes under the value. */}
                       {f.status !== "missing" && (
                         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 @2xl:hidden">
-                          <StatusChip f={f} />
+                          {showStatus && <StatusChip f={f} />}
                           {f.status !== "human_confirmed" && f.id !== SUMMARY_FIELD_ID && <ConfidenceMeter value={f.confidence} score={false} />}
                         </span>
                       )}
@@ -233,10 +239,12 @@ export function FieldsView({
                       {/* Once a person confirmed the value, the model's confidence says nothing more. */}
                       {f.status === "missing" || f.status === "human_confirmed" || f.id === SUMMARY_FIELD_ID ? null : <ConfidenceMeter value={f.confidence} score={false} />}
                     </TableCell>
-                    <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
-                      {/* The value cell already says "Not in the package"; the status column carries only real states. */}
-                      {f.status === "missing" ? null : <StatusChip f={f} />}
-                    </TableCell>
+                    {showStatus && (
+                      <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
+                        {/* The value cell already says "Not in the package"; the status column carries only real states. */}
+                        {f.status === "missing" ? null : <StatusChip f={f} />}
+                      </TableCell>
+                    )}
                     {showSource && (
                       <TableCell hide="2xl" className="max-w-0 truncate whitespace-nowrap">
                         {f.citations.length ? (

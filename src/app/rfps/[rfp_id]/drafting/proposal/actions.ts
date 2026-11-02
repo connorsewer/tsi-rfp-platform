@@ -31,7 +31,7 @@ const isPart = (p: string): p is AskPart => (ASK_PARTS as readonly string[]).inc
 export async function checkAsksAction(rfp_id: string, part: string): Promise<{ ok: boolean; message: string }> {
   const gate = await writer();
   if (!gate.ok) return { ok: false, message: gate.message };
-  if (!isPart(part)) return { ok: false, message: "That part of the proposal isn't one Signet checks." };
+  if (!isPart(part)) return { ok: false, message: "That part of the proposal is not one Signet checks." };
   const db = getDb();
   if (await allowanceUsedUp(db, gate.me.actorId)) return { ok: false, message: "Your AI allowance is used up for now, so nothing was started." };
   const r = startAsksCheck(db, (await import("@/lib/ai-gateway/index")).gateway, { rfp_id, part, actor_id: gate.me.actorId });
@@ -43,7 +43,7 @@ export async function checkAsksAction(rfp_id: string, part: string): Promise<{ o
 export async function markAskAction(rfp_id: string, part: string, ask_id: string, kind: "done_in_word" | "confirmed" | "cleared"): Promise<{ ok: boolean; message: string }> {
   const gate = await writer();
   if (!gate.ok) return { ok: false, message: gate.message };
-  if (!isPart(part)) return { ok: false, message: "That part of the proposal isn't one Signet checks." };
+  if (!isPart(part)) return { ok: false, message: "That part of the proposal is not one Signet checks." };
   const r = markAsk(getDb(), { rfp_id, part, ask_id, kind, actor_id: gate.me.actorId });
   if (r.ok) revalidatePath(PROPOSAL(rfp_id));
   return r;
@@ -53,7 +53,7 @@ export async function markAskAction(rfp_id: string, part: string, ask_id: string
 export async function editAsksAction(rfp_id: string, part: string, lines: { id: string | null; words: string }[]): Promise<{ ok: boolean; message: string; event_id?: string }> {
   const gate = await writer();
   if (!gate.ok) return { ok: false, message: gate.message };
-  if (!isPart(part)) return { ok: false, message: "That part of the proposal isn't one Signet checks." };
+  if (!isPart(part)) return { ok: false, message: "That part of the proposal is not one Signet checks." };
   const r = editAsks(getDb(), { rfp_id, part, lines: Array.isArray(lines) ? lines.slice(0, 40) : [], actor_id: gate.me.actorId });
   if (r.ok) revalidatePath(PROPOSAL(rfp_id));
   return r;

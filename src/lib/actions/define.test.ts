@@ -35,7 +35,7 @@ describe("runAction", () => {
     expect(await runAction(noteDef, as("writer"), { rfp_id, text: "Call the buyer", extra: 1 }, { db })).toEqual({ ok: true, message: "joanna.neal: Call the buyer" });
   });
 
-  it("refuses input that doesn't parse, naming the field, before anything else", async () => {
+  it("refuses input that does not parse, naming the field, before anything else", async () => {
     const { db, rfp_id } = setup("won_closed");
     const r = await runAction(noteDef, as("viewer"), { rfp_id, text: "" }, { db });
     expect(r).toMatchObject({ ok: false, code: "invalid_input", message: "Say what the note is." });
@@ -44,11 +44,11 @@ describe("runAction", () => {
     expect((typed as { message: string }).message).toMatch(/^rfp_id: /);
   });
 
-  it("refuses a role the definition doesn't allow", async () => {
+  it("refuses a role the definition does not allow", async () => {
     const { db, rfp_id } = setup();
     expect(await runAction(noteDef, as("viewer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed" });
     const admin = defineAction({ ...noteDef, name: "test_admin_note", who: "super_admin" });
-    expect(await runAction(admin, as("writer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed", message: "That change wasn't made: it's a super admin's to make. A super admin can make it on its page." });
+    expect(await runAction(admin, as("writer"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: false, code: "not_allowed", message: "That change was not made: it is a super admin's to make. A super admin can make it on its page." });
     expect(await runAction(admin, as("super_admin"), { rfp_id, text: "x" }, { db })).toMatchObject({ ok: true });
   });
 
@@ -125,10 +125,10 @@ describe("proposes", () => {
 
   it("is only for a show act with no reverse, no lasting consequence and no preview", () => {
     expect(proposing.proposes).toBe(true);
-    expect(() => defineAction({ ...noteDef, name: "test_do_propose", proposes: true })).toThrow(/can't set proposes/);
-    expect(() => defineAction({ ...noteDef, name: "test_rev_propose", class: "show", undo: "reversed", proposes: true })).toThrow(/can't set proposes/);
-    expect(() => defineAction({ ...noteDef, name: "test_last_propose", class: "show", lasting: "It stays.", proposes: true })).toThrow(/can't set proposes/);
-    expect(() => defineAction({ ...noteDef, name: "test_prev_propose", class: "show", preview: () => ({ says: "x", versions: {} }), proposes: true })).toThrow(/can't set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_do_propose", proposes: true })).toThrow(/cannot set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_rev_propose", class: "show", undo: "reversed", proposes: true })).toThrow(/cannot set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_last_propose", class: "show", lasting: "It stays.", proposes: true })).toThrow(/cannot set proposes/);
+    expect(() => defineAction({ ...noteDef, name: "test_prev_propose", class: "show", preview: () => ({ says: "x", versions: {} }), proposes: true })).toThrow(/cannot set proposes/);
   });
 
   it("never goes on a card", () => {
@@ -165,8 +165,8 @@ describe("Ask's door", () => {
       expect(await runAction(noteDef, viaAsk, { rfp_id, text: "Call the buyer" }, { db })).toEqual({
         ok: false,
         code: "not_allowed",
-        error: "That change wasn't made: Signet doesn't make changes here. Make it on the page, with its own button.",
-        message: "That change wasn't made: Signet doesn't make changes here. Make it on the page, with its own button.",
+        error: "That change was not made: Signet does not make changes here. Make it on the page, with its own button.",
+        message: "That change was not made: Signet does not make changes here. Make it on the page, with its own button.",
       });
     }
     acting("on", "on", "enforce");
@@ -215,7 +215,7 @@ describe("a card's words", () => {
     expect(missing.map((d) => d.name)).toEqual([]);
   });
 
-  it("name what stays, in one plain sentence, on every do act Undo can't reverse, on a confirm act that says one (S2e-3), and on no other", () => {
+  it("name what stays, in one plain sentence, on every do act Undo cannot reverse, on a confirm act that says one (S2e-3), and on no other", () => {
     const VOICE = /\b(I|I'm|I'll|me|my|we|our|us|AI|Ask|assistant|agent|bot)\b/;
     const bad = definitions()
       .filter((d) => {

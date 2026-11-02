@@ -150,7 +150,7 @@ describe("decomposeRequirements", () => {
     expect(rowsOf(db, rfp_id)).toHaveLength(3);
   });
 
-  it("refuses an answer for a passage it wasn't given, asks once more, and lists a passage nobody answered as not read", async () => {
+  it("refuses an answer for a passage it was not given, asks once more, and lists a passage nobody answered as not read", async () => {
     const { db, rfp_id } = setup();
     addTextFile(db, rfp_id, "RFP.txt", SCOPE);
     const gateway = createExtractStubGateway({
@@ -179,7 +179,7 @@ describe("decomposeRequirements", () => {
     expect(gateway.calls.filter((c) => c.task_id === "AI-TASK-036")).toHaveLength(1);
   });
 
-  it("writes the rows the second read couldn't reach, but counts them read once and the file not done", async () => {
+  it("writes the rows the second read could not reach, but counts them read once and the file not done", async () => {
     const { db, rfp_id } = setup();
     addTextFile(db, rfp_id, "RFP.txt", SCOPE);
     const gateway = createExtractStubGateway({
@@ -188,7 +188,7 @@ describe("decomposeRequirements", () => {
     const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
     expect(r).toMatchObject({ requirements_written: 3, complete: false, files: [{ unaccounted: 0, read_once: 3 }] });
     expect(readsOf(db, rfp_id)[0]).toMatchObject({ complete: false, by_kind: { heading: 1, question: 2, read_once: 3 } });
-    expect(readNote(r)).toBe("; 3 rows the second read didn't reach; read again to check");
+    expect(readNote(r)).toBe("; 3 rows the second read did not reach; read again to check");
   });
 
   it("joins a clause the reader cut in two into one row, in the RFP's words", async () => {
@@ -254,7 +254,7 @@ describe("decomposeRequirements", () => {
     expect(r.by_kind).toEqual({ lead_in: 1, question: 1, boilerplate: 2 });
   });
 
-  it("never lets the first read hide a passage as furniture: a question the second read finds becomes a row, the rest are listed", async () => {
+  it("never lets the first read hide a passage as furniture: a question the second read finds becomes a row, the rest are boilerplate", async () => {
     const { db, rfp_id } = setup();
     addTextFile(db, rfp_id, "RFP.txt", SCOPE);
     const gateway = createExtractStubGateway({
@@ -265,12 +265,33 @@ describe("decomposeRequirements", () => {
     });
     const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
     expect(rowsOf(db, rfp_id).map((x) => [x.kind, x.second_read_kind, x.requirement_text])).toEqual([
+      ["boilerplate", null, "SCOPE"],
       ["question", "furniture", "Describe your approach."],
       ["question", null, "Name your tooling."],
     ]);
     expect(r.disagreements).toBe(1);
     const [read] = readsOf(db, rfp_id);
-    expect(read.furniture_ids).toHaveLength(1);
+    expect(read.furniture_ids).toHaveLength(0);
+    expect(read.complete).toBe(true);
+  });
+
+  it("keeps a cover page the first read calls furniture as rows, and lists only what reads as page furniture (D-347)", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", "State of Minnesota\n\nSWIFT Event # 2000018796\n\nTable of Contents\n\nPage 2 of 15\n\n7\n\n1. Describe your approach.\n");
+    const gateway = createExtractStubGateway({
+      outputs: {
+        "AI-TASK-036": classified([1, 2, 3, 4, 5].map((n) => passageClass(`P${n}`, { kind: "furniture" })).concat(passageClass("P6"))),
+        "AI-TASK-037": { status: "ok", failure: null, result: { passages: [1, 2, 3, 4, 5].map((n) => ({ id: `P${n}`, kind: "boilerplate" })).concat({ id: "P6", kind: "question" }) } },
+      },
+    });
+    await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(rowsOf(db, rfp_id).map((x) => [x.kind, x.requirement_text])).toEqual([
+      ["boilerplate", "State of Minnesota"],
+      ["boilerplate", "SWIFT Event # 2000018796"],
+      ["question", "Describe your approach."],
+    ]);
+    const [read] = readsOf(db, rfp_id);
+    expect(read.furniture_ids).toHaveLength(3);
     expect(read.complete).toBe(true);
   });
 
@@ -389,7 +410,7 @@ describe("parts and checks (pure)", () => {
     expect(Object.fromEntries(rowStarts(["P1", "P2", "P3", "P4", "P5"], new Map(classes)))).toEqual({ P1: "P1", P2: "P1", P3: "P1", P4: "P4", P5: "P5" });
   });
 
-  it("says the reads disagree only when one calls it a question and the other doesn't", () => {
+  it("says the reads disagree only when one calls it a question and the other does not", () => {
     expect(disagree("question", "instruction")).toBe(true);
     expect(disagree("instruction", "question")).toBe(true);
     expect(disagree("instruction", "boilerplate")).toBe(false);
@@ -432,7 +453,7 @@ describe("sameKey and withoutLabel", () => {
 });
 
 describe("listItemKeys", () => {
-  it("collects the list items the Word reader writes, so a short one isn't dropped as noise", () => {
+  it("collects the list items the Word reader writes, so a short one is not dropped as noise", () => {
     const keys = listItemKeys("[paragraph 40] - Proposed platform\n  - Migration approach\n12. Proposals should specify any expiration, if applicable.\nA plain line");
     expect(isNoise("Migration approach")).toBe(true);
     expect(keys.has(sameKey("Migration approach"))).toBe(true);

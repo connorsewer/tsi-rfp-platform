@@ -21,7 +21,7 @@ export function WithdrawLinkButton({ reviewId, reviewer, withdraw }: { reviewId:
           <AlertDialogHeader>
             <AlertDialogTitle>Withdraw this link?</AlertDialogTitle>
             <AlertDialogDescription>
-              {reviewer ?? "The reviewer"} can&rsquo;t open it after this, and anything they haven&rsquo;t recorded is lost. You can make a new link later.
+              {reviewer ?? "The reviewer"} cannot open it after this, and anything they have not recorded is lost. You can make a new link later.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

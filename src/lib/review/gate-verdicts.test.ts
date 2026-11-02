@@ -77,7 +77,7 @@ describe("each expert's verdict on a gate (D-271)", () => {
     expect(m.page().answered).toBe(1);
   });
 
-  it("waits for every expert asked, counts an 'only confirm' on each gate in its section, and opens again on a 'can't'", () => {
+  it("waits for every expert asked, counts an 'only confirm' on each gate in its section, and opens again on a 'cannot'", () => {
     const { db, a8, toMike, toLisa, gate } = seed();
     const m = toMike();
     const l = toLisa();
@@ -92,15 +92,15 @@ describe("each expert's verdict on a gate (D-271)", () => {
     expect(gate(a8)).toMatchObject({ final_disposition: "pass", decision_notes: "Every expert asked said TSI meets it: Mike Morris and Lisa Reese." });
     expect(db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, confirm.sme_question_id)).get()?.answer_text).toBe("We meet this.");
     // Lisa changes her mind: the experts' pass opens again, and the gate says why.
-    expect(l.say(confirm.sme_question_id, "", "cannot")).toEqual({ ok: false, message: "Say in a line why TSI can't meet it as written." });
+    expect(l.say(confirm.sme_question_id, "", "cannot")).toEqual({ ok: false, message: "Say in a line why TSI cannot meet it as written." });
     expect(l.say(confirm.sme_question_id, "72 hours is too short for our counsel's review.", "cannot")).toMatchObject({ ok: true });
     expect(gate(a8)).toMatchObject({ final_disposition: "unresolved", decided_by: null });
     expect(verdictState(askedByGate(db, a8.rfp_id).get(gate(a8).gate_id))).toBe("cannot");
     const reopened = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement_gate.disposition_recorded")).all().at(-1)!;
-    expect([reopened.new_state, reopened.reason]).toEqual(["unresolved", "Lisa Reese now says TSI can't meet it as written."]);
+    expect([reopened.new_state, reopened.reason]).toEqual(["unresolved", "Lisa Reese now says TSI cannot meet it as written."]);
     // It comes back to Nikki on Today, until she records a disposition.
     const cant = () => openActs(db, "nikki.parker", NOW).filter((a) => a.id.startsWith("gate_cannot:"));
-    expect(cant().map((a) => [a.title, a.objectLabel, a.mine])).toEqual([["Lisa Reese can't meet 8.A as written", "UCLA Health RFP · 8.A", true]]);
+    expect(cant().map((a) => [a.title, a.objectLabel, a.mine])).toEqual([["Lisa Reese cannot meet 8.A as written", "UCLA Health RFP · 8.A", true]]);
     decideGate(db, { gate_id: gate(a8).gate_id, final_disposition: "exception_approved", decided_by: "nikki.parker", notes: "Legal agreed to 72 hours with UC." });
     expect(cant()).toEqual([]);
   });
@@ -124,7 +124,7 @@ describe("each expert's verdict on a gate (D-271)", () => {
     const token = sent.sent[0].path!.replace(/^\/r\//, "");
     const [entry] = deskEntries(db, { rfp_id: rfp.rfp_id, person_id: expertLinkByToken(db, token)!.person_id }, token, NOW);
     expect(askedByGate(db, rfp.rfp_id).get(gate(c1).gate_id)?.map((a) => [a.name, a.via])).toEqual([["Lisa Reese", "section"], ["Mike Morris", "row"]]);
-    expect(recordExpertAnswer(db, { token: entry.token, answer_text: "", verdict: "cannot", now: NOW })).toEqual({ ok: false, message: "Say in a line why TSI can't meet it as written." });
+    expect(recordExpertAnswer(db, { token: entry.token, answer_text: "", verdict: "cannot", now: NOW })).toEqual({ ok: false, message: "Say in a line why TSI cannot meet it as written." });
     expect(recordExpertAnswer(db, { token: entry.token, answer_text: "", verdict: "meets", now: NOW })).toMatchObject({ ok: true });
     expect(gate(c1).final_disposition).toBe("unresolved");
     expect(l.say(l.page().confirm!.sme_question_id, "All of it.", "meets")).toMatchObject({ ok: true });
@@ -142,7 +142,7 @@ describe("each expert's verdict on a gate (D-271)", () => {
     const l = toLisa();
     expect(gate(a8)).toMatchObject({ final_disposition: "unresolved", decided_by: null });
     const reopened = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement_gate.disposition_recorded")).all().at(-1)!;
-    expect(reopened.reason).toBe("Someone else was asked and hasn't said yet.");
+    expect(reopened.reason).toBe("Someone else was asked and has not said yet.");
     expect(closeDocument(db, { rfp_id: rfp.rfp_id, expert_document_id: l.id, actor_id: "nikki.parker", now: NOW })).toMatchObject({ ok: true, withdrawn: 1 });
     expect(gate(a8)).toMatchObject({ final_disposition: "pass", decision_notes: "Every expert asked said TSI meets it: Mike Morris." });
   });

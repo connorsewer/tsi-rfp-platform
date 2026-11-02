@@ -1,3 +1,4 @@
+import { LateMark } from "@/components/tsi/deadline-chip";
 import { timeOfDay } from "@/lib/format/date";
 import { PageHeader } from "@/components/tsi/page-header";
 import { SubNav } from "@/components/tsi/sub-nav";
@@ -5,6 +6,7 @@ import { StatePill } from "@/components/tsi/state-pill";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { ACT_GROUPS, PRIORITIES, PRIORITY_LABEL, type Act, type DoneAct } from "@/lib/today/acts";
 import { cn } from "@/lib/utils";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 import { Avatar } from "@/components/tsi/avatar";
 import { ACT_ICON } from "./act-parts";
 import { IconTile } from "@/components/tsi/icon-tile";
@@ -43,7 +45,7 @@ export function QueueHead({ dateLine, view, counts, facets, facet, mine }: { dat
   const all = { key: "", label: "All", count: facets.reduce((n, f) => n + f.count, 0) };
   const chips = [all, ...(mine ? [{ key: MINE, label: "Mine", count: mine }] : []), ...facets];
   return (
-    <div className="px-4 pt-5 pb-3">
+    <div className="px-(--gutter) pt-5 pb-3">
       <PageHeader
         title="Today"
         meta={dateLine}
@@ -62,15 +64,10 @@ export function QueueHead({ dateLine, view, counts, facets, facet, mine }: { dat
 /** D-206: a queue group is a card with a header band, its count at the inline end. */
 function GroupCard({ label, count, children }: { label: string; count: number; children: React.ReactNode }) {
   return (
-    <Card id={`group-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} title={label} meta={count} className="mx-3 mb-3">
+    <Card id={`group-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} title={label} meta={count} className="mx-(--gutter) mb-3 [--row-x:1rem]">
       <ul className="-mb-px">{children}</ul>
     </Card>
   );
-}
-
-/** DESIGN.md rule 3: overdue and the person's own is the one filled blue chip; overdue work that isn't theirs stays a 600-weight word. */
-function OverdueChip() {
-  return <span className="inline-flex h-5 items-center rounded-xs bg-blue-600 px-1.5 text-label-xs font-medium text-on-you-chip">Overdue</span>;
 }
 
 /**
@@ -79,14 +76,15 @@ function OverdueChip() {
  * a line, so no line ends or starts with a stray "·". The dot hangs in the part's padding, so a
  * part whose own words wrap starts every line at the box's edge.
  */
-function MetaLine({ text }: { text: string }) {
+/** `full`: the RFP's whole name, for the tooltip when the line leads with its cut short name. */
+function MetaLine({ text, full }: { text: string; full?: string | null }) {
   return (
     <span className="block overflow-hidden">
       <span className="-ml-3 flex flex-wrap">
         {text.split(" · ").map((part, i) => (
-          <span key={i} className="min-w-0 pl-3 text-pretty before:-ml-3 before:inline-block before:w-3 before:text-center before:content-['·']">
-            {part}
-          </span>
+          <Tip key={i} plain text={i === 0 && full && part.endsWith("…") && full.startsWith(part.slice(0, -1).trimEnd()) ? full : undefined}>
+            <span className="min-w-0 pl-3 text-pretty before:-ml-3 before:inline-block before:w-3 before:text-center before:content-['·']">{part}</span>
+          </Tip>
         ))}
       </span>
     </span>
@@ -94,24 +92,23 @@ function MetaLine({ text }: { text: string }) {
 }
 
 /** `mine`: the row is in Needs me, so everything on it is the person's own (rule 3). */
-export function QueueItem({ act, href, selected, mine = false }: { act: Act; href: string; selected: boolean; mine?: boolean }) {
+export function QueueItem({ act, href, selected, mine = false, picked = true }: { act: Act; href: string; selected: boolean; mine?: boolean; /** False when the first act is open only because nothing was picked: a pane too narrow to show it beside the list lights no row. */ picked?: boolean }) {
   const Icon = ACT_ICON[act.kind];
   const waiting = act.group === "waiting";
   const dueTip = act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined;
-  // Rule 7: the Overdue group says it once in its header. The chip marks only overdue work met outside that group.
-  const chip = mine && act.dueText === "Overdue" && act.group !== "overdue";
   return (
     <li>
       <QueueRow
         href={href}
         replace
         selected={selected}
+        className={selected && !picked ? UNPICKED : undefined}
         tabIndex={selected ? 0 : -1}
         tile={waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="md" decorative className="mt-0.5 ml-0.5" /> : <IconTile icon={Icon} hue={actHue(act.kind)} />}
         title={act.title}
         titleClassName=""
         muted={waiting}
-        meta={<MetaLine text={act.objectLabel} />}
+        meta={<MetaLine text={act.objectLabel} full={act.rfpName} />}
         trailing={
           <>
             {act.running ? (
@@ -119,16 +116,18 @@ export function QueueItem({ act, href, selected, mine = false }: { act: Act; hre
                 <Spinner className="size-3.5" />
                 Running
               </span>
-            ) : chip ? (
-              <Tip plain text={dueTip}><span><OverdueChip /></span></Tip>
-            ) : act.group === "overdue" && act.dueText === "Overdue" ? null : (
+            ) : act.late ? (
+              // D-332: the one late mark, with its days (they differ row to row, so the Late group's header can't say them).
+              // Blue when it is the person's own (rule 3).
+              <LateMark size="sm" words={act.dueText} mine={mine} tip={dueTip} />
+            ) : (
               <Tip plain text={dueTip}><span className={cn(act.dueNow && "font-semibold text-foreground")}>
                 {act.dueText}
               </span></Tip>
             )}
             {/* Verdicts only where something is wrong; a count of work is already in the title. */}
             {act.counts && (act.counts.blocked || act.counts.contradicts) ? <VerdictRollup blocked={act.counts.blocked} contradicts={act.counts.contradicts} /> : null}
-            {waiting && act.waitingOn && <StatePill>{act.waitingOn.status}</StatePill>}
+            {waiting && act.waitingOn?.status && <StatePill>{act.waitingOn.status}</StatePill>}
           </>
         }
       />
@@ -136,7 +135,10 @@ export function QueueItem({ act, href, selected, mine = false }: { act: Act; hre
   );
 }
 
-export function ActQueue({ acts, view, selectedId, facet }: { acts: Act[]; view: TodayView; selectedId: string | null; facet: string | null }) {
+/** The first act's row, lit only where its act shows beside the list. */
+const UNPICKED = "@max-3xl/bench:bg-transparent! @max-3xl/bench:shadow-none! @max-3xl/bench:hover:bg-surface-hover!";
+
+export function ActQueue({ acts, view, selectedId, facet, picked = true }: { acts: Act[]; view: TodayView; selectedId: string | null; facet: string | null; picked?: boolean }) {
   const groups = ACT_GROUPS.map((g) => ({ ...g, acts: acts.filter((a) => a.group === g.key) })).filter((g) => g.acts.length > 0);
   return (
     <>
@@ -144,7 +146,7 @@ export function ActQueue({ acts, view, selectedId, facet }: { acts: Act[]; view:
         <GroupCard key={g.key} label={g.label} count={g.acts.length}>
           {g.acts.map((a) => (
             <HideWhileHeld key={a.id} id={`act:${a.id}`}>
-              <QueueItem act={a} href={todayHref(view, a.id, facet)} selected={a.id === selectedId} mine={view === "needs"} />
+              <QueueItem act={a} href={todayHref(view, a.id, facet)} selected={a.id === selectedId} mine={view === "needs"} picked={picked} />
             </HideWhileHeld>
           ))}
         </GroupCard>
@@ -153,7 +155,7 @@ export function ActQueue({ acts, view, selectedId, facet }: { acts: Act[]; view:
   );
 }
 
-export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: string | null }) {
+export function DoneQueue({ done, selectedId, picked = true }: { done: DoneAct[]; selectedId: string | null; picked?: boolean }) {
   return (
     <GroupCard label="Recorded by you today" count={done.length}>
         {done.map((d) => (
@@ -162,6 +164,7 @@ export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: s
               href={todayHref("done", d.id)}
               replace
               selected={d.id === selectedId}
+              className={d.id === selectedId && !picked ? UNPICKED : undefined}
               tile={<span aria-hidden className="size-[26px]" />}
               title={d.title}
               titleClassName=""
@@ -178,12 +181,13 @@ export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: s
 export function OrderRule() {
   const groups = ACT_GROUPS.map((g) => g.label.toLowerCase()) as string[];
   return (
-    <details className="group px-4 pt-4 pb-5 text-meta text-muted-foreground">
-      <summary className="cursor-default list-none rounded-xs hover:text-foreground focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
+    <details className="group px-(--gutter) pt-4 pb-5 text-meta">
+      {/* A text act is drawn in link blue, never in label grey (P-23). */}
+      <summary className={cn(LINK_ALONE, "w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
         How this is ordered
       </summary>
-      <p className="mt-2 text-pretty">
-        Groups: {groups.slice(0, -1).join(", ")} and {groups.at(-1)}. RFP work with no date of its own is due by the RFP&rsquo;s next milestone; library upkeep is a weekly batch in anytime and never outranks RFP work. Inside a group, the earliest due date comes first; acts due at the same time follow the priority order: {PRIORITIES.map((p) => PRIORITY_LABEL[p]).join(", ")}. There&rsquo;s no hidden score.
+      <p className="mt-2 text-pretty text-muted-foreground">
+        Groups: {groups.slice(0, -1).join(", ")} and {groups.at(-1)}. RFP work with no date of its own is due by the RFP&rsquo;s next milestone. Library work is grouped once a week under Anytime, and it always comes after RFP work. Inside a group, the earliest due date comes first. Acts due at the same time follow this order: {PRIORITIES.map((p) => PRIORITY_LABEL[p]).join(", ")}. There is no hidden score.
       </p>
     </details>
   );

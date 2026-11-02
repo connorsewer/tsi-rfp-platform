@@ -47,7 +47,7 @@ const judge = (score: (question: string, answer: string) => number): Pick<AiGate
 });
 
 describe("library coverage", () => {
-  it("levels a question by the best answer Jev found and whether anyone approved it", () => {
+  it("levels a question by the best answer the fact checker found and whether anyone approved it", () => {
     expect(coverageLevel([])).toBe("none");
     expect(coverageLevel([{ trust_status: "approved_trusted", score: 5 }])).toBe("approved");
     expect(coverageLevel([{ trust_status: "imported_unreviewed", score: 4 }, { trust_status: "approved_trusted", score: 2 }])).toBe("unreviewed_only");
@@ -74,9 +74,9 @@ describe("library coverage", () => {
     expect(gaps.map((g) => [g.label, g.why])).toEqual([["Q4", "not_in_library"]]);
   });
 
-  it("stops when Jev can't read, and records nothing", async () => {
+  it("stops when the fact checker can't read, and records nothing", async () => {
     const { db, rfp_id } = seed();
-    await expect(readCoverage(db, { judge: async () => Promise.reject(new Error("down")) }, rfp_id, "c")).rejects.toThrow(/couldn't read/);
+    await expect(readCoverage(db, { judge: async () => Promise.reject(new Error("down")) }, rfp_id, "c")).rejects.toThrow(/could not read/);
     expect(latestCoverage(db, rfp_id)).toBeNull();
   });
 });

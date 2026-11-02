@@ -200,7 +200,7 @@ export async function mintCard<S extends z.ZodType>(
   const confirm = confirmable(def as ActionDef);
   if (!cardable(def) && !confirm)
     throw new Error(`${def.name} is a ${def.class} act; only a show or do act, or a confirm act with its person fields, gets a card.`);
-  if (!def.preview) throw new Error(`${def.name} has no preview, so it can't be put on a card.`);
+  if (!def.preview) throw new Error(`${def.name} has no preview, so it cannot be put on a card.`);
   const preview = def.preview;
 
   const mint = async (): Promise<Minted | ActionRefusal> => {
@@ -637,6 +637,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   plan_save_kickoff_answers: (r) => r && `/rfps/${r}/plan`,
   // Every plan asks them, so they land on the list of RFPs, as the act refreshes.
   plan_set_kickoff_questions: () => "/rfps",
+  // D-304: the reminder rests on Today, where its row is.
+  expert_reminder_copy: () => "/today",
   library_place_change: () => "/content",
   fact_place_change: () => "/content/facts",
   fact_value_remove: () => "/content/facts",
@@ -645,6 +647,9 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   proposal_save_choices: (r) => r && `/rfps/${r}/drafting/proposal`,
   proposal_summary_redraft: (r) => r && `/rfps/${r}/drafting/proposal`,
   draft_all: (r) => r && `/rfps/${r}/drafting`,
+  // D-298: drafting a matrix's notes and editing one row's notes land on the matrix.
+  matrix_notes_draft: (r) => r && `/rfps/${r}/drafting/matrix`,
+  matrix_note_edit: (r) => r && `/rfps/${r}/drafting/matrix`,
   draft_all_stop: (r) => r && `/rfps/${r}/drafting`,
   answer_reuse_last_time: (r) => r && `/rfps/${r}/drafting`,
   answer_run_checks: (r) => r && `/rfps/${r}/drafting`,
@@ -652,7 +657,6 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   drafting_check_consistency: (r) => r && `/rfps/${r}/drafting`,
   drafting_notes_apply: (r) => r && `/rfps/${r}/drafting`,
   owner_assign_scope: (r) => r && `/rfps/${r}/drafting`,
-  owner_fill_from_areas: (r) => r && `/rfps/${r}/drafting`,
   go_no_go_make: (r) => r && `/rfps/${r}/decision`,
   rfp_read_again: (r) => r && `/rfps/${r}/requirements`,
   rfp_read_file: (r) => r && `/rfps/${r}/package`,
@@ -663,7 +667,10 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   rfp_upload_edited_copy: (r) => r && `/rfps/${r}/export`,
   intake_import_emails: () => "/intake",
   person_add_file: () => "/people",
+  sme_file_add: (r) => r && `/rfps/${r}/review`,
+  sme_statements_set: (r) => r && `/rfps/${r}/review`,
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
+  requirement_set_levels: (r) => r && `/rfps/${r}/requirements`,
   answer_send_back: (r) => r && `/rfps/${r}/drafting`,
   buyer_questions_suggest: (r) => r && `/rfps/${r}/qa`,
   rfp_create: () => "/rfps",
@@ -691,6 +698,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   // The CRM link is the RFP header's; its timeline records the new record.
   crm_create_record: (r) => r && `/rfps/${r}/timeline`,
   crm_sync: () => "/rfps",
+  // The next sync adds it; Settings › CRM shows it waiting to be added.
+  crm_record_release: () => "/settings/crm",
   // Slice C, Submit: Final QA's start and read on Final QA, the placements on the Checklist's matrix, the debrief on Debrief.
   final_qa_start: (r) => r && `/rfps/${r}/review/final-qa`,
   response_read_again: (r) => r && `/rfps/${r}/review/final-qa`,

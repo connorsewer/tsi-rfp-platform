@@ -62,7 +62,7 @@ const NONE_FOUND = "No act matches those words. Try other words for the change, 
 /** `act_find`, over the acts the person may take this turn (`actDefsFor`): the same list their act tools come from. */
 export function actFindTool(defs: readonly ActionDef[]) {
   return tool({
-    description: `Find an act you may take that isn't among your tools now, such as one on another page. Give a few words for the change the person asked for, such as "assign a task" or "record the buyer's answer". It returns up to ${FOUND_MAX} acts that match, and each is one of your tools from your next step.`,
+    description: `Find an act you may take that is not among your tools now, such as one on another page. Give a few words for the change the person asked for, such as "assign a task" or "record the buyer's answer". It returns up to ${FOUND_MAX} acts that match, and each is one of your tools from your next step.`,
     inputSchema: z.object({ query: z.string().min(2).max(200).describe("A few words for the change, not the person's whole message.") }),
     execute: async ({ query }): Promise<Found> => {
       const acts = findActs(defs, query).map((d) => ({ name: d.name, title: d.title, does: d.describe ?? "", way: actWay(d)! }));

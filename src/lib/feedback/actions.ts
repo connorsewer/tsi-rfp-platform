@@ -16,7 +16,7 @@ export const FEEDBACK_ACTIONS = {
   feedback_send: defineAction({
     name: "feedback_send",
     title: "Send feedback",
-    describe: "Sends the team the person's own note about Signet itself, something broken or something they'd like, with the page they were on.",
+    describe: "Sends the team the person's own note about Signet itself, something broken or something they would like, with the page they were on.",
     class: "do",
     who: "writer",
     undo: "none",

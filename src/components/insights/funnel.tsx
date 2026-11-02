@@ -2,7 +2,9 @@ import { usdCompact } from "@/lib/format/money";
 import Link from "next/link";
 import type { Funnel } from "@/lib/insights/leadership";
 import { cn } from "@/lib/utils";
-import { BarList, BarRow } from "./parts";
+import { foldPassReasons } from "@/lib/insights/panel";
+import { BarList, BarRow, opener, type Opener } from "./parts";
+import { passReasonLabel } from "@/lib/crm/pass-reasons";
 
 const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%` : "None yet");
 
@@ -11,7 +13,7 @@ const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%
  * everything received, and each step's share of the one before it. Won is read against the
  * bids decided, since a bid still waiting to hear is neither.
  */
-export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
+export function FunnelChart({ funnel: f, open }: { funnel: Funnel; open?: Opener }) {
   const top = Math.max(1, f.steps[0]?.count ?? 0);
   return (
     // A card-level container, so a half-width card drops the money before it crowds.
@@ -38,6 +40,8 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
               quiet={s.count === 0}
               max={top}
               segments={segments}
+              {...opener(open, `funnel:${s.key}`, s.count > 0)}
+              ariaLabel={s.count > 0 ? `${s.label}: ${s.count}${share ? `, ${share}` : ""}. List them` : undefined}
               value={
                 // On a narrow card the share drops to a second line instead of crowding the bar.
                 <span className="flex items-baseline justify-end gap-1 whitespace-nowrap">
@@ -63,31 +67,29 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
   );
 }
 
-/** Past this many reasons the rest fold into "Other". */
-const REASONS_SHOWN = 6;
-
 /** Passed bids by the reason given, largest first; the unexplained ones last. */
-export function PassReasons({ funnel: f }: { funnel: Funnel }) {
-  const unexplained = f.pass_reasons.filter((r) => r.reason === "No reason recorded");
-  const given = f.pass_reasons.filter((r) => r.reason !== "No reason recorded");
-  const shown = given.slice(0, REASONS_SHOWN);
-  const rest = given.slice(REASONS_SHOWN);
-  const rows = [...shown, ...(rest.length ? [{ reason: `Other reasons (${rest.length})`, count: rest.reduce((n, r) => n + r.count, 0), title: rest.map((r) => `${r.reason}: ${r.count}`).join("\n") }] : []), ...unexplained];
+export function PassReasons({ funnel: f, open }: { funnel: Funnel; open?: Opener }) {
+  const { shown, rest, unexplained } = foldPassReasons(f);
+  const rows = [
+    ...shown.map((r) => ({ ...r, key: `pass:${r.reason}` })),
+    ...(rest.length ? [{ reason: `Other reasons (${rest.length})`, count: rest.reduce((n, r) => n + r.count, 0), title: rest.map((r) => `${passReasonLabel(r.reason)}: ${r.count}`).join("\n"), key: "pass:other" }] : []),
+    ...unexplained.map((r) => ({ ...r, key: `pass:${r.reason}` })),
+  ];
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
     <div className="flex flex-col gap-3">
-      <BarList label="Passed bids by reason">
+      <BarList label="Passed bids by reason" labelWidth="13rem">
         {rows.map((r) => {
           const quiet = r.reason === "No reason recorded";
           return (
             <BarRow
               key={r.reason}
-              label={r.reason}
-              title={"title" in r ? r.title : r.reason}
-              labelWidth="13rem"
+              label={passReasonLabel(r.reason)}
+              title={"title" in r ? r.title : passReasonLabel(r.reason)}
               quiet={quiet}
               max={max}
               segments={[{ value: r.count, className: quiet ? "bg-data-3" : undefined }]}
+              {...opener(open, r.key, r.count > 0)}
               value={<span className="font-semibold text-foreground">{r.count}</span>}
             />
           );

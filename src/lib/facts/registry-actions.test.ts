@@ -58,7 +58,7 @@ describe("who keeps a fact", () => {
   it("refuses what the page refuses, and a change that changes nothing", async () => {
     const { db } = setup();
     const refused = async (input: Record<string, unknown>) => ((await preview("fact_set_owner", db, { fact_id: "headcount", ...input })) as { message: string }).message;
-    expect(await refused({ owner_id: "p-nobody" })).toBe("Pick an owner from the directory.");
+    expect(await refused({ owner_id: "p-nobody" })).toBe("Choose an owner from the directory.");
     expect(await refused({ owner_id: "p-walt", backup_id: "p-walt" })).toBe("The backup has to be someone other than the owner.");
     expect(await refused({ review_every_days: 3 })).toBe("Check it every 7 to 730 days.");
     expect(await refused({})).toBe("That is who keeps Employees now.");
@@ -92,7 +92,7 @@ describe("the attestations' previews", () => {
     });
     expect(await preview("fact_dismiss_proposal", db, { key: p.key })).toMatchObject({ says: "Dismiss Sites, so it is never proposed as a fact again" });
     expect(await runAction(act("fact_dismiss_proposal"), SA, { key: p.key }, { db })).toMatchObject({ ok: true });
-    expect(await preview("fact_dismiss_proposal", db, { key: p.key })).toMatchObject({ message: "That figure isn't proposed as a fact any more." });
-    expect(await preview("fact_adopt_proposal", db, { key: p.key, label: "Sites", value_text: "11", where: "x", owner_id: null })).toMatchObject({ message: "That figure isn't proposed as a fact any more." });
+    expect(await preview("fact_dismiss_proposal", db, { key: p.key })).toMatchObject({ message: "That figure is not proposed as a fact any more." });
+    expect(await preview("fact_adopt_proposal", db, { key: p.key, label: "Sites", value_text: "11", where: "x", owner_id: null })).toMatchObject({ message: "That figure is not proposed as a fact any more." });
   });
 });

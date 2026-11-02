@@ -7,7 +7,7 @@ import { cellText } from "@/lib/ingest/text/xlsx";
 import { validZone } from "@/lib/time/zone";
 import { readRfxType } from "./rfx-type";
 import { isClosed, isLive, WENT_OUT_STATES } from "./lifecycle";
-import { deletedCrmRecordIds, futureHeldCrmRecordIds } from "./delete";
+import { deletedCrmRecordIds, releasedCrmRecordIds } from "./delete";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { txDb } from "@/lib/domain/tx";
 import { sameBidScore, matchDecisions, suggestedPairs } from "@/lib/crm/match";
@@ -69,6 +69,8 @@ export interface ZohoRecord {
   submission_date: string | null;
   tcv_usd: number | null;
   record_owner: string | null;
+  /** D-301: the salesperson on the bid, the first the CRM's Deal Owner names. */
+  deal_owner: string | null;
   proposal_lead: string | null;
   analyst: string | null;
   created_at: string | null;
@@ -107,8 +109,12 @@ export interface CrmImportPlanRow {
   duplicate_rfp_id?: string | null;
   /** D-266: skipped because the CRM marks it as a future RFP. */
   future?: boolean;
+  /** D-301: the CRM names a different deal owner than the RFP has, and the import sets it. */
+  deal_owner_change?: { from: string | null; to: string } | null;
   /** D-296: a deleted record the CRM marks as future, seen so for the first time since its delete; the import notes it. */
   hold_future?: boolean;
+  /** D-346: skipped only because its RFP was deleted here; a person may let it in again. */
+  deleted_here?: boolean;
   /** D-148: an RFP started in the app that looks like this record's bid; a person says whether it is. */
   maybe_same?: { rfp_id: string; rfp_name: string; copy_rfp_id: string | null; ask: boolean } | null;
   record: ZohoRecord | null;
@@ -162,6 +168,12 @@ const COL = {
   modified: "Modified Time",
 } as const;
 
+/**
+ * D-301: the CRM's Deal Owner field, read beside the columns above. Not one of them, since an older
+ * export without it still imports; the record owner is whoever made the CRM record, not the deal owner.
+ */
+export const DEAL_OWNER_COL = "Deal Owner";
+
 const REQUIRED = [COL.record_id, COL.rfp_name] as const;
 
 /**
@@ -202,7 +214,7 @@ export async function readZohoExport(data: ArrayBuffer | Buffer): Promise<{ rows
     }
     return { rows, headers: headers.filter(Boolean) };
   }
-  throw new Error("This isn't an export of the CRM's RFP module: no sheet has the Record Id and RFP Name columns.");
+  throw new Error("This is not an export of the CRM's RFP module: no sheet has the Record Id and RFP Name columns.");
 }
 
 const ENTITY_OF: Record<string, Entity> = { tsi: "TSI", "tsi canada": "TSI_CANADA", debtnext: "DEBTNEXT", uas: "UAS", vetvantage: "VETVANTAGE" };
@@ -270,6 +282,7 @@ export function toRecord(row: ZohoRow): ZohoRecord | null {
     submission_date: zohoInstant(c(COL.submission_date)),
     tcv_usd: money(c(COL.tcv)),
     record_owner: c(COL.record_owner) ?? null,
+    deal_owner: c(DEAL_OWNER_COL)?.split(",")[0]?.trim() || null,
     proposal_lead: c(COL.proposal_lead) ?? null,
     analyst: c(COL.analyst) ?? null,
     created_at: zohoInstant(c(COL.created)),
@@ -374,7 +387,7 @@ export function crmFields(r: ZohoRecord, match: (name: string | null | undefined
     line_of_business: r.line_of_business,
     entity: r.entity,
     rfx_type: r.rfx_type,
-    opportunity_owner_id: r.record_owner && !NOT_A_PERSON.test(r.record_owner) ? match(r.record_owner) : null,
+    opportunity_owner_id: dealOwnerName(r) ? match(dealOwnerName(r)) : null,
     rfp_lead_id: match(r.proposal_lead),
     proposal_writer_ids: analyst ? [analyst] : [],
     release_datetime: r.release_datetime,
@@ -388,6 +401,23 @@ export function crmFields(r: ZohoRecord, match: (name: string | null | undefined
     value_source: r.tcv_usd === null ? null : "CRM TCV",
     complexity_candidate: r.complexity,
   };
+}
+
+/** D-301: the deal owner the CRM names, when it names a person rather than a system user. */
+export function dealOwnerName(r: Pick<ZohoRecord, "deal_owner">): string | null {
+  return r.deal_owner && !NOT_A_PERSON.test(r.deal_owner) ? r.deal_owner : null;
+}
+
+/**
+ * D-301: RFPs whose deal owner a person set in the app. Their choice stands until the CRM's Deal
+ * Owner changes; then the CRM's wins, since the CRM owns the deal owner.
+ */
+function ownerSetByPerson(db: Db): Set<string> {
+  return new Set(
+    db
+      .all<{ rfp_id: string }>(sql`select distinct rfp_id from workflow_events where event_type = 'rfp.owner_assigned' and actor_type = 'user' and json_extract(metadata, '$.source') is not 'crm' and coalesce(json_extract(metadata, '$.previous_owner_id'), '') <> coalesce(json_extract(metadata, '$.opportunity_owner_id'), '')`)
+      .map((r) => r.rfp_id),
+  );
 }
 
 /** The CRM's values for fields the RFP left blank: what an RFP worked in the app takes from it. */
@@ -475,9 +505,12 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
   const worked = workedRfpIds(db);
   // D-145: a record whose RFP a person deleted here stays out; the CRM keeps it, the app doesn't.
   const deleted = deletedCrmRecordIds(db);
-  const held = futureHeldCrmRecordIds(db);
+  const held = releasedCrmRecordIds(db);
   const imported = new Map(db.select().from(zoho_rfp_records).all().map((z) => [z.zoho_record_id, z] as const));
-  const match = personMatcher(db.select({ person_id: people.person_id, name: people.name }).from(people).all());
+  const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).all();
+  const match = personMatcher(roster);
+  const nameOf = new Map(roster.map((p) => [p.person_id, p.name] as const));
+  const ownerSet = ownerSetByPerson(db);
   // D-148: RFPs started in the app and not yet tied to a CRM record, and what people said about pairs.
   const startedHere = new Map(rfps.filter((r) => !r.zoho_rfp_record_id && isLive(r.lifecycle_state)).map((r) => [r.rfp_id, r] as const));
   const decisions = matchDecisions(db);
@@ -502,16 +535,17 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     seen.add(record.record_id);
     // D-296: a record deleted here while the CRM called it future comes in once the CRM says it's live.
     if (deleted.has(record.record_id)) {
-      if (isFutureRfp(row)) return { ...skip("Its RFP was deleted in the app. It's marked as a future RFP in the CRM, so it comes in once the CRM says it's live"), future: true, hold_future: !held.has(record.record_id) };
-      if (!held.has(record.record_id)) return skip("Its RFP was deleted in the app");
+      if (isFutureRfp(row)) return { ...skip("Its RFP was deleted in the app. It is marked as a future RFP in the CRM, so it comes in once the CRM says it is live"), future: true, hold_future: !held.has(record.record_id) };
+      // D-346: a person may let it in again from Settings › CRM.
+      if (!held.has(record.record_id)) return { ...skip("Its RFP was deleted in the app"), deleted_here: true };
     }
     // D-266: a future RFP never adds one, nor links to one started here. One already in the app
     // (synced before the field was set) carries on as before: nothing closes or hides it.
-    if (isFutureRfp(row) && !byZoho.has(record.record_id)) return { ...skip("Marked as a future RFP in the CRM. It comes in once the CRM says it's live"), future: true };
+    if (isFutureRfp(row) && !byZoho.has(record.record_id)) return { ...skip("Marked as a future RFP in the CRM. It comes in once the CRM says it is live"), future: true };
     const placement = placeZohoRecord(record);
-    if (!placement) return skip(`The CRM status "${record.status}" isn't one this import knows`);
+    if (!placement) return skip(`The CRM status "${record.status}" is not one this import knows`);
 
-    for (const name of [record.proposal_lead, record.analyst, record.record_owner]) {
+    for (const name of [record.proposal_lead, record.analyst, dealOwnerName(record)]) {
       if (name && !NOT_A_PERSON.test(name) && !match(name)) newPeople.add(name);
     }
 
@@ -551,7 +585,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
       return {
         ...base,
         action: "skip",
-        note: `Looks like "${maybe_same.rfp_name}", started in the app. Waits for a person to say whether it's the same RFP`,
+        note: `Looks like "${maybe_same.rfp_name}", started in the app. Waits for a person to say whether it is the same RFP`,
         placement,
         rfp_id: null,
         app_owned: false,
@@ -565,7 +599,17 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     const moves_forward = app_owned && crmMovesForward(existing.lifecycle_state, placement);
     const prev = imported.get(record.record_id);
     const same = prev && prev.rfp_id === existing.rfp_id && sameRow(prev.row as Record<string, string>, record.row);
-    if (same && !moves_forward && !duplicate_rfp_id) return { ...base, action: "unchanged", note: null, placement, rfp_id: existing.rfp_id, app_owned, maybe_same, record };
+    // D-301: the CRM owns the deal owner, on RFPs worked here too. A person's choice here stands
+    // until the CRM's Deal Owner changes. A row stored before the sync read the Deal Owner has no
+    // cell to compare, so it counts as unchanged and the person's choice holds.
+    const crmOwner = dealOwnerName(record);
+    const prevRow = prev?.row as Record<string, string> | undefined;
+    const crmOwnerMoved = !prevRow || (DEAL_OWNER_COL in prevRow && prevRow[DEAL_OWNER_COL] !== record.row[DEAL_OWNER_COL]);
+    const deal_owner_change =
+      crmOwner && (match(crmOwner) === null || match(crmOwner) !== existing.opportunity_owner_id) && (!ownerSet.has(existing.rfp_id) || crmOwnerMoved)
+        ? { from: existing.opportunity_owner_id ? (nameOf.get(existing.opportunity_owner_id) ?? existing.opportunity_owner_id) : null, to: crmOwner }
+        : null;
+    if (same && !moves_forward && !duplicate_rfp_id && !deal_owner_change) return { ...base, action: "unchanged", note: null, placement, rfp_id: existing.rfp_id, app_owned, maybe_same, record };
     const note = [
       duplicate_rfp_id ? `Links to "${existing.rfp_name}", worked in the app; the copy an earlier import added closes as a duplicate` : null,
       moves_forward
@@ -577,10 +621,11 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
           : byZoho.has(record.record_id)
             ? null
             : `Matches "${existing.rfp_name}" already in the app`,
+      deal_owner_change ? `Deal owner ${deal_owner_change.from ? `${deal_owner_change.from} → ` : ""}${deal_owner_change.to}, as the CRM says` : null,
     ]
       .filter(Boolean)
       .join(". ") || null;
-    return { ...base, action: "update", note, placement, rfp_id: existing.rfp_id, app_owned, moves_forward, duplicate_rfp_id, maybe_same, record };
+    return { ...base, action: "update", note, placement, rfp_id: existing.rfp_id, app_owned, moves_forward, duplicate_rfp_id, deal_owner_change, maybe_same, record };
   });
 
   const counts: Record<CrmImportAction, number> = { new: 0, update: 0, unchanged: 0, skip: 0 };
@@ -644,7 +689,7 @@ export function applyZohoImport(
           event_type: "crm.future_held",
           actor_type: opts.actor_type ?? "user",
           actor_id,
-          reason: `"${row.name}" was deleted here and the CRM marks it as a future RFP: it comes in once the CRM says it's live`,
+          reason: `"${row.name}" was deleted here and the CRM marks it as a future RFP: it comes in once the CRM says it is live`,
           related_object_type: "crm_record",
           related_object_id: row.record_id,
           metadata: { zoho_record_id: row.record_id, crm_name: row.name, crm_issuer: row.issuer },
@@ -694,7 +739,23 @@ export function applyZohoImport(
         const current = tx.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
         if (!current) continue;
         // App-owned: fill what the app left blank, and nothing else.
-        const patch: Record<string, unknown> = { ...(row.app_owned ? blanksFrom(current, zohoFields) : zohoFields), zoho_rfp_record_id: r.record_id, updated_at: at };
+        // D-301: the deal owner moves only on a change the plan named; a CRM with none leaves it be.
+        const { opportunity_owner_id: crmOwnerId, ...otherFields } = zohoFields;
+        const patch: Record<string, unknown> = { ...(row.app_owned ? blanksFrom(current, otherFields) : otherFields), zoho_rfp_record_id: r.record_id, updated_at: at };
+        if (row.deal_owner_change && crmOwnerId && crmOwnerId !== current.opportunity_owner_id) {
+          patch.opportunity_owner_id = crmOwnerId;
+          recordEvent(tx, {
+            correlation_id: rfp_id,
+            rfp_id,
+            event_type: "rfp.owner_assigned",
+            actor_type: opts.actor_type ?? "user",
+            actor_id,
+            reason: `The CRM names ${r.deal_owner} as the deal owner`,
+            related_object_type: "rfp_opportunity",
+            related_object_id: rfp_id,
+            metadata: { source: "crm", zoho_record_id: r.record_id, previous_owner_id: current.opportunity_owner_id, opportunity_owner_id: crmOwnerId, previous_lead_id: current.rfp_lead_id, rfp_lead_id: current.rfp_lead_id },
+          });
+        }
         // D-148: a record newly tied to an RFP worked here. Dates the two disagree on wait for a person.
         if (row.app_owned && current.zoho_rfp_record_id !== r.record_id) recordCrmLink(txDb(tx), current, r.record_id, r.row, actor_id, opts.actor_type ?? "user");
         if (!row.app_owned) Object.assign(patch, state);
@@ -776,7 +837,7 @@ function closeDuplicate(db: Db, dup_id: string, kept_id: string, actor_id: strin
     actor_id,
     previous_state: dup.lifecycle_state,
     new_state: "cancelled_closed",
-    reason: "It's a duplicate: the CRM record belongs to the RFP worked in the app",
+    reason: "It is a duplicate: the CRM record belongs to the RFP worked in the app",
     metadata: { via: "zoho_import", close_reason: "duplicate", duplicate_of: kept_id },
   });
 }

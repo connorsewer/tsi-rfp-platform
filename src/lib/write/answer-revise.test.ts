@@ -95,9 +95,9 @@ describe("proposing new words for an answer", () => {
     const before = drafter.calls.length;
     const set = (status: "approved" | "final" | "drafted") => db.update(response_items).set({ status }).where(eq(response_items.requirement_id, requirement_id)).run();
     set("approved");
-    expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "It's approved, so it stays as it is." } });
+    expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "It is approved, so it stays as it is." } });
     set("final");
-    expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "It's final, so it stays as it is." } });
+    expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "It is final, so it stays as it is." } });
     set("drafted");
     propose(db, { rfp_id, source: "notes", actor_id: "nikki.parker", proposals: [{ target_type: "response_item", target_id: requirement_id, base_version: 1, base_text: V1, current_version: 1, proposed_text: "Waiting words." }] });
     expect(await revise("Shorter.")).toEqual({ left: { label: "3.2", why: "A proposed change to it is already waiting. Decide that one first." } });
@@ -122,12 +122,12 @@ describe("proposing new words for an answer", () => {
 
   it("refuses over the person's allowance, and says plainly when the drafter fails, in app words", async () => {
     const ceiling = await seed(["x"], { fail: new SpendCeilingError("openai", 20.5, 20, "person") });
-    const stopped = "The drafter didn't run: your AI allowance for this week is used up. It starts again on Monday.";
+    const stopped = "The drafter did not run: your AI allowance for this week is used up. It starts again on Monday.";
     expect(await ceiling.revise("Shorter.")).toEqual({ ok: false, code: "over_allowance", error: stopped, message: stopped });
     const pool = await seed(["x"], { fail: new SpendCeilingError("openai", 300.5, 300, "pool") });
-    expect(await pool.revise("Shorter.")).toMatchObject({ code: "over_allowance", message: "The drafter didn't run: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy." });
+    expect(await pool.revise("Shorter.")).toMatchObject({ code: "over_allowance", message: "The drafter did not run: the team's AI allowance for this week is used up. Settings › System shows the week's spend; the allowance is set by policy." });
     const broken = await seed(["x"], { fail: new Error("OpenAI said: 503 upstream {secret}") });
-    expect(await broken.revise("Shorter.")).toEqual({ left: { label: "3.2", why: "The drafter didn't answer. Try again in a minute." } });
+    expect(await broken.revise("Shorter.")).toEqual({ left: { label: "3.2", why: "The drafter did not answer. Try again in a minute." } });
   });
 });
 

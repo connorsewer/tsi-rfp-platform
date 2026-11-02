@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from "react";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { HIT_Y } from "@/components/ui/hit-area";
 import { cn } from "@/lib/utils";
 import { AgentMark } from "./agent-mark";
 
@@ -50,7 +51,8 @@ export function AskButton() {
       data-working={working || undefined}
       data-waiting={(!working && waiting) || undefined}
       className={cn(
-        "relative inline-flex h-7 shrink-0 items-center gap-2 rounded-sm border px-2 text-table outline-none transition-colors duration-(--dur-1) focus-visible:focus-ring motion-safe:active:scale-[0.97]",
+        HIT_Y,
+        "inline-flex h-7 shrink-0 items-center justify-center pointer-coarse:min-w-11 gap-2 rounded-sm border px-2 text-table outline-none transition-colors duration-(--dur-1) focus-visible:focus-ring motion-safe:active:scale-[0.97]",
         launch.open ? "border-transparent bg-surface-selected text-[var(--link)]" : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
       )}
     >

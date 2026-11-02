@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { questionName } from "@/lib/rfp/source-label";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
 import { closedRefusal } from "@/lib/actions/refusals";
@@ -143,7 +144,7 @@ function whatOf(change: Pick<ProposedChange, "target_type">): string {
 }
 
 /** A decision that names a version of the answer or entry nobody saved: it can't have been read. */
-export const SEEN_UNKNOWN = (what: "answer" | "entry") => `That version of the ${what} was never saved, so it can't be the one you read. Open it again before accepting.`;
+export const SEEN_UNKNOWN = (what: "answer" | "entry") => `That version of the ${what} was never saved, so it cannot be the one you read. Open it again before accepting.`;
 
 /** A refusal inside the decide transaction: thrown so everything it wrote rolls back, then returned. */
 class Refusal extends Error {
@@ -216,7 +217,7 @@ export function pageDecision(input: unknown): DecisionInput | null {
 }
 
 const blockedClaimMessage = (claims: readonly string[]) =>
-  `This change adds ${claims.length === 1 ? "a claim" : `${claims.length} claims`} TSI can't make: ${claims.map((c) => `“${c}”`).join(", ")}. Edit ${claims.length === 1 ? "it" : "them"} out before accepting, or reject the change.`;
+  `This change adds ${claims.length === 1 ? "a claim" : `${claims.length} claims`} TSI cannot make: ${claims.map((c) => `“${c}”`).join(", ")}. Edit ${claims.length === 1 ? "it" : "them"} out before accepting, or reject the change.`;
 
 /** A refusal's `code` says why for a caller that reads it (Ask's press); the message says it for a person. */
 export type DecideResult =
@@ -298,7 +299,7 @@ export function decideProposed(
         if (change.target_type === "proposal_field") {
           // D-277: a line of the branded proposal, saved on Draft › Proposal as this person's words.
           const line = fieldOfTarget(change.target_id);
-          if (!line || line.rfp_id !== change.rfp_id) throw new Refusal("That line isn't on this RFP's proposal.", "stale_card");
+          if (!line || line.rfp_id !== change.rfp_id) throw new Refusal("That line is not on this RFP's proposal.", "stale_card");
           const r = acceptLineWords(t, { rfp_id: line.rfp_id, field: line.field, words, actor_id: input.actor_id, seen: input.seen_version });
           if (!r.ok) throw new Refusal(r.message, r.code);
           already = r.already;
@@ -373,7 +374,7 @@ export function decideProposed(
           ? `The ${what} already reads this way, so nothing was saved.`
           : line
             ? `Saved on Draft › Proposal${edited ? " with your edits" : ""}.`
-            : `Saved as version ${version}${edited ? " with your edits" : ""}.`,
+            : `Saved ${change.target_type === "response_item" ? `${questionName(db, change.target_id) ?? "the answer"} ` : ""}as version ${version}${edited ? " with your edits" : ""}.`,
     version,
     target: { target_type, target_id: change.target_id },
   };

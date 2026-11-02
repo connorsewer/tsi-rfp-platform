@@ -112,13 +112,13 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             <div className="grid gap-0.5 text-meta text-pretty text-muted-foreground">
               {[...fromUnread].map(([id, n]) => (
                 <p key={id}>
-                  {n === 1 ? "1 requirement" : `${n} requirements`} on <TextLink href={`/rfps/${rfp_id}/requirements`}>Requirements</TextLink> came from {nameOf.get(id)}, which is no longer read for requirements.{" "}
+                  {n === 1 ? "1 requirement" : `${n} requirements`} on <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Requirements</TextLink> came from {nameOf.get(id)}, which is no longer read for requirements.{" "}
                   {canEdit ? "Read the RFP again to take out the ones nobody has worked on." : "A writer can read the RFP again to take them out."}
                 </p>
               ))}
               {markedSinceRead.map((id) => (
                 <p key={id}>
-                  {nameOf.get(id)} is marked Read but hasn&rsquo;t been read yet. {canEdit ? "Read the RFP again to read it in." : "A writer can read the RFP again to read it in."}
+                  {nameOf.get(id)} is marked Read but has not been read yet. {canEdit ? "Read the RFP again to read it in." : "A writer can read the RFP again to read it in."}
                 </p>
               ))}
             </div>
@@ -133,14 +133,14 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                       {changes.since_inventory.length === 1 ? "One file arrived" : `${changes.since_inventory.length} files arrived`}{" "}
                       {changes.inventory_ran ? "after the last inventory" : "after the RFP was created"}
                     </b>{" "}
-                    and {changes.since_inventory.length === 1 ? "isn't" : "aren't"} typed yet: {fileList(changes.since_inventory)}. Read the files.
+                    and {changes.since_inventory.length === 1 ? "is not" : "are not"} typed yet: {fileList(changes.since_inventory)}. Read the files.
                   </p>
                 )}
                 {changes.since_attestation.length > 0 && attestedBy && (
                   <p className={changes.since_inventory.length > 0 ? "text-muted-foreground" : undefined}>
                     {actorName(attestedBy.by, roster)} attested the package on {formatDateTime(attestedBy.at)}, before{" "}
                     {changes.since_attestation.length === 1 ? "one file" : `${changes.since_attestation.length} files`} arrived
-                    {changes.since_inventory.length > 0 ? "" : `: ${fileList(changes.since_attestation)}`}. Confirm the Triage checks again once you&rsquo;ve checked{" "}
+                    {changes.since_inventory.length > 0 ? "" : `: ${fileList(changes.since_attestation)}`}. Confirm the Triage checks again once you have checked{" "}
                     {changes.since_attestation.length === 1 ? "it" : "them"}.
                   </p>
                 )}
@@ -333,8 +333,8 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                       : gap
                         ? `Adds "${gap}" to the known gaps. The earlier record is kept.`
                         : filesSinceAttest > 0
-                          ? "Files arrived after the last attestation. Starts from the last record; the earlier ones are kept."
-                          : "Starts from the last record. A new attestation is a new row; the earlier ones are kept."
+                          ? "Files arrived after the checks were last confirmed. This starts from the last record, and earlier records are kept."
+                          : "This starts from the last record. Each confirmation is saved as a new record, and earlier records are kept."
                   }
                 />
               </div>

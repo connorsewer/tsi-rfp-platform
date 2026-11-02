@@ -7,7 +7,7 @@ import { expert_desks, people, requirements, response_items, review_requests, sm
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { labelFixer } from "@/lib/rfp/source-label";
 import type { PacketEntry } from "@/lib/library/recheck-packets";
-import { createReviewRequest, DESK_TARGETS, entryRef, hashToken, resolveReviewLink, reviewPath, type ReviewRequestRow } from "./review-links";
+import { createReviewRequest, DESK_TARGETS, entryRef, hashToken, previewLinkState, resolveReviewLink, reviewPath, type ReviewRequestRow } from "./review-links";
 import { setQuestionExpert, type ExpertUpdate } from "./sme";
 import { hasOpenPage, routeToPage, type PageRow } from "./expert-page";
 
@@ -135,7 +135,7 @@ export function makeExpertRequest(
         // The item's own token is never handed out: the person's link opens it.
         request = made.request;
       }
-      if (!request.rfp_id) throw new Error("This item isn't on an RFP.");
+      if (!request.rfp_id) throw new Error("This item is not on an RFP.");
       const existing = openDeskFor(db, request.rfp_id, input.reviewer_person_id);
       let desk: DeskRow;
       if (!existing) {
@@ -180,6 +180,14 @@ export function moveQuestionToExpert(db: Db, input: { sme_question_id: string; s
   return { ...moved, onto_link: made.ok };
 }
 
+/**
+ * D-341. The person's page read inside Signet, with no link: each item shows its own state, and the
+ * page's paths start at `base` instead of a link.
+ */
+export interface Preview {
+  base: string;
+}
+
 /** One item on an expert's link, as its list shows it. */
 export interface DeskEntry extends PacketEntry {
   path: string;
@@ -188,7 +196,7 @@ export interface DeskEntry extends PacketEntry {
 }
 
 /** What the person's link lists: every open and answered item routed to them on the RFP, open ones first by due date. */
-export function deskEntries(db: Db, desk: DeskScope, token: string, now: Date = new Date()): DeskEntry[] {
+export function deskEntries(db: Db, desk: DeskScope, token: string, now: Date = new Date(), preview?: Preview): DeskEntry[] {
   const rows = db
     .select()
     .from(review_requests)
@@ -214,13 +222,13 @@ export function deskEntries(db: Db, desk: DeskScope, token: string, now: Date = 
   const answers = new Map(db.select({ id: response_items.response_item_id, requirement_id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, desk.rfp_id)).all().map((a) => [a.id, a.requirement_id] as const));
   const questions = new Map(db.select().from(sme_questions).where(eq(sme_questions.rfp_id, desk.rfp_id)).all().map((q) => [q.sme_question_id, q] as const));
   const entries = rows.flatMap((r): Omit<DeskEntry, "index">[] => {
-    const ref = entryRef(token, r.review_id);
-    const link = resolveReviewLink(db, ref, now);
+    const ref = preview ? r.review_id : entryRef(token, r.review_id);
+    const link = preview ? previewLinkState(db, r, now) : resolveReviewLink(db, ref, now);
     if (link.state === "unknown") return [];
     const q = r.target_type === "sme_question" ? questions.get(r.target_id) : undefined;
     const label = labels.get(answers.get(r.target_id) ?? "") ?? null;
     const title = q ? expertQuestionText(q.subject) : label ? `Check the answer to ${label}` : "Check an answer";
-    return [{ token: ref, title, link, kind: r.target_type === "sme_question" ? "question" : "answer", due_at: r.due_at, path: `${reviewPath(token)}?entry=${r.review_id}` }];
+    return [{ token: ref, title, link, kind: r.target_type === "sme_question" ? "question" : "answer", due_at: r.due_at, path: `${preview?.base ?? reviewPath(token)}?entry=${r.review_id}` }];
   });
   const rank = (e: Omit<DeskEntry, "index">) => (e.link.state === "completed" ? 2 : e.link.state === "expired" || (e.link.state !== "unknown" && e.link.superseded) ? 1 : 0);
   entries.sort((a, b) => rank(a) - rank(b) || (a.due_at ?? "9").localeCompare(b.due_at ?? "9"));
@@ -234,7 +242,7 @@ export function deskHeader(db: Db, desk: Pick<DeskRow, "person_id">) {
 
 /** What the person who passed a question on reads after. Shared by the page's button and Ask's card. */
 export function expertMovedMessage(moved: MovedQuestion): string {
-  if (!moved.changed) return "They're already the one asked.";
-  if (moved.onto_link) return `Passed on, and it's on their expert link now.${moved.links_stopped ? " The earlier link for it stopped working." : ""}`;
+  if (!moved.changed) return "They are already the one asked.";
+  if (moved.onto_link) return `Passed on, and it is on their expert link now.${moved.links_stopped ? " The earlier link for it stopped working." : ""}`;
   return moved.links_stopped ? "Passed on. The earlier link stopped working, so make a new one for them." : "Passed on.";
 }

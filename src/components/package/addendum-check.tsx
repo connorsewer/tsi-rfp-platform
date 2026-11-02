@@ -22,7 +22,7 @@ const clock = (hms: string) => new Date(`2000-01-01T${hms}Z`).toLocaleTimeString
  * The questions it names and any date it moves are listed with a tick box; the person unticks
  * what doesn't hold and marks the file checked. Answers already drafted default to going back.
  * D-130: what it asks that the RFP lacks is offered to add (questions ticked), and a confirmed
- * instruction it names is offered to reopen in the compliance matrix.
+ * instruction it names is offered to reopen in the mandatory-requirements list.
  */
 export function AddendumCheck({
   impacts,
@@ -95,7 +95,7 @@ export function AddendumCheck({
                           </span>
                         </span>
                         <span className="text-meta text-muted-foreground">
-                          {m.by === "jev" && <span className="text-foreground">Doesn&rsquo;t name the question; Jev reads it as changing it. </span>}
+                          {m.by === "jev" && <span className="text-foreground">Does not name the question; the fact checker reads it as changing it. </span>}
                           {m.excerpt}
                         </span>
                       </span>
@@ -107,7 +107,7 @@ export function AddendumCheck({
           )}
           {a.added.length > 0 && (
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1 text-muted-foreground">{a.added.length === 1 ? "It asks one thing the RFP doesn\u2019t have yet" : `It asks ${a.added.length} things the RFP doesn\u2019t have yet`}</legend>
+              <legend className="mb-1 text-muted-foreground">{a.added.length === 1 ? "It asks one thing the RFP does not have yet" : `It asks ${a.added.length} things the RFP does not have yet`}</legend>
               <ul className="flex flex-col gap-1.5">
                 {a.added.map((q) => (
                   <li key={q.key}>
@@ -137,7 +137,7 @@ export function AddendumCheck({
                     <input type="checkbox" name="reopen" value={r.requirement_id} defaultChecked className={`${CHECKBOX} mt-px`} />
                     <span className="grid gap-0.5 text-pretty">
                       <span>
-                        <span className="font-mono">{r.label}</span> <span className="text-muted-foreground">Reopen in the compliance matrix. It was met by &ldquo;{r.how}&rdquo;.</span>
+                        <span className="font-mono">{r.label}</span> <span className="text-muted-foreground">Reopen it on the list of mandatory requirements. It was met by &ldquo;{r.how}&rdquo;.</span>
                       </span>
                       <span className="text-meta text-muted-foreground">{r.excerpt}</span>
                     </span>

@@ -91,6 +91,52 @@ describe("a sheet with a mark beside the answer (UCLA Tab 2 shape)", () => {
   });
 });
 
+describe("a sheet with Yes/Partial/No marks and a comments column (NJNG Appendix 1 shape)", () => {
+  const njPath = path.join(__dirname, "..", "__fixtures__", "njng-appendix.xlsx");
+  beforeAll(async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    const business = wb.addWorksheet("Business Requirements");
+    business.addRow(["NJNG AR Collection Services - Business Requirements"]);
+    business.addRow(["Item", "Area", "Requirement", "YES (PARTIAL)", "YES (FULLY)", "NO", "COMMENTS / EVIDENCE"]);
+    business.addRow(["General"]);
+    business.mergeCells("A3:C3");
+    business.addRow(["1", "SSO", "The application should have SSO capability."]);
+    business.addRow(["2", "Security Roles", "The application should provide role-based access control"]);
+    business.addRow(["Account Placement and Management (APM)"]);
+    business.mergeCells("A6:C6");
+    business.addRow(["1", "APM", "The system should have the capability to maintain configurable account statuses throughout the collection lifecycle-"]);
+    business.addRow(["", "", "New Placement"]);
+    business.addRow(["", "", "Active Collection"]);
+    business.addRow(["2", "APM", "The system should have the ability to track all status changes."]);
+    const tech = wb.addWorksheet("Technical Requirements");
+    tech.addRow(["NJNG AR Collection Services - Technical Requirements"]);
+    tech.addRow(["Item", "Area", "Requirement", "Detailed Requirement", "YES (PARTIAL)", "YES (FULLY)", "NO", "ADDITIONAL COST", "COMMENTS / EVIDENCE"]);
+    tech.addRow(["1", "Architecture", "Solution architecture", "Describe the logical and physical architecture, major components, tenancy model and databases."]);
+    tech.addRow(["2", "Architecture", "Deployment model", "Identify supported SaaS, hosted, private-cloud, and on-premises options."]);
+    await wb.xlsx.writeFile(njPath);
+  });
+  afterAll(() => fs.rmSync(njPath, { force: true }));
+
+  it("answers in COMMENTS / EVIDENCE, never in a YES or NO column", async () => {
+    const [business, tech] = await questionnaireLayoutForFile(njPath);
+    expect(business.answer_column_letter).toBe("G");
+    expect(tech.answer_column_letter).toBe("I");
+  });
+
+  it("reads Detailed Requirement as the question's words, not the two-word label", async () => {
+    const [, tech] = await questionnaireLayoutForFile(njPath);
+    expect(tech.question_column_letter).toBe("D");
+    expect(tech.question_rows).toEqual([3, 4]);
+  });
+
+  it("skips section titles and folds unnumbered list lines into the item above", async () => {
+    const [business] = await questionnaireLayoutForFile(njPath);
+    expect(business.question_column_letter).toBe("C");
+    expect(business.question_rows).toEqual([4, 5, 7, 10]);
+  });
+});
+
 describe("cellText number formats (Write test pass: 1.10 read as 1.1)", () => {
   it("reads a number formatted with fixed decimals as the sheet shows it", async () => {
     const ExcelJS = (await import("exceljs")).default;

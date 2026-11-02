@@ -155,7 +155,7 @@ export function UploadSlot({ rfpId, req, tied, others, canWrite }: { rfpId: stri
           </Button>
           {others.length > 0 && (
             <button type="button" onClick={() => setPicking((p) => !p)} className={LINK_ALONE} aria-expanded={picking}>
-              Pick from exhibits
+              Choose from exhibits
             </button>
           )}
         </span>
@@ -196,16 +196,14 @@ export function AnswerExhibits({ rfpId, here, tied, canWrite }: { rfpId: string;
   );
 }
 
-/** In a written answer's acts row: pick one of the RFP's exhibits to go with this answer, or upload a new one tied to it. */
-export function TieAnExhibit({ rfpId, req, others, questions }: { rfpId: string; req: QuestionOption; others: ExhibitView[]; questions: QuestionOption[] }) {
-  const [open, setOpen] = useState(false);
+/** From the More menu of a written answer: pick one of the RFP's exhibits to go with this answer, or upload a new one tied to it. */
+export function TieAnExhibit({ rfpId, req, others, questions, open: shown, onOpenChange: setOpen }: { rfpId: string; req: QuestionOption; others: ExhibitView[]; questions: QuestionOption[]; open: boolean; onOpenChange: (open: boolean) => void }) {
   const [uploading, setUploading] = useState(false);
+  // With nothing to pick from, it goes straight to the upload.
+  const open = shown && others.length > 0;
   const acts = useExhibitActs(rfpId, () => setOpen(false));
   return (
     <>
-      <button type="button" onClick={() => (others.length ? setOpen(true) : setUploading(true))} className={LINK_ALONE}>
-        Tie an exhibit
-      </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] sm:max-w-lg">
           <DialogHeader>
@@ -227,7 +225,16 @@ export function TieAnExhibit({ rfpId, req, others, questions }: { rfpId: string;
           </button>
         </DialogContent>
       </Dialog>
-      <UploadDialog rfpId={rfpId} open={uploading} onOpenChange={setUploading} questions={questions} tieTo={req} />
+      <UploadDialog
+        rfpId={rfpId}
+        open={uploading || (shown && others.length === 0)}
+        onOpenChange={(next) => {
+          setUploading(next);
+          if (!next && shown) setOpen(false);
+        }}
+        questions={questions}
+        tieTo={req}
+      />
     </>
   );
 }

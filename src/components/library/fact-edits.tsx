@@ -13,7 +13,7 @@ import { Card } from "@/components/tsi/card";
 
 type Decide = (input: { ids: string[]; as: "accept" | "dismiss"; note?: string }) => Promise<{ ok: boolean; message: string; id?: string; demoted?: boolean }>;
 
-const DISMISS_REASONS = ["It's about a client, not TSI", "The answer is right as it is"] as const;
+const DISMISS_REASONS = ["It is about a client, not TSI", "The answer is right as it is"] as const;
 
 
 /** One answer's edit: its words with the figure changed, and the two acts. */

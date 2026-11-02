@@ -17,5 +17,6 @@ import "@/lib/ingest/passages/ocr-job";
 import "@/lib/media/picture-job";
 import "@/lib/draft/proposal-summary";
 import "@/lib/export/proposal/asks";
+import "@/lib/review/expert-file-link";
 
 export { startWorker } from "./queue";

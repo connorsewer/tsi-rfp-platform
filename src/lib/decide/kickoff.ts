@@ -178,7 +178,7 @@ export function kickoffPrefill(db: Db, rfp_id: string, questions: readonly Kicko
     const basis = [themes.bids && count(themes.bids, "past bid"), themes.scoring && "the scoring weights"].filter(Boolean).join(" and ");
     found.set("themes", themes.themes.length
       ? { text: winThemesAnswer(themes.themes), from: `Drafted with the plan from ${basis}` }
-      : { text: "", from: basis ? "The plan drafted no themes from what's on file" : "No debrief, outcome note or scoring weight is on file for bids like this, so no themes were drafted" });
+      : { text: "", from: basis ? "The plan drafted no themes from what is saved" : "No debrief, outcome note or scoring weight is saved for bids like this, so no themes were drafted" });
   }
 
   // D-117: the problem, the pain points, what the buyer asks for and their own words, drafted with the plan from the RFP.
@@ -221,7 +221,7 @@ export function recordKickoffAnswers(
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, error: "A person has to record the kick-off answers." };
   if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()) {
-    return { ok: false, error: "That RFP isn't on file." };
+    return { ok: false, error: "That RFP cannot be found." };
   }
   const questions = kickoffQuestions(db);
   const clean = (a: unknown) => (typeof a === "string" ? a.trim().slice(0, 4000) : "");
@@ -265,10 +265,10 @@ export function assignTaskOwner(db: Db, input: { rfp_id: string; task_id: string
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
   const task = db.select().from(tasks).where(and(eq(tasks.task_id, input.task_id), eq(tasks.rfp_id, input.rfp_id))).get();
-  if (!task) return { ok: false, error: "That task isn't on this plan." };
+  if (!task) return { ok: false, error: "That task is not on this plan." };
   const owner_id = input.owner_id?.trim() || null;
   if (owner_id && owner_id !== actor_id && !db.select({ id: people.person_id }).from(people).where(eq(people.person_id, owner_id)).get()) {
-    return { ok: false, error: "That person isn't in the roster." };
+    return { ok: false, error: "That person is not in the roster." };
   }
   if ((task.owner_id ?? null) === owner_id) return { ok: true, changed: false };
   db.update(tasks).set({ owner_id }).where(eq(tasks.task_id, task.task_id)).run();
@@ -296,10 +296,10 @@ export function assignTaskOwner(db: Db, input: { rfp_id: string; task_id: string
 export function setTaskStatus(db: Db, input: { rfp_id: string; task_id: string; status: string; actor_id: string }): { ok: true; changed: boolean } | { ok: false; error: string } {
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
-  if (!(TASK_STATUS_CHOICES as readonly string[]).includes(input.status)) return { ok: false, error: "That isn't a task status." };
+  if (!(TASK_STATUS_CHOICES as readonly string[]).includes(input.status)) return { ok: false, error: "That is not a task status." };
   const status = input.status as TaskStatusChoice;
   const task = db.select().from(tasks).where(and(eq(tasks.task_id, input.task_id), eq(tasks.rfp_id, input.rfp_id))).get();
-  if (!task) return { ok: false, error: "That task isn't on this plan." };
+  if (!task) return { ok: false, error: "That task is not on this plan." };
   if (task.status === status) return { ok: true, changed: false };
   const completed_at = status === "complete" ? new Date().toISOString() : null;
   db.update(tasks).set({ status, completed_at }).where(eq(tasks.task_id, task.task_id)).run();

@@ -1,12 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { accounts, people, requirements, workflow_events } from "@/lib/domain/schema";
 import type { EventActor } from "@/lib/review/states";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { domainTagsFor } from "@/lib/retrieve/domains";
-import { routeToOwner, type SmeRecipient } from "@/lib/review/sme";
-import { policy } from "@/config/policy";
 import { outlineFor } from "./answers";
 import type { Tx } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/domain/events";
@@ -37,21 +35,6 @@ export type AssignOwnersResult =
   | { ok: true; changed: number; unchanged: number; correlation_id: string }
   | { ok: false; error: string };
 
-export interface FillDefaultsResult {
-  ok: true;
-  assigned: number;
-  /** Unassigned questions whose domain has nobody on file and the RFP has no writer. They stay unassigned. */
-  no_owner: number;
-  /** D-149: of `assigned`, how many went to the RFP's writer because no expert owns their subject. */
-  to_writer: number;
-  /** Questions that already had an owner, left as they were. */
-  already_assigned: number;
-  by_domain: Record<string, number>;
-  /** Of `assigned`, how many were placed by Jev's subject read rather than the keyword table. */
-  judged: number;
-  correlation_id: string;
-}
-
 type Question = typeof requirements.$inferSelect;
 
 function questionsOf(db: Db, rfp_id: string): Question[] {
@@ -78,6 +61,34 @@ export function questionsInScope(db: Db, rfp_id: string, scope: OwnerScope): Que
   if (scope.kind === "all") return all;
   const wanted = new Set(scope.requirement_ids);
   return all.filter((q) => wanted.has(q.requirement_id));
+}
+
+/**
+ * D-302 (Connor 10-26): a question's Writer is on the writing team, the accounts that write
+ * (writers and super admins). Experts are asked through the expert acts, never made a question's
+ * Writer. An instruction's person confirms TSI can comply, so anyone can be that.
+ */
+export function writingTeam(db: Db): { id: string; name: string; department: string | null }[] {
+  return db
+    .select({ id: people.person_id, name: people.name, department: people.department })
+    .from(people)
+    .innerJoin(accounts, eq(accounts.person_id, people.person_id))
+    .where(and(inArray(accounts.role, ["writer", "super_admin"]), isNull(accounts.turned_off_at)))
+    .orderBy(asc(people.name))
+    .all();
+}
+
+/** Why `owner_id` can't be the Writer of these rows, or null. The person making the change is always on the team. */
+export function writerRefusal(db: Db, owner_id: string | null, actor_id: string, rows: { kind: string }[]): string | null {
+  if (!owner_id || owner_id === actor_id || !rows.some((r) => r.kind === "question")) return null;
+  // A writer named by their actor id ("joanna.neal") is on the team too.
+  const team = db
+    .select({ id: accounts.person_id, actor: accounts.actor_id })
+    .from(accounts)
+    .where(and(inArray(accounts.role, ["writer", "super_admin"]), isNull(accounts.turned_off_at)))
+    .all();
+  if (team.some((a) => a.id === owner_id || a.actor === owner_id)) return null;
+  return "Only the writing team writes questions. Ask that person as an expert instead.";
 }
 
 const correlationId = () => `owners-${randomUUID()}`;
@@ -125,13 +136,13 @@ export function undoOwnerBatch(db: Db, input: { rfp_id: string; correlation_id: 
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.correlation_id), eq(workflow_events.event_type, "requirement.owner_assigned")))
     .all();
-  if (done.length === 0) return { ok: false, error: "There's nothing to undo." };
+  if (done.length === 0) return { ok: false, error: "There is nothing to undo." };
   const now = new Map(inDocumentOrder(db, input.rfp_id).map((q) => [q.requirement_id, q] as const));
   const back = done.flatMap((e) => {
     const q = e.related_object_id ? now.get(e.related_object_id) : undefined;
     return q && (q.proposed_domain_owner_id ?? null) === (e.new_state ?? null) ? [{ q, owner_id: e.previous_state ?? null }] : [];
   });
-  if (back.length === 0) return { ok: false, error: "Those questions have changed since, so there's nothing to undo." };
+  if (back.length === 0) return { ok: false, error: "Those questions have changed since, so there is nothing to undo." };
   const correlation_id = correlationId();
   db.transaction((tx) => {
     for (const { q, owner_id } of back)
@@ -153,23 +164,25 @@ export function assignQuestionOwners(
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
   const owner_id = input.owner_id?.trim() || null;
   if (owner_id && owner_id !== actor_id && !db.select({ id: people.person_id }).from(people).where(eq(people.person_id, owner_id)).get()) {
-    return { ok: false, error: "That person isn't in the roster." };
+    return { ok: false, error: "That person is not in the roster." };
   }
   const picked = input.scope.kind === "questions" || input.scope.kind === "rows" ? input.scope.requirement_ids : null;
   const noun = input.scope.kind === "rows" ? "requirement" : "question";
-  if (picked && picked.length === 0) return { ok: false, error: `Pick at least one ${noun}.` };
+  if (picked && picked.length === 0) return { ok: false, error: `Choose at least one ${noun}.` };
   // A closed RFP takes no more work (agents refuse it already, the buttons did not).
   const closed = closedRefusal(db, input.rfp_id, "changed");
   if (closed) return { ok: false, error: closed };
 
   const questions = questionsInScope(db, input.rfp_id, input.scope);
   if (picked && questions.length !== new Set(picked).size) {
-    return { ok: false, error: input.scope.kind === "rows" ? "Only questions and instructions on this RFP take an owner." : "One of those isn't a question on this RFP." };
+    return { ok: false, error: input.scope.kind === "rows" ? "Only questions and instructions on this RFP take an owner." : "One of those is not a question on this RFP." };
   }
   if (questions.length === 0) {
     return { ok: false, error: input.scope.kind === "unassigned" ? "Every question already has an owner." : "No questions in that group." };
   }
   const changing = questions.filter((q) => (q.proposed_domain_owner_id ?? null) !== owner_id);
+  const notWriter = writerRefusal(db, owner_id, actor_id, changing);
+  if (notWriter) return { ok: false, error: notWriter };
   if (changing.length === 0) {
     return { ok: false, error: owner_id ? `${questions.length === 1 ? `That ${noun} already has` : `Those ${noun}s already have`} that owner.` : "Nothing to clear. No owner is set." };
   }
@@ -190,36 +203,6 @@ export function assignQuestionOwners(
 export function questionDomains(q: Pick<Question, "category" | "requirement_text">): string[] {
   const byCategory = domainTagsFor("", q.category.replace(/_/g, " "));
   return byCategory.length > 0 ? byCategory : domainTagsFor("", q.requirement_text);
-}
-
-/** A subject area Jev read for a question the keyword table can't place (D-026). */
-export interface JudgedSubject {
-  domain: string;
-  probability: number;
-  calibrated: boolean;
-}
-
-interface DefaultRoute {
-  domain: string;
-  recipient: SmeRecipient;
-  /** Set when Jev's read placed the question, not the keyword table. */
-  judged?: JudgedSubject;
-}
-
-/** Jev's read routes only at or above the accept line, and only to a domain with someone on file. */
-function judgedOwnerFor(db: Db, judged: JudgedSubject | undefined, lob: string | null): DefaultRoute | null {
-  if (!judged || judged.probability < policy.sme.subject_judge_accept.value) return null;
-  const recipient = routeToOwner(db, judged.domain, { lob });
-  return recipient.person_id ? { domain: judged.domain, recipient, judged } : null;
-}
-
-/** The first of the question's domains with an owner on file, routed the way expert questions are. */
-export function defaultOwnerFor(db: Db, q: Pick<Question, "category" | "requirement_text">, opts: { lob?: string | null; now?: Date } = {}): DefaultRoute | null {
-  for (const domain of questionDomains(q)) {
-    const recipient = routeToOwner(db, domain, opts);
-    if (recipient.person_id) return { domain, recipient };
-  }
-  return null;
 }
 
 /**
@@ -250,62 +233,6 @@ export function coverLookup(db: Db, rfp_id: string, now: Date = new Date()): (q:
     }
     return null;
   };
-}
-
-/**
- * "Fill defaults": every unassigned question goes to its domain's owner. Questions that
- * already have an owner are never changed, and questions whose domain has nobody stay
- * unassigned and are counted. One correlation id covers the whole fill.
- */
-export function fillDefaultOwners(
-  db: Db,
-  input: { rfp_id: string; actor_id: string; judged?: Map<string, JudgedSubject> },
-): FillDefaultsResult | { ok: false; error: string } {
-  const actor_id = input.actor_id.trim();
-  if (!actor_id) return { ok: false, error: "A person has to make this change." };
-  const all = questionsOf(db, input.rfp_id);
-  if (all.length === 0) return { ok: false, error: "No questions on this RFP yet." };
-
-  const open = all.filter((q) => !q.proposed_domain_owner_id);
-  const lob = rfpLob(db, input.rfp_id);
-  const plan = open.map((q) => ({ q, route: defaultOwnerFor(db, q, { lob }) ?? judgedOwnerFor(db, input.judged?.get(q.requirement_id), lob) }));
-  const routed = plan.filter((p): p is { q: Question; route: NonNullable<typeof p.route> } => p.route !== null);
-  // D-149: what no expert owns goes to the RFP's writer (the CRM's analyst, or who Plan names).
-  const writer = db.select({ ids: rfp_opportunities.proposal_writer_ids }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()?.ids[0] ?? null;
-  const toWriter = writer ? plan.filter((p) => p.route === null).map((p) => p.q) : [];
-
-  const correlation_id = correlationId();
-  const by_domain: Record<string, number> = {};
-  db.transaction((tx) => {
-    for (const { q, route } of routed) {
-      by_domain[route.domain] = (by_domain[route.domain] ?? 0) + 1;
-      writeChange(tx, q, route.recipient.person_id, {
-        actor_id,
-        reason: `Default owner for the ${route.domain.replace(/_/g, " ")} domain.`,
-        correlation_id,
-        batch_size: routed.length,
-        metadata: {
-          rule: route.judged ? "judged_subject" : "domain_default",
-          domain: route.domain,
-          routing: route.recipient.routing,
-          category: q.category,
-          ...(route.judged ? { probability: route.judged.probability, calibrated: route.judged.calibrated } : {}),
-        },
-      });
-    }
-    for (const q of toWriter) {
-      writeChange(tx, q, writer!, {
-        actor_id,
-        reason: "No expert owns this subject, so it goes to the RFP's writer.",
-        correlation_id,
-        batch_size: routed.length + toWriter.length,
-        metadata: { rule: "rfp_writer", category: q.category },
-      });
-    }
-  });
-  const judged = routed.filter((p) => p.route.judged).length;
-  const assigned = routed.length + toWriter.length;
-  return { ok: true, assigned, no_owner: open.length - assigned, to_writer: toWriter.length, already_assigned: all.length - open.length, by_domain, judged, correlation_id };
 }
 
 /** The owner-assignment events of one batch, for tests and the timeline. */
