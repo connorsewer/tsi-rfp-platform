@@ -62,7 +62,6 @@ import { NEW_PERSON } from "@/lib/intake/outcomes";
 import type { PersonChoice } from "@/lib/intake/intake-view";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 import { ReqLabel } from "@/components/tsi/req-label";
-import { Tip } from "@/components/tsi/tip";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
@@ -302,12 +301,9 @@ export function RecordAnswer({
         />
       )}
       <ActFooter
-        act={
-          // D-358 (Design): the approve rule, said once, on the act it is about.
-          <Tip plain describes text="Recording this answer does not approve the linked answer. Approve it in Answers.">
-            <span>Record answer</span>
-          </Tip>
-        }
+        act="Record answer"
+        // D-358 (Design): the approve rule, said once, on the act it is about.
+        tip="Recording this answer does not approve the linked answer. Approve it in Answers."
         actorName={actor}
         pending={pending}
         missing={missing}
