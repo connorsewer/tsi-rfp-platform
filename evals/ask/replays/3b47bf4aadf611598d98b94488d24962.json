@@ -1,0 +1,73 @@
+{
+ "key": "3b47bf4aadf611598d98b94488d24962",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0911b640c8c87a68006ae8d39fe0a487d2ab7f8b15b772d684",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0911b640c8c87a68006ae8d39fe0a487d2ab7f8b15b772d684",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0911b640c8c87a68006ae8d39fe0a487d2ab7f8b15b772d684",
+   "delta": "As of the October 30 update, expert due dates skip Saturday and Sunday. The **Due** choices now show the date, so you can see the day you are choosing. [[/help]]\n\nIf an expert’s answer is late, **Today** also shows a reminder you can copy and send yourself. [[/help]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0911b640c8c87a68006ae8d39fe0a487d2ab7f8b15b772d684",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0911b640c8c87a68006ae8d39fe0a487d2ab7f8b15b772d684",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13093,
+     "noCache": 3,
+     "cacheRead": 9840,
+     "cacheWrite": 3250
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13093,
+     "input_tokens_details": {
+      "cache_write_tokens": 3250,
+      "cached_tokens": 9840
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13163
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0911b640c8c87a68006ae8d39f362887d2b226157a1a7a374a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
