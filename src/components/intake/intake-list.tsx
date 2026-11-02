@@ -61,9 +61,10 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
     .filter((r) => show === "all" || r.open || r.id === selectedId)
     .filter((r) => !needle || r.subject.toLowerCase().includes(needle) || (r.sender ?? "").toLowerCase().includes(needle))
     .sort((a, b) => Number(b.open) - Number(a.open));
-  // D-357 (X-25): when most rows shown are not read by Signet yet, the count line says how many and the norm line says what a
-  // blank System read means, so those rows draw no "Not read" and the rows Signet read stand out.
-  const notRead = (r: (typeof rows)[number]) => !r.converted && !r.review_outcome && (r.failed || r.classification === "unclassified");
+  // D-357 (X-25): when most rows shown are not read by Signet yet, the page's count line says how many ("N not read by Signet
+  // yet"), so those rows draw no "Not read" and the rows Signet read stand out.
+  // A row Signet failed to read keeps its words: a failure is never drawn as the usual blank.
+  const notRead = (r: (typeof rows)[number]) => !r.converted && !r.review_outcome && !r.failed && r.classification === "unclassified";
   const quietNotRead = shown.length > 0 && shown.filter(notRead).length * 2 > shown.length;
   const href = (id: string) => `/intake/${id}${show === "all" ? "?show=all" : ""}`;
   // The RFPs pattern. Say what was searched and where, and offer the way out.
@@ -195,7 +196,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
         {find}
       </div>
       {list("min-h-0 flex-1 overflow-y-auto border-t border-border @2xl:hidden")}
-      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border @max-2xl:hidden" aria-label="Intake queue" norms={quietNotRead ? [{ column: "System read", usual: "Not read", say: "A blank System read means Signet has not read the item yet" }] : undefined}>
+      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border @max-2xl:hidden" aria-label="Intake queue">
         <TableHeader sticky>
           <TableRow>
             <TableHead className="w-[104px]">Received</TableHead>
