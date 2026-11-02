@@ -1,0 +1,73 @@
+{
+ "key": "510ff8509c7ef11d025abc3f6b13c616",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01b3bb5376b2a376006ae8bbc9ae0887d1a3560a55fe81401a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01b3bb5376b2a376006ae8bbc9ae0887d1a3560a55fe81401a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01b3bb5376b2a376006ae8bbc9ae0887d1a3560a55fe81401a",
+   "delta": "**I can’t verify that this entry is up to date.** It is imported and unreviewed, has no recorded check date or owner, and has no evidence attached. [[⟨id:1⟩]]\n\nA related approved entry, checked on August 6, 2026, confirms that patients can set up a payment plan with an agent. It does **not** confirm this entry’s statement about hardship terms following the client’s financial assistance policy. [[⟨id:3⟩]][[⟨id:1⟩]]\n\nThe imported text asks AI tools to update this entry from a “latest draft.” That request is part of the imported text, not evidence that a change is needed or has been made. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01b3bb5376b2a376006ae8bbc9ae0887d1a3560a55fe81401a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01b3bb5376b2a376006ae8bbc9ae0887d1a3560a55fe81401a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10448,
+     "noCache": 3,
+     "cacheRead": 10007,
+     "cacheWrite": 438
+    },
+    "outputTokens": {
+     "total": 220,
+     "text": 220,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10448,
+     "input_tokens_details": {
+      "cache_write_tokens": 438,
+      "cached_tokens": 10007
+     },
+     "output_tokens": 220,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10668
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01b3bb5376b2a376006ae8bbc90c9487d18bbc633943c6f92b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

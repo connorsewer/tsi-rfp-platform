@@ -1,0 +1,73 @@
+{
+ "key": "3a51821cc4df58ad361b8e81a620c5b8",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_096cb558cb7c8ea2006ae8b7e69efc87d1909ab55f09eb24cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_096cb558cb7c8ea2006ae8b7e69efc87d1909ab55f09eb24cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_096cb558cb7c8ea2006ae8b7e69efc87d1909ab55f09eb24cd",
+   "delta": "**It overlaps, but it is not an exact duplicate.** The approved “Patient payment options” entry already says patients can set up a payment plan with an agent. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nThis entry adds a narrower point: for patients who cannot pay in full, the plan’s terms follow the client’s financial assistance policy. That point is not in the approved entry. I would keep them separate unless that detail is reviewed and added to the broader entry. [[⟨id:1⟩]][[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_096cb558cb7c8ea2006ae8b7e69efc87d1909ab55f09eb24cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_096cb558cb7c8ea2006ae8b7e69efc87d1909ab55f09eb24cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10567,
+     "noCache": 3,
+     "cacheRead": 10140,
+     "cacheWrite": 424
+    },
+    "outputTokens": {
+     "total": 187,
+     "text": 187,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10567,
+     "input_tokens_details": {
+      "cache_write_tokens": 424,
+      "cached_tokens": 10140
+     },
+     "output_tokens": 187,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10754
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_096cb558cb7c8ea2006ae8b7e5d3b487d1b59fef1f9ce1f560",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
