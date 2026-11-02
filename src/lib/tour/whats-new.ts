@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-02", place: "Library", text: "Library and Insights pages are shorter. The lines that explained a page are gone; the counts and states stay.", href: "/content", ...anyone },
   { date: "2026-11-02", place: "Requirements", text: "The page beside the list has a box with the page number. Type a page number and press Enter to go to that page.", topic: "requirements", ...writers },
   { date: "2026-11-02", place: "Settings", text: "Settings pages are shorter. Each group keeps only the line that says its state or a limit.", href: "/settings", ...anyone },
   { date: "2026-11-02", place: "Every page", text: "The blue line with Take the tour under page titles is gone. The tour is in the Account menu, and Help lists every How do I topic.", topic: "tour", ...anyone },
