@@ -50,7 +50,6 @@ export default async function GoNoGoPage({ params }: PageProps<"/rfps/[rfp_id]/d
     return (
       <PageFrame width="reading">
         <Card id="gng-h" title="Go/no-go summary" bodyClassName="flex flex-col gap-3 p-4">
-          <Quiet>One page: the recommendation, then fit, value, risks, effort and open items, each with its source.</Quiet>
           {canMakeGoNoGo(db, rfp_id) ? (
             canMake ? (
               <div>

@@ -119,7 +119,7 @@ export function KickoffAnswers({
             </Button>
           )}
           <span className="text-meta text-muted-foreground">
-            {recorded?.line ?? (!canWrite ? "Only writers record the answers." : suggestions.some((s) => s?.text) ? "Suggestions come from what Signet read in the RFP, the requirements, past bids and the plan. Nothing is recorded until you save." : "Captured on the call.")}
+            {recorded?.line ?? (!canWrite ? "Only writers record the answers." : suggestions.some((s) => s?.text) ? "Nothing is recorded until you save." : "Captured on the call.")}
           </span>
         </div>
       </>

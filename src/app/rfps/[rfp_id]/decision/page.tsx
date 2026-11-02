@@ -235,7 +235,6 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
       <p className="text-table text-pretty">
         <TextLink href={`/rfps/${rfp_id}/decision/summary`}>Go/no-go summary</TextLink>
       </p>
-      <Quiet>One page for sales and executives, to read, print or share.</Quiet>
     </RailBlock>
   );
 
