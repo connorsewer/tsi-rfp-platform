@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { whatsNewFor } from "@/lib/tour/whats-new";
 import { Geist_Mono, Literata } from "next/font/google";
 import localFont from "next/font/local";
 import { cookies, headers } from "next/headers";
@@ -99,7 +100,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const shell = shellState(getDb(), path, await myViewer(), undefined, who);
   const name = who.name;
   // The person menu (help, the tour, the welcome) shows with sign-in off too, without a role or Sign out.
-  const account = { role: signInOn() ? ROLE_LABEL[who.role] : null, signOut: signInOn() ? signOutAction : null, superAdmin: who.role === "super_admin", canViewAsWriter: signInOn() && real.role === "super_admin", viewAs };
+  const account = { role: signInOn() ? ROLE_LABEL[who.role] : null, signOut: signInOn() ? signOutAction : null, superAdmin: who.role === "super_admin", latestNew: whatsNewFor(who.role)[0]?.date ?? "", canViewAsWriter: signInOn() && real.role === "super_admin", viewAs };
 
   return (
     <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} ${literata.variable} h-full antialiased`} suppressHydrationWarning>

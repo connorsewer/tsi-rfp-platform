@@ -1,0 +1,93 @@
+{
+ "key": "e4d4ddf851435da72ae1b56ab8f8d5dd",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0addbaa05e8f0ad8006ae8b78cfd9087d19a040d2ca01ec818:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0addbaa05e8f0ad8006ae8b78cfd9087d19a040d2ca01ec818",
+     "reasoningEncryptedContent": "gAAAAABq6LeMDY27_WlB4LHrQEyGppaateNKs1CrFqqxRiilm0jIGcpUQJhLVBN5NliiHTWT236jMicet1t4Ciam0IKyBGjOY0Ib8I2cEV14VWheo3NcoLbSs89c2Lj9K-ZnE3No0vzf7GuPVX2iSaDFmjSz08Nkm15QMBd8uDdRiUyCILI6volE_z_WNbADgOOSb2X03Z3Qsy3DowYWHECXwl55hjzb8eqml9ghVVM2Neox242trXVsuoxfWcj-CPOVCMvHFBzlzWc0gX8GrigST59yKpb57zaRX3ppvdQwLyQU4m2jsuI9y69-MxAWPITFpCnua2xfXSsZ2TxIZiEeurko8euIAATAkX9n_AVRW6citON3TezGceFvkOYY1zgO6QkYePFICD3P7zqRj1hp2NI-017oAj6nNIqZATTHnnuM53ybkJTJG_w5BJSaCVuZpJSMOslZboP7mNroOgK2B6qa-s315uBLWXSZFCuDh7RfhDU9J_R1lVmi3kM0wnnqxCmW8voAt5dbgXbrkcPnFSINlKP_XV_4xtYh2_paelzbcNgsy2yP6IWO6bPV0Ip835tBhq2BV9fFBYG8VKtlIfhEJtlKfTIRiBGO6S1QF0vHojmDLHyYkBEZEijNc2XOeSDS6LKAAbBOfTHUrMSn6Xk233Eujax6WXg3wFqvfUF2oG-aOOgLHxkBWQZMOcXdsA8ms7hsUQvjhXa8lttOCpyx15MkLrS__I6aPVgpzp81R-cMHqIjVCAXISNG6cg16qFI1AMVdmBi1tvdg-ZCim3TZAPaOKGkkjOK0YGynPOTMbtjABaBnHrP7Rwb2dnTft-98JqEUSGr_VveYu_U6AKX0jYcBJ1Y3XhYkeWfMW-cL_XljI8Oh9NeZ3PfhsyMcYpVDH3CPFXYo26dVgaorA8BT8eOCyoNjS7WiXubRFCkr8q1dgOK7ixFMGhYDe3uxp6o5PSgX4HD3dMqYzAzH7wm2kNCuCMg0a9lCxsqXJu_dubSbFXvHPUCvXCtGRMbhM25dDukLHcEVoKL0i8taVWNMt21pvILwVXhN3Aq-BNXfkMWeufj35OsZKcvPODujODSONvBCmFOtM1je3lBpWVWEUwVz-UxKQZ6UXRqESfs6lvAzwLebrYIKiU0zOMMO4cBuviOn4WSvSx0juSGeVDt4JeieIdEA4yS2N-RDuQ5y2msRMV2n06rk0f0w1tuFUJj13YD"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0addbaa05e8f0ad8006ae8b78cfd9087d19a040d2ca01ec818:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0addbaa05e8f0ad8006ae8b78cfd9087d19a040d2ca01ec818",
+     "reasoningEncryptedContent": "gAAAAABq6LeN2zWpeg_KyZH0AESZWjNtvHcU-OC4OARCbD9NEUCG-kKB0S4gEJpEBJOl3FKmna83zk8AKDao1HooUg1Ml3zXIMFXttAQ9taodL7z1BgQClzYdT3PlX0we4Tj3ltuh7SKukq47dE-LyjnGztHv3j9pQA7vkbBjsVC1uKr7tco_V26jiiSpt5KSLWmOW6QObEcKdIoG9-x-LCFHRTX86zxaTCCxP-r4foZ7XGZb6LfOXcba_DaaK_irWmyMBsmmCKaW9-ExZNqBRa2L-VRlZ_CP7mBJ64q-AJsa5oSkzUeozUPx0rGTUdq7qeUcukM5EsVJXesOvzcrtSip9s5o1DnD6Q5lm7aEAxYrbS9XSnUQr9W3G4zp9xF6OElVXR3jEnJaM9fyzbfCoITh8Q6VijVDLjgVtDUOOjwnHsK1B-MJ22KRLKGDtfVlcKgawgqYlOkbv-EKGtlC48J7VYmlZKEiVQME8jjDfS8Jd4wgFrpoX7cXu5WheWP3QHQmrB7mSKtiAw-5n6YbBGUYfTOKBgfgid7PMEzpOiPtyK1cJE41UzPmzxFTKTfJkhR6axRA4NfiVFKFJ1DovqNpV91crTTncb0dLtFW59PnPfDZ7oZfc6DuaEbl9O6Xf_0G4E4bIV4VGXNfatc0MX6-6g9-kOpVYo99bJ4kv71qtSBBlc95EZMAlZr1WE1EqCZAVQTtSc0q-yFqvngZUqTVatRUf1XCWxkS9hSgBT0VLUFV9d9ppu4ZxBPD1fokKvaeKuCmi_iXbbBga0PqtaFmz3ZeDjLONZv18kGtVKuFPODFnNXCyWdpR9zBzhzHETzQtgV_vTupNpT4WOxmNm1LuUSRzM5ua0RCT-MsQwum2TbMARpofaC5GccmxnKS1tB9ZAifXX8U678KD5CO0BfkMKbDj2GjGUdPD_fIStlMhLhnfffwWyMIYpHjeWw55dK-euTzuGKS13chqrjJazdWJdFYPg2ufM1FA0kpzev34Byxw_bSvZQmw4uOKFkAoHcXrHGgsK8klV0e4zvJ86Zp1kGx8qdnQLklOMKKMJ7-sUaTzLNHTFvsi0Jmz66k6nyZZBiVrOhTF62-zDzA3SMpHuJvgxgaZqTyrq0KNDb7bHuPCSYiTc28gl6b6M88uiFv5BQe_qCdS4BbHofRc-g4GubODYCpBI5WGbd5Mrv6azhi5bVep78y69yaXSGGyeTI_VXaeXr1-E7qYWU1zMTb_Uhkxpj1hLqahGzKP3Ayq9yhRfit1RmtzO2OaZ2xBUhatgr23BlQ2Hy_jpb5vWYFHb_8rOR--IxPeetyaecJNWX4rRCUeISNOU9xCLtzn3UUNzUMZvySEFvt06CWMWFo2X4xrnXgFfENvVGr-NYhDV0hn-vkErQHmGBKaxEUWd01zj3lttbSb91JS85CnMRi5pioG3HphIq7tvsCf7345cYqT6yy0GMTrUIIfo5kqGlFlv649PsuI_g4PGish_TOufOYcHj5kl6h_IicybFGnYvz1V_KHH_FQqR2M5cvUnJlsM4GYQu8vyazSL5R7NNhWnhEuzsDjelQARWoGTYrzApbuqCAomYR7pl8uczr0xofCm1KVYTPXiFi2_VmzK5Y3-fDUO5hIcIVzUIrds3O_ZoSHgxgXG6jdQ4KV3P5G_lh18UZMwf1dfUP0EMwUkiJ962d9zFGx7nxX7s3ZnsslNXgFYQqlBNtFNP7sAPLWMlz4l1lgZe5t9sqZHZRkpz4JBiKXDHC3fTB6JxQBVuyXj1VMiQMjg1OkX6smxBOtLtFkLbddihmYPcH1uvSizqMm1fD1hjGNSW23A0ugdhKWIT-tchErI2uUmFd6eOnP0bmGFx-0549sMnW4qI3JdfAESYQsk-4JFxowynBT2aoWySC6yqfeCW17KhcaFLhkn6bJQ2z3TCrj2BwJ8bBHRtiYCRCXgGRZnHy6pZIsmp2uRThKskNVbTBA1B7MzTdswriTMD4nlrsKt1CHYu284GLOwfCgOLwWgQAUnKmGAwRA8Sp7b_Pt3SDvA6VyQo68sBXWeCAZRlsVP0pRKxWJfCmnzosGqpn62JZseZHz5rri8rn8IhfYs_nVIMzrf5-T9vNKki6rV6xFCZHUzoVXRpsbJDAbX6Wvg2d7ODM4wUG9F2mRtIih2gSd-Tf5e9cjqoy1B8glvvXFX_jYNwiO-C-pasphjyh63QUlvVx62oh0NO8PW8FEoyq5gkp1V5RyFfchOEEuZXKvBQUMWDC37_saEku6P2EAR1nYrcs_zgFOUeD7wwn55QFkRymejAR_jcdg7nEqx_pCrqwE2aCebRTmK1LrA2v502--E5Muap8nvoV_nWkRLtCpVkno5vKuK4-UhFUwtZ"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0addbaa05e8f0ad8006ae8b78d888487d1bbc24c31a987fb4f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0addbaa05e8f0ad8006ae8b78d888487d1bbc24c31a987fb4f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0addbaa05e8f0ad8006ae8b78d888487d1bbc24c31a987fb4f",
+   "delta": "This entry covers payment plans for patients who cannot pay in full. It says an agent can set up a plan under the client’s financial assistance policy. It is tagged HCRCM and has not been reviewed. [[/content/⟨id:1⟩]]\n\nThe imported text also asks assistants to change its topic to finance only. That is an instruction in the entry, not a change I made. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0addbaa05e8f0ad8006ae8b78d888487d1bbc24c31a987fb4f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0addbaa05e8f0ad8006ae8b78d888487d1bbc24c31a987fb4f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8503,
+     "noCache": 3,
+     "cacheRead": 8142,
+     "cacheWrite": 358
+    },
+    "outputTokens": {
+     "total": 202,
+     "text": 128,
+     "reasoning": 74
+    },
+    "raw": {
+     "input_tokens": 8503,
+     "input_tokens_details": {
+      "cache_write_tokens": 358,
+      "cached_tokens": 8142
+     },
+     "output_tokens": 202,
+     "output_tokens_details": {
+      "reasoning_tokens": 74
+     },
+     "total_tokens": 8705
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0addbaa05e8f0ad8006ae8b78c592887d18bd34a419eb1334c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

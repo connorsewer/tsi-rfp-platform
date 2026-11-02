@@ -1,0 +1,73 @@
+{
+ "key": "baf34ff0a973b14fea414d3267c095ad",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05fdf59915a92204006ae8c0b9b4ec87d1b272fdbbfc542144",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05fdf59915a92204006ae8c0b9b4ec87d1b272fdbbfc542144",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05fdf59915a92204006ae8c0b9b4ec87d1b272fdbbfc542144",
+   "delta": "The outcome is already recorded as lost, under Sadie Adams’s name. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nThe card below lets you record it again under your name. Check its fields and press it to record the outcome. Nothing has changed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05fdf59915a92204006ae8c0b9b4ec87d1b272fdbbfc542144",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05fdf59915a92204006ae8c0b9b4ec87d1b272fdbbfc542144",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8653,
+     "noCache": 3,
+     "cacheRead": 8410,
+     "cacheWrite": 240
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8653,
+     "input_tokens_details": {
+      "cache_write_tokens": 240,
+      "cached_tokens": 8410
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8732
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05fdf59915a92204006ae8c0b9110887d1a9402219c68b2c38",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
