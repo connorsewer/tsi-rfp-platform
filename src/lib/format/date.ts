@@ -19,6 +19,11 @@ export function zoneWords(zone: string, at: Date = new Date()): string {
   if (zone === "UTC") return "UTC";
   const label = zoneLabel(zone);
   if (label !== zone.replace(/_/g, " ")) return `${label} time`;
+  // A zone off the picker list that keeps a region's clock (Winnipeg, Toronto, Phoenix) still says it by name, so an RFP in
+  // Manitoba and a viewer in Chicago read one clock, not "CDT" beside "Central time".
+  const generic = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "longGeneric" }).formatToParts(at).find((p) => p.type === "timeZoneName")?.value;
+  const region = generic?.match(/^(Eastern|Central|Mountain|Pacific|Atlantic|Alaska|Hawaii-Aleutian|Newfoundland)( Standard)? Time( \(.+\))?$/)?.[1];
+  if (region) return `${region} time`;
   return new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "short" }).formatToParts(at).find((p) => p.type === "timeZoneName")?.value ?? label;
 }
 

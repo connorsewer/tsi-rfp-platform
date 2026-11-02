@@ -1,5 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { zoneWords } from "@/lib/format/date";
+import { describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 import { formatDeadlineTime, tsiDeadlineTime } from "./dates";
+
+// D-359: a moment shows its year only when it is not this year, so these words are read on a fixed clock.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-02T12:00:00Z"));
+});
+afterAll(() => vi.useRealTimers());
 
 describe("formatDeadlineTime", () => {
   const source = "2026-10-22T14:00:00-06:00";
@@ -32,6 +40,13 @@ describe("tsiDeadlineTime", () => {
 });
 
 describe("one time format (D-359)", () => {
+  it("names a zone off the list by its region's clock, so one deadline reads as one clock", () => {
+    // An RFP in Manitoba, seen from Chicago: the same clock, said once.
+    expect(formatDeadlineTime("2026-10-22T18:00:00.000Z", "America/Winnipeg")).toBe("Oct 22, 1:00 PM Central time");
+    expect(zoneWords("America/Toronto")).toBe("Eastern time");
+    expect(zoneWords("America/Argentina/Buenos_Aires")).toMatch(/^GMT/);
+  });
+
   it("says a moment with the zone as a name, and the year only when it is not this year", async () => {
     const { momentWords } = await import("@/lib/format/date");
     const now = new Date("2026-11-02T12:00:00Z");

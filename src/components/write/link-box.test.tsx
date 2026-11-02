@@ -1,7 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 import { ZoneProvider } from "@/components/shell/zone";
 import { LinkBox } from "./link-box";
+
+// D-359: a moment shows its year only when it is not this year, so these words are read on a fixed clock.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-02T12:00:00Z"));
+});
+afterAll(() => vi.useRealTimers());
 
 const said = (props: Parameters<typeof LinkBox>[0]) =>
   renderToStaticMarkup(

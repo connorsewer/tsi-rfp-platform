@@ -79,7 +79,7 @@ describe("CRM write-back (D-139)", () => {
     expect(plan.counts).toEqual({ records: 1, fields: 2, held: 0, waiting: 0 });
     expect(plan.rows[0].changes).toEqual([
       expect.objectContaining({ label: "Status", from: "Determining Whether to Respond", to: "In Progress - Analyst Assigned" }),
-      expect.objectContaining({ label: "Due Date", value: "2026-10-05T20:00:00+00:00", to: expect.stringMatching(/Oct 5, 2026.*3:00 PM CDT/) }),
+      expect.objectContaining({ label: "Due Date", value: "2026-10-05T20:00:00+00:00", to: expect.stringMatching(/Oct 5,.*3:00 PM Central time/) }),
     ]);
     // Nothing goes to the CRM from a preview, or from the timer before a person has written.
     expect(crm.sent).toHaveLength(0);

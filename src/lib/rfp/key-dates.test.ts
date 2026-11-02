@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { confirmField } from "@/lib/extract/confirm";
@@ -8,6 +8,13 @@ import { keyDates } from "./key-dates";
 import { deadlineConfirmation } from "./deadline-confirmed";
 import { rfpBrief } from "./brief";
 import { decisionInputs } from "@/lib/decide/context";
+
+// D-359: a moment shows its year only when it is not this year, so these words are read on a fixed clock.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-02T12:00:00Z"));
+});
+afterAll(() => vi.useRealTimers());
 
 const NIKKI = "nikki.parker";
 const DUE = "2026-11-03T22:00:00.000Z";
