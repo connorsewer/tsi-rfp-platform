@@ -99,7 +99,7 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
       {extra}
 
       {/* The label never says "required" (DESIGN.md: no marker means needed); "(optional)" only once a choice that allows a blank is picked. */}
-      <ReasonField id={`${id}-note`} optional={!!picked && !noteNeeded} help={noteNeeded ? "A note is required." : undefined} value={note} onChange={onNote} textareaClassName="min-h-20" />
+      <ReasonField id={`${id}-note`} optional={!!picked && !noteNeeded} help={noteNeeded ? "A note is required." : undefined} value={note} onChange={onNote} placeholder="Why you chose this" textareaClassName="min-h-20" />
 
       {error && <FormError>{error}</FormError>}
     </div>

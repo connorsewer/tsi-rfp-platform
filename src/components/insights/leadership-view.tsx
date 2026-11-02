@@ -62,11 +62,11 @@ export function LeadershipView({
           href="/rfps"
           sub={
             [
-              d.live.valued > 0 ? `${usdCompact(d.live.value_usd)} estimated${d.live.valued < d.live.count ? `, ${d.live.valued} of ${d.live.count} valued` : ""}` : d.live.count > 0 ? "No estimated values yet" : null,
+              d.live.valued > 0 ? `${usdCompact(d.live.value_usd)} estimated${d.live.valued < d.live.count ? `, ${d.live.valued} of ${d.live.count} valued` : ""}` : null,
               d.funnel.awaiting.count > 0 ? `${d.funnel.awaiting.count} more awaiting outcome` : null,
             ]
               .filter(Boolean)
-              .join(" · ") || "No estimated values yet"
+              .join(" · ")
           }
         />
         <Tile
@@ -168,12 +168,9 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
           <TableHead hide="2xl" className="w-[16%]">
             State
           </TableHead>
-          {/* D-362: what the column counts is on its header, where the question comes up, not under the card. */}
-          <Tip plain describes text="The latest version of each answer.">
-            <TableHead hide="xl" className="w-[9rem]">
-              Answers approved
-            </TableHead>
-          </Tip>
+          <TableHead hide="xl" className="w-[9rem]">
+            Answers approved
+          </TableHead>
           <TableHead className="w-[6.5rem]">Schedule</TableHead>
         </TableRow>
       </TableHeader>
