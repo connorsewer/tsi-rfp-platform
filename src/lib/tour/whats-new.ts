@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-02", place: "RFPs and Intake", text: "A late next step now shows Late on RFPs too, not only on Today. Intake says when the oldest item is late. A late item is blue on every page when it is yours.", topic: "today", ...anyone },
   { date: "2026-11-02", place: "Every RFP", text: "On a phone, the RFP name shows in full on up to three lines. The deadline and your next step share one line under it.", topic: "the-rfp", ...anyone },
   { date: "2026-11-02", place: "Requirements", text: "A row removed by mistake can be put back. Open “N rows were removed” under its file and choose Put back. Undo on the Remove message also puts it back.", topic: "put-back", ...writers },
   { date: "2026-11-02", place: "Help", text: "Help is at the bottom of the rail. It lists every How do I topic for your role, and What is new lists each change since Oct 19.", topic: "help", ...anyone },
