@@ -36,7 +36,7 @@ export interface RailProps {
    * D-089. The person menu: their role and the act that signs them out (both null with sign-in
    * off), and whether they may start the practice over. Without it the rail shows the name alone.
    */
-  account?: { role: string | null; signOut: (() => Promise<void>) | null; superAdmin?: boolean; canViewAsWriter?: boolean; viewAs?: boolean };
+  account?: { role: string | null; signOut: (() => Promise<void>) | null; superAdmin?: boolean; canViewAsWriter?: boolean; viewAs?: boolean; latestNew?: string };
   collapsed: boolean;
   density: Density;
   onToggleCollapsed?: () => void;
@@ -173,7 +173,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
       </nav>
 
       {/* D-345: Help sits above the person, apart from the places, and stays put however long the lists above grow. */}
-      <HelpLink narrow={narrow} active={pathname === "/help"} onNavigate={onNavigate} />
+      <HelpLink narrow={narrow} active={pathname === "/help"} latest={account?.latestNew ?? LATEST_NEW} onNavigate={onNavigate} />
       <div className={cn("mt-auto flex items-center gap-2 border-t border-border px-1 pt-2 text-meta text-muted-foreground", narrow && "flex-col px-0")}>
         {account ? (
           <PersonMenu name={actorName} role={account.role} narrow={narrow} signOut={account.signOut} superAdmin={account.superAdmin} canViewAsWriter={account.canViewAsWriter} viewAs={account.viewAs} />
@@ -239,10 +239,10 @@ function withAsk(pathname: string, search: string, id: string): string {
 }
 
 /** Help, with a dot while What is new has a line newer than this browser last saw (or nothing is stored yet). */
-function HelpLink({ narrow, active, onNavigate }: { narrow: boolean; active: boolean; onNavigate?: () => void }) {
+function HelpLink({ narrow, active, latest, onNavigate }: { narrow: boolean; active: boolean; latest: string; onNavigate?: () => void }) {
   const [fresh, setFresh] = useState(false);
   useEffect(() => {
-    const check = () => setFresh(hasNew(seenDay(), LATEST_NEW));
+    const check = () => setFresh(hasNew(seenDay(), latest));
     check();
     window.addEventListener(SEEN_EVENT, check);
     window.addEventListener("storage", check);
@@ -250,7 +250,7 @@ function HelpLink({ narrow, active, onNavigate }: { narrow: boolean; active: boo
       window.removeEventListener(SEEN_EVENT, check);
       window.removeEventListener("storage", check);
     };
-  }, []);
+  }, [latest]);
   const name = fresh ? "Help, new changes" : "Help";
   const link = (
     <Link

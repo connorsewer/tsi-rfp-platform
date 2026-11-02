@@ -24,7 +24,7 @@ function topicView(t: HelpTopic): HelpTopicView {
     words: t.words,
     answer: t.a,
     steps: t.ways.map((w) => (w.press.length ? `${pageName(w.start)}: ${pressLine(w.press)}` : `Open ${pageName(w.start)}`)),
-    // A route with a [segment] is on one record, so Show me goes to the page the topic names instead.
+    // A topic only a tour card shows gets Show me in the tour; every other topic's Show me opens its page.
     href: TOUR.test(t.href) ? null : t.href,
     tour: TOUR.test(t.href) ? t.href : null,
   };

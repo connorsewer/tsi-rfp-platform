@@ -46,7 +46,7 @@ const TOUCH = "pointer-coarse:min-h-11";
 export function HowDoI({ groups }: { groups: Array<{ name: string; topics: HelpTopicView[] }> }) {
   const [query, setQuery] = useState("");
   const [current, setCurrent] = useState(groups[0]?.name ?? "");
-  const chips = useRef<HTMLDivElement>(null);
+  const chips = useRef<HTMLElement>(null);
   const words = helpWords(query);
   const shown = useMemo(
     () =>
@@ -64,7 +64,12 @@ export function HowDoI({ groups }: { groups: Array<{ name: string; topics: HelpT
   // A topic named in the address opens and comes into view, as a link from What is new or Ask lands.
   useEffect(() => {
     const open = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      let id = "";
+      try {
+        id = decodeURIComponent(window.location.hash.slice(1));
+      } catch {
+        return; // A hash that is not a topic name: the page shows as usual.
+      }
       const el = id ? document.getElementById(id) : null;
       if (el instanceof HTMLDetailsElement) {
         el.open = true;
@@ -114,19 +119,18 @@ export function HowDoI({ groups }: { groups: Array<{ name: string; topics: HelpT
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search, for example “late expert”" className={cn("pl-8", TOUCH)} />
       </label>
-      {query && (
-        <p role="status" className="text-meta text-muted-foreground">
-          {count ? `${count.toLocaleString()} ${count === 1 ? "topic matches" : "topics match"} “${query}”.` : `No topic matches “${query}”. Try fewer words, or ask Ask.`}
-        </p>
-      )}
+      {/* Always in the page, so the first count after typing is read out too. */}
+      <p role="status" className={cn("text-meta text-muted-foreground", !query && "sr-only")}>
+        {query ? (count ? `${count.toLocaleString()} ${count === 1 ? "topic matches" : "topics match"} “${query}”.` : `No topic matches “${query}”. Try fewer words, or ask Ask.`) : ""}
+      </p>
       {/* Phone: the groups are a row of chips that scrolls sideways; the last one shows cut at the edge. */}
-      <div ref={chips} className="relative -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 @3xl:hidden" aria-label="Groups">
+      <nav ref={chips} className="relative -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 @3xl:hidden" aria-label="Groups">
         {shown.map((g) => (
           <button
             key={g.name}
             type="button"
             data-group={g.name}
-            aria-pressed={current === g.name}
+            aria-current={current === g.name ? "true" : undefined}
             onClick={() => go(g.name)}
             className={cn(
               "shrink-0 rounded-full border border-border px-3 py-1 text-control whitespace-nowrap text-muted-foreground focus-visible:focus-ring",
@@ -137,7 +141,7 @@ export function HowDoI({ groups }: { groups: Array<{ name: string; topics: HelpT
             {g.name}
           </button>
         ))}
-      </div>
+      </nav>
       <div className="grid gap-8 @3xl:grid-cols-[12rem_minmax(0,1fr)]">
         <nav aria-label="Groups" className="hidden @3xl:block">
           <ul className="sticky top-4 flex flex-col gap-0.5">
@@ -216,9 +220,6 @@ export function WhatsNew({ lines }: { lines: WhatsNewView[] }) {
   const seen = useSyncExternalStore(noChange, seenBefore, () => null);
   useEffect(() => {
     storeSeen(todayEastern());
-    return () => {
-      before = undefined;
-    };
   }, []);
   const latest = lines[0]?.date ?? "";
   const cut = latest ? shiftDay(latest, -OPEN_DAYS) : "";
@@ -248,7 +249,10 @@ export function WhatsNew({ lines }: { lines: WhatsNewView[] }) {
   );
 }
 
-/** The day stored before this visit, read once per visit, so storing today does not clear the New marks on screen. */
+/**
+ * The day stored before What is new was first opened in this page load, read once, so storing today does not clear
+ * the New marks on screen (and a second mount, as React runs in development, reads the same day). A reload reads it again.
+ */
 let before: string | null | undefined;
 const seenBefore = () => (before === undefined ? (before = seenDay()) : before);
 const noChange = () => () => {};

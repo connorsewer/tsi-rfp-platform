@@ -47,7 +47,7 @@ test("on a phone, the groups are a row of chips", async ({ page }) => {
   await page.goto("/help");
   const chip = page.getByRole("button", { name: "Draft", exact: true });
   await chip.click();
-  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await expect(chip).toHaveAttribute("aria-current", "true");
   const box = await chip.boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(28);
 });
