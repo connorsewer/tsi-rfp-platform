@@ -14,6 +14,13 @@ import { plant } from "./run";
 
 // The Ask eval fixture is what docs/evals/ask.md says it is.
 
+/**
+ * Seeding the whole Ask fixture takes about 0.4 s, and the two-runs test seeds it again and reads every
+ * page twice: a few seconds of real work. Vitest's 5 s default is for unit tests: on a busy machine
+ * these ran past it, so they get room that fits what they do.
+ */
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 let db: Db;
 let fx: AskFixture;
 
