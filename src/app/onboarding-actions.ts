@@ -12,8 +12,7 @@ import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { answerHow, type HowAnswer } from "@/lib/tour/help-answer";
 import { practiceProgress, startPractice, type PracticeTask } from "@/lib/tour/practice";
 import { chapterStart, tourValue } from "@/lib/tour/steps";
-import { forgetTourPlace, hideChecklist, markGuideShown, markHintSeen, markTourAt, markTourEnded, markWelcomed, markWelcomeShown, resetOnboarding } from "@/lib/tour/onboarding";
-import { PAGE_HINTS } from "@/lib/tour/hints";
+import { forgetTourPlace, hideChecklist, markTourAt, markTourEnded, markWelcomed, markWelcomeShown, resetOnboarding } from "@/lib/tour/onboarding";
 
 /**
  * D-131. Getting started records only where the person is in it, for them alone, so a viewer
@@ -38,20 +37,6 @@ export async function tourEndedAction(value: string, finished: boolean): Promise
 export async function forgetTourAction(): Promise<void> {
   const actor = await who();
   if (actor) forgetTourPlace(getDb(), actor);
-}
-
-/** D-206: a guidance strip showed; the person's 14 days start from the first one. */
-export async function guideShownAction(): Promise<void> {
-  const actor = await who();
-  if (actor) markGuideShown(getDb(), actor);
-}
-
-/** Hide on one page's strip hides them all; the tours stay in the guide and on Today's welcome card. */
-export async function hintsOffAction(): Promise<void> {
-  const actor = await who();
-  if (!actor) return;
-  const db = getDb();
-  for (const h of PAGE_HINTS) markHintSeen(db, actor, h.id);
 }
 
 export async function welcomedAction(): Promise<void> {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { FRESH, forgetTourPlace, markGuideShown, markHintSeen, markTourAt, markTourEnded, markWelcomeShown, markWelcomed, onboardingFor, resetOnboarding, welcomeRetired } from "./onboarding";
-import { GUIDE_SINCE, guideSince, hintFor, stageGuideFor } from "./hints";
+import { FRESH, forgetTourPlace, markTourAt, markTourEnded, markWelcomeShown, markWelcomed, onboardingFor, resetOnboarding, welcomeRetired } from "./onboarding";
+import { stageGuideFor } from "./hints";
 
 const db = () => openDb(":memory:");
 
@@ -31,58 +31,19 @@ describe("getting started, per person", () => {
     expect(onboardingFor(d, "a")).toEqual(FRESH);
   });
 
-  it("retires page hints one at a time, and starts over on request", () => {
+  it("forgets the tour's place, and starts over on request", () => {
     const d = db();
     markWelcomed(d, "a");
-    markHintSeen(d, "a", "library");
-    expect(hintFor("/content", onboardingFor(d, "a").hintsSeen)).toBeNull();
-    expect(hintFor("/content/review", onboardingFor(d, "a").hintsSeen)).toMatchObject({ hint: { id: "library-review" }, rfpId: null });
     markTourAt(d, "a", "library.1");
     forgetTourPlace(d, "a");
     expect(onboardingFor(d, "a").tourAt).toBeNull();
     resetOnboarding(d, "a");
     expect(onboardingFor(d, "a")).toEqual(FRESH);
   });
-
-  it("has no hint for a page it doesn't know", () => {
-    expect(hintFor("/rfps/abc/drafting/registry", [])).toBeNull();
-    expect(hintFor("/today/somewhere", [])).toBeNull();
-  });
-
-  it("shows Today's strip once the welcome is answered; until then the welcome card says what Today is for", () => {
-    expect(hintFor("/today", [], { welcomed: false })).toBeNull();
-    expect(hintFor("/today", [], { welcomed: true })).toMatchObject({ hint: { id: "today", chapter: "today" } });
-  });
 });
 
-describe("the guidance strip stays until hidden, 14 days at most (D-206)", () => {
-  it("stamps the day the first strip showed, once", () => {
-    const d = db();
-    const first = new Date(Date.UTC(2026, 9, 1, 15));
-    markGuideShown(d, "a", first);
-    markGuideShown(d, "a", new Date(Date.UTC(2026, 9, 5, 15)));
-    const seen = onboardingFor(d, "a").hintsSeen;
-    expect(seen.filter((h) => h.startsWith(GUIDE_SINCE))).toHaveLength(1);
-    expect(guideSince(seen)?.toISOString()).toBe(first.toISOString());
-  });
-
-  it("keeps a strip that was seen, and retires every strip after 14 days", () => {
-    const seen = [GUIDE_SINCE + new Date(Date.UTC(2026, 9, 1, 15)).toISOString()];
-    expect(hintFor("/content", seen, { now: new Date(Date.UTC(2026, 9, 14, 15)) })).toMatchObject({ hint: { id: "library" } });
-    expect(hintFor("/content", seen, { now: new Date(Date.UTC(2026, 9, 15, 15)) })).toBeNull();
-    expect(hintFor("/intake", seen, { now: new Date(Date.UTC(2026, 9, 20)) })).toBeNull();
-  });
-
-  it("starts fresh after Settings › Show getting started again", () => {
-    const d = db();
-    markGuideShown(d, "a", new Date(Date.UTC(2026, 0, 1)));
-    resetOnboarding(d, "a");
-    expect(guideSince(onboardingFor(d, "a").hintsSeen)).toBeNull();
-  });
-
-  it("shows no hint inside an RFP, and offers that view's tour card instead (D-198)", () => {
-    expect(hintFor("/rfps/abc/plan", [])).toBeNull();
-    expect(hintFor("/rfps/abc/drafting", [])).toBeNull();
+describe("no page shows a guidance strip (D-360)", () => {
+  it("offers an RFP view's tour card from its More menu", () => {
     expect(stageGuideFor("/rfps/abc/plan")).toMatchObject({ chapter: "flow", step: 7 });
     expect(stageGuideFor("/rfps/abc/drafting/registry")).toMatchObject({ id: "draft" });
     expect(stageGuideFor("/rfps/abc/overview")).toBeNull();
