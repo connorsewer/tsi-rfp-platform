@@ -14,13 +14,19 @@ export function pageFrom(typed: string, pages: number | null): number | null {
 
 /**
  * D-367: a PDF's page bar. Previous and next, and the page number in a box: type a number and press Enter
- * to go to that page (Joana, 2 Nov). Shown as "3 / 40". A number past the last page goes to the last page.
- * Leaving the box without Enter puts the current page back. On a touch screen each control is 44 px.
+ * to go to that page (Joana, 2 Nov), or leave the box. Shown as "3 / 40". A number past the last page goes to
+ * the last page; an empty box puts the current page back. On a touch screen each control is 44 px.
  */
 export function PageTurn({ page, pages, onPage }: { page: number; pages: number | null; onPage: (n: number) => void }) {
   // What the person is typing; null shows the current page.
   const [typed, setTyped] = useState<string | null>(null);
   const digits = String(pages ?? page).length;
+  // Enter, or leaving the box (a tap on the page, on a phone), goes to the typed page. No number puts the current page back.
+  const go = () => {
+    const n = typed === null ? null : pageFrom(typed, pages);
+    setTyped(null);
+    if (n !== null && n !== page) onPage(n);
+  };
   return (
     <span className="flex shrink-0 items-center gap-0.5">
       <span className="mr-1 flex items-center gap-1 text-meta text-muted-foreground tabular-nums">
@@ -33,13 +39,11 @@ export function PageTurn({ page, pages, onPage }: { page: number; pages: number 
           value={typed ?? String(page)}
           onFocus={(e) => e.currentTarget.select()}
           onChange={(e) => setTyped(e.currentTarget.value.replace(/\D/g, ""))}
-          onBlur={() => setTyped(null)}
+          onBlur={go}
           onKeyDown={(e) => {
             if (e.key !== "Enter") return;
             e.preventDefault();
-            const n = typed === null ? null : pageFrom(typed, pages);
-            setTyped(null);
-            if (n !== null && n !== page) onPage(n);
+            go();
           }}
           style={{ width: `calc(${digits + 1}ch + 1.25rem)` }}
           className="h-7 px-1.5 text-center text-meta tabular-nums pointer-coarse:h-11"
