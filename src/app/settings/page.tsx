@@ -84,7 +84,7 @@ export default async function SettingsPage() {
 
       <div className="flex flex-col gap-card-gap">
         {/* D-227: the company Signet works for. Proposals carry TSI's logo, never Signet's (word.ts). */}
-        <SettingsGroup id="organization" title="Organization" description="TSI's name and logo show in the rail and on sign-in. Proposals and Word files sent to buyers carry TSI's logos, never Signet's. Both are set with the app itself, so there is nothing to change here.">
+        <SettingsGroup id="organization" title="Organization">
           <div className="flex flex-wrap items-center gap-4">
             <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-surface ring-1 ring-border">
               <TsiSymbol className="w-7" />
@@ -103,7 +103,7 @@ export default async function SettingsPage() {
         <SettingsGroup
           id="sign-in"
           title="Sign-in"
-          description={signedIn ? "Each person signs in as themselves, and what they can change follows their role." : `Everyone opens the site with the one site password, and every change is recorded as ${viewer.name}.`}
+          state={signedIn ? "Each person signs in as themselves, and what they can change follows their role." : `Everyone opens the site with the one site password, and every change is recorded as ${viewer.name}.`}
         >
           {manages ? (
             <TeamSignIn rows={team} roster={roster} selfId={viewer.personId} acts={SIGN_IN_ACTS} />
@@ -135,12 +135,12 @@ export default async function SettingsPage() {
         </SettingsGroup>
 
         {signedIn && (
-          <SettingsGroup id="password" title="Your password" description="Changing it signs you out everywhere else. Agent keys acting for you keep working. Forgot it? A super admin sends you a new sign-in link.">
+          <SettingsGroup id="password" title="Your password" state="Changing it signs you out everywhere else. Agent keys acting for you keep working. Forgot it? A super admin sends you a new sign-in link.">
             <ChangePasswordForm act={changePasswordAction} email={viewer.email} />
           </SettingsGroup>
         )}
 
-        <SettingsGroup id="roles" title="Roles" description="What each role can change once sign-in is on. Nobody's role changes what they can see.">
+        <SettingsGroup id="roles" title="Roles">
           <ul>
             {ACCOUNT_ROLE.map((r) => (
               <SettingRow key={r} label={ROLE_LABEL[r]}>
@@ -151,7 +151,7 @@ export default async function SettingsPage() {
         </SettingsGroup>
 
         {!signedIn && (
-          <SettingsGroup id="admin" title="Admin edits" description="People, policy and RFP details, while everyone shares one password.">
+          <SettingsGroup id="admin" title="Admin edits">
             <p className="text-table text-pretty text-muted-foreground">
               {adminGateOn()
                 ? "On. Those edits ask for the admin password, once per browser for 12 hours."
@@ -171,19 +171,18 @@ export default async function SettingsPage() {
         <SettingsGroup
           id="time-zone"
           title="Time zone"
-          description={signedIn ? "Yours follows you to any computer you sign in on." : "Yours is kept in this browser while sign-in is off."}
         >
           <ZoneForm mine={await myZoneChoice()} team={teamZone()} canSetTeam={await seesSuperAdminEdits()} />
         </SettingsGroup>
 
         {/* D-215: what Ask reads after its own instructions, in people's words. A viewer has no notes of their own and reads the team's. */}
         {notes && writes && (
-          <SettingsGroup id="ask-notes" title="Your notes for Signet" meta={noteCount(notes.mine.length)} description="Signet reads these in every conversation of yours. One line each, in your words: how you like things said, or what to check first.">
+          <SettingsGroup id="ask-notes" title="Your notes for Signet" meta={noteCount(notes.mine.length)}>
             <AskNotes scope="mine" notes={notes.mine} canEdit actorName={viewer.name} max={NOTE_MAX} limit={NOTES_MAX} {...NOTE_ACTS} />
           </SettingsGroup>
         )}
         {notes && (writes || notes.team.length > 0) && (
-          <SettingsGroup id="ask-team-notes" title="Everyone's notes for Signet" meta={noteCount(notes.team.length)} description={`Signet reads these in everyone's conversations. ${writes ? "Any writer" : "A writer"} adds, changes or removes them.`}>
+          <SettingsGroup id="ask-team-notes" title="Everyone's notes for Signet" meta={noteCount(notes.team.length)} state="Signet reads these in everyone's conversations.">
             <AskNotes scope="team" notes={notes.team} canEdit={writes} actorName={viewer.name} max={NOTE_MAX} limit={NOTES_MAX} {...NOTE_ACTS} />
           </SettingsGroup>
         )}

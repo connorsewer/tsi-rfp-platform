@@ -316,6 +316,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-352 | 2026-10-30 | A removed requirement row can be put back, under its file and from the Remove message | here | Follows D-282 |
 | D-354 | 2026-11-02 | The RFP header on a phone: the name whole in up to three lines, the deadline and Your next step on one line | here | Amends D-332 pick 5 |
 | D-360 | 2026-11-02 | No page shows a guidance strip; the tour stays in the person menu, ⌘K and Today | here | Amends D-131, D-206 |
+| D-361 | 2026-11-02 | Settings groups say their state, never what they are for | here | Follows D-360 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2264,3 +2265,9 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Kept.** The `onboarding.hints_seen` column stays; old marks in it are read by nothing and harm nothing. The welcome's day marks still live there.
 - **Ask.** No change: Ask reads page data, not the strip; `app_help` reads the tour topics, which stay.
 - `src/components/tsi/page-header.tsx`, `src/components/shell/page-hint.tsx` (deleted), `src/lib/tour/{hints.ts,onboarding.ts}`, `src/lib/shell/state.ts`, `src/app/onboarding-actions.ts`, `src/lib/actions/parity.ts`, `src/lib/shell/action-gates.ts`, `docs/ui/patterns/{page-frame.md,colour.md,checklist.md}`.
+## D-361 · 2026-11-02 · Settings groups say their state, never what they are for
+- **Why.** Connor (2 Nov), and the words audit he approved (https://claude.ai/artifact/M6KVJEPQgyue3XuhV4gKp1): cut taglines and helper text; a sentence stays only for a state, a limit, a cost or a consequence. Second of seven PRs (D-360 to D-366).
+- **Now.** `SettingsGroup`'s `description` is now `state`: the group's state, a limit or a consequence, never what it is for. Cut: Organization, Roles, Admin edits, Time zone and Your notes lines; New key, Agent keys and Routines lines; Models, AI provider keys, Ask, Work in Word, Email, Portal watch, Backups, Library search, Check accuracy, Page scripts and Demo data keep only their state or limit; the team time zone's help; the new key's scope line keeps "Reads only" and who can give more; the empty Reads and Flagged answers states and the record's refusal are one sentence.
+- **Kept.** Sign-in (who the record names), Your password (signs you out elsewhere), Everyone's notes (read in everyone's conversations), CRM sync and write-back (what the app writes), the spend ceilings, Ask's privacy line, Backups' schedule.
+- **Ask.** No change: Ask's Settings view reads settings values, not these lines.
+- `src/components/tsi/settings-group.tsx`, `src/app/settings/{page.tsx,settings-forms.tsx}`, `src/app/settings/crm/page.tsx`, `src/app/settings/agents/{page.tsx,key-forms.tsx}`, `src/app/settings/system/{page.tsx,activity/page.tsx,labels/page.tsx,ask-flags/page.tsx}`.

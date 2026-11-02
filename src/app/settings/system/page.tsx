@@ -157,11 +157,11 @@ export default async function SystemSettingsPage() {
       {/* Every group here folds to one line, so they are rows in one card. */}
       <div className="flex flex-col gap-card-gap">
       <Card as="div" title="Models and spend">
-        <SettingsGroup id="models" title="Models" summary={kept ? keptBy(kept) : summary.models} description="Which model runs each kind of work. A change applies to the next call.">
+        <SettingsGroup id="models" title="Models" summary={kept ? keptBy(kept) : summary.models} state="A change applies to the next call.">
           {kept ? <KeptLine who={kept} /> : <ModelForm tiers={tiers} defaults={defaults} catalog={MODEL_CATALOG} />}
         </SettingsGroup>
 
-        <SettingsGroup id="keys" title="AI provider keys" summary={kept ? keptBy(kept) : summary.keys} description="Whether each provider has a key. Keys stay on the server and are never shown.">
+        <SettingsGroup id="keys" title="AI provider keys" summary={kept ? keptBy(kept) : summary.keys} state="Keys stay on the server and are never shown.">
           {kept ? <KeptLine who={kept} /> : <ul>
             {AI_PROVIDER.map((provider) => {
               const present = Boolean(process.env[KEY_ENV_VAR[provider]]);
@@ -186,7 +186,7 @@ export default async function SystemSettingsPage() {
           title="Spend"
           summary={summary.spend}
           open={needs.spend}
-          description={
+          state={
             <>
               The gateway refuses a call that would cross a ceiling. Each ceiling is a weekly allowance{view.window_start ? `, counted since ${monthDay(view.window_start)}` : ""}; it starts again on Monday. Work people start stops at {pct(1 - systemReserve())} of a ceiling and at each person&rsquo;s own allowance, so the app&rsquo;s own work keeps the rest. Ceilings, allowances and the daily fact check limit are set on{" "}
               <TextLink inline href="/policy#spend.ceilings_usd">
@@ -382,7 +382,7 @@ export default async function SystemSettingsPage() {
             id="ask"
             title="Ask"
             summary={[ASK_MODE[ask.mode], trace.turns ? traceSummary(trace) : null].filter(Boolean).join(" · ")}
-            description={`${askModeLine(ask)} Below, each turn Signet ran this week: whose it was, where it was asked, the tools it called, what it cost and how it ended. Never what anyone asked or what Signet said, unless they shared the conversation or flagged an answer as wrong.`}
+            state={`${askModeLine(ask)} Never what anyone asked or what Signet said, unless they shared the conversation or flagged an answer as wrong.`}
           >
             <TraceTable trace={trace} />
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -393,12 +393,12 @@ export default async function SystemSettingsPage() {
           </SettingsGroup>
         ) : (
           // D-255: everyone sees what Ask may do; the trace of each turn stays a super admin's to read.
-          <SettingsGroup id="ask" title="Ask" summary={ASK_MODE[ask.mode]} description={askModeLine(ask)}>
+          <SettingsGroup id="ask" title="Ask" summary={ASK_MODE[ask.mode]} state={askModeLine(ask)}>
             <p className="text-table text-pretty text-muted-foreground">A super admin can read each turn Ask ran and the answers people flagged.</p>
           </SettingsGroup>
         )}
 
-        <SettingsGroup id="word" title="Work in Word" summary={wordDeskOn() ? "On" : "Off"} description="Whether writers can take sections out to Word from the Document and bring the file back there.">
+        <SettingsGroup id="word" title="Work in Word" summary={wordDeskOn() ? "On" : "Off"}>
           <p className="text-table text-pretty text-muted-foreground">{wordDeskLine()}</p>
         </SettingsGroup>
 
@@ -407,7 +407,7 @@ export default async function SystemSettingsPage() {
           title="Email"
           summary={summary.email}
           open={needs.email}
-          description={`Whether the app emails people the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is late. ${email.owner ? `${email.owner.name} owns this` : "It has no owner yet"}; a super admin can change it too.`}
+          state={`${email.owner ? `${email.owner.name} owns this` : "It has no owner yet"}; a super admin can change it too.`}
         >
           <ul>
             <SettingRow label="Email to people">
@@ -430,7 +430,7 @@ export default async function SystemSettingsPage() {
           id="portals"
           title="Portal watch"
           summary={summary.portals}
-          description={`Each morning, reads public buyer portals and adds notices that match a line of business to Intake, each with why it came in. A person decides every one. ${watching ? (process.env.PORTAL_WATCH === "off" ? "The morning run is off (PORTAL_WATCH)." : "Runs automatically each morning.") : "Starts once you read the portals and add what they found."}`}
+          state={`${watching ? (process.env.PORTAL_WATCH === "off" ? "The morning run is off (PORTAL_WATCH)." : "Runs automatically each morning.") : "Starts once you read the portals and add what they found."}`}
         >
           <div className="flex flex-col gap-4">
             <ul>
@@ -467,7 +467,7 @@ export default async function SystemSettingsPage() {
           title="Backups"
           summary={summary.backups}
           open={needs.backups}
-          description={`Each night after 3 a.m., a copy of the database and every file people added goes to a storage bucket off the volume. Two weeks of nights are kept, then one a week for two months. ${!bucketSet ? "Nothing is backed up until the bucket's variables are on the web service." : !backingUp ? "Backups are off on this copy (BACKUP=off, or a staging copy)." : "Runs automatically each night."}`}
+          state={`Nightly after 3 a.m.; two weeks of nights are kept, then one a week for two months. ${!bucketSet ? "Nothing is backed up until the bucket's variables are on the web service." : !backingUp ? "Backups are off on this copy (BACKUP=off, or a staging copy)." : "Runs automatically each night."}`}
         >
           <ul>
             <SettingRow label="Last backup">
@@ -506,7 +506,7 @@ export default async function SystemSettingsPage() {
       </Card>
 
       <Card as="div" title="Health">
-        <SettingsGroup id="library-search" title="Library search" summary={summary.search} description="How drafting and Search and ask find library entries. The fact checker then reads what they find.">
+        <SettingsGroup id="library-search" title="Library search" summary={summary.search}>
           <ul>
             <SettingRow label="Related words">
               <span className="text-muted-foreground">Fast model, once per question</span>
@@ -552,7 +552,7 @@ export default async function SystemSettingsPage() {
           <Advanced>Meaning uses {EMBEDDING.model_id}.</Advanced>
         </SettingsGroup>
 
-        <SettingsGroup id="check-accuracy" title="Check accuracy" summary={summary.accuracy} open={needs.accuracy} description="How often the fact checker agrees with a person, line by line. Label real pairs and sampled reads; a policy line moves only on these numbers.">
+        <SettingsGroup id="check-accuracy" title="Check accuracy" summary={summary.accuracy} open={needs.accuracy} state="A policy line moves only on these numbers.">
           <ul>
             <SettingRow label="Labeled">
               <span className="text-muted-foreground tabular-nums">
@@ -637,7 +637,7 @@ export default async function SystemSettingsPage() {
           id="csp"
           title="Page script policy"
           summary={kept ? keptBy(kept) : `${CSP_MODE[csp.mode]} · ${cspTotal === 0 ? "no reports this week" : `${cspTotal.toLocaleString()} ${cspTotal === 1 ? "report" : "reports"} this week`}`}
-          description="Which scripts a page may run (CSP). Browsers report anything it blocks, or would block when it only reports; each report keeps the rule, the kind of thing blocked and the page, never what the page held."
+          state="Each report keeps the rule, the kind of thing blocked and the page, never what the page held."
         >
           {kept ? (
             <KeptLine who={kept} />
@@ -658,7 +658,7 @@ export default async function SystemSettingsPage() {
         </SettingsGroup>
 
         {demo && (
-          <SettingsGroup id="demo-data" title="Demo data" summary="Reload the three packages" description="Reads the three RFP packages from the source folder. Nothing outside this app is touched.">
+          <SettingsGroup id="demo-data" title="Demo data" summary="Reload the three packages" state="Nothing outside this app is touched.">
             <DemoDataForm packages={["Saskatchewan", "Unity Health", "Denver Health"]} />
           </SettingsGroup>
         )}

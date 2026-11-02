@@ -53,7 +53,7 @@ export default async function CrmSettingsPage() {
           <SettingsGroup
             id="sync"
             title="Sync with the CRM"
-            description={
+            state={
               started
                 ? "The site reads the CRM every five minutes and brings in what changed, by the same rules as the import."
                 : "Read the CRM's RFP records and see what syncing would do. After the first sync the site reads the CRM every five minutes."
@@ -79,7 +79,7 @@ export default async function CrmSettingsPage() {
           <SettingsGroup
             id="write"
             title="Write to the CRM"
-            description={
+            state={
               sw.env_off
                 ? "Off on this server: the Railway variable CRM_WRITE=off stops every write, whatever this page says. The sync still reads the CRM."
                 : writing && sw.off
@@ -103,7 +103,7 @@ export default async function CrmSettingsPage() {
             </div>
           </SettingsGroup>
         )}
-        <SettingsGroup id="import" title="Import from the CRM" description="Export the RFP module from the CRM as Excel and choose it here. You see what it would do before anything is written.">
+        <SettingsGroup id="import" title="Import from the CRM" state="Export the RFP module from the CRM as Excel and choose it here.">
           {/* The form, then what it does, in the group's one content column like every other group. */}
           <div className="grid gap-5">
             {canImport ? <CrmImportForm /> : <WhoCan action="app/settings/crm/actions.ts runCrmImport" act="import from the CRM" />}
@@ -118,7 +118,7 @@ export default async function CrmSettingsPage() {
           </div>
         </SettingsGroup>
         {last && run && (
-          <SettingsGroup id="last-import" title="Last import" description={monthDayTime(last.event_at)}>
+          <SettingsGroup id="last-import" title="Last import" state={monthDayTime(last.event_at)}>
             <dl className="grid grid-cols-[1fr_auto] text-table">
               {(
                 [
