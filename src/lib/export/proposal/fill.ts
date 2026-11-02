@@ -87,8 +87,8 @@ export type BodyItem =
    */
   | { kind: "heading"; level: number; text: string; inside?: number; id?: string }
   | { kind: "lead_in"; label: string | null; text: string }
-  /** `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. */
-  | { kind: "question"; label: string | null; text: string; bullet?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
+  /** `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. `answer_only`: a writer left the question's words out (D-342), so only its answer prints. */
+  | { kind: "question"; label: string | null; text: string; bullet?: boolean; answer_only?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
   /** D-298: the compliance matrix, a heading at `level` and its table, where the team placed it. */
   | { kind: "matrix"; level: number; rows: PrintedMatrixRow[] };
 
@@ -531,6 +531,16 @@ function bookmarked(p: string, name: string): string {
   return `${p.slice(0, start)}<w:bookmarkStart w:id="${id}" w:name="${name}"/>${p.slice(start, -"</w:p>".length)}<w:bookmarkEnd w:id="${id}"/></w:p>`;
 }
 
+/** D-342: a bookmark at the start of a content control's first paragraph, for an answer printed without its question. */
+function bookmarkedFirst(sdt: string, name: string): string {
+  const content = sdt.indexOf("<w:sdtContent>");
+  const p = /<w:p(?=[ >])[^>]*>(?:<w:pPr>[\s\S]*?<\/w:pPr>)?/.exec(sdt.slice(content));
+  if (content < 0 || !p) return sdt;
+  const at = content + p.index + p[0].length;
+  const id = bookmarkId++;
+  return `${sdt.slice(0, at)}<w:bookmarkStart w:id="${id}" w:name="${name}"/><w:bookmarkEnd w:id="${id}"/>${sdt.slice(at)}`;
+}
+
 /** A PAGEREF field to a bookmark: Word fills in the page when the file opens (settings ask it to update fields). */
 function pageRef(name: string, rPr: string): string {
   const r = (inner: string) => `<w:r>${rPr}${inner}</w:r>`;
@@ -604,6 +614,10 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
     } else if (item.kind === "lead_in") {
       // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.
       blocks.push({ kind: "p", xml: protoParagraph(protos.question, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }]) });
+    } else if (item.answer_only) {
+      // D-342: the answer alone, in the question's place; a matrix row that points here takes the answer's page.
+      const sdt = answerControl(item.answer, client, protos, figures);
+      blocks.push({ kind: "sdt", xml: item.id && anchored.has(item.id) ? bookmarkedFirst(sdt, anchorName(item.id)) : sdt });
     } else {
       // As the UAS sample writes it: the RFP's number, two spaces, the question verbatim.
       const words = xmlChars([item.label, item.text].filter(Boolean).join("  "));
@@ -620,6 +634,17 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
  */
 function startsPage(blocks: Block[]): Block[] {
   const first = blocks[0];
+  // D-342: an answer printed without its question can come first; its first paragraph takes the break.
+  if (first?.kind === "sdt" && !first.xml.includes("<w:pageBreakBefore")) {
+    const at = first.xml.indexOf("<w:sdtContent>");
+    // Word ignores a break inside a table cell, so an answer that opens with a table takes an empty paragraph above it.
+    if (at >= 0 && first.xml.startsWith("<w:tbl", at + "<w:sdtContent>".length)) return [{ kind: "p", xml: "<w:p><w:pPr><w:pageBreakBefore/></w:pPr></w:p>" }, ...blocks];
+    const p = at < 0 ? null : /<w:p(?=[ >])[^>]*>(<w:pPr>(?:<w:pStyle [^>]*\/>)?(?:<w:keepNext[^>]*\/>)?(?:<w:keepLines[^>]*\/>)?)?/.exec(first.xml.slice(at));
+    if (!p) return blocks;
+    const start = at + p.index;
+    const head = p[1] ? `${p[0]}<w:pageBreakBefore/>` : `${p[0]}<w:pPr><w:pageBreakBefore/></w:pPr>`;
+    return [{ ...first, xml: first.xml.slice(0, start) + head + first.xml.slice(start + p[0].length) }, ...blocks.slice(1)];
+  }
   if (!first || first.kind !== "p" || styleOf(first.xml) === "Heading1" || first.xml.includes("<w:pageBreakBefore")) return blocks;
   // Word wants it after the style and the keep-with marks, in that order.
   const xml = first.xml.includes("<w:pPr>")

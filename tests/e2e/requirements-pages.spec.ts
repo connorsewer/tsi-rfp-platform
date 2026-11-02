@@ -420,3 +420,25 @@ test("on a phone a filter opens as a bottom sheet, and the open row is a sheet w
   await expect(page).not.toHaveURL(/req=/);
   await context.close();
 });
+
+// D-342, Nikki on Oakland #120: a writer leaves a question's words out of the response on its sheet; the list says
+// "Answer only", and the toast's Undo puts the words back.
+test("a question's words are left out of the response from its sheet, and Undo puts them back", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const row = page.locator("tbody tr", { hasText: "AS SPECIFIED: All materials and services proposed" });
+  await row.click();
+  await expect(page.getByText("The question's words and its label are included above the answer.", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "In the response: Question and answer. Change it" }).click();
+  // Both choices read the same; the one that stands carries the check.
+  await expect(page.getByRole("menuitemradio", { name: "Include the question's words", exact: true })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("menuitemradio", { name: "Do not include the question's words" }).click();
+  await expect(page.getByText("The question's words are left out of the response. Only the answer is included.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "In the response: Answer only. Change it" })).toBeVisible();
+  await expect(page.locator("p", { hasText: /^Set by .+\. Only the answer is included\. The question's words stay here for the writers\.$|^Set by .+\. Only the answer is included, under / })).toBeVisible();
+  await expect(row.getByText(/^Answer only/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("button", { name: "In the response: Question and answer. Change it" })).toBeVisible();
+  await expect(row.getByText(/^Answer only/)).toHaveCount(0);
+});

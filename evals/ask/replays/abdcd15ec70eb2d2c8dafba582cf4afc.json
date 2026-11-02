@@ -1,0 +1,123 @@
+{
+ "key": "abdcd15ec70eb2d2c8dafba582cf4afc",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_ooXS5lFERjJrNLr51xLXIoHP",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_ooXS5lFERjJrNLr51xLXIoHP",
+   "delta": "{\"path\":\"/content/⟨id:3⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_ooXS5lFERjJrNLr51xLXIoHP"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_ooXS5lFERjJrNLr51xLXIoHP",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/content/⟨id:3⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f1602e2df245d28006ae51451599c87d280d968b3a17cfa73"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_qRbztZ1Relwid9zR0zEz2N4R",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_qRbztZ1Relwid9zR0zEz2N4R",
+   "delta": "{\"query\":\"patient hardship payment plan\",\"rfp_id\":\"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_qRbztZ1Relwid9zR0zEz2N4R"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_qRbztZ1Relwid9zR0zEz2N4R",
+   "toolName": "app_search",
+   "input": "{\"query\":\"patient hardship payment plan\",\"rfp_id\":\"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f1602e2df245d28006ae5145159ac87d2bdbab64720cabe7a"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_sovPOTwqUEwrrd1YAn0lSh2u",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_sovPOTwqUEwrrd1YAn0lSh2u",
+   "delta": "{\"query\":\"hardship payment plans client financial assistance policy\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_sovPOTwqUEwrrd1YAn0lSh2u"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_sovPOTwqUEwrrd1YAn0lSh2u",
+   "toolName": "library_search",
+   "input": "{\"query\":\"hardship payment plans client financial assistance policy\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f1602e2df245d28006ae5145159b887d28bb0ff3320fbe727"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11277,
+     "noCache": 3,
+     "cacheRead": 8450,
+     "cacheWrite": 2824
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11277,
+     "input_tokens_details": {
+      "cache_write_tokens": 2824,
+      "cached_tokens": 8450
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11384
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f1602e2df245d28006ae514500a6887d28c5f4ceda385f07f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -233,6 +233,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   destinations_confirm: { row: "the first row placed", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-261: how a heading prints lands on the heading's row.
   heading_print_set: { row: "the heading", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  // D-342: whether a question's words are in the response lands on the question's row.
+  requirement_question_print_set: { row: "the question", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-298: a matrix row's print tick and a link taken off land on the row; the switch is the RFP's, so nothing lights.
   matrix_print: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },
   matrix_unlink: { row: "the matrix row", file: "src/components/matrix/matrix-view.tsx", mark: "data-row={r.id}" },

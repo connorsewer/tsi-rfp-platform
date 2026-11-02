@@ -32,6 +32,7 @@ import { InstructionCheck } from "@/components/write/instruction-check";
 import type { PlacementState } from "@/lib/export/compliance-suggest";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
+import { ANSWER_ONLY_LINE } from "@/lib/extract/question-print-words";
 
 type Mode = "writing" | "print";
 
@@ -341,7 +342,7 @@ function Answer({
       {/* The answer keeps the reading measure when the notes drop beneath it on a narrower page. */}
       <div className={cn("flex min-w-0 flex-col gap-1.5", !print && "max-w-[68ch]")}>
         {!print && <LeadInNote rows={a.lead_in} className="mb-1" />}
-        <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
+        {!(print && a.answer_only) && <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
           <span className="min-w-0 text-pretty wrap-break-word">{a.question}</span>
           {!print && (
@@ -381,7 +382,8 @@ function Answer({
               )}
             </span>
           )}
-        </p>
+        </p>}
+        {!print && a.answer_only && <p className="text-meta text-muted-foreground">{ANSWER_ONLY_LINE}</p>}
         {editor ?? (a.item ? (
           // The selection bar acts on one answer's words, and finds the answer by these marks.
           <div data-answer={print ? undefined : a.requirement_id} data-item={print ? undefined : a.item.response_item_id}>

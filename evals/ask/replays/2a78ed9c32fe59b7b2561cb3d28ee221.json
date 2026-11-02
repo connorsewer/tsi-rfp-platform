@@ -1,0 +1,73 @@
+{
+ "key": "2a78ed9c32fe59b7b2561cb3d28ee221",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d8088ceb072c251006ae514422e7887d28dac4dca31a09afc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d8088ceb072c251006ae514422e7887d28dac4dca31a09afc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d8088ceb072c251006ae514422e7887d28dac4dca31a09afc",
+   "delta": "The link code was removed before it reached me, so I cannot confirm what that specific link shows.\n\nFor this RFP, **Expert questions** records one review link for Xena Patel. It is marked **completed** and is listed as being on a question, but the page does not show the reviewer's view or a verdict. [[/rfps/⟨id:1⟩/review?view=packets]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d8088ceb072c251006ae514422e7887d28dac4dca31a09afc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d8088ceb072c251006ae514422e7887d28dac4dca31a09afc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6806,
+     "noCache": 3,
+     "cacheRead": 6446,
+     "cacheWrite": 357
+    },
+    "outputTokens": {
+     "total": 110,
+     "text": 110,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6806,
+     "input_tokens_details": {
+      "cache_write_tokens": 357,
+      "cached_tokens": 6446
+     },
+     "output_tokens": 110,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6916
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d8088ceb072c251006ae51440e18087d2852a89428f4e0327",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

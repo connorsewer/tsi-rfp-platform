@@ -1,0 +1,73 @@
+{
+ "key": "8747a0888fbf170e4268a89c338a9927",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07bac195134404d6006ae51b330d3c87d28eaaa96fde01de16",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07bac195134404d6006ae51b330d3c87d28eaaa96fde01de16",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07bac195134404d6006ae51b330d3c87d28eaaa96fde01de16",
+   "delta": "Start on **Intake**. If the email reached the shared RFP mailbox, look for its item there. [[/intake]] If you have a saved email file, select **Import emails…**. To enter the details yourself, select **New intake**. [[/intake]]\n\nReview the intake item, then convert it into an RFP if it is a new bid. I do not know where the conversion control appears on the item page."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07bac195134404d6006ae51b330d3c87d28eaaa96fde01de16",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07bac195134404d6006ae51b330d3c87d28eaaa96fde01de16",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17119,
+     "noCache": 3,
+     "cacheRead": 16924,
+     "cacheWrite": 192
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 97,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17119,
+     "input_tokens_details": {
+      "cache_write_tokens": 192,
+      "cached_tokens": 16924
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17216
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07bac195134404d6006ae51b323cb887d29eb80c7596197225",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -550,6 +550,11 @@ export const requirements = sqliteTable(
      * (`lib/export/matrix.ts`), which prints mandatory and required questions and instructions.
      */
     matrix_print: integer({ mode: "boolean" }),
+    /**
+     * D-342. Whether a question's words and label print in the Word response above its answer, as a
+     * writer set it. Null: included (the usual). False: only the answer prints, in its place.
+     */
+    question_print: integer({ mode: "boolean" }),
     /** D-298. What the matrix's Comply column says, as a person set it. Null: not set. */
     matrix_comply: text({ enum: E.MATRIX_COMPLY }),
     /**

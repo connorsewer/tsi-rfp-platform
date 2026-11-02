@@ -1,0 +1,73 @@
+{
+ "key": "7330055bfda70eb9148099bb0adf52d5",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07690613c0409931006ae51cdba25887d2a492d99c7b4bc8c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07690613c0409931006ae51cdba25887d2a492d99c7b4bc8c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07690613c0409931006ae51cdba25887d2a492d99c7b4bc8c3",
+   "delta": "The confirmation card is ready. Check the solicitation, then fill in what you checked and press the card to record under your name that no separate forms or exhibits are required. Nothing has been recorded yet. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07690613c0409931006ae51cdba25887d2a492d99c7b4bc8c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07690613c0409931006ae51cdba25887d2a492d99c7b4bc8c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8457,
+     "noCache": 3,
+     "cacheRead": 8231,
+     "cacheWrite": 223
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8457,
+     "input_tokens_details": {
+      "cache_write_tokens": 223,
+      "cached_tokens": 8231
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8535
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07690613c0409931006ae51cdb0b6087d280bd195f5d44a7c9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

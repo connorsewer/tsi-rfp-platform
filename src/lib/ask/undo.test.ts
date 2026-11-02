@@ -335,6 +335,8 @@ const CASES: Record<
   destinations_confirm: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: null }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   // D-261: how a heading prints goes back to what it was.
   heading_print_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.scope.requirement_id, print: "hidden" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  // D-342: a question's words left out come back.
+  requirement_question_print_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, print: false }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   // D-298: the compliance matrix's switch, a row's print tick, and a link taken off.
   matrix_switch: { input: (s) => ({ rfp_id: s.rfp_id, on: true, after_requirement_id: s.pricing.requirement_id }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`] },
   matrix_print: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, print: false }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/matrix`] },

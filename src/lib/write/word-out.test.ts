@@ -13,6 +13,7 @@ const answer = (requirement_id: string, notes: DocumentNote[] = []): DocumentAns
   requirement_id,
   label: requirement_id,
   question: `Question ${requirement_id}`,
+  answer_only: false,
   owner_name: null,
   mine: false,
   status: null,

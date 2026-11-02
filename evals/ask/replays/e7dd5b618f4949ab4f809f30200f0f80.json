@@ -1,0 +1,73 @@
+{
+ "key": "e7dd5b618f4949ab4f809f30200f0f80",
+ "pages": "0732c9714d932206",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bceebd702d83149006ae51a746dac87d2b2a4846073bf7c00",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bceebd702d83149006ae51a746dac87d2b2a4846073bf7c00",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bceebd702d83149006ae51a746dac87d2b2a4846073bf7c00",
+   "delta": "Five questions have no draft yet. [[/rfps/⟨id:1⟩/drafting]] Drafting all five is estimated at $0.20, within your remaining $19.64 weekly AI allowance. [[/rfps/⟨id:1⟩/drafting]]\n\nPress the **Draft all** card to start the run. It has not started yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bceebd702d83149006ae51a746dac87d2b2a4846073bf7c00",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bceebd702d83149006ae51a746dac87d2b2a4846073bf7c00",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12260,
+     "noCache": 3,
+     "cacheRead": 12092,
+     "cacheWrite": 165
+    },
+    "outputTokens": {
+     "total": 120,
+     "text": 120,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12260,
+     "input_tokens_details": {
+      "cache_write_tokens": 165,
+      "cached_tokens": 12092
+     },
+     "output_tokens": 120,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12380
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bceebd702d83149006ae51a73b77c87d2ab92e02b1d16f80f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
