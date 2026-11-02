@@ -164,6 +164,8 @@ export function SourcePane({
   // A person turning pages or picking a file holds until the selection, or the one file the list shows, moves.
   const [held, setHeld] = useState<{ for: string | null; only: string | null; file: string; page: number } | null>(null);
   const own = held && held.for === (active?.id ?? null) && held.only === (only ?? null) ? held : null;
+  // Once the selection moves, the held page is let go, so selecting the row again turns back to its words.
+  if (held && !own) setHeld(null);
   const shown = (id: string | null | undefined): id is string => !!id && files.some((f) => f.package_item_id === id);
   const mine = active?.file;
   const fileId = own?.file ?? (shown(only) ? only : shown(mine) ? mine : (files[0]?.package_item_id ?? null));
