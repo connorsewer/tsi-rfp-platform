@@ -9,7 +9,7 @@ import { monthDay } from "@/lib/format/date";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { useRouter } from "next/navigation";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useKeys } from "@/components/shell/keymap";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -574,6 +574,10 @@ function ExpertEditor({
     setEditing(false),
   );
   const formRef = useRef<HTMLFormElement>(null);
+  // D-358: it opens from the More menu, so focus goes to its first control (the due date editor's picker takes autoFocus).
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>("button, input, select, textarea")?.focus();
+  }, []);
   useKeys(
     [
       {
@@ -776,6 +780,17 @@ export function SmeQuestions({
   const [headEditOf, setHeadEditOf] = useState<{ id: string; what: "due" | "expert" } | null>(null);
   const headEdit = open && headEditOf?.id === open.id ? headEditOf.what : null;
   const setHeadEditFor = (what: "due" | "expert" | null) => setHeadEditOf(what && open ? { id: open.id, what } : null);
+  // An editor picked from More takes focus itself; the menu does not hand it back to the More button.
+  const editPicked = useRef(false);
+  const menuFocus = () => {
+    const back = !editPicked.current;
+    editPicked.current = false;
+    return back;
+  };
+  // Leaving the question closes its editor, so coming back does not reopen it.
+  useEffect(() => {
+    setHeadEditOf((e) => (e && e.id !== open?.id ? null : e));
+  }, [open?.id]);
   const stillOpen = !!open && !open.answer && open.status !== "answered" && open.status !== "withdrawn";
   // D-300: a question waiting for approval picks its due on Approve.
   const canChangeDue = !!setDue && stillOpen && open?.status !== "pending_dispatch_approval";
@@ -999,12 +1014,18 @@ export function SmeQuestions({
                     id="sme-subject"
                     title={open.subject}
                     aside={
-                      <MoreMenu>
+                      <MoreMenu finalFocus={menuFocus}>
                         <DropdownMenuItem onClick={() => void copyQuestion(open)}>
                           Copy subject and body <DropdownMenuShortcut>C</DropdownMenuShortcut>
                         </DropdownMenuItem>
-                        {canChangeDue && <DropdownMenuItem onClick={() => setHeadEditFor("due")}>Change due date</DropdownMenuItem>}
-                        {canChangeExpert && <DropdownMenuItem onClick={() => setHeadEditFor("expert")}>Change expert</DropdownMenuItem>}
+                        {canChangeDue && <DropdownMenuItem onClick={() => {
+                              editPicked.current = true;
+                              setHeadEditFor("due");
+                            }}>Change due date</DropdownMenuItem>}
+                        {canChangeExpert && <DropdownMenuItem onClick={() => {
+                              editPicked.current = true;
+                              setHeadEditFor("expert");
+                            }}>Change expert</DropdownMenuItem>}
                       </MoreMenu>
                     }
                   />
