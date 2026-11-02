@@ -23,7 +23,7 @@ test("on a computer, Facts says its usual Proof over the rows and no chip is cut
 test("To review marks only In review and Stale; the count line says how many are unreviewed", async ({ page }) => {
   await page.goto("/content/review", { waitUntil: "load" });
   const list = page.locator('[aria-label="Review queue"]');
-  await expect(list.getByText(/\d+ not reviewed yet/).first()).toBeVisible();
+  await expect(list.getByText(/\d+ unreviewed/).first()).toBeVisible();
   const rows = list.locator("ol li a");
   await expect(rows.first()).toBeVisible();
   await expect(rows.filter({ hasText: /Unreviewed/ })).toHaveCount(0);
@@ -34,6 +34,6 @@ test("To review's Most used view says its own not-reviewed count too", async ({ 
   const list = page.locator('[aria-label="Review queue"]');
   const rows = list.locator("ol li a");
   await expect(rows.first()).toBeVisible();
-  await expect(list.getByText(/\d+ not reviewed yet/).first()).toBeVisible();
+  await expect(list.getByText(/\d+ unreviewed/).first()).toBeVisible();
   await expect(rows.filter({ hasText: /Unreviewed/ })).toHaveCount(0);
 });

@@ -44,7 +44,7 @@ test("on a phone, To review opens on the entry and folds the queue", async ({ br
   const queue = page.locator('[aria-label="Review queue"] ol');
   await expect(queue, "the queue is on the page").toHaveCount(1);
   await expect(queue, "the queue is folded").toBeHidden();
-  const show = page.getByRole("button", { name: /^Show the list · \d+$/ });
+  const show = page.getByRole("button", { name: "Show the list", exact: true });
   await expect(show).toBeVisible();
   await expect(page.getByRole("heading", { name: "Answer" }), "the answer starts on the first screen").toBeInViewport();
   await show.click();

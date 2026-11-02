@@ -389,7 +389,13 @@ export function LibraryUsedView({
   // A column that reads "None" or "Never" on every row says it once, above the table.
   const anyOwner = rows.some((r) => r.owner);
   const anyReviewed = rows.some((r) => r.last_reviewed_at);
-  const cols = 4 + (anyOwner ? 1 : 0) + (anyReviewed ? 1 : 0);
+  // D-357 (X-25): the trust most entries share is said once. Its rows draw blank (the count line names it with its count),
+  // over the rows the norm line says it, and when every entry shares it and no row has more to say the column drops and
+  // the count line says "all unreviewed".
+  const trustEvery = rows.every((r) => r.trust_status === rows[0].trust_status);
+  const showTrust = !trustEvery || rows.some((r) => r.changed_since_cited || r.losses_only || r.review);
+  const usualTrustWord = usualTrust ? trustWord(usualTrust) : undefined;
+  const cols = 3 + (showTrust ? 1 : 0) + (anyOwner ? 1 : 0) + (anyReviewed ? 1 : 0);
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
@@ -397,7 +403,7 @@ export function LibraryUsedView({
         <p className="text-table text-muted-foreground">
           {rows.length} cited by {answers} {answers === 1 ? "answer" : "answers"}
           {approved > 0 && ` · ${approved} approved`}
-          {byTrust.map(([w, n]) => ` · ${n} ${w}`).join("")}
+          {trustEvery && byTrust.length === 1 ? ` · all ${byTrust[0][0]}` : byTrust.map(([w, n]) => ` · ${n} ${w}`).join("")}
           {changed > 0 && ` · ${changed} changed since cited`}
           {lossesOnly > 0 && ` · ${lossesOnly} only ever in lost bids`}
           {retired > 0 && ` · ${retired} archived or replaced since cited, so the answers that cite them need a new draft`}
@@ -431,7 +437,7 @@ export function LibraryUsedView({
           </div>
         </div>
       </div>
-      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Library entries this RFP cites">
+      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Library entries this RFP cites" norms={!trustEvery && usualTrustWord ? [{ column: "Trust", usual: usualTrustWord, say: `Trust is ${usualTrustWord} unless the row shows a different state` }] : undefined}>
         <TableHeader sticky>
           <TableRow>
             <TableHead className="w-[44px]">
@@ -440,7 +446,11 @@ export function LibraryUsedView({
               </Tip>
             </TableHead>
             <TableHead className="w-auto">Entry</TableHead>
-            <TableHead hide="xl" className="w-[190px]">Trust</TableHead>
+            {showTrust && (
+              <TableHead hide="xl" className="w-[190px]" norm={trustEvery ? undefined : usualTrustWord}>
+                Trust
+              </TableHead>
+            )}
             <TableHead className="w-[120px] @max-xl:w-[84px]">
               Cited by
             </TableHead>
@@ -491,7 +501,7 @@ export function LibraryUsedView({
                   </span>
                   {/* Below xl the Trust column is gone; the verdict reads under the title instead. */}
                   <span className="mt-0.5 block @xl:hidden">
-                  <TableNorm usual={r.trust_status === usualTrust} word={trustWord(r.trust_status)}>
+                  <TableNorm quiet usual={r.trust_status === usualTrust} word={trustWord(r.trust_status)}>
                       <GovernanceChip {...encode("trust", r.trust_status)} />
                     </TableNorm>
                     {r.changed_since_cited && (
@@ -512,8 +522,9 @@ export function LibraryUsedView({
                     )}
                                   </span>
                 </TableCell>
+                {showTrust && (
                 <TableCell top hide="xl" className="max-w-0">
-                  <TableNorm usual={r.trust_status === usualTrust} word={trustWord(r.trust_status)}>
+                  <TableNorm quiet usual={r.trust_status === usualTrust} word={trustWord(r.trust_status)}>
                     <GovernanceChip {...encode("trust", r.trust_status)} />
                   </TableNorm>
                   {r.changed_since_cited && (
@@ -532,7 +543,8 @@ export function LibraryUsedView({
                       <StatePill>{r.review.due_at ? `Review requested, due ${monthDay(r.review.due_at, zone)}` : "Review requested"}</StatePill>
                     </span>
                   )}
-                                </TableCell>
+                </TableCell>
+                )}
                 <TableCell top className="max-w-0">
                   <span className="flex flex-wrap gap-x-2 tabular-nums">
                     {r.cited_by.map((c) => (
