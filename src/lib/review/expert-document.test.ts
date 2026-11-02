@@ -5,6 +5,7 @@ import { expert_desks, expert_documents, package_items, people, requirement_gate
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
 import { inDocumentOrder } from "@/lib/extract/outline";
 import { askOnGates } from "./gate-ask";
+import { recordVerdict } from "./gate-verdicts";
 import { sendTargets } from "./expert-document-targets";
 import { planDocumentSend, sendDocument, wholeFileText } from "./expert-document";
 
@@ -264,6 +265,90 @@ describe("send a document to an expert (D-270)", () => {
     const joelQ = db.select().from(sme_questions).all().find((x) => x.sme_person_id === joel.person_id)!;
     expect([joelQ.requirement_id, joelQ.subject]).toEqual([added.requirement_id, "7.3 Data Security: can TSI accept it as written?"]);
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, added.requirement_id)).get()?.proposed_domain_owner_id).toBe(mike.person_id);
+  });
+
+  it("asks one thing on one added gate row when only confirming a section with no gate, and the gate stands for its rows (D-353)", () => {
+    const { db, rfp, mike, joel, row } = seed();
+    const x = row("heading", null, "ATTACHMENT X – DATA SHARING AND BUSINESS ASSOCIATE AGREEMENT");
+    const taken = row("instruction", "1", "Privacy and Security Safeguards. CONTRACTOR shall maintain safeguards.");
+    db.insert(requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: taken.requirement_id, gate_category: "privacy", system_classification: "pass_candidate", system_rationale: "test", confidence: 0.5, final_disposition: "not_a_gate" }).run();
+    const audits = row("instruction", "2", "Investigation. CONTRACTOR shall investigate any Privacy Incident.");
+    const report = row("instruction", "3", "Final report. CONTRACTOR will report on completion of its investigation.");
+    const q = row("question", "4", "Name the person who receives breach reports.");
+    row("heading", "Y", "Exhibit D: Other terms");
+    const outside = row("instruction", "5", "Outside the attachment.");
+    const before = sendTargets(db, rfp.rfp_id).headings.map((h) => [h.name, h.section, h.confirm_adds]);
+    expect(before).toEqual([["ATTACHMENT X – DATA SHARING AND BUSINESS ASSOCIATE AGREEMENT", null, true], ["Exhibit D: Other terms", null, true]]);
+    // Answer and confirm still goes row by row; only confirming adds the one row.
+    const rowByRow = planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: x.requirement_id }, person_id: mike.person_id });
+    if (!rowByRow.ok) throw new Error(rowByRow.message);
+    expect([rowByRow.plan.adds_gate, rowByRow.plan.covers_section, rowByRow.plan.items.length]).toEqual([null, false, 3]);
+    const sent = sendDocument(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: x.requirement_id }, person_id: mike.person_id, actor_id: "joana.ramos", ask_kind: "confirm_only" });
+    if (!sent.ok) throw new Error(sent.message);
+    expect([sent.result.document.ask_kind, sent.result.sent]).toEqual(["answer_and_confirm", 1]);
+    const added = inDocumentOrder(db, rfp.rfp_id)[1];
+    expect([added.requirement_text, added.mandatory_level, added.proposed_domain_owner_id]).toEqual([wholeFileText("ATTACHMENT X – DATA SHARING AND BUSINESS ASSOCIATE AGREEMENT"), "mandatory", mike.person_id]);
+    // No row in the section changed owner, and no second gate was made.
+    expect([audits, report].map((r) => db.select().from(requirements).where(eq(requirements.requirement_id, r.requirement_id)).get()?.proposed_domain_owner_id)).toEqual([null, null]);
+    expect(db.select().from(requirement_gates).all().filter((g) => g.final_disposition === "unresolved")).toHaveLength(1);
+    const asked = db.select().from(sme_questions).all();
+    expect(asked.map((a) => [a.requirement_id, a.subject])).toEqual([[added.requirement_id, "ATTACHMENT X – DATA SHARING AND BUSINESS ASSOCIATE AGREEMENT: can TSI accept it as written?"]]);
+    const note = (id: string) => complianceMatrix(db, rfp.rfp_id).rows.find((r) => r.id === id)!;
+    const waits = `Waits on the section's gate, "Accept ATTACHMENT X – DATA SHARING AND BUSINESS ASSOCIATE AGREEMENT as written"`;
+    expect([note(audits.requirement_id).note, note(report.requirement_id).note, note(outside.requirement_id).note]).toEqual([waits, waits, "Nobody has confirmed how the response meets it"]);
+    expect(note(taken.requirement_id).state).toBe("met");
+    // The section now has its gate row: a second expert only confirming is asked about the same row.
+    expect(sendTargets(db, rfp.rfp_id).headings[0].confirm_adds).toBe(false);
+    const toJoel = sendDocument(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: x.requirement_id }, person_id: joel.person_id, actor_id: "joana.ramos", ask_kind: "confirm_only" });
+    if (!toJoel.ok) throw new Error(toJoel.message);
+    expect(db.select().from(requirements).all().filter((r) => r.requirement_text === added.requirement_text)).toHaveLength(1);
+    // Both experts say "We meet this": the gate passes, and the rows under it with no gate of their own are met.
+    for (const p of [mike, joel]) {
+      const question = db.select().from(sme_questions).all().find((a) => a.sme_person_id === p.person_id)!;
+      recordVerdict(db, { question, verdict: "meets", person_id: p.person_id, now: new Date("2026-11-02T16:00:00Z") });
+    }
+    expect(db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, added.requirement_id)).get()?.final_disposition).toBe("pass");
+    const m = complianceMatrix(db, rfp.rfp_id);
+    expect(m.rows.filter((r) => [audits.requirement_id, report.requirement_id].includes(r.id)).map((r) => r.state)).toEqual(["met", "met"]);
+    expect(note(audits.requirement_id).note).toMatch(/^Section's gate "Accept ATTACHMENT X .* as written": gate passed/);
+    // A question still needs its answer; a row outside the section is not covered.
+    expect(m.blocking.map((r) => r.id)).toEqual([q.requirement_id, outside.requirement_id]);
+  });
+
+  it("does not add a row when only confirming a section whose next heading it holds only by sitting beside it (D-353)", () => {
+    const { db, rfp, mike, row } = seed();
+    const outer = row("heading", null, "Exhibit C: Business Associate Agreement");
+    row("heading", null, "Attachment X: Data Sharing Terms");
+    row("instruction", "1", "CONTRACTOR shall report every Breach.");
+    expect(sendTargets(db, rfp.rfp_id).headings.map((h) => h.confirm_adds)).toEqual([false, true]);
+    const plan = planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: outer.requirement_id }, person_id: mike.person_id, ask_kind: "confirm_only" });
+    if (!plan.ok) throw new Error(plan.message);
+    expect(plan.plan.adds_gate).toBeNull();
+  });
+
+  it("covers only rows from the section's own file, and rows added by hand (D-353)", () => {
+    const { db, rfp, mike, file, row } = seed();
+    const h = row("heading", null, "Attachment X");
+    const inside = row("instruction", "1", "CONTRACTOR shall report every Breach.");
+    const next = file("Pricing");
+    const other = row("instruction", "P.1", "Submit prices in the form given.", {}, next.package_item_id);
+    const sent = sendDocument(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: h.requirement_id }, person_id: mike.person_id, actor_id: "joana.ramos", ask_kind: "confirm_only" });
+    if (!sent.ok) throw new Error(sent.message);
+    const notes = new Map(complianceMatrix(db, rfp.rfp_id).rows.map((r) => [r.id, r.note] as const));
+    expect(notes.get(inside.requirement_id)).toMatch(/^Waits on the section's gate/);
+    expect(notes.get(other.requirement_id)).toBe("Nobody has confirmed how the response meets it");
+  });
+
+  it("does not add a row when only confirming a section that has a gate, open or passed (D-353)", () => {
+    const { db, rfp, mike, row } = seed();
+    const h = row("heading", "7.6", "Security");
+    const g = row("instruction", "(a)", "Supplier will encrypt data at rest.");
+    db.insert(requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: g.requirement_id, gate_category: "security", system_classification: "pass_candidate", system_rationale: "test", confidence: 0.5, final_disposition: "unresolved" }).run();
+    row("instruction", "(b)", "Supplier will log access.");
+    expect(sendTargets(db, rfp.rfp_id).headings[0].confirm_adds).toBe(false);
+    const plan = planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { heading_requirement_id: h.requirement_id }, person_id: mike.person_id, ask_kind: "confirm_only" });
+    if (!plan.ok) throw new Error(plan.message);
+    expect([plan.plan.adds_gate, plan.plan.covers_section]).toEqual([null, false]);
   });
 
   it("refuses a heading with nothing under it, and asks a whole file's row under the last heading as a gate (D-312)", () => {

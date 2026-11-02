@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { PageTurn } from "@/components/extract/page-turn";
 import { usePdf, PdfPage } from "@/components/extract/pdf-page";
 import { useCanWrite } from "@/components/shell/who-can";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -180,15 +181,7 @@ export function ExhibitPreview({ data, onChanged }: { data: ExhibitEvidence; onC
 
       <div className="flex flex-wrap items-center gap-3 border-t border-divider pt-3 text-table">
         {e.kind === "pdf" && pdf.doc && pdf.doc.numPages > 1 && (
-          <span className="flex items-center gap-1 text-muted-foreground tabular-nums">
-            <button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className={X_BUTTON}>
-              ‹
-            </button>
-            Page {page} of {pdf.doc.numPages}
-            <button type="button" aria-label="Next page" disabled={page >= pdf.doc.numPages} onClick={() => setPage((p) => Math.min(pdf.doc!.numPages, p + 1))} className={X_BUTTON}>
-              ›
-            </button>
-          </span>
+          <PageTurn page={page} pages={pdf.doc.numPages} onPage={setPage} />
         )}
         <span className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
           {canWrite && (

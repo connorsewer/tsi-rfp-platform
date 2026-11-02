@@ -45,6 +45,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export function sendSummary(plan: DocumentPlan, others: OthersRows, ask_kind: AskKind = "answer_and_confirm"): { total: number; gates: number; questions: number; says: string } {
   const first = plan.person.name.split(" ")[0];
   // D-312: nothing in the section to answer or decide, so it goes as one gate row under its heading.
+  if (plan.adds_gate && plan.covers_section) return { total: 1, gates: 1, questions: 0, says: `Add one gate row under its heading, "Accept ${plan.adds_gate.title} as written", owned by ${plan.person.name}, and ask ${first} that one thing on their expert link, with the section's rows to read. When the gate passes, every mandatory row in the section with no gate of its own counts as met.` };
   if (plan.adds_gate) return { total: 1, gates: 1, questions: 0, says: `Nothing in ${plan.title} is a gate or a question, so add one gate row under its heading, "Accept ${plan.adds_gate.title} as written", owned by ${plan.person.name}, and put it on their expert link with the section's rows to read.` };
   if (plan.one_ask) {
     const names = [...new Set(plan.owned_elsewhere.map((o) => o.owner))];
@@ -85,7 +86,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
     preview: (i, { db }) => {
       const target = targetOf(i);
       if (!target) return refuse("invalid_input", "Choose a file or a heading, not both.");
-      const planned = planDocumentSend(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id });
+      const planned = planDocumentSend(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id, ask_kind: i.ask_kind ?? "answer_and_confirm" });
       if (!planned.ok) return refuse("invalid_input", planned.message);
       const s = sendSummary(planned.plan, i.others ?? "add", i.ask_kind ?? "answer_and_confirm");
       if (!s.total) return refuse("invalid_input", "Nothing there is open to send.");
