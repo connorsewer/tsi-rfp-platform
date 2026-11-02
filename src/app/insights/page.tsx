@@ -26,7 +26,8 @@ import { leadershipInsights } from "@/lib/insights/leadership";
 import { libraryInsights } from "@/lib/insights/library";
 import { teamInsights } from "@/lib/insights/team";
 import { signInOn } from "@/lib/shell/actor";
-import { currentMe } from "@/lib/shell/me";
+import { currentMe, me, myActs } from "@/lib/shell/me";
+import { ownRfpIds } from "@/lib/rfp/mine";
 import { seesSuperAdminEdits } from "@/lib/shell/me";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -56,6 +57,8 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
   const meta = <InsightsFreshness readAt={now.toISOString()} crmAt={crmSyncedAt(db)} />;
   const leadership = view.key === "leadership" ? leadershipInsights(db, now, filter) : null;
   const team = view.key === "team" ? teamInsights(db, now, filter) : null;
+  // D-355: the person's own RFPs, so a late one is blue in the due table as in the header and the rail.
+  const own = view.key === "leadership" ? await me().then(async (m) => ownRfpIds(db, [m.personId, m.actorId], await myActs())) : new Set<string>();
   const scoped = leadership ?? team;
   // D-327 part c: `?open=` names the bar whose panel is open; the panel reads the same rollup and filter.
   const base = filterQuery(view.key, filter);
@@ -88,7 +91,7 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
       ) : view.key === "fix" ? (
         <Fix db={db} />
       ) : (
-        render(view.key, db, leadership, team, filter, open)
+        render(view.key, db, leadership, team, filter, open, own)
       )}
       {panel && <InsightsPanel key={panel.key} panel={panel} closeHref={`/insights?${base}`} clearHref={isFiltered(filter) ? `/insights?view=${view.key}&open=${encodeURIComponent(panel.key)}` : null} />}
     </PageFrame>
@@ -100,7 +103,7 @@ function NoMatch({ view }: { view: string }) {
   return <EmptyState icon={ChartColumn} hue={PLACE_HUE.insights} title="No RFPs match these filters." action={<TextLink href={`/insights?view=${view}`}>Clear filters</TextLink>} />;
 }
 
-function render(key: ViewKey, db: ReturnType<typeof getDb>, leadership: ReturnType<typeof leadershipInsights> | null, team: ReturnType<typeof teamInsights> | null, filter: InsightsFilter, open: Opener) {
+function render(key: ViewKey, db: ReturnType<typeof getDb>, leadership: ReturnType<typeof leadershipInsights> | null, team: ReturnType<typeof teamInsights> | null, filter: InsightsFilter, open: Opener, own: Set<string>) {
   switch (key) {
     case "library":
       return <LibraryView data={libraryInsights(db)} progress={libraryReviewProgress(db)} />;
@@ -108,7 +111,7 @@ function render(key: ViewKey, db: ReturnType<typeof getDb>, leadership: ReturnTy
       return <TeamView data={team ?? teamInsights(db, new Date(), filter)} period={filter.period} open={open} />;
     default: {
       const d = leadership ?? leadershipInsights(db, new Date(), filter);
-      return <LeadershipView data={d} noResult={d.no_result} period={filter.period} open={open} />;
+      return <LeadershipView data={d} noResult={d.no_result} period={filter.period} open={open} own={own} />;
     }
   }
 }

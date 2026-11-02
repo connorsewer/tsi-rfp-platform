@@ -36,8 +36,11 @@ export function LeadershipView({
   noResult = 0,
   period = "all",
   open,
+  own,
 }: {
   data: LeadershipInsights;
+  /** D-355: the viewer's own RFPs (`isPersonsOwn`): their late marks are blue, as in the header and the rail. */
+  own?: ReadonlySet<string>;
   /** D-326: bids sent long ago with no result, which the rate leaves out. */
   noResult?: number;
   /** D-327: the filter row's Period. */
@@ -151,13 +154,13 @@ export function LeadershipView({
       )}
 
       <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note={`${asOfToday}Approved counts the latest version of each answer.`} table empty={d.due.length === 0 && "Nothing due"}>
-        <DueTable rows={d.due} label={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} />
+        <DueTable rows={d.due} own={own} label={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} />
       </ChartCard>
     </div>
   );
 }
 
-function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
+function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: ReadonlySet<string> }) {
   return (
     // On a phone each RFP is a phone row (D-286): its name on its own line, the due words, its state and answers, and schedule under it.
     <Table fixed stack inset="card" frameClassName="border-t border-divider" aria-label={label}>
@@ -191,7 +194,7 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
                 </span>
                 {/* Late is said here once, whole: the Schedule cell stays empty for a late RFP. */}
                 {late ? (
-                  <span className="mt-0.5 block max-sm:mt-0 max-sm:ml-1 max-sm:inline-block"><LateMark size="sm" words={lateWords(Math.min(r.days, 0))} /></span>
+                  <span className="mt-0.5 block max-sm:mt-0 max-sm:ml-1 max-sm:inline-block"><LateMark size="sm" words={lateWords(Math.min(r.days, 0))} mine={!!own?.has(r.rfp_id)} /></span>
                 ) : (
                   <span className="block text-meta whitespace-nowrap text-muted-foreground max-sm:inline max-sm:before:content-['_·_']">{dueWords(r.days)}</span>
                 )}

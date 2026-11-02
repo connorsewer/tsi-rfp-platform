@@ -64,10 +64,10 @@ const Count = ({ n, unit }: { n: number; unit: string }) =>
   );
 
 /** D-332: the deadline's relative words, or the one late mark when it has gone by. */
-function DueWords({ iso, timezone, now, inline = false }: { iso: string; timezone: string | null; now: Date; inline?: boolean }) {
+function DueWords({ iso, timezone, now, inline = false, mine = false }: { iso: string; timezone: string | null; now: Date; inline?: boolean; mine?: boolean }) {
   const state = deadlineState(iso, timezone, now);
   if (!state) return null;
-  if (state.kind === "late") return <LateMark size="sm" words={state.words} className={inline ? undefined : "mt-0.5"} />;
+  if (state.kind === "late") return <LateMark size="sm" words={state.words} mine={mine} className={inline ? undefined : "mt-0.5"} />;
   return inline ? <>{state.words}</> : <Second>{state.words}</Second>;
 }
 
@@ -83,7 +83,7 @@ function ownDueDay(r: PortfolioRow, zone: string, now: Date): { late: string; mi
   if (r.submission_deadline && monthDay(r.submission_deadline, zone) === day) return null;
   const late = stepLateWords(r.next_action_due_at, now);
   const deadlineLate = deadlineState(r.submission_deadline, r.submission_timezone, now)?.kind === "late";
-  return late && !deadlineLate ? { late, mine: !!r.next_action_mine } : { day: `Due ${day}` };
+  return late && !deadlineLate ? { late, mine: !!r.mine } : { day: `Due ${day}` };
 }
 
 /** The step's own due day: the late mark, or the day in quiet words. */
@@ -237,7 +237,7 @@ function useColumns(nowIso: string, acts: RowActs) {
                 {formatDeadlineTime(r.submission_deadline, r.submission_timezone, r.deadline_source, zone)}
                 {!r.submission_timezone && <span className="sr-only">, time zone not confirmed</span>}
               </span>
-              <DueWords iso={r.submission_deadline} timezone={r.submission_timezone} now={now} />
+              <DueWords iso={r.submission_deadline} timezone={r.submission_timezone} now={now} mine={r.mine} />
             </>
           );
         },
@@ -366,17 +366,18 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
               <span className="flex min-w-0 gap-1 text-meta text-muted-foreground">
                 {r.submission_deadline && (
                   <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
-                    <DueWords inline iso={r.submission_deadline} timezone={r.submission_timezone} now={now} />
+                    <DueWords inline iso={r.submission_deadline} timezone={r.submission_timezone} now={now} mine={r.mine} />
                     {r.issuer_name ? " ·" : ""}
                   </span>
                 )}
                 <span className="min-w-0 truncate">{r.issuer_name}</span>
               </span>
-              <span className="flex min-w-0 items-center gap-2">
+              {/* The act's words wrap to a second line rather than cut, so a late mark after them never hides them. */}
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                 <LifecyclePill state={r.lifecycle_state} className="shrink-0" />
                 {/* The same schedule word the desktop Stage cell carries; priority is in the row order at both widths. */}
                 {r.schedule && <span className="shrink-0 text-meta text-muted-foreground">{SCHEDULE_WORD[r.schedule]}</span>}
-                <span className={cn("min-w-0 truncate text-meta", !r.next_action && "text-muted-foreground")}>{r.blocker ? `Blocked: ${r.blocker}` : (r.next_action ?? "Nothing open")}</span>
+                <span className={cn("min-w-0 text-meta break-words", !r.next_action && "text-muted-foreground")}>{r.blocker ? `Blocked: ${r.blocker}` : (r.next_action ?? "Nothing open")}</span>
                 {ownDue && <OwnDue due={ownDue} inline />}
               </span>
             </Link>

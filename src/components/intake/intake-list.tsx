@@ -1,5 +1,6 @@
 "use client";
 
+import { LateMark } from "@/components/tsi/deadline-chip";
 import { Inbox, Search } from "lucide-react";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { FindField } from "@/components/tsi/list-toolbar";
@@ -48,7 +49,20 @@ const SHOW = ["open", "all"] as const;
  * /intake/[id] so J and K walk it. I-03: it opens on the items still waiting on a person, with
  * All one click away; in All the open ones stay above the decided ones. Newest first within each.
  */
-export function IntakeList({ rows, selectedId, compact = false, sharedSource = null }: { rows: IntakeListRow[]; selectedId?: string; compact?: boolean; sharedSource?: string | null }) {
+export function IntakeList({
+  rows,
+  selectedId,
+  compact = false,
+  sharedSource = null,
+  late = null,
+}: {
+  rows: IntakeListRow[];
+  selectedId?: string;
+  compact?: boolean;
+  sharedSource?: string | null;
+  /** D-355: the oldest open item, when it is past its two days: its row carries the late mark, as Today's intake act says it. */
+  late?: { id: string; words: string; mine: boolean } | null;
+}) {
   const zone = useZone();
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -144,7 +158,16 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
                   className={cn(!on && r.id === cursor && "bg-surface-hover")}
                   title={r.subject}
                   titleAttr={r.subject}
-                  trailing={<span className="tabular-nums">{day(r.received, zone)}</span>}
+                  trailing={
+                    late?.id === r.id ? (
+                      <span className="flex items-center gap-1.5 tabular-nums">
+                        {day(r.received, zone)}
+                        <LateMark size="sm" words={late.words} mine={late.mine} />
+                      </span>
+                    ) : (
+                      <span className="tabular-nums">{day(r.received, zone)}</span>
+                    )
+                  }
                   meta={
                     <span className="flex min-w-0 items-center gap-1">
                       <span className="truncate" title={r.sender ?? undefined}>
@@ -215,6 +238,7 @@ export function IntakeList({ rows, selectedId, compact = false, sharedSource = n
             <TableRow key={r.id} data-row={r.id} selected={r.id === cursor} onOpen={() => router.push(href(r.id))}>
               <TableCell top className="text-muted-foreground tabular-nums">
                 {day(r.received, zone)}
+                {late?.id === r.id && <LateMark size="sm" words={late.words} mine={late.mine} className="mt-0.5 flex w-fit" />}
               </TableCell>
               <TableRowHead top className="max-w-0">
                 <Link href={href(r.id)} className="flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring">

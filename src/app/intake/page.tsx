@@ -3,7 +3,6 @@ import { IntakeList } from "@/components/intake/intake-list";
 import { IntakeHeader } from "@/components/intake/intake-header";
 import { label } from "@/components/rfp/labels";
 import { EmptyState } from "@/components/tsi/empty-state";
-import { LateMark } from "@/components/tsi/deadline-chip";
 import { intakeDueAt, stepLateWords } from "@/lib/rfp/deadline-state";
 import { getDb } from "@/lib/domain/db";
 import { intake_events } from "@/lib/domain/schema";
@@ -62,13 +61,6 @@ export default async function IntakePage() {
                 ? `${open.length} from the ${sharedSource.replace(/^./, (c) => c.toLowerCase())}`
                 : `${open.length} waiting on a person`}
             {unread > 0 ? ` · ${unread} not read by Signet yet` : ""}
-            {/* D-355: the queue's lateness, said once, as Today's "Decide N intake items" row says it (blue where it is theirs). */}
-            {oldestLate && (
-              <>
-                {" · the oldest is "}
-                <LateMark size="sm" words={oldestLate} mine={queueIsMine} className="align-middle" />
-              </>
-            )}
           </>
         }
         canWrite={canWrite}
@@ -87,7 +79,7 @@ export default async function IntakePage() {
       {rows.length === 0 ? (
         <EmptyState icon={Inbox} hue="teal" variant="panel" className="px-(--gutter)" title="Nothing in the queue" body="Emails to the shared RFP mailbox show here when they arrive." />
       ) : (
-        <IntakeList rows={rows} sharedSource={sharedSource} />
+        <IntakeList rows={rows} sharedSource={sharedSource} late={oldest && oldestLate ? { id: oldest.id, words: oldestLate, mine: queueIsMine } : null} />
       )}
     </div>
   );
