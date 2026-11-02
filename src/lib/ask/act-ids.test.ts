@@ -63,6 +63,8 @@ const SOURCES: Record<string, Source[]> = {
   requirement_id: [
     { file: SEARCH, returns: /const questions = r\.requirements\.map\(entry\("buyer_file"\)\);[^]*?questions: questions\.map\(/ },
     { file: `${VIEW}/requirements.ts`, returns: /function row\(r: RequirementView, lines: Lines\) \{[^]*?return \{\n    id: r\.id,/ },
+    // D-352: a removed row, to put back.
+    { file: `${VIEW}/requirements.ts`, returns: /removed: data\.removed\.map\(\(r\) => \(\{ id: r\.id,/ },
   ],
   // A file on Files and checks, and an addendum to check, by the id the page lists it under.
   package_item_id: [

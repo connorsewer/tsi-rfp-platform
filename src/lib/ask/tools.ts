@@ -14,6 +14,7 @@ import type { PaletteEntry } from "@/lib/shell/palette-entries";
 import { hiddenRfp } from "@/lib/shell/missing";
 import { matchHelp } from "@/lib/tour/help";
 import { atLeast, pressLine, whoWords } from "@/lib/tour/how";
+import { whatsNewFor } from "@/lib/tour/whats-new";
 import { KEEP_UNREAD } from "@/lib/ingest/file-roles";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { ACT_FIND, actFindTool } from "./act-find";
@@ -62,6 +63,13 @@ export const OPEN = "page_open";
 export const SHOW = "ask_show";
 /** D-272: the tool that says where something is and how it's done, from the app's own help. */
 export const HELP = "app_help";
+
+/**
+ * Words that ask what changed in the app (D-345): only "what is new", "what changed", "recent changes" and the like,
+ * never a plain "new" or "update" in a how-to ("add a new person", "update the owner"), which stays a help question.
+ */
+const ASKS_NEW = /\bwhat(?:'s| is| has)?\s+(?:new|changed)\b|\b(?:what|which)\s+changes\b|\b(?:recent|latest|new)\s+(?:changes|updates|features)\b|\brelease\s+notes\b|\bchangelog\b/i;
+const HOW_TO = /\b(how|where)\b/i;
 
 /** A tool result fits in this many characters of JSON; past it, long lists are cut and say so. */
 const RESULT_CHARS = 24_000;
@@ -181,13 +189,16 @@ export function askTools(ctx: ToolContext): ToolSet {
   // D-272: the app's own "How do I…" answers, which ⌘K shows too; the controls are named as they show, held to the code by lib/tour/labels.test.ts.
   const app_help = tool({
     description:
-      "Where something is in this app and how it is done, from the app's own help: each answer, the page each way starts on and the buttons, menus, tabs and fields pressed there in order, by the names they show, and who can do it. Call it before you say where any button, menu, tab, field or shortcut is. Pass a few words for what the person wants to do.",
+      "Where something is in this app and how it is done, from the app's own help: each answer, the page each way starts on and the buttons, menus, tabs and fields pressed there in order, by the names they show, and who can do it. Call it before you say where any button, menu, tab, field or shortcut is. Pass a few words for what the person wants to do. When the person asks what is new or what changed in the app, put \"what is new\" in words: that returns what_is_new, every dated change since Oct 19, newest first, for the person's role.",
     inputSchema: z.object({ words: z.string().min(2).max(200).describe("What the person wants to do or find, in a few words: \"assign a writer\", \"key dates\".") }),
     execute: async ({ words }) => {
       const found = matchHelp(words, 3, true);
-      if (!found.length) return { ok: true as const, found: [], note: "The app's help does not cover that. Say you do not know where it is, and name only pages from the manual." };
+      // D-345: a question about what changed gets What is new, the same lines the Help page shows.
+      const news = ASKS_NEW.test(words) && !HOW_TO.test(words) ? { what_is_new: whatsNewFor(ctx.principal.role).map((l) => ({ date: l.date, place: l.place, change: l.text })) } : {};
+      if (!found.length) return { ok: true as const, found: [], ...news, note: news.what_is_new ? "Answer from what_is_new; the dates are the days each change went live. Help › What is new lists them all." : "The app's help does not cover that. Say you do not know where it is, and name only pages from the manual." };
       return {
         ok: true as const,
+        ...news,
         found: found.map((t) => ({
           how: `How do I ${t.q}?`,
           answer: t.a,

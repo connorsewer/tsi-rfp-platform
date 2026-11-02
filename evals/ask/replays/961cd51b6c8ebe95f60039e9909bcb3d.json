@@ -1,0 +1,73 @@
+{
+ "key": "961cd51b6c8ebe95f60039e9909bcb3d",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dcd8a83b030c0c3006ae8bade41b487d1a6cbcf63ba23693b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dcd8a83b030c0c3006ae8bade41b487d1a6cbcf63ba23693b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dcd8a83b030c0c3006ae8bade41b487d1a6cbcf63ba23693b",
+   "delta": "**From RFPs shows seven items waiting for library action and two already in the library.** The waiting items have not been added by this action. [[/content/inbox]]\n\nThe latest waiting items are an expert reply about hosted-system availability from October 5, and two approved Cedar Plains answers from October 2: patient disputes, suggested as an update to *Handling disputes*, and service locations, suggested as a new entry. [[sme_question:⟨id:3⟩]][[response_item:⟨id:5⟩]][[response_item:⟨id:7⟩]]\n\nThe list does not identify which two items are already in the library. [[/content/inbox]] Use **From RFPs** to review the waiting items."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dcd8a83b030c0c3006ae8bade41b487d1a6cbcf63ba23693b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dcd8a83b030c0c3006ae8bade41b487d1a6cbcf63ba23693b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17035,
+     "noCache": 3,
+     "cacheRead": 16861,
+     "cacheWrite": 171
+    },
+    "outputTokens": {
+     "total": 205,
+     "text": 205,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17035,
+     "input_tokens_details": {
+      "cache_write_tokens": 171,
+      "cached_tokens": 16861
+     },
+     "output_tokens": 205,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17240
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dcd8a83b030c0c3006ae8badd997887d1846b33cb2f79cc8d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -233,6 +233,10 @@ export const requirementsPageView = defineView({
           state: d.document.closed_at ? "closed" : d.document.finished_at ? "finished" : "waiting",
         })),
       }),
+      // D-352: rows someone removed, which requirement_restore puts back.
+      ...(data.removed.length > 0 && {
+        removed: data.removed.map((r) => ({ id: r.id, label: r.label, words: outside("buyer_file", r.text), was: r.was, by: r.by, at: r.at })),
+      }),
       ...(filter === "artifacts"
         ? { forms_and_exhibits: data.artifacts.map(form) }
         : { search: { kind, mandatory, library, q: words.join(" ") || null }, shown: matches.length, rows: matches.map((r) => row(r, lines)), open: open ? opened(open, lines) : null }),

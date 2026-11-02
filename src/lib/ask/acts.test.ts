@@ -203,6 +203,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_set_kinds: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // Its row is gone from the list once it runs, so nothing lights.
   requirement_remove: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_restore: { row: "the requirement put back", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_join_next: { row: "the requirement joined into", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_join: { row: "the requirement the rows joined into", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_move: { row: "the heading the rows moved under", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },

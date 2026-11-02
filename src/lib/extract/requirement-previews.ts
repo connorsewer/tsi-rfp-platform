@@ -31,6 +31,7 @@ import { rereadRefusal, touchedRequirementIds } from "./reread";
 import { rowsFromFile } from "./sources";
 import { placeName, planMove } from "./move";
 import { planPassageRow } from "./add-passage";
+import { putBackCheck } from "./requirement-undo";
 
 /**
  * What each Requirements act's card says before anyone presses it, and what it
@@ -204,6 +205,21 @@ export function removePreview(db: Db, i: { rfp_id: string; requirement_id: strin
   return {
     says: `Remove ${named(r)}: ${quoted(clipAtWord(r.requirement_text, 120))}`,
     shows: { requirement: named(r), text: r.requirement_text },
+    versions: rowVersion(r),
+    from: "buyer_file",
+  };
+}
+
+/** D-352: a removed row and what it comes back as, or why it cannot. */
+export function restorePreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
+  const c = putBackCheck(db, i.rfp_id, i.requirement_id);
+  if (!c.ok) return nope(c.why);
+  const r = c.row;
+  const m = c.removal.metadata as { kind: string; heading_level?: number | null };
+  const word = itemWord(m.kind, m.heading_level ?? null);
+  return {
+    says: `Put back ${named(r)} as ${word === "Question" ? "a question" : `${/^[AEIOU]/.test(word) ? "an" : "a"} ${word.toLowerCase()}`}, where it was: ${quoted(clipAtWord(r.requirement_text, 120))}`,
+    shows: { requirement: named(r), text: r.requirement_text, kind: m.kind },
     versions: rowVersion(r),
     from: "buyer_file",
   };

@@ -1,0 +1,73 @@
+{
+ "key": "74485676ab6583771182558b759789d0",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0adfe68eed9c12ed006ae8c055f90887d1bc4e9da4914870e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0adfe68eed9c12ed006ae8c055f90887d1bc4e9da4914870e7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0adfe68eed9c12ed006ae8c055f90887d1bc4e9da4914870e7",
+   "delta": "Neil has no library entries assigned to him, and none are due for a recheck. I did not make a link or send anything. [[/content]]\n\nYou can review the library entries on Today. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0adfe68eed9c12ed006ae8c055f90887d1bc4e9da4914870e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0adfe68eed9c12ed006ae8c055f90887d1bc4e9da4914870e7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31685,
+     "noCache": 3,
+     "cacheRead": 31464,
+     "cacheWrite": 218
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 49,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31685,
+     "input_tokens_details": {
+      "cache_write_tokens": 218,
+      "cached_tokens": 31464
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31734
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0adfe68eed9c12ed006ae8c055064c87d18be929b72f30b312",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

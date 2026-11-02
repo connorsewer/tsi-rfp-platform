@@ -25,6 +25,8 @@ import { useDragSheet } from "@/components/tsi/drag-sheet";
 import { usePhone } from "@/components/tsi/use-phone";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useUndo } from "@/components/shell/undo";
+import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
+import { firstWords } from "./file-lists";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
@@ -265,9 +267,28 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
  * Take a question off the list. The confirmation says what happens; the server
  * refuses, in a sentence, when a draft, an expert question or a gate still needs it.
  */
-export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemoved }: { rfpId: string; requirementId: string; name: string; remove: Act; onRemoved: () => void }) {
+export function RemoveRequirement({ rfpId, requirementId, name, words, remove, restore, onRemoved }: { rfpId: string; requirementId: string; name: string; words: string; remove: Act; restore?: (rfp_id: string, requirement_id: string) => Promise<GateActionResult>; onRemoved: () => void }) {
   const [open, setOpen] = useState(false);
-  const { pending, error, setError, run } = useAct(rfpId);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  const { offer } = useUndo();
+  // D-352: the toast names the row by its first words, and its Undo (and ⌘Z) puts it back.
+  const go = () => {
+    const fd = new FormData();
+    fd.set("requirement_id", requirementId);
+    setError(null);
+    start(async () => {
+      const r = await remove(rfpId, fd);
+      if (!r.ok) return setError(r.message);
+      const message = `Removed: ${firstWords(words)}`;
+      if (restore) offer({ message, undo: async () => { const u = await restore(rfpId, requirementId); router.refresh(); return u; } });
+      else toast(message);
+      setOpen(false);
+      onRemoved();
+      router.refresh();
+    });
+  };
   return (
     <>
       <Button
@@ -298,12 +319,7 @@ export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemove
             <Button
               variant="destructive"
               pending={pending}
-              onClick={() =>
-                run(remove, { requirement_id: requirementId }, () => {
-                  setOpen(false);
-                  onRemoved();
-                })
-              }
+              onClick={go}
             >
               Remove question
             </Button>
