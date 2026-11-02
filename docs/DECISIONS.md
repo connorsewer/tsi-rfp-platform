@@ -318,6 +318,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-360 | 2026-11-02 | No page shows a guidance strip; the tour stays in the person menu, ⌘K and Today | here | Amends D-131, D-206 |
 | D-369 | 2026-11-02 | Ask's stored replays are keyed without the What is new list | here | Follows D-184, D-345 |
 | D-367 | 2026-11-02 | Type a page number to go to that page of the RFP's file | here | Follows D-196, D-222 |
+| D-361 | 2026-11-02 | Settings groups say their state, never what they are for | here | Follows D-360 |
 | D-353 | 2026-11-02 | Only confirming a section with no gate adds one gate row that stands for its mandatory rows | here | Amends D-312, D-030 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -2283,6 +2284,13 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - The last page is now the PDF's own page count where the file is open, not the last page with a passage on it, so a file whose last pages hold no text can still be turned to its end.
 - **Ask.** No Ask way by design: turning a page is a view, and nothing is written.
 - No migration, no schema, enum or contract change. `src/components/extract/{page-turn.tsx,page-turn.test.ts,source-pane.tsx}`, `src/components/exhibits/exhibit-preview.tsx`, `tests/e2e/requirements-pages.spec.ts`.
+## D-361 · 2026-11-02 · Settings groups say their state, never what they are for
+- **Why.** Connor (2 Nov), and the words audit he approved (https://claude.ai/artifact/M6KVJEPQgyue3XuhV4gKp1): cut taglines and helper text; a sentence stays only for a state, a limit, a cost or a consequence. Second of seven PRs (D-360 to D-366).
+- **Now.** `SettingsGroup`'s `description` is now `state`: the group's state, a limit or a consequence, never what it is for. Cut: Organization, Roles, Admin edits, Time zone and Your notes lines; the Routines line; Models, AI provider keys, Ask, Work in Word, Email, Portal watch, Backups, Library search, Check accuracy, Page scripts and Demo data keep only their state or limit; the team time zone's help is "For anyone without their own. A new day starts at midnight in it."; the new key's fields carry their units and the Name field's example is its placeholder; Import from the CRM keeps "work in the app is never overwritten" in its state line and drops its table; "whoever runs the server" is "the TSI admin"; the empty Reads and Flagged answers states are one sentence.
+- **Kept.** Sign-in (who the record names), Your password (signs you out elsewhere), Everyone's notes (read in everyone's conversations), CRM import (you see what it would do first), sync and write-back (what the app writes), the spend ceilings, Ask's privacy line, Backups' schedule, Portal watch's "A person decides every notice", a key's limits (it acts for its maker, a person approves, sends and submits, revoking works at once), and why the record across RFPs is for super admins.
+- **Ask.** No change: Ask's Settings view reads settings values, not these lines.
+- `src/components/tsi/settings-group.tsx`, `src/app/settings/{page.tsx,settings-forms.tsx}`, `src/app/settings/crm/page.tsx`, `src/app/settings/agents/{page.tsx,key-forms.tsx}`, `src/app/settings/system/{page.tsx,activity/page.tsx,labels/page.tsx,ask-flags/page.tsx}`.
+
 
 
 

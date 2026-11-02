@@ -82,7 +82,7 @@ export default async function FlaggedAnswersPage() {
           id="flags-h"
           band="Flagged answers"
           icon={Flag}
-          title="No answers flagged yet. A person flags one with This was wrong under one of Signet's answers."
+          title="No answers flagged yet."
           action={<TextLink href="/settings/system#ask">See Ask&rsquo;s turns on System</TextLink>}
         />
       ) : (

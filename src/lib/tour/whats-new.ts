@@ -32,6 +32,8 @@ const admins = { who: "super_admin" } as const;
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-02", place: "Requirements", text: "Send a whole section to one expert with Only confirm we can comply. If no row in the section is a gate, Signet adds one gate row under its heading. When that gate passes, the section's mandatory rows count as met.", topic: "confirm-section", ...writers },
   { date: "2026-11-02", place: "Requirements", text: "The page beside the list has a box with the page number. Type a page number and press Enter to go to that page.", topic: "requirements", ...writers },
+  { date: "2026-11-02", place: "Settings", text: "Settings pages are shorter. Each group keeps only the line that says its state or a limit.", href: "/settings", ...anyone },
+  { date: "2026-11-02", place: "Every page", text: "The blue line with Take the tour under page titles is gone. The tour is in the Account menu, and Help lists every How do I topic.", topic: "tour", ...anyone },
   { date: "2026-11-02", place: "Every RFP", text: "On a phone, the RFP name shows in full on up to three lines. The deadline and your next step share one line under it.", topic: "the-rfp", ...anyone },
   { date: "2026-11-02", place: "Requirements", text: "A row removed by mistake can be put back. Open “N rows were removed” under its file and choose Put back. Undo on the Remove message also puts it back.", topic: "put-back", ...writers },
   { date: "2026-11-02", place: "Help", text: "Help is at the bottom of the rail. It lists every How do I topic for your role, and What is new lists each change since Oct 19.", topic: "help", ...anyone },
