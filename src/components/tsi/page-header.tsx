@@ -1,5 +1,3 @@
-import { Suspense } from "react";
-import { PageHint } from "@/components/shell/page-hint";
 import { PlaceTile } from "@/components/shell/place-tile";
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { cn } from "@/lib/utils";
@@ -23,7 +21,7 @@ export function PageFrame({ width = "full", className, children }: { width?: Pag
 
 /**
  * The page's name at 24 px (the crumb carries the place's icon), one line of facts under it, its acts
- * on the right, the place's guidance strip while the person's guidance runs and, when the page has views, the view switcher under the title. No intro paragraph: a rule the
+ * on the right and, when the page has views, the view switcher under the title. No intro paragraph and no guidance strip (D-360): a rule the
  * reader needs sits beside the control it governs.
  *
  * The acts follow rule 10 by shape: one `primary`, at most one `secondary`, and everything else as `more`,
@@ -92,9 +90,6 @@ export function PageHeader({
           rest && <div className="flex shrink-0 flex-wrap items-center gap-2">{rest}</div>
         )}
       </div>
-      <Suspense fallback={null}>
-        <PageHint />
-      </Suspense>
       {nav}
     </header>
   );
