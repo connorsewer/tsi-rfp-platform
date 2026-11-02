@@ -91,7 +91,7 @@ export default async function SettingsPage() {
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-title font-semibold text-foreground">TSI</span>
-              <span className="text-meta text-muted-foreground">Transworld Systems Inc. · RFP responses</span>
+              <span className="text-meta text-muted-foreground">Transworld Systems Inc.</span>
             </div>
             {/* The cover band brandedDocx draws: the white logo on DARK (word.ts), kept as a literal so the page doesn't load the Word builder. */}
             <span className="grid h-12 w-36 shrink-0 place-items-center rounded-sm ring-1 ring-border" style={{ backgroundColor: "#001E41" }}>
@@ -124,10 +124,9 @@ export default async function SettingsPage() {
             </ul>
           ) : (
             <p className="text-table text-pretty text-muted-foreground">
-              {/* The variable is for whoever runs the server; it sits in the tooltip. */}
-              Off.{" "}
+              {/* The state line above says it is off; the variable is for the TSI admin, in the tooltip. */}
               <Tip plain text={"Railway variable SIGN_IN=on"}><span className="underline decoration-border decoration-dotted underline-offset-2">
-                Whoever runs the server turns this on
+                The TSI admin turns sign-in on
               </span></Tip>
               . The first person to sign in with the admin password becomes the super admin and invites the rest here.
             </p>
@@ -159,7 +158,7 @@ export default async function SettingsPage() {
                   <>
                     Off.{" "}
                     <Tip plain text={"Railway variable ADMIN_PASSWORD"}><span className="underline decoration-border decoration-dotted underline-offset-2">
-                      Whoever runs the server turns this on
+                      The TSI admin turns this on
                     </span></Tip>
                     . Until then anyone with the site password can make them.
                   </>

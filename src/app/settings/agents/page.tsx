@@ -158,7 +158,7 @@ export default async function AgentsPage() {
           state={
             on
               ? "Point any MCP client at this address with a key below."
-              : "Closed. Whoever runs the server opens it."
+              : "Closed. The TSI admin opens it."
           }
         >
           <div className="flex flex-col gap-3">
@@ -178,7 +178,7 @@ export default async function AgentsPage() {
         <SettingsGroup id="keys" title="Agent keys" state="Revoking works at once, even mid-task." meta={keys.length || undefined}>
           {keys.length === 0 ? (
             // Make key is New key's button just above; the empty card names it rather than offering it twice (rule 10: one entry per act).
-            <EmptyState icon={KeyRound} className="py-0" title="No agent keys yet." body={canMake ? "Make one under New key." : undefined} />
+            <EmptyState icon={KeyRound} className="py-0" title="No agent keys yet." />
           ) : (
             <div className="overflow-x-auto">
               <Table>
