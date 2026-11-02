@@ -1,0 +1,73 @@
+{
+ "key": "ac63433b009f53fd57c42637d611c233",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_055ade6ca12981f5006ae8e2343f1887d2b277ea99b136ac05",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_055ade6ca12981f5006ae8e2343f1887d2b277ea99b136ac05",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_055ade6ca12981f5006ae8e2343f1887d2b277ea99b136ac05",
+   "delta": "The app’s **What is new** lists one Library change: **Add a submitted proposal** takes a Word response TSI already sent and puts its answers in **From RFPs**. [[/content]][[/content/inbox]]\n\nThat change is dated **October 19**, after today’s **October 5**. I cannot confirm it is available yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_055ade6ca12981f5006ae8e2343f1887d2b277ea99b136ac05",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_055ade6ca12981f5006ae8e2343f1887d2b277ea99b136ac05",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17296,
+     "noCache": 3,
+     "cacheRead": 17188,
+     "cacheWrite": 105
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17296,
+     "input_tokens_details": {
+      "cache_write_tokens": 105,
+      "cached_tokens": 17188
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17374
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_055ade6ca12981f5006ae8e23373d487d2901bbba07b4ec335",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
