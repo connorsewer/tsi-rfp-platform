@@ -1,0 +1,93 @@
+{
+ "key": "9c98ad4cc944b96287f332ceeed735ca",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0719a8e3649ed43c006ae8b79c0f7487d1b473ceb84e170ad7:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0719a8e3649ed43c006ae8b79c0f7487d1b473ceb84e170ad7",
+     "reasoningEncryptedContent": "gAAAAABq6LecjXjt7iURZVBZ05HmELgH3fA8N86PZkRO2k2m1Aq2vrcwwEVfDuQ1xdHsWA-yt0HObzD2gwMoMHujV7yeB9p8icfA06-jTZF2WKlK7pQskJGLXdemFPDVM9Lltj8Qh4QgIqBR09NVBqJ54NwYR4TtJ4KUIU0CP4f5xXbmxyG9MpgIBNphrdIHfOrwRFcvv_ZQWn9f9a9Q-IF3CZAMb14I8DQHYpBNNRZarbVN2YQoduLW73naE3TMmg8ycRVYuFnaxVeQD64zxSpYkMl8SOhk_1CbpNuCBz-M04_jfB798RN-t_kmTj_cdpPZ9s7qHGUhaucw23K3yX01SiMIMeIxVCzc5ZBXXSbGnJH27M2xCJBoxYhcxPJ3WeC7twncOhtKBwPvn0cSpMj1RP6_mPCrdjIZUzmVY1STcJuzeJn7UwK94n4wtTHZW48UfJZ_Cmczi3MPjMpXF4nS8b3DTzUZdjLeKf6oFj029wfPq-jw9Vszhk7e1kzu7XHtfAwMNEd_BT8hIlcsNWvGC8ASXZ7wVYwGQet3gir6eBPic2p55x2HjYcm2uOJN4mfoJp2Z7M9RMCBOsnA-bdZqh9gwFoDiP2jiTVk-XxU6cFDDKTMvIZDccXf82PWZZy2d2ZesmCjfLZKpV8ZRKqkLOI77xSRNAvfkj1cSNSUIDp4-VTW_Ncr961pLrssn484IcGnWdQVkLY3qx7Y6dODnEtfiyIW9KZAk9GNOLtT-vGsKX85QdRSBZaHYzUi4jZ5mNUK6OI8x578OnfOO3jKXYDaXf1hKgwezj6agN-KL0sdP6H-sKiL4u4CkfC4RWcEj8f6o69JG0XYKC7kRDb0wAZKGl17RSU8LsOPPqt_JaeHPJ1D4iCtnXxGaJSdh5GzpofhesSywkXMb2sdxLgjkqFeESpUkZPa0VpelxKEkYaN3dD_gmyaFFJNhgPadYhZFtXb7DCky_g-xAeckqkSIv92oVSIySlnZlKErEkG5yJZLQl9AJmxW0W5VMRGFoombdc_eDU8kG3Iu1XFPJBktQK-SQnh_OEpZKUrDcoP15MnYBvnTOMyE98QTHFkb84VExxtO1p-Bc1gQPjy09ZiqjF0R5pQkrIsGYCuf_6_cgMkvI4WvdvJ3WHyCLygeMtiS0Pj5K8PHeTee2w8Zy36jxT9K1KBFh0Dctro_z7r_wW4qdpsI2c41MLAxKXcoH1Fe_cNP1cy"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0719a8e3649ed43c006ae8b79c0f7487d1b473ceb84e170ad7:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0719a8e3649ed43c006ae8b79c0f7487d1b473ceb84e170ad7",
+     "reasoningEncryptedContent": "gAAAAABq6Lec_mKz525cDbYlK5Em5ag4tudZKHBMP6xfWiFnY_pR7KWvJnxSniA132-OCcE4af1V1bHyz7WopzROk86Gx-8Q0X0fwy-aXUrSeTHa-SjOa5MzGQEuQZ9xfTi-LvD9OEEBWRGi_OilB93uMMjzr2ALvMAse1xfVoCb2x0bTLfiKMJ6bxfeem0zZGZXCh3Xjuxq0UADMlZNGsYxIjFBPRGPzUg0TRL-HhyJB5fm559EqmDDhjBYGd0DMaqjlH3DcLJ3__AFiVCqpHsgJk3Y0d67A6ST_XqUPRwJx8WgAcx-Ndg5I9i5lK4Rn_BEw5_gIdm2FcY97_jMS82aM-1AiKX-aq6xewhkichNBAlc67KFF_rgdc_HfxpQxx1ITwT5BznOeW01mSGXjFQRpPQ04GtqDyf6UaNDAVOyqI3-dPzK82qU3h-u_P5OdwChtXr1O0QdOawWRy3JllPao_xtvr_oo6MAzM08Gwq2jrlfwuxKZ3jw4UvzC-uuLyC3qFPkKxOh7Y8YekaJYi2_ovRg0hI9AmhAYKy68anK5_McST6qXYLzjAkpgP2jcg2NelVZEDvPuHJdVYYLTRSdGEEBNXQPBnxHxEcgpAXKDRsj7b3S_uHhrnmHUPptyLpnkXYT0ysxiqtCJceMB71RpnTWFb74tzf93SoYNnG6QevP-gaXiF2A29i0F8O70h3bUvD0tX8bewsJ_ShqOIZk4dJ_TK0xr5MdAIV_6GrIXkFEhvOJ4WWX4oEfoCtuzS97hWQao-v_2F0LppTzZiSs9DPy4Wz-dPicSsEiT2_UScjO-Mg72-IE_4sypXkP2k6qfryu7H0D42s0tFcL2AyvQH7tNq9ur_trNk4CGpgGrfceQ6RnPGR8u5pDhsFmuZsdzU5OETLHX0dsc6Lcq4sx_YIJNC9iI4yoR606zDGLM9GNNT23fvUCYExskpyZi78OQfmdbZ3v17sXa-ifbK_mB1fE6ax1HLTq8ETBtOHYZcAI17T68EBPN9L1voctX40mhohV-3C9CNXHBY-_mEaY-NAe6uiUVxAeaNhOPlk1Ev9NUAw6KdEx8Vti8MwEdP7Dz-HOmD7UqmxH5vt1hzMRBbxfemiepnnaetckLV_aSxMndLVi-rs7L1Wdh_oi2vcaLgIljP9hqyJ8WzLiL4XjiMbG3jeSHVGvzKzG6M2N_cIA0MUm_ogBibYyVnvmR2LuuslqzdQaDGgrAVOiqh_XIUGYYVlS_GyQyikkPn5xCZKX3A4ekoJ9e1Ge9hG4chT2Lsku18h0yr0_cWWivpJu12k0z0hBQa-bRNUbFuG5Sc_gAyTco9dahKjGlImYyi9rPlOAFRtRNkjmfKVrN8OdwcMdPpMdBgCzt2Uz0TfPkhHxuYXijqqE9wFxdMw-CnDggOLdWqAhxxWhfOqaHb6EPKSpdGDN3gD9CZAzzKU0M06j2DCiKBxKPZNAJ3GpGv3rnp-8LkunpUmDoKQKFFFWPHv_L17_aE1wJayRHikIcH79kAx4aHUD511AKOyy8Eq1h19onVBxm71wKnxHrUuH5BIqPYLeBNg8bdLpxjjFaS8jWy-hPqvZI5wXxE_BqKYfVQMRDKj88ZC_mmPxzClurSyyxz7z7g=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_YHPKmCYFXfvDVIb4nkEEQAat",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_YHPKmCYFXfvDVIb4nkEEQAat",
+   "delta": "{\"words\":\"can drafts use imported unreviewed library entry trust status\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_YHPKmCYFXfvDVIb4nkEEQAat"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_YHPKmCYFXfvDVIb4nkEEQAat",
+   "toolName": "app_help",
+   "input": "{\"words\":\"can drafts use imported unreviewed library entry trust status\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0719a8e3649ed43c006ae8b79c473487d18624edacee227fde"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8508,
+     "noCache": 3,
+     "cacheRead": 8142,
+     "cacheWrite": 363
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 30,
+     "reasoning": 15
+    },
+    "raw": {
+     "input_tokens": 8508,
+     "input_tokens_details": {
+      "cache_write_tokens": 363,
+      "cached_tokens": 8142
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 15
+     },
+     "total_tokens": 8553
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0719a8e3649ed43c006ae8b79af68487d1bb3ba2232fbe3c0d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

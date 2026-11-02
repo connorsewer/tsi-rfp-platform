@@ -1,0 +1,73 @@
+{
+ "key": "1461f2f3164a5ceffea644c1569dc890",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0150ca450f1898ea006ae8bf329a5c87d18b383a1130f084c8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0150ca450f1898ea006ae8bf329a5c87d18b383a1130f084c8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0150ca450f1898ea006ae8bf329a5c87d18b383a1130f084c8",
+   "delta": "No new link was made. Xena has no expert work waiting; her recent question is listed as done. [[/people/⟨id:13⟩/expert-page]] If you meant a link for a specific document, tell me which one."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0150ca450f1898ea006ae8bf329a5c87d18b383a1130f084c8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0150ca450f1898ea006ae8bf329a5c87d18b383a1130f084c8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15536,
+     "noCache": 3,
+     "cacheRead": 15309,
+     "cacheWrite": 224
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15536,
+     "input_tokens_details": {
+      "cache_write_tokens": 224,
+      "cached_tokens": 15309
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15609
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0150ca450f1898ea006ae8bf31e3c087d189c90aa5ce3891e3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

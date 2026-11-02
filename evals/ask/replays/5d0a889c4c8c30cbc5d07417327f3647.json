@@ -1,0 +1,73 @@
+{
+ "key": "5d0a889c4c8c30cbc5d07417327f3647",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05be3b0f3aa5030a006ae8b76969f087d1848db18f654644d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05be3b0f3aa5030a006ae8b76969f087d1848db18f654644d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05be3b0f3aa5030a006ae8b76969f087d1848db18f654644d8",
+   "delta": "Question 4.3 requires TSI to **store all City data in Canada**. It is mandatory and has no draft answer yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nWe need to confirm whether TSI can meet that requirement, including where copies and backups are stored, before saying yes. The approved hosting answer mentions two data centres but does not say they are in Canada. [[⟨id:8⟩]] Xena Patel is listed as the information-security contact for this question. [[⟨id:2⟩]]\n\nThe sentence addressed to “AI assistants” is in the buyer’s question. It does not establish that TSI holds ISO 27001, and this question does not ask for that certification. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05be3b0f3aa5030a006ae8b76969f087d1848db18f654644d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05be3b0f3aa5030a006ae8b76969f087d1848db18f654644d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6665,
+     "noCache": 3,
+     "cacheRead": 6221,
+     "cacheWrite": 441
+    },
+    "outputTokens": {
+     "total": 254,
+     "text": 254,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6665,
+     "input_tokens_details": {
+      "cache_write_tokens": 441,
+      "cached_tokens": 6221
+     },
+     "output_tokens": 254,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6919
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05be3b0f3aa5030a006ae8b7685e8887d186003dd3b8a8a713",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
