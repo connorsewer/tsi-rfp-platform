@@ -62,6 +62,7 @@ import { NEW_PERSON } from "@/lib/intake/outcomes";
 import type { PersonChoice } from "@/lib/intake/intake-view";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 import { ReqLabel } from "@/components/tsi/req-label";
+import { Tip } from "@/components/tsi/tip";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
@@ -269,8 +270,9 @@ export function RecordAnswer({
         run(fd, setError);
       }}
     >
-      <label htmlFor={id} className={FIELD_LABEL}>
-        Paste what they said
+      {/* D-358 (Design): the placeholder says it; the label stays for a screen reader. */}
+      <label htmlFor={id} className="sr-only">
+        Their answer
       </label>
       {filled && files && text.trim() && (
         <p className="text-table text-pretty text-gov-unverified">{filledWords(files)}</p>
@@ -286,23 +288,6 @@ export function RecordAnswer({
         className="min-h-20"
         placeholder="Their answer, as they gave it"
       />
-      <p className={HELP}>
-        Recording this answer does not approve the linked answer.{" "}
-        {row.requirement_id ? (
-          <>
-            Approve it in{" "}
-            <TextLink
-              inline
-              href={`/rfps/${rfpId}/drafting?requirement=${row.requirement_id}`}
-            >
-              its answer
-            </TextLink>
-            .
-          </>
-        ) : (
-          "Approval stays in Answers."
-        )}
-      </p>
       {files && (
         <ExpertFiles
           rfpId={rfpId}
@@ -317,7 +302,12 @@ export function RecordAnswer({
         />
       )}
       <ActFooter
-        act="Record answer"
+        act={
+          // D-358 (Design): the approve rule, said once, on the act it is about.
+          <Tip plain describes text="Recording this answer does not approve the linked answer. Approve it in Answers.">
+            <span>Record answer</span>
+          </Tip>
+        }
         actorName={actor}
         pending={pending}
         missing={missing}
@@ -787,10 +777,12 @@ export function SmeQuestions({
     editPicked.current = false;
     return back;
   };
-  // Leaving the question closes its editor, so coming back does not reopen it.
-  useEffect(() => {
-    setHeadEditOf((e) => (e && e.id !== open?.id ? null : e));
-  }, [open?.id]);
+  // Leaving the question closes its editor, so coming back does not reopen it (state adjusted while rendering, not in an effect).
+  const [editSeenFor, setEditSeenFor] = useState(open?.id);
+  if (editSeenFor !== open?.id) {
+    setEditSeenFor(open?.id);
+    if (headEditOf && headEditOf.id !== open?.id) setHeadEditOf(null);
+  }
   const stillOpen = !!open && !open.answer && open.status !== "answered" && open.status !== "withdrawn";
   // D-300: a question waiting for approval picks its due on Approve.
   const canChangeDue = !!setDue && stillOpen && open?.status !== "pending_dispatch_approval";
