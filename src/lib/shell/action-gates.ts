@@ -94,8 +94,6 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     answerHowAction: [],
     forgetTourAction: [],
     hideChecklistAction: [],
-    guideShownAction: [],
-    hintsOffAction: [],
     practiceProgressAction: [],
     resetOnboardingAction: [],
     startPracticeAction: ["acting"],

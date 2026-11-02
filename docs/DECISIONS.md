@@ -312,8 +312,10 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-350 | 2026-10-30 | Joined rows keep the file's lines, bullets and numbers, and every passage | here | Amends D-282 |
 | D-342 | 2026-10-30 | A writer can leave a question's words out of the response; only its answer is included | here | |
 | D-351 | 2026-10-30 | List numbers a PDF draws as small pictures are read, so a heading keeps its number | here | Follows D-195, D-305 |
+| D-360 | 2026-11-02 | No page shows a guidance strip; the tour stays in the person menu, ⌘K and Today | here | Amends D-131, D-206 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
+- **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
 - **Amended by D-198, D-206:** hints leave the RFP frame (D-198); on a place's landing page the hint is a guidance strip that stays until the person hides it, 14 days at most (D-206).
 - **Why.** The tour was one nine-step walk through the flow, remembered by a browser flag. A writer, an admin and a viewer saw the same thing, someone who closed it halfway couldn't pick it back up, and a page seen for the first time had nothing to say about itself.
 - **Chapters.** `lib/tour/steps.ts`: The flow (everyone, 2 min), Practice (writers and admins, 5 min, D-132), The library (everyone) and Admin (super admins). The card reads "The flow · 3 of 9", dims the page around its anchor (`--tour-dim`), takes arrow keys and Esc inside the card only (D-100), and offers the next unfinished chapter at the end. `?tour=` also still accepts the old `3.<rfp>` form.
@@ -1031,6 +1033,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - `src/lib/write/{owners,owner-actions,ownable}.ts`, `src/lib/extract/requirements-view.ts`, `src/lib/rfp/assignments.ts`, `src/lib/ask/views/{requirements,plan}.ts`, `src/components/extract/{requirements-view,requirement-edit}.tsx`, `src/components/library/detail/owner-picker.tsx`, `src/components/rfp/who-is-on-it.tsx`, `src/app/rfps/[rfp_id]/requirements/`
 
 ## D-206 · 2026-10-14 · Visual system 2: colour for names and kinds, cards on a canvas, a type ladder, guidance until hidden
+- **Amended by D-360:** the guidance strip is gone from every page.
 - **Amended by D-288, D-292 and D-295:** late is a filled ink chip for everyone (D-288); the recorded decision stops being Overview's figure-size word and `figure-lg` is for Insights only (D-292); "every other page puts each section in a card" gives way to v3's containers by role, page by page (D-295).
 - **Why.** Connor (14 Oct): DESIGN.md was too onerous, too plain, with too little colour, containers and use of space, so dense content was hard to read and to find your way around, especially for new people. The proposal (https://claude.ai/artifact/SoCAUmoMMuNNtdqdiBaaMe) traced the flatness to a handful of rules (blue's one job with everything else neutral, white on white with borders only, no cards, two weights, an 18 px ceiling, hints that retire after one visit, one time chart), and the premium Mobbin pass (Linear, Stripe, Attio, Notion, Shopify, Midday) named the same rules independently. Connor approved all of it on 14 Oct 17:08Z, with the three calls as recommended.
 - **Colour for names and kinds (Connor: yes).** Five identity hues (violet 290, teal 195, orchid 335, cyan 225, slate) mark a line of business or entity, a requirement's kind (on the table and on the file's highlights), a kind of work on Today, a place, and a person's avatar. Always with the word; never a state, schedule, confidence, count or verdict; clear of the governance angles. Green, amber, red and the blocked slab keep their exclusive meaning (rule 12).
@@ -2230,3 +2233,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - RFPs already read keep their rows. Reading a file again gives its headings the numbers, which rewrites its rows like any read again; for a live RFP that waits for a person's go.
 - **Ask.** No change: Ask reads rows and their labels.
 - `src/lib/ingest/passages/{marker-pictures.ts,marker-pictures.test.ts,pdf.ts,pdf-runs-worker.mjs,ocr.ts,ocr-child.mjs,ocr-job.ts,store.ts,scan-detect.ts,types.ts}`.
+
+## D-360 · 2026-11-02 · No page shows a guidance strip; the tour stays in the person menu, ⌘K and Today
+- **Why.** Connor (2 Nov): the UI should be as simple as Linear or Apple Notes. Cut taglines, helper text and secondary labels; if a screen needs them, fix the layout. The words audit (https://claude.ai/artifact/M6KVJEPQgyue3XuhV4gKp1, approved 2 Nov) found the blue strip on 13 landing pages said what each place is for, which the page itself shows. First of seven PRs (D-360 to D-366).
+- **Now.** `PageHeader` has no strip and no slot for one. `PageHint`, `PAGE_HINTS`, `hintFor`, the 14-day stamp and the two actions that recorded it (`guideShownAction`, `hintsOffAction`) are gone. The tour is in the person menu (Take the tour), ⌘K "How do I…" and Today's "The app in two minutes"; an RFP's More menu keeps "How this stage works" (`STAGE_GUIDES`).
+- **Kept.** The `onboarding.hints_seen` column stays; old marks in it are read by nothing and harm nothing. The welcome's day marks still live there.
+- **Ask.** No change: Ask reads page data, not the strip; `app_help` reads the tour topics, which stay.
+- `src/components/tsi/page-header.tsx`, `src/components/shell/page-hint.tsx` (deleted), `src/lib/tour/{hints.ts,onboarding.ts}`, `src/lib/shell/state.ts`, `src/app/onboarding-actions.ts`, `src/lib/actions/parity.ts`, `src/lib/shell/action-gates.ts`, `docs/ui/patterns/{page-frame.md,colour.md,checklist.md}`.
