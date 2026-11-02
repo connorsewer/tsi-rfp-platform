@@ -3,6 +3,8 @@ import { IntakeList } from "@/components/intake/intake-list";
 import { IntakeHeader } from "@/components/intake/intake-header";
 import { label } from "@/components/rfp/labels";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { LateMark } from "@/components/tsi/deadline-chip";
+import { intakeDueAt, stepLateWords } from "@/lib/rfp/deadline-state";
 import { getDb } from "@/lib/domain/db";
 import { intake_events } from "@/lib/domain/schema";
 import { estimatedClassifyCostUsd } from "@/lib/intake/classify-cost";
@@ -40,7 +42,11 @@ export default async function IntakePage() {
   const mailbox = configuredMailboxSource().status();
   const perItemUsd = unread + failed > 0 ? await estimatedClassifyCostUsd(db) : null;
   // A viewer can't record or import intake, so neither is offered.
-  const canWrite = (await me()).role !== "viewer";
+  const role = (await me()).role;
+  const canWrite = role !== "viewer";
+  // The same due rule Today's intake act reads; the unrouted queue is a writer's only once routed to them (Connor 10-21).
+  const oldestLate = oldest ? stepLateWords(intakeDueAt(oldest.received), new Date()) : null;
+  const queueIsMine = role !== "viewer" && role !== "writer";
 
   return (
     <div data-bleed className="@container flex h-full min-h-0 flex-col">
@@ -54,6 +60,13 @@ export default async function IntakePage() {
                 ? `${open.length} from the ${sharedSource.replace(/^./, (c) => c.toLowerCase())}`
                 : `${open.length} waiting on a person`}
             {unread > 0 ? ` · ${unread} not read by Signet yet` : ""}
+            {/* D-355: the queue's lateness, said once, as Today's "Decide N intake items" row says it (blue where it is theirs). */}
+            {oldestLate && (
+              <>
+                {" · the oldest is "}
+                <LateMark size="sm" words={oldestLate} mine={queueIsMine} className="align-middle" />
+              </>
+            )}
           </>
         }
         canWrite={canWrite}

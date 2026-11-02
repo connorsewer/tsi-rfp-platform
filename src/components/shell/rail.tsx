@@ -155,7 +155,7 @@ export function Rail({ counts, rfps = [], rfpsAll = false, conversations = [], a
           {!narrow && rfps.length > 0 && (
             <RailGroup label={rfpsAll ? RAIL_GROUPS.allRfps : RAIL_GROUPS.rfps}>
               {rfps.map((r) => (
-                <RailRow key={r.id} href={`/rfps/${r.id}`} name={r.name} meta={r.due} late={r.late} waiting={r.waiting} current={r.id === rowRfp} onNavigate={onNavigate} />
+                <RailRow key={r.id} href={`/rfps/${r.id}`} name={r.name} meta={r.due} late={r.late} mine={r.mine} waiting={r.waiting} current={r.id === rowRfp} onNavigate={onNavigate} />
               ))}
             </RailGroup>
           )}
@@ -267,6 +267,7 @@ function RailRow({
   name,
   meta,
   late = false,
+  mine = false,
   waiting,
   current,
   scroll,
@@ -277,6 +278,8 @@ function RailRow({
   meta?: string | null;
   /** D-332: the rail's late mark is the bare word "Late", so a long name keeps its one line; `meta` says the days to a screen reader. */
   late?: boolean;
+  /** D-355: the RFP is the person's own, so its late mark is blue (rule 3). */
+  mine?: boolean;
   waiting: boolean;
   current?: boolean;
   scroll?: boolean;
@@ -303,7 +306,7 @@ function RailRow({
         <span data-rail-name className="min-w-0 flex-1 truncate">
           {name}
         </span>
-        {late && meta ? <LateMark bare size="sm" words={meta} /> : meta && <span className="shrink-0 text-meta text-tertiary tabular-nums">{meta}</span>}
+        {late && meta ? <LateMark bare size="sm" words={meta} mine={mine} /> : meta && <span className="shrink-0 text-meta text-tertiary tabular-nums">{meta}</span>}
       </Link>
     </li>
   );

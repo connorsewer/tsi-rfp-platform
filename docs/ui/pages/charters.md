@@ -57,7 +57,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, daily; others when the mailbox is busy.
 - **Primary act:** Decide the oldest waiting item (opens it). When nothing waits, the button is still there and the press says so. "New intake" is the secondary. The button reads "Decide the oldest of 4" when more than one waits. No Ask way by design (navigation only).
 - **Regions, in order:**
-  - Title row: Intake, count line ("4 from the shared mailbox · 3 not read by Signet yet"), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
+  - Title row: Intake, count line ("4 from the shared mailbox · 3 not read by Signet yet · the oldest is Late 41 days": intake work is due two days after it arrives, as on Today, D-355), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
   - Toolbar on one row: To review and All, search.
   - Full-bleed table: Received, Subject, System read.
 - **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.
@@ -87,7 +87,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Toolbar on one row: views, search, Columns, Export CSV.
   - Full-bleed table: Name and issuer, Stage with schedule word, Deadline, Next action, row menu.
 - **Not here:** Tier, owner and decision are the RFP header's ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)); the table links to them. Trends are Insights'.
-- **Budget at 1280:** Five columns at most. Next action states its own reason and never repeats the deadline. At 400 the row shows the same schedule word as at 1280. One primary, one secondary (Export CSV).
+- **Budget at 1280:** Five columns at most. Next action states its own reason and never repeats the deadline; its own due day is plain words, or the late mark when the step is late and the Deadline cell has none (D-355). At 400 the row shows the same schedule word as at 1280. One primary, one secondary (Export CSV).
 
 ### Insights · `/insights`
 - **Job:** Give leadership a read of pipeline health: where RFPs are, what is due, how bids end.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { asksLive, deadlineState, dueWithin, lateWords } from "./deadline-state";
+import { asksLive, deadlineState, dueWithin, intakeDueAt, lateWords, stepLateWords } from "./deadline-state";
+import { isPersonsOwn } from "./mine";
 
 const now = new Date("2026-10-24T17:00:00Z");
 
@@ -44,5 +45,24 @@ describe("late and due, one way (D-332)", () => {
     expect(asksLive({ lifecycle_state: "drafting", submission_deadline: null }, now)).toBe(true);
     expect(asksLive({ lifecycle_state: "drafting", submission_deadline: "2026-10-22T15:00:00Z" }, now)).toBe(false);
     expect(asksLive({ lifecycle_state: "awaiting_outcome", submission_deadline: "2026-10-30T15:00:00Z" }, now)).toBe(false);
+  });
+});
+
+describe("a step's own lateness, one way (D-355)", () => {
+  it("reads late once the step's moment has gone by, as Today does, and nothing before", () => {
+    expect(stepLateWords("2026-09-16T17:00:00Z", now)).toBe("Late 38 days");
+    expect(stepLateWords("2026-10-24T15:00:00Z", now)).toBe("Late today");
+    expect(stepLateWords("2026-10-24T22:00:00Z", now)).toBeNull();
+    expect(stepLateWords(null, now)).toBeNull();
+  });
+  it("gives intake work two days from arrival", () => {
+    expect(intakeDueAt("2026-09-20T14:00:00.000Z")).toBe("2026-09-22T14:00:00.000Z");
+    expect(stepLateWords(intakeDueAt("2026-09-20T14:00:00.000Z"), now)).toBe("Late 32 days");
+  });
+  it("calls an RFP the person's own on its team or when an act of theirs waits on them", () => {
+    const rfp = { opportunity_owner_id: null, rfp_lead_id: "neil.brooks", proposal_writer_ids: ["joanna.reyes"] };
+    expect(isPersonsOwn(rfp, ["joanna.reyes"], false)).toBe(true);
+    expect(isPersonsOwn(rfp, ["nikki.parker"], false)).toBe(false);
+    expect(isPersonsOwn(rfp, ["nikki.parker"], true)).toBe(true);
   });
 });
