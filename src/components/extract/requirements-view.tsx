@@ -831,7 +831,10 @@ export function RequirementsView({
                     </RowLink>
                     {/* On a phone the gate reads beside the label ("1.04 · Open gate"), with the kind where it isn't the usual one.
                         Between a phone and @2xl it sits under the requirement (D-297), where it has the width to say who. */}
-                    {r.gate && (
+                    {/* D-356: a plain open gate in the Gates view says nothing here, not even the dot (the norm line says it). */}
+                    {r.gate && openQuiet && plainOpen(r.gate, usualGate.classification ?? undefined) ? (
+                      <span className="hidden max-sm:inline max-sm:sr-only">Open gate</span>
+                    ) : r.gate && (
                       <span className="hidden overflow-hidden font-sans max-sm:inline-flex max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
                         <GateCell gate={r.gate} narrow quiet={openQuiet} usualClass={usualGate.classification ?? undefined} />
                       </span>
