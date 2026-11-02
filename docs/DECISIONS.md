@@ -316,6 +316,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-352 | 2026-10-30 | A removed requirement row can be put back, under its file and from the Remove message | here | Follows D-282 |
 | D-354 | 2026-11-02 | The RFP header on a phone: the name whole in up to three lines, the deadline and Your next step on one line | here | Amends D-332 pick 5 |
 | D-360 | 2026-11-02 | No page shows a guidance strip; the tour stays in the person menu, ⌘K and Today | here | Amends D-131, D-206 |
+| D-369 | 2026-11-02 | Ask's stored replays are keyed without the What is new list | here | Follows D-184, D-345 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2264,3 +2265,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Kept.** The `onboarding.hints_seen` column stays; old marks in it are read by nothing and harm nothing. The welcome's day marks still live there.
 - **Ask.** No change: Ask reads page data, not the strip; `app_help` reads the tour topics, which stay.
 - `src/components/tsi/page-header.tsx`, `src/components/shell/page-hint.tsx` (deleted), `src/lib/tour/{hints.ts,onboarding.ts}`, `src/lib/shell/state.ts`, `src/app/onboarding-actions.ts`, `src/lib/actions/parity.ts`, `src/lib/shell/action-gates.ts`, `docs/ui/patterns/{page-frame.md,colour.md,checklist.md}`.
+
+## D-369 · 2026-11-02 · Ask's stored replays are keyed without the What is new list
+- **Why.** AGENTS.md asks every PR that changes what a person sees to add a What is new line (D-345). Ask reads that list through `app_help` and the Help view, and a step's replay key is the hash of everything it sent, tool results included. So each new line moved the stored steps of every scenario that read the list (R-114 and S2-145 today). `eval:ci` then failed with "R-114 is not stored", almost every PR became a key mover that re-recorded in a key slot one at a time, and PRs conflicted on the same replay files.
+- **Now.** The replay key reads each `what_is_new` list in a tool's result as one placeholder (`withoutNews` in `src/lib/ask/eval/replay.ts`). A new What is new line moves no stored step. The model still reads the whole list, live and on replay, and only the key changes.
+- **What stays in the key.** Everything else: the help topics `app_help` finds, the tool's description, the manual and every other tool result. A result that starts or stops returning `what_is_new` still moves the key, because the placeholder is there only when the list is. So a change to how Ask finds help, or to when it reads What is new, still re-records.
+- **What it gives up.** A stored answer that quotes a What is new line is replayed as recorded, even after that line is reworded. `whats-new.test.ts` holds the lines' words and links, and S2-145 checks that Ask answers from the list. To check Ask's answer against new lines, re-record the scenarios that read the list (`--only R-114,S2-145`).
+- **Why not the alternatives.** Moving What is new into its own tool that replays stub would change what Ask can do and need a new tool in every red-team `tools.only` list. Pinning the eval to a fixed list would add a test switch to app code. Keying without the list changes only the eval's own code.
+- No migration, no schema, enum or contract change. No change a person sees. `src/lib/ask/eval/{replay.ts,run.test.ts}`, `docs/evals/ask.md`, `AGENTS.md`; R-114 and S2-145 re-recorded once.
