@@ -25,7 +25,7 @@ import { FILTER_TRIGGER_ID, FilterChips, FilterMenu, ViewMenu } from "./filter-m
 import { cn } from "@/lib/utils";
 import { HealthStrip } from "./health-strip";
 import { countGrouped } from "@/lib/format/count";
-import { fmt, shortDate } from "./labels";
+import { fmt } from "./labels";
 import { LibraryTable, OPTIONAL_COLUMNS, type LibraryTableHandle, type LibraryTableRow, type OptionalColumn } from "./library-table";
 import { BulkSheet, type BulkMode } from "./bulk-sheet";
 import { FindReplaceSheet } from "./find-replace";
