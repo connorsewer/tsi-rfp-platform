@@ -39,7 +39,7 @@ export const NAV_PLACES: NavPlace[] = [
   },
 ];
 
-/** The place a path belongs to, for its icon tile on the page title, the breadcrumb and the guidance strip (D-206). Null inside an RFP and off the map. */
+/** The place a path belongs to, for its icon tile on the page title and the breadcrumb. Null inside an RFP and off the map. */
 export function placeFor(pathname: string): NavPlace["icon"] | null {
   if (/^\/rfps\/[^/]+/.test(pathname)) return null;
   if (pathname === "/" || pathname === "/work") return "today";

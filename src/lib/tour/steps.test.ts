@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chapter, chaptersFor, parseTour, stepStart, tourHref, tourResume, TOUR_CHAPTERS, TOUR_STEPS } from "./steps";
 import { HELP_TOPICS } from "./help";
-import { PAGE_HINTS, STAGE_GUIDES } from "./hints";
+import { STAGE_GUIDES } from "./hints";
 import { GUIDE_PLACES, GUIDE_STAGES } from "./guide";
 
 describe("tour", () => {
@@ -62,8 +62,8 @@ describe("tour", () => {
     expect(chapter("flow")?.steps).toBe(TOUR_STEPS);
   });
 
-  it("points every hint, guide link and help link at a card that exists", () => {
-    for (const h of [...PAGE_HINTS, ...STAGE_GUIDES]) expect(chapter(h.chapter)?.steps[h.step], h.id).toBeDefined();
+  it("points every stage guide, guide link and help link at a card that exists", () => {
+    for (const h of STAGE_GUIDES) expect(chapter(h.chapter)?.steps[h.step], h.id).toBeDefined();
     for (const s of GUIDE_STAGES) expect(chapter(s.show.chapter)?.steps[s.show.step], s.key).toBeDefined();
     for (const p of GUIDE_PLACES) expect(chapter(p.chapter), p.label).toBeDefined();
     for (const t of HELP_TOPICS) {
