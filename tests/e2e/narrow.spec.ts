@@ -203,7 +203,7 @@ test("the stage bar keeps the labels that say where you are", async ({ browser }
 // Rule 3 and the RFP frame (D-289): the move is quiet words on the page it names, keeping its room, so the frame stands still from
 // one view of a stage to the next. Rule 16: a view's act sits in its own toolbar, never on a row above the stage's tabs.
 test("the RFP frame holds still across a stage's views", async ({ browser }) => {
-  for (const viewport of [{ width: 1280, height: 900 }, { width: 600, height: 800 }, { width: 390, height: 844 }]) {
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 600, height: 800 }, { width: 390, height: 844 }, { width: 320, height: 700 }]) {
     const context = await browser.newContext({ storageState: E2E.storageState, viewport, reducedMotion: "reduce" });
     await context.addCookies([{ name: "tsi_rail", value: "expanded", url: E2E.baseURL }]);
     const page = await context.newPage();
@@ -263,10 +263,13 @@ test("the RFP header tucks away and the top bar takes its name", async ({ browse
       // share one line under it: two rows, never three. The top bar still takes the name over once both have scrolled away.
       const lines = await title.evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)));
       expect(lines, `the name takes three lines at most at ${viewport.width}`).toBeLessThanOrEqual(3);
-      expect(await title.evaluate((h) => h.scrollHeight <= h.clientHeight + 1), `the name is not cut at ${viewport.width}`).toBe(true);
+      // The fixture's name (65 letters) fits three lines on a 390 phone; at 320 a name that long may end in "…".
+      if (viewport.width >= 390) expect(await title.evaluate((h) => h.scrollHeight <= h.clientHeight + 1), `the name is not cut at ${viewport.width}`).toBe(true);
       const row = header.locator("[data-rfp-facts-row]");
-      const tops = await row.evaluate((r) => [...r.children].filter((c) => c.getBoundingClientRect().height > 0).map((c) => Math.round(c.getBoundingClientRect().top)));
-      expect(new Set(tops).size, `the deadline and Your next step share one line at ${viewport.width}`).toBeLessThanOrEqual(1);
+      // Centres, not tops: the row centres its parts, and a part shorter than the chip sits lower on the same line.
+      const mids = await row.evaluate((r) => [...r.children].map((c) => c.getBoundingClientRect()).filter((b) => b.height > 0 && b.width > 1).map((b) => b.top + b.height / 2));
+      expect(Math.max(...mids) - Math.min(...mids), `the deadline and Your next step share one line at ${viewport.width}`).toBeLessThan(6);
+      expect(await header.evaluate((h) => h.scrollWidth <= h.clientWidth + 1), `nothing in the header runs off the side at ${viewport.width}`).toBe(true);
       await title.hover();
       await page.mouse.wheel(0, 600);
     }

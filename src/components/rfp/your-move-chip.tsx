@@ -12,11 +12,11 @@ import { names, waitingHref } from "./chain-line";
  * to the page that owns the act, never an ink button, so each view keeps its one primary. On that page it stays
  * as quiet grey words with no fill and no link (a fill would read as a tag or a disabled button, rule 7), since
  * the page's own button takes the act: the frame stands still between a stage's views, and where the chips wrap
- * no empty line opens. It keeps its width (30ch at most).
+ * no empty line opens. It keeps its width (30ch at most), except on a phone (below).
  *
  * D-354: on a phone the facts row stays one line. The blue chip shows the act alone (its arrow says it is a link, and
  * "Your next step:" stays for screen readers), its words give way with "…" rather than wrap, and on the act's own page
- * the grey words are not drawn, since that page's button is the next thing under the header.
+ * the grey words are read only by a screen reader, since that page's button is the next thing under the header.
  */
 export function YourMoveChip({ move }: { move: { title: string; href: string } }) {
   const pathname = usePathname();
@@ -33,7 +33,7 @@ export function YourMoveChip({ move }: { move: { title: string; href: string } }
   const chip = "inline-flex h-6 max-w-[30ch] min-w-0 shrink-0 items-center gap-1 rounded-xs px-1.5 text-control font-medium @max-xl:shrink";
   if (names(move.href, pathname))
     return (
-      <span data-move="here" className={cn(chip, "text-muted-foreground @max-xl:hidden")}>
+      <span data-move="here" className={cn(chip, "text-muted-foreground @max-xl:sr-only")}>
         {words}
       </span>
     );

@@ -117,7 +117,7 @@ export function RfpHeader({
             and the standing facts and acts share the second: the deadline, tier, line of business and Your next step, then
             The RFP, More and Export at the right. Where the pane is narrower than @5xl The RFP and Export fold into More; on a phone More
             moves up beside the name and tier, line of business, The RFP and Export fold into it, so the second row is the
-            deadline and Your next step. An unconfirmed deadline keeps its words and may push Your next step to a line of its own. */}
+            deadline and Your next step, on one line (D-354): "not confirmed" and then the chip's words give way with "…". */}
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
           <h1 data-rfp-title className="line-clamp-2 min-w-0 basis-full @max-xl:line-clamp-3 text-rfp-title font-semibold @max-xl:order-first @max-xl:grow @max-xl:basis-[calc(100%-3.5rem)]" title={rfp.rfp_name}>
             {rfp.rfp_name}
@@ -126,17 +126,17 @@ export function RfpHeader({
               this wrapper is no box at all and its parts sit in the row as before. */}
           <div data-rfp-facts-row className="contents @max-xl:flex @max-xl:min-w-0 @max-xl:basis-full @max-xl:items-center @max-xl:gap-x-3">
           {closed ? (
-            <span className="shrink-0 text-control text-muted-foreground tabular-nums">
+            <span className="shrink-0 text-control text-muted-foreground tabular-nums @max-xl:min-w-0 @max-xl:shrink @max-xl:truncate">
               Closed {frame.closedAt ? `${monthDayYear(frame.closedAt)} · ` : ""}
               {endedWord(rfp.lifecycle_state!)}
             </span>
           ) : rfp.submission_deadline ? (
-            <span className="inline-flex shrink-0 items-center gap-1.5">
+            <span className="inline-flex shrink-0 items-center gap-1.5 @max-xl:min-w-0 @max-xl:shrink">
               <DeadlineChip deadline={rfp.submission_deadline} timezone={rfp.submission_timezone} mine={mine} exact={`Due ${exact}`} />
               {/* D-259: the same fact Fields and the submission checklist state, so the header never reads as settled when they don't.
                   A link to Fields, where the deadline is confirmed: underlined so it reads as one, muted so it stays a fact. */}
               {!frame.deadlineConfirmed && (
-                <a href={`/rfps/${rfp.rfp_id}/extraction`} className={cn(HIT_Y, "text-meta text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground hover:decoration-solid focus-visible:focus-ring")}>
+                <a href={`/rfps/${rfp.rfp_id}/extraction`} className={cn(HIT_Y, "min-w-0 truncate text-meta text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground hover:decoration-solid focus-visible:focus-ring")}>
                   not confirmed
                 </a>
               )}
