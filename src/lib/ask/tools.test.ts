@@ -33,6 +33,19 @@ describe("Ask's tools", () => {
     expect(await run(tools.app_help, { words: "teams notifications" })).toMatchObject({ ok: true, found: [] });
   });
 
+  it("return What is new only when the person asks what is new, never for a how-to with \"new\" or \"update\" in it (D-345)", async () => {
+    const news = (await run(tools.app_help, { words: "what is new in Signet" })) as { what_is_new?: Array<{ date: string }> };
+    expect(news.what_is_new?.length).toBeGreaterThan(20);
+    expect(news.what_is_new?.at(-1)?.date).toBe("2026-10-19");
+    for (const words of ["what changed this week", "recent changes", "release notes"]) expect(await run(tools.app_help, { words }), words).toHaveProperty("what_is_new");
+    for (const words of ["update the teams notifications", "add a new teams channel", "how do I see what is new", "change the zoom link"]) {
+      const r = await run(tools.app_help, { words });
+      expect(r, words).not.toHaveProperty("what_is_new");
+    }
+    // A how-to nothing covers still says so, rather than answering from the change list.
+    expect(await run(tools.app_help, { words: "update the teams notifications" })).toMatchObject({ found: [], note: expect.stringMatching(/does not cover/) });
+  });
+
   it("hand the person a Word copy's link, built here, with what it holds as of the call", async () => {
     const harbor = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor Word", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
     expect(await run(tools.word_copy, { rfp_id: harbor.rfp_id, kind: "draft" })).toMatchObject({ ok: false, error: "This RFP has no questions to put in Word yet." });

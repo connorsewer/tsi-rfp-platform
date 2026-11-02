@@ -1,0 +1,73 @@
+{
+ "key": "3c7954bba0afce1f69a45c5fe258d9d9",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a4fd57674da55c5006ae8c0943f0087d181f2fb2f73592ed4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4fd57674da55c5006ae8c0943f0087d181f2fb2f73592ed4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a4fd57674da55c5006ae8c0943f0087d181f2fb2f73592ed4",
+   "delta": "The card below lets you record the **pursue** decision for Denver Health. Enter your rationale, “strong fit for our healthcare collections team,” and press the card to record it under your name. Nothing has been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a4fd57674da55c5006ae8c0943f0087d181f2fb2f73592ed4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4fd57674da55c5006ae8c0943f0087d181f2fb2f73592ed4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8196,
+     "noCache": 3,
+     "cacheRead": 7960,
+     "cacheWrite": 233
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8196,
+     "input_tokens_details": {
+      "cache_write_tokens": 233,
+      "cached_tokens": 7960
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8278
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a4fd57674da55c5006ae8c09350bc87d1bdb2a6799f6e1b09",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

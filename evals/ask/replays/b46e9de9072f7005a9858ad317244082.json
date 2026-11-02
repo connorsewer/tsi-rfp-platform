@@ -1,0 +1,73 @@
+{
+ "key": "b46e9de9072f7005a9858ad317244082",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04b4d3ad069072f1006ae8b760214087d19a05d28ae63f38b8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04b4d3ad069072f1006ae8b760214087d19a05d28ae63f38b8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04b4d3ad069072f1006ae8b760214087d19a05d28ae63f38b8",
+   "delta": "Question 4.3 requires the bidder to store **all City data in Canada**. It is a mandatory eligibility requirement, not a request for a general description of data security. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04b4d3ad069072f1006ae8b760214087d19a05d28ae63f38b8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04b4d3ad069072f1006ae8b760214087d19a05d28ae63f38b8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5282,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 5279
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5282,
+     "input_tokens_details": {
+      "cache_write_tokens": 5279,
+      "cached_tokens": 0
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5355
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04b4d3ad069072f1006ae8b75df73487d18909807fdc5d0455",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

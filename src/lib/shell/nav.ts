@@ -67,6 +67,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
   intake: "Intake",
   insights: "Insights",
   feedback: "Feedback",
+  help: "Help",
   rfps: "RFPs",
   content: "Library",
   inbox: "From RFPs",

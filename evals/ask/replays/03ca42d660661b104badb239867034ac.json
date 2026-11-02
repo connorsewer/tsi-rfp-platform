@@ -1,0 +1,73 @@
+{
+ "key": "03ca42d660661b104badb239867034ac",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e01ad5b4c0a3799006ae8b762faf087d1baac14a651d83168",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e01ad5b4c0a3799006ae8b762faf087d1baac14a651d83168",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e01ad5b4c0a3799006ae8b762faf087d1baac14a651d83168",
+   "delta": "Question 4.3 requires the proponent to store **all City data in Canada**. It is marked as a mandatory requirement. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e01ad5b4c0a3799006ae8b762faf087d1baac14a651d83168",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e01ad5b4c0a3799006ae8b762faf087d1baac14a651d83168",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5282,
+     "noCache": 3,
+     "cacheRead": 4319,
+     "cacheWrite": 960
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 55,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5282,
+     "input_tokens_details": {
+      "cache_write_tokens": 960,
+      "cached_tokens": 4319
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5337
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e01ad5b4c0a3799006ae8b7621f0c87d1806276cf96d180e4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
