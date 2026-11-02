@@ -1,0 +1,73 @@
+{
+ "key": "4e180a643dc36013e0f5b15bd9386181",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_006f568aefe36c2b006ae8bd20b06887d1825f057fa3fe5a86",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_006f568aefe36c2b006ae8bd20b06887d1825f057fa3fe5a86",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_006f568aefe36c2b006ae8bd20b06887d1825f057fa3fe5a86",
+   "delta": "**2026 win rate by line of business:** Healthcare RCM is **0%**, with no wins and one loss. Lakeview Medical Center is the only RFP with a recorded outcome this year. [[/rfps/⟨id:8⟩/overview]][[/rfps/⟨id:8⟩/submission/debrief]][[/rfps?view=closed]]\n\nThere is no 2026 win rate to calculate for another line of business. The other closed loss, in ARM, was recorded in 2023. [[/rfps?view=closed]][[/rfps/⟨id:9⟩/overview]][[/rfps/⟨id:9⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_006f568aefe36c2b006ae8bd20b06887d1825f057fa3fe5a86",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_006f568aefe36c2b006ae8bd20b06887d1825f057fa3fe5a86",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9684,
+     "noCache": 3,
+     "cacheRead": 9217,
+     "cacheWrite": 464
+    },
+    "outputTokens": {
+     "total": 206,
+     "text": 206,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9684,
+     "input_tokens_details": {
+      "cache_write_tokens": 464,
+      "cached_tokens": 9217
+     },
+     "output_tokens": 206,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9890
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_006f568aefe36c2b006ae8bd1fd46087d194d728dc3fc51e27",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

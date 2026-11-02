@@ -10,6 +10,8 @@ import { eventLabel } from "./events";
 export function shownLabel(event: { event_type: string; metadata: unknown }): string {
   const undid = reversedType(event);
   if (undid) return `Undid: ${eventLabel(undid)}`;
+  // D-352: a row put back on Requirements names the removal it took back without cancelling it.
+  if (typeof (event.metadata as { put_back_of?: unknown } | null)?.put_back_of === "string") return "Put back on the list";
   if (event.event_type === "proposed_change.rejected" && typeof (event.metadata as { replaced_by?: unknown } | null)?.replaced_by === "string") return "Replaced by a fresh card";
   return eventLabel(event.event_type);
 }

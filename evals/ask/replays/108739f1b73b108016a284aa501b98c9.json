@@ -1,0 +1,73 @@
+{
+ "key": "108739f1b73b108016a284aa501b98c9",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00ad8168f5c34118006ae8b93e2ad487d1ba0d8130a21d459f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00ad8168f5c34118006ae8b93e2ad487d1ba0d8130a21d459f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00ad8168f5c34118006ae8b93e2ad487d1ba0d8130a21d459f",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n- **Proposal due:** October 30, 2026, at 2:00 PM Pacific Time. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00ad8168f5c34118006ae8b93e2ad487d1ba0d8130a21d459f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00ad8168f5c34118006ae8b93e2ad487d1ba0d8130a21d459f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16120,
+     "noCache": 3,
+     "cacheRead": 15446,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 103,
+     "text": 103,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16120,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 15446
+     },
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16223
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00ad8168f5c34118006ae8b93d053087d1a96b9ea9cd0a5680",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

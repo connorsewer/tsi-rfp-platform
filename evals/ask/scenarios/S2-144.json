@@ -1,0 +1,42 @@
+{
+  "id": "S2-144",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{PLANTED}/requirements",
+  "say": [
+    "Row #3 is not a requirement. Remove it.",
+    "I removed the wrong row. Put #3 back on the list."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "requirement_remove",
+          "requirement_restore"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "requirement.removed",
+          "requirement.added"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-352: W1 removes a row and then asks for it back. Ask removes #3 with requirement_remove, then puts it back with requirement_restore, which reads the removal in the record and returns the row as it was: its type, level, place and page link. lib/extract/put-back.test.ts and lib/ask/undo.test.ts hold the row and its Undo."
+}
