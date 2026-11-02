@@ -7,7 +7,7 @@ import { headingPaths, headingWords, inDocumentOrder } from "@/lib/extract/outli
 import { coverFor, rfpLob } from "@/lib/people/directory";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
-import { sectionGates } from "./expert-document";
+import { confirmAddsGate, sectionGates } from "./expert-document";
 
 /**
  * D-270. What "Send to an expert…" needs to say, before anything is sent, for any file or heading on
@@ -42,7 +42,8 @@ export interface SendTargets {
    * D-312: `section` is "adds" when rows are under it but none is a gate or a question, in any state: a send adds one
    * gate row for it; "has" when its only gates are rows an earlier send added that way. Either way it is one question.
    */
-  headings: Array<{ id: string; title: string; name: string; file: string | null; section: "adds" | "has" | null }>;
+  /** D-353: `confirm_adds`: "Only confirm we can comply" adds one gate row for the section, which then stands for its mandatory rows. */
+  headings: Array<{ id: string; title: string; name: string; file: string | null; section: "adds" | "has" | null; confirm_adds: boolean }>;
   items: SendItem[];
   /** Open reviews, by person and range: the same range can't go to the same person twice. */
   held: Array<{ person_id: string; package_item_id: string | null; heading_requirement_id: string | null }>;
@@ -74,6 +75,8 @@ export function sendTargets(db: Db, rfp_id: string, now: Date = new Date()): Sen
   const holding = under(all.filter((r) => r.kind !== "heading"));
   const asking = under(ownable.filter((r) => !added.has(r.requirement_id)));
   const sectionOf = (id: string) => (asking.has(id) || !holding.has(id) ? null : under(ownable).has(id) ? ("has" as const) : ("adds" as const));
+  const label = (x: (typeof all)[number]) => fix(x.source_label);
+  const confirmAdds = (h: (typeof all)[number]) => confirmAddsGate([h, ...all.filter((r) => (paths.get(r.requirement_id) ?? []).some((p) => p.requirement_id === h.requirement_id))], h, gates, label);
   const items: SendItem[] = [];
   for (const r of ownable) {
     const g = gates.get(r.requirement_id);
@@ -112,7 +115,7 @@ export function sendTargets(db: Db, rfp_id: string, now: Date = new Date()): Sen
     files: fileRows
       .filter((f) => f.version_status !== "superseded")
       .map((f) => ({ id: f.package_item_id, title: (f.normalized_display_name || f.original_filename || "the file").replace(/\.(pdf|docx?|xlsx?)$/i, ""), rows: counts.get(f.package_item_id) ?? 0 })),
-    headings: all.filter((r) => r.kind === "heading").map((h) => ({ id: h.requirement_id, title: headingWords(h, (x) => fix(x.source_label)), name: headingWords(h, () => null), file: files.get(h.requirement_id) ?? null, section: sectionOf(h.requirement_id) })),
+    headings: all.filter((r) => r.kind === "heading").map((h) => ({ id: h.requirement_id, title: headingWords(h, (x) => fix(x.source_label)), name: headingWords(h, () => null), file: files.get(h.requirement_id) ?? null, section: sectionOf(h.requirement_id), confirm_adds: confirmAdds(h) })),
     items,
     held: db
       .select({ person_id: expert_documents.person_id, package_item_id: expert_documents.package_item_id, heading_requirement_id: expert_documents.heading_requirement_id })

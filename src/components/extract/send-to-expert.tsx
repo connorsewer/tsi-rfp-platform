@@ -93,7 +93,9 @@ export function SendToExpert({
   const fileRows = target?.package_item_id ? (targets.files.find((f) => f.id === target.package_item_id)?.rows ?? 0) : null;
   const whole = fileRows === 0;
   // D-312: a section with nothing to answer or decide goes as one gate row under its heading.
-  const section = target?.heading_requirement_id ? (targets.headings.find((h) => h.id === target.heading_requirement_id)?.section ?? null) : null;
+  const heading = target?.heading_requirement_id ? targets.headings.find((h) => h.id === target.heading_requirement_id) : undefined;
+  const section = heading?.section ?? null;
+  const confirmAdds = !!heading?.confirm_adds;
 
   const count = useMemo(() => {
     if (!target || !person) return null;
@@ -164,6 +166,8 @@ export function SendToExpert({
     if (whole) return { head: `${who} gets the whole document to read, with one question`, body: `“Can TSI accept it as written?” It goes on the list of mandatory requirements, open until someone decides it.` };
     if (section === "adds") return { head: `${who} gets the whole section to read, with one question`, body: `“Can TSI accept it as written?” Nothing in this section is a gate or a question, so one gate row is added under its heading. It goes on the list of mandatory requirements, open until someone decides it.` };
     if (section === "has") return { head: `${who} gets the whole section to read, with one question`, body: `“Can TSI accept it as written?” ${!owners.length ? "The gate row is already under its heading." : owners.length === 1 ? `${owners[0]} owns the gate and is asked too. ${who} is asked as well.` : `${labels(owners)} own the gate and are asked too. ${who} is asked as well.`}` };
+    // D-353: no gate is open in the section, so its one answer goes on one gate row that stands for the section.
+    if (ask === "confirm_only" && confirmAdds) return { head: `${who} gets the whole section to read, with one question`, body: `“Can TSI accept it as written?” No gate in this section is open, so one gate row is added under its heading. When ${who} says “We meet this”, every mandatory row in the section with no gate of its own counts as met.` };
     if (ask === "confirm_only") return { head: `${who} gets one question for all of it`, body: `"Can TSI meet everything in this section?" ${who} sees its rows to read, answers nothing else, and owns none of them.` };
     const total = count.gates + count.questions + count.already.length;
     const parts = [count.gates ? `${plural(count.gates, "gate")} (${who} will see "Can TSI meet this?")` : null, count.questions ? plural(count.questions, "question") : null, count.already.length ? `${plural(count.already.length, "item")} already on their link` : null].filter(Boolean);
