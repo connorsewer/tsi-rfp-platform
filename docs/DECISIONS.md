@@ -328,6 +328,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-358 | 2026-11-02 | Expert questions: Record answer comes straight after the question, and the question's own changes go in More | here | Follows D-337, D-338 |
 | D-363 | 2026-11-02 | Decision and Plan keep their state lines; no tagline over a page its link names | here | Follows D-362 |
 | D-364 | 2026-11-03 | Draft keeps its state lines; no line explains the drafting, the file or the template | here | Follows D-363 |
+| D-365 | 2026-11-03 | Export, Review and Submit keep their state lines; empty states are one sentence | here | Follows D-364 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2372,3 +2373,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Kept.** The cost before a draft; "Approved answers only; the rest show an empty box to write in."; the example hints on the cover and letter; the short-name hint once a short name is set; "Confirm no limit"; the bold and list format line.
 - **Ask.** No change: Ask reads view data, not these lines.
 - `src/components/write/{answer-acts,document-view,proposal-form}.tsx`, `src/app/rfps/[rfp_id]/drafting/document/page.tsx`, `src/lib/write/document{,.test}.ts`, `src/lib/tour/whats-new.ts`.
+
+## D-365 · 2026-11-03 · Export, Review and Submit keep their state lines; empty states are one sentence
+- **Why.** Connor (2 Nov) and the words audit he approved (https://claude.ai/artifact/M6KVJEPQgyue3XuhV4gKp1). Sixth of seven PRs (D-360 to D-366).
+- **Now.** Export drops "Every export is a new file on Activity. Signet never sends these files. A person does." and the line under each file name that its name already says (Branded proposal, a buyer's file, Working copy); a file row's description is optional. For the CRM says only "Preview only. Nothing is written to the CRM.". Submit's "Did this go out?" keeps its first sentence. Debrief says "No outcome yet."; Buyer questions "No questions for the buyer yet."; Exhibits "No exhibits yet."; Activity's count line drops "Nothing here is edited or removed" (its tip shows only when some runs were read without the fact checker). Expert statements with none yet say "No statements for <expert> yet." beside the act.
+- **Kept.** The count of answers not yet approved in a file, the blockers with their acts, the deadline-passed state on Review, the formats and limits on uploads, Final QA's blocker, the Record answer tip (D-358).
+- **Not here.** The upload card's "Signet reads it to find answers…" is Ask card text (`lib/attached/actions.ts`); it waits for the next Ask batch. The send dialog's lines are D-366.
+- **Ask.** No change: Ask reads view data, not these lines.
+- `src/app/rfps/[rfp_id]/export/page.tsx`, `src/app/rfps/[rfp_id]/submission/{page,debrief/page}.tsx`, `src/components/{qa/buyer-qa-view,exhibits/exhibits-view,activity/activity-view,write/expert-statements}.tsx`, `src/lib/tour/whats-new.ts`.
