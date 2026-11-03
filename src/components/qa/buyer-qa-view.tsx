@@ -455,16 +455,7 @@ export function BuyerQaView({
               {error}
             </FormError>
           )}
-          {nothing && !canWrite && <p className="text-table text-pretty text-muted-foreground">No questions for the buyer yet.</p>}
-          {nothing && canWrite && (
-            <p className="text-table text-pretty text-muted-foreground">
-              No questions for the buyer yet. To ask the buyer about one requirement, open it in{" "}
-              <Link href={`/rfps/${rfpId}/drafting`} className="prose-link focus-visible:focus-ring">
-                Draft
-              </Link>
-              . Or write a question here.
-            </p>
-          )}
+          {nothing && <p className="text-table text-pretty text-muted-foreground">No questions for the buyer yet.</p>}
           {canWrite ? (
             <>
               <Composer rfpId={rfpId} ask={acts.ask} about={about} />

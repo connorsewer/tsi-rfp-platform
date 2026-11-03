@@ -57,7 +57,7 @@ function FileLine({ event, counts, inline }: { event: ExportEventRow; counts: st
 }
 
 /** One file: its name and what it holds on the left, its buttons on the right. */
-function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; what: React.ReactNode; tip?: string; line?: React.ReactNode; children?: React.ReactNode }) {
+function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; what?: React.ReactNode; tip?: string; line?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-t border-border py-3 first:border-t-0 first:pt-0">
       <span className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
@@ -73,7 +73,7 @@ function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; w
             </Tooltip>
           )}
         </span>
-        <span className="text-meta text-pretty text-muted-foreground">{what}</span>
+        {what && <span className="text-meta text-pretty text-muted-foreground">{what}</span>}
         {line}
       </span>
       {/* On a narrow pane the acts take their own line and wrap there, so a long label never pushes the last one off the page. */}
@@ -141,7 +141,6 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           </>
         )}
       </RailBlock>
-      <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Every export is a new file on Activity. Signet never sends these files. A person does.</p>
     </>
   );
 
@@ -181,7 +180,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
               {frame && (
                 <FileRow
                   name="Branded proposal"
-                  what={proposalNow ? "The whole package in the branded template." : proposalClosed(frame.rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
+                  what={proposalNow ? undefined : proposalClosed(frame.rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
                   tip={proposalNow ? "Set the template, cover and fields on Draft › Proposal; the file here is built from them." : undefined}
                   line={
                     proposalNow ? (
@@ -266,7 +265,6 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                   <FileRow
                     key={q.package_item_id}
                     name={q.original_filename ?? q.normalized_display_name}
-                    what="Approved answers in the cells their requirements name."
                     tip="The buyer’s formatting is kept."
                     line={
                       f && (
@@ -300,7 +298,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
 
           <Section n={2} id="s-word" title="For editing">
             <ul className="flex flex-col">
-              <FileRow name="Working copy" what="Every answer, drafts included, to edit in Word and upload."
+              <FileRow name="Working copy"
                 tip="Turn Track Changes on if you like. Each changed answer comes back to accept or reject. A box marks each answer still unwritten.">
                 {word && (
                   <>
@@ -336,7 +334,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             <ul className="flex flex-col">
               <FileRow
                 name="CRM fields"
-                what={<>The fields Signet keeps on the RFP’s CRM record, for updating it by hand. {preview.note}</>}
+                what={preview.note}
                 tip="Once write-back is started on Settings › CRM, the sync writes them to the record itself."
                 line={csv ? <FileLine event={csv} counts={countLocale(n(csv.metadata.row_count), "row")} /> : undefined}
               >
