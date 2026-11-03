@@ -27,6 +27,7 @@ import { Tip } from "@/components/tsi/tip";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 
+const RECORD_RULE = "Nothing here is edited or removed";
 
 // Days on the viewer's clock (D-164), so an evening event groups under the same day in every browser.
 const dayKey = (iso: string, zone: string) => dayInZone(new Date(iso), zone);
@@ -142,11 +143,12 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
   }
 
   const cols = ai ? 9 : 5;
-  const trust = standIn > 0 ? `${standIn} read without the fact checker.` : null;
+  const trust = `${standIn > 0 ? `${standIn} read without the fact checker. ` : ""}${RECORD_RULE}.`;
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 @xl:px-7">
-        {/* In a narrow pane, where the count line must stay one line (rule 16), the fact-checker note folds into an info tip at its end. */}
+        {/* The rule that makes the record worth trusting is said on the page, not on hover; in a narrow pane, where the count
+            line must stay one line (rule 16), it and the fact-checker note fold into an info tip at its end. */}
         <p className={cn(ROLE.count, "flex min-w-0 items-center gap-x-1")}>
           <span className="min-w-0">
             <span className="text-foreground">
@@ -171,16 +173,18 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                 <span className="font-semibold text-foreground">{failed} failed</span>
               </>
             )}
-            {standIn > 0 && <span className="@max-2xl:hidden"> · {standIn} read without the fact checker</span>}
+            <span className="@max-2xl:hidden">
+              {standIn > 0 && ` · ${standIn} read without the fact checker`} · {RECORD_RULE}
+            </span>
           </span>
-          {trust && <Tooltip>
+          <Tooltip>
             <TooltipTrigger aria-label={`About this record. ${trust}`} className="hidden size-6 shrink-0 place-items-center rounded-xs text-tertiary outline-none hover:text-foreground focus-visible:focus-ring @max-2xl:grid">
               <Info aria-hidden className="size-3.5" />
             </TooltipTrigger>
             <TooltipContent side="bottom" className="max-w-sm text-meta">
               {trust}
             </TooltipContent>
-          </Tooltip>}
+          </Tooltip>
         </p>
         {aiOpen && work.length > 0 && <AiWork work={work} openRun={(id) => void setP({ ev: `run:${id}` })} openId={p.ev?.startsWith("run:") ? p.ev.slice(4) : null} />}
         {/* Rule 16: the one list toolbar. A view switch is a facet-menu item, never a bordered toggle. */}

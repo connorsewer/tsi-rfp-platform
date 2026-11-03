@@ -141,6 +141,8 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           </>
         )}
       </RailBlock>
+      {/* The AI never submits: the one state line the page keeps. */}
+      <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Signet never sends these files. A person does.</p>
     </>
   );
 
