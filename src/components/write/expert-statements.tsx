@@ -41,13 +41,13 @@ export function ExpertStatements({ rfpId, row, first, set, names }: { rfpId: str
       <div className="flex flex-col gap-2">
         {v.can_make && v.draft ? (
           <>
-            <p className="text-body text-pretty text-muted-foreground">Signet can make short statements from the draft answer for {first} to check.</p>
+            <p className="text-body text-pretty text-muted-foreground">No statements for {first} yet.</p>
             <Button type="button" variant="outline" size="sm" className="self-start" pending={pending} onClick={() => save(null)}>
               Make statements from the draft
             </Button>
           </>
         ) : v.can_make ? (
-          <p className="text-body text-pretty text-muted-foreground">Write a draft answer first. Then Signet can make statements for {first} to check.</p>
+          <p className="text-body text-pretty text-muted-foreground">No statements for {first} yet. Write a draft answer first.</p>
         ) : null}
         {!v.can_make && addOne()}
         {error && <FormError inline>{error}</FormError>}

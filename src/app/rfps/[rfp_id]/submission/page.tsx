@@ -297,7 +297,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         {overdue && (
           <Section n={1} id="s-sent" title="Did this go out?">
             {/* The header already says the deadline on both clocks (D-053), so this line doesn't repeat it on one. */}
-            <Quiet>The deadline has passed, and Signet still has this RFP at {label(rfp.lifecycle_state).toLowerCase()}. Once you say what happened, its fields, gates and answers stop asking for work.</Quiet>
+            <Quiet>The deadline has passed, and Signet still has this RFP at {label(rfp.lifecycle_state).toLowerCase()}.</Quiet>
             {signed.role === "super_admin" ? (
               <PastDeadlineForm inline rfpId={rfp_id} actorName={me} settle={settlePastDeadlineAction} />
             ) : (

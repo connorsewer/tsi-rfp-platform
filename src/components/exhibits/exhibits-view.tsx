@@ -79,7 +79,7 @@ export function ExhibitsView({ rfpId, rows, questions, library, names }: { rfpId
         <div className="px-4 @xl:px-7">
           <EmptyState
             icon={Paperclip}
-            title="No exhibits yet. TSI's own files for this response show here, each tied to the requirement it answers."
+            title="No exhibits yet."
             // While the RFP has no exhibits, Upload files is the page's primary (rule 10); once there are some it is the toolbar's secondary.
             action={
               canWrite && (
