@@ -99,7 +99,6 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
           const m = matrixSettings(db, rfp_id);
           return { on: m.on, after: m.after?.label ?? null, empty: printedMatrix(db, rfp_id)?.rows.length === 0 };
         })()}
-        fileName={built.file_name}
         save={saveProposalAct.bind(null, rfp_id) as never}
         canDownload={canDraft}
         clientShort={rfp.client_short_name}

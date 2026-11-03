@@ -54,7 +54,6 @@ export interface ProposalFormProps {
   counts: { questions: number; answered: number; appendices: number };
   /** D-332: whether this file carries the compliance matrix, and after which heading; its switch is on Draft › Compliance matrix. */
   matrix: { on: boolean; after: string | null; empty: boolean };
-  fileName: string;
   /** Takes only what the page changed; the save keeps the rest. */
   save: (choices: ChangedChoices) => Promise<{ ok: boolean; message: string }>;
   /** The file is a writer's or a super admin's to take (`takesWord`); anyone else reads the page. */
@@ -228,7 +227,7 @@ function SummaryLimit({
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, fileName, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
   const router = useRouter();
   const canWrite = useCanWrite();
   const [s, setS] = useState(settings);
@@ -365,7 +364,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           {counts.answered < counts.questions ? notDrafted(counts.questions - counts.answered) : counts.questions > 0 ? EVERY_DRAFTED : "No questions to answer"}
         </p>
         <p className="text-table text-pretty text-muted-foreground">
-          {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in. " : ""}{counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "This file has no exhibits."}
+          {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in. " : ""}{counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "No exhibits."}
         </p>
         {/* D-332: the way in from Draft to the compliance matrix while its tab is hidden; the matrix goes in this file. */}
         <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} empty={matrix.empty} canWrite={canWrite} />
@@ -450,7 +449,6 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
         <div className="hidden @4xl:block">{saved}</div>
         {canDownload && (
           <>
-            <p className="text-meta text-pretty text-muted-foreground">{fileName}</p>
             {/* Change 17: the Word note sits under the download's disclosure, not beside the button. */}
             <details className="group">
               <summary className="w-fit cursor-default rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">About the file</summary>
