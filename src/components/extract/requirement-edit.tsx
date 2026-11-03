@@ -193,7 +193,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
                 <Input value={v.label} onChange={(e) => set("label")(e.target.value)} autoComplete="off" className="font-mono" />
               </FormField>
               {heading ? (
-                <FormField label="Level">
+                <FormField label="Level" hint="Heading 1 is the top.">
                   <ChoiceSelect value={v.heading_level} onValueChange={set("heading_level")} options={HEADING_OPTIONS} />
                 </FormField>
               ) : (
@@ -215,7 +215,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
             {details && (
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField label="Category">
+                  <FormField label="Category" hint="Sets the expert and who decides the gate.">
                     <ChoiceSelect value={details.category} onValueChange={setDetail("category")} options={categoryOptions(values?.details?.category)} />
                   </FormField>
                   <FormField label="Answer type">
