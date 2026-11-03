@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { atLeast } from "./how";
 import { HELP_GROUPS, HELP_TOPICS, helpGroups } from "./help";
 import { LATEST_NEW, WHATS_NEW, whatsNewFor, whatsNewHref } from "./whats-new";
-import { hasNew, isNew } from "@/lib/shell/whats-new-seen";
+import { hasNew, isNew, todayEastern } from "@/lib/shell/whats-new-seen";
 
 describe("What is new (D-345)", () => {
   it("is dated from Oct 19, newest first", () => {
@@ -10,6 +10,8 @@ describe("What is new (D-345)", () => {
     expect(WHATS_NEW.every((l) => l.date >= "2026-10-19")).toBe(true);
     expect(WHATS_NEW.map((l) => l.date)).toEqual([...WHATS_NEW.map((l) => l.date)].sort().reverse());
     expect(LATEST_NEW).toBe(WHATS_NEW[0].date);
+    // A line dated after today (Eastern) keeps Help's dot on after What is new is opened, since opening it stores today.
+    expect(LATEST_NEW <= todayEastern(), `newest line ${LATEST_NEW} is after today`).toBe(true);
   });
 
   it("says each change in one or two short plain sentences", () => {

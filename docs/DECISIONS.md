@@ -326,6 +326,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-356 | 2026-11-02 | Requirements text takes the free width: no Type column for one or two rows, and a Gate column as wide as its cells | here | Follows D-332 pick 3 |
 | D-357 | 2026-11-02 | The usual value said once on every table: Library used, Fields and Intake; Policy sized by content; "unreviewed" | here | Follows D-332 pick 6 |
 | D-358 | 2026-11-02 | Expert questions: Record answer comes straight after the question, and the question's own changes go in More | here | Follows D-337, D-338 |
+| D-363 | 2026-11-02 | Decision and Plan keep their state lines; no tagline over a page its link names | here | Follows D-362 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2356,3 +2357,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** Ask's acts for these (copy, change the due day, change the expert, record the answer) are unchanged; only where the buttons sit moved. Not a key mover.
 - Left from W-27: fold Dispatch to one line once sent, and hide an empty Statements section until one exists.
 - `src/components/write/{sme-questions,expert-statements}.tsx`, `docs/ui/pages/charters.md`.
+
+## D-363 · 2026-11-02 · Decision and Plan keep their state lines; no tagline over a page its link names
+- **Why.** Connor (2 Nov) and the words audit he approved (https://claude.ai/artifact/M6KVJEPQgyue3XuhV4gKp1). Fourth of seven PRs (D-360 to D-366).
+- **Now.** Decision's rail shows the Go/no-go summary link alone, with no "For leadership" heading, and the summary page drops its "One page: …" line. Plan's project plan line is the link "Change the tier on Decision" alone for whoever may change the tier, otherwise "The plan is the plan of record." or "The tier and plan are confirmed once the RFP is pursued.". With no named forms, Plan says "No named forms found. TSI's own files are on Exhibits." (the link stays). Kick-off questions drop the line beside the answer button ("Suggestions come from…", "Captured on the call."): each suggested answer already says it is a suggestion, and Save says when it is recorded. Viewers keep "Only writers record the answers."; a recorded set keeps who recorded it.
+- **Kept.** "What each tier covers" (opens on demand); "Replaces the current plan" (a consequence); the refusal text in `plan-previews.ts`.
+- **Ask.** No change: Ask reads view data, not these lines.
+- `src/app/rfps/[rfp_id]/{decision,decision/summary,plan}/page.tsx`, `src/components/decide/kickoff-answers.tsx`, `docs/ui/pages/charters.md`, `src/lib/tour/whats-new.ts`.

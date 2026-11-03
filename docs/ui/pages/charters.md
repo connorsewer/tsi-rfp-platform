@@ -273,7 +273,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and leadership, once per RFP, and again if the package is regenerated.
 - **Primary act:** Record the pursue decision. If a reason is required and missing, the press says so. "Generate a new version" is the secondary.
 - **Regions, in order:**
-  - Side rail first: "Decision: Pursue" with name and date, then "System read" as a flush divider row (value with the dashed "suggested" tag, and confidence; no box), then "For leadership". With no decision yet the rail leads with "System read" and the one form to record it, with no "not recorded" line.
+  - Side rail first: "Decision: Pursue" with name and date, then "System read" as a flush divider row (value with the dashed "suggested" tag, and confidence; no box), then the "Go/no-go summary" link with no heading (D-363). With no decision yet the rail leads with "System read" and the one form to record it, with no "not recorded" line.
   - Package line: version, date, Show the run, Generate a new version.
   - Cards: Summary, Deadline and SLA, Blockers, Fit and risk (attractiveness, delivery, risk), Contract terms collapsed, Support tier (the assigned tier with who and when, the time from its workflow event as Activity shows it, and "Change the tier"), Missing info.
 - **Not here:** The audit trail is a link to Activity filtered to this package. The analysis summary elsewhere is one line that links here ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). The header shows tier and deadline as values; this page owns the tier act (Support tier card) and the SLA (Deadline and SLA card).
@@ -302,7 +302,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Proposal gaps and assignments: a table whose Task column keeps its width.
   - Milestones (the card was "Timeline", which is Activity's old name).
   - Forms and exhibits: drawn only when forms exist; otherwise one sentence and a link to Exhibits.
-- **Not here:** Deadline, client and tier are the header's, and changing the tier is Decision's (Support tier, D-220): no "Confirmed: <tier> tier" line and no "Change the tier" here. Until the plan is confirmed, the "Confirm tier and plan" card confirms both (Export links to it); once confirmed the Project plan card says only "The plan is the plan of record." Exhibits are on Submit › Exhibits. Buyer Q&A is the second Plan & assign view (D-251), and the questions deadline here links to it.
+- **Not here:** Deadline, client and tier are the header's, and changing the tier is Decision's (Support tier, D-220): no "Confirmed: <tier> tier" line and no "Change the tier" here. Until the plan is confirmed, the "Confirm tier and plan" card confirms both (Export links to it); once confirmed the Project plan card says only "The plan is the plan of record.", or, for whoever may change the tier, only the link "Change the tier on Decision" (D-363) Exhibits are on Submit › Exhibits. Buyer Q&A is the second Plan & assign view (D-251), and the questions deadline here links to it.
 - **Budget at 1280:** At most five cards. One primary (Assign questions), one secondary per card. Owner and Status show as values and become selects on press.
 
 ### Answers · `/rfps/[rfp_id]/drafting`
