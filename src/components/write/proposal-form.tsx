@@ -365,7 +365,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           {counts.answered < counts.questions ? notDrafted(counts.questions - counts.answered) : counts.questions > 0 ? EVERY_DRAFTED : "No questions to answer"}
         </p>
         <p className="text-table text-pretty text-muted-foreground">
-          {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in." : "The file shows each answer as it is now."} {counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "This file has no exhibits."}
+          {s.answers === "approved" ? "Approved answers only; the rest show an empty box to write in. " : ""}{counts.appendices > 0 ? `${counts.appendices.toLocaleString()} ${counts.appendices === 1 ? "appendix" : "appendices"}, one per exhibit.` : "This file has no exhibits."}
         </p>
         {/* D-332: the way in from Draft to the compliance matrix while its tab is hidden; the matrix goes in this file. */}
         <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} empty={matrix.empty} canWrite={canWrite} />
@@ -395,7 +395,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               ))}
             </ul>
           )}
-          <p className="text-meta text-pretty text-muted-foreground">A field you leave blank shows in the file as its [bracket], as the template wrote it. Signet does not guess it.</p>
+          <p className="text-meta text-pretty text-muted-foreground">A blank field shows in the file as its [bracket].</p>
         </RailBlock>
       )}
       {/* D-265: the act is Confirm words, so Signet's draft has its own heading. Advisory; the download never waits on it. */}
@@ -450,7 +450,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
         <div className="hidden @4xl:block">{saved}</div>
         {canDownload && (
           <>
-            <p className="text-meta text-pretty text-muted-foreground">Continue saves your changes first, then the file is on Export. {fileName}</p>
+            <p className="text-meta text-pretty text-muted-foreground">{fileName}</p>
             {/* Change 17: the Word note sits under the download's disclosure, not beside the button. */}
             <details className="group">
               <summary className="w-fit cursor-default rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">About the file</summary>
@@ -528,9 +528,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               hint={
                 short ? (
                   canEditDetails ? <>Full on the cover and in the letter, then “{short}”. Change the short name in {details}.</> : <>Full on the cover and in the letter, then “{short}”. A super admin changes the short name in the RFP&apos;s details.</>
-                ) : (
-                  canEditDetails ? <>Written in full each time. Set a short name in {details} to use it after the first mention.</> : <>Written in full each time. A super admin can set a short name in the RFP&apos;s details to use after the first mention.</>
-                )
+                ) : undefined
               }
               {...field}
             />
@@ -583,7 +581,6 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           </Section>
 
           <Section n={4} id="proposal-contact" title="TSI contact">
-            <p className="text-table text-pretty text-muted-foreground">On the letter and the closing page. The CRM&rsquo;s deal owner, or the RFP lead when the CRM names none. Choose a name from People and their title, email and phone are filled in.</p>
             <div className="grid gap-3 @lg:grid-cols-2">
               <Text k="contact_name" label="Name" {...field} set={setContact} list={people.length > 0 ? peopleList : undefined} />
               {people.length > 0 && (
@@ -652,9 +649,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                   ) : summaryDraft?.writer === "person" || summaryDraft?.writer === "signet" ? (
                     <>This RFP asks for no executive summary of its own. A person wrote this one, so Signet leaves it.{" "}</>
                   ) : (
-                    <>This RFP asks for no executive summary of its own, so Signet drafts one from the answers when a drafting run ends.{" "}</>
+                    <>Signet drafts this from the answers.</>
                   )}
-                  Left blank, the template&apos;s guidance stays for you to replace in Word.
                   <span className="mt-1 block">Type two stars around words for bold and one star for italic. Lines that start with “• ” or “1. ” stay a list.</span>
                 </>
               }
@@ -708,7 +704,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                 {!(whyPressed && summaryDraft.why) && <p className="text-meta text-pretty text-muted-foreground">
                   {summaryDraft.running
                     ? "Signet is drafting the summary from the answers. It shows above when it is done."
-                    : `Charged to you. ${summaryDraft.writer === "signet" ? "It replaces Signet's draft above." : "It fills the lead and summary above."}`}
+                    : summaryDraft.writer === "signet" ? "Charged to you. It replaces Signet's draft above." : "Charged to you."}
                 </p>}
                 {whyPressed && summaryDraft.why && !summaryDraft.running ? (
                   <FormError>{summaryDraft.why}</FormError>

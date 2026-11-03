@@ -6,7 +6,7 @@ import { headingPaths, headingsToWrite, inDocumentOrder, isHeading, levelOf } fr
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import type { HeadingPrint } from "@/lib/domain/enums";
 import { frozenSourcesForMany } from "@/lib/draft/sources";
-import { byLabel, labelFixer } from "@/lib/rfp/source-label";
+import { labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/lib/tsi/governance-map";
 import { flagPhrase, unbackedSentences } from "@/lib/write/citations";
@@ -147,7 +147,7 @@ export function notesFor(flags: ReadonlyArray<{ kind: string; verdict: string; c
  * lead-in shown read only above its question (D-208), and a heading shows only when something is under it.
  * A row marked Lead-in is on the page, once, above the first question it introduces (D-221). `ids`: the person's People row and sign-in id.
  */
-export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sections: DocumentSection[]; outOfNumberOrder: boolean } {
+export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sections: DocumentSection[] } {
   const isMe = (id: string | null | undefined) => !!id && ids.includes(id);
   const inOrder = inDocumentOrder(db, rfpId);
   const rows = inOrder.filter((r) => isHeading(r) || r.kind === "question");
@@ -178,8 +178,6 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
 
   // With no headings set, each answer carries its labels' section ("Section 4"), as Answers groups them; the page keeps the file's order.
   const headed = rows.some(isHeading);
-  const questions = rows.filter((r) => !isHeading(r));
-  const outOfNumberOrder = !headed && byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal).some((q, i) => q !== questions[i]);
   for (const q of rows) {
     if (isHeading(q)) continue;
     const path = paths.get(q.requirement_id) ?? [];
@@ -251,5 +249,5 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
     if (hasText) section.drafted += 1;
     if (mine) section.mine = true;
   }
-  return { sections, outOfNumberOrder };
+  return { sections };
 }

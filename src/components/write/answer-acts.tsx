@@ -1123,8 +1123,7 @@ export function DraftThisAnswer({
       <EmptyState icon={PenLine}
         variant="panel"
         className="py-6"
-        title="No draft for this question yet"
-        body="Drafting finds the library answers that match and writes only from those. When nothing in the library fits, write it yourself or ask an expert."
+        title="No draft yet."
         // Rule 10: Draft this answer is the primary and Write it yourself the one secondary; Ask an expert is the acts row's link.
         action={
           pending ? (
