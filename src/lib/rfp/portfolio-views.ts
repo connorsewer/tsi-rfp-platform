@@ -28,6 +28,8 @@ export interface PortfolioRow {
   deadline_source?: string | null;
   next_action: string | null;
   next_action_due_at: string | null;
+  /** D-355: the viewer's own RFP (`isPersonsOwn`), so its late marks are blue, as in the header, the rail and Today. */
+  mine?: boolean;
   /** Where the next action is done, when it came from Today's acts. */
   next_action_href: string | null;
   /** D-213: who set the next step, when it is a person's own line; null when the app wrote it. */

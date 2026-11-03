@@ -1,6 +1,13 @@
 import { execSync } from "node:child_process";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 import { dayAfter, dueAtFor, dueRefusal, dueWords, usualDueAt, weekendNote, workdayAfter, workdays } from "./due-choice";
+
+// D-359: a moment shows its year only when it is not this year, so these words are read on a fixed clock.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-02T12:00:00Z"));
+});
+afterAll(() => vi.useRealTimers());
 
 // Mon Oct 26 2026, 9:10 AM Central.
 const now = new Date("2026-10-26T14:10:00Z");

@@ -36,8 +36,11 @@ export function LeadershipView({
   noResult = 0,
   period = "all",
   open,
+  own,
 }: {
   data: LeadershipInsights;
+  /** D-355: the viewer's own RFPs (`isPersonsOwn`): their late marks are blue, as in the header and the rail. */
+  own?: ReadonlySet<string>;
   /** D-326: bids sent long ago with no result, which the rate leaves out. */
   noResult?: number;
   /** D-327: the filter row's Period. */
@@ -62,11 +65,11 @@ export function LeadershipView({
           href="/rfps"
           sub={
             [
-              d.live.valued > 0 ? `${usdCompact(d.live.value_usd)} estimated${d.live.valued < d.live.count ? `, ${d.live.valued} of ${d.live.count} valued` : ""}` : d.live.count > 0 ? "No estimated values yet" : null,
+              d.live.valued > 0 ? `${usdCompact(d.live.value_usd)} estimated${d.live.valued < d.live.count ? `, ${d.live.valued} of ${d.live.count} valued` : ""}` : null,
               d.funnel.awaiting.count > 0 ? `${d.funnel.awaiting.count} more awaiting outcome` : null,
             ]
               .filter(Boolean)
-              .join(" · ") || "No estimated values yet"
+              .join(" · ")
           }
         />
         <Tile
@@ -98,7 +101,7 @@ export function LeadershipView({
           format={{ style: "percent", maximumFractionDigits: 0 }}
           sub={
             [
-              decided > 0 ? `${d.win.won} won of ${decided} with a final result` : d.win.unsettled === 0 && noResult === 0 ? "Starts with the first recorded award" : null,
+              decided > 0 ? `${d.win.won} won of ${decided} with a final result` : null,
               d.win.unsettled > 0 ? `${d.win.unsettled} waiting on the CRM` : null,
               noResult > 0 ? `${noResult} with no result after ${NO_RESULT_AFTER_DAYS} days` : null,
             ]
@@ -112,7 +115,7 @@ export function LeadershipView({
           label="Days from intake to submission"
           value={d.cycle.median_days === null ? null : Math.round(d.cycle.median_days)}
           unit="days"
-          sub={d.cycle.submitted > 0 ? `Median of ${d.cycle.submitted} ${d.cycle.submitted === 1 ? "submission" : "submissions"} ${CYCLE_SPAN[period]}` : "Measured once a submission receipt is recorded"}
+          sub={d.cycle.submitted > 0 ? `Median of ${d.cycle.submitted} ${d.cycle.submitted === 1 ? "submission" : "submissions"} ${CYCLE_SPAN[period]}` : null}
           more={[period !== "all" && "By submission date", d.before && before(period, d.before.cycle.median_days === null ? null : `${Math.round(d.before.cycle.median_days)} days`)]}
         />
       </Tiles>
@@ -150,14 +153,14 @@ export function LeadershipView({
         </div>
       )}
 
-      <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note={`${asOfToday}Approved counts the latest version of each answer.`} table empty={d.due.length === 0 && "Nothing due"}>
-        <DueTable rows={d.due} label={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} />
+      <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note={asOfToday ? "As of today" : undefined} table empty={d.due.length === 0 && "Nothing due"}>
+        <DueTable rows={d.due} own={own} label={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} />
       </ChartCard>
     </div>
   );
 }
 
-function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
+function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: ReadonlySet<string> }) {
   return (
     // On a phone each RFP is a phone row (D-286): its name on its own line, the due words, its state and answers, and schedule under it.
     <Table fixed stack inset="card" frameClassName="border-t border-divider" aria-label={label}>
@@ -191,7 +194,7 @@ function DueTable({ rows, label }: { rows: DueRow[]; label: string }) {
                 </span>
                 {/* Late is said here once, whole: the Schedule cell stays empty for a late RFP. */}
                 {late ? (
-                  <span className="mt-0.5 block max-sm:mt-0 max-sm:ml-1 max-sm:inline-block"><LateMark size="sm" words={lateWords(Math.min(r.days, 0))} /></span>
+                  <span className="mt-0.5 block max-sm:mt-0 max-sm:ml-1 max-sm:inline-block"><LateMark size="sm" words={lateWords(Math.min(r.days, 0))} mine={!!own?.has(r.rfp_id)} /></span>
                 ) : (
                   <span className="block text-meta whitespace-nowrap text-muted-foreground max-sm:inline max-sm:before:content-['_·_']">{dueWords(r.days)}</span>
                 )}

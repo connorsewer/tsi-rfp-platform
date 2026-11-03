@@ -57,7 +57,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, daily; others when the mailbox is busy.
 - **Primary act:** Decide the oldest waiting item (opens it). When nothing waits, the button is still there and the press says so. "New intake" is the secondary. The button reads "Decide the oldest of 4" when more than one waits. No Ask way by design (navigation only).
 - **Regions, in order:**
-  - Title row: Intake, count line ("4 from the shared mailbox · 3 not read by Signet yet"), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
+  - Title row: Intake, count line ("4 from the shared mailbox · 3 not read by Signet yet · the oldest is Late 41 days": intake work is due two days after it arrives, as on Today, D-355), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
   - Toolbar on one row: To review and All, search.
   - Full-bleed table: Received, Subject, System read.
 - **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.
@@ -87,7 +87,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Toolbar on one row: views, search, Columns, Export CSV.
   - Full-bleed table: Name and issuer, Stage with schedule word, Deadline, Next action, row menu.
 - **Not here:** Tier, owner and decision are the RFP header's ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)); the table links to them. Trends are Insights'.
-- **Budget at 1280:** Five columns at most. Next action states its own reason and never repeats the deadline. At 400 the row shows the same schedule word as at 1280. One primary, one secondary (Export CSV).
+- **Budget at 1280:** Five columns at most. Next action states its own reason and never repeats the deadline; its own due day is plain words, or the late mark when the step is late and the Deadline cell has none (D-355). At 400 the row shows the same schedule word as at 1280. One primary, one secondary (Export CSV).
 
 ### Insights · `/insights`
 - **Job:** Give leadership a read of pipeline health: where RFPs are, what is due, how bids end.
@@ -97,7 +97,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Tab row Leadership, Library, Team, Data to fix; title row with one facts line ("As of Oct 16 · 3 live RFPs").
   - Leadership and Team: the filter row (D-327), facet menus Period, Company and, on Team, Writer, in the URL; Clear filters while one is set. Under it, sentences only when they apply: what Period leaves alone, and what the filter leaves out ("1 RFP with no company is left out."). A filter nothing matches is one sentence with Clear filters, never a page of zeros. Data to fix says it is not filtered; Library has no row.
   - KPI strip of four figures.
-  - Press a bar (D-327): a bar row with something in it, and a tile that opens a list, ends in a quiet chevron; one line under the filter row says "Press a row to list its RFPs." A row opens a side panel (bottom sheet on a phone) of what it counts, in the URL; the open row keeps the selected surface and a left rule.
+  - Press a bar (D-327): a bar row with something in it, and a tile that opens a list, ends in a quiet chevron; no line explains it (D-362). A row opens a side panel (bottom sheet on a phone) of what it counts, in the URL; the open row keeps the selected surface and a left rule.
   - Cards: Where the open RFPs are, From received to won, Wins and losses by quarter, Why bids were passed. A card with nothing yet is band plus one sentence, and the grid pairs up the cards that have data.
   - Due in the next 30 days.
 - **Not here:** Live RFP facts (decision, owner, tier) are the RFP's own. This page restates none beyond the 30-day list.
@@ -121,7 +121,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki and writers, daily to weekly.
 - **Primary act:** Open an entry. "Add" is the title-row act; if the file is missing the press says so.
 - **Regions, in order:**
-  - Tab row, then title row: tile, Entries, one facts line ("78 entries · last import Sep 21"), Add menu, Export menu.
+  - Tab row, then title row: tile, Entries, one facts line ("78 entries", with review counts; the last import is on Settings › CRM, D-362), Add menu, Export menu.
   - Count line, once ("1 approved · 3 in review · 72 unreviewed · 1 stale", the same numbers Today and To review add up to "76 to review").
   - One toolbar row (D-258 part 2): View (All entries, Assigned to me, or a person's cleanup list, so their own cleanup is one choice; D-264 saved views, with Save this view… and, for the view that is on, Assign and Archive), search, the count, then Filter (a submenu per facet, each value with its count: Trust, Line of business, Topic, Owner, Cleanup, Type, Origin), Sort, Show as (List or Table), Find and replace; Columns with the table. In a cleanup list the count says where the selected entry sits ("entry 3 of 41"). Two picked offer Compare.
   - Filters on, as one row of neutral chips under the toolbar ("Trust: In review · 3", each removable) with Clear filters.
