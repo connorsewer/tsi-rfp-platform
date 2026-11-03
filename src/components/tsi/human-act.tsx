@@ -263,8 +263,11 @@ export function ActFooter({
   cancel,
   className,
   form,
+  tip,
 }: {
   act: React.ReactNode;
+  /** A rule about the act, on the button as its tooltip and description. */
+  tip?: string;
   /** The form's id, when the footer is pinned outside it (`InBenchFoot`). */
   form?: string;
   /** The button's look when it is not the page's ink act (a blocked act stays pressable but outlined). */
@@ -291,7 +294,7 @@ export function ActFooter({
         </FormError>
       )}
       <ActStack records={<RecordsAs actorName={actorName} note={note} verb={verb} />} className={className}>
-        <SubmitButton missing={missing} pending={pending} primary={primary} variant={variant} form={form}>
+        <SubmitButton missing={missing} pending={pending} primary={primary} variant={variant} form={form} tip={tip}>
           {act}
         </SubmitButton>
         {cancel}

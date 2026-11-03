@@ -14,6 +14,7 @@ export function MoreMenu({
   label = "More",
   size = "sm",
   pending = false,
+  finalFocus,
   children,
 }: {
   label?: React.ReactNode;
@@ -21,6 +22,8 @@ export function MoreMenu({
   size?: "sm" | "default";
   /** An item's act is running (a mailbox check, say): the trigger shows it, as its button would have. */
   pending?: boolean;
+  /** Where focus goes when the menu closes; false leaves it where an item put it (an editor the item opened). */
+  finalFocus?: () => boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -29,7 +32,7 @@ export function MoreMenu({
         {!pending && <Ellipsis aria-hidden />}
         {label}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto min-w-44">
+      <DropdownMenuContent align="end" className="w-auto min-w-44" finalFocus={finalFocus}>
         {children}
       </DropdownMenuContent>
     </DropdownMenu>

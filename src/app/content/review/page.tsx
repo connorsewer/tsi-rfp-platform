@@ -57,7 +57,10 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
   // The rows leave Unreviewed unsaid (rule 7), so each view's count line says it once, counting that view's own rows.
   // "Unreviewed" (first) and "Sent back or stale" (returned) need no line: the view's name says it.
   const notYet = view === "first" || view === "returned" ? 0 : queue.rows.filter((r) => r.trust !== "review_needed" && r.trust !== "stale").length;
-  const notYetLine = notYet > 0 && <span>{` · ${fmt(notYet)} not reviewed yet`}</span>;
+  const notYetLine = notYet > 0 && (
+    // D-357 (X-27): the trust state's one word, as the Library and Library used say it.
+    <span>{` · ${fmt(notYet)} unreviewed`}</span>
+  );
 
   // One line of facts, and only the ones that aren't at their default. The entry's
   // own page keeps the full grid; here "Approved by: Nobody yet" on every entry is only noise.
@@ -119,12 +122,13 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
           nav={
             shownViews.length > 1 && <ReviewViews
               value={view}
-              options={shownViews.map((v) => ({ value: v, label: `${REVIEW_VIEW_LABELS[v]} · ${fmt(queue.counts[v])}`, href: `/content/review${scope(v) ? `?${scope(v)}` : ""}` }))}
+              options={shownViews.map((v) => ({ value: v, label: v === "all" ? "All entries" : `${REVIEW_VIEW_LABELS[v]} · ${fmt(queue.counts[v])}`, href: `/content/review${scope(v) ? `?${scope(v)}` : ""}` }))}
             />
           }
         />
-        {/* On a phone the open entry comes first: the queue folds to one line, and folds again on each entry. */}
-        <WorkbenchFold key={currentId ?? "none"} fold={!!item && !!detail} count={fmt(ids.length)}>
+        {/* On a phone the open entry comes first: the queue folds to one line, and folds again on each entry. D-357 (L-27): the
+            count is said in the count line and the step line ("1 of 76"), so neither the select's All nor the fold repeats it. */}
+        <WorkbenchFold key={currentId ?? "none"} fold={!!item && !!detail}>
         <ol className="min-h-0 flex-1 overflow-y-auto border-t border-border @max-3xl/bench:max-h-64">
           {start > 0 && <li className="px-(--gutter) py-2 text-meta text-tertiary">{fmt(start)} before this</li>}
           {shown.map((r) => (

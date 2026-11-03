@@ -141,13 +141,15 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
       <Table scroll="pane" fixed stack inset="page" frameClassName="border-t border-border" aria-label={allPending ? "Policy values, all pending approval" : "Policy values"}>
         <TableHeader sticky>
           <TableRow>
-            <TableHead className="w-[280px] @max-2xl:w-[40%]">Setting</TableHead>
-            <TableHead className="w-auto">Value</TableHead>
+            {/* D-357 (L-28): columns by content. The setting is the column a person scans, so it takes the free width and its
+                name keeps one line; Value, Approver and Used on are as wide as their usual words. */}
+            <TableHead className="w-auto">Setting</TableHead>
+            <TableHead className="w-[220px] @max-2xl:w-[35%]">Value</TableHead>
             {/* Who can act is the last thing a narrow pane drops. */}
-            <TableHead className="w-[260px] @max-2xl:w-[30%]">
+            <TableHead className="w-[180px] @max-2xl:w-[30%]">
               Approver
             </TableHead>
-            <TableHead hide="4xl" className="w-[210px]">
+            <TableHead hide="4xl" className="w-[160px]">
               Used on
             </TableHead>
           </TableRow>

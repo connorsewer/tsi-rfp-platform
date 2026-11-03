@@ -5,6 +5,7 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
+import { Tip } from "@/components/tsi/tip";
 
 /**
  * D-100, DESIGN rule 9 (D-198). A form's act button is never disabled for missing input,
@@ -24,6 +25,7 @@ export function SubmitButton({
   hint = true,
   hintBefore = false,
   form,
+  tip,
 }: {
   missing: string | null;
   pending?: boolean;
@@ -41,6 +43,8 @@ export function SubmitButton({
   hintBefore?: boolean;
   /** The form's id, when the button sits in a pinned footer outside it. */
   form?: string;
+  /** A rule about the act, as the button's tooltip and its description (keyboard and screen reader get it too). */
+  tip?: string;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   // Pressed early: the line turns into an alert until nothing is missing.
@@ -74,10 +78,12 @@ export function SubmitButton({
   return (
     <>
       {hintBefore && line}
-      <Button ref={ref} type="submit" form={form} variant={variant} data-primary-act={primary || undefined} pending={pending} className={className}>
-        {children}
-        {keys && primary && <KbdHint onDark={!variant || variant === "default"}>{keys}</KbdHint>}
-      </Button>
+      <Tip describes text={tip}>
+        <Button ref={ref} type="submit" form={form} variant={variant} data-primary-act={primary || undefined} pending={pending} className={className}>
+          {children}
+          {keys && primary && <KbdHint onDark={!variant || variant === "default"}>{keys}</KbdHint>}
+        </Button>
+      </Tip>
       {!hintBefore && line}
     </>
   );

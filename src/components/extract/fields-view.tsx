@@ -9,13 +9,14 @@ import { CitationList, Dock, RowLink, rowKeys, type DockStep } from "@/component
 import { Citation } from "@/components/rfp/citation";
 import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
 import { fieldLabel } from "@/lib/today/fields";
-import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
+import { BAND_WORD, ConfidenceMeter } from "@/components/tsi/confidence-meter";
+import { bandFor } from "@/lib/draft/confidence";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableFullRow, TableHead, TableHeader, TableRow, columnNorm } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableFullRow, TableHead, TableHeader, TableNorm, TableRow, columnNorm, usualOf } from "@/components/ui/table";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { FieldView } from "@/lib/extract/fields-view";
 import { cn } from "@/lib/utils";
@@ -142,6 +143,12 @@ export function FieldsView({
   // row says the same, and the count line says it instead ("none confirmed yet").
   const showStatus = !columnNorm(listed.filter((f) => f.status !== "missing").map((f) => f.status), { quietWhenUsual: false }).drop;
   const columns = 2 + (showStatus ? 1 : 0) + (showSource ? 1 : 0);
+  // D-357 (X-25): the confidence band most scored rows share is said once, over the rows; those rows draw no meter, so the
+  // eye goes to the ones that differ. Only High or Medium goes quiet: Low asks a person to check, so its meter stays on every row.
+  const metered = (f: (typeof listed)[number]) => f.status !== "missing" && f.status !== "human_confirmed" && f.id !== SUMMARY_FIELD_ID;
+  const usualBand = usualOf(listed.filter(metered).map((f) => (f.confidence === null || f.confidence === undefined ? "none" : bandFor(f.confidence))));
+  const bandWord = usualBand === "high" || usualBand === "medium" ? BAND_WORD[usualBand] : undefined;
+  const quietMeter = (f: (typeof listed)[number]) => !!bandWord && f.confidence !== null && f.confidence !== undefined && bandFor(f.confidence) === usualBand;
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
@@ -168,12 +175,12 @@ export function FieldsView({
           <EmptyState icon={FileSearch} variant="panel" className="px-4 @xl:px-7" title="Nothing read yet. The fields are read with the RFP's files." action={<TextLink href={`/rfps/${rfpId}/package`}>Open Files</TextLink>} />
         </div>
       ) : (
-        <Table scroll="pane" fixed inset="page" stack frameClassName="border-t border-border" className="tabular-nums" aria-label="Extracted fields">
+        <Table scroll="pane" fixed inset="page" stack frameClassName="border-t border-border" className="tabular-nums" aria-label="Extracted fields" norms={bandWord ? [{ column: "Confidence", usual: bandWord, say: `Confidence is ${bandWord.toLowerCase()} unless the row shows a different level` }] : undefined}>
           <TableHeader sticky>
             <TableRow>
               <TableHead className="w-[8.5rem] @2xl:w-[200px]">Field</TableHead>
               <TableHead className="w-auto">Value</TableHead>
-              <TableHead hide="3xl" className="w-[148px]">
+              <TableHead hide="3xl" className="w-[148px]" norm={bandWord}>
                 Confidence
               </TableHead>
               {showStatus && (
@@ -231,13 +238,17 @@ export function FieldsView({
                       {f.status !== "missing" && (
                         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 @2xl:hidden">
                           {showStatus && <StatusChip f={f} />}
-                          {f.status !== "human_confirmed" && f.id !== SUMMARY_FIELD_ID && <ConfidenceMeter value={f.confidence} score={false} />}
+                          {f.status !== "human_confirmed" && f.id !== SUMMARY_FIELD_ID && !quietMeter(f) && <ConfidenceMeter value={f.confidence} score={false} />}
                         </span>
                       )}
                     </TableCell>
                     <TableCell hide="3xl" className="whitespace-nowrap">
                       {/* Once a person confirmed the value, the model's confidence says nothing more. */}
-                      {f.status === "missing" || f.status === "human_confirmed" || f.id === SUMMARY_FIELD_ID ? null : <ConfidenceMeter value={f.confidence} score={false} />}
+                      {!metered(f) ? null : (
+                        <TableNorm quiet usual={quietMeter(f)} word={`${bandWord} confidence`}>
+                          <ConfidenceMeter value={f.confidence} score={false} />
+                        </TableNorm>
+                      )}
                     </TableCell>
                     {showStatus && (
                       <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">

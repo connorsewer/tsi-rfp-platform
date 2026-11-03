@@ -27,7 +27,7 @@ Nikki and writers, daily while drafting. Acts: approve a dispatch (a named act, 
 |        |   4.01 · Dani Smathers · due Sep 25| On 4.01, version 2 [open answer]        |                 |
 |        |                                   |------------------------------------------|                 |
 |        |                                   | Body (reading 15/24)                      |                 |
-|        | list 360                          | [Copy subject and body C]                |                 |
+|        | list 360                          | More: Copy subject and body C, ...       |                 |
 |        |                                   | Dispatch approved by Nikki Parker, Sep 22 |                 |
 |        |                                   |------------------------------------------|                 |
 |        |                                   | Record their answer                       |                 |
@@ -50,7 +50,7 @@ Nikki and writers, daily while drafting. Acts: approve a dispatch (a named act, 
 | Detail | Routing line | text | `/review` SME block | `sme_person_id` → `people.name`, `department`; `domain` | Routing note from `routeToOwner()`: primary, backup, or no owner on file |
 | Detail | Linked answer | link + `CitationRef` | new | `response_item_id` → `response_items.version`, `requirement_id` | Opens Answers at `?q=<requirement_id>`; panel shows `?ev=item:` of its sources |
 | Detail | Body | `reading` text | `/review` SME block | `subject`, `body` | Pre-wrap, 68ch |
-| Detail | Copy subject and body | `Button` secondary | `CopyButton` (`components/review/review-forms.tsx`) | subject + body | Toast "Copied. Send it from your own mail." |
+| Detail | Copy subject and body | `DropdownMenuItem` in the head's `MoreMenu` (D-358) | `copyQuestion` | subject + body | Shortcut C. Toast "Copied. Send it from your own mail." The same More holds Change due date and Change expert, which open their editor under the head |
 | Detail | Approve dispatch | `HumanActForm` inline | `ActionForm` | `approveQuestionDispatch`: sme_question_id | Only when `pending_dispatch_approval`. Starts the clock; sends nothing |
 | Detail | Dispatch record | solid chip with name | new | `dispatch_approved_by`, `dispatch_approved_at` | "Dispatch approved by Nikki Parker, Sep 22" |
 | Detail | Record answer | `HumanActForm` inline | `ActionForm` | `recordQuestionAnswer`: sme_question_id, answer_text | Hidden once `answer_text` exists; answer shows as reading text with who recorded it |
@@ -89,7 +89,7 @@ Nikki and writers, daily while drafting. Acts: approve a dispatch (a named act, 
 Not a rule 12 item, but rule 8 (nothing sends) governs it. "Approve dispatch" is a `HumanActForm`: evidence summary is the question and the linked answer; actor line "Records as Nikki Parker"; button "Approve dispatch"; result line "Approved. Nothing was sent. Copy the body and send it yourself." Recorded answers never approve the linked answer; approval stays in Answers.
 
 ## Copy
-- Title from sub-nav: "SME questions". Buttons: "Draft SME question", "Approve dispatch", "Copy subject and body", "Record answer", "Copy packet link".
+- Title from sub-nav: "SME questions". Buttons: "Draft SME question", "Approve dispatch", "Record answer", "Copy packet link". More on the question (D-358): "Copy subject and body", "Change due date", "Change expert".
 - Answer label: "What did they say?"
 - Help under dispatch: "Approving starts the 3-day clock (Pending approval: Nikki Parker). It doesn't send anything."
 

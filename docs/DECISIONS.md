@@ -324,6 +324,8 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-362 | 2026-11-02 | Library and Insights keep their state lines; a reason field has no helper line unless the act needs one | here | Follows D-361 |
 | D-355 | 2026-11-02 | Late one way, closing the leaks: a late next step on RFPs, the intake queue on Intake, and one "the person's own" | here | Amends D-332 pick 1 |
 | D-356 | 2026-11-02 | Requirements text takes the free width: no Type column for one or two rows, and a Gate column as wide as its cells | here | Follows D-332 pick 3 |
+| D-357 | 2026-11-02 | The usual value said once on every table: Library used, Fields and Intake; Policy sized by content; "unreviewed" | here | Follows D-332 pick 6 |
+| D-358 | 2026-11-02 | Expert questions: Record answer comes straight after the question, and the question's own changes go in More | here | Follows D-337, D-338 |
 | D-363 | 2026-11-02 | Decision and Plan keep their state lines; no tagline over a page its link names | here | Follows D-362 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -2339,6 +2341,22 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** Ask reads the rows, not the columns: not a key mover. No new act: no Ask way by design.
 - Follow-ups left in the finding (E-28): fold the place norm into the count line, move "Include one" to Draft › Compliance matrix only, and drop the Gate select while Gates is a view.
 - `src/components/extract/requirements-view.tsx`, `docs/ui/pages/charters.md`.
+## D-357 · 2026-11-02 · The usual value said once on every table: Library used, Fields and Intake; Policy sized by content; "unreviewed"
+- **Why.** The 11-02 design check-in (X-25, L-27, L-28, X-27). D-332 pick 6 put the norm line on Requirements, Facts and the registry, but Library used said "Unreviewed" on all 6 rows, Fields said "High" on 7 of 9, and Intake said "Not read" on 3 of 4. The backstop test only caught 8 or more rows at over 80% one value, so small tables slipped through. Policy's Setting wrapped to four lines beside mostly empty columns. To review said its count five times at 400, and "unreviewed" and "not reviewed yet" named the same count. Connor approved the pick (2 Nov).
+- **Library used.** The trust most entries share draws blank (the count line names it with its count) and the norm line says it ("Trust is Unreviewed unless the row shows a different state"). When every entry shares it and no row has more to say, the Trust column drops and the count line says "all unreviewed".
+- **Fields.** The confidence band most scored rows share is said once ("Confidence is High unless the row shows a different level"); those rows draw no meter.
+- **Intake.** When most rows shown are not read by Signet yet, their System read draws blank; the count line says how many ("N not read by Signet yet"), so no norm line is added. A row Signet failed to read keeps its words: a failure is never the usual blank.
+- **Policy.** Setting takes the free width; Value, Approver and Used on are as wide as their usual words.
+- **To review.** The count line says "72 unreviewed", the trust state's one word. The select's first view is "All entries" with no count, and the phone's fold says "Show the list" with no count: the count line and "1 of 76" already say it.
+- **Backstop.** `tests/e2e/norm.ts` stays at 8 or more rows over 80%. A lower bar (3 rows, all but two the same) also flags Plan's Status (a select on each row), People's Sign-in ("Not invited") and Policy's Approver on the retention group; it is lowered once those three say their norm (follow-up).
+- **Ask.** Ask reads the rows, not the cells: not a key mover. No new act: no Ask way by design.
+- `src/components/{extract/fields-view,write/library-used,intake/intake-list,policy/policy-view,tsi/workbench-fold,tsi/confidence-meter,ui/table}.tsx`, `src/app/content/review/page.tsx`, `tests/e2e/{norm-line.spec.ts,phone-rows.spec.ts}`, `docs/ui/patterns/tables.md`.
+## D-358 · 2026-11-02 · Expert questions: Record answer comes straight after the question, and the question's own changes go in More
+- **Why.** The 11-02 design check-in (W-27, W-28). After D-337 and D-338 the detail ran about 1,114 px: Question, Statements, Dispatch, Their answer, with Record answer last, below the fold in a 900 px window. It showed five secondary buttons and three links, and "Add a statement" was grey text with no border. Connor approved the pick (2 Nov).
+- **Now.** The detail reads Question, Their answer (Record answer), Statements for the expert to check, then Dispatch. Copy subject and body, Change due date and Change expert move into a More menu at the end of the title; choosing Change due date or Change expert opens the same form under the title as before. "C" still copies the question. Each section keeps at most one secondary act (Edit words, Add a statement, Make a link), and "Add a statement" is drawn as an outline button like its neighbours.
+- **Ask.** Ask's acts for these (copy, change the due day, change the expert, record the answer) are unchanged; only where the buttons sit moved. Not a key mover.
+- Left from W-27: fold Dispatch to one line once sent, and hide an empty Statements section until one exists.
+- `src/components/write/{sme-questions,expert-statements}.tsx`, `docs/ui/pages/charters.md`.
 
 ## D-363 · 2026-11-02 · Decision and Plan keep their state lines; no tagline over a page its link names
 - **Why.** Connor (2 Nov) and the words audit he approved (https://claude.ai/artifact/M6KVJEPQgyue3XuhV4gKp1). Fourth of seven PRs (D-360 to D-366).

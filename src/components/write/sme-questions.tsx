@@ -1,15 +1,15 @@
 "use client";
 
 import { Workbench, WorkbenchHead, WorkbenchSection } from "@/components/tsi/workbench";
+import { MoreMenu } from "@/components/tsi/more-menu";
+import { DropdownMenuItem, DropdownMenuShortcut } from "@/components/ui/dropdown-menu";
 import { countGrouped } from "@/lib/format/count";
 import { ListToolbar } from "@/components/tsi/list-toolbar";
-import { Tip } from "@/components/tsi/tip";
 import { monthDay } from "@/lib/format/date";
 import { Segmented } from "@/components/tsi/sub-nav";
-import { Copy } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useKeys } from "@/components/shell/keymap";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -60,7 +60,7 @@ import { Optional } from "@/components/tsi/form-field";
 import { Input } from "@/components/ui/input";
 import { NEW_PERSON } from "@/lib/intake/outcomes";
 import type { PersonChoice } from "@/lib/intake/intake-view";
-import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
+import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 import { ReqLabel } from "@/components/tsi/req-label";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
@@ -269,8 +269,9 @@ export function RecordAnswer({
         run(fd, setError);
       }}
     >
-      <label htmlFor={id} className={FIELD_LABEL}>
-        Paste what they said
+      {/* D-358 (Design): the placeholder says it; the label stays for a screen reader. */}
+      <label htmlFor={id} className="sr-only">
+        Their answer
       </label>
       {filled && files && text.trim() && (
         <p className="text-table text-pretty text-gov-unverified">{filledWords(files)}</p>
@@ -286,23 +287,6 @@ export function RecordAnswer({
         className="min-h-20"
         placeholder="Their answer, as they gave it"
       />
-      <p className={HELP}>
-        Recording this answer does not approve the linked answer.{" "}
-        {row.requirement_id ? (
-          <>
-            Approve it in{" "}
-            <TextLink
-              inline
-              href={`/rfps/${rfpId}/drafting?requirement=${row.requirement_id}`}
-            >
-              its answer
-            </TextLink>
-            .
-          </>
-        ) : (
-          "Approval stays in Answers."
-        )}
-      </p>
       {files && (
         <ExpertFiles
           rfpId={rfpId}
@@ -318,6 +302,8 @@ export function RecordAnswer({
       )}
       <ActFooter
         act="Record answer"
+        // D-358 (Design): the approve rule, said once, on the act it is about.
+        tip="Recording this answer does not approve the linked answer. Approve it in Answers."
         actorName={actor}
         pending={pending}
         missing={missing}
@@ -336,15 +322,21 @@ function DueEditor({
   row,
   now,
   setDue,
+  onDone,
 }: {
   rfpId: string;
   row: SmeRow;
   now: Date;
   setDue: (rfp_id: string, fd: FormData) => Promise<ActResult>;
+  /** D-358: the editor opens from the detail's More menu and closes itself on Save or Cancel. */
+  onDone: () => void;
 }) {
   const today = dayInZone(now, teamZone());
-  const [editing, setEditing] = useState(false);
-  const [day, setDay] = useState("");
+  const editing = true;
+  const setEditing = (on: boolean) => {
+    if (!on) onDone();
+  };
+  const [day, setDay] = useState(() => (row.due_at ? dayInZone(new Date(row.due_at), teamZone()) : today));
   const [error, setError] = useState<string | null>(null);
   const id = useId();
   const { pending, run } = useActSubmit(rfpId, setDue, () => setEditing(false));
@@ -361,23 +353,6 @@ function DueEditor({
     ],
     { within: formRef, group: "Expert question" },
   );
-  if (!editing) {
-    return (
-      <button
-        type="button"
-        onClick={() => {
-          setDay(
-            row.due_at ? dayInZone(new Date(row.due_at), teamZone()) : today,
-          );
-          setError(null);
-          setEditing(true);
-        }}
-        className={cn(LINK_ALONE, "text-meta")}
-      >
-        Change due date
-      </button>
-    );
-  }
   return (
     <form
       ref={formRef}
@@ -563,13 +538,19 @@ function ExpertEditor({
   rfpId,
   row,
   change,
+  onDone,
 }: {
   rfpId: string;
   row: SmeRow;
   change: ExpertChange;
+  /** D-358: the editor opens from the detail's More menu and closes itself on Save or Cancel. */
+  onDone: () => void;
 }) {
-  const [editing, setEditing] = useState(false);
-  const [who, setWho] = useState("");
+  const editing = true;
+  const setEditing = (on: boolean) => {
+    if (!on) onDone();
+  };
+  const [who, setWho] = useState(row.person?.id ?? "");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -579,6 +560,10 @@ function ExpertEditor({
     setEditing(false),
   );
   const formRef = useRef<HTMLFormElement>(null);
+  // D-358: it opens from the More menu, so focus goes to its first control (the due date editor's picker takes autoFocus).
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>("button, input, select, textarea")?.focus();
+  }, []);
   useKeys(
     [
       {
@@ -590,21 +575,6 @@ function ExpertEditor({
     ],
     { within: formRef, group: "Expert question" },
   );
-  if (!editing) {
-    return (
-      <button
-        type="button"
-        onClick={() => {
-          setWho(row.person?.id ?? "");
-          setError(null);
-          setEditing(true);
-        }}
-        className={cn(LINK_ALONE, "text-meta")}
-      >
-        Change expert
-      </button>
-    );
-  }
   const missing = !who
     ? "Choose who to ask."
     : who === NEW_PERSON && !name.trim()
@@ -792,6 +762,27 @@ export function SmeQuestions({
 
   const shown = rows.filter((r) => inFilter(r, p.status as SmeFilter, now, live));
   const open = shown.find((r) => r.id === p.q) ?? shown[0] ?? null;
+  // D-358: which of the question's own changes is open from More, for which question, so it closes when another opens.
+  const [headEditOf, setHeadEditOf] = useState<{ id: string; what: "due" | "expert" } | null>(null);
+  const headEdit = open && headEditOf?.id === open.id ? headEditOf.what : null;
+  const setHeadEditFor = (what: "due" | "expert" | null) => setHeadEditOf(what && open ? { id: open.id, what } : null);
+  // An editor picked from More takes focus itself; the menu does not hand it back to the More button.
+  const editPicked = useRef(false);
+  const menuFocus = () => {
+    const back = !editPicked.current;
+    editPicked.current = false;
+    return back;
+  };
+  // Leaving the question closes its editor, so coming back does not reopen it (state adjusted while rendering, not in an effect).
+  const [editSeenFor, setEditSeenFor] = useState(open?.id);
+  if (editSeenFor !== open?.id) {
+    setEditSeenFor(open?.id);
+    if (headEditOf && headEditOf.id !== open?.id) setHeadEditOf(null);
+  }
+  const stillOpen = !!open && !open.answer && open.status !== "answered" && open.status !== "withdrawn";
+  // D-300: a question waiting for approval picks its due on Approve.
+  const canChangeDue = !!setDue && stillOpen && open?.status !== "pending_dispatch_approval";
+  const canChangeExpert = !!expert && stillOpen;
   const counts = Object.fromEntries(
     SME_FILTERS.map((f) => [
       f.key,
@@ -1005,7 +996,27 @@ export function SmeQuestions({
             >
               <div className="flex max-w-3xl flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <WorkbenchHead id="sme-subject" title={open.subject} />
+                  {/* D-358 (W-28): one primary per region. Record answer is the detail's; the question's own changes (copy it,
+                      a new due day, another expert) sit in More on the head, so no section holds more than one secondary. */}
+                  <WorkbenchHead
+                    id="sme-subject"
+                    title={open.subject}
+                    aside={
+                      <MoreMenu finalFocus={menuFocus}>
+                        <DropdownMenuItem onClick={() => void copyQuestion(open)}>
+                          Copy subject and body <DropdownMenuShortcut>C</DropdownMenuShortcut>
+                        </DropdownMenuItem>
+                        {canChangeDue && <DropdownMenuItem onClick={() => {
+                              editPicked.current = true;
+                              setHeadEditFor("due");
+                            }}>Change due date</DropdownMenuItem>}
+                        {canChangeExpert && <DropdownMenuItem onClick={() => {
+                              editPicked.current = true;
+                              setHeadEditFor("expert");
+                            }}>Change expert</DropdownMenuItem>}
+                      </MoreMenu>
+                    }
+                  />
                   <div className="flex flex-wrap items-center gap-2 text-table text-muted-foreground">
                     {isOverdue(open, now, live) ? (
                       <LateMark size="sm" words={lateFor(open, now)} />
@@ -1027,31 +1038,25 @@ export function SmeQuestions({
                     ) : (
                       <span>No due date yet.</span>
                     )}
-                    {/* D-300: a question waiting for approval picks its due on Approve. */}
-                    {setDue &&
-                      !open.answer &&
-                      open.status !== "pending_dispatch_approval" &&
-                      open.status !== "answered" &&
-                      open.status !== "withdrawn" && (
-                        <DueEditor
-                          key={`due-${open.id}`}
-                          rfpId={rfpId}
-                          row={open}
-                          now={now}
-                          setDue={setDue}
-                        />
-                      )}
-                    {expert &&
-                      !open.answer &&
-                      open.status !== "answered" &&
-                      open.status !== "withdrawn" && (
-                        <ExpertEditor
-                          key={`expert-${open.id}`}
-                          rfpId={rfpId}
-                          row={open}
-                          change={expert}
-                        />
-                      )}
+                    {canChangeDue && headEdit === "due" && (
+                      <DueEditor
+                        key={`due-${open.id}`}
+                        rfpId={rfpId}
+                        row={open}
+                        now={now}
+                        setDue={setDue!}
+                        onDone={() => setHeadEditFor(null)}
+                      />
+                    )}
+                    {canChangeExpert && headEdit === "expert" && (
+                      <ExpertEditor
+                        key={`expert-${open.id}`}
+                        rfpId={rfpId}
+                        row={open}
+                        change={expert!}
+                        onDone={() => setHeadEditFor(null)}
+                      />
+                    )}
                   </div>
                   <p className="text-table">
                     {open.person ? (
@@ -1114,19 +1119,6 @@ export function SmeQuestions({
                 <WorkbenchSection
                   id="sme-body-h"
                   title="Question"
-                  aside={
-                    <Tip text="Copy subject and body · C">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => void copyQuestion(open)}
-                      >
-                        <Copy aria-hidden />
-                        Copy subject and body
-                      </Button>
-                    </Tip>
-                  }
                   className="items-start gap-3"
                 >
                   {reword &&
@@ -1146,6 +1138,60 @@ export function SmeQuestions({
                   )}
                 </WorkbenchSection>
 
+                {/* D-358 (W-27): the act the person came for comes straight after the question. Statements and Dispatch,
+                    the record of how it was asked, follow it. */}
+                {open.status !== "pending_dispatch_approval" &&
+                  open.status !== "withdrawn" && (
+                    <WorkbenchSection id="sme-answer-h" title="Their answer">
+                      {open.answer && open.fromFile ? (
+                        <FileReply rfpId={rfpId} row={open} names={names} at={open.answer.at ? formatDateTime(open.answer.at, zone) : null} />
+                      ) : open.answer ? (
+                        <>
+                          {open.statements?.items.length ? (
+                            <StatementsAnswer row={open} first={open.person ? firstName(open.person.name) : "The expert"} />
+                          ) : (
+                            <p className="font-reading text-reading whitespace-pre-wrap text-pretty">
+                              {open.answer.text}
+                            </p>
+                          )}
+                          <p className="text-meta text-muted-foreground">
+                            Recorded by {actorName(open.answer.by, names)}
+                            {open.answer.at
+                              ? `, ${formatDateTime(open.answer.at, zone)}`
+                              : ""}
+                          </p>
+                          {open.answer.note && (
+                            <p
+                              className={cn(
+                                "text-table text-pretty",
+                                open.answer.note.tone === "contradicts"
+                                  ? "text-gov-contradicts"
+                                  : "text-gov-unverified",
+                              )}
+                            >
+                              {open.answer.note.text}
+                            </p>
+                          )}
+                        </>
+                      ) : !canWrite ? (
+                        <WhoCan
+                          action="app/rfps/[rfp_id]/review/actions.ts recordQuestionAnswer"
+                          lead="No answer yet."
+                          act="record one"
+                        />
+                      ) : (
+                        <RecordAnswer
+                          key={open.id}
+                          rfpId={rfpId}
+                          row={open}
+                          actorName={actor}
+                          record={record}
+                          focusRef={answerRef}
+                          names={names}
+                        />
+                      )}
+                    </WorkbenchSection>
+                  )}
                 {open.statements && !open.answer && open.statements.changeable && (statements || open.statements.items.length > 0) && (
                   <WorkbenchSection id="sme-statements-h" title={`Statements for ${open.person ? firstName(open.person.name) : "the expert"} to check`}>
                     {statements ? (
@@ -1251,58 +1297,6 @@ export function SmeQuestions({
                   )}
                 </WorkbenchSection>
 
-                {open.status !== "pending_dispatch_approval" &&
-                  open.status !== "withdrawn" && (
-                    <WorkbenchSection id="sme-answer-h" title="Their answer">
-                      {open.answer && open.fromFile ? (
-                        <FileReply rfpId={rfpId} row={open} names={names} at={open.answer.at ? formatDateTime(open.answer.at, zone) : null} />
-                      ) : open.answer ? (
-                        <>
-                          {open.statements?.items.length ? (
-                            <StatementsAnswer row={open} first={open.person ? firstName(open.person.name) : "The expert"} />
-                          ) : (
-                            <p className="font-reading text-reading whitespace-pre-wrap text-pretty">
-                              {open.answer.text}
-                            </p>
-                          )}
-                          <p className="text-meta text-muted-foreground">
-                            Recorded by {actorName(open.answer.by, names)}
-                            {open.answer.at
-                              ? `, ${formatDateTime(open.answer.at, zone)}`
-                              : ""}
-                          </p>
-                          {open.answer.note && (
-                            <p
-                              className={cn(
-                                "text-table text-pretty",
-                                open.answer.note.tone === "contradicts"
-                                  ? "text-gov-contradicts"
-                                  : "text-gov-unverified",
-                              )}
-                            >
-                              {open.answer.note.text}
-                            </p>
-                          )}
-                        </>
-                      ) : !canWrite ? (
-                        <WhoCan
-                          action="app/rfps/[rfp_id]/review/actions.ts recordQuestionAnswer"
-                          lead="No answer yet."
-                          act="record one"
-                        />
-                      ) : (
-                        <RecordAnswer
-                          key={open.id}
-                          rfpId={rfpId}
-                          row={open}
-                          actorName={actor}
-                          record={record}
-                          focusRef={answerRef}
-                          names={names}
-                        />
-                      )}
-                    </WorkbenchSection>
-                  )}
               </div>
             </article>
           )}
