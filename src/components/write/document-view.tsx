@@ -42,7 +42,6 @@ const TONE_DOT: Record<NoteTone, string> = {
   unbacked: "bg-gov-unverified",
 };
 
-const ORDER_LINE = "Shown in the order of the buyer's file. The Answers list is in number order.";
 
 const anchor = (s: DocumentSection) => `section-${s.requirement_id ?? "opening"}`;
 
@@ -82,12 +81,9 @@ export function DocumentView({
   threads = {},
   me = "You",
   people = [],
-  outOfNumberOrder = false,
 }: {
   rfpId: string;
   sections: DocumentSection[];
-  /** The buyer's file puts the questions out of number order, which Answers follows: the page says so once. */
-  outOfNumberOrder?: boolean;
   template: string;
   canWrite: boolean;
   draftCost: string | null;
@@ -159,7 +155,6 @@ export function DocumentView({
           {countLine}
         </p>
         {brief && !print && <WriterBriefCard inline brief={brief} yours={yours} lead={countLine} className={cn(outline && "@4xl:hidden")} />}
-        {outOfNumberOrder && <p className="text-meta text-tertiary">{ORDER_LINE}</p>}
         {/* D-202: a DebtNext or VetVantage bid drafts from a narrower library, said once under Draft all. */}
         {!print && canWrite && instructions && <InstructionCheck rfpId={rfpId} state={instructions.state} check={instructions.check} />}
       </div>

@@ -327,6 +327,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-357 | 2026-11-02 | The usual value said once on every table: Library used, Fields and Intake; Policy sized by content; "unreviewed" | here | Follows D-332 pick 6 |
 | D-358 | 2026-11-02 | Expert questions: Record answer comes straight after the question, and the question's own changes go in More | here | Follows D-337, D-338 |
 | D-363 | 2026-11-02 | Decision and Plan keep their state lines; no tagline over a page its link names | here | Follows D-362 |
+| D-364 | 2026-11-03 | Draft keeps its state lines; no line explains the drafting, the file or the template | here | Follows D-363 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2364,3 +2365,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Kept.** "What each tier covers" (opens on demand); "Replaces the current plan" (a consequence); the refusal text in `plan-previews.ts`.
 - **Ask.** No change: Ask reads view data, not these lines.
 - `src/app/rfps/[rfp_id]/{decision,decision/summary,plan}/page.tsx`, `src/components/decide/kickoff-answers.tsx`, `docs/ui/pages/charters.md`, `src/lib/tour/whats-new.ts`.
+
+## D-364 · 2026-11-03 · Draft keeps its state lines; no line explains the drafting, the file or the template
+- **Why.** Connor (2 Nov) and the words audit he approved (https://claude.ai/artifact/M6KVJEPQgyue3XuhV4gKp1). Fifth of seven PRs (D-360 to D-366).
+- **Now.** An answer with no draft says "No draft yet." (its acts say the rest; the cost line stays). Document drops "Shown in the order of the buyer's file…", so `documentOf` no longer works out `outOfNumberOrder`. Proposal: This file drops "The file shows each answer as it is now." and says "No exhibits."; Still to fill says "A blank field shows in the file as its [bracket]."; the line under Continue to Export goes (leaving the page already saves, D-265); Client name has no hint until a short name is set; TSI contact drops its explanation; the executive summary says "Signet drafts this from the answers." and "Left blank, the file keeps the template's guidance text.", and its run line "Charged to you." (or "Charged to you. It replaces Signet's draft above.").
+- **Kept.** The cost before a draft; "Approved answers only; the rest show an empty box to write in."; the example hints on the cover and letter; the short-name hint once a short name is set; "Confirm no limit"; the bold and list format line.
+- **Ask.** No change: Ask reads view data, not these lines.
+- `src/components/write/{answer-acts,document-view,proposal-form}.tsx`, `src/app/rfps/[rfp_id]/drafting/document/page.tsx`, `src/lib/write/document{,.test}.ts`, `src/lib/tour/whats-new.ts`.

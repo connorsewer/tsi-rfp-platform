@@ -64,13 +64,11 @@ describe("documentOf", () => {
     const doc = documentOf(db, rfp_id, []);
     const answers = doc.sections.flatMap((s) => s.blocks.filter((b) => b.kind === "answer"));
     expect(answers.map((a) => [a.label, a.group])).toEqual([["1.01", "Section 1"], ["3.01", "Section 3"], ["2.01", "Section 2"]]);
-    expect(doc.outOfNumberOrder).toBe(true);
 
     const { db: db2, rfp_id: rfp2 } = setup();
     outline(db2, rfp2, [["Scope", "heading", 1], ["Describe it."]]);
     const headed = documentOf(db2, rfp2, []);
     expect(headed.sections[0].blocks.find((b) => b.kind === "answer")).not.toHaveProperty("group");
-    expect(headed.outOfNumberOrder).toBe(false);
   });
 
   it("reads every answer's sources, passages and cover in a fixed number of statements, however many answers the page has", () => {

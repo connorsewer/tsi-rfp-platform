@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-03", place: "Draft", text: "Draft pages are shorter. The lines that explained drafting, the file or the template are gone; the states, costs and limits stay.", topic: "proposal", ...writers },
   { date: "2026-11-02", place: "Expert questions", text: "Copy subject and body, Change due date and Change expert are in More on the question. Their answer comes right after the question.", topic: "expert-questions", ...writers },
   { date: "2026-11-02", place: "Fields, Library used and Intake", text: "Each table says its usual value once, above the rows. Only the rows that differ show a value.", ...anyone },
   { date: "2026-11-02", place: "Requirements", text: "The requirement words use more of the row. In the Gates view, a gate that is only open shows nothing, and the line above the list says so.", topic: "requirements", ...writers },
