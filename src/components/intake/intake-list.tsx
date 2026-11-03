@@ -15,7 +15,7 @@ import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { label } from "@/components/rfp/labels";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { Segmented } from "@/components/tsi/sub-nav";
-import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableNorm, TableRow, TableRowHead } from "@/components/ui/table";
 import type { IntakeListRow } from "@/lib/intake/intake-view";
 import { outcomeLabel } from "@/lib/intake/outcomes";
 import { readInstant } from "@/lib/time/zone";
@@ -75,6 +75,11 @@ export function IntakeList({
     .filter((r) => show === "all" || r.open || r.id === selectedId)
     .filter((r) => !needle || r.subject.toLowerCase().includes(needle) || (r.sender ?? "").toLowerCase().includes(needle))
     .sort((a, b) => Number(b.open) - Number(a.open));
+  // D-357 (X-25): when most rows shown are not read by Signet yet, the page's count line says how many ("N not read by Signet
+  // yet"), so those rows draw no "Not read" and the rows Signet read stand out.
+  // A row Signet failed to read keeps its words: a failure is never drawn as the usual blank.
+  const notRead = (r: (typeof rows)[number]) => !r.converted && !r.review_outcome && !r.failed && r.classification === "unclassified";
+  const quietNotRead = shown.length > 0 && shown.filter(notRead).length * 2 > shown.length;
   const href = (id: string) => `/intake/${id}${show === "all" ? "?show=all" : ""}`;
   // The RFPs pattern. Say what was searched and where, and offer the way out.
   const noMatch = needle ? (
@@ -226,7 +231,7 @@ export function IntakeList({
               </TableHead>
             )}
             {/* One word and "suggested" for a row the classifier has read, "Not read" for one it has not. */}
-            <TableHead className="w-[220px]">System read</TableHead>
+            <TableHead className="w-[220px]" norm={quietNotRead ? "Not read" : undefined}>System read</TableHead>
             {show === "all" && (
               <TableHead hide="5xl" className="w-[180px]">
                 State
@@ -261,7 +266,9 @@ export function IntakeList({
               )}
               <TableCell top className="max-w-0">
                 {/* "Not read" is the count line's word for a row the classifier has not read; blue stays for what waits on you. */}
-                <ClassificationChip classification={r.classification} unavailable={r.failed} />
+                <TableNorm quiet usual={quietNotRead && notRead(r)} word="Not read">
+                  <ClassificationChip classification={r.classification} unavailable={r.failed} />
+                </TableNorm>
                 {/* A small muted cue under the word: how sure, and how past bids like this went. */}
                 {!r.failed && r.classification !== "unclassified" && <ConfidenceMeter value={r.confidence} score={false} className="mt-0.5 flex" />}
                 <FitCell fit={r.fit} className="mt-0.5" />

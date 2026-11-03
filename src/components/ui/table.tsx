@@ -35,7 +35,7 @@ import { Tip } from "@/components/tsi/tip"
  *   reader on a computer is not left with an empty column and a word only a hover shows.
  *   A row with a value that needs nothing done draws a blank cell (`TableNorm quiet`), keeping the word for a screen
  *   reader. A value that asks for attention ("Unreviewed", "Not confirmed") is never a silent blank: the count line
- *   names it with its count ("72 not reviewed yet", D-332 L-18), or it keeps its word on every row. A column whose rows all
+ *   names it with its count ("72 unreviewed", D-332 L-18, D-357), or it keeps its word on every row. A column whose rows all
  *   match drops, and the page's count line says so (`columnNorm`). tests/e2e/norm.ts is the backstop.
  */
 

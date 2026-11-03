@@ -1,7 +1,7 @@
 import { bandFor } from "@/lib/draft/confidence";
 import { cn } from "@/lib/utils";
 
-const BAND_WORD = { low: "Low", medium: "Medium", high: "High" } as const;
+export const BAND_WORD = { low: "Low", medium: "Medium", high: "High" } as const;
 const FILLED = { low: 1, medium: 2, high: 3 } as const;
 
 /**
