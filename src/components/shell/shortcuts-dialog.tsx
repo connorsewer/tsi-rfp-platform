@@ -56,7 +56,7 @@ export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenC
       <DialogContent className="sm:max-w-lg" finalFocus={() => (opener.current?.isConnected ? opener.current : true)}>
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>
-          <DialogDescription>The keys that work on this page. Single keys work when the cursor is not in a field.</DialogDescription>
+          <DialogDescription>Single keys work when the cursor is not in a field.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-1">
           <label htmlFor={ids.box} className="flex items-center gap-2 text-table">

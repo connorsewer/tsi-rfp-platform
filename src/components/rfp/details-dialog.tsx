@@ -174,7 +174,7 @@ export function RfpDetailsDialog({
               <FormField label="Issuer" className="sm:col-span-2">
                 <Input {...text("issuer_name")} autoComplete="off" />
               </FormField>
-              <FormField label="Client short name" optional hint="Drafts use it where “the client” would repeat.">
+              <FormField label="Client short name" optional>
                 <Input {...text("client_short_name")} autoComplete="off" placeholder="FAU" />
               </FormField>
               <FormField label="Solicitation number">

@@ -48,7 +48,7 @@ export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         <DialogHeader>
           <DialogTitle>Add an RFP</DialogTitle>
           <DialogDescription>
-            This is enough to start the RFP. Signet fills in the rest when it reads the RFP&rsquo;s files.
+            Signet fills in the rest when it reads the RFP&rsquo;s files.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="grid gap-4">

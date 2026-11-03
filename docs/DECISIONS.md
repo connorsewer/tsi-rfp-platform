@@ -329,6 +329,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-363 | 2026-11-02 | Decision and Plan keep their state lines; no tagline over a page its link names | here | Follows D-362 |
 | D-364 | 2026-11-03 | Draft keeps its state lines; no line explains the drafting, the file or the template | here | Follows D-363 |
 | D-365 | 2026-11-03 | Export, Review and Submit keep their state lines; empty states are one sentence | here | Follows D-364 |
+| D-366 | 2026-11-03 | Dialogs say what happens; form hints keep formats and limits | here | Follows D-365 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2381,3 +2382,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Not here.** The upload card's "Signet reads it to find answers…" is Ask card text (`lib/attached/actions.ts`); it waits for the next Ask batch. The send dialog's lines are D-366.
 - **Ask.** No change: Ask reads view data, not these lines.
 - `src/app/rfps/[rfp_id]/export/page.tsx`, `src/app/rfps/[rfp_id]/submission/{page,debrief/page}.tsx`, `src/components/{qa/buyer-qa-view,exhibits/exhibits-view,write/expert-statements}.tsx`, `src/lib/tour/whats-new.ts`.
+
+## D-366 · 2026-11-03 · Dialogs say what happens; form hints keep formats and limits
+- **Why.** Connor (2 Nov) and the words audit he approved (https://claude.ai/artifact/M6KVJEPQgyue3XuhV4gKp1). Last of seven PRs (D-360 to D-366).
+- **Now.** Read the RFP again says "Anything a person confirmed or changed stays as it is." Delete keeps "<name> is erased for everyone. It cannot be undone." Send to an expert and Ask experts about gates keep only whether the app emails the link or you paste it (gates keep "Deciding the gate stays here."; this also covers D-353's dialog sentence). Add a submitted proposal says "No library entry changes until you decide."; Add a document says it is added as not reviewed, or that the old copy is marked replaced; Saved view, the owner suggestions, Join, Add an RFP, Add an exhibit, From the library and Keyboard shortcuts keep their consequence only. The Guide has no intro line. Form hints that explained are gone: Level, Work email, Answers for, Client short name (details and intake), Subject area; "so the next check can find it", "A short sentence works well", "Proves you may set this up", "The drafter reads this reason", "You can set this later".
+- **Kept.** Every "cannot be undone", every cost before a spend, every consequence that changes someone else's work (sign-in, links, owners, people), formats and limits ("At least 12 characters", "1 to 100", file types and sizes), error messages, and the proposal field examples (placeholders are a follow-up).
+- **Not here.** A test holding one-sentence dialogs is queued with the copy lint test.
+- **Ask.** No change: Ask reads view data and acts, not dialog text.

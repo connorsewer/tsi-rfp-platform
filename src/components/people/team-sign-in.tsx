@@ -128,7 +128,7 @@ function InviteSomeone({ roster, invite }: { roster: Rosterable[]; invite: SignI
                 </FormField>
               )}
               {needsEmail && (
-                <FormField label="Work email" hint="It is what they sign in with.">
+                <FormField label="Work email">
                   <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
                 </FormField>
               )}

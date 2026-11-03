@@ -101,7 +101,7 @@ export function SetPasswordForm({
           />
           <FormField
             label="New password"
-            hint="At least 12 characters. A short sentence works well."
+            hint="At least 12 characters."
           >
             <Input
               name="password"
@@ -172,7 +172,7 @@ export function FirstAdminForm({
           </FormField>
           <FormField
             label={keyName}
-            hint="Proves you may set this up. It is the one the team has used until now."
+            hint="The one the team has used until now."
           >
             <Input name="key" type="password" autoComplete="off" required />
           </FormField>

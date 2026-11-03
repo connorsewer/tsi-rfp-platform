@@ -226,7 +226,7 @@ export function UploadDialog({ rfpId, open, onOpenChange, questions, tieTo }: { 
       <DialogContent className="max-h-[85vh] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Upload exhibits</DialogTitle>
-          <DialogDescription>TSI&rsquo;s own files for this response: certificates, financial statements, sample reports. PDF, Word, Excel, PowerPoint or an image, up to 50 MB.</DialogDescription>
+          <DialogDescription>PDF, Word, Excel, PowerPoint or an image, up to 50 MB.</DialogDescription>
         </DialogHeader>
         <form
           ref={form}
@@ -291,7 +291,7 @@ export function LibraryDialog({ rfpId, open, onOpenChange, library, tieTo }: { r
       <DialogContent className="max-h-[85vh] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Add from the library</DialogTitle>
-          <DialogDescription>The library&rsquo;s documents and images. The file stays in the library; this RFP gets its own copy.</DialogDescription>
+          <DialogDescription>The file stays in the library; this RFP gets its own copy.</DialogDescription>
         </DialogHeader>
         <div className="grid min-w-0 gap-2">
           <FindField fit="pane" value={find} onChange={(v) => setFind(v ?? "")} label="Find a library document by name" />

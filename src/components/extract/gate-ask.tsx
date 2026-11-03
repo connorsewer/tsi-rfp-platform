@@ -164,7 +164,7 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
               <DialogHeader>
                 <DialogTitle>{title}</DialogTitle>
                 <DialogDescription className="text-pretty">
-                  Each person gets their gates on their one expert link. For each gate they read the RFP&rsquo;s words and say whether TSI can meet it, or what it would take. {emailOn ? "The app emails it to them." : "Nothing sends: you paste the link."} Deciding the gate stays here.
+                  {emailOn ? "The app emails it to them." : "Nothing sends: you paste the link."} Deciding the gate stays here.
                 </DialogDescription>
               </DialogHeader>
               <ul className="grid gap-4 text-table">

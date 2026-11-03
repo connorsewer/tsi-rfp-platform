@@ -91,7 +91,7 @@ export function AddProposal({ add, buyers, open, onOpenChange }: { add: AddPropo
             <DialogHeader>
               <DialogTitle>Add a submitted proposal</DialogTitle>
               <DialogDescription className="text-table text-pretty">
-                For a bid sent outside Signet. Signet matches its answers to the library. An answer the library already has counts as one more use of that entry. New or reworded answers wait in From RFPs for you to decide. No entry changes until you decide.
+                No library entry changes until you decide.
               </DialogDescription>
             </DialogHeader>
             <FormField label="Final Word response" hint="The .docx TSI sent. Pricing sections are left out.">

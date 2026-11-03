@@ -193,7 +193,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
                 <Input value={v.label} onChange={(e) => set("label")(e.target.value)} autoComplete="off" className="font-mono" />
               </FormField>
               {heading ? (
-                <FormField label="Level" hint="Heading 1 is the top.">
+                <FormField label="Level">
                   <ChoiceSelect value={v.heading_level} onValueChange={set("heading_level")} options={HEADING_OPTIONS} />
                 </FormField>
               ) : (
@@ -215,7 +215,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
             {details && (
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <FormField label="Category" hint="Decides which expert gets it and who decides its gate.">
+                  <FormField label="Category">
                     <ChoiceSelect value={details.category} onValueChange={setDetail("category")} options={categoryOptions(values?.details?.category)} />
                   </FormField>
                   <FormField label="Answer type">
@@ -358,7 +358,7 @@ export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen
               Join {next.name} into {name}?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              For one question read as two. These words go on the end of {name}, and {next.name} leaves the list. The record keeps both.
+              These words go on the end of {name}, and {next.name} leaves the list.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <blockquote className="max-w-measure border-l-2 border-border pl-3 text-table text-pretty text-muted-foreground">{next.text}</blockquote>
