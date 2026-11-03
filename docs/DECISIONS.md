@@ -322,6 +322,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-353 | 2026-11-02 | Only confirming a section with no gate adds one gate row that stands for its mandatory rows | here | Amends D-312, D-030 |
 | D-359 | 2026-11-02 | One time format: "Sep 21, 11:54 PM Central time" on every page | here | Follows D-052, D-164, D-305 |
 | D-362 | 2026-11-02 | Library and Insights keep their state lines; a reason field has no helper line unless the act needs one | here | Follows D-361 |
+| D-363 | 2026-11-03 | Decision and Plan keep their state lines; no tagline over a page its link names | here | Follows D-362 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2320,3 +2321,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Kept.** People's "N library topics have no area yet." (a state with an act); Before you approve's line that the figures have not been read yet.
 - **Ask.** No change: Ask reads view data, not these lines.
 - `src/app/content/{review,inbox}/page.tsx`, `src/components/library/{library-view,trust-decision-form,inbox-review}.tsx`, `src/components/tsi/human-act.tsx`, `src/app/insights/page.tsx`, `src/components/insights/leadership-view.tsx`, `tests/e2e/insights-panel.spec.ts`, `docs/ui/patterns/human-act.md`, `docs/ui/pages/charters.md`.
+
+## D-363 · 2026-11-03 · Decision and Plan keep their state lines; no tagline over a page its link names
+- **Why.** Connor (2 Nov) and the words audit he approved (https://claude.ai/artifact/M6KVJEPQgyue3XuhV4gKp1). Fourth of seven PRs (D-360 to D-366).
+- **Now.** Decision's "For leadership" block is the Go/no-go summary link alone, and the summary page drops its "One page: …" line. Plan's project plan line is the link "Change the tier on Decision" alone for whoever may change the tier, otherwise "The plan is the plan of record." or "The tier and plan are confirmed once the RFP is pursued.". With no named forms, Plan says "No named forms found.". Kick-off questions with suggestions say only "Nothing is recorded until you save." (the dashed edge already marks a suggestion).
+- **Kept.** "What each tier covers" (opens on demand); "Replaces the current plan" (a consequence); the refusal text in `plan-previews.ts`.
+- **Ask.** No change: Ask reads view data, not these lines.
+- `src/app/rfps/[rfp_id]/{decision,decision/summary,plan}/page.tsx`, `src/components/decide/kickoff-answers.tsx`, `docs/ui/pages/charters.md`, `src/lib/tour/whats-new.ts`.

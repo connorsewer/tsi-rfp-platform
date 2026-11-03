@@ -302,7 +302,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Proposal gaps and assignments: a table whose Task column keeps its width.
   - Milestones (the card was "Timeline", which is Activity's old name).
   - Forms and exhibits: drawn only when forms exist; otherwise one sentence and a link to Exhibits.
-- **Not here:** Deadline, client and tier are the header's, and changing the tier is Decision's (Support tier, D-220): no "Confirmed: <tier> tier" line and no "Change the tier" here. Until the plan is confirmed, the "Confirm tier and plan" card confirms both (Export links to it); once confirmed the Project plan card says only "The plan is the plan of record." Exhibits are on Submit › Exhibits. Buyer Q&A is the second Plan & assign view (D-251), and the questions deadline here links to it.
+- **Not here:** Deadline, client and tier are the header's, and changing the tier is Decision's (Support tier, D-220): no "Confirmed: <tier> tier" line and no "Change the tier" here. Until the plan is confirmed, the "Confirm tier and plan" card confirms both (Export links to it); once confirmed the Project plan card says only "The plan is the plan of record.", or, for whoever may change the tier, only the link "Change the tier on Decision" (D-363) Exhibits are on Submit › Exhibits. Buyer Q&A is the second Plan & assign view (D-251), and the questions deadline here links to it.
 - **Budget at 1280:** At most five cards. One primary (Assign questions), one secondary per card. Owner and Status show as values and become selects on press.
 
 ### Answers · `/rfps/[rfp_id]/drafting`
