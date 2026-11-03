@@ -11,7 +11,7 @@ import { useZone } from "@/components/shell/zone";
  * With email on (D-142) it has already gone to them by email; otherwise the person pastes it.
  * An Ask card's link may not name who it's for: then it reads "The link".
  * An expert's link (`desk`, D-212) stays open after an answer: everything else sent to them on the RFP goes on it.
- * The expiry says its timezone ("Oct 30, 3:34 AM CDT").
+ * The expiry says its timezone ("Oct 30, 3:34 AM Central time", D-359).
  */
 export function LinkBox({ path, expiresAt, who, emailedTo, desk = false }: { path: string; expiresAt?: string | null; who?: string; emailedTo?: string | null; desk?: boolean }) {
   const zone = useZone();

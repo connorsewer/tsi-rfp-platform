@@ -36,9 +36,23 @@ test("a row turns the page to its words, and the words select their row", async 
   await expect(page.getByRole("table", { name: "Requirements" }).locator("thead")).toBeVisible();
 
   await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
-  await expect(pane.getByText("page 4 of 14")).toBeVisible();
+  const pageBox = pane.getByRole("textbox", { name: "Page, 1 to 14" });
+  await expect(pageBox).toHaveValue("4");
   // The row's passage is drawn on the page and outlined.
   await expect(pane.locator("[data-passage].outline-activity")).toHaveCount(1);
+
+  // D-367: a page number typed in the box, then Enter, turns to that page; past the last page goes to the last.
+  await pageBox.fill("9");
+  await pageBox.press("Enter");
+  await expect(pane.getByRole("group", { name: /, page 9$/ })).toBeVisible();
+  await pageBox.fill("99");
+  await pageBox.press("Enter");
+  await expect(pageBox).toHaveValue("14");
+  await expect(pane.getByRole("group", { name: /, page 14$/ })).toBeVisible();
+  // Selecting the row again turns back to its words.
+  await page.locator("tbody tr", { hasText: "TAXES: FAU is a public body" }).click();
+  await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
+  await expect(pageBox).toHaveValue("4");
 
   // Pressing another passage selects its row; each passage in a row is a button named for it.
   await pane.getByRole("button", { name: /^3: instruction, TAXES/ }).click();
@@ -84,7 +98,7 @@ for (const pane of [
     // The whole page opens in the Evidence tab, turned to the row's words.
     await page.getByRole("button", { name: "See the whole page" }).click();
     const evidence = page.getByRole("complementary", { name: "Evidence" });
-    await expect(evidence.getByText("page 4 of 14")).toBeVisible();
+    await expect(evidence.getByRole("textbox", { name: "Page, 1 to 14" })).toHaveValue("4");
     await expect(evidence.locator("[data-passage].outline-activity")).toHaveCount(1);
     expect(await findBreaks(page)).toEqual([]);
     await context.close();
@@ -229,7 +243,7 @@ test("picking passages on the page picks their rows in the list", async ({ page 
   const pane = page.getByRole("complementary", { name: "The RFP's pages" });
   await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
   await page.keyboard.press("Escape");
-  await expect(pane.getByText("page 4 of 14")).toBeVisible();
+  await expect(pane.getByRole("textbox", { name: "Page, 1 to 14" })).toHaveValue("4");
   await expect(pane.getByText("Drag a box over passages, Ctrl-click one, or Shift-click to pick a run. Picked rows show in the list.")).toBeVisible();
   const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
   const row = (words: string) => page.locator("tbody tr", { hasText: words });

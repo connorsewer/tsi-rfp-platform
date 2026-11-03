@@ -143,7 +143,7 @@ export default async function AgentsPage() {
       <div className="flex flex-col gap-card-gap">
         {/* Approving for an agent is a writer's. */}
         {canMake && requests.length > 0 && (
-          <SettingsGroup id="asks" title="Your agents ask" description="Things only a person may do. Approving answers here approves each one as you.">
+          <SettingsGroup id="asks" title="Your agents ask" state="Things only a person may do. Approving answers here approves each one as you.">
             <div className="flex flex-col divide-y divide-divider">
               {requests.map((r) => (
                 <AgentRequestCard key={r.request_id} r={r} />
@@ -155,10 +155,10 @@ export default async function AgentsPage() {
         <SettingsGroup
           id="connect"
           title="Connect an agent"
-          description={
+          state={
             on
               ? "Point any MCP client at this address with a key below."
-              : "The address is closed. Whoever runs the server opens it, and can close it again at any moment."
+              : "Closed. The TSI admin opens it."
           }
         >
           <div className="flex flex-col gap-3">
@@ -170,15 +170,15 @@ export default async function AgentsPage() {
         </SettingsGroup>
 
         {canMake && (
-          <SettingsGroup id="new-key" title="New key" description="Each key acts for the person who makes it, within the areas it may change and its daily cap, until it expires or that person can no longer sign in. Everything it changes is recorded under its name.">
+          <SettingsGroup id="new-key" title="New key" state="A key acts for you, within its areas and daily cap, until it expires or you can no longer sign in. Everything it changes is recorded under its name.">
             <NewKeyForm canGrant={operates} />
           </SettingsGroup>
         )}
 
-        <SettingsGroup id="keys" title="Agent keys" description="Revoking works at once, even mid-task." meta={keys.length || undefined}>
+        <SettingsGroup id="keys" title="Agent keys" state="Revoking works at once, even mid-task." meta={keys.length || undefined}>
           {keys.length === 0 ? (
             // Make key is New key's button just above; the empty card names it rather than offering it twice (rule 10: one entry per act).
-            <EmptyState icon={KeyRound} className="py-0" title="No agent keys yet." body={canMake ? "Make one under New key." : undefined} />
+            <EmptyState icon={KeyRound} className="py-0" title="No agent keys yet." />
           ) : (
             <div className="overflow-x-auto">
               <Table>
@@ -230,7 +230,6 @@ export default async function AgentsPage() {
           <SettingsGroup
             id="routines"
             title="Routines"
-            description="Wake your agent when something happens, or at a set time. It gets a playbook, the TSI way of doing that job, and does the work with its key. Nothing here does the work for it."
           >
             <div className="flex flex-col gap-8">
                 {liveKeys.map((k) => {

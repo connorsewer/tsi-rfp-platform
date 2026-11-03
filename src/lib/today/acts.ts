@@ -51,7 +51,7 @@ import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, dateToConfirm, fieldLabel } from "./fields";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
-import { lateWords } from "@/lib/rfp/deadline-state";
+import { intakeDueAt, stepLateWords } from "@/lib/rfp/deadline-state";
 import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/crm-tracked";
 import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle";
@@ -245,8 +245,9 @@ function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): {
   if (!dueAt) return { dueText: "No deadline", dueNow: false, late: false };
   const days = daysLeft(new Date(dueAt), now, teamZone());
   if (days === null) return { dueText: weekdayDate(dueAt), dueNow: false, late: false };
-  // D-332: late in the app's one way ("Late 7 days"); on the day itself only once the moment has gone by.
-  if (days < 0 || (days === 0 && Date.parse(dueAt) <= now.getTime())) return { dueText: lateWords(days), dueNow: true, late: true };
+  // D-332, D-355: late in the app's one way ("Late 7 days"), read by the one helper RFPs' Next action reads too.
+  const late = stepLateWords(dueAt, now);
+  if (late) return { dueText: late, dueNow: true, late: true };
   if (days === 0) return { dueText: "Today", dueNow: true, late: false };
   if (days === 1) return { dueText: "Tomorrow", dueNow: false, late: false };
   return { dueText: weekdayDate(dueAt), dueNow: false, late: false };
@@ -1148,7 +1149,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       objectLabel: `Intake · oldest arrived ${shortDate(oldest.received_datetime)}`,
       rfpId: null,
       rfpName: null,
-      dueAt: new Date(new Date(oldest.received_datetime).getTime() + 2 * DAY).toISOString(),
+      dueAt: intakeDueAt(oldest.received_datetime),
       dueLabel: null,
       evidenceSummary: `${count(received.length, "item")} arrived and ${received.length === 1 ? "is" : "are"} waiting on a decision. The oldest came in on ${shortDate(oldest.received_datetime)}${oldest.sender_name ? ` from ${oldest.sender_name}` : ""}. Each one needs a person to confirm what it is and what happens next.`,
       // Open Intake opens the item the form starts on.

@@ -3,6 +3,7 @@ import { readInstant, validZone } from "@/lib/time/zone";
 import { shownZone } from "@/lib/time/request-zone";
 import { isPast } from "@/lib/rfp/dates";
 import { DONE_STATES, isAwaiting, isClosed } from "@/lib/rfp/lifecycle";
+import { momentWords } from "@/lib/format/date";
 
 /**
  * Command-center ordering, risk level and handoff card. Pure functions, no db.
@@ -151,14 +152,14 @@ function stateWords(state: string): string {
  * IANA name. When it names a zone, convert; when it does not, show the viewer's clock
  * and say which label the source used rather than printing one clock under another's label.
  */
-function dayAndTime(iso: string | null, timezone?: string | null): string {
+function dayAndTime(iso: string | null, timezone: string | null | undefined, now: Date): string {
   if (!iso) return "no date set";
   const d = readInstant(iso, timezone);
   if (!d) return iso;
-  const parts = { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" } as const;
+  // D-359: the one way a moment is written; the zone said by name, once.
   const zone = validZone(timezone);
-  if (zone) return `${d.toLocaleString("en-US", { ...parts, timeZone: zone })} (${timezone})`;
-  const tsi = d.toLocaleString("en-US", { ...parts, timeZone: shownZone() });
+  if (zone) return momentWords(d.toISOString(), zone, now);
+  const tsi = momentWords(d.toISOString(), shownZone(), now);
   return timezone ? `${tsi}, given as ${timezone}` : tsi;
 }
 
@@ -169,7 +170,7 @@ function dayAndTime(iso: string | null, timezone?: string | null): string {
 export function handoffCard(row: HandoffSubject, now: Date = new Date()): HandoffCard {
   const hours = hoursUntil(row.submission_deadline, now);
   const deadline = row.submission_deadline
-    ? `The submission deadline is ${dayAndTime(row.submission_deadline, row.submission_timezone)}${
+    ? `The submission deadline is ${dayAndTime(row.submission_deadline, row.submission_timezone, now)}${
         hours === null ? "" : hours < 0 ? ", which has passed" : hours < 72 ? `, about ${Math.round(hours)} hours away` : `, about ${Math.round(hours / 24)} days away`
       }.`
     : "No submission deadline has been extracted yet.";
@@ -183,7 +184,7 @@ export function handoffCard(row: HandoffSubject, now: Date = new Date()): Handof
     : isAwaiting(row.lifecycle_state) && !row.next_action
     ? "Nothing is left to do on it but record the outcome."
     : row.next_action
-    ? `Next: ${row.next_action} (${row.next_action_due_at ? `due ${dayAndTime(row.next_action_due_at)}` : "no due date set"}).`
+    ? `Next: ${row.next_action} (${row.next_action_due_at ? `due ${dayAndTime(row.next_action_due_at, null, now)}` : "no due date set"}).`
     : "No next action is recorded. Set one on the handoff card so the queue can order this row.";
   const blocked = row.blocker
     ? `Blocked: ${row.blocker}.`

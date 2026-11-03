@@ -4,6 +4,7 @@ import { isLive } from "@/lib/rfp/lifecycle";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { asViewer, dueOf, isMyMove, type Act, type ActGroup, type Viewer } from "@/lib/today/acts";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
+import { isPersonsOwn } from "@/lib/rfp/mine";
 
 /**
  * Sidebar v2 (docs/ui/pages/shell.md, Rail rows). "Your RFPs": the live RFPs that are this
@@ -19,6 +20,8 @@ export interface RailRfp {
   due: string | null;
   /** D-332: the deadline has gone by; the rail draws the late mark as the one word "Late" (its words say the days). */
   late: boolean;
+  /** D-355: the person's own by `isPersonsOwn`, so a late mark here is blue as it is on Today and in the header. */
+  mine: boolean;
   /** Something here is the person's to do now (an overdue or due-today act of theirs): the rail's one dot. */
   waiting: boolean;
 }
@@ -51,7 +54,7 @@ export function railRfps(db: Db, who: string | Viewer, acts: Act[], now: Date = 
     .filter((r) => viewer.keeper || rank.has(r.rfp_id) || isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id) || r.proposal_writer_ids.some(isMe))
     .map((r) => ({ r, name: wholeWhenCut(r), rank: rank.get(r.rfp_id) ?? NO_ACT, at: r.submission_deadline ? new Date(r.submission_deadline).getTime() : Infinity }));
   rows.sort((a, b) => a.rank - b.rank || a.at - b.at || a.name.localeCompare(b.name));
-  return rows.slice(0, RAIL_RFPS).map(({ r, name }) => ({ id: r.rfp_id, name, ...dueOf(r.submission_deadline, now), waiting: dueNow.has(r.rfp_id) }));
+  return rows.slice(0, RAIL_RFPS).map(({ r, name }) => ({ id: r.rfp_id, name, ...dueOf(r.submission_deadline, now), mine: isPersonsOwn(r, viewer.ids, rank.has(r.rfp_id)), waiting: dueNow.has(r.rfp_id) }));
 }
 
 function wholeWhenCut(r: { rfp_name: string; issuer_name: string; solicitation_number: string | null }): string {
