@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import { AddToAskItem } from "@/components/ask/add-to-ask";
 import { formatDeadlineTime } from "@/components/rfp/dates";
 import { LateMark } from "@/components/tsi/deadline-chip";
-import { deadlineState } from "@/lib/rfp/deadline-state";
+import { deadlineState, stepLateWords } from "@/lib/rfp/deadline-state";
 import { monthDay } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
 import { LifecyclePill } from "@/components/rfp/lifecycle-pill";
@@ -64,21 +64,32 @@ const Count = ({ n, unit }: { n: number; unit: string }) =>
   );
 
 /** D-332: the deadline's relative words, or the one late mark when it has gone by. */
-function DueWords({ iso, timezone, now, inline = false }: { iso: string; timezone: string | null; now: Date; inline?: boolean }) {
+function DueWords({ iso, timezone, now, inline = false, mine = false }: { iso: string; timezone: string | null; now: Date; inline?: boolean; mine?: boolean }) {
   const state = deadlineState(iso, timezone, now);
   if (!state) return null;
-  if (state.kind === "late") return <LateMark size="sm" words={state.words} className={inline ? undefined : "mt-0.5"} />;
+  if (state.kind === "late") return <LateMark size="sm" words={state.words} mine={mine} className={inline ? undefined : "mt-0.5"} />;
   return inline ? <>{state.words}</> : <Second>{state.words}</Second>;
 }
 
 /**
- * D-332 (Design): the next step's own due day, said plain ("Due Sep 18"), never as lateness: the Deadline cell holds
- * the row's one late mark. Null when it is the deadline's own day, which the Deadline cell already says (rule 6).
+ * D-332 (Design): the next step's own due day, said plain ("Due Sep 18"): when the deadline is late, the Deadline cell holds
+ * the row's one late mark. D-355: when the step is late and the Deadline cell carries no late mark (no deadline, or one
+ * still ahead), the step carries the mark ("Late 38 days", as Today says it). Null when it is the deadline's own day,
+ * which the Deadline cell already says (rule 6).
  */
-function ownDueDay(r: PortfolioRow, zone: string): string | null {
+function ownDueDay(r: PortfolioRow, zone: string, now: Date): { late: string; mine: boolean } | { day: string } | null {
   if (!r.next_action_due_at) return null;
   const day = monthDay(r.next_action_due_at, zone);
-  return r.submission_deadline && monthDay(r.submission_deadline, zone) === day ? null : `Due ${day}`;
+  if (r.submission_deadline && monthDay(r.submission_deadline, zone) === day) return null;
+  const late = stepLateWords(r.next_action_due_at, now);
+  const deadlineLate = deadlineState(r.submission_deadline, r.submission_timezone, now)?.kind === "late";
+  return late && !deadlineLate ? { late, mine: !!r.mine } : { day: `Due ${day}` };
+}
+
+/** The step's own due day: the late mark, or the day in quiet words. */
+function OwnDue({ due, inline = false }: { due: { late: string; mine: boolean } | { day: string }; inline?: boolean }) {
+  if ("late" in due) return <LateMark size="sm" words={due.late} mine={due.mine} className={inline ? "shrink-0" : "mt-0.5"} />;
+  return inline ? <span className="shrink-0 text-meta text-muted-foreground">{due.day}</span> : <Second>{due.day}</Second>;
 }
 
 const Second = ({ children, title }: { children: React.ReactNode; title?: string }) => (
@@ -226,7 +237,7 @@ function useColumns(nowIso: string, acts: RowActs) {
                 {formatDeadlineTime(r.submission_deadline, r.submission_timezone, r.deadline_source, zone)}
                 {!r.submission_timezone && <span className="sr-only">, time zone not confirmed</span>}
               </span>
-              <DueWords iso={r.submission_deadline} timezone={r.submission_timezone} now={now} />
+              <DueWords iso={r.submission_deadline} timezone={r.submission_timezone} now={now} mine={r.mine} />
             </>
           );
         },
@@ -236,7 +247,7 @@ function useColumns(nowIso: string, acts: RowActs) {
         header: "Next action",
         cell: (c) => {
           const r = c.row.original;
-          const due = ownDueDay(r, zone);
+          const due = ownDueDay(r, zone, now);
           return (
             <>
               {r.next_action && r.next_action_href ? (
@@ -255,7 +266,7 @@ function useColumns(nowIso: string, acts: RowActs) {
                   {r.blocker}
                 </span>
               ) : (
-                due && <Second>{due}</Second>
+                due && <OwnDue due={due} />
               )}
             </>
           );
@@ -343,7 +354,7 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
     <ul aria-label="RFPs in priority order" className="flex flex-col border-t border-border">
       {rows.map((r) => {
         // The Next action cell's own due day, as at 1280.
-        const ownDue = r.blocker ? null : ownDueDay(r, zone);
+        const ownDue = r.blocker ? null : ownDueDay(r, zone, now);
         return (
           <li key={r.rfp_id}>
             <Link
@@ -355,18 +366,19 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
               <span className="flex min-w-0 gap-1 text-meta text-muted-foreground">
                 {r.submission_deadline && (
                   <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
-                    <DueWords inline iso={r.submission_deadline} timezone={r.submission_timezone} now={now} />
+                    <DueWords inline iso={r.submission_deadline} timezone={r.submission_timezone} now={now} mine={r.mine} />
                     {r.issuer_name ? " ·" : ""}
                   </span>
                 )}
                 <span className="min-w-0 truncate">{r.issuer_name}</span>
               </span>
-              <span className="flex min-w-0 items-center gap-2">
+              {/* The act's words wrap to a second line rather than cut, so a late mark after them never hides them. */}
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                 <LifecyclePill state={r.lifecycle_state} className="shrink-0" />
                 {/* The same schedule word the desktop Stage cell carries; priority is in the row order at both widths. */}
                 {r.schedule && <span className="shrink-0 text-meta text-muted-foreground">{SCHEDULE_WORD[r.schedule]}</span>}
-                <span className={cn("min-w-0 truncate text-meta", !r.next_action && "text-muted-foreground")}>{r.blocker ? `Blocked: ${r.blocker}` : (r.next_action ?? "Nothing open")}</span>
-                {ownDue && <span className="shrink-0 text-meta text-muted-foreground">{ownDue}</span>}
+                <span className={cn("min-w-0 text-meta break-words", !r.next_action && "text-muted-foreground")}>{r.blocker ? `Blocked: ${r.blocker}` : (r.next_action ?? "Nothing open")}</span>
+                {ownDue && <OwnDue due={ownDue} inline />}
               </span>
             </Link>
           </li>

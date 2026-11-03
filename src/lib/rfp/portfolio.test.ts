@@ -37,6 +37,15 @@ describe("RFPs portfolio", () => {
     expect(rows[1].handoff.who).toMatch(/owner/i);
   });
 
+  it("marks an RFP the viewer's own by the header's rule (D-355), and nobody's with no viewer", () => {
+    const { db, soon, sgi } = seed();
+    const owner = soon.opportunity_owner_id!;
+    const rows = portfolioRows(db, NOW, [], [owner]);
+    expect(rows.find((r) => r.rfp_id === soon.rfp_id)?.mine).toBe(true);
+    expect(rows.find((r) => r.rfp_id === sgi.rfp_id)?.mine).toBe(false);
+    expect(portfolioRows(db, NOW).every((r) => !r.mine)).toBe(true);
+  });
+
   it("reads the next action from the RFP's top open act on Today, linked to where it's done", () => {
     const { db, sgi } = seed();
     db.update(rfp_opportunities).set({ next_action: "Draft the responses" }).run();

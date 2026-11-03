@@ -57,7 +57,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Who, how often:** Nikki, daily; others when the mailbox is busy.
 - **Primary act:** Decide the oldest waiting item (opens it). When nothing waits, the button is still there and the press says so. "New intake" is the secondary. The button reads "Decide the oldest of 4" when more than one waits. No Ask way by design (navigation only).
 - **Regions, in order:**
-  - Title row: Intake, count line ("4 from the shared mailbox · 3 not read by Signet yet"), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
+  - Title row: Intake, count line ("4 from the shared mailbox · 3 not read by Signet yet · the oldest is Late 41 days": intake work is due two days after it arrives, as on Today, D-355), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
   - Toolbar on one row: To review and All, search.
   - Full-bleed table: Received, Subject, System read.
 - **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.
@@ -87,7 +87,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Toolbar on one row: views, search, Columns, Export CSV.
   - Full-bleed table: Name and issuer, Stage with schedule word, Deadline, Next action, row menu.
 - **Not here:** Tier, owner and decision are the RFP header's ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)); the table links to them. Trends are Insights'.
-- **Budget at 1280:** Five columns at most. Next action states its own reason and never repeats the deadline. At 400 the row shows the same schedule word as at 1280. One primary, one secondary (Export CSV).
+- **Budget at 1280:** Five columns at most. Next action states its own reason and never repeats the deadline; its own due day is plain words, or the late mark when the step is late and the Deadline cell has none (D-355). At 400 the row shows the same schedule word as at 1280. One primary, one secondary (Export CSV).
 
 ### Insights · `/insights`
 - **Job:** Give leadership a read of pipeline health: where RFPs are, what is due, how bids end.
@@ -252,7 +252,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Count line, once ("84 requirements · 83 questions, 1 instruction · 33 open gates · 31 suggest likely pass").
   - One quiet line under it: "No compliance matrix in the response. Include one", or "Compliance matrix in the response, after 10 Pricing. Open it". It links to Draft › Compliance matrix, which holds the switch (D-332); there is no checkbox here.
   - Toolbar on one row (`ListToolbar`): views (All, Gates; Forms and exhibits once there is one), Type, Requirement level, Find, then "Goes in: N to confirm" while any answer place waits, Read the RFP again and Add question at the end.
-  - Full-bleed table: No., Requirement, then Type, Requirement level and Answer type, each only when the rows differ, then Gate. The place most rows go is said once, in the norm line over the rows ("Goes in the buyer's spreadsheet unless the row shows a different place"); our Word response needs no line when it is the usual place. A row that goes somewhere else carries its place ("Our Word response", "Buyer's spreadsheet") as a quiet line under its words in the Requirement cell, not a column; "Goes in" is a toolbar act, not a facet (D-332).
+  - Full-bleed table: No., Requirement, then Type, Requirement level and Answer type, each only when the rows differ, then Gate. Type is a column only when three or more rows differ; one or two rows of another type carry it as a tag after their words (D-356). Gate is as wide as its cells: narrow while every gate reads only "Open", so the Requirement column takes the free width. The place most rows go is said once, in the norm line over the rows ("Goes in the buyer's spreadsheet unless the row shows a different place"); our Word response needs no line when it is the usual place. A row that goes somewhere else carries its place ("Our Word response", "Buyer's spreadsheet") as a quiet line under its words in the Requirement cell, not a column; "Goes in" is a toolbar act, not a facet (D-332).
   - The requirement's words take at most 2 lines at every width and 3 on a phone, ending in "…" between words. The whole text stays in the row for a screen reader, in its title, and in the detail a click opens (on touch, a tap).
 - **Not here:** Forms and exhibits are on Exhibits and are not a segment while the count is 0.
 - **Budget at 1280:** Toolbar on one row with the rail open. No., Requirement and Gate always; Type, Requirement level and Answer type only when they vary. The majority kind and the majority gate are quiet words; only exceptions carry a chip. Labels are mono.
