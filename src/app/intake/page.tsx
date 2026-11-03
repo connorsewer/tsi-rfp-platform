@@ -3,6 +3,7 @@ import { IntakeList } from "@/components/intake/intake-list";
 import { IntakeHeader } from "@/components/intake/intake-header";
 import { label } from "@/components/rfp/labels";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { intakeDueAt, stepLateWords } from "@/lib/rfp/deadline-state";
 import { getDb } from "@/lib/domain/db";
 import { intake_events } from "@/lib/domain/schema";
 import { estimatedClassifyCostUsd } from "@/lib/intake/classify-cost";
@@ -11,7 +12,7 @@ import { configuredMailboxSource } from "@/lib/intake/mailbox/sources";
 import { seedIntakeQueue } from "@/lib/intake/seed";
 import { checkMailbox, importEmailFiles } from "./actions";
 import { isDemoMode } from "@/lib/shell/demo";
-import { me } from "@/lib/shell/me";
+import { me, shownMe } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Intake · Signet" };
@@ -40,7 +41,13 @@ export default async function IntakePage() {
   const mailbox = configuredMailboxSource().status();
   const perItemUsd = unread + failed > 0 ? await estimatedClassifyCostUsd(db) : null;
   // A viewer can't record or import intake, so neither is offered.
-  const canWrite = (await me()).role !== "viewer";
+  const role = (await me()).role;
+  const canWrite = role !== "viewer";
+  // The same due rule Today's intake act reads; the unrouted queue is a writer's only once routed to them (Connor 10-21).
+  const oldestLate = oldest ? stepLateWords(intakeDueAt(oldest.received), new Date()) : null;
+  // As Today shows it: a super admin seeing the app as a writer gets no intake act, so the mark is not theirs either.
+  const shownRole = (await shownMe()).role;
+  const queueIsMine = shownRole !== "viewer" && shownRole !== "writer";
 
   return (
     <div data-bleed className="@container flex h-full min-h-0 flex-col">
@@ -72,7 +79,7 @@ export default async function IntakePage() {
       {rows.length === 0 ? (
         <EmptyState icon={Inbox} hue="teal" variant="panel" className="px-(--gutter)" title="Nothing in the queue" body="Emails to the shared RFP mailbox show here when they arrive." />
       ) : (
-        <IntakeList rows={rows} sharedSource={sharedSource} />
+        <IntakeList rows={rows} sharedSource={sharedSource} late={oldest && oldestLate ? { id: oldest.id, words: oldestLate, mine: queueIsMine } : null} />
       )}
     </div>
   );

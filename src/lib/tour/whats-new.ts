@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-02", place: "RFPs and Intake", text: "A late next step now shows Late on RFPs too, not only on Today. Intake says when the oldest item is late. A late item is blue on every page when it is yours.", topic: "today", ...anyone },
   { date: "2026-11-02", place: "Every page", text: "Times read the same way on every page, with the zone as a name, for example “Sep 24, 11:54 PM Central time”.", ...anyone },
   { date: "2026-11-02", place: "Requirements", text: "Send a whole section to one expert with Only confirm we can comply. If no row in the section is a gate, Signet adds one gate row under its heading. When that gate passes, the section's mandatory rows count as met.", topic: "confirm-section", ...writers },
   { date: "2026-11-02", place: "Library", text: "Library and Insights pages are shorter. The lines that explained a page are gone; the counts and states stay.", href: "/content", ...anyone },

@@ -21,6 +21,7 @@ import { monthDayYear } from "@/lib/format/date";
 import { Tip } from "@/components/tsi/tip";
 import { IdentityTag } from "@/components/tsi/identity-tag";
 import { entityHue } from "@/lib/design/identity";
+import { isPersonsOwn } from "@/lib/rfp/mine";
 
 /**
  * WO-UI-04 (shell.md RFP rows), D-198 (DESIGN.md rule 2), D-288 to D-290, D-294, D-332. Two rows at every width: the
@@ -33,11 +34,13 @@ import { entityHue } from "@/lib/design/identity";
 export function RfpHeader({
   frame,
   actorId,
+  personId,
   theRfp,
   closeState = "open",
   duplicates,
   remove,
   move,
+  ownAct = false,
   canEdit = false,
   canWrite = true,
   canTakeWord = false,
@@ -45,6 +48,8 @@ export function RfpHeader({
 }: {
   frame: RfpFrame;
   actorId: string;
+  /** D-355: the person's People row; the team fields can hold it instead of the actor id (as the rail reads them). */
+  personId?: string;
   theRfp?: React.ReactNode;
   /** Edit RFP details, Close and Reopen show only to someone whose save works (a super admin, D-111). */
   canEdit?: boolean;
@@ -62,6 +67,8 @@ export function RfpHeader({
   remove?: RfpRemoval | null;
   /** D-289: the act this RFP waits on the person for, as the name row's blue chip. */
   move?: { title: string; href: string } | null;
+  /** D-355: an open act of the person's on this RFP waits on them (it is in their Today queue). */
+  ownAct?: boolean;
 }) {
   const { rfp, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
@@ -71,8 +78,8 @@ export function RfpHeader({
   // D-290: both clocks, the RFP's own and the person's (D-053, D-164), on hover.
   const tsiAt = tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource);
   const exact = `${formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}${tsiAt ? ` (${tsiAt})` : ""}`;
-  // Late and the person's own is the blue chip (DESIGN.md rule 3).
-  const mine = [rfp.opportunity_owner_id, rfp.rfp_lead_id, ...rfp.proposal_writer_ids].includes(actorId);
+  // Late and the person's own is the blue chip (DESIGN.md rule 3), by the one rule Today and the rail read (D-355).
+  const mine = isPersonsOwn(rfp, [actorId, ...(personId ? [personId] : [])], ownAct);
   const details = canEdit
     ? {
         values: {

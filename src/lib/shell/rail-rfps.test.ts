@@ -127,4 +127,15 @@ describe("railRfps", () => {
     const admin = { ids: ["p-nikki", NIKKI], keeper: true, role: "super_admin" as const };
     expect(names(railRfps(db, admin, [], NOW))).toEqual(["Neil's", "My practice", "Nobody's"]);
   });
+
+  it("marks an RFP the person's own when they are on its team or an act of theirs waits on them, as the header and Today do (D-355)", () => {
+    const { db, rfp } = setup();
+    rfp("Led", { rfp_lead_id: NIKKI });
+    const acted = rfp("Acted");
+    const keeper = { ids: ["p-nikki", NIKKI], keeper: true };
+    rfp("Someone else's", { rfp_lead_id: "neil.brooks" });
+    const rows = railRfps(db, keeper, [act(acted, "overdue")], NOW);
+    const mine = Object.fromEntries(rows.map((r) => [r.name, r.mine]));
+    expect(mine).toEqual({ Led: true, Acted: true, "Someone else's": false });
+  });
 });
