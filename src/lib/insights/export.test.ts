@@ -64,7 +64,7 @@ describe("Insights export", () => {
     const wb = await read(file.buffer);
     expect(wb.worksheets.map((w) => w.name)).toEqual([...viewSheets(db, "team", NOW).map((s) => s.title), "How each number is counted"]);
     const first = wb.worksheets[0];
-    expect(first.getCell("A1").value).toBe("Signet Insights · Team · Read Oct 28, 2026, 1:00 PM CDT · CRM synced Oct 28, 2026, 12:55 PM CDT");
+    expect(first.getCell("A1").value).toBe("Signet Insights · Team · Read Oct 28, 2026, 1:00 PM Central time · CRM synced Oct 28, 2026, 12:55 PM Central time");
     expect(first.getRow(2).getCell(1).value).toBe("Number");
   });
 
@@ -86,6 +86,6 @@ describe("Insights export", () => {
   });
 
   it("leaves the CRM out of the first row before the CRM has synced", () => {
-    expect(readLine("Leadership", NOW, null)).toBe("Signet Insights · Leadership · Read Oct 28, 2026, 1:00 PM CDT");
+    expect(readLine("Leadership", NOW, null)).toBe("Signet Insights · Leadership · Read Oct 28, 2026, 1:00 PM Central time");
   });
 });

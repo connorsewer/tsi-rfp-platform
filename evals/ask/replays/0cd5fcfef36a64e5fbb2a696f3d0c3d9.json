@@ -1,0 +1,73 @@
+{
+ "key": "0cd5fcfef36a64e5fbb2a696f3d0c3d9",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ee54e395e2b8013006ae8fcb5d50887d2a770a38e574a5285",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ee54e395e2b8013006ae8fcb5d50887d2a770a38e574a5285",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ee54e395e2b8013006ae8fcb5d50887d2a770a38e574a5285",
+   "delta": "For this RFP, go to **Export** and press **Download branded .docx**. It contains the cover, letter, executive summary, and approved answers. [[/rfps/⟨id:1⟩/export]]\n\nOnly 4 of 20 answers are approved now, so the other 16 will not be included as approved answers. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ee54e395e2b8013006ae8fcb5d50887d2a770a38e574a5285",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ee54e395e2b8013006ae8fcb5d50887d2a770a38e574a5285",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16351,
+     "noCache": 3,
+     "cacheRead": 16157,
+     "cacheWrite": 191
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 128,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16351,
+     "input_tokens_details": {
+      "cache_write_tokens": 191,
+      "cached_tokens": 16157
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16479
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ee54e395e2b8013006ae8fcb4ed7887d29112d439ea9191ae",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
