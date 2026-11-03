@@ -231,11 +231,12 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const revisable = !!final && canRevise(rfp.lifecycle_state) && (await seesSuperAdminEdits());
 
   const leadership = (
-    <RailBlock id="summary-h" label="For leadership">
+    // D-363: the link names the page, so the block has no heading.
+    <section className="border-t border-divider pt-4 first:border-t-0 first:pt-0">
       <p className="text-table text-pretty">
         <TextLink href={`/rfps/${rfp_id}/decision/summary`}>Go/no-go summary</TextLink>
       </p>
-    </RailBlock>
+    </section>
   );
 
   // The system's read is a flush row like Fit and risk's (muted label, value, confidence), never a box in the card;
