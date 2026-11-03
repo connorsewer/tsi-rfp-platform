@@ -1,5 +1,6 @@
 import { readInstant, validZone, zoneOr } from "@/lib/time/zone";
 import { shownZone } from "@/lib/time/request-zone";
+import { momentWords, zoneWords } from "@/lib/format/date";
 
 /** Deadline display. The timezone is part of the answer, never dropped (BR-021). The day is the deadline's own (D-052). */
 export function formatDeadline(iso: string | null, timezone: string | null): string {
@@ -21,12 +22,15 @@ export function isPast(iso: string | null, now = new Date(), timezone?: string |
   return !!d && d.getTime() <= now.getTime();
 }
 
-/** A moment on the viewer's clock (the team's unless given), the same on the server and in any browser (D-052, D-164). It names the zone ("CDT"), so a time never reads without one (D-305). */
+/**
+ * A moment on the viewer's clock (the team's unless given), the same on the server and in any browser (D-052, D-164). It names
+ * the zone, so a time never reads without one (D-305), the one way every page says it (D-359): "Sep 21, 11:54 PM Central time".
+ */
 export function formatDateTime(iso: string | null, zone: string = shownZone()): string {
   if (!iso) return "Not set";
   const d = readInstant(iso);
   if (!d) return iso;
-  return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: zone, timeZoneName: "short" });
+  return momentWords(d.toISOString(), zone);
 }
 
 /**
@@ -41,9 +45,10 @@ export function formatDeadlineTime(iso: string | null, timezone: string | null, 
   const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
   if (timezone) {
     const own = validZone(timezone);
-    if (own) return d.toLocaleString("en-US", { ...opts, timeZone: own, timeZoneName: "short" });
+    // D-359: the zone as people say it ("Central time"), the way every other time is written.
+    if (own) return `${d.toLocaleString("en-US", { ...opts, timeZone: own })} ${zoneWords(own, d)}`;
     // A label no clock can read ("local time"): the viewer's clock, with the label as the buyer wrote it.
-    return `${d.toLocaleString("en-US", { ...opts, timeZone: zone, timeZoneName: "short" })}, given as ${timezone}`;
+    return `${d.toLocaleString("en-US", { ...opts, timeZone: zone })} ${zoneWords(zone, d)}, given as ${timezone}`;
   }
   const m = source ? /([+-])(\d{2}):?(\d{2})$/.exec(source.trim()) : null;
   // The offset still holds when only the day moved (an addendum, D-032): same time of day as the source.
@@ -55,12 +60,12 @@ export function formatDeadlineTime(iso: string | null, timezone: string | null, 
     const label = `UTC${hours < 0 ? "−" : "+"}${Math.abs(hours)}`;
     return `${wall.toLocaleString("en-US", { ...opts, timeZone: "UTC" })} ${label}`;
   }
-  // No zone named: the viewer's clock, said out loud (D-052, D-164).
-  return d.toLocaleString("en-US", { ...opts, timeZone: zone, timeZoneName: "short" });
+  // No zone named: the viewer's clock, said out loud (D-052, D-164), as "Central time" (D-359).
+  return `${d.toLocaleString("en-US", { ...opts, timeZone: zone })} ${zoneWords(zone, d)}`;
 }
 
 /**
- * The deadline on the viewer's clock ("3:00 PM CDT", the team's unless given) when the
+ * The deadline on the viewer's clock ("3:00 PM Central time", the team's unless given) when the
  * header shows it on the buyer's clock at a different hour, so one deadline never reads as two.
  * Null when both clocks agree.
  */
@@ -69,8 +74,8 @@ export function tsiDeadlineTime(iso: string | null, timezone: string | null, sou
   const d = readInstant(iso, timezone);
   if (!d) return null;
   const shown = formatDeadlineTime(iso, timezone, source, zone);
-  const opts: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit", timeZone: zone, timeZoneName: "short" };
-  const tsi = d.toLocaleString("en-US", opts);
-  const tsiFull = d.toLocaleString("en-US", { ...opts, month: "short", day: "numeric" });
+  const opts: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit", timeZone: zone };
+  const tsi = `${d.toLocaleString("en-US", opts)} ${zoneWords(zone, d)}`;
+  const tsiFull = `${d.toLocaleString("en-US", { ...opts, month: "short", day: "numeric" })} ${zoneWords(zone, d)}`;
   return shown === tsiFull || shown.startsWith(`${tsiFull},`) ? null : tsi;
 }

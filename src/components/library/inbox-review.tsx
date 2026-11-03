@@ -1,5 +1,6 @@
 "use client";
 
+import { monthDay } from "@/lib/format/date";
 import { TrustChip } from "./trust-chip";
 import { focusNeighbour } from "@/components/shell/focus";
 import { usdFine } from "@/lib/format/money";
@@ -35,7 +36,8 @@ export function decidedToast(r: { message: string; id?: string; demoted?: boolea
 const DISMISS_REASONS = ["Written for this client only", "Already in the library", "Not worth reusing"] as const;
 
 
-const shortDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : null);
+// D-359 (X-19): a moment's day on the viewer's clock, as Activity says it, so one approval is never on two dates.
+const shortDate = (iso: string | null) => (iso ? monthDay(iso) : null);
 /** A shipped proposal's date is inferred from its files, so it reads to the month. */
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 

@@ -163,7 +163,7 @@ describe("handoffCard", () => {
     const card = handoffCard(subject(), NOW);
     expect(card.where).toContain("is at analysis in progress");
     expect(card.where).toContain("about 40 hours away");
-    expect(card.where).toContain("(CST)");
+    expect(card.where).toContain("Central time");
     expect(card.who).toBe("Nikki Parker owns it, with Dana Reyes as RFP lead.");
     expect(card.next).toContain("Confirm the extracted deadline");
     expect(card.blocked).toBe("Nothing is blocked.");
@@ -172,12 +172,12 @@ describe("handoffCard", () => {
 
   it("falls back to the team's clock when the deadline zone is a label it cannot convert", () => {
     const card = handoffCard(subject({ submission_timezone: "Eastern-ish" }), NOW);
-    expect(card.where).toMatch(/C[DS]T, given as Eastern-ish/);
+    expect(card.where).toMatch(/Central time, given as Eastern-ish/);
   });
 
   it("reads a buyer's zone label as the zone it names", () => {
     const card = handoffCard(subject({ submission_deadline: "2026-10-15T19:00:00.000Z", submission_timezone: "CST" }), NOW);
-    expect(card.where).toContain("2:00 PM CDT (CST)");
+    expect(card.where).toContain("Oct 15, 2:00 PM Central time");
   });
 
   it("names the blocker when there is one", () => {

@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { confirmField } from "@/lib/extract/confirm";
@@ -8,6 +8,13 @@ import { keyDates } from "./key-dates";
 import { deadlineConfirmation } from "./deadline-confirmed";
 import { rfpBrief } from "./brief";
 import { decisionInputs } from "@/lib/decide/context";
+
+// D-359: a moment shows its year only when it is not this year, so these words are read on a fixed clock.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-02T12:00:00Z"));
+});
+afterAll(() => vi.useRealTimers());
 
 const NIKKI = "nikki.parker";
 const DUE = "2026-11-03T22:00:00.000Z";
@@ -52,7 +59,7 @@ describe("key dates (D-259)", () => {
     // The pickers send the instant a picked time means (D-259): 2 PM Eastern.
     confirmField(db, { extracted_field_id: pre.extracted_field_id, human_value: "2026-10-01T18:00:00.000Z", confirmed_by: NIKKI });
     const shown = rfpBrief(db, rfp.rfp_id, []).fields.find((f) => f.label === "Pre-bid meeting")!.value;
-    expect(shown).toBe("Oct 1, 2:00 PM EDT");
+    expect(shown).toBe("Oct 1, 2:00 PM Eastern time");
     expect(decisionInputs(db, rfp.rfp_id).fields.find((f) => f.field_name === "pre_bid_datetime")!.value).toBe("2026-10-01T14:00:00");
   });
 });
