@@ -8,6 +8,7 @@ import { crmOwnedWrites } from "./write-switch";
 import { recordEvent } from "@/lib/domain/events";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { PASS_REASONS } from "@/lib/crm/pass-reasons";
+import { momentWords } from "@/lib/format/date";
 
 /**
  * D-139 phase 2: the app writes its own fields back to the CRM, so nobody copies a stage, a date
@@ -218,7 +219,8 @@ function shown(kind: Kind, value: string | null, zone: string): string | null {
   }
   if (kind === "datetime") {
     const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? value : d.toLocaleString("en-US", { timeZone: zone, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+    // D-359: the one way a moment is written.
+    return Number.isNaN(d.getTime()) ? value : momentWords(d.toISOString(), zone);
   }
   return value;
 }
