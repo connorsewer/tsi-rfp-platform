@@ -217,7 +217,7 @@ export function SendToExpert({
               <DialogTitle className="pr-8 text-pretty">{head ? <>Send &ldquo;{head.name}&rdquo; to an expert</> : "Send to an expert"}</DialogTitle>
               {head?.file && <p className="-mt-1 text-table text-pretty text-muted-foreground">{head.file}</p>}
               <DialogDescription className="text-pretty">
-                They see it whole on their one expert link, in the document&rsquo;s order, and answer as they go. {emailOn ? "The app emails them the link." : "Nothing sends: you paste the link."}
+                {emailOn ? "The app emails them the link." : "Nothing sends: you paste the link."}
               </DialogDescription>
             </DialogHeader>
             {!given && (

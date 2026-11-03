@@ -158,10 +158,10 @@ function AdoptDialog({
           >
             <Input value={value} onChange={(e) => setValue(e.target.value)} className="tabular-nums" placeholder="e.g. 20" />
           </FormField>
-          <FormField label="Where it comes from" hint="A document or a person, so the next check can find it.">
+          <FormField label="Where it comes from" hint="A document or a person.">
             <Input value={where} onChange={(e) => setWhere(e.target.value)} />
           </FormField>
-          <FormField label="Owner" hint="Confirms it when it falls due. You can set this later.">
+          <FormField label="Owner" hint="Confirms it when it falls due.">
             <ChoiceSelect value={owner} onValueChange={setOwner} options={people.map((p) => ({ value: p.person_id, label: p.name }))} placeholder="Choose a person" />
           </FormField>
         </form>

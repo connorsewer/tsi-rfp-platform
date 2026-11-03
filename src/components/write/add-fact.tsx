@@ -92,7 +92,7 @@ export function AddFact({ people }: { people: Array<{ person_id: string; name: s
             <FormField label="Unit" optional hint="What figures of it are counted in, like employees, USD or %. Leave it empty for a year or a date.">
               <Input value={unit} onChange={(e) => setUnit(e.target.value)} />
             </FormField>
-            <FormField label="Where it comes from" hint={error("where") ? undefined : "A document or a person, so the next check can find it."} error={error("where")}>
+            <FormField label="Where it comes from" hint={error("where") ? undefined : "A document or a person."} error={error("where")}>
               <Input value={where} onChange={edit("where", setWhere)} />
             </FormField>
             <FormField label="Owner" optional hint="Confirms it when it falls due.">

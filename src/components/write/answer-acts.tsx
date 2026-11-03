@@ -500,7 +500,7 @@ export function ActionBar(props: ActionBarProps) {
       {mode === "sendback" && (
         <InlineForm
           label="What is missing"
-          hint="The drafter reads this reason. The answer goes back to drafting; nothing is deleted."
+          hint="The answer goes back to drafting; nothing is deleted."
           value={reason}
           onChange={setReason}
           error={act.error}

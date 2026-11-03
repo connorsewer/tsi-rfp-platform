@@ -102,7 +102,7 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
                   Assign {fmt(count)} entries to {g.name}?
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  {g.name} becomes the owner of each one, on the record under you. Undo on the toast takes all {fmt(count)} back.
+                  {g.name} becomes the owner of each one.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -222,7 +222,7 @@ export function AssignEverySuggestion({ count, experts, accept }: { count: numbe
               Assign all {fmt(count)} entries to their suggested experts?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Each of the {fmt(experts)} experts becomes the owner of the entries listed under them, on the record under you. Undo on the toast takes all {fmt(count)} back.
+              Each of the {fmt(experts)} experts becomes the owner of the entries listed under them.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import { buttonVariants } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { GUIDE_PARAM, GUIDE_PLACES, GUIDE_STAGES, guideStepHref, withGuide } from "@/lib/tour/guide";
 import { chapter } from "@/lib/tour/steps";
 import { useShellState } from "./shell-state";
@@ -30,9 +30,6 @@ export function GuideDialog() {
       <DialogContent className="max-h-[min(760px,calc(100dvh-2rem))] sm:max-w-3xl" bodyClassName="flex flex-col gap-0 overflow-hidden p-0">
         <header className="shrink-0 border-b border-border px-5 pt-5 pb-4 sm:px-6">
           <DialogTitle className="text-title">How the app works</DialogTitle>
-          <DialogDescription className="mt-1 max-w-[60ch] text-table text-pretty text-muted-foreground">
-            How an RFP moves from the first email to the outcome, who does each part and where. Choose a stage to read about it, or take a tour.
-          </DialogDescription>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <Process />

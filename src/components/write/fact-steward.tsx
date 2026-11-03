@@ -156,7 +156,7 @@ function ValueForm({ value, pending, onSave, onCancel }: { value: string; pendin
       <FormField label="New value" hint="Every library answer that states this fact is read again against it.">
         <Input value={next} onChange={(e) => setNext(e.target.value)} className="tabular-nums" autoFocus />
       </FormField>
-      <FormField label="Where it comes from" hint="A document or a person, so the next check can find it.">
+      <FormField label="Where it comes from" hint="A document or a person.">
         <Input value={where} onChange={(e) => setWhere(e.target.value)} />
       </FormField>
       <div className="flex gap-2">

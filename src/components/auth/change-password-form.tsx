@@ -20,7 +20,7 @@ export function ChangePasswordForm({ act, email }: { act: Act; email: string | n
       <FormField label="Current password">
         <Input name="current" type="password" autoComplete="current-password" required />
       </FormField>
-      <FormField label="New password" hint="At least 12 characters. A short sentence works well.">
+      <FormField label="New password" hint="At least 12 characters.">
         <Input name="password" type="password" autoComplete="new-password" minLength={12} required />
       </FormField>
       <FormField label="Type it again">
