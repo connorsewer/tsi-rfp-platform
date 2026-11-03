@@ -3,7 +3,7 @@
 import { ChoiceList } from "@/components/tsi/choice-list";
 import { useId } from "react";
 import { FormError } from "@/components/tsi/form-error";
-import { ActFooter, REASON_HELP, ReasonField } from "@/components/tsi/human-act";
+import { ActFooter, ReasonField } from "@/components/tsi/human-act";
 import { Textarea } from "@/components/ui/textarea";
 import type { TrustChoiceSpec } from "@/lib/library/trust-decision";
 import { cn } from "@/lib/utils";
@@ -99,7 +99,7 @@ export function TrustDecisionFields<C extends string>({ choices, choice, onChoic
       {extra}
 
       {/* The label never says "required" (DESIGN.md: no marker means needed); "(optional)" only once a choice that allows a blank is picked. */}
-      <ReasonField id={`${id}-note`} optional={!!picked && !noteNeeded} help={noteNeeded ? `A note is required. ${REASON_HELP}` : undefined} value={note} onChange={onNote} textareaClassName="min-h-20" />
+      <ReasonField id={`${id}-note`} optional={!!picked && !noteNeeded} help={noteNeeded ? "A note is required." : undefined} value={note} onChange={onNote} placeholder="Why you chose this" textareaClassName="min-h-20" />
 
       {error && <FormError>{error}</FormError>}
     </div>

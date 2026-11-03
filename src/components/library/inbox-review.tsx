@@ -297,7 +297,7 @@ export function DismissWhy({
 /**
  * Answers offered to the library, each decided on its own (D-028). Grouped by RFP,
  * newest RFP first, and within each the updates to existing entries before the new answers.
- * D-206: each RFP is a card; `lead` (what deciding does, and the fact checker's offer) opens the first.
+ * D-206: each RFP is a card; `lead` (the fact checker's offer, when there is one) opens the first.
  */
 /** `batched`: the candidate ids also in an "Approved by others" batch above (D-226 step 5), noted on their rows. */
 export function InboxReview({ candidates, decide, lead, batched }: { candidates: InboxCandidate[]; decide: Decide; lead?: React.ReactNode; batched?: ReadonlySet<string> }) {

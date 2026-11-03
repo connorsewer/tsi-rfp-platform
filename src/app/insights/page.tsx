@@ -82,7 +82,6 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
           filtered={isFiltered(filter)}
         />
       )}
-      {scoped && !scoped.none_match && <p className="-mt-4 text-meta text-muted-foreground">Press a row to list its RFPs.</p>}
       {view.key === "fix" && <p className="-mt-4 text-meta text-muted-foreground">This list is not filtered: every record to fix is shown.</p>}
       {scoped?.none_match ? (
         <NoMatch view={view.key} />

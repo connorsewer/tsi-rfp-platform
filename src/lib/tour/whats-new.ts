@@ -33,6 +33,7 @@ export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-02", place: "RFPs and Intake", text: "A late next step now shows Late on RFPs too, not only on Today. Intake says when the oldest item is late. A late item is blue on every page when it is yours.", topic: "today", ...anyone },
   { date: "2026-11-02", place: "Every page", text: "Times read the same way on every page, with the zone as a name, for example “Sep 24, 11:54 PM Central time”.", ...anyone },
   { date: "2026-11-02", place: "Requirements", text: "Send a whole section to one expert with Only confirm we can comply. If no row in the section is a gate, Signet adds one gate row under its heading. When that gate passes, the section's mandatory rows count as met.", topic: "confirm-section", ...writers },
+  { date: "2026-11-02", place: "Library", text: "Library and Insights pages are shorter. The lines that explained a page are gone; the counts and states stay.", href: "/content", ...anyone },
   { date: "2026-11-02", place: "Requirements", text: "The page beside the list has a box with the page number. Type a page number and press Enter to go to that page.", topic: "requirements", ...writers },
   { date: "2026-11-02", place: "Settings", text: "Settings pages are shorter. Each group keeps only the line that says its state or a limit.", href: "/settings", ...anyone },
   { date: "2026-11-02", place: "Every page", text: "The blue line with Take the tour under page titles is gone. The tour is in the Account menu, and Help lists every How do I topic.", topic: "tour", ...anyone },

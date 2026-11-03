@@ -26,7 +26,7 @@ export function FunnelChart({ funnel: f, open }: { funnel: Funnel; open?: Opener
             s.key === "won"
               ? f.decided > 0
                 ? `${pct(s.count, f.decided)} of ${f.decided} decided`
-                : "none decided yet"
+                : null
               : prev && prev.count > 0 && s.count > 0
                 ? `${pct(s.count, prev.count)} of ${prev.label.toLowerCase()}`
                 : null;
