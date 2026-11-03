@@ -61,7 +61,6 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
     // D-357 (X-27): the trust state's one word, as the Library and Library used say it.
     <span>{` · ${fmt(notYet)} unreviewed`}</span>
   );
-  const notYetLine = notYet > 0 && <span>{` · ${fmt(notYet)} not reviewed yet`}</span>;
 
   // One line of facts, and only the ones that aren't at their default. The entry's
   // own page keeps the full grid; here "Approved by: Nobody yet" on every entry is only noise.
