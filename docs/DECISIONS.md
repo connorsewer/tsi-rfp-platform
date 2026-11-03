@@ -321,6 +321,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-361 | 2026-11-02 | Settings groups say their state, never what they are for | here | Follows D-360 |
 | D-353 | 2026-11-02 | Only confirming a section with no gate adds one gate row that stands for its mandatory rows | here | Amends D-312, D-030 |
 | D-359 | 2026-11-02 | One time format: "Sep 21, 11:54 PM Central time" on every page | here | Follows D-052, D-164, D-305 |
+| D-362 | 2026-11-02 | Library and Insights keep their state lines; a reason field has no helper line unless the act needs one | here | Follows D-361 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2312,3 +2313,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** Ask's RFP view reads the brief's key facts (`rfpBrief`, which uses `formatDeadlineTime`), so its deadline fact now says "Central time" in place of "CDT". No stored replay holds such a time, so nothing is recorded again; it merges in the key slot as a small key mover. No new act.
 - A moment in this year now drops its year everywhere `formatDateTime` is used, the go or no-go summary and the CRM write preview included.
 - `src/lib/format/date.ts`, `src/lib/rfp/dates.ts`, `src/lib/{shell/prioritize,crm/write-back,insights/export}.ts`, `src/components/{activity/activity-view,library/inbox-review,today/intake-inline-form,write/link-box}.tsx`, `docs/ui/patterns/words.md`, tests.
+
+## D-362 · 2026-11-02 · Library and Insights keep their state lines; a reason field has no helper line unless the act needs one
+- **Why.** Connor (2 Nov) and the words audit he approved (https://claude.ai/artifact/M6KVJEPQgyue3XuhV4gKp1). Third of seven PRs (D-360 to D-366).
+- **Now.** To review drops the tooltip on "N not reviewed yet" (the count says it). From RFPs drops "Added answers start unreviewed; updated entries go to To review." and says when edits were last compared only once they have been (Compare edits says the rest); the lead band is not drawn when it has nothing in it. Entries drops "last import" from its count line (Settings › CRM keeps it). `ReasonField` has no default helper: "Records as" under it already says the words are kept with the person's name; a required note says "A note is required.", and closing an intake item says only "Required when you close an item." From RFPs draws no empty count line, and an Insights tile with no sub line draws none. Insights drops "Press a row to list its RFPs.", and an empty Win rate or Days tile says only "None yet"; "Approved counts the latest version of each answer." under the Due card is cut, as are "No estimated values yet" on Live RFPs and "none decided yet" on the Won row. The Library trust decision note gets the placeholder "Why you chose this".
+- **Kept.** People's "N library topics have no area yet." (a state with an act); Before you approve's line that the figures have not been read yet.
+- **Ask.** No change: Ask reads view data, not these lines.
+- `src/app/content/{review,inbox}/page.tsx`, `src/components/library/{library-view,trust-decision-form,inbox-review}.tsx`, `src/components/tsi/human-act.tsx`, `src/app/insights/page.tsx`, `src/components/insights/leadership-view.tsx`, `tests/e2e/insights-panel.spec.ts`, `docs/ui/patterns/human-act.md`, `docs/ui/pages/charters.md`.

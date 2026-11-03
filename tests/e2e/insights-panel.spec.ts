@@ -6,7 +6,6 @@ import { expect, test } from "@playwright/test";
  */
 test("a stage row opens its RFPs; Escape and Back close the panel", async ({ page }) => {
   await page.goto("/insights?view=leadership");
-  await expect(page.getByText("Press a row to list its RFPs.")).toBeVisible();
   const row = page.getByRole("list", { name: "Open RFPs by stage" }).locator("a[aria-haspopup=dialog]").first();
   const key = await row.getAttribute("data-open-key");
   await row.click();
