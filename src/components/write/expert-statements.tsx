@@ -48,9 +48,7 @@ export function ExpertStatements({ rfpId, row, first, set, names }: { rfpId: str
           </>
         ) : v.can_make ? (
           <p className="text-body text-pretty text-muted-foreground">Write a draft answer first. Then Signet can make statements for {first} to check.</p>
-        ) : (
-          <p className="text-body text-pretty text-muted-foreground">You can add short statements for {first} to check. They show on {first}&rsquo;s link.</p>
-        )}
+        ) : null}
         {!v.can_make && addOne()}
         {error && <FormError inline>{error}</FormError>}
       </div>
@@ -67,7 +65,7 @@ export function ExpertStatements({ rfpId, row, first, set, names }: { rfpId: str
     return (
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="sm"
         className="self-start"
         onClick={() => {

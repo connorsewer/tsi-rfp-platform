@@ -110,7 +110,7 @@ export function ExpertFiles({ rfpId, questionId, files, onUse, names }: { rfpId:
             </span>
           ) : (
             <span className="text-table text-pretty text-muted-foreground">
-              {files.gate ? "Optional. Signet keeps the file and does not read it." : `PDF, Word, Excel file or text. Up to 15 MB. Signet reads it to find answers to ${first}’s open questions.`}
+              {files.gate ? "Optional. Signet keeps the file and does not read it." : "PDF, Word, Excel file or text, up to 15 MB"}
             </span>
           )}
         </span>

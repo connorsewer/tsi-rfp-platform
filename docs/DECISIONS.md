@@ -325,6 +325,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-355 | 2026-11-02 | Late one way, closing the leaks: a late next step on RFPs, the intake queue on Intake, and one "the person's own" | here | Amends D-332 pick 1 |
 | D-356 | 2026-11-02 | Requirements text takes the free width: no Type column for one or two rows, and a Gate column as wide as its cells | here | Follows D-332 pick 3 |
 | D-357 | 2026-11-02 | The usual value said once on every table: Library used, Fields and Intake; Policy sized by content; "unreviewed" | here | Follows D-332 pick 6 |
+| D-358 | 2026-11-02 | Expert questions: Record answer comes straight after the question, and the question's own changes go in More | here | Follows D-337, D-338 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2349,3 +2350,9 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Backstop.** `tests/e2e/norm.ts` stays at 8 or more rows over 80%. A lower bar (3 rows, all but two the same) also flags Plan's Status (a select on each row), People's Sign-in ("Not invited") and Policy's Approver on the retention group; it is lowered once those three say their norm (follow-up).
 - **Ask.** Ask reads the rows, not the cells: not a key mover. No new act: no Ask way by design.
 - `src/components/{extract/fields-view,write/library-used,intake/intake-list,policy/policy-view,tsi/workbench-fold,tsi/confidence-meter,ui/table}.tsx`, `src/app/content/review/page.tsx`, `tests/e2e/{norm-line.spec.ts,phone-rows.spec.ts}`, `docs/ui/patterns/tables.md`.
+## D-358 · 2026-11-02 · Expert questions: Record answer comes straight after the question, and the question's own changes go in More
+- **Why.** The 11-02 design check-in (W-27, W-28). After D-337 and D-338 the detail ran about 1,114 px: Question, Statements, Dispatch, Their answer, with Record answer last, below the fold in a 900 px window. It showed five secondary buttons and three links, and "Add a statement" was grey text with no border. Connor approved the pick (2 Nov).
+- **Now.** The detail reads Question, Their answer (Record answer), Statements for the expert to check, then Dispatch. Copy subject and body, Change due date and Change expert move into a More menu at the end of the title; choosing Change due date or Change expert opens the same form under the title as before. "C" still copies the question. Each section keeps at most one secondary act (Edit words, Add a statement, Make a link), and "Add a statement" is drawn as an outline button like its neighbours.
+- **Ask.** Ask's acts for these (copy, change the due day, change the expert, record the answer) are unchanged; only where the buttons sit moved. Not a key mover.
+- Left from W-27: fold Dispatch to one line once sent, and hide an empty Statements section until one exists.
+- `src/components/write/{sme-questions,expert-statements}.tsx`, `docs/ui/pages/charters.md`.
