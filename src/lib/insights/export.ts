@@ -20,6 +20,7 @@ import { leadershipInsights } from "./leadership";
 import { libraryInsights } from "./library";
 import { teamInsights } from "./team";
 import { passReasonLabel } from "@/lib/crm/pass-reasons";
+import { zoneWords } from "@/lib/format/date";
 
 /**
  * Insights as Excel (D-327). Each card on a view is one sheet: the numbers the card draws, with a line on how
@@ -292,7 +293,8 @@ function sheetName(title: string, taken: Set<string>): string {
 /** The first row of every sheet: what was read, when, and when the CRM last synced, so a copy says how old it is. */
 export function readLine(view: string, now: Date, crmAt: string | null, filter: string | null = null): string {
   // The team's clock (D-164), named, so a copy read elsewhere says which clock.
-  const at = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: teamZone(), month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(d);
+  // D-359: the zone by name; a saved copy always carries its year.
+  const at = (d: Date) => `${new Intl.DateTimeFormat("en-US", { timeZone: teamZone(), month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }).format(d)} ${zoneWords(teamZone(), d)}`;
   return [`Signet Insights · ${view}`, filter, `Read ${at(now)}`, crmAt ? `CRM synced ${at(new Date(crmAt))}` : null].filter(Boolean).join(" · ");
 }
 

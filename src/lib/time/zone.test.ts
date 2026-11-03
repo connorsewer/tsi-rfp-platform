@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { deadlineState } from "@/lib/rfp/deadline-state";
 import { formatDateTime, formatDeadline, formatDeadlineTime } from "@/lib/rfp/dates";
 import { calendarDaysBetween, dayInZone, daysLeft, endOfDayOrNull, instantOrNull, readInstant, validZone, zonedWallToUtc } from "./zone";
@@ -68,11 +68,20 @@ describe("deadline display and countdowns", () => {
     // A zone with no name of its own says its offset, and wraps as one word.
     expect(formatDeadline(LATE_OCT_15, "America/Argentina/Buenos_Aires")).toBe("Oct 16, 2026 GMT\u20113");
     // No zone named: the team's clock, Central by default (D-164).
-    expect(formatDeadlineTime(LATE_OCT_15, null)).toBe("Oct 15, 10:59 PM CDT");
-    expect(formatDeadlineTime("2026-10-03T19:00:00.000Z", "CST")).toBe("Oct 3, 2:00 PM CDT");
-    expect(formatDeadlineTime("2026-10-03T19:00:00.000Z", "local time")).toBe("Oct 3, 2:00 PM CDT, given as local time");
-    expect(formatDateTime(LATE_OCT_15)).toBe("Oct 15, 2026, 10:59 PM CDT");
-    expect(formatDateTime(LATE_OCT_15, "America/New_York")).toBe("Oct 15, 2026, 11:59 PM EDT");
+    expect(formatDeadlineTime(LATE_OCT_15, null)).toBe("Oct 15, 10:59 PM Central time");
+    expect(formatDeadlineTime("2026-10-03T19:00:00.000Z", "CST")).toBe("Oct 3, 2:00 PM Central time");
+    expect(formatDeadlineTime("2026-10-03T19:00:00.000Z", "local time")).toBe("Oct 3, 2:00 PM Central time, given as local time");
+    // D-359: one way to write a moment; the year only when it is not this year.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-02T12:00:00Z"));
+    try {
+      expect(formatDateTime(LATE_OCT_15)).toBe("Oct 15, 10:59 PM Central time");
+      expect(formatDateTime(LATE_OCT_15, "America/New_York")).toBe("Oct 15, 11:59 PM Eastern time");
+      vi.setSystemTime(new Date("2027-01-05T12:00:00Z"));
+      expect(formatDateTime(LATE_OCT_15)).toBe("Oct 15, 2026, 10:59 PM Central time");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("counts calendar days on the deadline's clock", () => {

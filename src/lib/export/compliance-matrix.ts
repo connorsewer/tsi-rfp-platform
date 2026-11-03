@@ -12,6 +12,9 @@ import { recordEvent } from "./paths";
 import { textForMode } from "./word-tags";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
+import { headingPaths, inDocumentOrder } from "@/lib/extract/outline";
+import { fileOfRows } from "@/lib/extract/list-confirm";
+import { sectionGates } from "@/lib/review/section-gate";
 
 /**
  * D-030. The compliance matrix: every mandatory requirement and required document, where it
@@ -70,6 +73,7 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
   const confirmed = confirmations(db, rfp_id);
 
   const fix = labelFixer(db, rfp_id);
+  const cover = sectionCover(db, rfp_id, (x) => fix(x.source_label));
   const rows: MatrixRow[] = reqs.map((r) => {
     const ref = fix(r.source_label) ?? `#${r.ordinal + 1}`;
     const base = { id: r.requirement_id, ref, requirement: r.requirement_text, limit: limitOf(r) };
@@ -93,6 +97,15 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
     }
     if (c && "how" in c) return { ...base, type: "Instruction", where: c.how, state: "met", note: `Confirmed by ${actorName(c.by, roster)}` };
     if (c) return { ...base, type: "Instruction", where: "Not yet shown", state: "open", note: c.reopened };
+    // D-353: a row with no gate of its own is met by its section's gate row ("Accept <heading> as written").
+    const s = g ? undefined : cover.get(r.requirement_id);
+    const sg = s ? gates.get(s.gate_row) : undefined;
+    if (s && sg && sg.final_disposition !== "not_a_gate") {
+      const named = `"Accept ${s.words} as written"`;
+      if (sg.final_disposition === "unresolved") return { ...base, type: "Instruction", where: "Not yet shown", state: "open", note: `Waits on the section's gate, ${named}` };
+      const met = GATE_MET.has(sg.final_disposition);
+      return { ...base, type: "Instruction", where: "Triage › Requirements", state: met ? "met" : "issue", note: `Section's gate ${named}: ${GATE_LABEL[sg.final_disposition] ?? sg.final_disposition}${sg.decided_by ? `, ${actorName(sg.decided_by, roster)}` : ""}` };
+    }
     return { ...base, type: "Instruction", where: "Not yet shown", state: "open", note: g ? "Gate not decided" : "Nobody has confirmed how the response meets it" };
   });
 
@@ -121,6 +134,33 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
     met: rows.filter((r) => r.state === "met").length,
     blocking: rows.filter((r) => r.type !== "Document" && r.state !== "met"),
   };
+}
+
+/**
+ * D-353: the section gate row each row sits under, if any: the nearest heading above it that holds a row
+ * "Accept <heading> as written" (D-312, D-353). That row's gate stands for the rows in its section.
+ */
+function sectionCover(db: Db, rfp_id: string, label: (r: typeof requirements.$inferSelect) => string | null): Map<string, { gate_row: string; words: string }> {
+  const all = inDocumentOrder(db, rfp_id);
+  const found = sectionGates(all, label);
+  const out = new Map<string, { gate_row: string; words: string }>();
+  if (!found.size) return out;
+  const paths = headingPaths(all);
+  // The outline runs on across files; a section's gate covers only rows from its heading's own file.
+  const files = fileOfRows(db, rfp_id, all);
+  const byHeading = new Map<string, { gate_row: string; words: string }>();
+  for (const [id, words] of found) {
+    const h = paths.get(id)?.at(-1);
+    if (h && !byHeading.has(h.requirement_id)) byHeading.set(h.requirement_id, { gate_row: id, words });
+  }
+  for (const r of all) {
+    if (found.has(r.requirement_id)) continue;
+    const near = [...(paths.get(r.requirement_id) ?? [])].reverse().find((h) => byHeading.has(h.requirement_id));
+    const file = files.get(r.requirement_id);
+    // A hand-added row has no file of its own: it is in the section it was put in.
+    if (near && (!file || file === files.get(near.requirement_id))) out.set(r.requirement_id, byHeading.get(near.requirement_id)!);
+  }
+  return out;
 }
 
 /** The latest confirmation per instruction: who said how the response meets it. D-130: an addendum reopening it since clears it. */

@@ -16,7 +16,7 @@ export default async function RfpsPage() {
   const signed = await me();
   const db = getDb();
   const now = new Date();
-  const rows = portfolioRows(db, now, await myActs(), [signed.actorId]);
+  const rows = portfolioRows(db, now, await myActs(), [signed.personId, signed.actorId]);
   const roster = pickerRoster(db);
   return (
     <PortfolioView

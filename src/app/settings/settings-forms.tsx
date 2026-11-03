@@ -276,7 +276,7 @@ export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team
           </SelectContent>
         </Select>
       </SettingRow>
-      <SettingRow label={<>The team&rsquo;s time zone</>} htmlFor={canSetTeam ? "team_zone" : undefined} help="For anyone who has not chosen their own. It also sets when a new day starts at midnight.">
+      <SettingRow label={<>The team&rsquo;s time zone</>} htmlFor={canSetTeam ? "team_zone" : undefined} help="For anyone without their own. A new day starts at midnight in it.">
         {canSetTeam ? (
           <Select
             name="team_zone"

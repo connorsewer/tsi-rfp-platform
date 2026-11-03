@@ -1,6 +1,6 @@
 "use client";
 
-import { monthDayTime, timeOfDay } from "@/lib/format/date";
+import { monthDayTime, timeOfDay, zoneWords } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import { ArrowDown, ArrowUp, ChevronRight, Cpu, History, Info, X } from "lucide-react";
 import Link from "next/link";
@@ -218,7 +218,8 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
           <TableRow>
             <TableHead className={cn("w-[104px]", !ai && "@max-2xl:w-[100px]")} aria-sort={asc ? "ascending" : "descending"}>
               <button type="button" onClick={() => void setP({ order: asc ? null : "asc" })} className="inline-flex items-center gap-1 rounded-xs outline-none hover:text-foreground focus-visible:focus-ring">
-                Time {asc ? <ArrowUp aria-hidden className="size-3" /> : <ArrowDown aria-hidden className="size-3" />}
+                {/* D-359 (E-31): the rows' times are on this clock, said once here rather than on every row. */}
+                {zoneWords(zone)} {asc ? <ArrowUp aria-hidden className="size-3" /> : <ArrowDown aria-hidden className="size-3" />}
               </button>
             </TableHead>
             <TableHead className={cn("w-[180px]", !ai && "@max-2xl:w-11")}>

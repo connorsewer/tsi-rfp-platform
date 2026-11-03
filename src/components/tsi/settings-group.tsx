@@ -4,8 +4,8 @@ import { OpenOnHash } from "./open-on-hash";
 import { Card } from "./card";
 
 /**
- * One group on a settings-style page, drawn as the shared card (D-206): the name in the band, then a
- * line on what it governs and the controls. `data-section` lets J and K move between groups
+ * One group on a settings-style page, drawn as the shared card (D-206): the name in the band, then its
+ * state line, if any, and the controls. No line on what the group is for (D-361). `data-section` lets J and K move between groups
  * (SectionKeys). A page stacks its groups with the card gap.
  *
  * With a `summary`, the group is a row in a card the page draws around its groups: its name and its
@@ -15,7 +15,7 @@ import { Card } from "./card";
 export function SettingsGroup({
   id,
   title,
-  description,
+  state,
   aside,
   summary,
   meta,
@@ -25,7 +25,8 @@ export function SettingsGroup({
 }: {
   id: string;
   title: React.ReactNode;
-  description?: React.ReactNode;
+  /** The group's state, a limit or a consequence, in a sentence or two. Never what the group is for (D-361). */
+  state?: React.ReactNode;
   /** Something about the group as a whole, e.g. a pending-approval marker. */
   aside?: React.ReactNode;
   /** The group's state in a few words; the group then starts folded to this one line. */
@@ -39,9 +40,9 @@ export function SettingsGroup({
 }) {
   const body = (
     <div className="flex flex-col gap-4 p-4">
-      {(description || aside) && (
+      {(state || aside) && (
         <div className="flex flex-col gap-1">
-          {description && <p className="max-w-[72ch] text-meta text-pretty text-muted-foreground">{description}</p>}
+          {state && <p className="max-w-[72ch] text-meta text-pretty text-muted-foreground">{state}</p>}
           {/* The aside may be a link, so it never sits inside the summary (a control in a control). */}
           {aside && <div className="mt-1">{aside}</div>}
         </div>

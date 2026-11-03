@@ -31,7 +31,7 @@ export function Tile({
   href,
 }: {
   label: string;
-  /** null when there is nothing to measure yet; the sub line says why. */
+  /** null when there is nothing to measure yet; the tile then says "None yet" (D-362). */
   value: number | null;
   format?: Format;
   unit?: string;
@@ -57,7 +57,7 @@ export function Tile({
           {unit && <span className="text-body text-muted-foreground">{unit}</span>}
         </span>
       )}
-      <span className="text-meta text-pretty text-muted-foreground">{sub}</span>
+      {sub && <span className="text-meta text-pretty text-muted-foreground">{sub}</span>}
       {more?.filter(Boolean).map((m) => (
         <span key={m as string} className="text-meta text-pretty text-muted-foreground">
           {m}

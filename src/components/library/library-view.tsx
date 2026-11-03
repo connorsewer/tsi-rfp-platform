@@ -25,7 +25,7 @@ import { FILTER_TRIGGER_ID, FilterChips, FilterMenu, ViewMenu } from "./filter-m
 import { cn } from "@/lib/utils";
 import { HealthStrip } from "./health-strip";
 import { countGrouped } from "@/lib/format/count";
-import { fmt, shortDate } from "./labels";
+import { fmt } from "./labels";
 import { LibraryTable, OPTIONAL_COLUMNS, type LibraryTableHandle, type LibraryTableRow, type OptionalColumn } from "./library-table";
 import { BulkSheet, type BulkMode } from "./bulk-sheet";
 import { FindReplaceSheet } from "./find-replace";
@@ -398,7 +398,6 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
     return `/content/export${s ? `?${s}` : ""}`;
   }, [p]);
 
-  const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
   // The search box shows the words, so the count doesn't repeat them (and isn't cut short beside it).
   const shownCount = searching && !search ? "Searching" : hitMap ? countGrouped(view.length, "match", "matches") : countGrouped(view.length, "entry", "entries");
@@ -449,7 +448,6 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               {countGrouped(total, "entry", "entries")}
               {/* X-9 (PR 6b): one count line, the review counts in it, not a second line under it. */}
               {total > 0 && <HealthStrip inline health={health} progress={progress} />}
-              {lastImport ? ` · last import ${lastImport}` : " · no import recorded"}
               {/* Something waiting stays in sight: the facts line carries it, not the More menu. */}
               {pendingChanges && (
                 <>

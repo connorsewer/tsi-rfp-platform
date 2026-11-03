@@ -1,4 +1,4 @@
-import { daysLeft, readInstant } from "@/lib/time/zone";
+import { daysLeft, readInstant, teamZone } from "@/lib/time/zone";
 import { isPast } from "./dates";
 import { isDone } from "./lifecycle";
 
@@ -15,6 +15,22 @@ export function lateWords(days: number): string {
   const n = Math.abs(days);
   return n === 0 ? "Late today" : `Late ${n} ${n === 1 ? "day" : "days"}`;
 }
+
+/**
+ * D-355: a step's own due moment (a Today act, an RFP's next step, the intake queue) on the team's clock, the way Today
+ * reads it: the late words once it has gone by ("Late 38 days"; "Late today" once the moment has passed on the day itself),
+ * else null. One reader, so a late step reads late on every page that shows it.
+ */
+export function stepLateWords(dueAt: string | null | undefined, now: Date): string | null {
+  if (!dueAt) return null;
+  const days = daysLeft(new Date(dueAt), now, teamZone());
+  if (days === null) return null;
+  return days < 0 || (days === 0 && Date.parse(dueAt) <= now.getTime()) ? lateWords(days) : null;
+}
+
+/** D-355: intake work is due this many days after an item arrives (Today's "Decide 4 intake items" and Intake's count line). */
+export const INTAKE_DUE_DAYS = 2;
+export const intakeDueAt = (received: string): string => new Date(new Date(received).getTime() + INTAKE_DUE_DAYS * 86_400_000).toISOString();
 
 /**
  * D-288, D-290: a deadline as relative time, in calendar days on the deadline's own clock (D-053).

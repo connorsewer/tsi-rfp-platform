@@ -1,5 +1,6 @@
 "use client";
 
+import { monthDay } from "@/lib/format/date";
 import { TrustChip } from "./trust-chip";
 import { focusNeighbour } from "@/components/shell/focus";
 import { usdFine } from "@/lib/format/money";
@@ -35,7 +36,8 @@ export function decidedToast(r: { message: string; id?: string; demoted?: boolea
 const DISMISS_REASONS = ["Written for this client only", "Already in the library", "Not worth reusing"] as const;
 
 
-const shortDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : null);
+// D-359 (X-19): a moment's day on the viewer's clock, as Activity says it, so one approval is never on two dates.
+const shortDate = (iso: string | null) => (iso ? monthDay(iso) : null);
 /** A shipped proposal's date is inferred from its files, so it reads to the month. */
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -295,7 +297,7 @@ export function DismissWhy({
 /**
  * Answers offered to the library, each decided on its own (D-028). Grouped by RFP,
  * newest RFP first, and within each the updates to existing entries before the new answers.
- * D-206: each RFP is a card; `lead` (what deciding does, and the fact checker's offer) opens the first.
+ * D-206: each RFP is a card; `lead` (the fact checker's offer, when there is one) opens the first.
  */
 /** `batched`: the candidate ids also in an "Approved by others" batch above (D-226 step 5), noted on their rows. */
 export function InboxReview({ candidates, decide, lead, batched }: { candidates: InboxCandidate[]; decide: Decide; lead?: React.ReactNode; batched?: ReadonlySet<string> }) {

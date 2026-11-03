@@ -7,7 +7,7 @@ import { monthDayTime } from "@/lib/format/date";
  * X-15: the three named forms a date takes in the app, so one moment is not written six ways.
  * New helpers only: they sit beside `formatDeadlineTime` and `monthDayTime` and change what neither returns.
  *
- *  - deadline-full:  "Oct 22, 2:00 PM CDT", the deadline with its time and zone (header, packet, the RFPs table).
+ *  - deadline-full:  "Oct 22, 2:00 PM Central time", the deadline with its time and zone (header, packet, the RFPs table).
  *  - deadline-short: "Thu, Oct 22", the deadline's day alone (a list that already says "In 6 days").
  *  - event time:     "Sep 24, 2:05 PM", something that happened or is due, on the viewer's clock.
  */
