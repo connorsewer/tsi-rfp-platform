@@ -647,8 +647,9 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                   ) : summaryDraft?.writer === "person" || summaryDraft?.writer === "signet" ? (
                     <>This RFP asks for no executive summary of its own. A person wrote this one, so Signet leaves it.{" "}</>
                   ) : (
-                    <>Signet drafts this from the answers.</>
+                    <>Signet drafts this from the answers.{" "}</>
                   )}
+                  Left blank, the file keeps the template&apos;s guidance text.
                   <span className="mt-1 block">Type two stars around words for bold and one star for italic. Lines that start with “• ” or “1. ” stay a list.</span>
                 </>
               }

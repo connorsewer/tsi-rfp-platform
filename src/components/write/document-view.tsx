@@ -155,7 +155,7 @@ export function DocumentView({
           {countLine}
         </p>
         {brief && !print && <WriterBriefCard inline brief={brief} yours={yours} lead={countLine} className={cn(outline && "@4xl:hidden")} />}
-                {/* D-202: a DebtNext or VetVantage bid drafts from a narrower library, said once under Draft all. */}
+        {/* D-202: a DebtNext or VetVantage bid drafts from a narrower library, said once under Draft all. */}
         {!print && canWrite && instructions && <InstructionCheck rfpId={rfpId} state={instructions.state} check={instructions.check} />}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
