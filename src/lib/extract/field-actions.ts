@@ -113,7 +113,7 @@ export const FIELD_ACTIONS = {
     input: z.object({
       rfp_id: z.string().min(1),
       extracted_field_id: z.string().min(1),
-      undo: z.boolean().optional().describe("True takes back an earlier \"not stated\", so the field is asked for again."),
+      undo: z.boolean().nullish().describe("True takes back an earlier \"not stated\", so the field is asked for again; or null to record it as not stated."),
     }),
     person: [],
     preview: (i, { db }) => {
