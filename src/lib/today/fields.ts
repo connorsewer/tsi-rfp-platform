@@ -39,6 +39,9 @@ export const FIELD_LABEL: Record<string, string> = {
 /** Dates the plan is built on. A missing one is a deadline risk, not just a gap. */
 export const CRITICAL_FIELDS = new Set(["questions_deadline", "submission_deadline", "submission_timezone"]);
 
+/** D-382. Whether a person may say the RFP does not state a field: any field but the dates the plan is built on. */
+export const mayBeNotStated = (field_name: string): boolean => !CRITICAL_FIELDS.has(field_name);
+
 /**
  * D-259. The buyer's dates Plan lists as Key dates. One the read found counts only once a person
  * confirms it (Today reminds of the first three then), so until then it is asked for with the open fields.

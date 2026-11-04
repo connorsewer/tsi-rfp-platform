@@ -17,13 +17,15 @@ import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions
 import type { OpenField } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { mayBeNotStated } from "@/lib/today/fields";
 
 /**
  * confirm_fields inline (WO-UI-06). One row per open field; every filled row goes
  * through the same `confirmExtractedField` action the Fields page uses, one call
  * per field, so each confirmation is its own event with the actor on it.
- * An empty row stays open. The action has no "not stated" outcome, so there is
- * no button for one here.
+ * An empty row stays open. D-382: a row that is not a date the plan is built on can instead be marked
+ * "Not stated in the RFP", which goes through its own act, one call per field.
  */
 export function ConfirmFieldsForm({
   rfpId,
@@ -36,6 +38,7 @@ export function ConfirmFieldsForm({
   nextHref,
   head,
   confirm,
+  notStated,
 }: {
   rfpId: string;
   actorId: string;
@@ -48,6 +51,7 @@ export function ConfirmFieldsForm({
   nextHref: string;
   head: React.ReactNode;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
+  notStated: (rfp_id: string, extracted_field_id: string) => Promise<ExtractActionResult>;
 }) {
   // A date the read found starts in its control when it fits there; the person's press is still what confirms it,
   // so each such row is marked, and clearing it leaves the field open.
@@ -63,7 +67,16 @@ export function ConfirmFieldsForm({
   const [pending, start] = useTransition();
   const router = useRouter();
   const moveOn = useMoveOn<Record<string, string>>(setValues);
-  const filled = fields.filter((f) => (values[f.id] ?? "").trim());
+  // D-382: rows the person marked as not stated in the RFP, settled by their own act on submit.
+  const [unstated, setUnstated] = useState<ReadonlySet<string>>(new Set());
+  const toggleUnstated = (id: string, on: boolean) =>
+    setUnstated((s) => {
+      const next = new Set(s);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  const filled = fields.filter((f) => unstated.has(f.id) || (values[f.id] ?? "").trim());
   const missingOnly = fields.every((f) => f.status === "missing");
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -73,11 +86,15 @@ export function ConfirmFieldsForm({
       const failed: Record<string, string> = {};
       let done = 0;
       for (const f of filled) {
-        const fd = new FormData();
-        fd.set("extracted_field_id", f.id);
-        fd.set("human_value", confirmedValue(f.name, values[f.id], clock.zone));
-        fd.set("confirmed_by", actorId);
-        const result = await confirm(rfpId, fd);
+        let result: ExtractActionResult;
+        if (unstated.has(f.id)) result = await notStated(rfpId, f.id);
+        else {
+          const fd = new FormData();
+          fd.set("extracted_field_id", f.id);
+          fd.set("human_value", confirmedValue(f.name, values[f.id], clock.zone));
+          fd.set("confirmed_by", actorId);
+          result = await confirm(rfpId, fd);
+        }
         if (result.ok) done += 1;
         else failed[f.id] = result.message;
       }
@@ -105,6 +122,7 @@ export function ConfirmFieldsForm({
         router.replace(nextHref, { scroll: false });
       } else {
         setValues((v) => Object.fromEntries(Object.entries(v).filter(([id]) => failed[id])));
+        setUnstated((s) => new Set([...s].filter((id) => failed[id])));
         router.refresh();
       }
     });
@@ -159,12 +177,21 @@ export function ConfirmFieldsForm({
                     </TableCell>
                   )}
                   <TableCell>
+                    {unstated.has(f.id) ? (
+                      <p className="flex h-7 flex-wrap items-center gap-x-2 text-table">
+                        Not stated in the RFP
+                        <button type="button" className={LINK_ALONE} onClick={() => toggleUnstated(f.id, false)}>
+                          Undo
+                        </button>
+                      </p>
+                    ) : (
+                    <>
                     <FieldValueInput
                       name={f.name}
                       id={id}
                       value={values[f.id] ?? ""}
                       onChange={(next) => setValues((v) => ({ ...v, [f.id]: next }))}
-                      placeholder={f.extracted ? `Read as "${f.extracted}"` : "Not stated in the package"}
+                      placeholder={f.extracted ? `Read as "${f.extracted}"` : "Not found in the package"}
                       className="h-7 w-full"
                       aria-invalid={errors[f.id] ? true : undefined}
                       aria-describedby={errors[f.id] ? `${id}_error` : undefined}
@@ -173,6 +200,13 @@ export function ConfirmFieldsForm({
                       <p className="mt-1 truncate text-meta text-muted-foreground">{clock.label} time{f.extracted && !prefill[f.id] ? ` · read as “${f.extracted}”` : ""}</p>
                     ) : (
                       fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>
+                    )}
+                    {mayBeNotStated(f.name) && !(values[f.id] ?? "").trim() && (
+                      <button type="button" className={`mt-1 text-meta ${LINK_ALONE}`} onClick={() => toggleUnstated(f.id, true)}>
+                        Not stated in the RFP
+                      </button>
+                    )}
+                    </>
                     )}
                     {errors[f.id] && (
                       <FormError id={`${id}_error`} className="mt-1 text-meta">
@@ -200,7 +234,7 @@ export function ConfirmFieldsForm({
         // Rule 9: nothing at rest says what's missing; an early press says it.
         after={filled.length > 0 && `, ${filled.length} ${filled.length === 1 ? "field" : "fields"}`}
       >
-        <SubmitButton missing={filled.length === 0 ? "Type a value first." : null} pending={pending}>
+        <SubmitButton missing={filled.length === 0 ? "Type a value first, or choose Not stated in the RFP." : null} pending={pending}>
           Confirm fields
         </SubmitButton>
       </ActBar>

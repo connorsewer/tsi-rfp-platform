@@ -6,6 +6,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { useKeys } from "@/components/shell/keymap";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { Button } from "@/components/ui/button";
 import { FieldValueInput, confirmedValue, fieldKind, pickClock, pickableOn } from "./field-value-input";
 import { useZone } from "@/components/shell/zone";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
@@ -30,6 +31,7 @@ export function ConfirmForm({
   actorId,
   actorName = "Nikki Parker",
   confirm,
+  notStated,
   keys = false,
 }: {
   rfpId: string;
@@ -44,6 +46,8 @@ export function ConfirmForm({
   actorId: string;
   actorName?: string;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
+  /** D-382. When given, the person may record that the RFP does not state the field instead of typing a value. */
+  notStated?: (rfp_id: string, extracted_field_id: string) => Promise<ExtractActionResult>;
   /** Own ⌘↵ while this is the open sheet. */
   keys?: boolean;
 }) {
@@ -69,6 +73,21 @@ export function ConfirmForm({
     setError(null);
     start(async () => {
       const r = await confirm(rfpId, formData);
+      if (!r.ok) {
+        setError(r.message);
+        return;
+      }
+      toast(r.message);
+      setValue("");
+      router.refresh();
+    });
+  };
+
+  const recordNotStated = () => {
+    if (!notStated || pending) return;
+    setError(null);
+    start(async () => {
+      const r = await notStated(rfpId, fieldId);
       if (!r.ok) {
         setError(r.message);
         return;
@@ -116,7 +135,7 @@ export function ConfirmForm({
               </button>
             </>
           ) : (
-            kind !== "text" && " · pick it above"
+            (kind === "datetime" || kind === "timezone") && " · pick it above"
           )}
         </p>
       ) : (
@@ -131,6 +150,11 @@ export function ConfirmForm({
         <SubmitButton missing={value.trim() ? null : "Enter the confirmed value first."} pending={pending} keys={keys ? "⌘↵" : null} primary={false}>
           Confirm value
         </SubmitButton>
+        {notStated && (
+          <Button type="button" variant="ghost" onClick={recordNotStated}>
+            Not stated in the RFP
+          </Button>
+        )}
         <RecordsAs actorName={actorName} className="text-meta" />
       </div>
     </form>

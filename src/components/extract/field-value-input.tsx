@@ -4,15 +4,18 @@ import { Input } from "@/components/ui/input";
 import { TIMEZONES, isTimezone } from "@/components/rfp/timezones";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { isoOrNull } from "@/lib/extract/iso";
+import { AWARD_FIELD, awardValue, awardWords } from "@/lib/rfp/award-date";
 import { dayInZone, timeInZone, validZone, zonedWallToUtc, zoneLabel } from "@/lib/time/zone";
 
 /** Extracted fields that hold a date and time. Stored as the package's wall time, beside the submission time zone. */
-const DATETIME_FIELDS = new Set(["release_datetime", "questions_deadline", "q_and_a_release_datetime", "pre_bid_datetime", "award_expected_datetime", "submission_deadline"]);
+const DATETIME_FIELDS = new Set(["release_datetime", "questions_deadline", "q_and_a_release_datetime", "pre_bid_datetime", "submission_deadline"]);
 
-export type FieldKind = "datetime" | "timezone" | "text";
+/** D-382: the award is a day or a month, typed as words ("December 2026"), never a time. */
+export type FieldKind = "datetime" | "award" | "timezone" | "text";
 
 export function fieldKind(name: string): FieldKind {
   if (DATETIME_FIELDS.has(name)) return "datetime";
+  if (name === AWARD_FIELD) return "award";
   if (name === "submission_timezone") return "timezone";
   return "text";
 }
@@ -29,6 +32,10 @@ export function pickable(name: string, suggested: string): string | null {
       const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/.exec(s);
       // A reading with a zone on it is a different instant from the wall time; leave it to the person.
       return m && !/(Z|[+-]\d{2}:?\d{2})$/.test(s) ? `${m[1]}T${m[2]}` : null;
+    }
+    case "award": {
+      const v = awardValue(s);
+      return v ? awardWords(v) : null;
     }
     case "timezone":
       return isTimezone(s) ? s : null;
@@ -65,6 +72,9 @@ export function confirmedValue(name: string, value: string, pickZone: string): s
   const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(v);
   return fieldKind(name) === "datetime" && m ? zonedWallToUtc(m[1], m[2], pickZone).toISOString() : v;
 }
+
+/** What an empty award box shows: the two forms it takes. */
+export const AWARD_PLACEHOLDER = "Dec 15, 2026 or December 2026";
 
 /** The control for one extracted field: a date-and-time picker, a time zone list, or text. */
 export function FieldValueInput({
@@ -109,7 +119,7 @@ export function FieldValueInput({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className={className}
-      placeholder={kind === "datetime" ? undefined : placeholder}
+      placeholder={kind === "datetime" ? undefined : kind === "award" ? AWARD_PLACEHOLDER : placeholder}
       autoComplete="off"
       {...aria}
     />

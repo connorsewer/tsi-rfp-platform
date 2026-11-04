@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-04", place: "Fields", text: "Award expected takes a day or a month only, such as December 2026. When the RFP does not give a field, such as the pre-bid meeting, choose Not stated in the RFP and Today stops asking for it.", topic: "fields", ...writers },
   { date: "2026-11-03", place: "Draft", text: "On Draft › Proposal, an empty field shows an example inside the box. The lines under the fields are shorter.", topic: "proposal", ...writers },
   { date: "2026-11-03", place: "Every page", text: "On a phone, tap the (i) next to a line to read more. Tap it again, or anywhere else, to close it.", topic: "help", ...anyone },
   { date: "2026-11-03", place: "Dialogs", text: "Dialogs and forms are shorter. Each dialog says what happens, in one or two sentences; form hints keep only formats and limits.", topic: "reread", ...writers },

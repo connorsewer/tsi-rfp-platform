@@ -9,8 +9,8 @@ import { cardQuotes, referenceOf, type SourceQuote } from "@/lib/actions/wording
 import type { Db } from "@/lib/domain/db";
 import { extracted_fields, source_references } from "@/lib/domain/schema";
 import { labelInSentence } from "@/lib/rfp/state-words";
-import { fieldLabel } from "@/lib/today/fields";
-import { confirmField } from "./confirm";
+import { fieldLabel, mayBeNotStated } from "@/lib/today/fields";
+import { confirmField, markNotStated } from "./confirm";
 
 /**
  * Fields, defined once. A person vouching for the value the reader found,
@@ -96,6 +96,41 @@ export const FIELD_ACTIONS = {
       if (!r.ok) return { ok: false, message: r.error ?? "Could not confirm that field." };
       keepWhatItShowed(db, principal, i.extracted_field_id);
       return { ok: true, message: r.applied_column ? `Confirmed. ${fieldLabel(r.field_name ?? "")} was written to the RFP.` : "Confirmed." };
+    },
+  }),
+  /**
+   * D-382. A person's word that the RFP does not give a field (an award date it never names). It settles the field under
+   * their name so Today stops asking; the plan's own dates can't be settled this way. A confirm act: the card shows what
+   * the reader found, and the person presses.
+   */
+  extracted_field_not_stated: defineAction({
+    name: "extracted_field_not_stated",
+    title: "Record that the RFP does not state a field",
+    describe: "Records a person's word that the RFP does not state a field, so it is no longer asked for; never for the deadlines or the time zone.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id: z.string().min(1),
+      extracted_field_id: z.string().min(1),
+    }),
+    person: [],
+    preview: (i, { db }) => {
+      const row = fieldOn(db, i);
+      if (!row) return refuse("invalid_input", "That extracted field is gone.");
+      if (!mayBeNotStated(row.field_name)) return refuse("invalid_input", "The plan is built on this date, so it needs a value. Ask the buyer if the RFP does not give one.");
+      return {
+        says: `Record that the RFP does not state the ${labelInSentence(row.field_name, fieldLabel)}, under your name`,
+        shows: { field: fieldLabel(row.field_name), status: row.status },
+        versions: { [`extracted_fields:${row.extracted_field_id}`]: digest(row.status, row.human_value, row.normalized_value ?? row.extracted_value) },
+      };
+    },
+    rfp: (i) => i.rfp_id,
+    run: (i, { db, principal }): Said => {
+      if (!fieldOn(db, i)) return { ok: false, message: "That extracted field is gone." };
+      const r = markNotStated(db, { extracted_field_id: i.extracted_field_id, confirmed_by: principal.actor_id });
+      if (!r.ok) return { ok: false, message: r.error ?? "Could not record that." };
+      return { ok: true, message: `Recorded. ${fieldLabel(r.field_name ?? "")} is not stated in the RFP.` };
     },
   }),
 };
