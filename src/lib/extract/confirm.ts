@@ -7,7 +7,7 @@ import { isoOrNull } from "./metadata";
 import { submissionMethodsIn } from "./submission-method";
 import { recordEvent } from "@/lib/domain/events";
 import { AWARD_FIELD, AWARD_FORMAT, awardValue } from "@/lib/rfp/award-date";
-import { mayBeNotStated } from "@/lib/today/fields";
+import { fieldLabel, mayBeNotStated, NOT_STATED_CONFIRMED, NOT_STATED_REFUSAL } from "@/lib/today/fields";
 
 /**
  * WO-extract item 3. The human gate on an extracted field. This is the only
@@ -125,7 +125,9 @@ export function markNotStated(db: Db, input: NotStatedInput): ConfirmFieldResult
   if (!confirmed_by) return { ok: false, error: "Recording this needs an actor." };
   const row = db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, input.extracted_field_id)).get();
   if (!row) return { ok: false, error: "That extracted field is gone." };
-  if (!mayBeNotStated(row.field_name)) return { ok: false, error: "The plan is built on this date, so it needs a value. Ask the buyer if the RFP does not give one." };
+  if (!mayBeNotStated(row.field_name)) return { ok: false, error: NOT_STATED_REFUSAL };
+  // A confirmed value is on the RFP already; saying the RFP does not state it would leave two answers.
+  if (row.status === "human_confirmed") return { ok: false, error: NOT_STATED_CONFIRMED };
   const now = new Date().toISOString();
   db.update(extracted_fields)
     .set({ status: "not_applicable", human_value: null, confirmed_by, confirmed_at: now })
@@ -141,7 +143,7 @@ export function markNotStated(db: Db, input: NotStatedInput): ConfirmFieldResult
     related_object_id: row.extracted_field_id,
     previous_state: row.status,
     new_state: "not_applicable",
-    reason: `Not stated in the RFP: ${row.field_name}`,
+    reason: `Not stated in the RFP: ${fieldLabel(row.field_name)}`,
     metadata: { field_name: row.field_name, not_stated: true },
   });
   return { ok: true, field_name: row.field_name, applied_column: null };
@@ -156,6 +158,12 @@ function rereadInZone(db: Db, rfp: typeof rfp_opportunities.$inferSelect, before
   if (before === after) return {};
   const fields = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp.rfp_id)).all();
   const patch: Record<string, string> = {};
+  // D-382: an award stored as an instant before keeps the day it read as, now written as that day.
+  const award = rfp.award_expected_datetime;
+  if (award && /T\d{2}:\d{2}/.test(award)) {
+    const day = awardValue(award, before);
+    if (day) patch.award_expected_datetime = day;
+  }
   for (const column of DATETIME_COLUMNS) {
     const current = rfp[column as keyof typeof rfp] as string | null;
     const field = fields.find((f) => f.field_name === column);

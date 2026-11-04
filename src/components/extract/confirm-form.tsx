@@ -119,7 +119,7 @@ export function ConfirmForm({
       {kind === "datetime" && <p className="text-meta text-muted-foreground">{clock.label} time{clock.own ? ", the RFP's clock" : ", your clock: no time zone is confirmed for this RFP yet"}</p>}
       {suggested ? (
         <p className="text-meta text-muted-foreground">
-          Suggested: <span className={kind === "datetime" ? "text-foreground" : "font-mono text-foreground"}>{suggestedText}</span>
+          Suggested: <span className={kind === "datetime" || kind === "award" ? "text-foreground" : "font-mono text-foreground"}>{suggestedText}</span>
           {usable ? (
             <>
               {" · "}

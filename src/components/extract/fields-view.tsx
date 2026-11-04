@@ -50,6 +50,8 @@ function StatusChip({ f }: { f: FieldView }) {
  * with none means the time on the RFP's clock (TSI's when it names none, D-052), shown on the picker's (D-259).
  */
 const shown = (f: FieldView, rfpZone: string | null, zone: string) => {
+  // D-382: a field a person said the RFP does not state has no value, whatever the read found.
+  if (f.status === "not_applicable") return null;
   // D-382: the award reads as a day or a month. The buyer's own words win over the read's form when they name one,
   // so "December 2026" never turns into a day the RFP did not give.
   if (f.name === AWARD_FIELD) {
@@ -357,7 +359,7 @@ export function FieldsView({
                   </Button>
                 </div>
               ) : (
-                <ConfirmForm key={open.id} rfpId={rfpId} fieldId={open.id} name={open.name} fieldName={fieldLabel(open.name)} suggested={(fieldKind(open.name) === "datetime" ? open.normalized ?? open.extracted : shown(open, rfpZone, zone)) ?? ""} rfpZone={rfpZone} actorId={actorId} confirm={confirm} notStated={notStated && open.status !== "not_applicable" && mayBeNotStated(open.name) ? notStated : undefined} keys />
+                <ConfirmForm key={open.id} rfpId={rfpId} fieldId={open.id} name={open.name} fieldName={fieldLabel(open.name)} suggested={(fieldKind(open.name) === "datetime" ? open.normalized ?? open.extracted : shown({ ...open, status: "found" }, rfpZone, zone)) ?? ""} rfpZone={rfpZone} actorId={actorId} confirm={confirm} notStated={notStated && open.status !== "not_applicable" && open.status !== "human_confirmed" && mayBeNotStated(open.name) ? notStated : undefined} keys />
               )}
             </div>
           </div>

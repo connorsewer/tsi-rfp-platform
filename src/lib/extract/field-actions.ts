@@ -9,7 +9,7 @@ import { cardQuotes, referenceOf, type SourceQuote } from "@/lib/actions/wording
 import type { Db } from "@/lib/domain/db";
 import { extracted_fields, source_references } from "@/lib/domain/schema";
 import { labelInSentence } from "@/lib/rfp/state-words";
-import { fieldLabel, mayBeNotStated } from "@/lib/today/fields";
+import { fieldLabel, mayBeNotStated, NOT_STATED_CONFIRMED, NOT_STATED_REFUSAL } from "@/lib/today/fields";
 import { confirmField, markNotStated } from "./confirm";
 
 /**
@@ -118,7 +118,8 @@ export const FIELD_ACTIONS = {
     preview: (i, { db }) => {
       const row = fieldOn(db, i);
       if (!row) return refuse("invalid_input", "That extracted field is gone.");
-      if (!mayBeNotStated(row.field_name)) return refuse("invalid_input", "The plan is built on this date, so it needs a value. Ask the buyer if the RFP does not give one.");
+      if (!mayBeNotStated(row.field_name)) return refuse("invalid_input", NOT_STATED_REFUSAL);
+      if (row.status === "human_confirmed") return refuse("invalid_input", NOT_STATED_CONFIRMED);
       return {
         says: `Record that the RFP does not state the ${labelInSentence(row.field_name, fieldLabel)}, under your name`,
         shows: { field: fieldLabel(row.field_name), status: row.status },

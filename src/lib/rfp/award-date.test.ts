@@ -65,6 +65,23 @@ describe("confirming the award date and fields the RFP does not state (D-382)", 
     expect(event).toMatchObject({ event_type: "extraction.field_confirmed", new_state: "not_applicable", actor_id: "nikki.parker" });
   });
 
+  it("refuses a field a person already confirmed, so the RFP never holds two answers", () => {
+    const { db, field } = seed();
+    const f = field("award_expected_datetime", "found", "December 2026");
+    confirmField(db, { extracted_field_id: f.extracted_field_id, human_value: "December 2026", confirmed_by: "nikki.parker" });
+    expect(markNotStated(db, { extracted_field_id: f.extracted_field_id, confirmed_by: "nikki.parker" })).toMatchObject({ ok: false, error: expect.stringMatching(/Change the value/) });
+  });
+
+  it("keeps an award stored as an instant on its day when the RFP's time zone is confirmed", () => {
+    const { db, rfp, field, rfpNow } = seed();
+    db.update(S.rfp_opportunities).set({ submission_timezone: null, award_expected_datetime: "2026-12-15T05:00:00.000Z" }).run();
+    const zone = field("submission_timezone", "found", "America/Los_Angeles");
+    expect(confirmField(db, { extracted_field_id: zone.extracted_field_id, human_value: "America/Los_Angeles", confirmed_by: "nikki.parker" }).ok).toBe(true);
+    // Midnight Eastern on the 15th: still the 15th, not the 14th it would read as in Pacific.
+    expect(rfpNow().award_expected_datetime).toBe("2026-12-15");
+    expect(rfp.rfp_id).toBeTruthy();
+  });
+
   it("never settles a date the plan is built on this way", () => {
     const { db, field } = seed();
     const due = field("submission_deadline");

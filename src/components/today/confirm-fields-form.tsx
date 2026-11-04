@@ -11,7 +11,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Tag } from "@/components/tsi/state-pill";
-import { FieldValueInput, confirmedValue, fieldKind, pickClock, pickableOn } from "@/components/extract/field-value-input";
+import { FieldValueInput, confirmedValue, fieldKind, pickClock, pickableOn, suggestedFor } from "@/components/extract/field-value-input";
 import { useZone } from "@/components/shell/zone";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { OpenField } from "@/lib/today/detail";
@@ -58,7 +58,8 @@ export function ConfirmFieldsForm({
   const clock = pickClock(rfpZone, useZone());
   const [prefill] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.flatMap((f) => {
-      const v = f.status === "found" && f.suggested ? pickableOn(f.name, f.suggested, rfpZone, clock.zone) : null;
+      const from = suggestedFor(f.name, f.extracted, f.suggested);
+      const v = f.status === "found" && from ? pickableOn(f.name, from, rfpZone, clock.zone) : null;
       return v ? [[f.id, v]] : [];
     })),
   );
@@ -109,7 +110,7 @@ export function ConfirmFieldsForm({
           const first = Object.values(failed)[0];
           return { ok: !first, message: first ? `${done} of ${filled.length} confirmed. ${first}` : "" };
         },
-        { what: `${filled.length} ${filled.length === 1 ? "field" : "fields"} confirmed`, data },
+        { what: `${filled.length} ${filled.length === 1 ? "field" : "fields"} recorded`, data },
       );
       return;
     }
@@ -199,7 +200,7 @@ export function ConfirmFieldsForm({
                     {fieldKind(f.name) === "datetime" ? (
                       <p className="mt-1 truncate text-meta text-muted-foreground">{clock.label} time{f.extracted && !prefill[f.id] ? ` · read as “${f.extracted}”` : ""}</p>
                     ) : (
-                      fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>
+                      fieldKind(f.name) !== "text" && f.extracted && !prefill[f.id] && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>
                     )}
                     {mayBeNotStated(f.name) && !(values[f.id] ?? "").trim() && (
                       <button type="button" className={`mt-1 text-meta ${LINK_ALONE}`} onClick={() => toggleUnstated(f.id, true)}>

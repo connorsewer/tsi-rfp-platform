@@ -1946,7 +1946,8 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     const rfp = ev.rfp_id ? rfps.get(ev.rfp_id) : undefined;
     let title = DONE_TITLES[ev.event_type] ?? label(ev.event_type.replace(".", " "));
     if (ev.event_type === "extraction.field_confirmed") {
-      title = `Confirmed ${lowerFirst(fieldLabel(String(ev.metadata.field_name ?? "a field")))}`;
+      const what = lowerFirst(fieldLabel(String(ev.metadata.field_name ?? "a field")));
+      title = ev.metadata.not_stated === true ? `Recorded ${what} as not stated in the RFP` : `Confirmed ${what}`;
     }
     const batch = batchSize.get(ev.correlation_id) ?? 0;
     if (ev.event_type === "requirement.owner_assigned" && batch > 1) title = `Assigned writers to ${batch} questions`;
