@@ -2,6 +2,7 @@ import { exhibitsOf } from "@/lib/exhibits/read";
 import { chainStatus } from "@/lib/chain/status";
 import { packageRead } from "@/lib/chain/status-words";
 import { openMatchSuggestions } from "@/lib/crm/match";
+import { awardWords } from "@/lib/rfp/award-date";
 import { rfpBrief } from "@/lib/rfp/brief";
 import { rfpFrame } from "@/lib/rfp/frame";
 import { rfpLanding } from "@/lib/rfp/landing";
@@ -61,7 +62,8 @@ export const rfpView = defineView({
         // D-259: the buyer's other dates, only when the RFP has them. One the read found and nobody confirmed is on Fields, not here.
         ...(rfp.pre_bid_datetime ? { pre_bid_meeting: rfp.pre_bid_datetime } : {}),
         ...(rfp.q_and_a_release_datetime ? { answers_posted: rfp.q_and_a_release_datetime } : {}),
-        ...(rfp.award_expected_datetime ? { award_expected: rfp.award_expected_datetime } : {}),
+        // D-382: a day or a month only ("December 2026"), as the buyer gave it.
+        ...(rfp.award_expected_datetime ? { award_expected: awardWords(rfp.award_expected_datetime, rfp.submission_timezone) } : {}),
       },
       deal_owner: name(rfp.opportunity_owner_id),
       lead: name(rfp.rfp_lead_id),

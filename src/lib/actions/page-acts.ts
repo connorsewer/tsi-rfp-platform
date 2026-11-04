@@ -32,7 +32,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/rfps/[rfp_id]/drafting/proposal": ["proposal_save_choices", "proposal_summary_redraft"],
   "/rfps/[rfp_id]/drafting/registry": ["fact_adopt_proposal", "fact_dismiss_proposal", "fact_request_decide", "fact_value_remove"],
   "/rfps/[rfp_id]/export/changes/[import_id]": ["change_accept_approve", "fact_place_change", "library_place_change"],
-  "/rfps/[rfp_id]/extraction": ["extracted_field_confirm", "proposal_save_choices"],
+  "/rfps/[rfp_id]/extraction": ["extracted_field_confirm", "extracted_field_not_stated", "proposal_save_choices"],
   "/rfps/[rfp_id]/package": ["addendum_check", "package_attest", "package_file_correct", "package_inventory", "package_missing_handle", "package_missing_reopen", "rfp_read_again", "rfp_read_file"],
   "/rfps/[rfp_id]/plan": ["exhibit_place_set", "owner_assign_scope", "plan_add_task", "plan_assign_task", "plan_confirm", "plan_draw", "plan_edit_form", "plan_edit_milestone", "plan_edit_task", "plan_move_form", "plan_remove_task", "plan_save_kickoff_answers", "plan_set_kickoff_questions", "plan_set_milestone_status", "plan_set_task_status", "plan_set_tier", "plan_sort_forms", "plan_unmerge_form"],
   "/rfps/[rfp_id]/qa": ["addendum_answer_drop", "addendum_answer_record", "buyer_answer_record", "buyer_question_add", "buyer_question_drop", "buyer_question_edit", "buyer_questions_mark_sent", "buyer_questions_suggest", "buyer_suggestion_drop", "buyer_suggestion_keep"],
@@ -46,7 +46,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/settings/crm": ["crm_record_release", "crm_sync"],
   "/settings/people": ["area_create", "area_remove", "area_rename", "area_set_cover", "expert_page_new", "expert_page_stop", "person_set_away"],
   "/settings/system": ["portal_watch_run"],
-  "/today": ["answer_approve", "answer_run_checks", "answer_send_back", "bid_decision_record", "crm_match_decide", "directory_name_person", "expert_page_new", "expert_reminder_copy", "extracted_field_confirm", "final_qa_sign_off", "final_qa_start", "gate_record", "intake_add_to_rfp", "intake_convert", "intake_review", "intake_route_link_again", "library_entry_decide_trust", "package_attest", "package_set_method", "people_move_leaver_work", "plan_confirm", "recheck_packet_make", "rfp_assign_owner", "rfp_settle_past_deadline", "sme_answer_record", "sme_question_send", "stage_checks_confirm"],
+  "/today": ["answer_approve", "answer_run_checks", "answer_send_back", "bid_decision_record", "crm_match_decide", "directory_name_person", "expert_page_new", "expert_reminder_copy", "extracted_field_confirm", "extracted_field_not_stated", "final_qa_sign_off", "final_qa_start", "gate_record", "intake_add_to_rfp", "intake_convert", "intake_review", "intake_route_link_again", "library_entry_decide_trust", "package_attest", "package_set_method", "people_move_leaver_work", "plan_confirm", "recheck_packet_make", "rfp_assign_owner", "rfp_settle_past_deadline", "sme_answer_record", "sme_question_send", "stage_checks_confirm"],
 };
 
 /** Acts Ask takes that no page's button does, with the pages whose records they change. */

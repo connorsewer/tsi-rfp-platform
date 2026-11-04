@@ -288,13 +288,13 @@ describe("every confirm act's card (guards)", () => {
   const confirms = definitions().filter((d) => d.class === "confirm");
 
   it("finds the confirm acts", () => {
-    expect(confirms.length).toBe(59);
+    expect(confirms.length).toBe(60);
   });
 
   it("names the person's fields on every confirm act, and the bulk trust decision gets no card", () => {
     const missing = confirms.filter((d) => !d.person && !NO_CONFIRM_CARD.includes(d.name)).map((d) => d.name);
     expect(missing).toEqual([]);
-    expect(confirms.filter((d) => confirmable(d)).length).toBe(56);
+    expect(confirms.filter((d) => confirmable(d)).length).toBe(57);
   });
 
   it("words the record only on the acts whose words are the record, never in a field like a reason (2c)", () => {
