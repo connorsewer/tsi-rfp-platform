@@ -27,7 +27,7 @@ import { requirementKindHue } from "@/lib/design/identity";
 import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
-import { GATEABLE_KINDS } from "@/lib/extract/gateable";
+import { GATEABLE_KINDS, listedGate } from "@/lib/extract/gateable";
 import type { ArtifactView, GateExpert, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar";
 import { MatrixSwitchLine } from "@/components/matrix/matrix-switch-line";
@@ -176,7 +176,7 @@ const canGate = (r: RequirementView) => !r.gate || r.gate.disposition === "not_a
 const gateRow = (r: RequirementView) => ({ id: r.id, name: r.label, category: r.gate?.category ?? r.category, kind: r.kind, again: !!r.gate });
 
 /** A row the Gates filter lists and counts: a person who settled it as not a gate took it off that list. */
-const isGate = (r: RequirementView) => !!r.gate && r.gate.disposition !== "not_a_gate";
+const isGate = (r: RequirementView) => listedGate(r.gate?.disposition);
 
 /**
  * D-235, D-271: the experts on an open gate, quietly in its row: "asked Neil Carter", "1 of 3 say we meet it",
@@ -511,13 +511,14 @@ export function RequirementsView({
   const activeRow = data.rows.find((r) => r.id === active) ?? null;
   // The RFP's page beside the list, on a wide page, wherever the list has rows from read files.
   const paged = p.filter !== "artifacts" && data.reads.length > 0;
-  const gateCount = data.rows.filter(isGate).length;
+  // D-375: the counts come from the server, the same numbers Ask reads.
+  const gateCount = f.gates;
   const originCounts = useMemo(() => {
     const n: Record<GateOrigin, number> = { signet: 0, person: 0, taken_off: 0, none: 0 };
     for (const r of data.rows) n[gateOrigin(r)]++;
     return n;
   }, [data.rows]);
-  const counts = { all: data.rows.length, gates: gateCount, artifacts: data.artifacts.length };
+  const counts = { all: f.requirements, gates: gateCount, artifacts: data.artifacts.length };
   const usual = useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]);
   // The suggestion most open gates carry: the count line says it once and the Gate column marks only the others.
   const usualGate = useMemo(() => {

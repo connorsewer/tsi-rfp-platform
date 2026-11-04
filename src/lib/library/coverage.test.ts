@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
+import { eq } from "drizzle-orm";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { REMOVED_STATUS } from "@/lib/extract/outline";
+import { requirementsView } from "@/lib/extract/requirements-view";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { contentHash } from "@/lib/retrieve/import";
@@ -72,6 +75,29 @@ describe("library coverage", () => {
     expect(coverageSummary(db, rfp_id)).toContain("Library coverage");
     const gaps = libraryGaps(db).flatMap((g) => g.questions);
     expect(gaps.map((g) => [g.label, g.why])).toEqual([["Q4", "not_in_library"]]);
+  });
+
+  it("counts only the questions on the list now, and says which ones the read never saw (D-375)", async () => {
+    const { db, rfp_id, q } = seed();
+    await readCoverage(db, judge(() => 1), rfp_id, "c");
+    // Read again deletes the rows it replaces and adds new ones; a person removes another.
+    db.delete(requirements).where(eq(requirements.requirement_id, q.enc)).run();
+    db.update(requirements).set({ status: REMOVED_STATUS }).where(eq(requirements.requirement_id, q.pay)).run();
+    for (const text of ["Describe your security program.", "List your certifications."])
+      db.insert(requirements).values({ rfp_id, ordinal: 9, requirement_text: text, normalized_requirement: text, category: "general", kind: "question" }).run();
+    const latest = latestCoverage(db, rfp_id)!;
+    expect(latest.rows.map((r) => r.requirement_id).sort()).toEqual([q.hours, q.drone].sort());
+    expect(latest.unchecked).toBe(2);
+    expect(coverageSentence(latest)).toBe("0 of 4 questions have an approved answer in the library; 2 nothing; 2 not checked yet.");
+    expect(requirementsView(db, rfp_id).coverage).toMatchObject({ counts: { approved: 0, unreviewed_only: 0, partial: 0, none: 2 }, unchecked: 2 });
+  });
+
+  it("does not read the library against a question a person removed", async () => {
+    const { db, rfp_id, q } = seed();
+    db.update(requirements).set({ status: REMOVED_STATUS }).where(eq(requirements.requirement_id, q.drone)).run();
+    const read = await readCoverage(db, judge(() => 1), rfp_id, "c");
+    expect(read.rows.map((r) => r.requirement_id)).not.toContain(q.drone);
+    expect(read.rows).toHaveLength(3);
   });
 
   it("stops when the fact checker can't read, and records nothing", async () => {

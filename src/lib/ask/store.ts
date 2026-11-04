@@ -116,7 +116,7 @@ export function startTurn(
     if (!replaced || replaced.conversation_id !== conversation.conversation_id || replaced.status === "running")
       return refusal("edit_unfinished");
   }
-  maybePrune(db);
+  maybePrune(db, now);
 
   const turn_id = `ask.${principal.actor_id}.${randomUUID()}`;
   const busy: Busy = { ok: false, code: "busy", message: note("busy_answering") };
@@ -586,9 +586,9 @@ export function prune(db: Db, now: Date = new Date()): { turns: number; conversa
 const PRUNE_EVERY_MS = 60 * 60_000;
 const prunedAt = new WeakMap<Db, number>();
 
-/** Prunes at most once an hour per process, when a turn starts, so nothing runs on a timer. */
-function maybePrune(db: Db) {
-  const at = Date.now();
+/** Prunes at most once an hour per process, when a turn starts, so nothing runs on a timer. Reads the turn's clock. */
+function maybePrune(db: Db, now: Date) {
+  const at = now.getTime();
   if (at - (prunedAt.get(db) ?? 0) < PRUNE_EVERY_MS) return;
   prunedAt.set(db, at);
   prune(db, new Date(at));
