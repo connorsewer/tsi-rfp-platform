@@ -42,8 +42,10 @@ export function scanReadWaiting(db: Db, rfp_id: string, file?: string): string |
   return `The scanned pages of ${[...new Set(open.map((id) => fileName(db, id)))].join(", ")} are still being read. Read the requirements once that finishes.`;
 }
 
-/** How long a scanned-page job's own read of the requirements counts as running: past this, a restart cut it short and it holds nothing. */
+/** How long a scanned-page job's own read of the requirements counts as running at most. */
 const READING_FOR_MS = 60 * 60 * 1000;
+/** When this process started: a note from before it was left by a read a restart or deploy cut short, so it holds nothing. */
+const SINCE = new Date().toISOString();
 
 /**
  * The sentence that says the requirements of a file's scanned pages are being read now, or null. That read runs
@@ -52,7 +54,7 @@ const READING_FOR_MS = 60 * 60 * 1000;
  * rows at once replace the same rows twice (State of Minnesota, 4 Nov: "FOREIGN KEY constraint failed").
  */
 export function scanRequirementsReading(db: Db, rfp_id: string): string | null {
-  const since = Date.now() - READING_FOR_MS;
+  const since = Math.max(Date.now() - READING_FOR_MS, Date.parse(SINCE));
   const files = db
     .select({ payload: jobs.payload, result: jobs.result })
     .from(jobs)
@@ -60,12 +62,15 @@ export function scanRequirementsReading(db: Db, rfp_id: string): string | null {
     .all()
     .filter((j) => {
       const at = (j.result as { reading_requirements?: unknown } | null)?.reading_requirements;
-      return typeof at === "string" && Date.parse(at) > since;
+      return typeof at === "string" && Date.parse(at) >= since;
     })
     .map((j) => (j.payload as { package_item_id?: string }).package_item_id)
     .filter((id): id is string => !!id);
   if (!files.length) return null;
-  return `The requirements of the scanned pages of ${[...new Set(files.map((id) => fileName(db, id)))].join(", ")} are being read now. Read again once that finishes.`;
+  const names = [...new Set(files.map((id) => fileName(db, id)))];
+  // Two names at most, so the message stays short on a phone.
+  const named = names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${count(names.length - 2, "more file")}` : names.join(" and ");
+  return `The requirements of the scanned pages of ${named} are being read now. Read again once that finishes.`;
 }
 
 const fileName = (db: Db, id: string): string => {
@@ -163,13 +168,14 @@ export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, 
       if (started) settle();
       return { line: started ? " The RFP's requirements are being read." : "", deferred: false };
     }
+    const { readFilePlan, readOneFile } = await import("@/lib/extract/read-file");
+    // From the check to the note nothing awaits, so a person's Read again cannot start in between.
     if (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory")) || isJobLive(latestStepJob(db, rfp_id, "reread"))) {
       // Another read is under way, so these files aren't read now: the line names them, and the flag goes so nothing reads them later unasked.
       settle();
       const names = [package_item_id, ...waitingFiles].map((id) => fileName(db, id));
       return { line: ` Read this file again to read the requirements of the scanned pages of ${names.join(", ")}.`, deferred: false };
     }
-    const { readFilePlan, readOneFile } = await import("@/lib/extract/read-file");
     note(new Date().toISOString());
     const lines: string[] = [];
     // This file, and any that waited for it.

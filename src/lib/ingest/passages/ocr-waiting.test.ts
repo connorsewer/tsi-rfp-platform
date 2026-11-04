@@ -48,10 +48,22 @@ describe("a person's Read again while a scanned-page job reads the requirements"
     expect(db.select().from(jobs).where(eq(jobs.kind, "reread")).all()).toHaveLength(0);
   });
 
-  it("does not wait on a note a restart left behind", () => {
+  it("does not wait on a note a restart or deploy left behind, or one past an hour", () => {
     const { db, rfp_id, job } = setup();
+    // Written before this process started (the module loaded when this file did): a deploy cut that read short.
+    job(new Date(Date.now() - 10 * 60 * 1000).toISOString());
     job(new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString());
     expect(scanRequirementsReading(db, rfp_id)).toBeNull();
+  });
+
+  it("names two files at most, then how many more", () => {
+    const { db, rfp_id } = setup();
+    const at = new Date().toISOString();
+    for (const name of ["A.pdf", "B.pdf", "C.pdf", "D.pdf"]) {
+      const f = db.insert(package_items).values({ rfp_id, source_type: "manual_upload", original_filename: name, normalized_display_name: name, captured_by: "t.one", storage_reference: `unused/${name}` }).returning().get().package_item_id;
+      db.insert(jobs).values({ kind: OCR_KIND, rfp_id, correlation_id: "c", payload: { package_item_id: f }, status: "succeeded", result: { reading_requirements: at }, finished_at: at }).run();
+    }
+    expect(scanRequirementsReading(db, rfp_id)).toBe("The requirements of the scanned pages of A.pdf, B.pdf and 2 more files are being read now. Read again once that finishes.");
   });
 
   it("takes its note off when its read ends, however it ends", async () => {
