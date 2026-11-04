@@ -332,6 +332,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-366 | 2026-11-03 | Dialogs say what happens; form hints keep formats and limits | here | Follows D-365 |
 | D-371 | 2026-11-03 | An info icon opens on a tap: one shared InfoTip | here | Follows D-366 |
 | D-372 | 2026-11-03 | Proposal field examples are placeholders | here | Follows D-364 |
+| D-374 | 2026-11-04 | Read again waits while a scanned-page job reads the requirements itself | here | Follows D-351 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2405,3 +2406,9 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Now.** The `Text` field in `components/write/proposal-form.tsx` takes a `placeholder`. The examples sit inside the empty box: Cover title "Revenue recovery for Acme Health", Date "January 5, 2027", Dear "Ms. Rivera", What the client is buying "take over medical billing and credentialing", Closing line "We would welcome a conversation about the transition plan." The lines that only gave those examples are gone (Cover title, Date). So an example never reads as filled, a field Still to fill takes the error border (the look `aria-invalid` gives, through `data-missing`, without calling the entry wrong), and the example is `text-tertiary`, one step lighter than hints and typed words (6:1 on white, 7.6:1 dark).
 - **Kept.** Lines that say what a field does or what happens when it is blank: Dear "With no named person, “Evaluation Committee”.", What the client is buying "Finishes “The pages that follow lay out how … will …”.", Closing line "The last page's one line, written for this RFP, pointing to the next step.", RFP number and To.
 - **Ask.** No change: the placeholders are not saved and the Word file reads only saved fields.
+
+## D-374 · 2026-11-04 · Read again waits while a scanned-page job reads the requirements itself
+- **Why.** State of Minnesota, 4 Nov (Connor): "The read of the RFP stopped: FOREIGN KEY constraint failed". At 02:57:18Z the scanned-page job that reads list numbers drawn as pictures (D-351) finished and read the file's requirements again inside its own run (`readAfterScan`). That read is not a live job, so Connor's Read the RFP again, four seconds later, started too. Both replaced the same rows; the scanned-page read finished at 03:04:05Z and Connor's failed at 03:04:52Z. The list was left as the scanned-page read wrote it.
+- **Now.** While `readAfterScan` reads, its job's result carries `reading_requirements` (the time it started), taken off when the read ends however it ends. `startStep` refuses a Read again, a Read this file again and a first read while one is there: "The requirements of the scanned pages of <file> are being read now. Read again once that finishes." A note older than an hour (a restart cut the read short) does not hold anything. The other way round was already held: `readAfterScan` does not read while a read job is queued or running.
+- **Ask.** No change: Ask's read acts start through `startStep` and get the same sentence.
+- No migration, schema, enum or contract change. `src/lib/ingest/passages/ocr-job.ts`, `src/lib/chain/steps.ts`, `src/lib/ingest/passages/ocr-waiting.test.ts`.

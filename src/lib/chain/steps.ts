@@ -11,6 +11,7 @@ import { readFilePlan, readOneFile } from "@/lib/extract/read-file";
 import { extractMetadata } from "@/lib/extract/metadata";
 import { sortRequiredForms, unsortedForms } from "@/lib/extract/required-forms";
 import { runInventory } from "@/lib/ingest/inventory";
+import { scanRequirementsReading } from "@/lib/ingest/passages/ocr-job";
 import { generateDecisionPackage } from "@/lib/decide/package";
 import { latestPackage } from "@/lib/decide/context";
 import { latestTierRecommendation, recommendTier } from "@/lib/decide/tier";
@@ -155,6 +156,11 @@ export function startStep(
   // A re-read replaces requirements, so it waits for a first read still writing them.
   if (kind === "reread" && (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory"))))
     return { ok: false, message: "The files are still being read. Read again once that finishes." };
+  // A scanned-page job reads its file's requirements itself once the pages are in: one read of the rows at a time.
+  if (kind === "reread" || kind === "extraction") {
+    const reading = scanRequirementsReading(db, rfp_id);
+    if (reading) return { ok: false, message: reading };
+  }
   if (isJobLive(latestStepJob(db, rfp_id, kind))) return { ok: false, message: `${STEP_NAME[kind]} is already running.` };
 
   const correlation_id = `${kind}-${rfp_id}-${Date.now()}`;
