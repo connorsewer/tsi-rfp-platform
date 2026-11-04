@@ -13,6 +13,7 @@ import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { disagreeingAnswers, factLinkCounts, maybeRefreshFactLinks } from "@/lib/library/fact-links";
 import { peopleWhoLeft } from "@/lib/people/directory";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { monthDay, monthDayYear } from "@/lib/format/date";
 import { FixWording, type FixGroup } from "@/components/write/fix-wording";
 import { inlineDiff, previewFactWording } from "@/lib/library/fact-wording";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
@@ -43,6 +44,7 @@ export default async function LibraryFactsPage() {
         fact_id: g.fact_id,
         title: g.label,
         keeper: g.owner,
+        confirmed: `Confirmed by ${g.confirmed_by}${g.checked_at ? `, ${sameYear(g.checked_at) ? monthDay(g.checked_at) : monthDayYear(g.checked_at)}` : ""}`,
         items: g.items.map((i) => ({
           id: i.id,
           title: i.title,
@@ -73,3 +75,5 @@ function usedWords(n: number | null): string | null {
   if (!n) return null;
   return n === 1 ? "used once" : n === 2 ? "used twice" : `used ${n.toLocaleString("en-US")} times`;
 }
+
+const sameYear = (iso: string) => new Date(iso).getUTCFullYear() === new Date().getUTCFullYear();

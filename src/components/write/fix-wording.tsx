@@ -30,6 +30,8 @@ export interface FixGroup {
   fact_id: string;
   title: string;
   keeper: string | null;
+  /** "Confirmed by Nikki Parker, Nov 3": the word the rules rest on. */
+  confirmed: string;
   items: FixItem[];
   left: Array<{ id: string; title: string; sentence: string }>;
 }
@@ -106,7 +108,7 @@ function Body({ groups, focus, actorName, onClose }: { groups: FixGroup[]; focus
       setConfirming(false);
       if (!r.ok) return setError(r.message);
       const batch = "batch_id" in r ? (r.batch_id as string) : null;
-      toast(r.message, batch ? { duration: 15_000, action: { label: "Undo", onClick: () => void undo(batch) } } : undefined);
+      toast(r.message, batch ? { duration: 15_000, description: "Undo puts back the words of every answer nobody has edited since.", action: { label: "Undo", onClick: () => void undo(batch) } } : undefined);
       router.refresh();
       onClose();
     });
@@ -125,26 +127,27 @@ function Body({ groups, focus, actorName, onClose }: { groups: FixGroup[]; focus
     <div className="flex h-full flex-col">
       <SheetHeader className="flex-row items-center gap-3 pr-12">
         <SheetTitle>Fix wording</SheetTitle>
-        <button type="button" className={cn(LINK_ALONE, "ml-auto text-table")} onClick={() => set(all, picked.size < all.length)}>
-          {picked.size < all.length ? `Select all ${all.length.toLocaleString("en-US")}` : "Clear all"}
+        <button type="button" className={cn(LINK_ALONE, "ml-auto inline-flex min-h-11 items-center px-1 text-table")} onClick={() => set(all, picked.size === 0)}>
+          {picked.size === 0 ? "Select all" : "Clear all"}
         </button>
       </SheetHeader>
 
       <div className="min-h-0 flex-1 overflow-y-auto border-t border-border">
         {ordered.map((g) => {
           const ids = g.items.map((i) => i.id);
-          const allOn = ids.length > 0 && ids.every((id) => picked.has(id));
+          const anyOn = ids.some((id) => picked.has(id));
           return (
             <section key={g.fact_id} className="border-b border-border">
               <header className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-4 pt-4 pb-2">
                 <h3 className="text-table font-semibold">{g.title}</h3>
                 <span className="text-meta text-muted-foreground">
-                  {g.keeper ? `Kept true by ${g.keeper}` : "Nobody keeps this fact true yet"}
+                  {g.confirmed}
+                  {g.keeper && ` · Kept true by ${g.keeper}`}
                   {ids.length > 0 && (
                     <>
                       {" · "}
-                      <button type="button" className={LINK_ALONE} onClick={() => set(ids, !allOn)}>
-                        {allOn ? "Clear this group" : "Select all in this group"}
+                      <button type="button" className={cn(LINK_ALONE, "inline-flex min-h-11 items-center")} onClick={() => set(ids, !anyOn)}>
+                        {anyOn ? "Clear this group" : "Select this group"}
                       </button>
                     </>
                   )}
@@ -189,7 +192,7 @@ function Body({ groups, focus, actorName, onClose }: { groups: FixGroup[]; focus
               {g.left.length > 0 && (
                 <details className="px-4 py-2.5">
                   <summary className="cursor-pointer text-meta text-muted-foreground">
-                    {g.left.length === 1 ? "1 sentence no rule can change stays for an expert." : `${g.left.length.toLocaleString("en-US")} sentences no rule can change stay for an expert.`}
+                    {g.left.length === 1 ? "1 sentence needs an expert. It is not changed." : `${g.left.length.toLocaleString("en-US")} sentences need an expert. They are not changed.`}
                   </summary>
                   <ul className="mt-2 flex flex-col gap-2">
                     {g.left.map((l, n) => (
@@ -218,10 +221,11 @@ function Body({ groups, focus, actorName, onClose }: { groups: FixGroup[]; focus
           <AlertDialogHeader>
             <AlertDialogTitle>{`Apply ${changes(picked.size)}?`}</AlertDialogTitle>
             <AlertDialogDescription>
-              Each answer gets a new version. An approved answer goes back to review.
-              {backToReview > 0 && ` ${backToReview.toLocaleString("en-US")} of these ${backToReview === 1 ? "is" : "are"} approved now.`}
-              {loseSent > 0 && ` ${loseSent.toLocaleString("en-US")} of these lose Sent before until they are sent again.`}
+              {backToReview > 0
+                ? `Each answer gets a new version, and ${backToReview.toLocaleString("en-US")} approved ${backToReview === 1 ? "answer goes" : "answers go"} back to review.`
+                : "Each answer gets a new version."}
             </AlertDialogDescription>
+            {loseSent > 0 && <p className={HELP}>{`${loseSent.toLocaleString("en-US")} of these ${loseSent === 1 ? "loses" : "lose"} Sent before until ${loseSent === 1 ? "it is" : "they are"} sent again.`}</p>}
           </AlertDialogHeader>
           <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
             <span>
@@ -230,7 +234,6 @@ function Body({ groups, focus, actorName, onClose }: { groups: FixGroup[]; focus
             <Input value={reason} onChange={(e) => setReason(e.target.value)} className="font-normal" />
           </label>
           <RecordsAs actorName={actorName} />
-          <p className={HELP}>Undo puts back the words of every answer nobody has edited since.</p>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <Button onClick={apply}>

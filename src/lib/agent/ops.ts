@@ -10,6 +10,7 @@ import { withExpiry } from "@/lib/extract/jobs";
 import { searchContent } from "@/lib/retrieve/search";
 import { RETIRED_TRUST } from "@/lib/library/cleanup";
 import { countPastBids, toldBuyer } from "@/lib/library/past-bids";
+import { previewFactWording, RULE_NAMES } from "@/lib/library/fact-wording";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { rfpFrame } from "@/lib/rfp/frame";
 import { openActs, type Viewer } from "@/lib/today/acts";
@@ -314,6 +315,30 @@ export const READ_OPS: Op[] = [
         origin: c.origin,
       };
     },
+  }),
+  define({
+    name: "fact_wording",
+    title: "Library answers the Facts list would reword",
+    description:
+      "D-379. The library answers whose wording contradicts a confirmed fact, grouped by fact, with each sentence before and after the fixed rule that rewrites it, and the sentences no rule can fix (for an expert). Read only: a person applies the changes on Library › Facts.",
+    kind: "read",
+    input: {},
+    run: ({ db }) =>
+      previewFactWording(db).groups.map((g) => ({
+        fact_id: g.fact_id,
+        fact: g.label,
+        value: g.value,
+        kept_by: g.owner,
+        answers: g.items.map((i) => ({
+          content_item_id: i.id,
+          title: untrusted(i.title),
+          trust_status: i.trust_status,
+          version: i.version,
+          sent_before: i.sent_before,
+          changes: i.changes.map((c) => ({ rule: RULE_NAMES[c.rule], before: untrusted(c.before, "record"), after: untrusted(c.after, "record") })),
+        })),
+        for_an_expert: g.left.map((l) => ({ content_item_id: l.id, title: untrusted(l.title), sentence: untrusted(l.sentence, "record") })),
+      })),
   }),
   define({
     name: "count_past_bids",

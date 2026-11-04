@@ -1,6 +1,6 @@
 import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, content_item_versions, facts_registry, workflow_events } from "@/lib/domain/schema";
+import { content_items, content_item_versions, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { factStewardship } from "@/lib/facts/stewardship";
 import { certificationCheck } from "@/lib/governance/certifications";
@@ -56,6 +56,8 @@ export interface WordingGroup {
   value: string;
   /** Who keeps the fact true, and when a person last said it holds. */
   owner: string | null;
+  /** Who last confirmed the fact on Facts, and when: the rules rest on that word. */
+  confirmed_by: string | null;
   checked_at: string | null;
   items: WordingItem[];
   /** Sentences that still contradict the fact and no rule can fix: for an expert. */
@@ -234,6 +236,8 @@ export function previewFactWording(db: Db, opts: { ids?: readonly string[] } = {
   const sets = ruleSets(db);
   if (!sets.length) return { groups: [], answers: 0 };
   const steward = factStewardship(db);
+  const confirmers = [...new Set([...steward.values()].map((s) => s.checked_by).filter((x): x is string => !!x))];
+  const names = new Map(confirmers.length ? db.select({ id: people.person_id, name: people.name }).from(people).where(inArray(people.person_id, confirmers)).all().map((p) => [p.id, p.name] as const) : []);
   const rows = entries(db, opts.ids);
   const groups: WordingGroup[] = [];
   const changed = new Set<string>();
@@ -244,7 +248,7 @@ export function previewFactWording(db: Db, opts: { ids?: readonly string[] } = {
     const s = steward.get(set.fact.fact_id);
     let group = byFact.get(set.fact.fact_id);
     if (!group) {
-      group = { fact_id: set.fact.fact_id, label: set.fact.label, value: set.fact.value_text, owner: s?.owner?.name ?? null, checked_at: s?.checked_at ?? null, items: [], left: [] };
+      group = { fact_id: set.fact.fact_id, label: set.fact.label, value: set.fact.value_text, owner: s?.owner?.name ?? null, confirmed_by: s?.checked_by ? (names.get(s.checked_by) ?? s.checked_by) : null, checked_at: s?.checked_at ?? null, items: [], left: [] };
       byFact.set(set.fact.fact_id, group);
       groups.push(group);
     }
