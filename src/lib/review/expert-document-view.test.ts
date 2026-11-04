@@ -66,9 +66,9 @@ describe("the expert's page for a document (D-270)", () => {
     const item = page.sections[0].rows.find((r) => r.type === "item")!;
     if (item.type !== "item") throw new Error("no item");
     const id = item.item.sme_question_id;
-    expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: id, answer: "   " })).toMatchObject({ ok: false });
-    expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: id, answer: "Yes: SOC 2 Type II." })).toEqual({ ok: true, message: "Saved." });
-    expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: id, answer: "Yes: SOC 2 Type II, renewed in June.", verdict: "meets" })).toEqual({ ok: true, message: "Saved." });
+    expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: id, answer: "   ", now: NOW })).toMatchObject({ ok: false });
+    expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: id, answer: "Yes: SOC 2 Type II.", now: NOW })).toEqual({ ok: true, message: "Saved." });
+    expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: id, answer: "Yes: SOC 2 Type II, renewed in June.", verdict: "meets", now: NOW })).toEqual({ ok: true, message: "Saved." });
     const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, id)).get()!;
     expect([q.status, q.answer_text]).toEqual(["answered", "Yes: SOC 2 Type II, renewed in June."]);
     expect(db.select().from(review_requests).where(eq(review_requests.review_id, item.item.review_id)).get()?.status).toBe("completed");
@@ -89,10 +89,10 @@ describe("the expert's page for a document (D-270)", () => {
     if (!other.ok) throw new Error(other.message);
     const lisaToken = other.result.path!.replace(/^\/r\//, "");
     const mine = db.select().from(sme_questions).where(eq(sme_questions.sme_person_id, mike.person_id)).get()!;
-    expect(saveDocumentAnswer(db, { token: lisaToken, expert_document_id: s.document.expert_document_id, sme_question_id: mine.sme_question_id, answer: "x" })).toEqual({ ok: false, message: "That document is not on this link." });
+    expect(saveDocumentAnswer(db, { token: lisaToken, expert_document_id: s.document.expert_document_id, sme_question_id: mine.sme_question_id, answer: "x", now: NOW })).toEqual({ ok: false, message: "That document is not on this link." });
     const closed = closeDocument(db, { rfp_id: s.document.rfp_id, expert_document_id: s.document.expert_document_id, actor_id: "nikki.parker", now: NOW });
     expect(closed).toMatchObject({ ok: true, withdrawn: 2 });
-    expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: mine.sme_question_id, answer: "x" })).toMatchObject({ ok: false });
+    expect(saveDocumentAnswer(db, { token: s.token, expert_document_id: s.document.expert_document_id, sme_question_id: mine.sme_question_id, answer: "x", now: NOW })).toMatchObject({ ok: false });
     expect(db.select().from(sme_questions).where(eq(sme_questions.sme_person_id, mike.person_id)).all().map((q) => q.status)).toEqual(["withdrawn", "withdrawn"]);
     const page = documentPage(db, s.desk, s.token, s.document.expert_document_id)!;
     expect([page.closed, page.next]).toEqual([true, null]);
@@ -113,6 +113,6 @@ describe("the expert's page for a document (D-270)", () => {
     expect(page.confirm).toMatchObject({ kind: "gate", open: true, answer: null });
     expect(page.sections.flatMap((x) => x.rows.map((r) => r.type))).toEqual(["context"]);
     expect([page.answered, page.total]).toEqual([0, 1]);
-    expect(saveDocumentAnswer(db, { token, expert_document_id: sent.result.document.expert_document_id, sme_question_id: page.confirm!.sme_question_id, answer: "We meet this." })).toEqual({ ok: true, message: "Saved." });
+    expect(saveDocumentAnswer(db, { token, expert_document_id: sent.result.document.expert_document_id, sme_question_id: page.confirm!.sme_question_id, answer: "We meet this.", now: NOW })).toEqual({ ok: true, message: "Saved." });
   });
 });
