@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-04", place: "Files and checks", text: "Add files and the pencil on a file now ask one question: What is this file? Signet fills in a guess from the name when it is clear. Otherwise you choose.", topic: "package", ...writers },
   { date: "2026-11-04", place: "Requirements", text: "Rows you moved with Move under… keep their place when you use Read the RFP again or Read this file again. Draft and the Word response keep that order too.", topic: "move-rows", ...writers },
   { date: "2026-11-04", place: "Requirements", text: "The counts on Requirements match now. A question the last library check did not see shows as not checked yet, and the check runs again by itself after Read the RFP again, charged to you.", topic: "requirements", ...writers },
   { date: "2026-11-03", place: "Draft", text: "On Draft › Proposal, an empty field shows an example inside the box. The lines under the fields are shorter.", topic: "proposal", ...writers },

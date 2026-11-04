@@ -246,6 +246,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                               <FileCorrection
                                 rfpId={rfp_id}
                                 save={correctFile}
+                                actorId={signed.actorId}
                                 hasRequirements={!unread}
                                 file={{
                                   package_item_id: item.package_item_id,

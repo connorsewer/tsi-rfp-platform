@@ -17,11 +17,10 @@ import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { ReadTheRfpAgain } from "@/components/extract/read-the-rfp-again";
-import { REQUIREMENTS_FIELD } from "@/lib/ingest/requirements-choice";
-import { pickedBytes } from "@/lib/ingest/picked-files";
-import { isTicked, RequirementsTick, requirementsHelp, type Ticks } from "./requirements-choice";
-import { isBackgroundPick, KindDisclosure, kindHelp, KindPick, kindOf, type Kinds } from "./file-kind";
-import { KEEP_UNREAD, ROUND_FIELD, ROUND_MAX, ROUND_MIN, validRound } from "@/lib/ingest/file-roles";
+import { pickedBytes, pickedKey } from "@/lib/ingest/picked-files";
+import { ANSWER_FIELD, type FileAnswer, guessAnswer, listsRequirements, NOT_CHOSEN } from "@/lib/ingest/file-answer";
+import { ROUND_FIELD, ROUND_MAX, ROUND_MIN, validRound } from "@/lib/ingest/file-roles";
+import { FileAnswerSelect } from "./file-answer-select";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
@@ -62,18 +61,20 @@ export function AddFilesDialog({
   const zone = useZone();
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
-  const [ticks, setTicks] = useState<Ticks>({});
-  const [kinds, setKinds] = useState<Kinds>({});
-  const [kindsOpen, setKindsOpen] = useState(false);
+  // D-384: the person's answer to "What is this file?", by pickedKey; a file not in the map shows Signet's guess, or Choose.
+  const [answers, setAnswers] = useState<Record<string, FileAnswer>>({});
+  const [unchosen, setUnchosen] = useState(false);
   const [round, setRound] = useState("");
   const [result, setResult] = useState<AddFilesActionResult | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
   const bytes = pickedBytes(files);
   const tooBig = bytes > UPLOAD_LIMIT_BYTES;
-  const background = files.filter((f) => isBackgroundPick(kinds, f));
-  const help = requirementsHelp(files.filter((f) => !isBackgroundPick(kinds, f)), ticks, hasRequirements);
-  const needsYear = files.some((f) => kindOf(kinds, f) === "earlier_round");
+  const answerOf = (f: File): FileAnswer | "" => answers[pickedKey(f)] ?? guessAnswer(f.name, hasRequirements) ?? "";
+  const missingAnswer = files.some((f) => answerOf(f) === "");
+  const listed = files.filter((f) => { const a = answerOf(f); return a !== "" && listsRequirements(a); });
+  const help = answersHelp(files.length, listed.map(answerOf) as FileAnswer[], hasRequirements, missingAnswer);
+  const needsYear = files.some((f) => answerOf(f) === "earlier_round");
   const yearOk = validRound(Number(round));
   const done = result?.ok === true;
 
@@ -82,9 +83,8 @@ export function AddFilesDialog({
     if (!next) {
       setResult(null);
       setFiles([]);
-      setTicks({});
-      setKinds({});
-      setKindsOpen(false);
+      setAnswers({});
+      setUnchosen(false);
       setRound("");
     }
   }
@@ -102,11 +102,7 @@ export function AddFilesDialog({
       <DialogContent className="max-h-[85vh] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{done ? "Added to the package" : "Add files to the package"}</DialogTitle>
-          {!done && (
-            <DialogDescription>
-              For an addendum, answers to vendor questions or a reissued form. A file with the same name as one already here replaces it, and the earlier copy is kept.
-            </DialogDescription>
-          )}
+          {!done && files.length > 0 && <DialogDescription>Signet guessed from the file names.</DialogDescription>}
         </DialogHeader>
 
         {done && result ? (
@@ -121,7 +117,7 @@ export function AddFilesDialog({
                         ? `Same bytes as the copy added ${formatDateTime(f.replaces, zone)}. Kept as a resend.`
                         : `Replaces the copy added ${formatDateTime(f.replaces, zone)}.`
                       : "New to this package."}{" "}
-                    {TEXT_LINE[f.text]}. {f.text === "kept" ? "" : f.background ? `Background: ${f.background}. Requirements not listed.` : f.read_for_requirements === true ? "Requirements listed." : f.read_for_requirements === false ? "Requirements not listed." : ""}
+                    {TEXT_LINE[f.text]}. {f.text === "kept" ? "" : f.background ? `Background: ${f.background}. No requirements added.` : f.read_for_requirements === true ? "Its requirements are added to the list." : f.read_for_requirements === false ? "No requirements added." : ""}
                   </span>
                   {f.reason && <span className="text-pretty text-muted-foreground">{f.reason}</span>}
                 </li>
@@ -136,8 +132,7 @@ export function AddFilesDialog({
             {result.waits_for_read_again && (
               <div className="grid gap-2 rounded-sm bg-surface-subtle px-3 py-2">
                 <p className="text-pretty">
-                  Requirements were already read, so {result.added?.filter((f) => f.read_for_requirements === true).length === 1 ? "the file you ticked is" : "the files you ticked are"} read the next time the RFP is read
-                  again.
+                  {result.added?.filter((f) => f.read_for_requirements === true).length === 1 ? "Its requirements are" : "Their requirements are"} added to the list the next time you press Read the RFP again.
                 </p>
                 {reread && (
                   <div>
@@ -163,6 +158,7 @@ export function AddFilesDialog({
             onSubmit={(event) => {
               event.preventDefault();
               if (tooBig) return;
+              if (missingAnswer) return setUnchosen(true);
               const formData = new FormData(event.currentTarget);
               start(async () => {
                 const next = await submit(rfpId, formData);
@@ -181,19 +177,24 @@ export function AddFilesDialog({
                 describedBy="add-files-help"
                 invalid={tooBig}
                 onFiles={setFiles}
-                row={(file, key) => (
-                  <>
-                    <KindPick file={file} kind={kindOf(kinds, file)} open={kindsOpen} onChange={(k) => setKinds((prev) => ({ ...prev, [key]: k }))} />
-                    {isBackgroundPick(kinds, file) ? (
-                      <>
-                        <span className="shrink-0 text-meta text-muted-foreground">{kindOf(kinds, file) === KEEP_UNREAD ? "Kept without reading" : "Read, not listed"}</span>
-                        <input type="hidden" name={REQUIREMENTS_FIELD} value="0" />
-                      </>
-                    ) : (
-                      <RequirementsTick file={file} ticked={isTicked(ticks, file, hasRequirements)} onChange={(on) => setTicks((prev) => ({ ...prev, [key]: on }))} />
-                    )}
-                  </>
-                )}
+                row={(file, key) => {
+                  const answer = answerOf(file);
+                  return (
+                    <div className="order-last basis-full pb-1">
+                      <input type="hidden" name={ANSWER_FIELD} value={answer} />
+                      <FileAnswerSelect
+                        value={answer}
+                        keepUnread
+                        invalid={unchosen && answer === ""}
+                        aria-label={`What is ${file.name}?`}
+                        onChange={(a) => {
+                          setAnswers((prev) => ({ ...prev, [key]: a }));
+                          setUnchosen(false);
+                        }}
+                      />
+                    </div>
+                  );
+                }}
               />
               {tooBig ? (
                 <FormError id="add-files-help" className="text-meta">
@@ -204,9 +205,7 @@ export function AddFilesDialog({
                 {`Any type, up to ${UPLOAD_LIMIT_MB} MB together.`}
               </p>
               )}
-              {files.length > 0 && <KindDisclosure open={kindsOpen} onToggle={() => setKindsOpen((o) => !o)} chosen={background.length} />}
-              {help && <p className="text-meta text-pretty text-muted-foreground">{help}</p>}
-              {kindHelp(background.length) && <p className="text-meta text-pretty text-muted-foreground">{kindHelp(background.length)}</p>}
+              {unchosen && missingAnswer ? <FormError className="text-meta">{NOT_CHOSEN}</FormError> : help && <p className="text-meta text-pretty text-muted-foreground">{help}</p>}
             </div>
             {needsYear && (
               <div className="grid gap-1.5">
@@ -241,16 +240,26 @@ export function AddFilesDialog({
                 {result.message}
               </FormError>
             )}
-            <DialogFooter className="items-center">
-              <RecordsAs actorName={actorName(actorId)} className="mr-auto text-meta" />
+            <DialogFooter className="sm:flex-wrap sm:items-center">
               {/* Live while the pick is too big; a press stays here and focuses the files, whose red line says why. */}
-              <SubmitButton missing={tooBig ? "The files are over the limit." : needsYear && !yearOk ? "Add the year of the earlier round." : null} hint={false} keys={null} primary={false} pending={pending}>
+              <SubmitButton missing={tooBig ? "The files are over the limit." : needsYear && !yearOk ? "Add the year of the earlier round." : null} hint={false} keys={null} primary={false} pending={pending} className="max-sm:order-last">
                 Add to package
               </SubmitButton>
+              {/* Directly under the button: on a phone's reversed column the button goes last (top) and this sits under it. */}
+              <RecordsAs actorName={actorName(actorId)} className="basis-full text-meta sm:order-last sm:text-right" />
             </DialogFooter>
           </form>
         )}
       </DialogContent>
     </Dialog>
   );
+}
+
+/** The line under the files, only when it says something: what waits for Read the RFP again, or that nothing will be listed. */
+function answersHelp(picked: number, listed: FileAnswer[], hasRequirements: boolean, missing: boolean): string | null {
+  if (picked === 0 || missing) return null;
+  if (!hasRequirements) return listed.length === 0 ? "No file is the RFP itself, so no requirements will be listed." : null;
+  if (listed.length === 0) return null;
+  const what = listed.length > 1 ? "These files are" : listed[0] === "terms" ? "The contract is" : "The RFP is";
+  return `${what} added to the requirements the next time you press Read the RFP again.`;
 }
