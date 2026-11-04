@@ -115,7 +115,17 @@ function grams(text: string): Set<string> {
 }
 
 /** Share of the piece's wording found in the entry, at which the piece just repeats the entry. */
-const SAME_SHARE = 0.8;
+export const SAME_SHARE = 0.8;
+
+/** D-378. Share of `of`'s five-grams that `within` also has: 1 when every run of five words in `of` went out in `within`. */
+export function wordingShare(of: string, within: string): number {
+  const a = grams(of);
+  if (!a.size) return 0;
+  const b = grams(within);
+  let n = 0;
+  for (const g of a) if (b.has(g)) n++;
+  return n / a.size;
+}
 /** Below this, the piece is not a rewording of the entry. */
 const REWORD_SHARE = 0.3;
 
