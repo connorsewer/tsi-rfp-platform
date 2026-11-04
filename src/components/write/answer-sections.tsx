@@ -1,8 +1,6 @@
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { Info } from "lucide-react";
 import { BAND_LEGEND, ConfidenceMeter } from "@/components/tsi/confidence-meter";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { countVerdicts, encodeFlag, plainDetail, type VerdictCounts } from "@/components/tsi/governance-map";
 import type { GovernanceFlag } from "@/lib/domain/schema";
@@ -15,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { CitationRef, EvButton } from "./answer-body";
 import { byRank, stripMarkers } from "./citations";
 import { AskAbout } from "./expert-thread";
+import { InfoTip } from "@/components/tsi/info-tip";
 
 /** "Approved version 2 over 1 blocked and 1 contradicted claim · Nikki Parker, Sep 21, 11:54 PM". */
 export function DecisionBanner({ approval, version, flags, nextVersion }: { approval: NonNullable<AnswerDetail["approval"]>; version: number; flags: GovernanceFlag[]; nextVersion: number | null }) {
@@ -186,12 +185,7 @@ export function Confidence({ detail }: { detail: AnswerDetail }) {
       lead={
         <span className="flex items-center gap-2 font-normal">
         <ConfidenceMeter value={weakestCheck(c, { claims: item.claims.length })} name="Weakest check" />
-        <Tooltip>
-          <TooltipTrigger aria-label={`How the bands read. ${BAND_LEGEND}`} className="grid size-6 place-items-center rounded-xs text-tertiary outline-none hover:text-foreground focus-visible:focus-ring">
-            <Info aria-hidden className="size-3.5" />
-          </TooltipTrigger>
-          <TooltipContent>{BAND_LEGEND}</TooltipContent>
-        </Tooltip>
+        <InfoTip label="How the bands read" text={BAND_LEGEND} />
         </span>
       }
     >

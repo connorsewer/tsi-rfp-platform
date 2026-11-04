@@ -330,6 +330,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-364 | 2026-11-03 | Draft keeps its state lines; no line explains the drafting, the file or the template | here | Follows D-363 |
 | D-365 | 2026-11-03 | Export, Review and Submit keep their state lines; empty states are one sentence | here | Follows D-364 |
 | D-366 | 2026-11-03 | Dialogs say what happens; form hints keep formats and limits | here | Follows D-365 |
+| D-371 | 2026-11-03 | An info icon opens on a tap: one shared InfoTip | here | Follows D-366 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2389,3 +2390,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Kept.** Every "cannot be undone", every cost before a spend, every consequence that changes someone else's work (sign-in, links, owners, people), formats and limits ("At least 12 characters", "1 to 100", file types and sizes), error messages, and the proposal field examples (placeholders are a follow-up).
 - **Not here.** A test holding one-sentence dialogs is queued with the copy lint test.
 - **Ask.** No change: Ask reads view data and acts, not dialog text.
+
+## D-371 · 2026-11-03 · An info icon opens on a tap: one shared InfoTip
+- **Why.** The shared tooltip (Base UI) opens on mouse hover and keyboard focus only, so on a phone no (i) ever opened, and words like Activity's "Nothing here is edited or removed" (folded into a tip in a narrow pane) could not be read. Found in review of D-365 (#888).
+- **Now.** `components/tsi/info-tip.tsx`: the same 24 px (i) and the same bubble. It opens on hover and focus as before, and on a tap, Enter or Space; a second press, a tap outside, Escape or a scroll closes it. One is open at a time. The press area is 44 px, drawn by a pseudo-element, so the icon keeps its size. The bubble keeps 16 px from the screen edges and is at most the screen less the gutters. The icon is named by its label alone ("About these counts"), with `aria-expanded`; its words are a hidden description (`aria-describedby`) whether or not the bubble is open, so a screen reader reads them once. It replaces the four hand-built (i) tips: Activity's count line, Export's file rows, Requirements' counts and the answer's check bands. `TooltipContent` takes `collisionPadding`.
+- **Rule.** An info icon is always `InfoTip`; `Tip` is for buttons, links and chips only (docs/ui/patterns/words.md).
+- **Kept.** Activity says "Nothing here is edited or removed" as text wherever the pane has room. Tips on action buttons keep hover and focus only, since a tap there acts (follow-up list).
+- **Test.** `tests/e2e/info-tip.spec.ts`: at 400 px with touch, a tap opens and holds the tip inside the screen, a second tap and a tap outside close it, a second tip closes the first, Enter toggles, Escape closes, and Download the Word document still downloads.
+- **Ask.** No change.
