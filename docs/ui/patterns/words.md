@@ -13,3 +13,4 @@ UI copy follows VoiceDNA. Plain words, short sentences, no em dashes, contractio
 - **Plurals are right.** "1 subject area", "1 RFP"; the count and the noun come from one helper.
 
 - **An info icon is always `InfoTip`** (D-371). The (i) beside a line opens its words on hover, focus, a tap, Enter or Space, one at a time, and closes on a second press, a tap outside, Escape or a scroll. `Tip` is for buttons, links and chips only: a tap there acts, so its words open on hover and focus. Words a phone person must read are never only in a `Tip`.
+- **One sentence (D-373).** A dialog's description and an empty state say one sentence: what happens, or what is missing. A second sentence is the sign the layout needs fixing (a placeholder, a better button name, an `InfoTip`). `one-sentence.test.ts` holds it; the ones left are counted in `one-sentence-left.ts`, which only goes down.

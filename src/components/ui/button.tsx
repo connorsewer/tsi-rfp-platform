@@ -68,6 +68,8 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
+      // D-373: press-areas.spec.ts leaves an xs button at its drawn 24 px (layout.md › Hit areas).
+      data-size={size}
       data-pending={pending || undefined}
       aria-busy={pending || undefined}
       disabled={disabled || pending}

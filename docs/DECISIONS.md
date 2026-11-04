@@ -332,6 +332,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-366 | 2026-11-03 | Dialogs say what happens; form hints keep formats and limits | here | Follows D-365 |
 | D-371 | 2026-11-03 | An info icon opens on a tap: one shared InfoTip | here | Follows D-366 |
 | D-372 | 2026-11-03 | Proposal field examples are placeholders | here | Follows D-364 |
+| D-373 | 2026-11-03 | Tests hold one-sentence dialogs and empty states, and 44 px presses on a phone | here | Follows D-366, D-293 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2405,3 +2406,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Now.** The `Text` field in `components/write/proposal-form.tsx` takes a `placeholder`. The examples sit inside the empty box: Cover title "Revenue recovery for Acme Health", Date "January 5, 2027", Dear "Ms. Rivera", What the client is buying "take over medical billing and credentialing", Closing line "We would welcome a conversation about the transition plan." The lines that only gave those examples are gone (Cover title, Date). So an example never reads as filled, a field Still to fill takes the error border (the look `aria-invalid` gives, through `data-missing`, without calling the entry wrong), and the example is `text-tertiary`, one step lighter than hints and typed words (6:1 on white, 7.6:1 dark).
 - **Kept.** Lines that say what a field does or what happens when it is blank: Dear "With no named person, “Evaluation Committee”.", What the client is buying "Finishes “The pages that follow lay out how … will …”.", Closing line "The last page's one line, written for this RFP, pointing to the next step.", RFP number and To.
 - **Ask.** No change: the placeholders are not saved and the Word file reads only saved fields.
+
+## D-373 · 2026-11-03 · Tests hold one-sentence dialogs and empty states, and 44 px presses on a phone
+- **Why.** The words audit (D-360 to D-366) cut dialogs and empty states to one sentence, and D-293 made every press 44 px on a touch screen. Both were held only by review, so a new page could undo them without anyone noticing.
+- **One sentence.** `src/lib/design/one-sentence.ts` reads every `DialogDescription`, `AlertDialogDescription` and `SheetDescription`, and every `EmptyState`'s title and body (a title is a sentence of its own), from the source. A value known only when the page runs is not a sentence by itself; of the two sides of a condition, the one with more sentences counts. `one-sentence.test.ts` fails on any over one sentence beyond `one-sentence-left.ts`, which holds the 80 there today by file and part, and fails again when a file has fewer, so the list only goes down. A trust or safety line kept on purpose stays counted.
+- **44 px.** `tests/e2e/press-areas.spec.ts` opens every page in `PAGES` at 400 px with touch and measures each control's press height, its own box or its `HIT_AREA` / `HIT_Y` area. Left out, as layout.md says: xs buttons (the Button now carries `data-size`), links inside a line of text, and hidden or 1 px controls. `press-areas-left.ts` holds the 158 short ones today on 26 pages, by page; a page with more fails and names them, a page with fewer asks for its count to be lowered. Most are list rows whose link is 22 px tall and selects and segments drawn at 40 to 42 px.
+- **Also.** `tests/e2e/every-page.ts` holds the page list, `open` and `settle`, shared by narrow.spec.ts and press-areas.spec.ts.
+- **Ask.** No change. Nothing a person sees changes, so no What is new line.
