@@ -34,6 +34,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
+// Pinned clock: the fixture dates below are fixed days, and the acts check them against today.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-04T15:00:00.000Z") });
+});
+afterEach(() => vi.useRealTimers());
+
 const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
 
 /**
