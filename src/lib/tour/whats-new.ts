@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-03", place: "Draft", text: "On Draft › Proposal, an empty field shows an example inside the box. The lines under the fields are shorter.", topic: "proposal", ...writers },
   { date: "2026-11-03", place: "Every page", text: "On a phone, tap the (i) next to a line to read more. Tap it again, or anywhere else, to close it.", topic: "help", ...anyone },
   { date: "2026-11-03", place: "Dialogs", text: "Dialogs and forms are shorter. Each dialog says what happens, in one or two sentences; form hints keep only formats and limits.", topic: "reread", ...writers },
   { date: "2026-11-03", place: "Submit", text: "Submit and Review pages are shorter. The lines that explained a page are gone; the states, blockers and limits stay.", topic: "export", ...writers },
