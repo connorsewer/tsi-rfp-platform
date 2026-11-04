@@ -335,6 +335,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-373 | 2026-11-03 | Tests hold one-sentence dialogs and empty states, and 44 px presses on a phone | here | Follows D-366, D-293 |
 | D-374 | 2026-11-04 | Read again waits while a scanned-page job reads the requirements itself | here | Follows D-351 |
 | D-375 | 2026-11-04 | Requirements counts agree: library coverage counts only the questions on the list now; the views count what the tab counts | here | Follows D-069, D-297, D-374 |
+| D-383 | 2026-11-04 | Read again keeps rows a person moved where they moved them | here | Amends D-313 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2020,6 +2021,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - `src/lib/rfp/labels.ts`, `src/lib/extract/{gate-mark,requirement-previews}.ts`.
 
 ## D-313 · 2026-10-27 · Move under…: picked rows move under a heading earlier or later in the list
+- **Amended by D-383:** Read the RFP again and Read this file again keep a moved row where the person moved it.
 - **Amended by D-349:** Move under… also offers Top of the list, before the first row.
 - **Why.** Nikki (27 Oct, Oakland CC): Section 10 sets the response's sections, and its 2.0 "Answers to Detailed Questions" says to answer 5.C there. Draft and the Word response follow the list's order (D-174), and nothing could change a row's place, so the only way was to copy the words into new rows, which loses the page link and leaves the gates behind. Connor said go the same day.
 - **What.** On Requirements, tick rows and use **Move under…** on the picked rows' bar to pick any heading, earlier or later in the list. The rows go to the end of that heading's section (the outline's own nesting), in the order they read, and keep their id, words, label, page link, gates, owner and work. A row with a place of its own keeps it; a row without one takes its place from its new section, as any row under that heading does. A heading among them moves one level under the heading, keeping the levels among the moved headings, so it nests there; a level 4 heading takes no heading under it, headings that would nest past level 4 are refused, and a heading can't move under one of its own rows.
@@ -2428,3 +2430,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** The requirements view's `counts` lose `rows` and gain `headings`; `gates` no longer counts a suggestion settled as not a gate; `library_read` gains `unchecked`. Stored replays that read this view are re-recorded in the merge slot.
 - **Rows on live.** Nothing is rewritten. The next page load reads the counts the new way; an RFP whose library read is out of date shows "N not checked yet" until someone presses Check library coverage.
 - No migration, schema, enum or contract change. `src/lib/library/coverage.ts`, `src/lib/extract/requirements-view.ts`, `src/lib/ingest/passages/ocr-job.ts`, `src/lib/ask/views/requirements.ts`, `src/components/extract/requirements-view.tsx`, `src/components/extract/library-coverage.tsx`.
+
+## D-383 · 2026-11-04 · Read again keeps rows a person moved where they moved them
+- **Why.** The Triage deep dive (4 Nov) found that Read the RFP again and Read this file again undid Move under… (D-313). A re-read left alone the rows a person added, changed or removed, but a move was not on that list. The reader met a moved row again where the file has it and gave it that place, and the re-read then numbered every row again. So the Oakland CC rows moved under "7.0 Exception to OCC Sample Agreement" went back to where the file has them, and Draft and the Word response followed.
+- **What.** A row named in a `requirement.moved` event is a row a person worked on: the re-read does not replace it. When the reader meets it again, the place in the file is not used; the row goes just after the row it followed before the re-read, as a row a person added does. Several moved rows keep their order. A move taken back with Undo does not count.
+- **Words.** The Read the RFP again dialog says "Anything a person confirmed or changed stays as it is, and rows a person moved keep their place." Read this file again says the same. The move-rows help topic is unchanged, so Ask's stored replays do not move.
+- **Rows on live.** Nothing is rewritten. A row moved before this change and already put back by a re-read stays where it is now; move it again once.
+- No migration, schema, enum or contract change. `src/lib/extract/reread.ts` and its test, `src/components/extract/read-the-rfp-again.tsx`, `src/components/package/read-this-file.tsx`, `src/lib/tour/whats-new.ts`.
