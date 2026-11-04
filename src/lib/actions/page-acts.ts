@@ -18,6 +18,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/intake": ["intake_check_mailbox", "intake_classify_waiting", "intake_create"],
   "/intake/[intake_event_id]": ["intake_add_to_rfp", "intake_classify", "intake_convert", "intake_review", "intake_route_link_again"],
   "/people": ["area_create", "area_remove", "area_rename", "area_set_cover", "expert_page_new", "expert_page_stop", "person_set_away"],
+  "/people/[person_id]/expert-page": ["expert_page_new", "expert_page_stop"],
   "/rfps": ["person_add", "rfp_assign_owner", "rfp_create", "rfp_set_next_step"],
   "/rfps/[rfp_id]/**": ["chain_step_dismiss", "chain_step_retry", "crm_create_record", "crm_match_decide", "person_add", "rfp_assign_owner", "rfp_close", "rfp_reopen", "rfp_save_details"],
   "/rfps/[rfp_id]/exhibits": ["exhibit_add_from_library", "exhibit_put_back", "exhibit_take_off", "exhibit_tie", "exhibit_untie", "exhibit_use_version"],

@@ -32,7 +32,10 @@ import {
 import { HIT_AREA, HIT_Y } from "@/components/ui/hit-area";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { LinkBox } from "@/components/write/link-box";
+import { useZone } from "@/components/shell/zone";
 import { weekdayMonthDay } from "@/lib/format/date";
+import { formatDeadlineTime } from "@/lib/rfp/dates";
+import { firstName } from "@/lib/text/first-name";
 import { cn } from "@/lib/utils";
 
 /** What the person's row knows about their expert link (D-273), from `pageSummary`. */
@@ -48,10 +51,34 @@ type Packet = {
   expires_at: string;
   reviewer: string;
   emailed_to: string | null;
+  kept?: boolean;
 };
 export type LinkAct = (
   fd: FormData,
 ) => Promise<{ ok: boolean; message: string; packets?: Packet[] }>;
+
+/** D-341. What Copy link brings back: the link to show, or why Signet cannot show it. */
+export type CopyResult =
+  | {
+      ok: true;
+      path: string;
+      expires_at: string;
+      made_by: string;
+      made_at: string;
+      last_copy: { by: string; at: string } | null;
+    }
+  | {
+      ok: false;
+      reason:
+        | "none"
+        | "stopped"
+        | "expired"
+        | "not_kept"
+        | "cannot_open"
+        | "refused";
+      message: string;
+    };
+export type CopyAct = (fd: FormData) => Promise<CopyResult>;
 
 const things = (n: number) => (n === 1 ? "1 thing" : `${n} things`);
 
@@ -90,36 +117,65 @@ export function ExpertLinkLine({ link }: { link: ExpertLinkState }) {
   );
 }
 
+/** Why Signet cannot show the link, and the way on, which is always New link. */
+function refusedWords(
+  r: Extract<CopyResult, { ok: false }>,
+  name: string,
+  waiting: number,
+): string {
+  const first = firstName(name);
+  // With nothing waiting there is nothing to send: the next thing sent to them makes their link.
+  if (!waiting && r.reason !== "refused")
+    return `Nothing is waiting for ${first}, so there is no link to send now. Signet makes one the next time something is sent to ${first}.`;
+  const stays = `The old link stops working. ${first}'s questions and answers stay.`;
+  if (r.reason === "stopped" || r.reason === "expired")
+    return `This link does not work. Make a new link to send to ${first}.`;
+  if (r.reason === "none")
+    return `${first} has no expert link yet. Make a new link to send to ${first}.`;
+  if (r.reason === "not_kept")
+    return `${first}'s link was made before Signet kept links. Make a new link to send to ${first}. ${stays}`;
+  if (r.reason === "cannot_open")
+    return `Signet cannot open the link it kept for ${first}. Make a new link to send to ${first}. ${stays}`;
+  return r.message;
+}
+
+type Asking = "make" | "stop" | "copy" | null;
+
 /**
- * D-273 and D-341, on an expert's row in People › Expert links: "See their page" opens what the expert sees,
- * read inside Signet, and More holds the two acts on the link. A new link is for when they lost theirs or it
- * reached someone it should not have; it shows once. Stop it ends it at once, for every RFP. Neither
- * withdraws what was asked. When something waits and no link opens, New link also stands in the row.
+ * D-273 and D-341. The windows behind an expert's link acts, shared by their row on People and the banner on
+ * "See their page": Copy link shows the link they have, with who copied it last, and records the copy; New
+ * link makes another, shown in full; Stop it ends it at once, for every RFP. Neither of the last two withdraws
+ * what was asked. When Signet cannot show a link, the way on is New link, so no act is ever a dead end.
  */
-export function ExpertLinkActs({
-  personId,
-  name,
-  opens,
-  waiting,
-  needsLink,
-  make,
-  stop,
-}: {
+type LinkProps = {
   personId: string;
   name: string;
   opens: boolean;
   waiting: number;
-  needsLink: boolean;
   make: LinkAct;
   stop: LinkAct;
-}) {
+  copy: CopyAct;
+};
+
+function useLinkWindows({
+  personId,
+  name,
+  opens,
+  waiting,
+  make,
+  stop,
+  copy,
+}: LinkProps) {
+  const [asking, setAsking] = useState<Asking>(null);
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [asking, setAsking] = useState<"make" | "stop" | null>(null);
   const [made, setMade] = useState<{
     message: string;
     packets: Packet[];
   } | null>(null);
+  const [copied, setCopied] = useState<CopyResult | null>(null);
+  const first = firstName(name);
+  const zone = useZone();
   const fd = () => {
     const f = new FormData();
     f.set("person_id", personId);
@@ -129,76 +185,83 @@ export function ExpertLinkActs({
     start(async () => {
       const r = await (which === "make" ? make : stop)(fd());
       setAsking(null);
+      setCopied(null);
       if (!r.ok) return void toast.error(r.message);
       if (which === "make")
         setMade({ message: r.message, packets: r.packets ?? [] });
       else toast(r.message);
       router.refresh();
     });
-  return (
-    <span className="flex items-center justify-end gap-2">
-      {/* A narrow pane shows this link under the name instead (expert-links-card.tsx). */}
-      <a
-        href={`/people/${personId}/expert-page`}
-        className={cn(
-          LINK_ALONE,
-          HIT_Y,
-          "rounded-xs text-table whitespace-nowrap @max-2xl:hidden",
-        )}
-      >
-        See their page
-      </a>
-      {needsLink && (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className={HIT_Y}
-          pending={pending}
-          onClick={() => setAsking("make")}
-        >
-          New link…
-        </Button>
-      )}
-      {/* One home per act: a row that needs a link has New link in the row, so More holds only Stop it, or is not there. */}
-      {(!needsLink || opens) && (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label={`More for ${name}`}
-            render={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className={cn(
-                  HIT_AREA,
-                  "text-muted-foreground data-popup-open:bg-surface-hover",
-                )}
+  const ask = (a: Exclude<Asking, null>) => {
+    setAsking(a);
+    if (a !== "copy") return;
+    // The copy is recorded when Signet shows the link, so the record holds even if the clipboard fails.
+    setCopied(null);
+    start(async () => setCopied(await copy(fd())));
+  };
+  const close = () => {
+    setAsking(null);
+    setCopied(null);
+  };
+  const windows = (
+    <>
+      <Dialog open={asking === "copy"} onOpenChange={(o) => !o && close()}>
+        <DialogContent className="sm:max-w-md">
+          {copied?.ok ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>{name}&apos;s expert link</DialogTitle>
+                <DialogDescription className="text-pretty">
+                  Anyone who has this link can answer as {first}, so send it
+                  only to {first}.
+                </DialogDescription>
+              </DialogHeader>
+              <LinkBox
+                path={copied.path}
+                who={name}
+                note={`Signet recorded this copy. Works until ${formatDeadlineTime(copied.expires_at, null, null, zone)}. Made by ${copied.made_by} on ${weekdayMonthDay(copied.made_at, zone)}. ${copied.last_copy ? `Last copied by ${copied.last_copy.by} on ${weekdayMonthDay(copied.last_copy.at, zone)}.` : "Nobody copied it before you."}`}
               />
-            }
-          >
-            <Ellipsis aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-auto min-w-44">
-            {!needsLink && (
-              <DropdownMenuItem onClick={() => setAsking("make")}>
-                New link…
-              </DropdownMenuItem>
-            )}
-            {opens && (
-              <>
-                {!needsLink && <DropdownMenuSeparator />}
-                <DropdownMenuItem
-                  variant="destructive"
-                  onClick={() => setAsking("stop")}
-                >
-                  Stop it…
-                </DropdownMenuItem>
-              </>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
-      <AlertDialog open={!!asking} onOpenChange={(o) => !o && setAsking(null)}>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={close}>
+                  Done
+                </Button>
+              </DialogFooter>
+            </>
+          ) : copied ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Signet cannot show this link</DialogTitle>
+                <DialogDescription className="text-pretty">
+                  {refusedWords(copied, name, waiting)}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={close}>
+                  {waiting && copied.reason !== "refused" ? "Cancel" : "Done"}
+                </Button>
+                {waiting > 0 && copied.reason !== "refused" && (
+                  <Button
+                    type="button"
+                    pending={pending}
+                    onClick={() => go("make")}
+                  >
+                    New link
+                  </Button>
+                )}
+              </DialogFooter>
+            </>
+          ) : (
+            <DialogHeader>
+              <DialogTitle>{name}&apos;s expert link</DialogTitle>
+              <DialogDescription>Getting the link.</DialogDescription>
+            </DialogHeader>
+          )}
+        </DialogContent>
+      </Dialog>
+      <AlertDialog
+        open={asking === "make" || asking === "stop"}
+        onOpenChange={(o) => !o && setAsking(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
@@ -217,7 +280,9 @@ export function ExpertLinkActs({
             <Button
               variant={asking === "stop" ? "destructive" : "default"}
               pending={pending}
-              onClick={() => asking && go(asking)}
+              onClick={() =>
+                (asking === "make" || asking === "stop") && go(asking)
+              }
             >
               {asking === "stop" ? "Stop it" : "New link"}
             </Button>
@@ -240,6 +305,7 @@ export function ExpertLinkActs({
               who={p.reviewer}
               emailedTo={p.emailed_to}
               desk
+              kept={p.kept}
             />
           ))}
           <DialogFooter>
@@ -253,6 +319,104 @@ export function ExpertLinkActs({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </>
+  );
+  return { ask, windows };
+}
+
+/**
+ * D-273 and D-341, on an expert's row in People › Expert links: "See their page" opens what the expert sees,
+ * read inside Signet, and More holds Copy link, New link and Stop it. When something waits and no link
+ * opens, New link stands in the row instead, so each act has one home.
+ */
+export function ExpertLinkActs({
+  needsLink,
+  ...p
+}: LinkProps & { needsLink: boolean }) {
+  const { personId, name, opens } = p;
+  const { ask, windows } = useLinkWindows(p);
+  return (
+    <span className="flex items-center justify-end gap-2">
+      {/* A narrow pane shows this link under the name instead (expert-links-card.tsx). */}
+      <a
+        href={`/people/${personId}/expert-page`}
+        className={cn(
+          LINK_ALONE,
+          HIT_Y,
+          "rounded-xs text-table whitespace-nowrap @max-2xl:hidden",
+        )}
+      >
+        See their page
+      </a>
+      {needsLink && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className={HIT_Y}
+          onClick={() => ask("make")}
+        >
+          New link…
+        </Button>
+      )}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={`More for ${name}`}
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className={cn(
+                HIT_AREA,
+                "text-muted-foreground data-popup-open:bg-surface-hover",
+              )}
+            />
+          }
+        >
+          <Ellipsis aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-auto min-w-44">
+          <DropdownMenuItem onClick={() => ask("copy")}>
+            Copy link…
+          </DropdownMenuItem>
+          {!needsLink && (
+            <DropdownMenuItem onClick={() => ask("make")}>
+              New link…
+            </DropdownMenuItem>
+          )}
+          {opens && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => ask("stop")}
+              >
+                Stop it…
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {windows}
     </span>
+  );
+}
+
+/** D-341. Copy link on the banner of "See their page": the same window and the same record as the row's. */
+export function ExpertPageCopy(p: LinkProps) {
+  const { ask, windows } = useLinkWindows(p);
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className={HIT_Y}
+        onClick={() => ask("copy")}
+      >
+        Copy link…
+      </Button>
+      {windows}
+    </>
   );
 }

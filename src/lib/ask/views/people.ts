@@ -34,6 +34,8 @@ export const peopleView = defineView({
               questions_waiting: r.waiting,
               on_rfps: r.rfps,
               needs_new_link: r.needs_link,
+              // D-341: a date only. The link itself is never in a view: Copy link has no Ask way, by design.
+              last_opened: r.last_opened,
               their_page: `/people/${r.person_id}/expert-page`,
             })),
           }

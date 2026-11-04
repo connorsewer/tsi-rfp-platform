@@ -7,6 +7,9 @@ import { shownMe } from "@/lib/shell/me";
 import { hiddenRfp } from "@/lib/shell/missing";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { cn } from "@/lib/utils";
+import { ExpertPageCopy } from "@/components/people/expert-link-control";
+import { pageSummary } from "@/lib/review/expert-page";
+import { copyExpertLinkAction, newExpertPageAction, stopExpertPageAction } from "../../../settings/people/actions";
 import { ExpertPagePreview } from "../../../r/[token]/expert-link-view";
 import { Frame, LockedBanner, Notice } from "../../../r/[token]/frame";
 
@@ -34,9 +37,11 @@ export default async function ExpertPageView({ params, searchParams }: PageProps
     );
   }
   const base = `/people/${person.id}/expert-page`;
+  const summary = pageSummary(db, person.id);
   return (
     <>
       <LockedBanner text={`You are seeing what ${person.name} sees on their expert link. You cannot answer here.`}>
+        <ExpertPageCopy personId={person.id} name={person.name} opens={summary.state === "open" || summary.rfp_links > 0} waiting={summary.waiting} make={newExpertPageAction} stop={stopExpertPageAction} copy={copyExpertLinkAction} />
         <a href="/people#expert-links-h" className={cn(LINK_ALONE, "text-table")}>
           Back to People
         </a>

@@ -1,9 +1,10 @@
-import { randomBytes } from "node:crypto";
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { randomBytes, randomUUID } from "node:crypto";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { expert_desks, expert_documents, expert_pages, review_requests, rfp_opportunities } from "@/lib/domain/schema";
+import { expert_desks, expert_documents, expert_pages, review_requests, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { openSecret, sealSecret, SecretUnavailable, secretsKeyState } from "@/lib/shell/secrets";
 import { DESK_TARGETS, deskByToken, hashToken, pageByToken, reviewPath } from "./review-links";
 
 /**
@@ -12,7 +13,9 @@ import { DESK_TARGETS, deskByToken, hashToken, pageByToken, reviewPath } from ".
  * four. It opens exactly what that person's RFP links (D-212) open, for every RFP at once: each item
  * is still its own review request, recorded as the named person. Each RFP's desk row stays as that
  * RFP's record, and desk links made before this keep working until the person's link is replaced or
- * stopped. The token is shown once and only its hash is kept. Nothing is sent from here (rule 8).
+ * stopped. Only the token's hash is used to find a link. With SECRETS_KEY set, the token is also kept
+ * sealed (D-341) so a writer or super admin can copy it again from People, and each copy is recorded.
+ * Nothing is sent from here (rule 8).
  */
 
 export type PageRow = typeof expert_pages.$inferSelect;
@@ -36,15 +39,15 @@ export function hasOpenPage(db: Db, person_id: string, now: Date = new Date()): 
   return !!page && !pageLapsed(page, now);
 }
 
-function pageEvent(db: Db, page: PageRow, event_type: "expert_page.created" | "expert_page.replaced" | "expert_page.stopped", actor_id: string, metadata: Record<string, unknown>) {
+function pageEvent(db: Db, page: PageRow, event_type: "expert_page.created" | "expert_page.replaced" | "expert_page.stopped" | "expert_page.link_copied", actor_id: string, metadata: Record<string, unknown>) {
   recordEvent(db, {
     correlation_id: page.page_id,
     rfp_id: null,
     event_type,
     actor_type: "user",
     actor_id,
-    previous_state: event_type === "expert_page.created" ? null : "open",
-    new_state: event_type === "expert_page.stopped" ? "revoked" : "open",
+    previous_state: event_type === "expert_page.created" || event_type === "expert_page.link_copied" ? null : "open",
+    new_state: event_type === "expert_page.stopped" ? "revoked" : event_type === "expert_page.link_copied" ? null : "open",
     reason: null,
     related_object_type: "expert_page",
     related_object_id: page.page_id,
@@ -70,9 +73,12 @@ function newPage(db: Db, input: { person_id: string; created_by: string; now: Da
   const token = randomBytes(32).toString("base64url");
   const fresh = new Date(input.now.getTime() + policy.sme.review_link_expiry_days.value * DAY_MS).toISOString();
   const expires_at = input.expires_at && input.expires_at > fresh ? input.expires_at : fresh;
+  const page_id = randomUUID();
+  // D-341: kept sealed for this row only while SECRETS_KEY is set; never stored in clear.
+  const token_sealed = secretsKeyState() === "set" ? sealSecret(token, linkContext(page_id)) : null;
   const page = db
     .insert(expert_pages)
-    .values({ token_hash: hashToken(token), person_id: input.person_id, created_by: input.created_by, created_at: input.now.toISOString(), expires_at })
+    .values({ page_id, token_hash: hashToken(token), token_sealed, person_id: input.person_id, created_by: input.created_by, created_at: input.now.toISOString(), expires_at })
     .returning()
     .get();
   pageEvent(db, page, input.replaces ? "expert_page.replaced" : "expert_page.created", input.created_by, input.replaces ? { replaced_page_id: input.replaces.page_id } : {});
@@ -212,4 +218,57 @@ export function pageRfps(db: Db, person_id: string): Array<{ rfp_id: string; nam
     .from(rfp_opportunities)
     .where(inArray(rfp_opportunities.rfp_id, ids))
     .all();
+}
+
+/** D-341. The one place a sealed link opens: a value copied to another row does not. */
+const linkContext = (page_id: string) => `expert_pages.token:${page_id}`;
+
+/** D-341. Who last copied the person's link, and when; never the link. */
+export function lastCopy(db: Db, page_id: string): { by: string; at: string } | null {
+  const e = db
+    .select({ by: workflow_events.actor_id, at: workflow_events.event_at })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "expert_page.link_copied"), eq(workflow_events.related_object_id, page_id)))
+    .orderBy(desc(workflow_events.event_at))
+    .get();
+  return e ? { by: e.by, at: e.at } : null;
+}
+
+/** Why Signet cannot show a person's link: none yet, it stopped or expired, it was not kept, or the key cannot open it. */
+export type CopyRefused = "none" | "stopped" | "expired" | "not_kept" | "cannot_open";
+
+export type CopyResult =
+  | { ok: true; path: string; expires_at: string; made_by: string; made_at: string; last_copy: { by: string; at: string } | null }
+  | { ok: false; reason: CopyRefused };
+
+/**
+ * D-341. A writer or super admin copies an expert's link again, from People. It works only for a link that
+ * still opens and was kept sealed; anything else says why, and the way on is New link. Each copy records
+ * `expert_page.link_copied`, with who and when and never the link, so People can say who last copied it.
+ */
+export function copyPageLink(db: Db, input: { person_id: string; actor_id: string; now?: Date }): CopyResult {
+  const now = input.now ?? new Date();
+  const page = db.select().from(expert_pages).where(eq(expert_pages.person_id, input.person_id)).orderBy(desc(expert_pages.created_at)).get();
+  if (!page) return { ok: false, reason: "none" };
+  if (page.status === "revoked") return { ok: false, reason: "stopped" };
+  if (pageLapsed(page, now)) return { ok: false, reason: "expired" };
+  if (!page.token_sealed) return { ok: false, reason: "not_kept" };
+  let token: string;
+  try {
+    token = openSecret(page.token_sealed, linkContext(page.page_id));
+  } catch (e) {
+    if (e instanceof SecretUnavailable) return { ok: false, reason: "cannot_open" };
+    throw e;
+  }
+  // A sealed value that opens to some other link is never shown.
+  if (hashToken(token) !== page.token_hash) return { ok: false, reason: "cannot_open" };
+  const last_copy = lastCopy(db, page.page_id);
+  pageEvent(db, page, "expert_page.link_copied", input.actor_id, {});
+  return { ok: true, path: reviewPath(token), expires_at: page.expires_at, made_by: page.created_by, made_at: page.created_at, last_copy };
+}
+
+/** D-341. The person opened their link: a date for People, at most once an hour, and nothing else changes. */
+export function markPageOpened(db: Db, page: PageRow, now: Date = new Date()) {
+  if (page.last_opened_at && now.getTime() - new Date(page.last_opened_at).getTime() < 60 * 60 * 1000) return;
+  db.update(expert_pages).set({ last_opened_at: now.toISOString() }).where(eq(expert_pages.page_id, page.page_id)).run();
 }

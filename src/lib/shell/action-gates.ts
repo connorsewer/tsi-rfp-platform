@@ -405,6 +405,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/settings/people/actions.ts": {
     addPersonFile: ["superAdmin"],
     addPersonFromPicker: ["superAdmin"],
+    copyExpertLinkAction: ["writer"],
     createSubjectArea: ["superAdmin"],
     newExpertPageAction: ["writer"],
     removeArea: ["superAdmin"],
