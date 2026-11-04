@@ -66,9 +66,8 @@ export function ExpertLinksCard({ rows, make, stop, copy }: { rows: ExpertLinkRo
                 {/* A narrow pane folds the link and what is waiting under the name. */}
                 <span className="mt-1 flex flex-col items-start gap-1 pl-8 text-meta @2xl:hidden">
                   <LinkState row={r} />
-                  <span className="text-muted-foreground">
-                    {[r.waiting ? `${plural(r.waiting, "question")} on ${plural(r.rfps, "RFP")}` : "Nothing waiting", r.last_opened ? `opened ${weekdayMonthDay(r.last_opened)}` : null].filter(Boolean).join(" · ")}
-                  </span>
+                  <span className="text-muted-foreground">{r.waiting ? `${plural(r.waiting, "question")} on ${plural(r.rfps, "RFP")}` : "Nothing waiting"}</span>
+                  {r.last_opened && <span className="text-muted-foreground">Opened {weekdayMonthDay(r.last_opened)}</span>}
                   <a href={`/people/${r.person_id}/expert-page`} className={cn(LINK_ALONE, HIT_Y, "rounded-xs text-table")}>
                     See their page
                   </a>

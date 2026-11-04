@@ -4,7 +4,7 @@ import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { expert_desks, expert_documents, expert_pages, review_requests, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { openSecret, sealSecret, SecretUnavailable, secretsKeyState } from "@/lib/shell/secrets";
+import { isSealed, openSecret, sealSecret, SecretUnavailable, secretsKeyState } from "@/lib/shell/secrets";
 import { DESK_TARGETS, deskByToken, hashToken, pageByToken, reviewPath } from "./review-links";
 
 /**
@@ -252,7 +252,7 @@ export function copyPageLink(db: Db, input: { person_id: string; actor_id: strin
   if (!page) return { ok: false, reason: "none" };
   if (page.status === "revoked") return { ok: false, reason: "stopped" };
   if (pageLapsed(page, now)) return { ok: false, reason: "expired" };
-  if (!page.token_sealed) return { ok: false, reason: "not_kept" };
+  if (!page.token_sealed || !isSealed(page.token_sealed)) return { ok: false, reason: "not_kept" };
   let token: string;
   try {
     token = openSecret(page.token_sealed, linkContext(page.page_id));

@@ -33,7 +33,7 @@ import { HIT_AREA, HIT_Y } from "@/components/ui/hit-area";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { LinkBox } from "@/components/write/link-box";
 import { useZone } from "@/components/shell/zone";
-import { weekdayMonthDay } from "@/lib/format/date";
+import { monthDay, weekdayMonthDay } from "@/lib/format/date";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { firstName } from "@/lib/text/first-name";
 import { cn } from "@/lib/utils";
@@ -228,7 +228,7 @@ function useLinkWindows({
               <LinkBox
                 path={copied.path}
                 who={name}
-                note={`Signet recorded this copy. Works until ${formatDeadlineTime(copied.expires_at, null, null, zone)}. Made by ${copied.made_by} on ${weekdayMonthDay(copied.made_at, zone)}. ${copied.last_copy ? `Last copied by ${copied.last_copy.by} on ${weekdayMonthDay(copied.last_copy.at, zone)}.` : "Nobody copied it before you."}`}
+                note={`Signet recorded this copy. Works until ${formatDeadlineTime(copied.expires_at, null, null, zone)}. Made ${monthDay(copied.made_at, zone)} by ${copied.made_by}. ${copied.last_copy ? `Last copied ${monthDay(copied.last_copy.at, zone)} by ${copied.last_copy.by}.` : "Nobody copied it before you."}`}
               />
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={close}>
