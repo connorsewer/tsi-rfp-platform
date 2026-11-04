@@ -4,6 +4,7 @@ import { readNoul, readScore } from "@/lib/ai-gateway/judge-read";
 import { contentBody, type SearchHit } from "./search";
 import { plainText } from "@/lib/text/rich";
 import { bestPassage } from "@/lib/draft/sentences";
+import { sentBefore } from "@/lib/library/sent-before";
 
 /**
  * Judge reranking (WO-retrieve item 9, plan §5d). One `judge` call carrying the
@@ -35,6 +36,8 @@ export const SCORE_SCALE = {
  * to its score here, and the stored score stays the judge's.
  */
 const TRUST_BONUS: Record<string, number> = { approved_trusted: 0.5, approved_with_conditions: 0.25 };
+/** D-378: an unreviewed entry TSI sent word for word in recent bids sits between an approved one and the rest. Never an approval. */
+const SENT_BEFORE_BONUS = 0.25;
 const OWN_ANSWER_BONUS = 0.5;
 
 /** Characters of each candidate answer shown to the judge. */
@@ -133,7 +136,8 @@ export async function rerankWithJudge(
   }
   if (scores.size === 0) return lexicalOrder(hits);
 
-  const trust = (h: SearchHit) => TRUST_BONUS[h.trust_status] ?? 0;
+  const proven = opts.db ? sentBefore(opts.db, { ids: judged.map((h) => h.content_item_id) }) : new Map();
+  const trust = (h: SearchHit) => TRUST_BONUS[h.trust_status] ?? (proven.has(h.content_item_id) ? SENT_BEFORE_BONUS : 0);
   const standing = (h: SearchHit) => trust(h) + (opts.own?.has(h.content_item_id) ? OWN_ANSWER_BONUS : 0);
   const scored = judged.map((h, i) => ({ ...h, score: scores.get(`c${i + 1}`) ?? null }));
   scored.sort((a, b) => {
@@ -143,7 +147,7 @@ export async function rerankWithJudge(
       const key = b.score + standing(b) - (a.score + standing(a));
       if (key !== 0) return key;
     }
-    // Ties: an approved answer, then the more used, then the better lexical match.
+    // Ties: an approved answer, then one sent before (D-378), then the more used, then the better lexical match.
     return trust(b) - trust(a) || (b.usage_count ?? 0) - (a.usage_count ?? 0) || a.lexical_rank - b.lexical_rank;
   });
   return [...scored, ...tail.map((h) => ({ ...h, score: null }))].map((h, i) => ({ ...h, rank: i + 1 }));

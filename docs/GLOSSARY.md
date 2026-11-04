@@ -155,6 +155,10 @@ An act only a person may take, on DESIGN.md's form with their rationale. The lis
 TSI's reusable answers and passages, shared across RFPs, each with a trust status.
 _Avoid_: content library, knowledge base
 
+**Sent before**:
+An unreviewed library entry that TSI sent word for word in 2 or more bids in the last 12 months, with no flag from the checks (D-378). It is evidence for the person who confirms the entry, never an approval: the trust status does not change, and drafting ranks it below an approved entry and above other unreviewed ones.
+_Avoid_: verified, proven, trusted (for this label)
+
 **To review**:
 The Library's review queue and its one count: every entry in review or stale, then every usable answer nobody has reviewed yet ("76 to review"). Today's top-100 row, the To review tab, the To review page and Entries' count line show the same number (`libraryReviewProgress`). Entries' count line breaks the library down by trust state in the same words: approved, in review, unreviewed, stale.
 _Avoid_: waiting (for a library count), pending, in the queue
