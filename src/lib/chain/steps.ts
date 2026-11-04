@@ -18,7 +18,7 @@ import { latestPackage } from "@/lib/decide/context";
 import { latestTierRecommendation, recommendTier } from "@/lib/decide/tier";
 import { generatePlan } from "@/lib/decide/plan";
 import { readSimilarLosses } from "@/lib/outcomes/loss-judge";
-import { chargedToStarter, chargeOfPayload, SYSTEM_OWNER, type ChargeFields } from "@/lib/domain/charge";
+import { chargedToStarter, chargeOfPayload, currentCharge, SYSTEM_OWNER, type ChargeFields } from "@/lib/domain/charge";
 import { coverageSentence, latestCoverage, readCoverage } from "@/lib/library/coverage";
 import { addendaToCheck, readAddendumChanges } from "@/lib/ingest/addendum-impact";
 import { readAddendumRequirements } from "@/lib/ingest/addendum-requirements";
@@ -264,9 +264,13 @@ export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
 /**
  * Questions read again carry new ids, so a library read already on file is read again with them: after Read again,
  * and after the scanned-page job's own read of the requirements (D-375). Nothing starts when no read was ever asked for.
+ * The read is charged to whoever the read of the rows is charged to: the person who pressed Read again pays for it from
+ * their AI allowance, as a pressed Check library coverage would, and it shows in Activity the same way.
  */
 export function readLibraryAgainIfOnFile(db: Db, gateway: AiGateway, rfp_id: string): void {
-  if (latestCoverage(db, rfp_id)) startStep(db, gateway, rfp_id, "coverage", { after: "reread" });
+  if (!latestCoverage(db, rfp_id)) return;
+  const c = currentCharge();
+  startStep(db, gateway, rfp_id, "coverage", { after: "reread", charge: c.owner !== SYSTEM_OWNER ? { spend_owner: c.owner, via: c.via } : null });
 }
 
 /**

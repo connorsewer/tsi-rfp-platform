@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-04", place: "Requirements", text: "The counts on Requirements agree now. All shows the same number as the tab, and the library numbers count only the questions on the list now. Questions the last library check did not see show as not checked yet.", topic: "requirements", ...writers },
+  { date: "2026-11-04", place: "Requirements", text: "The counts on Requirements match now. A question the last library check did not see shows as not checked yet, and the check runs again by itself after Read the RFP again.", topic: "requirements", ...writers },
   { date: "2026-11-03", place: "Draft", text: "On Draft › Proposal, an empty field shows an example inside the box. The lines under the fields are shorter.", topic: "proposal", ...writers },
   { date: "2026-11-03", place: "Every page", text: "On a phone, tap the (i) next to a line to read more. Tap it again, or anywhere else, to close it.", topic: "help", ...anyone },
   { date: "2026-11-03", place: "Dialogs", text: "Dialogs and forms are shorter. Each dialog says what happens, in one or two sentences; form hints keep only formats and limits.", topic: "reread", ...writers },

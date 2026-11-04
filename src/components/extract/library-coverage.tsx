@@ -72,7 +72,13 @@ export function LibraryCoverage({
       ))}
       {coverage.unchecked > 0 && <span>{coverage.unchecked} not checked yet</span>}
       {read && (
-        <button type="button" disabled={pending} onClick={run} className="text-tertiary underline-offset-2 hover:text-foreground hover:underline outline-none focus-visible:focus-ring disabled:opacity-60">
+        // D-375: while questions wait unchecked, the check is the next step, so it reads as a link; otherwise it stays quiet.
+        <button
+          type="button"
+          disabled={pending}
+          onClick={run}
+          className={coverage.unchecked > 0 ? LINK : "text-tertiary underline-offset-2 hover:text-foreground hover:underline outline-none focus-visible:focus-ring disabled:opacity-60"}
+        >
           Check library coverage
         </button>
       )}
