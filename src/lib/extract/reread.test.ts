@@ -4,7 +4,8 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { answer_comments, buyer_questions, document_chunks, package_items, portal_checklists, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { addRequirement, changeRequirementKinds } from "./edit";
 import { decomposeRequirements } from "./requirements";
-import { rereadRefusal, rereadRequirements } from "./reread";
+import { moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
+import { movedRequirementIds, rereadRefusal, rereadRequirements } from "./reread";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
 const LIST = ["Areas to Cover in Your Proposal", "- Areas to Cover", "- Proposed platform", "- Functional capabilities mapped to Berkley requirements", "- Migration approach", "- Migration", "- Q one", "- Q two"].join("\n");
@@ -26,7 +27,7 @@ function setup() {
   return { db, rfp_id: rfp.rfp_id };
 }
 
-type Kind = "question" | "instruction" | "boilerplate";
+type Kind = "question" | "instruction" | "boilerplate" | "heading";
 
 /**
  * The reader's output by passage of LIST: P1 its lead-in, P2 to P8 its items ("- Areas to Cover" is
@@ -41,7 +42,7 @@ const classesFor = (spec: Record<string, Kind | [string, Kind]>) => (input: unkn
       const k = spec[id];
       if (!k) return [];
       const [continues, kind] = Array.isArray(k) ? k : [null, k];
-      return passageClass(id, { kind, continues, parent: id === "P1" ? null : "P1", category: "implementation", mandatory_level: "requested" });
+      return passageClass(id, { kind, heading_level: kind === "heading" ? 1 : null, continues, parent: id === "P1" ? null : "P1", category: "implementation", mandatory_level: "requested" });
     }),
   );
 };
@@ -195,5 +196,59 @@ describe("rereadRequirements after a file is marked Not read (Nikki, 9 Oct: FAU'
     const r = await rereadRequirements(db, gateway, rfp_id, "c2", "nikki.parker");
     expect(rows(db).map((x) => x.text)).toEqual(["Proposed platform"]);
     expect(r).toMatchObject({ replaced: 1, kept: 0, written: 1 });
+  });
+});
+
+describe("Read again keeps moved rows where a person moved them (D-383, Oakland CC)", () => {
+  // "Areas to Cover" and "Migration" are headings; the file has "Proposed platform" under the first.
+  const spec = { P2: "heading", P3: "question", P5: "question", P6: "heading", P7: "question", P8: "question" } as const;
+  const id = (db: Db, text: string) => db.select().from(requirements).all().find((r) => r.requirement_text === text)!.requirement_id;
+  const texts = (db: Db) => rows(db).map((r) => r.text);
+  const moved = ["Areas to Cover", "Migration approach", "Migration", "Q one", "Q two", "Proposed platform"];
+
+  it("keeps a row moved under a later heading under it, with its id, on Read the RFP again", async () => {
+    const { db, rfp_id } = setup();
+    await decomposeRequirements(db, reads(spec), rfp_id, "c1");
+    const platform = id(db, "Proposed platform");
+    expect(moveRequirements(db, { rfp_id, requirement_ids: [platform], under: id(db, "Migration"), actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(texts(db)).toEqual(moved);
+    expect(movedRequirementIds(db, rfp_id)).toEqual(new Set([platform]));
+
+    const r = await rereadRequirements(db, reads(spec), rfp_id, "c2", "nikki.parker");
+    // The reader meets "Proposed platform" again under "Areas to Cover", but the row stays where Nikki moved it.
+    expect(texts(db)).toEqual(moved);
+    expect(id(db, "Proposed platform")).toBe(platform);
+    expect(r).toMatchObject({ kept: 1, replaced: 5 });
+    expect(rows(db).map((x) => x.ordinal)).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
+  it("keeps a row moved to the top of the list first, and keeps it on Read this file again", async () => {
+    const { db, rfp_id } = setup();
+    await decomposeRequirements(db, reads(spec), rfp_id, "c1");
+    moveRequirements(db, { rfp_id, requirement_ids: [id(db, "Q two")], under: TOP_OF_LIST, actor_id: "nikki.parker" });
+    const file = db.select({ id: package_items.package_item_id }).from(package_items).get()!.id;
+    await rereadRequirements(db, reads(spec), rfp_id, "c2", "nikki.parker", { file });
+    expect(texts(db)).toEqual(["Q two", "Areas to Cover", "Proposed platform", "Migration approach", "Migration", "Q one"]);
+  });
+
+  it("keeps several moved rows in the order they were moved", async () => {
+    const { db, rfp_id } = setup();
+    await decomposeRequirements(db, reads(spec), rfp_id, "c1");
+    moveRequirements(db, { rfp_id, requirement_ids: [id(db, "Proposed platform"), id(db, "Migration approach")], under: id(db, "Migration"), actor_id: "nikki.parker" });
+    const order = ["Areas to Cover", "Migration", "Q one", "Q two", "Proposed platform", "Migration approach"];
+    expect(texts(db)).toEqual(order);
+    await rereadRequirements(db, reads(spec), rfp_id, "c2", "nikki.parker");
+    expect(texts(db)).toEqual(order);
+  });
+
+  it("puts a row back where the file has it once its move is undone", async () => {
+    const { db, rfp_id } = setup();
+    await decomposeRequirements(db, reads(spec), rfp_id, "c1");
+    const m = moveRequirements(db, { rfp_id, requirement_ids: [id(db, "Proposed platform")], under: id(db, "Migration"), actor_id: "nikki.parker" });
+    expect(unmoveRequirements(db, { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "c-page" }, { rfp_id, batch: m.batch! }).ok).toBe(true);
+    expect(movedRequirementIds(db, rfp_id).size).toBe(0);
+    const r = await rereadRequirements(db, reads(spec), rfp_id, "c2", "nikki.parker");
+    expect(r).toMatchObject({ kept: 0, replaced: 6 });
+    expect(texts(db)).toEqual(["Areas to Cover", "Proposed platform", "Migration approach", "Migration", "Q one", "Q two"]);
   });
 });
