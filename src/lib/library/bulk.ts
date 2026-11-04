@@ -171,7 +171,16 @@ function approvalHold(item: CleanupSource): string | null {
 
 export type BulkTrustResult =
   | { ok: true; batch_id: string; changed: number; skipped: number; held: Array<{ id: string; title: string; why: string }>; message: string }
-  | { ok: false; message: string };
+  | { ok: false; message: string; held?: Array<{ id: string; title: string; why: string }> };
+
+/** The first blocking check, in plain words, for the list of entries left for their own page (D-380). */
+function blockingWhy(flags: readonly { kind: string; verdict: string; claim_text: string }[]): string {
+  const f = flags.find((x) => x.verdict === "blocked" || x.verdict === "red");
+  if (!f) return "makes a claim the checks flag";
+  if (f.kind === "d3_certification") return `certifications check: "${f.claim_text}" is not confirmed`;
+  if (f.kind === "number_check") return `the facts list gives a different figure for "${f.claim_text}"`;
+  return `the checks block the claim "${f.claim_text}"`;
+}
 
 export function bulkTrustDecision(
   db: Db,
@@ -202,7 +211,8 @@ export function bulkTrustDecision(
   const held: Array<{ id: string; title: string; why: string }> = [];
   const todo = rows.filter((item) => {
     if (item.trust_status === spec.to) return false;
-    const why = isApproval(choice) && input.hold !== false ? (approvalHold(item) ?? (checks.get(item.content_item_id)?.blocking ? "makes a claim the checks flag" : null)) : null;
+    const check = checks.get(item.content_item_id);
+    const why = isApproval(choice) && input.hold !== false ? (approvalHold(item) ?? (check?.blocking ? blockingWhy(check.flags) : null)) : null;
     if (why) held.push({ id: item.content_item_id, title: item.title, why });
     return !why;
   });
@@ -212,7 +222,7 @@ export function bulkTrustDecision(
     for (const item of todo) promoteContentItem(db, { content_item_id: item.content_item_id, to: spec.to, actor_id: input.actor_id, note: parts.length ? parts.join("\n") : undefined, correlation_id: batch_id });
   });
   const already = rows.length - todo.length - held.length;
-  if (!todo.length) return { ok: false, message: held.length ? `All ${entries(held.length)} need a look on each entry's page first.` : "Nothing changed: every entry already has that status." };
+  if (!todo.length) return { ok: false, message: held.length ? `All ${entries(held.length)} need a look on each entry's page first.` : "Nothing changed: every entry already has that status.", held };
   return {
     ok: true,
     batch_id,

@@ -111,6 +111,7 @@ export const ACT_PAGE: Record<string, string> = {
   library_entry_edit_approve: "/content/[id]",
   library_review_record: "/content/review",
   library_bulk_decide_trust: "/content",
+  library_add_approved_proposal: "/content",
   library_entry_replace: "/content",
   library_pair_resolve: "/content",
   library_entry_review_link: "/content",

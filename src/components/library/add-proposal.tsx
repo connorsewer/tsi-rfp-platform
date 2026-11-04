@@ -3,38 +3,61 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
+import { undoBulk } from "@/app/content/bulk-actions";
 import { DatePicker } from "@/components/tsi/date-picker";
 import { FilePicker } from "@/components/tsi/file-picker";
 import { FormError } from "@/components/tsi/form-error";
 import { FormField } from "@/components/tsi/form-field";
+import { RecordsAs } from "@/components/tsi/human-act";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { TextLink } from "@/components/tsi/text-link";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
-type AddProposal = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
+/** D-380: `lines` and `batch_ids` come back when the person said TSI approved it before it was sent. */
+export type AddProposalResult = { ok: boolean; message: string; lines?: string[]; batch_ids?: string[]; held?: Held[] };
+type Held = { id: string; title: string; why: string };
+const HELD_SHOWN = 5;
+type AddProposal = (fd: FormData) => Promise<AddProposalResult>;
 
 /**
  * D-254. Add a proposal TSI sent outside Signet: the final Word response, the buyer and the day it
  * went. Signet splits it into answers and matches each to the library; what it found shows here,
  * and the new and reworded answers wait in From RFPs for a person to decide.
+ *
+ * D-380: "TSI approved this proposal before it was sent", shown only to a super admin (`approver`) and
+ * never preselected, makes the press the person's approval of the new answers, the newer wordings and
+ * the undecided entries it repeats, under their name; the checks still hold what they flag, and the
+ * result names those entries. It offers one Undo for every approval it made.
  */
-export function AddProposal({ add, buyers, open, onOpenChange }: { add: AddProposal; buyers: readonly string[]; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function AddProposal({ add, buyers, approver = null, open, onOpenChange }: { add: AddProposal; buyers: readonly string[]; approver?: string | null; open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [buyer, setBuyer] = useState("");
   const [sentOn, setSentOn] = useState("");
+  const [approved, setApproved] = useState(false);
+  const [lines, setLines] = useState<string[]>([]);
+  const [batches, setBatches] = useState<string[]>([]);
+  const [held, setHeld] = useState<Held[]>([]);
+  const [undone, setUndone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [pending, start] = useTransition();
   // A fresh picker per opening, so a closed dialog forgets the file it held.
   const [round, setRound] = useState(0);
-  const ids = { file: useId(), buyers: useId() };
+  const ids = { file: useId(), buyers: useId(), approved: useId() };
 
   const reset = () => {
     setFile(null);
     setBuyer("");
     setSentOn("");
+    setApproved(false);
+    setLines([]);
+    setBatches([]);
+    setHeld([]);
+    setUndone(null);
     setError(null);
     setDone(null);
     setRound((r) => r + 1);
@@ -46,18 +69,46 @@ export function AddProposal({ add, buyers, open, onOpenChange }: { add: AddPropo
   };
 
   // D-100: the submit stays live; pressed early, this line says what's still needed.
-  const missing = !file ? "Choose the Word response first." : !buyer.trim() ? "Say which buyer it went to." : null;
+  const missing = !file
+    ? "Choose the Word response first."
+    : !buyer.trim()
+      ? "Say which buyer it went to."
+      : approved && !sentOn
+        ? "Give the date it was sent. The approval names that date."
+        : null;
   const submit = () => {
     if (!file || pending || missing) return;
     const fd = new FormData();
     fd.set("file", file);
     fd.set("buyer", buyer);
     fd.set("sent_on", sentOn);
+    if (approved) fd.set("approved_before_sent", "1");
     setError(null);
     start(async () => {
       const r = await add(fd);
       if (!r.ok) return setError(r.message);
       setDone(r.message);
+      setLines(r.lines ?? []);
+      setBatches(r.batch_ids ?? []);
+      setHeld(r.held ?? []);
+      router.refresh();
+    });
+  };
+  const undo = () => {
+    if (pending || !batches.length) return;
+    start(async () => {
+      let left = batches;
+      for (const b of batches) {
+        const r = await undoBulk(b);
+        // Each batch undone leaves the list, so pressing Undo again only retries what is left.
+        if (!r.ok) {
+          setBatches(left);
+          return setError(r.message);
+        }
+        left = left.filter((x) => x !== b);
+      }
+      setBatches([]);
+      setUndone("The approvals are taken back.");
       router.refresh();
     });
   };
@@ -71,7 +122,37 @@ export function AddProposal({ add, buyers, open, onOpenChange }: { add: AddPropo
               <DialogTitle>Proposal added</DialogTitle>
               <DialogDescription className="text-table text-pretty">{done}</DialogDescription>
             </DialogHeader>
+            {lines.length > 0 && (
+              <ul className="grid list-disc gap-1 pl-5 text-table text-pretty">
+                {lines.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            )}
+            {held.length > 0 && (
+              <div className="grid gap-1 text-table">
+                <p>Open each entry to check it:</p>
+                <ul className="grid list-disc gap-1 pl-5 text-pretty">
+                  {held.slice(0, HELD_SHOWN).map((h) => (
+                    <li key={h.id}>
+                      <TextLink href={`/content/${h.id}`} onClick={() => close(false)} inline>
+                        {h.title}
+                      </TextLink>
+                      : {h.why}
+                    </li>
+                  ))}
+                </ul>
+                {held.length > HELD_SHOWN && <p className="text-muted-foreground">and {held.length - HELD_SHOWN} more</p>}
+              </div>
+            )}
+            {undone && <p className="text-table text-pretty">{undone}</p>}
+            {error && <FormError>{error}</FormError>}
             <DialogFooter>
+              {batches.length > 0 && (
+                <Button type="button" variant="outline" onClick={undo} pending={pending}>
+                  Undo
+                </Button>
+              )}
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 Close
               </Button>
@@ -91,7 +172,7 @@ export function AddProposal({ add, buyers, open, onOpenChange }: { add: AddPropo
             <DialogHeader>
               <DialogTitle>Add a submitted proposal</DialogTitle>
               <DialogDescription className="text-table text-pretty">
-                No library entry changes until you decide.
+                {approved ? "Answers it adds or repeats become approved entries under your name." : "No library entry changes until you decide."}
               </DialogDescription>
             </DialogHeader>
             <FormField label="Final Word response" hint="The .docx TSI sent. Pricing sections are left out.">
@@ -101,7 +182,7 @@ export function AddProposal({ add, buyers, open, onOpenChange }: { add: AddPropo
               <FormField label="Buyer">
                 <Input value={buyer} onChange={(e) => setBuyer(e.target.value)} list={buyers.length ? ids.buyers : undefined} autoComplete="off" placeholder="Denver Health" />
               </FormField>
-              <FormField label="Date sent" optional hint="Empty uses the day the file was last saved.">
+              <FormField label="Date sent" optional={!approved} hint={approved ? undefined : "Empty uses the day the file was last saved."}>
                 <DatePicker value={sentOn} onChange={setSentOn} className="w-full" />
               </FormField>
             </div>
@@ -112,14 +193,23 @@ export function AddProposal({ add, buyers, open, onOpenChange }: { add: AddPropo
                 ))}
               </datalist>
             )}
+            {approver !== null && (
+              <label htmlFor={ids.approved} className="flex min-h-11 items-center gap-2.5 text-table">
+                <Checkbox id={ids.approved} checked={approved} onCheckedChange={(v) => setApproved(v === true)} />
+                TSI approved this proposal before it was sent
+              </label>
+            )}
             {error && <FormError>{error}</FormError>}
-            <DialogFooter>
+            <DialogFooter className="sm:flex-wrap">
               <Button type="button" variant="outline" onClick={() => close(false)} disabled={pending}>
                 Cancel
               </Button>
-              <SubmitButton missing={missing} pending={pending} primary={false} hintBefore>
-                Add proposal
+              <SubmitButton missing={missing} pending={pending} primary={false} hintBefore className="max-sm:order-last">
+                {approved ? "Add and approve" : "Add proposal"}
               </SubmitButton>
+              {/* Directly under the button: on a phone's reversed column the button goes last (top) and this sits
+                  between it and Cancel; on a wider row this is its own line under the buttons. */}
+              {approved && approver !== null && <RecordsAs actorName={approver} className="basis-full text-meta sm:order-last sm:text-right" />}
             </DialogFooter>
           </form>
         )}

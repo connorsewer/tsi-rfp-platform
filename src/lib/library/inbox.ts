@@ -521,7 +521,7 @@ export type InboxDecision = { as: "new" } | { as: "update" } | { as: "dismiss"; 
  */
 export function decideCandidate(
   db: Db,
-  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string },
+  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string; /** D-380: the act's own way in, when the Inbox decides for an act on Ask. */ via?: "app" | "ask" },
 ): { ok: true; message: string; content_item_id?: string; demoted?: boolean } | { ok: false; message: string } {
   const c = libraryInbox(db).open.find((x) => x.id === input.candidate_id);
   if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
@@ -561,7 +561,7 @@ export function decideCandidate(
       content_item_id: c.match.content_item_id,
       body,
       actor_id: input.actor_id,
-      via: "app",
+      via: input.via ?? "app",
       note: `From ${from}.`,
       related_object_id: source_id,
       candidate: c.id,
