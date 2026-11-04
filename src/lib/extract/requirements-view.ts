@@ -263,6 +263,7 @@ import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
 import { askedByGate, type Verdict } from "@/lib/review/gate-verdicts";
 import { passedByExperts } from "./gates";
+import { listedGate } from "./gateable";
 
 /**
  * Loads the source references behind `ids` (and their files) once, and returns a lookup that
@@ -308,9 +309,6 @@ function expertsByRow(db: Db, rfp_id: string, roster: Parameters<typeof actorNam
   }
   return out;
 }
-
-/** D-375: a gate the Gates view lists and counts, on the page and in Ask: a person who settled it as not a gate took it off. */
-export const listedGate = (g: { final_disposition: string } | null | undefined): boolean => !!g && g.final_disposition !== "not_a_gate";
 
 export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // A question a person removed (src/lib/extract/edit.ts) leaves the list, and its gate with it.
@@ -469,7 +467,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       questions: reqs.filter((r) => r.kind === "question").length,
       slots: reqs.filter((r) => r.answer_slot).length,
       // D-375: the gates the Gates view lists; a suggestion a person settled as not a gate left that list.
-      gates: gates.filter(listedGate).length,
+      gates: gates.filter((g) => listedGate(g.final_disposition)).length,
       unresolved: gates.filter((g) => g.final_disposition === "unresolved").length,
       places_to_confirm: toConfirm(goes),
       places_suggested: waitingCount(goes),

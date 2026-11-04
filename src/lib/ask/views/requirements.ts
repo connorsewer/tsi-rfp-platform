@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { listedGate, requirementsView, type ArtifactView, type CitationRef, type RequirementView } from "@/lib/extract/requirements-view";
+import { listedGate } from "@/lib/extract/gateable";
+import { requirementsView, type ArtifactView, type CitationRef, type RequirementView } from "@/lib/extract/requirements-view";
 import { COVERAGE_LEVELS } from "@/lib/library/coverage-words";
 import { clipAtWord } from "@/lib/text/clip";
 import { outside, typed } from "../untrusted";
@@ -202,7 +203,7 @@ export const requirementsPageView = defineView({
     const words = (search.get("q") ?? "").toLowerCase().split(/\s+/).filter(Boolean);
     const matches = data.rows.filter(
       (r) =>
-        (filter !== "gates" || listedGate(r.gate && { final_disposition: r.gate.disposition })) &&
+        (filter !== "gates" || listedGate(r.gate?.disposition)) &&
         (!kind || r.kind === kind) &&
         (!mandatory || r.mandatory === mandatory) &&
         (!library || r.library?.level === library) &&

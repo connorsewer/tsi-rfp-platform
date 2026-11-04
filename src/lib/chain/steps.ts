@@ -1,6 +1,7 @@
 import { count } from "@/lib/format/count";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { REMOVED_STATUS } from "@/lib/extract/outline";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { jobs, project_milestones, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { failJobIfOpen, isJobLive, withExpiry, type JobRow } from "@/lib/extract/jobs";
@@ -196,9 +197,8 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
     }
   }
   const done = db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job.job_id)).get();
-  // Questions read again carry new ids, so a library read already on file is read again with them.
-  // (An addendum read adds no rows to the list, so the library read stands.)
-  if (kind === "reread" && done?.status === "succeeded" && job.payload.read_kind !== "addendum" && latestCoverage(db, rfp_id)) startStep(db, gateway, rfp_id, "coverage", { after: "reread" });
+  // An addendum read adds no rows to the list, so the library read stands.
+  if (kind === "reread" && done?.status === "succeeded" && job.payload.read_kind !== "addendum") readLibraryAgainIfOnFile(db, gateway, rfp_id);
   // D-069: the library read only informs the package, so the package starts either way.
   if (done?.status === "succeeded" || kind === "coverage") continueChain(db, gateway, rfp_id, kind);
 }
@@ -248,7 +248,7 @@ export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
       // A first read stopped part way (a restart, a failure) is finished, not left: its rows are only part of the package.
       return extractionRefusal(db, rfp_id) === null && (extractionUnfinished(db, rfp_id) || !db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).get());
     case "coverage":
-      return !latestCoverage(db, rfp_id) && !!db.select({ id: requirements.requirement_id }).from(requirements).where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"))).get();
+      return !latestCoverage(db, rfp_id) && !!db.select({ id: requirements.requirement_id }).from(requirements).where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"), ne(requirements.status, REMOVED_STATUS))).get();
     case "decision_package":
       return ["analysis_in_progress", "decision_package_ready", "decision_pending"].includes(state) && !latestPackage(db, rfp_id);
     case "tier_recommendation":
@@ -259,6 +259,14 @@ export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
       // D-302: never started on its own; a person sets each Writer.
       return false;
   }
+}
+
+/**
+ * Questions read again carry new ids, so a library read already on file is read again with them: after Read again,
+ * and after the scanned-page job's own read of the requirements (D-375). Nothing starts when no read was ever asked for.
+ */
+export function readLibraryAgainIfOnFile(db: Db, gateway: AiGateway, rfp_id: string): void {
+  if (latestCoverage(db, rfp_id)) startStep(db, gateway, rfp_id, "coverage", { after: "reread" });
 }
 
 /**

@@ -27,8 +27,8 @@ import { requirementKindHue } from "@/lib/design/identity";
 import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
-import { GATEABLE_KINDS } from "@/lib/extract/gateable";
-import { listedGate, type ArtifactView, type GateExpert, type RequirementView, type RequirementsData } from "@/lib/extract/requirements-view";
+import { GATEABLE_KINDS, listedGate } from "@/lib/extract/gateable";
+import type { ArtifactView, GateExpert, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar";
 import { MatrixSwitchLine } from "@/components/matrix/matrix-switch-line";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
@@ -176,7 +176,7 @@ const canGate = (r: RequirementView) => !r.gate || r.gate.disposition === "not_a
 const gateRow = (r: RequirementView) => ({ id: r.id, name: r.label, category: r.gate?.category ?? r.category, kind: r.kind, again: !!r.gate });
 
 /** A row the Gates filter lists and counts: a person who settled it as not a gate took it off that list. */
-const isGate = (r: RequirementView) => listedGate(r.gate && { final_disposition: r.gate.disposition });
+const isGate = (r: RequirementView) => listedGate(r.gate?.disposition);
 
 /**
  * D-235, D-271: the experts on an open gate, quietly in its row: "asked Neil Carter", "1 of 3 say we meet it",

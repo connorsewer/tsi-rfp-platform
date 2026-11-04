@@ -154,7 +154,7 @@ export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, 
   };
   try {
     if (scanReadWaiting(db, rfp_id)) return { line: " Its requirements are read after the RFP's other scanned pages finish.", deferred: true };
-    const { continueChain, latestStepJob } = await import("@/lib/chain/steps");
+    const { continueChain, latestStepJob, readLibraryAgainIfOnFile } = await import("@/lib/chain/steps");
     const { isJobLive } = await import("@/lib/extract/jobs");
     // Files whose read waited for this one, once each (a file can have had two scanned-page jobs).
     const waiting = deferredFiles(db, rfp_id).filter((d) => d.package_item_id !== package_item_id);
@@ -178,23 +178,23 @@ export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, 
     }
     note(new Date().toISOString());
     const lines: string[] = [];
-    let read = false;
-    // This file, and any that waited for it.
-    for (const file of [package_item_id, ...waitingFiles]) {
-      const plan = readFilePlan(db, rfp_id, file);
-      if (plan.refusal) lines.push(`Its requirements were not read from the scanned pages: ${plan.refusal}`);
-      else {
-        lines.push(await readOneFile(db, gateway, rfp_id, file, correlation_id, "chain.ocr"));
-        // An addendum read adds no rows to the list, so the library read stands.
-        if (plan.kind !== "addendum") read = true;
+    // D-375: set before a requirements read starts, so a read that replaced rows and then stopped still reads the library again.
+    // An addendum read adds no rows to the list, so the library read stands.
+    let replaced = false;
+    try {
+      // This file, and any that waited for it.
+      for (const file of [package_item_id, ...waitingFiles]) {
+        const plan = readFilePlan(db, rfp_id, file);
+        if (plan.refusal) lines.push(`Its requirements were not read from the scanned pages: ${plan.refusal}`);
+        else {
+          if (plan.kind !== "addendum") replaced = true;
+          lines.push(await readOneFile(db, gateway, rfp_id, file, correlation_id, "chain.ocr"));
+        }
       }
+    } finally {
+      if (replaced) readLibraryAgainIfOnFile(db, gateway, rfp_id);
     }
     settle();
-    // D-375: as after Read again, questions read again carry new ids, so a library read already on file is read again with them.
-    if (read) {
-      const { latestCoverage } = await import("@/lib/library/coverage");
-      if (latestCoverage(db, rfp_id)) (await import("@/lib/chain/steps")).startStep(db, gateway, rfp_id, "coverage", { after: "reread" });
-    }
     return { line: ` ${lines.join(" ")}`, deferred: false };
   } catch (err) {
     return { line: ` Its requirements were not read from the scanned pages (${err instanceof Error ? err.message : String(err)}). Read this file again to do it.`, deferred: false };
