@@ -333,6 +333,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-371 | 2026-11-03 | An info icon opens on a tap: one shared InfoTip | here | Follows D-366 |
 | D-372 | 2026-11-03 | Proposal field examples are placeholders | here | Follows D-364 |
 | D-373 | 2026-11-03 | Tests hold one-sentence dialogs and empty states, and 44 px presses on a phone | here | Follows D-366, D-293 |
+| D-374 | 2026-11-04 | Read again waits while a scanned-page job reads the requirements itself | here | Follows D-351 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2413,3 +2414,9 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **44 px.** `tests/e2e/press-areas.spec.ts` opens every page in `PAGES` at 400 px with touch and measures each control's press height, its own box or its `HIT_AREA` / `HIT_Y` area. Left out, as layout.md says: xs buttons (the Button now carries `data-size`), links inside a line of text, and hidden or 1 px controls. `press-areas-left.ts` lists the 51 kinds of short control there today on 26 pages, as "page · element[role][slot] height". A kind, not each control: a list's rows are one kind however many rows the data has, so earlier tests that add or remove rows do not move it (a count did, in CI). A new kind fails and names an example; a kind that is gone asks to be taken off, so the list only goes down. The fixes come in this order: list-row links at 20 to 22 px first, then selects, sheet triggers and segments at 40 to 42 px.
 - **Also.** `tests/e2e/every-page.ts` holds the page list, `open` and `settle`, shared by narrow.spec.ts and press-areas.spec.ts.
 - **Ask.** No change. Nothing a person sees changes, so no What is new line.
+
+## D-374 · 2026-11-04 · Read again waits while a scanned-page job reads the requirements itself
+- **Why.** State of Minnesota, 4 Nov (Connor): "The read of the RFP stopped: FOREIGN KEY constraint failed". At 02:57:18Z the scanned-page job that reads list numbers drawn as pictures (D-351) finished and read the file's requirements again inside its own run (`readAfterScan`). That read is not a live job, so Connor's Read the RFP again, four seconds later, started too. Both replaced the same rows; the scanned-page read finished at 03:04:05Z and Connor's failed at 03:04:52Z. The list was left as the scanned-page read wrote it.
+- **Now.** While `readAfterScan` reads, its job's result carries `reading_requirements` (the time it started), taken off when the read ends however it ends. `startStep` refuses a Read again, a Read this file again and a first read while one is there: "The requirements of the scanned pages of <file> are being read now. Read again once that finishes." A note from before the process started (a restart or deploy cut that read short), or older than an hour, holds nothing. The note is written with no await between the check for a live read and the note. Three or more files read name two, then "and N more files". The other way round was already held: `readAfterScan` does not read while a read job is queued or running.
+- **Ask.** No change: Ask's read acts start through `startStep` and get the same sentence.
+- No migration, schema, enum or contract change. `src/lib/ingest/passages/ocr-job.ts`, `src/lib/chain/steps.ts`, `src/lib/ingest/passages/ocr-waiting.test.ts`.

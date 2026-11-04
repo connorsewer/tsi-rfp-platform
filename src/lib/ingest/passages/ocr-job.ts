@@ -42,6 +42,37 @@ export function scanReadWaiting(db: Db, rfp_id: string, file?: string): string |
   return `The scanned pages of ${[...new Set(open.map((id) => fileName(db, id)))].join(", ")} are still being read. Read the requirements once that finishes.`;
 }
 
+/** How long a scanned-page job's own read of the requirements counts as running at most. */
+const READING_FOR_MS = 60 * 60 * 1000;
+/** When this process started: a note from before it was left by a read a restart or deploy cut short, so it holds nothing. */
+const SINCE = new Date().toISOString();
+
+/**
+ * The sentence that says the requirements of a file's scanned pages are being read now, or null. That read runs
+ * inside the scanned-page job after the job is marked done (`readAfterScan`), so no live job shows it: the job
+ * notes `reading_requirements` while it reads. A person's Read again waits for it, since two reads of one RFP's
+ * rows at once replace the same rows twice (State of Minnesota, 4 Nov: "FOREIGN KEY constraint failed").
+ */
+export function scanRequirementsReading(db: Db, rfp_id: string): string | null {
+  const since = Math.max(Date.now() - READING_FOR_MS, Date.parse(SINCE));
+  const files = db
+    .select({ payload: jobs.payload, result: jobs.result })
+    .from(jobs)
+    .where(and(eq(jobs.kind, OCR_KIND), eq(jobs.rfp_id, rfp_id), eq(jobs.status, "succeeded")))
+    .all()
+    .filter((j) => {
+      const at = (j.result as { reading_requirements?: unknown } | null)?.reading_requirements;
+      return typeof at === "string" && Date.parse(at) >= since;
+    })
+    .map((j) => (j.payload as { package_item_id?: string }).package_item_id)
+    .filter((id): id is string => !!id);
+  if (!files.length) return null;
+  const names = [...new Set(files.map((id) => fileName(db, id)))];
+  // Two names at most, so the message stays short on a phone.
+  const named = names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${count(names.length - 2, "more file")}` : names.join(" and ");
+  return `The requirements of the scanned pages of ${named} are being read now. Read again once that finishes.`;
+}
+
 const fileName = (db: Db, id: string): string => {
   const f = db.select({ a: package_items.original_filename, b: package_items.normalized_display_name }).from(package_items).where(eq(package_items.package_item_id, id)).get();
   return f?.a ?? f?.b ?? "a file";
@@ -113,7 +144,14 @@ const deferredFiles = (db: Db, rfp_id: string): Array<{ job_id: string; package_
  * RFP's rows. While another scanned-page job of the RFP is live this one only notes that its file is waiting
  * (`deferred`), and the last job to finish reads every file that waited, one after the other.
  */
-export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, package_item_id: string, correlation_id: string): Promise<{ line: string; deferred: boolean }> {
+export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, package_item_id: string, correlation_id: string, job_id?: string): Promise<{ line: string; deferred: boolean }> {
+  // While this job reads the requirements, a person's Read again waits (`scanRequirementsReading`).
+  const note = (reading: string | null) => {
+    if (!job_id) return;
+    const row = db.select({ result: jobs.result }).from(jobs).where(eq(jobs.job_id, job_id)).get();
+    const { reading_requirements: _, ...rest } = (row?.result ?? {}) as Record<string, unknown>;
+    db.update(jobs).set({ result: reading ? { ...rest, reading_requirements: reading } : rest }).where(eq(jobs.job_id, job_id)).run();
+  };
   try {
     if (scanReadWaiting(db, rfp_id)) return { line: " Its requirements are read after the RFP's other scanned pages finish.", deferred: true };
     const { continueChain, latestStepJob } = await import("@/lib/chain/steps");
@@ -130,13 +168,15 @@ export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, 
       if (started) settle();
       return { line: started ? " The RFP's requirements are being read." : "", deferred: false };
     }
+    const { readFilePlan, readOneFile } = await import("@/lib/extract/read-file");
+    // From the check to the note nothing awaits, so a person's Read again cannot start in between.
     if (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory")) || isJobLive(latestStepJob(db, rfp_id, "reread"))) {
       // Another read is under way, so these files aren't read now: the line names them, and the flag goes so nothing reads them later unasked.
       settle();
       const names = [package_item_id, ...waitingFiles].map((id) => fileName(db, id));
       return { line: ` Read this file again to read the requirements of the scanned pages of ${names.join(", ")}.`, deferred: false };
     }
-    const { readFilePlan, readOneFile } = await import("@/lib/extract/read-file");
+    note(new Date().toISOString());
     const lines: string[] = [];
     // This file, and any that waited for it.
     for (const file of [package_item_id, ...waitingFiles]) {
@@ -148,6 +188,8 @@ export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, 
     return { line: ` ${lines.join(" ")}`, deferred: false };
   } catch (err) {
     return { line: ` Its requirements were not read from the scanned pages (${err instanceof Error ? err.message : String(err)}). Read this file again to do it.`, deferred: false };
+  } finally {
+    note(null);
   }
 }
 
@@ -163,7 +205,7 @@ defineJobKind(OCR_KIND, {
     // Settled first: the reads below wait while any scanned-page job of the RFP is live, this one included.
     db.update(jobs).set({ status: "succeeded", progress: 1, progress_message: message, result: { message, scans: cov.scans }, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
     if (job.rfp_id) {
-      const then = await readAfterScan(db, gateway, job.rfp_id, package_item_id, job.correlation_id);
+      const then = await readAfterScan(db, gateway, job.rfp_id, package_item_id, job.correlation_id, job.job_id);
       if (then.line || then.deferred) db.update(jobs).set({ progress_message: `${message}${then.line}`, result: { message: `${message}${then.line}`, scans: cov.scans, ...(then.deferred ? { read_pending: true } : {}) } }).where(eq(jobs.job_id, job.job_id)).run();
     }
   },
