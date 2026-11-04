@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { E2E } from "../../playwright.config";
+import { open, PAGES, settle, SGI } from "./every-page";
 import { findBreaks, type Break } from "./overflow";
 
 /**
@@ -12,82 +13,10 @@ import { findBreaks, type Break } from "./overflow";
  * A page that fails names the box and the words. The fix is in the layout (wrap, truncate on purpose,
  * drop a column with `hide`), never a wider pane or `data-overflow-ok` on something a person reads.
  */
-const SGI = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
-// Not the RFP's own address: it sends the person on to the stage that needs them, which is on this list.
-const STAGES = ["overview", "decision", "decision/summary", "requirements", "extraction", "plan", "drafting", "drafting/document", "drafting/library", "drafting/registry", "drafting/proposal", "drafting/changes", "review", "review/approve", "review/final-qa", "qa", "package", "export", "submission", "submission/debrief", "timeline"];
-const PAGES = [
-  "/today",
-  "/rfps",
-  "/intake",
-  "/insights",
-  "/insights?view=library",
-  "/insights?view=team",
-  "/insights?view=fix",
-  "/insights?view=mine",
-  "/content",
-  "/content/search?q=security",
-  "/content/facts",
-  "/content/review",
-  "/content/owners",
-  "/content/inbox",
-  "/people",
-  "/feedback",
-  "/policy",
-  "/settings",
-  "/settings/people",
-  "/settings/crm",
-  "/settings/agents",
-  "/settings/system",
-  "/settings/system/activity",
-  "/settings/system/ask-flags",
-  "/settings/system/labels",
-  ...STAGES.map((s) => `/rfps/${SGI}/${s}`),
-];
-
 const PANES = [
   { name: "Ask docked", viewport: { width: 1280, height: 900 }, ask: true },
   { name: "phone", viewport: { width: 390, height: 844 }, ask: false },
 ] as const;
-
-/** Opens a page and waits for it to settle: a page can replace its own URL once (a default tab, Ask's keys put back). */
-async function open(page: Page, url: string) {
-  for (let tries = 0; ; tries++) {
-    try {
-      const response = await page.goto(url, { waitUntil: "load" });
-      expect(response?.status(), `${url} answered`).toBeLessThan(400);
-      break;
-    } catch (e) {
-      if (tries === 2 || !/interrupted by another navigation|ERR_ABORTED/.test(String(e))) throw e;
-    }
-  }
-  await expect(page.locator("#main")).toBeVisible();
-  // Widths are read once the faces have loaded and the tables have measured which columns show.
-  await settle(page);
-}
-
-/**
- * Every face the page declares loaded (a weight first used late would swap in after the read), and
- * every table measured: until it has, a full-width row counts a dropped column (table.tsx). A track
- * or chip row likewise measures whether it fits before it is read (sub-nav.tsx, facet-chips.tsx).
- */
-async function settle(page: Page) {
-  for (let tries = 0; ; tries++) {
-    try {
-      await page.waitForFunction(() => !document.querySelector('[data-slot="table-container"]:not([data-measured]), [data-slot="fit"]:not([data-measured])'));
-      await page.evaluate(async () => {
-        await Promise.all(Array.from(document.fonts).map((face) => face.load().catch(() => null)));
-        await document.fonts.ready;
-        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-      });
-      return;
-    } catch (e) {
-      // A page that sends the person on (an RFP to its current stage, a deep link put in the URL) moves after it loads: settle where it lands.
-      if (tries === 2 || !/Execution context was destroyed/.test(String(e))) throw e;
-      await page.waitForLoadState("load");
-      await expect(page.locator("#main")).toBeVisible();
-    }
-  }
-}
 
 const say = (url: string, b: Break) => `${url}: ${b.kind} by ${b.by}px at ${b.where}${b.text ? ` ("${b.text}")` : ""}`;
 
