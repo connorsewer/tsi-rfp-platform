@@ -66,6 +66,10 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     replacePreview: ["reader"],
     undoBulk: ["writer"],
   },
+  "app/content/facts/wording-actions.ts": {
+    applyFactWordingAct: ["superAdmin"],
+    undoFactWordingAct: ["superAdmin"],
+  },
   "app/content/facts/actions.ts": {
     addFactAction: ["superAdmin"],
   },

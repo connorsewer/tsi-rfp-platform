@@ -58,13 +58,13 @@ describe("Facts list wording (D-379)", () => {
     const db = openDb(":memory:");
     fact(db, "Founded", "1970 (TSI) · 1964 (TSI Canada)");
     const us = entry(db, "us", "Founded in 1970, TSI has been in business for over 54 years.");
-    const ca = entry(db, "ca", "TSI Canada: we have been in business for sixty (60) years, and we plan on many more years of continued success.");
+    const ca = entry(db, "TSI Canada: how long has your organization been in business?", "We have been in business for sixty (60) years, and we plan on many more years of continued success.");
     const odd = entry(db, "odd", "Founded in 1975, TSI has been in business for 49 years.");
     const prose = entry(db, "prose", "We bring over 54 years of experience to every client.");
     const out = previewFactWording(db);
     const after = new Map(out.groups.flatMap((g) => g.items).map((i) => [i.id, i.body_after]));
     expect(after.get(us)).toBe("TSI has been in business since 1970.");
-    expect(after.get(ca)).toBe("TSI Canada: we have been in business since 1964, and we plan on many more years of continued success.");
+    expect(after.get(ca)).toBe("We have been in business since 1964, and we plan on many more years of continued success.");
     expect(after.has(odd)).toBe(false);
     expect(after.has(prose)).toBe(false);
     expect(out.groups.flatMap((g) => g.left).map((l) => l.id).sort()).toEqual([odd, prose].sort());
@@ -82,6 +82,16 @@ describe("Facts list wording (D-379)", () => {
     expect(after.get(both)).toBe("TSI has been in business since 1970. TSI Canada has been in business since 1964.");
     // "We" in an answer that names Canada but not TSI Canada as its subject goes to an expert.
     expect(after.has(we)).toBe(false);
+  });
+
+  it("takes the subject only when it is directly the one that has been in business (Code round 2)", () => {
+    const db = openDb(":memory:");
+    fact(db, "Founded", "1970 (TSI) · 1964 (TSI Canada)");
+    const parent = entry(db, "parent", "TSI's parent company has been in business for over 100 years.");
+    const brand = entry(db, "brand", "TSI Healthcare has been in operation for 25 years.");
+    const out = previewFactWording(db);
+    const changed = new Set(out.groups.flatMap((g) => g.items).map((i) => i.id));
+    expect(changed.has(parent) || changed.has(brand)).toBe(false);
   });
 
   it("never turns how long TSI has served a client into a founding year (Code MUST 2)", () => {

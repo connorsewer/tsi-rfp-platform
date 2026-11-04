@@ -201,7 +201,7 @@ function foundedRules(facts: Fact[]): RuleSet[] {
     }
   if (!founded.length) return [];
   const yearFor = (sentence: string, e: Entry): string | undefined => {
-    const subject = /^\s*(?:(?:founded|established)\s+in\s+\d{4},\s*)?(TSI\s+Canada|TSI|Transworld\s+Systems(?:\s+Inc\.?)?|We|Our\s+(?:company|organization|firm))\b/i.exec(sentence)?.[1];
+    const subject = /^\s*(?:(?:founded|established)\s+in\s+\d{4},\s*)?(TSI\s+Canada|TSI|Transworld\s+Systems(?:\s+Inc\.?)?|We|Our\s+(?:company|organization|firm))\s+ha(?:s|ve)\s+been\b/i.exec(sentence)?.[1];
     if (!subject) return undefined;
     if (/^TSI\s+Canada$/i.test(subject)) return years.canada;
     if (/^(?:TSI|Transworld)/i.test(subject)) return years.tsi;
