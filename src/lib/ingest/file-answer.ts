@@ -52,7 +52,8 @@ export function answerFields(a: FileAnswer): { kind: BackgroundKind | ""; type: 
 // Clear cues in a file name. Terms come before forms: "Attachment B - Sample Agreement" is a contract to review.
 const ADDENDUM = /addend|amend|(^|[^a-z])q\s*&\s*a([^a-z]|$)|q\s*and\s*a\b|questions?\s*(and|&)\s*answers?|clarification/i;
 const TERMS = /agreement|contract|terms\s*(and|&)\s*conditions|(^|[^a-z])t\s*&\s*c([^a-z]|$)|(^|[^a-z])terms([^a-z]|$)/i;
-const FORM = /exhibit|attachment|appendix|(^|[^a-z])forms?([^a-z]|$)|pricing|price|cost\s*sheet|worksheet/i;
+// Only words that say "a form to fill in". Attachment, exhibit and appendix are left to the person: "RFP Attachment A - Scope of Work" holds requirements.
+const FORM = /(^|[^a-z])forms?([^a-z]|$)|pricing|price|cost\s*sheet|worksheet/i;
 const SHEET = /\.(xlsx?|csv)$/i;
 const RFP = /(^|[^a-z])(rfp|rfq|rfi|ifb|itb|rfs)([^a-z]|$)|solicitation|request\s*for\s*(proposals?|quotes?|qualifications|information)|invitation\s*(to|for)\s*bid/i;
 const REVISED = /revis|updated|reissu|(^|[^a-z])v\s*\d|version|corrected/i;

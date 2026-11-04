@@ -17,6 +17,10 @@ describe("guessAnswer (D-384)", () => {
     expect(guessAnswer("OCC RFP Collection Agency Services REVISED 11-2.pdf", false)).toBeNull();
     expect(guessAnswer("RFP Collection Agency Services.pdf", true)).toBeNull();
     expect(guessAnswer("RFP for Contract Services.pdf", false)).toBeNull();
+    // An attachment can hold requirements, so it is not guessed as a form (Code review, 4 Nov).
+    expect(guessAnswer("Attachment A - Scope of Work.pdf", false)).toBeNull();
+    expect(guessAnswer("RFP Attachment A - Scope of Work.pdf", true)).toBeNull();
+    expect(guessAnswer("Exhibit 2.pdf", true)).toBeNull();
   });
 
   it("does not read 'information' as a form", () => {
