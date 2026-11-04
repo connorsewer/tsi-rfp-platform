@@ -53,6 +53,13 @@ export function InfoTip({
     setOpenState(next);
   };
   useEffect(() => {
+    const mine = closer.current;
+    // A tip removed while open leaves no closer behind.
+    return () => {
+      if (closeOpen === mine) closeOpen = null;
+    };
+  }, []);
+  useEffect(() => {
     if (!open) return;
     const close = () => setOpen(false);
     window.addEventListener("scroll", close, { capture: true, passive: true });
@@ -75,9 +82,9 @@ export function InfoTip({
     >
       <TooltipTrigger
         closeOnClick={false}
-        aria-label={typeof text === "string" ? `${label}. ${text}` : label}
+        aria-label={label}
         aria-expanded={open}
-        aria-describedby={open ? id : undefined}
+        aria-describedby={id}
         onPointerDown={(e) => {
           pointer.current = e.pointerType;
         }}
@@ -95,8 +102,12 @@ export function InfoTip({
         )}
       >
         <Info aria-hidden className="size-3.5" />
+        {/* The words, read once as the icon's description whether or not the bubble is open. */}
+        <span id={id} className="sr-only">
+          {text}
+        </span>
       </TooltipTrigger>
-      <TooltipContent id={id} side={side} collisionPadding={16} className={cn("max-w-[min(20rem,calc(100vw-2rem))]", contentClassName)}>
+      <TooltipContent aria-hidden side={side} collisionPadding={16} className={cn("max-w-[min(20rem,calc(100vw-2rem))]", contentClassName)}>
         {text}
       </TooltipContent>
     </TooltipPrimitive.Root>
