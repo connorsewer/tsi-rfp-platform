@@ -1,9 +1,9 @@
-import { and, eq, gte, inArray } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, response_items, rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
 import { states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
-import { beforeApproveFor } from "./before-approve";
+import { beforeApproveMany } from "./before-approve";
 import { approvalHoldFrom, cleanupFlags } from "./cleanup";
 import { lastAppEdits, SAME_SHARE, wordingShare } from "./shipped";
 
@@ -49,7 +49,7 @@ export function sentBefore(db: Db, opts: { ids?: readonly string[]; now?: Date }
   const since = sentBeforeSince(opts.now);
   const only = opts.ids ? [...new Set(opts.ids)] : null;
 
-  const entries = db
+  const read = db
     .select({
       id: content_items.content_item_id,
       body: content_items.content_text_or_reference,
@@ -59,12 +59,13 @@ export function sentBefore(db: Db, opts: { ids?: readonly string[]; now?: Date }
     })
     .from(content_items)
     .where(and(eq(content_items.trust_status, ELIGIBLE_TRUST), only ? inArray(content_items.content_item_id, only) : undefined))
-    .all()
-    .filter((e) => {
-      const flags = cleanupFlags({ metadata: e.metadata as Record<string, unknown> | null, last_reviewed_at: e.last_reviewed_at, content_hash: e.content_hash });
-      if (approvalHoldFrom(flags) || flags.includes("one_client")) return false;
-      return !beforeApproveFor({ content_text_or_reference: e.body, metadata: e.metadata, last_reviewed_at: e.last_reviewed_at, content_hash: e.content_hash }).blocking;
-    });
+    .all();
+  // The registry's certifications row, as the Library's Before approving panel reads it.
+  const checks = beforeApproveMany(db, read.map((e) => ({ content_item_id: e.id, content_text_or_reference: e.body, metadata: e.metadata, last_reviewed_at: e.last_reviewed_at, content_hash: e.content_hash })));
+  const entries = read.filter((e) => {
+    const flags = cleanupFlags({ metadata: e.metadata as Record<string, unknown> | null, last_reviewed_at: e.last_reviewed_at, content_hash: e.content_hash });
+    return !approvalHoldFrom(flags) && !flags.includes("one_client") && !checks.get(e.id)?.blocking;
+  });
   if (!entries.length) return out;
   const byId = new Map(entries.map((e) => [e.id, e] as const));
   const ids = [...byId.keys()];
@@ -74,8 +75,9 @@ export function sentBefore(db: Db, opts: { ids?: readonly string[]; now?: Date }
   const bids = new Map<string, Map<string, string>>();
   const add = (item: string, bid: string, at: string) => {
     if (at < since) return;
+    // Days only, so an edit on the day of a bid is taken to come after it.
     const changed = edited.get(item)?.slice(0, 10);
-    if (changed && changed > at) return;
+    if (changed && changed >= at) return;
     const per = bids.get(item) ?? new Map<string, string>();
     if ((per.get(bid) ?? "") < at) per.set(bid, at);
     bids.set(item, per);
@@ -84,19 +86,33 @@ export function sentBefore(db: Db, opts: { ids?: readonly string[]; now?: Date }
   for (const r of db
     .select({ item: shipped_answers.content_item_id, bid: shipped_answers.bid_key, rfp: shipped_answers.rfp_id, at: shipped_answers.shipped_on })
     .from(shipped_answers)
-    .where(and(eq(shipped_answers.match, "same"), gte(shipped_answers.shipped_on, since), only ? inArray(shipped_answers.content_item_id, ids) : undefined))
+    .where(
+      and(
+        eq(shipped_answers.match, "same"),
+        gte(shipped_answers.shipped_on, since),
+        or(isNull(shipped_answers.rfp_id), notPractice(shipped_answers.rfp_id)),
+        only ? inArray(shipped_answers.content_item_id, ids) : undefined,
+      ),
+    )
     .all()) {
     // A matched bid counts once, whether it came from the download or the app (as `bidsByEntry` counts it).
     if (r.item && byId.has(r.item)) add(r.item, r.rfp ?? `download:${r.bid}`, r.at.slice(0, 10));
   }
 
   for (const r of db
-    .select({ rfp: rfp_opportunities.rfp_id, due: rfp_opportunities.submission_deadline, created: rfp_opportunities.created_at, sources: response_items.source_content_item_ids, status: response_items.status, text: response_items.response_text })
+    .select({ rfp: rfp_opportunities.rfp_id, due: rfp_opportunities.submission_deadline, created: rfp_opportunities.created_at, sources: response_items.source_content_item_ids, text: response_items.response_text })
     .from(response_items)
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
-    .where(and(inArray(rfp_opportunities.lifecycle_state, states(WENT_OUT_STATES)), notPractice(rfp_opportunities.rfp_id)))
+    .where(
+      and(
+        inArray(rfp_opportunities.lifecycle_state, states(WENT_OUT_STATES)),
+        notPractice(rfp_opportunities.rfp_id),
+        inArray(response_items.status, ["approved", "final"]),
+        // Only answers that cite one of the entries read here (a rerank reads about 20).
+        only ? sql`exists (select 1 from json_each(${response_items.source_content_item_ids}) where value in (${sql.join(ids.map((id) => sql`${id}`), sql`, `)}))` : undefined,
+      ),
+    )
     .all()) {
-    if (r.status !== "approved" && r.status !== "final") continue;
     const at = (r.due ?? r.created).slice(0, 10);
     for (const item of r.sources ?? []) {
       const e = byId.get(item);

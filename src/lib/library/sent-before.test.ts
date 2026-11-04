@@ -65,6 +65,23 @@ describe("Sent before (D-378)", () => {
     expect(sentBefore(db, { now: NOW }).get(item)).toEqual({ bids: 2, last: "2026-10-20" });
   });
 
+  it("never counts a practice RFP, nor a bid on the day a person changed the words", () => {
+    const db = openDb(":memory:");
+    const item = entry(db, "practice");
+    shipped(db, item, "Denver", "2026-03-01");
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Practice", issuer_name: "Buyer", lifecycle_state: "won_closed", submission_deadline: "2026-09-01" }).returning().get().rfp_id;
+    db.insert(S.practice_rfps).values({ rfp_id, actor_id: "joanna.neal" }).run();
+    n++;
+    db.insert(S.shipped_answers).values({ rfp_id, bid_key: "Practice", buyer: "Buyer", shipped_on: "2026-09-01", kind: "question", question: `Q${n}`, answer_text: LICENSES, piece_hash: `p${n}`, source_file: "p.docx", ordinal: n, content_item_id: item, match: "same" }).run();
+    expect(sentBefore(db, { now: NOW }).has(item)).toBe(false);
+
+    const sameDay = entry(db, "same day");
+    shipped(db, sameDay, "Denver", "2026-03-01");
+    shipped(db, sameDay, "Oakland", "2026-08-15");
+    db.insert(S.content_item_versions).values({ content_item_id: sameDay, version: 2, title: "same day", body: LICENSES, content_hash: "h3", actor_id: "nikki.parker", via: "app", created_at: "2026-08-15T16:00:00Z" }).run();
+    expect(sentBefore(db, { now: NOW }).has(sameDay)).toBe(false);
+  });
+
   it("is never an approved, sent-back or flagged entry, nor one whose words changed after the bids", () => {
     const db = openDb(":memory:");
     const approved = entry(db, "approved", { trust_status: "approved_trusted" });

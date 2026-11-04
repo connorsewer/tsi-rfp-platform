@@ -36,8 +36,11 @@ export const SCORE_SCALE = {
  * to its score here, and the stored score stays the judge's.
  */
 const TRUST_BONUS: Record<string, number> = { approved_trusted: 0.5, approved_with_conditions: 0.25 };
-/** D-378: an unreviewed entry TSI sent word for word in recent bids sits between an approved one and the rest. Never an approval. */
-const SENT_BEFORE_BONUS = 0.25;
+/**
+ * D-378: an unreviewed entry TSI sent word for word in recent bids sits below every approved one and above the
+ * rest. Never an approval. Only the judge's order carries it; when the judge does not run, the lexical order stands.
+ */
+const SENT_BEFORE_BONUS = 0.2;
 const OWN_ANSWER_BONUS = 0.5;
 
 /** Characters of each candidate answer shown to the judge. */
