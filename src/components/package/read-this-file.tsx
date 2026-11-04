@@ -58,8 +58,8 @@ export function ReadThisFile({
             <AlertDialogDescription>
               {addendum
                 ? `${name} is read again as an addendum: for the buyer's answers, which wait on Q&A for a person to record, and for any questions it adds. Answers already recorded or dropped stay handled, and the requirements on the list are not changed.`
-                : `${name} is read again for requirements. Requirements that came only from this file and nobody worked on are read again; every other requirement stays as it is, including any someone added, changed or moved or that has an owner, a draft, an expert question or a decided gate, and moved rows keep their place. The other files are not read.`}
-              {" "}It runs a model, charged to you.
+                : `${name} is read again for requirements. Requirements that came only from this file and nobody worked on are read again. Every other requirement stays as it is, and moved rows keep their place. The other files are not read.`}
+              {" "}It uses AI, charged to you.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error && <FormError>{error}</FormError>}
