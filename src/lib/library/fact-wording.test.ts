@@ -68,6 +68,7 @@ describe("Facts list wording (D-379)", () => {
     expect(after.has(odd)).toBe(false);
     expect(after.has(prose)).toBe(false);
     expect(out.groups.flatMap((g) => g.left).map((l) => l.id).sort()).toEqual([odd, prose].sort());
+    expect(out.groups.map((g) => g.label)).toEqual(["Founded"]);
   });
 
   it("does nothing without the fact a rule rests on, nor from a fact nobody has confirmed", () => {
@@ -119,6 +120,12 @@ describe("inlineDiff", () => {
       { text: "DDS", kind: "del" },
       { text: "DSS", kind: "ins" },
       { text: " compliant.", kind: "same" },
+    ]);
+    expect(inlineDiff("Founded in 1970, TSI has been in business for over 54 years.", "TSI has been in business since 1970.")).toEqual([
+      { text: "Founded in 1970,", kind: "del" },
+      { text: " TSI has been in business ", kind: "same" },
+      { text: "for over 54 years.", kind: "del" },
+      { text: "since 1970.", kind: "ins" },
     ]);
   });
 });

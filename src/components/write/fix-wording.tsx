@@ -55,7 +55,7 @@ export function FixWording({ groups, actorName }: { groups: FixGroup[]; actorNam
   };
   return (
     <>
-      <p className="px-(--page-gutter) pb-3 text-table text-muted-foreground">
+      <p className="pb-3 text-table text-muted-foreground">
         The wording of {answers(total)} does not match {facts(groups.filter((g) => g.items.length).length)}.{" "}
         <button type="button" className={LINK_ALONE} onClick={() => show(null)}>
           Review the changes
@@ -157,7 +157,7 @@ function Body({ groups, focus, actorName, onClose }: { groups: FixGroup[]; focus
                       <input type="checkbox" checked={picked.has(i.id)} onChange={(e) => set([i.id], e.target.checked)} className={`mt-0.5 ${CHECKBOX}`} />
                       <span className="flex min-w-0 flex-1 flex-col gap-1">
                         <span className="text-meta text-muted-foreground">
-                          <Link href={`/content/${i.id}`} target="_blank" className="text-foreground hover:underline focus-visible:focus-ring">
+                          <Link href={`/content/${i.id}`} target="_blank" className="line-clamp-2 text-foreground hover:underline focus-visible:focus-ring" title={i.title}>
                             {i.title}
                           </Link>
                           {i.used && ` · ${i.used}`}
@@ -172,7 +172,7 @@ function Body({ groups, focus, actorName, onClose }: { groups: FixGroup[]; focus
                                   {p.text}
                                 </del>
                               ) : p.kind === "ins" ? (
-                                <ins key={k} className="bg-diff-add text-foreground underline decoration-1 underline-offset-2">
+                                <ins key={k} data-after-del={line[k - 1]?.kind === "del" || undefined} className="bg-diff-add text-foreground underline decoration-1 underline-offset-2 data-after-del:ml-1">
                                   {p.text}
                                 </ins>
                               ) : (

@@ -41,7 +41,7 @@ export default async function LibraryFactsPage() {
   const fix: FixGroup[] = isSuperAdmin
     ? previewFactWording(db).groups.map((g) => ({
         fact_id: g.fact_id,
-        title: `${g.label}: ${g.value}`,
+        title: g.label,
         keeper: g.owner,
         items: g.items.map((i) => ({
           id: i.id,

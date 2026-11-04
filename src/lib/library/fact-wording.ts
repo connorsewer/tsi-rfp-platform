@@ -213,11 +213,12 @@ function foundedRules(facts: Fact[]): RuleSet[] {
 /** Only a fact a person has confirmed on Facts gives its rules: the new words rest on it. */
 function ruleSets(db: Db): RuleSet[] {
   const steward = factStewardship(db);
-  const facts = db.select().from(facts_registry).all().filter((f) => !!steward.get(f.fact_id)?.checked_by);
-  // The overlay's certifications row wins, as the certification check reads it.
-  const certs = facts.filter((f) => f.label === CERTIFICATIONS);
+  const all = db.select().from(facts_registry).all();
+  const confirmed = (f: Fact) => !!steward.get(f.fact_id)?.checked_by;
+  // The overlay's certifications row wins, as the certification check reads it; it gives rules only once confirmed.
+  const certs = all.filter((f) => f.label === CERTIFICATIONS);
   const cert = certs.find((f) => f.source === "demo_overlay") ?? certs[0];
-  return [...(cert ? [certificationRules(cert)] : []), ...foundedRules(facts)];
+  return [...(cert && confirmed(cert) ? [certificationRules(cert)] : []), ...foundedRules(all.filter(confirmed))];
 }
 
 function entries(db: Db, ids?: readonly string[]): Entry[] {
@@ -237,16 +238,22 @@ export function previewFactWording(db: Db, opts: { ids?: readonly string[] } = {
   const groups: WordingGroup[] = [];
   const changed = new Set<string>();
   const items: Array<{ group: WordingGroup; entry: Entry; body: string; changes: WordingChange[] }> = [];
+  // A fact with several rules (a founding year for TSI and one for TSI Canada) is one group.
+  const byFact = new Map<string, WordingGroup>();
   for (const set of sets) {
     const s = steward.get(set.fact.fact_id);
-    const group: WordingGroup = { fact_id: set.fact.fact_id, label: set.fact.label, value: set.fact.value_text, owner: s?.owner?.name ?? null, checked_at: s?.checked_at ?? null, items: [], left: [] };
+    let group = byFact.get(set.fact.fact_id);
+    if (!group) {
+      group = { fact_id: set.fact.fact_id, label: set.fact.label, value: set.fact.value_text, owner: s?.owner?.name ?? null, checked_at: s?.checked_at ?? null, items: [], left: [] };
+      byFact.set(set.fact.fact_id, group);
+      groups.push(group);
+    }
     for (const e of rows) {
       if (!set.applies(e)) continue;
       const r = set.run(e.body);
       if (r.changes.length) items.push({ group, entry: e, body: r.body, changes: r.changes });
       for (const sentence of r.left) group.left.push({ id: e.id, title: e.title, sentence });
     }
-    groups.push(group);
   }
   const proven = sentBefore(db, { ids: items.map((i) => i.entry.id) });
   for (const i of items) {
@@ -385,5 +392,28 @@ export function inlineDiff(before: string, after: string): DiffPart[] {
     } else if (i < a.length && (j === b.length || lcs[i + 1][j] >= lcs[i][j + 1])) push(a[i++], "del");
     else push(b[j++], "ins");
   }
-  return out;
+  // "for over 54 years." -> "since 1970." reads as one change: a run of changes with only spaces kept between is one taken-out part and one put-in part.
+  const merged: DiffPart[] = [];
+  for (let k = 0; k < out.length; ) {
+    if (out[k].kind === "same") {
+      merged.push(out[k++]);
+      continue;
+    }
+    let del = "";
+    let ins = "";
+    while (k < out.length && (out[k].kind !== "same" || (/^\s+$/.test(out[k].text) && out[k + 1] && out[k + 1].kind !== "same"))) {
+      const part = out[k++];
+      if (part.kind === "del") del += part.text;
+      else if (part.kind === "ins") ins += part.text;
+      else {
+        del += part.text;
+        ins += part.text;
+      }
+    }
+    if (del) merged.push({ text: del.trimEnd(), kind: "del" });
+    if (ins) merged.push({ text: ins.trimEnd(), kind: "ins" });
+    const tail = (ins || del).match(/\s+$/)?.[0] ?? "";
+    if (tail && out[k]) out[k] = { ...out[k], text: tail + out[k].text };
+  }
+  return merged;
 }
