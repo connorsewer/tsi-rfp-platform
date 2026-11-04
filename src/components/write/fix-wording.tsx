@@ -85,7 +85,9 @@ function Body({ groups, focus, actorName, onClose }: { groups: FixGroup[]; focus
   const backToReview = chosen.filter((i) => i.approved).length;
   const loseSent = chosen.filter((i) => i.sent_before).length;
 
-  const set = (ids: string[], on: boolean) =>
+  const set = (ids: string[], on: boolean) => {
+    // The error answered for the selection it came from.
+    setError(null);
     setPicked((s) => {
       const next = new Set(s);
       for (const id of ids) {
@@ -94,6 +96,7 @@ function Body({ groups, focus, actorName, onClose }: { groups: FixGroup[]; focus
       }
       return next;
     });
+  };
 
   const press = () => {
     if (!picked.size) return setError("Select at least one answer.");
