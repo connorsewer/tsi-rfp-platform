@@ -22,6 +22,9 @@ type AddPassage = (rfp_id: string, formData: FormData) => Promise<GateActionResu
 export const removedCount = (removed: RemovedRowView[]) => removed.length;
 export const leftOffCount = (reads: FileReadView[]) => reads.reduce((n, r) => n + r.unaccounted.length + r.more_unread + r.furniture.length + r.more_furniture, 0);
 
+/** Find's words, each somewhere in the text. */
+const found = (q: string, text: string) => q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => text.toLowerCase().includes(w));
+
 const FRAME = "min-h-0 flex-1 overflow-auto border-t border-border";
 const GROUP = "px-4 pt-4 pb-1 text-meta font-semibold text-muted-foreground @xl:px-7";
 const ROW = "flex flex-col gap-x-4 gap-y-0.5 border-b border-border px-4 py-2 text-table sm:flex-row sm:items-baseline sm:justify-between @xl:px-7";
@@ -31,12 +34,13 @@ const ROW = "flex flex-col gap-x-4 gap-y-0.5 border-b border-border px-4 py-2 te
  * who removed it and when, and Put back for a writer. Rows typed by hand come last. A row joined into another is not
  * here: that join is undone on the row it went into.
  */
-export function RemovedRows({ rfpId, reads, removed, putBack }: { rfpId: string; reads: FileReadView[]; removed: RemovedRowView[]; putBack?: PutBack }) {
+export function RemovedRows({ rfpId, reads, removed: all, putBack, q = "" }: { rfpId: string; reads: FileReadView[]; removed: RemovedRowView[]; putBack?: PutBack; q?: string }) {
   const zone = useZone();
+  const removed = all.filter((x) => found(q, x.text));
   if (!removed.length)
     return (
       <div className={FRAME}>
-        <EmptyState icon={Undo2} className="px-4 @xl:px-7" title="No rows were removed" />
+        <EmptyState icon={Undo2} className="px-4 @xl:px-7" title={q.trim() ? "No removed row has these words." : "No rows were removed"} />
       </div>
     );
   const files = new Map(reads.map((r) => [r.package_item_id, r.name] as const));
@@ -99,12 +103,14 @@ function PutBackRow({ rfpId, row, putBack }: { rfpId: string; row: RemovedRowVie
  * kind (Read the RFP again reads them), then the ones the read took for page numbers or headers. D-349: a writer puts
  * one of those on the list as a boilerplate row where it reads in the file.
  */
-export function LeftOffList({ rfpId, reads, addPassage }: { rfpId: string; reads: FileReadView[]; addPassage?: AddPassage }) {
+export function LeftOffList({ rfpId, reads: all, addPassage, q = "" }: { rfpId: string; reads: FileReadView[]; addPassage?: AddPassage; q?: string }) {
+  // Find narrows the passages shown; "and N more" still counts what the page was not sent.
+  const reads = all.map((r) => ({ ...r, unaccounted: r.unaccounted.filter((p) => found(q, p.text)), furniture: r.furniture.filter((p) => found(q, p.text)) }));
   const files = reads.filter((r) => r.unaccounted.length + r.furniture.length > 0);
   if (!files.length)
     return (
       <div className={FRAME}>
-        <EmptyState icon={ListChecks} className="px-4 @xl:px-7" title="Every passage of the RFP's files is on the list." />
+        <EmptyState icon={ListChecks} className="px-4 @xl:px-7" title={q.trim() ? "No passage left off the list has these words." : "Every passage of the RFP's files is on the list."} />
       </div>
     );
   const add = addPassage && ((id: string) => addPassage(rfpId, passageForm(id)));

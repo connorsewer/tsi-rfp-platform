@@ -134,8 +134,10 @@ function Lead({
     <section aria-label={r.name} className="flex min-w-0 flex-col gap-1.5">
       <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
         <span className="max-w-full min-w-0 truncate text-body font-semibold">{r.name}</span>
-        <span className="text-muted-foreground tabular-nums">{count(r.rows, "row")}</span>
-        <span className={r.complete ? "text-muted-foreground" : "text-attention"}>· {state}</span>
+        {/* One muted line that wraps as a unit, never a dot alone at the start of a line (D-376, Design). */}
+        <span className="inline-block text-muted-foreground tabular-nums">
+          {count(r.rows, "row")} · <span className={cn(!r.complete && "text-attention")}>{state}</span>
+        </span>
         {only === r.package_item_id && !mine && (
           <button type="button" onClick={onEveryFile} className="rounded-xs font-semibold underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring">
             Show every file

@@ -638,9 +638,10 @@ export function RequirementsView({
                 )}
             </>
           }
-          find={rowsView && <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find a requirement" />}
+          // D-376: Find and More stay in every view that lists something to find; only the filters that do not apply leave.
+          find={p.filter !== "artifacts" && <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label={p.filter === "removed" ? "Find a removed row" : p.filter === "left_off" ? "Find a passage" : "Find a requirement"} />}
           acts={
-            rowsView && (
+            p.filter !== "artifacts" && (
               <>
                 {/* Add question stays in a narrow pane; the acts after it wait in More there (list-toolbar.tsx). */}
                 {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
@@ -648,7 +649,7 @@ export function RequirementsView({
                 {edit?.confirmPlaces && edit.place && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} said={f.places_said} instructions={f.instructions} confirm={edit.confirmPlaces} place={edit.place} read={edit.readPlaces} unread={edit.unreadPlaces} unconfirm={edit.unconfirmPlaces} />}
                 {/* D-376: the acts reached for less often wait in More at every width. */}
                 {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} inMore />}
-                {edit && phone && !picking && <MoreOnly item={() => <DropdownMenuItem onClick={() => setPickOn(true)}>Select rows</DropdownMenuItem>} />}
+                {edit && rowsView && phone && !picking && <MoreOnly item={() => <DropdownMenuItem onClick={() => setPickOn(true)}>Select rows</DropdownMenuItem>} />}
                 {f.questions > 0 && <CheckCoverageInMore rfpId={rfpId} coverage={data.coverage} read={readCoverage} />}
                 {matrix && <MatrixInMore rfpId={rfpId} on={matrix.on} empty={matrix.empty} canWrite={matrix.canWrite} />}
                 {experts && <ClosedReviewsInMore docs={experts.docs} />}
@@ -725,9 +726,9 @@ export function RequirementsView({
       {p.filter === "artifacts" ? (
         <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} addArtifact={edit?.addArtifact} />
       ) : p.filter === "removed" ? (
-        <RemovedRows rfpId={rfpId} reads={data.reads} removed={data.removed} putBack={edit?.restore} />
+        <RemovedRows rfpId={rfpId} reads={data.reads} removed={data.removed} putBack={edit?.restore} q={p.q ?? ""} />
       ) : p.filter === "left_off" ? (
-        <LeftOffList rfpId={rfpId} reads={data.reads} addPassage={edit?.addPassage} />
+        <LeftOffList rfpId={rfpId} reads={data.reads} addPassage={edit?.addPassage} q={p.q ?? ""} />
       ) : matches.length === 0 ? (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
           <EmptyState icon={ListChecks}
