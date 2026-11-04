@@ -216,7 +216,7 @@ export function SourcePane({
       <MarkLegend className="shrink-0 border-b border-border bg-surface px-3 py-1.5" text={src?.shape === "text"} picking={!!onPaint} />
       {onPaint && !picked?.size && (
         <p className="shrink-0 border-b border-border bg-surface px-3 py-1.5 text-meta text-muted-foreground">
-          {src?.shape === "pdf" ? "Drag a box over passages, Ctrl-click one, or Shift-click to pick a run. Picked rows show in the list." : "Ctrl-click a passage, or Shift-click to pick a run. Picked rows show in the list."}
+          {src?.shape === "pdf" ? "Drag a box over passages, Ctrl-click one, or Shift-click to select a run. Selected rows show in the list." : "Ctrl-click a passage, or Shift-click to select a run. Selected rows show in the list."}
         </p>
       )}
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto p-3">

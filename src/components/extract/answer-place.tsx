@@ -172,6 +172,8 @@ export function ConfirmPlaces({ rfpId, waiting, suggested, said, instructions, c
     ),
     !!waiting || canRead,
     waiting ? { n: waiting, words: "to confirm" } : undefined,
+    // D-376: with nothing to confirm it is a less used act, so it waits in More at every width.
+    !waiting,
   );
   if (!waiting && !canRead) return null;
   return (

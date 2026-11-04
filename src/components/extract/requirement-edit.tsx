@@ -143,7 +143,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
   /** The dialog names the row by its Kind, so an instruction never reads as a question. */
   const noun = KIND_NOUN[v.kind] ?? "row";
   const details = editing && !heading ? v.details : undefined;
-  const pickedRows = picked === 1 ? "the picked row" : `the ${picked} picked rows`;
+  const pickedRows = picked === 1 ? "the selected row" : `the ${picked} selected rows`;
   const others = editing && picked > 0;
 
   return (
@@ -170,14 +170,14 @@ export function RequirementDialog({ rfpId, save, requirementId, values, below, p
               e.preventDefault();
               if (pending) return;
               const { details: d, ...words } = v;
-              run(save, { ...words, ...(details && d ? d : {}), ...(requirementId ? { requirement_id: requirementId } : {}), ...(below ? { after: below.id } : {}), ...(!editing && v.kind === "question" && !withWords ? { question_print: "false" } : {}) }, () => setOpen(false), (m) => (others ? `${m} ${picked === 1 ? "The picked row is" : `The ${picked} picked rows are`} unchanged.` : m));
+              run(save, { ...words, ...(details && d ? d : {}), ...(requirementId ? { requirement_id: requirementId } : {}), ...(below ? { after: below.id } : {}), ...(!editing && v.kind === "question" && !withWords ? { question_print: "false" } : {}) }, () => setOpen(false), (m) => (others ? `${m} ${picked === 1 ? "The selected row is" : `The ${picked} selected rows are`} unchanged.` : m));
             }}
           >
             <DialogHeader>
               <DialogTitle>{editing ? `Correct this ${noun}` : below ? `Add below ${below.name}` : `Add a ${noun}`}</DialogTitle>
               <DialogDescription>
                 {others
-                  ? `Save updates only this ${noun}. To change the ${picked === 1 ? "row" : `${picked} rows`} you picked in the list, close this and use Mark as or Set requirement level on the bar above the list.`
+                  ? `Save updates only this ${noun}. To change the ${picked === 1 ? "row" : `${picked} rows`} you selected in the list, close this and use Mark as or Set requirement level on the bar above the list.`
                   : editing
                   ? "Saved under your name. If Signet reads the RFP again, your change stays."
                   : below
@@ -638,7 +638,7 @@ export function MarkPicked({ rfpId, rows, change, setLevels, onDone }: { rfpId: 
           <div {...drag.handle} className="shrink-0 touch-none">
             <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-border-strong" />
             <div className="flex items-center gap-2 py-1 pr-1 pl-4">
-              <SheetTitle className="min-w-0 flex-1 truncate">{rows.length === 1 ? "Mark the picked row" : `Mark ${rows.length} picked rows`}</SheetTitle>
+              <SheetTitle className="min-w-0 flex-1 truncate">{rows.length === 1 ? "Mark the selected row" : `Mark ${rows.length} selected rows`}</SheetTitle>
               <SheetClose aria-label="Close" className="inline-grid size-11 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring">
                 <X aria-hidden className="size-4" />
               </SheetClose>

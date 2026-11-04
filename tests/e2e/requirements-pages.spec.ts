@@ -148,7 +148,7 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   }).toPass();
   for (let left = 10; left > 0; left--) {
     const row = page.locator("tbody tr").first();
-    const no = (await row.getByRole("checkbox").getAttribute("aria-label"))!.replace(/^Pick /, "");
+    const no = (await row.getByRole("checkbox").getAttribute("aria-label"))!.replace(/^Select /, "");
     await row.click();
     // The detail names the row just pressed before its type is chosen, so a detail left on the last row fails here, not on a timeout.
     const detail = page.getByRole("region", { name: `${no} detail`, exact: true });
@@ -190,12 +190,12 @@ test("with rows picked, Edit says it changes the open row only and points to Mar
   const boxes = page.locator("tbody tr").getByRole("checkbox");
   await boxes.nth(1).check();
   await boxes.nth(2).check();
-  await expect(page.getByRole("toolbar", { name: "Change the picked requirements" }).getByRole("button", { name: "Mark as" })).toBeVisible();
+  await expect(page.getByRole("toolbar", { name: "Change the selected requirements" }).getByRole("button", { name: "Mark as" })).toBeVisible();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/^Save updates only this (question|heading|instruction|lead-in|row)\. To change the 2 rows you picked in the list, close this and use Mark as or Set requirement level on the bar above the list\.$/)).toBeVisible();
+  await expect(dialog.getByText(/^Save updates only this (question|heading|instruction|lead-in|row)\. To change the 2 rows you selected in the list, close this and use Mark as or Set requirement level on the bar above the list\.$/)).toBeVisible();
   // Under Type too, since that is the field a person goes to.
-  await expect(dialog.getByText("This row only. To change Type on the 2 picked rows, use Mark as.", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("This row only. To change Type on the 2 selected rows, use Mark as.", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
 });
 
@@ -244,26 +244,26 @@ test("picking passages on the page picks their rows in the list", async ({ page 
   await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
   await page.keyboard.press("Escape");
   await expect(pane.getByRole("textbox", { name: "Page, 1 to 14" })).toHaveValue("4");
-  await expect(pane.getByText("Drag a box over passages, Ctrl-click one, or Shift-click to pick a run. Picked rows show in the list.")).toBeVisible();
-  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
+  await expect(pane.getByText("Drag a box over passages, Ctrl-click one, or Shift-click to select a run. Selected rows show in the list.")).toBeVisible();
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
   const row = (words: string) => page.locator("tbody tr", { hasText: words });
 
   // Ctrl-click picks one row and leaves the open row as it was.
   await pane.getByRole("button", { name: /^3: instruction, TAXES/ }).click({ modifiers: ["ControlOrMeta"] });
-  await expect(bar.getByText("1 picked")).toBeVisible();
+  await expect(bar.getByText("1 selected")).toBeVisible();
   await expect(row("TAXES: FAU is a public body").getByRole("checkbox")).toBeChecked();
-  await expect(pane.getByRole("button", { name: /^Unpick 3: instruction, TAXES/ })).toBeVisible();
+  await expect(pane.getByRole("button", { name: /^Remove from selection: 3: instruction, TAXES/ })).toBeVisible();
 
   // Shift-click picks the run in list order from there.
   const passages = pane.locator("button[data-passage]");
   const names = await passages.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? ""));
   const taxes = names.findIndex((n) => /^3: instruction, TAXES/.test(n));
   await passages.nth(taxes + 2).click({ modifiers: ["Shift"] });
-  await expect(bar.getByText("3 picked")).toBeVisible();
+  await expect(bar.getByText("3 selected")).toBeVisible();
 
   // The badge takes one back out.
-  await pane.getByRole("button", { name: /^Unpick 3: instruction, TAXES/ }).click();
-  await expect(bar.getByText("2 picked")).toBeVisible();
+  await pane.getByRole("button", { name: /^Remove from selection: 3: instruction, TAXES/ }).click();
+  await expect(bar.getByText("2 selected")).toBeVisible();
   await expect(row("TAXES: FAU is a public body").getByRole("checkbox")).not.toBeChecked();
 
   // A box dragged from the margin picks every row it touches; Clear empties the bar.
@@ -276,7 +276,7 @@ test("picking passages on the page picks their rows in the list", async ({ page 
   await page.mouse.down();
   await page.mouse.move(canvas.x + canvas.width - 4, first.y + first.height + 2, { steps: 4 });
   await page.mouse.up();
-  await expect(bar.getByText(/^\d+ picked/)).toBeVisible();
+  await expect(bar.getByText(/^\d+ selected/)).toBeVisible();
 });
 
 // D-283: the ITN, read and listed before any of this, says so on Files from what that read wrote; each added file's
@@ -309,7 +309,7 @@ test("Join rows makes picked rows next to each other one, and Undo on its toast 
   const boxes = rows.getByRole("checkbox");
   await boxes.nth(1).check();
   await boxes.nth(2).check();
-  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
   await bar.getByRole("button", { name: "Join rows" }).click();
   await expect(page.getByText(/^2 rows joined into /)).toBeVisible();
   await expect(rows).toHaveCount(count - 1);
@@ -323,7 +323,7 @@ test("Move under… puts picked rows at the end of a heading's section, and Undo
   const rows = page.locator("tbody tr");
   const before = await rows.allInnerTexts();
   await rows.getByRole("checkbox").nth(1).check();
-  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
   await bar.getByRole("button", { name: "Move under…" }).click();
   await page.getByRole("menuitem").last().click();
   await expect(page.getByText(/ moved under /)).toBeVisible();
@@ -344,13 +344,13 @@ test("on a phone the list is rows, and picking starts from More or a long press,
   await expect(rows.first().getByRole("checkbox")).toBeHidden();
 
   await page.getByRole("button", { name: "More", exact: true }).last().click();
-  await page.getByRole("menuitem", { name: "Pick rows" }).click();
-  const bar = page.getByRole("toolbar", { name: "Change the picked requirements" });
-  await expect(bar).toContainText("Tap rows to pick them");
+  await page.getByRole("menuitem", { name: "Select rows" }).click();
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
+  await expect(bar).toContainText("Tap rows to select them");
   // While picking, a tap picks and opens nothing.
   await rows.nth(1).tap();
   await rows.nth(2).tap();
-  await expect(bar).toContainText("2 picked");
+  await expect(bar).toContainText("2 selected");
   await expect(page).not.toHaveURL(/req=/);
   const box = (await bar.boundingBox())!;
   expect(box.y + box.height).toBeGreaterThan(844 - 2);
@@ -363,7 +363,7 @@ test("on a phone the list is rows, and picking starts from More or a long press,
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at.x + 120, y: at.y + 16 }] });
   await page.waitForTimeout(700);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await expect(bar).toContainText("1 picked");
+  await expect(bar).toContainText("1 selected");
   await expect(page.getByRole("menu")).toHaveCount(0);
   await bar.getByRole("button", { name: "Clear" }).click();
 

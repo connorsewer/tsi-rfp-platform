@@ -17,9 +17,9 @@ const IN_MORE = "@max-3xl/bar:hidden";
 
 /** A count an act's button shows that someone has to act on: 62 and "to confirm". */
 export type ToolbarFlag = { n: number; words: string };
-type Waiting = { item: () => ReactNode; flag?: ToolbarFlag };
-type Register = (key: number, item: () => ReactNode, flag?: ToolbarFlag) => () => void;
-const Slot = createContext<{ key: number; register: Register; squeezed: boolean } | null>(null);
+type Waiting = { item: () => ReactNode; flag?: ToolbarFlag; always?: boolean };
+type Register = (key: number, item: () => ReactNode, flag?: ToolbarFlag, always?: boolean) => () => void;
+const Slot = createContext<{ key: number; register: Register; squeezed: boolean; first: boolean } | null>(null);
 
 /**
  * For an act drawn in a `ListToolbar`'s `acts`: past the first, below a tablet's width it waits in the toolbar's
@@ -29,21 +29,33 @@ const Slot = createContext<{ key: number; register: Register; squeezed: boolean 
  * button shows that someone has to act on ("62 to confirm"): while the act waits in More, More's own button shows
  * the number (its full words in its name), so the count is never out of sight (D-305).
  */
-export function useToolbarAct(item: () => ReactNode, on = true, flag?: ToolbarFlag): string {
+export function useToolbarAct(item: () => ReactNode, on = true, flag?: ToolbarFlag, always = false): string {
   const slot = useContext(Slot);
   const ref = useRef(item);
   useLayoutEffect(() => {
     ref.current = item;
   });
   const key = slot?.key;
+  // The first act keeps its button at every width; only an act that always waits in More goes there from first place.
+  const waits = on && (always || !slot?.first);
   const register = slot?.register;
   const n = flag?.n;
   const words = flag?.words;
   useLayoutEffect(
-    () => (register && key !== undefined && on ? register(key, () => ref.current(), n !== undefined && words ? { n, words } : undefined) : undefined),
-    [register, key, on, n, words],
+    () => (register && key !== undefined && waits ? register(key, () => ref.current(), n !== undefined && words ? { n, words } : undefined, always) : undefined),
+    [register, key, waits, n, words, always],
   );
-  return slot && on ? (slot.squeezed ? "hidden" : IN_MORE) : "";
+  return slot && waits ? (slot.squeezed || always ? "hidden" : IN_MORE) : "";
+}
+
+/**
+ * D-376: an act that waits in More at every width: a region keeps one primary and one secondary (rule 7), and the
+ * acts a person reaches for less often (Read the RFP again, the compliance matrix, closed expert reviews) are More's.
+ * `flag` puts a count that waits on someone on More's own button, as `useToolbarAct`'s does.
+ */
+export function InMore({ item, flag }: { item: () => ReactNode; flag?: ToolbarFlag }) {
+  useToolbarAct(item, true, flag, true);
+  return null;
 }
 
 /** An act that has no button in the toolbar row, only an item in More below a tablet's width (the row says it elsewhere). */
@@ -75,8 +87,8 @@ function flat(node: ReactNode): ReactNode[] {
 export function ListToolbar({ filters, find, acts, className }: { filters?: ReactNode; find?: ReactNode; acts?: ReactNode; className?: string }) {
   const list = flat(acts);
   const [more, setMore] = useState<Map<number, Waiting>>(() => new Map());
-  const register = useCallback<Register>((key, item, flag) => {
-    setMore((m) => new Map(m).set(key, { item, flag }));
+  const register = useCallback<Register>((key, item, flag, always) => {
+    setMore((m) => new Map(m).set(key, { item, flag, always }));
     return () =>
       setMore((m) => {
         const next = new Map(m);
@@ -110,18 +122,29 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
     return () => ro.disconnect();
   }, [fit, more.size]);
   const squeezed = need !== null;
-  const drawn = list.map((act, i) =>
-    i === 0 ? (
-      act
-    ) : (
-      <Slot.Provider key={isValidElement(act) && act.key != null ? act.key : i} value={{ key: i, register, squeezed }}>
-        {act}
-      </Slot.Provider>
-    ),
-  );
-  const flags = [...more.values()].flatMap((w) => (w.flag ? [w.flag] : []));
-  const menu = more.size > 0 && (
-    <span className={cn("contents", !squeezed && "@3xl/bar:hidden")}>
+  // D-376: with an act that always waits in More, the menu shows at every width, so which other items it holds follows
+  // the bar's width here (a portal's items can't read the bar's container query).
+  const bar = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(false);
+  const always = [...more.values()].some((w) => w.always);
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!el || !always) return;
+    const check = () => setNarrow(el.clientWidth < 48 * parseFloat(getComputedStyle(document.documentElement).fontSize));
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [always]);
+  const waiting = [...more.entries()].filter(([, w]) => !always || w.always || narrow || squeezed);
+  const drawn = list.map((act, i) => (
+    <Slot.Provider key={isValidElement(act) && act.key != null ? act.key : i} value={{ key: i, register, squeezed, first: i === 0 }}>
+      {act}
+    </Slot.Provider>
+  ));
+  const flags = waiting.flatMap(([, w]) => (w.flag ? [w.flag] : []));
+  const menu = waiting.length > 0 && (
+    <span className={cn("contents", !squeezed && !always && "@3xl/bar:hidden")}>
       <MoreMenu
         label={
           flags.length > 0 ? (
@@ -138,7 +161,7 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
           ) : undefined
         }
       >
-        {[...more.entries()]
+        {waiting
           .sort(([a], [b]) => a - b)
           .map(([key, w]) => (
             <Fragment key={key}>{w.item()}</Fragment>
@@ -148,7 +171,7 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
   );
   if (!find) {
     return (
-      <div className={cn("@container/bar", className)}>
+      <div ref={bar} className={cn("@container/bar", className)}>
         <div className="flex min-w-0 items-center gap-2">
           {filters}
           {list.length > 0 && (
@@ -162,7 +185,7 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
     );
   }
   return (
-    <div className={cn("@container/bar", className)}>
+    <div ref={bar} className={cn("@container/bar", className)}>
       {/* On a phone Find shows first (column-reverse); the page order keeps the views first, as a wide bar shows them and
           its keyboard users meet them. */}
       <div ref={row} className="flex flex-col gap-2 @max-xl/bar:flex-col-reverse @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
