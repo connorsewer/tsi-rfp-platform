@@ -156,7 +156,7 @@ TSI's reusable answers and passages, shared across RFPs, each with a trust statu
 _Avoid_: content library, knowledge base
 
 **Sent before**:
-An unreviewed library entry that TSI sent word for word in 2 or more bids in the last 12 months, with no flag from the checks (D-378). It is evidence for the person who confirms the entry, never an approval: the trust status does not change, and drafting ranks it below an approved entry and above other unreviewed ones.
+An unreviewed library entry that TSI sent to buyers with the same words in 2 or more bids in the last 12 months, with no flag from the checks (D-378). It is evidence for the person who confirms the entry, never an approval: the trust status does not change, and drafting ranks it below an approved entry and above other unreviewed ones. Numbers, claims, certifications and contract terms still go to an expert. Its tip reads "Sent to buyers in 2 or more bids in the last 12 months."
 _Avoid_: verified, proven, trusted (for this label)
 
 **To review**:
