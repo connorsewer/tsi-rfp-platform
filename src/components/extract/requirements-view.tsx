@@ -1,7 +1,7 @@
 "use client";
 
 import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
-import { Ellipsis, Info, ListChecks, Paperclip } from "lucide-react";
+import { Ellipsis, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
@@ -63,6 +63,7 @@ import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
+import { InfoTip } from "@/components/tsi/info-tip";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
@@ -593,14 +594,7 @@ export function RequirementsView({
             </>
           )}
           {(suggests || f.questions > 0) && (
-            <Tooltip>
-              <TooltipTrigger aria-label={`About these counts. ${tipWords}`} className="hidden size-6 shrink-0 place-items-center rounded-xs text-tertiary outline-none hover:text-foreground focus-visible:focus-ring @max-3xl/page:grid">
-                <Info aria-hidden className="size-3.5" />
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="max-w-sm text-meta">
-                {tipWords}
-              </TooltipContent>
-            </Tooltip>
+            <InfoTip label="About these counts" text={tipWords} side="bottom" className="hidden @max-3xl/page:grid" contentClassName="max-w-[min(24rem,calc(100vw-2rem))] text-meta" />
           )}
         </div>
         {/* One line per file, with who confirmed its list; its "to confirm type" filters to that file's rows the two reads differ on, and "Show every row" then to all of that file's rows. */}

@@ -1,0 +1,62 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * D-371. An info icon opens its words on a tap, at phone width with touch on: a second tap closes
+ * it, a tap outside closes it, and the act beside it still works through the icon's larger press area.
+ */
+test.use({ viewport: { width: 400, height: 900 }, hasTouch: true });
+
+test("an info tip opens and closes on a tap, and the act beside it still works", async ({ page }) => {
+  await page.goto("/rfps");
+  const href = await page.locator("#main a", { hasText: "FAU College of Medicine" }).first().getAttribute("href");
+  await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/export`);
+
+  const icon = page.getByRole("button", { name: /^More about Word document\./ });
+  const tip = page.getByText("Anything still open is listed at the end", { exact: false });
+  await expect(icon).toHaveAttribute("aria-expanded", "false");
+  await page.waitForLoadState("networkidle");
+
+  await icon.tap();
+  await expect(tip).toBeVisible();
+  // It stays open: the tap's own focus and emulated mouse events must not close it.
+  await page.waitForTimeout(500);
+  await expect(tip).toBeVisible();
+  await expect(icon).toHaveAttribute("aria-expanded", "true");
+  const box = await tip.boundingBox();
+  expect(box!.x).toBeGreaterThanOrEqual(15);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(385);
+
+  await icon.tap();
+  await expect(tip).toBeHidden();
+
+  await icon.tap();
+  await expect(tip).toBeVisible();
+  await page.getByRole("heading", { level: 1 }).first().tap();
+  await expect(tip).toBeHidden();
+
+  // One open at a time: opening the next tip closes this one.
+  await icon.tap();
+  await expect(tip).toBeVisible();
+  const next = page.getByRole("button", { name: /^More about / }).nth(1);
+  await next.tap();
+  await expect(next).toHaveAttribute("aria-expanded", "true");
+  await expect(tip).toBeHidden();
+  await page.getByRole("heading", { level: 1 }).first().tap();
+  await expect(next).toHaveAttribute("aria-expanded", "false");
+
+  // Enter on the focused icon opens and closes it; Escape closes it.
+  await icon.focus();
+  const before = await icon.getAttribute("aria-expanded");
+  const after = before === "true" ? "false" : "true";
+  await page.keyboard.press("Enter");
+  await expect(icon).toHaveAttribute("aria-expanded", after);
+  await page.keyboard.press("Enter");
+  await expect(icon).toHaveAttribute("aria-expanded", before!);
+  if (before !== "true") await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download the Word document" }).tap();
+  expect((await download).suggestedFilename()).toMatch(/\.docx$/);
+});

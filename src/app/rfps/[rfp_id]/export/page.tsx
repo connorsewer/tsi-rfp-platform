@@ -10,8 +10,6 @@ import { Meter } from "@/components/tsi/meter";
 import { PageFrame } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { TextLink } from "@/components/tsi/text-link";
-import { Info } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
@@ -28,6 +26,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { stageOfState } from "@/lib/rfp/stages";
 import { notDrafted } from "@/lib/write/not-drafted";
+import { InfoTip } from "@/components/tsi/info-tip";
 
 /** What happens when the app and the CRM disagree on a field, in words (DESIGN.md: a person never reads an enum). */
 const CONFLICT_WORDS: Record<string, string> = {
@@ -65,12 +64,7 @@ function FileRow({ name, what, tip, line, children }: { name: React.ReactNode; w
           {name}
           {/* Rule 17: one line below; what more there is to say is a Tip beside the name. */}
           {tip && (
-            <Tooltip>
-              <TooltipTrigger aria-label={`More about ${typeof name === "string" ? name : "this file"}. ${tip}`} className="grid size-6 place-items-center rounded-xs font-normal text-tertiary outline-none hover:text-foreground focus-visible:focus-ring">
-                <Info aria-hidden className="size-3.5" />
-              </TooltipTrigger>
-              <TooltipContent>{tip}</TooltipContent>
-            </Tooltip>
+            <InfoTip label={`More about ${typeof name === "string" ? name : "this file"}`} text={tip} className="font-normal" />
           )}
         </span>
         {what && <span className="text-meta text-pretty text-muted-foreground">{what}</span>}

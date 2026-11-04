@@ -2,7 +2,7 @@
 
 import { monthDayTime, timeOfDay, zoneWords } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
-import { ArrowDown, ArrowUp, ChevronRight, Cpu, History, Info, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, Cpu, History, X } from "lucide-react";
 import Link from "next/link";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useRef, useState } from "react";
@@ -24,7 +24,7 @@ import { dayInZone } from "@/lib/time/zone";
 import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { InfoTip } from "@/components/tsi/info-tip";
 
 
 const RECORD_RULE = "Nothing here is edited or removed";
@@ -177,14 +177,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
               {standIn > 0 && ` · ${standIn} read without the fact checker`} · {RECORD_RULE}
             </span>
           </span>
-          <Tooltip>
-            <TooltipTrigger aria-label={`About this record. ${trust}`} className="hidden size-6 shrink-0 place-items-center rounded-xs text-tertiary outline-none hover:text-foreground focus-visible:focus-ring @max-2xl:grid">
-              <Info aria-hidden className="size-3.5" />
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="max-w-sm text-meta">
-              {trust}
-            </TooltipContent>
-          </Tooltip>
+          <InfoTip label="About this record" text={trust} side="bottom" className="hidden @max-2xl:grid" contentClassName="max-w-[min(24rem,calc(100vw-2rem))] text-meta" />
         </p>
         {aiOpen && work.length > 0 && <AiWork work={work} openRun={(id) => void setP({ ev: `run:${id}` })} openId={p.ev?.startsWith("run:") ? p.ev.slice(4) : null} />}
         {/* Rule 16: the one list toolbar. A view switch is a facet-menu item, never a bordered toggle. */}
