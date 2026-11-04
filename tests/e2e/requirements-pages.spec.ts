@@ -138,7 +138,7 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   // The confirm is live from the start; pressed early, it says what comes first.
   const confirm = page.getByRole("button", { name: /^Confirm \d+ rows$/ });
   await confirm.click();
-  await expect(page.getByText("the kinds of 10 rows still need confirming")).toBeVisible();
+  await expect(page.getByText("the types of 10 rows still need confirming")).toBeVisible();
   // A press that lands before the page wakes does nothing, so press until the filter takes (the button then reads "Show every row").
   // A press that took but answers slowly has already turned the button, so press only while it still reads "10 to confirm type".
   const filter = page.getByRole("button", { name: "10 to confirm type" });
@@ -237,6 +237,22 @@ test("a gate recorded Not a gate shows who took it off, not the gate form, and c
 });
 
 // D-282, Nikki's painter: passages picked on the RFP's page pick their rows in the list, for the bar.
+test("Shift on a row's box in the list selects every row between, and Shift again clears the run", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const boxes = page.locator("tbody tr").getByRole("checkbox");
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
+  await boxes.nth(1).click();
+  await boxes.nth(5).click({ modifiers: ["Shift"] });
+  await expect(bar.getByText("5 selected")).toBeVisible();
+  for (const i of [1, 2, 3, 4, 5]) await expect(boxes.nth(i)).toBeChecked();
+  await expect(boxes.nth(6)).not.toBeChecked();
+  // From the last box pressed, a Shift press on a selected row takes the run back out.
+  await boxes.nth(3).click({ modifiers: ["Shift"] });
+  await expect(bar.getByText("2 selected")).toBeVisible();
+  await expect(boxes.nth(3)).not.toBeChecked();
+});
+
 test("picking passages on the page picks their rows in the list", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);

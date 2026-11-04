@@ -164,7 +164,7 @@ const form = (a: ArtifactView) => ({
 
 /**
  * Triage › Requirements, opened on `?filter=` (all, gates, artifacts, removed, left_off), `?kind=`, `?mandatory=`,
- * `?library=`, `?q=` and `?req=` as the page is: the counts, the library read, the rows that match,
+ * `?file=` (a file's id from `files`, or "none" for rows added by hand), `?library=`, `?q=` and `?req=` as the page is: the counts, the library read, the rows that match,
  * and the open row in full with where the package says it and its gate; on `?filter=artifacts`, the
  * forms and exhibits; on `?filter=removed`, the removed rows; on `?filter=left_off` (D-376), every passage left off the list. The requirements, headings, files and quotes are the buyer's, and so are the
  * reader's reasons for a gate, which are made of them: all of it comes back marked, except the
@@ -187,7 +187,7 @@ export const requirementsPageView = defineView({
         library: { label: "Library", type: "state" },
         owner: { label: "Owner", type: "text" },
       },
-      filters: ["filter", "kind", "mandatory", "library", "q"],
+      filters: ["filter", "file", "kind", "mandatory", "library", "q"],
       keep: (row) => !("heading" in row),
       href: (row, { rfp_id }) => `/rfps/${rfp_id}/requirements?req=${row.id}`,
     },
@@ -203,9 +203,11 @@ export const requirementsPageView = defineView({
     const mandatory = search.get("mandatory");
     const library = COVERAGE_LEVELS.find((l) => l === search.get("library")) ?? null;
     const words = (search.get("q") ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+    const file = search.get("file");
     const matches = data.rows.filter(
       (r) =>
         (filter !== "gates" || listedGate(r.gate?.disposition)) &&
+        (!file || (file === "none" ? !r.file : r.file === file)) &&
         (!kind || r.kind === kind) &&
         (!mandatory || r.mandatory === mandatory) &&
         (!library || r.library?.level === library) &&
@@ -217,6 +219,9 @@ export const requirementsPageView = defineView({
     return {
       filter,
       counts: { requirements: f.requirements, headings: f.headings, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length, removed_rows: data.removed.length, left_off_the_list: data.reads.reduce((n, r) => n + r.unaccounted.length + r.more_unread + r.furniture.length + r.more_furniture, 0) },
+      // D-376: the files the rows come from; file=<id> lists one file's rows, as the page's File filter does.
+      files: data.reads.map((r) => ({ id: r.package_item_id, name: outside("buyer_file", r.name), rows: data.rows.filter((x) => x.kind !== "heading" && x.file === r.package_item_id).length })),
+      ...(data.rows.some((r) => !r.file) && { added_by_hand: data.rows.filter((r) => r.kind !== "heading" && !r.file).length }),
       library_read: data.coverage,
       // D-349: passages each file's read left off the list as page numbers or headers. requirement_add_passage puts one on the list by its id, as a boilerplate row.
       // D-376: the Left off the list view (filter=left_off) lists them all, with the passages no read gave a kind.

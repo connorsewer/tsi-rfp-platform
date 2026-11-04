@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-04", place: "Requirements", text: "Requirements is simpler. The file that needs you is at the top, removed rows and passages left off the list are views, and Read the RFP again and the compliance matrix are in More.", topic: "put-back", ...writers },
+  { date: "2026-11-04", place: "Requirements", text: "Requirements is simpler. The file that needs you is at the top, the File filter shows one file at a time, removed rows and passages left off the list are views, and the compliance matrix is in More.", topic: "put-back", ...writers },
   { date: "2026-11-04", place: "Requirements", text: "The counts on Requirements match now. A question the last library check did not see shows as not checked yet, and the check runs again by itself after Read the RFP again.", topic: "requirements", ...writers },
   { date: "2026-11-03", place: "Draft", text: "On Draft › Proposal, an empty field shows an example inside the box. The lines under the fields are shorter.", topic: "proposal", ...writers },
   { date: "2026-11-03", place: "Every page", text: "On a phone, tap the (i) next to a line to read more. Tap it again, or anywhere else, to close it.", topic: "help", ...anyone },

@@ -137,6 +137,9 @@ const kindLabel = (r: Pick<RequirementView, "kind" | "heading_level">) => (r.kin
 /** A response type in words: "Yes or no" reads as English where the plain label would say "Yes no". */
 const responseWord = (v: string) => (v === "yes_no" ? "Yes or no" : label(v));
 
+/** The File filter's value for the rows a person typed, which no file holds. */
+const NO_FILE = "none";
+
 const PARAMS = {
   filter: parseAsStringLiteral(VIEWS).withDefault("all"),
   kind: parseAsString,
@@ -398,7 +401,7 @@ export function RequirementsView({
         (!p.mandatory || r.mandatory === p.mandatory) &&
         (!p.library || r.library?.level === p.library) &&
         (!p.check || (p.check === "words" ? r.scan?.open : r.reads_differ)) &&
-        (!p.file || r.file === p.file) &&
+        (!p.file || (p.file === NO_FILE ? !r.file : r.file === p.file)) &&
         (!p.owner || (p.owner === NO_OWNER ? !r.owner : r.owner?.id === p.owner)) &&
         (!p.gate || gateOrigin(r) === p.gate) &&
         words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
@@ -425,6 +428,25 @@ export function RequirementsView({
     setPicked((prev) => {
       const next = new Set(prev);
       if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  };
+  // Shift on a list box picks the run from the last box pressed, as on the RFP's page: every row the list shows between
+  // the two takes the pressed row's new state (Nikki, 11-04: Shift on #195 after #186 picked only the two).
+  const shift = useRef(false);
+  const pickInList = (id: string, run: boolean) => {
+    const order = matches.map((r) => r.id);
+    const [from, to] = [anchor.current ? order.indexOf(anchor.current) : -1, order.indexOf(id)];
+    if (!run || from < 0 || to < 0 || from === to) return togglePick(id);
+    const ids = order.slice(Math.min(from, to), Math.max(from, to) + 1);
+    anchor.current = id;
+    setPicked((prev) => {
+      const next = new Set(prev);
+      const on = !prev.has(id);
+      for (const x of ids) {
+        if (on) next.add(x);
+        else next.delete(x);
+      }
       return next;
     });
   };
@@ -510,6 +532,9 @@ export function RequirementsView({
   ]);
 
   const f = data.facts;
+  const fileOptions = [...data.reads.map((r) => r.package_item_id), ...(data.rows.some((r) => !r.file) ? [NO_FILE] : [])];
+  const fileName = (v: string) => (v === NO_FILE ? "Added by hand" : (data.reads.find((r) => r.package_item_id === v)?.name ?? "Other file"));
+  const fileCount = (v: string) => data.rows.filter((r) => r.kind !== "heading" && (v === NO_FILE ? !r.file : r.file === v)).length;
   const narrowed = p.file ? (data.reads.find((r) => r.package_item_id === p.file) ?? null) : null;
   const activeRow = data.rows.find((r) => r.id === active) ?? null;
   // The RFP's page beside the list, on a wide page, wherever the list has rows from read files.
@@ -624,6 +649,10 @@ export function RequirementsView({
                 />
                 {rowsView && (
                   <>
+                    {/* D-376: one file's rows at a time (Nikki, 11-04: a revised RFP and a sample agreement added to the list). Rows typed by hand have no file. */}
+                    {fileOptions.length > 1 && (
+                      <FacetMenu name="File" value={p.file} options={fileOptions} labelFor={fileName} count={fileCount} onChange={(v) => void setP({ file: v, check: null })} />
+                    )}
                     {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
                     <FacetMenu name="Type" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
                     {/* D-297: whose gate a row is. Picking one puts the view back on All, so the two never contradict. */}
@@ -814,14 +843,20 @@ export function RequirementsView({
                       // The whole cell picks, not just the 14 px box, and never opens the row.
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (e.target === e.currentTarget) togglePick(r.id);
+                        if (e.target === e.currentTarget) pickInList(r.id, e.shiftKey);
                       }}
                     >
                       <Checkbox
                         aria-label={`Select ${r.label}`}
                         checked={isPicked}
-                        onClick={(e) => e.stopPropagation()}
-                        onCheckedChange={() => togglePick(r.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          shift.current = e.shiftKey;
+                        }}
+                        onCheckedChange={() => {
+                          pickInList(r.id, shift.current);
+                          shift.current = false;
+                        }}
                         className={BOX}
                       />
                     </TableCell>
