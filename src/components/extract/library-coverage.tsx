@@ -34,6 +34,7 @@ export function CheckCoverageInMore({ rfpId, coverage, read }: { rfpId: string; 
     () => (
       <DropdownMenuItem disabled={pending} onClick={run}>
         Check library coverage
+        {unchecked > 0 && <span className="ml-auto pl-3 text-meta text-muted-foreground tabular-nums">{unchecked.toLocaleString()} not checked</span>}
       </DropdownMenuItem>
     ),
     !!read && !coverage?.running,

@@ -151,10 +151,10 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
             <>
               More
               {flags.map((f) => (
-                <span key={f.words} className="font-semibold tabular-nums">
-                  <span className="sr-only @xl/bar:not-sr-only">{" · "}</span>
-                  {f.n}
-                  <span className="sr-only @xl/bar:not-sr-only"> {f.words}</span>
+                // D-376: on a narrow bar the count is left off the button (a bare number reads as nothing); the act in the menu says it.
+                <span key={f.words} className="hidden font-semibold tabular-nums @xl/bar:inline">
+                  {" · "}
+                  {f.n} {f.words}
                 </span>
               ))}
             </>

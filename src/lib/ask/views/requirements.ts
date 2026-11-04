@@ -43,8 +43,10 @@ const goes = (d: Destination | null) =>
     : null;
 
 const FILTERS = ["all", "gates", "artifacts", "removed", "left_off"] as const;
-/** What the other views say of the passages left off the list, per file, before "more" (D-376: the Left off the list view lists up to 200). */
+/** What the other views say of the passages left off the list, per file, before "more". */
 const NOT_LISTED_SHOWN = 20;
+/** D-376: the Left off the list view's passages per file, before "more" (the page lists up to 200; q narrows both). */
+const LEFT_OFF_SHOWN = 50;
 
 /** Where the package says it: the file's name and place, and the words quoted. Both are the buyer's. */
 const cite = (c: CitationRef) => ({ where: outside("buyer_file", c.label), excerpt: outside("buyer_file", c.excerpt) });
@@ -204,6 +206,7 @@ export const requirementsPageView = defineView({
     const library = COVERAGE_LEVELS.find((l) => l === search.get("library")) ?? null;
     const words = (search.get("q") ?? "").toLowerCase().split(/\s+/).filter(Boolean);
     const file = search.get("file");
+    const has = (text: string) => words.every((w) => text.toLowerCase().includes(w));
     const matches = data.rows.filter(
       (r) =>
         (filter !== "gates" || listedGate(r.gate?.disposition)) &&
@@ -229,15 +232,20 @@ export const requirementsPageView = defineView({
         not_listed: data.reads
           .filter((r) => r.furniture.length > 0)
           .map((r) => {
-            const shown = filter === "left_off" ? r.furniture : r.furniture.slice(0, NOT_LISTED_SHOWN);
-            return { file: outside("buyer_file", r.name), passages: shown.map((p) => ({ id: p.passage_id, where: p.where, words: outside("buyer_file", p.text) })), more: r.more_furniture + r.furniture.length - shown.length };
+            const found = filter === "left_off" ? r.furniture.filter((p) => has(p.text)) : r.furniture;
+            const shown = found.slice(0, filter === "left_off" ? LEFT_OFF_SHOWN : NOT_LISTED_SHOWN);
+            return { file: outside("buyer_file", r.name), passages: shown.map((p) => ({ id: p.passage_id, where: p.where, words: outside("buyer_file", p.text) })), more: r.more_furniture + found.length - shown.length };
           }),
       }),
       ...(filter === "left_off" &&
         data.reads.some((r) => r.unaccounted.length > 0) && {
           not_read: data.reads
             .filter((r) => r.unaccounted.length > 0)
-            .map((r) => ({ file: outside("buyer_file", r.name), passages: r.unaccounted.map((p) => ({ where: p.where, words: outside("buyer_file", p.text) })), more: r.more_unread })),
+            .map((r) => {
+              const found = r.unaccounted.filter((p) => has(p.text));
+              const shown = found.slice(0, LEFT_OFF_SHOWN);
+              return { file: outside("buyer_file", r.name), passages: shown.map((p) => ({ where: p.where, words: outside("buyer_file", p.text) })), more: r.more_unread + found.length - shown.length };
+            }),
         }),
       // D-270: files and sections sent whole to an expert, when there are any. The title is the file's name or the buyer's heading.
       ...(sent.length > 0 && {

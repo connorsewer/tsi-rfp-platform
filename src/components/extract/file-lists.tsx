@@ -72,11 +72,16 @@ export function FileLists({
       {rest.map((r) => {
         const signed = !!r.confirmed && !needsPerson(r);
         return (
-          <li key={r.package_item_id} className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-meta text-muted-foreground pointer-coarse:min-h-11">
-            {signed && <Check aria-hidden className="size-3.5 shrink-0" />}
-            <span className="max-w-full min-w-0 truncate text-foreground">{r.name}</span>
-            <span className="tabular-nums">· {count(r.rows, "row")}</span>
-            <span>{signed ? `Confirmed by ${r.confirmed!.by} · ${formatDeadlineTime(r.confirmed!.at, null, null, zone)}` : "· not confirmed yet"}</span>
+          // D-376: the name, then one muted line of facts; on a phone the facts go under the name, so no "·" is left alone at a wrap.
+          <li key={r.package_item_id} className="flex min-w-0 flex-col gap-x-1.5 text-meta text-muted-foreground pointer-coarse:min-h-11 pointer-coarse:justify-center sm:flex-row sm:flex-wrap sm:items-center">
+            <span className="flex max-w-full min-w-0 items-center gap-1.5 text-foreground">
+              {signed && <Check aria-hidden className="size-3.5 shrink-0" />}
+              <span className="min-w-0 truncate">{r.name}</span>
+            </span>
+            <span className="tabular-nums">
+              <span aria-hidden className="max-sm:hidden">· </span>
+              {count(r.rows, "row")} · <span>{signed ? `Confirmed by ${r.confirmed!.by} · ${formatDeadlineTime(r.confirmed!.at, null, null, zone)}` : "not confirmed yet"}</span>
+            </span>
             {only === r.package_item_id && (
               <button type="button" onClick={onEveryFile} className="rounded-xs font-semibold text-foreground underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring">
                 Show every file
@@ -126,7 +131,7 @@ function Lead({
   const quiet = [
     r.earlier ? `Read again since ${r.earlier.by} confirmed it on ${formatDeadlineTime(r.earlier.at, null, null, zone)}.` : "",
     confirm ? (first ?? (r.complete ? "Check the rows against the RFP's pages, then confirm." : "")) : "Not confirmed yet. Only writers confirm the list.",
-    gated ? "Drafting from this file waits on the confirm." : "",
+    gated ? "Drafting from this file waits until it is read and confirmed." : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -276,7 +281,9 @@ export function LostLetters({ lost }: { lost: NonNullable<FileReadView["lost_let
  */
 function ConfirmList({ rfpId, file, confirm, actorName, quiet }: { rfpId: string; file: FileReadView; confirm: Confirm; actorName: string; quiet: string }) {
   const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  // A refusal holds while what it named still stands: once a type is chosen, the hint before the confirm comes back.
+  const [refused, setError] = useState<{ message: string; open: number } | null>(null);
+  const error = refused && refused.open === file.to_confirm ? refused.message : null;
   const router = useRouter();
   return (
     <div className="flex flex-col gap-1">
@@ -291,7 +298,7 @@ function ConfirmList({ rfpId, file, confirm, actorName, quiet }: { rfpId: string
               const fd = new FormData();
               fd.set("package_item_id", file.package_item_id);
               const r = await confirm(rfpId, fd);
-              if (!r.ok) return setError(r.message);
+              if (!r.ok) return setError({ message: r.message, open: file.to_confirm });
               toast(r.message);
               router.refresh();
             })
@@ -299,7 +306,8 @@ function ConfirmList({ rfpId, file, confirm, actorName, quiet }: { rfpId: string
         >
           Confirm {count(file.rows, "row")}
         </Button>
-        {quiet && <span className="text-meta text-muted-foreground">{quiet}</span>}
+        {/* After an early press the refusal says what is missing, so the hint before it goes. */}
+        {quiet && !error && <span className="text-meta text-muted-foreground">{quiet}</span>}
       </div>
       {/* D-376: whose name the confirm records, under its one primary. */}
       <RecordsAs actorName={actorName} className="text-meta" />
