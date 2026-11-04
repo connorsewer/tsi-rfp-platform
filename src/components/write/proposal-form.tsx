@@ -105,7 +105,14 @@ function Text({ k, label, hint, placeholder, preview, fields, set, missing, area
     "aria-describedby": hint ? hintId : undefined,
     "data-missing": missing.has(k) || undefined,
     // Rule 13: a dashed edge is a suggestion; an empty field keeps its solid border.
-    className: cn(area && "min-h-16", suggested && "border-dashed"),
+    // D-372: a field Still to fill takes the error border (the look aria-invalid gives, without saying
+    // the entry is wrong), so an example in the empty box never reads as filled. The example is one
+    // step lighter than the hints and typed words (text-tertiary keeps 6:1 on white, 7.6:1 dark).
+    className: cn(
+      area && "min-h-16",
+      suggested && "border-dashed",
+      "placeholder:text-tertiary data-missing:border-destructive dark:data-missing:border-destructive/50",
+    ),
   };
   return (
     <div className="flex flex-col gap-1.5">
