@@ -2,7 +2,11 @@
 
 import { FileSearch } from "lucide-react";
 import { parseAsString, useQueryStates } from "nuqs";
-import { Fragment, useState } from "react";
+import { Fragment, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { monthDay } from "@/lib/format/date";
+import { FormError } from "@/components/tsi/form-error";
 import { typingIn } from "@/components/library/keys";
 import { useKeys } from "@/components/shell/keymap";
 import { CitationList, Dock, RowLink, rowKeys, type DockStep } from "@/components/package/dock";
@@ -12,7 +16,7 @@ import { fieldLabel } from "@/lib/today/fields";
 import { BAND_WORD, ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { bandFor } from "@/lib/draft/confidence";
 import { EmptyState } from "@/components/tsi/empty-state";
-import { TextLink } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
@@ -39,7 +43,8 @@ function StatusChip({ f }: { f: FieldView }) {
   // Found is most rows' state, so it reads as quiet text; the chips are kept for the rows that differ.
   if (f.status === "found") return <span className="text-table text-tertiary">Not confirmed</span>;
   // D-382: a person's word that the RFP does not state it is a named decision too.
-  if (f.status === "not_applicable") return <GovernanceChip family="neutral" label={e.label} icon={e.icon} by={f.confirmed_by ?? undefined} />;
+  // The table's cell is narrow, so the chip is the word alone; who said it and when are in the open row.
+  if (f.status === "not_applicable") return <GovernanceChip family="neutral" label={e.label} icon={e.icon} />;
   // A person's confirmation is a named decision, not a verdict: the solid neutral chip with their name (DESIGN.md Color).
   if (f.status === "human_confirmed") return <GovernanceChip family="neutral" label={e.label} icon={e.icon} by={f.confirmed_by ?? undefined} />;
   return <GovernanceChip {...e} />;
@@ -66,6 +71,42 @@ const shown = (f: FieldView, rfpZone: string | null, zone: string) => {
   return iso ? formatDeadlineTime(iso, pickClock(rfpZone, zone).zone, v, zone) : formatDeadlineTime(v, null, v, zone);
 };
 
+/** D-382. Who said the RFP does not state the field, and when, with Undo: the field is then asked for again. */
+function NotStatedLine({ rfpId, f, zone, undo }: { rfpId: string; f: FieldView; zone: string; undo?: (rfp_id: string, extracted_field_id: string, undo?: boolean) => Promise<ExtractActionResult> }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const run = () => {
+    if (!undo || pending) return;
+    setError(null);
+    start(async () => {
+      const r = await undo(rfpId, f.id, true);
+      if (!r.ok) {
+        setError(r.message);
+        return;
+      }
+      toast(r.message);
+      router.refresh();
+    });
+  };
+  return (
+    <div className="grid gap-1">
+      <p className="flex flex-wrap items-baseline gap-x-3 text-table">
+        <span>
+          Not stated in the RFP{f.confirmed_by ? `, by ${f.confirmed_by}` : ""}
+          {f.confirmed_at ? `, ${monthDay(f.confirmed_at, zone)}` : ""}
+        </span>
+        {undo && (
+          <button type="button" className={LINK_ALONE} onClick={run}>
+            Undo
+          </button>
+        )}
+      </p>
+      {error && <FormError>{error}</FormError>}
+    </div>
+  );
+}
+
 /** package.md Fields. One row per field; the open row docks its citations and the confirm form under the table. */
 /** Rows that need a person first, then the found values, then what the package doesn't state. */
 const ORDER: Record<string, number> = { conflicting: 0, ambiguous: 1, found: 2, human_confirmed: 3, not_applicable: 3, missing: 4 };
@@ -88,7 +129,7 @@ export function FieldsView({
   actorId: string;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
   /** D-382. A person's word that the RFP does not state a field. */
-  notStated?: (rfp_id: string, extracted_field_id: string) => Promise<ExtractActionResult>;
+  notStated?: (rfp_id: string, extracted_field_id: string, undo?: boolean) => Promise<ExtractActionResult>;
   /** The read's status, drawn on the server from the stage bar's line. */
   toolbar: React.ReactNode;
   /** D-265. Whether the proposal has an executive summary, and its limit: a row of its own, first. */
@@ -306,10 +347,14 @@ export function FieldsView({
         <Dock label={`${fieldLabel(open.name)} detail`} title={fieldLabel(open.name)} rowId={open.id} step={step} onClose={() => openRow(null)}>
           <div className="grid gap-5 px-4 py-4 @xl:px-7 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusChip f={open} />
-                {metered(open) && <ConfidenceMeter value={open.confidence} showName />}
-              </div>
+              {open.status === "not_applicable" ? (
+                <NotStatedLine rfpId={rfpId} f={open} zone={zone} undo={notStated} />
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusChip f={open} />
+                  {metered(open) && <ConfidenceMeter value={open.confidence} showName />}
+                </div>
+              )}
               <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 text-table">
                 <dt className="text-muted-foreground">In the package</dt>
                 <dd className="break-words">{open.extracted ?? <span className="text-tertiary">Not found</span>}</dd>
@@ -318,15 +363,6 @@ export function FieldsView({
                   <>
                     <dt className="text-muted-foreground">Normalized</dt>
                     <dd className="font-mono break-words">{open.normalized}</dd>
-                  </>
-                )}
-                {open.status === "not_applicable" && (
-                  <>
-                    <dt className="text-muted-foreground">Not stated</dt>
-                    <dd className="break-words text-muted-foreground">
-                      By {open.confirmed_by}
-                      {open.confirmed_at ? `, ${formatDateTime(open.confirmed_at, zone)}` : ""}
-                    </dd>
                   </>
                 )}
                 {open.confirmed && (

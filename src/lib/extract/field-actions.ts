@@ -10,7 +10,7 @@ import type { Db } from "@/lib/domain/db";
 import { extracted_fields, source_references } from "@/lib/domain/schema";
 import { labelInSentence } from "@/lib/rfp/state-words";
 import { fieldLabel, mayBeNotStated, NOT_STATED_CONFIRMED, NOT_STATED_REFUSAL } from "@/lib/today/fields";
-import { confirmField, markNotStated } from "./confirm";
+import { confirmField, markNotStated, undoNotStated } from "./confirm";
 
 /**
  * Fields, defined once. A person vouching for the value the reader found,
@@ -113,11 +113,20 @@ export const FIELD_ACTIONS = {
     input: z.object({
       rfp_id: z.string().min(1),
       extracted_field_id: z.string().min(1),
+      undo: z.boolean().optional().describe("True takes back an earlier \"not stated\", so the field is asked for again."),
     }),
     person: [],
     preview: (i, { db }) => {
       const row = fieldOn(db, i);
       if (!row) return refuse("invalid_input", "That extracted field is gone.");
+      if (i.undo) {
+        if (row.status !== "not_applicable") return refuse("invalid_input", "This field is not marked as not stated, so there is nothing to undo.");
+        return {
+          says: `Take back that the RFP does not state the ${labelInSentence(row.field_name, fieldLabel)}, so it is asked for again`,
+          shows: { field: fieldLabel(row.field_name), status: row.status },
+          versions: { [`extracted_fields:${row.extracted_field_id}`]: digest(row.status, row.human_value, row.normalized_value ?? row.extracted_value) },
+        };
+      }
       if (!mayBeNotStated(row.field_name)) return refuse("invalid_input", NOT_STATED_REFUSAL);
       if (row.status === "human_confirmed") return refuse("invalid_input", NOT_STATED_CONFIRMED);
       return {
@@ -129,9 +138,9 @@ export const FIELD_ACTIONS = {
     rfp: (i) => i.rfp_id,
     run: (i, { db, principal }): Said => {
       if (!fieldOn(db, i)) return { ok: false, message: "That extracted field is gone." };
-      const r = markNotStated(db, { extracted_field_id: i.extracted_field_id, confirmed_by: principal.actor_id });
+      const r = (i.undo ? undoNotStated : markNotStated)(db, { extracted_field_id: i.extracted_field_id, confirmed_by: principal.actor_id });
       if (!r.ok) return { ok: false, message: r.error ?? "Could not record that." };
-      return { ok: true, message: `Recorded. ${fieldLabel(r.field_name ?? "")} is not stated in the RFP.` };
+      return { ok: true, message: i.undo ? `${fieldLabel(r.field_name ?? "")} is asked for again.` : `Recorded. ${fieldLabel(r.field_name ?? "")} is not stated in the RFP.` };
     },
   }),
 };

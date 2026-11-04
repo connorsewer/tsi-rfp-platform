@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { confirmField, markNotStated } from "@/lib/extract/confirm";
+import { confirmField, markNotStated, undoNotStated } from "@/lib/extract/confirm";
 import { openActs } from "@/lib/today/acts";
 import { awardValue, awardWords } from "./award-date";
 
@@ -63,6 +63,21 @@ describe("confirming the award date and fields the RFP does not state (D-382)", 
     expect(row).toMatchObject({ status: "not_applicable", confirmed_by: "nikki.parker" });
     const event = db.select().from(S.workflow_events).all().find((e) => e.related_object_id === pre.extracted_field_id);
     expect(event).toMatchObject({ event_type: "extraction.field_confirmed", new_state: "not_applicable", actor_id: "nikki.parker" });
+  });
+
+  it("takes back Not stated: the field returns to what the read left, Today asks again, and both events stay", () => {
+    const { db, rfp, field } = seed();
+    const pre = field("pre_bid_datetime", "ambiguous", "TBD");
+    const open = () => openActs(db, "nikki.parker", new Date()).find((a) => a.rfpId === rfp.rfp_id && a.kind === "confirm_fields");
+    expect(undoNotStated(db, { extracted_field_id: pre.extracted_field_id, confirmed_by: "nikki.parker" })).toMatchObject({ ok: false });
+    markNotStated(db, { extracted_field_id: pre.extracted_field_id, confirmed_by: "nikki.parker" });
+    expect(open()).toBeUndefined();
+    expect(undoNotStated(db, { extracted_field_id: pre.extracted_field_id, confirmed_by: "nikki.parker" })).toMatchObject({ ok: true });
+    const row = db.select().from(S.extracted_fields).all().find((r) => r.extracted_field_id === pre.extracted_field_id);
+    expect(row).toMatchObject({ status: "ambiguous", confirmed_by: null, confirmed_at: null });
+    expect(open()).toBeDefined();
+    const states = db.select().from(S.workflow_events).all().filter((e) => e.related_object_id === pre.extracted_field_id).map((e) => e.new_state);
+    expect(states).toEqual(["not_applicable", "ambiguous"]);
   });
 
   it("refuses a field a person already confirmed, so the RFP never holds two answers", () => {

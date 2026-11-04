@@ -1,7 +1,8 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { EventActor } from "@/lib/review/states";
-import { extracted_fields, rfp_opportunities } from "@/lib/domain/schema";
+import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { EXTRACTED_FIELD_STATUS } from "@/lib/domain/enums";
 import { validZone } from "@/lib/time/zone";
 import { isoOrNull } from "./metadata";
 import { submissionMethodsIn } from "./submission-method";
@@ -145,6 +146,43 @@ export function markNotStated(db: Db, input: NotStatedInput): ConfirmFieldResult
     new_state: "not_applicable",
     reason: `Not stated in the RFP: ${fieldLabel(row.field_name)}`,
     metadata: { field_name: row.field_name, not_stated: true },
+  });
+  return { ok: true, field_name: row.field_name, applied_column: null };
+}
+
+/**
+ * D-382. Undo of "Not stated in the RFP": the field goes back to what the read left (missing, found…), so Today
+ * asks for it again. An appended event says so; the one it takes back stays on the record.
+ */
+export function undoNotStated(db: Db, input: NotStatedInput): ConfirmFieldResult {
+  const by = input.confirmed_by.trim();
+  if (!by) return { ok: false, error: "Recording this needs an actor." };
+  const row = db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, input.extracted_field_id)).get();
+  if (!row) return { ok: false, error: "That extracted field is gone." };
+  if (row.status !== "not_applicable") return { ok: false, error: "This field is not marked as not stated, so there is nothing to undo." };
+  const said = db
+    .select({ previous_state: workflow_events.previous_state, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.related_object_type, "extracted_field"), eq(workflow_events.related_object_id, row.extracted_field_id), eq(workflow_events.new_state, "not_applicable")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const back = (EXTRACTED_FIELD_STATUS as readonly string[]).includes(said?.previous_state ?? "") && said?.previous_state !== "not_applicable" ? (said?.previous_state as typeof row.status) : "missing";
+  db.update(extracted_fields)
+    .set({ status: back, confirmed_by: null, confirmed_at: null })
+    .where(eq(extracted_fields.extracted_field_id, row.extracted_field_id))
+    .run();
+  recordEvent(db, {
+    correlation_id: input.correlation_id ?? row.rfp_id,
+    rfp_id: row.rfp_id,
+    event_type: "extraction.field_confirmed",
+    actor_type: input.actor_type ?? "user",
+    actor_id: by,
+    related_object_type: "extracted_field",
+    related_object_id: row.extracted_field_id,
+    previous_state: "not_applicable",
+    new_state: back,
+    reason: `Not stated taken back: ${fieldLabel(row.field_name)}`,
+    metadata: { field_name: row.field_name, not_stated_undone: true },
   });
   return { ok: true, field_name: row.field_name, applied_column: null };
 }
