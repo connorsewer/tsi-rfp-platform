@@ -247,9 +247,10 @@ export interface RequirementsData {
   artifacts: ArtifactView[];
   /** D-352: rows someone removed, to put back. */
   removed: RemovedRowView[];
-  facts: { requirements: number; questions: number; slots: number; gates: number; unresolved: number; places_to_confirm: number; places_suggested: number; places_said: number; instructions: number };
+  facts: { requirements: number; headings: number; questions: number; slots: number; gates: number; unresolved: number; places_to_confirm: number; places_suggested: number; places_said: number; instructions: number };
   /** D-069: the library read's counts, whether one is running, and when it last ran. */
-  coverage: { counts: Record<CoverageLevel, number>; at: string | null; running: boolean } | null;
+  /** D-375: `unchecked` counts the questions on the list now that the read gave no level. */
+  coverage: { counts: Record<CoverageLevel, number>; unchecked: number; at: string | null; running: boolean } | null;
 }
 
 const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
@@ -307,6 +308,9 @@ function expertsByRow(db: Db, rfp_id: string, roster: Parameters<typeof actorNam
   }
   return out;
 }
+
+/** D-375: a gate the Gates view lists and counts, on the page and in Ask: a person who settled it as not a gate took it off. */
+export const listedGate = (g: { final_disposition: string } | null | undefined): boolean => !!g && g.final_disposition !== "not_a_gate";
 
 export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // A question a person removed (src/lib/extract/edit.ts) leaves the list, and its gate with it.
@@ -459,10 +463,13 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       };
     }),
     facts: {
+      // D-375: the tab's count, so the All view and the count line say the same number. Headings are rows, not requirements.
       requirements: reqs.filter((r) => !isHeading(r)).length,
+      headings: reqs.filter(isHeading).length,
       questions: reqs.filter((r) => r.kind === "question").length,
       slots: reqs.filter((r) => r.answer_slot).length,
-      gates: gates.length,
+      // D-375: the gates the Gates view lists; a suggestion a person settled as not a gate left that list.
+      gates: gates.filter(listedGate).length,
       unresolved: gates.filter((g) => g.final_disposition === "unresolved").length,
       places_to_confirm: toConfirm(goes),
       places_suggested: waitingCount(goes),
@@ -471,7 +478,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
     },
     coverage:
       read || isJobLive(coverageJob)
-        ? { counts: read?.counts ?? { approved: 0, unreviewed_only: 0, partial: 0, none: 0 }, at: read?.at ?? null, running: isJobLive(coverageJob) }
+        ? { counts: read?.counts ?? { approved: 0, unreviewed_only: 0, partial: 0, none: 0 }, unchecked: read?.unchecked ?? 0, at: read?.at ?? null, running: isJobLive(coverageJob) }
         : null,
   };
 }

@@ -53,7 +53,8 @@ export function LibraryCoverage({
     );
   }
   const c = coverage.counts;
-  const total = c.approved + c.unreviewed_only + c.partial + c.none;
+  // D-375: questions the read never saw (it ran before the list was read again) count in the total, and are said.
+  const total = c.approved + c.unreviewed_only + c.partial + c.none + coverage.unchecked;
   const rest: Array<[CoverageLevel, string]> = (
     [
       ["unreviewed_only", `${c.unreviewed_only} only unreviewed`],
@@ -69,6 +70,7 @@ export function LibraryCoverage({
           {words}
         </button>
       ))}
+      {coverage.unchecked > 0 && <span>{coverage.unchecked} not checked yet</span>}
       {read && (
         <button type="button" disabled={pending} onClick={run} className="text-tertiary underline-offset-2 hover:text-foreground hover:underline outline-none focus-visible:focus-ring disabled:opacity-60">
           Check library coverage
@@ -96,8 +98,8 @@ export function coverageWords(coverage: RequirementsData["coverage"]): string {
   if (coverage?.running) return "Reading the library against each question.";
   if (!coverage?.at) return "Library coverage not checked yet.";
   const c = coverage.counts;
-  const total = c.approved + c.unreviewed_only + c.partial + c.none;
-  const rest = [c.unreviewed_only && `${c.unreviewed_only} only unreviewed`, c.partial && `${c.partial} partly`, c.none && `${c.none} with nothing`].filter(Boolean);
+  const total = c.approved + c.unreviewed_only + c.partial + c.none + coverage.unchecked;
+  const rest = [c.unreviewed_only && `${c.unreviewed_only} only unreviewed`, c.partial && `${c.partial} partly`, c.none && `${c.none} with nothing`, coverage.unchecked && `${coverage.unchecked} not checked yet`].filter(Boolean);
   return `Library coverage: ${c.approved} of ${total} questions have an approved library answer${rest.length ? `; ${rest.join(", ")}` : ""}.`;
 }
 

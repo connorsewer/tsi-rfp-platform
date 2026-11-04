@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { requirementsView, type ArtifactView, type CitationRef, type RequirementView } from "@/lib/extract/requirements-view";
+import { listedGate, requirementsView, type ArtifactView, type CitationRef, type RequirementView } from "@/lib/extract/requirements-view";
 import { COVERAGE_LEVELS } from "@/lib/library/coverage-words";
 import { clipAtWord } from "@/lib/text/clip";
 import { outside, typed } from "../untrusted";
@@ -202,7 +202,7 @@ export const requirementsPageView = defineView({
     const words = (search.get("q") ?? "").toLowerCase().split(/\s+/).filter(Boolean);
     const matches = data.rows.filter(
       (r) =>
-        (filter !== "gates" || r.gate) &&
+        (filter !== "gates" || listedGate(r.gate && { final_disposition: r.gate.disposition })) &&
         (!kind || r.kind === kind) &&
         (!mandatory || r.mandatory === mandatory) &&
         (!library || r.library?.level === library) &&
@@ -213,7 +213,7 @@ export const requirementsPageView = defineView({
     const sent = documentStatuses(db, rfp_id);
     return {
       filter,
-      counts: { rows: data.rows.length, requirements: f.requirements, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length },
+      counts: { requirements: f.requirements, headings: f.headings, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length },
       library_read: data.coverage,
       // D-349: passages each file's read left off the list as page numbers or headers. requirement_add_passage puts one on the list by its id, as a boilerplate row.
       ...(data.reads.some((r) => r.furniture.length > 0) && {

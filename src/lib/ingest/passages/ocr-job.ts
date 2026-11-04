@@ -178,13 +178,23 @@ export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, 
     }
     note(new Date().toISOString());
     const lines: string[] = [];
+    let read = false;
     // This file, and any that waited for it.
     for (const file of [package_item_id, ...waitingFiles]) {
       const plan = readFilePlan(db, rfp_id, file);
       if (plan.refusal) lines.push(`Its requirements were not read from the scanned pages: ${plan.refusal}`);
-      else lines.push(await readOneFile(db, gateway, rfp_id, file, correlation_id, "chain.ocr"));
+      else {
+        lines.push(await readOneFile(db, gateway, rfp_id, file, correlation_id, "chain.ocr"));
+        // An addendum read adds no rows to the list, so the library read stands.
+        if (plan.kind !== "addendum") read = true;
+      }
     }
     settle();
+    // D-375: as after Read again, questions read again carry new ids, so a library read already on file is read again with them.
+    if (read) {
+      const { latestCoverage } = await import("@/lib/library/coverage");
+      if (latestCoverage(db, rfp_id)) (await import("@/lib/chain/steps")).startStep(db, gateway, rfp_id, "coverage", { after: "reread" });
+    }
     return { line: ` ${lines.join(" ")}`, deferred: false };
   } catch (err) {
     return { line: ` Its requirements were not read from the scanned pages (${err instanceof Error ? err.message : String(err)}). Read this file again to do it.`, deferred: false };
