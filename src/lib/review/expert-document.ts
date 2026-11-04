@@ -10,7 +10,7 @@ import { headingPaths, headingWords, inDocumentOrder } from "@/lib/extract/outli
 import { closedRefusal } from "@/lib/draft/draft";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { assignQuestionOwners } from "@/lib/write/owners";
-import { GATEABLE_KINDS } from "@/lib/extract/gateable";
+import { GATEABLE_KINDS, listedGate } from "@/lib/extract/gateable";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { makeExpertRequest, openDeskFor } from "./expert-desk";
 import { openPageFor, pageLapsed } from "./expert-page";
@@ -126,7 +126,7 @@ export function confirmAddsGate<T extends Row>(rows: T[], heading: T, gates: Map
   // Only a mandatory instruction is something the row can stand for; questions still need their answers.
   if (!rows.some((r) => r.kind === "instruction" && r.mandatory_level === "mandatory")) return false;
   // A gate in the section, open or decided, is asked about as it is (D-271): a new expert reopens a pass.
-  if (rows.some((r) => GATEABLE_KINDS.includes(r.kind) && isGate(gates.get(r.requirement_id)))) return false;
+  if (rows.some((r) => GATEABLE_KINDS.includes(r.kind) && listedGate(gates.get(r.requirement_id)?.final_disposition))) return false;
   const paths = headingPaths(rows);
   if ([...sectionGates(rows, label).keys()].some((id) => paths.get(id)?.at(-1)?.requirement_id === heading.requirement_id)) return false;
   // The row goes straight under the heading. A heading that holds the next one only because it sits right
@@ -136,8 +136,6 @@ export function confirmAddsGate<T extends Row>(rows: T[], heading: T, gates: Map
   return rest.every((r) => placed.get(r.requirement_id)?.some((h) => h.requirement_id === heading.requirement_id));
 }
 
-/** A gate that stands, in any state: one recorded Not a gate is no gate. */
-const isGate = (g: { final_disposition: string } | undefined) => !!g && g.final_disposition !== "not_a_gate";
 
 function fileName(db: Db, package_item_id: string): string | null {
   const f = db.select({ name: package_items.normalized_display_name, original: package_items.original_filename, rfp: package_items.rfp_id }).from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();

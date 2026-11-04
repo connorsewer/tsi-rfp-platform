@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import type { ActionPreview } from "@/lib/actions/define";
 import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
@@ -441,7 +441,7 @@ export function coveragePreview(db: Db, i: { rfp_id: string }): Preview {
   const questions = db
     .select({ id: requirements.requirement_id })
     .from(requirements)
-    .where(and(eq(requirements.rfp_id, i.rfp_id), eq(requirements.kind, "question")))
+    .where(and(eq(requirements.rfp_id, i.rfp_id), eq(requirements.kind, "question"), ne(requirements.status, REMOVED_STATUS)))
     .all();
   if (!questions.length) return nope("There are no questions to read the library against yet.");
   const job = latestStepJob(db, i.rfp_id, "coverage");

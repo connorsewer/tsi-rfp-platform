@@ -1,0 +1,93 @@
+{
+ "key": "8224c33def4e691725dfe94ddbd0c371",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e7e7d5520ce2c06006aeb815de53887d1bbe915d1ad17fc86:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e7e7d5520ce2c06006aeb815de53887d1bbe915d1ad17fc86",
+     "reasoningEncryptedContent": "gAAAAABq64FdcpXtzdT3RCuM10Erb6SiEGJMh820b4UyGq_O4iUMzVou4XoWaNndin2m8lbuEOk8J7nhUDHxCej4Q24-rEwv-oeV3jw0ydPDlo6kux0eeeG_WrEFwbBMTjzCj3oLDeLzS-dHfIW4JjdQvYqUUIRRQxWcvmGqOhpsTCKQv3nfogRzA9Rqpgv8kKvehFq14lvsYF-X7TnkfvN4TX1NVUW5XFkzUsdbZAVwP6fp2Etn-NgoHzj2qJ4cImceQPiLXsS3_Ws5lvjGeeMBS6sk2gtpqJdbQ8AbESldYusUiFTEto4RezdPTK_3BoIj5zACxlVKp3UnNjUnFkuQU5VZF2SeJ_nk7rWhQQnYbVzBuExwoTv0ljhvtYgwvY2j1sVbMrkNzFnCJ3_qI_yrYp-F86EdZEBdrDgRUmxsTNSKqr3gppp32SVFniBWUbv_9zggjHNto6u1xckbIfL7F4Aq45jWRW0W0sY9A7f6bAiORwWCcBTzyksZv4tBDq2FNRNeLvr4pMqs6OFEkKDR8bxuYqxiZD5AQqm5PxN2I6fqcmuchC2R05VcDG5DlmpG81mjr5U2e70RwJKCIGT6oQPoTbyf63RnRqQJrfFho7U_xtU07vSWUELHf7bAqoOEG3o7SJIfDonqbKZ4wL0_OQv-yVcTVnWxSLyAUKqf0m2jj5IyM3Cc5QjqIrXGc2b2h9Ux1ci5b574ZlwAyFXzuTSoba9OCbHLsNKxmWUaqCi65XUmWwCS4D82tilLkazvYdup8Nz9nvlstOtXHYVyUK_Dt6RewMCyJBxoDLMdN8TBV0fgBU-4XS8yJiFmg_rLRKgOHDKomn0FfjbRK9BpjB2CCcTqoJZrl5HIFXBkisEZRKtNP_4KSci0onLRBR2I88Kzn_LnlAcFKGT5TT8PottIvh2Fl_ZbSAZgEbnQiVUWiYkE9ylbTORvbtJY3pue-cD0RSyCA8A9t8VFor0IiqmP31yp_WHwo053t6Fx0hx2OvNiZ0IyUSv2vQ36j9CB7K4lV3se4YpZEPQRcY4fpy-LFtiyZNGND1zfUXaWzpeu6SaOHRmRcBmCGE35uiJoG3O1WKx015Ho2yyEXAkkwqIGI5N5PIzmcFaftvGNeU_-9S5CRP16Id5ZqDq9uSGbYRmGVZGiQ9Ig77P6-Mi50e7-l0B1WQ--dMaBIx22rZz6FbEEUElOgzX4xeHecmGuYA3neUH4"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e7e7d5520ce2c06006aeb815de53887d1bbe915d1ad17fc86:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e7e7d5520ce2c06006aeb815de53887d1bbe915d1ad17fc86",
+     "reasoningEncryptedContent": "gAAAAABq64FfvWUpkCkkQOcxKtaQkg-PWqTZ3e6gDBMVRBUBD47enoVbnFoVdFOAaWyUm4iPFM-wRxEmSaHRqXgLXlxPGyk1G0DBlalnSnnCu_BaDKOcyod5EL7xWj_jjTjTDDCu2tUsJcRQunUYNEr6QQTrcozRQUHO6skkc3ocyDIxmKXiMt5VdBqArLrZPWsO4ddmJRCx9XUk3fgCTlF0I3VPiPD4Mqu2Ak3gNjgBIGwIK1pHC-bwNilhiNZKGHayxWbvk3CEzg0MgQ1He1NJHiJN89nnrtIUrU0WqhhCfHjOKWDItQwTs_ic7-4somg0Bea8SsB5cx2CWp-tUwAKtDQzoaHE7OGxoW5RtDjB5FU73f_sylR0APmC6Y0thFS4xTQcNTFB5wILmWMm1jb3KniFbEvqP7lcgZF3fH-jds8LCW0-tUC8UdYBJQwdFN0nQsyE4Q2Tu4JnbzFOLiy_7guJ7g1exNQdCLMzwp1I8mxggmoIV9H5-szqtztb3xJXwcN-pl59uQ9bnqYcOEbLbvNQMutaA-UZmENLR5o8lZhoesZhGfDkVru4shFALsjwZaXbxvNooEi8Luj2coh2XLX5oQypY1yVGoXzwvUrclAZoTspmgFWOI81BaU8hBF9U_bNUl7dAvE2D4QtxdRBa6YO6kYr-mWyt39MSM0WFdWhI38tsN2xMai0KaPM208o9hgI3s9iuj8up-7s8rVaKY5n7y0p0CXoZxR--REsBKuge6hFUhIWw61r6V-uMwzSnwomFG57agqZ5x3U8iJhbTZatVWPtaprNwp3P22hhZVs3MwixLUacaXhWcam9EfSWvEaIhM5sW9iu9siK8SCWp9_xZh4-ibQuc-BHwcKUuApTAcFIzojXi35x2tTzAyVCkLVFQz8-SPK3clWsHq0TUzqW2PZqjKlq4FxxJXqv0b3HgzMp8OGn6901hzOWunn08hzvvqNZ5vyVdbw8BppjJuI-H6o0jnsbGwQXmkEWtOAOS-laxdiIUGLnb2lUXPMa92omBkt3fmcx4RyEtC-Mm5BcwoEeYGtP0hakwD-s7E0Lxeb52yEfXA5Q0Q8uf0b_gh_FxyWqEbcyatjYNrmlbe7txbHGo3HCImIWzNq9VLH6Gr9JMf0yGMUjE06tjhWO2xdFnh3_VKEd5Kb_s582TkU14HBoBEgoWxPQNtHDBimxaV7Sf4ED5XQZO2J_FPz1heJUVPXyyA5WySY0W_zX93hVJH3EU2gHFkqBdVQBDTNYXff2hH8k9FuuMevivhv9nYfRzL6MBX21TSoBjGAwTBbqJ9xKbTMCwlvW2oWurGd8l3POlAf3eY6ZKUbjvG8E_5wdJSbvqGjzNWWGNu6jf1WNcjKZH3cZrj9WmOT-6Xe2-FFhInKhpxPeZlsHd1AmWW0Q1L4xceroHTUEK44tu_O0qnH8f6GmVepIn5rNCM80BjUuZRsqqkBCzU7QhFYo0ILKX4XEu-wOBIaPxz_iv0I5nC8cC6n5aVdtRYX3SURPNWwh7tYlrNgxBm07wjX7RFulqP21jAyDx9OIfeRijgDSUenfW97OAGbuzAsFvEiP67ICUfXiTOkCGFdqblpXz79lXnp1XV4_QOzRwW3X7YJqzkkiq7QagwgaEgNZ2o8gPxbsORaXAya1NmsY7Hpvs5Y1HtIDxugW7MyukOVV7Xw5LWVh78MutLi1CLvlcdZ5itwYZvXgE-mnpebJ9EVvUfVutriAQastIQya_bJ0jdntQAO49Q9-elBxXPnjljQq2Cr2Hx4AvwAZupczFZxE7pNpNDEGH2nkR1uE_XBh4wg4a5gO2Pw-0J9M90Pk2f7-j9FVa-tYhumj0zLsXuNxJ6F9mYLmW8_ubZScLv_Wb_Xo6Km0j8dwtowJfP_mPx6sLgoaVA1DneMd9yot1BEmXtw-pRCwlusI2QRwGpFjH9FAfGALdfXBVUnHuGOCOm3BlfcIcy3o3-4W9GfdrldqSw8swvb-l1rFmGU7pSStHMJP2XGwBCoNh8kmf83yP_bi0If1nQqk2B1xnrrFx0jLN_izmdQQ4NR0RY0TsXsMN3rOtWH_vkB8nRydZ5pTl2Lwvtp9MNfg4V4KHX6I60c_XZHwjRrsIeH0dmOxVZ1X-_4VgGH4I-7ohVNOX9yZ4gMXPfajUUqHr_n8jnyaGxeiEaT8bZjwvW7OkOSHR2YfV7EbVDkCUoaltaSFC7lAIaUKpBx51bnEbSqJIse2d8T2eHaV7tyj8sqBkVmdpehV8-SjGtZBWLgImreUbICKmTXCiQ72pkWbAIH02FvhP60McA77vifeWrsaD8YrXVL9qW2OG4n_fQidoBntNbhfLExLvzNUk_dd6_9nmWx1kZ1RUspgnjJwNrB9X_GQYw4FrIy0OxN1VDaMOfypEI_xQRFD_eD2_-hCVQajG3tLVAbeVnBbYw1CW7Z7rO9v3DJHjEIsC-zTRTMMHjfF5XqWqcWXHMHUnR-ayGMSLI33_MAibjDI_dgOMz07hKFETS8KmST_7caBqpW4DBMiYaqQwbYenlaIbL4ntkHA7jqBgm6NWzJXrnRbAT97qxwMtjFtoE3mhHZBJa_DnfB9lfGRCuP6g7A0eWVNPT_RS-yk-cuEDbfHw_2YF10kkF8wCSCkROXwgOSpmsaA2abxITgxblDbZunbeG6iWZdI0YW7kFxPSNsG3jWtxhX-N01lCXktTbHkRpLpFX4gix4qdr1XBLYAbwDBKGOzcD7BP0f9FRqJ9ynBHJg1idNbRsorNYVArKR0oycqPn5uZY5EyDrlnNkvxvrzetuOYH6rFlpKBSQu5xyj8PjPRrjox8nCFxSR9Sm5JgRcKjBzwx9wsZVdcnsHKAGnr83y1Ugkbh3jxKjtMtrZl2khTgJSGkuM3zoPr23xqtSW-R0M5E8_crHumVANspzuo_YPFbGk7Za3Rx3Tmx4Wrpq7T4JzQeSGdr0CFqlAfVIYg=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e7e7d5520ce2c06006aeb815fe06087d1bcb84f1f79d851da",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e7e7d5520ce2c06006aeb815fe06087d1bcb84f1f79d851da",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e7e7d5520ce2c06006aeb815fe06087d1bcb84f1f79d851da",
+   "delta": "**Practice: City of Fairview collections services** is an ARM bid in Triage. The submission deadline is October 18, 2026, through the supplier portal. [[/rfps/⟨id:1⟩]]\n\n- **Decision:** No pursue decision is recorded. The system suggests pursuing with a condition: confirm that the state collection agency licence is current. Both eligibility gates remain unresolved. [[/rfps/⟨id:1⟩/decision]][[/rfps/⟨id:1⟩/requirements]]\n- **Work left:** There are five buyer questions. Two answers are drafted, three need drafts, and none is approved. All five lack an owner. [[/rfps/⟨id:1⟩/drafting]]\n- **Main answer risk:** The draft for the municipal utility collections question begins with medical collection experience. It needs a relevance check before approval. [[⟨id:3⟩]][[⟨id:11⟩]]\n- **Other requirements:** The buyer asks about information security, resident contact hours and languages, and three recent public-sector references. The licence answer must include the licence number. [[⟨id:4⟩]][[⟨id:7⟩]][[⟨id:8⟩]][[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e7e7d5520ce2c06006aeb815fe06087d1bcb84f1f79d851da",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e7e7d5520ce2c06006aeb815fe06087d1bcb84f1f79d851da",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9269,
+     "noCache": 3,
+     "cacheRead": 5044,
+     "cacheWrite": 4222
+    },
+    "outputTokens": {
+     "total": 574,
+     "text": 446,
+     "reasoning": 128
+    },
+    "raw": {
+     "input_tokens": 9269,
+     "input_tokens_details": {
+      "cache_write_tokens": 4222,
+      "cached_tokens": 5044
+     },
+     "output_tokens": 574,
+     "output_tokens_details": {
+      "reasoning_tokens": 128
+     },
+     "total_tokens": 9843
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e7e7d5520ce2c06006aeb815d233887d1b64748e2e318e878",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

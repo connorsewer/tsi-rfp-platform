@@ -1,0 +1,73 @@
+{
+ "key": "bd177615e0a99b04baae89b6f83bdd9a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01a94721980b6c80006aeb83329d7487d1bb7de811bb7fca22",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01a94721980b6c80006aeb83329d7487d1bb7de811bb7fca22",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01a94721980b6c80006aeb83329d7487d1bb7de811bb7fca22",
+   "delta": "Removed row #3 from the Requirements list. [[⟨id:5⟩]] **Undo this turn** reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01a94721980b6c80006aeb83329d7487d1bb7de811bb7fca22",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01a94721980b6c80006aeb83329d7487d1bb7de811bb7fca22",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14478,
+     "noCache": 3,
+     "cacheRead": 14246,
+     "cacheWrite": 229
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 49,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14478,
+     "input_tokens_details": {
+      "cache_write_tokens": 229,
+      "cached_tokens": 14246
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14527
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01a94721980b6c80006aeb833186a887d19ff055f790d6c759",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -84,7 +84,7 @@ describe("the Requirements view", () => {
 
     const r = await read("/requirements");
     expect(r.title).toBe("Requirements");
-    expect(r.data).toMatchObject({ filter: "all", counts: { rows: 3, questions: 2, gates: 1, gates_open: 1, forms_and_exhibits: 1 }, shown: 3, open: null });
+    expect(r.data).toMatchObject({ filter: "all", counts: { requirements: 2, headings: 1, questions: 2, gates: 1, gates_open: 1, forms_and_exhibits: 1 }, shown: 3, open: null });
     expect((r.data as { rows: unknown[] }).rows[0]).toMatchObject({ heading: { source: "buyer_file", text: "Technical approach" } });
     expect(JSON.stringify(r.data)).not.toContain("strong fit");
 
