@@ -151,16 +151,21 @@ function detailsPreview(db: Db, i: { fact_id: string; label?: string | null; uni
  */
 function wordingPreview(db: Db, i: { content_item_ids: string[] }): Preview {
   const ids = [...new Set(i.content_item_ids)];
-  const items = previewFactWording(db, { ids }).groups.flatMap((g) => g.items);
+  const groups = previewFactWording(db, { ids }).groups;
+  const items = groups.flatMap((g) => g.items);
   const byId = new Map(items.map((it) => [it.id, it] as const));
   const chosen = ids.map((id) => byId.get(id)).filter((it): it is NonNullable<typeof it> => !!it);
   if (!chosen.length) return nope("None of these answers has wording the Facts list would change.");
   const review = chosen.filter((it) => it.trust_status === "approved_trusted" || it.trust_status === "approved_with_conditions").length;
   const sent = chosen.filter((it) => it.sent_before).length;
   return {
-    says: `Change the wording of ${count(chosen.length, "library answer")} to match the Facts list, each as its next version${review ? `; ${count(review, "approved answer")} ${review === 1 ? "goes" : "go"} back to review` : ""}${sent ? `; ${count(sent, "answer")} ${sent === 1 ? "loses" : "lose"} Sent before until ${sent === 1 ? "it is" : "they are"} sent again` : ""}`,
+    says: `Change the wording of ${count(chosen.length, "library answer")} to match the Facts list, each by every Facts list rule that applies to it, as its next version${review ? `; ${count(review, "approved answer")} ${review === 1 ? "goes" : "go"} back to review` : ""}${sent ? `; ${count(sent, "answer")} ${sent === 1 ? "loses" : "lose"} Sent before until ${sent === 1 ? "it is" : "they are"} sent again` : ""}`,
     shows: { answers: chosen.map((it) => ({ id: it.id, title: it.title, changes: it.changes.map((c) => ({ before: c.before, after: c.after })) })), back_to_review: review, lose_sent_before: sent },
-    versions: Object.fromEntries(chosen.map((it) => [`content_items:${it.id}`, digest(it.version)])),
+    // The words written rest on the facts' values as the person read them: a fact changed or confirmed again since moves the card on.
+    versions: {
+      ...Object.fromEntries(chosen.map((it) => [`content_items:${it.id}`, digest(it.version)])),
+      ...Object.fromEntries(groups.filter((g) => g.items.some((it) => ids.includes(it.id))).map((g) => [`facts_registry:${g.fact_id}`, digest(g.value, g.checked_at)])),
+    },
   };
 }
 

@@ -106,7 +106,7 @@ const pciDss = (sentence: string) => sentence.replace(/\bPCI[\s-]?DDS\b/g, "PCI 
 function sinceYear(sentence: string, year: string): string | null {
   const named = /\b(?:founded|established)\s+in\s+(\d{4})\b/i.exec(sentence)?.[1];
   if (named && named !== year) return null;
-  const out = sentence.replace(/\b(ha(?:s|ve)\s+been\s+(?:in\s+business|operating|in\s+operation|serving\s+[^,.;]{1,60}?))\s+for\s+(?:over\s+|more\s+than\s+|nearly\s+|almost\s+|about\s+)?(?:[a-z]+(?:-[a-z]+)?\s+\(\d+\)|\d+\+?)\s+years\b/gi, (_m, head: string) => `${head} since ${year}`);
+  const out = sentence.replace(/\b(ha(?:s|ve)\s+been\s+(?:in\s+business|operating|in\s+operation))\s+for\s+(?:over\s+|more\s+than\s+|nearly\s+|almost\s+|about\s+)?(?:[a-z]+(?:-[a-z]+)?\s+\(\d+\)|\d+\+?)\s+years\b/gi, (_m, head: string) => `${head} since ${year}`);
   if (out === sentence) return out;
   // "Founded in 1970, TSI has been in business since 1970." says the year twice.
   return out.replace(/^(?:founded|established)\s+in\s+\d{4},\s+(\S)/i, (_m, c: string) => c.toUpperCase());
@@ -146,7 +146,7 @@ function bySentence(body: string, fix: (s: string) => Array<{ rule: WordingRule;
 interface RuleSet {
   fact: Fact;
   applies: (e: Entry) => boolean;
-  run: (body: string) => { body: string; changes: WordingChange[]; left: string[] };
+  run: (body: string, e: Entry) => { body: string; changes: WordingChange[]; left: string[] };
 }
 
 function certificationRules(fact: Fact): RuleSet {
@@ -183,34 +183,47 @@ function certificationRules(fact: Fact): RuleSet {
 }
 
 /**
- * A founding-year fact, one rule per year it holds: "1970" on its own, or "1970 (TSI) · 1964 (TSI Canada)" as one
- * value. A year whose part names Canada (in the value or the fact's name) fixes the answers about TSI Canada; the other fixes the rest.
+ * The founding-year facts: "1970" on its own, "1970 (TSI) · 1964 (TSI Canada)" as one value, or a fact of its own
+ * for TSI Canada. The year is chosen sentence by sentence, from the sentence's subject: "TSI Canada ..." takes TSI
+ * Canada's year and "TSI ..." takes TSI's, whatever else the sentence names. "We ..." takes TSI Canada's year in an
+ * answer whose question names TSI Canada, TSI's in an answer that never names Canada, and goes to an expert
+ * otherwise. Any other subject, or a year the facts do not hold, goes to an expert.
  */
 function foundedRules(facts: Fact[]): RuleSet[] {
-  return facts
-    .filter((f) => FOUNDED.test(f.label) && YEAR.test(f.value_text))
-    .flatMap((fact) =>
-      fact.value_text
-        .split(/[·;|]/)
-        .filter((part) => YEAR.test(part))
-        .map((part): RuleSet => {
-          const year = YEAR.exec(part)![1];
-          const canada = CANADA.test(part) || CANADA.test(fact.label);
-          return {
-            fact,
-            applies: (e) => CANADA.test(`${e.title} ${e.body}`) === canada,
-            run: (body) =>
-              bySentence(
-                body,
-                (s) => {
-                  const after = sinceYear(s, year);
-                  return after === null ? [] : [{ rule: "years_to_since" as const, after }];
-                },
-                (s) => STALE_YEARS.test(s),
-              ),
-          };
-        }),
-    );
+  const years: { tsi?: string; canada?: string } = {};
+  const founded = facts.filter((f) => FOUNDED.test(f.label) && YEAR.test(f.value_text));
+  for (const fact of founded)
+    for (const part of fact.value_text.split(/[·;|]/)) {
+      const year = YEAR.exec(part)?.[1];
+      if (!year) continue;
+      if (CANADA.test(part) || CANADA.test(fact.label)) years.canada ??= year;
+      else years.tsi ??= year;
+    }
+  if (!founded.length) return [];
+  const yearFor = (sentence: string, e: Entry): string | undefined => {
+    const subject = /^\s*(?:(?:founded|established)\s+in\s+\d{4},\s*)?(TSI\s+Canada|TSI|Transworld\s+Systems(?:\s+Inc\.?)?|We|Our\s+(?:company|organization|firm))\b/i.exec(sentence)?.[1];
+    if (!subject) return undefined;
+    if (/^TSI\s+Canada$/i.test(subject)) return years.canada;
+    if (/^(?:TSI|Transworld)/i.test(subject)) return years.tsi;
+    if (/\bTSI\s+Canada\b/i.test(e.title)) return years.canada;
+    return CANADA.test(`${e.title} ${e.body}`) ? undefined : years.tsi;
+  };
+  return [
+    {
+      fact: founded.find((f) => !CANADA.test(f.label)) ?? founded[0],
+      applies: () => true,
+      run: (body, e) =>
+        bySentence(
+          body,
+          (s) => {
+            const year = yearFor(s, e);
+            const after = year ? sinceYear(s, year) : null;
+            return after === null ? [] : [{ rule: "years_to_since" as const, after }];
+          },
+          (s) => STALE_YEARS.test(s),
+        ),
+    },
+  ];
 }
 
 /** Only a fact a person has confirmed on Facts gives its rules: the new words rest on it. */
@@ -255,7 +268,7 @@ export function previewFactWording(db: Db, opts: { ids?: readonly string[] } = {
     }
     for (const e of rows) {
       if (!set.applies(e)) continue;
-      const r = set.run(e.body);
+      const r = set.run(e.body, e);
       if (r.changes.length) items.push({ group, entry: e, body: r.body, changes: r.changes });
       for (const sentence of r.left) group.left.push({ id: e.id, title: e.title, sentence });
     }
@@ -274,7 +287,7 @@ function fixedBody(sets: RuleSet[], e: Entry): { body: string; facts: string[] }
   const facts: string[] = [];
   for (const set of sets) {
     if (!set.applies({ ...e, body })) continue;
-    const r = set.run(body);
+    const r = set.run(body, e);
     if (!r.changes.length) continue;
     body = r.body;
     facts.push(set.fact.label);
@@ -342,6 +355,13 @@ export function undoFactWording(db: Db, input: { batch_id: string; actor_id: str
     .where(and(eq(workflow_events.event_type, "content.edited"), sql`json_extract(${workflow_events.metadata}, '$.batch_id') = ${input.batch_id}`))
     .all();
   if (!edits.length) return { ok: false, message: "There is nothing to undo for these changes." };
+  const undoBatch = `undo-${input.batch_id}`;
+  const done = db
+    .select({ id: workflow_events.sequence })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "content.edited"), sql`json_extract(${workflow_events.metadata}, '$.batch_id') = ${undoBatch}`))
+    .get();
+  if (done) return { ok: false, message: "These changes were already undone." };
   let restored = 0;
   const skipped: string[] = [];
   for (const ev of edits) {
@@ -362,7 +382,7 @@ export function undoFactWording(db: Db, input: { batch_id: string; actor_id: str
       skipped.push(item.title);
       continue;
     }
-    const r = editContentItem(db, { content_item_id: ev.id, title: before.title, body: before.body, base_version: item.version, actor_id: input.actor_id, note: "Undid the Facts list wording change." });
+    const r = editContentItem(db, { content_item_id: ev.id, title: before.title, body: before.body, base_version: item.version, actor_id: input.actor_id, note: "Undid the Facts list wording change.", batch_id: undoBatch });
     if (r.ok) restored += 1;
     else skipped.push(item.title);
   }

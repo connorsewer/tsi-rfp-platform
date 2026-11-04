@@ -71,6 +71,26 @@ describe("Facts list wording (D-379)", () => {
     expect(out.groups.map((g) => g.label)).toEqual(["Founded"]);
   });
 
+  it("chooses the founding year sentence by sentence, from the sentence's subject (Code MUST 1)", () => {
+    const db = openDb(":memory:");
+    fact(db, "Founded", "1970 (TSI) · 1964 (TSI Canada)");
+    const across = entry(db, "across", "TSI has been in business for over 54 years, serving clients across the United States and Canada.");
+    const both = entry(db, "both", "TSI has been in business for over 54 years. TSI Canada has been in business for over 60 years.");
+    const we = entry(db, "we", "We have been in business for over 54 years. Our Canadian office opened later.");
+    const after = new Map(previewFactWording(db).groups.flatMap((g) => g.items).map((i) => [i.id, i.body_after]));
+    expect(after.get(across)).toBe("TSI has been in business since 1970, serving clients across the United States and Canada.");
+    expect(after.get(both)).toBe("TSI has been in business since 1970. TSI Canada has been in business since 1964.");
+    // "We" in an answer that names Canada but not TSI Canada as its subject goes to an expert.
+    expect(after.has(we)).toBe(false);
+  });
+
+  it("never turns how long TSI has served a client into a founding year (Code MUST 2)", () => {
+    const db = openDb(":memory:");
+    fact(db, "Founded", "1970");
+    const id = entry(db, "oregon", "TSI has been serving the State of Oregon for 20 years.");
+    expect(previewFactWording(db).groups.flatMap((g) => g.items).some((i) => i.id === id)).toBe(false);
+  });
+
   it("does nothing without the fact a rule rests on, nor from a fact nobody has confirmed", () => {
     const db = openDb(":memory:");
     entry(db, "us", "TSI has been in business for over 54 years. TSI is PCI DDS compliant.");
@@ -103,6 +123,7 @@ describe("Facts list wording (D-379)", () => {
     expect(u.ok && [u.restored, u.skipped]).toEqual([1, ["b"]]);
     expect(bodyOf(db, a).content_text_or_reference).toBe(words);
     expect(bodyOf(db, b).content_text_or_reference).toBe("Someone else's words.");
+    expect(undoFactWording(db, { batch_id: r.batch_id, actor_id: "nikki.parker" })).toEqual({ ok: false, message: "These changes were already undone." });
   });
 
   it("needs a person and at least one answer", () => {
@@ -127,5 +148,18 @@ describe("inlineDiff", () => {
       { text: "for over 54 years.", kind: "del" },
       { text: "since 1970.", kind: "ins" },
     ]);
+  });
+});
+
+describe("the Apply card (D-379)", () => {
+  it("holds the answers' versions and the facts' values as the person read them", async () => {
+    const { REGISTRY_ACTIONS } = await import("@/lib/facts/registry-actions");
+    const db = openDb(":memory:");
+    fact(db, "Certifications", CERTS);
+    const id = entry(db, "a", "TSI maintains SOC 2 Type II certifications.");
+    const principal = { person_id: "p-connor", actor_id: "connor.laughlin", role: "super_admin", via: "ask", correlation_id: "t1" } as const;
+    const card = (await REGISTRY_ACTIONS.fact_wording_apply.preview!({ content_item_ids: [id], reason: null }, { db, principal } as never)) as { says: string; versions: Record<string, string> };
+    expect(Object.keys(card.versions).sort()).toEqual([`content_items:${id}`, "facts_registry:certifications"]);
+    expect(card.says).toContain("every Facts list rule that applies to it");
   });
 });
