@@ -6,8 +6,10 @@ import { applyFactWording, previewFactWording, undoFactWording } from "./fact-wo
 
 const CERTS = "SOC 2 Type II, FISMA, NIST CSF 2.0, PCI DSS 4.0, HIPAA";
 
-function fact(db: Db, label: string, value_text: string) {
-  db.insert(S.facts_registry).values({ fact_id: label.toLowerCase().replace(/\W+/g, "-"), label, value_text, source: "registry", governance: "verified" }).run();
+function fact(db: Db, label: string, value_text: string, confirmed = true) {
+  const fact_id = label.toLowerCase().replace(/\W+/g, "-");
+  db.insert(S.facts_registry).values({ fact_id, label, value_text, source: "registry", governance: "verified" }).run();
+  if (confirmed) db.insert(S.fact_stewardship).values({ fact_id, confirmed_at: "2026-11-04T12:00:00Z", confirmed_by: "nikki.parker" }).run();
 }
 
 function entry(db: Db, title: string, body: string, extra: Partial<typeof S.content_items.$inferInsert> = {}) {
@@ -54,24 +56,26 @@ describe("Facts list wording (D-379)", () => {
 
   it("turns years in business into the founding year, TSI Canada from its own fact, and lists what no rule fixes", () => {
     const db = openDb(":memory:");
-    fact(db, "Year founded", "1970");
-    fact(db, "Year founded — TSI Canada", "1964");
+    fact(db, "Founded", "1970 (TSI) · 1964 (TSI Canada)");
     const us = entry(db, "us", "Founded in 1970, TSI has been in business for over 54 years.");
-    const ca = entry(db, "ca", "TSI Canada has been operating for over 60 years.");
+    const ca = entry(db, "ca", "TSI Canada: we have been in business for sixty (60) years, and we plan on many more years of continued success.");
     const odd = entry(db, "odd", "Founded in 1975, TSI has been in business for 49 years.");
     const prose = entry(db, "prose", "We bring over 54 years of experience to every client.");
     const out = previewFactWording(db);
     const after = new Map(out.groups.flatMap((g) => g.items).map((i) => [i.id, i.body_after]));
     expect(after.get(us)).toBe("TSI has been in business since 1970.");
-    expect(after.get(ca)).toBe("TSI Canada has been operating since 1964.");
+    expect(after.get(ca)).toBe("TSI Canada: we have been in business since 1964, and we plan on many more years of continued success.");
     expect(after.has(odd)).toBe(false);
     expect(after.has(prose)).toBe(false);
     expect(out.groups.flatMap((g) => g.left).map((l) => l.id).sort()).toEqual([odd, prose].sort());
   });
 
-  it("does nothing without the fact a rule rests on", () => {
+  it("does nothing without the fact a rule rests on, nor from a fact nobody has confirmed", () => {
     const db = openDb(":memory:");
     entry(db, "us", "TSI has been in business for over 54 years. TSI is PCI DDS compliant.");
+    expect(previewFactWording(db)).toEqual({ groups: [], answers: 0 });
+    fact(db, "Founded", "1970", false);
+    fact(db, "Certifications", CERTS, false);
     expect(previewFactWording(db)).toEqual({ groups: [], answers: 0 });
   });
 
@@ -104,5 +108,17 @@ describe("Facts list wording (D-379)", () => {
     const db = openDb(":memory:");
     expect(applyFactWording(db, { items: [], actor_id: "nikki.parker" })).toEqual({ ok: false, message: "Select at least one answer." });
     expect(applyFactWording(db, { items: [{ id: "x", version: 1 }], actor_id: " " }).ok).toBe(false);
+  });
+});
+
+describe("inlineDiff", () => {
+  it("marks the words taken out and put in, in one line", async () => {
+    const { inlineDiff } = await import("./fact-wording");
+    expect(inlineDiff("TSI is PCI DDS compliant.", "TSI is PCI DSS compliant.")).toEqual([
+      { text: "TSI is PCI ", kind: "same" },
+      { text: "DDS", kind: "del" },
+      { text: "DSS", kind: "ins" },
+      { text: " compliant.", kind: "same" },
+    ]);
   });
 });

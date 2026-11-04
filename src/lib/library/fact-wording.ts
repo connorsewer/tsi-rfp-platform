@@ -40,6 +40,8 @@ export interface WordingChange {
 export interface WordingItem {
   id: string;
   title: string;
+  /** Responsive's count of times it was used. */
+  usage_count: number | null;
   version: number;
   trust_status: string;
   /** Applying a change ends Sent before until the new words are sent again. */
@@ -67,7 +69,7 @@ export interface WordingPreview {
 }
 
 type Fact = typeof facts_registry.$inferSelect;
-type Entry = { id: string; title: string; body: string; version: number; trust_status: string };
+type Entry = { id: string; title: string; body: string; version: number; trust_status: string; usage_count: number | null };
 
 const CERTIFICATIONS = "Certifications";
 const YEAR = /\b(1[89]\d\d|20\d\d)\b/;
@@ -101,13 +103,13 @@ const pciDss = (sentence: string) => sentence.replace(/\bPCI[\s-]?DDS\b/g, "PCI 
 function sinceYear(sentence: string, year: string): string | null {
   const named = /\b(?:founded|established)\s+in\s+(\d{4})\b/i.exec(sentence)?.[1];
   if (named && named !== year) return null;
-  const out = sentence.replace(/\b(ha(?:s|ve)\s+been\s+(?:in\s+business|operating|in\s+operation|serving\s+[^,.;]{1,60}?))\s+for\s+(?:over\s+|more\s+than\s+|nearly\s+|almost\s+|about\s+)?\d+\+?\s+years\b/gi, (_m, head: string) => `${head} since ${year}`);
+  const out = sentence.replace(/\b(ha(?:s|ve)\s+been\s+(?:in\s+business|operating|in\s+operation|serving\s+[^,.;]{1,60}?))\s+for\s+(?:over\s+|more\s+than\s+|nearly\s+|almost\s+|about\s+)?(?:[a-z]+(?:-[a-z]+)?\s+\(\d+\)|\d+\+?)\s+years\b/gi, (_m, head: string) => `${head} since ${year}`);
   if (out === sentence) return out;
   // "Founded in 1970, TSI has been in business since 1970." says the year twice.
   return out.replace(/^(?:founded|established)\s+in\s+\d{4},\s+(\S)/i, (_m, c: string) => c.toUpperCase());
 }
 
-const STALE_YEARS = /\b(?:over\s+|more\s+than\s+|nearly\s+|almost\s+)?\d+\+?\s+years\s+(?:in\s+business|of\s+(?:experience|service|operation))|\bin\s+business\s+for\s+(?:over\s+|more\s+than\s+)?\d+\+?\s+years\b/i;
+const STALE_YEARS = /\b(?:over\s+|more\s+than\s+|nearly\s+|almost\s+)?\d+\+?\s+years\s+(?:in\s+business|of\s+(?:experience|service|operation))|\bin\s+business\s+for\s+(?:over\s+|more\s+than\s+)?(?:[a-z]+(?:-[a-z]+)?\s+\(\d+\)|\d+\+?)\s+years\b/i;
 
 /** Sentences with the space after them, so joining them back gives the same text. */
 const pieces = (line: string) => line.match(/[^.!?]+(?:[.!?]+|$)\s*/g) ?? [line];
@@ -177,31 +179,41 @@ function certificationRules(fact: Fact): RuleSet {
   };
 }
 
+/**
+ * A founding-year fact, one rule per year it holds: "1970" on its own, or "1970 (TSI) · 1964 (TSI Canada)" as one
+ * value. A year whose part names Canada (in the value or the fact's name) fixes the answers about TSI Canada; the other fixes the rest.
+ */
 function foundedRules(facts: Fact[]): RuleSet[] {
-  const founded = facts.filter((f) => FOUNDED.test(f.label) && YEAR.test(f.value_text));
-  return founded.map((fact) => {
-    const year = YEAR.exec(fact.value_text)![1];
-    const canada = CANADA.test(fact.label);
-    // A TSI Canada founding year fixes the answers about TSI Canada; the other fixes the rest.
-    const applies = (e: Entry) => CANADA.test(`${e.title} ${e.body}`) === canada;
-    return {
-      fact,
-      applies,
-      run: (body: string) =>
-        bySentence(
-          body,
-          (s) => {
-            const after = sinceYear(s, year);
-            return after === null ? [] : [{ rule: "years_to_since" as const, after }];
-          },
-          (s) => STALE_YEARS.test(s),
-        ),
-    };
-  });
+  return facts
+    .filter((f) => FOUNDED.test(f.label) && YEAR.test(f.value_text))
+    .flatMap((fact) =>
+      fact.value_text
+        .split(/[·;|]/)
+        .filter((part) => YEAR.test(part))
+        .map((part): RuleSet => {
+          const year = YEAR.exec(part)![1];
+          const canada = CANADA.test(part) || CANADA.test(fact.label);
+          return {
+            fact,
+            applies: (e) => CANADA.test(`${e.title} ${e.body}`) === canada,
+            run: (body) =>
+              bySentence(
+                body,
+                (s) => {
+                  const after = sinceYear(s, year);
+                  return after === null ? [] : [{ rule: "years_to_since" as const, after }];
+                },
+                (s) => STALE_YEARS.test(s),
+              ),
+          };
+        }),
+    );
 }
 
+/** Only a fact a person has confirmed on Facts gives its rules: the new words rest on it. */
 function ruleSets(db: Db): RuleSet[] {
-  const facts = db.select().from(facts_registry).all();
+  const steward = factStewardship(db);
+  const facts = db.select().from(facts_registry).all().filter((f) => !!steward.get(f.fact_id)?.checked_by);
   // The overlay's certifications row wins, as the certification check reads it.
   const certs = facts.filter((f) => f.label === CERTIFICATIONS);
   const cert = certs.find((f) => f.source === "demo_overlay") ?? certs[0];
@@ -210,7 +222,7 @@ function ruleSets(db: Db): RuleSet[] {
 
 function entries(db: Db, ids?: readonly string[]): Entry[] {
   return db
-    .select({ id: content_items.content_item_id, title: content_items.title, body: content_items.content_text_or_reference, version: content_items.version, trust_status: content_items.trust_status })
+    .select({ id: content_items.content_item_id, title: content_items.title, body: content_items.content_text_or_reference, version: content_items.version, trust_status: content_items.trust_status, usage_count: content_items.usage_count })
     .from(content_items)
     .where(and(notInArray(content_items.trust_status, [...RETIRED_TRUST]), sql`${content_items.origin} <> 'document_library'`, ids ? inArray(content_items.content_item_id, [...ids]) : undefined))
     .all();
@@ -239,7 +251,7 @@ export function previewFactWording(db: Db, opts: { ids?: readonly string[] } = {
   const proven = sentBefore(db, { ids: items.map((i) => i.entry.id) });
   for (const i of items) {
     changed.add(i.entry.id);
-    i.group.items.push({ id: i.entry.id, title: i.entry.title, version: i.entry.version, trust_status: i.entry.trust_status, sent_before: proven.has(i.entry.id), body_after: i.body, changes: i.changes });
+    i.group.items.push({ id: i.entry.id, title: i.entry.title, usage_count: i.entry.usage_count, version: i.entry.version, trust_status: i.entry.trust_status, sent_before: proven.has(i.entry.id), body_after: i.body, changes: i.changes });
   }
   return { groups: groups.filter((g) => g.items.length || g.left.length), answers: changed.size };
 }
@@ -348,4 +360,30 @@ export function undoFactWording(db: Db, input: { batch_id: string; actor_id: str
     skipped,
     message: `Put back the words of ${answers(restored)}.${skipped.length ? ` ${answers(skipped.length)} changed since and kept their words.` : ""}`,
   };
+}
+
+export type DiffPart = { text: string; kind: "same" | "del" | "ins" };
+
+/** One sentence's change as one line: the words kept, the words taken out, and the words put in (longest common run of words). */
+export function inlineDiff(before: string, after: string): DiffPart[] {
+  const a = before.match(/\s+|[^\s]+/g) ?? [];
+  const b = after.match(/\s+|[^\s]+/g) ?? [];
+  const lcs: number[][] = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+  const out: DiffPart[] = [];
+  const push = (text: string, kind: DiffPart["kind"]) => {
+    const last = out.at(-1);
+    if (last && last.kind === kind) last.text += text;
+    else out.push({ text, kind });
+  };
+  let i = 0;
+  let j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) {
+      push(a[i++], "same");
+      j++;
+    } else if (i < a.length && (j === b.length || lcs[i + 1][j] >= lcs[i][j + 1])) push(a[i++], "del");
+    else push(b[j++], "ins");
+  }
+  return out;
 }

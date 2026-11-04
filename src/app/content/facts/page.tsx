@@ -13,6 +13,9 @@ import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { disagreeingAnswers, factLinkCounts, maybeRefreshFactLinks } from "@/lib/library/fact-links";
 import { peopleWhoLeft } from "@/lib/people/directory";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { FixWording, type FixGroup } from "@/components/write/fix-wording";
+import { inlineDiff, previewFactWording } from "@/lib/library/fact-wording";
+import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 
 export const metadata = { title: "Facts · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -32,15 +35,41 @@ export default async function LibraryFactsPage() {
   const rows = registryOverlayView(db).map((r) => ({ ...r, proof: proofOf(r), used: [], library: library.get(r.fact_id), disagreeing: disagreeing.get(r.fact_id), steward: steward.get(r.fact_id)! }));
   const left = peopleWhoLeft(db);
   const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).orderBy(people.name).all().filter((p) => !left.has(p.person_id));
-  const isSuperAdmin = (await shownMe()).role === "super_admin";
+  const me = await shownMe();
+  const isSuperAdmin = me.role === "super_admin";
+  // D-379: the answers whose wording a confirmed fact's rules would change, for a super admin only.
+  const fix: FixGroup[] = isSuperAdmin
+    ? previewFactWording(db).groups.map((g) => ({
+        fact_id: g.fact_id,
+        title: `${g.label}: ${g.value}`,
+        keeper: g.owner,
+        items: g.items.map((i) => ({
+          id: i.id,
+          title: i.title,
+          used: usedWords(i.usage_count),
+          canada: /\bcanad/i.test(i.title),
+          approved: (APPROVED_TRUST as readonly string[]).includes(i.trust_status),
+          sent_before: i.sent_before,
+          lines: i.changes.map((c) => inlineDiff(c.before, c.after)),
+        })),
+        left: g.left,
+      }))
+    : [];
   // The table fills the pane, as the Library table does, so fact names and values stop truncating early.
   return (
     <PageFrame width="full" className="gap-0">
       <PageHeader title="Facts" meta={registryFacts(rows)} />
+      <FixWording groups={fix} actorName={me.name} />
       {/* The registry view brings its own 24 px gutter (it fills the RFP pane edge to edge), so it bleeds to the frame's edge here, as the RFP list does. The bleed is #main's own gutter (--page-gutter), so the page never scrolls sideways at any width. */}
       <div className="-mx-(--page-gutter) flex min-h-0 flex-1 flex-col">
         <FactsRegistryView summary="none" rfpId={null} rows={rows} proposals={factProposals(db)} people={roster} add={isSuperAdmin && <AddFact people={roster} />} asks={<FactAsks key="asks" canAdd={isSuperAdmin} requests={openFactRequests(db)} values={factValues(db, null)} />} />
       </div>
     </PageFrame>
   );
+}
+
+/** Responsive's count of uses, in words. */
+function usedWords(n: number | null): string | null {
+  if (!n) return null;
+  return n === 1 ? "used once" : n === 2 ? "used twice" : `used ${n.toLocaleString("en-US")} times`;
 }
