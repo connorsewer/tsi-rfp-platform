@@ -163,9 +163,7 @@ function Body({ groups, focus, actorName, onClose }: { groups: FixGroup[]; focus
                           <Link href={`/content/${i.id}`} target="_blank" className="line-clamp-2 text-foreground hover:underline focus-visible:focus-ring" title={i.title}>
                             {i.title}
                           </Link>
-                          {i.used && ` · ${i.used}`}
-                          {i.canada && " · TSI Canada"}
-                          {" · Rule"}
+                          <span className="block">{[i.used, i.canada && "TSI Canada", "Rule"].filter(Boolean).join(" · ")}</span>
                         </span>
                         {i.lines.map((line, n) => (
                           <span key={n} className="font-reading text-table leading-6">

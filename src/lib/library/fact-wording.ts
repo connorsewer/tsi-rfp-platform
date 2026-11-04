@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, content_item_versions, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { factStewardship } from "@/lib/facts/stewardship";
+import { actorName } from "@/lib/shell/people";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { newBatchId } from "./bulk";
 import { editContentItem } from "./edit";
@@ -248,7 +249,7 @@ export function previewFactWording(db: Db, opts: { ids?: readonly string[] } = {
     const s = steward.get(set.fact.fact_id);
     let group = byFact.get(set.fact.fact_id);
     if (!group) {
-      group = { fact_id: set.fact.fact_id, label: set.fact.label, value: set.fact.value_text, owner: s?.owner?.name ?? null, confirmed_by: s?.checked_by ? (names.get(s.checked_by) ?? s.checked_by) : null, checked_at: s?.checked_at ?? null, items: [], left: [] };
+      group = { fact_id: set.fact.fact_id, label: set.fact.label, value: set.fact.value_text, owner: s?.owner?.name ?? null, confirmed_by: s?.checked_by ? actorName(s.checked_by, names) : null, checked_at: s?.checked_at ?? null, items: [], left: [] };
       byFact.set(set.fact.fact_id, group);
       groups.push(group);
     }
