@@ -37,8 +37,8 @@ export const SCORE_SCALE = {
  */
 const TRUST_BONUS: Record<string, number> = { approved_trusted: 0.5, approved_with_conditions: 0.25 };
 /**
- * D-378: an unreviewed entry TSI sent word for word in recent bids sits below every approved one and above the
- * rest. Never an approval. Only the judge's order carries it; when the judge does not run, the lexical order stands.
+ * D-378: an unreviewed entry TSI sent with the same words in recent bids is worth less than any approval and more
+ * than nothing. Never an approval. Only the judge's order carries it; when the judge does not run, the lexical order stands.
  */
 const SENT_BEFORE_BONUS = 0.2;
 const OWN_ANSWER_BONUS = 0.5;
@@ -99,6 +99,8 @@ export interface RerankOptions {
   topN?: number;
   /** D-077: entries written as an answer to this very requirement. */
   own?: Set<string>;
+  /** D-378: Sent before, read once for a run of many reranks (a library check); otherwise read for these candidates. */
+  sentBefore?: ReadonlyMap<string, unknown>;
   mode?: RerankMode;
 }
 
@@ -139,7 +141,7 @@ export async function rerankWithJudge(
   }
   if (scores.size === 0) return lexicalOrder(hits);
 
-  const proven = opts.db ? sentBefore(opts.db, { ids: judged.map((h) => h.content_item_id) }) : new Map();
+  const proven: ReadonlyMap<string, unknown> = opts.sentBefore ?? (opts.db ? sentBefore(opts.db, { ids: judged.map((h) => h.content_item_id) }) : new Map());
   const trust = (h: SearchHit) => TRUST_BONUS[h.trust_status] ?? (proven.has(h.content_item_id) ? SENT_BEFORE_BONUS : 0);
   const standing = (h: SearchHit) => trust(h) + (opts.own?.has(h.content_item_id) ? OWN_ANSWER_BONUS : 0);
   const scored = judged.map((h, i) => ({ ...h, score: scores.get(`c${i + 1}`) ?? null }));
