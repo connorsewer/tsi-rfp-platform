@@ -10,6 +10,7 @@ import { COVERAGE_LEVELS, type CoverageLevel } from "./coverage-words";
 import { recordEvent } from "@/lib/domain/events";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
+import { sentBefore } from "./sent-before";
 
 export { COVERAGE_LEVELS, COVERAGE_WORDS, type CoverageLevel } from "./coverage-words";
 
@@ -88,11 +89,13 @@ export async function readCoverage(db: Db, gateway: RetrieveGateway | undefined,
   if (!questions.length) throw new Error("There are no questions to read the library against yet.");
   const { lob, excludeLob, sharedIfNeutral } = libraryScope(rfp);
   const signals = outcomeSignals(db);
+  // D-378: read once for the whole check, not once per question.
+  const proven = sentBefore(db);
 
   const read = await inTurns(questions, opts.width ?? 4, async (q) => {
     // Drafting's retrieval, word for word, so its Jev read is the one drafting reuses.
     const hits = await findCandidates(db, { gateway, meaning: opts.meaning }, { question: q.text, filters: { lob, excludeLob, sharedIfNeutral, usableOnly: true }, rfp_id, correlation_id, signals });
-    const ranked = await rerankWithJudge(gateway, q.text, hits, { rfp_id, correlation_id, db, topN: POOL_SIZE });
+    const ranked = await rerankWithJudge(gateway, q.text, hits, { rfp_id, correlation_id, db, topN: POOL_SIZE, sentBefore: proven });
     const level = coverageLevel(ranked);
     const strong = ranked.filter((h) => h.score !== null).sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || Number(APPROVED.has(b.trust_status)) - Number(APPROVED.has(a.trust_status)));
     const top = level === "approved" ? strong.find((h) => APPROVED.has(h.trust_status) && (h.score ?? 0) >= COVERS) : strong[0];
