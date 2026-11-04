@@ -214,7 +214,7 @@ function Body({ groups, focus, actorName, onClose }: { groups: FixGroup[]; focus
 
       <SheetFooter className="border-t border-border">
         {error && <FormError>{error}</FormError>}
-        <Button onClick={press}>{`Apply ${changes(picked.size)}`}</Button>
+        <Button onClick={press}>{picked.size ? `Apply ${changes(picked.size)}` : "Apply changes"}</Button>
       </SheetFooter>
 
       <AlertDialog open={confirming} onOpenChange={(v) => !applying && setConfirming(v)}>
