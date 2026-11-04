@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
 import { AddFilesError, addedLine, addFilesToRfp, type AddFilesInput } from "@/lib/ingest/add-files";
-import { isKind, KIND_FIELD, kindLine, ROUND_FIELD } from "@/lib/ingest/file-roles";
-import { REQUIREMENTS_FIELD } from "@/lib/ingest/requirements-choice";
+import { kindLine, ROUND_FIELD } from "@/lib/ingest/file-roles";
 import { ANSWER_FIELD, answerFields, isFileAnswer, NOT_CHOSEN } from "@/lib/ingest/file-answer";
 import type { AddendumDate } from "@/lib/ingest/addendum-impact";
 import { parseChecklistForm } from "@/lib/ingest/portal-checklist-form";
@@ -114,28 +113,16 @@ export interface AddFilesActionResult {
  * their text locally, and leaves the inventory for the person to run: no model call here.
  */
 export async function addFiles(rfp_id: string, formData: FormData): Promise<AddFilesActionResult> {
-  // One choice per picked file, in the order the files come: read for requirements or not.
-  const choices = formData.getAll(REQUIREMENTS_FIELD).map(String);
-  const kinds = formData.getAll(KIND_FIELD).map(String);
-  const round = Number(formData.get(ROUND_FIELD));
-  // D-384: one answer per picked file to "What is this file?". Sent by Add files; the older tick and kind fields stay for a caller that sends those.
+  // D-384: one answer per picked file to "What is this file?", in the order the files are sent.
   const answers = formData.getAll(ANSWER_FIELD).map(String);
+  const round = Number(formData.get(ROUND_FIELD));
   const files: AddFilesInput["files"] = [];
   for (const [i, entry] of formData.getAll("files").entries()) {
     if (typeof entry === "string" || entry.size === 0) continue;
-    const buffer = Buffer.from(await entry.arrayBuffer());
-    if (answers.length > 0) {
-      const answer = answers[i] ?? "";
-      if (!isFileAnswer(answer)) return { ok: false, message: NOT_CHOSEN };
-      const f = answerFields(answer);
-      files.push({ original_filename: entry.name, buffer, requirements_source: f.requirements, ...(f.kind ? { background: { kind: f.kind, round: f.kind === "earlier_round" ? round : null } } : {}), ...(f.type ? { document_type: f.type } : {}) });
-      continue;
-    }
-    const choice = choices[i];
-    // Background, not part of the RFP: it is never read for requirements, whatever its box said.
-    const kind = kinds[i] ?? "";
-    const background = isKind(kind) ? { kind, round: kind === "earlier_round" ? round : null } : undefined;
-    files.push({ original_filename: entry.name, buffer, ...(choice === "1" || choice === "0" ? { requirements_source: choice === "1" } : {}), ...(background ? { background } : {}) });
+    const answer = answers[i] ?? "";
+    if (!isFileAnswer(answer)) return { ok: false, message: NOT_CHOSEN };
+    const f = answerFields(answer);
+    files.push({ original_filename: entry.name, buffer: Buffer.from(await entry.arrayBuffer()), requirements_source: f.requirements, ...(f.kind ? { background: { kind: f.kind, round: f.kind === "earlier_round" ? round : null } } : {}), ...(f.type ? { document_type: f.type } : {}) });
   }
   try {
     const result = await addFilesToRfp(getDb(), rfp_id, {

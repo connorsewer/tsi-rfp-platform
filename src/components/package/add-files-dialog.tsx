@@ -102,7 +102,7 @@ export function AddFilesDialog({
       <DialogContent className="max-h-[85vh] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{done ? "Added to the package" : "Add files to the package"}</DialogTitle>
-          {!done && files.length > 0 && <DialogDescription>Signet guessed from the file names.</DialogDescription>}
+          {!done && files.some((f) => guessAnswer(f.name, hasRequirements) !== null) && <DialogDescription>Signet guessed from the file names.</DialogDescription>}
         </DialogHeader>
 
         {done && result ? (
@@ -158,7 +158,13 @@ export function AddFilesDialog({
             onSubmit={(event) => {
               event.preventDefault();
               if (tooBig) return;
-              if (missingAnswer) return setUnchosen(true);
+              if (missingAnswer) {
+                setUnchosen(true);
+                const form = event.currentTarget;
+                // The first row that still says Choose takes focus, so the red line and the row are found together.
+                requestAnimationFrame(() => form.querySelector<HTMLElement>('[data-slot="select-trigger"][aria-invalid="true"]')?.focus());
+                return;
+              }
               const formData = new FormData(event.currentTarget);
               start(async () => {
                 const next = await submit(rfpId, formData);

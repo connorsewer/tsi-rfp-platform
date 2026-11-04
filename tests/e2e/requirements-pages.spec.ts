@@ -299,6 +299,7 @@ test("Files says what Signet did, and each added file asks what it is", async ({
   // Never disabled: the press says what is missing, and nothing is added.
   await dialog.getByRole("button", { name: "Add to package" }).click();
   await expect(dialog.getByText("Choose what each file is.")).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: "What is Notes.txt?" })).toBeFocused();
   await dialog.getByRole("combobox", { name: "What is Notes.txt?" }).click();
   await expect(page.getByRole("option", { name: "Past bid" })).toBeVisible();
   await expect(page.getByRole("option", { name: /^Keep without reading/ })).toContainText("Never read, so Ask and drafting never see it.");
