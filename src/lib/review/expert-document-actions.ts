@@ -10,6 +10,7 @@ import { emailOn } from "@/lib/email/setting";
 import { monthDay } from "@/lib/format/date";
 import { policy } from "@/config/policy";
 import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
+import { LOST_LINK } from "./link-words";
 import { makeExpertRequest } from "./expert-desk";
 import { planDocumentSend, sendDocument, type AskKind, type DocumentPlan, type DocumentTarget, type OthersRows } from "./expert-document";
 import { closeDocument } from "./expert-document-view";
@@ -125,7 +126,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
       const packets = [{ path: r.path, expires_at: r.expires_at, reviewer: r.person.name, gates: r.sent, emailed_to: mailed.sent ? mailed.to : null }];
       return {
         ok: true,
-        message: `Sent to ${r.person.name}.${r.replaced ? ` ${first}'s earlier link stopped working.` : ""} ${linkNote(mailed, `Send ${first} the link yourself. It is shown only this once; if it is lost, make a new link from the document's row on Requirements.`)}${left}`.trim(),
+        message: `Sent to ${r.person.name}.${r.replaced ? ` ${first}'s earlier link stopped working.` : ""} ${linkNote(mailed, `Send ${first} the link yourself. ${LOST_LINK}`)}${left}`.trim(),
         packets,
       };
     },
@@ -187,7 +188,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
       const mailed = await emailLink(db, { kind: "expert_question", person_id: doc.person_id, path: link.path, requested_by: principal.actor_id, review_ids: [link.request.review_id], rfp_id: i.rfp_id, due_at: q.due_at, expires_at: link.expires_at, topic: `${doc.title}: your new link`, body: `Your earlier link stopped working. ${doc.title} is on this one.` });
       return {
         ok: true,
-        message: `New link made; the earlier one stopped working. ${linkNote(mailed, "It is shown only this once: send it yourself.")}`,
+        message: `New link made; the earlier one stopped working. ${linkNote(mailed, `Send it yourself. ${LOST_LINK}`)}`,
         packets: [{ path: link.path, expires_at: link.expires_at, reviewer: personName(db, doc.person_id), gates: 0, emailed_to: mailed.sent ? mailed.to : null }],
       };
     },

@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { formatDeadlineTime } from "@/components/rfp/dates";
 import { Button } from "@/components/ui/button";
 import { useZone } from "@/components/shell/zone";
+import { LOST_LINK } from "@/lib/review/link-words";
 
 /**
  * A review link, shown once: the field to select, Copy, and what happens next.
@@ -13,7 +14,8 @@ import { useZone } from "@/components/shell/zone";
  * An expert's link (`desk`, D-212) stays open after an answer: everything else sent to them on the RFP goes on it.
  * The expiry says its timezone ("Oct 30, 3:34 AM Central time", D-359).
  * An expert link Signet keeps (`kept`, D-341) can be copied again from People, so it is not the only time;
- * Copy link on People gives its own `note` in place of the line under the field.
+ * Copy link on People gives its own `note` in place of the line under the field. Any other expert link
+ * says where to find it again (`LOST_LINK`), which is true whether or not Signet kept it.
  */
 export function LinkBox({
   path,
@@ -81,7 +83,9 @@ export function LinkBox({
               : ""}
             {kept
               ? " You can copy it again from People › Expert links."
-              : " This is the only time it is shown."}
+              : desk
+                ? ` ${LOST_LINK}`
+                : " This is the only time it is shown."}
           </>
         )}
       </p>

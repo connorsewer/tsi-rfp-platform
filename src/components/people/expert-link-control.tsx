@@ -125,6 +125,8 @@ function refusedWords(
 ): string {
   const first = firstName(name);
   // With nothing waiting there is nothing to send: the next thing sent to them makes their link.
+  if (!waiting && r.reason === "not_kept")
+    return `${first}'s link was made before Signet kept links, and nothing is waiting for ${first} now. Signet makes a new link the next time something is sent to ${first}.`;
   if (!waiting && r.reason !== "refused")
     return `Nothing is waiting for ${first}, so there is no link to send now. Signet makes one the next time something is sent to ${first}.`;
   const stays = `The old link stops working. ${first}'s questions and answers stay.`;
@@ -197,7 +199,14 @@ function useLinkWindows({
     if (a !== "copy") return;
     // The copy is recorded when Signet shows the link, so the record holds even if the clipboard fails.
     setCopied(null);
-    start(async () => setCopied(await copy(fd())));
+    if (pending) return;
+    start(async () => {
+      try {
+        setCopied(await copy(fd()));
+      } catch {
+        setCopied({ ok: false, reason: "refused", message: "Signet could not get the link. Try again." });
+      }
+    });
   };
   const close = () => {
     setAsking(null);

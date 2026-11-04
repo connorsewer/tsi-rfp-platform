@@ -30,7 +30,7 @@ export function openPageFor(db: Db, person_id: string): PageRow | null {
   return db.select().from(expert_pages).where(and(eq(expert_pages.person_id, person_id), eq(expert_pages.status, "open"))).get() ?? null;
 }
 
-/** Expiry is computed from the clock: opening the link writes nothing. */
+/** Expiry is computed from the clock: nothing is written when a link lapses. */
 export const pageLapsed = (page: Pick<PageRow, "expires_at">, now: Date = new Date()) => new Date(page.expires_at).getTime() <= now.getTime();
 
 /** The person has a link across RFPs that still opens. */
@@ -57,7 +57,7 @@ function pageEvent(db: Db, page: PageRow, event_type: "expert_page.created" | "e
 }
 
 function revoke(db: Db, page: PageRow, actor_id: string, now: Date) {
-  db.update(expert_pages).set({ status: "revoked", revoked_by: actor_id, revoked_at: now.toISOString() }).where(eq(expert_pages.page_id, page.page_id)).run();
+  db.update(expert_pages).set({ status: "revoked", revoked_by: actor_id, revoked_at: now.toISOString(), token_sealed: null }).where(eq(expert_pages.page_id, page.page_id)).run();
 }
 
 /** Stops every RFP link the person still has open, so a replaced or stopped link leaves no older way in. */
@@ -266,6 +266,13 @@ export function copyPageLink(db: Db, input: { person_id: string; actor_id: strin
   pageEvent(db, page, "expert_page.link_copied", input.actor_id, {});
   return { ok: true, path: reviewPath(token), expires_at: page.expires_at, made_by: page.created_by, made_at: page.created_at, last_copy };
 }
+
+/**
+ * D-341. Link previews (Teams, Outlook, Slack and the like) fetch a link when it is pasted: that is not the
+ * expert opening it, so People does not count it.
+ */
+export const isLinkPreview = (userAgent: string | null): boolean =>
+  !userAgent || /bot\b|crawler|spider|preview|SkypeUriPreview|Teams|Microsoft Office|Outlook|facebookexternalhit|WhatsApp|Slack|Discord|Google-?(Safety|InspectionTool)|HeadlessChrome/i.test(userAgent);
 
 /** D-341. The person opened their link: a date for People, at most once an hour, and nothing else changes. */
 export function markPageOpened(db: Db, page: PageRow, now: Date = new Date()) {

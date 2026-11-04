@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { expert_pages, people, requirements, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { makeExpertRequest } from "./expert-desk";
-import { copyPageLink, markPageOpened, openPageFor, remakePage, stopPage } from "./expert-page";
+import { copyPageLink, isLinkPreview, markPageOpened, openPageFor, remakePage, stopPage } from "./expert-page";
 import { expertLinkRows } from "./expert-links";
 import { pageByToken, reviewPath } from "./review-links";
 
@@ -99,5 +99,23 @@ describe("Copy link (D-341)", () => {
     markPageOpened(db, once, new Date(now.getTime() + 10 * 60 * 1000));
     expect(openPageFor(db, mike.person_id)!.last_opened_at).toBe(now.toISOString());
     expect(expertLinkRows(db)[0].last_opened).toBe(now.toISOString());
+  });
+
+  it("keeps no copy of a stopped link, and the row says whether opens are recorded", () => {
+    vi.stubEnv("SECRETS_KEY", KEY);
+    const { db, mike, send } = seed();
+    send();
+    const row = expertLinkRows(db).find((r) => r.person_id === mike.person_id)!;
+    expect(row).toMatchObject({ kept: true, open_items: 1, last_opened: null });
+    const page = openPageFor(db, mike.person_id)!;
+    stopPage(db, { person_id: mike.person_id, actor_id: "nikki.parker" });
+    expect(db.select().from(expert_pages).where(eq(expert_pages.page_id, page.page_id)).get()?.token_sealed).toBeNull();
+  });
+
+  it("does not count a link preview as the expert opening the link", () => {
+    expect(isLinkPreview("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36")).toBe(false);
+    expect(isLinkPreview("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")).toBe(false);
+    for (const ua of [null, "Mozilla/5.0 (Windows NT 6.1; WOW64) SkypeUriPreview Preview/0.5", "Slackbot-LinkExpanding 1.0", "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0)", "facebookexternalhit/1.1", "Googlebot/2.1"])
+      expect(isLinkPreview(ua)).toBe(true);
   });
 });

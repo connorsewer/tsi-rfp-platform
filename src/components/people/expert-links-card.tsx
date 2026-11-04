@@ -19,8 +19,8 @@ function LinkState({ row }: { row: ExpertLinkRow }) {
   return <span className="text-muted-foreground">{row.rfp_links ? `Older RFP ${row.rfp_links === 1 ? "link works" : "links work"}` : "No link yet"}</span>;
 }
 
-/** D-341. A date only; a link made before Signet kept this date reads as not opened. */
-const opened = (r: ExpertLinkRow) => (r.last_opened ? weekdayMonthDay(r.last_opened) : r.state === "none" ? "" : "Not opened yet");
+/** D-341. A date only. Signet records opens only for links it keeps, so an older link reads "Not recorded". */
+const opened = (r: ExpertLinkRow) => (r.last_opened ? weekdayMonthDay(r.last_opened) : r.state === "none" ? "" : r.kept ? "Not opened yet" : "Not recorded");
 
 /**
  * D-341. Every expert anything was sent to, with their one link (D-273): whether it works, what is still
@@ -84,7 +84,7 @@ export function ExpertLinksCard({ rows, make, stop, copy }: { rows: ExpertLinkRo
                 {opened(r)}
               </TableCell>
               <TableCell numeric className="py-1">
-                <ExpertLinkActs personId={r.person_id} name={r.name} opens={r.state === "open" || r.rfp_links > 0} waiting={r.waiting} needsLink={r.needs_link} make={make} stop={stop} copy={copy} />
+                <ExpertLinkActs personId={r.person_id} name={r.name} opens={r.state === "open" || r.rfp_links > 0} waiting={r.open_items} needsLink={r.needs_link} make={make} stop={stop} copy={copy} />
               </TableCell>
             </TableRow>
           ))}
