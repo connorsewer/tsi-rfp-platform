@@ -331,6 +331,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-365 | 2026-11-03 | Export, Review and Submit keep their state lines; empty states are one sentence | here | Follows D-364 |
 | D-366 | 2026-11-03 | Dialogs say what happens; form hints keep formats and limits | here | Follows D-365 |
 | D-371 | 2026-11-03 | An info icon opens on a tap: one shared InfoTip | here | Follows D-366 |
+| D-372 | 2026-11-03 | Proposal field examples are placeholders | here | Follows D-364 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2398,3 +2399,9 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Kept.** Activity says "Nothing here is edited or removed" as text wherever the pane has room. Tips on action buttons keep hover and focus only, since a tap there acts (follow-up list).
 - **Test.** `tests/e2e/info-tip.spec.ts`: at 400 px with touch, a tap opens and holds the tip inside the screen, a second tap and a tap outside close it, a second tip closes the first, Enter toggles, Escape closes, and Download the Word document still downloads.
 - **Ask.** No change.
+
+## D-372 · 2026-11-03 · Proposal field examples are placeholders
+- **Why.** Design review of D-364 (#887), SHOULD 1: on Draft › Proposal, a line under a field only to show an example made the form longer than it needs to be.
+- **Now.** The `Text` field in `components/write/proposal-form.tsx` takes a `placeholder`. The examples sit inside the empty box: Cover title "Revenue recovery for Acme Health", Date "January 5, 2027", Dear "Ms. Rivera", What the client is buying "take over medical billing and credentialing", Closing line "We would welcome a conversation about the transition plan." The lines that only gave those examples are gone (Cover title, Date). So an example never reads as filled, a field Still to fill takes the error border (the look `aria-invalid` gives, through `data-missing`, without calling the entry wrong), and the example is `text-tertiary`, one step lighter than hints and typed words (6:1 on white, 7.6:1 dark).
+- **Kept.** Lines that say what a field does or what happens when it is blank: Dear "With no named person, “Evaluation Committee”.", What the client is buying "Finishes “The pages that follow lay out how … will …”.", Closing line "The last page's one line, written for this RFP, pointing to the next step.", RFP number and To.
+- **Ask.** No change: the placeholders are not saved and the Word file reads only saved fields.

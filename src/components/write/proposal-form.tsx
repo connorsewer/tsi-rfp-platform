@@ -96,15 +96,23 @@ export interface SummaryDraftView {
 // "summary" would share the Executive summary card's id, so its box takes its own.
 const FIELD_ID = (k: string) => (k === "summary" ? "proposal-summary-box" : `proposal-${k.replace(/_/g, "-")}`);
 
-function Text({ k, label, hint, preview, fields, set, missing, area, rows, list, optional, suggested }: { optional?: boolean; suggested?: boolean; k: string; label: string; hint?: React.ReactNode; preview?: string; fields: Fields; set: (k: string, v: string) => void; missing: Set<string>; area?: boolean; rows?: number; list?: string }) {
+function Text({ k, label, hint, placeholder, preview, fields, set, missing, area, rows, list, optional, suggested }: { optional?: boolean; suggested?: boolean; k: string; label: string; hint?: React.ReactNode; /** D-372. An example of what goes here, shown while the field is empty. */ placeholder?: string; preview?: string; fields: Fields; set: (k: string, v: string) => void; missing: Set<string>; area?: boolean; rows?: number; list?: string }) {
   const hintId = useId();
   const common = {
     id: FIELD_ID(k),
     value: fields[k] ?? "",
+    placeholder,
     "aria-describedby": hint ? hintId : undefined,
     "data-missing": missing.has(k) || undefined,
     // Rule 13: a dashed edge is a suggestion; an empty field keeps its solid border.
-    className: cn(area && "min-h-16", suggested && "border-dashed"),
+    // D-372: a field Still to fill takes the error border (the look aria-invalid gives, without saying
+    // the entry is wrong), so an example in the empty box never reads as filled. The example is one
+    // step lighter than the hints and typed words (text-tertiary keeps 6:1 on white, 7.6:1 dark).
+    className: cn(
+      area && "min-h-16",
+      suggested && "border-dashed",
+      "placeholder:text-tertiary data-missing:border-destructive dark:data-missing:border-destructive/50",
+    ),
   };
   return (
     <div className="flex flex-col gap-1.5">
@@ -519,7 +527,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           </Section>
 
           <Section n={2} id="proposal-cover" title="Cover">
-            <Text k="response_title" label="Cover title" hint="The large line on the cover, in the client's terms: “Revenue recovery for Acme Health”." {...field} />
+            <Text k="response_title" label="Cover title" placeholder="Revenue recovery for Acme Health" {...field} />
             <Text
               k="client"
               label="Client name"
@@ -532,7 +540,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             />
             <div className="grid gap-3 @lg:grid-cols-2">
               <Text k="rfp_number" label="RFP number" optional hint={`Without “${rfxWord} No.”: the template writes that. Left blank, the file leaves out the number line.`} {...field} />
-              <Text k="submitted_on" label="Date" hint="As it should read, like January 5, 2027." {...field} />
+              <Text k="submitted_on" label="Date" placeholder="January 5, 2027" {...field} />
             </div>
             <Text k="rfp_title" label="RFP title" {...field} />
           </Section>
@@ -548,11 +556,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               <Text k="buyer_address" label="Street address" optional {...field} />
               <Text k="buyer_city" label="City, province or state, and postal code" optional {...field} />
             </div>
-            <Text k="salutation" label="Dear" hint="“Ms. Rivera” or “Dr. Rivera”. With no named person, “Evaluation Committee”." {...field} />
+            <Text k="salutation" label="Dear" placeholder="Ms. Rivera" hint="With no named person, “Evaluation Committee”." {...field} />
             <Text
               k="outcome"
               label="What the client is buying"
-              hint={`Finishes “The pages that follow lay out how ${tpl.brand} will …”: start with what ${tpl.brand} will do, like “take over medical billing and credentialing”.`}
+              hint={`Finishes “The pages that follow lay out how ${tpl.brand} will …”.`}
+              placeholder="take over medical billing and credentialing"
               preview={reads("outcome", `…how ${tpl.brand} will`)}
               area
               rows={2}
@@ -719,7 +728,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           {/* D-263, Nikki: the closing page is its own card, so its line is easy to find and write for each RFP. */}
           <Section n={6} id="proposal-closing" title="Closing page">
             {tpl.closingHeadline && <Text k="closing_headline" label="Closing headline" {...field} />}
-            <Text k="closing_line" label="Closing line" hint="The last page's one line, written for this RFP, pointing to the next step: “We would welcome a conversation about the transition plan.”" area rows={2} {...field} />
+            <Text k="closing_line" label="Closing line" placeholder="We would welcome a conversation about the transition plan." hint="The last page's one line, written for this RFP, pointing to the next step." area rows={2} {...field} />
           </Section>
         </div>
         {/* The rail holds Save at 56rem and up; below that it sits above the form, so Save rides at the foot of the screen while the form scrolls. */}
