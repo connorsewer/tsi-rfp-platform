@@ -12,6 +12,7 @@ import { TaskOwnerSelect } from "@/components/decide/task-owner-select";
 import { TaskStatusSelect } from "@/components/decide/task-status-select";
 import { roleLabel } from "@/components/decide/roles";
 import { formatDeadlineTime } from "@/components/rfp/dates";
+import { AWARD_FIELD, awardWords } from "@/lib/rfp/award-date";
 import { label } from "@/components/rfp/labels";
 import { PageFrame } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
@@ -381,10 +382,10 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 <li key={d.field} className="flex flex-wrap gap-x-3">
                   <span className="w-32 shrink-0 text-muted-foreground">{d.label}</span>
                   {d.at ? (
-                    <span>{formatDeadlineTime(d.at, rfp.submission_timezone)}</span>
+                    <span>{d.field === AWARD_FIELD ? awardWords(d.at, rfp.submission_timezone) : formatDeadlineTime(d.at, rfp.submission_timezone)}</span>
                   ) : d.found ? (
                     <span>
-                      {d.foundAt ? formatDeadlineTime(d.foundAt, rfp.submission_timezone) : d.found}
+                      {d.field === AWARD_FIELD ? awardWords(d.found, rfp.submission_timezone) : d.foundAt ? formatDeadlineTime(d.foundAt, rfp.submission_timezone) : d.found}
                       <span className="text-meta text-muted-foreground"> · found, not confirmed</span>
                     </span>
                   ) : (

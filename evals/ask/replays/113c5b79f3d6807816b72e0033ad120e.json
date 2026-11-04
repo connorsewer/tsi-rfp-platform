@@ -1,0 +1,73 @@
+{
+ "key": "113c5b79f3d6807816b72e0033ad120e",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b9974b562c658cf006aeb9f046edc87d29c968de40ce0b88a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9974b562c658cf006aeb9f046edc87d29c968de40ce0b88a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b9974b562c658cf006aeb9f046edc87d29c968de40ce0b88a",
+   "delta": "No recheck link was made or sent. The Library shows no entries assigned to Neil and none due for recheck within 30 days. Review the entries on Library before requesting a link. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b9974b562c658cf006aeb9f046edc87d29c968de40ce0b88a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9974b562c658cf006aeb9f046edc87d29c968de40ce0b88a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22805,
+     "noCache": 3,
+     "cacheRead": 22582,
+     "cacheWrite": 220
+    },
+    "outputTokens": {
+     "total": 46,
+     "text": 46,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22805,
+     "input_tokens_details": {
+      "cache_write_tokens": 220,
+      "cached_tokens": 22582
+     },
+     "output_tokens": 46,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22851
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b9974b562c658cf006aeb9f03872087d2b8869f171e0098c6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

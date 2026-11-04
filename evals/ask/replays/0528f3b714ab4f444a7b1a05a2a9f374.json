@@ -1,0 +1,73 @@
+{
+ "key": "0528f3b714ab4f444a7b1a05a2a9f374",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b83b460c2c4ef55006aeb9ed6abb487d2ba8e7d4b19633c82",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b83b460c2c4ef55006aeb9ed6abb487d2ba8e7d4b19633c82",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b83b460c2c4ef55006aeb9ed6abb487d2ba8e7d4b19633c82",
+   "delta": "No new link was made. Check Xena’s expert-link status on People. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b83b460c2c4ef55006aeb9ed6abb487d2ba8e7d4b19633c82",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b83b460c2c4ef55006aeb9ed6abb487d2ba8e7d4b19633c82",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15834,
+     "noCache": 3,
+     "cacheRead": 15575,
+     "cacheWrite": 256
+    },
+    "outputTokens": {
+     "total": 24,
+     "text": 24,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15834,
+     "input_tokens_details": {
+      "cache_write_tokens": 256,
+      "cached_tokens": 15575
+     },
+     "output_tokens": 24,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15858
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b83b460c2c4ef55006aeb9ed5fdfc87d2ad681c0cd81db3b3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

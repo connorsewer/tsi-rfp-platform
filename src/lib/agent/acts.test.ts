@@ -526,6 +526,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       outcome_record: { ...any, deal_status: null, final_outcome: "won", outcome_reason: "", client_feedback: "" },
       outcome_resolve_mismatch: { ...any, final_outcome: "won", rationale: "The award letter says so." },
       extracted_field_confirm: { ...any, extracted_field_id: "f-1", human_value: "City of Regina" },
+      // D-382: a field the RFP does not state, on Fields or Today.
+      extracted_field_not_stated: { ...any, extracted_field_id: "f-1" },
       // D-196: a file's requirements list, confirmed by a person on Requirements.
       rfp_requirements_confirm: { ...any, package_item_id: "f-1" },
       // Rows read from a scanned page, checked against the page by a person.

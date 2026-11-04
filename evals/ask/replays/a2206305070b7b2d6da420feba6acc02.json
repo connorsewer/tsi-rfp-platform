@@ -1,0 +1,93 @@
+{
+ "key": "a2206305070b7b2d6da420feba6acc02",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0233fe8dd8ab9949006aeb9edf5bbc87d29b1b6ea3bc88b473:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0233fe8dd8ab9949006aeb9edf5bbc87d29b1b6ea3bc88b473",
+     "reasoningEncryptedContent": "gAAAAABq657f1PVDHdZ42kZfg7dqCNtkK0CJoQKJWNH68MBeI7K0RzyAZlOZ3yeLGziZRN_JmNzOv4PUiMIdnUzhrILSw0zJgOpSybSItHYFyWlpxNvTNIJcKxJjZRX_y00xsyV1Msv7tVWxtWz2mvcCUvjQfqYjpzontufg-xLBJYlEFMsPV1zdAX58zmp4oJCqxW_Z3m8EkMDulvUU3ssh2yJYG-1-cVHJ9VK0jTjkEqnyj5VoEs1DcxrDuLRlKYGSm0glx7hKluVOw4MCU-hLNnQZouYmE9sk3fs5jPmQmi-JD7nSNV19w-Q_HysJGHI8dA0QovloNgMlB-cSWwU5SwbGHujY3E6WttVvcFk3KksPfPsBHXeL0brPJfmTTN3QO3HvbeyZ6dowth-o0B0icNAKs6i0yA6xsB3Pa-ZjvIIDufj7-ruGteRKDSNkgY2Qw_by1ZM7-okeauZgrS69FhZFlqIhSdBJld3v--3xmXFOXkjMX6q8Xc3AiGrFRcyLi2OdRvuPq2QfVC3Srv5J87RShQaPP7bsDFhq-B6o-lBaMjNljJR1PdNWsQQwvaHUWgicWVP4mMgCsnQCThJ9o1_B_hgNjKgeKaCDpNCqtQR4kgLDuKDENpikhbxhPf0WulaCHtWe9jJNV57g0wlMkrMlVP8LBL0HEyvj2mK180HpgZ8bYH02k2ekB77W18T0P4DXBA6XSAF23-GI7qRcC1TjBfJ-xubUYhdaqozXD1VX0BbKlRgFoHn_g_YvF993I2aR_eLhcjs7XiHASkhhytaMWOmtxCaqmmFGKaeguFkZHFr1Betb8wR3tuTRSikDNzxe00NTmGJXASaetd5LCHkuEuwNZurO0HCcO482E2fEd66dLpgax7ifYmA29Jlp-lgO58gG9WGfEmM-gjLB0utYDLHM7KURlgBAF6E5e1qlojQZ8qOMW9TmN1XZcJ4oDEnu-3A4M3ySyPKYY5IHMEfXCOjNCsq221sEhMTmd1EGUFNJQ7Nd8wK4amcvV82KjD67JTbQmwm5tUXrAZeP-CSH7pDjpFN6lPHC_I3jn3wQGw4HHhUOgVOwTEVTT6yYc6kxQeGI7S-UKEYVRYaBQUM-IcmujhSaJZbJkh8ficAXMMq4xonCTVli40zH3seSdqQ0cIZyVAbi6uN0YCZC1y_bkQ6M0sAi-aYh-GK9Ttsjp_MgMP1Aemn-YvDCDiCJC0yoX3Da"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0233fe8dd8ab9949006aeb9edf5bbc87d29b1b6ea3bc88b473:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0233fe8dd8ab9949006aeb9edf5bbc87d29b1b6ea3bc88b473",
+     "reasoningEncryptedContent": "gAAAAABq657fCJUkk12heZGYtAz7JYTZ-MTgMack_e0rfc0xNS6LyUR2fAvb-QtUtT2yaaXR5wAVl6V7La_fsJKZZmwU-9eV5RLbOSalK6nZYEApIMrJdBsnYZOGn8oY3gXdhT7k1JfVxdPIvG3Ql--arPI_ayiL1n2wtjMqn744KUngohli4Dp1E4fjhuRdAVfFtXgZlIEUvbJBHPrPxkT9d2l8c3dYATOoQx_zcYx-1CiB1nY2MiQa9h8LDFdTVe-qG99omaeqAatV_Innvr7Jd1l28Vxxz6HxKSCZLcCUppYnjcJMBqeTov-qn7R1KRmEjqnyTEKW5eELYZatznoOOj17e4kSgOsCFBV0ZqDJWp9PTFOqQRUH0xTuvaW8ovH3uRKLsLcs1vw88u4OX8msP41ril7cNl61Evh9VYcBEHVuAMeaJHlvO0fxdv9UCJzSMM3dZTd9p0O3qHQ88i758SS-U9coLBQi3F49B2d77iS1ROOPEbYqXN0TJsjLvQubIElx90_4I1Pv0C4vGLKzalWnuJ9_1tHSZ778x9c78SmQ74gHbClczbRvRrBCemIqqum-019KStdaNYzZkZuWGs-OAmOvHVcZat1gOGYD64wydF0fEwdwznpz9zfFewLAmSm4IpbCjQYetVYf2zyw0QqGEmgFXfV96foeVRWGvgd7zLsrxqSh-F6QaLcrN6qYhEMdvp0vWxKhrMdi7Yafv_hH2uVHKWS1UCjCYR0Zz9-G4kaoPQkotmbSysVrwU0MsaL1vE5dUL5BL5BH34PT-SZ1_NPOZr0Bft1BHgL5xznPdQK92Zbu2lOtDIj1nde8JCQ4GYrOyboU5rBKnH52CkLvsleh3cLzJGs2pOyMfIC46lj2Y5ME2QP3sJi4-XILNWhqM2A_yM-LZgb9pkJd5NvPXtGSAgmt6DIJQrFrdj8a37I0gZC-UeyKJH_Hi4k4G4eDXhu38KbrFGEaqoSYYA2c0FSuslrH-vO3t6zVGuVnSNd7QmnqmnhjIX8kCJhGPsjHYac6sljqoglFsc6uZ6FeJ2BQXaArBkCgwGRNKt4XIw6zkHRrT9593sTMzm2Vodgw4mtbHrTl4zgM8UGDQyQ1QZvf4tJs1X606z3o3ESKB7HElpix6l2i3mvgZDK6XuVhHObQdSLU3suVvFbRIamXFOmdBHGXqkxvVDqmFbFW-tCsy8gsh6OzF5WkW8Fq2yL0CWns2jY7AG81m0A0maUVWdKB1IC--FaZQ7rNdQ4kgscjjhl0p9UyCxtfCF1zFiu0wDZ6YY6yaylCH43c0VKU5cwVhl93D-WCnz3sOQBrqUW-SFKzXMdVA8unSEEmunuIpZQT-G8pBpdygdMhAEfa2oz86VkFStf-nTElGxo3ERs5tSpB1T0BBhIgpFqFEcC0Ism5PLud7oLM8w6qPggnNRvsE1vbeyxmLFSmDpXT2q_7VZb-DfauxjCukqI2Pyqp44iGfbIR58mnwslnFJ7aQbWGYX9yRT3tT2T2GGMrdLLsTjcGSkgg0Dpp1kMU1ZIzTPD5JbFJCDWvFjU5_KOoWJJxzaqE3irIBJ14vARU1dEQX3kfRBp02-QT_DrgWMHiwvmEtJY9wBAyaiYIB1Z7gWUunonYKPIwMJFpGB9oiCo_CoinrEgbE1wJayvbY3wEu-69V9x-8xlskYfyvh6JE1Ugcpc4uHLO4X4c2i1NjtwE9_0jX08cNAfxkIozQtN6p6fjHBegE5c1icQMqHFAU7GjEX3kCfdT3jnoOtenxmZW-0NjGB5QmBo-WoBxkA9ESbb0JZiHrtEXmitFH-GlAJnogUATKLTqmd7RtJoE1Jbxu2SvVU_J3FW8Lb6T9imczcD92I6E_C8WIkVHhP742YH1a57OZtj_q39sqDx3131UNjC-w9fwXPVTpugC4l9P5aaBTQsCNa7gcrSMmnHVrt5xs1od0d_jvkHcOqH-LuEGtqnaWOMD5PDZ9yybVWpEwGwqSGN4evyIElym8UuQM91UCuxu8kwF5pWIYr5g9NCzHKmWyVnLECSLjYrfLDksyMOJCvkiGufBOF2BiUBTEPKPdwfbP0OHqpoGgMtK5RT6SSPAZzIMTU4TeMrQU_7dlYtL"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0233fe8dd8ab9949006aeb9edfe38487d2a9e720a67e0db64b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0233fe8dd8ab9949006aeb9edfe38487d2a9e720a67e0db64b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0233fe8dd8ab9949006aeb9edfe38487d2a9e720a67e0db64b",
+   "delta": "Signet’s change log lists two changes for expert due dates:\n\n- Expert due-date choices skip Saturday and Sunday and show the calendar date. The entry is dated October 30. [[/help]]\n- **Change due date** is in **More** on an expert question. The entry is dated November 2. [[/help]]\n\nBoth dates are after today, October 5, so I cannot confirm that these changes are available now. [[/help]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0233fe8dd8ab9949006aeb9edfe38487d2a9e720a67e0db64b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0233fe8dd8ab9949006aeb9edfe38487d2a9e720a67e0db64b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14926,
+     "noCache": 3,
+     "cacheRead": 10710,
+     "cacheWrite": 4213
+    },
+    "outputTokens": {
+     "total": 152,
+     "text": 99,
+     "reasoning": 53
+    },
+    "raw": {
+     "input_tokens": 14926,
+     "input_tokens_details": {
+      "cache_write_tokens": 4213,
+      "cached_tokens": 10710
+     },
+     "output_tokens": 152,
+     "output_tokens_details": {
+      "reasoning_tokens": 53
+     },
+     "total_tokens": 15078
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0233fe8dd8ab9949006aeb9ede98d487d2b5ce1b32e0e88052",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

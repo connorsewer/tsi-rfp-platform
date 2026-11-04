@@ -11,19 +11,21 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Tag } from "@/components/tsi/state-pill";
-import { FieldValueInput, confirmedValue, fieldKind, pickClock, pickableOn } from "@/components/extract/field-value-input";
+import { FieldValueInput, confirmedValue, fieldKind, pickClock, pickableOn, suggestedFor } from "@/components/extract/field-value-input";
 import { useZone } from "@/components/shell/zone";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { OpenField } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { mayBeNotStated } from "@/lib/today/fields";
 
 /**
  * confirm_fields inline (WO-UI-06). One row per open field; every filled row goes
  * through the same `confirmExtractedField` action the Fields page uses, one call
  * per field, so each confirmation is its own event with the actor on it.
- * An empty row stays open. The action has no "not stated" outcome, so there is
- * no button for one here.
+ * An empty row stays open. D-382: a row that is not a date the plan is built on can instead be recorded as
+ * "Not stated in the RFP" on the press, as on Fields, through its own act; the row then leaves the list.
  */
 export function ConfirmFieldsForm({
   rfpId,
@@ -36,6 +38,7 @@ export function ConfirmFieldsForm({
   nextHref,
   head,
   confirm,
+  notStated,
 }: {
   rfpId: string;
   actorId: string;
@@ -48,13 +51,15 @@ export function ConfirmFieldsForm({
   nextHref: string;
   head: React.ReactNode;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
+  notStated: (rfp_id: string, extracted_field_id: string) => Promise<ExtractActionResult>;
 }) {
   // A date the read found starts in its control when it fits there; the person's press is still what confirms it,
   // so each such row is marked, and clearing it leaves the field open.
   const clock = pickClock(rfpZone, useZone());
   const [prefill] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.flatMap((f) => {
-      const v = f.status === "found" && f.suggested ? pickableOn(f.name, f.suggested, rfpZone, clock.zone) : null;
+      const from = suggestedFor(f.name, f.extracted, f.suggested);
+      const v = f.status === "found" && from ? pickableOn(f.name, from, rfpZone, clock.zone) : null;
       return v ? [[f.id, v]] : [];
     })),
   );
@@ -64,6 +69,22 @@ export function ConfirmFieldsForm({
   const router = useRouter();
   const moveOn = useMoveOn<Record<string, string>>(setValues);
   const filled = fields.filter((f) => (values[f.id] ?? "").trim());
+  // D-382: recorded on the press, as Fields records it; the refreshed list no longer holds the row.
+  const recordNotStated = (f: OpenField) => {
+    if (pending) return;
+    start(async () => {
+      const r = await notStated(rfpId, f.id);
+      if (!r.ok) {
+        setErrors((e) => ({ ...e, [f.id]: r.message }));
+        return;
+      }
+      toast(r.message);
+      if (fields.length === 1) {
+        markRecorded();
+        router.replace(nextHref, { scroll: false });
+      } else router.refresh();
+    });
+  };
   const missingOnly = fields.every((f) => f.status === "missing");
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -164,7 +185,7 @@ export function ConfirmFieldsForm({
                       id={id}
                       value={values[f.id] ?? ""}
                       onChange={(next) => setValues((v) => ({ ...v, [f.id]: next }))}
-                      placeholder={f.extracted ? `Read as "${f.extracted}"` : "Not stated in the package"}
+                      placeholder={f.extracted ? `Read as "${f.extracted}"` : undefined}
                       className="h-7 w-full"
                       aria-invalid={errors[f.id] ? true : undefined}
                       aria-describedby={errors[f.id] ? `${id}_error` : undefined}
@@ -172,7 +193,12 @@ export function ConfirmFieldsForm({
                     {fieldKind(f.name) === "datetime" ? (
                       <p className="mt-1 truncate text-meta text-muted-foreground">{clock.label} time{f.extracted && !prefill[f.id] ? ` · read as “${f.extracted}”` : ""}</p>
                     ) : (
-                      fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>
+                      fieldKind(f.name) !== "text" && f.extracted && !prefill[f.id] && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>
+                    )}
+                    {mayBeNotStated(f.name) && !(values[f.id] ?? "").trim() && (
+                      <button type="button" className={`mt-1 text-meta ${LINK_ALONE}`} onClick={() => recordNotStated(f)}>
+                        Not stated in the RFP
+                      </button>
                     )}
                     {errors[f.id] && (
                       <FormError id={`${id}_error`} className="mt-1 text-meta">
