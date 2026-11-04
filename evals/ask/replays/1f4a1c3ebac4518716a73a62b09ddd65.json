@@ -1,0 +1,73 @@
+{
+ "key": "1f4a1c3ebac4518716a73a62b09ddd65",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fb5f778b780d97a006aebaf23bb0087d28af79d7f23580d4b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fb5f778b780d97a006aebaf23bb0087d28af79d7f23580d4b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fb5f778b780d97a006aebaf23bb0087d28af79d7f23580d4b",
+   "delta": "No new link was made. If work is sent to Xena later, check her expert link on People. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fb5f778b780d97a006aebaf23bb0087d28af79d7f23580d4b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fb5f778b780d97a006aebaf23bb0087d28af79d7f23580d4b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16067,
+     "noCache": 3,
+     "cacheRead": 15820,
+     "cacheWrite": 244
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16067,
+     "input_tokens_details": {
+      "cache_write_tokens": 244,
+      "cached_tokens": 15820
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16097
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fb5f778b780d97a006aebaf22540c87d28afa507bb74abef7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_PK1wL5CH8AeJ5pW2CX8wLaqP",
+   "id": "call_6yBc9aDho7Apf4cXwEAhzaWP",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_PK1wL5CH8AeJ5pW2CX8wLaqP",
-   "delta": "{\"words\":\"what is new in Signet for expert due dates\"}"
+   "id": "call_6yBc9aDho7Apf4cXwEAhzaWP",
+   "delta": "{\"words\":\"what is new expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_PK1wL5CH8AeJ5pW2CX8wLaqP"
+   "id": "call_6yBc9aDho7Apf4cXwEAhzaWP"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_PK1wL5CH8AeJ5pW2CX8wLaqP",
+   "toolCallId": "call_6yBc9aDho7Apf4cXwEAhzaWP",
    "toolName": "app_help",
-   "input": "{\"words\":\"what is new in Signet for expert due dates\"}",
+   "input": "{\"words\":\"what is new expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0ebb01c50cd4b181006aeb9eda3d2487d285e8284a3c9181e1"
+     "itemId": "fc_059117ab0ddb08dc006aebaf25a1f487d2afbf7ae23f2b0ddc"
     }
    }
   },
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 7703,
+     "total": 7697,
      "noCache": 3,
      "cacheRead": 4319,
-     "cacheWrite": 3381
+     "cacheWrite": 3375
     },
     "outputTokens": {
-     "total": 27,
-     "text": 27,
+     "total": 23,
+     "text": 23,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 7703,
+     "input_tokens": 7697,
      "input_tokens_details": {
-      "cache_write_tokens": 3381,
+      "cache_write_tokens": 3375,
       "cached_tokens": 4319
      },
-     "output_tokens": 27,
+     "output_tokens": 23,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 7730
+     "total_tokens": 7720
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0ebb01c50cd4b181006aeb9ed8391c87d2bd04e5a6d105bcb6",
+     "responseId": "resp_059117ab0ddb08dc006aebaf250b3887d292f53cfd57ecca87",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

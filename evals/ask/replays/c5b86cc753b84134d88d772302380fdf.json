@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_jKmmLsDXlsm5XFGhRIHm12Dg",
+   "id": "call_Eh5zOfiP4vDekSJrKh6g1OkX",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_jKmmLsDXlsm5XFGhRIHm12Dg",
-   "delta": "{\"words\":\"set my personal time zone profile preference\"}"
+   "id": "call_Eh5zOfiP4vDekSJrKh6g1OkX",
+   "delta": "{\"words\":\"set my personal time zone profile preferences\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_jKmmLsDXlsm5XFGhRIHm12Dg"
+   "id": "call_Eh5zOfiP4vDekSJrKh6g1OkX"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_jKmmLsDXlsm5XFGhRIHm12Dg",
+   "toolCallId": "call_Eh5zOfiP4vDekSJrKh6g1OkX",
    "toolName": "app_help",
-   "input": "{\"words\":\"set my personal time zone profile preference\"}",
+   "input": "{\"words\":\"set my personal time zone profile preferences\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0576cded06538f91006ae8bd052fec87d19f9779a446b9460a"
+     "itemId": "fc_05710a4d69b8eb6b006aebaefc516487d2ab5a2b06268525c6"
     }
    }
   },
@@ -40,8 +40,8 @@
     "inputTokens": {
      "total": 5179,
      "noCache": 3,
-     "cacheRead": 4319,
-     "cacheWrite": 857
+     "cacheRead": 0,
+     "cacheWrite": 5176
     },
     "outputTokens": {
      "total": 24,
@@ -51,8 +51,8 @@
     "raw": {
      "input_tokens": 5179,
      "input_tokens_details": {
-      "cache_write_tokens": 857,
-      "cached_tokens": 4319
+      "cache_write_tokens": 5176,
+      "cached_tokens": 0
      },
      "output_tokens": 24,
      "output_tokens_details": {
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0576cded06538f91006ae8bd040b4487d1a6220155fddb4135",
+     "responseId": "resp_05710a4d69b8eb6b006aebaefb826487d29bbd15e2742ed5d2",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

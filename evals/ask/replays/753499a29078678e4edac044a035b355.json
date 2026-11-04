@@ -1,0 +1,73 @@
+{
+ "key": "753499a29078678e4edac044a035b355",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02b62a21d7fc630b006aebaf17b23c87d29d983eade0d08c12",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02b62a21d7fc630b006aebaf17b23c87d29d983eade0d08c12",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02b62a21d7fc630b006aebaf17b23c87d29d983eade0d08c12",
+   "delta": "Xena’s recovery-plan question is waiting for a reply and is due Thursday, October 8. [[⟨id:12⟩]] There is no reminder to copy yet because it is not late or due within a day. You can follow up yourself using the copy you made; this app sends nothing to Xena for you. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02b62a21d7fc630b006aebaf17b23c87d29d983eade0d08c12",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02b62a21d7fc630b006aebaf17b23c87d29d983eade0d08c12",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17268,
+     "noCache": 3,
+     "cacheRead": 16996,
+     "cacheWrite": 269
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 93,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17268,
+     "input_tokens_details": {
+      "cache_write_tokens": 269,
+      "cached_tokens": 16996
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17361
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02b62a21d7fc630b006aebaf1700fc87d2985c708bc68f5379",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
