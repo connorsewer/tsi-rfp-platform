@@ -293,7 +293,8 @@ export function FieldsView({
                     <TableCell stack="body" className={cn("max-w-0 truncate whitespace-nowrap @max-2xl:whitespace-normal", !value && "text-tertiary")} title={value ?? undefined}>
                       {value ?? (f.status === "missing" ? "Not in the package" : f.status === "not_applicable" ? "Not stated in the RFP" : "Not found")}
                       {/* Below @2xl the Status column is gone: its word goes under the value. */}
-                      {f.status !== "missing" && (
+                      {/* The value already says "Not stated in the RFP", so a phone shows no chip under it. */}
+                      {f.status !== "missing" && f.status !== "not_applicable" && (
                         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 @2xl:hidden">
                           {showStatus && <StatusChip f={f} />}
                           {metered(f) && !quietMeter(f) && <ConfidenceMeter value={f.confidence} score={false} />}

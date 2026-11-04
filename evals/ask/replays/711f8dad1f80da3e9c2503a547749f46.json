@@ -1,0 +1,73 @@
+{
+ "key": "711f8dad1f80da3e9c2503a547749f46",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07067ea74f93eb5b006aeb8320fad887d185868dd4e82bb114",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07067ea74f93eb5b006aeb8320fad887d185868dd4e82bb114",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07067ea74f93eb5b006aeb8320fad887d185868dd4e82bb114",
+   "delta": "Row #1 is already Mandatory. [[⟨id:3⟩]] Press the card to set row #2 to Mandatory. It has not changed yet. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07067ea74f93eb5b006aeb8320fad887d185868dd4e82bb114",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07067ea74f93eb5b006aeb8320fad887d185868dd4e82bb114",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14491,
+     "noCache": 3,
+     "cacheRead": 14256,
+     "cacheWrite": 232
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14491,
+     "input_tokens_details": {
+      "cache_write_tokens": 232,
+      "cached_tokens": 14256
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14575
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07067ea74f93eb5b006aeb8320052887d1ae05978be5591979",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -154,7 +154,7 @@ export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, 
   };
   try {
     if (scanReadWaiting(db, rfp_id)) return { line: " Its requirements are read after the RFP's other scanned pages finish.", deferred: true };
-    const { continueChain, latestStepJob } = await import("@/lib/chain/steps");
+    const { continueChain, latestStepJob, readLibraryAgainIfOnFile } = await import("@/lib/chain/steps");
     const { isJobLive } = await import("@/lib/extract/jobs");
     // Files whose read waited for this one, once each (a file can have had two scanned-page jobs).
     const waiting = deferredFiles(db, rfp_id).filter((d) => d.package_item_id !== package_item_id);
@@ -178,11 +178,21 @@ export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, 
     }
     note(new Date().toISOString());
     const lines: string[] = [];
-    // This file, and any that waited for it.
-    for (const file of [package_item_id, ...waitingFiles]) {
-      const plan = readFilePlan(db, rfp_id, file);
-      if (plan.refusal) lines.push(`Its requirements were not read from the scanned pages: ${plan.refusal}`);
-      else lines.push(await readOneFile(db, gateway, rfp_id, file, correlation_id, "chain.ocr"));
+    // D-375: set before a requirements read starts, so a read that replaced rows and then stopped still reads the library again.
+    // An addendum read adds no rows to the list, so the library read stands.
+    let replaced = false;
+    try {
+      // This file, and any that waited for it.
+      for (const file of [package_item_id, ...waitingFiles]) {
+        const plan = readFilePlan(db, rfp_id, file);
+        if (plan.refusal) lines.push(`Its requirements were not read from the scanned pages: ${plan.refusal}`);
+        else {
+          if (plan.kind !== "addendum") replaced = true;
+          lines.push(await readOneFile(db, gateway, rfp_id, file, correlation_id, "chain.ocr"));
+        }
+      }
+    } finally {
+      if (replaced) readLibraryAgainIfOnFile(db, gateway, rfp_id);
     }
     settle();
     return { line: ` ${lines.join(" ")}`, deferred: false };

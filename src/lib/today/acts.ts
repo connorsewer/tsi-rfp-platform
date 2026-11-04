@@ -442,7 +442,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         ...base,
         id: `confirm_fields:${rfp.rfp_id}`,
         kind: "confirm_fields",
-        title: missing === open.length ? `Fill or waive ${count(open.length, "missing field")}` : `Confirm ${count(open.length, "field")}`,
+        title: missing === open.length ? `Fill ${count(open.length, "missing field")}` : `Confirm ${count(open.length, "field")}`,
         objectLabel: missing === open.length ? `${short} · not stated in the package text` : `${short} · ${parts.join(", ")}`,
         dueAt: next?.planned_at ?? null,
         dueLabel: null,

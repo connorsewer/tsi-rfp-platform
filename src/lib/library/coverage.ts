@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { libraryScope } from "@/lib/draft/library-scope";
@@ -9,6 +9,7 @@ import { outcomeSignals } from "@/lib/outcomes/signals";
 import { COVERAGE_LEVELS, type CoverageLevel } from "./coverage-words";
 import { recordEvent } from "@/lib/domain/events";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
+import { REMOVED_STATUS } from "@/lib/extract/outline";
 
 export { COVERAGE_LEVELS, COVERAGE_WORDS, type CoverageLevel } from "./coverage-words";
 
@@ -52,6 +53,8 @@ export interface CoverageRead {
   counts: Record<CoverageLevel, number>;
   /** Questions Jev couldn't read; they carry no level. */
   unread: number;
+  /** D-375: questions on the list now that this read gave no level: Jev couldn't read them, or they came after it (Read again, a question added by hand). */
+  unchecked: number;
 }
 
 type Stored = { r: string; l: CoverageLevel; c: string | null; s: number | null };
@@ -79,7 +82,7 @@ export async function readCoverage(db: Db, gateway: RetrieveGateway | undefined,
   const questions = db
     .select({ id: requirements.requirement_id, text: requirements.requirement_text })
     .from(requirements)
-    .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
+    .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"), ne(requirements.status, REMOVED_STATUS)))
     .orderBy(requirements.ordinal)
     .all();
   if (!questions.length) throw new Error("There are no questions to read the library against yet.");
@@ -100,7 +103,7 @@ export async function readCoverage(db: Db, gateway: RetrieveGateway | undefined,
   if (read.some((r) => r.level === null) && !read.some((r) => r.best)) {
     throw new Error("The fact checker could not read the library against these questions. Try again later.");
   }
-  const result: CoverageRead = { at: new Date().toISOString(), rows, counts: countOf(rows), unread: read.length - rows.length };
+  const result: CoverageRead = { at: new Date().toISOString(), rows, counts: countOf(rows), unread: read.length - rows.length, unchecked: read.length - rows.length };
   recordEvent(db, {
     correlation_id,
     rfp_id,
@@ -129,20 +132,33 @@ export function latestCoverage(db: Db, rfp_id: string): CoverageRead | null {
   const items = new Map(
     (ids.length ? db.select({ id: content_items.content_item_id, title: content_items.title, trust: content_items.trust_status }).from(content_items).where(inArray(content_items.content_item_id, ids)).all() : []).map((i) => [i.id, i] as const),
   );
-  const rows: CoverageRow[] = stored.map((s) => {
-    const item = s.c ? items.get(s.c) : undefined;
-    return { requirement_id: s.r, level: s.l, best: item ? { content_item_id: item.id, title: item.title, trust_status: item.trust, score: s.s ?? 0 } : null };
-  });
-  return { at: e.at, rows, counts: countOf(rows), unread: m.unread ?? 0 };
+  // D-375: only the questions on the list now. Read again deletes the rows it replaces, and a person removes or retypes
+  // rows, so a read on file can name rows that are gone; those never count, and the questions it never saw are unchecked.
+  const live = new Set(
+    db
+      .select({ id: requirements.requirement_id })
+      .from(requirements)
+      .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"), ne(requirements.status, REMOVED_STATUS)))
+      .all()
+      .map((r) => r.id),
+  );
+  const rows: CoverageRow[] = stored
+    .filter((s) => live.has(s.r))
+    .map((s) => {
+      const item = s.c ? items.get(s.c) : undefined;
+      return { requirement_id: s.r, level: s.l, best: item ? { content_item_id: item.id, title: item.title, trust_status: item.trust, score: s.s ?? 0 } : null };
+    });
+  return { at: e.at, rows, counts: countOf(rows), unread: m.unread ?? 0, unchecked: live.size - rows.length };
 }
 
 /** "41 of 62 questions have an approved answer in the library; 12 only unreviewed ones; 5 partly; 4 none." */
-export function coverageSentence(c: Pick<CoverageRead, "counts">): string {
-  const total = COVERAGE_LEVELS.reduce((n, l) => n + c.counts[l], 0);
+export function coverageSentence(c: Pick<CoverageRead, "counts"> & Partial<Pick<CoverageRead, "unchecked">>): string {
+  const total = COVERAGE_LEVELS.reduce((n, l) => n + c.counts[l], 0) + (c.unchecked ?? 0);
   const rest = [
     c.counts.unreviewed_only ? `${c.counts.unreviewed_only} only unreviewed ones` : null,
     c.counts.partial ? `${c.counts.partial} partly` : null,
     c.counts.none ? `${c.counts.none} nothing` : null,
+    c.unchecked ? `${c.unchecked} not checked yet` : null,
   ].filter(Boolean);
   return `${c.counts.approved} of ${total} ${total === 1 ? "question has" : "questions have"} an approved answer in the library${rest.length ? `; ${rest.join("; ")}` : ""}.`;
 }

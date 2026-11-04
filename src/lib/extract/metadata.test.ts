@@ -227,6 +227,14 @@ describe("a person's \"not stated\" on a read again (D-382)", () => {
     const rows = db.select().from(extracted_fields).where(eq(extracted_fields.field_name, "pre_bid_datetime")).all();
     expect(rows.map((r) => r.status)).toEqual(["not_applicable"]);
   });
+
+  it("reads again a not_applicable the model wrote, since no person said it", async () => {
+    const { db, rfp_id } = setup();
+    await extractMetadata(db, scripted(db, [field({ field_name: "pre_bid_datetime", normalized_value: null, extracted_value: null, status: "not_applicable", confidence: 0.6 })]), rfp_id, "c1");
+    await extractMetadata(db, scripted(db, [field({ field_name: "pre_bid_datetime", normalized_value: "2026-11-20T15:00:00Z", extracted_value: "Nov 20, 10 AM", status: "found", confidence: 0.9 })]), rfp_id, "c2");
+    const rows = db.select().from(extracted_fields).where(eq(extracted_fields.field_name, "pre_bid_datetime")).all();
+    expect(rows.map((r) => r.status)).toEqual(["found"]);
+  });
 });
 
 describe("confirmField", () => {

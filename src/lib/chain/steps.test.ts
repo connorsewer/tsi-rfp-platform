@@ -8,7 +8,8 @@ import { assignTier } from "@/lib/decide/tier";
 import { createDecideStubGateway, stubPackage } from "@/lib/decide/stub-gateway";
 import { chainStatus } from "./status";
 import { interruptStale, STALE_MS } from "./queue";
-import { continueChain, dismissStep, latestStepJob, readyToStart, retryStep, startStep } from "./steps";
+import { continueChain, dismissStep, latestStepJob, readLibraryAgainIfOnFile, readyToStart, retryStep, startStep } from "./steps";
+import { recordEvent } from "@/lib/domain/events";
 import { workingWords } from "./status-words";
 import { createExtractStubGateway } from "@/lib/extract/stub-gateway";
 import { markPackageReady } from "@/lib/extract/run";
@@ -289,5 +290,28 @@ describe("the owner fill runs as a person", () => {
     const { db, rfp_id, gateway } = drafting();
     expect(continueChain(db, gateway, rfp_id, "tier_assigned", { actor_id: "joanna.neal" })).not.toBe("owner_fill");
     expect(latestStepJob(db, rfp_id, "owner_fill")).toBeFalsy();
+  });
+});
+
+describe("D-375: the library read again after the rows are read again", () => {
+  const onFile = (db: Db, rfp_id: string) =>
+    recordEvent(db, { correlation_id: "c", rfp_id, event_type: "library.coverage_read", actor_type: "system", actor_id: "library.coverage", related_object_type: "rfp_opportunity", related_object_id: rfp_id, metadata: { counts: {}, unread: 0, rows: [] } });
+
+  it("is charged to the person whose read of the rows set it off, as a pressed Check library coverage is", () => {
+    const { db, rfp_id, gateway } = setup();
+    db.update(requirements).set({ kind: "question" }).where(eq(requirements.rfp_id, rfp_id)).run();
+    onFile(db, rfp_id);
+    chargeTo({ owner: "joanna.neal", via: "button" }, () => readLibraryAgainIfOnFile(db, gateway, rfp_id));
+    expect(latestStepJob(db, rfp_id, "coverage")?.payload).toMatchObject({ after: "reread", spend_owner: "joanna.neal", via: "button" });
+  });
+
+  it("is the system's when the system read the rows, and starts nothing when no library read is on file", () => {
+    const a = setup();
+    readLibraryAgainIfOnFile(a.db, a.gateway, a.rfp_id);
+    expect(latestStepJob(a.db, a.rfp_id, "coverage")).toBeFalsy();
+    const b = setup();
+    onFile(b.db, b.rfp_id);
+    readLibraryAgainIfOnFile(b.db, b.gateway, b.rfp_id);
+    expect(latestStepJob(b.db, b.rfp_id, "coverage")?.payload).not.toHaveProperty("spend_owner");
   });
 });

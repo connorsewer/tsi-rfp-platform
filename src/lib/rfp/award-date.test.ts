@@ -35,7 +35,7 @@ describe("the award date is a day or a month (D-382)", () => {
 function seed() {
   const db = openDb(":memory:");
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Oakland collections", issuer_name: "City of Oakland", lifecycle_state: "drafting", submission_timezone: "America/Los_Angeles" }).returning().get();
-  const field = (field_name: string, status: "found" | "missing" = "missing", extracted_value: string | null = null) =>
+  const field = (field_name: string, status: "found" | "missing" | "ambiguous" = "missing", extracted_value: string | null = null) =>
     db.insert(S.extracted_fields).values({ rfp_id: rfp.rfp_id, field_name, extracted_value, normalized_value: null, confidence: status === "found" ? 0.9 : 0, status }).returning().get();
   const rfpNow = () => db.select().from(S.rfp_opportunities).all()[0];
   return { db, rfp, field, rfpNow };
@@ -55,7 +55,7 @@ describe("confirming the award date and fields the RFP does not state (D-382)", 
     const pre = field("pre_bid_datetime");
     const award = field("award_expected_datetime");
     const open = () => openActs(db, "nikki.parker", new Date()).find((a) => a.rfpId === rfp.rfp_id && a.kind === "confirm_fields");
-    expect(open()?.title).toBe("Fill or waive 2 missing fields");
+    expect(open()?.title).toBe("Fill 2 missing fields");
     expect(markNotStated(db, { extracted_field_id: pre.extracted_field_id, confirmed_by: "nikki.parker" })).toMatchObject({ ok: true });
     expect(markNotStated(db, { extracted_field_id: award.extracted_field_id, confirmed_by: "nikki.parker" })).toMatchObject({ ok: true });
     expect(open()).toBeUndefined();
