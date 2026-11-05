@@ -39,6 +39,8 @@ export interface DraftAllOptions {
    * Returns the expert question it drafted, if any, and what that cost.
    */
   afterEach?: (question: { requirement_id: string; draft: DraftResult }) => Promise<{ sme_question_id: string | null; cost_usd: number }>;
+  /** Read before each draft: a sentence ends the run there (an agent's daily cap, which other runs spend too). */
+  stopBefore?: () => string | null;
 }
 
 /**
@@ -114,7 +116,7 @@ export async function draftAll(
     batchSize = batch.length;
     if (refusal) stopped_reason = refusal;
     // D-124: a question asked twice in other words is drafted once; the later one copies it.
-    if (!refusal && batch.length) {
+    if (!refusal && batch.length && !opts.stopBefore?.()) {
       try {
         await linkReworded(db, gateway, rfp_id, correlation_id);
       } catch (err) {
@@ -130,6 +132,12 @@ export async function draftAll(
       // Stop marks the job cancelled; the run ends between drafts, never mid-draft.
       if (db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job_id)).get()?.status === "cancelled") {
         cancelled = true;
+        break;
+      }
+      const stop = opts.stopBefore?.();
+      if (stop) {
+        const left = batch.length - i;
+        stopped_reason = `${stop} ${i === 0 ? "No question was drafted." : left === 1 ? "1 question was not drafted." : `${left} questions were not drafted.`}`;
         break;
       }
       try {

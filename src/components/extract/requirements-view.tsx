@@ -604,13 +604,8 @@ export function RequirementsView({
   // D-356: where every row shown is a gate (the Gates view) and most only say "Open", the norm line says it once and those
   // cells draw blank, at every width. With other rows shown a blank would also mean "no gate", so the word stays.
   const openQuiet = matches.length >= 3 && matches.every((r) => r.gate) && matches.filter((r) => plainOpen(r.gate!, usualGate.classification ?? undefined)).length * 2 > matches.length;
-  // Plan PR 7: each column's usual value is said once, over the rows (and in its header's tooltip); its rows draw blank.
-  const norm = {
-    kind: usual.kind ? kindLabel({ kind: usual.kind, heading_level: null }) : undefined,
-    mandatory: usual.mandatory ? label(usual.mandatory) : undefined,
-    response: usual.response ? responseWord(usual.response) : undefined,
-  };
-  // Requirement level and Answer type keep their norm in the header's tooltip only: a row marks only where it differs.
+  // D-391: Type, Requirement level and Answer type say the usual value on every row, in grey, so a blank cell never reads as
+  // "not set" (Nikki and Joana, State of Minnesota: a row marked Informational looked unmarked). Rows that differ keep their chip.
   // D-297: most gates are Signet's suggestions, so the Gate column names a person only where one made the gate.
   const gateNorm = originCounts.signet > originCounts.person ? "Signet suggested" : undefined;
   // D-332 E-21: one plain line at every width, saying only what the blank cells mean.
@@ -618,7 +613,6 @@ export function RequirementsView({
   // the place a row goes when nothing says otherwise, so it needs no line.
   const place = useMemo(() => usualPlace(data.rows), [data.rows]);
   const norms = [
-    ...(kindColumn && norm.kind ? [{ column: "Type", usual: norm.kind, say: `Type is ${norm.kind} unless the row shows a different type` }] : []),
     ...(place !== "word" ? [{ column: "Goes in", usual: DESTINATION_WORDS[place], say: `Goes in ${placeInSentence(place)} unless the row shows a different place` }] : []),
     ...(openQuiet ? [{ column: "Gate", usual: "Open", say: "Gate is open unless the row shows more" }] : suggests ? [{ column: "Gate", usual: suggestWord!, say: `Signet suggests ${suggestWord} for ${usualGate.n} of ${count(usualGate.of, "open gate")}` }] : []),
   ];
@@ -817,17 +811,17 @@ export function RequirementsView({
               <TableHead className="w-[88px] @2xl:w-[76px]">No.</TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
               {kindColumn && (
-                <TableHead hide="2xl" className="w-[124px]" norm={norm.kind}>
+                <TableHead hide="2xl" className="w-[124px]">
                   Type
                 </TableHead>
               )}
               {varies.mandatory && (
-                <TableHead hide="2xl" className="w-[140px]" norm={norm.mandatory}>
+                <TableHead hide="2xl" className="w-[140px]">
                   Requirement level
                 </TableHead>
               )}
               {varies.response && (
-                <TableHead hide="3xl" className={cn("w-[112px]", paged && "@5xl/page:hidden")} norm={norm.response}>
+                <TableHead hide="3xl" className={cn("w-[112px]", paged && "@5xl/page:hidden")}>
                   Answer type
                 </TableHead>
               )}
@@ -970,7 +964,7 @@ export function RequirementsView({
                   {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}
                   {kindColumn && (
                     <TableCell hide="2xl" className="max-w-0 whitespace-nowrap">
-                      <TableNorm quiet usual={r.kind === usual.kind} word={kindLabel(r)}>
+                      <TableNorm usual={r.kind === usual.kind} word={kindLabel(r)}>
                         <IdentityTag hue={requirementKindHue(r.kind)}>{kindLabel(r)}</IdentityTag>
                       </TableNorm>
                     </TableCell>
@@ -978,7 +972,7 @@ export function RequirementsView({
                   {varies.mandatory && (
                     <TableCell hide="2xl" className="max-w-0 truncate whitespace-nowrap">
                       {r.kind === "heading" ? null : (
-                        <TableNorm quiet usual={r.mandatory === usual.mandatory} word={label(r.mandatory)}>
+                        <TableNorm usual={r.mandatory === usual.mandatory} word={label(r.mandatory)}>
                           {label(r.mandatory)}
                         </TableNorm>
                       )}
@@ -987,7 +981,7 @@ export function RequirementsView({
                   {varies.response && (
                     <TableCell hide="3xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
                       {r.kind === "heading" ? null : (
-                        <TableNorm quiet usual={r.response === usual.response} word={responseWord(r.response)}>
+                        <TableNorm usual={r.response === usual.response} word={responseWord(r.response)}>
                           {responseWord(r.response)}
                         </TableNorm>
                       )}

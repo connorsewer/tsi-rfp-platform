@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
-import { document_passages, required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
+import { document_passages, package_items, required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
@@ -448,6 +448,15 @@ function joinedText(db: Db, rows: readonly Row[]): string {
   }, "");
 }
 
+/** D-391: the files a join would mix, by name: "Solicitation.pdf and Exhibit A.docx". */
+function fileWords(db: Db, ids: readonly string[]): string {
+  const names = new Map(
+    db.select({ id: package_items.package_item_id, name: package_items.original_filename, display: package_items.normalized_display_name }).from(package_items).where(inArray(package_items.package_item_id, [...ids])).all().map((f) => [f.id, f.display || f.name] as const),
+  );
+  const words = ids.map((id) => names.get(id) ?? "a file");
+  return words.length === 2 ? `${words[0]} and ${words[1]}` : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+}
+
 /** The most rows one Join takes: a run picked on the page, not a whole file. */
 export const JOIN_MOST = 50;
 
@@ -468,8 +477,11 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
   at.sort((a, b) => a - b);
   if (at[at.length - 1] - at[0] !== at.length - 1) return "Only rows next to each other in the list join. Choose a run with no gaps.";
   const rows = at.map((i) => order[i]);
+  // D-391: a row whose file is not known (typed by a person, or one whose page link a Read again lost) joins the file of the
+  // rows around it. Only two known files stop a join (Joana, State of Minnesota: the cover page rows).
   const fileOf = fileOfRows(db, input.rfp_id, rows);
-  if (new Set(rows.map((r) => fileOf.get(r.requirement_id) ?? null)).size > 1) return "Only rows from one file join.";
+  const files = [...new Set(rows.map((r) => fileOf.get(r.requirement_id)).filter((f): f is string => !!f))];
+  if (files.length > 1) return `These rows come from ${fileWords(db, files)}. Choose rows from one file.`;
   const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
   if (rows.some((r) => r.kind === "heading")) return "Headings are not joined. Unpick the heading, or edit its words instead.";
   const [into, ...joined] = rows;

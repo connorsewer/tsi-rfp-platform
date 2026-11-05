@@ -9,6 +9,7 @@ import { acting, canRead, currentMe } from "@/lib/shell/me";
 import { hasSiteAccess } from "@/lib/shell/site-gate";
 import { gateway } from "@/lib/ai-gateway";
 import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
+import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import { answerHow, type HowAnswer } from "@/lib/tour/help-answer";
 import { practiceProgress, startPractice, type PracticeTask } from "@/lib/tour/practice";
 import { chapterStart, tourValue } from "@/lib/tour/steps";
@@ -85,12 +86,15 @@ export async function practiceProgressAction(rfpId: string): Promise<Record<Prac
  * Only on Enter, never as the person types.
  */
 export async function answerHowAction(question: string): Promise<HowAnswer | { error: string }> {
-  if (!(await who())) return { error: "Sign in again to ask." };
+  const actor = await who();
+  if (!actor) return { error: "Sign in again to ask." };
   const q = question.trim();
   if (q.length < 6) return { error: "Ask in a few more words." };
   try {
-    return await answerHow(gateway, q, crypto.randomUUID());
+    // D-182: work a person starts is charged to them, so their own allowance counts it.
+    return await chargeTo(chargeOf({ actor_id: actor, via: "button" }), () => answerHow(gateway, q, crypto.randomUUID()));
   } catch (e) {
+    if (e instanceof SpendCeilingError && e.scope === "person") return { error: e.period === "day" ? "Your AI allowance for today is used up. It starts again tomorrow." : "Your AI allowance for this week is used up. It starts again on Monday." };
     return { error: e instanceof SpendCeilingError ? "The AI's spend limit is reached, so it cannot answer right now." : "That did not go through. Try again in a moment." };
   }
 }
