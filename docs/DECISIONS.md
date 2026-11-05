@@ -2495,6 +2495,6 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Join.** A row whose file is not known joins the file of the rows around it. Only two known files stop a join, and the refusal names them: "These rows come from RFP.pdf and Exhibit A.pdf. Choose rows from one file." Ask's join preview uses the same rule.
 - **Columns.** Type, Requirement level and Answer type say the usual value on every row in grey (`TableNorm` without `quiet`); rows that differ keep their chip or word. The Type norm line over the rows and the three headers' norm tooltips go, since every row says it.
 - **Kept.** `TableNorm quiet` and `TableHead norm` stay: Fields, Library used, Facts, Matrix and Intake still use them. A usual cell renders its word once (no `sr-only` copy), so a screen reader reads it once.
-- **Follow-up.** Gate and Goes in on Requirements still draw blank cells under a norm line; bring them to this pattern in a later PR.
+- **Follow-up.** Gate and Goes in on Requirements still draw blank cells under a norm line; bring them to this pattern in a later PR. In the same PR, a phone row says its Requirement level after its number when the level differs from the usual one, as it does for Type.
 - **Rows on live.** Nothing is rewritten. Why the Minnesota row lost its citation on Read again is not yet known.
 - No migration, schema, enum or contract change. `src/lib/extract/edit.ts`, `src/lib/extract/join.test.ts`, `src/components/extract/requirements-view.tsx`, `src/lib/tour/whats-new.ts`.
