@@ -229,3 +229,47 @@ jobs:
           path: check-passed.txt
           retention-days: 3
           if-no-files-found: error
+
+  # D-386: the image Railway runs, built and started, answers its healthcheck. /api/health fails while
+  # a program the app starts is missing from the image (src/lib/shell/outside-programs.ts), as unzip
+  # was (#905). The build takes minutes, so it runs only when what goes into the image's system
+  # changed; outside-programs.test.ts in check covers new calls in the code on every run.
+  image:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Decide whether the image changed
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then base=$(git rev-parse 'HEAD^1'); else base="$BEFORE"; fi
+          build() { echo "build=true" >> "$GITHUB_OUTPUT"; echo "Image built and started: $1." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          case "$base" in ""|0000000000000000000000000000000000000000) build "no earlier commit to compare with" ;; esac
+          git cat-file -e "${base}^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$base" 2>/dev/null || build "could not fetch ${base}"
+          changed=$(git diff --name-only "$base" HEAD) || build "could not diff against ${base}"
+          if grep -qE '^(Dockerfile|\.dockerignore|package(-lock)?\.json|next\.config\.ts|railway\.json|scripts/start-hosted\.sh|src/lib/shell/outside-programs\.ts|src/app/api/health/route\.ts|\.github/workflows/ci\.yml)$' <<< "$changed"; then
+            build "the image's system or start changed"
+          fi
+          echo "build=false" >> "$GITHUB_OUTPUT"
+          echo "Image not built: nothing that goes into its system changed." >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.plan.outputs.build == 'true'
+        run: docker build -t signet:ci .
+      - if: steps.plan.outputs.build == 'true'
+        name: Start the image and wait for its healthcheck
+        run: |
+          docker run -d --name signet -p 3000:3000 -e PORT=3000 -e SITE_PASSWORD=ci-image-check signet:ci
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /tmp/health.txt -w '%{http_code}' http://localhost:3000/api/health || true)
+            if [ "$code" = 200 ]; then echo "Healthcheck answered: $(cat /tmp/health.txt)"; exit 0; fi
+            if [ "$code" = 503 ]; then echo "::error::Healthcheck answered 503: $(cat /tmp/health.txt)"; docker logs signet; exit 1; fi
+            sleep 2
+          done
+          echo "::error::The image did not answer its healthcheck within two minutes."
+          docker logs signet
+          exit 1
