@@ -53,11 +53,14 @@ describe("handWork (D-392)", () => {
     const d = row("Supplier shall maintain", "instruction");
     const e = row("insurance of $5,000,000.", "instruction");
     const f = row("Describe your approach.", "question");
+    const g = row("Describe your staffing.", "question", { second_read_kind: "instruction" });
 
     // One at a time: a kind the two reads disagreed on, settled by a person.
     expect(editRequirement(db, { rfp_id, requirement_id: a.requirement_id, actor_id: "nikki.parker", text: a.requirement_text, kind: "boilerplate", mandatory_level: "informational" }).ok).toBe(true);
     // One press, two rows.
     expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [b.requirement_id, c.requirement_id], kind: "boilerplate", actor_id: "nikki.parker" }).ok).toBe(true);
+    // The reads disagreed and the person kept the kind it had: settled, nothing changed.
+    expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [g.requirement_id], kind: "question", actor_id: "nikki.parker" }).ok).toBe(true);
     // Words.
     expect(editRequirement(db, { rfp_id, requirement_id: f.requirement_id, actor_id: "nikki.parker", text: "Describe your approach to coding.", kind: "question", mandatory_level: "informational" }).ok).toBe(true);
     // A join, then its undo: neither counts.
@@ -71,21 +74,23 @@ describe("handWork (D-392)", () => {
 
     const w = handWork(db, { days: 30 });
     expect(w.totals).toMatchObject({
-      edits: { kind: 3, words: 1, join: 1 },
+      edits: { kind: 3, words: 1, join: 1, reads_settled_unchanged: 1 },
       kind_changes: { "question → boilerplate": 2, "instruction → boilerplate": 1 },
-      settled_disagreements: 1,
+      settled_disagreements: 2,
       removed: { boilerplate: 1 },
       removed_by_join: 1,
     });
     // The bulk Mark as (2 rows) and the join (edit + removal under one press) came in batches.
     expect(w.totals.in_batches).toBe(4);
-    expect(w.totals.one_at_a_time).toBe(3);
-    expect(w.totals.changes).toBe(7);
+    expect(w.totals.one_at_a_time).toBe(4);
+    expect(w.totals.changes).toBe(8);
+    expect(w.totals.fields.kind).toBe(3);
+    expect(Object.keys(w.totals.kind_changes)).not.toContain("question level");
 
     const r = w.rfps[0];
-    expect(r).toMatchObject({ name: "State of Minnesota", stage: "drafting", rows_changed: 5 });
-    expect(r.rows).toEqual({ boilerplate: 2, question: 1, instruction: 1 });
-    expect(r.files[0]).toMatchObject({ name: "RFP.pdf", passages: 12, disagreements: 3, read_complete: true, rows: { boilerplate: 2, question: 1, instruction: 1 }, confirmed: { by: "nikki.parker", current: true } });
+    expect(r).toMatchObject({ name: "State of Minnesota", stage: "drafting", rows_changed: 6 });
+    expect(r.rows).toEqual({ boilerplate: 2, question: 2, instruction: 1 });
+    expect(r.files[0]).toMatchObject({ name: "RFP.pdf", passages: 12, disagreements: 3, read_complete: true, rows: { boilerplate: 2, question: 2, instruction: 1 }, confirmed: { by: "nikki.parker", current: true } });
   });
 
   it("leaves practice RFPs out", () => {

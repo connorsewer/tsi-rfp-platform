@@ -1,10 +1,11 @@
-import { and, asc, desc, eq, gte, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_passages, package_items, requirement_confirmations, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { package_items, requirement_confirmations, requirement_reads, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { withoutReversed } from "@/lib/actions/reverse";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { DAY_MS } from "@/lib/time/day";
-import { REMOVED_STATUS } from "./edit";
+import { fileOfRows } from "./list-confirm";
+import { inDocumentOrder } from "./outline";
 
 /**
  * D-392. Where people's hand work on Requirements goes, so the next AI steps go where they save the most
@@ -30,6 +31,9 @@ export const HAND_WORK_TYPES = [
   "requirement_gate.disposition_recorded",
   "requirements.confirmed",
   "requirements.reread",
+  "requirement.question_print_set",
+  "requirement.text_confirmed",
+  "requirement.destination_set",
 ] as const;
 
 type Meta = Record<string, unknown>;
@@ -37,11 +41,22 @@ const meta = (m: unknown): Meta => (m && typeof m === "object" ? (m as Meta) : {
 const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
 const bump = (o: Record<string, number>, k: string, n = 1) => (o[k] = (o[k] ?? 0) + n);
 
+/**
+ * The fields an edit really changed. Mark as on a row the reads disagreed on lists "kind" even when the
+ * person kept the kind it had, so kind and heading level count only when before and after differ.
+ */
+export function changedFields(m: Meta): string[] {
+  const changed = Array.isArray(m.changed) ? (m.changed as unknown[]).filter((x): x is string => typeof x === "string") : [];
+  const before = meta(m.before);
+  const after = meta(m.after);
+  return [...new Set(changed)].filter((f) => !(f === "kind" || f === "heading_level") || !("before" in m) || before[f] !== after[f]);
+}
+
 /** What one requirement.edited event was, in the plan's words. */
 export function editShape(m: Meta): string {
   if (m.joined !== undefined) return "join";
   if (typeof m.split_into === "string") return "split";
-  const changed = Array.isArray(m.changed) ? (m.changed as unknown[]).filter((x): x is string => typeof x === "string") : [];
+  const changed = changedFields(m);
   const own = changed.filter((c) => c !== "second_read_kind");
   if (own.length === 0) return changed.includes("second_read_kind") ? "reads_settled_unchanged" : "other";
   if (own.includes("kind") || own.includes("heading_level")) return "kind";
@@ -54,7 +69,11 @@ export function editShape(m: Meta): string {
 export interface HandWorkTotals {
   /** Every change counted below, after undone ones are taken out. */
   changes: number;
-  /** Changes made one at a time, and changes that came in a batch of two or more (one press, many rows). */
+  /**
+   * Changes made one at a time, and changes that came in a batch: two or more of the same act under one
+   * correlation id (one press, many rows), or a join. Ask gives one correlation id per turn, so Ask's acts
+   * in one turn count as one batch.
+   */
   one_at_a_time: number;
   in_batches: number;
   /** requirement.edited by what it changed. */
@@ -77,6 +96,8 @@ export interface HandWorkTotals {
   gates: Record<string, number>;
   lists_confirmed: number;
   read_again: number;
+  /** Other acts on rows: question print, words checked against a scan, where an answer goes. */
+  other_acts: Record<string, number>;
   /** Changes by how they were made: button, ask, agent. */
   by: Record<string, number>;
 }
@@ -98,6 +119,7 @@ const empty = (): HandWorkTotals => ({
   gates: {},
   lists_confirmed: 0,
   read_again: 0,
+  other_acts: {},
   by: {},
 });
 
@@ -110,7 +132,7 @@ export interface HandWorkFile {
   read_complete: boolean | null;
   /** Rows now on the list from this file, by kind (removed rows left out). */
   rows: Record<string, number>;
-  /** Who confirmed the list and when; null while nobody has, or a later read replaced the confirmed one. */
+  /** Who confirmed the list and when, and whether that confirm names the latest read; null while nobody has. */
   confirmed: { by: string; at: string; current: boolean } | null;
 }
 
@@ -152,8 +174,7 @@ function add(t: HandWorkTotals, e: Ev, batched: boolean) {
     case "requirement.edited": {
       const shape = editShape(m);
       bump(t.edits, shape);
-      const changed = Array.isArray(m.changed) ? (m.changed as unknown[]).filter((x): x is string => typeof x === "string") : [];
-      for (const f of new Set(changed)) bump(t.fields, f);
+      for (const f of changedFields(m)) bump(t.fields, f);
       const before = meta(m.before);
       const after = meta(m.after);
       if (before.second_read_kind) t.settled_disagreements++;
@@ -169,7 +190,10 @@ function add(t: HandWorkTotals, e: Ev, batched: boolean) {
       else bump(t.removed, str(m.kind) ?? "unknown");
       break;
     case "requirement.added":
-      bump(t.added, typeof m.split_from === "string" ? "split" : m.from_flagged_passage ? "from_left_off_list" : "by_hand");
+      bump(
+        t.added,
+        typeof m.split_from === "string" ? "split" : typeof m.put_back_of === "string" ? "put_back" : typeof m.from_package_item_id === "string" ? "from_addendum" : m.from_flagged_passage ? "from_left_off_list" : "by_hand",
+      );
       break;
     case "requirement.moved":
       t.moved++;
@@ -185,6 +209,11 @@ function add(t: HandWorkTotals, e: Ev, batched: boolean) {
       break;
     case "requirements.reread":
       t.read_again++;
+      break;
+    case "requirement.question_print_set":
+    case "requirement.text_confirmed":
+    case "requirement.destination_set":
+      bump(t.other_acts, e.event_type.replace("requirement.", ""));
       break;
     default:
       bump(t.gates, e.event_type.replace("requirement_gate.", ""));
@@ -220,14 +249,17 @@ export function handWork(db: Db, opts: { days: number; rfp_id?: string; now?: nu
   // An undo is a change too, but it and the change it undid cancel out: neither was work that stayed.
   const events = withoutReversed(raw) as Ev[];
 
-  // One press that changed many rows writes them under one correlation id.
+  // One press that changed many rows writes the same act under one correlation id. Acts that only ride along
+  // (a gate unmarked when its owner changes) are a different type, so they don't make a press a batch.
+  const key = (e: Ev) => `${e.event_type}|${e.correlation_id}`;
   const perPress = new Map<string, number>();
-  for (const e of events) perPress.set(e.correlation_id, (perPress.get(e.correlation_id) ?? 0) + 1);
+  for (const e of events) perPress.set(key(e), (perPress.get(key(e)) ?? 0) + 1);
+  const joined = (e: Ev) => meta(e.metadata).joined !== undefined || typeof meta(e.metadata).joined_into === "string";
 
   const totals = empty();
   const byRfp = new Map<string, { totals: HandWorkTotals; touched: Map<string, number> }>();
   for (const e of events) {
-    const batched = (perPress.get(e.correlation_id) ?? 0) > 1;
+    const batched = joined(e) || (perPress.get(key(e)) ?? 0) > 1;
     add(totals, e, batched);
     const r = byRfp.get(e.rfp_id!) ?? { totals: empty(), touched: new Map<string, number>() };
     add(r.totals, e, batched);
@@ -258,15 +290,11 @@ export function handWork(db: Db, opts: { days: number; rfp_id?: string; now?: nu
 
 /** The list as it stands: rows by kind, and per file read for requirements, its latest read and confirm. */
 function listNow(db: Db, rfp_id: string): { rows: Record<string, number>; files: HandWorkFile[] } {
-  const live = db
-    .select({ kind: requirements.kind, passage_ids: requirements.passage_ids })
-    .from(requirements)
-    .where(and(eq(requirements.rfp_id, rfp_id), ne(requirements.status, REMOVED_STATUS)))
-    .all();
+  const live = inDocumentOrder(db, rfp_id);
   const rows: Record<string, number> = {};
   for (const r of live) bump(rows, r.kind);
 
-  const reads = db.select().from(requirement_reads).where(eq(requirement_reads.rfp_id, rfp_id)).orderBy(desc(requirement_reads.read_at)).all();
+  const reads = db.select().from(requirement_reads).where(eq(requirement_reads.rfp_id, rfp_id)).orderBy(desc(requirement_reads.read_at), sql`rowid desc`).all();
   const latest = new Map<string, (typeof reads)[number]>();
   for (const r of reads) if (!latest.has(r.package_item_id)) latest.set(r.package_item_id, r);
   const fileIds = [...latest.keys()];
@@ -280,12 +308,12 @@ function listNow(db: Db, rfp_id: string): { rows: Record<string, number>; files:
       .all()
       .map((p) => [p.id, p.name] as const),
   );
-  const confirms = db.select().from(requirement_confirmations).where(eq(requirement_confirmations.rfp_id, rfp_id)).orderBy(desc(requirement_confirmations.confirmed_at)).all();
-  // A row's file is the file of its passages; a passage id names its file through the read that cut it.
-  const fileOfPassage = passageFiles(db, fileIds);
+  const confirms = db.select().from(requirement_confirmations).where(eq(requirement_confirmations.rfp_id, rfp_id)).orderBy(desc(requirement_confirmations.confirmed_at), sql`rowid desc`).all();
+  // A row's file as the Requirements page finds it: its first passage, else its citations (D-196).
+  const fileOf = fileOfRows(db, rfp_id, live);
   const perFile = new Map<string, Record<string, number>>();
   for (const r of live) {
-    const file = r.passage_ids.map((p) => fileOfPassage.get(p)).find(Boolean);
+    const file = fileOf.get(r.requirement_id);
     if (!file) continue;
     bump(perFile.get(file) ?? (perFile.set(file, {}), perFile.get(file)!), r.kind);
   }
@@ -304,15 +332,4 @@ function listNow(db: Db, rfp_id: string): { rows: Record<string, number>; files:
     };
   });
   return { rows, files };
-}
-
-function passageFiles(db: Db, fileIds: string[]): Map<string, string> {
-  return new Map(
-    db
-      .select({ passage_id: document_passages.passage_id, file: document_passages.package_item_id })
-      .from(document_passages)
-      .where(inArray(document_passages.package_item_id, fileIds))
-      .all()
-      .map((p) => [p.passage_id, p.file] as const),
-  );
 }
