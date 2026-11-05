@@ -94,7 +94,7 @@ export async function answerHowAction(question: string): Promise<HowAnswer | { e
     // D-182: work a person starts is charged to them, so their own allowance counts it.
     return await chargeTo(chargeOf({ actor_id: actor, via: "button" }), () => answerHow(gateway, q, crypto.randomUUID()));
   } catch (e) {
-    if (e instanceof SpendCeilingError && e.scope === "person") return { error: `Your AI allowance for this ${e.period ?? "week"} is used up, so it cannot answer right now.` };
+    if (e instanceof SpendCeilingError && e.scope === "person") return { error: e.period === "day" ? "Your AI allowance for today is used up. It starts again tomorrow." : "Your AI allowance for this week is used up. It starts again on Monday." };
     return { error: e instanceof SpendCeilingError ? "The AI's spend limit is reached, so it cannot answer right now." : "That did not go through. Try again in a moment." };
   }
 }

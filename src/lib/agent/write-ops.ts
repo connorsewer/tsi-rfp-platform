@@ -134,7 +134,7 @@ export const WORK_OPS: Op[] = [
       // D-182: the run is charged to the agent, so its daily cap counts it.
       const job = startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: `${planned} to draft`, payload: chargeFields(currentCharge()) });
       // The plan was sized from the spend so far; runs on other RFPs spend the same cap, so each draft checks it again.
-      const stopBefore = () => (agentSpendToday(db, agent.name) >= agent.daily_cap_usd ? "The agent's daily budget is used up. It resets at midnight UTC." : null);
+      const stopBefore = () => (agentSpendToday(db, agent.name) + per > agent.daily_cap_usd ? "The agent's daily budget is used up. It resets at midnight UTC." : null);
       runDetached(db, job.job_id, () => draftAll(db, gateway, rfp_id, correlation_id, { job_id: job.job_id, limit: planned, stopBefore }));
       return { started: true, job_id: job.job_id, ...plan };
     },

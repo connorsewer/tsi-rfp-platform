@@ -269,7 +269,8 @@ async function failOnThrow<T>(db: Db, turn_id: string, now: () => Date, run: () 
   try {
     return await run();
   } catch (err) {
-    endTurn(db, turn_id, "failed", plain(err), now());
+    const end = ending({ failure: err, aborted: false, last: null, spent: 0, pause: 0, steps: 0 });
+    endTurn(db, turn_id, end.status, end.note, now());
     throw err;
   }
 }
@@ -341,10 +342,12 @@ export async function resumeAskTurn(db: Db, who: Principal, turn_id: string, opt
 
   const resumed = resumeTurn(db, person, turn_id, now());
   if (!resumed.ok) return resumed;
-  if (resumed.from === "failed") restoreLost(db, { ...person, correlation_id: turn_id, turn_id }, turn_id, { lost: lostOutcome(db, turn_id), now: now() });
-  const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()!;
-  const context = turn.context as unknown as TurnContext;
-  return failOnThrow(db, turn_id, now, () => runTurn(db, person, { turn_id, conversation_id: turn.conversation_id, context, tier: turn.tier, provider, model_id, price, saved: turn.steps }, opts));
+  return failOnThrow(db, turn_id, now, () => {
+    if (resumed.from === "failed") restoreLost(db, { ...person, correlation_id: turn_id, turn_id }, turn_id, { lost: lostOutcome(db, turn_id), now: now() });
+    const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()!;
+    const context = turn.context as unknown as TurnContext;
+    return runTurn(db, person, { turn_id, conversation_id: turn.conversation_id, context, tier: turn.tier, provider, model_id, price, saved: turn.steps }, opts);
+  });
 }
 
 /** One run of a turn's steps: a new turn's from its message, or a resumed one's from the step after its last saved. */
@@ -468,7 +471,11 @@ async function runTurn(
     meter?.({ spent_usd: spent, pause_usd: pause });
   };
 
-  const result = await chargeTo({ owner: principal.actor_id, via: "ask" }, () => agent.stream({ messages, abortSignal: controller.signal, onStepEnd }));
+  const result = await chargeTo({ owner: principal.actor_id, via: "ask" }, () => agent.stream({ messages, abortSignal: controller.signal, onStepEnd })).catch((err: unknown) => {
+    clearInterval(beating);
+    running.delete(turn_id);
+    throw err;
+  });
   const stream = createUIMessageStream({
     onError: plain,
     execute: ({ writer }) => {

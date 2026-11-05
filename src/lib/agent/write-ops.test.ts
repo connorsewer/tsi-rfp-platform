@@ -135,9 +135,11 @@ describe("draft_all: spends money, so it queues a job and calls no model", () =>
   });
 
   it("stops between drafts once the agent's cap is spent, by this run or one on another RFP", async () => {
-    const { db, ctx, rfp } = drafting();
+    const { db, ctx, rfp, wire, q1, q2 } = drafting();
     const r = (await runOp(ctx, "draft_all", { rfp_id: rfp.rfp_id })) as Record<string, unknown>;
     expect(r).toMatchObject({ started: true, will_draft: 2 });
+    // Two questions close enough in words that linking them would ask the judge, a paid call.
+    for (const id of [q1.requirement_id, q2.requirement_id]) db.update(S.requirements).set({ requirement_text: "Describe how the firm keeps client data secure during the contract." }).where(eq(S.requirements.requirement_id, id)).run();
     // Another run spends the rest of the day's cap before this one drafts.
     agentSpent(db, "local", 2);
     const run = detached.mock.calls[0][2] as () => Promise<unknown>;
@@ -146,6 +148,9 @@ describe("draft_all: spends money, so it queues a job and calls no model", () =>
     expect(job.status).toBe("failed");
     expect(job.error).toBe("The agent's daily budget is used up. It resets at midnight UTC. 2 of 2 were not drafted.");
     expect(db.select().from(S.response_items).all()).toHaveLength(1);
+    // Not even the paid pass that links reworded questions runs.
+    expect(wire.generate).not.toHaveBeenCalled();
+    expect(wire.judge).not.toHaveBeenCalled();
   });
 
   it("refuses when what is left of the budget covers no draft, and opens no job", async () => {

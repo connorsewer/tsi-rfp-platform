@@ -181,6 +181,9 @@ export function invite(db: Db, input: { person_id: string; role: Role; actor_id:
   let p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
   if (!p) return { ok: false, message: "That person is not on the list." };
   if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Choose a role." };
+  // A new link clears the password, so the last super admin would leave the site with none, and the
+  // sign-in page would offer "set up the first super admin" to anyone holding the setup password.
+  if (lastSuperAdmin(db, p.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
   // Someone on the SME list without an email gets one here, in the same step.
   const given = input.email?.trim();
   if (!p.email && given) {
@@ -192,9 +195,6 @@ export function invite(db: Db, input: { person_id: string; role: Role; actor_id:
   if (!p.email) return { ok: false, message: `Add ${p.name}'s email first. It is what they sign in with.` };
   const clash = emailOwner(db, p.email);
   if (clash && clash !== p.person_id) return { ok: false, message: `Someone else signs in with ${p.email}.` };
-  // A new link clears the password, so the last super admin would leave the site with none, and the
-  // sign-in page would offer "set up the first super admin" to anyone holding the setup password.
-  if (lastSuperAdmin(db, p.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
   const t = token();
   const existing = db.select().from(accounts).where(eq(accounts.person_id, p.person_id)).get();
   const values = { role: input.role, invite_hash: digest(t), invite_expires_at: days(INVITE_DAYS, now), invited_by: input.actor_id, turned_off_at: null, password_hash: null, password_set_at: null, ...UNLOCKED };

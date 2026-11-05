@@ -116,7 +116,7 @@ export async function draftAll(
     batchSize = batch.length;
     if (refusal) stopped_reason = refusal;
     // D-124: a question asked twice in other words is drafted once; the later one copies it.
-    if (!refusal && batch.length) {
+    if (!refusal && batch.length && !opts.stopBefore?.()) {
       try {
         await linkReworded(db, gateway, rfp_id, correlation_id);
       } catch (err) {
