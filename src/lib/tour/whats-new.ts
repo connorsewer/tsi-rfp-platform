@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-05", place: "Buyer Q&A", text: "Suggested questions now come from every file that is part of the RFP, such as addenda and forms, not only from the Requirements list. A question about a file shows the file and page in front of it.", topic: "buyer-qa", ...writers },
+  { date: "2026-11-05", place: "Buyer Q&A", text: "Suggested questions now come from every file that is part of the RFP, such as addendum files and forms, not only from the Requirements list. A question about a file shows the file and page in front of it.", topic: "buyer-qa", ...writers },
   { date: "2026-11-03", place: "Draft", text: "On Draft › Proposal, an empty field shows an example inside the box. The lines under the fields are shorter.", topic: "proposal", ...writers },
   { date: "2026-11-03", place: "Every page", text: "On a phone, tap the (i) next to a line to read more. Tap it again, or anywhere else, to close it.", topic: "help", ...anyone },
   { date: "2026-11-03", place: "Dialogs", text: "Dialogs and forms are shorter. Each dialog says what happens, in one or two sentences; form hints keep only formats and limits.", topic: "reread", ...writers },

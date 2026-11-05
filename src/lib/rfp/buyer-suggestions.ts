@@ -166,6 +166,7 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
     // A requirement's label wins over a spot id: a row may be labeled "F1" by the buyer.
     const r = about ? byLabel.get(about) : undefined;
     const spot = !r && about ? bySpot.get(about) : undefined;
+    // The file shows in the label and stays in the question too: the question goes to the buyer without the label.
     if (spot) return { key: randomUUID(), question: s.question.trim(), requirement_id: null, label: spot.label, why: s.why.trim(), package_item_id: spot.package_item_id };
     return { key: randomUUID(), question: r ? withoutLead(s.question) : s.question.trim(), requirement_id: r?.requirement_id ?? null, label: r?.label ?? null, why: s.why.trim() };
   });

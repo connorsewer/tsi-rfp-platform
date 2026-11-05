@@ -111,7 +111,7 @@ describe("questions from every file that is part of the RFP (D-397)", () => {
   it("labels a place by the file and page, short, and numbers places for the question read", () => {
     expect(spotLabel("Addendum 2.pdf", 3)).toBe("Addendum 2, page 3");
     expect(spotLabel("Price sheet.xlsx", null)).toBe("Price sheet");
-    expect(spotLabel("Attachment B - Sample Professional Services Agreement.docx", 12)).toBe("Attachment B - Sample Professio…, page 12");
+    expect(spotLabel("Attachment B - FAU Sample Agreement REVISED 11-2.docx", 3)).toBe("Attachment B - FAU…REVISED 11-2, page 3");
     const files: FileSpotsOfFile[] = [{ package_item_id: "a", name: "Addendum 2.pdf", addendum: true, fingerprint: "x", spots: [{ passage_ids: ["p"], page: 3, basis: "missing_information", note: "No volume.", words: "Placements begin in March.", ai_run_id: "r" }] }];
     const n = numberSpots(files).spots;
     expect(n.map((s) => [s.id, s.label])).toEqual([["F1", "Addendum 2, page 3"]]);

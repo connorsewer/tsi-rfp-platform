@@ -152,10 +152,13 @@ export async function readFileSpots(
   return { files, left_out, ai_run_ids };
 }
 
-/** "Addendum 2, page 3": a place's label on Q&A. The file's name without its extension, kept short. */
+/**
+ * "Addendum 2, page 3": a place's label on Q&A. The file's name without its extension; a long name keeps
+ * its start and its end ("Attachment B - FAU…REVISED 11-2"), since the end often says which copy it is.
+ */
 export function spotLabel(name: string, page: number | null): string {
   const bare = name.replace(/\.[a-z0-9]{2,5}$/i, "").trim();
-  const short = bare.length > 32 ? `${bare.slice(0, 31).trimEnd()}…` : bare;
+  const short = bare.length > 32 ? `${bare.slice(0, 18).trimEnd()}…${bare.slice(-13).trimStart()}` : bare;
   return page ? `${short}, page ${page}` : short;
 }
 
