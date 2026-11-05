@@ -94,6 +94,22 @@ describe("roles and turning off", () => {
     expect(turnOff(db, { person_id: nikki.person_id, actor_id: "nikki.parker" }, NOW).ok).toBe(false);
   });
 
+  it("a new link for the last super admin is refused, so nobody can claim the first super admin's place", () => {
+    const { db, nikki, first } = seed();
+    expect(invite(db, { person_id: nikki.person_id, role: "super_admin", actor_id: "nikki.parker" }, NOW)).toEqual({ ok: false, message: "Someone else has to be a super admin first." });
+    expect(superAdminCount(db)).toBe(1);
+    expect(sessionPerson(db, first.session, NOW)?.role).toBe("super_admin");
+    expect(firstSuperAdmin(db, { name: "Mallory", email: "mallory@example.com", password: PASSWORD }, NOW).ok).toBe(false);
+  });
+
+  it("with a second super admin, a new link for either one works", () => {
+    const { db, nikki, maya } = seed();
+    const r = invite(db, { person_id: maya.person_id, role: "super_admin", actor_id: "nikki.parker" }, NOW);
+    acceptInvite(db, { token: r.token!, password: PASSWORD }, NOW);
+    expect(invite(db, { person_id: nikki.person_id, role: "super_admin", actor_id: "maya.chen" }, NOW).ok).toBe(true);
+    expect(superAdminCount(db)).toBe(1);
+  });
+
   it("turning off signs them out everywhere and keeps them out", () => {
     const { db, maya } = seed();
     const r = invite(db, { person_id: maya.person_id, role: "writer", actor_id: "nikki.parker" }, NOW);

@@ -39,6 +39,8 @@ export interface DraftAllOptions {
    * Returns the expert question it drafted, if any, and what that cost.
    */
   afterEach?: (question: { requirement_id: string; draft: DraftResult }) => Promise<{ sme_question_id: string | null; cost_usd: number }>;
+  /** Read before each draft: a sentence ends the run there (an agent's daily cap, which other runs spend too). */
+  stopBefore?: () => string | null;
 }
 
 /**
@@ -130,6 +132,11 @@ export async function draftAll(
       // Stop marks the job cancelled; the run ends between drafts, never mid-draft.
       if (db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job_id)).get()?.status === "cancelled") {
         cancelled = true;
+        break;
+      }
+      const stop = opts.stopBefore?.();
+      if (stop) {
+        stopped_reason = `${stop} ${batch.length - i} of ${batch.length} were not drafted.`;
         break;
       }
       try {

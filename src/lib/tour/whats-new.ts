@@ -30,6 +30,8 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-04", place: "Settings", text: "When you are the only super admin, Signet does not make a new sign-in link for you, because the link would remove your password. Make someone else a super admin first.", topic: "invite", ...admins },
+  { date: "2026-11-04", place: "Ask how", text: "Answers from Ask how in the command menu count toward your own AI allowance, like the rest of Ask.", topic: "help", ...anyone },
   { date: "2026-11-04", place: "Library", text: "Adding a submitted proposal that TSI approved before it was sent? Select that choice, and its answers are approved under your name with the buyer and date. Entries the checks flag wait.", topic: "library-add", ...admins },
   { date: "2026-11-04", place: "Fields", text: "Award expected takes a day or a month only, such as December 2026. When the RFP does not give a field, such as the pre-bid meeting, choose Not stated in the RFP and Today stops asking for it. Undo takes it back.", topic: "fields", ...writers },
   { date: "2026-11-04", place: "Requirements", text: "Rows you moved with Move under… keep their place when you use Read the RFP again or Read this file again. Draft and the Word response keep that order too.", topic: "move-rows", ...writers },

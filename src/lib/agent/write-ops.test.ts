@@ -134,6 +134,20 @@ describe("draft_all: spends money, so it queues a job and calls no model", () =>
     expect(await runOp(ctx, "draft_all", { rfp_id: rfp.rfp_id })).toMatchObject({ started: true, will_draft: 1, estimated_usd: 0.05, budget_left_usd: 0.06 });
   });
 
+  it("stops between drafts once the agent's cap is spent, by this run or one on another RFP", async () => {
+    const { db, ctx, rfp } = drafting();
+    const r = (await runOp(ctx, "draft_all", { rfp_id: rfp.rfp_id })) as Record<string, unknown>;
+    expect(r).toMatchObject({ started: true, will_draft: 2 });
+    // Another run spends the rest of the day's cap before this one drafts.
+    agentSpent(db, "local", 2);
+    const run = detached.mock.calls[0][2] as () => Promise<unknown>;
+    await run();
+    const job = db.select().from(S.jobs).where(eq(S.jobs.job_id, r.job_id as string)).get()!;
+    expect(job.status).toBe("failed");
+    expect(job.error).toBe("The agent's daily budget is used up. It resets at midnight UTC. 2 of 2 were not drafted.");
+    expect(db.select().from(S.response_items).all()).toHaveLength(1);
+  });
+
   it("refuses when what is left of the budget covers no draft, and opens no job", async () => {
     const { db, ctx, rfp } = drafting();
     agentSpent(db, "local", 1.98);

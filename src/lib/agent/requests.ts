@@ -8,6 +8,7 @@ import type { Db } from "@/lib/domain/db";
 import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
 import { accounts, agent_requests, content_items, proposed_changes, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { checkedVersions } from "@/lib/governance/run";
+import { closedRefusal } from "@/lib/draft/draft";
 import { approveResponse } from "@/lib/review/states";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { recordEvent } from "@/lib/domain/events";
@@ -296,6 +297,18 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
     for (const id of ids) {
       if (!checked.has(id)) {
         skipped.push({ id, error: "The checks haven't read this version yet." });
+        continue;
+      }
+      // The same refusals as Review's Approve: nothing more is approved on a closed RFP, and a contradicted
+      // statement needs the person's written reason, which only Review asks for.
+      const item = db.select({ rfp_id: response_items.rfp_id, flags: response_items.governance_flags }).from(response_items).where(eq(response_items.response_item_id, id)).get();
+      const closed = item ? closedRefusal(db, item.rfp_id, "approved") : null;
+      if (closed) {
+        skipped.push({ id, error: closed });
+        continue;
+      }
+      if (item?.flags.some((f) => f.verdict === "red")) {
+        skipped.push({ id, error: "A check found a statement in it that may not be correct, so approve it on Review with your reason." });
         continue;
       }
       const r = approveResponse(db, { response_item_id: id, actor_id, note: `Approved from ${row.agent_name}'s request` });

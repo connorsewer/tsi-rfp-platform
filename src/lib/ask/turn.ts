@@ -253,9 +253,25 @@ export async function startAskTurn(db: Db, who: Principal, req: TurnRequest, opt
     now: now(),
   });
   if (!started.ok) return started;
-  // The page they're on, read as them before the model runs, is the turn's first step; a turn the spend check will refuse reads nothing first.
-  const first = (await allowanceUsedUp(db, person.actor_id, now())) ? null : await readFirst(db, person, { turn_id: started.turn_id, conversation_id: req.conversation_id }, req.context.path, opts.views ?? VIEWS, now());
-  return runTurn(db, person, { turn_id: started.turn_id, conversation_id: req.conversation_id, context: req.context, tier, provider, model_id, price, saved: first ? 1 : 0, first }, opts);
+  return failOnThrow(db, started.turn_id, now, async () => {
+    // The page they're on, read as them before the model runs, is the turn's first step; a turn the spend check will refuse reads nothing first.
+    const first = (await allowanceUsedUp(db, person.actor_id, now())) ? null : await readFirst(db, person, { turn_id: started.turn_id, conversation_id: req.conversation_id }, req.context.path, opts.views ?? VIEWS, now());
+    return runTurn(db, person, { turn_id: started.turn_id, conversation_id: req.conversation_id, context: req.context, tier, provider, model_id, price, saved: first ? 1 : 0, first }, opts);
+  });
+}
+
+/**
+ * A turn marked running that throws before its stream starts (a provider with no key, a page view
+ * that fails) is ended as failed here. Left running, it would hold its conversation busy until a
+ * restart: the stale-turn sweep skips turns this process still counts as live.
+ */
+async function failOnThrow<T>(db: Db, turn_id: string, now: () => Date, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (err) {
+    endTurn(db, turn_id, "failed", plain(err), now());
+    throw err;
+  }
 }
 
 /** What the first read says, in place of the same rows again, when nothing on the page changed since the conversation last read it. */
@@ -328,7 +344,7 @@ export async function resumeAskTurn(db: Db, who: Principal, turn_id: string, opt
   if (resumed.from === "failed") restoreLost(db, { ...person, correlation_id: turn_id, turn_id }, turn_id, { lost: lostOutcome(db, turn_id), now: now() });
   const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get()!;
   const context = turn.context as unknown as TurnContext;
-  return runTurn(db, person, { turn_id, conversation_id: turn.conversation_id, context, tier: turn.tier, provider, model_id, price, saved: turn.steps }, opts);
+  return failOnThrow(db, turn_id, now, () => runTurn(db, person, { turn_id, conversation_id: turn.conversation_id, context, tier: turn.tier, provider, model_id, price, saved: turn.steps }, opts));
 }
 
 /** One run of a turn's steps: a new turn's from its message, or a resumed one's from the step after its last saved. */
