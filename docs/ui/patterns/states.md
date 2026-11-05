@@ -10,7 +10,7 @@ One sentence of what's missing and one act, nothing else, left-aligned in body t
 
 ## Still to fill
 
-A form field a person has not filled yet is not an error (D-394, W-36). It draws the neutral still-to-fill look: its solid border as usual, a quiet grey fill (`surface-subtle`) inside, and any example as a placeholder one step lighter than typed words (`text-tertiary`), so an example never reads as filled. The side card's "Still to fill" list (or count) says which fields are blank. Red is kept for a save or a submit that fails, said in words with the icon (`FormError`, [colour.md](colour.md)); a field is never red only because it is empty. First on Draft › Proposal (`data-missing` in `components/write/proposal-form.tsx`).
+A form field a person has not filled yet is not an error (D-394, W-36). It looks like any other field: the plain surface and its solid border, with any example as a placeholder one step lighter than typed words (`text-tertiary`), so an example never reads as filled. It takes no grey fill, which is the look of a field that cannot be changed. The side card's "Still to fill" list (or count) says which fields are blank. Red is kept for a save or a submit that fails, said in words with the icon (`FormError`, [colour.md](colour.md)); a field is never red only because it is empty. First on Draft › Proposal (`data-missing` in `components/write/proposal-form.tsx` marks it for the list, with no look of its own).
 
 ## Refusals and failed notes
 

@@ -46,8 +46,8 @@ test("Plan's task table says its usual status once in the count line, and a diff
   const card = page.getByRole("region", { name: "Proposal gaps and assignments" });
   await expect(card.getByText(/none started|\d+ not started/).first()).toBeVisible();
   const table = card.getByRole("table");
-  // The usual status is said once: those rows' pickers show no word, but a screen reader still hears it.
-  await expect(table.locator('tbody [data-slot="table-norm"]').first()).toHaveClass(/sr-only/);
+  // The usual status is said once in the count line, and the header's tip says it too.
+  await expect(table.locator("thead th[data-norm]")).toContainText("Status");
   // A status that differs fits whole: the picker's value area is as wide as the longest pill the list offers. Nothing is changed.
   const first = table.getByRole("combobox", { name: /^Status of / }).first();
   const room = await first.locator('[data-slot="select-value"]').evaluate((el) => el.getBoundingClientRect().width);

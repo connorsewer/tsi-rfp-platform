@@ -8,8 +8,6 @@ export interface ChoiceOption {
   label: React.ReactNode;
   /** A line under the label in the open list only, for a choice whose consequence the label can't say. */
   hint?: string;
-  /** What the closed picker shows when this choice is the value, in place of `label` (a table's usual value, said once over the rows, D-394). */
-  selected?: React.ReactNode;
 }
 
 /**
@@ -44,7 +42,7 @@ export function ChoiceSelect({
   "aria-invalid"?: boolean;
 }) {
   // The chosen label ends in an ellipsis when the trigger is narrower than it (a picker in a narrow table column), never a bare cut.
-  const shown = options.map((o) => (o.selected !== undefined ? { ...o, label: o.selected } : typeof o.label === "string" ? { ...o, label: <span className="min-w-0 truncate">{o.label}</span> } : o));
+  const shown = options.map((o) => (typeof o.label === "string" ? { ...o, label: <span className="min-w-0 truncate">{o.label}</span> } : o));
   return (
     <Select
       name={name}

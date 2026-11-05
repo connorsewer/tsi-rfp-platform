@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
 /**
  * Where a plan task stands. Not started reads as plain muted text, the
  * other states as a pill, so the column stays quiet until something moves.
- * D-394 (E-35): a task at the table's usual state (`usual`, which the card's count line says once) shows a blank
- * picker, the word kept for a screen reader, so only the tasks that differ carry a word. The picker still opens.
+ * D-394 (E-35): the table's usual state (`usual`, which the card's count line says once) reads as quiet grey words on
+ * every row, as an editable picker at its usual value does elsewhere (D-391), so the tasks that differ stand out.
  */
 export function TaskStatusSelect({
   taskId,
@@ -32,8 +32,8 @@ export function TaskStatusSelect({
   const router = useRouter();
   const options = TASK_STATUS_CHOICES.map((s) => ({
     value: s,
-    label: s === "not_started" ? <span className="min-w-0 truncate text-muted-foreground">{WORDS[s]}</span> : <StatePill done={s === "complete" || s === "cancelled"}>{WORDS[s]}</StatePill>,
-    selected: s === usual ? <span data-slot="table-norm" className="sr-only">{WORDS[s]}</span> : undefined,
+    label:
+      s === "not_started" || s === usual ? <span className="min-w-0 truncate text-muted-foreground">{WORDS[s]}</span> : <StatePill done={s === "complete" || s === "cancelled"}>{WORDS[s]}</StatePill>,
   }));
   return (
     <ChoiceSelect
