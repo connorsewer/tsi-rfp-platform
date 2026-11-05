@@ -9,6 +9,9 @@ import { superAdmin } from "./usage-op";
  * kinds and ids only; no requirement words and no names of people. RFP and file names are record text.
  */
 
+/** The RFPs with the most changes, so a 90-day read stays small; totals still count every RFP. */
+const MOST_RFPS = 25;
+
 const NOT_SUPER_ADMIN = "requirements_hand_work is a super admin's: ask one to make a read-only key for it in Settings › Agents.";
 
 export const HAND_WORK_OP: Op = define({
@@ -26,12 +29,13 @@ export const HAND_WORK_OP: Op = define({
     const w = handWork(db, { days: days ?? 30, rfp_id });
     return {
       ...w,
-      rfps: w.rfps.map((r) => ({
+      rfps_total: w.rfps.length,
+      rfps: w.rfps.slice(0, MOST_RFPS).map((r) => ({
         ...r,
         name: untrusted(r.name, "record"),
         files: r.files.map((f) => ({ ...f, name: untrusted(f.name, "record"), confirmed: f.confirmed ? { at: f.confirmed.at, current: f.confirmed.current } : null })),
       })),
-      note: "Counts of people's changes to requirement rows, after undone changes and their undos are taken out, without practice RFPs. A batch is one press that changed two or more rows. kind_changes reads 'from → to'.",
+      note: "Counts of people's changes to requirement rows, after undone changes and their undos are taken out, without practice RFPs. A batch is one press that changed two or more rows. kind_changes reads 'from → to'. A row taken off and later put back counts once under removed and once under added.put_back. rfps lists the 25 RFPs with the most changes; totals count every RFP.",
     };
   },
 });
