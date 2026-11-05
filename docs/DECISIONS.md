@@ -340,6 +340,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-380 | 2026-11-04 | A submitted proposal TSI approved before it was sent is approved on upload, under the name of the person who adds it | here | Follows D-254, D-226, D-378 |
 | D-382 | 2026-11-04 | Award expected is a day or a month; a field the RFP does not state is settled by a person | here | Amends D-259 |
 | D-383 | 2026-11-04 | Read again keeps rows a person moved where they moved them | here | Amends D-313 |
+| D-391 | 2026-11-05 | Join stops only for two known files; Requirements says the usual Type, Requirement level and Answer type on every row | here | Amends D-282, plan PR 7 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2488,3 +2489,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Words.** The Read the RFP again dialog says "Anything a person confirmed or changed stays as it is, and rows a person moved keep their place. Open gates are suggested again, and if the library was checked before, that check runs again, charged to you." Read this file again says "Requirements that came only from this file and nobody worked on are read again. Every other requirement stays as it is, and moved rows keep their place. The other files are not read. It uses AI, charged to you." The D-375 What is new line adds "charged to you". No help topic or Ask act description changes (Ask already says requirements nobody worked on are replaced), so Ask's stored replays do not move.
 - **Rows on live.** Nothing is rewritten. A row moved before this change and already put back by a re-read stays where it is now; move it again once.
 - No migration, schema, enum or contract change. `src/lib/extract/reread.ts` and its test, `src/components/extract/read-the-rfp-again.tsx`, `src/components/package/read-this-file.tsx`, `src/lib/tour/whats-new.ts`.
+
+## D-391 · 2026-11-05 · Join stops only for two known files; Requirements says the usual Type, Requirement level and Answer type on every row
+- **Why.** Nikki and Joana, State of Minnesota (5 Nov). (1) Join rows refused cover-page rows #1 to #6 with "Only rows from one file join", though all came from one PDF. Joana put them on the list from Left off the list (D-349); a Read again then replaced the file's passages, and one row kept no citation, so its file was not known. The join rule (D-282) counted "not known" as a second file. (2) A row set to Informational showed nothing in the Requirement level column. The usual value of a column was drawn blank and said only in the header's tooltip (plan PR 7), so a blank cell read as "not marked".
+- **Join.** A row whose file is not known joins the file of the rows around it. Only two known files stop a join, and the refusal names them: "These rows come from RFP.pdf and Exhibit A.pdf. Choose rows from one file." Ask's join preview uses the same rule.
+- **Columns.** Type, Requirement level and Answer type say the usual value on every row in grey (`TableNorm` without `quiet`); rows that differ keep their chip or word. The Type norm line over the rows and the three headers' norm tooltips go, since every row says it.
+- **Rows on live.** Nothing is rewritten. Why the Minnesota row lost its citation on Read again is not yet known.
+- No migration, schema, enum or contract change. `src/lib/extract/edit.ts`, `src/lib/extract/join.test.ts`, `src/components/extract/requirements-view.tsx`, `src/lib/tour/whats-new.ts`.
