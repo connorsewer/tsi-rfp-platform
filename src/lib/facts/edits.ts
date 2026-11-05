@@ -67,6 +67,8 @@ export function replacementFor(mention: string, value_text: string): string | nu
   const saidUnit = normalizeUnit(said.unit);
   const valUnit = normalizeUnit(val.unit);
   if (saidUnit && valUnit && saidUnit !== valUnit) return null;
+  // D-389: a bare figure ("16") is not the registry's measure ("20+ sites"): it may count branches, years or anything.
+  if (valUnit && !saidUnit) return null;
 
   let figure = val.text;
   // "4,900 employees" keeps "employees" when the registry writes "10,000+".
@@ -115,6 +117,35 @@ export function applyFactEdit(body: string, from: string, to: string): string {
 const editId = (content_item_id: string, fact_id: string, from: string, to: string) =>
   `${CANDIDATE_PREFIX}${createHash("sha1").update(`${content_item_id}\u0000${fact_id}\u0000${from}\u0000${to}`).digest("hex").slice(0, 20)}`;
 
+/** Narrower parts of TSI. A figure said of one of them is not the company-wide registry figure. */
+const PARTS: Array<{ name: string; pattern: RegExp }> = [
+  { name: "TSI Canada", pattern: /\bTSI\s+Canada\b|\bCanad(?:a|ian)\b/i },
+  { name: "TSI Healthcare", pattern: /\bTSI\s+Healthcare\b/i },
+];
+
+/** The sentence or line of `body` that states `mention`, or null when it is not there as a whole figure. */
+function sentenceOf(body: string, mention: string): string | null {
+  for (const line of body.split(/\n+|(?<=[.!?])\s+/)) if (tokenPattern(mention).test(line)) return line;
+  return null;
+}
+
+/**
+ * D-389. Whether the answer states the figure of the same thing the registry does. Not when the
+ * sentence (or the answer's title) is about a narrower part of TSI the fact does not name ("TSI
+ * Canada has two (16) branch locations" against all of TSI's sites), or when the figure is a
+ * second one in brackets after a spelled-out number ("two (16)"), which says the words disagree
+ * with themselves and needs a person, not the registry's value.
+ */
+export function statesSameThing(body: string, title: string, mention: string, fact: Pick<FactRow, "label" | "value_text">): boolean {
+  const sentence = sentenceOf(body, mention);
+  if (!sentence) return false;
+  const factWords = `${fact.label} ${fact.value_text}`;
+  for (const part of PARTS) if ((part.pattern.test(sentence) || part.pattern.test(title)) && !part.pattern.test(factWords)) return false;
+  const spelled = "(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)";
+  if (new RegExp(`\\b${spelled}\\s*\\(\\s*${escape(mention)}\\s*\\)`, "i").test(sentence)) return false;
+  return true;
+}
+
 interface LinkRow {
   content_item_id: string;
   fact_id: string;
@@ -148,7 +179,7 @@ export function factEdits(db: Db): FactEditGroup[] {
     const fact = current.get(l.fact_id);
     if (!fact) continue;
     const to = replacementFor(l.mention, fact.value_text);
-    if (!to) continue;
+    if (!to || !statesSameThing(l.body, l.title, l.mention, fact)) continue;
     const id = editId(l.content_item_id, fact.fact_id, l.mention, to);
     if (decided.has(id) || seen.has(id)) continue;
     const after = applyFactEdit(l.body, l.mention, to);
