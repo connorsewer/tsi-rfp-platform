@@ -76,7 +76,7 @@ describe("questions from every file that is part of the RFP (D-397)", () => {
     passages(db, rfp_id, unread, [["Never read", 1]]);
 
     const seen = { spotReads: [] as UnclearSpotReaderInput[] };
-    const read = await readFileSpots(db, gateway(seen), rfp_id, "c");
+    const read = await readFileSpots(db, gateway(seen), rfp_id, "c", new Set([rowPassage]));
 
     expect(read.files.map((f) => f.name).sort()).toEqual(["Addendum 2.pdf", "Price sheet v2.xlsx", "RFP 26-01.pdf"]);
     const rfpRead = seen.spotReads.find((r) => r.file.name === "RFP 26-01.pdf")!;
@@ -97,14 +97,14 @@ describe("questions from every file that is part of the RFP (D-397)", () => {
     const a = file(db, rfp_id, "Addendum 1.pdf", { document_type: "addendum" });
     passages(db, rfp_id, a, [["Questions are due May 1.", 1]]);
     const seen = { spotReads: [] as UnclearSpotReaderInput[] };
-    const first = await readFileSpots(db, gateway(seen), rfp_id, "c");
+    const first = await readFileSpots(db, gateway(seen), rfp_id, "c", new Set());
     expect(seen.spotReads).toHaveLength(1);
-    const again = await readFileSpots(db, gateway(seen), rfp_id, "c", first.files);
+    const again = await readFileSpots(db, gateway(seen), rfp_id, "c", new Set(), first.files);
     expect(seen.spotReads).toHaveLength(1);
     expect(again.files).toEqual(first.files);
     const b = file(db, rfp_id, "Addendum 2.pdf", { document_type: "addendum" });
     passages(db, rfp_id, b, [["Questions are due May 3.", 1]]);
-    await readFileSpots(db, gateway(seen), rfp_id, "c", again.files);
+    await readFileSpots(db, gateway(seen), rfp_id, "c", new Set(), again.files);
     expect(seen.spotReads.map((r) => r.file.name)).toEqual(["Addendum 1.pdf", "Addendum 2.pdf"]);
   });
 
@@ -112,8 +112,8 @@ describe("questions from every file that is part of the RFP (D-397)", () => {
     expect(spotLabel("Addendum 2.pdf", 3)).toBe("Addendum 2, page 3");
     expect(spotLabel("Price sheet.xlsx", null)).toBe("Price sheet");
     expect(spotLabel("Attachment B - Sample Professional Services Agreement.docx", 12)).toBe("Attachment B - Sample Professio…, page 12");
-    const files: FileSpotsOfFile[] = [{ package_item_id: "a", name: "Addendum 2.pdf", fingerprint: "x", spots: [{ passage_ids: ["p"], page: 3, basis: "missing_information", note: "No volume.", words: "Placements begin in March.", ai_run_id: "r" }] }];
-    const n = numberSpots(files);
+    const files: FileSpotsOfFile[] = [{ package_item_id: "a", name: "Addendum 2.pdf", addendum: true, fingerprint: "x", spots: [{ passage_ids: ["p"], page: 3, basis: "missing_information", note: "No volume.", words: "Placements begin in March.", ai_run_id: "r" }] }];
+    const n = numberSpots(files).spots;
     expect(n.map((s) => [s.id, s.label])).toEqual([["F1", "Addendum 2, page 3"]]);
     expect(spotSegments(n)[0]).toEqual({ source_object_type: "file_spot", source_object_id: "F1", text: "Addendum 2, page 3 (missing information): No volume.\nWords: Placements begin in March." });
   });
@@ -142,5 +142,57 @@ describe("questions from every file that is part of the RFP (D-397)", () => {
     const seen = { spotReads: [] as UnclearSpotReaderInput[] } as { spotReads: UnclearSpotReaderInput[]; proposer?: BuyerQuestionProposerInput };
     expect(await suggestBuyerQuestions(db, gateway(seen), rfp_id, "c")).toEqual([]);
     expect(seen.proposer).toBeUndefined();
+  });
+
+  it("reads a file again next time when one of its parts failed", async () => {
+    const { db, rfp_id } = seed();
+    const a = file(db, rfp_id, "Addendum 1.pdf", { document_type: "addendum" });
+    passages(db, rfp_id, a, [["Questions are due May 1.", 1]]);
+    const failing = { generate: async () => { throw new Error("timeout"); } } as unknown as AiGateway;
+    const first = await readFileSpots(db, failing, rfp_id, "c", new Set());
+    expect(first.files[0]).toMatchObject({ fingerprint: "", spots: [] });
+    const seen = { spotReads: [] as UnclearSpotReaderInput[] };
+    await readFileSpots(db, gateway(seen), rfp_id, "c", new Set(), first.files);
+    expect(seen.spotReads).toHaveLength(1);
+  });
+
+  it("numbers addenda first, at most 60 places, and counts the rest", () => {
+    const spot = (page: number) => ({ passage_ids: [`p${page}`], page, basis: "unclear" as const, note: "n", words: "w", ai_run_id: "r" });
+    const files: FileSpotsOfFile[] = [
+      { package_item_id: "rfp", name: "RFP.pdf", addendum: false, fingerprint: "x", spots: Array.from({ length: 60 }, (_, i) => spot(i + 1)) },
+      { package_item_id: "add", name: "Addendum 1.pdf", addendum: true, fingerprint: "y", spots: [spot(2)] },
+    ];
+    const { spots, dropped } = numberSpots(files);
+    expect(spots).toHaveLength(60);
+    expect(spots[0]).toMatchObject({ id: "F1", package_item_id: "add" });
+    expect(dropped).toBe(1);
+  });
+
+  it("takes a requirement labeled like a place id as the requirement", async () => {
+    const { db, rfp_id } = seed();
+    const row = db.insert(S.requirements).values({ rfp_id, ordinal: 0, source_label: "F1", category: "operations", requirement_text: "Describe your staffing.", normalized_requirement: "x" }).returning().get();
+    const a = file(db, rfp_id, "Addendum 2.pdf", { document_type: "addendum" });
+    passages(db, rfp_id, a, [["Placements begin in March.", 3]]);
+    const seen = { spotReads: [] as UnclearSpotReaderInput[] } as { spotReads: UnclearSpotReaderInput[]; proposer?: BuyerQuestionProposerInput };
+    const [s] = await suggestBuyerQuestions(db, gateway(seen), rfp_id, "c");
+    expect(s).toMatchObject({ label: "F1", requirement_id: row.requirement_id });
+    expect(s.package_item_id).toBeUndefined();
+  });
+
+  it("keeps the file reads when nothing is unclear, so asking again does not read them twice", async () => {
+    const { db, rfp_id } = seed();
+    const a = file(db, rfp_id, "Addendum 1.pdf", { document_type: "addendum" });
+    passages(db, rfp_id, a, [["Questions are due May 1.", 1]]);
+    let calls = 0;
+    const quiet = {
+      generate: async () => {
+        calls++;
+        return { ai_run_id: "s", usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, output: { status: "ok", failure: null, result: { spots: [] } } };
+      },
+    } as unknown as AiGateway;
+    expect(await suggestBuyerQuestions(db, quiet, rfp_id, "c")).toEqual([]);
+    expect(lastSuggested(db, rfp_id)?.reason).toBe("Nothing to ask");
+    await suggestBuyerQuestions(db, quiet, rfp_id, "c2");
+    expect(calls).toBe(1);
   });
 });

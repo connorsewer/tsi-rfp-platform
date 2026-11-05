@@ -11,7 +11,7 @@ import { buyer_questions, extracted_fields, jobs, requirement_gates, requirement
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";
 import { count } from "@/lib/format/count";
 import { labelFixer } from "@/lib/rfp/source-label";
-import { numberSpots, readFileSpots, spotSegments, type FileSpotsOfFile } from "./file-spots";
+import { numberSpots, readFileSpots, spotSegments, type FileSpotsOfFile, type FileSpotsRead } from "./file-spots";
 import { askBuyer } from "./buyer-questions";
 
 /**
@@ -135,9 +135,15 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
     .all()
     .map((q) => q.t);
   const previous = ((lastSuggested(db, rfp_id)?.metadata as { files?: FileSpotsOfFile[] } | undefined)?.files ?? []) as FileSpotsOfFile[];
-  const read = await readFileSpots(db, gateway, rfp_id, correlation_id, previous);
-  const spots = numberSpots(read.files);
-  if (!reqs.length && !spots.length && !open_fields.length && !open_gates.length) return [];
+  // The rows this read gets are left out of the file read; a lead-in, boilerplate or a row past the cap is read there.
+  const inRows = new Set(reqs.flatMap((r) => r.passage_ids));
+  const read = await readFileSpots(db, gateway, rfp_id, correlation_id, inRows, previous);
+  const { spots, dropped } = numberSpots(read.files);
+  if (!reqs.length && !spots.length && !open_fields.length && !open_gates.length) {
+    // Files were read and nothing is unclear: the reads are kept, so asking again does not pay for them twice.
+    if (read.files.length) record(db, rfp_id, correlation_id, [], "Nothing to ask", null, read);
+    return [];
+  }
 
   const run = await gateway.generate(
     buyerQuestionProposerTask,
@@ -165,6 +171,12 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
   });
   const fromFiles = suggestions.filter((s) => s.package_item_id).length;
   const said = suggestions.length ? `${count(suggestions.length, "question")} suggested${fromFiles ? `, ${fromFiles} from places in the files` : ""}` : "Nothing to ask";
+  const extra = [dropped ? `${count(dropped, "place")} in the files not read, past the limit` : "", read.left_out.length ? `Too long to read whole: ${read.left_out.join(", ")}` : ""].filter(Boolean);
+  record(db, rfp_id, correlation_id, suggestions, extra.length ? `${said}. ${extra.join(". ")}` : said, run.ai_run_id, read);
+  return suggestions;
+}
+
+function record(db: Db, rfp_id: string, correlation_id: string, suggestions: BuyerSuggestion[], reason: string, ai_run_id: string | null, read: FileSpotsRead) {
   emit(db, {
     rfp_id,
     correlation_id,
@@ -173,10 +185,9 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
     actor_id: "system",
     related_object_type: "rfp_opportunity",
     related_object_id: rfp_id,
-    reason: read.left_out.length ? `${said}. Too long to read whole: ${read.left_out.join(", ")}` : said,
-    metadata: { suggestions, ai_run_id: run.ai_run_id, files: read.files, file_ai_run_ids: read.ai_run_ids, left_out: read.left_out },
+    reason,
+    metadata: { suggestions, ai_run_id, files: read.files, file_ai_run_ids: read.ai_run_ids, left_out: read.left_out },
   });
-  return suggestions;
 }
 
 /** "Regarding requirement 1.03, could SGI…" → "Could SGI…": the label already leads the question (and the copied list). */

@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
-import { and, eq, ne } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
 import { unclearSpotReaderTask } from "@/lib/ai-gateway/tasks/unclear-spot-reader";
 import type { UNCLEAR_SPOT_BASIS } from "@/lib/ai-gateway/task-schemas";
 import type { Db } from "@/lib/domain/db";
-import { package_items, requirements } from "@/lib/domain/schema";
+import { package_items } from "@/lib/domain/schema";
 import { priorityOf } from "@/lib/extract/context";
 import { parts, renderPassage, shortId, type PassageRow } from "@/lib/extract/passage-read";
 import { ensurePassages, passagesOf } from "@/lib/ingest/passages/store";
@@ -39,7 +39,9 @@ export interface FileSpot {
 export interface FileSpotsOfFile {
   package_item_id: string;
   name: string;
-  /** Changes when the passages read change: a new copy of the file, or a passage that became a row. */
+  /** An addendum or answers: its places go first, since it changes the text it amends. */
+  addendum: boolean;
+  /** Changes when the passages read change (a new copy of the file, or a passage that became a row) or the read's prompt does. Empty when the read did not finish, so the next run reads it again. */
   fingerprint: string;
   spots: FileSpot[];
 }
@@ -60,31 +62,22 @@ export function spotFiles(db: Db, rfp_id: string) {
     .sort((a, b) => priorityOf(a.document_type, a.original_filename) - priorityOf(b.document_type, b.original_filename) || a.normalized_display_name.localeCompare(b.normalized_display_name));
 }
 
-/** Passages that are a row's words already (a heading stays, as the place the other passages sit under). */
-function rowPassages(db: Db, rfp_id: string): Set<string> {
-  const rows = db
-    .select({ passage_ids: requirements.passage_ids })
-    .from(requirements)
-    .where(and(eq(requirements.rfp_id, rfp_id), ne(requirements.kind, "heading")))
-    .all();
-  return new Set(rows.flatMap((r) => r.passage_ids));
-}
-
-const fingerprintOf = (ps: PassageRow[]) => createHash("sha256").update(ps.map((p) => p.passage_id).join("\n")).digest("hex").slice(0, 32);
+const fingerprintOf = (ps: PassageRow[]) => createHash("sha256").update([unclearSpotReaderTask.version, ...ps.map((p) => p.passage_id)].join("\n")).digest("hex").slice(0, 32);
 
 /**
- * Reads each file for the places worth a question. `previous` is the last run's files: one whose
- * fingerprint is unchanged is used again without a model call. A part whose call fails adds nothing;
- * the run goes on. Throws only what the passage reader throws.
+ * Reads each file for the places worth a question. `inRows` holds the passages of the rows the
+ * question read gets, which are left out here. `previous` is the last run's files: one whose
+ * fingerprint is unchanged is used again without a model call. A part whose call fails adds nothing
+ * and the run goes on, but the file is read again next time. Throws only what the passage reader throws.
  */
 export async function readFileSpots(
   db: Db,
   gateway: Pick<AiGateway, "generate">,
   rfp_id: string,
   correlation_id: string,
+  inRows: Set<string>,
   previous: FileSpotsOfFile[] = [],
 ): Promise<FileSpotsRead> {
-  const inRows = rowPassages(db, rfp_id);
   const before = new Map(previous.map((f) => [`${f.package_item_id}:${f.fingerprint}`, f]));
   const files: FileSpotsOfFile[] = [];
   const left_out: string[] = [];
@@ -92,6 +85,7 @@ export async function readFileSpots(
   let budget = RUN_CHARS;
   for (const f of spotFiles(db, rfp_id)) {
     const name = f.original_filename ?? f.normalized_display_name;
+    const addendum = f.document_type === "addendum" || f.version_status === "addendum";
     const coverage = await ensurePassages(db, f.package_item_id);
     if (coverage.status !== "read") continue;
     let passages = passagesOf(db, f.package_item_id).filter((p) => p.shape !== "furniture" && !inRows.has(p.passage_id));
@@ -99,7 +93,7 @@ export async function readFileSpots(
     const fingerprint = fingerprintOf(passages);
     const kept = before.get(`${f.package_item_id}:${fingerprint}`);
     if (kept) {
-      files.push({ ...kept, name });
+      files.push({ ...kept, name, addendum });
       continue;
     }
     const size = passages.reduce((n, p) => n + p.text.length, 0);
@@ -118,6 +112,7 @@ export async function readFileSpots(
 
     const byShort = new Map(passages.map((p) => [shortId(p), p] as const));
     const spots: FileSpot[] = [];
+    let failed = false;
     for (const part of parts(passages)) {
       const ids = part.map(shortId);
       const run = await gateway
@@ -127,9 +122,15 @@ export async function readFileSpots(
           { rfp_id, correlation_id },
         )
         .catch(() => null);
-      if (!run) continue;
+      if (!run) {
+        failed = true;
+        continue;
+      }
       ai_run_ids.push(run.ai_run_id);
-      if (run.output.status !== "ok" || !run.output.result) continue;
+      if (run.output.status !== "ok" || !run.output.result) {
+        failed = true;
+        continue;
+      }
       const inPart = new Set(ids);
       for (const s of run.output.result.spots) {
         // Only ids this part holds: an id the model made up is refused, and so is the spot when none is left.
@@ -145,8 +146,8 @@ export async function readFileSpots(
         });
       }
     }
-    // A file whose read stopped at the run's size is not kept for next time: the next run reads it whole if it can.
-    files.push({ package_item_id: f.package_item_id, name, fingerprint: cut ? "" : fingerprint, spots });
+    // A file cut at the run's size, or with a part whose read failed, is not kept for next time: the next run reads it again.
+    files.push({ package_item_id: f.package_item_id, name, addendum, fingerprint: cut || failed ? "" : fingerprint, spots });
   }
   return { files, left_out, ai_run_ids };
 }
@@ -165,15 +166,19 @@ export interface NumberedSpot extends FileSpot {
   label: string;
 }
 
-/** The places handed to the question read, numbered F1, F2…, at most `MAX_SPOTS`, files in reading order. */
-export function numberSpots(files: FileSpotsOfFile[]): NumberedSpot[] {
-  const out: NumberedSpot[] = [];
-  for (const f of files)
+/**
+ * The places handed to the question read, numbered F1, F2…, at most `MAX_SPOTS`: addenda first, since
+ * an addendum changes the text it amends, then the other files in reading order. `dropped` counts the rest.
+ */
+export function numberSpots(files: FileSpotsOfFile[]): { spots: NumberedSpot[]; dropped: number } {
+  const spots: NumberedSpot[] = [];
+  let dropped = 0;
+  for (const f of [...files.filter((x) => x.addendum), ...files.filter((x) => !x.addendum)])
     for (const s of f.spots) {
-      if (out.length >= MAX_SPOTS) return out;
-      out.push({ ...s, id: `F${out.length + 1}`, package_item_id: f.package_item_id, label: spotLabel(f.name, s.page) });
+      if (spots.length >= MAX_SPOTS) dropped++;
+      else spots.push({ ...s, id: `F${spots.length + 1}`, package_item_id: f.package_item_id, label: spotLabel(f.name, s.page) });
     }
-  return out;
+  return { spots, dropped };
 }
 
 /** One untrusted segment per place: the file and page, why it was flagged, and its words. */
