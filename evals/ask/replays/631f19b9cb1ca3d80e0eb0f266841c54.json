@@ -1,0 +1,73 @@
+{
+ "key": "631f19b9cb1ca3d80e0eb0f266841c54",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a9e1f764e6b33a6006aebff9a10f487d1bbab81337768c430",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a9e1f764e6b33a6006aebff9a10f487d1bbab81337768c430",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a9e1f764e6b33a6006aebff9a10f487d1bbab81337768c430",
+   "delta": "Press the card to choose **Approve** and record the trust decision for “Penetration testing.” You can enter your note there. The entry is still marked **Review needed** until you press the card. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a9e1f764e6b33a6006aebff9a10f487d1bbab81337768c430",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a9e1f764e6b33a6006aebff9a10f487d1bbab81337768c430",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8805,
+     "noCache": 3,
+     "cacheRead": 8600,
+     "cacheWrite": 202
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8805,
+     "input_tokens_details": {
+      "cache_write_tokens": 202,
+      "cached_tokens": 8600
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8875
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a9e1f764e6b33a6006aebff99461487d1979b449721a313a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

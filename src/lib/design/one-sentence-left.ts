@@ -40,8 +40,6 @@ export const ONE_SENTENCE_LEFT: Record<string, number> = {
   "components/library/new-entry.tsx:SheetDescription": 1,
   "components/library/saved-views.tsx:DialogDescription": 1,
   "components/matrix/matrix-view.tsx:EmptyState": 1,
-  "components/package/add-files-dialog.tsx:DialogDescription": 1,
-  "components/package/file-correction.tsx:DialogDescription": 1,
   "components/package/read-this-file.tsx:AlertDialogDescription": 1,
   "components/people/erase-person.tsx:AlertDialogDescription": 1,
   "components/people/expert-link-control.tsx:AlertDialogDescription": 1,

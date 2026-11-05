@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { content_items, fact_links, facts_registry } from "@/lib/domain/schema";
 import { contentHash } from "@/lib/retrieve/import";
-import { applyFactEdit, decideFactEdits, factEditParts, factEdits, factEditSummary, replacementFor } from "./edits";
+import { applyFactEdit, decideFactEdits, factEditParts, factEdits, factEditSummary, replacementFor, statesSameThing } from "./edits";
 
 function seed() {
   const db = openDb(":memory:");
@@ -66,5 +66,22 @@ describe("a fact change proposes the edits (D-123)", () => {
     expect(factEdits(db)).toEqual([]);
     db.update(facts_registry).set({ value_text: "11,000+" }).where(eq(facts_registry.fact_id, "hc-d1")).run();
     expect(factEdits(db)[0].edits[0].to).toBe("11,000+ employees");
+  });
+
+  it("offers no edit for a figure about a narrower part of TSI, a bare number, or a bracketed figure after a spelled one (D-389)", () => {
+    const sites = { label: "Operational scale — sites", value_text: "20+ sites" };
+    expect(replacementFor("16", "20+ sites")).toBeNull();
+    expect(replacementFor("3 locations", "20+ sites")).toBeNull();
+    expect(replacementFor("3 sites", "20+ sites")).toBe("20+ sites");
+    const canada = "Headquartered in Toronto, Ontario, TSI Canada has two (16) branch locations that are located below.";
+    expect(statesSameThing(canada, "Can you collect across locations?", "16", sites)).toBe(false);
+    expect(statesSameThing("Our Canadian team works from 3 sites.", "Locations", "3 sites", sites)).toBe(false);
+    expect(statesSameThing("We work from 3 sites.", "TSI Canada locations", "3 sites", sites)).toBe(false);
+    expect(statesSameThing("We have two (3 sites) in the region.", "Locations", "3 sites", sites)).toBe(false);
+    expect(statesSameThing("We list 16 sites (sixteen) here.", "Locations", "16 sites", sites)).toBe(false);
+    expect(statesSameThing("TSI operates 16 sites in the US. TSI Canada adds 16 sites in Ontario.", "Locations", "16 sites", sites)).toBe(false);
+    expect(statesSameThing("TSI operates 16 sites in the US. All 16 sites are staffed.", "Locations", "16 sites", sites)).toBe(true);
+    expect(statesSameThing("TSI works from 3 sites across the country.", "Locations", "3 sites", sites)).toBe(true);
+    expect(statesSameThing("TSI Canada works from 3 sites.", "Locations", "3 sites", { label: "TSI Canada sites", value_text: "3 sites" })).toBe(true);
   });
 });

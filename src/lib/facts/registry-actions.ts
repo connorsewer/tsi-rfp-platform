@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
@@ -6,9 +6,10 @@ import { count } from "@/lib/format/count";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { entryQuote, type SourceQuote } from "@/lib/actions/wording";
 import type { Db } from "@/lib/domain/db";
-import { fact_stewardship, facts_registry, people } from "@/lib/domain/schema";
+import { fact_stewardship, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { adoptProposal, dismissProposal, factProposals } from "./proposals";
 import { planFactDetails, setFactDetails } from "./details";
+import { applyFactWording, previewFactWording, undoFactWording } from "@/lib/library/fact-wording";
 import { APP_SOURCE, changeFactValue, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner } from "./stewardship";
 
 /**
@@ -144,6 +145,36 @@ function detailsPreview(db: Db, i: { fact_id: string; label?: string | null; uni
   };
 }
 
+/**
+ * D-379. The chosen answers' wording matched to the Facts list. The new words come from fixed rules
+ * on the facts' values (`@/lib/library/fact-wording`), shown on the card as before and after.
+ */
+function wordingPreview(db: Db, i: { content_item_ids: string[] }): Preview {
+  const ids = [...new Set(i.content_item_ids)];
+  const groups = previewFactWording(db, { ids }).groups;
+  const items = groups.flatMap((g) => g.items);
+  const byId = new Map(items.map((it) => [it.id, it] as const));
+  const chosen = ids.map((id) => byId.get(id)).filter((it): it is NonNullable<typeof it> => !!it);
+  if (!chosen.length) return nope("None of these answers has wording the Facts list would change.");
+  const review = chosen.filter((it) => it.trust_status === "approved_trusted" || it.trust_status === "approved_with_conditions").length;
+  const sent = chosen.filter((it) => it.sent_before).length;
+  return {
+    says: `Change the wording of ${count(chosen.length, "library answer")} to match the Facts list, each by every Facts list rule that applies to it, as its next version${review ? `; ${count(review, "approved answer")} ${review === 1 ? "goes" : "go"} back to review` : ""}${sent ? `; ${count(sent, "answer")} ${sent === 1 ? "loses" : "lose"} Sent before until ${sent === 1 ? "it is" : "they are"} sent again` : ""}`,
+    shows: { answers: chosen.map((it) => ({ id: it.id, title: it.title, changes: it.changes.map((c) => ({ before: c.before, after: c.after })) })), back_to_review: review, lose_sent_before: sent },
+    // The words written rest on the facts' values as the person read them: a fact changed or confirmed again since moves the card on.
+    versions: {
+      ...Object.fromEntries(chosen.map((it) => [`content_items:${it.id}`, digest(it.version)])),
+      ...Object.fromEntries(groups.filter((g) => g.items.some((it) => ids.includes(it.id))).map((g) => [`facts_registry:${g.fact_id}`, digest(g.value, g.checked_at)])),
+    },
+  };
+}
+
+function undoPreview(db: Db, i: { batch_id: string }): Preview {
+  const n = db.select({ n: sql<number>`count(*)` }).from(workflow_events).where(and(eq(workflow_events.event_type, "content.edited"), sql`json_extract(${workflow_events.metadata}, '$.batch_id') = ${i.batch_id}`)).get()?.n ?? 0;
+  if (!n) return nope("There is nothing to undo for these changes.");
+  return { says: `Put back the words this change replaced in ${count(n, "library answer")}, for every answer nobody has edited since`, shows: { answers: n }, versions: { [`fact_wording:${i.batch_id}`]: digest(n) } };
+}
+
 /** The unit as the act's input gives it: "none" clears it, null keeps it. */
 const unitOf = (u: string | null | undefined) => (u === null || u === undefined ? undefined : u === NOBODY || !u.trim() ? null : u);
 
@@ -245,6 +276,48 @@ export const REGISTRY_ACTIONS = {
     preview: (i, { db }) => adoptPreview(db, i),
     lasting: "The figure is a verified fact, and the library answers that state it are linked to it; those links are not put back.",
     run: (i, { db, principal }): Said => adoptProposal(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-379. Library answers' wording matched to the Facts list, from fixed rules. A person reads every change and presses. */
+  fact_wording_apply: defineAction({
+    name: "fact_wording_apply",
+    title: "Match library answers to the Facts list",
+    describe: "Changes the chosen library answers' wording to match the Facts list, from fixed rules on the facts' values, each as its next version.",
+    class: "confirm",
+    who: "super_admin",
+    undo: "none",
+    input: z.object({
+      content_item_ids: z.array(z.string().min(1)).min(1, { error: "Select at least one answer." }).describe("The answers to change, from the Facts list wording preview (fact_wording)."),
+      reason: z.string().nullish().describe("Why, in the person's words, or null for none."),
+    }),
+    person: [{ name: "reason", label: "Why", kind: "line" }],
+    items: "content_item_ids",
+    refresh: () => [...everywhere(), "/content"],
+    preview: (i, { db }) => wordingPreview(db, i),
+    lasting: "Each changed answer keeps its new words as its next version, and approved ones stay in review until someone approves them.",
+    run: (i, { db, principal }) => {
+      const versions = new Map(previewFactWording(db, { ids: i.content_item_ids }).groups.flatMap((g) => g.items).map((it) => [it.id, it.version] as const));
+      const r = applyFactWording(db, { items: [...versions].map(([id, version]) => ({ id, version })), actor_id: principal.actor_id, reason: i.reason ?? undefined });
+      return r.ok ? { ok: true as const, message: r.message, batch_id: r.batch_id } : nope(r.message);
+    },
+  }),
+
+  /** D-379. Puts back the words a Facts list wording change wrote, for every answer nobody has edited since. */
+  fact_wording_undo: defineAction({
+    name: "fact_wording_undo",
+    title: "Undo a Facts list wording change",
+    describe: "Puts back the words a Facts list wording change replaced, as each answer's next version, for every answer nobody has edited since.",
+    class: "do",
+    who: "super_admin",
+    undo: "none",
+    input: z.object({ batch_id: z.string().min(1).describe("The change's batch id, from fact_wording_apply's result.") }),
+    refresh: () => [...everywhere(), "/content"],
+    preview: (i, { db }) => undoPreview(db, i),
+    lasting: "Each answer keeps its old words back as its next version, and answers that went back to review stay there until someone approves them.",
+    run: (i, { db, principal }) => {
+      const r = undoFactWording(db, { batch_id: i.batch_id, actor_id: principal.actor_id });
+      return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
+    },
   }),
 
   /** A figure dismissed: it is never proposed again. */

@@ -31,6 +31,9 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-05", place: "Requirements", text: "Type, Requirement level and Answer type: each of these columns now shows its usual value on every row, in grey. Join works again when one row has no page link.", topic: "put-back", ...writers },
+  { date: "2026-11-05", place: "Files and checks", text: "Add files and the pencil on a file now ask one question: What is this file? Signet fills in a guess from the name when it is clear. Otherwise you choose.", topic: "package", ...writers },
+  { date: "2026-11-05", place: "Library", text: "On Library › Facts, the list of figures the registry says differently no longer offers a company-wide figure for a TSI Canada answer or a bare number. Approve all shows only when every answer states the same figure.", topic: "facts", ...admins },
+  { date: "2026-11-04", place: "Library", text: "On Library › Facts, Review the changes lists library answers whose wording does not match a confirmed fact. Select the answers to change, then Apply. Undo puts the old words back.", topic: "facts", ...admins },
   { date: "2026-11-04", place: "Library", text: "Add a submitted proposal reads Word files again. Before this fix, every .docx was refused with \"That file could not be read as a Word document.\"", topic: "library-add", ...writers },
   { date: "2026-11-04", place: "Requirements", text: "Requirements is simpler. The file that needs you is at the top, the File filter shows one file at a time, removed rows and passages left off the list are views, and the compliance matrix is in More.", topic: "put-back", ...writers },
   { date: "2026-11-04", place: "Library", text: "Adding a submitted proposal that TSI approved before it was sent? Select that choice, and its answers are approved under your name with the buyer and date. Entries the checks flag wait.", topic: "library-add", ...admins },
