@@ -164,8 +164,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const milestoneLate = new Map(milestones.filter(openMilestone).flatMap((m) => { const d = plannedLateDays(m.planned_at, now); return d === null ? [] : [[m.milestone_id, lateWords(d)] as const]; }));
   const allMilestonesLate = milestoneLate.size > 1 && milestoneLate.size === milestones.filter(openMilestone).length;
   // D-394 (E-35): the Status column says its usual state once. Where most tasks are Not started (or Done), the count line
-  // names it ("none started", "3 not started", "2 of 5 done") and those rows show a blank picker; only the tasks that
-  // differ carry a word.
+  // names it ("none started", "3 not started", "2 of 5 done") and those rows read it in quiet grey (as D-391); the tasks
+  // that differ keep their pill.
   // The usual state is the one more than half the tasks share (the Table's `columnNorm` rule; that helper is client-side).
   const notStarted = tasks.filter((t) => t.status === "not_started").length;
   const quietStatus = tasks.length < 2 ? undefined : notStarted * 2 > tasks.length ? "not_started" : tasksDone * 2 > tasks.length ? "complete" : undefined;
