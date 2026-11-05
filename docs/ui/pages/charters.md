@@ -278,6 +278,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Package line: version, date, Show the run, Generate a new version.
   - Cards: Summary, Deadline and SLA, Blockers, Fit and risk (attractiveness, delivery, risk), Contract terms collapsed, Support tier (the assigned tier with who and when, the time from its workflow event as Activity shows it, and "Change the tier"), Missing info.
 - **Not here:** The audit trail is a link to Activity filtered to this package. The analysis summary elsewhere is one line that links here ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). The header shows tier and deadline as values; this page owns the tier act (Support tier card) and the SLA (Deadline and SLA card).
+- **Times:** every time on the page says its zone as a name ("Sep 23, 11:47 PM Central time"), through `eventTime`, which reads `momentWords` (D-359, D-394).
 - **Budget at 1280:** At most seven cards, each with one band shape (title plus rating word). One primary in the rail, one secondary. The rail sticks while scrolling. "Over the suggestion" is the phrase everywhere.
 
 ### Go/no-go summary · `/rfps/[rfp_id]/decision/summary`
@@ -300,7 +301,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Who works on it: owner, lead and writer as one line with "Assign a deal owner and lead" when unset, three values and a people table once set; changing them is the header's More menu.
   - Project plan: milestones and tasks, "Draft the plan again" ("Replaces the current plan" in its tooltip), Key dates (questions due, then pre-bid meeting, answers posted and award expected when the RFP has them; one found and not confirmed is a dotted suggestion with one "Confirm on Fields" line, D-259) and submission method.
   - Kick-off questions: a count line that opens the form, with the answer fields inline.
-  - Proposal gaps and assignments: a table whose Task column keeps its width.
+  - Proposal gaps and assignments: a table whose Task column keeps its width. The count line says the usual status once ("5 tasks, all late, none started", "5 tasks · 3 not started", "3 of 5 done"), and a task at that status shows a blank Status picker that still opens; only a task that differs carries its word, whole at 400 px (D-394, E-35).
   - Milestones (the card was "Timeline", which is Activity's old name).
   - Forms and exhibits: drawn only when forms exist; otherwise one sentence and a link to Exhibits.
 - **Not here:** Deadline, client and tier are the header's, and changing the tier is Decision's (Support tier, D-220): no "Confirmed: <tier> tier" line and no "Change the tier" here. Until the plan is confirmed, the "Confirm tier and plan" card confirms both (Export links to it); once confirmed the Project plan card says only "The plan is the plan of record.", or, for whoever may change the tier, only the link "Change the tier on Decision" (D-363) Exhibits are on Submit › Exhibits. Buyer Q&A is the second Plan & assign view (D-251), and the questions deadline here links to it.
@@ -367,6 +368,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Six numbered form cards: Template and look, Cover, Letter, TSI contact, Executive summary, Closing page (D-263). Optional fields say "(optional)". The Executive summary card opens with "Include an executive summary?" (Yes by default) and its page limit, Signet's reading a dashed suggestion until a person confirms it (D-265); with No the card holds only that answer. With Yes the summary box isn't marked optional: left blank, the template's guidance stays in the file, so Still to fill names it. When the RFP asks for no summary of its own, the lead and summary hold Signet's draft from the answers, dashed and marked "suggested" until someone changes them or presses "Confirm words", a quiet link beside "Draft/Redraft from the answers" (a small secondary, charged to whoever presses it) under the summary; once a person has changed either box, even before it saves, the button goes.
   - "What the RFP asks for" (D-269), a flat panel with a left rule at the top of the Letter card and above the lead sentence in the Executive summary card, only when the RFP says something about that part: the asks Signet doesn't see in the saved words, each with what to do; the rest folded to one line ("4 look covered · 1 done in Word"); how it should read as one "Also asks" line; the RFP's own words closed under it. Check now and Edit list are quiet links in its header. Opening the page never spends.
+  - A field still to fill takes the neutral still-to-fill look ([states.md](../patterns/states.md#still-to-fill)), never the error red; red is only for a save that fails, with `FormError` (D-394).
   - Side card: what is in the proposal, what is still to fill (a count with one jump link past eight; the heading goes when nothing is blank), "To confirm" while the summary is Signet's draft (one advisory line that jumps to the summary box, since the act is Confirm words), "What the RFP asks for" with one link per part that has an ask Signet doesn't see (advisory), then Save and Continue to Export together.
 - **Not here:** Every other file that leaves the app is on Submit › Export. The drafted count is the stage bar's.
 - **Budget at 1280:** Six cards in the main column, one side card. One primary, one secondary. The side card's "Still to fill" list names each field once as a jump link; at more than eight it becomes a count and one link.
@@ -617,6 +619,18 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Empty: one sentence and a "Send feedback" button that opens the same dialog as the top bar, at body measure.
 - **Not here:** Not a rail place; it is reached from the top bar's Feedback button and the notes' replies ([app-map](app-map.md#journey-a-the-day)). Ask's flagged answers are System › Flagged answers.
 - **Budget at 1280:** Reading width 864. One count line. One button per note at most.
+
+### Help · `/help`
+- **Job:** Answer "How do I…" for the reader's role, and list what is new in Signet.
+- **Who, how often:** Anyone, when stuck or after a change goes live; the writing team now and then.
+- **Primary act:** Search the questions. Show me on a question opens its page (or its tour card).
+- **Regions, in order:**
+  - Crumb "Help" (its place icon, the rail footer's, is still to add: X-31). Title "Help".
+  - How do I… and What is new as underline tabs (`?view=new`).
+  - How do I…: one search field, the section list, then the questions for the reader's role, each with its answer, its steps and Show me.
+  - What is new: one line a change, newest first, each with its day, the page it names and a link to its help topic.
+- **Not here:** The help text and the What is new list are this page's (`src/lib/tour/help.ts`, `src/lib/tour/whats-new.ts`); the person menu, ⌘K and Ask's `app_help` point here or read the same lists, never a copy ([app-map](app-map.md#journey-a-the-day)).
+- **Budget at 1280:** Reading width. One search field. One Show me per question.
 
 ### Welcome · `/welcome/[token]`
 - **Job:** Let a person who was invited set their password and arrive in the app.

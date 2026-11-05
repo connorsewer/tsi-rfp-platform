@@ -105,13 +105,14 @@ function Text({ k, label, hint, placeholder, preview, fields, set, missing, area
     "aria-describedby": hint ? hintId : undefined,
     "data-missing": missing.has(k) || undefined,
     // Rule 13: a dashed edge is a suggestion; an empty field keeps its solid border.
-    // D-372: a field Still to fill takes the error border (the look aria-invalid gives, without saying
-    // the entry is wrong), so an example in the empty box never reads as filled. The example is one
-    // step lighter than the hints and typed words (text-tertiary keeps 6:1 on white, 7.6:1 dark).
+    // D-394 (W-36): a field Still to fill is not an error. It takes the neutral still-to-fill look (states.md): a quiet
+    // grey fill under its solid border, so an example in the empty box never reads as filled. Red is kept for a save
+    // that fails, said in words with FormError. The example is one step lighter than the hints and typed words
+    // (text-tertiary keeps 6:1 on white, 7.6:1 dark).
     className: cn(
       area && "min-h-16",
       suggested && "border-dashed",
-      "placeholder:text-tertiary data-missing:border-destructive dark:data-missing:border-destructive/50",
+      "placeholder:text-tertiary data-missing:bg-surface-subtle dark:data-missing:bg-surface-subtle",
     ),
   };
   return (

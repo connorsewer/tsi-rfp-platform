@@ -343,6 +343,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-383 | 2026-11-04 | Read again keeps rows a person moved where they moved them | here | Amends D-313 |
 | D-384 | 2026-11-04 | One question per file: "What is this file?" in Add files and the pencil on Files | here | Amends D-283 |
 | D-389 | 2026-11-05 | A registry figure is offered as an edit only for the same measure of all of TSI, and a group that states several figures is approved one answer at a time | here | Follows D-123 |
+| D-394 | 2026-11-05 | Design check-in 11-05: a field still to fill is not an error, Decision times say their zone, Plan's task table says its usual status once, Help has a charter | here | Amends D-372; follows D-355, D-357, D-359 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2515,3 +2516,13 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Not in this decision.** Facts and answers that carry a subject (TSI, TSI Canada, a client) and a check that compares only the same subject belong to the smart library plan (D-381). The TSI Canada answers that disagree with each other (two, three, 16 branch locations) are corrected by a person.
 - **Rows on live.** Nothing is rewritten. The wrong offers stop showing after the deploy.
 - No migration, schema, enum or contract change. `src/lib/facts/edits.ts` and its test, `src/components/library/fact-edits.tsx`.
+
+## D-394 · 2026-11-05 · Design check-in 11-05: a field still to fill is not an error, Decision times say their zone, Plan's task table says its usual status once, Help has a charter
+- **Why.** The 11-05 design check-in (W-36, X-30, E-35, X-31, X-32). Connor approved all four picks (5 Nov).
+- **Still to fill (W-36, amends D-372).** On Draft › Proposal ten empty fields drew the error-red border on first load. colour.md keeps red for a failed submit, with words and the icon. A field still to fill now takes a neutral look, written in `docs/ui/patterns/states.md` ("Still to fill"): its solid border and a quiet grey fill (`surface-subtle`), the example one step lighter as before. Red is only for a save that fails, said with `FormError`. `data-missing` stays as the hook.
+- **Decision times (X-30).** `eventTime` (`src/lib/format/deadline.ts`) reads `momentWords`, so every time on Decision says its zone as a name ("Sep 21, 11:47 PM Central time"), the D-359 form. Decision was the one page left on `monthDayTime`. `dates.test.ts` holds it.
+- **Plan's task table (E-35, follows D-357).** When more than half the tasks are Not started, the card's count line says it ("5 tasks, all late, none started", "5 tasks · 3 not started"), and those rows show a blank Status picker; when more than half are Done, "3 of 5 done" says it. The word stays for a screen reader (`data-slot="table-norm"`), the header's tip says "Usually Not started", and the picker still opens on a press. Only a task that differs carries its word. The Status column is `w-36` at every width, so the word is whole at 400 px. `ChoiceSelect` options take `selected`, what the closed picker shows for that value.
+- **Norm backstop.** `tests/e2e/norm.ts` reads an editable cell by what it holds: a picker by its button's words, a text box by its value, a native select by its chosen option (not every option's words).
+- **Charters (X-31, X-32).** Help (`/help`) has a charter and an app-map line under Journey A. The app map's Late mark row now says what D-355 says (RFPs and Insights read `isPersonsOwn` too; Intake's oldest row carries the mark), and the Your move chip sits in the header's second row (#851, D-354).
+- **Ask.** No change: Ask reads the plan's statuses and Decision's facts, not these words. No new act.
+- No migration, schema, enum or contract change.

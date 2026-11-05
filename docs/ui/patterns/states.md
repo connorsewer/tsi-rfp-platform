@@ -8,6 +8,10 @@ Pattern file under [DESIGN.md](../../DESIGN.md) v3 (D-295). DESIGN.md rule 10. T
 
 One sentence of what's missing and one act, nothing else, left-aligned in body text (rule 14). Not-yet, no-match, refused and bad-link states share the shape. A state that ends in a sentence with nothing to press is a defect; a link that promises rows and lands on none is a worse one.
 
+## Still to fill
+
+A form field a person has not filled yet is not an error (D-394, W-36). It draws the neutral still-to-fill look: its solid border as usual, a quiet grey fill (`surface-subtle`) inside, and any example as a placeholder one step lighter than typed words (`text-tertiary`), so an example never reads as filled. The side card's "Still to fill" list (or count) says which fields are blank. Red is kept for a save or a submit that fails, said in words with the icon (`FormError`, [colour.md](colour.md)); a field is never red only because it is empty. First on Draft › Proposal (`data-missing` in `components/write/proposal-form.tsx`).
+
 ## Refusals and failed notes
 
 One shape, everywhere, Ask included: an app sentence that says what did not happen, why in the glossary's words, and who can or what to do next ("This RFP is closed, so nothing on it changes. A super admin can reopen it."). Never provider or model text, never a first-person "I can't", never an id or a number the person didn't ask for. A refused press never replaces the page: the sentence lands where the act was, and the place in a queue is kept.
