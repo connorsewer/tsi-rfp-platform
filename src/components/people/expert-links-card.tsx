@@ -6,7 +6,7 @@ import type { ExpertLinkRow } from "@/lib/review/expert-links";
 import { cn } from "@/lib/utils";
 import { HIT_Y } from "@/components/ui/hit-area";
 import { LINK_ALONE } from "@/components/tsi/text-link";
-import { ExpertLinkActs, type LinkAct } from "./expert-link-control";
+import { ExpertLinkActs, type CopyAct, type LinkAct } from "./expert-link-control";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -19,12 +19,16 @@ function LinkState({ row }: { row: ExpertLinkRow }) {
   return <span className="text-muted-foreground">{row.rfp_links ? `Older RFP ${row.rfp_links === 1 ? "link works" : "links work"}` : "No link yet"}</span>;
 }
 
+/** D-341. A date only. Signet records opens only for links it keeps, so an older link reads "Not recorded". */
+const opened = (r: ExpertLinkRow) => (r.last_opened ? weekdayMonthDay(r.last_opened) : r.state === "none" ? "" : r.kept ? "Not opened yet" : "Not recorded");
+
 /**
  * D-341. Every expert anything was sent to, with their one link (D-273): whether it works, what is still
- * waiting for them, the way to see their page inside Signet, and New link and Stop it. Writers and super
+ * waiting for them, when they last opened it, the way to see their page inside Signet, and Copy link, New
+ * link and Stop it. Writers and super
  * admins see it; the rows that need a new link come first.
  */
-export function ExpertLinksCard({ rows, make, stop }: { rows: ExpertLinkRow[]; make: LinkAct; stop: LinkAct }) {
+export function ExpertLinksCard({ rows, make, stop, copy }: { rows: ExpertLinkRow[]; make: LinkAct; stop: LinkAct; copy: CopyAct }) {
   const needs = rows.filter((r) => r.needs_link).length;
   return (
     <Card id="expert-links-h" title="Expert links" meta={[plural(rows.length, "expert"), needs ? `${needs} ${needs === 1 ? "needs" : "need"} a new link` : null].filter(Boolean).join(" · ")}>
@@ -37,6 +41,9 @@ export function ExpertLinksCard({ rows, make, stop }: { rows: ExpertLinkRow[]; m
             </TableHead>
             <TableHead hide="3xl" className="w-48">
               Waiting
+            </TableHead>
+            <TableHead hide="4xl" className="w-36">
+              Last opened
             </TableHead>
             <TableHead numeric className="w-64 @max-2xl:w-36">
               <span className="sr-only">Acts</span>
@@ -60,6 +67,7 @@ export function ExpertLinksCard({ rows, make, stop }: { rows: ExpertLinkRow[]; m
                 <span className="mt-1 flex flex-col items-start gap-1 pl-8 text-meta @2xl:hidden">
                   <LinkState row={r} />
                   <span className="text-muted-foreground">{r.waiting ? `${plural(r.waiting, "question")} on ${plural(r.rfps, "RFP")}` : "Nothing waiting"}</span>
+                  {r.last_opened && <span className="text-muted-foreground">Opened {weekdayMonthDay(r.last_opened)}</span>}
                   <a href={`/people/${r.person_id}/expert-page`} className={cn(LINK_ALONE, HIT_Y, "rounded-xs text-table")}>
                     See their page
                   </a>
@@ -71,8 +79,11 @@ export function ExpertLinksCard({ rows, make, stop }: { rows: ExpertLinkRow[]; m
               <TableCell hide="3xl" className={cn("max-w-0 tabular-nums", !r.waiting && "text-muted-foreground")}>
                 {r.waiting ? `${plural(r.waiting, "question")} on ${plural(r.rfps, "RFP")}` : "Nothing waiting"}
               </TableCell>
+              <TableCell hide="4xl" className={cn("max-w-0 whitespace-nowrap", !r.last_opened && "text-muted-foreground")}>
+                {opened(r)}
+              </TableCell>
               <TableCell numeric className="py-1">
-                <ExpertLinkActs personId={r.person_id} name={r.name} opens={r.state === "open" || r.rfp_links > 0} waiting={r.waiting} needsLink={r.needs_link} make={make} stop={stop} />
+                <ExpertLinkActs personId={r.person_id} name={r.name} opens={r.state === "open" || r.rfp_links > 0} waiting={r.open_items} needsLink={r.needs_link} make={make} stop={stop} copy={copy} />
               </TableCell>
             </TableRow>
           ))}

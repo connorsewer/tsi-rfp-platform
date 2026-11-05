@@ -57,7 +57,7 @@ export function ReadTheRfpAgain({
           <AlertDialogHeader>
             <AlertDialogTitle>Read the RFP again?</AlertDialogTitle>
             <AlertDialogDescription>
-              Anything a person confirmed or changed stays as it is. Open gates are suggested again.
+              Anything a person confirmed or changed stays as it is, and rows a person moved keep their place. Open gates are suggested again, and if the library was checked before, that check runs again, charged to you.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error && (

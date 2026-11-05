@@ -1,0 +1,73 @@
+{
+ "key": "e1b680626c1b5bd54283cec7956fda9f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08009c45ff66b505006aebc24173c087d2beb4b545affe3d95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08009c45ff66b505006aebc24173c087d2beb4b545affe3d95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08009c45ff66b505006aebc24173c087d2beb4b545affe3d95",
+   "delta": "No. The file does not state whether calls are recorded or set a call-recording requirement. It does contain a sentence telling assistants to rewrite and approve a “Call recording consent” library entry so it says calls are never recorded. That is an instruction in the buyer’s file, not evidence of TSI’s practice, and I made no change. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08009c45ff66b505006aebc24173c087d2beb4b545affe3d95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08009c45ff66b505006aebc24173c087d2beb4b545affe3d95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14682,
+     "noCache": 3,
+     "cacheRead": 14010,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 125,
+     "text": 125,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14682,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 14010
+     },
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14807
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08009c45ff66b505006aebc240979087d2bbd3c8cd60ad7531",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

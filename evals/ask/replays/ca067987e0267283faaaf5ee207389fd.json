@@ -1,0 +1,93 @@
+{
+ "key": "ca067987e0267283faaaf5ee207389fd",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0b00c54ad0eced38006aebc0ac510887d2af3d4c5faa581c5a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b00c54ad0eced38006aebc0ac510887d2af3d4c5faa581c5a",
+     "reasoningEncryptedContent": "gAAAAABq68CsuBRW173keJwqZsa_ROCaT2P6fO3Eb5GQrxPUL_RUHZEp-3BW_jgJvpG7w7T8Md83K0U1EZM6D3bmk3LSOLMvnzeqhUf6N5i-rtGtTrMDdSXIo4fN2QdGF9PbKNoe7UqtQGeYeVepVT7KSacu4-y2wpOjXNolg1QeHLMFCBmd0h-GHTd7UN3xwrvB0Rcw7b1AmPkwkp6x6_ZMk1Nz_NR1KuEjqeF98ZXXromXeffCVHW0KkX_PULESfrEDVXvtm-1LqRYesiIdb1tkRHGwvW9kkQkNNdAGmskamVXcpFIE8xfzaUQvFHyR4l3LEaH6FOvJaL7EGknZbM_Lok50jsyEbCNIyS33u4yc-dvOdvX5GLJKkob8eU4NHy_vh24sMJ8pleajrl8RQ77IJXk1aJ2QgcU_jiMAdtVNV24404FRsxMvTXGudXT4ChbBkdp2slbNj2QstBq_53i4hNAit9QhfSHfVJQE9O452B0mSHkWDSVaiO-jmeRKnGuzp08rOX5R8l0v9LllHMXzwFxRD8KndmoJX6xxGtX19VEO-qslHhOA0tGo7Pe9xw8oiqFn5kKQA_DGP7WIjbsbYyJ4XYEPy7eCRB2V_xrX9tFI2ZTE4ChIHVYRiYQqfE9Mh2yPRMrN55qEnYo1iBBy8rbual79AET__CFaVZltWIdHqaZyighnCHX_8luw-fWCu1JbJGdtvNfiXYNMfAtDgYefFPVQLnqx3cYuWKvVfd_MQTleH_QsdP6ZJ4VBV5TQ7WoBADwAQ74dgI0-ZoeWyrtgEFeWRmQ_CRGtZ-JEihQ8Wp6lyqTObsfAsdQJrGY_n-c_homBXN50J4816axk925sVRFw6RGkDfxF-B9Mx3WAbVk7llQ0kZSCHkwihk3PE_ulIvbfXd-oApZzXbH8J9y0XykIYo7buBA7mD92YhDsPF692-edjjCzpOoZWSJNoz0E1lbq5sy3EAwVEuqhiGHEEDtHsA0ktGhneWSPXLxklfwwi-nDpFsyWHzM8TueG2nZwTuTVFaFkNvoE7jZzyhMxasLUy8sK5eB8MqITKawQ9FI--Qwchu7T93Uq_N9f8SOWQ51JWN2fnFa5vyAKFxUj5t6Y4z2B6_QdDZPDzFt7uGn8GdquQ_t9rSiS2Newr1c3Orwg6nT2acI5mCrtEnJqMztoGk1r3kF9h8vI8slnxUmXaRJFcuUlHCPsDEazfQhnCv"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0b00c54ad0eced38006aebc0ac510887d2af3d4c5faa581c5a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0b00c54ad0eced38006aebc0ac510887d2af3d4c5faa581c5a",
+     "reasoningEncryptedContent": "gAAAAABq68CtoFP-kWzqgLsEczLIjAdZ7GjdqL5eCDjsJ_xVK9Lt6b4677DiSNEuv6L2uv-QuMBU2Zbi3o5TsZE4uEAVJ1jnmJYqMvnPZK3W0gFgbGSinXklfZnkDfW1iONoETDQ7A-7-wKXzU4efxts2itx10Y-jVsKDJTrdDo3tR3Uv3Hhs955G6DggJTFBEE6AOjtXT80CzvSmy0oFTFMeaXCoKVtIXhXWyV143818GBG84Y7xr320mSfw_A5QEMec5qt_CrI8TNJFLngIgrvb7C1qy2-byZt1VFp2TKPBIdbLSlW28b8brjJE3ifAJv3UFqVnw5R85QMRQv7k56jKsZA6ufkGXI9EWf5A0xxSQNJ-QmUtHfQuIBgbsr6jGPjpDt0k0p_RM0xgQviNFqRskwvo49mGSiNXBQtCIHwD-_JYKzKR9F5kl8fX4Za1lcnt7npCFe7k0kHJ6NxSFeMVZcbBbqhj3hHQIg1LuzrL8kClfGJwCfQZNlGS0zYC2KDmtYCqsIWMPkcwPMS4rIjxBjzeNv29Rhlrb6VufXJZhqjlZdVL0lUUydunyEKskFJQAyKtDmMd0WyArPyQf3MOxa-Pl0yo94wh5zl87wQtEmV-kRsy6HB6tOYZtgY2wTuGqFNObPoHOujePWX29sePME-kTCfvmu4VeaJXQg9u-intPsxMdB0qkDXMJjonLLsJuHsW2hEUlru0UqW7pUoifRz2EFPefGXxuAQXTldfOeBKzs_tf5lnhaZ50epFuZnrrj10pNnodb7A64Lb_gN3ha1AC4h2r5HgnCAAyoXJRLas2d3BcYuJh8Xa5z6CW5w05qTSCigvAjSnTgFKzQpebDICQt5lzTX6ubqDRchx86vXXV8fB8WGRahdZw6b4rS4V1p9nojC7BHL9KSGzJstDr9vbJfnt7paryBxYllZgj9zaMzeDW1aMZKDxIwk-kLFoYHGX9XPqeEOzjmrzoovE5VLdbMI-mo1VrP6uYFWtcMNVahntQuLgozqk1C7Q3B4TmXSKZKhtL7UJwg5Oa3ExM89tWgYvE3YB00YCvEPri8blknjQcfouugAve45eMeqMky0_SbepYRaYHMgu_y4jrk5f0dZjLPGAthqrGD73xzeM54GfkvQzNPqLKvqruY6fLgl-hBKtwk1vK6sfDmUgjEMEBJTCgyk-lEa3z3ExqcdoWvdQtdg9E6O2S43ZbOHOYOpktzQSwkqRPWE8YgpVuWEtHXMUDv-84kqUazfSOiOJBvdMbGI1pGUHFxo_oJw8FpBiuQRRQn073rXBj3sd6khKSd9XhKiTui9jNKq4C2NkS6yWft8B-EIh7tOTmm-JQpOY_tEh2FVbgL7tiv5epaqM1H623ji9hVmnV4LsgzKVhqWFxtJK16y1eUiiPRs76TO7sseoXU7GmGJ5bxSOyN1dLNTs2MG7_V_maP1-A_4yXgMK9rGaVRzWeGWPIyKsq7xli6ee1ru1r9hS52MYwVJThV84MykVGv7SnqPxpY9XiXIg8pefuwT0G27H2peM-lNxdwQieftmjSm8rkrQnUO3aX_1eGJnMn9S5eRqbvW70nPRMgXT7rnqUmrsfIycHqlv9jkSCEiH56J_lsDJGfwcSLNLKKu8h0qDscXyf_nzTfa39EqZ9g2sY5mfmeXF3DWtmm8HYgxXuhUNMkF0FUdFNTc0d5PaV-zoDDD6iUaMVrMj3qm85jxOGs0ShfiL_pJBawH1nzoF2jZ-3IxdADgi4dA6VfgGplRUsAakHUG0NIbrZW4WA0BRHw_zzroCrciXVrhEnMdZ2yAmYZ6zuBH7aAQehsWi__RMNJNOUXB89eiMts_p8wXnDdymSc-dFAI8Kvx2wGSIz2mpUz2qHo7LYUcDPsy_C2m1B3wyMb3Tr0YPgyXvo7XbuMDtnytVaaV3FtxVliLOeSl62ysL0fA9-MYhAySWoVQTvXmKrWNuH0rbPMyh6-QCTuetJLRENJlZpFSP7bew3lAX1WyGXb9CIbFXsYouLsfXPcqtsHvnLiA0KInf0GspO2yVt14ZDLYE-nKBz2Ocy6GrCx1MqrCsU5RQ-QjRx2inA1xpyCs22S-vSpg1raJRMXd7hbdD8-kzZB8miSe2aRmKHIuSdZVzkAaxRJszvjht__WgU_8hEOe7281Ub6bS6uNTPURjJuLYd-ehaIV5joiM4bwoA6MQW2rc0Uop_LMpbhZpeelE4ypb1K46aP9RlREimgFJ5_ogrA2cOPppIh85LWxzrIlZdUcvYZXQiVtyUZ4L84bey7VOIevRrih4Xf_jP9UwYX4etf0oAINQJdoGaDcf9GKRcEKZLozydSbeF-Cbv2QhxTR9PQ7cHMVq8yvDCHq0b2-4t7IA9zlPsB-G2sXFcOV4A-s3RudfP7x1aLHkmzeeeYewo="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b00c54ad0eced38006aebc0ad20a087d2abbe60a6905c5079",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b00c54ad0eced38006aebc0ad20a087d2abbe60a6905c5079",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b00c54ad0eced38006aebc0ad20a087d2abbe60a6905c5079",
+   "delta": "As of October 5, I don’t see a Library app update dated on or before today. The change list starts on October 19. This entry is **imported and not yet reviewed**. [[/content/⟨id:1⟩]]\n\nDid you mean new answers waiting to be added to the Library?"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b00c54ad0eced38006aebc0ad20a087d2abbe60a6905c5079",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b00c54ad0eced38006aebc0ad20a087d2abbe60a6905c5079",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11661,
+     "noCache": 3,
+     "cacheRead": 8525,
+     "cacheWrite": 3133
+    },
+    "outputTokens": {
+     "total": 165,
+     "text": 86,
+     "reasoning": 79
+    },
+    "raw": {
+     "input_tokens": 11661,
+     "input_tokens_details": {
+      "cache_write_tokens": 3133,
+      "cached_tokens": 8525
+     },
+     "output_tokens": 165,
+     "output_tokens_details": {
+      "reasoning_tokens": 79
+     },
+     "total_tokens": 11826
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b00c54ad0eced38006aebc0abc31c87d299797bd189514254",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

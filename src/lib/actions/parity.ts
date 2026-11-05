@@ -82,6 +82,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/settings/people/account-actions.ts signOutEverywhereAction": ADMIN,
   "app/settings/people/account-actions.ts turnOffAction": OPERATOR,
   "app/settings/people/actions.ts addPersonFile": FILE("person_add_file"),
+  "app/settings/people/actions.ts copyExpertLinkAction": "no Ask way by design: an expert's link is a key that answers as them, and an Ask conversation is saved and can be shared, so a link is never shown in Ask (D-341)",
   "app/settings/people/actions.ts savePerson": OPERATOR,
   "app/settings/people/actions.ts setPersonLeft": OPERATOR,
   "app/settings/system/ask-flags/actions.ts labelFlagAction": "a super admin's own call on whether Ask's answer was a miss (D-116's rule: the label is the person's own read); Ask never reads the page",

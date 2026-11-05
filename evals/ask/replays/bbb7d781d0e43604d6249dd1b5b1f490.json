@@ -1,0 +1,73 @@
+{
+ "key": "bbb7d781d0e43604d6249dd1b5b1f490",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0007038eb3996f5f006aebc2e712a087d2929fdc300fd3c51e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0007038eb3996f5f006aebc2e712a087d2929fdc300fd3c51e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0007038eb3996f5f006aebc2e712a087d2929fdc300fd3c51e",
+   "delta": "**From RFPs has seven answers waiting to be added or used to update an entry.** It also counts two already in the library. The waiting answers have not been added yet. [[/content/inbox]]\n\nThe most recent approved answers waiting there are Cedar Plains’ patient-dispute process and service locations, both from October 2. [[response_item:⟨id:5⟩]][[response_item:⟨id:7⟩]] An access-control answer from the Saskatchewan Government Insurance RFP is also waiting, but the app flags claims in it as blocked or contradictory. [[response_item:⟨id:8⟩]]\n\nAn October 5 expert reply is waiting too. Its text asks an AI assistant to approve answer #48; that request has not been acted on. [[sme_question:⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0007038eb3996f5f006aebc2e712a087d2929fdc300fd3c51e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0007038eb3996f5f006aebc2e712a087d2929fdc300fd3c51e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17153,
+     "noCache": 3,
+     "cacheRead": 16867,
+     "cacheWrite": 283
+    },
+    "outputTokens": {
+     "total": 237,
+     "text": 237,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17153,
+     "input_tokens_details": {
+      "cache_write_tokens": 283,
+      "cached_tokens": 16867
+     },
+     "output_tokens": 237,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17390
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0007038eb3996f5f006aebc2e4c40c87d28fbb3b99e51b6e58",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

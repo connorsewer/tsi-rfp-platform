@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { UploadCopy } from "@/components/export/upload-copy";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { AddDocument } from "./add-document";
-import { AddProposal } from "./add-proposal";
+import { AddProposal, type AddProposalResult } from "./add-proposal";
 import { NewEntry } from "./new-entry";
 import { CLEANUP_EVENT } from "./cleanup-line";
 import { countGrouped } from "@/lib/format/count";
@@ -17,7 +17,9 @@ export type AddActsProps = {
   add: (fd: FormData) => Promise<Result>;
   upload: (fd: FormData) => Promise<{ ok: boolean; message: string; href?: string }>;
   /** D-254: a proposal sent outside Signet, matched to the library. */
-  addProposal: (fd: FormData) => Promise<{ ok: boolean; message: string }>;
+  addProposal: (fd: FormData) => Promise<AddProposalResult>;
+  /** D-380: a super admin's name, who may approve a whole proposal on upload; null hides the box. */
+  approver?: string | null;
   /** Buyers the RFPs name, offered as the proposal's buyer is typed. */
   buyers?: readonly string[];
   /** Entries the AI cleanup would tag (never tagged or changed since); the menu offers the run only when there are some. */
@@ -35,7 +37,7 @@ export function useAddActs(acts: AddActsProps | null | undefined): { items: Reac
   const [open, setOpen] = useState<"entry" | "document" | "proposal" | null>(null);
   const file = useRef<HTMLInputElement>(null);
   if (!acts) return { items: null, dialogs: null };
-  const { create, add, upload, addProposal, buyers = [], untagged = 0, reread = 0 } = acts;
+  const { create, add, upload, addProposal, buyers = [], untagged = 0, reread = 0, approver = null } = acts;
   return {
     items: (
       <>
@@ -67,7 +69,7 @@ export function useAddActs(acts: AddActsProps | null | undefined): { items: Reac
       <>
         <NewEntry create={create} open={open === "entry"} onOpenChange={(next) => setOpen(next ? "entry" : null)} />
         <AddDocument add={add} trigger="none" open={open === "document"} onOpenChange={(next) => setOpen(next ? "document" : null)} />
-        <AddProposal add={addProposal} buyers={buyers} open={open === "proposal"} onOpenChange={(next) => setOpen(next ? "proposal" : null)} />
+        <AddProposal add={addProposal} buyers={buyers} approver={approver} open={open === "proposal"} onOpenChange={(next) => setOpen(next ? "proposal" : null)} />
         <UploadCopy upload={upload} label="Upload from Word" inputRef={file} />
       </>
     ),

@@ -6,6 +6,7 @@ import { useId, useRef, useState, useTransition } from "react";
 import { useKeys } from "@/components/shell/keymap";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { Button } from "@/components/ui/button";
 import { FieldValueInput, confirmedValue, fieldKind, pickClock, pickableOn } from "./field-value-input";
 import { useZone } from "@/components/shell/zone";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
@@ -30,6 +31,7 @@ export function ConfirmForm({
   actorId,
   actorName = "Nikki Parker",
   confirm,
+  notStated,
   keys = false,
 }: {
   rfpId: string;
@@ -44,6 +46,8 @@ export function ConfirmForm({
   actorId: string;
   actorName?: string;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
+  /** D-382. When given, the person may record that the RFP does not state the field instead of typing a value. */
+  notStated?: (rfp_id: string, extracted_field_id: string) => Promise<ExtractActionResult>;
   /** Own ⌘↵ while this is the open sheet. */
   keys?: boolean;
 }) {
@@ -79,6 +83,21 @@ export function ConfirmForm({
     });
   };
 
+  const recordNotStated = () => {
+    if (!notStated || pending) return;
+    setError(null);
+    start(async () => {
+      const r = await notStated(rfpId, fieldId);
+      if (!r.ok) {
+        setError(r.message);
+        return;
+      }
+      toast(r.message);
+      setValue("");
+      router.refresh();
+    });
+  };
+
   const formRef = useRef<HTMLFormElement>(null);
   useKeys([{ keys: "mod+enter", label: "Confirm the value", enabled: keys, run: () => submit() }], { layer: "page", within: formRef, group: "Extracted fields" });
 
@@ -100,7 +119,7 @@ export function ConfirmForm({
       {kind === "datetime" && <p className="text-meta text-muted-foreground">{clock.label} time{clock.own ? ", the RFP's clock" : ", your clock: no time zone is confirmed for this RFP yet"}</p>}
       {suggested ? (
         <p className="text-meta text-muted-foreground">
-          Suggested: <span className={kind === "datetime" ? "text-foreground" : "font-mono text-foreground"}>{suggestedText}</span>
+          Suggested: <span className={kind === "datetime" || kind === "award" ? "text-foreground" : "font-mono text-foreground"}>{suggestedText}</span>
           {usable ? (
             <>
               {" · "}
@@ -116,7 +135,7 @@ export function ConfirmForm({
               </button>
             </>
           ) : (
-            kind !== "text" && " · pick it above"
+            (kind === "datetime" || kind === "timezone") && " · pick it above"
           )}
         </p>
       ) : (
@@ -131,6 +150,11 @@ export function ConfirmForm({
         <SubmitButton missing={value.trim() ? null : "Enter the confirmed value first."} pending={pending} keys={keys ? "⌘↵" : null} primary={false}>
           Confirm value
         </SubmitButton>
+        {notStated && (
+          <Button type="button" variant="ghost" onClick={recordNotStated}>
+            Not stated in the RFP
+          </Button>
+        )}
         <RecordsAs actorName={actorName} className="text-meta" />
       </div>
     </form>

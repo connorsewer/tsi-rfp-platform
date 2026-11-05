@@ -442,7 +442,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         ...base,
         id: `confirm_fields:${rfp.rfp_id}`,
         kind: "confirm_fields",
-        title: missing === open.length ? `Fill or waive ${count(open.length, "missing field")}` : `Confirm ${count(open.length, "field")}`,
+        title: missing === open.length ? `Fill ${count(open.length, "missing field")}` : `Confirm ${count(open.length, "field")}`,
         objectLabel: missing === open.length ? `${short} · not stated in the package text` : `${short} · ${parts.join(", ")}`,
         dueAt: next?.planned_at ?? null,
         dueLabel: null,
@@ -1946,7 +1946,8 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     const rfp = ev.rfp_id ? rfps.get(ev.rfp_id) : undefined;
     let title = DONE_TITLES[ev.event_type] ?? label(ev.event_type.replace(".", " "));
     if (ev.event_type === "extraction.field_confirmed") {
-      title = `Confirmed ${lowerFirst(fieldLabel(String(ev.metadata.field_name ?? "a field")))}`;
+      const what = lowerFirst(fieldLabel(String(ev.metadata.field_name ?? "a field")));
+      title = ev.metadata.not_stated === true ? `Recorded ${what} as not stated in the RFP` : ev.metadata.not_stated_undone === true ? `Took back not stated for ${what}` : `Confirmed ${what}`;
     }
     const batch = batchSize.get(ev.correlation_id) ?? 0;
     if (ev.event_type === "requirement.owner_assigned" && batch > 1) title = `Assigned writers to ${batch} questions`;

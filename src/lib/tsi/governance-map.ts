@@ -85,7 +85,7 @@ const EXTRACTED_FIELD_ENCODING: Record<string, GovEncoding> = {
   missing: E("unverified", "Missing", "circle-dashed"),
   ambiguous: E("unverified", "Ambiguous", "circle-dashed"),
   conflicting: E("contradicts", "Conflicting", "circle-x"),
-  not_applicable: E("neutral", "Not applicable", "circle-minus"),
+  not_applicable: E("neutral", "Not stated", "circle-minus"),
 };
 
 const D3_ENCODING: Record<string, GovEncoding> = {

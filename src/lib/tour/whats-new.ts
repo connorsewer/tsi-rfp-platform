@@ -31,6 +31,9 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-04", place: "Requirements", text: "Requirements is simpler. The file that needs you is at the top, the File filter shows one file at a time, removed rows and passages left off the list are views, and the compliance matrix is in More.", topic: "put-back", ...writers },
+  { date: "2026-11-04", place: "Library", text: "Adding a submitted proposal that TSI approved before it was sent? Select that choice, and its answers are approved under your name with the buyer and date. Entries the checks flag wait.", topic: "library-add", ...admins },
+  { date: "2026-11-04", place: "Fields", text: "Award expected takes a day or a month only, such as December 2026. When the RFP does not give a field, such as the pre-bid meeting, choose Not stated in the RFP and Today stops asking for it. Undo takes it back.", topic: "fields", ...writers },
+  { date: "2026-11-04", place: "Requirements", text: "Rows you moved with Move under… keep their place when you use Read the RFP again or Read this file again. Draft and the Word response keep that order too.", topic: "move-rows", ...writers },
   { date: "2026-11-04", place: "Requirements", text: "The counts on Requirements match now. A question the last library check did not see shows as not checked yet, and the check runs again by itself after Read the RFP again.", topic: "requirements", ...writers },
   { date: "2026-11-03", place: "Draft", text: "On Draft › Proposal, an empty field shows an example inside the box. The lines under the fields are shorter.", topic: "proposal", ...writers },
   { date: "2026-11-03", place: "Every page", text: "On a phone, tap the (i) next to a line to read more. Tap it again, or anywhere else, to close it.", topic: "help", ...anyone },

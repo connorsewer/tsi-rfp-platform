@@ -412,6 +412,8 @@ export function erasePerson(
     // D-273: no link of theirs opens again, the person's own or an older one for an RFP.
     for (const t of [expert_pages, expert_desks])
       tx.update(t).set({ status: "revoked", revoked_by: input.actor_id, revoked_at: now.toISOString() }).where(and(eq(t.person_id, p.person_id), eq(t.status, "open"))).run();
+    // D-341: and Signet keeps no copy of any of their links.
+    tx.update(expert_pages).set({ token_sealed: null }).where(eq(expert_pages.person_id, p.person_id)).run();
 
     recordEvent(tx, {
       correlation_id: `erase-${p.person_id}`,

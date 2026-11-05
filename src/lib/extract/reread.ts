@@ -20,7 +20,7 @@ import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
  * Read an RFP's requirements again with the current reader.
  *
  * Extraction only ever adds rows, so this is the one way to replace them. It replaces only what
- * nobody has touched: a row a person added or changed, one with an owner, a draft, an expert
+ * nobody has touched: a row a person added, changed or moved, one with an owner, a draft, an expert
  * question, a decided gate or an outcome mark stays as it is, and the reader doesn't add its
  * wording again. The new rows are written before the old ones go, so a failed read leaves the
  * list as it was.
@@ -49,10 +49,31 @@ export function rereadRefusal(db: Db, rfp_id: string, file?: string): string | n
   return null;
 }
 
+/**
+ * D-383. The rows a person moved with Move under… (D-313). A move's event names the heading, so its
+ * rows are read from the record; a move taken back with Undo doesn't count.
+ */
+export function movedRequirementIds(db: Db, rfp_id: string): Set<string> {
+  const events = db
+    .select({ event_id: workflow_events.event_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement.moved")))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  const ids = new Set<string>();
+  for (const e of withoutReversed(events)) {
+    const moved = (e.metadata as { moved?: unknown } | null)?.moved;
+    if (Array.isArray(moved)) for (const id of moved) if (typeof id === "string") ids.add(id);
+  }
+  return ids;
+}
+
 /** The rows a re-read leaves alone: anything a person or later work depends on. */
 export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   const ids = new Set<string>();
   const add = (rows: Array<{ id: string | null }>) => rows.forEach((r) => r.id && ids.add(r.id));
+  // D-383: a row a person moved keeps its place, so the reader neither replaces it nor puts it back where the file has it.
+  for (const id of movedRequirementIds(db, rfp_id)) ids.add(id);
   // A row a person added, changed or removed; one Ask changed and Undo this turn put back wasn't touched.
   add(
     withoutReversed(
@@ -120,6 +141,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   if (scanning) throw new Error(scanning);
 
   const touched = touchedRequirementIds(db, rfp_id);
+  const moved = movedRequirementIds(db, rfp_id);
   // Every row, removed ones too, in the order the RFP read before.
   const old = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal), sql`rowid`).all();
   const before = old.map((r) => r.requirement_id);
@@ -155,9 +177,10 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   }
 
   // Read again keeps hand edits where they stood. Every row takes its place in the
-  // new reading; a kept row the reader didn't meet again follows the row it followed before.
+  // new reading; a kept row the reader didn't meet again, or one a person moved (D-383),
+  // follows the row it followed before.
   const fresh = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
-  const order = keptRowOrder(old, fresh, seenAgain, new Set(gone));
+  const order = keptRowOrder(old, fresh, seenAgain, new Set(gone), moved);
   const rows = fresh.sort((a, b) => order.get(a.requirement_id)! - order.get(b.requirement_id)!);
   const left = new Set(rows.map((r) => r.requirement_id));
   rows.forEach((r, i) => {
@@ -189,15 +212,16 @@ type Row = { requirement_id: string; ordinal: number; requirement_text: string; 
 
 /**
  * Where each row stands after a re-read, as a sort key. A new row is where the reader wrote it; a
- * kept row the reader met again is where it met it; any other kept row (one a person added, or
- * whose wording the reader no longer produces) goes just after the nearest row above it that has
- * a place, matching a replaced row to the new row with the same words.
+ * kept row the reader met again is where it met it, unless a person moved it; any other kept row
+ * (one a person added or moved, or whose wording the reader no longer produces) goes just after the
+ * nearest row above it that has a place, matching a replaced row to the new row with the same words.
  */
-function keptRowOrder(old: Row[], now: Row[], seenAgain: ReadonlyMap<string, number>, gone: ReadonlySet<string>): Map<string, number> {
+function keptRowOrder(old: Row[], now: Row[], seenAgain: ReadonlyMap<string, number>, gone: ReadonlySet<string>, moved: ReadonlySet<string>): Map<string, number> {
   const startOfNew = Math.min(...now.filter((r) => !old.some((o) => o.requirement_id === r.requirement_id)).map((r) => r.ordinal), Infinity);
   const place = new Map<string, number>();
   for (const r of now) if (r.ordinal >= startOfNew) place.set(r.requirement_id, r.ordinal);
-  for (const [id, at] of seenAgain) if (at >= 0) place.set(id, at);
+  // D-383: where the file has a moved row is where the person moved it from, so it is not its place.
+  for (const [id, at] of seenAgain) if (at >= 0 && !moved.has(id)) place.set(id, at);
   const newByWords = new Map<string, number>();
   for (const r of now) if (r.ordinal >= startOfNew) for (const k of [sameKey(r.requirement_text), r.normalized_requirement ? sameKey(r.normalized_requirement) : ""]) if (k && !newByWords.has(k)) newByWords.set(k, r.ordinal);
   const replacedAt = (r: Row) => newByWords.get(sameKey(r.requirement_text)) ?? (r.normalized_requirement ? newByWords.get(sameKey(r.normalized_requirement)) : undefined);

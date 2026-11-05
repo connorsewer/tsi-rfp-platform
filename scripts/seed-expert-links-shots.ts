@@ -14,7 +14,7 @@ import { openDb } from "@/lib/domain/db";
 import { expert_pages, people, requirements, review_requests, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
 import { seedUiFixture } from "@/lib/evals/ui-fixture";
 import { makeExpertRequest } from "@/lib/review/expert-desk";
-import { stopPage } from "@/lib/review/expert-page";
+import { copyPageLink, stopPage } from "@/lib/review/expert-page";
 
 const target = process.env.DATABASE_PATH;
 const out = process.argv[2];
@@ -71,9 +71,14 @@ answer(ask(0, dana.person_id, "What were TSI's audited revenues last year?", 2),
 ask(1, paul.person_id, "How many staff work in the Phoenix office?", 5, at(-40));
 db.update(expert_pages).set({ expires_at: at(-3).toISOString() }).where(eq(expert_pages.person_id, paul.person_id)).run();
 
+// D-341 PR 2: Mike opened his link two days ago and Nikki copied it once; Dana's link was made before Signet kept links.
+db.update(expert_pages).set({ last_opened_at: at(-2).toISOString() }).where(eq(expert_pages.person_id, mike.person_id)).run();
+db.update(expert_pages).set({ token_sealed: null }).where(eq(expert_pages.person_id, dana.person_id)).run();
+copyPageLink(db, { person_id: mike.person_id, actor_id: "nikki.parker", now: at(-1) });
+
 const admin = firstSuperAdmin(db, { name: "Nikki Parker", email: "nikki@tsi.example", password: "a long enough password 2026" });
 const neil = person("Sarah Sanchez Anderson", "Proposals", "sarah@tsi.example");
 const made = invite(db, { person_id: neil.person_id, role: "writer", actor_id: "nikki.parker", email: "sarah@tsi.example" });
 const writer = acceptInvite(db, { token: made.token!, password: "a long enough password 2026" });
-fs.writeFileSync(out, JSON.stringify({ admin: admin.session, writer: writer.session, token, mike: mike.person_id }, null, 2));
+fs.writeFileSync(out, JSON.stringify({ admin: admin.session, writer: writer.session, token, mike: mike.person_id, dana: dana.person_id, lisa: lisa.person_id }, null, 2));
 console.log(`Seeded ${target}; sessions and Mike's link in ${out}.`);

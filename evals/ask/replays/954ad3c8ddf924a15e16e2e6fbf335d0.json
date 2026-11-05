@@ -1,0 +1,73 @@
+{
+ "key": "954ad3c8ddf924a15e16e2e6fbf335d0",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_4pasOXL2n41Icp4jdCCQEUo2",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_4pasOXL2n41Icp4jdCCQEUo2",
+   "delta": "{\"words\":\"what is new expert due dates\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_4pasOXL2n41Icp4jdCCQEUo2"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_4pasOXL2n41Icp4jdCCQEUo2",
+   "toolName": "app_help",
+   "input": "{\"words\":\"what is new expert due dates\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0d66974d8bee0cbc006aebc7118cec87d2aa0d287aa103ac76"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7714,
+     "noCache": 3,
+     "cacheRead": 4339,
+     "cacheWrite": 3372
+    },
+    "outputTokens": {
+     "total": 23,
+     "text": 23,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7714,
+     "input_tokens_details": {
+      "cache_write_tokens": 3372,
+      "cached_tokens": 4339
+     },
+     "output_tokens": 23,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7737
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d66974d8bee0cbc006aebc710da4487d2a8c670aa6397f2a2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

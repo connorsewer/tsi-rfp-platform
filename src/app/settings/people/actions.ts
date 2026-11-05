@@ -6,7 +6,9 @@ import { addPerson, markLeft, markRejoined, updatePerson, type AreaKey } from "@
 import { serverAction } from "@/lib/actions/server";
 import { addLibraryDocument } from "@/lib/library/document-upload";
 import { turnOff } from "@/lib/auth/accounts";
-import { operator, superAdmin } from "@/lib/shell/me";
+import { operator, superAdmin, writer } from "@/lib/shell/me";
+import { actorName } from "@/lib/shell/people";
+import { copyPageLink, type CopyRefused } from "@/lib/review/expert-page";
 import { emailTouchesList, operatorEmails, personEmail, personOnList } from "@/lib/shell/operator";
 
 /**
@@ -84,6 +86,22 @@ export const removeArea = serverAction("area_remove", (fd: FormData) => area(fd)
 /** D-273: a person's one expert link across RFPs, made again when they lost it, or stopped at once. */
 export const newExpertPageAction = serverAction("expert_page_new", (fd: FormData) => ({ person_id: field(fd, "person_id") }));
 export const stopExpertPageAction = serverAction("expert_page_stop", (fd: FormData) => ({ person_id: field(fd, "person_id") }));
+
+export type CopyLinkResult =
+  | { ok: true; path: string; expires_at: string; made_by: string; made_at: string; last_copy: { by: string; at: string } | null }
+  | { ok: false; reason: CopyRefused | "refused"; message: string };
+
+/**
+ * D-341. Shows a writer or super admin an expert's link again, and records the copy (who and when, never
+ * the link). No Ask way by design: a link is a key, and an Ask conversation is saved and can be shared.
+ */
+export async function copyExpertLinkAction(fd: FormData): Promise<CopyLinkResult> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, reason: "refused", message: gate.message };
+  const r = copyPageLink(getDb(), { person_id: field(fd, "person_id"), actor_id: gate.me.actorId });
+  if (!r.ok) return { ...r, message: "Signet cannot show this link." };
+  return { ...r, made_by: actorName(r.made_by), last_copy: r.last_copy && { by: actorName(r.last_copy.by), at: r.last_copy.at } };
+}
 
 /** D-097. A resume or bio for one person, filed on the People shelf where key personnel packs look. */
 export async function addPersonFile(fd: FormData): Promise<PeopleActionResult & { id?: string }> {
