@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-05", place: "Requirements", text: "In the Gates view, Download gates makes an Excel file, a Word file or text to copy, for one expert group or all of them, to send to experts by email. Signet records who downloaded which gates.", topic: "gate-review", ...writers },
+  { date: "2026-11-05", place: "Requirements", text: "In the Gates view, More › Download gates makes an Excel file, a Word file or text to copy, for one expert group or all of them, to send to experts by email. Signet records who downloaded which gates.", topic: "gate-review", ...writers },
   { date: "2026-11-05", place: "Requirements", text: "When the list has rows from two or more files, each row says which file it came from. A row whose words a person changed says Words changed, and its detail shows who, when and the words before.", topic: "requirements", ...writers },
   { date: "2026-11-05", place: "Settings", text: "When you are the only super admin, Signet does not make a new sign-in link for you, because the link would remove your password. Make someone else a super admin first.", topic: "invite", ...admins },
   { date: "2026-11-05", place: "Ask how", text: "Answers from Ask how in the command menu count toward your own AI allowance, like the rest of Ask.", topic: "help", ...anyone },

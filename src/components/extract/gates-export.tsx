@@ -157,7 +157,6 @@ export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: str
               {twins > 0 && ` ${twins === 1 ? "1 has" : `${twins} have`} exactly the same words as another gate. The file names the pairs.`}
             </p>
             {error && <FormError>{error}</FormError>}
-            <RecordsAs actorName={actorName} className="text-meta" />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
@@ -166,6 +165,8 @@ export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: str
                 {PRESS[format]}
               </button>
             </DialogFooter>
+            {/* Under the one primary, as in the other forms. */}
+            <RecordsAs actorName={actorName} className="-mt-2 text-meta sm:text-right" />
           </form>
         </DialogContent>
       </Dialog>
