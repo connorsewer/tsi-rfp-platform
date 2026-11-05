@@ -315,6 +315,7 @@ export function sendDocument(
           title: plan.title,
           mode: plan.mode,
           ask_kind,
+          covered_requirement_ids: confirming ? coveredGateRows(db, plan.rows) : null,
           created_by: input.actor_id,
           created_at: (input.now ?? new Date()).toISOString(),
         })
@@ -409,6 +410,21 @@ export function sendDocument(
   } catch (err) {
     return { ok: false, message: err instanceof Error ? err.message : "It was not sent. Try again." };
   }
+}
+
+/** D-399: the range's rows that are gates as it is sent (decided ones too; not those recorded Not a gate). */
+function coveredGateRows(db: Db, rows: Row[]): string[] {
+  if (!rows.length) return [];
+  const gated = new Set(
+    db
+      .select({ id: requirement_gates.requirement_id, d: requirement_gates.final_disposition })
+      .from(requirement_gates)
+      .where(inArray(requirement_gates.requirement_id, rows.map((r) => r.requirement_id)))
+      .all()
+      .filter((g) => g.d !== "not_a_gate")
+      .map((g) => g.id),
+  );
+  return rows.filter((r) => gated.has(r.requirement_id)).map((r) => r.requirement_id);
 }
 
 /** The "Accept <file> as written" row an earlier whole-file send added for this file, if any. */

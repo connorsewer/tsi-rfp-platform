@@ -1,6 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { accounts, workflow_events as recordedEvents, expert_documents, people, requirement_gates, review_requests, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
+import { accounts, workflow_events as recordedEvents, expert_documents, expert_file_reads, people, requirement_gates, review_requests, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
@@ -65,6 +65,8 @@ export interface DocPage {
   file: boolean;
   /** A person asked only to confirm answers this one item for the whole range; every row is context. */
   confirm: DocItem | null;
+  /** D-399: the files kept with the confirm item; names are as the sender gave them. */
+  files: Array<{ id: string; name: string }>;
 }
 
 /** The documents sent to the person on the link's RFP, newest first. */
@@ -204,7 +206,19 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
     closed: !!doc.closed_at,
     file: !!doc.package_item_id,
     confirm,
+    files: confirm ? documentFiles(db, { rfp_id: doc.rfp_id, person_id: doc.person_id, sme_question_id: confirm.sme_question_id }).map((f) => ({ id: f.expert_file_read_id, name: f.file_name })) : [],
   };
+}
+
+/** D-399: the files kept with an "only confirm" send's one question, oldest first. */
+export function documentFiles(db: Db, scope: { rfp_id: string; person_id: string; sme_question_id: string }): Array<typeof expert_file_reads.$inferSelect> {
+  return db
+    .select()
+    .from(expert_file_reads)
+    .where(and(eq(expert_file_reads.rfp_id, scope.rfp_id), eq(expert_file_reads.sme_person_id, scope.person_id), eq(expert_file_reads.status, "kept")))
+    .all()
+    .filter((f) => f.uploaded_via === "expert_link" && !!f.sent_at && (f.results ?? []).some((r) => r.sme_question_id === scope.sme_question_id))
+    .sort((a, b) => a.uploaded_at.localeCompare(b.uploaded_at));
 }
 
 export type DocActResult = { ok: true; message: string } | { ok: false; message: string };

@@ -92,9 +92,11 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
       });
     }
   }
-  const fromFile = (id: string, answer: string | null): SmeRow["fromFile"] | undefined => {
+  const fromFile = (id: string, answer: string | null, in_document = false): SmeRow["fromFile"] | undefined => {
     const sent = sentFiles.get(id);
     if (!sent || !answer) return undefined;
+    // D-399: a file kept beside a section's one answer saves on its own; their words are the answer as it stands.
+    if (in_document) return { typed: answer, by: sent.by, files: sent.files };
     // A reply sent before D-337b1 kept no typed words: they are read back from the recorded reply.
     return { typed: sent.typed ?? splitFileReply(answer)?.typed ?? "", by: sent.by, files: sent.files };
   };
@@ -158,7 +160,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
         link: { on: !!q.sme_person_id && onLink.has(`${q.sme_question_id}:${q.sme_person_id}`), has: !!q.sme_person_id && hasLink.has(q.sme_person_id) },
         ...(marked.has(q.sme_question_id) ? { marked: true as const } : {}),
         answer: q.answer_text ? { text: q.answer_text, at: q.answered_at, by: answeredBy.get(q.sme_question_id) ?? null, note: replyNotes.get(q.sme_question_id) ?? null } : null,
-        ...(fromFile(q.sme_question_id, q.answer_text) ? { fromFile: fromFile(q.sme_question_id, q.answer_text) } : {}),
+        ...(fromFile(q.sme_question_id, q.answer_text, !!q.expert_document_id) ? { fromFile: fromFile(q.sme_question_id, q.answer_text, !!q.expert_document_id) } : {}),
         ...(q.sme_person_id && !q.answer_text && OPEN_FOR_FILES.has(q.status) && !q.expert_document_id ? withFiles(q.sme_question_id) : {}),
         ...withStatements(q),
       };

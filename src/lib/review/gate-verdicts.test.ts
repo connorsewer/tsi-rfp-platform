@@ -116,9 +116,10 @@ describe("each expert's verdict on a gate (D-271)", () => {
 
   it("takes the verdict on a single gate question too, beside a whole document someone else confirms", () => {
     const { db, rfp, mike, lisa, c1, q8, toLisaWhole, gate } = seed();
-    const l = toLisaWhole();
-    // C.1 was marked a gate on Requirements before it went to Mike on its own.
+    // C.1 was marked a gate on Requirements before the document went to Lisa and C.1 to Mike on its own
+    // (D-399: Lisa's one answer counts only on the gates the document held when it was sent).
     db.insert(requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: c1.requirement_id, gate_category: "security", system_classification: "unresolved", system_rationale: "Marked.", confidence: 1, source_reference_ids: [], final_disposition: "unresolved" }).run();
+    const l = toLisaWhole();
     const sent = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [c1.requirement_id], actor_id: "nikki.parker", sme_person_id: mike.person_id, now: NOW });
     if (!sent.ok) throw new Error(sent.message);
     const token = sent.sent[0].path!.replace(/^\/r\//, "");
