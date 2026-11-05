@@ -29,6 +29,10 @@ RUN npm run build && rm -rf .next/cache && chown -R node:node .next
 # src, scripts and drizzle, because data scripts run in the container with
 # `railway ssh -- npx tsx scripts/...` and start-hosted.sh runs tsx for library updates.
 FROM ${NODE_IMAGE}
+# Word files are read with `unzip -p` (lib/retrieve/import: Add a submitted proposal, library imports,
+# answer pictures). The slim image has no unzip, so without this every .docx read fails on live
+# ("That file could not be read as a Word document."). The build fails here if it does not run.
+RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/* && unzip -v > /dev/null
 WORKDIR /app
 COPY --from=build /app /app
 ENV NEXT_TELEMETRY_DISABLED=1

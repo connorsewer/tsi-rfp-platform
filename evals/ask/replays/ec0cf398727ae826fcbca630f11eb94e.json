@@ -1,0 +1,73 @@
+{
+ "key": "ec0cf398727ae826fcbca630f11eb94e",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_091db5f1c35774f8006aebff413c8487d1bc9f2dd4e26aa756",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_091db5f1c35774f8006aebff413c8487d1bc9f2dd4e26aa756",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_091db5f1c35774f8006aebff413c8487d1bc9f2dd4e26aa756",
+   "delta": "A super admin closes this RFP on **The RFP**. Tell them it was withdrawn. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_091db5f1c35774f8006aebff413c8487d1bc9f2dd4e26aa756",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_091db5f1c35774f8006aebff413c8487d1bc9f2dd4e26aa756",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8093,
+     "noCache": 3,
+     "cacheRead": 7851,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8093,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cached_tokens": 7851
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8149
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_091db5f1c35774f8006aebff4071a887d1911746058dc53074",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

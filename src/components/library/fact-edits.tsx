@@ -81,7 +81,8 @@ function Group({ g, decide, onDone }: { g: FactEditGroup; decide: Decide; onDone
             · {n === 1 ? "1 answer says" : `${n} answers say`} {said}. The registry says <span className="text-foreground tabular-nums">{g.value_text}</span>.
           </span>
         </p>
-        {n > 1 && (
+        {/* D-389: answers that state several different figures may measure different things, so each one is read and approved alone. */}
+        {n > 1 && g.stated.length === 1 && (
           <Button size="sm" variant="outline" disabled={pending && busy !== "all"} pending={pending && busy === "all"} onClick={() => act(g.edits.map((e) => e.id), "accept", "all")}>
             Approve all {n}
           </Button>

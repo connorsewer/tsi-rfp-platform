@@ -1,0 +1,73 @@
+{
+ "key": "fea7fe0e32bb7d70fb0857824c29c63b",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03fd5fb5db464af4006aebfd45612887d1a386a8f59b2c1790",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03fd5fb5db464af4006aebfd45612887d1a386a8f59b2c1790",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03fd5fb5db464af4006aebfd45612887d1a386a8f59b2c1790",
+   "delta": "Addendum 3 says recovery rates for 2023 to 2025 will be shared only with shortlisted proponents. [[⟨id:13⟩]]\n\nPress the card to record that answer as the buyer’s answer and add its question to Q&A. It has not been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03fd5fb5db464af4006aebfd45612887d1a386a8f59b2c1790",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03fd5fb5db464af4006aebfd45612887d1a386a8f59b2c1790",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10289,
+     "noCache": 3,
+     "cacheRead": 10052,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10289,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cached_tokens": 10052
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10367
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03fd5fb5db464af4006aebfd444e9c87d1bc0796951704c525",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

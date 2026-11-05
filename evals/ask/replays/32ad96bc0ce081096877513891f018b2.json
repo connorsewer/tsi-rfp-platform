@@ -1,0 +1,73 @@
+{
+ "key": "32ad96bc0ce081096877513891f018b2",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f11a61117f508dd006aebfeeec42887d1b6886cf26fc8fe4c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f11a61117f508dd006aebfeeec42887d1b6886cf26fc8fe4c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f11a61117f508dd006aebfeeec42887d1b6886cf26fc8fe4c",
+   "delta": "Press the card to use **approved answers only** in the proposal and set **Dana Ruiz** as the buyer contact. It will leave the TSI proposal contact unchanged. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f11a61117f508dd006aebfeeec42887d1b6886cf26fc8fe4c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f11a61117f508dd006aebfeeec42887d1b6886cf26fc8fe4c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8170,
+     "noCache": 3,
+     "cacheRead": 7819,
+     "cacheWrite": 348
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8170,
+     "input_tokens_details": {
+      "cache_write_tokens": 348,
+      "cached_tokens": 7819
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8244
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f11a61117f508dd006aebfeedc47487d1b80287e9459fbb8c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

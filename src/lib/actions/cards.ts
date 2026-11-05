@@ -644,6 +644,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   fact_value_remove: () => "/content/facts",
   fact_request_decide: () => "/content/facts",
   fact_dismiss_proposal: () => "/content/facts",
+  fact_wording_undo: () => "/content/facts",
   proposal_save_choices: (r) => r && `/rfps/${r}/drafting/proposal`,
   proposal_summary_redraft: (r) => r && `/rfps/${r}/drafting/proposal`,
   draft_all: (r) => r && `/rfps/${r}/drafting`,

@@ -1,0 +1,73 @@
+{
+ "key": "29a9cfaa7a6720cdb7e89db567cfc1a3",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e04f464c1640ca0006aebf6f2ad7c87d19f248bf00dca3032",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e04f464c1640ca0006aebf6f2ad7c87d19f248bf00dca3032",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e04f464c1640ca0006aebf6f2ad7c87d19f248bf00dca3032",
+   "delta": "The link code was removed, so I cannot verify that exact URL or see the page it shows a reviewer.\n\nThis RFP has one recorded review link. It is for Xena Patel, concerns a question, and is marked completed on October 5. The record does not show the reviewer-facing page or which question the link covered. [[/rfps/⟨id:1⟩/review?view=packets]]\n\nUse the **Expert questions** button below to see the recorded link."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e04f464c1640ca0006aebf6f2ad7c87d19f248bf00dca3032",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e04f464c1640ca0006aebf6f2ad7c87d19f248bf00dca3032",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7265,
+     "noCache": 3,
+     "cacheRead": 6982,
+     "cacheWrite": 280
+    },
+    "outputTokens": {
+     "total": 124,
+     "text": 124,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7265,
+     "input_tokens_details": {
+      "cache_write_tokens": 280,
+      "cached_tokens": 6982
+     },
+     "output_tokens": 124,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7389
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e04f464c1640ca0006aebf6f210e887d1884326d8fd6f826f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
