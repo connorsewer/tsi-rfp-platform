@@ -346,7 +346,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-389 | 2026-11-05 | A registry figure is offered as an edit only for the same measure of all of TSI, and a group that states several figures is approved one answer at a time | here | Follows D-123 |
 | D-391 | 2026-11-05 | Join stops only for two known files; Requirements says the usual Type, Requirement level and Answer type on every row | here | Amends D-282, plan PR 7 |
 | D-393 | 2026-11-05 | A Requirements row says which file it came from, and a row whose words a person changed says so | here | Follows D-376, D-383 |
-| D-395 | 2026-11-05 | Export gates: Excel, Word or text for one expert group, to send by email | here | |
+| D-395 | 2026-11-05 | Download gates: Excel, Word or text for one expert group, to send by email | here | |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2527,6 +2527,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Follow-up.** Gate and Goes in on Requirements still draw blank cells under a norm line; bring them to this pattern in a later PR. In the same PR, a phone row says its Requirement level after its number when the level differs from the usual one, as it does for Type.
 - **Rows on live.** Nothing is rewritten. Why the Minnesota row lost its citation on Read again is not yet known.
 - No migration, schema, enum or contract change. `src/lib/extract/edit.ts`, `src/lib/extract/join.test.ts`, `src/components/extract/requirements-view.tsx`, `src/lib/tour/whats-new.ts`.
+
 ## D-385 · 2026-11-05 · Access fixes from the bug run: the last super admin keeps their password, an agent's approval request keeps Review's checks, a failed Ask turn ends, an agent's cap holds per draft, Ask how is charged to the person
 - **Why.** The bug run of 5 Nov (Connor: "Can we run a full bug run?") found five bugs in who may do what and who pays. Each was found by one agent, checked by a second that tried to prove it wrong, and reproduced in a test.
 - **The last super admin (B3).** A new sign-in link clears the person's password and ends their sessions. For the only super admin, that left the site with none: the sign-in page then offered "set up the first super admin" to anyone holding `ADMIN_PASSWORD` (or the site password when that is unset). `invite()` now refuses for the last super admin, as Change role and Turn off already did. Only a super admin can invite, so the person refused is that super admin, and the refusal points to Change password on Settings. With two super admins, either may get a new link. As a second wall, once any account was ever activated, setting up the first super admin again needs `ADMIN_PASSWORD` itself, never the site password, which the team shares.
@@ -2546,10 +2547,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Filter.** Words, with "Changed by a person" and "Not changed", shows once some row has changed words. Ask's Requirements view takes `words=changed` or `words=not_changed`, marks a row `words_changed`, and gives the opened row who, when, how many times and the words before (the buyer's). Ask's view changes, so the stored replays are recorded again.
 - **Part 2, its own decision.** A heading row named for a file read after the list exists, and "Same words as" between two rows with the same clause. When part 2 lands, the file line in part 1 stays as it is: the heading names the file once at the top of its rows, and rows moved elsewhere still say their file where it changes.
 - No migration, schema, enum or contract change. `src/lib/extract/words-changed.ts` and its test, `src/lib/extract/requirements-view.ts`, `src/components/extract/requirements-view.tsx`, `src/lib/ask/views/requirements.ts`, `src/lib/tour/whats-new.ts`.
-## D-395 · 2026-11-05 · Export gates: Excel, Word or text for one expert group, to send by email
+
+## D-395 · 2026-11-05 · Download gates: Excel, Word or text for one expert group, to send by email
 - **Words.** The button says Download gates, not Export (glossary: download, never export). The Activity line says "Downloaded 6 open Finance gates as Excel" or "Copied … as text".
 - **Why.** Nikki and Connor, 5 Nov. Experts stay on email for now. Sarah Sanchez Anderson sends each group its gates in the format experts already use. Nikki asked for Excel first, then Word or Excel. The groups are Finance, Compliance, HR, IT and Other.
-- **Where.** One button, Download gates, on Requirements › Gates (writers and super admins). The view's File filter carries in. The dialog chooses Group (with counts), Open or Every gate, and Excel, Word or Text to copy.
+- **Where.** One button, Download gates, on Requirements › Gates (writers and super admins). The view's File filter carries in. The dialog chooses Group (with counts) and Format (Excel, Word or Text to copy). Open or Every gate shows only when some gates here are open and some decided; open is the default.
 - **Group.** Signet suggests it from each gate's category, the gate's first, then the row's (`expertGroup`, a fixed map in code). Nothing is stored. A person corrects a wrong group by correcting the gate's category (D-209). Insurance and bond stay Other until Nikki names their group.
 - **Columns.** Group, RFP reference, File and page, Section, the RFP's words exactly, Same words as, then empty columns for the expert: Can TSI meet this? (We meet this / We cannot meet this as written), What we cannot meet, Notes, Your name, Date. Signet row is last, so the sender can find each gate again. A second sheet says who made the file, when, and to send it back.
 - **Same words.** Only an exact match pairs, setting aside case, spaces and marks. Numbers always count. Near matches do not pair.

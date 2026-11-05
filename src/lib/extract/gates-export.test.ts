@@ -2,10 +2,10 @@ import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { practice_rfps, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { decideGate } from "./gates";
 import { markGate } from "./gate-mark";
-import { buildGatesExport, cellSafe, cleanChoice, exportGates, expertGroup, groupCounts, parseChoice, pickGates, recordGatesExport, sameWords } from "./gates-export";
+import { buildGatesExport, cellSafe, EXPORT_FAILED, exportError, RFP_NOT_FOUND, seesRfp, cleanChoice, exportGates, expertGroup, groupCounts, parseChoice, pickGates, recordGatesExport, sameWords } from "./gates-export";
 
 const SARAH = "sarah.sanchez";
 const TERM = "For a period of at least three years following the date particular services are provided, Company shall keep records.";
@@ -84,7 +84,7 @@ describe("exportGates and pickGates (D-395)", () => {
 describe("buildGatesExport (D-395)", () => {
   it("writes Excel with empty columns for the expert, a guard on formulas, and nothing internal", async () => {
     const { db, rfp_id } = setup();
-    const built = await buildGatesExport(db, rfp_id, { group: null, open: true, file: null }, "xlsx", "Sarah Sanchez Anderson");
+    const built = await buildGatesExport(db, rfp_id, { group: null, open: true, file: null }, "xlsx", "Sarah Sanchez Anderson", SARAH);
     expect(built).toMatchObject({ name: "OCC RFP 27-007-LS gates.xlsx", count: 4 });
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(built.buffer! as unknown as ArrayBuffer);
@@ -100,17 +100,29 @@ describe("buildGatesExport (D-395)", () => {
   it("writes Word and text for one group", async () => {
     const { db, rfp_id } = setup();
     const choice = { group: "finance" as const, open: true, file: null };
-    const word = await buildGatesExport(db, rfp_id, choice, "docx", "Sarah Sanchez Anderson");
+    const word = await buildGatesExport(db, rfp_id, choice, "docx", "Sarah Sanchez Anderson", SARAH);
     expect(word).toMatchObject({ name: "OCC RFP 27-007-LS gates, Finance.docx", count: 2 });
     expect(word.buffer!.subarray(0, 2).toString()).toBe("PK");
-    const text = await buildGatesExport(db, rfp_id, choice, "text", "Sarah Sanchez Anderson");
+    const text = await buildGatesExport(db, rfp_id, choice, "text", "Sarah Sanchez Anderson", SARAH);
     expect(text.text).toMatch(/^OCC RFP 27-007-LS · Finance gates \(2\)\nFor each gate, please say We meet this or We cannot meet this as written/);
     expect(text.text).toContain("Same words as");
   });
 
-  it("refuses an RFP that is not there", async () => {
-    const { db } = setup();
-    await expect(buildGatesExport(db, "nope", { group: null, open: true, file: null }, "text", "x")).rejects.toThrow(/not in Signet/);
+  it("refuses an RFP that is not there, and another person's practice RFP, in the same words", async () => {
+    const { db, rfp_id } = setup();
+    const choice = { group: null, open: true, file: null };
+    await expect(buildGatesExport(db, "nope", choice, "text", "x", SARAH)).rejects.toThrow(RFP_NOT_FOUND);
+    db.insert(practice_rfps).values({ rfp_id, actor_id: "neil.brooks" }).run();
+    await expect(buildGatesExport(db, rfp_id, choice, "text", "Sarah Sanchez Anderson", SARAH)).rejects.toThrow(RFP_NOT_FOUND);
+    expect(seesRfp(db, rfp_id, SARAH)).toBe(false);
+    // Its own person sees it.
+    expect((await buildGatesExport(db, rfp_id, choice, "text", "Neil Brooks", "neil.brooks")).count).toBe(4);
+    expect(seesRfp(db, rfp_id, "neil.brooks")).toBe(true);
+  });
+
+  it("shows a fixed sentence for any failure but not found", () => {
+    expect(exportError(new Error(RFP_NOT_FOUND))).toBe(RFP_NOT_FOUND);
+    expect(exportError(new Error("SQLITE_BUSY: database is locked"))).toBe(EXPORT_FAILED);
   });
 });
 

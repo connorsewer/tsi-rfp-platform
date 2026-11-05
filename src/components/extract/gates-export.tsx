@@ -39,7 +39,10 @@ export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: str
   const [text, setText] = useState<{ key: string; text: string } | null>(null);
   const [pending, start] = useTransition();
 
-  const anyOpen = gates.some((g) => g.open && (!file || g.file === file));
+  const inView = gates.filter((g) => !file || g.file === file);
+  const anyOpen = inView.some((g) => g.open);
+  // Open or every gate is a choice only when the two differ: some gate here is open and some is decided.
+  const both = anyOpen && inView.some((g) => !g.open);
   const openOnly = onlyOpen && anyOpen;
   const counts = groupCounts(gates, { open: openOnly, file });
   const choice: ExportChoice = { group: group === "all" ? null : group, open: openOnly, file };
@@ -125,13 +128,13 @@ export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: str
           >
             <DialogHeader>
               <DialogTitle>Download gates</DialogTitle>
-              <DialogDescription className="text-pretty">To send to experts by email, with the group Signet suggests from each gate&rsquo;s category.</DialogDescription>
+              <DialogDescription className="text-pretty">Choose the gates to send to experts by email.</DialogDescription>
             </DialogHeader>
             <fieldset className="grid min-w-0 gap-1.5">
               <legend className="mb-1.5 text-meta text-muted-foreground">Group</legend>
               <Segmented label="Group" value={group} onValueChange={setGroup} options={groups.map((g) => ({ value: g, label: g === "all" ? "All" : GROUP_WORDS[g], count: counts[g] }))} />
             </fieldset>
-            {anyOpen && (
+            {both && (
               <fieldset className="grid min-w-0 gap-1.5">
                 <legend className="mb-1.5 text-meta text-muted-foreground">Gates</legend>
                 <Segmented
@@ -146,14 +149,15 @@ export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: str
               </fieldset>
             )}
             <fieldset className="grid min-w-0 gap-1.5">
-              <legend className="mb-1.5 text-meta text-muted-foreground">File</legend>
-              <Segmented label="File" value={format} onValueChange={setFormat} options={(["xlsx", "docx", "text"] as const).map((f) => ({ value: f, label: FORMAT_WORDS[f] }))} />
+              <legend className="mb-1.5 text-meta text-muted-foreground">Format</legend>
+              <Segmented label="Format" value={format} onValueChange={setFormat} options={(["xlsx", "docx", "text"] as const).map((f) => ({ value: f, label: FORMAT_WORDS[f] }))} />
             </fieldset>
             <p className="text-table text-pretty">
-              {picked.length === 0 ? "No gates match this choice." : `${gatesWord(picked.length, choice.open, choice.group)}${file ? " from the file the list shows" : ""}.`}
-              {twins > 0 && ` ${twins === 1 ? "1 has" : `${twins} have`} exactly the same words as another gate. The file names the pairs, so one answer can cover both.`}
+              {picked.length === 0 ? `No ${choice.open ? "open " : ""}gates${choice.group ? ` in ${GROUP_WORDS[choice.group]}` : ""}. Choose ${choice.open && both ? "Every gate or " : ""}another group.` : `${gatesWord(picked.length, choice.open, choice.group)}${file ? " from the file the list shows" : ""}.`}
+              {twins > 0 && ` ${twins === 1 ? "1 has" : `${twins} have`} exactly the same words as another gate. The file names the pairs.`}
             </p>
             {error && <FormError>{error}</FormError>}
+            <RecordsAs actorName={actorName} className="text-meta" />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
@@ -162,7 +166,6 @@ export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: str
                 {PRESS[format]}
               </button>
             </DialogFooter>
-            <RecordsAs actorName={actorName} />
           </form>
         </DialogContent>
       </Dialog>

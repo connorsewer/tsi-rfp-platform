@@ -11,6 +11,7 @@ import { exportKey, lastEvent, recordEvent } from "@/lib/export/paths";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { dayInZone, teamZone } from "@/lib/time/zone";
 import { dayName } from "@/lib/format/calendar";
+import { hiddenRfp } from "@/lib/shell/missing";
 
 /**
  * D-395. Gates out of Signet to send to experts by email (Nikki, 11-05: Sarah sends each group's gates in the
@@ -44,10 +45,23 @@ const SAME = '"Same words as" names gates with exactly the same words in another
 /** How a gate is named in the file: the RFP's reference when it has one, with Signet's row so it can be found again. */
 const heading = (g: ExportGate) => (g.reference ? `${g.reference} (${g.label})` : g.label);
 
-/** Builds the file (or the text) for a choice. Read-only: `recordGatesExport` records it. */
-export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportChoice, format: ExportFormat, by: string): Promise<Built> {
+/** What a missing RFP, or another person's practice RFP, says: the same words, so one cannot be told from the other. */
+export const RFP_NOT_FOUND = "That RFP cannot be found.";
+/** What any other failure says, so no internal message reaches the page. */
+export const EXPORT_FAILED = "Signet could not make the file. Try again.";
+
+/** Whether `actor_id` may see this RFP's gates: it is there, and it is not someone else's practice RFP. */
+export function seesRfp(db: Db, rfp_id: string, actor_id: string): boolean {
+  return !!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get() && !hiddenRfp(db, rfp_id, actor_id);
+}
+
+/** The words a failed build shows: the not-found sentence, or the fixed one. */
+export const exportError = (err: unknown) => ((err as Error)?.message === RFP_NOT_FOUND ? RFP_NOT_FOUND : EXPORT_FAILED);
+
+/** Builds the file (or the text) for a choice, for the person `actor_id`. Read-only: `recordGatesExport` records it. */
+export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportChoice, format: ExportFormat, by: string, actor_id: string): Promise<Built> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp) throw new Error("That RFP is not in Signet.");
+  if (!rfp || hiddenRfp(db, rfp_id, actor_id)) throw new Error(RFP_NOT_FOUND);
   const gates = pickGates(exportGates(db, rfp_id), choice);
   const rfpName = rfpShortName(rfp);
   const title = `${rfpName} · ${choice.group ? `${GROUP_WORDS[choice.group]} gates` : "Gates"}`;

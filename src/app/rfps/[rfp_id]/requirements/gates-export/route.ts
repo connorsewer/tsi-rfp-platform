@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/domain/db";
 import { fileResponse, XLSX_TYPE } from "@/lib/export/download";
 import { wordRefused } from "@/lib/export/takes-word";
-import { buildGatesExport, parseChoice, recordGatesExport } from "@/lib/extract/gates-export";
+import { buildGatesExport, exportError, parseChoice, recordGatesExport, RFP_NOT_FOUND } from "@/lib/extract/gates-export";
 import { writer } from "@/lib/shell/me";
 
 export const dynamic = "force-dynamic";
@@ -23,11 +23,12 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/re
   if (!choice || (format !== "xlsx" && format !== "docx")) return new Response("Choose a group and Excel or Word.", { status: 400 });
   const db = getDb();
   try {
-    const built = await buildGatesExport(db, rfp_id, choice, format, gate.me.name);
+    const built = await buildGatesExport(db, rfp_id, choice, format, gate.me.name, gate.me.actorId);
     if (built.count === 0) return new Response("No gates match that choice.", { status: 404 });
     recordGatesExport(db, rfp_id, gate.me.actorId, choice, format, built.ids);
     return fileResponse(built.buffer!, built.name, format === "xlsx" ? XLSX_TYPE : DOCX);
   } catch (err) {
-    return new Response((err as Error).message, { status: 404 });
+    const message = exportError(err);
+    return new Response(message, { status: message === RFP_NOT_FOUND ? 404 : 500 });
   }
 }

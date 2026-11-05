@@ -1,7 +1,7 @@
 "use server";
 
 import { getDb } from "@/lib/domain/db";
-import { buildGatesExport, cleanChoice, exportGates, pickGates, recordGatesExport } from "@/lib/extract/gates-export";
+import { buildGatesExport, cleanChoice, exportError, exportGates, pickGates, recordGatesExport, seesRfp } from "@/lib/extract/gates-export";
 import { writer } from "@/lib/shell/me";
 
 type TextResult = { ok: true; text: string; count: number } | { ok: false; message: string };
@@ -13,10 +13,10 @@ export async function gatesExportText(rfp_id: string, sent: unknown): Promise<Te
   const choice = cleanChoice(sent);
   if (!choice) return { ok: false, message: "Choose a group again." };
   try {
-    const built = await buildGatesExport(getDb(), rfp_id, choice, "text", gate.me.name);
+    const built = await buildGatesExport(getDb(), rfp_id, choice, "text", gate.me.name, gate.me.actorId);
     return { ok: true, text: built.text ?? "", count: built.count };
   } catch (err) {
-    return { ok: false, message: (err as Error).message };
+    return { ok: false, message: exportError(err) };
   }
 }
 
@@ -26,6 +26,8 @@ export async function recordGatesCopy(rfp_id: string, sent: unknown): Promise<{ 
   const choice = cleanChoice(sent);
   if (!gate.ok || !choice) return { ok: false };
   const db = getDb();
+  // A missing RFP, or another person's practice RFP, records nothing.
+  if (!seesRfp(db, rfp_id, gate.me.actorId)) return { ok: false };
   const ids = pickGates(exportGates(db, rfp_id), choice).map((g) => g.id);
   if (ids.length === 0) return { ok: false };
   recordGatesExport(db, rfp_id, gate.me.actorId, choice, "text", ids);
