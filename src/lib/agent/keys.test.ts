@@ -7,6 +7,7 @@ import { invite, setRole, turnOff } from "@/lib/auth/accounts";
 import { agentAccessOn, agentForKey, createAgentKey, keyNotes, keyState, lanesProblem, LANES_NEED_SUPER_ADMIN, listAgentKeys, mayRevoke, revokeAgentKey, updateAgentKey } from "./keys";
 import { decideRequest, fileRequest, openRequests, requestsFor } from "./requests";
 import { agentSpendToday } from "./spend";
+import { recordEvent } from "@/lib/domain/events";
 
 const base = { name: "Connor Claude", on_behalf_of: "nikki.parker", lanes: ["propose" as const, "ask" as const], daily_cap_usd: 1, days: 7, created_by: "nikki.parker" };
 const aiRun = { task_id: "AI-TASK-009", task_version: "1", kind: "generate" as const, provider: "openai" as const, model_id: "m", prompt_hash: "h", schema_version: "1", status: "ok" as const };
@@ -226,5 +227,38 @@ describe("agent requests (D-079)", () => {
     expect(r.ok).toBe(true);
     expect(db.select().from(S.response_items).get()!.status).toBe("drafted");
     expect(openRequests(db)).toHaveLength(0);
+  });
+
+  function checkedAnswers(state: "drafting" | "withdrawn_closed") {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", lifecycle_state: state }).returning().get();
+    const item = (n: number, flags: S.GovernanceFlag[]) => {
+      const req = db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: n, source_label: `1.0${n}`, category: "security", requirement_text: "q", normalized_requirement: "q" }).returning().get();
+      const row = db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: `Answer ${n}.`, status: "owner_review", governance_flags: flags }).returning().get();
+      recordEvent(db, { correlation_id: "c", rfp_id: rfp.rfp_id, actor_type: "system", actor_id: "governance.run", event_type: "response_item.governance_checked", related_object_type: "response_item", related_object_id: row.response_item_id });
+      return row;
+    };
+    const clean = item(1, []);
+    const red = item(2, [{ kind: "number_check", claim_text: "$600 billion", verdict: "red", detail: "The registry says $60B+." } as S.GovernanceFlag]);
+    const filed = fileRequest(db, { agent_name: "c", on_behalf_of: "nikki.parker", kind: "approve_answers", summary: "Approve these", object_ids: [clean.response_item_id, red.response_item_id] });
+    if (!filed.ok) throw new Error(filed.error);
+    return { db, clean, red, request_id: filed.request.request_id };
+  }
+  const statusOf = (db: ReturnType<typeof openDb>, id: string) => db.select({ s: S.response_items.status }).from(S.response_items).where(eq(S.response_items.response_item_id, id)).get()!.s;
+
+  it("leaves an answer with a contradicted statement for Review, where the person gives a reason", () => {
+    const { db, clean, red, request_id } = checkedAnswers("drafting");
+    const r = decideRequest(db, { request_id, actor_id: "nikki.parker", decision: "approve" });
+    expect(r).toEqual({ ok: true, approved: 1, skipped: [{ id: red.response_item_id, error: "A check found a statement in it that may not be correct, so approve it on Review with your reason." }] });
+    expect(statusOf(db, clean.response_item_id)).toBe("approved");
+    expect(statusOf(db, red.response_item_id)).toBe("owner_review");
+  });
+
+  it("approves nothing on a closed RFP", () => {
+    const { db, clean, request_id } = checkedAnswers("withdrawn_closed");
+    const r = decideRequest(db, { request_id, actor_id: "nikki.parker", decision: "approve" });
+    expect(r).toMatchObject({ ok: true, approved: 0 });
+    expect(r.ok && r.skipped[0].error).toMatch(/nothing more is approved for it/);
+    expect(statusOf(db, clean.response_item_id)).toBe("owner_review");
   });
 });
