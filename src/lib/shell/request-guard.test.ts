@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -222,8 +223,9 @@ describe("agentCallRefusal", () => {
 
 describe("wrong passwords (D-388)", () => {
   const office = "203.0.113.7";
+  const personKey = (who: string) => `${office}|person:${createHash("sha256").update(who).digest("hex")}`;
   afterEach(() => {
-    for (const who of ["neil@tsico.com", "joanna@tsico.com"]) counters.failedSignIns.reset(`${office}|person:${who}`);
+    for (const who of ["neil@tsico.com", "joanna@tsico.com"]) counters.failedSignIns.reset(personKey(who));
     counters.failedSignInsAddress.reset(office);
   });
 
@@ -242,14 +244,14 @@ describe("wrong passwords (D-388)", () => {
     const t = 3_000_000;
     for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) signInMissed(office, { person: `guess${i}@example.com` }, t);
     expect(signInWait(office, { person: "joanna@tsico.com" }, t)).toBe("Too many wrong passwords came from this address. Try again in 15 minutes.");
-    for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) counters.failedSignIns.reset(`${office}|person:guess${i}@example.com`);
+    for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) counters.failedSignIns.reset(personKey(`guess${i}@example.com`));
   });
 
   it("keep a person's count apart from a shared password's, whatever the person typed as their email", () => {
     const t = 5_000_000;
     for (let i = 0; i < RATE_LIMITS.failedSignIns.max; i++) signInMissed(office, { person: "admin" }, t);
     expect(signInWait(office, { shared: "admin" }, t)).toBeNull();
-    counters.failedSignIns.reset(`${office}|person:admin`);
+    counters.failedSignIns.reset(personKey("admin"));
   });
 
   it("clear a person's count when their password is right", () => {
@@ -257,5 +259,22 @@ describe("wrong passwords (D-388)", () => {
     for (let i = 0; i < RATE_LIMITS.failedSignIns.max; i++) signInMissed(office, { person: "neil@tsico.com" }, t);
     signInPassed(office, { person: "neil@tsico.com" });
     expect(signInWait(office, { person: "neil@tsico.com" }, t)).toBeNull();
+  });
+
+  it("never stores what was typed in the email box", () => {
+    const dir = mkdtempSync(join(tmpdir(), "guard-"));
+    const db = openDb(join(dir, "c.sqlite"));
+    keepCountersIn(db.$client);
+    const typed = "Hunter2-typed-as-email";
+    try {
+      signInMissed(office, { person: typed }, 6_000_000);
+      const rows = db.$client.prepare("SELECT scope, key FROM request_counters").all() as { scope: string; key: string }[];
+      expect(rows.length).toBeGreaterThan(0);
+      expect(JSON.stringify(rows).toLowerCase()).not.toContain(typed.toLowerCase());
+    } finally {
+      counters.failedSignIns.reset(personKey(typed.toLowerCase()));
+      counters.failedSignInsAddress.reset(office);
+      keepCountersIn(null);
+    }
   });
 });

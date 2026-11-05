@@ -11,6 +11,7 @@
  * instance would share it only with the database (D-125).
  */
 
+import { createHash } from "node:crypto";
 import { errorText, log } from "@/lib/log/logger";
 import type Database from "better-sqlite3";
 
@@ -311,7 +312,9 @@ const tryAgainIn = (seconds: number) => {
 export type SharedPassword = "site" | "admin";
 /** Whose wrong passwords one count holds: a person (an email or a person id), or a shared password. */
 export type PasswordOf = { person: string } | { shared: SharedPassword };
-const signInKey = (address: string, who: PasswordOf) => ("shared" in who ? `${address}|shared:${who.shared}` : `${address}|person:${who.person.trim().toLowerCase()}`);
+/** A person's part is a digest, so what was typed in the email box (a password, at times) is never stored. */
+const signInKey = (address: string, who: PasswordOf) =>
+  "shared" in who ? `${address}|shared:${who.shared}` : `${address}|person:${createHash("sha256").update(who.person.trim().toLowerCase()).digest("hex")}`;
 
 /** The wait, or null, before a password for `who` is checked from this address. */
 export function signInWait(address: string, who: PasswordOf, now = Date.now()): string | null {

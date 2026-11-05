@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { createHash } from "node:crypto";
 
 // The proxy's own wiring for wrong passwords (D-388): a signed-in session is never stopped by them.
 vi.mock("@/lib/domain/db", () => ({ getDb: () => ({}) }));
@@ -23,7 +24,7 @@ describe("proxy and wrong passwords, sign-in on", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     counters.failedSignInsAddress.reset(office);
-    for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) counters.failedSignIns.reset(`${office}|person:guess${i}@example.com`);
+    for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) counters.failedSignIns.reset(`${office}|person:${createHash("sha256").update(`guess${i}@example.com`).digest("hex")}`);
   });
 
   it("lets a signed-in session through from an address past the count", async () => {
