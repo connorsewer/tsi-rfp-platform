@@ -53,6 +53,7 @@ import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
 import { FileLists } from "./file-lists";
+import { ExportGates, type GatesExportActs } from "./gates-export";
 import { LeftOffList, leftOffCount, RemovedRows, removedCount } from "./off-list-views";
 import { SendToExpert, type SendAct, type SendTarget } from "./send-to-expert";
 import { ClosedReviewsInMore, SentToExperts, type SentDocument } from "./sent-to-experts";
@@ -352,6 +353,7 @@ export function RequirementsView({
   emailOn = false,
   experts,
   matrix,
+  gatesExport,
 }: {
   rfpId: string;
   data: RequirementsData;
@@ -377,6 +379,8 @@ export function RequirementsView({
   experts?: ExpertDocs;
   /** D-298: whether the response carries a compliance matrix, and where; its switch is on Draft › Compliance matrix (D-332). */
   matrix?: { on: boolean; after: string | null; empty: boolean; canWrite: boolean };
+  /** D-395: the gates out to experts as Excel, Word or text, on the Gates view. Left out for a viewer. */
+  gatesExport?: GatesExportActs;
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -668,6 +672,8 @@ export function RequirementsView({
               <>
                 {/* Add question stays in a narrow pane; the acts after it wait in More there (list-toolbar.tsx). */}
                 {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
+                {/* D-395: one home, the Gates view; the File filter carries into the export. */}
+                {gatesExport && p.filter === "gates" && <ExportGates rfpId={rfpId} rows={data.rows} file={p.file} actorName={actorName} acts={gatesExport} />}
                 {/* D-243: places nobody has confirmed that send an answer somewhere other than Word; any writer confirms them all at once, or reads the RFP's instructions for them (D-248). */}
                 {edit?.confirmPlaces && edit.place && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} said={f.places_said} instructions={f.instructions} confirm={edit.confirmPlaces} place={edit.place} read={edit.readPlaces} unread={edit.unreadPlaces} unconfirm={edit.unconfirmPlaces} />}
                 {/* D-376: the acts reached for less often wait in More at every width. */}

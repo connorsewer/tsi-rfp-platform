@@ -45,6 +45,7 @@ export const NEVER_CARRY: readonly RegExp[] = [
   /^\/rfps\/[^/]+\/export\/changes\/[^/]+\/picture\/[^/]+$/,
   /^\/rfps\/[^/]+\/export\/(word|crm|package|portal)$/,
   /^\/rfps\/[^/]+\/requirements\/(file|passages)\/[^/]+$/,
+  /^\/rfps\/[^/]+\/requirements\/gates-export$/,
   /^\/rfps\/[^/]+\/export\/questionnaire\//,
   /^\/rfps\/[^/]+\/submission\/matrix$/,
   /^\/settings\/system\/labels\/(csv|reads)$/,
