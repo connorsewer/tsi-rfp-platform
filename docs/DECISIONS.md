@@ -342,6 +342,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-382 | 2026-11-04 | Award expected is a day or a month; a field the RFP does not state is settled by a person | here | Amends D-259 |
 | D-383 | 2026-11-04 | Read again keeps rows a person moved where they moved them | here | Amends D-313 |
 | D-389 | 2026-11-05 | A registry figure is offered as an edit only for the same measure of all of TSI, and a group that states several figures is approved one answer at a time | here | Follows D-123 |
+| D-392 | 2026-11-05 | A super admin's agent read of where people's hand work on Requirements goes, before AI takes more of it | here | Follows D-231, D-195, D-196 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2507,3 +2508,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Not in this decision.** Facts and answers that carry a subject (TSI, TSI Canada, a client) and a check that compares only the same subject belong to the smart library plan (D-381). The TSI Canada answers that disagree with each other (two, three, 16 branch locations) are corrected by a person.
 - **Rows on live.** Nothing is rewritten. The wrong offers stop showing after the deploy.
 - No migration, schema, enum or contract change. `src/lib/facts/edits.ts` and its test, `src/components/library/fact-edits.tsx`.
+
+## D-392 · 2026-11-05 · A super admin's agent read of where people's hand work on Requirements goes, before AI takes more of it
+- **Why.** Connor (5 Nov) asked how much of Requirements AI can take over, so Nikki's team does less by hand. The live record shows about 3,250 changes by people to requirement rows in 45 days (State of Minnesota: 1,120 changes to a list of 471 rows, 9 of them questions), but `activity_since` does not say what each change changed, and `requirement.edited` is written by Edit, Mark as, level changes, Join and Split alike. The plan ("Let AI do more of Requirements", step 1) measures before building: each later step must show it saves the work this read counts.
+- **What.** One agent read, `requirements_hand_work` (`days` 1 to 90, default 30; `rfp_id` optional), for a super admin's key only, like `usage_summary` (D-231). Over people's and agents' events on requirement rows, after undone changes and their undos are taken out (`withoutReversed`) and without practice RFPs (D-132), it counts: edits by what they changed (kind, words, level, number, join, split, or the reads' disagreement settled with nothing changed), kind changes as "from → to", fields, edits on rows the two reads disagreed on, rows removed by the row's kind and by a join, rows added (by hand, from Left off the list, by a split), moves, owners, heading print by value, gate events, confirms and re-reads; each change as one at a time or in a batch (one press, two or more events under one correlation id); and how it was made (button, Ask, agent). Per RFP: those counts, the rows now on the list by kind, and how many rows people changed (and twice or more). Per file read for requirements: its latest read's passages, disagreements and completeness, its rows by kind, and whether its list is confirmed against that read.
+- **What it leaves out.** Requirement words and people's names: RFP and file names are fenced as record text. It writes nothing.
+- **Code.** `src/lib/extract/hand-work.ts` (`handWork`, `editShape`), `src/lib/agent/hand-work-op.ts`, registered beside `usage_summary`. No migration, schema, enum, AI task, screen, help topic or Ask view change.
+
