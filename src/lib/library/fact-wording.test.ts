@@ -37,6 +37,8 @@ describe("Facts list wording (D-379)", () => {
     expect(after.get(b)).toBe("TSI is PCI DSS compliant - Merchant Level 1 and Service Level 1. Additionally, TSI has an SSAE 18 Type 2 SOC 2 - ISAE 3000 report.");
     expect(after.get(c)).toBe("TSI maintains SOC 2 Type II and SSAE16 SOC 1 Type II reports.");
     expect(out.groups[0].items.find((i) => i.id === b)!.changes.map((x) => x.rule)).toEqual(["pci_dss", "soc_report"]);
+    const one = entry(db, "one", "TSI is a certified SOC 2 Type II provider.");
+    expect(previewFactWording(db).groups[0].items.find((i) => i.id === one)!.body_after).toBe("TSI is a provider with a SOC 2 Type II report.");
   });
 
   it("takes out ISO 27001 and HITRUST only when the certifications row does not name them", () => {

@@ -89,7 +89,7 @@ function socReport(sentence: string): string {
   return (
     sentence
       // "a certified SSAE 18 Type 2 SOC 1 and SOC 2 service provider" -> "a service provider with SSAE 18 Type 2 SOC 1 and SOC 2 reports"
-      .replace(new RegExp(String.raw`\bcertified\s+(${AUDITS})\s+((?:service\s+)?(?:provider|organization|company|vendor))\b`, "gi"), (_m, list: string, noun: string) => `${noun} with ${list} ${several(list) ? "reports" : "report"}`)
+      .replace(new RegExp(String.raw`\bcertified\s+(${AUDITS})\s+((?:service\s+)?(?:provider|organization|company|vendor))\b`, "gi"), (_m, list: string, noun: string) => (several(list) ? `${noun} with ${list} reports` : `${noun} with ${article(list)} ${list} report`))
       // "TSI is SSAE 18 Type 2 SOC 2 - ISAE 3000 certified" -> "TSI has an SSAE 18 Type 2 SOC 2 - ISAE 3000 report"
       .replace(new RegExp(String.raw`\b(is|are)\s+(${AUDITS})\s+certified\b`, "gi"), (_m, verb: string, list: string) => {
         const has = verb.toLowerCase() === "is" ? "has" : "have";
