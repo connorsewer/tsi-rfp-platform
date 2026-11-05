@@ -146,7 +146,7 @@ describe("draft_all: spends money, so it queues a job and calls no model", () =>
     await run();
     const job = db.select().from(S.jobs).where(eq(S.jobs.job_id, r.job_id as string)).get()!;
     expect(job.status).toBe("failed");
-    expect(job.error).toBe("The agent's daily budget is used up. It resets at midnight UTC. 2 of 2 were not drafted.");
+    expect(job.error).toBe("The agent's daily budget is used up. It resets at midnight UTC. No question was drafted.");
     expect(db.select().from(S.response_items).all()).toHaveLength(1);
     // Not even the paid pass that links reworded questions runs.
     expect(wire.generate).not.toHaveBeenCalled();

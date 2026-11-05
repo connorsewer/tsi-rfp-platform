@@ -182,8 +182,9 @@ export function invite(db: Db, input: { person_id: string; role: Role; actor_id:
   if (!p) return { ok: false, message: "That person is not on the list." };
   if (!ACCOUNT_ROLE.includes(input.role)) return { ok: false, message: "Choose a role." };
   // A new link clears the password, so the last super admin would leave the site with none, and the
-  // sign-in page would offer "set up the first super admin" to anyone holding the setup password.
-  if (lastSuperAdmin(db, p.person_id)) return { ok: false, message: "Someone else has to be a super admin first." };
+  // sign-in page would offer "set up the first super admin" to anyone holding the setup password. Only a
+  // super admin can invite, so the person refused here is that super admin, who can change the password instead.
+  if (lastSuperAdmin(db, p.person_id)) return { ok: false, message: "You are the only super admin, and a new link would remove your password. To change your password, use Change password on Settings. To send a link, make someone else a super admin first." };
   // Someone on the SME list without an email gets one here, in the same step.
   const given = input.email?.trim();
   if (!p.email && given) {
@@ -515,8 +516,12 @@ const nameOf = (db: Db | Tx, person_id: string) => db.select({ n: people.name })
  * the workspace's admin password (or the site password, when there is none) names themselves.
  * An existing person with that email is used, so Nikki keeps her history.
  */
-export function firstSuperAdmin(db: Db, input: { name: string; email: string; password: string }, now: Date = new Date()): (AccountResult & { session?: string }) {
+export function firstSuperAdmin(db: Db, input: { name: string; email: string; password: string; proof?: "admin" | "site" }, now: Date = new Date()): (AccountResult & { session?: string }) {
   if (superAdminCount(db) > 0) return { ok: false, message: "Sign-in is already set up. Sign in instead." };
+  // Once anyone has signed up, a site with no super admin is a fault, not a new site: the site password
+  // is shared with the team, so only the admin password, held by whoever runs the server, sets it up again.
+  if (input.proof !== "admin" && db.select({ n: workflow_events.sequence }).from(workflow_events).where(eq(workflow_events.event_type, "account.activated")).limit(1).get())
+    return { ok: false, message: "Sign-in was set up before, so only the admin password can set it up again." };
   const name = input.name.trim().replace(/\s+/g, " ");
   const email = input.email.trim();
   if (!name) return { ok: false, message: "Give your name." };

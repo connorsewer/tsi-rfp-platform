@@ -2,7 +2,8 @@ import type { ACTOR_TYPE, WorkflowEventType } from "@/lib/domain/enums";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { currentResponse, savedMeanwhile, writeVersion } from "@/lib/domain/latest-version";
-import { requirements, response_items } from "@/lib/domain/schema";
+import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { rfpIs } from "@/lib/rfp/state-words";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { checkedVersions, countVerdicts } from "@/lib/governance/run";
 import { recordEvent } from "@/lib/domain/events";
@@ -263,8 +264,12 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
  * Why Approve refuses this version, in the words it refuses with, or null when it can be approved: already approved, a newer
  * version saved since, or a blocked claim in its words. Ask's always-human card reads it too, so it refuses as the button does.
  */
+export const RED_NEEDS_REASON = "A check found a statement in it that may not be correct, so approve it on Review with your reason.";
+
 export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
   if (item.status === "approved") return "This version is already approved.";
+  const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, item.rfp_id)).get();
+  if (rfp?.state.endsWith("_closed")) return `This RFP is ${rfpIs(rfp.state)}, so nothing more is approved for it.`;
   const stale = staleVersion(db, item);
   if (stale) return stale;
   // Stored flags can be missing (fresh draft, or an edit cleared them), so the pure D3 check runs on this text every time.
@@ -290,6 +295,8 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
   const refused = approveRefusal(db, item);
   if (refused) return { ok: false, error: refused };
   const override = input.override_reason?.trim();
+  // A contradicted statement ships only with the approving person's written reason, whoever calls this.
+  if (!override && item.governance_flags.some((f) => f.verdict === "red")) return { ok: false, error: RED_NEEDS_REASON };
 
   const at = new Date().toISOString();
   const row = db

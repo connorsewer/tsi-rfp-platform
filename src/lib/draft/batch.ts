@@ -136,7 +136,8 @@ export async function draftAll(
       }
       const stop = opts.stopBefore?.();
       if (stop) {
-        stopped_reason = `${stop} ${batch.length - i} of ${batch.length} were not drafted.`;
+        const left = batch.length - i;
+        stopped_reason = `${stop} ${i === 0 ? "No question was drafted." : left === 1 ? "1 question was not drafted." : `${left} questions were not drafted.`}`;
         break;
       }
       try {

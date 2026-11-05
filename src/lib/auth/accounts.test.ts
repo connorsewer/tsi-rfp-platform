@@ -96,10 +96,18 @@ describe("roles and turning off", () => {
 
   it("a new link for the last super admin is refused, so nobody can claim the first super admin's place", () => {
     const { db, nikki, first } = seed();
-    expect(invite(db, { person_id: nikki.person_id, role: "super_admin", actor_id: "nikki.parker" }, NOW)).toEqual({ ok: false, message: "Someone else has to be a super admin first." });
+    expect(invite(db, { person_id: nikki.person_id, role: "super_admin", actor_id: "nikki.parker" }, NOW)).toEqual({ ok: false, message: "You are the only super admin, and a new link would remove your password. To change your password, use Change password on Settings. To send a link, make someone else a super admin first." });
     expect(superAdminCount(db)).toBe(1);
     expect(sessionPerson(db, first.session, NOW)?.role).toBe("super_admin");
     expect(firstSuperAdmin(db, { name: "Mallory", email: "mallory@example.com", password: PASSWORD }, NOW).ok).toBe(false);
+  });
+
+  it("once sign-in was set up, a site left with no super admin is set up again only with the admin password", () => {
+    const { db, nikki } = seed();
+    db.update(S.accounts).set({ role: "writer" }).where(eq(S.accounts.person_id, nikki.person_id)).run();
+    expect(superAdminCount(db)).toBe(0);
+    expect(firstSuperAdmin(db, { name: "Mallory", email: "mallory@example.com", password: PASSWORD, proof: "site" }, NOW)).toEqual({ ok: false, message: "Sign-in was set up before, so only the admin password can set it up again." });
+    expect(firstSuperAdmin(db, { name: "Nikki Parker", email: "Nikki.Parker@tsico.com", password: PASSWORD, proof: "admin" }, NOW).ok).toBe(true);
   });
 
   it("with a second super admin, a new link for either one works", () => {
