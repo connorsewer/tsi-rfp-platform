@@ -513,8 +513,8 @@ function scansOfRows(db: Db, reqs: Array<{ requirement_id: string; passage_ids?:
   return out;
 }
 
-/** How many passages a "not read" list names before it says how many more. */
-const UNREAD_SHOWN = 20;
+/** How many passages a "not read" list names before it says how many more. D-376: the Left off the list view lists them (was 20, a fold). */
+const UNREAD_SHOWN = 200;
 /** D-311: words with a lost letter listed under a file; the rest are counted. */
 const LOST_SHOWN = 10;
 
