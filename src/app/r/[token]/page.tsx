@@ -10,6 +10,8 @@ import { linkLocked } from "@/lib/review/link-guard";
 import { Card } from "@/components/tsi/card";
 import { ReviewEntry } from "./entry-view";
 import { ExpertLinkPage, ExpertPageLink } from "./expert-link-view";
+import { headers } from "next/headers";
+import { isLinkPreview, markPageOpened, pageLapsed } from "@/lib/review/expert-page";
 import { deskByToken, pageByToken } from "@/lib/review/review-links";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { LINK_ALONE } from "@/components/tsi/text-link";
@@ -60,6 +62,9 @@ export default async function ReviewLinkPage({ params, searchParams }: PageProps
 
   // D-273: an expert's one link across RFPs lists everything routed to them, RFP by RFP.
   const page = pageByToken(db, token);
+  // D-341: People shows when the expert last opened it. A TSI person on someone else's link is not them,
+  // and neither is a link preview.
+  if (page && page.status === "open" && !pageLapsed(page) && !locked && !isLinkPreview((await headers()).get("user-agent"))) markPageOpened(db, page);
   if (page) return withBanner(<ExpertPageLink db={db} page={page} token={token} entry={typeof entry === "string" ? entry : null} doc={typeof doc === "string" ? doc : null} file={file} rfp={rfp} locked={locked?.text} />);
 
   const entries = packetEntries(db, token);

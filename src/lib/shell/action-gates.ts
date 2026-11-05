@@ -39,7 +39,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     acceptEverySuggestedOwner: ["writer"],
     acceptSuggestedOwners: ["writer"],
     addDocument: ["writer"],
-    addProposal: ["writer"],
+    addProposal: ["superAdmin", "writer"],
     archiveLibraryView: ["writer"],
     assignLibraryView: ["writer"],
     compareEdits: ["writer"],
@@ -222,6 +222,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/extraction/actions.ts": {
     confirmExtractedField: ["writer"],
+    markFieldNotStated: ["writer"],
     saveSummaryChoice: ["writer"],
   },
   "app/rfps/[rfp_id]/exhibits/actions.ts": {
@@ -405,6 +406,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/settings/people/actions.ts": {
     addPersonFile: ["superAdmin"],
     addPersonFromPicker: ["superAdmin"],
+    copyExpertLinkAction: ["writer"],
     createSubjectArea: ["superAdmin"],
     newExpertPageAction: ["writer"],
     removeArea: ["superAdmin"],

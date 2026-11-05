@@ -1,0 +1,73 @@
+{
+ "key": "fb88aa66316e3eeebfd19b28b9980fa8",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_054847cb317b742e006aebc6c29aa487d2b35fa5b9ba8c5619",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054847cb317b742e006aebc6c29aa487d2b35fa5b9ba8c5619",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_054847cb317b742e006aebc6c29aa487d2b35fa5b9ba8c5619",
+   "delta": "Xena’s question is awaiting a reply and is due October 8. [[⟨id:12⟩]] You can check it on Expert questions and copy a reminder when it is due within a day."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_054847cb317b742e006aebc6c29aa487d2b35fa5b9ba8c5619",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054847cb317b742e006aebc6c29aa487d2b35fa5b9ba8c5619",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16571,
+     "noCache": 3,
+     "cacheRead": 16195,
+     "cacheWrite": 373
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16571,
+     "input_tokens_details": {
+      "cache_write_tokens": 373,
+      "cached_tokens": 16195
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16635
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_054847cb317b742e006aebc6c1b35487d2a5661570a70ad407",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

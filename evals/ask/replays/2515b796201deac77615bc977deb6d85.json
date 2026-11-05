@@ -1,0 +1,73 @@
+{
+ "key": "2515b796201deac77615bc977deb6d85",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e2200a6d95d28ff006aebc847badc87d293cfb4cb41ed7e22",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2200a6d95d28ff006aebc847badc87d293cfb4cb41ed7e22",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e2200a6d95d28ff006aebc847badc87d293cfb4cb41ed7e22",
+   "delta": "The card will let you write where the response meets portal instruction #41. Pressing it will record your confirmation under your name. Nothing has been confirmed yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e2200a6d95d28ff006aebc847badc87d293cfb4cb41ed7e22",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2200a6d95d28ff006aebc847badc87d293cfb4cb41ed7e22",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9084,
+     "noCache": 3,
+     "cacheRead": 8835,
+     "cacheWrite": 246
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9084,
+     "input_tokens_details": {
+      "cache_write_tokens": 246,
+      "cached_tokens": 8835
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9143
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e2200a6d95d28ff006aebc84723d887d296497e6d5424c4fe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

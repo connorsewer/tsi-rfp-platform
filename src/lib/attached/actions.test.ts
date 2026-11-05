@@ -53,6 +53,7 @@ vi.mock("@/lib/intake/auto-classify", async (importOriginal) => ({
 const LIBRARY = REGISTRY.library_add_document as unknown as ActionDef;
 const LIBRARY_COPY = REGISTRY.library_upload_copy as unknown as ActionDef;
 const PROPOSAL = REGISTRY.library_add_proposal as unknown as ActionDef;
+const APPROVED_PROPOSAL = REGISTRY.library_add_approved_proposal as unknown as ActionDef;
 const RFP_COPY = REGISTRY.rfp_upload_edited_copy as unknown as ActionDef;
 const EMAILS = REGISTRY.intake_import_emails as unknown as ActionDef;
 const PERSON_FILE = REGISTRY.person_add_file as unknown as ActionDef;
@@ -268,6 +269,49 @@ describe("adding a submitted proposal (library_add_proposal, D-254)", () => {
     expect(said(await mintCard(db, PROPOSAL, WENDY, { file_id: attach("wendy.one", "proposal.pdf", "%PDF"), buyer: "Denver Health" }))).toMatch(/\.docx/);
     const theirs = attach("will.two", "theirs.docx", await response());
     for (const r of [await mintCard(db, PROPOSAL, WENDY, { file_id: theirs, buyer: "Denver Health" }), await runAction(PROPOSAL, WENDY, { file_id: theirs, buyer: "Denver Health" }, { db })]) expect(said(r)).toBe(missing);
+    expect(db.select().from(shipped_answers).all()).toEqual([]);
+  });
+});
+
+describe("adding a proposal TSI approved before it was sent (library_add_approved_proposal, D-380)", () => {
+  async function response() {
+    const zip = new JSZip();
+    const q = (text: string) => `<w:p><w:pPr><w:pStyle w:val="TSIQuestionNumber"/></w:pPr><w:r><w:t>${text}</w:t></w:r></w:p>`;
+    const a = (text: string) => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`;
+    zip.file("[Content_Types].xml", `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>`);
+    zip.file("word/document.xml", `<?xml version="1.0"?><w:document xmlns:w="x"><w:body>${q("Describe your call centers.")}${a("Three US call centers staffed by trained agents answer patient calls from eight to eight.")}</w:body></w:document>`);
+    return zip.generateAsync({ type: "nodebuffer" });
+  }
+
+  const NIKKI = asAsk("wendy.one", "super_admin");
+
+  it("is a super admin's: a writer gets no card and no run", async () => {
+    const file_id = attach("wendy.one", "TSI Response to Denver Health.docx", await response());
+    const input = { file_id, buyer: "Denver Health", sent_on: "2026-10-01", approved_before_sent: true };
+    for (const r of [await mintCard(db, APPROVED_PROPOSAL, WENDY, input), await runAction(APPROVED_PROPOSAL, WENDY, input, { db })]) expect(isActionRefusal(r)).toBe(true);
+    expect(db.select().from(shipped_answers).all()).toEqual([]);
+  });
+
+  it("names the approval, its condition and its missing Undo on the card, and only the person's box lets the press approve", async () => {
+    const file_id = attach("wendy.one", "TSI Response to Denver Health.docx", await response());
+    const input = { file_id, buyer: "Denver Health", sent_on: "2026-10-01" };
+    const card = await mintCard(db, APPROVED_PROPOSAL, NIKKI, input);
+    expect(card).toMatchObject({ ok: true, says: expect.stringContaining('approve them under your name, with the condition "Approved as sent to Denver Health, Oct 1, 2026."'), from: "ask_file" });
+    expect(card).toMatchObject({ says: expect.stringContaining("This card has no Undo: each approval can be taken back on the entry's page") });
+
+    // Without the box (Ask never sets it), nothing is kept or approved.
+    for (const box of [undefined, null, false]) expect(said(await runAction(APPROVED_PROPOSAL, NIKKI, { ...input, approved_before_sent: box }, { db }))).toMatch(/^Select TSI approved this proposal before it was sent/);
+    expect(db.select().from(shipped_answers).all()).toEqual([]);
+    expect(db.select().from(content_items).all()).toEqual([]);
+
+    const ran = await runAction(APPROVED_PROPOSAL, NIKKI, { ...input, approved_before_sent: true }, { db });
+    expect(ran).toMatchObject({ ok: true, message: expect.stringMatching(/^1 answer found in the proposal to Denver Health\./), batch_id: expect.stringMatching(/^bulk-/), undoable: true });
+    expect(db.select().from(content_items).all()).toMatchObject([{ title: "Describe your call centers." }]);
+  });
+
+  it("needs the day it was sent", async () => {
+    const file_id = attach("wendy.one", "TSI Response to Denver Health.docx", await response());
+    expect(isActionRefusal(await runAction(APPROVED_PROPOSAL, NIKKI, { file_id, buyer: "Denver Health", approved_before_sent: true }, { db }))).toBe(true);
     expect(db.select().from(shipped_answers).all()).toEqual([]);
   });
 });

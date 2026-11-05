@@ -1,0 +1,93 @@
+{
+ "key": "9baf34784686f3eaf9261b929d7e51a0",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_017f33a496e4087b006aebc034071c87d298a8384315b8339e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_017f33a496e4087b006aebc034071c87d298a8384315b8339e",
+     "reasoningEncryptedContent": "gAAAAABq68A0TADMih-apaI6nYEWsZeU9t2D8Py6RCbEeHLBBQZEGht_rzHT1fqx0FFYdXub6yHvxB1pOQRsnA8fzoezaCyHLQAmySUnDUBRG38P01S28bHSOqVK2KqQpV7lXPmcA8Y5KQoumgDdd5-a2QeZRWOLsGvHs_RwhC0R7XXApTvFmtqOXkK7T8Svk-S3oA3NCDuhtQS5PbI28lW5ZURKW_JRtQfIZR7Xn0zKWwP2k0NzLaJkW0ewY7j_cXpn7ZDc9-3Lf0xV11Y_CXTiA23RLCxsvh1hUE6a1Pn2-ahZwPYwuCthWWLsC53AaibwOGUQltH9c9BmF1LawM7Kz94v14nbpptwTzzndutt6GFPVJwROV9aZXzcQ6x8ZNf60g25Wsbs7WnsPupnhIDqDFrcd7yo7gu2jUxmB5J3EF5fpzgCH4ljoYn0g3BJZb237xaDmAIMV8zhITWXYKhq0tItbdgB86-PGYLbkleKobOLJMPSAGSWlupE-7jd7TTLwb5pg52lluuXeGg8oXjfa-4H_0K9rGENnO-k3Tc6k-DHh0QesvaKyOTtxFKnRmk0cjb8VqRmZLn6tci3vEk_JFr-ldl9HhogHMp4u6KAykraXVZJZg5oEXdO4iVIcBalIrf8qZSyEtVMljqNuexvwc8VeRKdPHbnMl67kX6sYvCPdj6VeSNUPVDQX2hP6nyKTs2YMEJZ0sloCam-lQNgOb9R8YNCbgxBMuTy6x242dwtc-yKtf-SzJmdpYNxjYzkanKsBfSwnvvi8UPecc54XVpGqeOYzfCqvtd2OWgYOE7ynwlxZDy2rrh6VIurEIgZjxxqoRfF9Mk9wdqQjLQ1EXEPE1q-JRFUF21rzzZuLdw0NJCZLJ9szDMHIDrsZzGKBPYJEiDWoS7rTA-KHTHz5SCuJESEWqpTfm1hf12nfb5P8F4sN3OiW5Liz7OK_9-bF1WGKaHeNcAVUeWUAmeMfiMoon6_npHIUszaiI-Di4HBcsFpVFNniOQz3RpUsnrIdBefpQ-hviRR9v3NG34NKIajaVdJy5trGEyOfj8_e-OBEm4r8fqmjKu2Xf8xNgIizuJQzJiFaWt9PAA7UVrlqWb-_yIjtNgLp_AhrnAJOxPVBG5nJHwO-FeD1oKukjukRAaRUI53qL_kd0zczBKA4Qq5MzYymJq_iRTFgm-EBDPHvvnJzT9Lda0rDGYs4O1zUgk-x5vc"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_017f33a496e4087b006aebc034071c87d298a8384315b8339e:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_017f33a496e4087b006aebc034071c87d298a8384315b8339e",
+     "reasoningEncryptedContent": "gAAAAABq68A0rUbFoA4jf4Lhj2WdCbHYIdjvG54kWuV2MOe9JF_WFLiQ4L6J0IEvnEijKtKjAqwaXqSyDoyPPC4_O6MapeGKwJPhLzDLO8hZqX6QHGiHi4fVfsoEIXjlOCqfGB8vZu4mTP5S-q-OqhTXOH3DL-dDiSGDkwY0CIshLNG5qNCEgoUi_vp27tjUQfceJj11Lv-ipSuwrHzTbQ4DaOojK5O-5pai5d1VmpuoxBFn1WczrW737lQL3C7kwVgyY9i701SQVdare9VmFrEW577JYhIcS8kF7qe3YwxGTrPXChGunyq55KX1SrLVwYXL_H4qgKXvoJwo7Usz5ZQVLDAKrEDNdg4bJNbqvZHK0ySDeNbr5poD40yXoegr8Uuk83PoVGt3eF8oZLqYfEW40MkAwL0T-5XygFPc4_K3zJALAaSf6o9lyEzhhqk1kI2u7LqVeO9uFqoWtA06HXd0XbPbUwNb-i9_REyOpyi-7WhCdyWxysxHlwgQhMUfpB-wvCElbhDMdaJBP-jbtoGZlgxnyiY5UN5AMZw5xPgWtx4wcZfZl3ucBwSG_6cSkuiFECsqJ2A4Xp0OxQ-2T64Ig_PqvIZfx_plQ_UGaWv4rLxtm66qeWwJUZZpU9Vo54eWe4VOu872ZXPcYmowsfNIAK77KqyqWsfx9uV3JhEntQJ2TJtZgh2IrZv3SWIAdXw0UJ3HWRKru9s0ln3UGRZHAEi6F2pj5QGbPdx7mvwDkbdONmskbrKWUack8Niykeihw-Yv-pr_WgquG2zmgS6X5az5GpLpFUywT3-ldx0wJ3GoxzPiKWKkHNXa7OxwaJc8bw4NvcpAVjyI6szmaXelZQ4ktNfR7Zb5olIbL_jk2WUbHoVFviW8IADG5sQG58RrqdhsPBDS1o9q3aX1QxejP7oJwMinVmjCBKAwnQ4kW0zmbxHnH3f3DRes2Fxxxgr4If7c7nLLwsixVFF7dV7ghFXSVWuGgylfLNP1um3iPRmDs8vQGW_yLcufQSXa6sQQ4ApknZili3pHzbIDRDPfS7dcCL-gQUemEucOYuf5LswGMoG3y_7L6dvbM71fas5Nt0OI4UPN_bUNdMxXI1px-4nLOL8K5TJuo1ZvAc0DzGYl0gjpY7nYyNPkA6bIx3IQiPEVtRWx_iMSn4384xbDK182--9NQ6dexssYLikqzHpU6N4SBVf6LSsZusybDf2I3ftQGoxAcE5-pxRwXqzFA_CQuu67w-osfU6xBH46JsSvbZLg0dOBjrMOG5dTmckMhVEahjKaRYlL4USUYMuIULO-P9WYA7rkCPX3rNeKEMNrWORQDOVR4Cxwyl0_o9EcyfrTOue0vNHfPvR-dJlTgxgHKAXIadmAIEVo9X8S8QI8ALzWz8YKx6ivlv7FPe8of_ykB6r4o8kL76KSdF_qHloFmmSI4q4_g2XLkEVS4FfZz0gzChVWaVw_jASe0g6NITRxcmYgLOau5hsTuUbzX_wkFoFeLmojlUqnGDeD_IZgizemDzuIDUsfMrWGGo3j7gMMDMVMDI9CZPApa9cvYi5Mzu9SP0B7AuhSPdR2iwOALTCgK1ahy57GKyJsclE55nvgCsONTxGdq-Ak9DrRYaZvQMJ8A_89IrnoX8xKhLjTGKUIwIQggmlJ5AOnoHj5Hy6jb4_RThlsVYPVTc7BxLf27HUsqOzWt2Lh9bfenb6z1UeEnpM5TyO3-MddhJdt525Nq7U77ro3A5aL7-VtxuxAz38arNRr9-Y4ofUVSiQ5MHDtfg92wr1dsLGZB3qx2-5WQF7Fe1eXz1G6w0ttv0qoT_ty4kE0wbjZk92F2zWCQNvQvRGzaUNvy3rTvX8wro36wUKrk4iw-aaSIWAuuw5Z-s1BdBFF-XFjFZXhS63Ek-83oMCo5pvUVq6w_hmYLIo1cxRT1NLF6KrfH24SmaxioBVdk2OZ2A5N0O418owqiFc4iGaKY89LzTIn9xvjVFrTcr1PvhsmWcUkdOfdNtV4IGbQzxYC9b09b9K2p5e2MRPx10brz_kEmFAPl2jE-pjZTb9ectb1CtklZcmyBC7kiBwbXdZg-JiV6J91ERuwwAwuPmz3Dju6aDg3djePXmtPMiWhn1-BRQS8NIYpPHQxKAZ5c7N1nudFy5tJwLgWNHRdYo4TgiaiixXu8Qws3W6VJlakk2GRxQiqLNHdOMGbV3gtRxTYbnvM7e3lZYuL09RkuDWL1M78-HmWGLVfLkRw6Zeh1eZ9LG5hR0PVhLJ1gXUHhMys1F4Bh4wAePytoAbpJv4OZXG8DPnpv5CuLVV5z9tjsVrf6GXs0heFqgc0b2TEWAm2krgYaODcH0cdtd_1e0Th_65brCRMfwaCCXTg50wERJRIkHbSX4h87qmGVQS8k1x9qtNiSzmLqTFlJn1wEUk="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_017f33a496e4087b006aebc034be0887d2ab4359898a29dd03",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_017f33a496e4087b006aebc034be0887d2ab4359898a29dd03",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_017f33a496e4087b006aebc034be0887d2ab4359898a29dd03",
+   "delta": "This RFP has two expert questions, so I’ve listed them below rather than using a table. [[/rfps/⟨id:1⟩/review]]\n\n- **Requirement 47:** How often do we test the recovery plan? Sent to Xena Patel; awaiting a response. [[⟨id:3⟩]]\n- **Requirement 48:** What availability can we commit to? Sent to Xena Patel; answered. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_017f33a496e4087b006aebc034be0887d2ab4359898a29dd03",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_017f33a496e4087b006aebc034be0887d2ab4359898a29dd03",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5790,
+     "noCache": 3,
+     "cacheRead": 5127,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 240,
+     "text": 155,
+     "reasoning": 85
+    },
+    "raw": {
+     "input_tokens": 5790,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 5127
+     },
+     "output_tokens": 240,
+     "output_tokens_details": {
+      "reasoning_tokens": 85
+     },
+     "total_tokens": 6030
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_017f33a496e4087b006aebc033270487d291ae2d323f4eafee",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1428,6 +1428,14 @@ export const expert_pages = sqliteTable(
     status: text({ enum: ["open", "revoked"] }).notNull().default("open"),
     revoked_by: text(),
     revoked_at: text(),
+    /**
+     * D-341. The link, sealed under SECRETS_KEY for this row (`expert_pages.token:<page_id>`), so a writer
+     * or super admin can copy it again from People. Null when the key was not set as the link was made,
+     * and for every link made before; `token_hash` stays the only way a link is looked up.
+     */
+    token_sealed: text(),
+    /** D-341. The last time the link was opened, a date to show on People; opening changes nothing else. */
+    last_opened_at: text(),
   },
   (t) => [index("expert_pages_person_idx").on(t.person_id, t.status)],
 );
