@@ -14,7 +14,7 @@ export const KIND_WORDS: Record<BackgroundKind, string> = {
   earlier_round: "Earlier round",
   buyer_report: "Buyer report",
   past_bid: "Past bid",
-  contract: "Contract",
+  contract: "Past contract",
   background: "Other background",
   keep_unread: "Kept without reading",
 };

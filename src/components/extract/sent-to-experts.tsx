@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Avatar } from "@/components/tsi/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { InMore } from "@/components/tsi/list-toolbar";
 import { useHeldKeys, useUndo } from "@/components/shell/undo";
 import { LinkBox } from "@/components/write/link-box";
 import { monthDay } from "@/lib/format/date";
@@ -45,7 +47,8 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
   const router = useRouter();
   const { hold } = useUndo();
   const held = useHeldKeys();
-  const shown = docs.filter((d) => !held.includes(`expert-document:${d.id}`));
+  // D-376: a closed review waits in the toolbar's More (ClosedReviewsInMore); the list keeps the reviews still open.
+  const shown = docs.filter((d) => !d.closed_at && !held.includes(`expert-document:${d.id}`));
   if (!shown.length) return null;
   const run = (act: DocAct, id: string, onLink: boolean) => {
     const fd = new FormData();
@@ -77,12 +80,12 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
       <h2 id="sent-to-experts" className="text-meta font-semibold text-muted-foreground">
         Sent to experts
       </h2>
-      <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
+      <ul className="flex flex-col divide-y divide-border border-y border-border">
         {shown.map((d) => {
           const state = d.closed_at ? "Closed" : d.finished_at ? `${first(d.person.name)} is done` : d.confirm_only ? (d.cannot ? "Cannot meet this as written" : d.answered ? "Meets it" : "Waiting") : `${d.answered} of ${d.total} answered`;
           const cannot = !d.closed_at && !d.confirm_only && d.cannot ? `${d.cannot} cannot meet this as written` : null;
           return (
-            <li key={d.id} data-row={d.id} className="flex flex-col gap-1 px-3 py-2 text-table sm:flex-row sm:items-center sm:gap-3">
+            <li key={d.id} data-row={d.id} className="flex flex-col gap-1 py-2 text-table sm:flex-row sm:items-center sm:gap-3">
               <span className="flex min-w-0 flex-1 items-start gap-2">
                 <Avatar name={d.person.name} id={d.person.id} size="xs" decorative className="mt-0.5" />
                 <span className="min-w-0">
@@ -168,5 +171,46 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
         </DialogContent>
       </Dialog>
     </section>
+  );
+}
+
+/**
+ * D-376 (Connor, 4 Nov): the expert reviews someone closed, behind one item in the list toolbar's More. Their pages are
+ * read only and nothing on them waits on anyone, so they leave the space over the list; the dialog lists each one.
+ */
+export function ClosedReviewsInMore({ docs }: { docs: SentDocument[] }) {
+  const [open, setOpen] = useState(false);
+  const closed = docs.filter((d) => d.closed_at);
+  if (!closed.length) return null;
+  return (
+    <>
+      <InMore item={() => <DropdownMenuItem onClick={() => setOpen(true)}>Closed expert reviews ({closed.length})…</DropdownMenuItem>} />
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Closed expert reviews</DialogTitle>
+            <DialogDescription className="text-pretty">Their links no longer open these; the answers stay on the rows.</DialogDescription>
+          </DialogHeader>
+          <ul className="flex flex-col divide-y divide-border border-y border-border">
+            {closed.map((d) => (
+              <li key={d.id} className="flex min-w-0 items-start gap-2 py-2 text-table">
+                <Avatar name={d.person.name} id={d.person.id} size="xs" decorative className="mt-0.5" />
+                <span className="min-w-0">
+                  <b className="line-clamp-2 font-semibold">{d.title}</b>
+                  <span className="block text-meta text-muted-foreground">
+                    {d.person.name} · {d.confirm_only ? (d.cannot ? "Cannot meet this as written" : d.answered ? "Meets it" : "Not answered") : `${d.answered} of ${d.total} answered`} · closed {monthDay(d.closed_at!)}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Done
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

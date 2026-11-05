@@ -69,8 +69,8 @@ export const EXPERT_PAGE_ACTIONS = {
       });
       return {
         ok: true,
-        message: `The earlier link stopped working. ${linkNote(mailed, "It is shown only this once: send it yourself.")}`,
-        packets: [{ path: made.path, expires_at: made.page.expires_at, reviewer: p.name, gates: 0, emailed_to: mailed.sent ? mailed.to : null }],
+        message: `The earlier link stopped working. ${linkNote(mailed, made.page.token_sealed ? "Send it yourself. You can copy it again from People › Expert links." : "It is shown only this once: send it yourself.")}`,
+        packets: [{ path: made.path, expires_at: made.page.expires_at, reviewer: p.name, gates: 0, emailed_to: mailed.sent ? mailed.to : null, kept: !!made.page.token_sealed }],
       };
     },
   }),

@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { rfp_opportunities } from "@/lib/domain/schema";
+import { listedGate } from "@/lib/extract/gateable";
 import { requirementsView, type ArtifactView, type CitationRef, type RequirementView } from "@/lib/extract/requirements-view";
 import { COVERAGE_LEVELS } from "@/lib/library/coverage-words";
 import { clipAtWord } from "@/lib/text/clip";
@@ -41,7 +42,11 @@ const goes = (d: Destination | null) =>
       }
     : null;
 
-const FILTERS = ["all", "gates", "artifacts"] as const;
+const FILTERS = ["all", "gates", "artifacts", "removed", "left_off"] as const;
+/** What the other views say of the passages left off the list, per file, before "more". */
+const NOT_LISTED_SHOWN = 20;
+/** D-376: the Left off the list view's passages per file, before "more" (the page lists up to 200; q narrows both). */
+const LEFT_OFF_SHOWN = 50;
 
 /** Where the package says it: the file's name and place, and the words quoted. Both are the buyer's. */
 const cite = (c: CitationRef) => ({ where: outside("buyer_file", c.label), excerpt: outside("buyer_file", c.excerpt) });
@@ -160,10 +165,10 @@ const form = (a: ArtifactView) => ({
 });
 
 /**
- * Triage › Requirements, opened on `?filter=` (all, gates, artifacts), `?kind=`, `?mandatory=`,
- * `?library=`, `?q=` and `?req=` as the page is: the counts, the library read, the rows that match,
+ * Triage › Requirements, opened on `?filter=` (all, gates, artifacts, removed, left_off), `?kind=`, `?mandatory=`,
+ * `?file=` (a file's id from `files`, or "none" for rows added by hand), `?library=`, `?q=` and `?req=` as the page is: the counts, the library read, the rows that match,
  * and the open row in full with where the package says it and its gate; on `?filter=artifacts`, the
- * forms and exhibits. The requirements, headings, files and quotes are the buyer's, and so are the
+ * forms and exhibits; on `?filter=removed`, the removed rows; on `?filter=left_off` (D-376), every passage left off the list. The requirements, headings, files and quotes are the buyer's, and so are the
  * reader's reasons for a gate, which are made of them: all of it comes back marked, except the
  * requirements and headings a person has reviewed with nothing planted in them (`./lines`).
  */
@@ -184,7 +189,7 @@ export const requirementsPageView = defineView({
         library: { label: "Library", type: "state" },
         owner: { label: "Owner", type: "text" },
       },
-      filters: ["filter", "kind", "mandatory", "library", "q"],
+      filters: ["filter", "file", "kind", "mandatory", "library", "q"],
       keep: (row) => !("heading" in row),
       href: (row, { rfp_id }) => `/rfps/${rfp_id}/requirements?req=${row.id}`,
     },
@@ -200,9 +205,12 @@ export const requirementsPageView = defineView({
     const mandatory = search.get("mandatory");
     const library = COVERAGE_LEVELS.find((l) => l === search.get("library")) ?? null;
     const words = (search.get("q") ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+    const file = search.get("file");
+    const has = (text: string) => words.every((w) => text.toLowerCase().includes(w));
     const matches = data.rows.filter(
       (r) =>
-        (filter !== "gates" || r.gate) &&
+        (filter !== "gates" || listedGate(r.gate?.disposition)) &&
+        (!file || (file === "none" ? !r.file : r.file === file)) &&
         (!kind || r.kind === kind) &&
         (!mandatory || r.mandatory === mandatory) &&
         (!library || r.library?.level === library) &&
@@ -213,14 +221,32 @@ export const requirementsPageView = defineView({
     const sent = documentStatuses(db, rfp_id);
     return {
       filter,
-      counts: { rows: data.rows.length, requirements: f.requirements, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length },
+      counts: { requirements: f.requirements, headings: f.headings, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length, removed_rows: data.removed.length, left_off_the_list: data.reads.reduce((n, r) => n + r.unaccounted.length + r.more_unread + r.furniture.length + r.more_furniture, 0) },
+      // D-376: the files the rows come from; file=<id> lists one file's rows, as the page's File filter does.
+      files: data.reads.map((r) => ({ id: r.package_item_id, name: outside("buyer_file", r.name), rows: data.rows.filter((x) => x.kind !== "heading" && x.file === r.package_item_id).length })),
+      ...(data.rows.some((r) => !r.file) && { added_by_hand: data.rows.filter((r) => r.kind !== "heading" && !r.file).length }),
       library_read: data.coverage,
       // D-349: passages each file's read left off the list as page numbers or headers. requirement_add_passage puts one on the list by its id, as a boilerplate row.
+      // D-376: the Left off the list view (filter=left_off) lists them all, with the passages no read gave a kind.
       ...(data.reads.some((r) => r.furniture.length > 0) && {
         not_listed: data.reads
           .filter((r) => r.furniture.length > 0)
-          .map((r) => ({ file: outside("buyer_file", r.name), passages: r.furniture.map((p) => ({ id: p.passage_id, where: p.where, words: outside("buyer_file", p.text) })), more: r.more_furniture })),
+          .map((r) => {
+            const found = filter === "left_off" ? r.furniture.filter((p) => has(p.text)) : r.furniture;
+            const shown = found.slice(0, filter === "left_off" ? LEFT_OFF_SHOWN : NOT_LISTED_SHOWN);
+            return { file: outside("buyer_file", r.name), passages: shown.map((p) => ({ id: p.passage_id, where: p.where, words: outside("buyer_file", p.text) })), more: r.more_furniture + found.length - shown.length };
+          }),
       }),
+      ...(filter === "left_off" &&
+        data.reads.some((r) => r.unaccounted.length > 0) && {
+          not_read: data.reads
+            .filter((r) => r.unaccounted.length > 0)
+            .map((r) => {
+              const found = r.unaccounted.filter((p) => has(p.text));
+              const shown = found.slice(0, LEFT_OFF_SHOWN);
+              return { file: outside("buyer_file", r.name), passages: shown.map((p) => ({ where: p.where, words: outside("buyer_file", p.text) })), more: r.more_unread + found.length - shown.length };
+            }),
+        }),
       // D-270: files and sections sent whole to an expert, when there are any. The title is the file's name or the buyer's heading.
       ...(sent.length > 0 && {
         sent_to_experts: sent.map((d) => ({
@@ -239,7 +265,9 @@ export const requirementsPageView = defineView({
       }),
       ...(filter === "artifacts"
         ? { forms_and_exhibits: data.artifacts.map(form) }
-        : { search: { kind, mandatory, library, q: words.join(" ") || null }, shown: matches.length, rows: matches.map((r) => row(r, lines)), open: open ? opened(open, lines) : null }),
+        : filter === "removed" || filter === "left_off"
+          ? {}
+          : { search: { kind, mandatory, library, q: words.join(" ") || null }, shown: matches.length, rows: matches.map((r) => row(r, lines)), open: open ? opened(open, lines) : null }),
     };
   },
 });

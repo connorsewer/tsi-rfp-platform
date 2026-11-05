@@ -190,7 +190,7 @@ function goNoGoInputs(db: Db, rfp_id: string, now = new Date()): GoNoGoInputs {
     refs,
     files,
     past: record.lines.length ? { all: record.all, issuer: record.issuer, line: record.line_of_business, since: record.since, bids: record.lines.length } : null,
-    library: coverage ? { approved: coverage.counts.approved, total: Object.values(coverage.counts).reduce((n, c) => n + c, 0) } : null,
+    library: coverage ? { approved: coverage.counts.approved, total: Object.values(coverage.counts).reduce((n, c) => n + c, 0) + coverage.unchecked } : null,
     tier: assigned ? { value: assigned.assigned_tier, assigned: true } : suggestedTier ? { value: suggestedTier, assigned: false } : null,
     tcv_usd: crm?.tcv ?? null,
     buyer_questions_waiting: qa.sent,

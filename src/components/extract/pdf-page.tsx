@@ -117,7 +117,7 @@ export function MarkLegend({ className, text, picking }: { className?: string; t
   const marks = text ? TEXT_MARK_CLASS : MARK_CLASS;
   return (
     <ul aria-label="What the marks mean" className={cn("flex flex-wrap gap-x-3 gap-y-1 text-meta text-muted-foreground", className)}>
-      {[...MARK_WORDS, ["selected", "Selected"] as const, ...(picking ? [["picked", "Picked"] as const] : [])].map(([mark, word]) => (
+      {[...MARK_WORDS, ["selected", "Open row"] as const, ...(picking ? [["picked", "Selected rows"] as const] : [])].map(([mark, word]) => (
         <li key={mark} className="flex items-center gap-1.5">
           {/* Each swatch on a scrap of white page, as the marks are drawn. */}
           <span aria-hidden className={cn("inline-flex rounded-[2px] p-0.5 ring-1 ring-border", !text && "bg-white")}>
@@ -300,7 +300,7 @@ export function PdfPage({
                     // A picked passage's badge, a 24 px target round 16 px of check: pressing it takes the row out of the picked rows.
                     <button
                       type="button"
-                      aria-label={`Unpick ${o.name}`}
+                      aria-label={`Remove from selection: ${o.name}`}
                       onClick={() => row && onPaint?.({ rows: [row], how: "toggle" })}
                       className="absolute z-10 flex size-6 items-center justify-center rounded-sm focus-visible:focus-ring"
                       style={{ left: Math.max(0, r.left - 25), top: r.top - 5 }}

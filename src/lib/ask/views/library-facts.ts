@@ -3,6 +3,7 @@ import { factProposals } from "@/lib/facts/proposals";
 import { factStewardship } from "@/lib/facts/stewardship";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { factLinkCounts } from "@/lib/library/fact-links";
+import { previewFactWording } from "@/lib/library/fact-wording";
 import { entryWords } from "./library";
 import { typed } from "../untrusted";
 import { defineView } from "../view";
@@ -12,12 +13,14 @@ import { defineView } from "../view";
  * the values set for one RFP or line of business, open requests, and the figures the library
  * states that the registry doesn't hold. The entries a proposal quotes may be imports nobody has
  * reviewed, so their titles and words come back marked. It reads the fact links as they stand;
- * the page refreshes them.
+ * the page refreshes them. A super admin also sees the Fix wording preview (D-379): each answer the
+ * confirmed facts' rules would change, its words after, and the sentences left for an expert.
  */
 export const libraryFactsView = defineView({
   route: "/content/facts",
   title: "Facts",
-  read: ({ db }) => {
+  roleShaped: true,
+  read: ({ db, principal }) => {
     const library = factLinkCounts(db);
     const steward = factStewardship(db);
     return {
@@ -47,6 +50,17 @@ export const libraryFactsView = defineView({
         values: p.values.map((v) => ({ value: v.text, answers: v.answers })),
         examples: p.examples.map((e) => ({ entry: e.content_item_id, title: entryWords(e.trust_status, e.title), context: entryWords(e.trust_status, e.context) })),
       })),
+      ...(principal.role === "super_admin" && { fix_wording: fixWording(db) }),
     };
   },
 });
+
+/** What Fix wording lists; fact_wording_apply takes the ids of the answers a person selects. */
+function fixWording(db: Parameters<typeof previewFactWording>[0]) {
+  return previewFactWording(db).groups.map((g) => ({
+    fact: g.label,
+    confirmed_by: g.confirmed_by,
+    answers: g.items.map((i) => ({ entry: i.id, title: entryWords(i.trust_status, i.title), after: entryWords(i.trust_status, i.body_after), rules: i.changes.map((c) => c.rule), sent_before: i.sent_before })),
+    left_for_an_expert: g.left.length,
+  }));
+}

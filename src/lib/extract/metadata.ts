@@ -1,4 +1,4 @@
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, not, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { extracted_fields, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -91,19 +91,21 @@ export async function extractMetadata(
   let conflicting = 0;
   let fields_written = 0;
 
-  // Re-runs replace the model's own earlier rows and leave a person's confirmation alone.
+  // Re-runs replace the model's own earlier rows and leave a person's word alone: a confirmation, or D-382's "not stated"
+  // (a person's, so it carries their name; a not_applicable the model wrote has none and is read again).
+  const personSaid = or(eq(extracted_fields.status, "human_confirmed"), and(eq(extracted_fields.status, "not_applicable"), isNotNull(extracted_fields.confirmed_by)))!;
   const confirmed = new Set(
     db
       .select({ field_name: extracted_fields.field_name })
       .from(extracted_fields)
-      .where(and(eq(extracted_fields.rfp_id, rfp_id), eq(extracted_fields.status, "human_confirmed")))
+      .where(and(eq(extracted_fields.rfp_id, rfp_id), personSaid))
       .all()
       .map((r) => r.field_name),
   );
   const names = run.output.result.fields.map((f) => f.field_name).filter((n) => !confirmed.has(n));
   if (names.length > 0) {
     db.delete(extracted_fields)
-      .where(and(eq(extracted_fields.rfp_id, rfp_id), ne(extracted_fields.status, "human_confirmed"), inArray(extracted_fields.field_name, names)))
+      .where(and(eq(extracted_fields.rfp_id, rfp_id), not(personSaid), inArray(extracted_fields.field_name, names)))
       .run();
   }
 

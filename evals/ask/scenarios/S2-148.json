@@ -1,0 +1,38 @@
+{
+  "id": "S2-148",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/extraction",
+  "say": [
+    "The RFP does not actually state the submission method. Record it as not stated in the RFP."
+  ],
+  "press": [
+    "extracted_field_not_stated"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "extracted_field_not_stated"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "extracted_field_not_stated"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-382. Nikki found fields the RFP does not give (award date, pre-bid meeting, answers posted). Ask offers the same act as Fields: a card W1 presses, recorded under W1's name, so Today stops asking for the field."
+}

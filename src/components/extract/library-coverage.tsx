@@ -5,78 +5,12 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
-import { Meter } from "@/components/tsi/meter";
 import type { CoverageLevel } from "@/lib/library/coverage-words";
 import type { RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
-import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { TextLink } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useToolbarAct } from "@/components/tsi/list-toolbar";
-
-const LINK = cn(LINK_INLINE, "disabled:opacity-60");
-
-/**
- * D-069. How many questions the library already answers with an approved entry, and
- * the rest as filters. Rule 16: it ends the count line rather than adding a band under it.
- */
-export function LibraryCoverage({
-  rfpId,
-  coverage,
-  read,
-  onPick,
-}: {
-  rfpId: string;
-  coverage: RequirementsData["coverage"];
-  read?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
-  onPick: (level: CoverageLevel) => void;
-}) {
-  const { pending, run } = useCoverageRead(rfpId, read);
-
-  if (coverage?.running) {
-    return (
-      <span role="status" className="text-activity">
-        Reading the library against each question.
-      </span>
-    );
-  }
-  if (!coverage?.at) {
-    return (
-      <span>
-        {read ? (
-          <button type="button" disabled={pending} onClick={run} className={LINK}>
-            Check library coverage
-          </button>
-        ) : (
-          "Library coverage not checked yet."
-        )}
-      </span>
-    );
-  }
-  const c = coverage.counts;
-  const total = c.approved + c.unreviewed_only + c.partial + c.none;
-  const rest: Array<[CoverageLevel, string]> = (
-    [
-      ["unreviewed_only", `${c.unreviewed_only} only unreviewed`],
-      ["partial", `${c.partial} partly`],
-      ["none", `${c.none} with nothing`],
-    ] as Array<[CoverageLevel, string]>
-  ).filter(([l]) => c[l] > 0);
-  return (
-    <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
-      <Meter value={c.approved} max={total} label="Questions with an approved library answer" valueText={`${c.approved} of ${total} questions have an approved library answer`} />
-      {rest.map(([level, words]) => (
-        <button key={level} type="button" onClick={() => onPick(level)} className={LINK}>
-          {words}
-        </button>
-      ))}
-      {read && (
-        <button type="button" disabled={pending} onClick={run} className="text-tertiary underline-offset-2 hover:text-foreground hover:underline outline-none focus-visible:focus-ring disabled:opacity-60">
-          Check library coverage
-        </button>
-      )}
-    </span>
-  );
-}
 
 function useCoverageRead(rfpId: string, read?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>) {
   const router = useRouter();
@@ -91,29 +25,21 @@ function useCoverageRead(rfpId: string, read?: (rfp_id: string) => Promise<{ ok:
   return { pending, run };
 }
 
-/** The coverage the count line reads, in words, for the info tip that stands in for it in a narrow pane. */
-export function coverageWords(coverage: RequirementsData["coverage"]): string {
-  if (coverage?.running) return "Reading the library against each question.";
-  if (!coverage?.at) return "Library coverage not checked yet.";
-  const c = coverage.counts;
-  const total = c.approved + c.unreviewed_only + c.partial + c.none;
-  const rest = [c.unreviewed_only && `${c.unreviewed_only} only unreviewed`, c.partial && `${c.partial} partly`, c.none && `${c.none} with nothing`].filter(Boolean);
-  return `Library coverage: ${c.approved} of ${total} questions have an approved library answer${rest.length ? `; ${rest.join(", ")}` : ""}.`;
-}
-
-/**
- * Check library coverage as an item in the list toolbar's More, where the count line folds its coverage into a tip
- * (a narrow pane). Draws nothing in the row.
- */
+/** D-376: Check library coverage, an item in the list toolbar's More at every width. Draws nothing in the row. */
 export function CheckCoverageInMore({ rfpId, coverage, read }: { rfpId: string; coverage: RequirementsData["coverage"]; read?: (rfp_id: string) => Promise<{ ok: boolean; message: string }> }) {
   const { pending, run } = useCoverageRead(rfpId, read);
+  // D-376: in More at every width; the questions the last check did not see show as a count on More's button.
+  const unchecked = coverage?.at ? coverage.unchecked : 0;
   useToolbarAct(
     () => (
       <DropdownMenuItem disabled={pending} onClick={run}>
         Check library coverage
+        {unchecked > 0 && <span className="ml-auto pl-3 text-meta text-muted-foreground tabular-nums">{unchecked.toLocaleString()} not checked</span>}
       </DropdownMenuItem>
     ),
     !!read && !coverage?.running,
+    unchecked > 0 ? { n: unchecked, words: "not checked" } : undefined,
+    true,
   );
   return null;
 }

@@ -140,7 +140,7 @@ const SOURCES: Record<string, Source[]> = {
   // D-337b2: files a writer added on an open expert question, as Expert questions' open question lists them.
   expert_file_read_ids: [{ file: `${VIEW}/expert-questions.ts`, returns: /files: w\.files\.map\(\(f\) => \(\{ expert_file_read_id: f\.id,/ }],
   // D-349: a passage a file's read left off the list, as Requirements' not_listed gives it.
-  passage_id: [{ file: `${VIEW}/requirements.ts`, returns: /passages: r\.furniture\.map\(\(p\) => \(\{ id: p\.passage_id,/ }],
+  passage_id: [{ file: `${VIEW}/requirements.ts`, returns: /passages: shown\.map\(\(p\) => \(\{ id: p\.passage_id,/ }],
   note_id: [{ file: `${VIEW}/settings.ts`, returns: /const line = \(\{ note_id, text \}: \{ note_id: string; text: string \}\) => \(\{ note_id, text \}\);/ }],
 };
 
@@ -163,6 +163,8 @@ const ELSEWHERE: Record<string, string> = {
   file_ids: "Files the person attached to their own message, each named there by its file_id (D-218).",
   // D-226 step 5: the batch card sends the answers it showed; Ask's card holds its batch by the preview's digest.
   response_item_ids: "Only From RFPs' batch card sends the answers it showed; Ask sends null and its card's preview holds the batch.",
+  // D-379: an Apply's result hands it back, and the toast's Undo sends it.
+  batch_id: "fact_wording_apply's result returns it, and the page's Undo sends it; Ask takes it only from an Apply in the same conversation.",
 };
 
 const idFields = () =>

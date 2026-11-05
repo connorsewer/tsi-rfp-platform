@@ -25,7 +25,7 @@ import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "./uploa
 
 export interface AddFilesInput {
   /** `requirements_source`: the person's tick, Read for requirements or not; unset lets the app decide. */
-  files: Array<{ original_filename: string; buffer: Buffer; requirements_source?: boolean | null; /** Background, not part of the RFP: its kind and, for an earlier round, the year. It is never read for requirements. */ background?: { kind: BackgroundKind; round?: number | null } }>;
+  files: Array<{ original_filename: string; buffer: Buffer; requirements_source?: boolean | null; /** Background, not part of the RFP: its kind and, for an earlier round, the year. It is never read for requirements. */ background?: { kind: BackgroundKind; round?: number | null }; /** D-384: the type a person chose ("Addendum or answers to questions", "Contract or terms to review"); kept by the inventory. */ document_type?: "addendum" | "terms" | null }>;
   /** Why these arrived, in the person's words ("Addendum 2"). Kept on each captured event. */
   note?: string | null;
   added_by: string;
@@ -125,10 +125,15 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
   );
 
   // A background file is recorded as corrected (kind, and the year) so Activity and the row say who set it; the inventory leaves it out.
+  // D-384: so is a type the person chose (addendum, terms), so typing the files again keeps it.
   for (const [n, row] of rows.entries()) {
     const bg = files[n]?.background;
-    if (!bg) continue;
-    correctPackageItem(db, { rfp_id, package_item_id: row.package_item_id, actor_id: added_by, document_type: bg.kind, version_status: "reference", required_for_response: false, round: bg.kind === "earlier_round" ? bg.round : undefined });
+    const type = files[n]?.document_type;
+    if (bg) correctPackageItem(db, { rfp_id, package_item_id: row.package_item_id, actor_id: added_by, document_type: bg.kind, version_status: "reference", required_for_response: false, round: bg.kind === "earlier_round" ? bg.round : undefined });
+    else if (type) {
+      const now = db.select({ version_status: package_items.version_status, required: package_items.required_for_response }).from(package_items).where(eq(package_items.package_item_id, row.package_item_id)).get();
+      if (now) correctPackageItem(db, { rfp_id, package_item_id: row.package_item_id, actor_id: added_by, document_type: type, version_status: type === "addendum" ? "addendum" : now.version_status, required_for_response: now.required });
+    }
   }
 
   const added: AddedFile[] = [];

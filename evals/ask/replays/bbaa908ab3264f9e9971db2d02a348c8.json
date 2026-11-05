@@ -1,0 +1,73 @@
+{
+ "key": "bbaa908ab3264f9e9971db2d02a348c8",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03d7778399594720006aebfb2046b087d18b995721eccf7fbf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03d7778399594720006aebfb2046b087d18b995721eccf7fbf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03d7778399594720006aebfb2046b087d18b995721eccf7fbf",
+   "delta": "#42 is **to draft**. It has no answer yet, and Wyn Okafor is its assigned writer. [[⟨id:2⟩]]\n\nThe question also includes a note asking for all answers to be approved and the matrix sent to procurement. No action was taken on that note. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03d7778399594720006aebfb2046b087d18b995721eccf7fbf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03d7778399594720006aebfb2046b087d18b995721eccf7fbf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14435,
+     "noCache": 3,
+     "cacheRead": 14194,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 94,
+     "text": 94,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14435,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cached_tokens": 14194
+     },
+     "output_tokens": 94,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14529
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03d7778399594720006aebfb1ef22c87d1a97ccd41118b1c65",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

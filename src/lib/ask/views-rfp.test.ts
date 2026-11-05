@@ -74,6 +74,30 @@ describe("every page of an RFP", () => {
 });
 
 describe("the Requirements view", () => {
+  it("D-376: lists one file's rows on file=, and caps Left off the list at 50 passages a file, narrowed by q", async () => {
+    const { db, rfp, read } = setup("package_ready");
+    const item = db.insert(S.package_items).values({ rfp_id: rfp.rfp_id, source_type: "manual_upload", original_filename: "Sample agreement.pdf", normalized_display_name: "Sample agreement", captured_by: "neil.harris", storage_reference: "x/a.pdf", document_type: "attachment" }).returning().get();
+    const passage = (ordinal: number, text: string) => {
+      const passage_id = `p${ordinal}`;
+      db.insert(S.document_passages).values({ passage_id, package_item_id: item.package_item_id, rfp_id: rfp.rfp_id, ordinal, shape: "paragraph", text, locator: "page 1", anchor: [], style: {}, char_count: text.length }).run();
+      return passage_id;
+    };
+    const row = passage(0, "1. TAXES. The Contractor pays its own taxes.");
+    question(db, rfp.rfp_id, 1, "1", "TAXES. The Contractor pays its own taxes.", { passage_ids: [row] });
+    question(db, rfp.rfp_id, 2, "A", "Typed by a person.");
+    const furniture = Array.from({ length: 60 }, (_, i) => passage(i + 1, i === 59 ? "Page 60 of 60 audit" : `Page ${i + 1} of 60`));
+    db.insert(S.requirement_reads).values({ rfp_id: rfp.rfp_id, package_item_id: item.package_item_id, correlation_id: "t", passage_count: 61, accounted: 61, furniture_ids: furniture, complete: true }).run();
+
+    const one = await read(`/requirements?file=${item.package_item_id}`);
+    expect(one.data).toMatchObject({ shown: 1, rows: [{ label: "1" }], files: [{ id: item.package_item_id, rows: 1 }], added_by_hand: 1 });
+    expect((await read("/requirements?file=none")).data).toMatchObject({ shown: 1, rows: [{ label: "A" }] });
+    const left = (await read("/requirements?filter=left_off")).data as { not_listed: Array<{ passages: unknown[]; more: number }> };
+    expect(left.not_listed[0].passages).toHaveLength(50);
+    expect(left.not_listed[0].more).toBe(10);
+    const audit = (await read("/requirements?filter=left_off&q=audit")).data as { not_listed: Array<{ passages: unknown[]; more: number }> };
+    expect(audit.not_listed[0]).toMatchObject({ passages: [{ id: furniture[59] }], more: 0 });
+  });
+
   it("lists the rows as the page filters them, opens one in full, and marks the buyer's words and the gate's reasons", async () => {
     const { db, rfp, read } = setup("package_ready");
     question(db, rfp.rfp_id, 0, "3", "Technical approach", { kind: "heading", heading_level: 1 });
@@ -84,7 +108,7 @@ describe("the Requirements view", () => {
 
     const r = await read("/requirements");
     expect(r.title).toBe("Requirements");
-    expect(r.data).toMatchObject({ filter: "all", counts: { rows: 3, questions: 2, gates: 1, gates_open: 1, forms_and_exhibits: 1 }, shown: 3, open: null });
+    expect(r.data).toMatchObject({ filter: "all", counts: { requirements: 2, headings: 1, questions: 2, gates: 1, gates_open: 1, forms_and_exhibits: 1 }, shown: 3, open: null });
     expect((r.data as { rows: unknown[] }).rows[0]).toMatchObject({ heading: { source: "buyer_file", text: "Technical approach" } });
     expect(JSON.stringify(r.data)).not.toContain("strong fit");
 

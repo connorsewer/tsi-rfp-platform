@@ -2,7 +2,11 @@
 
 import { FileSearch } from "lucide-react";
 import { parseAsString, useQueryStates } from "nuqs";
-import { Fragment, useState } from "react";
+import { Fragment, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { monthDay } from "@/lib/format/date";
+import { FormError } from "@/components/tsi/form-error";
 import { typingIn } from "@/components/library/keys";
 import { useKeys } from "@/components/shell/keymap";
 import { CitationList, Dock, RowLink, rowKeys, type DockStep } from "@/components/package/dock";
@@ -12,7 +16,7 @@ import { fieldLabel } from "@/lib/today/fields";
 import { BAND_WORD, ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { bandFor } from "@/lib/draft/confidence";
 import { EmptyState } from "@/components/tsi/empty-state";
-import { TextLink } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
@@ -26,6 +30,8 @@ import { useZone } from "@/components/shell/zone";
 import { fieldKind, pickClock } from "./field-value-input";
 import { isoOrNull } from "@/lib/extract/iso";
 import { validZone } from "@/lib/time/zone";
+import { mayBeNotStated } from "@/lib/today/fields";
+import { AWARD_FIELD, awardValue, awardWords } from "@/lib/rfp/award-date";
 import { SUMMARY_FIELD_ID, SummaryDock, summaryRow, type SummaryField } from "./summary-field";
 
 function StatusChip({ f }: { f: FieldView }) {
@@ -36,6 +42,9 @@ function StatusChip({ f }: { f: FieldView }) {
   if (f.status === "missing") return <span className="text-table text-muted-foreground">Not in the package</span>;
   // Found is most rows' state, so it reads as quiet text; the chips are kept for the rows that differ.
   if (f.status === "found") return <span className="text-table text-tertiary">Not confirmed</span>;
+  // D-382: a person's word that the RFP does not state it is a named decision too.
+  // The table's cell is narrow, so the chip is the word alone; who said it and when are in the open row.
+  if (f.status === "not_applicable") return <GovernanceChip family="neutral" label={e.label} icon={e.icon} />;
   // A person's confirmation is a named decision, not a verdict: the solid neutral chip with their name (DESIGN.md Color).
   if (f.status === "human_confirmed") return <GovernanceChip family="neutral" label={e.label} icon={e.icon} by={f.confirmed_by ?? undefined} />;
   return <GovernanceChip {...e} />;
@@ -46,6 +55,14 @@ function StatusChip({ f }: { f: FieldView }) {
  * with none means the time on the RFP's clock (TSI's when it names none, D-052), shown on the picker's (D-259).
  */
 const shown = (f: FieldView, rfpZone: string | null, zone: string) => {
+  // D-382: a field a person said the RFP does not state has no value, whatever the read found.
+  if (f.status === "not_applicable") return null;
+  // D-382: the award reads as a day or a month. The buyer's own words win over the read's form when they name one,
+  // so "December 2026" never turns into a day the RFP did not give.
+  if (f.name === AWARD_FIELD) {
+    const a = f.confirmed ?? (f.extracted && awardValue(f.extracted, rfpZone) ? f.extracted : f.normalized) ?? f.extracted;
+    return a && awardValue(a, rfpZone) ? awardWords(a, rfpZone) : a;
+  }
   const v = f.confirmed ?? f.normalized ?? f.extracted;
   if (!v || !/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v)) return v;
   // A source's own offset ("…-06:00") keeps reading on that offset, as the header does.
@@ -54,9 +71,45 @@ const shown = (f: FieldView, rfpZone: string | null, zone: string) => {
   return iso ? formatDeadlineTime(iso, pickClock(rfpZone, zone).zone, v, zone) : formatDeadlineTime(v, null, v, zone);
 };
 
+/** D-382. Who said the RFP does not state the field, and when, with Undo: the field is then asked for again. */
+function NotStatedLine({ rfpId, f, zone, undo }: { rfpId: string; f: FieldView; zone: string; undo?: (rfp_id: string, extracted_field_id: string, undo?: boolean) => Promise<ExtractActionResult> }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const run = () => {
+    if (!undo || pending) return;
+    setError(null);
+    start(async () => {
+      const r = await undo(rfpId, f.id, true);
+      if (!r.ok) {
+        setError(r.message);
+        return;
+      }
+      toast(r.message);
+      router.refresh();
+    });
+  };
+  return (
+    <div className="grid gap-1">
+      <p className="flex flex-wrap items-baseline gap-x-3 text-table">
+        <span>
+          Not stated in the RFP{f.confirmed_by ? `, by ${f.confirmed_by}` : ""}
+          {f.confirmed_at ? `, ${monthDay(f.confirmed_at, zone)}` : ""}
+        </span>
+        {undo && (
+          <button type="button" className={LINK_ALONE} onClick={run}>
+            Undo
+          </button>
+        )}
+      </p>
+      {error && <FormError>{error}</FormError>}
+    </div>
+  );
+}
+
 /** package.md Fields. One row per field; the open row docks its citations and the confirm form under the table. */
 /** Rows that need a person first, then the found values, then what the package doesn't state. */
-const ORDER: Record<string, number> = { conflicting: 0, ambiguous: 1, found: 2, human_confirmed: 3, missing: 4 };
+const ORDER: Record<string, number> = { conflicting: 0, ambiguous: 1, found: 2, human_confirmed: 3, not_applicable: 3, missing: 4 };
 
 export function FieldsView({
   rfpId,
@@ -64,6 +117,7 @@ export function FieldsView({
   fields: given,
   actorId,
   confirm,
+  notStated,
   toolbar,
   summary,
   saveSummary,
@@ -74,6 +128,8 @@ export function FieldsView({
   fields: FieldView[];
   actorId: string;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
+  /** D-382. A person's word that the RFP does not state a field. */
+  notStated?: (rfp_id: string, extracted_field_id: string, undo?: boolean) => Promise<ExtractActionResult>;
   /** The read's status, drawn on the server from the stage bar's line. */
   toolbar: React.ReactNode;
   /** D-265. Whether the proposal has an executive summary, and its limit: a row of its own, first. */
@@ -133,7 +189,9 @@ export function FieldsView({
   );
 
   const missing = read.filter((f) => f.status === "missing").length;
-  const confirmed = read.filter((f) => f.status === "human_confirmed").length;
+  // D-382: a field a person said the RFP does not state is settled by them, so it counts as confirmed, not found.
+  const unstated = read.filter((f) => f.status === "not_applicable").length;
+  const confirmed = read.filter((f) => f.status === "human_confirmed" || f.status === "not_applicable").length;
   const needs = read.filter((f) => ["conflicting", "ambiguous", "missing"].includes(f.status)).length;
   // Exceptions only: a column with nothing in any row is left out.
   const showSource = fields.some((f) => f.citations.length > 0);
@@ -145,7 +203,7 @@ export function FieldsView({
   const columns = 2 + (showStatus ? 1 : 0) + (showSource ? 1 : 0);
   // D-357 (X-25): the confidence band most scored rows share is said once, over the rows; those rows draw no meter, so the
   // eye goes to the ones that differ. Only High or Medium goes quiet: Low asks a person to check, so its meter stays on every row.
-  const metered = (f: (typeof listed)[number]) => f.status !== "missing" && f.status !== "human_confirmed" && f.id !== SUMMARY_FIELD_ID;
+  const metered = (f: (typeof listed)[number]) => f.status !== "missing" && f.status !== "human_confirmed" && f.status !== "not_applicable" && f.id !== SUMMARY_FIELD_ID;
   const usualBand = usualOf(listed.filter(metered).map((f) => (f.confidence === null || f.confidence === undefined ? "none" : bandFor(f.confidence))));
   const bandWord = usualBand === "high" || usualBand === "medium" ? BAND_WORD[usualBand] : undefined;
   const quietMeter = (f: (typeof listed)[number]) => !!bandWord && f.confidence !== null && f.confidence !== undefined && bandFor(f.confidence) === usualBand;
@@ -155,7 +213,7 @@ export function FieldsView({
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4 pb-3 @xl:px-7">
         <p className={ROLE.count}>
           {read.length
-            ? `${read.length - missing} of ${read.length} found · ${confirmed ? `${confirmed} confirmed` : "none confirmed yet"}${needs > missing ? ` · ${needs - missing} to decide` : ""}`
+            ? `${read.length - missing - unstated} of ${read.length} found · ${confirmed ? `${confirmed} confirmed` : "none confirmed yet"}${needs > missing ? ` · ${needs - missing} to decide` : ""}`
             : "Only a found field above the confidence bar is added to the RFP without a person's check."}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 @2xl:ml-auto">
@@ -233,12 +291,13 @@ export function FieldsView({
                       </RowLink>
                     </TableCell>
                     <TableCell stack="body" className={cn("max-w-0 truncate whitespace-nowrap @max-2xl:whitespace-normal", !value && "text-tertiary")} title={value ?? undefined}>
-                      {value ?? (f.status === "missing" ? "Not in the package" : "Not found")}
+                      {value ?? (f.status === "missing" ? "Not in the package" : f.status === "not_applicable" ? "Not stated in the RFP" : "Not found")}
                       {/* Below @2xl the Status column is gone: its word goes under the value. */}
-                      {f.status !== "missing" && (
+                      {/* The value already says "Not stated in the RFP", so a phone shows no chip under it. */}
+                      {f.status !== "missing" && f.status !== "not_applicable" && (
                         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 @2xl:hidden">
                           {showStatus && <StatusChip f={f} />}
-                          {f.status !== "human_confirmed" && f.id !== SUMMARY_FIELD_ID && !quietMeter(f) && <ConfidenceMeter value={f.confidence} score={false} />}
+                          {metered(f) && !quietMeter(f) && <ConfidenceMeter value={f.confidence} score={false} />}
                         </span>
                       )}
                     </TableCell>
@@ -289,15 +348,19 @@ export function FieldsView({
         <Dock label={`${fieldLabel(open.name)} detail`} title={fieldLabel(open.name)} rowId={open.id} step={step} onClose={() => openRow(null)}>
           <div className="grid gap-5 px-4 py-4 @xl:px-7 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusChip f={open} />
-                {open.status !== "missing" && open.status !== "human_confirmed" && <ConfidenceMeter value={open.confidence} showName />}
-              </div>
+              {open.status === "not_applicable" ? (
+                <NotStatedLine rfpId={rfpId} f={open} zone={zone} undo={notStated} />
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusChip f={open} />
+                  {metered(open) && <ConfidenceMeter value={open.confidence} showName />}
+                </div>
+              )}
               <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 text-table">
                 <dt className="text-muted-foreground">In the package</dt>
                 <dd className="break-words">{open.extracted ?? <span className="text-tertiary">Not found</span>}</dd>
                 {/* A date's machine form isn't shown: the picker beside it offers it on the clock it's picked on. */}
-                {open.normalized && open.normalized !== open.extracted && fieldKind(open.name) !== "datetime" && (
+                {open.normalized && open.normalized !== open.extracted && fieldKind(open.name) !== "datetime" && fieldKind(open.name) !== "award" && (
                   <>
                     <dt className="text-muted-foreground">Normalized</dt>
                     <dd className="font-mono break-words">{open.normalized}</dd>
@@ -333,7 +396,7 @@ export function FieldsView({
                   </Button>
                 </div>
               ) : (
-                <ConfirmForm key={open.id} rfpId={rfpId} fieldId={open.id} name={open.name} fieldName={fieldLabel(open.name)} suggested={(fieldKind(open.name) === "datetime" ? open.normalized ?? open.extracted : shown(open, rfpZone, zone)) ?? ""} rfpZone={rfpZone} actorId={actorId} confirm={confirm} keys />
+                <ConfirmForm key={open.id} rfpId={rfpId} fieldId={open.id} name={open.name} fieldName={fieldLabel(open.name)} suggested={(fieldKind(open.name) === "datetime" ? open.normalized ?? open.extracted : shown({ ...open, status: "found" }, rfpZone, zone)) ?? ""} rfpZone={rfpZone} actorId={actorId} confirm={confirm} notStated={notStated && open.status !== "not_applicable" && open.status !== "human_confirmed" && mayBeNotStated(open.name) ? notStated : undefined} keys />
               )}
             </div>
           </div>

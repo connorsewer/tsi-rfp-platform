@@ -16,7 +16,7 @@ const NO_SUBSCRIBE = () => () => {};
  * out of sight, so the form posts every picked file and a label's `htmlFor` still reaches it.
  *
  * `onFiles` hears the whole list after every pick or remove; `row` puts a host's own control on a
- * file's row (Package › Files' "List requirements").
+ * file's row (Package › Files' "What is this file?").
  */
 export function FilePicker({
   id,

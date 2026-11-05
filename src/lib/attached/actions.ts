@@ -14,6 +14,7 @@ import { count } from "@/lib/format/count";
 import { AddFilesError, addedLine, addFilesToRfp } from "@/lib/ingest/add-files";
 import { ADD_FILES_NOTE_MAX, formatBytes, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 import { addLibraryDocument, libraryFileProblem, sameFile, uploadFacts } from "@/lib/library/document-upload";
+import { asSentCondition, sentLabel } from "@/lib/library/approved-sent";
 import { addSubmittedProposal, BUYER_MAX, proposalFacts, proposalFileProblem, readSubmittedProposal } from "@/lib/library/proposal-upload";
 import { DOC_TYPE_LABELS, DOC_TYPES } from "@/lib/retrieve/import/document-classify";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
@@ -296,6 +297,51 @@ export const ASK_FILE_ACTIONS = {
       if (!buffer) return refusal("ask_file_missing");
       const r = await addSubmittedProposal(db, { file_name: file.name, buffer, buyer: i.buyer, sent_on: i.sent_on, actor_id: principal.actor_id, via: "ask" });
       return r.ok ? { ok: true as const, message: r.message } : nope(r.message);
+    },
+  }),
+
+  /**
+   * D-380 through Ask (S2-147): the same Add a submitted proposal with "TSI approved this proposal before it was sent".
+   * An always-human card: the person selects the box and presses; Ask never selects it. The press records the
+   * approval under the person, with the condition "Approved as sent to <buyer>, <date>"; the checks still hold what they flag.
+   */
+  library_add_approved_proposal: defineAction({
+    name: "library_add_approved_proposal",
+    title: "Add a submitted proposal TSI approved before it was sent",
+    describe:
+      "Adds a Word response TSI approved before it was sent and approves its answers under the person's name, leaving flagged entries for their own page.",
+    class: "confirm",
+    who: "super_admin",
+    undo: "none",
+    input: z.object({
+      file_id,
+      buyer: z.string().trim().min(1).max(BUYER_MAX).describe("The buyer the proposal went to, in the person's words."),
+      sent_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("The day it was sent, as YYYY-MM-DD. The approval names it, so it is needed."),
+      approved_before_sent: z.boolean().nullish().describe("Only the person sets this, on the card."),
+    }),
+    person: [{ name: "approved_before_sent", label: "TSI approved this proposal before it was sent", kind: "check", required: true }],
+    preview: async (i, { db, principal }) => {
+      const p = await proposalPreview(db, principal.actor_id, i);
+      if ("ok" in p) return p;
+      return {
+        ...p,
+        says: `Add ${p.shows && typeof p.shows === "object" && "answers" in p.shows ? count(Number(p.shows.answers), "answer") : "the answers"} from the proposal sent to ${quoted(i.buyer)} on ${i.sent_on} and approve them under your name, with the condition "${asSentCondition(i.buyer.trim(), sentLabel(i.sent_on))}". Entries the checks flag are left for their own page. This card has no Undo: each approval can be taken back on the entry's page`,
+      };
+    },
+    lasting: "Each approval stays on the entry's record under the person's name, with the condition naming the buyer and the date.",
+    refresh: () => ["/content", "/content/inbox", "/content/review"],
+    run: async (i, { db, principal }) => {
+      if (i.approved_before_sent !== true) return nope("Select TSI approved this proposal before it was sent, or add it without approving.");
+      const p = await proposalPreview(db, principal.actor_id, i);
+      if ("ok" in p) return p;
+      const file = ownFile(db, principal.actor_id, i.file_id)!;
+      const buffer = fileBytes(file);
+      if (!buffer) return refusal("ask_file_missing");
+      const r = await addSubmittedProposal(db, { file_name: file.name, buffer, buyer: i.buyer, sent_on: i.sent_on, actor_id: principal.actor_id, via: "ask", approved_before_sent: true });
+      if (!r.ok) return nope(r.message);
+      const batches = r.approved?.batch_ids ?? [];
+      // As library_bulk_decide_trust: one batch is one Undo where the app offers it.
+      return { ok: true as const, message: [r.message, ...(r.lines ?? []).map((l) => `${l}.`)].join(" "), held: r.approved?.held ?? [], ...(batches.length === 1 ? { batch_id: batches[0], undoable: true } : {}) };
     },
   }),
 

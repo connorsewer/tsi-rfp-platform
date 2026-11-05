@@ -21,6 +21,12 @@ export interface ExpertLinkRow {
   rfp_links: number;
   /** Something is waiting and no link of theirs opens: the row asks for a new link. */
   needs_link: boolean;
+  /** When their latest link was last opened; null when it never was, or they have none. */
+  last_opened: string | null;
+  /** Signet keeps their latest link (D-341), so it records when it was opened: false for links made before. */
+  kept: boolean;
+  /** Everything asked of them still open, as New link counts it (the row's `waiting` counts it as the page does). */
+  open_items: number;
 }
 
 /**
@@ -61,6 +67,9 @@ export function expertLinkRows(db: Db, now: Date = new Date()): ExpertLinkRow[] 
         rfps: sections.length,
         rfp_links: opening.length,
         needs_link: open.some((r) => !reachable(r.rfp_id)),
+        last_opened: latest?.last_opened_at ?? null,
+        kept: !!latest?.token_sealed,
+        open_items: open.length,
       },
     ];
   });

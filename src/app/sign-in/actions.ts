@@ -56,7 +56,7 @@ export async function firstAdminAction(_: SignInState, fd: FormData): Promise<Si
     await missed();
     return { message: `That is not the ${process.env.ADMIN_PASSWORD ? "admin" : "site"} password.`, values };
   }
-  const r = firstSuperAdmin(getDb(), { name: text(fd, "name"), email: text(fd, "email"), password: text(fd, "password") });
+  const r = firstSuperAdmin(getDb(), { name: text(fd, "name"), email: text(fd, "email"), password: text(fd, "password"), proof: process.env.ADMIN_PASSWORD ? "admin" : "site" });
   if (!r.ok || !r.session) return { message: r.message, values };
   await setSession(r.session);
   redirect("/people");

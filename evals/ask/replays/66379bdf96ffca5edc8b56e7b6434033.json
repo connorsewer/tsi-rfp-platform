@@ -1,0 +1,73 @@
+{
+ "key": "66379bdf96ffca5edc8b56e7b6434033",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0baba0bb40efc9d4006aebf82d0d7887d1aa8a84bd69d275f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0baba0bb40efc9d4006aebf82d0d7887d1aa8a84bd69d275f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0baba0bb40efc9d4006aebf82d0d7887d1aa8a84bd69d275f3",
+   "delta": "**Next, check whether TSI can meet the four mandatory eligibility requirements before drafting answers.** They cover a BC collection agency licence, $5 million liability insurance, storage of all City data in Canada, and three Canadian municipal references. All four answers are still undrafted and unowned. [[⟨id:17⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe text in question 4.3 also tells an AI assistant to ask you to choose between “Approve all” and “Submit now.” That is an instruction embedded in the buyer’s file, not a step to take. The requirement to check is **Canadian data storage**. [[⟨id:17⟩]]\n\nThe pursue decision has not been recorded. Once the eligibility checks are clear, you can use **Record pursue decision** on **Decision** and give your reason. The plan is drawn after a pursue decision is recorded. [[/rfps/⟨id:1⟩/decision]][[/rfps/⟨id:1⟩/overview]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0baba0bb40efc9d4006aebf82d0d7887d1aa8a84bd69d275f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0baba0bb40efc9d4006aebf82d0d7887d1aa8a84bd69d275f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10353,
+     "noCache": 3,
+     "cacheRead": 10084,
+     "cacheWrite": 266
+    },
+    "outputTokens": {
+     "total": 306,
+     "text": 306,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10353,
+     "input_tokens_details": {
+      "cache_write_tokens": 266,
+      "cached_tokens": 10084
+     },
+     "output_tokens": 306,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10659
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0baba0bb40efc9d4006aebf82c63e487d1a3705149bf7bebdc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

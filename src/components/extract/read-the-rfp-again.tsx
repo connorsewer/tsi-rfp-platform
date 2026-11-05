@@ -20,13 +20,16 @@ export function ReadTheRfpAgain({
   reread,
   variant = "ghost",
   onDone,
+  inMore: always = false,
 }: {
   rfpId: string;
   reread: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
   /** Quiet in a header; outline where it is the one act beside a sentence (Add files' result). */
-  variant?: "ghost" | "outline";
+  variant?: "ghost" | "outline" | "default";
   /** After the read has started, e.g. to close the dialog it sits in. */
   onDone?: () => void;
+  /** D-376: in a list toolbar, it waits in More at every width (Requirements, where the lead says when a read is due). */
+  inMore?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
@@ -37,7 +40,7 @@ export function ReadTheRfpAgain({
     setOpen(true);
   };
   // In a list toolbar, below a tablet's width it waits in More.
-  const inMore = useToolbarAct(() => <DropdownMenuItem onClick={ask}>Read the RFP again…</DropdownMenuItem>);
+  const inMore = useToolbarAct(() => <DropdownMenuItem onClick={ask}>Read the RFP again…</DropdownMenuItem>, true, undefined, always);
   return (
     <>
       <Button
@@ -54,7 +57,7 @@ export function ReadTheRfpAgain({
           <AlertDialogHeader>
             <AlertDialogTitle>Read the RFP again?</AlertDialogTitle>
             <AlertDialogDescription>
-              Anything a person confirmed or changed stays as it is. Open gates are suggested again.
+              Anything a person confirmed or changed stays as it is, and rows a person moved keep their place. Open gates are suggested again, and if the library was checked before, that check runs again, charged to you.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error && (

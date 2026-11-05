@@ -8,12 +8,16 @@ import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { VERSION_STATUS } from "@/lib/domain/enums";
-import { BACKGROUND_KINDS, KEEP_UNREAD, KIND_WORDS, RFP_FILE_TYPES, ROUND_MAX, ROUND_MIN, backgroundKind, validRound } from "@/lib/ingest/file-roles";
+import { KEEP_UNREAD, RFP_FILE_TYPES, ROUND_MAX, ROUND_MIN, backgroundKind, isKind, validRound } from "@/lib/ingest/file-roles";
+import { answerFields, answerOf, listsRequirements, type FileAnswer } from "@/lib/ingest/file-answer";
+import { FileAnswerSelect } from "./file-answer-select";
 import { Input } from "@/components/ui/input";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
+import { RecordsAs } from "@/components/tsi/human-act";
+import { actorName } from "@/lib/shell/people";
 
 export interface FileValues {
   package_item_id: string;
@@ -29,35 +33,28 @@ export interface FileValues {
   round: number | null;
 }
 
-const ROLE_OPTIONS = [
-  { value: "rfp", label: "Part of this RFP" },
-  { value: "background", label: "Background" },
-];
-// D-283: Kept without reading is chosen only as a file is added, before any text is taken out; a file read already can't become it here.
-const KIND_OPTIONS = BACKGROUND_KINDS.map((k) => ({ value: k, label: KIND_WORDS[k] }));
-const kindOptions = (now: string | null) => KIND_OPTIONS.filter((o) => o.value !== KEEP_UNREAD || now === KEEP_UNREAD);
-// Background is a role, not a version: the Role field sets it.
+// Background is a role, not a version: the answer sets it.
 const VERSION_OPTIONS = VERSION_STATUS.filter((v) => v !== "reference").map((v) => ({ value: v, label: label(v) }));
-const READ_OPTIONS = [
-  { value: "read", label: "List requirements" },
-  { value: "not_read", label: "Do not list requirements" },
-];
 const REQUIRED_OPTIONS = [
   { value: "yes", label: "Required for the response" },
   { value: "no", label: "Not required" },
 ];
 
 /**
- * The inventory's type, version and Required, and whether requirements are read from it, for one file, corrected in a small
- * dialog from the file's row. Running the inventory again keeps what a person set here.
+ * D-384: "What is this file?" for one file, from the pencil on its row. One answer sets whether it is part of the RFP or
+ * background, its type, and whether its requirements are added to the list; Type, Version and Required stay under More
+ * details for the rare case. Running the inventory again keeps what a person set here.
  */
 export function FileCorrection({
   rfpId,
   file,
   save,
   hasRequirements = false,
+  actorId,
 }: {
   rfpId: string;
+  /** The person saving, for "Records as". */
+  actorId: string;
   file: FileValues;
   save: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
   /** Requirements are already read, so a change waits for Read the RFP again. */
@@ -65,48 +62,51 @@ export function FileCorrection({
 }) {
   const [open, setOpen] = useState(false);
   const kindNow = backgroundKind(file);
-  const [role, setRole] = useState(kindNow ? "background" : "rfp");
-  const [type, setType] = useState(kindNow ?? file.document_type);
+  const answerNow = answerOf(file);
+  const [answer, setAnswer] = useState<FileAnswer>(answerNow);
+  const [type, setType] = useState(file.document_type);
   const [version, setVersion] = useState(kindNow ? "unknown" : file.version_status);
   const [round, setRound] = useState(file.round ? String(file.round) : "");
   const [required, setRequired] = useState(file.required_for_response ? "yes" : "no");
-  const readNow = file.reads_requirements ? "read" : "not_read";
-  const [reads, setReads] = useState(readNow);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
+  const background = isKind(answer);
   // The model's type is free text; one outside the list still shows as the current choice.
-  const types = (RFP_FILE_TYPES as readonly string[]).includes(file.document_type) || kindNow ? RFP_FILE_TYPES : [file.document_type, ...RFP_FILE_TYPES];
-  const background = role === "background";
-  const yearBad = background && type === "earlier_round" && !validRound(Number(round));
-  const wasBackground = kindNow !== null;
+  const types = (RFP_FILE_TYPES as readonly string[]).includes(type) ? RFP_FILE_TYPES : [type, ...RFP_FILE_TYPES];
+  const yearBad = answer === "earlier_round" && !validRound(Number(round));
+  const lists = listsRequirements(answer);
+  const waits = hasRequirements && lists && !file.reads_requirements;
 
-  function chooseRole(next: string) {
-    setRole(next);
-    // The two roles have their own type lists; moving between them starts from the first honest choice.
-    if (next === "background") setType(kindNow ?? "background");
-    else {
-      setType("unknown");
-      setVersion("unknown");
-    }
+  function reset() {
+    setAnswer(answerNow);
+    setType(kindNow ? "unknown" : file.document_type);
+    setVersion(kindNow ? "unknown" : file.version_status);
+    setRound(file.round ? String(file.round) : "");
+    setRequired(file.required_for_response ? "yes" : "no");
+    setError(null);
+  }
+
+  function choose(next: FileAnswer) {
+    setAnswer(next);
+    const f = answerFields(next);
+    if (f.type) setType(f.type);
+    // Leaving addendum or terms for another answer that is part of the RFP: a plain type the inventory would give.
+    else if (!f.kind && (type === "addendum" || type === "terms" || isKind(type) || kindNow)) setType(next === "rfp" ? "solicitation" : "attachment");
+    if (next === "addendum") setVersion("addendum");
+    else if (version === "addendum") setVersion(kindNow ? "unknown" : file.version_status === "addendum" ? "current" : file.version_status);
   }
 
   return (
     <>
-      <Tip text={"Correct role, type, version, Required or Requirements"}><Button
+      <Tip text="What is this file?"><Button
         type="button"
         size="icon-xs"
         variant="ghost"
         className="text-muted-foreground"
-        aria-label={`Correct role, type, version, Required or Requirements for ${file.name}`}
+        aria-label={`What is ${file.name}?`}
         onClick={() => {
-          setRole(kindNow ? "background" : "rfp");
-          setType(kindNow ?? file.document_type);
-          setVersion(kindNow ? "unknown" : file.version_status);
-          setRound(file.round ? String(file.round) : "");
-          setRequired(file.required_for_response ? "yes" : "no");
-          setReads(readNow);
-          setError(null);
+          reset();
           setOpen(true);
         }}
       >
@@ -120,14 +120,15 @@ export function FileCorrection({
               e.preventDefault();
               if (pending) return;
               if (yearBad) return setError("An earlier round needs its year, like 2023.");
+              const f = answerFields(answer);
               const fd = new FormData();
               fd.set("package_item_id", file.package_item_id);
-              fd.set("document_type", type);
+              fd.set("document_type", f.kind || type);
               fd.set("version_status", background ? "reference" : version);
               fd.set("required_for_response", background ? "no" : required);
-              if (background && type === "earlier_round") fd.set("round", round);
+              if (answer === "earlier_round") fd.set("round", round);
               // The app's own choice stays the app's until a person changes it.
-              if (!background && (file.requirements_source !== null || reads !== readNow)) fd.set("requirements_source", reads);
+              if (!background && (file.requirements_source !== null || lists !== file.reads_requirements)) fd.set("requirements_source", lists ? "read" : "not_read");
               setError(null);
               start(async () => {
                 const r = await save(rfpId, fd);
@@ -140,54 +141,44 @@ export function FileCorrection({
           >
             <DialogHeader>
               <DialogTitle className="truncate">{file.name}</DialogTitle>
-              <DialogDescription>The inventory set these. Recorded under your name, and running the inventory again keeps what you set.</DialogDescription>
             </DialogHeader>
-            <FormField label="Role" hint={!background && wasBackground ? "It is typed and read the next time you press Read the RFP again." : undefined}>
-              <ChoiceSelect value={role} onValueChange={chooseRole} options={ROLE_OPTIONS} />
+            <FormField label="What is this file?" hint={waits ? `${answer === "terms" ? "The contract is" : "The RFP is"} added to the requirements the next time you press Read the RFP again.` : undefined}>
+              <FileAnswerSelect id={`what-${file.package_item_id}`} value={answer} onChange={choose} />
             </FormField>
-            {background ? (
-              <>
-                <FormField label="Type">
-                  <ChoiceSelect value={type} onValueChange={setType} options={kindOptions(kindNow)} />
-                </FormField>
-                {type === "earlier_round" && (
-                  <FormField label="Year">
-                    <Input type="number" inputMode="numeric" min={ROUND_MIN} max={ROUND_MAX} value={round} onChange={(e) => setRound(e.target.value)} className="w-28" aria-invalid={yearBad || undefined} />
-                  </FormField>
-                )}
-                <p className="text-meta text-muted-foreground">No requirements or fields are listed from a background file. Ask can read and cite it, unless it is kept without reading.</p>
-              </>
-            ) : (
-              <>
-                <FormField label="Type">
-                  <ChoiceSelect value={type} onValueChange={setType} options={types.map((t) => ({ value: t, label: label(t) }))} />
-                </FormField>
-                <FormField label="Version">
-                  <ChoiceSelect value={version} onValueChange={setVersion} options={VERSION_OPTIONS} />
-                </FormField>
-                <FormField label="Required">
-                  <ChoiceSelect value={required} onValueChange={setRequired} options={REQUIRED_OPTIONS} />
-                </FormField>
-                <FormField label="Requirements" hint={hasRequirements && reads !== readNow ? "Takes effect the next time you press Read the RFP again." : undefined}>
-                  <ChoiceSelect value={reads} onValueChange={setReads} options={READ_OPTIONS} />
-                </FormField>
-              </>
+            {answer === "earlier_round" && (
+              <FormField label="Year">
+                <Input type="number" inputMode="numeric" min={ROUND_MIN} max={ROUND_MAX} value={round} onChange={(e) => setRound(e.target.value)} className="w-28" aria-invalid={yearBad || undefined} />
+              </FormField>
             )}
-            {kindNow === KEEP_UNREAD && (!background || type !== KEEP_UNREAD) && (
+            {!background && (
+              <details className="group/more">
+                <summary className="w-fit cursor-pointer rounded-xs text-meta text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">More details</summary>
+                <div className="mt-3 grid gap-4">
+                  <FormField label="Type">
+                    <ChoiceSelect value={type} onValueChange={setType} options={types.map((t) => ({ value: t, label: label(t) }))} />
+                  </FormField>
+                  <FormField label="Version">
+                    <ChoiceSelect value={version} onValueChange={setVersion} options={VERSION_OPTIONS} />
+                  </FormField>
+                  <FormField label="Required">
+                    <ChoiceSelect value={required} onValueChange={setRequired} options={REQUIRED_OPTIONS} />
+                  </FormField>
+                </div>
+              </details>
+            )}
+            {kindNow === KEEP_UNREAD && answer !== KEEP_UNREAD && (
               <p className="text-meta text-muted-foreground">Signet reads it when you save, and it cannot be kept without reading again.</p>
             )}
-            {error && (
-              <FormError>
-                {error}
-              </FormError>
-            )}
-            <DialogFooter>
+            {error && <FormError>{error}</FormError>}
+            <DialogFooter className="sm:flex-wrap sm:items-center">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" pending={pending}>
-                Save file details
+              <Button type="submit" pending={pending} className="max-sm:order-last">
+                Save
               </Button>
+              {/* Directly under the button: on a phone's reversed column the button goes last (top) and this sits under it. */}
+              <RecordsAs actorName={actorName(actorId)} className="basis-full text-meta sm:order-last sm:text-right" />
             </DialogFooter>
           </form>
         </DialogContent>

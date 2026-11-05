@@ -247,9 +247,10 @@ export interface RequirementsData {
   artifacts: ArtifactView[];
   /** D-352: rows someone removed, to put back. */
   removed: RemovedRowView[];
-  facts: { requirements: number; questions: number; slots: number; gates: number; unresolved: number; places_to_confirm: number; places_suggested: number; places_said: number; instructions: number };
+  facts: { requirements: number; headings: number; questions: number; slots: number; gates: number; unresolved: number; places_to_confirm: number; places_suggested: number; places_said: number; instructions: number };
   /** D-069: the library read's counts, whether one is running, and when it last ran. */
-  coverage: { counts: Record<CoverageLevel, number>; at: string | null; running: boolean } | null;
+  /** D-375: `unchecked` counts the questions on the list now that the read gave no level. */
+  coverage: { counts: Record<CoverageLevel, number>; unchecked: number; at: string | null; running: boolean } | null;
 }
 
 const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
@@ -262,6 +263,7 @@ import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
 import { askedByGate, type Verdict } from "@/lib/review/gate-verdicts";
 import { passedByExperts } from "./gates";
+import { listedGate } from "./gateable";
 
 /**
  * Loads the source references behind `ids` (and their files) once, and returns a lookup that
@@ -459,10 +461,13 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       };
     }),
     facts: {
+      // D-375: the tab's count, so the All view and the count line say the same number. Headings are rows, not requirements.
       requirements: reqs.filter((r) => !isHeading(r)).length,
+      headings: reqs.filter(isHeading).length,
       questions: reqs.filter((r) => r.kind === "question").length,
       slots: reqs.filter((r) => r.answer_slot).length,
-      gates: gates.length,
+      // D-375: the gates the Gates view lists; a suggestion a person settled as not a gate left that list.
+      gates: gates.filter((g) => listedGate(g.final_disposition)).length,
       unresolved: gates.filter((g) => g.final_disposition === "unresolved").length,
       places_to_confirm: toConfirm(goes),
       places_suggested: waitingCount(goes),
@@ -471,7 +476,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
     },
     coverage:
       read || isJobLive(coverageJob)
-        ? { counts: read?.counts ?? { approved: 0, unreviewed_only: 0, partial: 0, none: 0 }, at: read?.at ?? null, running: isJobLive(coverageJob) }
+        ? { counts: read?.counts ?? { approved: 0, unreviewed_only: 0, partial: 0, none: 0 }, unchecked: read?.unchecked ?? 0, at: read?.at ?? null, running: isJobLive(coverageJob) }
         : null,
   };
 }
@@ -508,8 +513,8 @@ function scansOfRows(db: Db, reqs: Array<{ requirement_id: string; passage_ids?:
   return out;
 }
 
-/** How many passages a "not read" list names before it says how many more. */
-const UNREAD_SHOWN = 20;
+/** How many passages a "not read" list names before it says how many more. D-376: the Left off the list view lists them (was 20, a fold). */
+const UNREAD_SHOWN = 200;
 /** D-311: words with a lost letter listed under a file; the rest are counted. */
 const LOST_SHOWN = 10;
 

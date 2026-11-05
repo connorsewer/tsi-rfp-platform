@@ -10,6 +10,7 @@ import { count } from "@/lib/format/count";
 import { ZipTooLargeError } from "@/lib/ingest/zip-guard";
 import { brandOf, docxSavedOn, readProposalDoc, type ProposalPiece } from "@/lib/retrieve/import/proposals";
 import { dayInZone, teamZone } from "@/lib/time/zone";
+import { approvedSentLines, approveSentProposal, approvingOnUploadIsOn, type ApprovedSentReport } from "./approved-sent";
 import { importShipped, matchBid, type ShippedImportReport, type ShippedPiece } from "./shipped";
 import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB } from "./upload-types";
 
@@ -114,6 +115,10 @@ export interface ProposalAdded {
   message: string;
   bid_key: string;
   report: ShippedImportReport;
+  /** D-380: what the approval did, when the person said TSI approved it before it was sent. */
+  approved?: ApprovedSentReport;
+  /** D-380: the result as a short list under `message`. */
+  lines?: string[];
 }
 
 /**
@@ -122,11 +127,15 @@ export interface ProposalAdded {
  */
 export async function addSubmittedProposal(
   db: Db,
-  input: { file_name: string; buffer: Buffer; buyer: string; sent_on?: string | null; actor_id: string; via?: "ask" | null; storeDir?: string },
+  input: { file_name: string; buffer: Buffer; buyer: string; sent_on?: string | null; actor_id: string; via?: "ask" | null; storeDir?: string; approved_before_sent?: boolean },
   now: Date = new Date(),
 ): Promise<ProposalAdded | { ok: false; message: string }> {
   const problem = proposalFileProblem(input.file_name, input.buffer.length);
   if (problem) return { ok: false, message: problem };
+  // The approval names the day it went, so it is the person's, never the file's last save.
+  if (input.approved_before_sent && !input.sent_on?.trim()) return { ok: false, message: "Give the date it was sent. The approval names that date." };
+  // It is a bulk approval, so it follows the bulk switch: off means nothing is added, so the file can come again.
+  if (input.approved_before_sent && !approvingOnUploadIsOn()) return { ok: false, message: "Approving many entries at once is off. Add the proposal without the box, then approve each entry on its page." };
   const read = await readSubmittedProposal(input.buffer);
   if ("error" in read) return { ok: false, message: read.error };
   const facts = proposalFacts(db, input, read, now);
@@ -167,10 +176,23 @@ export async function addSubmittedProposal(
       file_path: path.relative(process.cwd(), kept),
       checksum,
       pricing_left_out: read.pricing,
+      ...(input.approved_before_sent ? { approved_before_sent: true } : {}),
       ...(input.via ? { via: input.via } : {}),
     },
   });
-  return { ok: true, message: proposalLine(facts, report), bid_key: facts.bid_key, report };
+  if (!input.approved_before_sent) return { ok: true, message: proposalLine(facts, report), bid_key: facts.bid_key, report };
+  // Only this file's pieces: an earlier file sent to the same buyer on the same day keeps its own state.
+  const mine = new Set(pieces.map((p) => `${p.question}\u0000${p.answer}`));
+  const piece_ids = db
+    .select({ id: shipped_answers.shipped_answer_id, question: shipped_answers.question, answer: shipped_answers.answer_text })
+    .from(shipped_answers)
+    .where(eq(shipped_answers.bid_key, facts.bid_key))
+    .all()
+    .filter((r) => mine.has(`${r.question}\u0000${r.answer}`))
+    .map((r) => r.id);
+  const approved = approveSentProposal(db, { bid_key: facts.bid_key, buyer: facts.buyer, sent_on: facts.sent_on, actor_id: input.actor_id, piece_ids, via: input.via ?? "app" });
+  const { head, lines } = approvedSentLines(report.pieces, facts.buyer, facts.sent_on, approved);
+  return { ok: true, message: head, lines, bid_key: facts.bid_key, report, approved };
 }
 
 /** What adding it did, in one line a toast or an Ask card can carry. */

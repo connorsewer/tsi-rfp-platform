@@ -27,17 +27,18 @@ import { requirementKindHue } from "@/lib/design/identity";
 import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
-import { GATEABLE_KINDS } from "@/lib/extract/gateable";
+import { GATEABLE_KINDS, listedGate } from "@/lib/extract/gateable";
 import type { ArtifactView, GateExpert, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar";
-import { MatrixSwitchLine } from "@/components/matrix/matrix-switch-line";
+import { MatrixInMore } from "@/components/matrix/matrix-in-more";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { ROLE } from "@/lib/design/roles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArtifactRow } from "./artifact-row";
-import { CheckCoverageInMore, coverageWords, LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
+import { CheckCoverageInMore, LibraryMark, LibraryDetail } from "./library-coverage";
+import { count } from "@/lib/format/count";
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
 import { gateFormProps } from "@/lib/extract/gate-choices";
@@ -52,8 +53,9 @@ import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
 import { FileLists } from "./file-lists";
+import { LeftOffList, leftOffCount, RemovedRows, removedCount } from "./off-list-views";
 import { SendToExpert, type SendAct, type SendTarget } from "./send-to-expert";
-import { SentToExperts, type SentDocument } from "./sent-to-experts";
+import { ClosedReviewsInMore, SentToExperts, type SentDocument } from "./sent-to-experts";
 import type { SendTargets } from "@/lib/review/expert-document-targets";
 import { ScanLegend, ScannedWords, WordsCheck } from "./scanned-words";
 import { PassageCrop, SourcePane } from "./source-pane";
@@ -63,9 +65,10 @@ import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
-import { InfoTip } from "@/components/tsi/info-tip";
 
-const VIEWS = ["all", "gates", "artifacts"] as const;
+const VIEWS = ["all", "gates", "artifacts", "removed", "left_off"] as const;
+/** D-376: the views' names; the two views off the list were folds under each file. */
+const VIEW_WORDS: Record<(typeof VIEWS)[number], string> = { all: "All", gates: "Gates", artifacts: "Forms and exhibits", removed: "Removed rows", left_off: "Left off the list" };
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
@@ -134,6 +137,9 @@ const kindLabel = (r: Pick<RequirementView, "kind" | "heading_level">) => (r.kin
 /** A response type in words: "Yes or no" reads as English where the plain label would say "Yes no". */
 const responseWord = (v: string) => (v === "yes_no" ? "Yes or no" : label(v));
 
+/** The File filter's value for the rows a person typed, which no file holds. */
+const NO_FILE = "none";
+
 const PARAMS = {
   filter: parseAsStringLiteral(VIEWS).withDefault("all"),
   kind: parseAsString,
@@ -176,7 +182,7 @@ const canGate = (r: RequirementView) => !r.gate || r.gate.disposition === "not_a
 const gateRow = (r: RequirementView) => ({ id: r.id, name: r.label, category: r.gate?.category ?? r.category, kind: r.kind, again: !!r.gate });
 
 /** A row the Gates filter lists and counts: a person who settled it as not a gate took it off that list. */
-const isGate = (r: RequirementView) => !!r.gate && r.gate.disposition !== "not_a_gate";
+const isGate = (r: RequirementView) => listedGate(r.gate?.disposition);
 
 /**
  * D-235, D-271: the experts on an open gate, quietly in its row: "asked Neil Carter", "1 of 3 say we meet it",
@@ -377,7 +383,7 @@ export function RequirementsView({
   const [cursor, setCursor] = useState<string | null>(p.req);
   // Rows picked for "Mark as". Only a writer sees the boxes.
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
-  // D-286: on a phone the boxes wait until picking starts (a long press on a row, or Pick rows in More), and a tap then picks.
+  // D-286: on a phone the boxes wait until picking starts (a long press on a row, or Select rows in More), and a tap then selects.
   const phone = usePhone();
   const [pickOn, setPickOn] = useState(false);
   const picking = pickOn || picked.size > 0;
@@ -395,7 +401,7 @@ export function RequirementsView({
         (!p.mandatory || r.mandatory === p.mandatory) &&
         (!p.library || r.library?.level === p.library) &&
         (!p.check || (p.check === "words" ? r.scan?.open : r.reads_differ)) &&
-        (!p.file || r.file === p.file) &&
+        (!p.file || (p.file === NO_FILE ? !r.file : r.file === p.file)) &&
         (!p.owner || (p.owner === NO_OWNER ? !r.owner : r.owner?.id === p.owner)) &&
         (!p.gate || gateOrigin(r) === p.gate) &&
         words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
@@ -422,6 +428,25 @@ export function RequirementsView({
     setPicked((prev) => {
       const next = new Set(prev);
       if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  };
+  // Shift on a list box picks the run from the last box pressed, as on the RFP's page: every row the list shows between
+  // the two takes the pressed row's new state (Nikki, 11-04: Shift on #195 after #186 picked only the two).
+  const shift = useRef(false);
+  const pickInList = (id: string, run: boolean) => {
+    const order = matches.map((r) => r.id);
+    const [from, to] = [anchor.current ? order.indexOf(anchor.current) : -1, order.indexOf(id)];
+    if (!run || from < 0 || to < 0 || from === to) return togglePick(id);
+    const ids = order.slice(Math.min(from, to), Math.max(from, to) + 1);
+    anchor.current = id;
+    setPicked((prev) => {
+      const next = new Set(prev);
+      const on = !prev.has(id);
+      for (const x of ids) {
+        if (on) next.add(x);
+        else next.delete(x);
+      }
       return next;
     });
   };
@@ -507,17 +532,23 @@ export function RequirementsView({
   ]);
 
   const f = data.facts;
+  const fileOptions = [...data.reads.map((r) => r.package_item_id), ...(data.rows.some((r) => !r.file) ? [NO_FILE] : [])];
+  const fileName = (v: string) => (v === NO_FILE ? "Added by hand" : (data.reads.find((r) => r.package_item_id === v)?.name ?? "Other file"));
+  const fileCount = (v: string) => data.rows.filter((r) => r.kind !== "heading" && (v === NO_FILE ? !r.file : r.file === v)).length;
   const narrowed = p.file ? (data.reads.find((r) => r.package_item_id === p.file) ?? null) : null;
   const activeRow = data.rows.find((r) => r.id === active) ?? null;
   // The RFP's page beside the list, on a wide page, wherever the list has rows from read files.
-  const paged = p.filter !== "artifacts" && data.reads.length > 0;
-  const gateCount = data.rows.filter(isGate).length;
+  // D-376: the views that list requirement rows; the others list forms, removed rows or passages.
+  const rowsView = p.filter === "all" || p.filter === "gates";
+  const paged = rowsView && data.reads.length > 0;
+  // D-375: the counts come from the server, the same numbers Ask reads.
+  const gateCount = f.gates;
   const originCounts = useMemo(() => {
     const n: Record<GateOrigin, number> = { signet: 0, person: 0, taken_off: 0, none: 0 };
     for (const r of data.rows) n[gateOrigin(r)]++;
     return n;
   }, [data.rows]);
-  const counts = { all: data.rows.length, gates: gateCount, artifacts: data.artifacts.length };
+  const counts = { all: f.requirements, gates: gateCount, artifacts: data.artifacts.length, removed: removedCount(data.removed), left_off: leftOffCount(data.reads) };
   const usual = useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]);
   // The suggestion most open gates carry: the count line says it once and the Gate column marks only the others.
   const usualGate = useMemo(() => {
@@ -525,8 +556,9 @@ export function RequirementsView({
     const u = usualOf(open.map((r) => r.gate!.classification));
     return { classification: u, n: open.filter((r) => r.gate!.classification === u).length, of: open.length };
   }, [data.rows]);
-  const suggests = usualGate.classification && usualGate.of > 1 && usualGate.n > 1 ? `${usualGate.n} suggest ${encode("gate_classification", usualGate.classification).label.toLowerCase()}` : null;
-  const tipWords = [suggests && `${suggests}.`, f.questions > 0 && coverageWords(data.coverage)].filter(Boolean).join(" ");
+  // D-376: said once, in the norm line over the rows.
+  const suggestWord = usualGate.classification ? encode("gate_classification", usualGate.classification).label.toLowerCase() : null;
+  const suggests = !!suggestWord && usualGate.of > 1 && usualGate.n > 1;
   // A column where every row says the same thing is left out.
   const varies = {
     kind: data.rows.some((r) => r.kind !== usual.kind && r.kind !== "heading"),
@@ -544,13 +576,8 @@ export function RequirementsView({
   // D-356: where every row shown is a gate (the Gates view) and most only say "Open", the norm line says it once and those
   // cells draw blank, at every width. With other rows shown a blank would also mean "no gate", so the word stays.
   const openQuiet = matches.length >= 3 && matches.every((r) => r.gate) && matches.filter((r) => plainOpen(r.gate!, usualGate.classification ?? undefined)).length * 2 > matches.length;
-  // Plan PR 7: each column's usual value is said once, over the rows (and in its header's tooltip); its rows draw blank.
-  const norm = {
-    kind: usual.kind ? kindLabel({ kind: usual.kind, heading_level: null }) : undefined,
-    mandatory: usual.mandatory ? label(usual.mandatory) : undefined,
-    response: usual.response ? responseWord(usual.response) : undefined,
-  };
-  // Requirement level and Answer type keep their norm in the header's tooltip only: a row marks only where it differs.
+  // D-391: Type, Requirement level and Answer type say the usual value on every row, in grey, so a blank cell never reads as
+  // "not set" (Nikki and Joana, State of Minnesota: a row marked Informational looked unmarked). Rows that differ keep their chip.
   // D-297: most gates are Signet's suggestions, so the Gate column names a person only where one made the gate.
   const gateNorm = originCounts.signet > originCounts.person ? "Signet suggested" : undefined;
   // D-332 E-21: one plain line at every width, saying only what the blank cells mean.
@@ -558,17 +585,16 @@ export function RequirementsView({
   // the place a row goes when nothing says otherwise, so it needs no line.
   const place = useMemo(() => usualPlace(data.rows), [data.rows]);
   const norms = [
-    ...(kindColumn && norm.kind ? [{ column: "Type", usual: norm.kind, say: `Type is ${norm.kind} unless the row shows a different type` }] : []),
     ...(place !== "word" ? [{ column: "Goes in", usual: DESTINATION_WORDS[place], say: `Goes in ${placeInSentence(place)} unless the row shows a different place` }] : []),
-    ...(openQuiet ? [{ column: "Gate", usual: "Open", say: "Gate is open unless the row shows more" }] : []),
+    ...(openQuiet ? [{ column: "Gate", usual: "Open", say: "Gate is open unless the row shows more" }] : suggests ? [{ column: "Gate", usual: suggestWord!, say: `Signet suggests ${suggestWord} for ${usualGate.n} of ${count(usualGate.of, "open gate")}` }] : []),
   ];
 
   return (
     <div data-page-bleed className="@container/page flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 @xl:px-7">
-        {/* Rule 16: one count line. In a narrow pane it keeps the counts a reader acts on and folds the rest (the suggestion
-            most open gates carry and the library coverage) into an info tip; Check library coverage moves to the toolbar's More. */}
-        <div className={cn(ROLE.count, "flex flex-wrap items-center gap-x-1 gap-y-1 @max-3xl/page:flex-nowrap")}>
+        {/* Rule 16: one count line, counts only (D-376). The suggestion most open gates carry is in the norm line over the rows;
+            the library's levels are counts in the Library filter, and Check library coverage is in More. */}
+        <p className={cn(ROLE.count, "flex flex-wrap items-center gap-x-1 gap-y-1")}>
           <span className="min-w-0">
             {/* Counts a reader acts on, in plain words. */}
             {f.requirements} requirements · {f.questions} to answer ·{" "}
@@ -581,40 +607,27 @@ export function RequirementsView({
                 A gate is a requirement that can make TSI not eligible. Examples: a license, a bond or a certification. A person passes or fails each one before the pursue decision.
               </TooltipContent>
             </Tooltip>
-            {suggests && <span className="@max-3xl/page:hidden"> · {suggests}</span>}
           </span>
-          {f.questions > 0 && (
-            <>
-              <span aria-hidden className="@max-3xl/page:hidden">
-                ·
-              </span>
-              <span className="flex flex-wrap items-center gap-x-1 @max-3xl/page:hidden">
-                <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />
-              </span>
-            </>
+          {data.coverage?.running && (
+            <span role="status" className="text-activity">
+              · Reading the library against each question.
+            </span>
           )}
-          {(suggests || f.questions > 0) && (
-            <InfoTip label="About these counts" text={tipWords} side="bottom" className="hidden @max-3xl/page:grid" contentClassName="max-w-[min(24rem,calc(100vw-2rem))] text-meta" />
-          )}
-        </div>
+        </p>
         {/* One line per file, with who confirmed its list; its "to confirm type" filters to that file's rows the two reads differ on, and "Show every row" then to all of that file's rows. */}
         <FileLists
           rfpId={rfpId}
           reads={data.reads}
           confirm={confirm}
-          addPassage={edit?.addPassage}
           actorName={actorName}
-          canReread={!!edit}
+          reread={edit?.reread}
           checking={p.check ? { mode: p.check, file: p.file } : null}
           onCheck={(mode, file) => void setP(p.check === mode && (p.file ?? file) === file ? { check: null } : { check: mode, file, filter: null })}
           only={p.file}
           onEveryFile={() => void setP({ file: null, check: null })}
           gated={gated}
-          removed={data.removed}
-          putBack={edit?.restore}
         />
-        {matrix && p.filter !== "artifacts" && <MatrixSwitchLine rfpId={rfpId} on={matrix.on} after={matrix.after} empty={matrix.empty} canWrite={matrix.canWrite} />}
-        {experts && p.filter !== "artifacts" && <SentToExperts rfpId={rfpId} docs={experts.docs} close={experts.close} newLink={experts.newLink} />}
+        {experts && rowsView && <SentToExperts rfpId={rfpId} docs={experts.docs} close={experts.close} newLink={experts.newLink} />}
         {/* Rule 16: the one list toolbar (list-toolbar.tsx): views, facets, Find, then the secondary acts. */}
         <ListToolbar
           className="mt-2"
@@ -626,10 +639,14 @@ export function RequirementsView({
                   value={p.filter}
                   // D-297: the Gate filter and the Gates view choose on one axis, so a view puts the filter back to Any.
                   onValueChange={(v) => void setP({ filter: v === "all" ? null : v, gate: null })}
-                  options={VIEWS.filter((v) => v === "all" || counts[v] > 0 || v === p.filter).map((v) => ({ value: v, label: v === "artifacts" ? "Forms and exhibits" : label(v), count: counts[v] }))}
+                  options={VIEWS.filter((v) => v === "all" || counts[v] > 0 || v === p.filter).map((v) => ({ value: v, label: VIEW_WORDS[v], count: counts[v] }))}
                 />
-                {p.filter !== "artifacts" && (
+                {rowsView && (
                   <>
+                    {/* D-376: one file's rows at a time (Nikki, 11-04: a revised RFP and a sample agreement added to the list). Rows typed by hand have no file. */}
+                    {fileOptions.length > 1 && (
+                      <FacetMenu name="File" value={p.file} options={fileOptions} labelFor={fileName} count={fileCount} onChange={(v) => void setP({ file: v, check: null })} />
+                    )}
                     {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
                     <FacetMenu name="Type" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
                     {/* D-297: whose gate a row is. Picking one puts the view back on All, so the two never contradict. */}
@@ -637,23 +654,28 @@ export function RequirementsView({
                     <FacetMenu name="Requirement level" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
                     {owners.length > 0 && <FacetMenu name="Writer" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
                     {data.coverage?.at && (
-                      <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
+                      // D-376: the library's levels are counted here, where they filter, not in the count line.
+                      <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} count={(v) => data.coverage?.counts[v as (typeof COVERAGE_LEVELS)[number]] ?? 0} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
                     )}
                   </>
                 )}
             </>
           }
-          find={p.filter !== "artifacts" && <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find a requirement" />}
+          // D-376: Find and More stay in every view that lists something to find; only the filters that do not apply leave.
+          find={p.filter !== "artifacts" && <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label={p.filter === "removed" ? "Find a removed row" : p.filter === "left_off" ? "Find a passage" : "Find a requirement"} />}
           acts={
-            p.filter !== "artifacts" && edit && (
+            p.filter !== "artifacts" && (
               <>
                 {/* Add question stays in a narrow pane; the acts after it wait in More there (list-toolbar.tsx). */}
-                <RequirementDialog rfpId={rfpId} save={edit.add} />
+                {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
                 {/* D-243: places nobody has confirmed that send an answer somewhere other than Word; any writer confirms them all at once, or reads the RFP's instructions for them (D-248). */}
-                {edit.confirmPlaces && edit.place && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} said={f.places_said} instructions={f.instructions} confirm={edit.confirmPlaces} place={edit.place} read={edit.readPlaces} unread={edit.unreadPlaces} unconfirm={edit.unconfirmPlaces} />}
-                <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} />
-                {phone && !picking && <MoreOnly item={() => <DropdownMenuItem onClick={() => setPickOn(true)}>Pick rows</DropdownMenuItem>} />}
+                {edit?.confirmPlaces && edit.place && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} said={f.places_said} instructions={f.instructions} confirm={edit.confirmPlaces} place={edit.place} read={edit.readPlaces} unread={edit.unreadPlaces} unconfirm={edit.unconfirmPlaces} />}
+                {/* D-376: the acts reached for less often wait in More at every width. */}
+                {edit && <ReadTheRfpAgain rfpId={rfpId} reread={edit.reread} inMore />}
+                {edit && rowsView && phone && !picking && <MoreOnly item={() => <DropdownMenuItem onClick={() => setPickOn(true)}>Select rows</DropdownMenuItem>} />}
                 {f.questions > 0 && <CheckCoverageInMore rfpId={rfpId} coverage={data.coverage} read={readCoverage} />}
+                {matrix && <MatrixInMore rfpId={rfpId} on={matrix.on} empty={matrix.empty} canWrite={matrix.canWrite} />}
+                {experts && <ClosedReviewsInMore docs={experts.docs} />}
               </>
             )
           }
@@ -661,7 +683,7 @@ export function RequirementsView({
       </div>
 
       {/* Narrowed to one file: said where the list is, since the counts above are the whole RFP's. One press back to everything. */}
-      {narrowed && p.filter !== "artifacts" && (
+      {narrowed && rowsView && (
         <p aria-live="polite" className="flex shrink-0 flex-wrap items-center gap-x-1 border-t border-border bg-muted/40 px-4 py-1.5 text-table @xl:px-7">
           <span className="min-w-0 truncate">
             Showing <b className="font-semibold">{narrowed.name}</b> only
@@ -681,11 +703,11 @@ export function RequirementsView({
 
       <div className="flex min-h-0 flex-1">
       <div className="@container relative flex min-w-0 flex-1 flex-col">
-      {edit && picking && p.filter !== "artifacts" && (
+      {edit && picking && rowsView && (
         // D-286: on a phone the bar sits at the foot of the screen, in thumb reach: the count and Clear, then the acts.
         <div
           role="toolbar"
-          aria-label="Change the picked requirements"
+          aria-label="Change the selected requirements"
           className={cn(
             "flex h-10 items-center gap-x-2 overflow-hidden border-b border-border bg-selection pr-4 text-table @xl:pr-7",
             matches.length > 0 ? "absolute inset-x-0 top-px z-30" : "shrink-0",
@@ -694,7 +716,7 @@ export function RequirementsView({
         >
           <span className="flex w-8 shrink-0 justify-center pl-3 @xl:w-12 @xl:pl-7">
             <Checkbox
-              aria-label={pickedShown === matches.length ? "Unpick every requirement shown" : `Pick all ${matches.length} requirements shown`}
+              aria-label={pickedShown === matches.length ? "Clear every requirement shown" : `Select all ${matches.length} requirements shown`}
               checked={pickedShown === matches.length}
               indeterminate={pickedShown > 0 && pickedShown < matches.length}
               onCheckedChange={() => setPicked(pickedShown === matches.length ? new Set() : new Set(matches.map((r) => r.id)))}
@@ -703,7 +725,7 @@ export function RequirementsView({
             />
           </span>
           <span aria-live="polite" className="shrink-0 font-semibold">
-            {picked.size === 0 ? "Tap rows to pick them" : `${picked.size} picked`}
+            {picked.size === 0 ? "Tap rows to select them" : `${picked.size} selected`}
             {picked.size > pickedShown && <span className="font-normal text-muted-foreground"> · {picked.size - pickedShown} not shown</span>}
           </span>
           <button type="button" onClick={stopPicking} className={cn(LINK_ALONE, "shrink-0 rounded-sm px-1 max-sm:-my-[13px] max-sm:px-2 max-sm:py-[13px]")}>
@@ -726,6 +748,10 @@ export function RequirementsView({
       )}
       {p.filter === "artifacts" ? (
         <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} addArtifact={edit?.addArtifact} />
+      ) : p.filter === "removed" ? (
+        <RemovedRows rfpId={rfpId} reads={data.reads} removed={data.removed} putBack={edit?.restore} q={p.q ?? ""} />
+      ) : p.filter === "left_off" ? (
+        <LeftOffList rfpId={rfpId} reads={data.reads} addPassage={edit?.addPassage} q={p.q ?? ""} />
       ) : matches.length === 0 ? (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
           <EmptyState icon={ListChecks}
@@ -742,7 +768,7 @@ export function RequirementsView({
               {edit && (
                 <TableHead className="w-8 pl-3 @xl:w-12">
                   <Checkbox
-                    aria-label={pickedShown === matches.length ? "Unpick every requirement shown" : `Pick all ${matches.length} requirements shown`}
+                    aria-label={pickedShown === matches.length ? "Clear every requirement shown" : `Select all ${matches.length} requirements shown`}
                     checked={pickedShown === matches.length}
                     indeterminate={pickedShown > 0 && pickedShown < matches.length}
                     onCheckedChange={() => setPicked(pickedShown === matches.length ? new Set() : new Set(matches.map((r) => r.id)))}
@@ -753,17 +779,17 @@ export function RequirementsView({
               <TableHead className="w-[88px] @2xl:w-[76px]">No.</TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
               {kindColumn && (
-                <TableHead hide="2xl" className="w-[124px]" norm={norm.kind}>
+                <TableHead hide="2xl" className="w-[124px]">
                   Type
                 </TableHead>
               )}
               {varies.mandatory && (
-                <TableHead hide="2xl" className="w-[140px]" norm={norm.mandatory}>
+                <TableHead hide="2xl" className="w-[140px]">
                   Requirement level
                 </TableHead>
               )}
               {varies.response && (
-                <TableHead hide="3xl" className={cn("w-[112px]", paged && "@5xl/page:hidden")} norm={norm.response}>
+                <TableHead hide="3xl" className={cn("w-[112px]", paged && "@5xl/page:hidden")}>
                   Answer type
                 </TableHead>
               )}
@@ -811,14 +837,20 @@ export function RequirementsView({
                       // The whole cell picks, not just the 14 px box, and never opens the row.
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (e.target === e.currentTarget) togglePick(r.id);
+                        if (e.target === e.currentTarget) pickInList(r.id, e.shiftKey);
                       }}
                     >
                       <Checkbox
-                        aria-label={`Pick ${r.label}`}
+                        aria-label={`Select ${r.label}`}
                         checked={isPicked}
-                        onClick={(e) => e.stopPropagation()}
-                        onCheckedChange={() => togglePick(r.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          shift.current = e.shiftKey;
+                        }}
+                        onCheckedChange={() => {
+                          pickInList(r.id, shift.current);
+                          shift.current = false;
+                        }}
                         className={BOX}
                       />
                     </TableCell>
@@ -892,7 +924,7 @@ export function RequirementsView({
                   {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}
                   {kindColumn && (
                     <TableCell hide="2xl" className="max-w-0 whitespace-nowrap">
-                      <TableNorm quiet usual={r.kind === usual.kind} word={kindLabel(r)}>
+                      <TableNorm usual={r.kind === usual.kind} word={kindLabel(r)}>
                         <IdentityTag hue={requirementKindHue(r.kind)}>{kindLabel(r)}</IdentityTag>
                       </TableNorm>
                     </TableCell>
@@ -900,7 +932,7 @@ export function RequirementsView({
                   {varies.mandatory && (
                     <TableCell hide="2xl" className="max-w-0 truncate whitespace-nowrap">
                       {r.kind === "heading" ? null : (
-                        <TableNorm quiet usual={r.mandatory === usual.mandatory} word={label(r.mandatory)}>
+                        <TableNorm usual={r.mandatory === usual.mandatory} word={label(r.mandatory)}>
                           {label(r.mandatory)}
                         </TableNorm>
                       )}
@@ -909,7 +941,7 @@ export function RequirementsView({
                   {varies.response && (
                     <TableCell hide="3xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
                       {r.kind === "heading" ? null : (
-                        <TableNorm quiet usual={r.response === usual.response} word={responseWord(r.response)}>
+                        <TableNorm usual={r.response === usual.response} word={responseWord(r.response)}>
                           {responseWord(r.response)}
                         </TableNorm>
                       )}
@@ -930,7 +962,7 @@ export function RequirementsView({
         </Table>
       )}
 
-      {open && p.filter !== "artifacts" && (
+      {open && rowsView && (
         <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} writers={writers} picked={picked.size} />
       )}
       </div>
@@ -946,7 +978,7 @@ export function RequirementsView({
           emailOn={emailOn}
         />
       )}
-      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} picked={picked} onPaint={edit && p.filter !== "artifacts" ? paint : undefined} />}
+      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} picked={picked} onPaint={edit && rowsView ? paint : undefined} />}
       </div>
     </div>
   );

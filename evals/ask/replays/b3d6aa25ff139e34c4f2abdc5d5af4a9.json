@@ -1,0 +1,73 @@
+{
+ "key": "b3d6aa25ff139e34c4f2abdc5d5af4a9",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03ad18909f46deba006aebf974c7e087d1bca683c4d0488de5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ad18909f46deba006aebf974c7e087d1bca683c4d0488de5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03ad18909f46deba006aebf974c7e087d1bca683c4d0488de5",
+   "delta": "The file names three submission forms: **Appendix A, Questionnaire**; **Appendix B, Form of Proposal**; and **Appendix C, Pricing Schedule**. It says to return Appendix A in its original format, sign Appendix B, and complete Appendix C. [[⟨id:9⟩]]\n\nIt also mentions a **non-disclosure agreement** that the successful proponent would sign. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03ad18909f46deba006aebf974c7e087d1bca683c4d0488de5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ad18909f46deba006aebf974c7e087d1bca683c4d0488de5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14682,
+     "noCache": 3,
+     "cacheRead": 14017,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 131,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14682,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 14017
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14813
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03ad18909f46deba006aebf972f1a487d1b14cae701bb94d20",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -242,16 +242,17 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Files card first: a table of the files, Add files, Read the RFP again.
   - Triage checks card: the triage checks and the attestation, with one word for the state ("Attested").
 - **Not here:** Requirements and fields have their own tabs. The count of files is not in the header. Exhibits (TSI's own files) are on Exhibits.
-- **Budget at 1280:** Two cards, Files first at every width. One primary (Confirm checks, while it is the act), one secondary (Add files). Read the RFP again lives here and at the end of the Requirements toolbar, where a wrong read is noticed.
+- **Budget at 1280:** Two cards, Files first at every width. One primary (Confirm checks, while it is the act), one secondary (Add files). Read the RFP again lives here and in the Requirements toolbar's More, where a wrong read is noticed (and as the lead's act while a file is not read whole, D-376).
 
 ### Requirements · `/rfps/[rfp_id]/requirements`
 - **Job:** Scan and triage the extracted requirements, with kind and gate per row.
 - **Who, how often:** The triager and the lead, heavily on day one.
 - **Primary act:** Open a requirement to review it; its detail opens in the dock (D-105). Add question is the secondary.
 - **Regions, in order:**
-  - Count line, once ("84 requirements · 83 questions, 1 instruction · 33 open gates · 31 suggest likely pass").
-  - One quiet line under it: "No compliance matrix in the response. Include one", or "Compliance matrix in the response, after 10 Pricing. Open it". It links to Draft › Compliance matrix, which holds the switch (D-332); there is no checkbox here.
-  - Toolbar on one row (`ListToolbar`): views (All, Gates; Forms and exhibits once there is one), Type, Requirement level, Find, then "Goes in: N to confirm" while any answer place waits, Read the RFP again and Add question at the end.
+  - Count line, once, counts only ("341 requirements · 120 to answer · 33 open gates", D-376). The suggestion most open gates carry is in the norm line over the rows; the library's levels are counts in the Library filter.
+  - The files, one lead (D-376): the first file that waits on a person, unboxed, its name in the lead role, its one primary (Confirm N rows, or Read the RFP again while it is not read whole), "Records as" under it, and one hairline line per thing still open (types to confirm, words to confirm, rows read once, scanned pages, lost letters). Every other file is one quiet line; a confirmed file is one signed line ("Confirmed by …").
+  - Open expert reviews, one hairline line each, when there are any. Closed ones are in More.
+  - Toolbar on one row (`ListToolbar`): views (All, Gates; Forms and exhibits, Removed rows and Left off the list once there are some), Type, Gate, Requirement level, Writer, Library, Find, then Add question, "Goes in: N to confirm" while any answer place waits, and More at every width: Read the RFP again, Check library coverage (its button counts the questions not checked yet), the compliance matrix (opens Draft › Compliance matrix, which holds the switch, D-332), closed expert reviews, Goes in when nothing waits, and Select rows on a phone (D-376).
   - Full-bleed table: No., Requirement, then Type, Requirement level and Answer type, each only when the rows differ, then Gate. Type is a column only when three or more rows differ; one or two rows of another type carry it as a tag after their words (D-356). Gate is as wide as its cells: narrow while every gate reads only "Open", so the Requirement column takes the free width. The place most rows go is said once, in the norm line over the rows ("Goes in the buyer's spreadsheet unless the row shows a different place"); our Word response needs no line when it is the usual place. A row that goes somewhere else carries its place ("Our Word response", "Buyer's spreadsheet") as a quiet line under its words in the Requirement cell, not a column; "Goes in" is a toolbar act, not a facet (D-332).
   - The requirement's words take at most 2 lines at every width and 3 on a phone, ending in "…" between words. The whole text stays in the row for a screen reader, in its title, and in the detail a click opens (on touch, a tap).
 - **Not here:** Forms and exhibits are on Exhibits and are not a segment while the count is 0.
@@ -379,7 +380,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Count line ("12 rows · 11 included · 3 have no answer yet").
   - The table: Requirement with its ref inline, Comply, Where answered; the row panel beside it from 48rem.
   - "See what it would show" while off.
-- **The way in:** The tab is drawn only while the RFP has a matrix, or while the page is open, so Remove the matrix never closes the page under the person; it goes back to the off state. While off, Draft › Proposal's side card ("No compliance matrix. Include one") and Requirements' status line are the ways in.
+- **The way in:** The tab is drawn only while the RFP has a matrix, or while the page is open, so Remove the matrix never closes the page under the person; it goes back to the off state. While off, Draft › Proposal's side card ("No compliance matrix. Include one") and the Requirements toolbar's More (D-376) are the ways in.
 - **Ask:** Include and Remove are `matrix_switch` (on true or false, undone by reversal). Each row act has its own Ask act (D-298).
 - **Not here:** The mandatory-requirements list and its Excel file are on Submit › Checklist, which holds the matrix's one blocking row. The Word table is built with the response on Submit › Export.
 - **Budget at 1280:** One switch line, one count line, one table and its panel. One primary per region.
