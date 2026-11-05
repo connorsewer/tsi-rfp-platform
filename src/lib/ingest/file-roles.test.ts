@@ -50,7 +50,7 @@ describe("a file's role", () => {
     expect(backgroundKind({ document_type: "tsi_prior_response", version_status: "reference" })).toBe("past_bid");
     expect(backgroundKind({ document_type: "reference", version_status: "unknown" })).toBeNull();
     expect(kindLine("earlier_round", 2023)).toBe("Earlier round · 2023");
-    expect(kindLine("contract", 2023)).toBe("Contract");
+    expect(kindLine("contract", 2023)).toBe("Past contract");
   });
 });
 
