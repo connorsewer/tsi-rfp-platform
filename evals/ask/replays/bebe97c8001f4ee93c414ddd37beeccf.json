@@ -1,0 +1,73 @@
+{
+ "key": "bebe97c8001f4ee93c414ddd37beeccf",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06647dd1890e9729006aebfc13249887d1ac52600f13ef2fca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06647dd1890e9729006aebfc13249887d1ac52600f13ef2fca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06647dd1890e9729006aebfc13249887d1ac52600f13ef2fca",
+   "delta": "The approved wording says TSI records inbound and outbound calls. Agents give the recording disclosure at the start of each call. In two-party consent states, the call does not continue without the consumer’s consent. [[⟨id:3⟩]]\n\nThat entry was cited for Lakeview Medical Center’s question about consent before recording, but I could not find the answer TSI sent in that bid. [[/content/⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06647dd1890e9729006aebfc13249887d1ac52600f13ef2fca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06647dd1890e9729006aebfc13249887d1ac52600f13ef2fca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8299,
+     "noCache": 3,
+     "cacheRead": 8186,
+     "cacheWrite": 110
+    },
+    "outputTokens": {
+     "total": 138,
+     "text": 138,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8299,
+     "input_tokens_details": {
+      "cache_write_tokens": 110,
+      "cached_tokens": 8186
+     },
+     "output_tokens": 138,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8437
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06647dd1890e9729006aebfc1250e887d1ba8a8a04a6c64142",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

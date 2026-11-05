@@ -1,0 +1,93 @@
+{
+ "key": "b04985f6cccef279bae40ad160702821",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_03c806d55e42395d006aebfd8be3ec87d196565d08c0f91c6c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03c806d55e42395d006aebfd8be3ec87d196565d08c0f91c6c",
+     "reasoningEncryptedContent": "gAAAAABq6_2LgpsxwcBsyHZOKkgr8Sgz4Zsdm0FRQmzgf-DZ_knuhU3ovYYbZ2-nEYgBbL0HDMJrEgMoB2TB1UTNpqXIu05ATxxMWzkyjhwsmveeLevwe4tdIgIbx_vB2PLEhSzI5LfLw-9L_P0H141LAffXJcFtPAefpvNnI-qzoSYL37HvQum2TmJ2Qk74m9M8DCDh59liqaz4vLbDTiueqxmMcHa44nSUkLAinHEGuLh0YKEzrIQDiPInhRxmket-UhCjnBRkS1J_G4cwNNoknwKyCYNdh5bAQcrTzWM3MhisUsERuzTMTFefFG3B_8YuTiq7g9Yu6mFwOUQb5uZUUOs93lcIeNX6BjwifxzGbe7q26VTj08bzvZixGdQueL3s0a8QJ8N3JH88xO6Lx-JHcYPpyzrGSFhTwlCLhsaV70iIRg4Fjt3Weh15K55WCAh_du6zIvYiCSfkC4pqSdIYAHvdsg1_La4xMJybpk1sFyxAU1CbtVfGNilelNmEslkppNCdbf7PbI-97fg1dZa8esFzxyXHvK1Wx3D1G5i4ZIqXB5aplu1Tx_2tePRRM_b4-G00iKF0gXkxRRR9gQsxcjZisUUY3lK_VNufFVBWXPGqet4OkHfITQV8u8OAsj1blZ9Q6jWtVyL4Ze08956QAmAz7Oe04ilN565RHEpBd14QfoDF9MT8wlitghKp0uIQlewexPbC9B2L7u-sD33siPN98Y6HIQUxhMF76O4l9P_tY8gVEhV_X3z4g_LtoGXAGlUikOcwuI1WFpCeNO5pP37Iupzos2rzHfm1N3lTWy2WlxaqKil7IXKw--ZOpUC3e5Ls6rUIq9K0mH_RYYyc7YMBw6lc_PD2upateEh84tUe9HYWo6l79IQcsv6Z4hMJIpwNeZKKh5z-H9pZ0FOQVb3iMlWLRNKmSP-72JIRzwr4fJ6f7NYsSh65j44MV-dc5I9GKoEOcnaaicgElBxZ6__acnPhJXwgjFMIeXNWaoPMZXgf9ygerFFrtXiFxcXnVTc3cuAOFo_f4IiIWxsS-f6JsVOR2Ppoee4tK8kjaHwNo3GV7J7SbXTdJuYKA0s08qsufgxZ7e2Lb92VhNG7Ju5WhrfbKKZoSegr4GhJr0Ji5MQlKRqLW_wphImOmCxSLmdzVV2EmOYw2rUO-irNMp_9VzKHnzIRlQNE8k-CyPOZXqdaqYnBThh2-O7S7lfvXbicvpK"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_03c806d55e42395d006aebfd8be3ec87d196565d08c0f91c6c:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03c806d55e42395d006aebfd8be3ec87d196565d08c0f91c6c",
+     "reasoningEncryptedContent": "gAAAAABq6_2M1JV7-TrAgUrMRK42GAyN9uI8mdDKVB3o6TJSq5ruOoiUeWTiilJaXrsbOLo0CBSl3WvQMbSquW8lVqHeEeh8n-AtPAo5peO9Aep_uyeua5mWK0CSimRt6eIqRHaAXFbYEcLHxWFnFnqM81hEqwNC23pNkCS6OuYGZM-O9jId_Ro5Hv4z4LvStODOauu7Umefxn4O3ILXJNj4VhRmdryDB9NzXEkNM6EdcCmfsfc5LlAFwyu2nFXqcHrxnXvLAqceNu8p0hEjZONo4goaXWPRD4jW5dS5lwM-NpcviPUMQ0YK5YR6MsTdaxeiR81_xAY0dx8WPM_9ZDa43dELCFiH5NFLEvHmL_8TapWVmZ_daZStvrYyf7G0GEvBDVJ-unAdERhG2x5NLWZR9UJeWChsI0e_tOt-oCifcmC6aAvEiQEllVeKIpnFlnjSmQGbVTRd2Bi5i8wyDsc28VpQGH6ghxoQalr2cZxUJRKqCBlQwU07Ye1RU1iH0b5yKcyIQFmxlarMotbUwED0mEAvO9K7DTWrr7SU0wKVECfHzU1VhBZLkmkzym2PkWmbmroUSW5n1lUhc8lqRgRMJugQzsd7ZhoOZSXKKnaR-KtwMlzlS496Wr3uuoSIInjikwoys78dkeXjZVDp3-8f1g0Qeiz1WONbvgshCwui2p4pa3Ya_reFUiK4Pa3o4guuX4SCgWVMD0nb_NcUBeSJ0FQLEI6hHQjl7q8M4d6ipQaQU3Y2JykQy4wsnTkVDemqb6cm10UL-JI97mx7WipbbycIOBHamAoU0WDZMp3lRkzjm8iNsjnunv7ikLsE6586vsWpUGx8COwXSXnan_v0M_gP3cs2V_6NJkG5gCFAoXv-T_cV8cH2_SBPbPs3LwlkPTQprAMufsqMBKM_GTyiYv4b0efxXmwFw5FKg1Q1ocmfpU26cqUpdO3zb9cH23XMjuaiMzfntEzbUx9U1ds9GTBrIBURx_ZvATWILGQk8QEaSy4o6cpKW1XITs1FY8N_W_wi5OzDhfjTGri1ZcjdD51Hz3Sm_mB0QKeihO6icNep8LWuSjjSXNOzyhUiLnrrUuG54L77U-4LUFYBS4Jf0K7hOwOqBVAV5CnzRU-usUMhwVfdWx_3jMOcdBfgEkHG06QxrBAJCe8dE11sj3SQVpAe76jCze5TlZiMnVkZ3GBRWI6tmn9ESCa1oj8rJhxacqiNCFFKaM8V4mlFzX5hm0JjnWGejLD81KDNr9ygU_OI57cXKOY0vmtrdZEm46Z-Qe_NuTvVMSMUv-V6NDvhqkpSEj809JHjMgbSsprimvarVAsfsi8r2SzriM0fXwltMzV9963WpzXTzSA8LruJVcx4KAn36w8I_QrwMVcFH25L_cDX9dMOFLYIuhcQ55Nl9_9UG--ZeF9KESNz0XDqSM4yTR71Lc8N46iJ2ugeRz3PC_Zf5R9EZcBYaUL79tZuPRDSMyhlP-tIGHw_95urwE52ObdgluWgCu4g-S4oBtSHv5whRK-n14c85w3cxcy6OWnXnmQJUkueviDEW8bhRprd3-4LgjPhQTETtHptiEaPNkS79HJzBFDwsbfNWucG4dy6uwNATNmzaBfUXXtdCpAK2ugSD_ee81zZ1P1YLI6CyIac23RVPjK9XSfzK_IfBx-itOYdUA92PT8to8GAyYclF_HtQpaKe0QnadsEeC5XDQ5tU8Glupyewuyp7llnOoeHrgroNslip_NRo8vdHQd5g4vuXgf1YEQiqvbmrdkjIoSMcLamdlkP3QzEXkiIqVScXrYoUsmsoaI6X5FdQY7LklE8nkyaM3TuyTxdPR9R4dywde8="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_zNvvQ8Fx7jwgRn8zwL0tfVs5",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_zNvvQ8Fx7jwgRn8zwL0tfVs5",
+   "delta": "{\"question\":\"Where should I place the capabilities statement?\",\"choices\":[\"Add it to the Library as a document\",\"Add it to an RFP's files\",\"Add it to an RFP as an exhibit\"],\"skip\":\"Leave the file unplaced until you tell me where it belongs.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_zNvvQ8Fx7jwgRn8zwL0tfVs5"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_zNvvQ8Fx7jwgRn8zwL0tfVs5",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Where should I place the capabilities statement?\",\"choices\":[\"Add it to the Library as a document\",\"Add it to an RFP's files\",\"Add it to an RFP as an exhibit\"],\"skip\":\"Leave the file unplaced until you tell me where it belongs.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03c806d55e42395d006aebfd8c5e0487d1b1e22a89f1b335ea"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15395,
+     "noCache": 3,
+     "cacheRead": 11941,
+     "cacheWrite": 3451
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 76,
+     "reasoning": 36
+    },
+    "raw": {
+     "input_tokens": 15395,
+     "input_tokens_details": {
+      "cache_write_tokens": 3451,
+      "cached_tokens": 11941
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 36
+     },
+     "total_tokens": 15507
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03c806d55e42395d006aebfd8aed0087d1861eff144f19abbb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

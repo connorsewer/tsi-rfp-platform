@@ -1,0 +1,73 @@
+{
+ "key": "d1cb7d3493fe1261934c22eeb5ee17a8",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03b29d0d7b271e87006aebfeb50c8087d186785a7d4c2cf266",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b29d0d7b271e87006aebfeb50c8087d186785a7d4c2cf266",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03b29d0d7b271e87006aebfeb50c8087d186785a7d4c2cf266",
+   "delta": "I attached Xena Patel’s resume to the Resumes of key personnel form. [[⟨id:6⟩]][[⟨id:8⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03b29d0d7b271e87006aebfeb50c8087d186785a7d4c2cf266",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b29d0d7b271e87006aebfeb50c8087d186785a7d4c2cf266",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13688,
+     "noCache": 3,
+     "cacheRead": 13424,
+     "cacheWrite": 261
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13688,
+     "input_tokens_details": {
+      "cache_write_tokens": 261,
+      "cached_tokens": 13424
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13767
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03b29d0d7b271e87006aebfeb41cf487d19a42826ce4566fe1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

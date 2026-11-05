@@ -1,0 +1,79 @@
+{
+ "key": "c09fbe3ce4a2d992ec985ecbb3204c6e",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0db99ea30ad79cbc006aebfdd1874487d1b19e5657f6c7ed64",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0db99ea30ad79cbc006aebfdd1874487d1b19e5657f6c7ed64",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0db99ea30ad79cbc006aebfdd1874487d1b19e5657f6c7ed64",
+   "delta": "A super admin assigns a library cleanup list to Joanna. On **Library**, they select the saved list in **View**, then choose **Assign this view…**. Joanna will find it under **Assigned to me**. [[/content]]\n\nIf the list is not saved yet, set its filters and choose **View › Save this view…**. As a writer, you can save a view for yourself; a super admin can assign it to Joanna. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0db99ea30ad79cbc006aebfdd1874487d1b19e5657f6c7ed64",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0db99ea30ad79cbc006aebfdd1874487d1b19e5657f6c7ed64",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14656,
+     "noCache": 3,
+     "cacheRead": 14402,
+     "cacheWrite": 251
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14656,
+     "input_tokens_details": {
+      "cache_write_tokens": 251,
+      "cached_tokens": 14402
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14755
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0db99ea30ad79cbc006aebfdd0bdc087d19ab3a1240dc3a072",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

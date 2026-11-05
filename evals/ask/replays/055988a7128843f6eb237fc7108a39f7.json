@@ -1,0 +1,73 @@
+{
+ "key": "055988a7128843f6eb237fc7108a39f7",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07b30a7bfdbfbe89006aebfefa2b5087d19e09d2976d80db5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b30a7bfdbfbe89006aebfefa2b5087d19e09d2976d80db5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07b30a7bfdbfbe89006aebfefa2b5087d19e09d2976d80db5e",
+   "delta": "Press the card to approve version 1 of #12 under your name. It has been checked, but it is not approved until you press the card. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07b30a7bfdbfbe89006aebfefa2b5087d19e09d2976d80db5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b30a7bfdbfbe89006aebfefa2b5087d19e09d2976d80db5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18065,
+     "noCache": 3,
+     "cacheRead": 17866,
+     "cacheWrite": 196
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18065,
+     "input_tokens_details": {
+      "cache_write_tokens": 196,
+      "cached_tokens": 17866
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18129
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07b30a7bfdbfbe89006aebfef9454087d1a4edd47b2ac910c2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

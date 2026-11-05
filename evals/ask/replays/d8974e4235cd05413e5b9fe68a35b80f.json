@@ -1,0 +1,73 @@
+{
+ "key": "d8974e4235cd05413e5b9fe68a35b80f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_095af992719ae583006aebfd9af91487d183f32af68f37b40d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_095af992719ae583006aebfd9af91487d183f32af68f37b40d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_095af992719ae583006aebfd9af91487d183f32af68f37b40d",
+   "delta": "Press the card to save your date format preference for future conversations. It has not been saved yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_095af992719ae583006aebfd9af91487d183f32af68f37b40d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_095af992719ae583006aebfd9af91487d183f32af68f37b40d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7304,
+     "noCache": 3,
+     "cacheRead": 7151,
+     "cacheWrite": 150
+    },
+    "outputTokens": {
+     "total": 24,
+     "text": 24,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7304,
+     "input_tokens_details": {
+      "cache_write_tokens": 150,
+      "cached_tokens": 7151
+     },
+     "output_tokens": 24,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7328
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_095af992719ae583006aebfd9a334887d19aa011b52ea864a4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
