@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-05", place: "Sign in", text: "Wrong passwords now count for each person. When someone at your office types a wrong password many times, that person waits, and the rest of the office can still sign in. Nobody who is already signed in is stopped.", ...anyone },
   { date: "2026-11-05", place: "Settings", text: "When you are the only super admin, Signet does not make a new sign-in link for you, because the link would remove your password. Make someone else a super admin first.", topic: "invite", ...admins },
   { date: "2026-11-05", place: "Ask how", text: "Answers from Ask how in the command menu count toward your own AI allowance, like the rest of Ask.", topic: "help", ...anyone },
   { date: "2026-11-05", place: "Requirements", text: "Type, Requirement level and Answer type: each of these columns now shows its usual value on every row, in grey. Join works again when one row has no page link.", topic: "put-back", ...writers },

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { RATE_LIMITS, REQUEST_LIMITS, WindowCounter, agentCallRefusal, clientAddress, counters, crossSiteRefusal, formRefusal, keepCountersIn, rateRefusal, sizeRefusal } from "./request-guard";
+import { RATE_LIMITS, REQUEST_LIMITS, WRONG_PASSWORDS, WindowCounter, agentCallRefusal, signInMissed, signInPassed, signInRetryAfter, signInWait, clientAddress, counters, crossSiteRefusal, formRefusal, keepCountersIn, rateRefusal, sizeRefusal } from "./request-guard";
 import { cleanLine } from "./clean-text";
 import { xmlSafe } from "@/lib/export/word";
 
@@ -217,5 +217,43 @@ describe("agentCallRefusal", () => {
     expect(agentCallRefusal("k1", t + 1000)).toEqual({ status: 429, message: "Too many calls with this key. Wait a minute, then try again.", retryAfter: 59 });
     expect(agentCallRefusal("k2", t + 1000)).toBeNull();
     expect(agentCallRefusal("k1", t + RATE_LIMITS.agentCalls.windowMs)).toBeNull();
+  });
+});
+
+describe("wrong passwords (D-388)", () => {
+  const office = "203.0.113.7";
+  afterEach(() => {
+    for (const who of ["neil@tsico.com", "joanna@tsico.com"]) counters.failedSignIns.reset(`${office}|person:${who}`);
+    counters.failedSignInsAddress.reset(office);
+  });
+
+  it("make one person wait at an address while others there still sign in", () => {
+    const t = 2_000_000;
+    for (let i = 0; i < RATE_LIMITS.failedSignIns.max; i++) signInMissed(office, { person: "Neil@TSIco.com" }, t);
+    expect(signInWait(office, { person: "neil@tsico.com" }, t)).toBe(WRONG_PASSWORDS);
+    expect(signInRetryAfter(office, { person: "neil@tsico.com" }, t)).toBe(RATE_LIMITS.failedSignIns.windowMs / 1000);
+    expect(signInWait(office, { person: "joanna@tsico.com" }, t)).toBeNull();
+    expect(signInRetryAfter(office, { person: "joanna@tsico.com" }, t)).toBe(0);
+  });
+
+  it("make the whole address wait once wrong passwords for anyone pass the address count", () => {
+    const t = 3_000_000;
+    for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) signInMissed(office, { person: `guess${i}@example.com` }, t);
+    expect(signInWait(office, { person: "joanna@tsico.com" }, t)).toBe(WRONG_PASSWORDS);
+    for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) counters.failedSignIns.reset(`${office}|person:guess${i}@example.com`);
+  });
+
+  it("keep a person's count apart from a shared password's, whatever the person typed as their email", () => {
+    const t = 5_000_000;
+    for (let i = 0; i < RATE_LIMITS.failedSignIns.max; i++) signInMissed(office, { person: "admin" }, t);
+    expect(signInWait(office, { shared: "admin" }, t)).toBeNull();
+    counters.failedSignIns.reset(`${office}|person:admin`);
+  });
+
+  it("clear a person's count when their password is right", () => {
+    const t = 4_000_000;
+    for (let i = 0; i < RATE_LIMITS.failedSignIns.max; i++) signInMissed(office, { person: "neil@tsico.com" }, t);
+    signInPassed(office, { person: "neil@tsico.com" });
+    expect(signInWait(office, { person: "neil@tsico.com" }, t)).toBeNull();
   });
 });
