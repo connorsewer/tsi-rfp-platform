@@ -1,0 +1,73 @@
+{
+ "key": "3e5a5492743179bb8734943dcdf91577",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03ef71555ea5f90e006aebdac62e2087d2a92c0179c5ef3049",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ef71555ea5f90e006aebdac62e2087d2a92c0179c5ef3049",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03ef71555ea5f90e006aebdac62e2087d2a92c0179c5ef3049",
+   "delta": "Row #3 is back on Requirements as an instruction. [[⟨id:5⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03ef71555ea5f90e006aebdac62e2087d2a92c0179c5ef3049",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03ef71555ea5f90e006aebdac62e2087d2a92c0179c5ef3049",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16407,
+     "noCache": 3,
+     "cacheRead": 16182,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 49,
+     "text": 49,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16407,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cached_tokens": 16182
+     },
+     "output_tokens": 49,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16456
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03ef71555ea5f90e006aebdac4e4c887d2a4287d58eb5d9e85",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
