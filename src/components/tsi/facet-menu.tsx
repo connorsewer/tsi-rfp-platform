@@ -83,7 +83,7 @@ function Face({ name, value, labelFor, faceFor }: { name: string; value: string 
         {value && ":"}
       </span>
       {value && (
-        <span className="text-muted-foreground" title={face !== full ? full : undefined}>
+        <span className="text-muted-foreground">
           {face !== full && <span className="sr-only">{full}</span>}
           <span aria-hidden={face !== full ? true : undefined}>{face}</span>
         </span>
