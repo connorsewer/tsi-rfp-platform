@@ -43,7 +43,7 @@ test("To review's Most used view says its own not-reviewed count too", async ({ 
 test("Plan's task table says its usual status once in the count line, and a different status fits whole at 400 px (D-394, E-35)", async ({ page }) => {
   await page.setViewportSize({ width: 400, height: 900 });
   await page.goto(`/rfps/${SGI}/plan`, { waitUntil: "load" });
-  const card = page.locator("#tasks-h");
+  const card = page.getByRole("region", { name: "Proposal gaps and assignments" });
   await expect(card.getByText(/none started|\d+ not started/).first()).toBeVisible();
   const table = card.getByRole("table");
   // The usual status is said once: those rows' pickers show no word, but a screen reader still hears it.

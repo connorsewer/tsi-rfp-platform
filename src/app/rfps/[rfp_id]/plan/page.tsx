@@ -77,7 +77,7 @@ export const dynamic = "force-dynamic";
  */
 const DROP: Record<string, TableHide> = { Type: "5xl", Starts: "2xl", Effort: "4xl", Due: "xl", Owner: "xl" };
 /** Fixed widths, so the owner picker truncates inside its column and the task name keeps the rest. Status is wide enough for its longest word at 400 px (D-394, E-35). */
-const WIDTH: Record<string, string> = { Type: "w-28", Owner: "w-40", Starts: "w-24", Due: "w-24", Effort: "w-28", Status: "w-36" };
+const WIDTH: Record<string, string> = { Type: "w-28", Owner: "w-40", Starts: "w-24", Due: "w-24", Effort: "w-28", Status: "w-40" };
 
 /**
  * docs/ui/pages/decide.md Plan (WO-UI-24). Sections follow `Project Plan for Kick-off
