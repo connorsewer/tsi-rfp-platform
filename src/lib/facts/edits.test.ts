@@ -78,6 +78,9 @@ describe("a fact change proposes the edits (D-123)", () => {
     expect(statesSameThing("Our Canadian team works from 3 sites.", "Locations", "3 sites", sites)).toBe(false);
     expect(statesSameThing("We work from 3 sites.", "TSI Canada locations", "3 sites", sites)).toBe(false);
     expect(statesSameThing("We have two (3 sites) in the region.", "Locations", "3 sites", sites)).toBe(false);
+    expect(statesSameThing("We list 16 sites (sixteen) here.", "Locations", "16 sites", sites)).toBe(false);
+    expect(statesSameThing("TSI operates 16 sites in the US. TSI Canada adds 16 sites in Ontario.", "Locations", "16 sites", sites)).toBe(false);
+    expect(statesSameThing("TSI operates 16 sites in the US. All 16 sites are staffed.", "Locations", "16 sites", sites)).toBe(true);
     expect(statesSameThing("TSI works from 3 sites across the country.", "Locations", "3 sites", sites)).toBe(true);
     expect(statesSameThing("TSI Canada works from 3 sites.", "Locations", "3 sites", { label: "TSI Canada sites", value_text: "3 sites" })).toBe(true);
   });

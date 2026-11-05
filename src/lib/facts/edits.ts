@@ -123,27 +123,29 @@ const PARTS: Array<{ name: string; pattern: RegExp }> = [
   { name: "TSI Healthcare", pattern: /\bTSI\s+Healthcare\b/i },
 ];
 
-/** The sentence or line of `body` that states `mention`, or null when it is not there as a whole figure. */
-function sentenceOf(body: string, mention: string): string | null {
-  for (const line of body.split(/\n+|(?<=[.!?])\s+/)) if (tokenPattern(mention).test(line)) return line;
-  return null;
+/** Every sentence or line of `body` that states `mention` as a whole figure: the edit changes them all. */
+function sentencesOf(body: string, mention: string): string[] {
+  return body.split(/\n+|(?<=[.!?])\s+/).filter((line) => tokenPattern(mention).test(line));
 }
 
 /**
  * D-389. Whether the answer states the figure of the same thing the registry does. Not when the
  * sentence (or the answer's title) is about a narrower part of TSI the fact does not name ("TSI
  * Canada has two (16) branch locations" against all of TSI's sites), or when the figure is a
- * second one in brackets after a spelled-out number ("two (16)"), which says the words disagree
- * with themselves and needs a person, not the registry's value.
+ * figure is in brackets with a spelled-out number ("two (16)", "16 (sixteen)"), which needs a person, not
+ * the registry's value. Every sentence that states the figure must pass, because the edit changes them all.
  */
 export function statesSameThing(body: string, title: string, mention: string, fact: Pick<FactRow, "label" | "value_text">): boolean {
-  const sentence = sentenceOf(body, mention);
-  if (!sentence) return false;
+  const sentences = sentencesOf(body, mention);
+  if (!sentences.length) return false;
   const factWords = `${fact.label} ${fact.value_text}`;
-  for (const part of PARTS) if ((part.pattern.test(sentence) || part.pattern.test(title)) && !part.pattern.test(factWords)) return false;
+  for (const part of PARTS) if (part.pattern.test(title) && !part.pattern.test(factWords)) return false;
   const spelled = "(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)";
-  if (new RegExp(`\\b${spelled}\\s*\\(\\s*${escape(mention)}\\s*\\)`, "i").test(sentence)) return false;
-  return true;
+  const figure = escape(mention);
+  // "two (16)" and "16 (sixteen)": the words disagree with themselves or restate the figure, so a person reads it.
+  const bracketed = new RegExp(`\\b${spelled}\\s*\\(\\s*${figure}\\s*\\)|(?<![\\w.,])${figure}\\s*\\(\\s*${spelled}\\b[^)]*\\)`, "i");
+  // The edit replaces every place the answer states the figure, so every one of them must be about the same thing.
+  return sentences.every((sentence) => !bracketed.test(sentence) && PARTS.every((part) => !part.pattern.test(sentence) || part.pattern.test(factWords)));
 }
 
 interface LinkRow {
