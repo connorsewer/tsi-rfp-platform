@@ -1,0 +1,73 @@
+{
+ "key": "13c2a29428604fc24ffab841da8b17ab",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01343cd376cda423006aebffcb510087d19def652db7aa3059",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01343cd376cda423006aebffcb510087d19def652db7aa3059",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01343cd376cda423006aebffcb510087d19def652db7aa3059",
+   "delta": "Press the card to record, under your name, that this RFP asks for no separate forms or exhibits. The Checklist currently says Signet found none, but asks a person to check the solicitation because it may have missed them. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01343cd376cda423006aebffcb510087d19def652db7aa3059",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01343cd376cda423006aebffcb510087d19def652db7aa3059",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8528,
+     "noCache": 3,
+     "cacheRead": 8318,
+     "cacheWrite": 207
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8528,
+     "input_tokens_details": {
+      "cache_write_tokens": 207,
+      "cached_tokens": 8318
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8612
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01343cd376cda423006aebffcaad1487d1ad93d83639b2e357",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

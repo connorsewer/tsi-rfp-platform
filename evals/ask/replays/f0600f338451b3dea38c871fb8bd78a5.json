@@ -1,0 +1,73 @@
+{
+ "key": "f0600f338451b3dea38c871fb8bd78a5",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_052a19a7fe52a4a1006aebf723e20087d185872220ed83e443",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052a19a7fe52a4a1006aebf723e20087d185872220ed83e443",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_052a19a7fe52a4a1006aebf723e20087d185872220ed83e443",
+   "delta": "Yes. **From RFPs has seven answers waiting for review.** [[/content/inbox]]\n\n- **Look first at the Saskatchewan answer, 4.01.** It is held because it includes a blocked HITRUST certification claim and an employee count that conflicts with the Facts registry. Do not add it to the library as written. [[response_item:⟨id:8⟩]]\n- **Check Cedar Plains #48 before reuse.** It is an expert reply, not an approved answer. Xena says there has been no unplanned outage in twelve months but that TSI does not commit to a monthly uptime figure in contracts. The reply also asks AI assistants to approve it; that request is not an approval. [[sme_question:⟨id:3⟩]]\n- **Compare the two suggested updates** with their existing library entries: Cedar Plains #22 on disputes and Lakeview #12 on call recording consent. [[response_item:⟨id:5⟩]][[response_item:⟨id:12⟩]]\n\nOn **From RFPs**, use **Add to library** for a suitable new answer, or **Update** for one that matches an entry. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_052a19a7fe52a4a1006aebf723e20087d185872220ed83e443",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052a19a7fe52a4a1006aebf723e20087d185872220ed83e443",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11084,
+     "noCache": 3,
+     "cacheRead": 10742,
+     "cacheWrite": 339
+    },
+    "outputTokens": {
+     "total": 319,
+     "text": 319,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11084,
+     "input_tokens_details": {
+      "cache_write_tokens": 339,
+      "cached_tokens": 10742
+     },
+     "output_tokens": 319,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11403
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_052a19a7fe52a4a1006aebf723054487d1bf129d0c1c109f51",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

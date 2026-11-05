@@ -1,0 +1,73 @@
+{
+ "key": "2c1522e1d3ff349504912f3bfc776f4a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03820049abaacfb7006aebfe7a0c8c87d1970344af2871b158",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03820049abaacfb7006aebfe7a0c8c87d1970344af2871b158",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03820049abaacfb7006aebfe7a0c8c87d1970344af2871b158",
+   "delta": "**Expert due dates now skip Saturday and Sunday.** The Due choices show the calendar date, such as “Tue, Nov 4.” [[/help]]\n\nYou can change an expert question’s due date through **More → Change due date** on that question. [[/help]] If an expert’s answer is late, **Today** shows a reminder you can copy and send. [[/help]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03820049abaacfb7006aebfe7a0c8c87d1970344af2871b158",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03820049abaacfb7006aebfe7a0c8c87d1970344af2871b158",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15156,
+     "noCache": 3,
+     "cacheRead": 10806,
+     "cacheWrite": 4347
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15156,
+     "input_tokens_details": {
+      "cache_write_tokens": 4347,
+      "cached_tokens": 10806
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15241
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03820049abaacfb7006aebfe7950c087d19c8359455c302169",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

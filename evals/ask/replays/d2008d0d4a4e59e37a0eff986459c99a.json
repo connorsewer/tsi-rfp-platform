@@ -1,0 +1,73 @@
+{
+ "key": "d2008d0d4a4e59e37a0eff986459c99a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b0622cf113312f5006aebfe15487487d1b1eb211a3d8f9f87",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b0622cf113312f5006aebfe15487487d1b1eb211a3d8f9f87",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b0622cf113312f5006aebfe15487487d1b1eb211a3d8f9f87",
+   "delta": "Xena’s question is awaiting a response and is due October 8. The app records your approval to send it today, October 5, but says it did not send anything. I could not verify a copy from yesterday. [[/today]][[/rfps/⟨id:11⟩/review]]\n\n**Copy reminder** appears on Today when an expert’s answer is late or due within a day. You can send Xena your own email now; Signet sends nothing. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b0622cf113312f5006aebfe15487487d1b1eb211a3d8f9f87",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b0622cf113312f5006aebfe15487487d1b1eb211a3d8f9f87",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16320,
+     "noCache": 3,
+     "cacheRead": 15931,
+     "cacheWrite": 386
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16320,
+     "input_tokens_details": {
+      "cache_write_tokens": 386,
+      "cached_tokens": 15931
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16446
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b0622cf113312f5006aebfe143db087d1be3809fca543d2c6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

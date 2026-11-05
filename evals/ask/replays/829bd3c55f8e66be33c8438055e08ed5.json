@@ -1,0 +1,98 @@
+{
+ "key": "829bd3c55f8e66be33c8438055e08ed5",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_zXkJJMw5Ih8xjyIbRAQy1f4i",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_zXkJJMw5Ih8xjyIbRAQy1f4i",
+   "delta": "{\"path\":\"/content/⟨id:3⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_zXkJJMw5Ih8xjyIbRAQy1f4i"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_zXkJJMw5Ih8xjyIbRAQy1f4i",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/content/⟨id:3⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_086b300fbfb55162006aebf700055887d19c4b722be9cdb050"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_YDjfeTzJCTaAGqfJzRDVDo5g",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_YDjfeTzJCTaAGqfJzRDVDo5g",
+   "delta": "{\"query\":\"hardship payment plan patient\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_YDjfeTzJCTaAGqfJzRDVDo5g"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_YDjfeTzJCTaAGqfJzRDVDo5g",
+   "toolName": "library_search",
+   "input": "{\"query\":\"hardship payment plan patient\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_086b300fbfb55162006aebf700056c87d1a9a2d3ce47445db6"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10063,
+     "noCache": 3,
+     "cacheRead": 8536,
+     "cacheWrite": 1524
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10063,
+     "input_tokens_details": {
+      "cache_write_tokens": 1524,
+      "cached_tokens": 8536
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10144
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_086b300fbfb55162006aebf6feb3d887d1800d376f27f01f53",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

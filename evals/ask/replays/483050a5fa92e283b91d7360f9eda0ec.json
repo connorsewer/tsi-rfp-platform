@@ -1,0 +1,73 @@
+{
+ "key": "483050a5fa92e283b91d7360f9eda0ec",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08fe47af1fc7cef5006aec004559e487d1823241e8a2865351",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08fe47af1fc7cef5006aec004559e487d1823241e8a2865351",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08fe47af1fc7cef5006aec004559e487d1823241e8a2865351",
+   "delta": "I kept the questions table on your Insights under Mine. It updates from Requirements when you open it. Undo this turn removes it. [[/rfps/⟨id:1⟩/requirements?kind=question]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08fe47af1fc7cef5006aec004559e487d1823241e8a2865351",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08fe47af1fc7cef5006aec004559e487d1823241e8a2865351",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21176,
+     "noCache": 3,
+     "cacheRead": 20996,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21176,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 20996
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21244
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08fe47af1fc7cef5006aec0044686887d1839de1546453e973",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

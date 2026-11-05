@@ -1,0 +1,73 @@
+{
+ "key": "ece366348d4d87a5879b1ea987a35419",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0716f6d4234bd736006aebfe2afbe887d1ae5eb033f236d9f6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0716f6d4234bd736006aebfe2afbe887d1ae5eb033f236d9f6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0716f6d4234bd736006aebfe2afbe887d1ae5eb033f236d9f6",
+   "delta": "There are no questions waiting for Xena Patel, so no new expert link was made. [[/people]] You can request a new link when a question is waiting for her."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0716f6d4234bd736006aebfe2afbe887d1ae5eb033f236d9f6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0716f6d4234bd736006aebfe2afbe887d1ae5eb033f236d9f6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15550,
+     "noCache": 3,
+     "cacheRead": 15404,
+     "cacheWrite": 143
+    },
+    "outputTokens": {
+     "total": 40,
+     "text": 40,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15550,
+     "input_tokens_details": {
+      "cache_write_tokens": 143,
+      "cached_tokens": 15404
+     },
+     "output_tokens": 40,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15590
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0716f6d4234bd736006aebfe2a23a887d18b4abc3d901f5454",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

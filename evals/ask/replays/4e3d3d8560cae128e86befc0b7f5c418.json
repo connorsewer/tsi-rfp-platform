@@ -1,0 +1,73 @@
+{
+ "key": "4e3d3d8560cae128e86befc0b7f5c418",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_049f568c43888ac7006aebfe63c51887d18442120e75073518",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049f568c43888ac7006aebfe63c51887d18442120e75073518",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_049f568c43888ac7006aebfe63c51887d18442120e75073518",
+   "delta": "Harborview Water District has not been added again. I could not find a deleted RFP with that name linked to a CRM record. The CRM connection is also not set up. [[/settings/crm]]\n\nA super admin sets up the connection on **CRM**. Once it is connected, use **Sync now**, then **Add it again** beside the record. The next sync adds a new RFP; the deleted RFP’s old work does not return. [[/settings/crm]]\n\nUse the **CRM** button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_049f568c43888ac7006aebfe63c51887d18442120e75073518",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049f568c43888ac7006aebfe63c51887d18442120e75073518",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7046,
+     "noCache": 3,
+     "cacheRead": 6903,
+     "cacheWrite": 140
+    },
+    "outputTokens": {
+     "total": 116,
+     "text": 116,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7046,
+     "input_tokens_details": {
+      "cache_write_tokens": 140,
+      "cached_tokens": 6903
+     },
+     "output_tokens": 116,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7162
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_049f568c43888ac7006aebfe6318ec87d1920413968c67b86e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

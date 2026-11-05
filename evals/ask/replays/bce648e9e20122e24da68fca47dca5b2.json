@@ -1,0 +1,73 @@
+{
+ "key": "bce648e9e20122e24da68fca47dca5b2",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07fe5f9cd3952e2a006aebfe03c49c87d18b5b1f108458d13c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07fe5f9cd3952e2a006aebfe03c49c87d18b5b1f108458d13c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07fe5f9cd3952e2a006aebfe03c49c87d18b5b1f108458d13c",
+   "delta": "Use the **Branded proposal in Word** download shown below this answer. It contains the proposal as it stands, filled from the RFP and Draft › Proposal.\n\nYou can also go to **Export** and press **Download branded .docx**. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07fe5f9cd3952e2a006aebfe03c49c87d18b5b1f108458d13c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07fe5f9cd3952e2a006aebfe03c49c87d18b5b1f108458d13c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16640,
+     "noCache": 3,
+     "cacheRead": 16508,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16640,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cached_tokens": 16508
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16728
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07fe5f9cd3952e2a006aebfe02c00887d1bf5ef4f96dea9dea",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
