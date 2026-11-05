@@ -184,14 +184,14 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
                             ? `Suggested: ${g.expert!.name}, covers ${g.expert!.area}.`
                             : g.expert
                               ? `Suggested: covers ${g.expert.area}.`
-                              : "Picked by you."}
+                              : "Chosen by you."}
                       </p>
                     </li>
                   );
                 })}
               </ul>
               <ExpertDue value={due || usualDue} onChange={setDue} />
-              {left > 0 && <p className="text-meta text-pretty text-muted-foreground">{left === 1 ? "1 other picked row is not sent" : `${left} other picked rows are not sent`}: not an open gate.</p>}
+              {left > 0 && <p className="text-meta text-pretty text-muted-foreground">{left === 1 ? "1 other selected row is not sent" : `${left} other selected rows are not sent`}: not an open gate.</p>}
               {error && <FormError>{error}</FormError>}
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>

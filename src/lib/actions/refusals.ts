@@ -218,8 +218,8 @@ export const REFUSALS = {
   list_kinds_open: (a: { count: number }) => ({
     code: "invalid_input",
     did: "The list was not confirmed",
-    why: a.count === 1 ? "the kind of 1 row still needs confirming" : `the kinds of ${a.count} rows still need confirming`,
-    next: "Pick each one's kind, then confirm.",
+    why: a.count === 1 ? "the type of 1 row still needs confirming" : `the types of ${a.count} rows still need confirming`,
+    next: "Choose the type of each one, then confirm.",
   }),
   /** Parsing step 4: rows read from a scanned page need a person to check their words against the scan first. */
   list_text_open: (a: { count: number }) => ({
