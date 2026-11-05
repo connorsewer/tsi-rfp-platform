@@ -110,7 +110,7 @@ function opened(r: RequirementView, lines: Lines) {
     ...(r.scan && { scan: rowScanMark(r.scan), ...(r.scan.doubtful.length > 0 && { doubted: r.scan.doubtful.map((d) => outside("buyer_file", d.word)) }) }),
     sources: r.citations.map(cite),
     // D-393: who changed the words last and when; the words before are the file's own, so the buyer's.
-    ...(r.words && { words_changed: { by: r.words.by, at: r.words.at, ...(r.words.with_ask && { with_ask: true }), times: r.words.times, before: outside("buyer_file", r.words.before) } }),
+    ...(r.words && { words_changed: { by: r.words.by, at: r.words.at, ...(r.words.with_ask && { with_ask: true }), times: r.words.times, ...(r.words.before !== null && { before: outside("buyer_file", r.words.before) }) } }),
     library: r.library ? { level: r.library.level, best: r.library.best } : null,
     gate: g
       ? {

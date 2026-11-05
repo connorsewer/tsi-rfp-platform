@@ -358,7 +358,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const fileOf = fileOfRows(db, rfp_id, reqs);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
   const gone = passagesGone(db, reqs);
-  const changedWords = wordsChanged(db, rfp_id, new Map(reqs.map((r) => [r.requirement_id, r.requirement_text] as const)), roster);
+  // D-393: a row typed by hand has no file words, so a change to it is not marked.
+  const changedWords = wordsChanged(db, rfp_id, new Map(reqs.filter((r) => fileOf.get(r.requirement_id)).map((r) => [r.requirement_id, r.requirement_text] as const)), roster);
   const goes = destinations(db, rfp_id, roster);
   const prints = headingPrints(db, rfp_id, { roster });
   const wordsSetBy = reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>();

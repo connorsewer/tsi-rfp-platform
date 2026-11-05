@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { people, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_passages, package_items, people, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { recordEvent } from "@/lib/domain/events";
-import { addRequirement, changeRequirementKinds, editRequirement, splitRow } from "./edit";
+import { addRequirement, changeRequirementKinds, editRequirement, joinRows, splitRow } from "./edit";
 import { requirementsView } from "./requirements-view";
 import type { Principal } from "@/lib/actions/principal";
 import { readView } from "@/lib/ask/views";
@@ -13,9 +13,16 @@ function setup() {
   const db = openDb(":memory:");
   const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Oakland CC", issuer_name: "Oakland Community College", lifecycle_state: "planning" }).returning().get().rfp_id;
   db.insert(people).values({ person_id: "neil.r", name: "Neil Reforsado" }).run();
-  const add = (text: string) => addRequirement(db, { rfp_id, actor_id: "neil.r", text, mandatory_level: "mandatory", kind: "instruction" }).requirement_id!;
+  const file = db.insert(package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "Sample Agreement.docx", normalized_display_name: "Sample Agreement", captured_by: "neil.r", storage_reference: "unused/a.docx", document_type: "terms" }).returning().get().package_item_id;
+  let n = 0;
+  // A row read from the file: its words are the file's own.
+  const add = (text: string) => {
+    const passage_id = `p${n}`;
+    db.insert(document_passages).values({ passage_id, package_item_id: file, rfp_id, ordinal: n, shape: "paragraph", text, label: null, page: 1, locator: "page 1", anchor: [], style: {}, char_count: text.length }).run();
+    return db.insert(requirements).values({ rfp_id, ordinal: n++, requirement_text: text, normalized_requirement: text, category: "general", kind: "instruction", mandatory_level: "mandatory", source_reference_ids: [], passage_ids: [passage_id] }).returning().get().requirement_id;
+  };
   const edit = (id: string, text: string, kind = "instruction") => editRequirement(db, { rfp_id, requirement_id: id, actor_id: "neil.r", text, mandatory_level: "mandatory", kind });
-  const words = (id: string) => requirementsView(db, rfp_id).rows.find((r) => r.id === id)!.words;
+  const words = (id: string) => requirementsView(db, rfp_id).rows.find((r) => r.id === id)?.words ?? null;
   return { db, rfp_id, add, edit, words };
 }
 
@@ -44,6 +51,25 @@ describe("D-393: Words changed", () => {
     edit(back, "Provide five references.");
     edit(back, "Provide three references.");
     expect(words(back)).toBeNull();
+  });
+
+  it("leaves out a row typed by hand, and keeps the mark without a Before when a changed row is then split or joined", () => {
+    const { db, rfp_id, add, edit, words } = setup();
+    const typed = addRequirement(db, { rfp_id, actor_id: "neil.r", text: "Our own question.", mandatory_level: "mandatory", kind: "instruction" }).requirement_id!;
+    edit(typed, "Our own question, said better.");
+    expect(words(typed)).toBeNull();
+
+    const cut = add("Sign the agreement. Return it with the proposal.");
+    edit(cut, "Sign the agreement in blue ink. Return it with the proposal.");
+    expect(splitRow(db, { rfp_id, requirement_id: cut, second_starts: "Return it", first_kind: "instruction", second_kind: "instruction", actor_id: "neil.r" }).ok).toBe(true);
+    expect(words(cut)).toMatchObject({ times: 1, before: null, parts: [] });
+
+    const a = add("Provide proof of insurance.");
+    const b = add("Name TSI as additional insured.");
+    edit(a, "Provide a certificate of insurance.");
+    expect(joinRows(db, { rfp_id, requirement_ids: [a, b], actor_id: "neil.r" }).ok).toBe(true);
+    const joined = [a, b].map(words).find(Boolean);
+    expect(joined).toMatchObject({ before: null, parts: [] });
   });
 
   it("reads an edit Undo took back as never made, and says when Ask made the change", () => {

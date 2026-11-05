@@ -10,7 +10,9 @@ import { actorName } from "@/lib/shell/people";
  * D-393: the rows whose words a person changed, from the record (`requirement.edited` with the words in `changed`).
  * Type, level, owner and the other fields write the same event and do not count, nor do Split and Join, which cut or
  * join the file's words without changing them; an edit Undo took back reads as never made. Ask counts when it changed
- * the words for a person, and says so. A row edited back to the file's own words reads as not changed.
+ * the words for a person, and says so. A row edited back to the file's own words reads as not changed. A row typed by
+ * hand has no file words to differ from, so the caller leaves it out of `current`. A row whose words a person changed
+ * and that was then split or joined keeps its mark, but its file words are no longer one passage, so it has no Before.
  */
 export interface WordsChange {
   /** Who changed the words last, and when. */
@@ -20,9 +22,9 @@ export interface WordsChange {
   with_ask: boolean;
   /** How many times the words changed. */
   times: number;
-  /** The words before the first change: the file's own words. */
-  before: string;
-  /** The words before against the words now, word by word, for the row's detail. */
+  /** The words before the first change: the file's own words. Null when a Split or Join came after the change. */
+  before: string | null;
+  /** The words before against the words now, word by word, for the row's detail; empty when `before` is null. */
   parts: DiffPart[];
 }
 
@@ -41,17 +43,24 @@ export function wordsChanged(db: Db, rfp_id: string, current: ReadonlyMap<string
   const out = new Map<string, WordsChange>();
   for (const e of events) {
     const m = (e.metadata ?? {}) as Meta;
-    if (!e.id || !Array.isArray(m.changed) || !m.changed.includes("requirement_text") || m.split_into || m.joined) continue;
+    if (!e.id || !Array.isArray(m.changed) || !m.changed.includes("requirement_text")) continue;
+    // A Split or Join keeps the file's words, so it is not a change; after a person's change it cuts or joins their words
+    // with other rows', so the words before are no longer this row's file words and the row loses its Before.
+    if (m.split_into || m.joined) {
+      const was = out.get(e.id);
+      if (was) was.before = null;
+      continue;
+    }
     const before = typeof m.before?.requirement_text === "string" ? m.before.requirement_text : null;
     const after = typeof m.after?.requirement_text === "string" ? m.after.requirement_text : null;
     if (before === null || after === null || same(before, after)) continue;
     const was = out.get(e.id);
-    out.set(e.id, { by: actorName(e.actor_id, roster), at: e.at, with_ask: m.via === "ask", times: (was?.times ?? 0) + 1, before: was?.before ?? before, parts: [] });
+    out.set(e.id, { by: actorName(e.actor_id, roster), at: e.at, with_ask: m.via === "ask", times: (was?.times ?? 0) + 1, before: was ? was.before : before, parts: [] });
   }
   for (const [id, c] of out) {
     const now = current.get(id);
-    if (now === undefined || same(now, c.before)) out.delete(id);
-    else c.parts = diffWords(c.before, now).map((d) => ({ kind: d.added ? "add" : d.removed ? "del" : "same", text: d.value }));
+    if (now === undefined || (c.before !== null && same(now, c.before))) out.delete(id);
+    else if (c.before !== null) c.parts = diffWords(c.before, now).map((d) => ({ kind: d.added ? "add" : d.removed ? "del" : "same", text: d.value }));
   }
   return out;
 }

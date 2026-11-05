@@ -1446,10 +1446,13 @@ function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; b
  */
 function WordsLine({ words: w, zone }: { words: NonNullable<RequirementView["words"]>; zone: string }) {
   const who = `${w.by}${w.with_ask ? " with Ask" : ""}, ${formatDateTime(w.at, zone)}`;
+  const said = w.times > 1 ? `Words changed ${w.times} times, last by ${who}` : `Words changed by ${who}`;
+  // Split or joined after the change: the file's words are no longer this row's alone, so there is no Before to open.
+  if (w.before === null) return <p className="max-w-measure text-table text-pretty text-muted-foreground">{said}</p>;
   return (
     <details className="group/words max-w-measure text-table">
       <summary className={cn(LINK_ALONE, "flex w-fit cursor-pointer list-none items-center rounded-xs text-pretty pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden")}>
-        {w.times > 1 ? `Words changed ${w.times} times, last by ${who}` : `Words changed by ${who}`}
+        {said}
       </summary>
       <div className="mt-2 flex flex-col gap-1 border-l-2 border-border pl-3">
         <span className="text-meta font-semibold text-muted-foreground">Before</span>
