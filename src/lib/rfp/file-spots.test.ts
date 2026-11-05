@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { SpendCeilingError, type AiGateway } from "@/lib/ai-gateway/contracts";
 import type { UnclearSpotReaderInput } from "@/lib/ai-gateway/tasks/unclear-spot-reader";
 import type { BuyerQuestionProposerInput } from "@/lib/ai-gateway/tasks/buyer-question-proposer";
 import { openDb, type Db } from "@/lib/domain/db";
@@ -194,5 +194,13 @@ describe("questions from every file that is part of the RFP (D-397)", () => {
     expect(lastSuggested(db, rfp_id)?.reason).toBe("Nothing to ask");
     await suggestBuyerQuestions(db, quiet, rfp_id, "c2");
     expect(calls).toBe(1);
+  });
+
+  it("stops at once when the allowance is spent", async () => {
+    const { db, rfp_id } = seed();
+    const a = file(db, rfp_id, "Addendum 1.pdf", { document_type: "addendum" });
+    passages(db, rfp_id, a, [["Questions are due May 1.", 1]]);
+    const spent = { generate: async () => { throw new SpendCeilingError("openai", 20, 20, "person", "week"); } } as unknown as AiGateway;
+    await expect(readFileSpots(db, spent, rfp_id, "c", new Set())).rejects.toBeInstanceOf(SpendCeilingError);
   });
 });

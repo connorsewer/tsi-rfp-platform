@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
-import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
+import { SpendCeilingError, type AiGateway, type UntrustedText } from "@/lib/ai-gateway/contracts";
 import { unclearSpotReaderTask } from "@/lib/ai-gateway/tasks/unclear-spot-reader";
 import type { UNCLEAR_SPOT_BASIS } from "@/lib/ai-gateway/task-schemas";
 import type { Db } from "@/lib/domain/db";
@@ -121,7 +121,11 @@ export async function readFileSpots(
           { file: { name, type: f.document_type }, passage_ids: ids, passages: { source_object_type: "package_item", source_object_id: f.package_item_id, text: part.map(renderPassage).join("\n") } },
           { rfp_id, correlation_id },
         )
-        .catch(() => null);
+        // A spent allowance stops the run at once, so the person sees why; any other failure skips the part.
+        .catch((e: unknown) => {
+          if (e instanceof SpendCeilingError) throw e;
+          return null;
+        });
       if (!run) {
         failed = true;
         continue;
