@@ -181,6 +181,13 @@ describe("response states", () => {
     expect(eventTypes(db)).toEqual([]);
   });
 
+  it("approves a contradicted statement only with the person's written reason, whoever calls it", () => {
+    const { db, items } = seed([{ text: "Says TSI has 900 staff.", flags: [flag("red", "TSI has 900 staff.")] }]);
+    const id = items[0].item.response_item_id;
+    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker" })).toEqual({ ok: false, error: "A check found a statement in it that may not be correct, so approve it on Review with your reason." });
+    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "HR confirmed the count this week." }).ok).toBe(true);
+  });
+
   it("approves once the blocked claim is edited out", () => {
     const { db, items } = seed([{ text: "TSI is HITRUST certified." }]);
     const edited = editResponse(db, { response_item_id: items[0].item.response_item_id, response_text: "TSI keeps its security controls under an annual outside audit.", actor_id: "nikki.parker" });
