@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { currentResponse, savedMeanwhile, writeVersion } from "@/lib/domain/latest-version";
 import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpIs } from "@/lib/rfp/state-words";
+import { isClosed } from "@/lib/rfp/lifecycle";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { checkedVersions, countVerdicts } from "@/lib/governance/run";
 import { recordEvent } from "@/lib/domain/events";
@@ -269,7 +270,7 @@ export const RED_NEEDS_REASON = "A check found a statement in it that may not be
 export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
   if (item.status === "approved") return "This version is already approved.";
   const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, item.rfp_id)).get();
-  if (rfp?.state.endsWith("_closed")) return `This RFP is ${rfpIs(rfp.state)}, so nothing more is approved for it.`;
+  if (rfp && isClosed(rfp.state)) return `This RFP is ${rfpIs(rfp.state)}, so nothing more is approved for it.`;
   const stale = staleVersion(db, item);
   if (stale) return stale;
   // Stored flags can be missing (fresh draft, or an edit cleared them), so the pure D3 check runs on this text every time.
