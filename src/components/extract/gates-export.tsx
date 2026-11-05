@@ -157,16 +157,16 @@ export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: str
               {twins > 0 && ` ${twins === 1 ? "1 has" : `${twins} have`} exactly the same words as another gate. The file names the pairs.`}
             </p>
             {error && <FormError>{error}</FormError>}
-            <DialogFooter>
+            <DialogFooter className="sm:flex-wrap sm:items-center">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
+              {/* Directly under the one primary: a phone's column is reversed, so the press sits on top and this under it. */}
+              <RecordsAs actorName={actorName} className="basis-full text-meta sm:order-last sm:text-right" />
               <button type="submit" aria-busy={pending || undefined} className={buttonVariants({ size: "sm" })}>
                 {PRESS[format]}
               </button>
             </DialogFooter>
-            {/* Under the one primary, as in the other forms. */}
-            <RecordsAs actorName={actorName} className="-mt-2 text-meta sm:text-right" />
           </form>
         </DialogContent>
       </Dialog>
