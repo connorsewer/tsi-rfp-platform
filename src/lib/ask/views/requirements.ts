@@ -74,8 +74,13 @@ function row(r: RequirementView, lines: Lines) {
     owner: r.owner?.name ?? null,
     ...(r.goes && { goes: goes(r.goes) }),
     ...(r.scan && { scan: rowScanMark(r.scan) }),
+    // D-393: a person changed the row's words (the page's "Words changed"); the opened row says who, when and the words before.
+    ...(r.words && { words_changed: true }),
   };
 }
+
+/** D-393: the Words filter's values, as the page's: the rows whose words a person changed, and the rest. */
+const WORDS_FILTER = ["changed", "not_changed"] as const;
 
 /** A row opened: its words in full, where the package says it, the library's best answer, and its gate. */
 function opened(r: RequirementView, lines: Lines) {
@@ -104,6 +109,8 @@ function opened(r: RequirementView, lines: Lines) {
     // The words the engine doubted, as it read them: the page has the buyer's.
     ...(r.scan && { scan: rowScanMark(r.scan), ...(r.scan.doubtful.length > 0 && { doubted: r.scan.doubtful.map((d) => outside("buyer_file", d.word)) }) }),
     sources: r.citations.map(cite),
+    // D-393: who changed the words last and when; the words before are the file's own, so the buyer's.
+    ...(r.words && { words_changed: { by: r.words.by, at: r.words.at, ...(r.words.with_ask && { with_ask: true }), times: r.words.times, before: outside("buyer_file", r.words.before) } }),
     library: r.library ? { level: r.library.level, best: r.library.best } : null,
     gate: g
       ? {
@@ -166,7 +173,7 @@ const form = (a: ArtifactView) => ({
 
 /**
  * Triage › Requirements, opened on `?filter=` (all, gates, artifacts, removed, left_off), `?kind=`, `?mandatory=`,
- * `?file=` (a file's id from `files`, or "none" for rows added by hand), `?library=`, `?q=` and `?req=` as the page is: the counts, the library read, the rows that match,
+ * `?file=` (a file's id from `files`, or "none" for rows added by hand), `?words=` (D-393: "changed" for the rows whose words a person changed, "not_changed" for the rest), `?library=`, `?q=` and `?req=` as the page is: the counts, the library read, the rows that match,
  * and the open row in full with where the package says it and its gate; on `?filter=artifacts`, the
  * forms and exhibits; on `?filter=removed`, the removed rows; on `?filter=left_off` (D-376), every passage left off the list. The requirements, headings, files and quotes are the buyer's, and so are the
  * reader's reasons for a gate, which are made of them: all of it comes back marked, except the
@@ -189,7 +196,7 @@ export const requirementsPageView = defineView({
         library: { label: "Library", type: "state" },
         owner: { label: "Owner", type: "text" },
       },
-      filters: ["filter", "file", "kind", "mandatory", "library", "q"],
+      filters: ["filter", "file", "words", "kind", "mandatory", "library", "q"],
       keep: (row) => !("heading" in row),
       href: (row, { rfp_id }) => `/rfps/${rfp_id}/requirements?req=${row.id}`,
     },
@@ -206,11 +213,13 @@ export const requirementsPageView = defineView({
     const library = COVERAGE_LEVELS.find((l) => l === search.get("library")) ?? null;
     const words = (search.get("q") ?? "").toLowerCase().split(/\s+/).filter(Boolean);
     const file = search.get("file");
+    const changed = WORDS_FILTER.find((w) => w === search.get("words")) ?? null;
     const has = (text: string) => words.every((w) => text.toLowerCase().includes(w));
     const matches = data.rows.filter(
       (r) =>
         (filter !== "gates" || listedGate(r.gate?.disposition)) &&
         (!file || (file === "none" ? !r.file : r.file === file)) &&
+        (!changed || (changed === "changed") === !!r.words) &&
         (!kind || r.kind === kind) &&
         (!mandatory || r.mandatory === mandatory) &&
         (!library || r.library?.level === library) &&
@@ -267,7 +276,7 @@ export const requirementsPageView = defineView({
         ? { forms_and_exhibits: data.artifacts.map(form) }
         : filter === "removed" || filter === "left_off"
           ? {}
-          : { search: { kind, mandatory, library, q: words.join(" ") || null }, shown: matches.length, rows: matches.map((r) => row(r, lines)), open: open ? opened(open, lines) : null }),
+          : { search: { kind, mandatory, library, ...(changed && { words: changed }), q: words.join(" ") || null }, shown: matches.length, rows: matches.map((r) => row(r, lines)), open: open ? opened(open, lines) : null }),
     };
   },
 });

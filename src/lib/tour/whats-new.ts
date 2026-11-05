@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-05", place: "Requirements", text: "When the list has rows from two or more files, each row says which file it came from. A row whose words a person changed says Words changed, and its detail shows who, when and the words before.", topic: "requirements", ...writers },
   { date: "2026-11-05", place: "Files and checks", text: "Add files and the pencil on a file now ask one question: What is this file? Signet fills in a guess from the name when it is clear. Otherwise you choose.", topic: "package", ...writers },
   { date: "2026-11-05", place: "Library", text: "On Library › Facts, the list of figures the registry says differently no longer offers a company-wide figure for a TSI Canada answer or a bare number. Approve all shows only when every answer states the same figure.", topic: "facts", ...admins },
   { date: "2026-11-04", place: "Library", text: "On Library › Facts, Review the changes lists library answers whose wording does not match a confirmed fact. Select the answers to change, then Apply. Undo puts the old words back.", topic: "facts", ...admins },
