@@ -140,7 +140,7 @@ const SOURCES: Record<string, Source[]> = {
   // D-337b2: files a writer added on an open expert question, as Expert questions' open question lists them.
   expert_file_read_ids: [{ file: `${VIEW}/expert-questions.ts`, returns: /files: w\.files\.map\(\(f\) => \(\{ expert_file_read_id: f\.id,/ }],
   // D-349: a passage a file's read left off the list, as Requirements' not_listed gives it.
-  passage_id: [{ file: `${VIEW}/requirements.ts`, returns: /passages: r\.furniture\.map\(\(p\) => \(\{ id: p\.passage_id,/ }],
+  passage_id: [{ file: `${VIEW}/requirements.ts`, returns: /passages: shown\.map\(\(p\) => \(\{ id: p\.passage_id,/ }],
   note_id: [{ file: `${VIEW}/settings.ts`, returns: /const line = \(\{ note_id, text \}: \{ note_id: string; text: string \}\) => \(\{ note_id, text \}\);/ }],
 };
 

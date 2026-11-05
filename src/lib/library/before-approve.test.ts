@@ -71,6 +71,6 @@ describe("approving over flags needs a note", () => {
     expect(bulk.ok && bulk.changed).toBe(1);
     expect(bulk.ok && bulk.held.map((h) => h.id)).toEqual([id]);
     // The batch's note is about the batch, so a flagged entry still waits for its own page.
-    expect(bulk.ok && bulk.held[0].why).toMatch(/checks flag/);
+    expect(bulk.ok && bulk.held[0].why).toMatch(/certifications check|checks flag/);
   });
 });

@@ -1,0 +1,73 @@
+{
+ "key": "bf91196cc003e19c2281ba48a09a857a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0166f68308df5db8006aebc5e265d887d2b3466a9850a2e09f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0166f68308df5db8006aebc5e265d887d2b3466a9850a2e09f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0166f68308df5db8006aebc5e265d887d2b3466a9850a2e09f",
+   "delta": "I proposed replacing “TSI” with “Transworld Systems” in the section 1 answer about health system patient accounts. The proposed words are waiting for you to review; the answer has not changed. [[⟨id:5⟩]]\n\nThe other two section 1 answers are already approved. You can edit their words on Answers: the history and ownership answer and the service locations answer. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0166f68308df5db8006aebc5e265d887d2b3466a9850a2e09f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0166f68308df5db8006aebc5e265d887d2b3466a9850a2e09f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23884,
+     "noCache": 3,
+     "cacheRead": 23582,
+     "cacheWrite": 299
+    },
+    "outputTokens": {
+     "total": 148,
+     "text": 148,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23884,
+     "input_tokens_details": {
+      "cache_write_tokens": 299,
+      "cached_tokens": 23582
+     },
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24032
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0166f68308df5db8006aebc5e11bf887d280eee5d88d94e2c2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

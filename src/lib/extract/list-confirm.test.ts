@@ -51,7 +51,7 @@ describe("confirming a file's requirements list (D-196)", () => {
 
     const refused = confirmList(db, { rfp_id, package_item_id: a, actor_id: NIKKI });
     expect(refused).toMatchObject({ ok: false, code: "invalid_input" });
-    expect(refused.message).toContain("the kind of 1 row still needs confirming");
+    expect(refused.message).toContain("the type of 1 row still needs confirming");
 
     // Picking the kind settles it, and then the list can be confirmed.
     expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [rows[1]], kind: "instruction", heading_level: null, actor_id: NIKKI }).ok).toBe(true);

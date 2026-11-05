@@ -1,0 +1,73 @@
+{
+ "key": "1fbc2d541310c7cea8a9e10b617bba6c",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05649cd887816bed006aebc3c68df087d284f689192e0c05ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05649cd887816bed006aebc3c68df087d284f689192e0c05ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05649cd887816bed006aebc3c68df087d284f689192e0c05ef",
+   "delta": "I proposed a rewrite of answer #48 using Xena Patel’s reply. She said TSI does not commit to a monthly uptime figure and reports uptime quarterly. [[⟨id:2⟩]]\n\nThe proposed words are waiting for you to review, edit, accept or reject. The answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05649cd887816bed006aebc3c68df087d284f689192e0c05ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05649cd887816bed006aebc3c68df087d284f689192e0c05ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16219,
+     "noCache": 3,
+     "cacheRead": 15811,
+     "cacheWrite": 405
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16219,
+     "input_tokens_details": {
+      "cache_write_tokens": 405,
+      "cached_tokens": 15811
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16300
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05649cd887816bed006aebc3c59f9c87d2811d6655676389e8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

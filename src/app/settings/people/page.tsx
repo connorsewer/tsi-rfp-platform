@@ -16,7 +16,7 @@ import { teamZone } from "@/lib/time/zone";
 import { ROLE_LABEL, accountsByPerson } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
 import { shownMe } from "@/lib/shell/me";
-import { addPersonFile, createSubjectArea, newExpertPageAction, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft, stopExpertPageAction } from "./actions";
+import { addPersonFile, copyExpertLinkAction, createSubjectArea, newExpertPageAction, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft, stopExpertPageAction } from "./actions";
 import { pageSummary } from "@/lib/review/expert-page";
 import { expertLinkRows } from "@/lib/review/expert-links";
 import { ExpertLinksCard } from "@/components/people/expert-links-card";
@@ -331,7 +331,7 @@ export default async function PeoplePage() {
         </Table>
       </Card>
 
-      {expertLinks.length > 0 && <ExpertLinksCard rows={expertLinks} make={newExpertPageAction} stop={stopExpertPageAction} />}
+      {expertLinks.length > 0 && <ExpertLinksCard rows={expertLinks} make={newExpertPageAction} stop={stopExpertPageAction} copy={copyExpertLinkAction} />}
     </PageFrame>
   );
 }

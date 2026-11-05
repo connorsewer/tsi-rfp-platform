@@ -7,7 +7,7 @@ import type { DecisionInput } from "@/lib/changes/proposed";
 import { importEditedDocument } from "@/lib/export/upload";
 import { libraryCopyOutcome } from "@/lib/export/upload-lines";
 import { suggestedEntries, type SuggestedEntry } from "@/lib/library/owner-suggest";
-import { acting, reader, writer } from "@/lib/shell/me";
+import { acting, reader, superAdmin, writer } from "@/lib/shell/me";
 import { addLibraryDocument } from "@/lib/library/document-upload";
 import { addSubmittedProposal } from "@/lib/library/proposal-upload";
 
@@ -55,8 +55,9 @@ export async function addDocument(fd: FormData): Promise<{ ok: boolean; message:
 /**
  * D-254. A proposal TSI sent outside Signet: its answers matched to the library, the repeats
  * counted toward their entries, the new and reworded ones left in From RFPs for a person.
+ * D-380: with "TSI approved this proposal before it was sent", the press is the person's approval.
  */
-export async function addProposal(fd: FormData): Promise<{ ok: boolean; message: string }> {
+export async function addProposal(fd: FormData): Promise<{ ok: boolean; message: string; lines?: string[]; batch_ids?: string[]; held?: Array<{ id: string; title: string; why: string }> }> {
   const gate = await writer();
   if (!gate.ok) return gate;
   const file = fd.get("file");
@@ -65,11 +66,18 @@ export async function addProposal(fd: FormData): Promise<{ ok: boolean; message:
     const v = fd.get(k);
     return typeof v === "string" ? v : "";
   };
-  const r = await addSubmittedProposal(getDb(), { file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), buyer: field("buyer"), sent_on: field("sent_on") || null, actor_id: gate.me.actorId });
+  const approved_before_sent = field("approved_before_sent") === "1";
+  // D-380: approving a whole proposal on upload is a super admin's, as D-379's Apply is.
+  if (approved_before_sent) {
+    const admin = await superAdmin();
+    if (!admin.ok) return admin;
+  }
+  const r = await addSubmittedProposal(getDb(), { file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), buyer: field("buyer"), sent_on: field("sent_on") || null, actor_id: gate.me.actorId, approved_before_sent });
   if (!r.ok) return r;
   revalidatePath("/content");
   revalidatePath("/content/inbox");
-  return { ok: true, message: r.message };
+  revalidatePath("/content/review");
+  return { ok: true, message: r.message, ...(r.approved ? { lines: r.lines, batch_ids: r.approved.batch_ids, held: r.approved.held } : {}) };
 }
 
 /** An edited copy of library entries back from Word. Each change waits for a person. */

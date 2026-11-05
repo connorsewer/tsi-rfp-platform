@@ -1,0 +1,73 @@
+{
+ "key": "163e40e39d54285eda43d05d8bc5fbe3",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0184f13cf11de27f006aebc594c3b487d2b222aa318cd57559",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0184f13cf11de27f006aebc594c3b487d2b222aa318cd57559",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0184f13cf11de27f006aebc594c3b487d2b222aa318cd57559",
+   "delta": "Press the card to draft the five answers that are still empty from the library. It will cost about $0.20 from your AI allowance. Nothing has been drafted yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0184f13cf11de27f006aebc594c3b487d2b222aa318cd57559",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0184f13cf11de27f006aebc594c3b487d2b222aa318cd57559",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15417,
+     "noCache": 3,
+     "cacheRead": 15251,
+     "cacheWrite": 163
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15417,
+     "input_tokens_details": {
+      "cache_write_tokens": 163,
+      "cached_tokens": 15251
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15490
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0184f13cf11de27f006aebc593cd2887d290262b003ed56bb0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

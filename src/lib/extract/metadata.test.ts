@@ -4,7 +4,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, extracted_fields, package_items, portal_checklists, rfp_opportunities, source_references, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { extractMetadata, isoOrNull } from "./metadata";
 import { recordEvent } from "@/lib/domain/events";
-import { confirmField } from "./confirm";
+import { confirmField, markNotStated } from "./confirm";
 import { createExtractStubGateway } from "./stub-gateway";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
 import { fieldClaim } from "./field-check";
@@ -214,6 +214,26 @@ describe("extractMetadata re-run", () => {
     expect(result.fields_written).toBe(1);
     // The confirmed deadline is not overwritten by the second run's found value.
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBe("2026-10-14T20:00:00.000Z");
+  });
+});
+
+describe("a person's \"not stated\" on a read again (D-382)", () => {
+  it("keeps the field settled instead of asking for it again", async () => {
+    const { db, rfp_id } = setup();
+    await extractMetadata(db, scripted(db, [field({ field_name: "pre_bid_datetime", normalized_value: null, extracted_value: null, status: "missing", confidence: 0 })]), rfp_id, "c1");
+    const pre = db.select().from(extracted_fields).where(eq(extracted_fields.field_name, "pre_bid_datetime")).get()!;
+    expect(markNotStated(db, { extracted_field_id: pre.extracted_field_id, confirmed_by: "nikki.parker" }).ok).toBe(true);
+    await extractMetadata(db, scripted(db, [field({ field_name: "pre_bid_datetime", normalized_value: null, extracted_value: null, status: "missing", confidence: 0 })]), rfp_id, "c2");
+    const rows = db.select().from(extracted_fields).where(eq(extracted_fields.field_name, "pre_bid_datetime")).all();
+    expect(rows.map((r) => r.status)).toEqual(["not_applicable"]);
+  });
+
+  it("reads again a not_applicable the model wrote, since no person said it", async () => {
+    const { db, rfp_id } = setup();
+    await extractMetadata(db, scripted(db, [field({ field_name: "pre_bid_datetime", normalized_value: null, extracted_value: null, status: "not_applicable", confidence: 0.6 })]), rfp_id, "c1");
+    await extractMetadata(db, scripted(db, [field({ field_name: "pre_bid_datetime", normalized_value: "2026-11-20T15:00:00Z", extracted_value: "Nov 20, 10 AM", status: "found", confidence: 0.9 })]), rfp_id, "c2");
+    const rows = db.select().from(extracted_fields).where(eq(extracted_fields.field_name, "pre_bid_datetime")).all();
+    expect(rows.map((r) => r.status)).toEqual(["found"]);
   });
 });
 

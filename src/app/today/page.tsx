@@ -45,7 +45,7 @@ import { ActQueue, DoneQueue, OrderRule, QueueHead, todayHref, type TodayView } 
 import { TodayKeys } from "@/components/today/today-keys";
 import { AskFoot } from "@/components/today/ask-foot";
 import { askOn } from "@/lib/ask/flag";
-import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
+import { confirmExtractedField, markFieldNotStated } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { attest, confirmChecks, setMethodAction } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
 import { addRoutePerson, addToRfp, convert, review, routeLinkAgain } from "@/app/intake/actions";
@@ -185,6 +185,7 @@ function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople 
         nextHref={nextHref}
         head={head}
         confirm={confirmExtractedField}
+        notStated={markFieldNotStated}
       />
     );
   }

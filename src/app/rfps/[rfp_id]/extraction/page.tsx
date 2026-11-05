@@ -8,7 +8,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { fieldsView } from "@/lib/extract/fields-view";
 import { me } from "@/lib/shell/me";
-import { confirmExtractedField, saveSummaryChoice } from "./actions";
+import { confirmExtractedField, markFieldNotStated, saveSummaryChoice } from "./actions";
 import { proposalSettings, summaryOf, summaryRead, summarySaidBy } from "@/lib/export/proposal/build";
 import { actorName } from "@/lib/shell/people";
 import { peopleNames } from "@/lib/people/roster";
@@ -48,7 +48,7 @@ export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/e
   return (
     <>
       <AutoRefresh active={running} />
-      <FieldsView rfpId={rfp_id} rfpZone={rfpZone} fields={fields} actorId={signed.actorId} confirm={confirmExtractedField} toolbar={toolbar} summary={summary} saveSummary={saveSummaryChoice} />
+      <FieldsView rfpId={rfp_id} rfpZone={rfpZone} fields={fields} actorId={signed.actorId} confirm={confirmExtractedField} notStated={markFieldNotStated} toolbar={toolbar} summary={summary} saveSummary={saveSummaryChoice} />
     </>
   );
 }

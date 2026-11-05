@@ -106,12 +106,14 @@ export const ACT_PAGE: Record<string, string> = {
   outcome_record: "/rfps/[rfp_id]/submission/debrief",
   outcome_resolve_mismatch: "/rfps/[rfp_id]/submission/debrief",
   extracted_field_confirm: "/rfps/[rfp_id]/extraction",
+  extracted_field_not_stated: "/rfps/[rfp_id]/extraction",
   // Slice B: trust decisions on To review, the Library's other confirm and line acts on the Library.
   library_entry_decide_trust: "/content/review",
   // Only the entry's own page offers saving and approving in one step.
   library_entry_edit_approve: "/content/[id]",
   library_review_record: "/content/review",
   library_bulk_decide_trust: "/content",
+  library_add_approved_proposal: "/content",
   library_entry_replace: "/content",
   library_pair_resolve: "/content",
   library_entry_review_link: "/content",

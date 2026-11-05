@@ -279,7 +279,7 @@ describe("openActs", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);
     const by = (id: string) => acts.find((a) => a.id.startsWith(id))!;
-    expect(by("confirm_fields").title).toBe("Fill or waive 2 missing fields");
+    expect(by("confirm_fields").title).toBe("Fill 2 missing fields");
     expect(by("confirm_fields").objectLabel).toBe("SGI RFP 26-26 · not stated in the package text");
     expect(by("confirm_fields").counts).toMatchObject({ unverified: 2 });
     expect(by("assign_owner").objectLabel).toBe("SGI RFP 26-26 · kickoff milestone is due today");

@@ -13,7 +13,8 @@ import { useDragSheet } from "./drag-sheet";
 import { Tip } from "./tip";
 import { usePhone } from "./use-phone";
 
-const TRIGGER = "inline-flex h-7 shrink-0 items-center gap-1 rounded-sm whitespace-nowrap border px-2 text-control outline-none hover:bg-surface-hover focus-visible:focus-ring data-popup-open:bg-surface-hover";
+// D-376: on touch the press reaches 44 px (8 px above and below the 28 px chip), as the phone row leaves room for (D-293).
+const TRIGGER = "relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2 inline-flex h-7 shrink-0 items-center gap-1 rounded-sm whitespace-nowrap border px-2 text-control outline-none hover:bg-surface-hover focus-visible:focus-ring data-popup-open:bg-surface-hover";
 
 /** One facet as a menu button: "Kind: Question". The FacetFilter pattern, one value at a time. */
 export function FacetMenu({

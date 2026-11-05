@@ -52,7 +52,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       // A server-made element passed as a prop and rendered beside siblings needs its own key, or React warns in dev.
       cleanup={<CleanupLine key="cleanup" status={cleanup} run={canWrite ? runLibraryCleanup : undefined} />}
       // A viewer reads the library; adding and the Word changes to review are a writer's.
-      adds={canWrite ? { create: createEntry, add: addDocument, upload: uploadLibraryCopy, addProposal, buyers, untagged: cleanup.changed + cleanup.untagged, reread: cleanup.reread } : null}
+      adds={canWrite ? { create: createEntry, add: addDocument, upload: uploadLibraryCopy, addProposal, buyers, untagged: cleanup.changed + cleanup.untagged, reread: cleanup.reread, approver: viewer.role === "super_admin" ? viewer.name : null } : null}
       views={{
         all: listViews(db),
         me: { personId: viewer.personId, actorId: viewer.actorId, role: viewer.role },

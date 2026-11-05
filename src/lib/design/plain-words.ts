@@ -30,7 +30,7 @@ export const PLAIN_RULES: Array<{ name: string; pattern: RegExp; use: string }> 
   { name: "settle", pattern: /\b[Ss]ettl(?:e|es|ed|ing)\b/, use: "“decide”, “resolve”" },
   { name: "ship", pattern: /\bship(?:s|ped|ping)?\b/i, use: "“go to the buyer”, “sent”" },
   { name: "hold up", pattern: /\b(?:holds?|held) up\b(?! to)/i, use: "“stops”, “delays”" },
-  { name: "pick", pattern: /(?:^|[.!?]\s+)Pick (?:a|an|the|one|who|what|which|where|at least|from)\b/, use: "“Choose” (act names such as “Pick rows” keep theirs)" },
+  { name: "pick", pattern: /(?:^|[.!?]\s+)Pick (?:a|an|the|one|who|what|which|where|at least|from)\b/, use: "“Choose” (D-376: “Select rows”, never “Pick rows”)" },
   { name: "come round", pattern: /\bcomes? (?:a)?round\b/i, use: "“is checked again”" },
   { name: "cadence", pattern: /\b[Cc]adences?\b/, use: "“schedule”, “how often it is checked again”" },
   { name: "page furniture", pattern: /\bpage furniture\b/i, use: "“page numbers or headers”" },
