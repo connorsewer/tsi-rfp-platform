@@ -344,6 +344,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-384 | 2026-11-04 | One question per file: "What is this file?" in Add files and the pencil on Files | here | Amends D-283 |
 | D-389 | 2026-11-05 | A registry figure is offered as an edit only for the same measure of all of TSI, and a group that states several figures is approved one answer at a time | here | Follows D-123 |
 | D-391 | 2026-11-05 | Join stops only for two known files; Requirements says the usual Type, Requirement level and Answer type on every row | here | Amends D-282, plan PR 7 |
+| D-396 | 2026-11-05 | A registry figure is not offered as an edit for a sentence that names a client Signet knows | here | Follows D-389 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2524,3 +2525,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Follow-up.** Gate and Goes in on Requirements still draw blank cells under a norm line; bring them to this pattern in a later PR. In the same PR, a phone row says its Requirement level after its number when the level differs from the usual one, as it does for Type.
 - **Rows on live.** Nothing is rewritten. Why the Minnesota row lost its citation on Read again is not yet known.
 - No migration, schema, enum or contract change. `src/lib/extract/edit.ts`, `src/lib/extract/join.test.ts`, `src/components/extract/requirements-view.tsx`, `src/lib/tour/whats-new.ts`.
+
+## D-396 · 2026-11-05 · A registry figure is not offered as an edit for a sentence that names a client Signet knows
+- **Why.** Connor, 5 Nov, chose "Yes, small fix now": no change is offered when the sentence names TSI Canada, a client or another subject. D-389 covered TSI Canada and TSI Healthcare; a sentence like "For Denver Health we staff 3 sites" could still be offered the company-wide "20+ sites".
+- **Now** (`src/lib/facts/edits.ts`, `knownClients`). The clients Signet knows are each RFP's issuer and short name and each shipped bid's buyer. When the answer's title, or any sentence that states the figure, names one of them and the fact does not, no edit is offered; the red flag stays. A name under six letters ("FAU") matches only in its own case as a whole word; a longer one in any case.
+- **Not in this decision.** CRM accounts that never had an RFP or a shipped bid in Signet are not known yet; facts with a subject belong to the smart library plan (D-381).
+- **Rows on live.** Nothing is rewritten. Offers for such sentences stop showing after the deploy.
+- No migration, schema, enum or contract change. `src/lib/facts/edits.ts` and its test, `src/lib/tour/whats-new.ts`.
