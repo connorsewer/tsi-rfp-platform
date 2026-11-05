@@ -85,7 +85,7 @@ export function senderOf(db: Db, actor_id: string): { name: string; email: strin
   return p ?? { name: actorName(actor_id), email: null };
 }
 
-const ANSWERABLE = new Set(["awaiting_response", "overdue", "answered", "approved_for_dispatch"]);
+export const ANSWERABLE = new Set(["awaiting_response", "overdue", "answered", "approved_for_dispatch"]);
 
 /** D-271: a question is done when answered; a gate only when the expert said whether TSI meets it. */
 export const itemDone = (item: { kind: "gate" | "question"; answer: string | null; verdict: Verdict | null }) => (item.kind === "gate" ? !!item.verdict : !!item.answer?.trim());
@@ -162,6 +162,24 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
   } else {
     const files = fileOfRows(db, doc.rfp_id, all);
     rows = all.filter((r) => files.get(r.requirement_id) === doc.package_item_id || items.has(r.requirement_id));
+  }
+  // D-399: a confirm-only send that froze its gate rows shows those rows and no others as gates, so the page
+  // says what the one answer counts on: a gate added under the heading later is left off (it stays open and
+  // is asked on its own), and a frozen row moved out of the range (D-383) still shows here.
+  if (confirm && doc.covered_requirement_ids && doc.mode !== "whole_file") {
+    const covered = new Set(doc.covered_requirement_ids);
+    const gated = new Set(
+      db
+        .select({ id: requirement_gates.requirement_id, d: requirement_gates.final_disposition })
+        .from(requirement_gates)
+        .where(eq(requirement_gates.rfp_id, doc.rfp_id))
+        .all()
+        .filter((g) => g.d !== "not_a_gate")
+        .map((g) => g.id),
+    );
+    const kept = new Set(rows.filter((r) => covered.has(r.requirement_id) || !gated.has(r.requirement_id)).map((r) => r.requirement_id));
+    for (const id of covered) kept.add(id);
+    rows = all.filter((r) => kept.has(r.requirement_id));
   }
   // The outermost heading in the range folds its rows; rows before any heading sit in an untitled section.
   const top = Math.min(...rows.filter((r) => r.kind === "heading").map((r) => r.heading_level ?? 1), 9);

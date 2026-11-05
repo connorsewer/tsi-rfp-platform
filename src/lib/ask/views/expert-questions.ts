@@ -42,7 +42,7 @@ function openQuestion(r: SmeRow, now: Date, live: boolean, name: (id: string | n
     // Signet's reading, never the expert's words; sme_answer_record takes the ids, on a card a person presses.
     files: r.writerFiles?.files.length ? expertFiles(r.writerFiles, name) : null,
     // D-399: the files that went with the recorded answer, by name (the sender's words), and whether Signet read them.
-    ...(r.fromFile && r.answer ? { sent_files: r.fromFile.files.map((f) => ({ expert_file_read_id: f.id, name: outside("ask_file", f.name), read_by_signet: !f.kept })) } : {}),
+    ...(r.fromFile ? { sent_files: r.fromFile.files.map((f) => ({ expert_file_read_id: f.id, name: outside("ask_file", f.name), read_by_signet: !f.kept })) } : {}),
     // D-338: the short statements the expert checks, with the draft words each came from; a correction is the expert's words.
     statements: r.statements
       ? {

@@ -4,7 +4,7 @@ import { expert_file_reads, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { actorName } from "@/lib/shell/people";
 import { firstName } from "@/lib/text/first-name";
-import { documentByLink, documentFiles } from "./expert-document-view";
+import { ANSWERABLE, documentByLink, documentFiles } from "./expert-document-view";
 import { moot } from "./expert-file-link";
 import { addExpertFile, EXPERT_FILE_MAX_MB, EXPERT_FILES_PER_REPLY, markFileSent, type AddRefusal, type ExpertFileRow } from "./expert-files";
 
@@ -19,7 +19,6 @@ export { documentFiles };
  */
 
 type Refused = { ok: false; message: string };
-const ANSWERABLE = ["awaiting_response", "overdue", "answered", "approved_for_dispatch"];
 
 export interface DocumentFileScope {
   rfp_id: string;
@@ -41,7 +40,7 @@ export function documentFileScope(db: Db, token: string, expert_document_id: str
     .from(sme_questions)
     .where(and(eq(sme_questions.expert_document_id, doc.expert_document_id), eq(sme_questions.sme_person_id, doc.person_id)))
     .all()
-    .find((x) => ANSWERABLE.includes(x.status));
+    .find((x) => ANSWERABLE.has(x.status));
   if (!q) return { ok: false, message: "That one was taken off your list." };
   return { rfp_id: doc.rfp_id, person_id: doc.person_id, requester: doc.created_by, sme_question_id: q.sme_question_id };
 }
@@ -75,7 +74,7 @@ export function addDocumentFile(
 }
 
 /** A kept file is never read, so its refusals say "keeps", never "reads", and point to the sender. */
-function keptRefusal(code: AddRefusal["code"], writer: string): string {
+export function keptRefusal(code: AddRefusal["code"], writer: string): string {
   switch (code) {
     case "too_large":
       return `This file is over ${EXPERT_FILE_MAX_MB} MB. Save a smaller copy, or send it to ${writer}.`;
@@ -99,7 +98,7 @@ export function removeDocumentFile(db: Db, input: { token: string; expert_docume
   const row = documentFiles(db, scope).find((f) => f.expert_file_read_id === input.expert_file_read_id);
   if (!row) return { ok: false, message: "That file is not on this review. Reload the page." };
   db.transaction((tx) => {
-    tx.update(expert_file_reads).set({ status: "removed", sent_at: null }).where(eq(expert_file_reads.expert_file_read_id, row.expert_file_read_id)).run();
+    tx.update(expert_file_reads).set({ status: "removed" }).where(eq(expert_file_reads.expert_file_read_id, row.expert_file_read_id)).run();
     recordEvent(tx, {
       correlation_id: `expert-file-${row.expert_file_read_id}`,
       rfp_id: row.rfp_id,

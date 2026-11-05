@@ -66,6 +66,15 @@ describe("the gates an 'only confirm' answer counts on (D-399)", () => {
     expect([state(certGate.gate_id), state(later.gate_id)]).toEqual(["pass", "unresolved"]);
   });
 
+  it("shows the expert only the gate rows the answer counts on: a later gate is left off the page", () => {
+    const { db, cert, row, gate, token, doc } = seed();
+    const later = row("instruction", "#260", "A gate a person adds under the heading after the send.");
+    gate(later);
+    const page = documentPage(db, doc, token, doc.expert_document_id)!;
+    const ids = page.sections.flatMap((x) => x.rows.map((r) => r.id));
+    expect([ids.includes(cert.requirement_id), ids.includes(later.requirement_id)]).toEqual([true, false]);
+  });
+
   it("reads a send from before the freeze against the section as it is now", () => {
     const { db, certGate, row, gate, doc } = seed();
     db.update(expert_documents).set({ covered_requirement_ids: null }).where(eq(expert_documents.expert_document_id, doc.expert_document_id)).run();
@@ -100,6 +109,9 @@ describe("files with an 'only confirm' answer (D-399)", () => {
     expect([added.row.status, added.row.ai_run_id, !!added.row.sent_at]).toEqual(["kept", null, true]);
     const page = documentPage(db, doc, token, doc.expert_document_id)!;
     expect(page.files).toEqual([{ id: added.row.expert_file_read_id, name: "Attachment D signed.pdf" }]);
+    // Saved files show on Review before any answer, so a review closed early still shows them.
+    const early = smeView(db, rfp.rfp_id).find((r) => r.fromFile)!;
+    expect(early.fromFile).toMatchObject({ typed: "", files: [{ name: "Attachment D signed.pdf", kept: true }] });
     // A file never decides the gate: only Kelsey's own verdict does.
     expect(db.select().from(requirement_gates).get()?.final_disposition).toBe("unresolved");
     const q = db.select().from(sme_questions).where(eq(sme_questions.sme_person_id, kelsey.person_id)).get()!;
@@ -131,7 +143,8 @@ describe("files with an 'only confirm' answer (D-399)", () => {
     const scope = documentFileScope(db, token, doc.expert_document_id, NOW);
     if ("ok" in scope) throw new Error(scope.message);
     expect(documentFiles(db, scope)).toEqual([]);
-    expect(db.select().from(expert_file_reads).get()?.status).toBe("removed");
+    expect(db.select().from(expert_file_reads).get()).toMatchObject({ status: "removed", sent_at: expect.any(String) });
+    expect(smeView(db, doc.rfp_id).some((r) => r.fromFile)).toBe(false);
     expect(fs.existsSync(db.select().from(expert_file_reads).get()!.file_path)).toBe(true);
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "sme_question.file_removed")).get()?.actor_id).toBe(kelsey.person_id);
   });

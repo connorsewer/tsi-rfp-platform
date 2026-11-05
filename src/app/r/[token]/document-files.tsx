@@ -78,7 +78,7 @@ export function DocumentFiles({ token, documentId, files, readOnly, sender }: { 
         <>
           <input ref={ref} type="file" accept={FILE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => upload(e.target.files?.[0])} />
           <Button type="button" variant="outline" className="min-h-11 w-fit sm:min-h-9" onClick={() => ref.current?.click()} pending={busy}>
-            Add a file (optional)
+            Add a file
           </Button>
           <p className="text-meta text-pretty text-muted-foreground">{DOCUMENT_FILE_HELP}</p>
         </>

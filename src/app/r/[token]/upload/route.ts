@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { addFileOnLink, fileScope, gateFileScope } from "@/lib/review/expert-file-link";
-import { addDocumentFile, documentFileScope } from "@/lib/review/expert-document-files";
+import { addDocumentFile, documentFileScope, keptRefusal } from "@/lib/review/expert-document-files";
 import { EXPERT_FILE_MAX_BYTES, refusalWords } from "@/lib/review/expert-files";
 import { linkLocked } from "@/lib/review/link-guard";
 import { REQUEST_LIMITS } from "@/lib/shell/request-guard";
@@ -35,17 +35,19 @@ export async function POST(request: Request, ctx: RouteContext<"/r/[token]/uploa
   }
   const length = Number(request.headers.get("content-length") ?? "");
   // A chunked body has no length; refuse it rather than buffer an uncapped body on a public link.
-  if (!(length > 0) || length > REQUEST_LIMITS.reviewUploadBytes) return json({ ok: false, message: refusalWords("too_large", "TSI") }, 413);
+  // D-399: a section's file is only kept, so its refusals never say Signet reads it.
+  const refuse = (code: "too_large" | "bad_file") => (doc ? keptRefusal(code, "TSI") : refusalWords(code, "TSI"));
+  if (!(length > 0) || length > REQUEST_LIMITS.reviewUploadBytes) return json({ ok: false, message: refuse("too_large") }, 413);
   let form: FormData;
   try {
     form = await request.formData();
   } catch {
-    return json({ ok: false, message: refusalWords("bad_file", "TSI") }, 400);
+    return json({ ok: false, message: refuse("bad_file") }, 400);
   }
   const files = [...form.values()].filter((v): v is File => typeof v !== "string");
   const file = form.get("file");
   if (files.length !== 1 || !(file instanceof File) || !file.size) return json({ ok: false, message: "Choose one file." }, 400);
-  if (file.size > EXPERT_FILE_MAX_BYTES) return json({ ok: false, message: refusalWords("too_large", "TSI") }, 413);
+  if (file.size > EXPERT_FILE_MAX_BYTES) return json({ ok: false, message: refuse("too_large") }, 413);
   if (doc) {
     const kept = addDocumentFile(db, { expert_document_id: doc, token, file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()) });
     if (!kept.ok) return json(kept, 400);
