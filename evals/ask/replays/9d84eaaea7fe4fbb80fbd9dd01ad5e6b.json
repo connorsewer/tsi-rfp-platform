@@ -1,0 +1,73 @@
+{
+ "key": "9d84eaaea7fe4fbb80fbd9dd01ad5e6b",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f8a113b4199e08c006aebc040797887d2b97e63736a52c2e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f8a113b4199e08c006aebc040797887d2b97e63736a52c2e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f8a113b4199e08c006aebc040797887d2b97e63736a52c2e1",
+   "delta": "Of the 84 mandatory requirements, 83 are marked as questions. The table shows the first 25 in number order. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f8a113b4199e08c006aebc040797887d2b97e63736a52c2e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f8a113b4199e08c006aebc040797887d2b97e63736a52c2e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19346,
+     "noCache": 3,
+     "cacheRead": 19121,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19346,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cached_tokens": 19121
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19403
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f8a113b4199e08c006aebc03fd8bc87d2beb95e744ba1b08b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

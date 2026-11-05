@@ -1,0 +1,73 @@
+{
+ "key": "a25600acac2343aaeb4c70006d76ee98",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0359e66befebf7ab006aebc4ed9c3c87d29b9a77ecd43502fc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0359e66befebf7ab006aebc4ed9c3c87d29b9a77ecd43502fc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0359e66befebf7ab006aebc4ed9c3c87d29b9a77ecd43502fc",
+   "delta": "Last time, in the Lakeview Medical Center proposal, our approved answer said: “TSI records every inbound and outbound call. Agents give the recording disclosure at the start of each call, and in two-party consent states the call does not continue without the patient's consent, which agents recieve and note on the account.” [[/rfps/⟨id:13⟩/drafting]]\n\nThe approved library wording is narrower: it says the call does not continue without the consumer’s consent, but does not say agents note that consent on the account. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0359e66befebf7ab006aebc4ed9c3c87d29b9a77ecd43502fc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0359e66befebf7ab006aebc4ed9c3c87d29b9a77ecd43502fc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10359,
+     "noCache": 3,
+     "cacheRead": 9218,
+     "cacheWrite": 1138
+    },
+    "outputTokens": {
+     "total": 159,
+     "text": 159,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10359,
+     "input_tokens_details": {
+      "cache_write_tokens": 1138,
+      "cached_tokens": 9218
+     },
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10518
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0359e66befebf7ab006aebc4ecb1a087d2a146104e6c166181",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

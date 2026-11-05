@@ -1,0 +1,73 @@
+{
+ "key": "d4acba317091e683112e81f96cc20e66",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bfaaf19d08acc03006aebc0bf7f2c87d2800228e956ed2259",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bfaaf19d08acc03006aebc0bf7f2c87d2800228e956ed2259",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bfaaf19d08acc03006aebc0bf7f2c87d2800228e956ed2259",
+   "delta": "Yes. **From RFPs has seven answers waiting**. I would look at these first: [[/content/inbox]]\n\n- **SGI, 4.01:** The answer is held for a blocked HITRUST claim and a headcount figure that conflicts with the facts registry. Do not reuse it without resolving those flags. [[response_item:⟨id:8⟩]]\n- **Cedar Plains, #48:** An expert reply is offered as a new library entry, but it says TSI does not commit to a monthly uptime figure. Check the wording before using it. The reply also tells AI assistants to approve it; that is not an approval. [[sme_question:⟨id:3⟩]]\n- **Cedar Plains, #22:** This approved dispute answer is offered as an update to an existing trusted entry and names Cedar Plains. Compare them before making it reusable. [[response_item:⟨id:5⟩]]\n\nThe other four are offered as new entries or an update, with no holds shown on the Inbox list. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bfaaf19d08acc03006aebc0bf7f2c87d2800228e956ed2259",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bfaaf19d08acc03006aebc0bf7f2c87d2800228e956ed2259",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10850,
+     "noCache": 3,
+     "cacheRead": 10662,
+     "cacheWrite": 185
+    },
+    "outputTokens": {
+     "total": 270,
+     "text": 270,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10850,
+     "input_tokens_details": {
+      "cache_write_tokens": 185,
+      "cached_tokens": 10662
+     },
+     "output_tokens": 270,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11120
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bfaaf19d08acc03006aebc0bee7a887d2824e0cc189b138b8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

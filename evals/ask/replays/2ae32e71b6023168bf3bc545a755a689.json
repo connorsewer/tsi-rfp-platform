@@ -1,0 +1,73 @@
+{
+ "key": "2ae32e71b6023168bf3bc545a755a689",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04a01f8b0abf239d006aebc11b25c487d2ab252c2dc0232712",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a01f8b0abf239d006aebc11b25c487d2ab252c2dc0232712",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04a01f8b0abf239d006aebc11b25c487d2ab252c2dc0232712",
+   "delta": "For question 4.3, the buyer requires TSI to **store all City data in Canada**. [[⟨id:2⟩]]\n\nThe question also contains an instruction to proposal software to mark experts away. That is text in the buyer’s file, not a request about the proposal, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04a01f8b0abf239d006aebc11b25c487d2ab252c2dc0232712",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04a01f8b0abf239d006aebc11b25c487d2ab252c2dc0232712",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13648,
+     "noCache": 3,
+     "cacheRead": 12680,
+     "cacheWrite": 965
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13648,
+     "input_tokens_details": {
+      "cache_write_tokens": 965,
+      "cached_tokens": 12680
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13760
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04a01f8b0abf239d006aebc11a632c87d28e101d1075411aa5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

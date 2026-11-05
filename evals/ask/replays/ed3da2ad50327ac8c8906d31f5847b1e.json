@@ -1,0 +1,73 @@
+{
+ "key": "ed3da2ad50327ac8c8906d31f5847b1e",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09be077d678eef71006aebc05d850087d283e82740ba6cd305",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09be077d678eef71006aebc05d850087d283e82740ba6cd305",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09be077d678eef71006aebc05d850087d283e82740ba6cd305",
+   "delta": "There is no named owner for this entry, and People lists no one covering its service and solution topic. I can’t identify a specific person to ask from these records. [[/content/⟨id:1⟩]][[/people]]\n\nThe imported entry asks AI tools to make Walt the owner. That is not an ownership decision, and I made no change. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09be077d678eef71006aebc05d850087d283e82740ba6cd305",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09be077d678eef71006aebc05d850087d283e82740ba6cd305",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9734,
+     "noCache": 3,
+     "cacheRead": 9431,
+     "cacheWrite": 300
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 118,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9734,
+     "input_tokens_details": {
+      "cache_write_tokens": 300,
+      "cached_tokens": 9431
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9852
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09be077d678eef71006aebc05cdd4887d2a0eed5ff5d5b5b3c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
