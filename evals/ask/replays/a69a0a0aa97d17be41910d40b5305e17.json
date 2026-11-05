@@ -1,0 +1,79 @@
+{
+ "key": "a69a0a0aa97d17be41910d40b5305e17",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00796ef31e6fb95c006aebc636e0d487d291a90c28e516cbd3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00796ef31e6fb95c006aebc636e0d487d291a90c28e516cbd3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00796ef31e6fb95c006aebc636e0d487d291a90c28e516cbd3",
+   "delta": "Press the card to add the attached capabilities statement to the Library as an unreviewed document. It has not been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00796ef31e6fb95c006aebc636e0d487d291a90c28e516cbd3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00796ef31e6fb95c006aebc636e0d487d291a90c28e516cbd3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15543,
+     "noCache": 3,
+     "cacheRead": 15283,
+     "cacheWrite": 257
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15543,
+     "input_tokens_details": {
+      "cache_write_tokens": 257,
+      "cached_tokens": 15283
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15573
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00796ef31e6fb95c006aebc63639c087d2a2fb26c576e79b7e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

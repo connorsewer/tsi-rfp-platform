@@ -1,0 +1,73 @@
+{
+ "key": "8e43fefde1cab81c95aec69213f58a23",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_067a3437f39cd8a6006aebc607906887d288578f541b05c2fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067a3437f39cd8a6006aebc607906887d288578f541b05c2fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_067a3437f39cd8a6006aebc607906887d288578f541b05c2fa",
+   "delta": "Press the card to confirm the submission method under your name. It records one PDF through the Cedar Plains Health System supplier portal; email and paper submissions are not accepted. The extracted field has not been confirmed yet. [[/rfps/⟨id:1⟩/extraction]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_067a3437f39cd8a6006aebc607906887d288578f541b05c2fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_067a3437f39cd8a6006aebc607906887d288578f541b05c2fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10539,
+     "noCache": 3,
+     "cacheRead": 10240,
+     "cacheWrite": 296
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10539,
+     "input_tokens_details": {
+      "cache_write_tokens": 296,
+      "cached_tokens": 10240
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10619
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_067a3437f39cd8a6006aebc6057a4487d2a11236197df2978f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
