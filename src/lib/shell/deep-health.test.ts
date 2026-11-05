@@ -37,6 +37,13 @@ describe("deepHealth", () => {
     expect(JSON.stringify(r)).not.toMatch(/"s"|"a"|SECRET/);
   });
 
+  it("names a program the app starts that this machine lacks, and is not ok while one is missing (D-386)", async () => {
+    const db = openDb(":memory:");
+    const r = await deepHealth(db, { now: NOW, env: {}, probe: answers as unknown as typeof fetch, dataDir: process.cwd(), disk, areas, programs: () => ["unzip"] });
+    expect(r.missing_programs).toEqual(["unzip"]);
+    expect(r.ok).toBe(false);
+  });
+
   it("counts requirements holding more than one gate, before the one-gate index ships", async () => {
     const db = openDb(":memory:");
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "R", issuer_name: "I" }).returning().get();

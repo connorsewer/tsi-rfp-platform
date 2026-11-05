@@ -6,7 +6,10 @@ import { spawnSync } from "node:child_process";
  * when someone uses that feature: every Word file failed to read on live for this reason (#905). So:
  * - outside-programs.test.ts fails when code starts a program this list does not name, or when the
  *   Dockerfile's run stage does not install one the base image lacks;
- * - /api/health answers 503 while one is missing, so Railway keeps the running copy and fails the deploy.
+ * - CI's image job builds the image and fails when its /api/health?deep=1 check names one missing;
+ * - on a running site, the deep health check names it and the log carries an error.
+ * The plain healthcheck never fails for it: the service has a volume, so Railway stops the old copy
+ * before the new one starts, and a failed healthcheck would leave the site down until a rollback (D-107).
  */
 export const OUTSIDE_PROGRAMS = {
   /** Word files: lib/retrieve/import reads their parts with `unzip -p`. Installed in the Dockerfile's run stage. */
@@ -17,13 +20,19 @@ export const OUTSIDE_PROGRAMS = {
 
 export type OutsideProgram = keyof typeof OUTSIDE_PROGRAMS;
 
-let checked: OutsideProgram[] | null = null;
+let allThere = false;
 
-/** The listed programs this machine cannot run. Asked once per process: a program does not come or go while it runs. */
+/**
+ * The listed programs this machine cannot run. Once all are found the answer is kept for the process,
+ * since a program does not go away while it runs; a miss is asked again next time, so a check that
+ * failed by chance (a busy machine) does not stick.
+ */
 export function missingPrograms(): OutsideProgram[] {
-  checked ??= (Object.keys(OUTSIDE_PROGRAMS) as OutsideProgram[]).filter((name) => {
+  if (allThere) return [];
+  const missing = (Object.keys(OUTSIDE_PROGRAMS) as OutsideProgram[]).filter((name) => {
     const r = spawnSync(name, [...OUTSIDE_PROGRAMS[name]], { stdio: "ignore", timeout: 5_000 });
     return r.error !== undefined || r.status !== 0;
   });
-  return checked;
+  allThere = missing.length === 0;
+  return missing;
 }

@@ -9,7 +9,7 @@ function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return files(path);
-    return /\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
+    return /\.(ts|tsx|js|mjs)$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
   });
 }
 
@@ -18,9 +18,9 @@ function startedPrograms(): Map<string, string> {
   const found = new Map<string, string>();
   for (const file of files(join(ROOT, "src"))) {
     const text = readFileSync(file, "utf8");
-    if (!text.includes("node:child_process")) continue;
+    if (!/["'](node:)?child_process["']/.test(text)) continue;
     const runners = ["spawn", "spawnSync", "execFile", "execFileSync", "exec", "execSync"];
-    const wrapped = [...text.matchAll(/const (\w+) = promisify\((?:execFile|exec)\)/g)].map((m) => m[1]);
+    const wrapped = [...text.matchAll(/const (\w+) = (?:\w+\.)?promisify\((?:\w+\.)?(?:execFile|exec)\)/g)].map((m) => m[1]);
     const call = new RegExp(`\\b(?:${[...runners, ...wrapped].join("|")})\\(\\s*["'\`]([^"'\`\\s]+)`, "g");
     for (const m of text.matchAll(call)) found.set(m[1], file.slice(ROOT.length + 1));
   }
