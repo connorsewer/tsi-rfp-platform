@@ -1,0 +1,79 @@
+{
+ "key": "7487b7f300f6693c4c2465d9784e39e1",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_058b3cf1bbb4f007006aecc3f51d4087d197deb7c2a867e9d6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_058b3cf1bbb4f007006aecc3f51d4087d197deb7c2a867e9d6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_058b3cf1bbb4f007006aecc3f51d4087d197deb7c2a867e9d6",
+   "delta": "The questions table is saved under Mine on your Insights. It will refresh from Requirements when you open it. Undo this turn reverses the save. [[/rfps/⟨id:1⟩/requirements?kind=question]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_058b3cf1bbb4f007006aecc3f51d4087d197deb7c2a867e9d6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_058b3cf1bbb4f007006aecc3f51d4087d197deb7c2a867e9d6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21199,
+     "noCache": 3,
+     "cacheRead": 21022,
+     "cacheWrite": 174
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21199,
+     "input_tokens_details": {
+      "cache_write_tokens": 174,
+      "cached_tokens": 21022
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21270
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_058b3cf1bbb4f007006aecc3f4314887d1b53af8dd597e23fc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
