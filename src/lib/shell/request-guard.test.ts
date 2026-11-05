@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { RATE_LIMITS, REQUEST_LIMITS, WRONG_PASSWORDS, WindowCounter, agentCallRefusal, signInMissed, signInPassed, signInRetryAfter, signInWait, clientAddress, counters, crossSiteRefusal, formRefusal, keepCountersIn, rateRefusal, sizeRefusal } from "./request-guard";
+import { RATE_LIMITS, REQUEST_LIMITS, WindowCounter, agentCallRefusal, signInMissed, signInPassed, signInRetryAfter, signInWait, clientAddress, counters, crossSiteRefusal, formRefusal, keepCountersIn, rateRefusal, sizeRefusal } from "./request-guard";
 import { cleanLine } from "./clean-text";
 import { xmlSafe } from "@/lib/export/word";
 
@@ -230,7 +230,9 @@ describe("wrong passwords (D-388)", () => {
   it("make one person wait at an address while others there still sign in", () => {
     const t = 2_000_000;
     for (let i = 0; i < RATE_LIMITS.failedSignIns.max; i++) signInMissed(office, { person: "Neil@TSIco.com" }, t);
-    expect(signInWait(office, { person: "neil@tsico.com" }, t)).toBe(WRONG_PASSWORDS);
+    expect(signInWait(office, { person: "neil@tsico.com" }, t)).toBe("Too many wrong passwords. Try again in 15 minutes.");
+    expect(signInWait(office, { person: "neil@tsico.com" }, t + 13 * 60_000 + 1)).toBe("Too many wrong passwords. Try again in 2 minutes.");
+    expect(signInWait(office, { person: "neil@tsico.com" }, t + 14 * 60_000 + 30_000)).toBe("Too many wrong passwords. Try again in 1 minute.");
     expect(signInRetryAfter(office, { person: "neil@tsico.com" }, t)).toBe(RATE_LIMITS.failedSignIns.windowMs / 1000);
     expect(signInWait(office, { person: "joanna@tsico.com" }, t)).toBeNull();
     expect(signInRetryAfter(office, { person: "joanna@tsico.com" }, t)).toBe(0);
@@ -239,7 +241,7 @@ describe("wrong passwords (D-388)", () => {
   it("make the whole address wait once wrong passwords for anyone pass the address count", () => {
     const t = 3_000_000;
     for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) signInMissed(office, { person: `guess${i}@example.com` }, t);
-    expect(signInWait(office, { person: "joanna@tsico.com" }, t)).toBe(WRONG_PASSWORDS);
+    expect(signInWait(office, { person: "joanna@tsico.com" }, t)).toBe("Too many wrong passwords came from this address. Try again in 15 minutes.");
     for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) counters.failedSignIns.reset(`${office}|person:guess${i}@example.com`);
   });
 

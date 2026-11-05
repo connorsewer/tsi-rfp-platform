@@ -5,7 +5,7 @@ import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
 import { CSP_REPORT_PATH, checkSiteGate, isAgentPath, isReviewPath, openWithoutSession } from "@/lib/shell/site-gate";
 import { cspHeaderName, cspMode, cspPolicy, newNonce, NONCE_HEADER } from "@/lib/shell/csp";
 import { askedPath, missingRecord } from "@/lib/shell/missing";
-import { clientAddress, counters, crossSiteRefusal, formRefusal, isReviewUpload, rateRefusal, signInMissed, signInPassed, signInRetryAfter, signInWait, sizeRefusal, WRONG_PASSWORDS, type Refusal } from "@/lib/shell/request-guard";
+import { clientAddress, crossSiteRefusal, formRefusal, isReviewUpload, rateRefusal, signInMissed, signInPassed, signInRetryAfter, signInWait, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
 
 /**
  * The top bar is rendered by the root layout, which cannot see a nested route's params.
@@ -26,11 +26,9 @@ export default async function proxy(request: NextRequest) {
     // Open paths aren't a record's page, so they need no person (and don't slide a session).
     const open = openWithoutSession(pathname);
     const person = open ? null : sessionPerson(db, request.cookies.get(SESSION_COOKIE)?.value);
-    // D-388: wrong passwords never stop a signed-in session. Sign-in counts them per person; an address
-    // past the count for everyone waits here. Review links and agents have their own counts.
-    if (!person && !review && !isAgentPath(pathname) && counters.failedSignInsAddress.blocked(address)) {
-      return refuse({ status: 429, message: WRONG_PASSWORDS, retryAfter: counters.failedSignInsAddress.retryAfter(address) });
-    }
+    // D-388: the proxy never stops a request for wrong passwords here. The sign-in page itself counts
+    // them (per person and per address) and says how long to wait, with the form still in front of the
+    // person; a signed-in session is never stopped by anyone's wrong passwords.
     if (!open && !person) {
       if (request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html")) {
         const to = new URL("/sign-in", request.url);
@@ -43,9 +41,8 @@ export default async function proxy(request: NextRequest) {
   }
 
   // With sign-in off the site password is the one password, so a wrong one counts for the address.
-  if (!review && !isAgentPath(pathname) && signInWait(address, { shared: "site" })) {
-    return refuse({ status: 429, message: WRONG_PASSWORDS, retryAfter: signInRetryAfter(address, { shared: "site" }) });
-  }
+  const wait = !review && !isAgentPath(pathname) ? signInWait(address, { shared: "site" }) : null;
+  if (wait) return refuse({ status: 429, message: wait, retryAfter: signInRetryAfter(address, { shared: "site" }) });
   const authorization = request.headers.get("authorization");
   const gate = checkSiteGate(pathname, authorization);
   if (gate === "challenge") {

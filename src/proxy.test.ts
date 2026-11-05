@@ -15,7 +15,7 @@ const office = "203.0.113.9";
 const get = (path: string, session?: string) =>
   proxy(new NextRequest(`http://x${path}`, { headers: { "x-real-ip": office, accept: "text/html", ...(session ? { cookie: `rfx_session=${session}` } : {}) } }));
 
-describe("proxy and wrong passwords", () => {
+describe("proxy and wrong passwords, sign-in on", () => {
   beforeEach(() => {
     vi.stubEnv("SIGN_IN", "on");
     for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) signInMissed(office, { person: `guess${i}@example.com` });
@@ -30,10 +30,11 @@ describe("proxy and wrong passwords", () => {
     expect((await get("/today", "good")).status).not.toBe(429);
   });
 
-  it("makes a request with no session from that address wait", async () => {
+  it("sends a request with no session to the sign-in page, which says how long to wait", async () => {
     const r = await get("/today");
-    expect(r.status).toBe(429);
-    expect(r.headers.get("retry-after")).toBeTruthy();
+    expect(r.status).toBe(307);
+    expect(r.headers.get("location")).toContain("/sign-in");
+    expect((await get("/sign-in")).status).not.toBe(429);
   });
 
   it("leaves the agent endpoint to its own count", async () => {
@@ -52,8 +53,10 @@ describe("proxy with the site password (sign-in off)", () => {
     counters.failedSignInsAddress.reset(office);
   });
 
-  it("makes the address wait after too many wrong site passwords", async () => {
-    expect((await get("/today")).status).toBe(429);
+  it("makes the address wait after too many wrong site passwords, and says for how long", async () => {
+    const r = await get("/today");
+    expect(r.status).toBe(429);
+    expect(await r.text()).toBe("Too many wrong passwords. Try again in 15 minutes.");
   });
 
   it("never stops the agent endpoint for them", async () => {

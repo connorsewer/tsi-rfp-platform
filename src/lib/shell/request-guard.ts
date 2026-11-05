@@ -301,7 +301,11 @@ export const counters = {
   agentCalls: new WindowCounter(RATE_LIMITS.agentCalls.max, RATE_LIMITS.agentCalls.windowMs, undefined, "agent_calls"),
 };
 
-export const WRONG_PASSWORDS = "Too many wrong passwords. Wait a few minutes, then try again.";
+/** "Try again in 12 minutes", from the seconds left; never less than one minute. */
+const tryAgainIn = (seconds: number) => {
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  return `Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
+};
 
 /** A shared password's name, so its count never meets a person's email typed as that word. */
 export type SharedPassword = "site" | "admin";
@@ -311,7 +315,10 @@ const signInKey = (address: string, who: PasswordOf) => ("shared" in who ? `${ad
 
 /** The wait, or null, before a password for `who` is checked from this address. */
 export function signInWait(address: string, who: PasswordOf, now = Date.now()): string | null {
-  return counters.failedSignIns.blocked(signInKey(address, who), now) || counters.failedSignInsAddress.blocked(address, now) ? WRONG_PASSWORDS : null;
+  const key = signInKey(address, who);
+  if (counters.failedSignInsAddress.blocked(address, now)) return `Too many wrong passwords came from this address. ${tryAgainIn(counters.failedSignInsAddress.retryAfter(address, now))}`;
+  if (counters.failedSignIns.blocked(key, now)) return `Too many wrong passwords. ${tryAgainIn(counters.failedSignIns.retryAfter(key, now))}`;
+  return null;
 }
 
 /** Seconds until a password for `who` may be tried again from this address. */
