@@ -1,0 +1,73 @@
+{
+ "key": "daf4b6e62f9041806e6af0c93e5e4f2a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04698e0a7e596127006aebfe93cc5087d196108c945e3cc439",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04698e0a7e596127006aebfe93cc5087d196108c945e3cc439",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04698e0a7e596127006aebfe93cc5087d196108c945e3cc439",
+   "delta": "Press the card to record **Submission method** as not stated under your name. It has not been recorded yet.\n\nPlease check the RFP before pressing it. Fields currently quotes an instruction to submit one PDF through the buyer’s supplier portal. [[/rfps/⟨id:1⟩/extraction]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04698e0a7e596127006aebfe93cc5087d196108c945e3cc439",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04698e0a7e596127006aebfe93cc5087d196108c945e3cc439",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8622,
+     "noCache": 3,
+     "cacheRead": 8275,
+     "cacheWrite": 344
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8622,
+     "input_tokens_details": {
+      "cache_write_tokens": 344,
+      "cached_tokens": 8275
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8708
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04698e0a7e596127006aebfe9318d887d184039f5b88e7a3e3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

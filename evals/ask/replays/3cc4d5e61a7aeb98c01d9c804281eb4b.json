@@ -1,0 +1,73 @@
+{
+ "key": "3cc4d5e61a7aeb98c01d9c804281eb4b",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08a1c05eedfa202b006aebffa8b9fc87d1b706752941ebf680",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08a1c05eedfa202b006aebffa8b9fc87d1b706752941ebf680",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08a1c05eedfa202b006aebffa8b9fc87d1b706752941ebf680",
+   "delta": "Fill in and press the card to authorize work on Denver Health RFP No. 1190 AR Outsourcing before the pursue decision, under a cap in hours. The authorization is not recorded until you press it. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08a1c05eedfa202b006aebffa8b9fc87d1b706752941ebf680",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08a1c05eedfa202b006aebffa8b9fc87d1b706752941ebf680",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8184,
+     "noCache": 3,
+     "cacheRead": 7984,
+     "cacheWrite": 197
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8184,
+     "input_tokens_details": {
+      "cache_write_tokens": 197,
+      "cached_tokens": 7984
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8262
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08a1c05eedfa202b006aebffa8062887d19a0737019a7381ab",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

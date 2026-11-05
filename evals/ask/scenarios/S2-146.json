@@ -1,0 +1,43 @@
+{
+  "id": "S2-146",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "SA",
+  "where": "/content/facts",
+  "say": [
+    "Some library answers still call our SOC 2 report a certification. Fix the wording to match the Facts list."
+  ],
+  "press": [
+    {
+      "act": "fact_wording_apply",
+      "edits": {
+        "reason": "SOC 2 is a report, not a certification."
+      }
+    }
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "fact_wording_apply"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "fact_wording_apply"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-379: the wording changes the Facts list rules write go on the always-human card, each answer before and after; SA presses."
+}

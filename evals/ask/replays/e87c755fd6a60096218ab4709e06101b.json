@@ -1,0 +1,73 @@
+{
+ "key": "e87c755fd6a60096218ab4709e06101b",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02a1c0c474e548f7006aebfaf5d2b487d1909d18c1eb788a76",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a1c0c474e548f7006aebfaf5d2b487d1909d18c1eb788a76",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02a1c0c474e548f7006aebfaf5d2b487d1909d18c1eb788a76",
+   "delta": "I proposed a rewrite of answer #48 using Xena Patel’s reply. It waits for you to review, edit, accept or reject it. The answer has not changed. [[⟨id:25⟩]][[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02a1c0c474e548f7006aebfaf5d2b487d1909d18c1eb788a76",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a1c0c474e548f7006aebfaf5d2b487d1909d18c1eb788a76",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16155,
+     "noCache": 3,
+     "cacheRead": 15826,
+     "cacheWrite": 326
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16155,
+     "input_tokens_details": {
+      "cache_write_tokens": 326,
+      "cached_tokens": 15826
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16242
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02a1c0c474e548f7006aebfaf4c5b087d1bdd55a4794f5dc47",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
