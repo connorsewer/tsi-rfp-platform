@@ -26,12 +26,15 @@ export function FacetMenu({
   tip,
   anyLabel = "Any",
   count,
+  faceFor,
 }: {
   name: string;
   value: string | null;
   options: readonly string[];
   onChange: (v: string | null) => void;
   labelFor?: (v: string) => string;
+  /** D-393: a shorter form of the picked value for the chip itself, when the full words could push the toolbar's acts out of the row (a long file name). The menu keeps the full words. */
+  faceFor?: (v: string) => string;
   /** The rule the facet carries, in its tooltip ("Only Questions go to Draft."). */
   tip?: string;
   /** The no-filter item's words, when "Any" doesn't say it ("Every fact"). */
@@ -40,12 +43,12 @@ export function FacetMenu({
   count?: (v: string) => number;
 }) {
   const phone = usePhone();
-  if (phone) return <FacetSheet name={name} value={value} options={options} onChange={onChange} labelFor={labelFor} tip={tip} anyLabel={anyLabel} count={count} />;
+  if (phone) return <FacetSheet name={name} value={value} options={options} onChange={onChange} labelFor={labelFor} faceFor={faceFor} tip={tip} anyLabel={anyLabel} count={count} />;
   const ITEM = "flex h-7 cursor-default items-center gap-2 rounded-sm pr-2 pl-1.5 outline-none select-none data-highlighted:bg-surface-hover";
   return (
     <Menu.Root>
       <Tip text={tip}><Menu.Trigger className={cn(TRIGGER, value ? "border-activity bg-selection font-medium" : "border-border-strong bg-surface")}>
-        <Face name={name} value={value} labelFor={labelFor} />
+        <Face name={name} value={value} labelFor={labelFor} faceFor={faceFor} />
       </Menu.Trigger></Tip>
       <Menu.Portal>
         <Menu.Positioner sideOffset={4} align="start" className="z-50">
@@ -70,14 +73,21 @@ export function FacetMenu({
   );
 }
 
-function Face({ name, value, labelFor }: { name: string; value: string | null; labelFor: (v: string) => string }) {
+function Face({ name, value, labelFor, faceFor }: { name: string; value: string | null; labelFor: (v: string) => string; faceFor?: (v: string) => string }) {
+  const full = value ? labelFor(value) : "";
+  const face = value && faceFor ? faceFor(value) : full;
   return (
     <>
       <span>
         {name}
         {value && ":"}
       </span>
-      {value && <span className="text-muted-foreground">{labelFor(value)}</span>}
+      {value && (
+        <span className="text-muted-foreground" title={face !== full ? full : undefined}>
+          {face !== full && <span className="sr-only">{full}</span>}
+          <span aria-hidden={face !== full ? true : undefined}>{face}</span>
+        </span>
+      )}
       <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
     </>
   );
@@ -94,6 +104,7 @@ function FacetSheet({
   options,
   onChange,
   labelFor,
+  faceFor,
   tip,
   anyLabel,
   count,
@@ -103,6 +114,7 @@ function FacetSheet({
   options: readonly string[];
   onChange: (v: string | null) => void;
   labelFor: (v: string) => string;
+  faceFor?: (v: string) => string;
   tip?: string;
   anyLabel: string;
   count?: (v: string) => number;
@@ -113,7 +125,7 @@ function FacetSheet({
     <Sheet open={open} onOpenChange={setOpen}>
       {/* The chip keeps its 28 px face; its press reaches 8 px above and below it (D-293), into the row's padding. */}
       <SheetTrigger className={cn(TRIGGER, "relative after:absolute after:-inset-y-2 after:inset-x-0", value ? "border-activity bg-selection font-medium" : "border-border-strong bg-surface")}>
-        <Face name={name} value={value} labelFor={labelFor} />
+        <Face name={name} value={value} labelFor={labelFor} faceFor={faceFor} />
       </SheetTrigger>
       <SheetContent side="bottom" showCloseButton={false} style={drag.style} className="max-h-[80dvh] gap-0">
         <div {...drag.handle} className="shrink-0 touch-none">

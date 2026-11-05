@@ -143,6 +143,11 @@ const WORDS_WORDS: Record<(typeof WORDS_VALUES)[number], string> = { changed: "C
 
 /** D-393: a file's name as a row says it, without ".pdf" or ".docx". */
 const bareName = (name: string) => name.replace(/\.(pdf|docx?|xlsx?|csv|txt|rtf|pptx?)$/i, "");
+/** D-393: a file's name on the File chip, cut from the front so its end ("REVISED 11-2", "Addendum 2") stays and the toolbar's acts keep their room. */
+const chipName = (name: string, most = 24) => {
+  const bare = bareName(name);
+  return bare.length <= most ? bare : `…${bare.slice(-(most - 1)).trimStart()}`;
+};
 
 /** The File filter's value for the rows a person typed, which no file holds. */
 const NO_FILE = "none";
@@ -674,7 +679,7 @@ export function RequirementsView({
                   <>
                     {/* D-376: one file's rows at a time (Nikki, 11-04: a revised RFP and a sample agreement added to the list). Rows typed by hand have no file. */}
                     {fileOptions.length > 1 && (
-                      <FacetMenu name="File" value={p.file} options={fileOptions} labelFor={fileName} count={fileCount} onChange={(v) => void setP({ file: v, check: null })} />
+                      <FacetMenu name="File" value={p.file} options={fileOptions} labelFor={fileName} faceFor={(v) => chipName(fileName(v))} count={fileCount} onChange={(v) => void setP({ file: v, check: null })} />
                     )}
                     {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
                     <FacetMenu name="Type" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
