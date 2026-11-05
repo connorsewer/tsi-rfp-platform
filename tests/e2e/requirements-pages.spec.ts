@@ -125,7 +125,6 @@ test("the RFP header opens again when the list is back at the top, while the pag
 
 test("a list is confirmed once every kind is settled, under the person's name", async ({ page }) => {
   // Ten rows settled one by one, each a server round trip: about 30 s here, near the 60 s default on a busy CI runner.
-  test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   // Draft waits for the list: no draft button on a held question, and a line saying why.
   await requirements(page);
@@ -295,9 +294,9 @@ test("picking passages on the page picks their rows in the list", async ({ page 
   await expect(bar.getByText(/^\d+ selected/)).toBeVisible();
 });
 
-// D-283: the ITN, read and listed before any of this, says so on Files from what that read wrote; each added file's
-// pick is named for how Signet uses it, and Keep without reading says what it means in the open list.
-test("Files says what Signet did, and each added file's pick is named for how Signet uses it", async ({ page }) => {
+// D-283, D-384: the ITN, read and listed before any of this, says so on Files from what that read wrote. Each added file
+// asks "What is this file?": Signet fills in a guess only from a clear cue in the name, and a file with none says Choose.
+test("Files says what Signet did, and each added file asks what it is", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
   await page.goto(url.replace(/\/requirements$/, "/package"));
@@ -306,15 +305,50 @@ test("Files says what Signet did, and each added file's pick is named for how Si
 
   await page.getByRole("button", { name: /Add files/ }).first().click();
   const dialog = page.getByRole("dialog");
-  await dialog.locator('input[type="file"]').setInputFiles({ name: "BAA.txt", mimeType: "text/plain", buffer: Buffer.from("Business associate agreement.") });
-  await dialog.getByRole("button", { name: /background/ }).click();
-  await dialog.getByRole("combobox", { name: "How Signet uses BAA.txt" }).click();
-  await expect(page.getByRole("option", { name: "Background: past bid" })).toBeVisible();
-  await expect(page.getByRole("option", { name: /^Keep without reading/ })).toContainText("Stored, never read, so Ask and drafting never see it. Choose it now: a file read once cannot be unread.");
-  // Nothing is added: the run's records stay as seeded.
+  await dialog.locator('input[type="file"]').setInputFiles([
+    { name: "Business Associate Agreement.txt", mimeType: "text/plain", buffer: Buffer.from("Business associate agreement.") },
+    { name: "Notes.txt", mimeType: "text/plain", buffer: Buffer.from("Notes.") },
+  ]);
+  await expect(dialog.getByRole("combobox", { name: "What is Business Associate Agreement.txt?" })).toHaveText(/Contract or terms to review/);
+  await expect(dialog.getByRole("combobox", { name: "What is Notes.txt?" })).toHaveText(/Choose/);
+  // Never disabled: the press says what is missing, and nothing is added.
+  await dialog.getByRole("button", { name: "Add to package" }).click();
+  await expect(dialog.getByText("Choose what each file is.")).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: "What is Notes.txt?" })).toBeFocused();
+  await dialog.getByRole("combobox", { name: "What is Notes.txt?" }).click();
+  await expect(page.getByRole("option", { name: "Past bid" })).toBeVisible();
+  await expect(page.getByRole("option", { name: /^Keep without reading/ })).toContainText("Never read, so Ask and drafting never see it.");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+});
+
+// D-393: a row whose words a person changed says so, the Words filter finds it, and its detail shows the words before.
+test("a row whose words a person changed says Words changed, with who, when and the words before", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const row = page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" });
+  await expect(row.getByText("Words changed")).toHaveCount(0);
+  await row.click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const words = dialog.getByRole("textbox", { name: "What the RFP asks" });
+  const before = await words.inputValue();
+  await words.fill(`${before} Read every page.`);
+  await dialog.getByRole("button", { name: /^Save / }).click();
+  await expect(dialog).toBeHidden();
+  await expect(row.getByText("Words changed", { exact: true })).toBeVisible();
+
+  const line = page.getByText(/^Words changed by .+, \w{3} \d{1,2}, /);
+  await expect(line).toBeVisible();
+  await line.click();
+  await expect(page.getByText("Before", { exact: true })).toBeVisible();
+  await expect(page.locator("ins", { hasText: "Read every page." })).toBeVisible();
+
+  await page.getByRole("button", { name: "Words", exact: true }).click();
+  await page.getByRole("menu", { name: "Words" }).getByText("Changed by a person", { exact: true }).click();
+  await expect(page).toHaveURL(/words=changed/);
+  await expect(page.locator("tbody tr")).toHaveCount(1);
 });
 
 test("Join rows makes picked rows next to each other one, and Undo on its toast takes it back", async ({ page }) => {

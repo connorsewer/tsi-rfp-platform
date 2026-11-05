@@ -102,4 +102,28 @@ describe("joinRows", () => {
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, rows[0].requirement_id)).get()!.passage_ids).toEqual(["p0"]);
     expect(texts(db, rfp_id)).toEqual(rows.map((x) => x.requirement_text));
   });
+
+  it("joins a row whose file is not known with the rows around it, and names the two files when they differ (D-391)", () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "State of Minnesota", issuer_name: "Direct Care and Treatment", lifecycle_state: "planning" }).returning().get().rfp_id;
+    const file = (name: string) => db.insert(package_items).values({ rfp_id, source_type: "manual_upload", original_filename: name, normalized_display_name: name, captured_by: "joana", storage_reference: `unused/${name}` }).returning().get().package_item_id;
+    const rfp = file("RFP.pdf");
+    const exhibit = file("Exhibit A.pdf");
+    const passage = (id: string, item: string, ordinal: number, text: string) =>
+      db.insert(document_passages).values({ passage_id: id, package_item_id: item, rfp_id, ordinal, shape: "paragraph", text, label: null, body_start: 0, page: 1, locator: "page 1", anchor: [], style: {}, char_count: text.length }).run();
+    passage("p0", rfp, 0, "State of Minnesota");
+    passage("p1", rfp, 1, "Direct Care & Treatment");
+    passage("x0", exhibit, 0, "Exhibit A");
+    const row = (ordinal: number, text: string, passage_ids: string[]) =>
+      db.insert(requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "general", kind: "boilerplate", mandatory_level: "informational", source_reference_ids: [], passage_ids }).returning().get();
+    const a = row(0, "State of Minnesota", ["p0"]);
+    // A cover-page row whose passage a Read again replaced, with no citation left: its file is not known.
+    const lost = row(1, "SWIFT Event # 2000018796", ["gone"]);
+    const b = row(2, "Direct Care & Treatment", ["p1"]);
+    const x = row(3, "Exhibit A", ["x0"]);
+    const join = (ids: string[]) => joinRows(db, { rfp_id, requirement_ids: ids, actor_id: "joana" });
+    expect(join([b.requirement_id, x.requirement_id]).message).toBe("These rows come from RFP.pdf and Exhibit A.pdf. Choose rows from one file.");
+    expect(join([a.requirement_id, lost.requirement_id, b.requirement_id]).ok).toBe(true);
+    expect(texts(db, rfp_id)).toEqual(["State of Minnesota\nSWIFT Event # 2000018796\nDirect Care & Treatment", "Exhibit A"]);
+  });
 });

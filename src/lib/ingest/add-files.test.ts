@@ -153,6 +153,18 @@ describe("addFilesToRfp", () => {
     const revised = await addFilesToRfp(db, rfp_id, { files: [file("FAU Q&A.txt", "Q: When? A: Monday.")], added_by: "nikki.parker" });
     expect(revised.added[0].requirements_source).toBe(false);
   });
+
+  // D-384: "Contract or terms to review" and "Addendum or answers to questions" are kept as the person's type, so the inventory keeps them.
+  it("records a type the person chose as a correction under their name", async () => {
+    const r = await addFilesToRfp(db, rfp_id, {
+      files: [{ ...file("Sample Agreement.txt", "1. Indemnification."), requirements_source: true, document_type: "terms" }, { ...file("Addendum 1.txt", "Due date moves."), requirements_source: false, document_type: "addendum" }],
+      added_by: "neil.harper",
+    });
+    const rows = r.added.map((a) => db.select().from(package_items).where(eq(package_items.package_item_id, a.package_item_id)).get()!);
+    expect(rows.map((x) => [x.document_type, x.version_status, x.requirements_source])).toEqual([["terms", rows[0].version_status, true], ["addendum", "addendum", false]]);
+    const fixes = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.corrected"))).all();
+    expect(fixes.map((e) => e.actor_id)).toEqual(["neil.harper", "neil.harper"]);
+  });
 });
 
 describe("safeFilename", () => {
