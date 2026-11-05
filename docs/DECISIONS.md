@@ -343,6 +343,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-383 | 2026-11-04 | Read again keeps rows a person moved where they moved them | here | Amends D-313 |
 | D-384 | 2026-11-04 | One question per file: "What is this file?" in Add files and the pencil on Files | here | Amends D-283 |
 | D-389 | 2026-11-05 | A registry figure is offered as an edit only for the same measure of all of TSI, and a group that states several figures is approved one answer at a time | here | Follows D-123 |
+| D-391 | 2026-11-05 | Join stops only for two known files; Requirements says the usual Type, Requirement level and Answer type on every row | here | Amends D-282, plan PR 7 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2515,3 +2516,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Not in this decision.** Facts and answers that carry a subject (TSI, TSI Canada, a client) and a check that compares only the same subject belong to the smart library plan (D-381). The TSI Canada answers that disagree with each other (two, three, 16 branch locations) are corrected by a person.
 - **Rows on live.** Nothing is rewritten. The wrong offers stop showing after the deploy.
 - No migration, schema, enum or contract change. `src/lib/facts/edits.ts` and its test, `src/components/library/fact-edits.tsx`.
+## D-391 · 2026-11-05 · Join stops only for two known files; Requirements says the usual Type, Requirement level and Answer type on every row
+- **Why.** Nikki and Joana, State of Minnesota (5 Nov). (1) Join rows refused cover-page rows #1 to #6 with "Only rows from one file join", though all came from one PDF. Joana put them on the list from Left off the list (D-349); a Read again then replaced the file's passages, and one row kept no citation, so its file was not known. The join rule (D-282) counted "not known" as a second file. (2) A row set to Informational showed nothing in the Requirement level column. The usual value of a column was drawn blank and said only in the header's tooltip (plan PR 7), so a blank cell read as "not marked".
+- **Join.** A row whose file is not known joins the file of the rows around it. Only two known files stop a join, and the refusal names them: "These rows come from RFP.pdf and Exhibit A.pdf. Choose rows from one file." Ask's join preview uses the same rule.
+- **Columns.** Type, Requirement level and Answer type say the usual value on every row in grey (`TableNorm` without `quiet`); rows that differ keep their chip or word. The Type norm line over the rows and the three headers' norm tooltips go, since every row says it.
+- **Kept.** `TableNorm quiet` and `TableHead norm` stay: Fields, Library used, Facts, Matrix and Intake still use them. A usual cell renders its word once (no `sr-only` copy), so a screen reader reads it once.
+- **Follow-up.** Gate and Goes in on Requirements still draw blank cells under a norm line; bring them to this pattern in a later PR. In the same PR, a phone row says its Requirement level after its number when the level differs from the usual one, as it does for Type.
+- **Rows on live.** Nothing is rewritten. Why the Minnesota row lost its citation on Read again is not yet known.
+- No migration, schema, enum or contract change. `src/lib/extract/edit.ts`, `src/lib/extract/join.test.ts`, `src/components/extract/requirements-view.tsx`, `src/lib/tour/whats-new.ts`.
