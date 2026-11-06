@@ -202,9 +202,9 @@ describe("which '# ' lines are headings (D-425)", () => {
     for (const t of ["24/7 Student Hotline", "24/7 Support", "3 Ways to Pay", "2026 Pricing", "2026 Implementation Plan", "3. Staffing Plan", "3.1 Staffing Plan"]) expect(heading(`# ${t}`)).toBe(t);
   });
   it("keeps '# ' as words where it means 'number', or where the line is a sentence", () => {
-    for (const l of ["# of FTEs: 40", "# e-mail", "# x86", "# 40", "# 1,200", "# 40 staff", "# 40 staff on the account", "# 3 of them", "# myTSI keeps 99.9% uptime. It also exports reports.", "# One two three four five six seven eight nine ten eleven twelve thirteen"]) expect(headingOf(l)).toBeNull();
+    for (const l of ["# of FTEs: 40", "# e-mail", "# x86", "# 40", "# 1,200", "# 40 staff", "# 40 staff on the account", "# 3 of them", "# myTSI keeps 99.9% uptime. It also exports reports.", "# Dr. Smith leads. He also trains", "# One two three four five six seven eight nine ten eleven twelve thirteen"]) expect(headingOf(l)).toBeNull();
     // An abbreviation is not a sentence stop.
-    expect(heading("# U.S. Bank Partnership")).toBe("U.S. Bank Partnership");
+    for (const t of ["U.S. Bank Partnership", "Dr. Smith Bio", "Approach vs. Competitors Today", "Acme Inc. Annual Report", "St. Paul Office Location", "TSI, LLC. Company Overview"]) expect(heading(`# ${t}`)).toBe(t);
   });
   it("says in one line what to change, naming the word", () => {
     expect(unreadableHeading("overview")).toBe('A heading must start with a capital letter: change "overview" to "Overview".');

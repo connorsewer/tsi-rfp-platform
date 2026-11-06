@@ -70,8 +70,22 @@ const HEADING_LINE = /^(#{1,6})[ \t]+(\S.*?)[ \t#]*$/u;
 const FIGURE = /^\d[\d,.%]*$/u;
 /** A word with a small letter and no capital: "of", "e-mail", "x86", "overview". */
 const smallWord = (word: string | undefined) => !!word && /\p{Ll}/u.test(word) && !/\p{Lu}/u.test(word);
-/** A sentence ends and two more words follow: "uptime. It also". "U.S. Bank" and "Acme Inc. Profile" do not. */
-const SENTENCE_STOP = /[\p{Ll}\d%)][.!?]\s+\S+\s+\S/u;
+/**
+ * Words a full stop follows without ending a sentence ("Acme Inc. Annual Report", "Dr. Smith Bio",
+ * "St. Paul Office"). The answer sentence rule (D-414) skips the same ones.
+ */
+export const ABBREVIATIONS: ReadonlySet<string> = new Set(["inc", "llc", "co", "corp", "ltd", "st", "no", "mr", "ms", "mrs", "dr", "jr", "sr", "vs", "etc", "approx"]);
+/** A stop and the word before it, with two more words after: "uptime. It also". */
+const STOP = /([\p{L}\p{N}%)]+)([.!?])(?=\s+\S+\s+\S)/gu;
+/** A sentence ends inside the words: not after an abbreviation, a single letter ("U.S.") or a number marker. */
+function sentenceStop(text: string): boolean {
+  for (const m of text.matchAll(STOP)) {
+    const word = m[1].toLowerCase();
+    if (m[2] === "." && (ABBREVIATIONS.has(word) || word.length === 1)) continue;
+    return true;
+  }
+  return false;
+}
 /** A heading is a title: longer than this, a "# " line is words. */
 export const HEADING_MAX_WORDS = 12;
 
@@ -98,7 +112,7 @@ export function headingWords(text: string): boolean {
   } else if (smallWord(words[0])) return false;
   // The stop test starts after a numbered title's "3." or "3.1".
   const rest = /^\d+(?:\.\d+)*\.?$/u.test(words[0]) ? words.slice(1).join(" ") : words.join(" ");
-  return !SENTENCE_STOP.test(rest);
+  return !sentenceStop(rest);
 }
 
 /**
