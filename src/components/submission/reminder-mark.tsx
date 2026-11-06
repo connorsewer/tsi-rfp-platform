@@ -24,7 +24,7 @@ export function ReminderMark({ rfpId, reminder, done, label, mark }: { rfpId: st
         return;
       }
       offer({
-        message: `${r.message} · ${label}`,
+        message: `${r.message.replace(/\.$/, "")} · ${label}`,
         undo: async () => {
           const u = await mark(rfpId, reminder, done);
           router.refresh();
