@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, required_artifacts } from "@/lib/domain/schema";
+import { content_items, required_artifacts, workflow_events } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { docState, libraryDocuments } from "./artifact-match";
@@ -48,9 +48,27 @@ export const providedState = (a: Omit<ProvidedState, "exhibit_id"> & { exhibit_i
   exhibit_id: a.exhibit_id ?? null,
 });
 
-/** D-401: a form provided by an expert's copy is changed only by Remove copy, so the copy never sits on Exhibits tied to no form. */
-export const holdsCopy = (a: { name: string; exhibit_id: string | null; provided: boolean }) =>
-  a.provided && a.exhibit_id ? `${a.name} is provided by an expert's copy. Press Remove copy on it first.` : null;
+/**
+ * D-401: whether a form is provided by an expert's copy: it points at an exhibit, and its last provided event says the
+ * expert's file put it in (`expert_file`), not only that some exhibit id is set.
+ */
+export function providedByCopy(db: Db, a: { required_artifact_id: string; exhibit_id: string | null; provided: boolean }): boolean {
+  if (!a.provided || !a.exhibit_id) return false;
+  const last = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "required_artifact.provided"), eq(workflow_events.related_object_id, a.required_artifact_id)))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  return provisionOf(last?.metadata as Record<string, unknown> | null) === "expert_file";
+}
+
+/**
+ * D-401: a form an expert's copy provides changes only by Remove copy, so its mark and its link to the copy go together.
+ * Remove copy clears the form and leaves the file in Exhibits, where it still goes out with the bid until someone takes it off there.
+ */
+export const holdsCopy = (db: Db, a: { required_artifact_id: string; name: string; exhibit_id: string | null; provided: boolean }) =>
+  providedByCopy(db, a) ? `${a.name} is provided by an expert's copy. Press Remove copy on it first.` : null;
 
 function artifactFor(db: Db, rfp_id: string, required_artifact_id: string) {
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, required_artifact_id)).get();
@@ -65,7 +83,7 @@ export function attachLibraryDocument(
   const a = artifactFor(db, input.rfp_id, input.required_artifact_id);
   if (!a) return { ok: false, message: "That artifact is gone. Reload and try again." };
   if (!input.actor_id) return { ok: false, message: "Attaching a file needs a named person." };
-  const held = holdsCopy(a);
+  const held = holdsCopy(db, a);
   if (held) return { ok: false, message: held };
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   if (!item || item.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "That file is not in the library any more." };
@@ -99,7 +117,7 @@ export function markArtifactProvided(
   const a = artifactFor(db, input.rfp_id, input.required_artifact_id);
   if (!a) return { ok: false, message: "That artifact is gone. Reload and try again." };
   if (!input.actor_id) return { ok: false, message: "Marking it provided needs a named person." };
-  const held = holdsCopy(a);
+  const held = holdsCopy(db, a);
   if (held) return { ok: false, message: held };
   const after: ProvidedState = { provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: now.toISOString(), exhibit_id: null };
   db.update(required_artifacts).set(after).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();

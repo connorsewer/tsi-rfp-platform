@@ -154,6 +154,18 @@ describe("taking it back (D-401)", () => {
     expect(formRow(d.required_artifact_id)).toMatchObject({ provided: true, exhibit_id: r.exhibit_id });
   });
 
+  it("holds only a form an expert's copy provided, not any form that points at an exhibit", () => {
+    const { db, rfp, d, use } = seed();
+    const r = use();
+    if (!r.ok) throw new Error(r.message);
+    expect(clearArtifact(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "nikki.parker" }).ok).toBe(true);
+    // A form marked provided another way that still names the exhibit is not the copy's: its acts and Exhibits go on.
+    db.update(required_artifacts).set({ exhibit_id: r.exhibit_id }).where(eq(required_artifacts.required_artifact_id, d.required_artifact_id)).run();
+    expect(takeOffExhibit(db, { rfp_id: rfp.rfp_id, exhibit_id: r.exhibit_id, actor_id: "joanna.neal" }).ok).toBe(true);
+    expect(clearArtifact(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "nikki.parker" }).ok).toBe(true);
+  });
+
   it("Remove on the form row clears the mark and its link; the exhibit stays on Exhibits", () => {
     const { db, rfp, d, file, use, formRow } = seed();
     const r = use();

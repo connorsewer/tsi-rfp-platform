@@ -151,7 +151,7 @@ export function attachKeyPersonnel(
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, input.required_artifact_id)).get();
   if (!a || a.rfp_id !== input.rfp_id) return { ok: false, message: "That artifact is gone. Reload and try again." };
   if (!input.actor_id) return { ok: false, message: "Choosing the team needs a named person." };
-  const held = holdsCopy(a);
+  const held = holdsCopy(db, a);
   if (held) return { ok: false, message: held };
   const kind = personnelKind(a.name);
   if (!kind) return { ok: false, message: `${a.name} does not ask for resumes or bios.` };
