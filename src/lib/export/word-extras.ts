@@ -94,6 +94,8 @@ const isLine = (n: XNode) => lineOf(n) !== null;
 const LETTER_LINES = new Set(["salutation", "letter_body", "outcome", "goal"]);
 /** Whether a node holds one of the letter's lines anywhere inside it (the "Dear …" paragraph holds its control). */
 const holdsLetterLine = (n: XNode): boolean => (lineOf(n) !== null && LETTER_LINES.has(lineOf(n)!)) || kids(n).some((c) => c.nodeType === 1 && holdsLetterLine(c));
+/** A paragraph holding a proposal line that is not the letter's (the contact block, the signer): past the body. */
+const holdsOtherLine = (n: XNode): boolean => (lineOf(n) !== null && !LETTER_LINES.has(lineOf(n)!)) || kids(n).some((c) => c.nodeType === 1 && holdsOtherLine(c));
 const holdsLine = (n: XNode, field: string): boolean => lineOf(n) === field || kids(n).some((c) => c.nodeType === 1 && holdsLine(c, field));
 /** A paragraph that ends a section: its properties carry the section's. */
 const endsSection = (p: XNode) => {
@@ -201,7 +203,9 @@ export async function readWordExtras(buffer: Buffer, known: (text: string) => bo
       const topParagraph = isW(c, "p") && !inBox && !inLine;
       if (topParagraph && !isContents(c)) {
         const text = words(c, false).replace(/\s+/g, " ").trim();
-        if (zone === "in" && AFTER_BODY.test(text)) zone = "done";
+        // The body ends at the template's authorized sentence; if a person changed that, at the first
+        // paragraph after the box that the file wrote itself or that holds the contact or signer.
+        if (zone === "in" && (AFTER_BODY.test(text) || (bodySeen && (holdsOtherLine(c) || (!!text && known(text)))))) zone = "done";
         if (zone === "in" && text && !holdsLetterLine(c)) (bodySeen ? outside.after : outside.before).push(text);
         else if (text && !known(text)) loose.push({ text, after: current });
       }

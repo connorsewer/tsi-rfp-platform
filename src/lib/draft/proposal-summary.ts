@@ -71,9 +71,9 @@ const OPENERS = new Set(["a", "an", "the", "this", "that", "these", "those", "we
 /**
  * A sentence: up to a stop followed by a space or the end. A stop inside a word ("U.S", "3.5") or
  * after a short form ("Inc.", "St.", "No.") does not end it, so "Transworld Systems Inc., thank you"
- * stays one sentence (D-414: the letter names the company that way).
+ * stays one sentence (D-414: the letter names the company that way). A sentence that ends on "Inc." or "LLC." runs on into the next, which can only drop more.
  */
-const SENTENCE = /(?:[^.!?]|(?<=\b(?:Inc|Co|Corp|Ltd|St|No|Mr|Ms|Mrs|Dr|Jr|Sr|vs|etc|U\.S))\.|[.!?](?!\s|$))+(?:[.!?]+(?=\s|$)|$)/g;
+const SENTENCE = /(?:[^.!?]|(?<=\b(?:Inc|LLC|Co|Corp|Ltd|St|No|Mr|Ms|Mrs|Dr|Jr|Sr|vs|etc|U\.S))\.|[.!?](?!\s|$))+(?:[.!?]+(?=\s|$)|$)/g;
 
 /**
  * Sentences carrying a figure or a name that the answers (or the RFP's own record) don't have are

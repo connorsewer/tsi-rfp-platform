@@ -74,7 +74,7 @@ export async function draftProposalLetter(db: Db, gateway: AiGateway, input: { r
       buyer,
       buyer_short,
       bidder: t.company,
-      bidder_short: t.introduces?.short ?? t.brand,
+      bidder_short: t.introduces?.short ?? null,
       rfp_named,
       max_words: LETTER_WORDS,
       drafting_notes: rfp.drafting_notes?.trim() ? { source_object_type: "drafting_notes", source_object_id: rfp.rfp_id, text: rfp.drafting_notes.trim() } : null,

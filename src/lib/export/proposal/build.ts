@@ -400,10 +400,15 @@ export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: 
   // D-414: the body a person sees on the page is its start from the details as saved, so an untouched box is not saved as theirs.
   const before = savedChoices(db, input.rfp_id).fields ?? {};
   const was = { ...base.fields, ...before };
-  if (!before.letter_body?.trim()) base.fields.letter_body = startLetter({ template, title: was.rfp_title, word: solicitationWord(rfp.rfx_type), client: was.client, outcome: was.outcome, goal: was.goal });
+  const startFor = (t: TemplateId) => startLetter({ template: t, title: was.rfp_title, word: solicitationWord(rfp.rfx_type), client: was.client, outcome: was.outcome, goal: was.goal });
+  if (!before.letter_body?.trim()) base.fields.letter_body = startFor(template);
+  // The start of the template this save leaves is untouched too: switching template never saves the old one's words as a person's.
+  const leaving = savedChoices(db, input.rfp_id).template ?? defaultTemplate(rfp);
+  const untouchedStart = (v: string) => !before.letter_body?.trim() && v.trim() === startFor(leaving).trim();
   const fields: Partial<Record<FieldKey, string>> = {};
   for (const k of FIELD_KEYS) {
     const v = choices.fields?.[k];
+    if (k === "letter_body" && v !== undefined && untouchedStart(v)) continue;
     if (v !== undefined && v.trim() !== base.fields[k].trim()) fields[k] = v.trim();
   }
   const kept: SavedChoices = {

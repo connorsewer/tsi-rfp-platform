@@ -123,7 +123,32 @@ describe("Signet's draft and a person's letter", () => {
   });
 });
 
+describe("switching template", () => {
+  it("never saves the old template's letter as a person's words", () => {
+    const { db, rfp_id } = seed();
+    const now = proposalSettings(db, rfp_id).settings;
+    expect(now.template).toBe("tsi");
+    // The page (and Ask) send the box as it reads, the TSI start, with the new template.
+    expect(saveProposalSettings(db, { rfp_id, actor_id: "nikki.parker", choices: { ...now, template: "uas" } })).toMatchObject({ ok: true });
+    expect(letterWriter(db, rfp_id)).toBeNull();
+    expect(letterHeld(db, rfp_id)).toBe(false);
+    expect(proposalSettings(db, rfp_id).settings.fields.letter_body).toMatch(/^On behalf of University Accounting Service, LLC \(UAS\)/);
+  });
+});
+
 describe("the letter back from Word", () => {
+  it("stops at the contact block when a person rewrote the authorized sentence", async () => {
+    const { db, rfp_id } = seed();
+    const { buffer } = await buildProposal(db, rfp_id);
+    const copy = await edited(buffer, (xml) => xml.replace(/The individual below is authorized/, "Our president is authorized"));
+    const rfp = db.select().from(S.rfp_opportunities).get()!;
+    const extras = await readWordExtras(copy, await rfpKnownWords(db, rfp, copy));
+    const outside = [...(extras.letter?.before ?? []), ...(extras.letter?.after ?? [])];
+    expect(outside.some((t) => t.startsWith("Our president is authorized"))).toBe(true);
+    expect(outside.some((t) => /Sincerely/.test(t))).toBe(false);
+    expect(outside).toHaveLength(1);
+  });
+
   it("offers words typed beside the Letter box as one letter to choose, never twice, and never by itself", async () => {
     const { db, rfp_id } = seed();
     const { buffer } = await buildProposal(db, rfp_id);
