@@ -153,9 +153,11 @@ function SignetDraft({ view, what, rfpId, redraft, confirm, myName, signets, unt
             <button
               type="button"
               className={LINK_ALONE}
-              disabled={confirming || dirty}
+              disabled={confirming}
               onClick={() =>
                 startConfirming(async () => {
+                  // Rule 7: never disabled. Other fields changed on the page are saved first, then the words confirmed.
+                  if (dirty && !(await persist())) return;
                   const r = await confirm(rfpId);
                   setError(r.ok ? null : r.message);
                   if (r.ok) router.refresh();
@@ -656,7 +658,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
                     , so Signet does not draft this one.
                   </>
                 ) : letterSignets ? (
-                  <>Signet&apos;s draft from {letterDraft!.answers.toLocaleString()} answers, not confirmed yet. Once you change it or confirm it, Signet leaves it.</>
+                  <>Signet&apos;s draft from {letterDraft!.answers.toLocaleString()} answers. Once you change it or confirm it, Signet leaves it.</>
                 ) : undefined
               }
               area
