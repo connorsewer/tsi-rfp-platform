@@ -134,6 +134,17 @@ describe("the file each one sends (D-419)", () => {
   });
 });
 
+describe("the Word file in the .zip (D-419)", () => {
+  it("is the branded proposal once it opens, and no Word file before", async () => {
+    const before = setup("planning");
+    expect(Object.keys((await JSZip.loadAsync(await packageZip(before.db, before.rfp_id, "neil.walsh"))).files)).toEqual([]);
+    const open = setup();
+    const names = Object.keys((await JSZip.loadAsync(await packageZip(open.db, open.rfp_id, "neil.walsh"))).files);
+    expect(names).toEqual([expect.stringMatching(/ - proposal\.docx$/)]);
+    expect(names.some((n) => n.endsWith("-responses.docx"))).toBe(false);
+  });
+});
+
 describe("Choose its file (D-419)", () => {
   it("sends the file a person chose under the buyer's name, and says nothing changed when it already does", async () => {
     const s = setup();

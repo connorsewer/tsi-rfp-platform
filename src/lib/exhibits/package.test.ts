@@ -98,15 +98,15 @@ describe("the exhibits that go out (D-238)", () => {
     expect(words.some((w) => w.includes("See Exhibit"))).toBe(false);
   });
 
-  it("downloads as one zip, and an authorization covers the exhibit files by name", async () => {
+  it("downloads as one zip with the branded proposal, never the plain Word document, and an authorization covers the exhibit files by name", async () => {
     const s = setup();
     const zip = await JSZip.loadAsync(await packageZip(s.db, s.rfp_id, "joanna.neal"));
     const names = Object.keys(zip.files).sort();
-    expect(names).toEqual([expect.stringMatching(/-responses\.docx$/), "Appendix A - Security policy.pdf"]);
+    expect(names).toEqual(["Appendix A - Security policy.pdf", expect.stringMatching(/ - proposal\.docx$/)]);
     expect(await zip.file("Appendix A - Security policy.pdf")!.async("nodebuffer")).toEqual(PDF);
 
     const before = packageChecksum(s.db, s.rfp_id);
-    expect(before.names).toEqual([expect.stringMatching(/-responses\.docx$/), "Appendix A - Security policy.pdf"]);
+    expect(before.names).toEqual([expect.stringMatching(/ - proposal\.docx$/), "Appendix A - Security policy.pdf"]);
     // The Authorize card lists each with its export time; an exhibit has none, since no export makes it.
     expect(before.contents.map((c) => c.exported_at === null)).toEqual([false, true]);
     const item = submissionChecklist(s.db, s.rfp_id).find((i) => i.key === "package_files")!;

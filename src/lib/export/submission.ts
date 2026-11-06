@@ -394,30 +394,32 @@ export function latestOutcome(db: Db, rfp_id: string) {
 }
 
 /**
- * The files an authorization covers: the latest Word export and the latest fill of each
- * questionnaire, as their export events recorded them. Earlier exports and the CRM CSV are not
- * part of the package. A latest file that is gone from disk is left out, not replaced by an older one.
+ * The files an authorization covers: the branded proposal last put in the .zip (D-419; the plain Word
+ * document never goes out) and the latest fill of each questionnaire, as their events recorded them.
+ * Earlier files and the CRM CSV are not part of the package. A latest file that is gone from disk is
+ * left out, not replaced by an older one.
  */
 export function packageFiles(db: Db, rfp_id: string): string[] {
   return packageExports(db, rfp_id).map((f) => f.path);
 }
 
-/** The package files above, each with the time its export event was recorded. */
-function packageExports(db: Db, rfp_id: string): Array<{ path: string; at: string }> {
+/** The package files above, each with the name it goes out under and the time its event was recorded. */
+function packageExports(db: Db, rfp_id: string): Array<{ path: string; name: string; at: string }> {
   const events = db
     .select()
     .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["export.docx_created", "export.xlsx_filled"])))
+    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["proposal.downloaded", "export.xlsx_filled"])))
     .orderBy(desc(workflow_events.sequence))
     .all();
-  const latest = new Map<string, { path: unknown; at: string }>();
+  const latest = new Map<string, { path: string; name: string; at: string }>();
   for (const e of events) {
-    const key = e.event_type === "export.docx_created" ? "docx" : `xlsx:${e.related_object_id}`;
-    if (!latest.has(key)) latest.set(key, { path: e.metadata.path, at: e.event_at });
+    // A branded download from Draft › Proposal keeps no file: only the one the .zip made counts.
+    if (typeof e.metadata.path !== "string") continue;
+    const key = e.event_type === "proposal.downloaded" ? "proposal" : `xlsx:${e.related_object_id}`;
+    const name = e.event_type === "proposal.downloaded" && typeof e.metadata.file_name === "string" ? e.metadata.file_name : path.basename(e.metadata.path);
+    if (!latest.has(key)) latest.set(key, { path: e.metadata.path, name, at: e.event_at });
   }
-  return [...latest.values()]
-    .filter((f): f is { path: string; at: string } => typeof f.path === "string" && fs.existsSync(f.path))
-    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  return [...latest.values()].filter((f) => fs.existsSync(f.path)).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
 /**
@@ -426,7 +428,7 @@ function packageExports(db: Db, rfp_id: string): Array<{ path: string; at: strin
  * A picture tied to a question goes out inside the Word document, which the export makes again when it changes.
  */
 export function packageContents(db: Db, rfp_id: string): Array<{ path: string; name: string; exported_at: string | null }> {
-  const files = packageExports(db, rfp_id).map((f) => ({ path: f.path, name: path.basename(f.path), exported_at: f.at }));
+  const files = packageExports(db, rfp_id).map((f) => ({ path: f.path, name: f.name, exported_at: f.at }));
   // An exhibit goes out as it was attached; no export makes it, so it has no export time.
   const exhibits = separateFiles(appendixLines(db, rfp_id))
     .filter((l) => versionBytes(l.file) !== null)

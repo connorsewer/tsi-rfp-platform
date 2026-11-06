@@ -1,3 +1,4 @@
+import { packageProposal } from "./package-zip";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -594,20 +595,23 @@ describe("authorizeSubmission scope", () => {
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("package_acquisition");
   });
 
-  it("hashes only the latest Word export and the latest fill, not every file in the folder", async () => {
+  it("hashes only the branded proposal the .zip made and the latest fill, never the plain Word document or every file in the folder (D-419)", async () => {
     const original = await questionnaireFile("scope.xlsx");
     const { db, rfp, addItem } = seed([{ text: "Approved.", slot: { sheet: "Privacy & Security", cell: "D2" } }], { pricing: true, signed: true });
     const dir = exportDir(rfp.rfp_id);
     fs.writeFileSync(path.join(dir, "20000101-0000-responses.docx"), "an older export");
     crmCsv(db, rfp.rfp_id);
-    const docx = await exportApprovedDocx(db, rfp.rfp_id);
+    await exportApprovedDocx(db, rfp.rfp_id);
+    const proposal = (await packageProposal(db, rfp.rfp_id, "nikki.parker"))!;
+    // The same proposal again is the same file, so an authorization does not read it as changed.
+    expect((await packageProposal(db, rfp.rfp_id, "nikki.parker"))!.file).toBe(proposal.file);
     const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "scope.xlsx", original).package_item_id);
 
     signOff(db, rfp.rfp_id);
     confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: "nikki.parker", note: "The solicitation asks for the response only." });
     expect(authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: [] }).ok).toBe(true);
     const files = lastEvent(db, rfp.rfp_id, "submission.authorized")!.metadata.export_files;
-    expect(files).toEqual([path.relative(process.cwd(), docx), path.relative(process.cwd(), fill.path)].sort());
+    expect(files).toEqual([path.relative(process.cwd(), proposal.file), path.relative(process.cwd(), fill.path)].sort());
   });
 });
 
