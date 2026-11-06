@@ -65,7 +65,8 @@ test.describe("a review link, signed out", () => {
         : route.fallback(),
     );
     await page.getByRole("button", { name: /^Record your review/ }).click();
-    await expect(page.getByRole("status").filter({ hasText: HELD })).toBeVisible();
+    // The sheet's own line; the page's line behind it can still be in the tree for a moment before it goes inert.
+    await expect(page.getByRole("dialog").getByRole("status").filter({ hasText: HELD })).toBeVisible();
     await expect(reason).toHaveValue("Is the 2024 figure still current?");
     await expect(page.getByText("This page didn’t load")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Signet was updated" })).toHaveCount(0);

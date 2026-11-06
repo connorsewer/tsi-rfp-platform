@@ -123,7 +123,7 @@ const EVENT_LABEL: Record<string, string> = {
   "sme_question.due_changed": "Expert question due date changed",
   "sme_question.file_added": "Expert sent a file",
   "sme_question.file_read": "Signet read an expert's file",
-  "sme_question.file_removed": "A writer removed an expert's file",
+  "sme_question.file_removed": "An expert's file was removed",
   "sme_question.statements_set": "A writer set statements for an expert to check",
   "sme_question.statements_answered": "An expert checked the statements",
   "sme_question.expert_changed": "Expert question passed to someone else",

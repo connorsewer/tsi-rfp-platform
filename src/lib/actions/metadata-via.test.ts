@@ -16,6 +16,7 @@ const ARRIVES_OUTSIDE_AN_ACT: Record<string, string> = {
   "intake/route-link.ts": "An expert's routing answer through their review link (`review_link`).",
   "review/expert-document-view.ts": "An expert's answer, and their \"I'm done\", on a document through their review link (`review_link`), D-270.",
   "review/gate-verdicts.ts": "An expert's verdict on a gate through their review link (`review_link`), D-271.",
+  "review/expert-document-files.ts": "An expert taking a file off their \"only confirm\" answer through their review link (`review_link`), D-399.",
   "comments/link.ts": "An expert's reply to a comment through their review link (`review_link`), D-204.",
   "rfp/zoho-import.ts": "The CRM import, which runs outside any act, read by Activity as a CRM note (`zoho_import`).",
   "ask/eval/fixture.ts": "Ask's eval fixture, which writes the comment events of #48's thread as the app's button and the expert's link left them, with no act to charge (D-211).",
