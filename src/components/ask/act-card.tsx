@@ -362,7 +362,7 @@ function LinkList({ links }: { links: PressedLinks }) {
 function DownloadRow({ file }: { file: { path: string; name: string } }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="min-w-0 flex-1 truncate text-table" title={file.name}>
+      <span className="line-clamp-2 min-w-0 flex-1 text-table text-pretty break-words" title={file.name}>
         {file.name}
       </span>
       <a href={file.path} download className={buttonVariants({ size: "sm", variant: "outline" })}>

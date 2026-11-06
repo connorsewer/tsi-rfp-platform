@@ -1006,7 +1006,9 @@ export async function cardViews(
       const said = typeof last?.metadata.said === "string" && last.metadata.said ? last.metadata.said : "Done.";
       const wrote = Array.isArray(last?.metadata.wrote) ? (last.metadata.wrote as unknown[]).filter((id): id is string => typeof id === "string") : [];
       const undoer = wrote.map((id) => undoneBy.get(id)).find((a) => !!a);
-      decided = undoer ? { line: DECIDED.undone(said, name(row.decided_by), name(undoer)), ran: false } : { line: DECIDED.accepted(said, name(row.decided_by)), ran: true };
+      decided = undoer
+        ? { line: DECIDED.undone(said, name(row.decided_by), name(undoer)), ran: false }
+        : { line: def?.pressRecordsNothing?.(row.action_input ?? {}) ? ended(said) : DECIDED.accepted(said, name(row.decided_by)), ran: true };
     } else if (row.decision === "rejected" && !replaced_by) {
       decided = { line: typeof last?.metadata.undoes_turn === "string" ? DECIDED.left(name(last.actor_id)) : DECIDED.dismissed(name(row.decided_by)), ran: false };
     }

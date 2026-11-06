@@ -39,7 +39,7 @@ describe("gates_export (D-398)", () => {
     const { db, rfp_id } = setup();
     const card = await mintCard(db, act, SARAH, { rfp_id, format: "xlsx" });
     if (!card.ok) throw new Error("no card");
-    expect(card.says).toMatch(/^Download 2 open gates as Excel, to send to experts by email\. Nothing is sent\./);
+    expect(card.says).toBe("Download 2 open gates as Excel, to send to experts by email. Nothing is sent.");
     expect(exports(db, rfp_id)).toHaveLength(0);
   });
 
@@ -48,7 +48,7 @@ describe("gates_export (D-398)", () => {
     const card = await mintCard(db, act, SARAH, { rfp_id, group: "finance", format: "xlsx" });
     if (!card.ok) throw new Error("no card");
     const r = await press(db, SARAH, { card_id: card.card_id, decision: "accepted" });
-    expect(r).toMatchObject({ ok: true, download: { path: `/rfps/${rfp_id}/requirements/gates-export?format=xlsx&group=finance`, name: "Open Finance gates, FAU College of Medicine" } });
+    expect(r).toMatchObject({ ok: true, download: { path: `/rfps/${rfp_id}/requirements/gates-export?format=xlsx&group=finance`, name: "Open Finance gates, FAU College of Medicine (Excel)" } });
     expect((r as { result?: Record<string, unknown> }).result).not.toHaveProperty("download");
     expect(exports(db, rfp_id)).toHaveLength(0);
   });
@@ -62,7 +62,7 @@ describe("gates_export (D-398)", () => {
     expect(r.copy).toContain("Company shall keep records for three years.");
     expect(r.result).not.toHaveProperty("copy_text");
     expect(exports(db, rfp_id)).toHaveLength(1);
-    expect(exports(db, rfp_id)[0].reason).toBe("Copied 2 open gates as text");
+    expect(exports(db, rfp_id)[0].reason).toBe("Made 2 open gates as text to copy");
   });
 
   it("refuses no matches in one sentence, makes no file and records nothing", async () => {

@@ -68,13 +68,14 @@ export const GATES_EXPORT_ACTIONS = {
     undo: "none",
     input,
     rfp: (i) => i.rfp_id,
+    pressRecordsNothing: (i) => i.format !== "text",
     preview: (i, { db, principal }) => {
       const p = picked(db, i, principal.actor_id);
       if (!p) return refuse("invalid_input", RFP_NOT_FOUND);
       if (p.gates.length === 0) return refuse("invalid_input", `No ${p.choice.open ? "open " : ""}gates${p.choice.group ? ` in ${GROUP_WORDS[p.choice.group]}` : ""}${p.choice.file ? " in that file" : ""}. Choose another group${p.choice.open ? " or every gate" : ""}.`);
       const twins = p.gates.filter((g) => g.same.length > 0).length;
       return {
-        says: `${i.format === "text" ? "Copy" : "Download"} ${gatesWord(p.gates.length, p.choice)}${p.choice.file ? " from one file" : ""} as ${FORMAT_WORDS[i.format]}, to send to experts by email. Nothing is sent. You send it yourself.${twins ? ` ${twins === 1 ? "1 has" : `${twins} have`} exactly the same words as another gate. The file names the pairs.` : ""}`,
+        says: `${i.format === "text" ? "Copy" : "Download"} ${gatesWord(p.gates.length, p.choice)}${p.choice.file ? " from one file" : ""} as ${FORMAT_WORDS[i.format]}, to send to experts by email. Nothing is sent.${twins ? ` ${twins === 1 ? "1 has" : `${twins} have`} exactly the same words as another gate. The file names the pairs.` : ""}`,
         shows: { gates: p.gates.length, group: p.choice.group, open_only: p.choice.open, file: p.choice.file, format: i.format },
         versions: { [`gates:${i.rfp_id}`]: digest(p.gates.map((g) => g.id).join(","), p.choice.open) },
       };
@@ -85,11 +86,11 @@ export const GATES_EXPORT_ACTIONS = {
       if (!p) return { ok: false, message: RFP_NOT_FOUND };
       if (p.gates.length === 0) return { ok: false, message: "No gates match this choice. Choose another group." };
       const words = gatesWord(p.gates.length, p.choice);
-      if (i.format !== "text") return { ok: true, message: `Download ${words} as ${FORMAT_WORDS[i.format]} from the link. Signet records the download. Nothing was sent.`, download: { path: gatesFilePath(i, p.choice), name: fileName(db, i.rfp_id, p.choice) }, count: p.gates.length };
+      if (i.format !== "text") return { ok: true, message: `Ready: ${words} as ${FORMAT_WORDS[i.format]}. Press Download below. Signet records the download under your name. Nothing was sent.`, download: { path: gatesFilePath(i, p.choice), name: `${fileName(db, i.rfp_id, p.choice)} (${FORMAT_WORDS[i.format]})` }, count: p.gates.length };
       try {
         const built = await buildGatesExport(db, i.rfp_id, p.choice, "text", senderName(db, principal), principal.actor_id);
-        recordGatesExport(db, i.rfp_id, principal.actor_id, p.choice, "text", built.ids);
-        return { ok: true, message: `You copied ${words}. Nothing was sent. Paste them into your own email.`, copy_text: built.text ?? "", count: built.count };
+        recordGatesExport(db, i.rfp_id, principal.actor_id, p.choice, "text", built.ids, principal.via === "ask" ? "ask" : "page");
+        return { ok: true, message: `Here are ${words} as text. Press Copy text, then paste them into your own email. Nothing was sent.`, copy_text: built.text ?? "", count: built.count };
       } catch (err) {
         return { ok: false, message: exportError(err) };
       }
