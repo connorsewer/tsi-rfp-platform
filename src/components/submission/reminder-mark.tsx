@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { useUndo } from "@/components/shell/undo";
+import { LINK_ALONE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 
 type Result = { ok: boolean; message: string };
@@ -24,7 +25,7 @@ export function ReminderMark({ rfpId, reminder, done, label, mark }: { rfpId: st
         return;
       }
       offer({
-        message: `${r.message.replace(/\.$/, "")} · ${label}`,
+        message: `${r.message.replace(/\.$/, "")}: ${label}.`,
         undo: async () => {
           const u = await mark(rfpId, reminder, done);
           router.refresh();
@@ -35,9 +36,16 @@ export function ReminderMark({ rfpId, reminder, done, label, mark }: { rfpId: st
     });
   return (
     <span className="mt-1 block">
-      <Button type="button" variant={done ? "ghost" : "outline"} size="sm" pending={pending} onClick={press}>
-        {done ? "Not done yet" : "Mark done"}
-      </Button>
+      {done ? (
+        // Design (#923): on a done row the way back is a link, like the row's other links, never a quiet button.
+        <button type="button" onClick={() => !pending && press()} aria-busy={pending} className={LINK_ALONE}>
+          Not done yet
+        </button>
+      ) : (
+        <Button type="button" variant="outline" size="sm" pending={pending} onClick={press}>
+          Mark done
+        </Button>
+      )}
     </span>
   );
 }

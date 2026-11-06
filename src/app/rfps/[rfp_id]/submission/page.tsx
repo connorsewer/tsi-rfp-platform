@@ -189,7 +189,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           <span className="sr-only">: {!isOpen ? "met" : item.vacuous ? "not yet" : blocking ? (item.unchecked ? "not checked, blocking" : "not met, blocking") : item.unchecked ? "not checked" : "not yet"}</span>
           {isOpen && (!(blocking && !record) || item.unchecked) && (
             <span aria-hidden className="ml-2 inline-block whitespace-nowrap text-meta text-muted-foreground">
-              {record ? (item.unchecked ? "Not checked" : "Not met") : item.advisory ? "Advisory" : item.unchecked ? "Not checked" : "Not yet"}
+              {record ? (item.unchecked ? "Not checked" : "Not met") : item.advisory && !REMINDER_KEYS.has(item.key) ? "Advisory" : item.unchecked ? "Not checked" : "Not yet"}
             </span>
           )}
           {/* The mandatory-requirements list below holds the rows; this row says how many and points down to it. */}
