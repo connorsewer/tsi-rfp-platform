@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Download } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect, useId, useRef, useState } from "react";
@@ -11,7 +11,7 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormError } from "@/components/tsi/form-error";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { TextLink } from "@/components/tsi/text-link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { LinkBox } from "@/components/write/link-box";
@@ -89,6 +89,9 @@ export function ActCard({
   const [link, setLink] = useState<PressedLink | null>(null);
   /** The links a press made one per record or per owner, each shown once to the card's maker. */
   const [links, setLinks] = useState<PressedLinks>([]);
+  /** D-398: a file the press made, and words to copy, shown once to the card's maker. */
+  const [download, setDownload] = useState<{ path: string; name: string } | null>(null);
+  const [copy, setCopy] = useState<string | null>(null);
   const outcome = useRef<HTMLParagraphElement>(null);
   const act = useRef<HTMLButtonElement>(null);
   const shown = useRef(card?.id);
@@ -142,6 +145,8 @@ export function ActCard({
         setSent(true);
         if (r.link) setLink(r.link);
         if (r.links) setLinks(r.links);
+        if (r.download) setDownload(r.download);
+        if (r.copy !== undefined) setCopy(r.copy);
       }
       else if (!r.code || FORM_CODES.has(r.code)) setFailed(r.message);
       else setStopped(r.message);
@@ -255,6 +260,8 @@ export function ActCard({
       )}
       {link && <LinkBox path={link.path} expiresAt={link.expires_at} emailedTo={link.emailed_to} />}
       {links.length > 0 && <LinkList links={links} />}
+      {download && /^\/rfps\/[^/]+\/requirements\/gates-export\?/.test(download.path) && <DownloadRow file={download} />}
+      {copy !== null && <CopyText text={copy} />}
     </Card>
   );
 }
@@ -347,6 +354,47 @@ function LinkList({ links }: { links: PressedLinks }) {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** D-398: one file the press made, named in plain words, with Download. The file's own route checks the person and records it. */
+function DownloadRow({ file }: { file: { path: string; name: string } }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="min-w-0 flex-1 truncate text-table" title={file.name}>
+        {file.name}
+      </span>
+      <a href={file.path} download className={buttonVariants({ size: "sm", variant: "outline" })}>
+        <Download aria-hidden />
+        Download
+      </a>
+    </div>
+  );
+}
+
+/** D-398: words the press made for the person to paste into their own email, with Copy. */
+function CopyText({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <pre className="max-h-48 w-full overflow-auto border-l-2 border-border pl-3 font-sans text-table whitespace-pre-wrap">{text}</pre>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setCopied(true);
+          } catch {
+            setCopied(false);
+          }
+        }}
+      >
+        <Copy aria-hidden />
+        {copied ? "Copied" : "Copy text"}
+      </Button>
     </div>
   );
 }

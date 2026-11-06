@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-06", place: "Ask", text: "Ask can make the gate download for you: an Excel file, a Word file or text to copy, for one expert group or all. You press the card, and you send it yourself.", topic: "gate-review", ...writers },
   { date: "2026-11-05", place: "Requirements", text: "In the Gates view, More › Download gates makes an Excel file, a Word file or text to copy, for one expert group or all of them, to send to experts by email. Signet records who downloaded which gates.", topic: "gate-review", ...writers },
   { date: "2026-11-05", place: "Expert questions", text: "With Only confirm we can comply, the expert can add files to the answer. Signet does not read them, and the answer counts only on the gates the section had when you sent it.", topic: "confirm-section", ...writers },
   { date: "2026-11-05", place: "Requirements", text: "When the list has rows from two or more files, each row says which file it came from. A row whose words a person changed says Words changed, and its detail shows who, when and the words before.", topic: "requirements", ...writers },

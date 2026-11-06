@@ -68,7 +68,6 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/rfps/[rfp_id]/package/actions.ts addFiles": FILE("package_add_files"),
   "app/rfps/[rfp_id]/review/actions.ts removeExpertFileAction": "no Ask way by design: a file placed by mistake is taken out on the page, beside the list of files and Signet's reading of them, by the writer who sees it; an answer already recorded with it keeps it (D-337b2)",
   "app/rfps/[rfp_id]/requirements/gates-export/actions.ts gatesExportText": READ,
-  "app/rfps/[rfp_id]/requirements/gates-export/actions.ts recordGatesCopy": "the record of a person's own press of Copy text, which puts the gates on their clipboard; Ask has no clipboard, and an Ask way to export gates comes with its own act and replays (D-395)",
   "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy": FILE("rfp_upload_edited_copy"),
   "app/settings/actions.ts loadDemoPackages": "loads the demo's sample packages, a setup step done by hand",
   "app/settings/agents/actions.ts createKeyAction": OPERATOR,

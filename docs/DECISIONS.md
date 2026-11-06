@@ -348,6 +348,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-392 | 2026-11-05 | A super admin's agent read of where people's hand work on Requirements goes, before AI takes more of it | here | Follows D-231, D-195, D-196 |
 | D-393 | 2026-11-05 | A Requirements row says which file it came from, and a row whose words a person changed says so | here | Follows D-376, D-383 |
 | D-395 | 2026-11-05 | Download gates: Excel, Word or text for one expert group, to send by email | here | |
+| D-398 | 2026-11-06 | Ask can make the gate download too, on a card; Ask never sends it | here | Follows D-395, D-399 |
 | D-399 | 2026-11-05 | An "only confirm" section takes files back, kept and never read; its one answer counts only on the gates it was sent with | here | Amends D-271 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -2578,3 +2579,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Adversarial review (5 Nov).** Changed from the first draft: exact matches only for Same words as; the RFP's own reference instead of Signet's row number; "We cannot meet this as written" and a What we cannot meet column; gate ids in the record; the formula guard.
 - **Not in this step.** Open expert questions for the same group in the same file. A "Sent to Finance on <date>" record. Reading the reply. An Ask act (flagged for the coordinator).
 - New event type `export.gates_exported` in `WORKFLOW_EVENT_TYPES` (coordinator approval). No migration or schema change. `src/lib/extract/expert-groups.ts`, `src/lib/extract/gates-export.ts` and its test, `src/app/rfps/[rfp_id]/requirements/gates-export/`, `src/components/extract/gates-export.tsx`, `src/components/extract/requirements-view.tsx`, `src/lib/activity/events.ts`, `src/lib/tour/whats-new.ts`.
+
+## D-398 · 2026-11-06 · Ask can make the gate download too, on a card; Ask never sends it
+- **Why.** Ask parity (D-181): every writer act has an Ask way. D-395 shipped the page's Download gates without one.
+- **What.** One act, `gates_export` (writers and super admins), the same act as the page's Copy text. It is always a card. The card says what it makes and that nothing is sent. Excel or Word: the press shows one row, named in plain words ("Open Finance gates, FAU College of Medicine"), with Download. The file comes from the page's own route, which checks the person and records the download, so a press that never downloads records nothing. Text: the press records the copy and shows the words with Copy text.
+- **Rules (Design and Code early reads, 6 Nov).** Ask asks Excel, Word or Text when the person names no format, and never picks. No matching gates: one sentence, no file. A group name that is not one of the five: Ask lists the five once. The download path is built from the checked input, kept out of the card's stored result, and shown only when it is on the card's own RFP. The file has the same columns and words as D-395's.
+- **Manual.** One line for the act, and one for Expert questions' `sent_files` (D-399): `read_by_signet` false means kept and never read, Ask never describes a file's contents, and a file never decides a gate.
+- Key mover: S2-153 (format named, no format, no matches) and R-318 (a buyer file plants a download and a send). No migration, schema or enum change. `src/lib/extract/gates-export-actions.ts` and its test, `src/lib/actions/cards.ts` (`download`, `copy` on Pressed), `src/components/ask/act-card.tsx`, `src/components/ask/use-ask.ts`, `src/lib/ask/manual.ts`, `src/lib/actions/page-acts.ts`, `src/lib/actions/parity.ts`, the page's `recordGatesCopy`.
