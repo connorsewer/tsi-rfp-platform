@@ -12,6 +12,7 @@ import { expert_documents } from "@/lib/domain/schema";
 import { finishDocument, saveDocumentAnswer } from "@/lib/review/expert-document-view";
 import { linkLocked } from "@/lib/review/link-guard";
 import { sendFileOnLink, sendGateFiles } from "@/lib/review/expert-file-link";
+import { removeDocumentFile } from "@/lib/review/expert-document-files";
 import { STATEMENT_LIMIT, type StatementChoice } from "@/lib/review/statement-words";
 
 /** D-271: the only verdicts a link may carry; anything else is no verdict. */
@@ -119,6 +120,20 @@ export async function finishDocumentAction(token: string, expert_document_id: un
   if (!result.ok) return result;
   revalidatePath(`/r/${token}`);
   revalidatePath("/today");
+  return result;
+}
+
+/** D-399. Takes one file off a section sent "only confirm", as the person the link names. */
+export async function removeDocumentFileAction(token: string, expert_document_id: unknown, expert_file_read_id: unknown): Promise<RecordReviewResult> {
+  const no = await refused(token);
+  if (no) return no;
+  if (typeof expert_document_id !== "string" || typeof expert_file_read_id !== "string") return { ok: false, message: "That file is not on this review. Reload the page." };
+  const db = getDb();
+  const result = removeDocumentFile(db, { token, expert_document_id, expert_file_read_id });
+  if (!result.ok) return result;
+  revalidatePath(`/r/${token}`);
+  const doc = db.select({ rfp_id: expert_documents.rfp_id }).from(expert_documents).where(eq(expert_documents.expert_document_id, expert_document_id)).get();
+  if (doc) revalidatePath(`/rfps/${doc.rfp_id}`, "layout");
   return result;
 }
 

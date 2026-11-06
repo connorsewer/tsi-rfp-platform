@@ -22,7 +22,7 @@ import { define, untrusted, type AgentIdentity, type Op } from "./ops";
 const NOT_SUPER_ADMIN = "usage_summary is a super admin's: ask one to make a read-only key for it in Settings › Agents.";
 
 /** A super admin's key, or the local agent while sign-in is off. */
-function superAdmin(db: Db, agent: Pick<AgentIdentity, "on_behalf_of">): boolean {
+export function superAdmin(db: Db, agent: Pick<AgentIdentity, "on_behalf_of">): boolean {
   const a = db.select({ role: accounts.role, off: accounts.turned_off_at }).from(accounts).where(eq(accounts.actor_id, agent.on_behalf_of)).get();
   if (!a) return !signInOn();
   return !a.off && a.role === "super_admin";

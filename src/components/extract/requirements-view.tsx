@@ -53,6 +53,7 @@ import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
 import { FileLists } from "./file-lists";
+import { ExportGates, type GatesExportActs } from "./gates-export";
 import { LeftOffList, leftOffCount, RemovedRows, removedCount } from "./off-list-views";
 import { SendToExpert, type SendAct, type SendTarget } from "./send-to-expert";
 import { ClosedReviewsInMore, SentToExperts, type SentDocument } from "./sent-to-experts";
@@ -137,6 +138,18 @@ const kindLabel = (r: Pick<RequirementView, "kind" | "heading_level">) => (r.kin
 /** A response type in words: "Yes or no" reads as English where the plain label would say "Yes no". */
 const responseWord = (v: string) => (v === "yes_no" ? "Yes or no" : label(v));
 
+/** D-393: the Words filter, in plain words. Edit words and Ask's edit change the words; Split and Join keep the file's. */
+const WORDS_VALUES = ["changed", "not_changed"] as const;
+const WORDS_WORDS: Record<(typeof WORDS_VALUES)[number], string> = { changed: "Changed by a person", not_changed: "Not changed" };
+
+/** D-393: a file's name as a row says it, without ".pdf" or ".docx". */
+const bareName = (name: string) => name.replace(/\.(pdf|docx?|xlsx?|csv|txt|rtf|pptx?)$/i, "");
+/** D-393: a file's name on the File chip, cut from the front so its end ("REVISED 11-2", "Addendum 2") stays and the toolbar's acts keep their room. */
+const chipName = (name: string, most = 24) => {
+  const bare = bareName(name);
+  return bare.length <= most ? bare : `…${bare.slice(-(most - 1)).trimStart()}`;
+};
+
 /** The File filter's value for the rows a person typed, which no file holds. */
 const NO_FILE = "none";
 
@@ -152,6 +165,8 @@ const PARAMS = {
   file: parseAsString,
   /** D-235: one owner's rows, or "none" for the rows with no owner. */
   owner: parseAsString,
+  /** D-393: the rows whose words a person changed, or the rest. */
+  words: parseAsStringLiteral(WORDS_VALUES),
   /** D-297: whose gate a row is, to check the calls both ways. */
   gate: parseAsStringLiteral(GATE_ORIGINS),
   req: parseAsString,
@@ -352,6 +367,7 @@ export function RequirementsView({
   emailOn = false,
   experts,
   matrix,
+  gatesExport,
 }: {
   rfpId: string;
   data: RequirementsData;
@@ -377,6 +393,8 @@ export function RequirementsView({
   experts?: ExpertDocs;
   /** D-298: whether the response carries a compliance matrix, and where; its switch is on Draft › Compliance matrix (D-332). */
   matrix?: { on: boolean; after: string | null; empty: boolean; canWrite: boolean };
+  /** D-395: the gates out to experts as Excel, Word or text, on the Gates view. Left out for a viewer. */
+  gatesExport?: GatesExportActs;
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -403,10 +421,24 @@ export function RequirementsView({
         (!p.check || (p.check === "words" ? r.scan?.open : r.reads_differ)) &&
         (!p.file || (p.file === NO_FILE ? !r.file : r.file === p.file)) &&
         (!p.owner || (p.owner === NO_OWNER ? !r.owner : r.owner?.id === p.owner)) &&
+        (!p.words || (p.words === "changed") === !!r.words) &&
         (!p.gate || gateOrigin(r) === p.gate) &&
         words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
     );
-  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.gate, p.q]);
+  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.words, p.gate, p.q]);
+  // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
+  // one file, or with the File filter set, no row does.
+  const fileShown = useMemo(() => {
+    const out = new Set<string>();
+    if (p.file || data.reads.length + (data.rows.some((r) => !r.file) ? 1 : 0) < 2) return out;
+    let above: string | null | undefined;
+    for (const r of matches) {
+      if (r.file !== above) out.add(r.id);
+      above = r.file;
+    }
+    return out;
+  }, [matches, p.file, data.reads, data.rows]);
+  const changedCount = useMemo(() => data.rows.filter((r) => r.kind !== "heading" && r.words).length, [data.rows]);
   // D-235: the people who own a row on this RFP, A to Z, for the Owner filter.
   const owners = useMemo(() => [...new Map(data.rows.flatMap((r) => (r.owner ? [[r.owner.id, r.owner.name] as const] : []))).entries()].sort((a, b) => a[1].localeCompare(b[1])), [data.rows]);
   const ownerName = (v: string) => (v === NO_OWNER ? "No writer yet" : (owners.find(([id]) => id === v)?.[1] ?? "Someone else"));
@@ -645,7 +677,7 @@ export function RequirementsView({
                   <>
                     {/* D-376: one file's rows at a time (Nikki, 11-04: a revised RFP and a sample agreement added to the list). Rows typed by hand have no file. */}
                     {fileOptions.length > 1 && (
-                      <FacetMenu name="File" value={p.file} options={fileOptions} labelFor={fileName} count={fileCount} onChange={(v) => void setP({ file: v, check: null })} />
+                      <FacetMenu name="File" value={p.file} options={fileOptions} labelFor={fileName} faceFor={(v) => chipName(fileName(v))} count={fileCount} onChange={(v) => void setP({ file: v, check: null })} />
                     )}
                     {/* Kind decides what reaches Draft, so its filter always shows; D-198: the rule is its tooltip, not a sentence beside it. */}
                     <FacetMenu name="Type" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} tip="Only Questions go to Draft." />
@@ -653,6 +685,10 @@ export function RequirementsView({
                     <FacetMenu name="Gate" value={p.gate} options={GATE_ORIGINS} labelFor={(v) => GATE_ORIGIN_WORDS[v as GateOrigin]} count={(v) => originCounts[v as GateOrigin]} onChange={(v) => void setP({ gate: v as GateOrigin | null, filter: v ? null : p.filter })} />
                     <FacetMenu name="Requirement level" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
                     {owners.length > 0 && <FacetMenu name="Writer" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
+                    {/* D-393: only once a person has changed some row's words. */}
+                    {(changedCount > 0 || p.words) && (
+                      <FacetMenu name="Words" value={p.words} options={WORDS_VALUES} labelFor={(v) => WORDS_WORDS[v as (typeof WORDS_VALUES)[number]]} count={(v) => (v === "changed" ? changedCount : data.rows.filter((r) => r.kind !== "heading").length - changedCount)} onChange={(v) => void setP({ words: v as (typeof WORDS_VALUES)[number] | null })} />
+                    )}
                     {data.coverage?.at && (
                       // D-376: the library's levels are counted here, where they filter, not in the count line.
                       <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} count={(v) => data.coverage?.counts[v as (typeof COVERAGE_LEVELS)[number]] ?? 0} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
@@ -668,6 +704,8 @@ export function RequirementsView({
               <>
                 {/* Add question stays in a narrow pane; the acts after it wait in More there (list-toolbar.tsx). */}
                 {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
+                {/* D-395: one home, the Gates view; the File filter carries into the export. */}
+                {gatesExport && p.filter === "gates" && <ExportGates rfpId={rfpId} rows={data.rows} file={p.file} actorName={actorName} acts={gatesExport} />}
                 {/* D-243: places nobody has confirmed that send an answer somewhere other than Word; any writer confirms them all at once, or reads the RFP's instructions for them (D-248). */}
                 {edit?.confirmPlaces && edit.place && <ConfirmPlaces rfpId={rfpId} waiting={f.places_to_confirm} suggested={f.places_suggested} said={f.places_said} instructions={f.instructions} confirm={edit.confirmPlaces} place={edit.place} read={edit.readPlaces} unread={edit.unreadPlaces} unconfirm={edit.unconfirmPlaces} />}
                 {/* D-376: the acts reached for less often wait in More at every width. */}
@@ -885,6 +923,14 @@ export function RequirementsView({
                         <span className="line-clamp-2 whitespace-pre-line max-sm:line-clamp-3" title={r.text}>
                           {r.text}
                         </span>
+                        {/* D-393: the row's file where it differs from the row above, and "Words changed" where a person changed them: history, so plain muted words, wrapped, never cut. */}
+                        {(fileShown.has(r.id) || r.words) && (
+                          <span className="mt-0.5 flex flex-wrap gap-x-1.5 text-meta font-normal text-muted-foreground">
+                            {fileShown.has(r.id) && <span className="min-w-0 break-words">{r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)}</span>}
+                            {fileShown.has(r.id) && r.words && <span aria-hidden="true">·</span>}
+                            {r.words && <span className="whitespace-nowrap">Words changed</span>}
+                          </span>
+                        )}
                         {/* A heading's marks go on a quiet line under its title, so neither cuts the other at any width. */}
                         {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || placeShows(r.goes, place)) && (
                           <span className="block truncate font-normal [&>span]:mr-2">
@@ -1062,6 +1108,7 @@ function Detail({
               {line}
             </p>
           ))}
+          {row.words && <WordsLine words={row.words} zone={zone} />}
           {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={row.kind === "question" ? writers : people} assign={edit?.owner} />}
           {/* D-302: the area's expert is only suggested, for the ask dialogs; it never becomes the Writer. */}
           {row.expert && (
@@ -1390,5 +1437,41 @@ function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; b
         {onSend && <DropdownMenuItem onClick={onSend}>Send this section to an expert…</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/**
+ * D-393: who changed the row's words, with Ask when Ask did it, and when; opened, the file's words against the words now,
+ * word by word. Undo stays where it is (the row's More and Activity): this line only shows.
+ */
+function WordsLine({ words: w, zone }: { words: NonNullable<RequirementView["words"]>; zone: string }) {
+  const who = `${w.by}${w.with_ask ? " with Ask" : ""}, ${formatDateTime(w.at, zone)}`;
+  const said = w.times > 1 ? `Words changed ${w.times} times, last by ${who}` : `Words changed by ${who}`;
+  // Split or joined after the change: the file's words are no longer this row's alone, so there is no Before to open.
+  if (w.before === null) return <p className="max-w-measure text-table text-pretty text-muted-foreground">{said}</p>;
+  return (
+    <details className="group/words max-w-measure text-table">
+      <summary className={cn(LINK_ALONE, "flex w-fit cursor-pointer list-none items-center rounded-xs text-pretty pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden")}>
+        {said}
+      </summary>
+      <div className="mt-2 flex flex-col gap-1 border-l-2 border-border pl-3">
+        <span className="text-meta font-semibold text-muted-foreground">Before</span>
+        <p className="font-reading text-reading leading-6 whitespace-pre-wrap text-pretty">
+          {w.parts.map((part, i) =>
+            part.kind === "add" ? (
+              <ins key={i} className={cn("rounded-bar bg-diff-add text-foreground no-underline", w.parts[i - 1]?.kind === "del" && "ml-0.5")}>
+                {part.text}
+              </ins>
+            ) : part.kind === "del" ? (
+              <del key={i} className="rounded-bar bg-diff-del text-foreground line-through decoration-foreground/60 decoration-[1.5px]">
+                {part.text}
+              </del>
+            ) : (
+              <span key={i}>{part.text}</span>
+            ),
+          )}
+        </p>
+      </div>
+    </details>
   );
 }

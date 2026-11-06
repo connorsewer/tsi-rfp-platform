@@ -1,0 +1,1 @@
+ALTER TABLE `expert_documents` ADD `covered_requirement_ids` text;

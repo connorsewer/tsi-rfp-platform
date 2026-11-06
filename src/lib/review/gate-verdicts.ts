@@ -57,6 +57,8 @@ export function askedByGate(db: Db, rfp_id: string): Map<string, AskedExpert[]> 
   );
   const rangeRows = new Map<string, string[]>();
   const rowsOf = (doc: typeof expert_documents.$inferSelect) => {
+    // D-399: a send that froze its gate rows counts on those only, so a gate added under the heading later stays open.
+    if (doc.covered_requirement_ids) return doc.covered_requirement_ids;
     let rows = rangeRows.get(doc.expert_document_id);
     if (!rows) {
       const range = rangeOf(db, rfp_id, doc.heading_requirement_id ? { heading_requirement_id: doc.heading_requirement_id } : { package_item_id: doc.package_item_id! });
